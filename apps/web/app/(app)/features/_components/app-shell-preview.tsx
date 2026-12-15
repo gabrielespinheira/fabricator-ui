@@ -55,7 +55,12 @@ function SwitchControl({
 }) {
   return (
     <div className="flex h-8 items-center gap-2 self-end">
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+      <Switch
+        id={id}
+        size="sm"
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+      />
       <Label htmlFor={id}>{label}</Label>
     </div>
   )

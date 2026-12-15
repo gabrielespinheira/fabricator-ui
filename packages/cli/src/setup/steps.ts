@@ -76,12 +76,12 @@ import { writeProjectDocs } from "./project-docs"
 import { writeSkill } from "./skill"
 import {
   buildBiomeConfig,
+  buildExpoEslintConfig,
   buildFixCommand,
   buildReactEslintConfig,
   buildRootToolingScripts,
   buildViteConfig,
   getRegistryPaths,
-  EXPO_ESLINT_CONFIG,
   EXPO_ESLINT_DEPENDENCIES,
   getRootToolingDevDependencies,
   PRETTIER_CONFIG,
@@ -96,6 +96,7 @@ import {
   type PackageJson,
 } from "./tooling"
 import {
+  buildNextWorkspaceTsconfig,
   buildReactLibraryTsconfig,
   buildRootPackage,
   buildWebPackageForDesktop,
@@ -549,6 +550,11 @@ const configureWorkspace: Step = async (context) => {
     existsSync(reactLibrary) &&
     buildReactLibraryTsconfig(readJsonFile(reactLibrary))
   if (typedReactLibrary) writeJsonFile(reactLibrary, typedReactLibrary)
+  const nextConfig = path.join(root, "packages/typescript-config/nextjs.json")
+  const typedNextConfig =
+    existsSync(nextConfig) &&
+    buildNextWorkspaceTsconfig(readJsonFile(nextConfig))
+  if (typedNextConfig) writeJsonFile(nextConfig, typedNextConfig)
   if (setup.distribution === "package" && mobileReact && hasWebApp(setup)) {
     const manifest = path.join(webDir, "package.json")
     const pkg = readPackageJson(webDir)
@@ -672,7 +678,10 @@ function completeEslintAndPrettier(context: SetupContext) {
     // React Router's template ships Prettier without ESLint.
     const packages: [string, string[]][] = [
       [webDir, ["build", ".react-router"]],
-      [path.join(root, "packages/ui"), ["dist"]],
+      [
+        path.join(root, "packages/ui"),
+        setup.distribution === "source" ? ["dist", "src"] : ["dist"],
+      ],
     ]
     for (const [dir, ignores] of packages) {
       writeFileSync(
@@ -690,7 +699,10 @@ function completeEslintAndPrettier(context: SetupContext) {
   }
   if (hasExpoApp(setup)) {
     // Expo's template runs `expo lint`, which asks to install ESLint first.
-    writeFileSync(path.join(mobileDir, "eslint.config.js"), EXPO_ESLINT_CONFIG)
+    writeFileSync(
+      path.join(mobileDir, "eslint.config.js"),
+      buildExpoEslintConfig(setup.distribution === "source")
+    )
     updateJsonFile(path.join(mobileDir, "package.json"), (pkg) =>
       withPackages(pkg, EXPO_ESLINT_DEPENDENCIES)
     )
@@ -740,20 +752,18 @@ function pinNativePeers(context: SetupContext) {
   if (packageManager === "pnpm" || context.setup.project !== "monorepo") return
   const bundled = path.join(root, "node_modules/expo/bundledNativeModules.json")
   if (!existsSync(bundled)) return
+  const pins = getNativePeerPins(readJsonFile(bundled))
   const rootPackage = path.join(root, "package.json")
   writeJsonFile(
     rootPackage,
-    withPins(
-      readJsonFile(rootPackage),
-      packageManager,
-      getNativePeerPins(readJsonFile(bundled))
-    )
+    withPins(readJsonFile(rootPackage), packageManager, pins)
   )
+  return pins
 }
 
 async function setUpNativeApp(context: SetupContext, appDir: string) {
   writeNativeSetup(appDir, context.baseUrl)
-  pinNativePeers(context)
+  const peerPins = pinNativePeers(context)
   await shadcn(context, [
     "add",
     buildNativeSetupInitUrl(context.setup, context.baseUrl),
@@ -767,6 +777,21 @@ async function setUpNativeApp(context: SetupContext, appDir: string) {
     "--cwd",
     appDir,
   ])
+  if (context.packageManager === "npm" && peerPins) {
+    const dependencies = readPackageJson(appDir)?.dependencies ?? {}
+    const mismatches = Object.entries(peerPins).filter(
+      ([name, version]) => dependencies[name] && dependencies[name] !== version
+    )
+    if (mismatches.length > 0) {
+      // npm's workspace add writes ranges even when the root overrides them.
+      // Align the workspace manifest and resolve it from the root before Expo checks it.
+      updateJsonFile(path.join(appDir, "package.json"), (pkg) => ({
+        ...pkg,
+        dependencies: { ...dependencies, ...Object.fromEntries(mismatches) },
+      }))
+      await install(context)
+    }
+  }
   const { command, args } = buildDlxCommand(context.packageManager, [
     "expo",
     "install",

@@ -35,8 +35,8 @@ const customers: {
   { id: "umbrella", name: "Umbrella", status: "Trial", mrr: "$0" },
 ]
 
-// A Table reaches the card's edges by itself, with its first and last columns
-// on the card's inset, and its last row meets the bottom corner.
+// A Table insets its rows from the card by itself, with its first and last
+// columns on the card's inset and its rows on the card corner.
 export function CardTable() {
   return (
     <Card className="w-full max-w-lg">

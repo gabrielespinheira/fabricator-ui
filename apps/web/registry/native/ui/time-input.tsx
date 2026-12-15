@@ -2,7 +2,8 @@ import * as React from "react"
 import { ArrowRightIcon, ClockIcon } from "@fabricator-ui/icons-react-native"
 import { useControllableState } from "@rn-primitives/hooks"
 import { cn } from "cn"
-import { View, type TextInput } from "react-native"
+import { Pressable, View, type TextInput } from "react-native"
+import { useCSSVariable } from "uniwind"
 
 import {
   addMinutesToTime,
@@ -16,11 +17,12 @@ import {
   splitTime,
   type HourCycle,
 } from "@/registry/fabricator/shared/lib/time-input-model"
+import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import { useMarkIcon } from "@/registry/native/lib/icon-stroke"
+import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import {
   InputGroup,
   InputGroupAddon,
-  InputGroupButton,
   InputGroupInput,
 } from "@/registry/native/ui/input-group"
 import {
@@ -50,6 +52,7 @@ function TimeInput({
   disabled = false,
   className,
   onBlur,
+  onFocus,
   "aria-invalid": isInvalid,
   ...props
 }: Omit<React.ComponentProps<typeof TextInput>, "value" | "defaultValue"> & {
@@ -74,9 +77,28 @@ function TimeInput({
   })
   const [text, setText] = React.useState<string | null>(null)
   const [invalid, setInvalid] = React.useState(false)
-  const [open, setOpen] = React.useState(false)
+  const [open, setOpenState] = React.useState(false)
+  const inputRef = React.useRef<React.ComponentRef<typeof TextInput>>(null)
   const hourCycle = useHourCycle(cycle)
+  // The clock sits where the website's does, 10pt in with the text 6pt after
+  // it; its touch area reaches the frame's edges and stops at the text.
+  const [frameToken, clockToken, inputToken] = useCSSVariable([
+    "--density-36",
+    "--density-10",
+    "--density-6",
+  ])
+  const clockInset = parseNumber(clockToken, 10)
+  const inputInset = parseNumber(inputToken, 6)
+  const verticalSlop = getTouchSlop(parseNumber(frameToken, 36))
   const earliest = startTime ? addMinutesToTime(startTime, 1) : minTime
+  // The field opens the wheel, as the website's does on a click, and the
+  // software keyboard stays down: a time is picked, not typed, on a phone. A
+  // hardware keyboard still types into it. Closing the wheel lets go of the
+  // field, so the next press opens it again.
+  function setOpen(next: boolean) {
+    setOpenState(next)
+    if (!next) inputRef.current?.blur()
+  }
   function commit() {
     if (text === null) return
     const next = commitTimeText(text, { hourCycle, minTime: earliest, maxTime })
@@ -95,36 +117,53 @@ function TimeInput({
         data-invalid={isInvalid || invalid}
         className={cn("cn-time-input", className)}
       >
+        <InputGroupAddon align="inline-start">
+          <PopoverTrigger
+            render={
+              <Pressable
+                role="button"
+                accessibilityLabel={wheelLabel}
+                disabled={disabled}
+                hitSlop={{
+                  top: verticalSlop,
+                  bottom: verticalSlop,
+                  left: clockInset,
+                  right: inputInset,
+                }}
+              />
+            }
+          >
+            <ClockIcon aria-hidden />
+          </PopoverTrigger>
+        </InputGroupAddon>
         <InputGroupInput
+          ref={inputRef}
           value={text ?? formatTimeValue(value, { hourCycle })}
           editable={!disabled}
           aria-invalid={isInvalid || invalid}
           autoCorrect={false}
+          inputMode="none"
+          caretHidden
+          accessibilityHint={wheelLabel}
           onChangeText={setText}
           onSubmitEditing={commit}
+          onFocus={(event) => {
+            if (!disabled) setOpenState(true)
+            onFocus?.(event)
+          }}
           onBlur={(event) => {
             commit()
             onBlur?.(event)
           }}
+          className="tabular-nums"
           {...props}
         />
-        <InputGroupAddon align="inline-end">
-          <PopoverTrigger
-            render={
-              <InputGroupButton
-                variant="ghost"
-                size="icon-xs"
-                accessibilityLabel={wheelLabel}
-                disabled={disabled}
-              />
-            }
-          >
-            <ClockIcon />
-          </PopoverTrigger>
-        </InputGroupAddon>
       </InputGroup>
       <PopoverContent
         data-slot="time-input-content"
+        align="start"
+        // The wheel lines up with the field's edge, not the clock inside it.
+        alignOffset={-clockInset}
         className="cn-time-input-content"
       >
         <TimeWheel
@@ -218,6 +257,7 @@ function TimeRangeInput({
           maxTime={maxTime}
           disabled={disabled}
           name={name && `${name}-start`}
+          placeholder="Start"
         />
       </View>
       <View
@@ -239,6 +279,7 @@ function TimeRangeInput({
           maxTime={maxTime}
           disabled={disabled}
           name={name && `${name}-end`}
+          placeholder="End"
         />
       </View>
       {duration !== undefined && (

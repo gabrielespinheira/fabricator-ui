@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import { setFeedbackPlayer } from "@/registry/native/lib/feedback"
+import { installFeedbackPlayer } from "@/registry/native/lib/feedback"
 import {
   playSound,
   preloadSounds,
@@ -11,7 +11,7 @@ import {
 
 /**
  * Turns on feedback for every control while it's mounted: the website's sounds,
- * plus a haptic for each. Render it once, near the root. The ring switch silences
+ * plus optional haptics. Render it once, near the root. The ring switch silences
  * the sounds, and other apps' audio keeps playing under them.
  */
 function SoundEffects({
@@ -41,10 +41,13 @@ function SoundEffects({
   }, [volume])
 
   React.useEffect(() => {
-    setFeedbackPlayer(playSound)
-    preloadSounds()
-    return () => setFeedbackPlayer(null)
+    return installFeedbackPlayer(playSound)
   }, [])
+
+  React.useEffect(() => {
+    if (enabled === false || volume === 0) return
+    return preloadSounds()
+  }, [enabled, volume])
 
   return children
 }

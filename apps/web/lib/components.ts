@@ -8,7 +8,6 @@ export const UI_COMPONENTS = [
   "avatar",
   "badge",
   "breadcrumb",
-  "bubble",
   "button",
   "button-group",
   "calendar",

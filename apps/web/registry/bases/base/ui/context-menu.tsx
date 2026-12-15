@@ -4,6 +4,7 @@ import * as React from "react"
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu"
 import { cn } from "cn"
 
+import { useMenuStagger } from "@/registry/bases/base/hooks/use-menu-stagger"
 import { useSubmenuAim } from "@/registry/bases/base/hooks/use-submenu-aim"
 import {
   FluidHoverHighlight,
@@ -67,7 +68,9 @@ function ContextMenuContent({
     highlighted: "[data-highlighted]",
   })
   const submenuAim = useSubmenuAim()
-  const mergedRef = useMergedRef(fluid.attach, submenuAim, ref)
+  const menuStagger = useMenuStagger<HTMLDivElement>()
+  const staggerRef = useMergedRef(menuStagger, ref)
+  const mergedRef = useMergedRef(fluid.attach, submenuAim, staggerRef)
   const density = useDensity()
 
   return (

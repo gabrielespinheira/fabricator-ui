@@ -21,7 +21,8 @@ The Fabricator design language rests on these systems, shipped in the `foundatio
 - [Fluid Hover](https://fabricator.sharphaw.com/docs/foundations/fluid-hover.md): One highlight that glides to the item nearest the pointer, so a list never blinks between rows.
 - [Density](https://fabricator.sharphaw.com/docs/foundations/density.md): Choose Compact, Default or Spacious in theme settings. Override the density for a region when needed.
 - [Radius](https://fabricator.sharphaw.com/docs/foundations/radius.md): Rounded, Squircle or Pill. Every corner comes from its role and the control height, and layers stay concentric.
-- [Loader](https://fabricator.sharphaw.com/docs/foundations/loader.md): How placeholders look while content loads: Skeleton pulses quietly; Blueprint traces the placeholders of base components with a pen.
+- [Scroll](https://fabricator.sharphaw.com/docs/foundations/scroll.md): Scroll regions and pages, fading edges, smooth wheel input and scrollbars.
+- [Loader](https://fabricator.sharphaw.com/docs/foundations/loader.md): How placeholders look while content loads: Skeleton pulses quietly; Blueprint traces the placeholders of base components with a pen. Also the Blueprint component, which sketches a component into place and holds the sketch while it loads, and how to keep the layout still when the data lands.
 - [Sounds](https://fabricator.sharphaw.com/docs/foundations/sounds.md): Short, quiet interface sounds synthesized in the browser, on by default.
 
 ## Icons
@@ -75,7 +76,6 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Kbd](https://fabricator.sharphaw.com/docs/components/kbd.md): Used to display textual user input from keyboard.
 - [Progress](https://fabricator.sharphaw.com/docs/components/progress.md): Displays an indicator showing the completion progress of a task, typically displayed as a progress bar.
 - [Resizable](https://fabricator.sharphaw.com/docs/components/resizable.md): Accessible resizable panel groups and layouts with keyboard support.
-- [Scroll Area](https://fabricator.sharphaw.com/docs/components/scroll-area.md): Augments native scroll functionality for custom, cross-browser styling.
 - [Separator](https://fabricator.sharphaw.com/docs/components/separator.md): Visually or semantically separates content.
 - [Spinner](https://fabricator.sharphaw.com/docs/components/spinner.md): Twenty-two loading animations, from dot matrices to bouncing dots and turning tiles.
 - [Table](https://fabricator.sharphaw.com/docs/components/table.md): A responsive table component.
@@ -89,6 +89,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [App Nav](https://fabricator.sharphaw.com/docs/components/app-nav.md): Renders a navigation model into the Sidebar, with row actions, reordering, pinning and hiding.
 - [Sidebar](https://fabricator.sharphaw.com/docs/components/sidebar.md): A composable, themeable and customizable sidebar component.
 - [Tab Strip](https://fabricator.sharphaw.com/docs/components/tab-strip.md): Document tabs, as in a browser or an editor: pin, preview, reorder, close, reopen and rename.
+- [Theme Toggle](https://fabricator.sharphaw.com/docs/components/theme-toggle.md): A light and dark button whose sun and moon turn into each other while the new theme sweeps the page from the pressed button.
 - [User Menu](https://fabricator.sharphaw.com/docs/components/user-menu.md): The signed-in person's menu, as a sidebar row or an avatar.
 - [Workspace Switcher](https://fabricator.sharphaw.com/docs/components/workspace-switcher.md): Switches the organization or workspace: a menu for a few, a searchable dialog for many.
 
@@ -98,7 +99,6 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Alert](https://fabricator.sharphaw.com/docs/components/alert.md): Displays a callout for user attention.
 - [Alert Dialog](https://fabricator.sharphaw.com/docs/components/alert-dialog.md): A modal dialog that interrupts the user with important content and expects a response.
 - [Aspect Ratio](https://fabricator.sharphaw.com/docs/components/aspect-ratio.md): Displays content within a desired ratio, and glides to a new one when it changes.
-- [Bottom Nav](https://fabricator.sharphaw.com/docs/components/bottom-nav.md): A phone app's tab bar: the current tab opens into a pill with its name.
 - [Breadcrumb](https://fabricator.sharphaw.com/docs/components/breadcrumb.md): Displays the path to the current resource using a hierarchy of links.
 - [Card](https://fabricator.sharphaw.com/docs/components/card.md): One discrete thing on a surface, such as a metric, a chart, a record or a plan, with a header, its value and a footer.
 - [Carousel](https://fabricator.sharphaw.com/docs/components/carousel.md): A carousel with motion and swipe built using Embla.
@@ -118,6 +118,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Skeleton](https://fabricator.sharphaw.com/docs/components/skeleton.md): Use to show a placeholder while content is loading.
 - [Stepper](https://fabricator.sharphaw.com/docs/components/stepper.md): The steps of a flow and where the person is in it.
 - [Toast](https://fabricator.sharphaw.com/docs/components/toast.md): A succinct message that is displayed temporarily.
+- [Toolbar](https://fabricator.sharphaw.com/docs/components/toolbar.md): A row or column of commands, icon-only or with labels, in groups split by hairlines.
 - [Tooltip](https://fabricator.sharphaw.com/docs/components/tooltip.md): A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.
 
 ### Forms
@@ -135,7 +136,6 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Input OTP](https://fabricator.sharphaw.com/docs/components/input-otp.md): Accessible one-time password component with copy-paste functionality.
 - [Label](https://fabricator.sharphaw.com/docs/components/label.md): Renders an accessible label associated with controls.
 - [Multi Select](https://fabricator.sharphaw.com/docs/components/multi-select.md): Pick several options from a searchable list, shown as chips in the field.
-- [Number Field](https://fabricator.sharphaw.com/docs/components/number-field.md): A number input with steppers, limits, keyboard stepping and locale formatting.
 - [Password Strength](https://fabricator.sharphaw.com/docs/components/password-strength.md): Four bars under a password field that fill as the password gets stronger.
 - [Properties](https://fabricator.sharphaw.com/docs/components/properties.md): Typed values read and edited as rows, with files, settings behind each label, validation, and types of your own.
 - [Radio Group](https://fabricator.sharphaw.com/docs/components/radio-group.md): A set of checkable buttons—known as radio buttons—where no more than one of the buttons can be checked at a time.
@@ -145,10 +145,8 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Slider](https://fabricator.sharphaw.com/docs/components/slider.md): An input where the user selects a value from within a given range.
 - [Switch](https://fabricator.sharphaw.com/docs/components/switch.md): A control that allows the user to toggle between checked and not checked.
 - [Textarea](https://fabricator.sharphaw.com/docs/components/textarea.md): Displays a form textarea or a component that looks like a textarea.
-- [Theme Toggle](https://fabricator.sharphaw.com/docs/components/theme-toggle.md): A theme button with a morphing sun and moon, eight page reveals that start at the pressed button.
 - [Time Input](https://fabricator.sharphaw.com/docs/components/time-input.md): A text field that takes a typed time or one picked on a scroll wheel of hours, minutes and seconds, alone or as a start and an end.
 - [Toggle Group](https://fabricator.sharphaw.com/docs/components/toggle-group.md): A set of two-state buttons that can be toggled on or off.
-- [Toolbar](https://fabricator.sharphaw.com/docs/components/toolbar.md): A row or column of commands, icon-only or with labels, in groups split by hairlines.
 
 ### Charts
 
@@ -177,14 +175,13 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 
 - [Attachment](https://fabricator.sharphaw.com/docs/components/attachment.md): Displays a file or image attachment with media, metadata, upload state, and actions.
 - [BotFace](https://fabricator.sharphaw.com/docs/components/bot-face.md): A calm assistant face with ten fluid expressions and agent session states.
-- [Bubble](https://fabricator.sharphaw.com/docs/components/bubble.md): Displays conversational content in a message bubble. Supports variants, alignment, grouping, reactions, and collapsible content.
 - [Chat Input](https://fabricator.sharphaw.com/docs/components/chat-input.md): The message box of a chat. A pill that stacks once the draft wraps, or a large card, with attachments, voice chat, a context meter, a model switcher and one send slot that starts voice, sends, queues and stops.
 - [Citation](https://fabricator.sharphaw.com/docs/components/citation.md): Numbered marks that preview a reply's sources and open the list.
 - [Context Window](https://fabricator.sharphaw.com/docs/components/context-window.md): What fills the model's context window, how much is left, and Compact.
 - [File Diff](https://fabricator.sharphaw.com/docs/components/file-diff.md): An edit an agent made to one file, streaming in as unified rows.
 - [Image Generation](https://fabricator.sharphaw.com/docs/components/image-generation.md): An image a model is making, from queue to result, alone or as a grid of options.
 - [Marker](https://fabricator.sharphaw.com/docs/components/marker.md): Displays an inline status, system note, bordered row, or labeled separator in a conversation.
-- [Message](https://fabricator.sharphaw.com/docs/components/message.md): Displays a message in a conversation, with optional avatar, header, footer, and alignment.
+- [Message](https://fabricator.sharphaw.com/docs/components/message.md): Displays a message in a conversation, with a bubble, reactions, optional avatar, header, footer, and alignment.
 - [Message Actions](https://fabricator.sharphaw.com/docs/components/message-actions.md): Copy, retry, rate and page through a finished reply.
 - [Message Scroller](https://fabricator.sharphaw.com/docs/components/message-scroller.md): A chat scroll container that anchors turns, opens saved transcripts, follows streamed responses, loads history without jumping, and jumps to any message.
 - [Model Picker](https://fabricator.sharphaw.com/docs/components/model-picker.md): The model switcher's panel. A reasoning effort slider that warms from blue to violet, routing tiles such as Auto, and the models grouped by provider.
@@ -197,7 +194,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 ### Advanced
 
 - [Audio Player](https://fabricator.sharphaw.com/docs/components/audio-player.md): An audio file on a card with its waveform, skip, speed and volume, a cover variant for music and a compact one for voice messages.
-- [Blueprint](https://fabricator.sharphaw.com/docs/components/blueprint.md): Sketches a component into place. A dot field, guides and a dotted outline draw it, each part is traced, then the real content fades in over the drawing.
+- [Bottom Nav](https://fabricator.sharphaw.com/docs/components/bottom-nav.md): A phone app's bottom bar that adapts to the page: tabs, a search that splits off, capsules of actions and an accessory.
 - [Canvas](https://fabricator.sharphaw.com/docs/components/canvas.md): An infinite, zoomable surface of nodes and connections for workflow editors, diagrams and node-based tools, on React Flow.
 - [Data Table](https://fabricator.sharphaw.com/docs/components/data-table.md): Typed columns, sorting, Notion-style filters, cells that edit in place, and ten thousand rows that load as you scroll, on TanStack Table.
 - [Device](https://fabricator.sharphaw.com/docs/components/device.md): A device around anything you want to show. Safari, Chrome and Windows windows, and an iPhone, iPad and Android phone drawn in their real proportions.
@@ -216,8 +213,10 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 
 ## App Shell references
 
-- [AppShellBottomNavItem](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav-item.md): A labelled phone navigation destination with an optional icon and selected state.
-- [AppShellBottomNav](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav.md): A phone-only navigation bar with slots for app destinations.
+- [AppShellBottomBar](https://fabricator.sharphaw.com/docs/app-shell/bottom-bar.md): A page's own bottom bar on phones, which takes the tabs' place while the page is open.
+- [AppShellBottomNavItem](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav-item.md): A tab of the phone's bottom bar, a place in the app, with an optional badge.
+- [AppShellBottomNavMore](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav-more.md): The bottom bar's More tab, which opens the sidebar as a drawer for everything the tabs leave out.
+- [AppShellBottomNav](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav.md): The phone's bottom bar of app destinations, drawn once by the shell for the whole app.
 - [AppShellBreadcrumb](https://fabricator.sharphaw.com/docs/app-shell/breadcrumb.md): A responsive navigation trail that can take over the page title as the content scrolls.
 - [AppShellContent](https://fabricator.sharphaw.com/docs/app-shell/content.md): The main page scroller, with optional reading widths and scroll state shared with the header.
 - [AppShellHeaderActions](https://fabricator.sharphaw.com/docs/app-shell/header-actions.md): Responsive page actions, an optional primary action, and a menu for page options.
@@ -261,8 +260,6 @@ Whole screens built from the components, installed as a page with its parts: `np
 
 ## Utilities
 
-- [scroll-fade](https://fabricator.sharphaw.com/docs/utils/scroll-fade.md): Utilities for adding a fade effect to the edges of a scroll container.
-- [Scrollbars](https://fabricator.sharphaw.com/docs/utils/scrollbars.md): A thin scrollbar that stays out of the way but is there when you need it.
 - [shimmer](https://fabricator.sharphaw.com/docs/utils/shimmer.md): Utilities for adding a shimmer effect to text elements.
 
 ## Schemas
@@ -275,6 +272,13 @@ Whole screens built from the components, installed as a page with its parts: `np
 
 - [Audio Player controls](https://fabricator.sharphaw.com/docs/advanced/audio-player/controls.md): Configure playback, speed, artwork, and a layout that fits the recording.
 - [Audio Player waveform](https://fabricator.sharphaw.com/docs/advanced/audio-player/waveform.md): Supply precomputed audio peaks and choose when the seek bar shows them.
+- [Bottom Nav accessory](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/accessory.md): Keep something true across pages above the bar, such as a mini player, an upload or a call.
+- [Bottom Nav actions](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/actions.md): Put a page's own commands under the thumb: icon actions, text buttons, a primary action and capsules of actions.
+- [useBottomNav](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/custom-parts.md): Build parts of your own that the bar sorts into clusters and that follow its mode.
+- [Bottom Nav minimize](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/minimize.md): Fold the tabs into the current one while a page scrolls down, and bring them back on the way up.
+- [Bottom Nav scenes](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/scenes.md): Swap what the bar holds for a selection, a basket or a detail page, and let it reshape instead of being replaced.
+- [Bottom Nav search](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/search.md): Split search off from the tabs as a circle that opens into a field, with the results left to the page.
+- [Bottom Nav tabs](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/tabs.md): Put an app's places in the bar: tabs that switch a view or go to a page, with names, badges and a second press.
 - [Canvas connections](https://fabricator.sharphaw.com/docs/advanced/canvas/connections.md): Typed handles, connection rules with reasons, keyboard and menu connect, and connections that wait on a server.
 - [Canvas controller](https://fabricator.sharphaw.com/docs/advanced/canvas/controller.md): Drive the canvas from code: the graph, selection, viewport, undo, the clipboard and layout.
 - [Canvas feedback](https://fabricator.sharphaw.com/docs/advanced/canvas/feedback.md): Empty, loading and failed canvases, changes waiting on a server, run status and problems.

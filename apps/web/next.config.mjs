@@ -46,6 +46,9 @@ if (process.env.NODE_ENV === "development") {
 const nextConfig = {
   transpilePackages: ["@fabricator-ui/setup"],
   devIndicators: false,
+  // The same dev server opened at 127.0.0.1 (as some tools do) keeps Fast
+  // Refresh instead of a blocked /_next/hmr warning.
+  allowedDevOrigins: ["127.0.0.1"],
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -144,9 +147,8 @@ const nextConfig = {
         destination: "/docs.md",
         permanent: true,
       },
-      // Component pages: one per component at /docs/components/<name>, with
-      // the platform as ?platform=react-native. Every older URL reaches its
-      // page in one hop.
+      // Component pages: one per component at /docs/components/<name>. Every
+      // older URL reaches its page in one hop.
       ...getComponentDocsRedirects(),
       // The Colors page isn't part of the site for now.
       {
@@ -203,17 +205,17 @@ const nextConfig = {
         destination: "/docs/foundations/density.md",
         permanent: true,
       },
-      // Scrollbars moved from Foundations to Utilities.
-      {
-        source: "/docs/foundations/scrollbars",
-        destination: "/docs/utils/scrollbars",
-        permanent: true,
-      },
-      {
-        source: "/docs/foundations/scrollbars.md",
-        destination: "/docs/utils/scrollbars.md",
-        permanent: true,
-      },
+      ...[
+        "utils/scroll-fade",
+        "utils/scrollbars",
+        "foundations/scrollbars",
+      ].flatMap((slug) =>
+        ["", ".md"].map((suffix) => ({
+          source: `/docs/${slug}${suffix}`,
+          destination: `/docs/foundations/scroll${suffix}`,
+          permanent: true,
+        }))
+      ),
       // RTL isn't part of Fabricator UI.
       {
         source: "/docs/rtl",

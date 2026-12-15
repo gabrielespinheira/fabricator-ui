@@ -18,8 +18,7 @@ Verified at 390 and 1440px in both themes, with the panel open and closed.
     <AppShellPanelTrigger panel="customer" />
   </AppShellHeader>
   <AppShellContent size="lg">
-    {/* The padding keeps the phone's floating primary off the last row. */}
-    <div className="@container flex flex-col gap-(--density-24) in-data-[size=phone]:pb-20">
+    <div className="@container flex flex-col gap-(--density-24)">
       <div className="flex flex-col gap-(--density-4)">
         <AppShellPageTitle>Customers</AppShellPageTitle>
         <p className="text-[15px] text-pretty text-muted-foreground">

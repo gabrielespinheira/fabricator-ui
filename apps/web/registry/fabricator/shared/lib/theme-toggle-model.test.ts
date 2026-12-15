@@ -6,12 +6,17 @@ import {
   getThemePreferenceStep,
   getThemeToggleDuration,
   getThemeToggleFrames,
+  getThemeToggleGeometry,
+  getThemeTogglePageAnimation,
+  getThemeTogglePath,
+  getThemeToggleTransition,
   getThemeToggleMask,
   getThemeToggleOrigin,
   getThemeToggleReveal,
   getThemeToggleShape,
   THEME_PREFERENCES,
   THEME_TOGGLE_STARTS,
+  THEME_TOGGLE_TRANSITIONS,
   THEME_TOGGLE_VARIANTS,
 } from "./theme-toggle-model"
 
@@ -26,6 +31,9 @@ describe("theme reveals", () => {
       "diamond",
       "hexagon",
       "triangle",
+      "wipe",
+      "fade",
+      "none",
     ])
     expect(THEME_TOGGLE_STARTS).toEqual([
       "top-left",
@@ -78,7 +86,7 @@ describe("theme reveals", () => {
       "inset(50% 50% 50% 50%)"
     )
     const blinds = getThemeToggleReveal("blinds", "top-left", 400, 800)
-    expect(blinds.from.match(/M/g)).toHaveLength(12)
+    expect(blinds.from.match(/M/g)).toHaveLength(6)
     expect(blinds.to).toContain("L400 800")
     expect(blinds.to).not.toMatch(/NaN|Infinity/)
   })
@@ -88,7 +96,19 @@ describe("theme reveals", () => {
       THEME_TOGGLE_VARIANTS.map(
         (variant) => getThemeToggleReveal(variant, "center", 400, 800).hasBlur
       )
-    ).toEqual([false, false, true, false, false, false, false, false])
+    ).toEqual([
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ])
   })
 })
 
@@ -252,6 +272,207 @@ it("matches beUI's full-reveal blur without an opacity fade or feather mask", ()
     { clipPath: "circle(150% at 50% 100%)", filter: "blur(0px)" },
   ])
   expect(getThemeToggleMask("circle-blur", "center", 1280, 900)).toBeNull()
+})
+
+describe("transition and blur", () => {
+  it("lists the transitions in the order the docs offer them", () => {
+    expect(THEME_TOGGLE_TRANSITIONS).toEqual([
+      "circle",
+      "rectangle",
+      "wipe",
+      "square",
+      "diamond",
+      "hexagon",
+      "triangle",
+      "blinds",
+      "fade",
+      "none",
+    ])
+  })
+
+  it.each([
+    [{}, { transition: "circle", blur: false }],
+    [{ transition: "wipe" }, { transition: "wipe", blur: false }],
+    [
+      { transition: "wipe", blur: true },
+      { transition: "wipe", blur: true },
+    ],
+    [{ variant: "diamond" }, { transition: "diamond", blur: false }],
+    [{ variant: "circle-blur" }, { transition: "circle", blur: true }],
+    [
+      { variant: "circle-blur", blur: false },
+      { transition: "circle", blur: false },
+    ],
+    [
+      { variant: "blinds", transition: "fade" },
+      { transition: "fade", blur: false },
+    ],
+  ] as const)("resolves %j to %j", (options, expected) => {
+    expect(getThemeToggleTransition(options)).toEqual(expected)
+  })
+
+  const size = [1280, 800] as const
+  const trigger = { left: 1200, top: 20, width: 36, height: 36 }
+
+  it("plays no page animation for none", () => {
+    expect(
+      getThemeTogglePageAnimation("none", false, "trigger", ...size, trigger, {
+        masks: true,
+      })
+    ).toBeNull()
+  })
+
+  it("reveals a crisp shape with a cheap clip-path and no opacity fade", () => {
+    const animation = getThemeTogglePageAnimation(
+      "circle",
+      false,
+      "trigger",
+      ...size,
+      trigger,
+      { masks: true }
+    )
+    expect(animation?.next.frames).toEqual([
+      { clipPath: "circle(0px at 1218px 38px)" },
+      {
+        clipPath: `circle(${Math.ceil(Math.hypot(1218, 762))}px at 1218px 38px)`,
+      },
+    ])
+    expect(animation?.next.style).toBe("clip-path: circle(0px at 1218px 38px);")
+    expect(animation?.previous).toBeUndefined()
+  })
+
+  it.each(["circle", "rectangle", "wipe", "square", "hexagon"] as const)(
+    "feathers the %s edge with an alpha mask when blurred",
+    (transition) => {
+      const animation = getThemeTogglePageAnimation(
+        transition,
+        true,
+        "trigger",
+        ...size,
+        trigger,
+        { masks: true }
+      )
+      expect(animation?.next.style).toContain("mask-image:")
+      expect(animation?.next.style).toContain("--fabricator-theme-progress")
+      expect(animation?.next.frames).toEqual([
+        { "--fabricator-theme-progress": "0" },
+        { "--fabricator-theme-progress": "1" },
+      ])
+      expect(JSON.stringify(animation)).not.toContain("filter")
+    }
+  )
+
+  it("blurs the outgoing theme where an edge can't feather", () => {
+    for (const [transition, masks] of [
+      ["blinds", true],
+      ["fade", true],
+      ["circle", false],
+    ] as const) {
+      const animation = getThemeTogglePageAnimation(
+        transition,
+        true,
+        "trigger",
+        ...size,
+        trigger,
+        { masks }
+      )
+      expect(animation?.previous?.frames).toEqual([
+        { filter: "blur(0px)" },
+        { filter: "blur(8px)" },
+      ])
+      expect(animation?.next.style).not.toContain("mask-image")
+    }
+  })
+
+  it("crossfades for fade", () => {
+    expect(
+      getThemeTogglePageAnimation("fade", false, "center", ...size, undefined, {
+        masks: true,
+      })
+    ).toEqual({
+      next: {
+        style: "opacity: 0;",
+        frames: [{ opacity: 0 }, { opacity: 1 }],
+      },
+    })
+  })
+
+  it.each([
+    ["trigger", "inset(0px 0px 0px 1280px)"],
+    ["top-left", "inset(0px 1280px 0px 0px)"],
+    ["bottom-up", "inset(800px 0px 0px 0px)"],
+    ["center", "inset(0px 640px 0px 640px)"],
+  ] as const)("wipes a straight edge in from %s", (start, from) => {
+    const animation = getThemeTogglePageAnimation(
+      "wipe",
+      false,
+      start,
+      ...size,
+      trigger,
+      { masks: true }
+    )
+    expect(animation?.next.frames).toEqual([
+      { clipPath: from },
+      { clipPath: "inset(0px 0px 0px 0px)" },
+    ])
+  })
+
+  it("opens full-height blinds from the slat nearest the origin first", () => {
+    const geometry = getThemeToggleGeometry(
+      "blinds",
+      "trigger",
+      ...size,
+      trigger
+    )
+    if (geometry.kind !== "blinds") throw new Error("Expected blinds")
+    expect(geometry.slats.length).toBeGreaterThanOrEqual(6)
+    const nearest = geometry.slats.at(-1)
+    const farthest = geometry.slats[0]
+    expect(nearest?.delay).toBe(0)
+    expect(farthest?.delay).toBeGreaterThan(0.3)
+    const half = getThemeTogglePath(geometry, 0.5)
+    expect(half).not.toMatch(/NaN|Infinity/)
+    // Every opened slat spans the full height.
+    expect(half).toContain(" 0L")
+    expect(half).toContain(" 800L")
+    const done = getThemeTogglePath(geometry, 1)
+    expect(done).toContain("L1280 800")
+  })
+
+  it.each([
+    "circle",
+    "square",
+    "diamond",
+    "triangle",
+    "wipe",
+    "rectangle",
+  ] as const)(
+    "draws %s as a path that is empty at the start and covers the viewport at the end",
+    (transition) => {
+      const geometry = getThemeToggleGeometry(transition, "trigger", 400, 800, {
+        left: 12,
+        top: 12,
+        width: 36,
+        height: 36,
+      })
+      const start = getThemeTogglePath(geometry, 0)
+      const end = getThemeTogglePath(geometry, 1)
+      expect(start).not.toMatch(/NaN|Infinity/)
+      expect(end).not.toMatch(/NaN|Infinity/)
+      const numbers = (path: string) =>
+        (path.match(/-?\d+(\.\d+)?/g) ?? []).map(Number)
+      if (geometry.kind === "circle") {
+        expect(geometry.radius).toBeGreaterThanOrEqual(Math.hypot(370, 770))
+      } else {
+        const xs = numbers(end).filter((_, index) => index % 2 === 0)
+        const ys = numbers(end).filter((_, index) => index % 2 === 1)
+        expect(Math.min(...xs)).toBeLessThanOrEqual(0)
+        expect(Math.max(...xs)).toBeGreaterThanOrEqual(400)
+        expect(Math.min(...ys)).toBeLessThanOrEqual(0)
+        expect(Math.max(...ys)).toBeGreaterThanOrEqual(800)
+      }
+    }
+  )
 })
 
 describe("theme preferences", () => {

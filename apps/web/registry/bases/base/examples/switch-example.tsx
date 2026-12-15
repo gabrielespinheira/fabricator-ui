@@ -96,6 +96,10 @@ function SwitchSizes() {
           <Switch id="switch-size-default" size="default" />
           <Label htmlFor="switch-size-default">Default</Label>
         </div>
+        <div className="flex items-center gap-2">
+          <Switch id="switch-size-lg" size="lg" />
+          <Label htmlFor="switch-size-lg">Large</Label>
+        </div>
       </div>
     </Example>
   )

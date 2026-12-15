@@ -1,8 +1,8 @@
 "use client"
 
-// Color Picker: a saturation and brightness area, hue and alpha sliders, a
-// format menu (HEX, RGB, HSL, OKLCH) with its channel fields, optional
-// swatches and the browser's eyedropper. ColorPickerPopover puts the same
+// Color Picker: a saturation and brightness area, the browser's eyedropper
+// beside hue and alpha sliders, a format menu (HEX, RGB, HSL, OKLCH) with its
+// channel fields and an alpha field, and an optional row of swatches. ColorPickerPopover puts the same
 // panel behind a tile and hex trigger. Adapted from Fluid Functionalism's
 // Color Picker (MIT, Micka Touillaud), drawn with Fabricator's own Slider,
 // Select, Input Group, Popover and Tooltip. The color rules are pure functions
@@ -16,21 +16,26 @@ import {
   COLOR_FORMATS,
   formatColor,
   formatHex,
+  getAlphaField,
   getAreaValueFromPoint,
   getChannelFields,
+  getHexLabel,
   getHexText,
   getInitialColorState,
   getOpaqueColor,
+  getRevealScroll,
   getScrubbedValue,
   getSwatchKey,
   isColorFormat,
   nudgeArea,
   parseChannelText,
   parseColor,
+  readHexFieldText,
   setColorChannel,
   setColorFromRgba,
   setColorHsva,
   stepChannelValue,
+  stripHexPrefix,
   type ChannelField,
   type ColorFormat,
   type ColorState,
@@ -318,7 +323,7 @@ function ColorPickerSliders({
   return (
     <div
       data-slot="color-picker-sliders"
-      className="cn-color-picker-sliders flex flex-col"
+      className="cn-color-picker-sliders flex min-w-0 flex-1 flex-col"
     >
       {/* Each slider shows its value beside it; the slider announces it. */}
       <div
@@ -420,8 +425,8 @@ function ColorPickerEyedropper({ onPick }: { onPick: (rgba: Rgba) => void }) {
     <Button
       data-slot="color-picker-eyedropper"
       type="button"
-      variant="outline"
-      size="icon"
+      variant="ghost"
+      size="icon-sm"
       aria-label="Pick a color from the screen"
       className="cn-color-picker-eyedropper"
       onClick={() => {
@@ -454,8 +459,14 @@ function ColorPickerEyedropper({ onPick }: { onPick: (rgba: Rgba) => void }) {
 type ColorPickerFieldProps = {
   label: string
   shortLabel: string
+  /** The channel it edits ("red", "alpha"), or "hex". */
+  channel: string
+  /** Characters in the widest value, so each field is as wide as it needs. */
+  chars: number
   text: string
   onCommitText: (text: string) => void
+  /** Cleans typed text before it shows (the hex field drops a pasted "#"). */
+  normalizeDraft?: (text: string) => string
   /** Arrow keys step the value; Shift steps ten times further. */
   onStep?: (direction: 1 | -1, isShift: boolean) => void
   /** Dragging the letter sideways scrubs the value. */
@@ -468,8 +479,11 @@ type ColorPickerFieldProps = {
 function ColorPickerField({
   label,
   shortLabel,
+  channel,
+  chars,
   text,
   onCommitText,
+  normalizeDraft,
   onStep,
   scrub,
   inputMode = "numeric",
@@ -484,12 +498,17 @@ function ColorPickerField({
     if (draft !== null && draft !== text) onCommitText(draft)
     setDraft(null)
   }
+  const fieldStyle: CssVariables = {
+    "--color-picker-field-chars": String(chars),
+  }
 
   return (
     <InputGroup
       data-slot="color-picker-field"
+      data-channel={channel}
       data-scrubbing={isScrubbing ? "" : undefined}
       className="cn-color-picker-field"
+      style={fieldStyle}
     >
       <InputGroupAddon
         aria-hidden
@@ -548,7 +567,13 @@ function ColorPickerField({
           setDraft(text)
           event.currentTarget.select()
         }}
-        onChange={(event) => setDraft(event.target.value)}
+        onChange={(event) =>
+          setDraft(
+            normalizeDraft
+              ? normalizeDraft(event.target.value)
+              : event.target.value
+          )
+        }
         onBlur={commitDraft}
         onKeyDown={(event) => {
           if (isImeComposing(event.nativeEvent)) return
@@ -589,27 +614,39 @@ function ColorPickerFields({
   onStateChange: (state: ColorState) => void
   onColorText: (text: string) => void
 }) {
-  const fields = getChannelFields(state, format)
+  const fields = [...getChannelFields(state, format), getAlphaField(state)]
   const parsed = buildParsedColor(state.hsva)
   const setChannel = (field: ChannelField, value: number) =>
     onStateChange(setColorChannel(state, field.channel, value))
+  // The row's own width (every value, letter and inset), so it drops below
+  // the format menu instead of clipping a value when both don't fit.
+  const chars = fields.reduce(
+    (total, field) => total + field.chars,
+    format === "hex" ? 6 : 0
+  )
+  const count = fields.length + (format === "hex" ? 1 : 0)
+  const fieldsStyle: CssVariables = {
+    "--color-picker-fields-chars": String(chars),
+    "--color-picker-fields-count": String(count),
+  }
 
   return (
     <div
       data-slot="color-picker-fields"
       data-format={format}
-      className="cn-color-picker-fields grid auto-cols-fr grid-flow-col"
+      className="cn-color-picker-fields flex"
+      style={fieldsStyle}
     >
       {format === "hex" && (
         <ColorPickerField
           label="Hex"
           shortLabel="#"
+          channel="hex"
+          chars={6}
           text={getHexText(parsed)}
           inputMode="text"
-          onCommitText={(text) => {
-            const trimmed = text.trim()
-            onColorText(/^[0-9a-f]+$/i.test(trimmed) ? `#${trimmed}` : trimmed)
-          }}
+          normalizeDraft={stripHexPrefix}
+          onCommitText={(text) => onColorText(readHexFieldText(text))}
         />
       )}
       {fields.map((field) => (
@@ -617,6 +654,8 @@ function ColorPickerFields({
           key={field.channel}
           label={field.label}
           shortLabel={field.shortLabel}
+          channel={field.channel}
+          chars={field.chars}
           text={String(field.value)}
           inputMode={field.decimals > 0 ? "decimal" : "numeric"}
           onCommitText={(text) => {
@@ -656,7 +695,6 @@ function ColorPickerSwatches({
     axis: "xy",
     gapClick: false,
   })
-  const swatchesRef = useMergedRef(fluid.attach)
   // Named colors ("tomato") need the browser to match the current color, so
   // they resolve on the client only.
   const keys = React.useMemo(
@@ -670,12 +708,28 @@ function ColorPickerSwatches({
     [items, isClient]
   )
   const selectedIndex = keys.indexOf(getSwatchKey(current))
+  const rowRef = React.useRef<HTMLDivElement>(null)
+  const ref = useMergedRef(fluid.attach, rowRef)
+
+  // The row never wraps: it scrolls, and keeps the selected swatch in view.
+  React.useLayoutEffect(() => {
+    const row = rowRef.current
+    if (!row || selectedIndex < 0) return
+    const swatch = row.querySelectorAll<HTMLElement>(
+      "[data-slot=color-picker-swatch]"
+    )[selectedIndex]
+    if (!swatch) return
+    row.scrollLeft = getRevealScroll(
+      { start: swatch.offsetLeft, size: swatch.offsetWidth },
+      { scroll: row.scrollLeft, size: row.clientWidth }
+    )
+  }, [selectedIndex])
 
   return (
     <div
-      ref={swatchesRef}
+      ref={ref}
       data-slot="color-picker-swatches"
-      className="cn-color-picker-swatches relative isolate flex flex-wrap"
+      className="cn-color-picker-swatches relative isolate flex flex-nowrap overflow-x-auto overscroll-x-contain"
       {...fluid.props}
     >
       <FluidHoverHighlight hover={fluid.hover} />
@@ -690,7 +744,8 @@ function ColorPickerSwatches({
         )
         return label ? (
           <Tooltip key={`${color}-${index}`}>
-            <TooltipTrigger render={swatch} />
+            {/* The swatch keeps its own slot, which the hover reads. */}
+            <TooltipTrigger data-slot="color-picker-swatch" render={swatch} />
             <TooltipContent>{label}</TooltipContent>
           </Tooltip>
         ) : (
@@ -757,14 +812,25 @@ function ColorPicker({
         hsva={state.hsva}
         onChange={(next) => commit(setColorHsva(state, next))}
       />
-      <ColorPickerSliders
-        hsva={state.hsva}
-        onChange={(next) => commit(setColorHsva(state, next))}
-      />
-      {/* One row: the format, its fields and the eyedropper. */}
+      {/* The eyedropper picks a whole color, so it sits beside the sliders. */}
+      <div
+        data-slot="color-picker-tools"
+        className="cn-color-picker-tools flex items-center"
+      >
+        {!hideEyedropper && (
+          <ColorPickerEyedropper
+            onPick={(rgba) => commit(setColorFromRgba(state, rgba))}
+          />
+        )}
+        <ColorPickerSliders
+          hsva={state.hsva}
+          onChange={(next) => commit(setColorHsva(state, next))}
+        />
+      </div>
+      {/* One row: the format, its channel fields and alpha. */}
       <div
         data-slot="color-picker-controls"
-        className="cn-color-picker-controls flex"
+        className="cn-color-picker-controls flex items-center"
       >
         <ColorPickerFormatSelect
           format={format}
@@ -781,11 +847,6 @@ function ColorPicker({
           onStateChange={commit}
           onColorText={commitText}
         />
-        {!hideEyedropper && (
-          <ColorPickerEyedropper
-            onPick={(rgba) => commit(setColorFromRgba(state, rgba))}
-          />
-        )}
       </div>
       {swatches && swatches.length > 0 && (
         <ColorPickerSwatches
@@ -828,11 +889,7 @@ function ColorPickerPopover({
   const [internalFormat, setInternalFormat] = React.useState(defaultFormat)
   const rgba = parseColor(currentValue)
   const tileColor = rgba ? formatHex(rgba) : currentValue
-  const hexText = rgba
-    ? formatHex({ ...rgba, a: 1 })
-        .slice(1)
-        .toUpperCase()
-    : currentValue
+  const hexText = getHexLabel(currentValue) ?? currentValue
   const label = triggerLabel && (
     <span
       data-slot="color-picker-trigger-label"

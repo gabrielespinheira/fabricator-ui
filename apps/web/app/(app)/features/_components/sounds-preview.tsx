@@ -11,13 +11,13 @@ import { Tabs, TabsList, TabsTrigger } from "@/styles/base-fabricator/ui/tabs"
 
 import { PreviewStage } from "./preview-stage"
 
-const MATERIALS: { material: string; usedBy: string; sound: SoundName }[] = [
-  { material: "Wood", usedBy: "Buttons", sound: "press" },
-  { material: "Mechanism", usedBy: "Checkboxes", sound: "check" },
-  { material: "Liquid", usedBy: "Switches", sound: "toggle-on" },
-  { material: "Glass", usedBy: "Menu rows", sound: "tick" },
-  { material: "Bells", usedBy: "Tabs", sound: "note" },
-  { material: "Air", usedBy: "Sheets", sound: "slide-in" },
+const CUES: { label: string; usedBy: string; sound: SoundName }[] = [
+  { label: "Press", usedBy: "Buttons", sound: "press" },
+  { label: "Catch", usedBy: "Checkboxes", sound: "check" },
+  { label: "Switch on", usedBy: "Switches", sound: "toggle-on" },
+  { label: "Tick", usedBy: "Menu rows", sound: "tick" },
+  { label: "Select", usedBy: "Tabs", sound: "note" },
+  { label: "Slide", usedBy: "Sheets", sound: "slide-in" },
 ]
 
 const BARS = [0.45, 0.8, 1, 0.65, 0.9, 0.5, 0.3]
@@ -37,10 +37,11 @@ function pulseBars(tile: HTMLElement) {
   })
 }
 
-function MaterialTile({ material, usedBy, sound }: (typeof MATERIALS)[number]) {
+function SoundTile({ label, usedBy, sound }: (typeof CUES)[number]) {
   return (
     <button
       type="button"
+      aria-label={`Preview ${label} ${usedBy}`}
       onClick={(event) => {
         // Pressing a tile is an explicit request to hear it, even with sounds off.
         playSound(sound, { force: true })
@@ -62,9 +63,7 @@ function MaterialTile({ material, usedBy, sound }: (typeof MATERIALS)[number]) {
         ))}
       </span>
       <span className="flex flex-col">
-        <span className="text-[13px] font-medium text-foreground">
-          {material}
-        </span>
+        <span className="text-[13px] font-medium text-foreground">{label}</span>
         <span className="text-[12px] text-muted-foreground">{usedBy}</span>
       </span>
     </button>
@@ -77,11 +76,12 @@ export function SoundsPreview() {
   return (
     <PreviewStage
       className="flex-col items-stretch gap-8"
-      caption="Press a tile to hear its material. The components below play through the site's own sound setting."
+      caption="Preview a sound even with sounds off. The checkbox and tabs follow your setting."
       controls={
         <span className="flex items-center gap-2">
           <Switch
             id="feature-sounds"
+            size="sm"
             checked={isSoundOn}
             onCheckedChange={setIsSoundOn}
           />
@@ -93,8 +93,8 @@ export function SoundsPreview() {
         data-sound="none"
         className="mx-auto grid w-full max-w-md grid-cols-2 gap-3 sm:grid-cols-3"
       >
-        {MATERIALS.map((material) => (
-          <MaterialTile key={material.material} {...material} />
+        {CUES.map((cue) => (
+          <SoundTile key={cue.sound} {...cue} />
         ))}
       </div>
       <div className="mx-auto flex w-full max-w-md flex-wrap items-center justify-center gap-x-6 gap-y-4">

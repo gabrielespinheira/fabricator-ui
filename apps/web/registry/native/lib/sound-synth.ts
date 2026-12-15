@@ -3,6 +3,7 @@
 // React Native has no Web Audio; expo-audio plays the file this makes. No React
 // Native imports, so it stays testable anywhere.
 import {
+  createSoundNoise,
   SOUND_MASTER_LEVEL,
   type SoundPartial,
 } from "@/registry/fabricator/shared/lib/sound-recipes"
@@ -13,7 +14,6 @@ const DEFAULT_LOWPASS = 8000
 const DEFAULT_NOISE_Q = 1
 // A low-pass's Q in Web Audio's default, in decibels.
 const LOWPASS_RESONANCE_DB = 1
-const NOISE_SEED = 22222
 
 type RenderOptions = { sampleRate: number; pitch?: number }
 
@@ -66,34 +66,25 @@ function oscillate(wave: SoundPartial["wave"], phase: number) {
   }
 }
 
-/** Repeatable noise: a recipe always renders to the same file. */
-function createNoise(seed: number) {
-  let state = seed
-  return () => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0
-    return (state / 0xffffffff) * 2 - 1
-  }
-}
-
-/** The envelope: exponential up through the attack, exponential down to the end. */
+/** Match the linear attack and optional two-stage decay in the web player. */
 function getEnvelope(
   time: number,
   attack: number,
   length: number,
-  gain: number
+  gain: number,
+  decay: number
 ) {
-  if (time < attack) {
-    return SILENCE * Math.pow(gain / SILENCE, time / attack)
-  }
-  const decay = (time - attack) / Math.max(length - attack, 1e-6)
-  return gain * Math.pow(SILENCE / gain, decay)
+  if (time < attack) return gain * (time / attack)
+  const fade = attack + decay
+  if (time < fade) return gain * Math.pow(0.5, (time - attack) / decay)
+  const level = decay ? gain / 2 : gain
+  return level * Math.pow(SILENCE / level, (time - fade) / (length - fade))
 }
 
 function mixPartial(
   out: Float32Array,
   partial: SoundPartial,
-  { sampleRate, pitch = 1 }: RenderOptions,
-  noiseSeed: number
+  { sampleRate, pitch = 1 }: RenderOptions
 ) {
   const start = Math.floor(((partial.at ?? 0) / 1000) * sampleRate)
   const length = partial.length / 1000
@@ -103,16 +94,18 @@ function mixPartial(
     length * 0.5
   )
   const from = partial.freq * pitch
+  const decay = (partial.decay ?? 0) / 1000
   const to = (partial.to ?? partial.freq) * pitch
   const isNoise = partial.wave === "noise"
-  const nextNoise = createNoise(noiseSeed)
+  const nextNoise = createSoundNoise()
   // A glide moves a noise band's centre, so its filter is worked out per sample.
   const glides = isNoise && to !== from
   const q = partial.q ?? DEFAULT_NOISE_Q
   let filter = isNoise
     ? getBandpass(from, q, sampleRate)
     : getLowpass(partial.lowpass ?? DEFAULT_LOWPASS, sampleRate)
-  let phase = 0
+  // Web Audio's triangle starts at the rising zero crossing.
+  let phase = partial.wave === "triangle" ? 0.25 : 0
   let x1 = 0
   let x2 = 0
   let y1 = 0
@@ -133,7 +126,8 @@ function mixPartial(
     x1 = input
     y2 = y1
     y1 = output
-    out[start + i] += output * getEnvelope(time, attack, length, partial.gain)
+    out[start + i] +=
+      output * getEnvelope(time, attack, length, partial.gain, decay)
   }
 }
 
@@ -144,9 +138,7 @@ export function renderSound(partials: SoundPartial[], options: RenderOptions) {
     0
   )
   const samples = new Float32Array(Math.ceil((end / 1000) * options.sampleRate))
-  partials.forEach((partial, index) => {
-    mixPartial(samples, partial, options, NOISE_SEED + index)
-  })
+  for (const partial of partials) mixPartial(samples, partial, options)
   for (let i = 0; i < samples.length; i++) {
     samples[i] = Math.max(-1, Math.min(1, samples[i] * SOUND_MASTER_LEVEL))
   }

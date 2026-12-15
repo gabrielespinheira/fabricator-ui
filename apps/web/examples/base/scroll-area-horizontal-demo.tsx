@@ -1,53 +1,54 @@
 import * as React from "react"
-import Image from "next/image"
 
-import { ScrollArea, ScrollBar } from "@/styles/base-fabricator/ui/scroll-area"
+import { Scroll } from "@/styles/base-fabricator/ui/scroll-area"
 
-export interface Artwork {
-  artist: string
-  art: string
-}
-
-export const works: Artwork[] = [
+const palettes = [
   {
-    artist: "Ornella Binni",
-    art: "https://images.unsplash.com/photo-1465869185982-5a1a7522cbcb?auto=format&fit=crop&w=300&q=80",
+    name: "Persimmon",
+    colors: ["#FFE4BA", "#FFB568", "#F57037", "#C03927", "#71202B"],
   },
   {
-    artist: "Tom Byrom",
-    art: "https://images.unsplash.com/photo-1548516173-3cabfa4607e9?auto=format&fit=crop&w=300&q=80",
+    name: "Lagoon",
+    colors: ["#D8F7D6", "#85DFC2", "#2AB1A1", "#127983", "#153753"],
   },
   {
-    artist: "Vladimir Malyavko",
-    art: "https://images.unsplash.com/photo-1494337480532-3725c85fd2ab?auto=format&fit=crop&w=300&q=80",
+    name: "Wisteria",
+    colors: ["#F5DAFC", "#CEADFA", "#9B7CF5", "#6842C4", "#30265F"],
+  },
+  {
+    name: "Moss",
+    colors: ["#F3F4BF", "#C0D673", "#82AA57", "#447152", "#1C4438"],
+  },
+  {
+    name: "Berry",
+    colors: ["#FFDDDC", "#FEA6A7", "#E76480", "#A52862", "#47163A"],
   },
 ]
 
 export function ScrollAreaHorizontalDemo() {
   return (
-    <ScrollArea className="w-96 rounded-md border whitespace-nowrap">
-      <div className="flex w-max space-x-4 p-4">
-        {works.map((artwork) => (
-          <figure key={artwork.artist} className="shrink-0">
-            <div className="overflow-hidden rounded-md">
-              <Image
-                src={artwork.art}
-                alt={`Photo by ${artwork.artist}`}
-                className="aspect-[3/4] h-fit w-fit object-cover"
-                width={300}
-                height={400}
-              />
+    <Scroll
+      horizontal
+      fade="blur"
+      aria-label="Ink palettes"
+      className="w-full max-w-96 rounded-xl bg-surface-3 shadow-surface-3"
+    >
+      <div className="flex w-max gap-4 p-4">
+        {palettes.map(({ name, colors }) => (
+          <figure key={name}>
+            <div className="flex h-40 w-32 flex-col overflow-hidden rounded-md">
+              {colors.map((color) => (
+                <div
+                  key={color}
+                  className="flex-1"
+                  style={{ backgroundColor: color }}
+                />
+              ))}
             </div>
-            <figcaption className="pt-2 text-xs text-muted-foreground">
-              Photo by{" "}
-              <span className="font-semibold text-foreground">
-                {artwork.artist}
-              </span>
-            </figcaption>
+            <figcaption className="pt-2 text-sm font-medium">{name}</figcaption>
           </figure>
         ))}
       </div>
-      <ScrollBar orientation="horizontal" />
-    </ScrollArea>
+    </Scroll>
   )
 }

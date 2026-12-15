@@ -19,10 +19,8 @@ import {
 } from "@/components/foundations/motion-demos"
 import { RadiusCompare, ShapeDemo } from "@/components/foundations/radius-demos"
 import { ScrollbarsDemo } from "@/components/foundations/scrollbar-demos"
-import {
-  SoundCatalog,
-  SoundPlayground,
-} from "@/components/foundations/sound-demos"
+import { SoundCatalog } from "@/components/foundations/sound-catalog"
+import { SoundPlayground } from "@/components/foundations/sound-demos"
 import {
   SurfaceLadder,
   SurfaceNesting,

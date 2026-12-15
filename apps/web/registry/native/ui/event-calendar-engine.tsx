@@ -205,12 +205,24 @@ function createChip<TData>() {
     // Side by side events can be too narrow for a word a line: those draw
     // the title on one line, as a short event does.
     const [isNarrow, setIsNarrow] = React.useState(false)
+    // While a hold moves or resizes it, the engine draws a copy at the times
+    // it would drop at: the chip shows those, lifts, and ticks at each step.
+    const stored = getEventTimes(engineEvent.source, context?.calendar.timeZone)
+    const isMoving =
+      !engineEvent.isDraft &&
+      (+engineEvent.start !== +stored.start || +engineEvent.end !== +stored.end)
+    const step = isMoving ? `${+engineEvent.start}|${+engineEvent.end}` : ""
+    React.useEffect(() => {
+      if (step) feedback("tick")
+    }, [step, feedback])
     if (!context) return null
     const { calendar, renderEvent, onAnchor, onEventMenu } = context
     const { timeZone, locale, settings } = calendar
     const event = engineEvent.source
     const isDraft = engineEvent.isDraft ?? false
-    const times = getEventTimes(event, timeZone)
+    const times = isMoving
+      ? { ...stored, start: engineEvent.start, end: engineEvent.end }
+      : stored
     const variant = getChipVariant({
       mode,
       isAllDay: isInAllDayLane ?? times.allDay,
@@ -233,10 +245,11 @@ function createChip<TData>() {
         calendar.panel !== undefined &&
         calendar.panel.kind !== "create" &&
         calendar.panel.event.id === event.id,
-      isDragging: false,
+      isDragging: isMoving,
       isDraft,
     }
     const canEdit = !isDraft && !isPending && calendar.canEdit(event)
+    const isMovable = canEdit && calendar.isEditable
     const actions = isDraft
       ? []
       : getEventActions({ isAllDay: times.allDay, canEdit })
@@ -262,7 +275,6 @@ function createChip<TData>() {
         timeZone,
       })
       if (result.kind === "delete") {
-        feedback("thud")
         calendar.deleteEvent(event)
         return
       }
@@ -277,9 +289,13 @@ function createChip<TData>() {
       accessibilityActions: actions,
       onAccessibilityAction: handleAction,
       onPress: press,
+      // A hold on an event that moves is the engine's: it picks the event up.
+      // Opening it too, under the finger, would fight the drag.
       onLongPress:
         onLongPress ??
-        (onEventMenu && !isDraft ? () => onEventMenu(event) : undefined),
+        (onEventMenu && !isDraft && !isMovable
+          ? () => onEventMenu(event)
+          : undefined),
     }
 
     return (

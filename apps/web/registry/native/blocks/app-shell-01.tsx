@@ -13,6 +13,7 @@ import { View } from "react-native"
 import { EMPTY_NAV_PREFERENCES } from "@/registry/fabricator/shared/lib/app-shell-model"
 import {
   AppNav,
+  AppNavBottomBar,
   AppNavCustomize,
   type AppNavGroup,
   type AppNavItem,
@@ -210,6 +211,11 @@ function AppShell01({
             ))}
           </View>
         </AppShellContent>
+        <AppNavBottomBar
+          groups={groups}
+          pathname={pathname}
+          onNavigate={navigate}
+        />
       </AppShellMain>
       <AppShellPanel
         id="details"

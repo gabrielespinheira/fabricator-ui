@@ -1,5 +1,6 @@
 "use client"
 import * as React from "react"
+import { Input as InputPrimitive } from "@base-ui/react/input"
 import { getAutoStrokeWidth } from "@fabricator-ui/icons"
 import { cn } from "cn"
 
@@ -1885,6 +1886,19 @@ function Editor({
       )}
       {isMultiline ? (
         <InputGroupTextarea {...common} ref={textareaRefs} />
+      ) : number ? (
+        // Composite owns the steppers and calls stepUp on a native number
+        // input. InputGroupInput would nest a second NumberField here.
+        <InputPrimitive
+          {...common}
+          ref={inputRefs}
+          type="number"
+          data-slot="input-group-control"
+          className={cn(
+            "cn-input cn-input-group-input w-full flex-1 outline-none placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-muted-foreground",
+            common.className
+          )}
+        />
       ) : (
         <InputGroupInput {...common} type={type} ref={inputRefs} />
       )}

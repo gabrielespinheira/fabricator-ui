@@ -64,53 +64,46 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
         {
           "text-rendering": "inherit",
         },
+      // Chrome paints a caret in a field it hasn't focused when a click
+      // focuses a container around it (a tab panel, a dialog) and leaves the
+      // selection beside the field. Only the focused field shows one.
+      ":where(input, textarea):not(:focus)": {
+        "caret-color": "transparent",
+      },
       // Native parts (scrollbars, form controls, autofill, the date and
       // colour pickers) follow the theme, not the OS.
       ":root": { "color-scheme": "light" },
       ".dark": { "color-scheme": "dark" },
-      // Thin, low-contrast scrollbars that darken on hover. Fine pointers
-      // only: touch devices keep their native overlay scrollbars.
+      // Use the nearest surface's overlay and the user's native hit width.
+      // Standard scrollbar properties suppress WebKit pseudo-elements.
       "@media (pointer: fine)": {
         "*": {
-          "scrollbar-width": "thin",
-          "scrollbar-color": "rgb(var(--overlay) / 0.08) transparent",
+          "--scrollbar-thumb": "rgb(var(--overlay) / 0.5)",
+          "--scrollbar-track": "transparent",
+          "scrollbar-width": "auto",
+          "scrollbar-color": "var(--scrollbar-thumb) var(--scrollbar-track)",
         },
-        "::-webkit-scrollbar": { width: "10px", height: "10px" },
-        "::-webkit-scrollbar-track, ::-webkit-scrollbar-corner": {
-          background: "transparent",
-        },
-        "::-webkit-scrollbar-thumb": {
-          "background-color": "rgb(var(--overlay) / 0.08)",
-          border: "3px solid transparent",
-          "background-clip": "content-box",
-          "border-radius": "9999px",
-        },
-        "::-webkit-scrollbar-thumb:vertical": {
-          "border-left-width": "1px",
-          "border-right-width": "5px",
-        },
-        "::-webkit-scrollbar-thumb:horizontal": {
-          "border-top-width": "1px",
-          "border-bottom-width": "5px",
-        },
-        "::-webkit-scrollbar-thumb:hover": {
-          "background-color": "rgb(var(--overlay) / 0.12)",
-        },
-        "::-webkit-scrollbar-thumb:active": {
-          "background-color": "rgb(var(--overlay) / 0.16)",
+        "@supports not (scrollbar-color: auto)": {
+          "::-webkit-scrollbar": {
+            width: "var(--density-12)",
+            height: "var(--density-12)",
+          },
+          "::-webkit-scrollbar-track, ::-webkit-scrollbar-corner": {
+            background: "var(--scrollbar-track)",
+          },
+          "::-webkit-scrollbar-thumb": {
+            "background-color": "var(--scrollbar-thumb)",
+            border: "var(--density-2) solid transparent",
+            "background-clip": "content-box",
+            "border-radius": "var(--radius-full, 9999px)",
+          },
         },
       },
-      // Asked for more contrast: a thumb you can find and a visible track.
       "@media (pointer: fine) and (prefers-contrast: more)": {
         "*": {
-          "scrollbar-color":
-            "rgb(var(--overlay) / 0.55) rgb(var(--overlay) / 0.06)",
+          "--scrollbar-thumb": "var(--foreground)",
+          "--scrollbar-track": "var(--background)",
         },
-        "::-webkit-scrollbar-track": {
-          background: "rgb(var(--overlay) / 0.06)",
-        },
-        "::-webkit-scrollbar-thumb, ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active":
-          { "background-color": "rgb(var(--overlay) / 0.55)" },
       },
       // Forced colours (Windows contrast themes) drop every box-shadow, so
       // shadow rings, focus rings and tinted fills vanish. Draw edges with
@@ -135,7 +128,7 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
           "background-color": "Canvas !important",
           outline: "1px solid CanvasText !important",
         },
-        "[data-slot=switch]:is([data-checked], [data-state=checked], [data-selected]), [data-slot=slider-range], [data-slot=progress-indicator]":
+        "[data-slot=switch]:is([data-checked], [data-state=checked], [data-selected], :checked), [data-slot=slider-range], [data-slot=progress-indicator]":
           {
             "forced-color-adjust": "none !important",
             "background-color": "Highlight !important",
@@ -143,10 +136,10 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
         "[data-slot=switch-thumb]": {
           "forced-color-adjust": "none !important",
         },
-        "[data-slot=switch-thumb]::before": {
+        "[data-slot=switch-thumb]::before, input[data-slot=switch]::before": {
           "background-color": "CanvasText !important",
         },
-        "[data-slot=switch]:is([data-checked], [data-state=checked], [data-selected]) [data-slot=switch-thumb]::before":
+        "[data-slot=switch]:is([data-checked], [data-state=checked], [data-selected]) [data-slot=switch-thumb]::before, input[data-slot=switch]:checked::before":
           { "background-color": "HighlightText !important" },
         "[data-slot=slider-track], [data-slot=progress-track], [data-slot=progress]:not(:has([data-slot=progress-track]))":
           { outline: "1px solid CanvasText !important" },

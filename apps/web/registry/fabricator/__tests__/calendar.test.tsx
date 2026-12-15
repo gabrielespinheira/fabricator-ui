@@ -39,7 +39,7 @@ describe.each(BASES)("%s calendar", (_, { Calendar }) => {
       <Calendar mode="single" month={month} selected={month} />
     )
     const [before, after] = calendarParts
-    for (const part of ["Root", "Chevron", "DayButton", "WeekNumber"]) {
+    for (const part of ["Root", "Chevron", "Day", "DayButton", "WeekNumber"]) {
       expect(after[part], `${part} must keep its mounted subtree`).toBe(
         before[part]
       )
@@ -76,6 +76,90 @@ describe.each(BASES)("%s calendar", (_, { Calendar }) => {
 
     expect(html).not.toContain('data-slot="select-trigger"')
     expect(html).toContain("November 2026")
+  })
+
+  // The range band is drawn on the day cells: each cell says where a run of
+  // the band starts and ends, so its corners round there and only there.
+  it("rounds the range band at the range ends and at each week's edges", () => {
+    const html = renderToStaticMarkup(
+      <Calendar
+        mode="range"
+        defaultMonth={new Date(2026, 0, 1)}
+        selected={{ from: new Date(2026, 0, 12), to: new Date(2026, 0, 21) }}
+      />
+    )
+    const band = (day: number) => {
+      const cell = html.match(
+        new RegExp(
+          `<td[^>]*data-day="2026-01-${String(day).padStart(2, "0")}"[^>]*>`
+        )
+      )?.[0]
+      return {
+        start: cell?.includes('data-band-start="true"'),
+        end: cell?.includes('data-band-end="true"'),
+      }
+    }
+
+    expect(band(12)).toEqual({ start: true, end: false })
+    expect(band(13)).toEqual({ start: false, end: false })
+    // Saturday ends the week's run, Sunday starts the next.
+    expect(band(17)).toEqual({ start: false, end: true })
+    expect(band(18)).toEqual({ start: true, end: false })
+    expect(band(21)).toEqual({ start: false, end: true })
+    expect(band(22)).toEqual({ start: false, end: false })
+  })
+
+  it("ends the range band at the month's edge when outside days are hidden", () => {
+    const html = renderToStaticMarkup(
+      <Calendar
+        mode="range"
+        showOutsideDays={false}
+        defaultMonth={new Date(2026, 10, 1)}
+        selected={{ from: new Date(2026, 10, 20), to: new Date(2026, 11, 10) }}
+      />
+    )
+    // 30 November 2026 is a Monday, the month's last day.
+    const cell = html.match(/<td[^>]*data-day="2026-11-30"[^>]*>/)?.[0]
+    expect(cell).toContain('data-band-end="true"')
+    expect(cell).not.toContain('data-band-start="true"')
+  })
+
+  it("starts the week on the locale's day for the band's edges", () => {
+    const html = renderToStaticMarkup(
+      <Calendar
+        mode="range"
+        weekStartsOn={1}
+        defaultMonth={new Date(2026, 0, 1)}
+        selected={{ from: new Date(2026, 0, 12), to: new Date(2026, 0, 21) }}
+      />
+    )
+    // With Monday first, Sunday the 18th ends a row and Monday the 19th starts one.
+    expect(html.match(/<td[^>]*data-day="2026-01-18"[^>]*>/)?.[0]).toContain(
+      'data-band-end="true"'
+    )
+    expect(html.match(/<td[^>]*data-day="2026-01-19"[^>]*>/)?.[0]).toContain(
+      'data-band-start="true"'
+    )
+  })
+
+  it("names each day with the number it shows, in the calendar's locale", () => {
+    const html = renderToStaticMarkup(
+      <Calendar
+        mode="single"
+        defaultMonth={new Date(2026, 11, 1)}
+        selected={new Date(2026, 11, 18)}
+      />
+    )
+    const label = (day: string) =>
+      html.match(
+        new RegExp(`<button[^>]*data-day="${day}"[^>]*aria-label="([^"]*)"`)
+      )?.[1] ??
+      html.match(
+        new RegExp(`<button[^>]*aria-label="([^"]*)"[^>]*data-day="${day}"`)
+      )?.[1]
+    // The visible "18" is a word of the name, so voice control finds it.
+    expect(label("12/18/2026")).toBe("Friday, December 18, 2026, selected")
+    expect(label("12/1/2026")).toBe("Tuesday, December 1, 2026")
   })
 
   it("keeps one hidden option per dropdown even for a century of years", () => {

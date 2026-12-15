@@ -12,15 +12,12 @@ import {
   useThemePreference,
   type ThemePreferenceOptions,
 } from "@/registry/bases/base/hooks/use-theme-preference"
+import { getInitials } from "@/registry/bases/base/lib/avatar-model"
 import {
   THEME_PREFERENCES,
   type ThemePreference,
 } from "@/registry/bases/base/lib/theme-toggle-model"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/registry/bases/base/ui/avatar"
+import { Avatar } from "@/registry/bases/base/ui/avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -98,21 +95,16 @@ function ThemeLabelIcon() {
   )
 }
 
-function getInitials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("")
-}
-
+// Beside the name it shows, so the picture stays out of the accessible name.
 function UserAvatar({ user }: { user: UserMenuUser }) {
   return (
-    <Avatar data-slot="user-menu-avatar" className="cn-user-menu-avatar">
-      {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
-      <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-    </Avatar>
+    <Avatar
+      data-slot="user-menu-avatar"
+      className="cn-user-menu-avatar"
+      src={user.avatarUrl}
+      alt=""
+      fallback={getInitials(user.name)}
+    />
   )
 }
 
@@ -219,7 +211,9 @@ function UserMenu({
 function UserMenuTheme({
   theme,
   onThemeChange,
-  variant = "circle-blur",
+  transition,
+  blur,
+  variant,
   start = "trigger",
   labels,
   className,
@@ -229,6 +223,8 @@ function UserMenuTheme({
   const { attach, select, value } = useThemePreference({
     theme,
     onThemeChange,
+    transition,
+    blur,
     variant,
     start,
   })
@@ -236,6 +232,7 @@ function UserMenuTheme({
     <MenuPrimitive.RadioGroup
       ref={attach}
       data-slot="user-menu-theme"
+      data-menu-row=""
       data-fluid-hover=""
       data-value={value}
       aria-labelledby={labelId}

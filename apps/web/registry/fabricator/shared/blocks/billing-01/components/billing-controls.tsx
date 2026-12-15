@@ -58,13 +58,7 @@ import {
   FieldContent,
   FieldLabel,
 } from "@/registry/bases/__base__/ui/field"
-import {
-  NumberField,
-  NumberFieldDecrement,
-  NumberFieldGroup,
-  NumberFieldIncrement,
-  NumberFieldInput,
-} from "@/registry/bases/__base__/ui/number-field"
+import { Input } from "@/registry/bases/__base__/ui/input"
 import {
   RadioGroup,
   RadioGroupItem,
@@ -219,22 +213,18 @@ export function BillingSeatsField({
   onValueChange: (seats: number) => void
 }) {
   return (
-    <NumberField
+    <Input
+      type="number"
       id={id}
       value={value}
       min={min}
       max={max}
+      decrementLabel="Fewer seats"
+      incrementLabel="More seats"
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
       onValueChange={(next) => onValueChange(next ?? min)}
-    >
-      <NumberFieldGroup>
-        <NumberFieldDecrement aria-label="Fewer seats" />
-        <NumberFieldInput
-          aria-labelledby={labelledBy}
-          aria-describedby={describedBy}
-        />
-        <NumberFieldIncrement aria-label="More seats" />
-      </NumberFieldGroup>
-    </NumberField>
+    />
   )
 }
 

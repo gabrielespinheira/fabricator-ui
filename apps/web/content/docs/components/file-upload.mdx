@@ -1,12 +1,12 @@
 ---
 title: File Upload
-description: A file picker with a drop zone, checks on type, size and count, and the picked files as Attachment rows.
+description: A file picker that holds the whole upload in one box of a fixed height, with progress, errors and retry inside it, type, size and count checks, and parts for layouts of your own.
 component: true
 ---
 
 <ComponentPreview name="file-upload-demo" />
 
-Drop files on the zone, or click it (or press Enter or Space) to open the file picker. Each file is checked against `accept`, `maxSize` and `maxFiles`; the ones that pass join the list, and the rest go to `onFileReject` with a reason. The picked files show as [Attachment](/docs/components/attachment) rows.
+Drop files on the box, or click it (or press Enter or Space) to open the file picker. Each file is checked against `accept`, `maxSize` and `maxFiles`. With `onUpload`, the ones that pass start uploading straight away: their progress, success and failure show inside the box, which keeps its size whatever it holds. Files that don't pass show there too, with the reason. In this demo every third file fails its first try, so you can use Retry.
 
 File Upload is part of the Fabricator style. It's built on plain HTML around a real `<input type="file">`, so the same component ships for every base.
 
@@ -50,62 +50,50 @@ npx fabricator-ui@latest add file-upload
 ## Usage
 
 ```tsx
-import {
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentTitle,
-} from "@/components/ui/attachment"
-import {
-  FileUpload,
-  FileUploadDescription,
-  FileUploadDropzone,
-  FileUploadItem,
-  FileUploadItemDelete,
-  FileUploadItemPreview,
-  FileUploadList,
-  FileUploadMedia,
-  FileUploadTitle,
-  formatFileSize,
-} from "@/components/ui/file-upload"
+import { FileUpload, type FileUploadHandler } from "@/components/ui/file-upload"
 ```
 
 ```tsx
-const [files, setFiles] = React.useState<File[]>([])
+const upload: FileUploadHandler<File> = (file, { signal, onProgress }) =>
+  new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest()
+    request.open("POST", "/api/uploads")
+    request.upload.onprogress = (event) =>
+      onProgress((event.loaded / event.total) * 100)
+    request.onload = () =>
+      request.status < 300
+        ? resolve(JSON.parse(request.responseText))
+        : reject(new Error("The server refused the file"))
+    request.onerror = () => reject(new Error("Connection lost"))
+    signal.addEventListener("abort", () => request.abort())
+    const body = new FormData()
+    body.append("file", file)
+    request.send(body)
+  })
 
-<FileUpload value={files} onValueChange={setFiles} multiple>
-  <FileUploadDropzone>
-    <FileUploadMedia />
-    <FileUploadTitle>Drop files here or click to browse</FileUploadTitle>
-    <FileUploadDescription>Any file, as many as you like</FileUploadDescription>
-  </FileUploadDropzone>
-  <FileUploadList>
-    {files.map((file) => (
-      <FileUploadItem key={file.name} file={file}>
-        <FileUploadItemPreview />
-        <AttachmentContent>
-          <AttachmentTitle>{file.name}</AttachmentTitle>
-          <AttachmentDescription>{formatFileSize(file.size)}</AttachmentDescription>
-        </AttachmentContent>
-        <AttachmentActions>
-          <FileUploadItemDelete />
-        </AttachmentActions>
-      </FileUploadItem>
-    ))}
-  </FileUploadList>
-</FileUpload>
+<FileUpload
+  multiple
+  accept="image/*,.pdf"
+  maxSize={10 * 1024 * 1024}
+  onUpload={upload}
+  onUploadComplete={(file, result) => saveAttachment(result)}
+  onError={(error) => report(error.reason, error.message)}
+/>
 ```
+
+`onUpload` gets each accepted file with a `signal` that aborts when the file is removed or replaced, and `onProgress` for 0 to 100. Resolve when the file is stored; throw to fail it, and the error's message shows on its row. Without `onUpload`, files are only picked, for a form to post or for your own code to send.
 
 ## Composition
 
 ```text
-FileUpload                 the files, the checks and a hidden <input type="file">
+FileUpload                 the files, the checks, the uploads and a hidden <input type="file">
+├── FileUploadArea         one box that shows everything (what FileUpload renders without children)
+├── FileUploadField        an Input-sized field: the picked files as chips, drops too
+├── FileUploadTrigger      a Button that opens the picker, for a compact control
 ├── FileUploadDropzone     drop target and button that opens the picker
 │   ├── FileUploadMedia    the icon tile (an upload icon by default)
 │   ├── FileUploadTitle
 │   └── FileUploadDescription
-├── FileUploadField        an Input-sized field: the picked files as chips, drops too
-├── FileUploadTrigger      a Button that opens the picker, for a compact control
 └── FileUploadList
     └── FileUploadItem     an Attachment for one file
         ├── FileUploadItemPreview    the image, or a file icon
@@ -114,33 +102,57 @@ FileUpload                 the files, the checks and a hidden <input type="file"
             └── FileUploadItemDelete
 ```
 
-Use a dropzone, a field, a trigger, or a mix. Every part reads the root through context, so they can sit anywhere inside it. `FileUploadItem` takes every Attachment prop (`state`, `size`, `orientation`), so a row can show an upload's progress. For parts of your own, `useFileUpload()` returns the files and `openPicker`, `addFiles`, `removeFile` and `clearFiles`.
+`<FileUpload />` alone renders `FileUploadArea`. Pass children for any other layout: an area with your own title, a field, a trigger, or a dropzone with a list. Every part reads the root through context, so they can sit anywhere inside it, and `useFileUpload()` gives parts of your own the files, each one's upload and the actions.
 
 ## Examples
 
-### Field
+### Uploads
 
-`FileUploadField` sits in a form like any other field: the Input frame, 36px tall, with a placeholder that opens the picker. It keeps an Input's height whatever it holds: picked files show inside it as chips with a picture or icon, a short name and a remove button, on one row that scrolls sideways under faded edges, and a new file scrolls into view. The size is in each chip's tooltip. A plus button at the end of the row adds more, named Add files (Replace file without `multiple`). Drop files on it too: while they're over it, it lifts to the card surface and says what a drop does.
+Progress, a failure and Retry, from files the button adds. A file named with "draft" fails until you retry it, and the video is too large. Turned-away files lead the list; the header counts what's uploading, uploaded and failed.
 
-<ComponentPreview name="file-upload-field" />
+<ComponentPreview name="file-upload-progress" />
 
 ### Image
 
-A single file (no `multiple`) replaces the one picked before. `useFileUrl(file)` gives an object URL for a preview and revokes it when the file changes or the component unmounts.
+A single file (no `multiple`) replaces the one picked before. An image fills the box, with its name, its progress and Replace and Remove on a bar along the bottom. Give the area a shape of its own with `className`: here `aspect-video h-auto`.
 
 <ComponentPreview name="file-upload-image" />
 
+### Profile photo
+
+For a layout the area doesn't cover, read the upload from `useFileUpload()`: `getUpload(file)` gives its status and progress, `rejections` the files turned away, and `describeFileRules` and `describeFileError` the same words the area uses. The status line stays one line tall, so nothing moves.
+
+<ComponentPreview name="file-upload-avatar" />
+
 ### Multiple
 
-Vertical Attachments in a grid make a gallery of picked images.
+With `multiple`, the files list inside the box, which scrolls past three or four, and Add files sits in its header until `maxFiles` is reached.
 
 <ComponentPreview name="file-upload-multiple" />
 
 ### Validation
 
-`accept`, `maxSize` (bytes) and `maxFiles` check every pick and drop. Rejected files reach `onFileReject` with a reason: `"type"`, `"size"` or `"count"`. Show them with `FieldError`, and set `aria-invalid` on the dropzone.
+`accept`, `maxSize` (bytes) and `maxFiles` check every pick and drop. A file that fails shows in the box with the reason (Only PDF or images, Larger than 2 MB, Over the 3 file limit) and a Dismiss button, and reaches `onError` and `onFileReject`. Try a large file or a fourth one.
 
 <ComponentPreview name="file-upload-validation" />
+
+### Form
+
+With `name`, the hidden input carries the picked file, so a form posts it like any field, and `inputId` lets a `FieldLabel` point at it. This area is six rows tall, through `--file-upload-area-height`.
+
+<ComponentPreview name="file-upload-form" />
+
+### Field
+
+`FileUploadField` sits in a form like any other field: the Input frame, 36px tall, with a placeholder that opens the picker. It keeps an Input's height whatever it holds: picked files show inside it as chips with a picture or icon, a short name and a remove button, on one row that scrolls sideways under faded edges, and a new file scrolls into view. While a file uploads its icon is a ring that fills; a failed or turned-away file turns destructive, with the reason in its tooltip. A plus button at the end of the row adds more, named Add files (Replace file without `multiple`). Drop files on it too: while they're over it, it lifts to the card surface and says what a drop does.
+
+<ComponentPreview name="file-upload-field" />
+
+### Dropzone and list
+
+The parts for a layout of your own: a dropzone, and the files as [Attachment](/docs/components/attachment) rows below it. This one grows as files are added. With `onUpload`, each `FileUploadItem` follows its file's upload unless you set `state`.
+
+<ComponentPreview name="file-upload-dropzone" />
 
 ### Button
 
@@ -148,21 +160,24 @@ Vertical Attachments in a grid make a gallery of picked images.
 
 <ComponentPreview name="file-upload-button" />
 
-### Upload progress
-
-Upload each file as it arrives and drive the row with Attachment's `state`: `uploading` shimmers the title, `done` settles it.
-
-<ComponentPreview name="file-upload-progress" />
-
-### Form
-
-With `name`, the hidden input carries the picked files, so a form posts them like any field. `inputId` lets a `FieldLabel` point at it.
-
-<ComponentPreview name="file-upload-form" />
-
 ### Disabled
 
 <ComponentPreview name="file-upload-disabled" />
+
+## Success and errors
+
+`onUploadComplete(file, result)` runs for each upload that resolved, with what it resolved with. `onError(error)` runs for each file turned away and each upload that failed:
+
+```ts
+type FileUploadError = {
+  file: File
+  reason: "type" | "size" | "count" | "upload"
+  message: string // what the area shows: "Larger than 5 MB"
+  error?: unknown // what the upload threw, for "upload"
+}
+```
+
+`onFileReject` still gets each pick's rejections together. A failed upload stays in the list with Retry until it's retried or removed; a rejection stays until it's dismissed or the next pick replaces it.
 
 ## Checking files yourself
 
@@ -184,6 +199,8 @@ const { accepted, rejected } = checkFiles(files, {
 
 isFileTypeAccepted(file, "image/*") // matches the MIME family
 formatFileSize(1536) // "1.5 KB"
+describeFileRules({ accept: "image/*,.pdf", maxSize: 5 * 1024 * 1024 }) // "Images or PDF · Up to 5 MB"
+describeFileError("size", { maxSize: 5 * 1024 * 1024 }) // "Larger than 5 MB"
 ```
 
 `accept` reads like the browser's: `.pdf` matches the extension, `image/*` the MIME family, `application/pdf` the exact type. The type is checked first, then the size, then the count, so a file of the wrong type never takes a place.
@@ -194,21 +211,55 @@ formatFileSize(1536) // "1.5 KB"
 
 All other props go to the root `<div>`.
 
-| Prop            | Type                                    | Default |
-| --------------- | --------------------------------------- | ------- |
-| `value`         | `File[]`                                | -       |
-| `defaultValue`  | `File[]`                                | `[]`    |
-| `onValueChange` | `(files: File[]) => void`               | -       |
-| `onFileReject`  | `(rejections: FileRejection[]) => void` | -       |
-| `accept`        | `string`                                | -       |
-| `multiple`      | `boolean`                               | `false` |
-| `maxSize`       | `number` (bytes)                        | -       |
-| `maxFiles`      | `number`                                | -       |
-| `disabled`      | `boolean`                               | `false` |
-| `name`          | `string`                                | -       |
-| `inputId`       | `string`                                | -       |
+| Prop               | Type                                    | Default              |
+| ------------------ | --------------------------------------- | -------------------- |
+| `value`            | `File[]`                                | -                    |
+| `defaultValue`     | `File[]`                                | `[]`                 |
+| `onValueChange`    | `(files: File[]) => void`               | -                    |
+| `onFileReject`     | `(rejections: FileRejection[]) => void` | -                    |
+| `accept`           | `string`                                | -                    |
+| `multiple`         | `boolean`                               | `false`              |
+| `maxSize`          | `number` (bytes)                        | -                    |
+| `maxFiles`         | `number`                                | -                    |
+| `disabled`         | `boolean`                               | `false`              |
+| `name`             | `string`                                | -                    |
+| `inputId`          | `string`                                | -                    |
+| `onUpload`         | `FileUploadHandler<File>`               | -                    |
+| `onUploadComplete` | `(file: File, result: unknown) => void` | -                    |
+| `onError`          | `(error: FileUploadError) => void`      | -                    |
+| `children`         | `ReactNode`                             | `<FileUploadArea />` |
 
-`FileRejection` is `{ file: File; reason: "type" | "size" | "count" }`.
+`FileRejection` is `{ file: File; reason: "type" | "size" | "count" }`. `FileUploadHandler<File>` is `(file, { signal, onProgress }) => Promise<unknown>`.
+
+### FileUploadArea
+
+A `<div>` drop target of a fixed height. Its height is `--file-upload-area-height` (eight 24px steps of the density); set the variable, or a height or aspect ratio with `className`.
+
+| Prop           | Type               | Default                                                                |
+| -------------- | ------------------ | ---------------------------------------------------------------------- |
+| `title`        | `ReactNode`        | `"Choose a file or drop it here"` (`"Choose files or drop them here"`) |
+| `description`  | `ReactNode`        | written from `accept`, `maxSize` and `maxFiles`                        |
+| `icon`         | `ReactNode`        | an upload icon                                                         |
+| `aria-invalid` | `boolean`          | -                                                                      |
+| ...            | every `<div>` prop | -                                                                      |
+
+### useFileUpload
+
+| Value                                                | Type                                                                |
+| ---------------------------------------------------- | ------------------------------------------------------------------- |
+| `files`                                              | `File[]`                                                            |
+| `addFiles`                                           | `(files: File[]) => void`                                           |
+| `removeFile`                                         | `(file: File) => void`                                              |
+| `clearFiles`                                         | `() => void`                                                        |
+| `openPicker`                                         | `() => void`                                                        |
+| `getUpload`                                          | `(file: File) => { status, progress, message, result }`             |
+| `retryFile`                                          | `(file: File) => void`                                              |
+| `rejections`                                         | `{ id, file, reason }[]`                                            |
+| `dismissRejection`                                   | `(id?: string) => void`                                             |
+| `summary`                                            | `{ count, idle, uploading, succeeded, failed, rejected, progress }` |
+| `isDisabled`, `isDragging`, `multiple`, `canAddMore` | `boolean`                                                           |
+
+`status` is `"idle"` (picked, with no upload of the component's own), `"uploading"`, `"success"` or `"error"`; `progress` is 0 to 100, or `null` until the upload reports any.
 
 ### FileUploadDropzone
 
@@ -235,7 +286,7 @@ A `<button>` drawn as a Button.
 
 ### FileUploadItem
 
-An [Attachment](/docs/components/attachment) with `role="listitem"`.
+An [Attachment](/docs/components/attachment) with `role="listitem"`. Its `state` follows the file's upload (`uploading`, `error`, otherwise `done`) unless you set it.
 
 | Prop   | Type                  | Default |
 | ------ | --------------------- | ------- |
@@ -252,35 +303,51 @@ A `<button>` drawn as a ghost `icon-xs` Button, named "Remove" and the file's na
 
 ### Data attributes
 
-| Attribute                              | Element               | Present when              |
-| -------------------------------------- | --------------------- | ------------------------- |
-| `data-slot="file-upload"`              | root                  | always                    |
-| `data-dragging`                        | root, dropzone, field | files are dragged over it |
-| `data-disabled`                        | root, dropzone, field | `disabled`                |
-| `data-filled`                          | field                 | a file is picked          |
-| `data-invalid`                         | field                 | `aria-invalid`            |
-| `data-slot="file-upload-dropzone"`     | the drop zone         | always                    |
-| `data-slot="file-upload-field"`        | the field             | always                    |
-| `data-slot="file-upload-field-browse"` | the field's button    | always                    |
-| `data-slot="file-upload-chip"`         | a file in the field   | always                    |
-| `data-slot="file-upload-chip-remove"`  | a chip's remove       | always                    |
-| `data-slot="file-upload-trigger"`      | the trigger button    | always                    |
-| `data-slot="file-upload-list"`         | the list              | always                    |
-| `data-slot="file-upload-item"`         | a row                 | always                    |
-| `data-slot="file-upload-item-delete"`  | a row's delete        | always                    |
+| Attribute                               | Element                   | Present when                                                 |
+| --------------------------------------- | ------------------------- | ------------------------------------------------------------ |
+| `data-slot="file-upload"`               | root                      | always                                                       |
+| `data-view`                             | area                      | `empty`, `single` or `list`                                  |
+| `data-invalid`                          | area                      | `aria-invalid`, or its single file failed or was turned away |
+| `data-status`                           | area rows, chips, items   | `idle`, `uploading`, `success`, `error` or `rejected`        |
+| `data-slot="file-upload-area"`          | the area                  | always                                                       |
+| `data-slot="file-upload-area-browse"`   | the empty area's button   | empty                                                        |
+| `data-slot="file-upload-area-item"`     | a row in the area         | several files                                                |
+| `data-slot="file-upload-area-single"`   | the one file              | one file                                                     |
+| `data-slot="file-upload-area-progress"` | a progress bar            | uploading                                                    |
+| `data-slot="file-upload-area-retry"`    | Retry                     | the upload failed                                            |
+| `data-slot="file-upload-area-remove"`   | remove, cancel or dismiss | always                                                       |
+| `data-slot="file-upload-status"`        | the live region           | always                                                       |
+| `data-dragging`                         | root, dropzone, field     | files are dragged over it                                    |
+| `data-disabled`                         | root, dropzone, field     | `disabled`                                                   |
+| `data-filled`                           | field                     | a file is picked                                             |
+| `data-invalid`                          | field                     | `aria-invalid`                                               |
+| `data-slot="file-upload-dropzone"`      | the drop zone             | always                                                       |
+| `data-slot="file-upload-field"`         | the field                 | always                                                       |
+| `data-slot="file-upload-field-browse"`  | the field's button        | always                                                       |
+| `data-slot="file-upload-chip"`          | a file in the field       | always                                                       |
+| `data-slot="file-upload-chip-remove"`   | a chip's remove           | always                                                       |
+| `data-slot="file-upload-trigger"`       | the trigger button        | always                                                       |
+| `data-slot="file-upload-list"`          | the list                  | always                                                       |
+| `data-slot="file-upload-item"`          | a row                     | always                                                       |
+| `data-slot="file-upload-item-delete"`   | a row's delete            | always                                                       |
 
 ## Motion
 
+- The area's rows rise and fade in on the feedback timing, a single file fades in, and progress bars fill on the move timing. An image dims while it uploads. With reduced motion nothing rises.
+- A drag over the area firms its edge and fades in the drop message, whose arrow drops into place.
 - Hover and drag-over change the fill and the edge on the feedback timing (`duration-feedback ease-feedback`).
 - During a drag, the icon tile rises a step on the move timing. With reduced motion it stays still.
 - Over the field, a drag lifts it to the card surface, firms its ring and grows it a hair on the move timing, while the drop message fades in and its arrow drops into place. A new chip rises and fades in on the feedback timing. With reduced motion the field doesn't grow and nothing moves.
 
 ## Accessibility
 
+- Empty, the area is one button named by its title and described by its hint. Holding files, each row's buttons are named after the file: Retry, Remove, Cancel (while it uploads) or Dismiss (turned away). Progress bars are `role="progressbar"` with their value.
+- A polite status region announces each change: files added, uploaded, failed or turned away (with the reason), and removed.
+- Removing, cancelling or dismissing a row moves focus to the row that takes its place, or to the button that opens the picker. Retry moves focus to the row's Cancel as the upload restarts.
 - The dropzone is a button: Tab reaches it, and Enter or Space opens the file picker. Its name is its text; give it `aria-label` when the text isn't enough (as when it shows a preview).
 - The real `<input type="file">` is hidden and left out of the tab order, so focus never lands twice. A `FieldLabel` with `htmlFor` set to `inputId` opens the picker on click.
 - Dropping is a shortcut, never the only way: everything a drop does, the picker does too.
-- Rejections belong in a `FieldError` (`role="alert"`, so it's announced), with `aria-invalid` and `aria-describedby` on the dropzone.
+- With a dropzone and list of your own, put rejections in a `FieldError` (`role="alert"`, so it's announced), with `aria-invalid` and `aria-describedby` on the dropzone. The area shows and announces them itself.
 - The field's button carries its `id`, so a `FieldLabel` names it and clicking the label opens the picker. Each chip's remove button is named after the file.
 - Each row is a list item. Its delete button is named after the file, and removing a row moves focus to the next row's delete button, or back to the dropzone when the list is empty.
 - Disabled, the dropzone leaves the tab order and reports `aria-disabled`, and drops are refused.

@@ -14,13 +14,19 @@ import {
   getDottedDashArray,
   getFieldDotIntensity,
   getFieldDots,
+  getDrawnDotCount,
   getHoldReticle,
   getHoldScan,
+  getKeyLabelOpacity,
+  getKeyState,
   getOutlineHalfPaths,
+  getOutlineHalfSegments,
   getOverlayInsets,
   getPartWindows,
   getRoundedRectPath,
+  getRoundedRectSegments,
   isComponentSized,
+  sampleBlueprintSegments,
   selectBlueprintParts,
   type BlueprintPartInput,
 } from "./blueprint-model"
@@ -335,5 +341,104 @@ describe("getControlName", () => {
     expect(getControlName({ slot: "card-content", tagName: "DIV" })).toBeNull()
     expect(getControlName({ tagName: "DIV" })).toBeNull()
     expect(getControlName({ tagName: "SECTION" })).toBeNull()
+  })
+})
+
+describe("sampleBlueprintSegments", () => {
+  const rect = { x: 0, y: 0, width: 100, height: 60 }
+
+  it("puts a dot every gap along a line, from its start", () => {
+    const { length, points } = sampleBlueprintSegments(
+      [{ kind: "line", x1: 0, y1: 0, x2: 10, y2: 0 }],
+      4
+    )
+    expect(length).toBe(10)
+    expect([...points]).toEqual([0, 0, 4, 0, 8, 0])
+  })
+
+  it("follows a rounded outline as long as its path", () => {
+    const radius = 12
+    const { length, points } = sampleBlueprintSegments(
+      getRoundedRectSegments(rect, radius),
+      1
+    )
+    const perimeter =
+      2 * (rect.width + rect.height) - 8 * radius + 2 * Math.PI * radius
+    expect(length).toBeCloseTo(perimeter)
+    // Every dot sits on the outline: on a straight side or a corner's arc.
+    for (let index = 0; index < points.length; index += 2) {
+      const x = points[index]
+      const y = points[index + 1]
+      const cx = Math.min(Math.max(x, radius), rect.width - radius)
+      const cy = Math.min(Math.max(y, radius), rect.height - radius)
+      const isSide =
+        x < 0.01 || y < 0.01 || x > rect.width - 0.01 || y > rect.height - 0.01
+      expect(
+        isSide || Math.abs(Math.hypot(x - cx, y - cy) - radius) < 0.01
+      ).toBe(true)
+    }
+  })
+
+  it("draws both halves from the top centre to the bottom centre", () => {
+    for (const half of getOutlineHalfSegments(rect, 8)) {
+      const { length, points } = sampleBlueprintSegments(half, 0.5)
+      expect(points[0]).toBeCloseTo(50)
+      expect(points[1]).toBeCloseTo(0)
+      const last = points.length - 2
+      expect(points[last]).toBeCloseTo(50, 0)
+      expect(points[last + 1]).toBeCloseTo(60, 0)
+      expect(length).toBeCloseTo(rect.width + rect.height - 4 * 8 + Math.PI * 8)
+    }
+  })
+})
+
+describe("getDrawnDotCount", () => {
+  it("draws nothing before it starts and every dot at the end", () => {
+    expect(getDrawnDotCount(100, 5, 0)).toBe(0)
+    expect(getDrawnDotCount(100, 5, 0.5)).toBe(11)
+    expect(getDrawnDotCount(100, 5, 1)).toBe(21)
+    expect(getDrawnDotCount(100, 5, 2)).toBe(21)
+  })
+})
+
+describe("the size labels", () => {
+  it("fade in at their final value as the outline starts", () => {
+    expect(getBlueprintFrame(0.05, 80, 1600).dimOpacity).toBe(0)
+    expect(getBlueprintFrame(0.3, 480, 1600).dimOpacity).toBeCloseTo(0.9)
+    expect(getBlueprintFrame(1, 1600, 1600).dimOpacity).toBe(0)
+  })
+
+  it("fade a key's size in with its outline", () => {
+    const window = { start: 0.3, end: 0.5 }
+    expect(getKeyLabelOpacity(getKeyState(window, 0.2), 1)).toBe(0)
+    expect(getKeyLabelOpacity(getKeyState(window, 0.45), 1)).toBeCloseTo(0.9)
+  })
+})
+
+describe("the field at rest", () => {
+  const base = { distance: 0, speed: 0, phase: 0, trail: 1, edge: 1 }
+  const context = { elapsed: 0, span: 200, margin: 44, maxDistance: 1 }
+
+  it("is quieter inside the component than in its margin", () => {
+    const frame = getBlueprintFrame(0.5, 800, 1600)
+    const inside = getFieldDotIntensity(
+      { ...base, x: 10, y: 10, isInside: true },
+      frame,
+      context
+    )
+    const margin = getFieldDotIntensity(
+      { ...base, x: -10, y: 10, isInside: false },
+      frame,
+      context
+    )
+    expect(inside.opacity).toBeLessThan(margin.opacity)
+  })
+})
+
+describe("getControlName for placeholders", () => {
+  it("draws a Skeleton as its own box", () => {
+    expect(getControlName({ slot: "skeleton", tagName: "DIV" })).toBe(
+      "PLACEHOLDER"
+    )
   })
 })

@@ -116,9 +116,15 @@ Tooltip
 
 ## Side
 
-Use the `side` prop to change the position of the tooltip.
+Use the `side` prop to change the position of the tooltip. It centres on the trigger, 8px away, and flips to the opposite side when there's no room. `align` lines it up with the trigger's `start` or `end` edge instead, and `sideOffset` changes the gap.
 
 <ComponentPreview name="tooltip-sides" />
+
+## Arrow
+
+Set `arrow` to point at the trigger. The gap grows to 10px so the arrow's tip stays clear of the trigger, and the arrow keeps pointing at it when the tooltip is pushed in from the edge of the screen.
+
+<ComponentPreview name="tooltip-arrow" />
 
 ## With Keyboard Shortcut
 

@@ -5,14 +5,18 @@
 // and write a value. Labels share one column so values are scanned straight
 // down, and a value is its own button, so reading and editing look the same.
 // Let people change the definitions and each label opens its property's
-// settings, and drags to reorder.
+// settings, and drags to reorder. The divider between the columns drags, or
+// steps with the arrow keys, to resize the labels.
 import * as React from "react"
 import { cn } from "cn"
 import { flushSync } from "react-dom"
 
 import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
 import {
+  clampPropertyLabelWidth,
   isPropertyShown,
+  PROPERTY_LABEL_WIDTH,
+  stepPropertyLabelWidth,
   type PropertyConversionControls,
 } from "@/registry/bases/__base__/lib/property-model"
 import type { PropertyDefinition } from "@/registry/bases/__base__/lib/property-types"
@@ -64,6 +68,13 @@ type PropertyListProps = React.ComponentProps<"dl"> & {
     value: unknown,
     onChange: (value: unknown) => void
   ) => React.ReactNode
+  /** The label column's width in pixels. Left out, it takes about a third. */
+  labelWidth?: number
+  defaultLabelWidth?: number
+  /** Every change while the divider is dragged or stepped. */
+  onLabelWidthChange?: (width: number) => void
+  /** Whether people can resize the label column. On by default. */
+  isLabelResizable?: boolean
 }
 
 function PropertyList({
@@ -79,13 +90,35 @@ function PropertyList({
   validate,
   renderValue,
   renderEditor,
+  labelWidth: labelWidthProp,
+  defaultLabelWidth,
+  onLabelWidthChange,
+  isLabelResizable = true,
   className,
+  style,
   children,
   ...props
 }: PropertyListProps) {
   const types = usePropertyTypes()
+  const [ownLabelWidth, setOwnLabelWidth] = React.useState(defaultLabelWidth)
+  const labelWidth = labelWidthProp ?? ownLabelWidth
+  const [isReordering, setIsReordering] = React.useState(false)
+  function resizeLabels(width: number) {
+    setOwnLabelWidth(width)
+    onLabelWidthChange?.(width)
+  }
   const [isAllShown, setIsAllShown] = React.useState(false)
   const [settingsId, setSettingsId] = React.useState<string | null>(null)
+  // "Edit options" in a picker opens the settings on their Options panel.
+  const [settingsPanel, setSettingsPanel] = React.useState<"options">()
+  function editOptions(property: PropertyDefinition) {
+    // After the picker has closed and handed focus back, so the settings
+    // aren't closed by it.
+    requestAnimationFrame(() => {
+      setSettingsPanel("options")
+      setSettingsId(property.id)
+    })
+  }
   // Hiding a property from its own settings keeps the row until they close.
   const shown = properties.filter(
     (property) =>
@@ -119,15 +152,39 @@ function PropertyList({
           onOptionCreate={onOptionCreate}
           onFilesAdd={onFilesAdd}
           validate={validate}
+          onOptionsEdit={onPropertiesChange ? editOptions : undefined}
         />
       )
+    )
+  }
+
+  const resizer = isLabelResizable && (
+    <PropertyLabelResizer width={labelWidth} onResize={resizeLabels} />
+  )
+  function drawCell(property: PropertyDefinition, index: number) {
+    if (index > 0 || !resizer) return drawValue(property)
+    return (
+      <>
+        {resizer}
+        {drawValue(property)}
+      </>
     )
   }
 
   const list = (
     <dl
       data-slot="properties"
-      className={cn("cn-properties flex flex-col", className)}
+      data-label-width={labelWidth === undefined ? undefined : ""}
+      data-reordering={isReordering || undefined}
+      className={cn("cn-properties relative flex flex-col", className)}
+      style={
+        labelWidth === undefined
+          ? style
+          : ({
+              ...style,
+              "--properties-label-width": `${labelWidth}px`,
+            } as React.CSSProperties)
+      }
       {...props}
     >
       {rows.map((property, index) =>
@@ -139,17 +196,23 @@ function PropertyList({
             properties={properties}
             rows={rows}
             open={property.id === settingsId}
-            onOpenChange={(open) => setSettingsId(open ? property.id : null)}
+            initialPanel={
+              property.id === settingsId ? settingsPanel : undefined
+            }
+            onOpenChange={(open) => {
+              setSettingsId(open ? property.id : null)
+              if (!open) setSettingsPanel(undefined)
+            }}
             conversion={conversion}
             isOnCard={isOnCard?.(property)}
             onCardChange={onCardChange}
             onPropertiesChange={onPropertiesChange}
           >
-            {drawValue(property)}
+            {drawCell(property, index)}
           </PropertySettingsRow>
         ) : (
           <PropertyRow key={property.id} property={property}>
-            {drawValue(property)}
+            {drawCell(property, index)}
           </PropertyRow>
         )
       )}
@@ -161,6 +224,7 @@ function PropertyList({
       {onPropertiesChange ? (
         <SortableProvider
           axis="y"
+          onDraggingChange={setIsReordering}
           onMove={({ id, toIndex }) => {
             const target = rows[toIndex]
             if (target)
@@ -201,6 +265,116 @@ function PropertyList({
   )
 }
 
+/** The label column's width as laid out, and the room the list gives both. */
+function measureLabels(element: HTMLElement) {
+  const row = element.closest("[data-slot=properties-row]")
+  const value = row?.querySelector(":scope > dd")
+  if (!(row instanceof HTMLElement) || !value) return null
+  const gap = parseFloat(getComputedStyle(row).columnGap) || 0
+  return {
+    width:
+      value.getBoundingClientRect().left -
+      row.getBoundingClientRect().left -
+      gap,
+    listWidth: row.clientWidth,
+  }
+}
+
+/**
+ * The divider between labels and values, as a window splitter: it drags, and
+ * the arrow keys, Home and End move it. It sits in the first value cell but
+ * spans the whole list, which is what it is positioned against.
+ */
+function PropertyLabelResizer({
+  width,
+  onResize,
+}: {
+  width: number | undefined
+  onResize: (width: number) => void
+}) {
+  const handle = React.useRef<HTMLDivElement>(null)
+  const drag = React.useRef<{ x: number; width: number } | null>(null)
+  const [isActive, setIsActive] = React.useState(false)
+  // The ARIA value of a column that takes its default share of the list.
+  const [layout, setLayout] = React.useState({ width: 0, listWidth: 0 })
+  React.useLayoutEffect(() => {
+    const element = handle.current
+    const list = element?.closest("[data-slot=properties]")
+    if (!element || !list) return
+    const observer = new ResizeObserver(() => {
+      const next = measureLabels(element)
+      if (next)
+        setLayout((last) =>
+          Math.round(last.width) === Math.round(next.width) &&
+          last.listWidth === next.listWidth
+            ? last
+            : next
+        )
+    })
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [])
+  const now = Math.round(width ?? layout.width)
+  return (
+    <div
+      ref={handle}
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Label width"
+      aria-valuenow={now}
+      aria-valuemin={PROPERTY_LABEL_WIDTH.min}
+      aria-valuemax={Math.max(
+        PROPERTY_LABEL_WIDTH.min,
+        layout.listWidth - PROPERTY_LABEL_WIDTH.valueMin
+      )}
+      tabIndex={0}
+      data-slot="properties-resize"
+      data-active={isActive || undefined}
+      className="cn-properties-resize absolute inset-y-0 z-10 touch-none outline-none select-none"
+      onPointerDown={(event) => {
+        if (event.button !== 0) return
+        const start = measureLabels(event.currentTarget)
+        if (!start) return
+        event.preventDefault()
+        event.currentTarget.setPointerCapture(event.pointerId)
+        drag.current = { x: event.clientX, width: start.width }
+        setIsActive(true)
+      }}
+      onPointerMove={(event) => {
+        const start = drag.current
+        const current = measureLabels(event.currentTarget)
+        if (!start || !current) return
+        const next = clampPropertyLabelWidth(
+          start.width + event.clientX - start.x,
+          current.listWidth
+        )
+        if (next !== width) onResize(next)
+      }}
+      onPointerUp={() => {
+        drag.current = null
+        setIsActive(false)
+      }}
+      onPointerCancel={() => {
+        drag.current = null
+        setIsActive(false)
+      }}
+      onKeyDown={(event) => {
+        const current = measureLabels(event.currentTarget)
+        if (!current) return
+        const next = stepPropertyLabelWidth(
+          width ?? current.width,
+          event.key,
+          current.listWidth,
+          event.shiftKey
+        )
+        if (next === null) return
+        event.preventDefault()
+        onResize(next)
+      }}
+    />
+  )
+}
+
 /** Rows can be hidden, so a row moves to where another one is, not to a number. */
 function placeProperty(
   properties: readonly PropertyDefinition[],
@@ -235,7 +409,9 @@ function PropertyRow({
         className="cn-properties-label flex min-w-0 items-center"
       >
         <PropertyIcon property={property} />
-        <span className="truncate">{property.name}</span>
+        <span data-slot="properties-label-text" className="truncate">
+          {property.name}
+        </span>
       </dt>
       <dd className="min-w-0">{children}</dd>
     </div>
@@ -249,6 +425,7 @@ function PropertySettingsRow({
   properties,
   rows,
   open,
+  initialPanel,
   onOpenChange,
   conversion,
   isOnCard,
@@ -262,6 +439,7 @@ function PropertySettingsRow({
   /** The rows on screen, which is what "up" and "down" mean. */
   rows: readonly PropertyDefinition[]
   open: boolean
+  initialPanel?: "options"
   onOpenChange: (open: boolean) => void
   conversion?: PropertyConversionControls
   isOnCard?: boolean
@@ -318,14 +496,30 @@ function PropertySettingsRow({
           className="cn-properties-label cn-properties-label-trigger w-full min-w-0"
           trigger={
             <>
-              <PropertyIcon property={property} />
-              <span className="truncate">{property.name}</span>
+              <span
+                data-slot="properties-label-icon"
+                className="cn-properties-label-icon grid shrink-0"
+              >
+                <PropertyIcon property={property} />
+                <IconPlaceholder
+                  lucide="GripVerticalIcon"
+                  tabler="IconGripVertical"
+                  hugeicons="DragDropVerticalIcon"
+                  phosphor="DotsSixVerticalIcon"
+                  remixicon="RiDraggable"
+                  data-slot="properties-grip"
+                />
+              </span>
+              <span data-slot="properties-label-text" className="truncate">
+                {property.name}
+              </span>
               <span className="sr-only"> settings</span>
             </>
           }
         >
           <PropertySettings
             property={property}
+            initialPanel={initialPanel}
             conversion={conversion}
             isOnCard={isOnCard}
             onCardChange={

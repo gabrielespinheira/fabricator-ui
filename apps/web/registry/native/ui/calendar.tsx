@@ -25,6 +25,7 @@ import {
   getNavBounds,
   getNextMonth,
   getPreviousMonth,
+  getRangeBand,
   getStartingMonth,
   getWeekdays,
   getYearOptions,
@@ -57,6 +58,7 @@ const CAPTION_SLOP = { top: 8, bottom: 8 }
 const calendarDayWashVariants = cva("cn-calendar-day-wash")
 const calendarFilledDayWashVariants = cva("cn-calendar-filled-day-wash")
 const calendarNavWashVariants = cva("cn-calendar-nav-wash")
+const calendarRangeBandVariants = cva("cn-calendar-range-band absolute")
 
 type ButtonVariant = React.ComponentProps<typeof Button>["variant"]
 
@@ -263,6 +265,7 @@ function CalendarDayButton({
     "data-range-middle": modifiers.range_middle,
     "data-outside": modifiers.outside,
     "data-disabled": modifiers.disabled,
+    "data-today": modifiers.today && !modifiers.selected,
   }
   const isFilled =
     state["data-selected-single"] ||
@@ -475,7 +478,7 @@ function Calendar(props: CalendarProps & { buttonVariant?: ButtonVariant }) {
       >
         <View
           className={cn(
-            "relative flex-col gap-4 md:flex-row",
+            "cn-calendar-months relative flex-col md:flex-row",
             classNames.months
           )}
         >
@@ -483,7 +486,7 @@ function Calendar(props: CalendarProps & { buttonVariant?: ButtonVariant }) {
             <View
               pointerEvents="box-none"
               className={cn(
-                "absolute inset-x-0 top-0 z-10 w-full flex-row items-center justify-between gap-1",
+                "cn-calendar-nav absolute inset-x-0 top-0 z-10 w-full flex-row items-center justify-between",
                 classNames.nav
               )}
             >
@@ -497,7 +500,7 @@ function Calendar(props: CalendarProps & { buttonVariant?: ButtonVariant }) {
                 hitSlop={NAV_SLOP}
                 onPress={() => {
                   if (!previousMonth) return
-                  feedback("page", { pitch: 0.92 })
+                  feedback("page")
                   goToMonth(previousMonth)
                 }}
                 className={cn(
@@ -517,7 +520,7 @@ function Calendar(props: CalendarProps & { buttonVariant?: ButtonVariant }) {
                 hitSlop={NAV_SLOP}
                 onPress={() => {
                   if (!nextMonth) return
-                  feedback("page", { pitch: 1.08 })
+                  feedback("page")
                   goToMonth(nextMonth)
                 }}
                 className={cn(
@@ -641,10 +644,7 @@ function CalendarMonth({
   return (
     <View
       data-stretched={isStretched}
-      className={cn(
-        "cn-calendar-month w-full flex-col gap-4",
-        classNames.month
-      )}
+      className={cn("cn-calendar-month w-full flex-col", classNames.month)}
     >
       <View
         className={cn(
@@ -742,7 +742,7 @@ function CalendarMonth({
             <View
               key={week.weekNumber}
               role="row"
-              className={cn("mt-2 w-full flex-row", classNames.week)}
+              className={cn("w-full flex-row", classNames.week)}
             >
               {showWeekNumber && (
                 <View
@@ -762,8 +762,19 @@ function CalendarMonth({
                   )}
                 </View>
               )}
-              {week.days.map((day) => {
+              {week.days.map((day, column) => {
                 const dayModifiers = getDayModifiers(day, dayContext)
+                const band = getRangeBand(dayModifiers, {
+                  column,
+                  isMonthStart: day.date.getDate() === 1,
+                  isMonthEnd:
+                    new Date(
+                      day.date.getFullYear(),
+                      day.date.getMonth(),
+                      day.date.getDate() + 1
+                    ).getDate() === 1,
+                  hidesOutside: !showOutsideDays,
+                })
                 const isEmpty =
                   dayModifiers.hidden || (day.outside && !showOutsideDays)
                 const customClasses = Object.entries(modifiersClassNames ?? {})
@@ -772,7 +783,6 @@ function CalendarMonth({
                 return (
                   <View
                     key={day.date.getTime()}
-                    data-today={dayModifiers.today && !dayModifiers.selected}
                     data-range-start={dayModifiers.range_start}
                     data-range-middle={dayModifiers.range_middle}
                     data-range-end={dayModifiers.range_end}
@@ -783,6 +793,14 @@ function CalendarMonth({
                       ...customClasses
                     )}
                   >
+                    {band.isInBand && !isEmpty ? (
+                      <View
+                        pointerEvents="none"
+                        data-band-start={band.isStart}
+                        data-band-end={band.isEnd}
+                        className={calendarRangeBandVariants()}
+                      />
+                    ) : null}
                     {isEmpty ? null : (
                       <DayButton
                         day={day}

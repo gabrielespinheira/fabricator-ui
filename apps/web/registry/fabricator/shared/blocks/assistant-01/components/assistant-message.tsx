@@ -25,11 +25,15 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from "@/registry/bases/__base__/ui/attachment"
-import { Bubble, BubbleContent } from "@/registry/bases/__base__/ui/bubble"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { Markdown } from "@/registry/bases/__base__/ui/markdown"
 import { Marker, MarkerContent } from "@/registry/bases/__base__/ui/marker"
-import { Message, MessageContent } from "@/registry/bases/__base__/ui/message"
+import {
+  Message,
+  MessageBubble,
+  MessageBubbleContent,
+  MessageContent,
+} from "@/registry/bases/__base__/ui/message"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 export type AssistantReplyHandlers = {
@@ -77,13 +81,13 @@ function AssistantReplyMessage({
             )
           }
           return (
-            <Bubble key={group.key} variant="ghost">
+            <MessageBubble key={group.key} variant="ghost">
               {/* The ghost bubble's clear border would set the text a pixel
                   in from the steps and the actions. */}
-              <BubbleContent className="border-0">
+              <MessageBubbleContent className="border-0">
                 <Markdown size="sm">{group.text}</Markdown>
-              </BubbleContent>
-            </Bubble>
+              </MessageBubbleContent>
+            </MessageBubble>
           )
         })}
         {reply.status === "thinking" && (
@@ -153,11 +157,11 @@ function AssistantQuestionMessage({
           </Attachment>
         ))}
         {question.text && (
-          <Bubble align="end">
-            <BubbleContent className="whitespace-pre-wrap">
+          <MessageBubble align="end">
+            <MessageBubbleContent className="whitespace-pre-wrap">
               {question.text}
-            </BubbleContent>
-          </Bubble>
+            </MessageBubbleContent>
+          </MessageBubble>
         )}
       </MessageContent>
     </Message>

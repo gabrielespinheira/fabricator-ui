@@ -78,57 +78,50 @@ export function shouldShowHeaderTrigger({
   trigger,
   isMobile,
   canCollapse,
+  hasBottomNavMore = false,
 }: {
   trigger: "auto" | "always" | "never"
   isMobile: boolean
   /** A sidebar that never collapses has nothing to toggle on a tablet. */
   canCollapse: boolean
+  /** The phone's bottom bar has a More tab, which opens the sidebar instead. */
+  hasBottomNavMore?: boolean
 }) {
-  if (trigger === "auto") return isMobile || canCollapse
+  if (trigger === "auto") {
+    if (isMobile) return !hasBottomNavMore
+    return canCollapse
+  }
   return trigger === "always"
 }
 
-/** The phone's primary action, clear of the tab bar when the column has one. */
-export function getFabBottom({
-  hasBottomNav,
-  rowHeight,
-  gap,
-  insetBottom,
-  overlap = 0,
-}: {
-  hasBottomNav: boolean
-  rowHeight: number
-  gap: number
-  insetBottom: number
-  /** How far a tab bar that floats over the page reaches up. */
-  overlap?: number
-}) {
-  if (overlap > 0) return overlap + gap
-  return (hasBottomNav ? rowHeight : 0) + gap + insetBottom
-}
-
 /**
- * Where a floating tab bar sits: a capsule over the page, partly in the home
- * indicator's space, as Apple's. `clearance` is what a page leaves below its
- * content so it can scroll out from under it.
+ * Where the phone's bottom bar sits: its capsules `edge` above the screen's
+ * bottom (partly in the home indicator's space, as Apple's), or above a
+ * system tab bar. `clearance` is what a page leaves below its content so its
+ * end can scroll out from under the bar: none until the bar has been
+ * measured.
  */
-export function getFloatingNavMetrics({
-  row,
-  measuredRow = 0,
-  padding,
-  gap,
+export function getBottomBarFrame({
   insetBottom,
+  edge,
+  barHeight,
+  nativeTabsHeight = 0,
 }: {
-  row: number
-  /** The laid-out icon, label and item padding, including Dynamic Type. */
-  measuredRow?: number
-  padding: number
-  gap: number
   insetBottom: number
+  edge: number
+  /** The bar as laid out, its padding included. */
+  barHeight: number
+  /** A system tab bar under it, safe area included. */
+  nativeTabsHeight?: number
 }) {
-  const height = Math.max(row, measuredRow) + 2 * padding
-  const bottom = Math.max(insetBottom - gap, gap)
-  return { height, bottom, radius: height / 2, clearance: bottom + height }
+  const bottom =
+    nativeTabsHeight > 0
+      ? nativeTabsHeight + edge
+      : Math.max(insetBottom - edge, edge)
+  return {
+    bottom,
+    clearance: barHeight > 0 ? bottom + barHeight : 0,
+  }
 }
 
 /** A system tab bar reports a height that already includes its safe area. */
@@ -163,19 +156,6 @@ export function getContentViewport({
   }
 }
 
-/** What the page's end leaves free, so its last row can scroll out from under it. */
-export function getFabClearance({
-  hasFab,
-  buttonSize,
-  gap,
-}: {
-  hasFab: boolean
-  buttonSize: number
-  gap: number
-}) {
-  return hasFab ? buttonSize + 2 * gap : 0
-}
-
 /** The home indicator, unless something below the page already clears it. */
 export function getContentBottomInset({
   hasBottomNav,
@@ -202,22 +182,21 @@ export function getContentColumn({
   phoneGutter,
   gutter,
   bottomInset,
-  fabClearance,
   topInset = 0,
 }: {
   size: AppShellContentSize | undefined
   isPhone: boolean
   phoneGutter: number
   gutter: number
+  /** The home indicator, or how far a bar over the page reaches up. */
   bottomInset: number
-  fabClearance: number
   /** How far a header the page scrolls under reaches down. */
   topInset?: number
 }) {
   if (!size) {
     return {
       ...(topInset > 0 ? { paddingTop: topInset } : {}),
-      paddingBottom: bottomInset + fabClearance,
+      paddingBottom: bottomInset,
     }
   }
   const padding = isPhone ? phoneGutter : gutter
@@ -227,7 +206,7 @@ export function getContentColumn({
     alignSelf: "center" as const,
     paddingHorizontal: padding,
     paddingTop: padding + topInset,
-    paddingBottom: padding + bottomInset + fabClearance,
+    paddingBottom: padding + bottomInset,
   }
 }
 

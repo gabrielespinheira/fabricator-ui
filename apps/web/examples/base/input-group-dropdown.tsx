@@ -20,7 +20,7 @@ export function InputGroupDropdown() {
   return (
     <div className="grid w-full max-w-sm gap-4">
       <InputGroup>
-        <InputGroupInput placeholder="Enter file name" />
+        <InputGroupInput placeholder="Enter file name" aria-label="File name" />
         <InputGroupAddon align="inline-end">
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -45,16 +45,15 @@ export function InputGroupDropdown() {
         </InputGroupAddon>
       </InputGroup>
       <InputGroup>
-        <InputGroupInput placeholder="Enter search query" />
+        <InputGroupInput
+          placeholder="Enter search query"
+          aria-label="Search query"
+        />
         <InputGroupAddon align="inline-end">
           <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <InputGroupButton variant="ghost" className="pe-1.5! text-xs" />
-              }
-            >
-              Search In...{" "}
-              <ChevronDownIcon className="size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)]" />
+            <DropdownMenuTrigger render={<InputGroupButton variant="ghost" />}>
+              Search In...
+              <ChevronDownIcon data-icon="inline-end" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" sideOffset={8} alignOffset={-4}>
               <DropdownMenuGroup>

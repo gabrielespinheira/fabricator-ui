@@ -183,6 +183,7 @@ function TimeInput(
   return (
     <div
       data-slot="time-input"
+      data-disabled={disabled ? "" : undefined}
       className={cn("cn-time-input w-full min-w-fit", className)}
     >
       <InputGroup ref={groupRef}>
@@ -214,7 +215,14 @@ function TimeInput(
           aria-expanded={isOpen}
           aria-controls={isOpen ? wheelId : undefined}
           aria-invalid={ariaInvalid || isTextInvalid || undefined}
-          style={{ minWidth: `${widestText.length}ch`, ...style }}
+          // Sized by its longest time and its padding alone: the input's
+          // own default width (20 characters) would widen the root past a
+          // width set on it.
+          className="w-0"
+          style={{
+            minWidth: `calc(${widestText.length}ch + var(--density-6) + var(--density-10))`,
+            ...style,
+          }}
           disabled={disabled}
           value={text}
           onClick={(event) => {
@@ -270,6 +278,7 @@ function TimeInput(
           align="start"
           initialFocus={false}
           finalFocus={false}
+          aria-label={wheelLabel}
           className="cn-time-input-content"
           style={{ minWidth: fieldWidth }}
         >

@@ -140,6 +140,11 @@ function useKanban<Item>(options: KanbanOptions<Item>) {
         { id: "false", name: "Unchecked" },
         { id: "true", name: "Checked" },
       ]
+    if (group?.type === "switch")
+      return [
+        { id: "false", name: "Off" },
+        { id: "true", name: "On" },
+      ]
     return (
       group?.options
         ?.filter(({ isArchived }) => !isArchived)
@@ -383,7 +388,8 @@ function useKanban<Item>(options: KanbanOptions<Item>) {
   /** What a card in a column holds for the property the board groups by. */
   function getColumnValue(columnId: string): unknown {
     if (columnId === unassignedColumn.id) return null
-    if (group?.type === "checkbox") return columnId === "true"
+    if (group?.type === "checkbox" || group?.type === "switch")
+      return columnId === "true"
     return group && isMultiProperty(group) ? [columnId] : columnId
   }
 

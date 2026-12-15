@@ -39,11 +39,12 @@ describe("getComponentGroup", () => {
         "app-nav",
         "sidebar",
         "tab-strip",
+        "theme-toggle",
         "user-menu",
         "workspace-switcher",
       ],
     ],
-    ["Layout", ["card", "dialog", "toast", "empty", "skeleton"]],
+    ["Layout", ["card", "dialog", "toast", "empty", "skeleton", "toolbar"]],
     [
       "Forms",
       [
@@ -54,9 +55,7 @@ describe("getComponentGroup", () => {
         "textarea",
         "label",
         "button-group",
-        "theme-toggle",
         "hold-button",
-        "toolbar",
       ],
     ],
     ["Charts", ["area-chart", "delta", "segmented-meter"]],
@@ -114,7 +113,7 @@ describe("groupComponentPages", () => {
       { url: "/docs/components/message" },
       { url: "/docs/components/dialog" },
       { url: "/docs/components/button" },
-      { url: "/docs/components/bubble" },
+      { url: "/docs/components/chat-input" },
     ]
 
     expect(groupComponentPages(pages)).toEqual([
@@ -127,7 +126,7 @@ describe("groupComponentPages", () => {
         group: "AI",
         pages: [
           { url: "/docs/components/message" },
-          { url: "/docs/components/bubble" },
+          { url: "/docs/components/chat-input" },
         ],
       },
     ])

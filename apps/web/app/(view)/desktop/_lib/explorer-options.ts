@@ -38,8 +38,7 @@ export const DEFAULT_EXPLORER_OPTIONS: PlaygroundOptions = createLoader(
 
 /**
  * The options this shell doesn't offer: the real window decides the runtime
- * and fullscreen (and whether there is glass at all). Bottom navigation uses
- * the web component; its material choices belong to React Native.
+ * and fullscreen (and whether there is glass at all).
  */
 export function getHiddenExplorerOptions({
   hasGlass,
@@ -49,7 +48,6 @@ export function getHiddenExplorerOptions({
   return new Set<keyof PlaygroundOptions>([
     "window",
     "fullscreen",
-    "bottomNavStyle",
     ...(hasGlass ? [] : (["glass"] as const)),
   ])
 }

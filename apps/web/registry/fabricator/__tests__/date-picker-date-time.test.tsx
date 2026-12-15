@@ -20,8 +20,11 @@ describe.each(BASES)("%s date and time pickers", (_, single, range) => {
     expect(html).toMatch(
       /<label[^>]*for="date-picker-date-time"[^>]*>Date and time</
     )
+    expect(html.replace(/<[^>]+>/g, "")).toMatch(
+      /[A-Z][a-z]{2} 12, \d{4} 10:30\sAM/u
+    )
     expect(html).toMatch(
-      /id="date-picker-date-time"[^]*?[A-Z][a-z]{2} 12, \d{4}, 10:30\sAM/u
+      /id="date-picker-date-time"[^]*?date-picker-field-time/
     )
     expect(getComboboxValues(html)).toEqual([])
     expect(html).not.toContain('type="time"')

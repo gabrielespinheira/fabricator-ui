@@ -7,11 +7,7 @@ import {
   LogOutIcon,
 } from "lucide-react"
 
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/styles/base-fabricator/ui/avatar"
+import { Avatar } from "@/styles/base-fabricator/ui/avatar"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   DropdownMenu,
@@ -28,13 +24,10 @@ export function DropdownMenuAvatar() {
       <DropdownMenuTrigger
         render={<Button variant="ghost" size="icon" className="rounded-full" />}
       >
-        <Avatar>
-          <AvatarImage
-            src="https://github.com/gabrielespinheira.png"
-            alt="@gabrielespinheira"
-          />
-          <AvatarFallback>LR</AvatarFallback>
-        </Avatar>
+        <Avatar
+          src="https://github.com/gabrielespinheira.png"
+          alt="Gabriel Espinheira"
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuGroup>

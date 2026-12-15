@@ -140,12 +140,6 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/breadcrumb-demo"),
   },
   {
-    slug: "bubble",
-    title: "Bubble",
-    height: "lg",
-    load: () => import("@/examples/__styles__/base-fabricator/bubble-demo"),
-  },
-  {
     slug: "bump-chart",
     title: "Bump Chart",
     height: "lg",
@@ -436,13 +430,6 @@ const SOURCES: CatalogSource[] = [
       import("@/examples/__styles__/base-fabricator/navigation-menu-demo"),
   },
   {
-    slug: "number-field",
-    title: "Number Field",
-    height: "sm",
-    load: () =>
-      import("@/examples/__styles__/base-fabricator/number-field-demo"),
-  },
-  {
     slug: "pagination",
     title: "Pagination",
     height: "sm",
@@ -564,12 +551,6 @@ const SOURCES: CatalogSource[] = [
     // The numbered excerpt: short enough for a card, with every colour.
     load: () =>
       import("@/examples/__styles__/base-fabricator/syntax-highlight-line-numbers"),
-  },
-  {
-    slug: "blueprint",
-    title: "Blueprint",
-    height: "lg",
-    load: () => import("@/examples/__styles__/base-fabricator/blueprint-demo"),
   },
   {
     slug: "test-results",

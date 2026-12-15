@@ -6,7 +6,7 @@ import {
 } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
 import { type Locale } from "date-fns"
-import { TextInput, View } from "react-native"
+import { TextInput, useWindowDimensions, View } from "react-native"
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -20,6 +20,7 @@ import {
   getDateGridOptions,
   getDateGridTitle,
   getDefaultDateFormat,
+  getNowValue,
   isSameDateValue,
   moveDateCell,
   parseDateText,
@@ -36,6 +37,8 @@ import {
   parseTimeText,
   type HourCycle,
 } from "@/registry/fabricator/shared/lib/time-input-model"
+import { getDateFieldName } from "@/registry/native/lib/calendar-model"
+import { TABLET_MIN_WIDTH } from "@/registry/native/lib/density-scale"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { useMotion } from "@/registry/native/lib/motion"
 import { Button } from "@/registry/native/ui/button"
@@ -75,6 +78,12 @@ const CALENDAR_LABELS: Record<DateGranularity, string> = {
   day: "Choose date",
   month: "Choose month",
   year: "Choose year",
+}
+
+const PLACEHOLDERS: Record<DateGranularity, string> = {
+  day: "Pick a date",
+  month: "Pick a month",
+  year: "Pick a year",
 }
 
 /** A new page slides in from the side it came from, on the move timing. */
@@ -135,7 +144,7 @@ function DatePickerGrid({
   const slideStyle = usePageSlide(title, direction)
 
   function movePage(pages: number) {
-    feedback("page", { pitch: pages > 0 ? 1.08 : 0.92 })
+    feedback("page")
     setDirection(pages)
     setShownCell(moveDateCell(shownCell, pages * 12, granularity))
   }
@@ -296,6 +305,14 @@ function DatePicker(
   // What the open panel holds until it makes a whole value.
   const [draftDay, setDraftDay] = React.useState<Date>()
   const [draftTime, setDraftTime] = React.useState<string>()
+  // The calendar's month, held so "Now" can turn it to today.
+  const [shownMonth, setShownMonth] = React.useState<Date>(
+    () => currentValue ?? new Date()
+  )
+  // Phones stack the time under the calendar, four rows tall; tablets set it
+  // beside the calendar under its own caption, as the website does.
+  const isWide = useWindowDimensions().width >= TABLET_MIN_WIDTH
+  const canPickNow = Boolean(getNowValue(new Date(), { minDate, maxDate }))
   // A value set from outside, or a new clock, rewrites the text.
   if (
     !isSameDateValue(syncedValue, currentValue, {
@@ -334,6 +351,7 @@ function DatePicker(
   function changeOpen(open: boolean) {
     if (open) {
       setDraftDay(currentValue)
+      setShownMonth(typedDate ?? currentValue ?? new Date())
       // The wheel always shows a time: the value's, or now.
       setDraftTime(
         hasTime
@@ -355,6 +373,29 @@ function DatePicker(
     commitValue(
       setDateTime(day, draftTime ?? getTimeOfDay(new Date(), { hasSeconds }))
     )
+  }
+
+  function pickNow() {
+    const now = getNowValue(new Date(), {
+      hasTime,
+      hasSeconds,
+      step,
+      minDate,
+      maxDate,
+    })
+    if (!now) return
+    setDraftDay(now)
+    setDraftTime(getTimeOfDay(now, { hasSeconds }))
+    setShownMonth(now)
+    commitValue(now)
+  }
+
+  function clearValue() {
+    setDraftDay(undefined)
+    setText("")
+    setIsTextInvalid(false)
+    updateValue(undefined)
+    setIsOpen(false)
   }
 
   function selectTime(time: string) {
@@ -396,6 +437,23 @@ function DatePicker(
         referenceDate: new Date(),
       })
     : undefined
+
+  const label = inputProps["aria-label"] ?? inputProps.accessibilityLabel
+  const dateText = currentValue
+    ? formatDateValue(currentValue, formatOptions)
+    : ""
+  const timeText =
+    currentValue && hasTime
+      ? formatTimeValue(getTimeOfDay(currentValue, { hasSeconds }), {
+          hourCycle,
+        })
+      : ""
+  const visibleText = currentValue
+    ? hasTime
+      ? `${dateText} ${timeText}`
+      : text
+    : (inputProps.placeholder ??
+      (hasTime ? "Pick a date and time" : PLACEHOLDERS[granularity]))
 
   const disabledDays = [
     ...(minDate ? [{ before: minDate }] : []),
@@ -455,19 +513,44 @@ function DatePicker(
             render={
               <Button
                 variant="outline"
-                aria-label={
-                  inputProps["aria-label"] ??
-                  inputProps.accessibilityLabel ??
-                  calendarLabel
-                }
-                className="justify-start"
+                accessibilityRole="button"
+                aria-label={getDateFieldName(label, visibleText)}
+                data-slot="date-picker-field"
+                // The website's field padding, so a date and time fit a narrow column.
+                className="justify-start px-(--density-10)"
               />
             }
           >
             <CalendarIcon />
-            <Text data-slot="date-picker-value">
-              {text || inputProps.placeholder || calendarLabel}
-            </Text>
+            {currentValue && hasTime ? (
+              // The time follows the date a step quieter, as on the website.
+              // The date gives way first, so the time stays whole.
+              <>
+                <Text
+                  data-slot="date-picker-value"
+                  numberOfLines={1}
+                  className="cn-date-picker-field-text shrink"
+                >
+                  {dateText}
+                </Text>
+                <Text
+                  data-slot="date-picker-field-time"
+                  numberOfLines={1}
+                  className="cn-date-picker-field-time shrink-0"
+                >
+                  {timeText}
+                </Text>
+              </>
+            ) : (
+              <Text
+                data-slot="date-picker-value"
+                data-placeholder={!currentValue}
+                numberOfLines={1}
+                className="cn-date-picker-field-text shrink"
+              >
+                {visibleText}
+              </Text>
+            )}
           </PopoverTrigger>
         )}
         <PopoverContent
@@ -476,28 +559,79 @@ function DatePicker(
           className="cn-date-picker-content"
         >
           {granularity === "day" ? (
-            <View data-slot="date-picker-panel">
-              <Calendar
-                mode="single"
-                selected={draftDay}
-                defaultMonth={typedDate ?? currentValue}
-                onSelect={selectDate}
-                locale={locale}
-                disabled={disabledDays}
-                startMonth={minDate}
-                endMonth={maxDate}
-              />
+            <View
+              data-slot="date-picker-panel"
+              className="cn-date-picker-panel"
+            >
+              <View
+                data-slot="date-picker-body"
+                className={cn(
+                  "cn-date-picker-body",
+                  isWide && hasTime && "flex-row"
+                )}
+              >
+                <Calendar
+                  mode="single"
+                  selected={draftDay}
+                  month={shownMonth}
+                  onMonthChange={setShownMonth}
+                  onSelect={selectDate}
+                  locale={locale}
+                  disabled={disabledDays}
+                  startMonth={minDate}
+                  endMonth={maxDate}
+                />
+                {hasTime && (
+                  <View
+                    data-slot="date-picker-time"
+                    data-wide={isWide}
+                    className="cn-date-picker-time"
+                  >
+                    {isWide && (
+                      <Text
+                        aria-hidden
+                        data-slot="date-picker-time-header"
+                        className="cn-date-picker-time-header"
+                      >
+                        Time
+                      </Text>
+                    )}
+                    <TimeWheel
+                      value={draftTime}
+                      onValueChange={selectTime}
+                      hourCycle={hourCycle}
+                      hasSeconds={hasSeconds}
+                      step={step}
+                      label={timeLabel}
+                      rows={isWide ? 7 : 4}
+                      className="cn-date-picker-time-wheel"
+                    />
+                  </View>
+                )}
+              </View>
               {hasTime && (
-                <View data-slot="date-picker-time">
-                  <TimeWheel
-                    value={draftTime}
-                    onValueChange={selectTime}
-                    hourCycle={hourCycle}
-                    hasSeconds={hasSeconds}
-                    step={step}
-                    label={timeLabel}
-                  />
-                  <Button variant="outline" onPress={() => changeOpen(false)}>
+                <View
+                  data-slot="date-picker-footer"
+                  className="cn-date-picker-footer flex-row items-center"
+                >
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={!canPickNow}
+                    onPress={pickNow}
+                  >
+                    Now
+                  </Button>
+                  <View className="flex-1" />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={!draftDay}
+                    onPress={clearValue}
+                  >
+                    Clear
+                  </Button>
+                  <Button size="sm" onPress={() => changeOpen(false)}>
                     Done
                   </Button>
                 </View>

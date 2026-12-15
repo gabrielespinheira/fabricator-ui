@@ -1,7 +1,13 @@
 import * as React from "react"
-import { CheckIcon, IconProvider } from "@fabricator-ui/icons-react-native"
+import {
+  CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  IconProvider,
+} from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
+import { LinearGradient } from "expo-linear-gradient"
 import {
   Pressable,
   ScrollView,
@@ -13,14 +19,20 @@ import {
 } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
+  cancelAnimation,
+  Easing,
   ReduceMotion,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
+  withRepeat,
   withTiming,
+  type SharedValue,
 } from "react-native-reanimated"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
 
 import {
+  getEffortEnergy,
   getEffortHueShift,
   getEffortIndexAtPoint,
   getEffortKeyIndex,
@@ -63,6 +75,241 @@ const META_ICON_SIZE = 12
 
 const EFFORT_ACTIONS = [{ name: "increment" }, { name: "decrement" }]
 
+// Each energy's loop, in reveal timings, as the website's
+// --model-picker-effort-pace: the sheen's, then the trigger meter's ripple.
+const EFFORT_PACE = [0, 4, 2.6, 1.7] as const
+const METER_PACE = [0, 0, 3, 1.8] as const
+// The glow breathes between two opacities, wider at the top level.
+const GLOW_OPACITY = [
+  [0, 0],
+  [0, 0],
+  [0.2, 0.5],
+  [0.45, 0.9],
+] as const
+const GLOW_RADIUS = [0, 0, 8, 10] as const
+// The halo pulses every two reveal timings; a spark crosses the fill in 1.6.
+const HALO_PACE = 2
+const SPARK_PACE = 1.6
+// Where each spark runs along the fill, from its top, and its bright tail.
+const SPARK_HEIGHTS = ["35%", "62%", "45%", "70%", "28%"] as const
+const SPARK_COLORS = ["rgba(255,255,255,0)", "rgba(255,255,255,0.9)"] as const
+// A bright band across the fill, as the website's linear gradient.
+const SHEEN_COLORS = [
+  "rgba(255,255,255,0)",
+  "rgba(255,255,255,0.45)",
+  "rgba(255,255,255,0)",
+] as const
+const SHEEN_LOCATIONS = [0.25, 0.5, 0.75] as const
+
+/**
+ * The effort's colours: the fill and the level's name turned from the info
+ * role, or the neutral fill before a level is chosen.
+ */
+function useEffortTint(shift: number, isChosen: boolean) {
+  const { backgroundColor: restColor } =
+    useResolveClassNames(effortFillVariants())
+  const { backgroundColor: infoColor } =
+    useResolveClassNames(effortTintVariants())
+  const { color: infoTextColor } = useResolveClassNames(
+    effortLabelTintVariants()
+  )
+  const info = typeof infoColor === "string" ? infoColor : null
+  const tint = info ? toEffortFill(info, shift) : null
+  return {
+    fill: isChosen
+      ? (tint ?? undefined)
+      : typeof restColor === "string"
+        ? restColor
+        : undefined,
+    label:
+      isChosen && typeof infoTextColor === "string"
+        ? (shiftHue(infoTextColor, shift) ?? undefined)
+        : undefined,
+  }
+}
+
+/** A 0 to 1 loop while `isRunning`, at rest at 0 otherwise. */
+function useLoop(isRunning: boolean, duration: number) {
+  const progress = useSharedValue(0)
+  React.useEffect(() => {
+    cancelAnimation(progress)
+    progress.set(0)
+    if (!isRunning || duration <= 0) return
+    progress.set(
+      withRepeat(
+        withTiming(1, {
+          duration,
+          easing: Easing.linear,
+          reduceMotion: ReduceMotion.Never,
+        }),
+        -1
+      )
+    )
+    return () => cancelAnimation(progress)
+  }, [duration, isRunning, progress])
+  return progress
+}
+
+/**
+ * One comet at the top level, streaming along the fill into the thumb on the
+ * shared loop at its own phase.
+ */
+function EffortSpark({
+  loop,
+  at,
+  width,
+}: {
+  loop: SharedValue<number>
+  at: number
+  width: SharedValue<number>
+}) {
+  const phase = at / SPARK_HEIGHTS.length
+  const style = useAnimatedStyle(() => {
+    const t = (loop.value + phase) % 1
+    // Faster as it goes, as the website's ease-in.
+    const travel = t * t
+    return {
+      opacity: t < 0.2 ? t / 0.2 : t > 0.7 ? 1 - (t - 0.7) / 0.3 : 1,
+      transform: [{ translateX: travel * width.value }],
+    }
+  })
+  return (
+    <Animated.View
+      pointerEvents="none"
+      data-slot="model-picker-effort-spark"
+      className="cn-model-picker-effort-spark absolute start-0"
+      style={[{ top: SPARK_HEIGHTS[at] }, style]}
+    >
+      <LinearGradient
+        colors={SPARK_COLORS}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={{ flex: 1 }}
+      />
+    </Animated.View>
+  )
+}
+
+/**
+ * The header of a view you can leave: the whole row is the back button, its
+ * chevron in the icon column and the view's name beside it.
+ */
+function ModelPickerBack({
+  className,
+  children,
+  disabled,
+  onPress,
+  onPressIn,
+  onPressOut,
+  ...props
+}: Omit<React.ComponentProps<typeof Pressable>, "children"> & {
+  children?: React.ReactNode
+}) {
+  const press = usePressScale()
+  const feedback = useFeedback()
+  const size = parseNumber(useCSSVariable("--density-icon-16"), 16)
+  return (
+    <Pressable
+      data-slot="model-picker-back"
+      role="button"
+      accessibilityLabel={
+        typeof children === "string" ? `Back, ${children}` : "Back"
+      }
+      aria-disabled={disabled ?? undefined}
+      disabled={disabled}
+      className={cn(
+        "cn-model-picker-back relative min-w-0 flex-1 flex-row items-center self-stretch overflow-hidden",
+        className
+      )}
+      onPressIn={(event: GestureResponderEvent) => {
+        press.onPressIn()
+        onPressIn?.(event)
+      }}
+      onPressOut={(event: GestureResponderEvent) => {
+        press.onPressOut()
+        onPressOut?.(event)
+      }}
+      onPress={(event: GestureResponderEvent) => {
+        feedback("tap")
+        onPress?.(event)
+      }}
+      {...props}
+    >
+      <PressWash press={press} className="cn-model-picker-back-wash" />
+      <View data-slot="model-picker-back-icon" className="shrink-0">
+        <TextStyle className="cn-model-picker-back-icon">
+          <ChevronLeftIcon size={size} />
+        </TextStyle>
+      </View>
+      <TextStyle className="cn-model-picker-back-text">
+        <Text numberOfLines={1} className="min-w-0 flex-1">
+          {children}
+        </Text>
+      </TextStyle>
+    </Pressable>
+  )
+}
+
+/**
+ * A button that opens another view of the picker (the models, permissions),
+ * a chevron at its end.
+ */
+function ModelPickerViewTrigger({
+  className,
+  children,
+  disabled,
+  onPress,
+  onPressIn,
+  onPressOut,
+  ...props
+}: Omit<React.ComponentProps<typeof Pressable>, "children"> & {
+  children?: React.ReactNode
+}) {
+  const press = usePressScale()
+  const feedback = useFeedback()
+  const [icon, chevron] = useCSSVariable([
+    "--density-icon-16",
+    "--density-icon-14",
+  ])
+  return (
+    <Pressable
+      data-slot="model-picker-view-trigger"
+      role="button"
+      aria-disabled={disabled ?? undefined}
+      disabled={disabled}
+      className={cn(
+        "cn-model-picker-view-trigger relative min-w-0 shrink-0 flex-row items-center overflow-hidden",
+        className
+      )}
+      onPressIn={(event: GestureResponderEvent) => {
+        press.onPressIn()
+        onPressIn?.(event)
+      }}
+      onPressOut={(event: GestureResponderEvent) => {
+        press.onPressOut()
+        onPressOut?.(event)
+      }}
+      onPress={(event: GestureResponderEvent) => {
+        feedback("tap")
+        onPress?.(event)
+      }}
+      {...props}
+    >
+      <PressWash press={press} className="cn-model-picker-view-trigger-wash" />
+      <TextStyle className="cn-model-picker-view-trigger-text">
+        <IconProvider size={parseNumber(icon, 16)}>
+          {renderTextChildren(children)}
+        </IconProvider>
+      </TextStyle>
+      <View data-slot="model-picker-view-trigger-icon" className="shrink-0">
+        <TextStyle className="cn-model-picker-view-trigger-icon">
+          <ChevronRightIcon size={parseNumber(chevron, 14)} />
+        </TextStyle>
+      </View>
+    </Pressable>
+  )
+}
+
 // Muted until lit: pressed, selected or switched on.
 const routeTextVariants = cva("cn-model-picker-route-text")
 const routeLitTextVariants = cva("cn-model-picker-route-text-lit")
@@ -75,7 +322,17 @@ const effortFillVariants = cva("cn-model-picker-effort-fill")
 const effortTintVariants = cva("cn-model-picker-effort-tint")
 const effortLabelTintVariants = cva("cn-model-picker-effort-label-tint")
 
-/** The panel, inside a popover's content: scrolls past its max height. */
+/**
+ * Classes for the Popover the picker sits in: a corner a step rounder than a
+ * popover's, an inset the rows' corners are concentric with, and no gap.
+ */
+const modelPickerContentVariants = cva("cn-model-picker-content")
+
+/**
+ * The panel, inside a popover's content: scrolls past its max height. A
+ * ModelPickerFooter among its children stays under the scroll, since a
+ * ScrollView can't pin a footer the way the website's sticky one sits.
+ */
 function ModelPicker({
   className,
   style,
@@ -83,22 +340,56 @@ function ModelPicker({
   ...props
 }: React.ComponentProps<typeof ScrollView>) {
   const { height } = useWindowDimensions()
-  return (
+  const maxHeight = Math.min(PANEL_MAX_HEIGHT, height * PANEL_VIEW_SHARE)
+  const footers: React.ReactNode[] = []
+  const rows: React.ReactNode[] = []
+  for (const child of React.Children.toArray(children)) {
+    if (React.isValidElement(child) && child.type === ModelPickerFooter)
+      footers.push(child)
+    else rows.push(child)
+  }
+  const scroll = (
     <ScrollView
       data-slot="model-picker"
       alwaysBounceVertical={false}
       keyboardShouldPersistTaps="handled"
       className={cn("cn-model-picker relative", className)}
-      style={[
-        { maxHeight: Math.min(PANEL_MAX_HEIGHT, height * PANEL_VIEW_SHARE) },
-        style,
-      ]}
+      style={[footers.length > 0 ? { flexShrink: 1 } : { maxHeight }, style]}
+      {...props}
+    >
+      <TextStyle className="cn-model-picker-text">
+        {renderTextChildren(rows)}
+      </TextStyle>
+    </ScrollView>
+  )
+  if (footers.length === 0) return scroll
+  return (
+    <View className="flex-col" style={{ maxHeight }}>
+      {scroll}
+      {footers}
+    </View>
+  )
+}
+
+/**
+ * A footer under the list, ruled off from it and kept in view while the list
+ * scrolls: the place for the effort when the models share its view.
+ */
+function ModelPickerFooter({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof View>) {
+  return (
+    <View
+      data-slot="model-picker-footer"
+      className={cn("cn-model-picker-footer shrink-0 flex-col", className)}
       {...props}
     >
       <TextStyle className="cn-model-picker-text">
         {renderTextChildren(children)}
       </TextStyle>
-    </ScrollView>
+    </View>
   )
 }
 
@@ -426,24 +717,26 @@ function ModelPickerEffort({
 
   // The website turns the info colours' hue in CSS; here it's done on the
   // colours the theme resolves.
-  const { backgroundColor: restColor } =
-    useResolveClassNames(effortFillVariants())
-  const { backgroundColor: infoColor } =
-    useResolveClassNames(effortTintVariants())
-  const { color: infoTextColor } = useResolveClassNames(
-    effortLabelTintVariants()
+  const { fill: fillColor, label: labelColor } = useEffortTint(shift, isChosen)
+
+  // The upper levels' energy, on the reveal timing: a sheen across the fill,
+  // a glow breathing under it, and at the top a halo round the thumb and
+  // sparks streaming along the fill into it.
+  // Reduce Motion keeps the glow still and drops the rest.
+  const energy = isChosen ? getEffortEnergy(index, count) : 0
+  const reveal = useMotion("reveal")
+  const isAlive = !reveal.isReduced && !reveal.isOff
+  const sweep = useLoop(
+    isAlive && energy > 0,
+    reveal.enterMs * EFFORT_PACE[energy]
   )
-  const tint =
-    typeof infoColor === "string" ? toEffortFill(infoColor, shift) : null
-  const fillColor = isChosen
-    ? (tint ?? undefined)
-    : typeof restColor === "string"
-      ? restColor
-      : undefined
-  const labelColor =
-    isChosen && typeof infoTextColor === "string"
-      ? (shiftHue(infoTextColor, shift) ?? undefined)
-      : undefined
+  const breath = useLoop(
+    isAlive && energy >= 2,
+    reveal.enterMs * EFFORT_PACE[energy] * 1.5
+  )
+  const halo = useLoop(isAlive && energy === 3, reveal.enterMs * HALO_PACE)
+  const ember = useLoop(isAlive && energy === 3, reveal.enterMs * SPARK_PACE)
+  const [glowFrom, glowTo] = GLOW_OPACITY[energy]
 
   // The thumb steps between levels on the feedback timing; with Reduce Motion
   // it moves at once, as on the website. The colours still fade.
@@ -494,6 +787,22 @@ function ModelPickerEffort({
   const thumbStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: offset.value }, { scale: scale.value }],
   }))
+  const fillWidth = useDerivedValue(() => offset.value + thumb)
+  const sheenStyle = useAnimatedStyle(() => ({
+    width: offset.value + thumb,
+    transform: [{ translateX: (sweep.value * 2 - 1) * (offset.value + thumb) }],
+  }))
+  const glowStyle = useAnimatedStyle(() => ({
+    width: offset.value + thumb,
+    opacity: isAlive
+      ? glowFrom +
+        (glowTo - glowFrom) * (0.5 - 0.5 * Math.cos(breath.value * Math.PI * 2))
+      : glowFrom,
+  }))
+  const haloStyle = useAnimatedStyle(() => ({
+    opacity: 0.6 * (1 - halo.value),
+    transform: [{ scale: 1 + 0.5 * halo.value }],
+  }))
 
   // Each level the shown one reaches plays a notch, rising with the effort.
   const shown = React.useRef(index)
@@ -507,16 +816,17 @@ function ModelPickerEffort({
   })
   React.useEffect(() => {
     const notch = (next: number) => {
-      if (next === shown.current) return
+      if (next === shown.current) return false
       shown.current = next
       feedback("notch", {
         pitch: getNotchPitch(next, { min: 0, max: count - 1 }),
       })
+      return true
     }
     latest.current = {
+      // A drag renders only when it crosses into another level.
       show: (next) => {
-        notch(next)
-        setPreview(next)
+        if (notch(next)) setPreview(next)
       },
       commit: (next) => {
         notch(next)
@@ -568,6 +878,7 @@ function ModelPickerEffort({
       data-slot="model-picker-effort"
       data-chosen={isChosen}
       data-peak={isPeak}
+      data-energy={energy}
       className={cn("cn-model-picker-effort flex-col", className)}
       {...props}
     >
@@ -606,6 +917,22 @@ function ModelPickerEffort({
               setWidth(event.nativeEvent.layout.width)
             }}
           >
+            {energy >= 2 ? (
+              <Animated.View
+                pointerEvents="none"
+                data-slot="model-picker-effort-glow"
+                className="cn-model-picker-effort-glow absolute start-0"
+                style={[
+                  fillColor === undefined
+                    ? null
+                    : {
+                        backgroundColor: fillColor,
+                        boxShadow: `0 0 ${GLOW_RADIUS[energy]}px ${GLOW_RADIUS[energy] / 4}px ${fillColor}`,
+                      },
+                  glowStyle,
+                ]}
+              />
+            ) : null}
             <View
               aria-hidden
               data-slot="model-picker-effort-rail"
@@ -615,10 +942,36 @@ function ModelPickerEffort({
                 data-slot="model-picker-effort-fill"
                 className={cn(
                   effortFillVariants(),
-                  "absolute inset-y-0 start-0"
+                  "absolute inset-y-0 start-0 overflow-hidden"
                 )}
                 style={fillStyle}
-              />
+              >
+                {energy > 0 ? (
+                  <Animated.View
+                    data-slot="model-picker-effort-sheen"
+                    className="cn-model-picker-effort-sheen absolute inset-y-0 start-0"
+                    style={sheenStyle}
+                  >
+                    <LinearGradient
+                      colors={SHEEN_COLORS}
+                      locations={SHEEN_LOCATIONS}
+                      start={{ x: 0, y: 0.5 }}
+                      end={{ x: 1, y: 0.5 }}
+                      style={{ flex: 1 }}
+                    />
+                  </Animated.View>
+                ) : null}
+                {energy === 3 && isAlive
+                  ? SPARK_HEIGHTS.map((_, at) => (
+                      <EffortSpark
+                        key={at}
+                        loop={ember}
+                        at={at}
+                        width={fillWidth}
+                      />
+                    ))
+                  : null}
+              </Animated.View>
               {levels.map((step, at) => (
                 <View
                   key={step.value}
@@ -644,13 +997,141 @@ function ModelPickerEffort({
               data-slot="model-picker-effort-thumb"
               className="cn-model-picker-effort-thumb absolute start-0 z-10"
               style={thumbStyle}
-            />
+            >
+              {energy === 3 ? (
+                <Animated.View
+                  pointerEvents="none"
+                  className="cn-model-picker-effort-halo absolute inset-0"
+                  style={[
+                    fillColor === undefined ? null : { borderColor: fillColor },
+                    haloStyle,
+                  ]}
+                />
+              ) : null}
+            </Animated.View>
           </View>
         </View>
       </GestureDetector>
     </View>
   )
 }
+
+/** One of the meter's bars, rippling on the shared loop at its own phase. */
+function EffortMeterBar({
+  ratio,
+  at,
+  isReached,
+  color,
+  loop,
+  low,
+}: {
+  ratio: number
+  at: number
+  isReached: boolean
+  color: string | undefined
+  loop: SharedValue<number>
+  low: number
+}) {
+  const style = useAnimatedStyle(() => {
+    const t = (loop.value - at * 0.12 + 1) % 1
+    const dip = isReached && low < 1 ? 0.5 - 0.5 * Math.cos(t * Math.PI * 2) : 0
+    return { transform: [{ scaleY: 1 - (1 - low) * dip }] }
+  })
+  return (
+    <Animated.View
+      data-slot="model-picker-effort-meter-bar"
+      data-reached={isReached}
+      className="cn-model-picker-effort-meter-bar"
+      style={[
+        {
+          height: `${(0.35 + 0.65 * ratio) * 100}%`,
+          transformOrigin: "bottom",
+        },
+        isReached && color !== undefined ? { backgroundColor: color } : null,
+        style,
+      ]}
+    />
+  )
+}
+
+/**
+ * The effort at a glance, for the picker's trigger: a bar per level rising
+ * left to right, the reached ones in the effort's colour. At the upper levels
+ * the lit bars ripple, faster at the top, on the UI thread. Memoised: with
+ * levels kept outside render, the trigger's other updates skip it.
+ */
+const ModelPickerEffortMeter = React.memo(function ModelPickerEffortMeter({
+  className,
+  levels,
+  value,
+  showLabel = false,
+  ...props
+}: Omit<React.ComponentProps<typeof View>, "children"> & {
+  /** The model's levels, lowest first. */
+  levels: readonly ModelPickerEffortLevel[]
+  /** The level in use; without one the meter reads "Default". */
+  value?: string | null
+  /** Shows the level's name after the bars. */
+  showLabel?: boolean
+}) {
+  const count = levels.length
+  const { index, isChosen } = getEffortState({
+    count,
+    chosenIndex: levels.findIndex((level) => level.value === value),
+    preview: null,
+  })
+  const label = isChosen ? (levels[index]?.label ?? "Default") : "Default"
+  const energy = isChosen ? getEffortEnergy(index, count) : 0
+  const { fill } = useEffortTint(getEffortHueShift(index, count), isChosen)
+  const reveal = useMotion("reveal")
+  const pace = METER_PACE[energy]
+  const loop = useLoop(
+    pace > 0 && !reveal.isReduced && !reveal.isOff,
+    reveal.enterMs * pace
+  )
+  if (count === 0) return null
+  return (
+    <View
+      role="img"
+      aria-label={`${label} effort`}
+      data-slot="model-picker-effort-meter"
+      data-chosen={isChosen}
+      data-energy={energy}
+      className={cn(
+        "cn-model-picker-effort-meter shrink-0 flex-row items-center",
+        className
+      )}
+      {...props}
+    >
+      <View
+        aria-hidden
+        data-slot="model-picker-effort-meter-bars"
+        className="cn-model-picker-effort-meter-bars flex-row items-end"
+      >
+        {levels.map((step, at) => (
+          <EffortMeterBar
+            key={step.value}
+            ratio={count > 1 ? at / (count - 1) : 1}
+            at={at}
+            isReached={at <= index}
+            color={isChosen ? fill : undefined}
+            loop={loop}
+            low={energy === 3 ? 0.55 : energy === 2 ? 0.75 : 1}
+          />
+        ))}
+      </View>
+      {showLabel ? (
+        <Text
+          aria-hidden
+          data-slot="model-picker-effort-meter-label"
+          className="cn-model-picker-effort-meter-label"
+        >
+          {label}
+        </Text>
+      ) : null}
+    </View>
+  )
+})
 
 /** A labelled control under the panel, ruled off from what's above: speed, permissions. */
 function ModelPickerSetting({
@@ -677,6 +1158,8 @@ function ModelPickerSetting({
 export {
   ModelPicker,
   ModelPickerHeader,
+  ModelPickerBack,
+  ModelPickerViewTrigger,
   ModelPickerRoutes,
   ModelPickerRoute,
   ModelPickerGroup,
@@ -685,7 +1168,11 @@ export {
   ModelPickerItemName,
   ModelPickerItemMeta,
   ModelPickerEffort,
+  ModelPickerEffortMeter,
   ModelPickerSetting,
+  ModelPickerFooter,
+  modelPickerContentVariants,
+  getEffortEnergy,
   getEffortHueShift,
   getEffortKeyIndex,
   getEffortIndexAtPoint,

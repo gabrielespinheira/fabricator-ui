@@ -3,7 +3,7 @@ import { XIcon } from "@fabricator-ui/icons-react-native"
 import { useControllableState } from "@rn-primitives/hooks"
 import { cn } from "cn"
 import { LinearGradient } from "expo-linear-gradient"
-import { Pressable, View } from "react-native"
+import { Pressable, ScrollView, View } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 
 import {
@@ -11,15 +11,23 @@ import {
   COLOR_FORMAT_LABELS,
   COLOR_FORMATS,
   formatColor,
+  getAlphaField,
   getAreaValueFromPoint,
   getChannelFields,
+  getHexLabel,
+  getHexText,
   getInitialColorState,
+  getRevealScroll,
+  getScrubbedValue,
+  getSwatchKey,
   nudgeArea,
   parseChannelText,
   parseColor,
+  readHexFieldText,
   setColorChannel,
   setColorFromRgba,
   setColorHsva,
+  stripHexPrefix,
   type ChannelField,
   type ColorFormat,
   type ColorState,
@@ -27,7 +35,11 @@ import {
 } from "@/registry/fabricator/shared/lib/color-model"
 import { Button } from "@/registry/native/ui/button"
 import { DensityScope, useControlSize } from "@/registry/native/ui/density"
-import { Input } from "@/registry/native/ui/input"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/registry/native/ui/input-group"
 import {
   Popover,
   PopoverContent,
@@ -168,7 +180,7 @@ function ColorArea({
             if (next) onChange(setColorHsva(state, next))
           }
         }}
-        className="cn-color-picker-area h-40 w-full overflow-hidden rounded-lg"
+        className="cn-color-picker-area h-36 w-full overflow-hidden rounded-lg"
         onLayout={(event) => setArea(event.nativeEvent.layout)}
         style={{ backgroundColor: hue }}
       >
@@ -182,60 +194,177 @@ function ColorArea({
           colors={["#00000000", "#000000"]}
           style={{ position: "absolute", inset: 0 }}
         />
+        {/* White then a dark hairline, so it reads on white and on black. */}
         <View
           pointerEvents="none"
-          data-slot="color-picker-area-thumb"
-          className="cn-color-picker-area-thumb absolute size-4 rounded-full border-2 border-white"
+          className="absolute size-[18px] rounded-full border border-black/35"
           style={{
-            left: area.width * state.hsva.s - 8,
-            top: area.height * (1 - state.hsva.v) - 8,
-            backgroundColor: parsed.hex,
+            left: area.width * state.hsva.s - 9,
+            top: area.height * (1 - state.hsva.v) - 9,
           }}
-        />
+        >
+          <View
+            data-slot="color-picker-area-thumb"
+            className="cn-color-picker-area-thumb size-4 rounded-full border-2 border-white"
+            style={{ backgroundColor: parsed.hex }}
+          />
+        </View>
       </View>
     </GestureDetector>
   )
 }
+// A channel field: the letter names it and scrubs it sideways, the input takes
+// typed text and commits on submit or blur. Hex is the same field with "#".
 function ColorChannelField({
-  state,
-  field,
-  onChange,
+  label,
+  shortLabel,
+  channel,
+  chars,
+  text,
+  onCommitText,
+  normalizeDraft,
+  scrub,
+  keyboardType = "decimal-pad",
 }: {
-  state: ColorState
-  field: ChannelField
-  onChange: (state: ColorState) => void
+  label: string
+  shortLabel: string
+  channel: string
+  /** Characters in the widest value, so each field is as wide as it needs. */
+  chars: number
+  text: string
+  onCommitText: (text: string) => void
+  normalizeDraft?: (text: string) => string
+  scrub?: { field: ChannelField; onScrub: (value: number) => void }
+  keyboardType?: "decimal-pad" | "default"
 }) {
   const [draft, setDraft] = React.useState<string | null>(null)
+  const [isScrubbing, setIsScrubbing] = React.useState(false)
+  const start = React.useRef(0)
   function commit() {
-    if (draft === null) return
-    const value = parseChannelText(field, draft)
-    if (value !== null) onChange(setColorChannel(state, field.channel, value))
+    if (draft !== null && draft !== text) onCommitText(draft)
     setDraft(null)
   }
+  // A sideways drag on the letter scrubs; a tap still focuses the input.
+  const gesture = Gesture.Pan()
+    .enabled(scrub !== undefined)
+    .activeOffsetX([-4, 4])
+    .failOffsetY([-8, 8])
+    .runOnJS(true)
+    .onStart(() => {
+      if (!scrub) return
+      start.current = scrub.field.value
+      setIsScrubbing(true)
+    })
+    .onUpdate((event) => {
+      if (!scrub) return
+      scrub.onScrub(
+        getScrubbedValue(scrub.field, start.current, event.translationX, false)
+      )
+    })
+    .onFinalize(() => setIsScrubbing(false))
   return (
-    <View
+    <InputGroup
       data-slot="color-picker-field"
-      className="cn-color-picker-field flex-1 gap-1"
+      data-channel={channel}
+      data-scrubbing={isScrubbing}
+      className="cn-color-picker-field min-w-0"
+      style={{ flexGrow: chars + 1, flexShrink: 1, flexBasis: 0 }}
     >
-      <Text
+      <InputGroupAddon
         data-slot="color-picker-field-label"
-        className="cn-color-picker-field-label text-xs text-muted-foreground"
+        className="cn-color-picker-field-label"
       >
-        {field.shortLabel}
-      </Text>
-      <Input
+        <GestureDetector gesture={gesture}>
+          <View accessible={false}>
+            <Text className="text-xs font-medium text-muted-foreground">
+              {shortLabel}
+            </Text>
+          </View>
+        </GestureDetector>
+      </InputGroupAddon>
+      <InputGroupInput
         data-slot="color-picker-field-input"
-        accessibilityLabel={field.label}
-        keyboardType="decimal-pad"
-        value={draft ?? String(field.value)}
-        onChangeText={setDraft}
+        accessibilityLabel={label}
+        keyboardType={keyboardType}
+        autoCapitalize="none"
+        autoCorrect={false}
+        selectTextOnFocus
+        value={draft ?? text}
+        onChangeText={(next) =>
+          setDraft(normalizeDraft ? normalizeDraft(next) : next)
+        }
         onBlur={commit}
         onSubmitEditing={commit}
         className="cn-color-picker-field-input"
       />
-    </View>
+    </InputGroup>
   )
 }
+
+function ColorPickerSwatches({
+  swatches,
+  current,
+  onPick,
+}: {
+  swatches: ColorSwatchItem[]
+  current: string
+  onPick: (color: string) => void
+}) {
+  const scrollRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
+  const layouts = React.useRef<{ start: number; size: number }[]>([])
+  const view = React.useRef({ scroll: 0, size: 0 })
+  const items = swatches.map((item) =>
+    typeof item === "string" ? { color: item, label: undefined } : item
+  )
+  const currentKey = getSwatchKey(current)
+  const selectedIndex = items.findIndex(
+    ({ color }) => getSwatchKey(color) === currentKey
+  )
+  // The row never wraps: it scrolls, and keeps the selected swatch in view.
+  const reveal = React.useCallback(() => {
+    const item = layouts.current[selectedIndex]
+    if (!item || view.current.size === 0) return
+    const next = getRevealScroll(item, view.current)
+    if (next !== view.current.scroll) {
+      scrollRef.current?.scrollTo({ x: next, animated: false })
+    }
+  }, [selectedIndex])
+  React.useEffect(reveal, [reveal])
+  return (
+    <ScrollView
+      ref={scrollRef}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      scrollEventThrottle={16}
+      data-slot="color-picker-swatches"
+      className="cn-color-picker-swatches -mx-1"
+      contentContainerClassName="flex-row"
+      onLayout={(event) => {
+        view.current.size = event.nativeEvent.layout.width
+        reveal()
+      }}
+      onScroll={(event) => {
+        view.current.scroll = event.nativeEvent.contentOffset.x
+      }}
+    >
+      {items.map(({ color, label }, index) => (
+        <ColorSwatch
+          key={`${color}-${index}`}
+          color={color}
+          accessibilityLabel={label ?? `Select color ${color}`}
+          selected={index === selectedIndex}
+          onLayout={(event) => {
+            const { x, width } = event.nativeEvent.layout
+            layouts.current[index] = { start: x, size: width }
+            if (index === selectedIndex) reveal()
+          }}
+          onPress={() => onPick(color)}
+        />
+      ))}
+    </ScrollView>
+  )
+}
+
 function ColorPicker({
   value,
   defaultValue = "#6b97ff",
@@ -269,7 +398,6 @@ function ColorPicker({
   })
   const format = formatValue ?? defaultFormat
   const parsed = buildParsedColor(state.hsva)
-  const [draft, setDraft] = React.useState<string | null>(null)
   function change(next: ColorState) {
     setState(next)
     const color = buildParsedColor(next.hsva)
@@ -277,77 +405,83 @@ function ColorPicker({
     setLastEmitted(formatted)
     onValueChange?.(formatted, color)
   }
-  function commit() {
-    if (draft === null) return
-    const rgba = parseColor(draft)
-    if (rgba) {
-      change(setColorFromRgba(state, rgba))
-      setDraft(null)
-    }
+  function commitText(text: string) {
+    const rgba = parseColor(text)
+    if (rgba) change(setColorFromRgba(state, rgba))
   }
-  const fields = getChannelFields(state, format)
+  const fields = [...getChannelFields(state, format), getAlphaField(state)]
+  const setChannel = (field: ChannelField, value: number) =>
+    change(setColorChannel(state, field.channel, value))
   return (
     <DensityScope density={density}>
       <View
         data-slot="color-picker"
         data-size={size}
-        className={cn("cn-color-picker w-full gap-3", className)}
+        className={cn("cn-color-picker w-full gap-2.5", className)}
         {...props}
       >
         <ColorArea state={state} onChange={change} />
         <View
-          data-slot="color-picker-sliders"
-          className="cn-color-picker-sliders gap-3"
+          data-slot="color-picker-tools"
+          className="cn-color-picker-tools flex-row items-center"
         >
           <View
-            data-slot="color-picker-hue"
-            className="cn-color-picker-slider-row gap-1"
+            data-slot="color-picker-sliders"
+            className="cn-color-picker-sliders flex-1 gap-1"
           >
-            <Text className="text-xs text-muted-foreground">Hue</Text>
-            <Slider
-              accessibilityLabel="Hue"
-              className="cn-color-picker-hue"
-              min={0}
-              max={360}
-              step={1}
-              value={[state.hsva.h]}
-              onValueChange={(values) => {
-                const next = typeof values === "number" ? values : values[0]
-                if (next !== undefined) change(setColorHsva(state, { h: next }))
-              }}
-            />
-            <Text
-              data-slot="color-picker-hue-value"
-              className="cn-color-picker-slider-value"
+            <View
+              data-slot="color-picker-hue"
+              className="cn-color-picker-slider-row flex-row items-center gap-3"
             >
-              {Math.round(state.hsva.h)}°
-            </Text>
-          </View>
-          <View
-            data-slot="color-picker-alpha"
-            className="cn-color-picker-slider-row gap-1"
-          >
-            <Text className="text-xs text-muted-foreground">Opacity</Text>
-            <Slider
-              accessibilityLabel="Opacity"
-              className="cn-color-picker-alpha"
-              min={0}
-              max={1}
-              step={0.01}
-              value={[state.hsva.a]}
-              onValueChange={(values) => {
-                const next = typeof values === "number" ? values : values[0]
-                if (next !== undefined) change(setColorHsva(state, { a: next }))
-              }}
-            />
-            <Text
-              data-slot="color-picker-alpha-value"
-              className="cn-color-picker-slider-value"
+              <Text className="w-10 text-xs text-muted-foreground">Hue</Text>
+              <Slider
+                accessibilityLabel="Hue"
+                className="cn-color-picker-hue flex-1"
+                min={0}
+                max={360}
+                step={1}
+                value={[state.hsva.h]}
+                onValueChange={(values) => {
+                  const next = typeof values === "number" ? values : values[0]
+                  if (next !== undefined)
+                    change(setColorHsva(state, { h: next }))
+                }}
+              />
+              <Text
+                data-slot="color-picker-hue-value"
+                className="cn-color-picker-slider-value w-10 text-right"
+              >
+                {Math.round(state.hsva.h)}°
+              </Text>
+            </View>
+            <View
+              data-slot="color-picker-alpha"
+              className="cn-color-picker-slider-row flex-row items-center gap-3"
             >
-              {Math.round(state.hsva.a * 100)}%
-            </Text>
+              <Text className="w-10 text-xs text-muted-foreground">Alpha</Text>
+              <Slider
+                accessibilityLabel="Alpha"
+                className="cn-color-picker-alpha flex-1"
+                min={0}
+                max={1}
+                step={0.01}
+                value={[state.hsva.a]}
+                onValueChange={(values) => {
+                  const next = typeof values === "number" ? values : values[0]
+                  if (next !== undefined)
+                    change(setColorHsva(state, { a: next }))
+                }}
+              />
+              <Text
+                data-slot="color-picker-alpha-value"
+                className="cn-color-picker-slider-value w-10 text-right"
+              >
+                {Math.round(state.hsva.a * 100)}%
+              </Text>
+            </View>
           </View>
         </View>
+        {/* The format heads its fields, as on a phone-width website. */}
         <View
           data-slot="color-picker-controls"
           className="cn-color-picker-controls gap-2"
@@ -362,14 +496,19 @@ function ColorPicker({
               const next = COLOR_FORMATS.find((format) => format === value)
               if (next) {
                 setFormat(next)
-                setDraft(null)
+                // The same color again, written in the new format.
+                const color = buildParsedColor(state.hsva)
+                const formatted = formatColor(color, next)
+                setLastEmitted(formatted)
+                onValueChange?.(formatted, color)
               }
             }}
           >
             <SelectTrigger
               data-slot="color-picker-format"
               accessibilityLabel="Color format"
-              className="cn-color-picker-format"
+              size="sm"
+              className="cn-color-picker-format self-start"
             >
               <SelectValue />
             </SelectTrigger>
@@ -383,57 +522,46 @@ function ColorPicker({
               </SelectGroup>
             </SelectContent>
           </Select>
-          <Input
-            accessibilityLabel="Color value"
-            value={draft ?? formatColor(parsed, format)}
-            onChangeText={setDraft}
-            onBlur={commit}
-            onSubmitEditing={commit}
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-        </View>
-        {fields.length > 0 && (
           <View
             data-slot="color-picker-fields"
-            className="cn-color-picker-fields flex-row gap-2"
+            data-format={format}
+            className="cn-color-picker-fields flex-row"
           >
+            {format === "hex" && (
+              <ColorChannelField
+                label="Hex"
+                shortLabel="#"
+                channel="hex"
+                chars={6}
+                text={getHexText(parsed)}
+                keyboardType="default"
+                normalizeDraft={stripHexPrefix}
+                onCommitText={(text) => commitText(readHexFieldText(text))}
+              />
+            )}
             {fields.map((field) => (
               <ColorChannelField
                 key={field.channel}
-                state={state}
-                field={field}
-                onChange={change}
+                label={field.label}
+                shortLabel={field.shortLabel}
+                channel={field.channel}
+                chars={field.chars}
+                text={String(field.value)}
+                onCommitText={(text) => {
+                  const value = parseChannelText(field, text)
+                  if (value !== null) setChannel(field, value)
+                }}
+                scrub={{ field, onScrub: (value) => setChannel(field, value) }}
               />
             ))}
           </View>
-        )}
+        </View>
         {swatches.length > 0 && (
-          <View
-            data-slot="color-picker-swatches"
-            className="cn-color-picker-swatches flex-row flex-wrap"
-          >
-            {swatches.map((item) => {
-              const swatch = typeof item === "string" ? { color: item } : item
-              return (
-                <ColorSwatch
-                  key={swatch.color}
-                  color={swatch.color}
-                  accessibilityLabel={
-                    swatch.label ?? `Select color ${swatch.color}`
-                  }
-                  selected={
-                    buildParsedColor(getInitialColorState(swatch.color).hsva)
-                      .hex === parsed.hex
-                  }
-                  onPress={() => {
-                    const rgba = parseColor(swatch.color)
-                    if (rgba) change(setColorFromRgba(state, rgba))
-                  }}
-                />
-              )
-            })}
-          </View>
+          <ColorPickerSwatches
+            swatches={swatches}
+            current={parsed.hex}
+            onPick={commitText}
+          />
         )}
       </View>
     </DensityScope>
@@ -441,8 +569,8 @@ function ColorPicker({
 }
 function ColorPickerPopover({
   triggerLabel,
-  triggerLabelPosition = "right",
-  triggerShowValue = false,
+  triggerLabelPosition = "left",
+  triggerShowValue = true,
   triggerShowRemove = false,
   onTriggerRemove,
   triggerClassName,
@@ -488,15 +616,15 @@ function ColorPickerPopover({
         >
           {triggerLabelPosition === "left" && label}
           <ColorTile color={color} />
-          {triggerLabelPosition === "right" && label}
           {triggerShowValue && (
             <Text
               data-slot="color-picker-trigger-value"
               className="cn-color-picker-trigger-value"
             >
-              {color}
+              {getHexLabel(color) ?? color}
             </Text>
           )}
+          {triggerLabelPosition === "right" && label}
         </PopoverTrigger>
         <PopoverContent className="cn-color-picker-content">
           <ColorPicker

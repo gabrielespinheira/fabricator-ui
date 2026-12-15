@@ -6,7 +6,7 @@ component: true
 
 <ComponentPreview name="test-results-demo" previewClassName="h-auto" />
 
-Test results show a run the agent started: the counts at a glance, suites that open, and each failure with its message and stack. The header counts passed, failed and skipped tests, each number with its word and a dot. A bar shows the shares in status colours, filled from the left as tests finish. When anything failed, the filter opens on Failed and failing suites come first. "Fix failures" is the one primary action, for handing the failures back to the agent. A run where everything passes folds to one line.
+Test results show a run the agent started: the counts at a glance, suites that open, and each failure with its message and stack. The header leads with the run's status icon, then counts passed, failed and skipped tests, each number with its word and a dot. In a card narrower than 384px each count keeps a glyph in place of its word, so the header stays on one line. A bar shows the shares in status colours, filled from the left as tests finish. When anything failed, the filter opens on Failed and failing suites come first. "Fix failures" is the one primary action, for handing the failures back to the agent. A run where everything passes folds to one line.
 
 Test Results is part of the Fabricator style. It's built on HTML, so the same component ships for every base.
 
@@ -84,7 +84,8 @@ import { TestResults } from "@/components/ui/test-results"
 
 ```text
 TestResults              data-slot="test-results"
-├── button               aria-expanded (TestResultsSummary)
+├── div                  data-slot="test-results-header"
+│   └── button           aria-expanded (TestResultsSummary)
 └── div                  role="region"
     ├── TestResultsBar   role="meter"
     ├── div              role="group" (All, Failed, Skipped)
@@ -109,7 +110,7 @@ While the run goes, the counts tick, the bar fills and the test going now shimme
 
 ## Motion
 
-The bar's parts grow on the move timing as tests finish, and suites fold on the disclosure timing. The test going now shimmers. Reduce Motion grows the bar at once.
+The bar's parts grow on the move timing as tests finish, and suites fold on the disclosure timing. The card keeps one corner open, folding and closed: it uses the agent card corner, capped at half of its 40px folded header. The test going now shimmers. Reduce Motion grows the bar at once.
 
 ## API Reference
 

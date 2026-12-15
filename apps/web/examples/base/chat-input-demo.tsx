@@ -9,8 +9,6 @@ import {
 } from "@fabricator-ui/icons/brands"
 import {
   AtSignIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   DollarSignIcon,
   PaperclipIcon,
   PlusIcon,
@@ -57,7 +55,9 @@ import {
 } from "@/styles/base-fabricator/ui/dropdown-menu"
 import {
   ModelPicker,
+  ModelPickerBack,
   ModelPickerEffort,
+  ModelPickerEffortMeter,
   ModelPickerGroup,
   ModelPickerGroupLabel,
   ModelPickerHeader,
@@ -67,6 +67,8 @@ import {
   ModelPickerRoute,
   ModelPickerRoutes,
   ModelPickerSetting,
+  ModelPickerViewTrigger,
+  modelPickerContentVariants,
 } from "@/styles/base-fabricator/ui/model-picker"
 import {
   Popover,
@@ -189,6 +191,7 @@ const EFFORTS = [
   { value: "low", label: "Low" },
   { value: "medium", label: "Medium" },
   { value: "high", label: "High" },
+  { value: "xhigh", label: "Extra high" },
   { value: "max", label: "Max" },
 ]
 
@@ -318,14 +321,14 @@ export function ChatInputDemo() {
     )
   }
 
-  const back = (
-    <ChatInputButton
-      size="icon-sm"
-      aria-label="Back to settings"
-      onClick={() => setView("settings")}
-    >
-      <ChevronLeftIcon />
-    </ChatInputButton>
+  const effortLabel =
+    EFFORTS.find((level) => level.value === effort)?.label ?? "Default"
+  const header = (title: string) => (
+    <ModelPickerHeader>
+      <ModelPickerBack onClick={() => setView("settings")}>
+        {title}
+      </ModelPickerBack>
+    </ModelPickerHeader>
   )
 
   return (
@@ -452,7 +455,7 @@ export function ChatInputDemo() {
               <PopoverTrigger
                 render={
                   <ChatInputButton
-                    aria-label={`Session settings: ${isAuto ? "Auto" : `${current?.model.label}, ${effort} effort`}, ${Permission.label}`}
+                    aria-label={`Session settings: ${isAuto ? "Auto" : `${current?.model.label}, ${effortLabel} effort`}, ${Permission.label}`}
                   />
                 }
               >
@@ -460,25 +463,23 @@ export function ChatInputDemo() {
                 <span className="text-foreground @max-md/chat-input:hidden">
                   {isAuto ? "Auto" : current?.model.short}
                 </span>
-                {!isAuto && effort && (
-                  <span className="text-(length:--density-text-12) text-muted-foreground @max-md/chat-input:hidden">
-                    {effort}
-                  </span>
+                {!isAuto && (
+                  <ModelPickerEffortMeter levels={EFFORTS} value={effort} />
                 )}
               </PopoverTrigger>
               <PopoverContent
+                aria-label="Session settings"
                 side="top"
                 align="end"
                 sideOffset={10}
-                className="w-80 gap-0 bg-surface-5 p-1 shadow-surface-5"
+                className={modelPickerContentVariants({
+                  className: "w-80 bg-surface-5 shadow-surface-5",
+                })}
               >
                 {view === "models" ? (
                   // Short enough to open above the pill in a low window.
                   <ModelPicker className="max-h-80">
-                    <ModelPickerHeader>
-                      {back}
-                      Select model
-                    </ModelPickerHeader>
+                    {header("Select model")}
                     <ModelPickerRoutes>
                       <ModelPickerRoute
                         selected={isAuto}
@@ -525,11 +526,8 @@ export function ChatInputDemo() {
                     ))}
                   </ModelPicker>
                 ) : view === "permissions" ? (
-                  <>
-                    <ModelPickerHeader>
-                      {back}
-                      Permissions
-                    </ModelPickerHeader>
+                  <ModelPicker>
+                    {header("Permissions")}
                     <ChatInputOptions
                       aria-label="Permissions"
                       value={permission}
@@ -546,13 +544,10 @@ export function ChatInputDemo() {
                         />
                       ))}
                     </ChatInputOptions>
-                  </>
+                  </ModelPicker>
                 ) : view === "context" ? (
-                  <>
-                    <ModelPickerHeader>
-                      {back}
-                      Context
-                    </ModelPickerHeader>
+                  <ModelPicker>
+                    {header("Context")}
                     <div className="grid gap-3 px-2 pb-2 text-sm">
                       <p className="text-muted-foreground">
                         {formatTokenCount(CONTEXT.used)} of{" "}
@@ -582,20 +577,17 @@ export function ChatInputDemo() {
                         ))}
                       </dl>
                     </div>
-                  </>
+                  </ModelPicker>
                 ) : (
-                  <>
+                  <ModelPicker>
                     {isAuto ? (
                       <ModelPickerHeader>
-                        <ChatInputButton
-                          size="sm"
-                          className="text-foreground"
+                        <ModelPickerViewTrigger
                           onClick={() => setView("models")}
                         >
                           <WaypointsIcon />
                           <span>Auto</span>
-                          <ChevronRightIcon />
-                        </ChatInputButton>
+                        </ModelPickerViewTrigger>
                       </ModelPickerHeader>
                     ) : (
                       current && (
@@ -604,27 +596,23 @@ export function ChatInputDemo() {
                           value={effort}
                           onValueChange={setEffort}
                         >
-                          <ChatInputButton
-                            size="sm"
-                            className="-ms-1.5 text-foreground"
+                          <ModelPickerViewTrigger
                             onClick={() => setView("models")}
                           >
                             <current.provider.icon color="brand" />
                             <span>{current.model.label}</span>
-                            <ChevronRightIcon />
-                          </ChatInputButton>
+                          </ModelPickerViewTrigger>
                         </ModelPickerEffort>
                       )
                     )}
                     <ModelPickerSetting label="Permissions">
-                      <ChatInputButton
+                      <ModelPickerViewTrigger
                         aria-label={`Permissions: ${Permission.label}`}
                         onClick={() => setView("permissions")}
                       >
                         <Permission.icon />
                         <span>{Permission.label}</span>
-                        <ChevronRightIcon />
-                      </ChatInputButton>
+                      </ModelPickerViewTrigger>
                     </ModelPickerSetting>
                     <ModelPickerSetting label="Context">
                       <ChatInputContextMeter
@@ -633,7 +621,7 @@ export function ChatInputDemo() {
                         onClick={() => setView("context")}
                       />
                     </ModelPickerSetting>
-                  </>
+                  </ModelPicker>
                 )}
               </PopoverContent>
             </Popover>

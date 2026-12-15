@@ -15,7 +15,8 @@
      primitive's highlight where there is no fluid container; React Aria
      marks it data-focused) turns foreground and thickens its icon.
      Destructive rows stay destructive when lit. Rows fall in one
-     after another as the menu opens (motion-stagger). */
+     after another as the menu opens, top to bottom across its groups
+     (motion-stagger, ordered by use-menu-stagger). */
 .cn-dropdown-menu-item {
   @apply relative h-(--density-36) motion-stagger cursor-pointer gap-(--density-8) rounded-(--radius-nested) px-(--density-8) text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground transition-colors duration-feedback data-fluid-hover-active:text-foreground data-focused:bg-hover data-focused:text-foreground in-data-[fluid-hover]:data-focused:bg-transparent data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-inset:ps-[calc(var(--density-8)*2+var(--density-icon-16))] data-[variant=destructive]:text-destructive-text! [&_svg]:transition-[stroke-width] data-[variant=destructive]:*:[svg]:text-destructive [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-focused:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-highlighted:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
 }
@@ -36,8 +37,10 @@
   @apply motion-stagger px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground data-inset:ps-[calc(var(--density-8)*2+var(--density-icon-16))];
 }
 
+/* Rules come in with the row after them, so a group and its rule appear
+     together. */
 .cn-dropdown-menu-separator {
-  @apply -mx-1 my-1 h-px bg-border/60;
+  @apply -mx-1 my-1 h-px motion-stagger bg-border/60;
 }
 
 .cn-dropdown-menu-shortcut {

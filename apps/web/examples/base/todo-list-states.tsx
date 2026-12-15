@@ -19,7 +19,7 @@ export function TodoListStates() {
           {
             content: "Apply it to staging",
             status: "failed",
-            detail: "lock timeout",
+            detail: "Lock timeout after 30s on the users table",
           },
           { content: "Backfill the new column", status: "pending" },
         ]}
@@ -43,6 +43,7 @@ export function TodoListStates() {
         ]}
       />
       <TodoList
+        defaultOpen={false}
         startedAt={0}
         endedAt={192_000}
         items={[

@@ -13,10 +13,6 @@ import Animated, {
 } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
-import { useFeedback } from "@/registry/native/lib/feedback"
-import { useMotion, usePressScale } from "@/registry/native/lib/motion"
-import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { PressWash } from "@/registry/native/lib/press-wash"
 import {
   applyAnswer,
   applyInput,
@@ -25,6 +21,7 @@ import {
   getAnswerValue,
   getChoiceShortcuts,
   getEnabledItems,
+  getInputShortcut,
   getItemStatus,
   getItemValidity,
   getKeyboardProps,
@@ -32,23 +29,29 @@ import {
   INPUT_ANSWER,
   resolveActiveItem,
   seedAnswer,
+  shouldAdvanceQuestionnaire,
   upsertItem,
   type QuestionnaireAnswer,
+  type QuestionnaireChoiceDefinition,
   type QuestionnaireInputType,
   type QuestionnaireItemDefinition,
   type QuestionnaireItemStatus,
   type QuestionnaireShortcutMode,
-} from "@/registry/native/lib/questionnaire-model"
+} from "@/registry/fabricator/shared/lib/questionnaire-model"
+import { useFeedback } from "@/registry/native/lib/feedback"
+import { useMotion, usePressScale } from "@/registry/native/lib/motion"
+import { parseNumber } from "@/registry/native/lib/motion-tokens"
+import { PressWash } from "@/registry/native/lib/press-wash"
 import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
 import { Button } from "@/registry/native/ui/button"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 // The website's questionnaire, drawn after Relay's agent questions so it can
-// take a chat input's place: a choice is a row with its label and a chip at the
-// end, the shortcut (A, B…) for a single choice and a square that fills for a
-// multiple one, and a chosen row holds the active fill. The free-text answer
-// takes the Input's look. A web form hands its answers to `onSubmit` as form
-// data; here they come as an object.
+// take a chat input's place: a choice is a row with its number in a keycap at
+// the start, its label, and a radio's ring or a checkbox's box at the end. A
+// chosen row holds the active fill. Among the choices the free-text answer is
+// the next row; elsewhere it takes the Input's look. A web form hands its
+// answers to `onSubmit` as form data; here they come as an object.
 
 // The row's press gives the chip the control's own: the website's `scale-90`.
 const MARK_PRESS_GIVE = 0.1
@@ -97,6 +100,7 @@ type QuestionnaireItemContextValue = {
   name: string
   required: boolean
   shortcuts: ReadonlyMap<string, string>
+  inputShortcut: string | null
   status: QuestionnaireItemStatus
 }
 
@@ -126,48 +130,56 @@ function useQuestionnaireItem() {
   return context
 }
 
-/**
- * Whether picking a choice moves to the next question (or submits the last): a
- * single choice picked with a tap or by its shortcut. A multiple choice takes
- * several picks.
- */
-function shouldAdvanceQuestionnaire({
-  type,
-  isPointer,
-  key,
-  shortcuts,
+/** The keycap at a row's start: its number, filled once the row is chosen. */
+function QuestionnaireShortcut({
+  checked,
+  shortcut,
+  slot,
 }: {
-  type: "checkbox" | "radio"
-  isPointer: boolean
-  key: string | null
-  shortcuts: QuestionnaireShortcutMode | null
+  checked: boolean
+  shortcut: string
+  slot: "questionnaire-choice-shortcut" | "questionnaire-input-shortcut"
 }) {
-  if (type !== "radio") return false
-  if (isPointer) return true
-  if (!key || key.length !== 1 || !shortcuts) return false
-  return shortcuts === "numbers" ? /^[1-9]$/.test(key) : /^[a-z]$/i.test(key)
+  const text = (
+    <Text data-checked={checked} className="cn-questionnaire-shortcut-text">
+      {shortcut}
+    </Text>
+  )
+  return slot === "questionnaire-choice-shortcut" ? (
+    <View
+      aria-hidden
+      data-slot="questionnaire-choice-shortcut"
+      data-checked={checked}
+      className="cn-questionnaire-shortcut cn-questionnaire-choice-shortcut shrink-0 items-center justify-center"
+    >
+      {text}
+    </View>
+  ) : (
+    <View
+      aria-hidden
+      data-slot="questionnaire-input-shortcut"
+      data-checked={checked}
+      className="cn-questionnaire-shortcut cn-questionnaire-input-shortcut shrink-0 items-center justify-center"
+    >
+      {text}
+    </View>
+  )
 }
 
 /**
- * The chip at the row's end: the shortcut, or for a multiple choice a square
- * that fills with the foreground and shows a check once chosen.
+ * The mark at a row's end: the Radio Group's ring with its dot, or the
+ * Checkbox's box with its check, primary once chosen.
  */
-function QuestionnaireChoiceIndicator({
+function QuestionnaireMark({
   checked,
   invalid,
   type,
-  shortcut,
 }: {
   checked: boolean
   invalid: boolean
   type: "checkbox" | "radio"
-  shortcut: string | undefined
 }) {
-  const state = checked ? "checked" : "unchecked"
-  const isBoxed = type === "checkbox"
-  const isFilled = isBoxed && checked
-
-  // The check comes in on the move timing and leaves on the feedback exit.
+  // The dot and check come in on the move timing and leave on the feedback exit.
   const enter = useMotion("move")
   const exit = useMotion("feedback")
   const progress = useSharedValue(checked ? 1 : 0)
@@ -177,47 +189,38 @@ function QuestionnaireChoiceIndicator({
       easing: checked ? enter.enterEasing : exit.exitEasing,
     })
   }, [checked, enter, exit, progress])
-  const checkStyle = useAnimatedStyle(() => ({
+  const markStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
     transform: [{ scale: 0.6 + 0.4 * progress.value }],
   }))
-  const checkSize = parseNumber(useCSSVariable("--density-icon-14"), 14)
+  const checkSize = parseNumber(useCSSVariable("--density-icon-12"), 12)
 
   return (
     <View
       aria-hidden
       data-slot="questionnaire-choice-indicator"
       data-type={type}
-      data-state={state}
-      data-boxed={isBoxed}
-      data-filled={isFilled}
+      data-checked={checked}
       data-invalid={invalid}
       className="cn-questionnaire-choice-indicator relative shrink-0 items-center justify-center"
     >
-      {shortcut ? (
-        <View
-          data-slot="questionnaire-choice-shortcut"
-          className="cn-questionnaire-choice-shortcut cn-questionnaire-shortcut items-center justify-center"
-        >
-          <Text
-            data-checked={checked}
-            data-filled={isFilled}
-            className="cn-questionnaire-shortcut-text"
-          >
-            {shortcut}
-          </Text>
-        </View>
-      ) : isBoxed ? (
+      {type === "radio" ? (
+        <Animated.View
+          data-slot="questionnaire-choice-indicator-dot"
+          className="cn-questionnaire-choice-indicator-dot"
+          style={markStyle}
+        />
+      ) : (
         <TextStyle className="cn-questionnaire-choice-check-text">
           <Animated.View
             data-slot="questionnaire-choice-indicator-check"
             className="cn-questionnaire-choice-check items-center justify-center"
-            style={checkStyle}
+            style={markStyle}
           >
-            <CheckIcon size={checkSize} strokeWidth={2.5} />
+            <CheckIcon size={checkSize} strokeWidth={3} />
           </Animated.View>
         </TextStyle>
-      ) : null}
+      )}
     </View>
   )
 }
@@ -231,7 +234,7 @@ function Questionnaire({
   onItemChange,
   onReset,
   onSubmit,
-  shortcuts,
+  shortcuts = "numbers",
   children,
   ...props
 }: React.ComponentProps<typeof View> & {
@@ -241,7 +244,8 @@ function Questionnaire({
   onItemChange?: (item: string) => void
   onReset?: () => void
   onSubmit?: (answers: QuestionnaireAnswers) => void
-  shortcuts?: QuestionnaireShortcutMode
+  /** The keys that label the choices, numbers by default; `false` shows none. */
+  shortcuts?: QuestionnaireShortcutMode | false
   /** Picking a single choice moves to the next question, or submits the last. */
   advanceOnSelect?: boolean
 }) {
@@ -356,7 +360,7 @@ function Questionnaire({
     definitions: items,
     hasNavigated,
     progress,
-    shortcuts,
+    shortcuts: shortcuts || undefined,
     advanceOnSelect,
     answerAndAdvance: (name, change) => {
       const next = { ...answers, [name]: change(getAnswer(answers, name)) }
@@ -399,6 +403,7 @@ function Questionnaire({
       <View
         data-slot="questionnaire"
         data-advance-on-select={advanceOnSelect}
+        data-shortcuts={shortcuts || undefined}
         className={cn("cn-questionnaire w-full flex-col", className)}
         {...props}
       >
@@ -466,10 +471,42 @@ function QuestionnaireProgress({
     ...props,
   }
   if (typeof render === "function") return render(shared, progress)
+  const slotted = renderSlot({ render }, shared, children ?? label)
+  if (slotted) return slotted
+  if (children !== undefined) return <Text {...shared}>{children}</Text>
+  // One short bar per step before the caption, as on the website.
+  const { className: rowClassName, ...rest } = shared
   return (
-    renderSlot({ render }, shared, children ?? label) ?? (
-      <Text {...shared}>{children ?? label}</Text>
-    )
+    <View {...rest} className={cn("flex-row items-center", rowClassName)}>
+      {progress.total > 1 && (
+        <View
+          aria-hidden
+          data-slot="questionnaire-progress-steps"
+          className="cn-questionnaire-progress-steps flex-row items-center"
+        >
+          {Array.from({ length: progress.total }, (_, index) => (
+            <View
+              key={index}
+              data-slot="questionnaire-progress-step"
+              data-state={
+                index + 1 < progress.current
+                  ? "done"
+                  : index + 1 === progress.current
+                    ? "current"
+                    : "upcoming"
+              }
+              className="cn-questionnaire-progress-step"
+            />
+          ))}
+        </View>
+      )}
+      <Text
+        data-slot="questionnaire-progress-label"
+        className="cn-questionnaire-progress-label"
+      >
+        {label}
+      </Text>
+    </View>
   )
 }
 
@@ -519,6 +556,11 @@ function QuestionnaireItem({
     () => getChoiceShortcuts(choices ?? [], root.shortcuts),
     [choices, root.shortcuts]
   )
+  // The free-text row takes the key after the last choice's, when `items`
+  // names the choices.
+  const inputShortcut = choices
+    ? getInputShortcut(shortcuts, root.shortcuts)
+    : null
   const context: QuestionnaireItemContextValue = {
     answer,
     disabled,
@@ -527,6 +569,7 @@ function QuestionnaireItem({
     name,
     required,
     shortcuts,
+    inputShortcut,
     status,
   }
 
@@ -550,6 +593,13 @@ function QuestionnaireItem({
   )
 }
 
+// The website's text-balance and text-pretty: a wrapped title, description
+// or caption pushes a word down rather than leave one alone on its last line.
+const prettyText = {
+  lineBreakStrategyIOS: "standard",
+  textBreakStrategy: "balanced",
+} as const
+
 function QuestionnaireTitle({
   className,
   render,
@@ -560,6 +610,7 @@ function QuestionnaireTitle({
     "data-slot": "questionnaire-title",
     role: "heading" as const,
     className: cn("cn-questionnaire-title", className),
+    ...prettyText,
     ...props,
   }
   return (
@@ -581,6 +632,7 @@ function QuestionnaireDescription({
       "cn-questionnaire-description text-muted-foreground",
       className
     ),
+    ...prettyText,
     ...props,
   }
   return (
@@ -704,6 +756,13 @@ function QuestionnaireChoice({
       {...props}
     >
       <PressWash press={press} className="cn-questionnaire-choice-wash" />
+      {shortcut ? (
+        <QuestionnaireShortcut
+          checked={isChecked}
+          shortcut={shortcut}
+          slot="questionnaire-choice-shortcut"
+        />
+      ) : null}
       <TextStyle className="cn-questionnaire-choice-text">
         <View
           data-slot="questionnaire-choice-label"
@@ -717,11 +776,10 @@ function QuestionnaireChoice({
         className="cn-questionnaire-choice-input"
         style={markStyle}
       >
-        <QuestionnaireChoiceIndicator
+        <QuestionnaireMark
           checked={isChecked}
           invalid={item.isInvalid}
           type={multiple ? "checkbox" : "radio"}
-          shortcut={shortcut}
         />
       </Animated.View>
     </Pressable>
@@ -736,6 +794,7 @@ function QuestionnaireChoiceDescription({
     <Text
       data-slot="questionnaire-choice-description"
       className={cn("cn-questionnaire-choice-description", className)}
+      {...prettyText}
       {...props}
     />
   )
@@ -749,9 +808,11 @@ function QuestionnaireInput({
   type,
   value,
   ...props
-}: React.ComponentProps<typeof TextInput> & {
+}: Omit<React.ComponentProps<typeof TextInput>, "defaultValue" | "value"> & {
+  defaultValue?: string
   disabled?: boolean
   type?: QuestionnaireInputType
+  value?: string
 }) {
   const root = useQuestionnaire()
   const item = useQuestionnaireItem()
@@ -759,6 +820,8 @@ function QuestionnaireInput({
   const { seed, update } = root
   const { multiple, name } = item
   const isDisabled = item.disabled || disabled
+  const isSelected = item.answer.selected.includes(INPUT_ANSWER)
+  const inputType = multiple ? "checkbox" : "radio"
 
   React.useLayoutEffect(() => {
     if (!defaultValue) return
@@ -775,8 +838,17 @@ function QuestionnaireInput({
     <View
       data-slot="questionnaire-input-wrapper"
       data-nested={isInChoices}
-      className="cn-questionnaire-input-wrapper relative"
+      data-checked={isInChoices && isSelected}
+      data-invalid={item.isInvalid}
+      className="cn-questionnaire-input-wrapper relative flex-row items-center"
     >
+      {isInChoices && item.inputShortcut ? (
+        <QuestionnaireShortcut
+          checked={isSelected}
+          shortcut={item.inputShortcut}
+          slot="questionnaire-input-shortcut"
+        />
+      ) : null}
       <TextInput
         data-slot="questionnaire-input"
         data-invalid={item.isInvalid}
@@ -784,8 +856,9 @@ function QuestionnaireInput({
         editable={!isDisabled}
         placeholderTextColorClassName="accent-muted-foreground"
         selectionColorClassName="accent-primary"
+        data-nested={isInChoices}
         className={cn(
-          "cn-input cn-questionnaire-input min-h-11 w-full sm:min-h-0",
+          "cn-input cn-questionnaire-input min-h-11 w-full flex-1 sm:min-h-0",
           className
         )}
         value={value ?? item.answer.input}
@@ -798,6 +871,13 @@ function QuestionnaireInput({
         {...getKeyboardProps(type)}
         {...props}
       />
+      {isInChoices ? (
+        <QuestionnaireMark
+          checked={isSelected}
+          invalid={item.isInvalid}
+          type={inputType}
+        />
+      ) : null}
     </View>
   )
 }
@@ -848,7 +928,7 @@ function QuestionnairePrevious({
   children,
   className,
   size = "default",
-  variant = "outline",
+  variant = "ghost",
   onPress,
   ...props
 }: React.ComponentProps<typeof Button>) {
@@ -878,7 +958,7 @@ function QuestionnaireSkip({
   children,
   className,
   size = "default",
-  variant = "outline",
+  variant = "ghost",
   onPress,
   ...props
 }: React.ComponentProps<typeof Button>) {
@@ -984,4 +1064,9 @@ export {
   shouldAdvanceQuestionnaire,
   useQuestionnaire,
   type QuestionnaireAnswers,
+  type QuestionnaireChoiceDefinition,
+  type QuestionnaireInputType,
+  type QuestionnaireItemDefinition,
+  type QuestionnaireItemStatus,
+  type QuestionnaireShortcutMode,
 }

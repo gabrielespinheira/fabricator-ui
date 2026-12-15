@@ -45,13 +45,11 @@ export function Contributors() {
       <CardContent>
         <div className="flex flex-wrap gap-2">
           {usernames.map((username) => (
-            <Avatar key={username}>
-              <AvatarImage
-                src={`https://github.com/${username}.png`}
-                alt={username}
-              />
-              <AvatarFallback>{username.charAt(0)}</AvatarFallback>
-            </Avatar>
+            <Avatar
+              key={username}
+              src={`https://github.com/${username}.png`}
+              alt={username}
+            />
           ))}
         </div>
       </CardContent>

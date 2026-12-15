@@ -21,12 +21,15 @@ const SAMPLES: ChatInputAttached[] = [
   {
     id: "desk",
     name: "workspace.png",
-    src: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=300&auto=format&fit=crop&q=80",
+    src: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1600&auto=format&fit=crop&q=80",
     isUploading: false,
   },
   {
     id: "brief",
     name: "launch-brief.pdf",
+    type: "application/pdf",
+    size: 1_800_000,
+    src: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
     isUploading: false,
   },
 ]
@@ -35,13 +38,13 @@ const IMAGES: ChatInputAttached[] = [
   {
     id: "desk",
     name: "workspace.png",
-    src: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=300&auto=format&fit=crop&q=80",
+    src: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1600&auto=format&fit=crop&q=80",
     isUploading: false,
   },
   {
     id: "studio",
     name: "studio.png",
-    src: "https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=300&auto=format&fit=crop&q=80",
+    src: "https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=1600&auto=format&fit=crop&q=80",
     isUploading: false,
   },
 ]
@@ -75,6 +78,8 @@ function AttachmentInput({
             key={entry.id}
             name={entry.name}
             src={entry.src}
+            type={entry.type}
+            size={entry.size}
             isUploading={entry.isUploading}
             onRemove={() => files.remove(entry.id)}
           />

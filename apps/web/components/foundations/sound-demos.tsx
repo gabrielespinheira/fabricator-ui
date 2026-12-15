@@ -1,9 +1,12 @@
 "use client"
 
+import * as React from "react"
+import { PlayIcon } from "@fabricator-ui/icons/fill"
+
 import { useSiteSetting } from "@/lib/site-settings"
 import { DemoFrame } from "@/components/foundations/demo-frame"
 import { SoundEffects } from "@/styles/base-fabricator/components/sound-effects"
-import { playSound, SOUNDS } from "@/styles/base-fabricator/lib/sounds"
+import { playSound, type SoundInfo } from "@/styles/base-fabricator/lib/sounds"
 import {
   Accordion,
   AccordionContent,
@@ -63,46 +66,77 @@ import {
   ToggleGroupItem,
 } from "@/styles/base-fabricator/ui/toggle-group"
 
-const CATEGORIES = [...new Set(SOUNDS.map((sound) => sound.category))]
+export function SoundPreview({
+  sound,
+  bars,
+}: {
+  sound: SoundInfo
+  bars: number[]
+}) {
+  const sweep = React.useRef<SVGPathElement>(null)
+  const path = bars
+    .map((height, index) => `M${2 + index * 4} ${14 - height}v${height * 2}`)
+    .join("")
 
-// Every sound in the catalogue, by family. Pressing one previews it even when
-// sounds are off: it is an explicit request to hear it.
-export function SoundCatalog() {
+  function preview() {
+    playSound(sound.name, { force: true })
+    const layer = sweep.current
+    if (
+      !layer ||
+      layer.closest('[data-motion="off"]') ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return
+    layer.getAnimations().forEach((animation) => animation.cancel())
+    layer.animate(
+      [
+        { clipPath: "inset(0 100% 0 0)", opacity: 1 },
+        { clipPath: "inset(0 0% 0 0)", opacity: 1, offset: 0.5 },
+        { clipPath: "inset(0 0% 0 0)", opacity: 0 },
+      ],
+      { duration: Math.max(300, sound.length * 2) }
+    )
+  }
+
   return (
-    <DemoFrame
-      className="flex-col items-stretch gap-5 p-3 sm:p-4"
-      data-sound="none"
+    <Button
+      variant="ghost"
+      data-preview-sound={sound.name}
+      type="button"
+      onClick={preview}
+      className="group/cue justify-start gap-3 rounded-xl bg-muted/60 px-3 py-2.5 text-start text-foreground"
     >
-      {CATEGORIES.map((category) => (
-        <section key={category} className="flex flex-col gap-1">
-          <h3 className="px-3 text-[12px] font-medium text-muted-foreground">
-            {category}
-          </h3>
-          <div className="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-3">
-            {SOUNDS.filter((sound) => sound.category === category).map(
-              (sound) => (
-                <button
-                  key={sound.name}
-                  type="button"
-                  onClick={() => playSound(sound.name, { force: true })}
-                  className="flex flex-col items-start gap-0.5 rounded-lg px-3 py-2.5 text-start transition-colors duration-feedback ease-feedback outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-focus-ring active:bg-active"
-                >
-                  <span className="flex w-full items-center justify-between gap-2 text-[13px] font-medium text-foreground">
-                    {sound.name}
-                    <span className="text-[11px] font-normal text-muted-foreground tabular-nums">
-                      {sound.length}ms · {sound.pitch}Hz
-                    </span>
-                  </span>
-                  <span className="text-[12px] text-muted-foreground">
-                    {sound.usedBy}
-                  </span>
-                </button>
-              )
-            )}
-          </div>
-        </section>
-      ))}
-    </DemoFrame>
+      <span
+        aria-hidden="true"
+        className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-3 shadow-surface-3 transition-colors duration-feedback group-hover/cue:bg-primary group-hover/cue:text-primary-foreground group-focus-visible/cue:bg-primary group-focus-visible/cue:text-primary-foreground"
+      >
+        <PlayIcon className="size-3.5" />
+      </span>
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          <span className="text-sm font-medium">
+            <span className="sr-only">Preview </span>
+            {sound.name}
+          </span>
+          <span className="text-[11px] leading-4 font-normal whitespace-nowrap text-muted-foreground tabular-nums">
+            {sound.length} ms · {sound.pitch} Hz
+          </span>
+        </span>
+        <span className="text-xs leading-4 font-normal text-pretty text-muted-foreground">
+          {sound.usedBy}
+        </span>
+      </span>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 96 28"
+        className="ms-auto h-7 w-[72px] stroke-current text-muted-foreground/75 @min-[48rem]:w-24"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      >
+        <path d={path} />
+        <path ref={sweep} d={path} className="text-primary opacity-0" />
+      </svg>
+    </Button>
   )
 }
 
@@ -123,10 +157,22 @@ function Row({
   )
 }
 
-// Real components with <SoundEffects /> listening: nothing in them knows about
-// sound. The toggle is the site's own Sound setting.
+// Controls use the site setting. The app owns clipboard and deletion results.
 export function SoundPlayground() {
   const [sound, setSound] = useSiteSetting("sound")
+  const [confirming, setConfirming] = React.useState(false)
+  const [deleted, setDeleted] = React.useState(false)
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+    } catch {
+      toast.add({ type: "error", description: "Couldn’t copy the link." })
+      return
+    }
+    playSound("copy")
+    toast.add({ description: "Link copied.", data: { sound: "none" } })
+  }
 
   return (
     <DemoFrame
@@ -141,6 +187,7 @@ export function SoundPlayground() {
             <Label htmlFor="sound-playground-toggle">Sound</Label>
             <Switch
               id="sound-playground-toggle"
+              size="sm"
               checked={sound}
               onCheckedChange={(checked) => setSound(checked)}
             />
@@ -152,12 +199,30 @@ export function SoundPlayground() {
       <Row label="Buttons">
         <Button>Save</Button>
         <Button variant="outline">Preview</Button>
-        <Button variant="destructive">Delete</Button>
+        {deleted ? (
+          <Button
+            variant="outline"
+            data-sound="none"
+            onClick={() => {
+              setDeleted(false)
+              toast.add({
+                type: "success",
+                description: "Sample file restored.",
+              })
+            }}
+          >
+            Undo delete
+          </Button>
+        ) : (
+          <Button variant="destructive" onClick={() => setConfirming(true)}>
+            Delete
+          </Button>
+        )}
         <Button variant="link">Learn more</Button>
         <Button variant="outline" disabled focusableWhenDisabled>
           Disabled
         </Button>
-        <Button variant="secondary" data-sound="copy">
+        <Button variant="secondary" data-sound="none" onClick={copyLink}>
           Copy link
         </Button>
       </Row>
@@ -192,14 +257,20 @@ export function SoundPlayground() {
       </Row>
       <Row label="Navigation">
         <Tabs defaultValue="overview">
-          <TabsList>
+          <TabsList aria-label="Settings sections">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="activity">Activity</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
             <TabsTrigger value="billing">Billing</TabsTrigger>
           </TabsList>
         </Tabs>
-        <Slider defaultValue={[40]} max={100} step={5} className="w-40" />
+        <Slider
+          aria-label="Volume example"
+          defaultValue={[40]}
+          max={100}
+          step={5}
+          className="w-40"
+        />
       </Row>
       <Row label="Surfaces">
         <DropdownMenu>
@@ -222,7 +293,8 @@ export function SoundPlayground() {
             <DialogHeader>
               <DialogTitle>Sounds</DialogTitle>
               <DialogDescription>
-                A dialog blooms in on a fifth and steps back down as it closes.
+                A soft swell marks the opening. Close the dialog to hear the
+                shorter return.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -232,20 +304,37 @@ export function SoundPlayground() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-        <AlertDialog>
-          <AlertDialogTrigger render={<Button variant="outline" />}>
+        <AlertDialog open={confirming} onOpenChange={setConfirming}>
+          <AlertDialogTrigger
+            disabled={deleted}
+            render={<Button variant="outline" />}
+          >
             Alert dialog
           </AlertDialogTrigger>
           <AlertDialogContent size="sm">
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete this file?</AlertDialogTitle>
+              <AlertDialogTitle>Delete the sample file?</AlertDialogTitle>
               <AlertDialogDescription>
-                An alert dialog opens on a minor third: it needs an answer.
+                This only affects the playground. You can undo it in the Buttons
+                row.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction variant="destructive">
+              <AlertDialogAction
+                variant="destructive"
+                data-sound="none"
+                disabled={deleted}
+                onClick={() => {
+                  setDeleted(true)
+                  setConfirming(false)
+                  playSound("thud")
+                  toast.add({
+                    description: "Sample file deleted.",
+                    data: { sound: "none" },
+                  })
+                }}
+              >
                 Delete
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -259,7 +348,8 @@ export function SoundPlayground() {
             <SheetHeader>
               <SheetTitle>Sounds</SheetTitle>
               <SheetDescription>
-                Sheets and drawers move air as they slide in and out.
+                A soft catch marks the start of the slide. Listen for a shorter
+                brush on the way out.
               </SheetDescription>
             </SheetHeader>
           </SheetContent>

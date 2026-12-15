@@ -1,11 +1,31 @@
 /* MARK: Syntax Highlight */
 
-/* A raised panel one step up the ladder (surface 2, like the docs' code
-     blocks) with a hairline ring, the surface corner like Card. The colours come
-     from the foundations' --syntax-* tokens (syntax-colors.ts), which follow
-     the colour roles and the surface tint. */
+/* The colours come from the foundations' --syntax-* tokens
+     (syntax-colors.ts), which follow the colour roles and the surface tint.
+     Every variant takes the surface corner, like Card. */
 .cn-syntax-highlight {
-  @apply rounded-(--radius-surface) bg-surface-2 text-foreground ring-1 ring-border/60;
+  @apply rounded-(--radius-surface) text-foreground;
+}
+
+/* Code people read: a raised panel one step up the ladder (surface 2, like
+     the docs' code blocks) with a hairline ring. */
+.cn-syntax-highlight-variant-default {
+  @apply bg-surface-2 ring-1 ring-border/60;
+}
+
+/* Code a component reports (a tool's output, a command, a stack trace): a
+     quiet well in caption mono, so it reads as part of the reply around it.
+     Copy waits in its corner. */
+.cn-syntax-highlight-variant-well {
+  @apply relative bg-muted;
+}
+
+/* The same caption mono with no fill and no inset, for code on a surface
+     that already carries one (a value among a tool's details), so it lines
+     up with the words beside it. Square, so the corner never clips the first
+     characters. */
+.cn-syntax-highlight-variant-plain {
+  @apply rounded-none bg-transparent;
 }
 
 /* The title bar: the file's icon and name, then its language and Copy at
@@ -27,9 +47,11 @@
 }
 
 /* Ghost icon button, quieter until hovered. The icon swaps to a check for
-     two seconds once the code is on the clipboard. */
+     two seconds once the code is on the clipboard. Straight inside a well it
+     waits in the top corner on the well's fill, shown on hover with a fine
+     pointer and always on touch and focus. */
 .cn-syntax-highlight-copy {
-  @apply text-muted-foreground hover:text-foreground data-copied:text-success-text;
+  @apply text-muted-foreground hover:text-foreground data-copied:text-success-text [[data-variant=well]:hover>&]:pointer-fine:opacity-100 [[data-variant=well]>&]:absolute [[data-variant=well]>&]:end-(--density-4) [[data-variant=well]>&]:top-(--density-4) [[data-variant=well]>&]:bg-muted [[data-variant=well]>&]:transition-opacity [[data-variant=well]>&]:duration-feedback [[data-variant=well]>&]:ease-feedback [[data-variant=well]>&]:focus-visible:opacity-100 [[data-variant=well]>&]:data-copied:opacity-100 [[data-variant=well]>&]:pointer-fine:opacity-0;
 }
 
 /* Each icon turns in from a quarter turn back and pops to size on the pop
@@ -39,10 +61,11 @@
 }
 
 /* The code scrolls both ways inside the panel and fades at the top and
-     bottom edges while there is more. 14px mono on a relaxed line height;
-     wrapping breaks anywhere so a long URL can't push the panel wider. */
+     bottom edges while there is more. 14px mono on a relaxed line height,
+     caption mono 10px in from a well's edges; wrapping breaks anywhere so a
+     long URL can't push the panel wider. */
 .cn-syntax-highlight-content {
-  @apply scroll-fade-y py-(--density-12) font-mono text-(length:--density-text-14) leading-relaxed focus-visible:ring-ring focus-visible:ring-inset focus-visible:not-data-pointer-focus:ring-1 data-wrap:whitespace-pre-wrap;
+  @apply scroll-fade-y py-(--density-12) font-mono text-(length:--density-text-14) leading-relaxed focus-visible:ring-ring focus-visible:ring-inset focus-visible:not-data-pointer-focus:ring-1 in-data-[variant=plain]:py-0 in-data-[variant=plain]:text-(length:--type-caption-size) in-data-[variant=plain]:leading-(--type-caption-leading) in-data-[variant=well]:py-(--density-10) in-data-[variant=well]:text-(length:--type-caption-size) in-data-[variant=well]:leading-(--type-caption-leading) data-wrap:whitespace-pre-wrap;
 }
 
 .cn-syntax-highlight-code {
@@ -52,9 +75,11 @@
 /* Lines carry a 2px start edge, clear until the line is marked (14 of
      padding after it lines the code up with an unmarked panel's 16):
      highlighted lines take the active fill and a foreground edge, added and
-     removed lines their status's soft fill and edge. */
+     removed lines their status's soft fill and edge. In a well with Copy in
+     its corner, the first line ends before the button. Plain code drops the
+     edge and the inset. */
 .cn-syntax-highlight-line {
-  @apply gap-(--density-16) border-s-2 border-transparent ps-(--density-14) pe-(--density-16) data-highlighted:border-foreground/40 data-highlighted:bg-active data-[diff=deleted]:border-destructive data-[diff=deleted]:bg-destructive/12 data-[diff=inserted]:border-success data-[diff=inserted]:bg-success/12;
+  @apply gap-(--density-16) border-s-2 border-transparent ps-(--density-14) pe-(--density-16) in-data-[variant=plain]:border-s-0 in-data-[variant=plain]:ps-0 in-data-[variant=plain]:pe-0 data-highlighted:border-foreground/40 data-highlighted:bg-active data-[diff=deleted]:border-destructive data-[diff=deleted]:bg-destructive/12 data-[diff=inserted]:border-success data-[diff=inserted]:bg-success/12 [[data-variant=well]:has(>[data-slot=syntax-highlight-copy])_&:first-child]:pe-(--density-40);
 }
 
 /* Numbers sit in a column as wide as the last one, in the comment colour,
@@ -65,6 +90,13 @@
 
 .cn-syntax-highlight-line-content {
   @apply in-data-wrap:wrap-anywhere;
+}
+
+/* While the code streams, a block caret sits where the next character
+     lands. It pulses instead of blinking hard, and holds still under reduced
+     motion. */
+.cn-syntax-highlight-caret {
+  @apply ms-px inline-block h-[1.1em] w-[0.55em] animate-pulse bg-foreground/50 align-text-bottom motion-reduce:animate-none;
 }
 
 /* MARK: Syntax Highlight tokens */

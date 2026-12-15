@@ -6,6 +6,9 @@ import {
   getNextSnapSize,
   getDismissDuration,
   getDragOffset,
+  getDrawerOverlay,
+  getFloatingFrame,
+  getOverlayOpacity,
   getSideForSwipe,
   getSwipeAxis,
   shouldDismissSheet,
@@ -180,5 +183,64 @@ describe("vertical drawer snap points", () => {
     expect(getNextSnapSize(sizes, 500, 40, 610)).toBe(200)
     expect(getNextSnapSize(sizes, 200, 110, 0)).toBe(0)
     expect(getNextSnapSize(sizes, 800, -100, 0)).toBe(800)
+  })
+})
+
+describe("drawer overlay", () => {
+  it("fades on a modal drawer and is absent on a non-modal one by default", () => {
+    expect(getDrawerOverlay(undefined, true)).toBe("fade")
+    expect(getDrawerOverlay(undefined, false)).toBe("none")
+    expect(getDrawerOverlay(undefined, "trap-focus")).toBe("none")
+  })
+  it("keeps the overlay asked for, whatever the modality", () => {
+    expect(getDrawerOverlay("static", true)).toBe("static")
+    expect(getDrawerOverlay("none", true)).toBe("none")
+    expect(getDrawerOverlay("fade", false)).toBe("fade")
+  })
+  it("follows the panel when it fades, and holds still when it doesn't", () => {
+    const at = { fade: 1, travelled: 0.25, shown: 1 }
+    expect(getOverlayOpacity("fade", at)).toBe(0.75)
+    expect(getOverlayOpacity("static", at)).toBe(1)
+    expect(getOverlayOpacity("static", { ...at, shown: 0 })).toBe(0)
+    expect(getOverlayOpacity("none", at)).toBe(0)
+    // Reduce Motion fades the scrim with the panel.
+    expect(getOverlayOpacity("fade", { ...at, fade: 0.5, travelled: 0 })).toBe(
+      0.5
+    )
+  })
+})
+
+describe("getFloatingFrame", () => {
+  const safe = { top: 59, right: 0, bottom: 34, left: 0 }
+  it("insets the edges a bottom drawer meets and clears the home indicator", () => {
+    expect(getFloatingFrame("bottom", 8, safe)).toEqual({
+      marginTop: 0,
+      marginRight: 8,
+      marginBottom: 8,
+      marginLeft: 8,
+      paddingTop: 0,
+      paddingRight: 0,
+      paddingBottom: 26,
+      paddingLeft: 0,
+    })
+  })
+  it("insets a side drawer on its edge, top and bottom", () => {
+    expect(getFloatingFrame("left", 8, safe)).toEqual({
+      marginTop: 8,
+      marginRight: 0,
+      marginBottom: 8,
+      marginLeft: 8,
+      paddingTop: 51,
+      paddingRight: 0,
+      paddingBottom: 26,
+      paddingLeft: 0,
+    })
+  })
+  it("keeps the safe areas of a panel on the edge with no inset", () => {
+    const frame = getFloatingFrame("top", 0, { ...safe, left: 44 })
+    expect(frame.marginTop).toBe(0)
+    expect(frame.paddingTop).toBe(59)
+    expect(frame.paddingLeft).toBe(44)
+    expect(frame.paddingBottom).toBe(0)
   })
 })

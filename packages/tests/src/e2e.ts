@@ -713,8 +713,32 @@ const scenarios: Scenario[] = [
       assert(
         Object.keys(pkg.dependencies)
           .filter((name) => name.startsWith("@fabricator-ui/"))
-          .join() === "@fabricator-ui/react",
-        "expected one Fabricator dependency"
+          .sort()
+          .join() === "@fabricator-ui/icons,@fabricator-ui/react",
+        "expected the package and the icons the App Shell imports"
+      )
+      const components = path.join(
+        web,
+        framework === "next" ? "components" : "src/components"
+      )
+      for (const file of ["app-shell-layout.tsx", "app-shell-root.tsx"]) {
+        const source = fs.readFileSync(path.join(components, file), "utf8")
+        assert(
+          !source.includes("@/registry/"),
+          `${file} imports registry source`
+        )
+      }
+      const entry = fs.readFileSync(
+        path.join(
+          web,
+          framework === "next" ? "app/layout.tsx" : "src/main.tsx"
+        ),
+        "utf8"
+      )
+      assert(
+        entry.includes("<AppShellRoot>") &&
+          entry.includes('from "@fabricator-ui/react/sound-effects"'),
+        "the App Shell or sounds weren't mounted"
       )
       assert(
         !fs.existsSync(path.join(web, "components.json")),
@@ -736,7 +760,10 @@ const scenarios: Scenario[] = [
         starter,
         `import { Button } from "@fabricator-ui/react/button"\nimport { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@fabricator-ui/react/dialog"\nimport { Input } from "@fabricator-ui/react/input"\nexport default function Page() { return <Dialog><DialogTrigger render={<Button />}>Edit</DialogTrigger><DialogContent><DialogTitle>Edit profile</DialogTitle><Input aria-label="Name" /></DialogContent></Dialog> }\n`
       )
-      fs.writeFileSync(stylesheet, "body { color: inherit; }\n")
+      fs.writeFileSync(
+        stylesheet,
+        '@import "tailwindcss";\nbody { color: inherit; }\n'
+      )
       delete pkg.dependencies["@fabricator-ui/react"]
       fs.writeFileSync(manifest, `${JSON.stringify(pkg, null, 2)}\n`)
       cli(
@@ -754,8 +781,9 @@ const scenarios: Scenario[] = [
       )
       const before = fs.readFileSync(stylesheet, "utf8")
       assert(
-        before.includes('@import "@fabricator-ui/react/styles.css";') &&
-          before.includes("body { color: inherit; }"),
+        before.includes(
+          '@import "tailwindcss";\n@import "@fabricator-ui/react/tailwind.css";'
+        ) && before.includes("body { color: inherit; }"),
         "stylesheet entry was not preserved"
       )
       cli(
@@ -781,6 +809,14 @@ const scenarios: Scenario[] = [
           "@fabricator-ui/react/button"
         ),
         "add did not report the package import"
+      )
+      // `add` reads the installed package, so a component the registry gained
+      // since the CLI shipped needs no CLI release.
+      assert(
+        cli(["add", "app-shell", "data-table", "--cwd", web], root).includes(
+          "@fabricator-ui/react/data-table"
+        ),
+        "add did not list the installed package's exports"
       )
       run("bun", ["run", "build"], web)
     },

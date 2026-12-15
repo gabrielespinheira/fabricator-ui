@@ -38,6 +38,10 @@ type FolderColors = {
   glassBottom: string
   paper: string
   line: string
+  /** The faint ring every part has: the mark's tint, or the foreground's in dark. */
+  edge: string
+  /** A badge on the cover: the brightest surface, frosted. */
+  pill: string
 }
 
 // The website's shares of the mark in each surface, per scheme. A dark theme
@@ -98,6 +102,10 @@ function getFolderColors({
         : readColor(surface5)
     ),
     line: formatHex({ ...tint, a: 0.3 }),
+    edge: formatHex(
+      isDark ? { ...readColor(foreground), a: 0.12 } : { ...tint, a: 0.24 }
+    ),
+    pill: formatHex({ ...readColor(surface5), a: 0.7 }),
   }
 }
 

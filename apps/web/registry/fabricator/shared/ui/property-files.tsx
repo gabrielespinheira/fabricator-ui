@@ -1,30 +1,45 @@
 "use client"
 
 // Files and pictures on a record. The app stores them and answers with their
-// addresses; this draws them, takes new ones by picker, drop, paste or link,
-// and says what went wrong with the ones that didn't make it.
+// addresses; this draws them, takes new ones through File Upload's dropzone,
+// a drop or paste on the row, or a link, and says what went wrong with the
+// ones that didn't make it. Pressing one previews it: pictures and drawings
+// larger, sound and video in their players.
 import * as React from "react"
 import { cn } from "cn"
 
 import {
   checkFiles,
+  describeFileRules,
   formatFileSize,
 } from "@/registry/bases/__base__/lib/file-upload-model"
 import {
+  getFileKind,
   getFileLimits,
   getFileLink,
   isImageFile,
   readPropertyFiles,
+  splitFileName,
   type PropertyFile,
+  type PropertyFileKind,
 } from "@/registry/bases/__base__/lib/property-model"
 import {
   readTextSetting,
   type PropertyDefinition,
 } from "@/registry/bases/__base__/lib/property-types"
+import { AudioPlayer } from "@/registry/bases/__base__/ui/audio-player"
 import { Button } from "@/registry/bases/__base__/ui/button"
+import {
+  FileUpload,
+  FileUploadDescription,
+  FileUploadDropzone,
+  FileUploadMedia,
+  FileUploadTitle,
+} from "@/registry/bases/__base__/ui/file-upload"
 import { Input } from "@/registry/bases/__base__/ui/input"
 import { ControlPopover } from "@/registry/bases/__base__/ui/property-controls"
 import { Spinner } from "@/registry/bases/__base__/ui/spinner"
+import { VideoPlayer } from "@/registry/bases/__base__/ui/video-player"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 /** Stores files and returns how to reach them. Throw to say why it can't. */
@@ -32,6 +47,61 @@ type PropertyFilesAdd = (
   property: PropertyDefinition,
   files: File[]
 ) => Promise<PropertyFile[]>
+
+/** The icon of a kind of file, where there is no picture of it. */
+function PropertyFileKindIcon({ kind }: { kind: PropertyFileKind }) {
+  switch (kind) {
+    case "image":
+    case "svg":
+      return (
+        <IconPlaceholder
+          lucide="ImageIcon"
+          tabler="IconPhoto"
+          hugeicons="ImageIcon"
+          phosphor="ImageIcon"
+          remixicon="RiImageLine"
+        />
+      )
+    case "video":
+      return (
+        <IconPlaceholder
+          lucide="VideoIcon"
+          tabler="IconVideo"
+          hugeicons="Video01Icon"
+          phosphor="VideoIcon"
+          remixicon="RiVideoLine"
+        />
+      )
+    case "audio":
+      return (
+        <IconPlaceholder
+          lucide="AudioLinesIcon"
+          tabler="IconWaveSine"
+          hugeicons="AudioWave01Icon"
+          phosphor="WaveformIcon"
+          remixicon="RiSoundModuleLine"
+        />
+      )
+    default:
+      return (
+        <IconPlaceholder
+          lucide="FileIcon"
+          tabler="IconFile"
+          hugeicons="FileIcon"
+          phosphor="FileIcon"
+          remixicon="RiFileLine"
+        />
+      )
+  }
+}
+
+const fileKindNames: Record<PropertyFileKind, string> = {
+  image: "Image",
+  svg: "SVG",
+  video: "Video",
+  audio: "Audio",
+  file: "File",
+}
 
 /** A picture that steps aside for an icon when its address doesn't load. */
 function PropertyImage({
@@ -42,8 +112,11 @@ function PropertyImage({
   className?: string
 }) {
   const [failedUrl, setFailedUrl] = React.useState<string | null>(null)
+  const kind = getFileKind(file)
   const source = file.thumbnail ?? file.url
-  if (!isImageFile(file) || failedUrl === source)
+  const hasPicture =
+    kind === "image" || kind === "svg" || (!!file.thumbnail && kind === "video")
+  if (!hasPicture || failedUrl === source)
     return (
       <span
         data-slot="properties-file-icon"
@@ -52,23 +125,7 @@ function PropertyImage({
           className
         )}
       >
-        {isImageFile(file) ? (
-          <IconPlaceholder
-            lucide="ImageIcon"
-            tabler="IconPhoto"
-            hugeicons="ImageIcon"
-            phosphor="ImageIcon"
-            remixicon="RiImageLine"
-          />
-        ) : (
-          <IconPlaceholder
-            lucide="FileIcon"
-            tabler="IconFile"
-            hugeicons="FileIcon"
-            phosphor="FileIcon"
-            remixicon="RiFileLine"
-          />
-        )}
+        <PropertyFileKindIcon kind={kind} />
       </span>
     )
   return (
@@ -78,9 +135,51 @@ function PropertyImage({
       loading="lazy"
       decoding="async"
       draggable={false}
-      className={cn("object-cover", className)}
+      data-kind={kind}
+      className={cn(
+        kind === "svg" ? "object-contain" : "object-cover",
+        className
+      )}
       onError={() => setFailedUrl(source)}
     />
+  )
+}
+
+/** A video's first frame, under a play mark, when it has no picture of its own. */
+function PropertyVideoFrame({
+  file,
+  className,
+}: {
+  file: PropertyFile
+  className?: string
+}) {
+  return (
+    <span
+      data-slot="properties-file-video"
+      className={cn("cn-properties-file-video relative block", className)}
+    >
+      {file.thumbnail ? (
+        <PropertyImage file={file} className="size-full" />
+      ) : (
+        <video
+          src={`${file.url}#t=0.5`}
+          preload="metadata"
+          muted
+          playsInline
+          tabIndex={-1}
+          aria-hidden="true"
+          className="pointer-events-none size-full object-cover"
+        />
+      )}
+      <span
+        aria-hidden="true"
+        className="cn-properties-file-play absolute inset-0 m-auto flex items-center justify-center"
+      >
+        <svg viewBox="0 0 12 12" fill="currentColor">
+          <path d="M3.5 2.2v7.6a.6.6 0 0 0 .9.5l6.1-3.8a.6.6 0 0 0 0-1L4.4 1.7a.6.6 0 0 0-.9.5Z" />
+        </svg>
+      </span>
+    </span>
   )
 }
 
@@ -119,6 +218,7 @@ function PropertyThumbnails({
       {files.map((file) => (
         <li
           key={file.id}
+          title={file.name}
           className="cn-properties-file relative flex min-w-0 items-center overflow-hidden"
         >
           <PropertyFileFace property={property} file={file} />
@@ -128,6 +228,20 @@ function PropertyThumbnails({
   )
 }
 
+/** A file's name trimmed in its stem, so it keeps its extension. */
+function PropertyFileName({ name }: { name: string }) {
+  const { stem, extension } = splitFileName(name)
+  return (
+    <span data-slot="properties-file-name" className="flex min-w-0">
+      <span className="truncate">{stem}</span>
+      {extension && <span className="shrink-0">{extension}</span>}
+    </span>
+  )
+}
+
+/** A file as a tile of one size: a picture shows itself, a sound its
+ *  waveform and anything else a page, each over its extension. A list shows
+ *  the name and size beside a small icon instead. */
 function PropertyFileFace({
   property,
   file,
@@ -136,17 +250,48 @@ function PropertyFileFace({
   file: PropertyFile
 }) {
   const isList = readTextSetting(property, "display") === "list"
-  if (!isList && isImageFile(file))
+  const kind = getFileKind(file)
+  if (!isList && (kind === "image" || kind === "svg"))
     return (
       <>
         <PropertyImage file={file} className="cn-properties-file-image" />
         <span className="sr-only">{file.name}</span>
       </>
     )
+  if (!isList && kind === "video")
+    return (
+      <>
+        <PropertyVideoFrame file={file} className="cn-properties-file-image" />
+        <span className="sr-only">{file.name}</span>
+      </>
+    )
+  if (!isList) {
+    const extension = splitFileName(file.name).extension.slice(1)
+    return (
+      <span
+        data-slot="properties-file-tile"
+        data-kind={kind}
+        className="cn-properties-file-tile flex flex-col items-center justify-center"
+      >
+        <span
+          aria-hidden="true"
+          className="cn-properties-file-icon inline-flex items-center justify-center"
+        >
+          <PropertyFileKindIcon kind={kind} />
+        </span>
+        {extension && (
+          <span aria-hidden="true" className="cn-properties-file-extension">
+            {extension}
+          </span>
+        )}
+        <span className="sr-only">{file.name}</span>
+      </span>
+    )
+  }
   return (
     <span className="cn-properties-file-chip flex min-w-0 items-center">
       <PropertyImage file={file} className="cn-properties-file-mark shrink-0" />
-      <span className="truncate">{file.name}</span>
+      <PropertyFileName name={file.name} />
       {file.size !== undefined && (
         <span className="cn-properties-file-size shrink-0 tabular-nums">
           {formatFileSize(file.size)}
@@ -397,8 +542,9 @@ function PropertyFilesEditor({
             role="alert"
             className="cn-properties-error cn-properties-upload-error flex min-w-0 items-center"
           >
-            <span className="min-w-0 flex-1 truncate">
-              {upload.file.name}: {upload.error}
+            <span className="flex min-w-0 flex-1">
+              <PropertyFileName name={upload.file.name} />
+              <span className="shrink-0">: {upload.error}</span>
             </span>
             <Button size="xs" variant="ghost" onClick={() => retry(upload)}>
               Try again
@@ -439,6 +585,7 @@ function PropertyFileMenu({
 }) {
   const [open, setOpen] = React.useState(false)
   const link = getFileLink(file)
+  const kind = getFileKind(file)
   function choose(action: () => void) {
     setOpen(false)
     action()
@@ -450,22 +597,50 @@ function PropertyFileMenu({
       open={open}
       onOpenChange={setOpen}
       isRaised
-      layout="file"
+      layout={kind === "video" || kind === "audio" ? "media" : "file"}
+      tooltip={
+        readTextSetting(property, "display") === "list" ? undefined : file.name
+      }
       className="cn-properties-file-trigger"
       trigger={<PropertyFileFace property={property} file={file} />}
     >
-      {isImageFile(file) && (
-        <PropertyImage file={file} className="cn-properties-file-preview" />
+      {(kind === "image" || kind === "svg") && (
+        <PropertyImage
+          file={file}
+          className={cn(
+            "cn-properties-file-preview",
+            kind === "svg" && "cn-properties-file-drawing"
+          )}
+        />
+      )}
+      {kind === "video" && (
+        <VideoPlayer
+          src={file.url}
+          poster={file.thumbnail}
+          title={file.name}
+          variant="compact"
+          className="cn-properties-file-player"
+        />
+      )}
+      {kind === "audio" && (
+        <div className="cn-properties-file-audio">
+          <AudioPlayer
+            src={file.url}
+            title={file.name}
+            variant="compact"
+            className="cn-properties-file-player"
+          />
+        </div>
       )}
       <div className="cn-properties-file-caption flex min-w-0 flex-col">
-        <span className="truncate">{file.name}</span>
+        <PropertyFileName name={file.name} />
         <span className="cn-properties-kind">
           {[
-            isCover ? "Cover" : null,
+            isCover ? "Cover" : fileKindNames[kind],
             file.size === undefined ? null : formatFileSize(file.size),
           ]
             .filter(Boolean)
-            .join(", ") || (isImageFile(file) ? "Image" : "File")}
+            .join(" · ")}
         </span>
       </div>
       <div className="cn-properties-file-actions flex flex-col">
@@ -567,11 +742,11 @@ function PropertyFileAdd({
 }) {
   const [open, setOpen] = React.useState(false)
   const [hasBadLink, setHasBadLink] = React.useState(false)
-  const picker = React.useRef<HTMLInputElement>(null)
   const errorId = React.useId()
-  const { accept, maxFiles } = getFileLimits(property)
+  const { accept, maxFiles, maxSize } = getFileLimits(property)
   const noun =
     readTextSetting(property, "accept") === "images" ? "images" : "files"
+  const multiple = maxFiles !== 1
 
   function addLink(input: HTMLInputElement) {
     const url = input.value.trim()
@@ -586,6 +761,7 @@ function PropertyFileAdd({
     <ControlPopover
       label={`Add ${noun}`}
       triggerLabel={isEmpty ? null : `Add ${noun} to ${property.name}`}
+      tooltip={isEmpty ? undefined : `Add ${noun}`}
       open={open}
       onOpenChange={setOpen}
       isRaised
@@ -617,40 +793,33 @@ function PropertyFileAdd({
     >
       <div className="cn-properties-form flex flex-col">
         {onFiles && (
-          <>
-            <input
-              ref={picker}
-              type="file"
-              accept={accept}
-              multiple={maxFiles !== 1}
-              tabIndex={-1}
-              aria-hidden="true"
-              className="sr-only"
-              onChange={(event) => {
-                const picked = [...(event.currentTarget.files ?? [])]
-                event.currentTarget.value = ""
-                setOpen(false)
-                onFiles(picked)
-              }}
-            />
-            <Button
-              variant="outline"
-              className="cn-properties-upload-button w-full"
-              onClick={() => picker.current?.click()}
-            >
-              <IconPlaceholder
-                lucide="UploadIcon"
-                tabler="IconUpload"
-                hugeicons="Upload04Icon"
-                phosphor="UploadSimpleIcon"
-                remixicon="RiUploadLine"
-              />
-              Upload {noun}
-            </Button>
-            <p className="cn-properties-form-note">
-              Or drop or paste them on the row.
-            </p>
-          </>
+          // The list checks the limits itself, with the files already on the
+          // row counted, so turned-away files go to it too and it says why.
+          <FileUpload
+            value={[]}
+            accept={accept}
+            multiple={multiple}
+            className="cn-properties-uploader"
+            onValueChange={(picked) => {
+              if (!picked.length) return
+              setOpen(false)
+              onFiles(picked)
+            }}
+            onFileReject={(rejections) => {
+              setOpen(false)
+              onFiles(rejections.map(({ file }) => file))
+            }}
+          >
+            <FileUploadDropzone className="cn-properties-dropzone">
+              <FileUploadMedia />
+              <FileUploadTitle>
+                Drop {noun} or <span className="underline">browse</span>
+              </FileUploadTitle>
+              <FileUploadDescription>
+                {describeFileRules({ accept, maxSize, maxFiles, multiple })}
+              </FileUploadDescription>
+            </FileUploadDropzone>
+          </FileUpload>
         )}
         <div className="cn-properties-form-field flex flex-col">
           <span className="cn-properties-form-label">Link</span>

@@ -18,9 +18,10 @@
 }
 
 /* Values ride the top of each pile, tabular so they hold still as they
-     count. */
+     count. They're drawn in a read-only field the UI thread updates, so
+     the rule brings its own face. */
 .cn-particle-chart-value {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-semibold text-foreground tabular-nums;
+  @apply font-sans text-(length:--type-caption-size) leading-(--type-caption-leading) font-semibold text-foreground tabular-nums;
 }
 
 /* Names under the piles, captions that turn to the text colour while

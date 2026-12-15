@@ -8,7 +8,7 @@ React Native versions of every published Fabricator item, under the same names. 
 
 Read, in order: `registry/fabricator/base/ui/<name>.tsx` (or `registry/fabricator/shared/ui/<name>.tsx`, or `registry/bases/base/ui/<name>.tsx`: the first that exists is the web source), `registry/styles/fabricator/<name>.css`, and `examples/base/<name>-*.tsx`. Then read `ui/card.tsx` (plain views), `ui/input.tsx` (a form control), `ui/checkbox.tsx` (a stateful control), `ui/dialog.tsx` (an overlay) and `ui/button.tsx` (variants and sizes).
 
-**The web component's API is the contract.** Same named exports, same `variant` and `size` values, same props it declares, same `data-slot`, same placeholder names. Base UI's API is the one to match (`value`, `onValueChange`, `multiple`, `render`). `onClick` becomes `onPress`. Native may add; it never renames. `bun run native:parity` compares them. A real exception goes in `parity-exceptions.json` with a reason and date, and is rare. An entire deferred component uses `kind: "component"` and its item name as `name`; strict parity reports it as deferred, never clean. Unlisted missing components still fail, and component exceptions do not waive API or import gaps once an implementation exists. `native:docs` publishes these deferrals on the compatibility page.
+**The web component's API is the contract.** Same named exports, same `variant` and `size` values, same props it declares, same `data-slot`, same placeholder names. Base UI's API is the one to match (`value`, `onValueChange`, `multiple`, `render`). `onClick` becomes `onPress`. Native may add; it never renames. `bun run native:parity` compares them. A real exception goes in `parity-exceptions.json` with a reason and date, and is rare. An entire deferred component uses `kind: "component"` and its item name as `name`; strict parity reports it as deferred, never clean. Unlisted missing components still fail, and component exceptions do not waive API or import gaps once an implementation exists. `native:differences` publishes these deferrals in the React Native differences guide.
 
 ## Writing the source
 
@@ -55,7 +55,7 @@ An `active:` class snaps, and so does a `data-[state=on]:bg-*` fill. Where a pre
 
 ## Feedback
 
-Controls call `useFeedback()` with the same names as the website's sounds: `feedback("tick")`, `feedback("note", { pitch: noteStep(index) })`. Content that renders only while open calls `useMountFeedback("popup")`, and a surface that stays mounted `useSurfaceFeedback("panel", open)`. Surfaces only sound within a second of a touch, which `FabricatorRoot` notes, so one that opens by itself stays quiet. They do nothing until the app mounts `<SoundEffects />`, and they work inside portals. Which control plays what is in `registry/fabricator/shared/components/sound-effects.tsx`.
+Controls call `useFeedback()` with the same names as the website’s sounds. For tabs, call `const request = useChangeFeedback(value)`, then `request(next)` before changing the value. Only a committed change plays `note`. Set `trackFeedback: false` on the strip to keep movement quiet. Content that renders only while open calls `useMountFeedback("popup")`, and a surface that stays mounted `useSurfaceFeedback("panel", open)`. Surfaces only sound within a second of a touch, which `FabricatorRoot` notes, so one that opens by itself stays quiet. They do nothing until the app mounts `<SoundEffects />`, and they work inside portals. Which control plays what is in `registry/fabricator/shared/components/sound-effects.tsx`.
 
 ## Overlays
 

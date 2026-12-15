@@ -1,0 +1,29 @@
+---
+title: "Bottom Nav accessory"
+description: "Keep something true across pages above the bar, such as a mini player, an upload or a call."
+---
+
+`BottomNavAccessory` sits above the row as a capsule as wide as the bar. Use it for something that stays true across pages: a mini player, an upload in progress, a call. A page's own actions belong in the bar instead.
+
+<ComponentPreview name="bottom-nav-accessory" previewClassName="h-auto py-12" />
+
+```tsx
+<BottomNav
+  aria-label="Music"
+  minimized={isMinimized}
+  onMinimizedChange={setIsMinimized}
+>
+  <BottomNavAccessory>
+    <img src={track.cover} alt="" className="size-8 rounded-full" />
+    <span className="min-w-0 flex-1 truncate font-medium">{track.title}</span>
+    <Button variant="ghost" size="icon" aria-label="Pause">
+      <PauseIcon />
+    </Button>
+  </BottomNavAccessory>
+  {/* tabs */}
+</BottomNav>
+```
+
+When the bar is minimized, the accessory morphs into the row between the folded tab and whatever stays at the end, so it keeps its place under the thumb: it narrows first, then drops onto the row as the bar's height closes over it, and on the way back it lifts before it widens, so it never lands on the tabs. What it holds reflows with it rather than scaling. Search hides it while it's open: the field grows over it as it fades where it is, and closing uncovers it in the same place, so the bar keeps its height whether it was minimized or not. Keep its contents short enough for the minimized row: one line of text and one or two controls.
+
+It renders a `div` with `data-slot="bottom-nav-accessory"` and `data-mode` set to the bar's mode, taking a `div`'s props.

@@ -61,6 +61,36 @@ function getTodoListStatus(
   return items.some((item) => item.status !== "pending") ? "running" : "pending"
 }
 
+type TodoFocus = {
+  id: string
+  /** `current` while the task runs, `failed` once one fails. */
+  kind: "current" | "failed"
+  label: string
+}
+
+/**
+ * The one task the folded header names beside the title: a failure first,
+ * since it holds the card open, then the running task by its active form.
+ * Nothing once the run stops or before anything starts.
+ */
+function getTodoFocus(
+  items: readonly TodoItem[],
+  isStopped = false
+): TodoFocus | undefined {
+  const failed = items.find((item) => item.status === "failed")
+  if (failed) {
+    return { id: getTodoId(failed), kind: "failed", label: failed.content }
+  }
+  if (isStopped) return undefined
+  const current = items.find((item) => item.status === "in_progress")
+  if (!current) return undefined
+  return {
+    id: getTodoId(current),
+    kind: "current",
+    label: current.activeForm ?? current.content,
+  }
+}
+
 const ANNOUNCED_PREFIX: Partial<Record<TodoStatus, string>> = {
   in_progress: "Started",
   completed: "Done",
@@ -101,10 +131,12 @@ function getTodoAnnouncement(
 
 export {
   getTodoAnnouncement,
+  getTodoFocus,
   getTodoId,
   getTodoListStatus,
   getTodoProgress,
   getTodoStatus,
+  type TodoFocus,
   type TodoItem,
   type TodoStatus,
 }

@@ -66,7 +66,7 @@ By the shape of the answer:
 | Several of many | `MultiSelect` |
 | Several independent options | `Checkbox`es in a `FieldSet`, or switch choice cards |
 | A level or a share | `Slider` with its value beside the label; `showSteps` for stops; two values for a range |
-| An exact number | `NumberField` with steppers; `format` for currency, percent, units |
+| An exact number | `Input type="number"` with steppers; `format` for currency, percent, units |
 | A score | `Rating` |
 | A date, month or year | `DatePicker` (`granularity`, `hasTime`, `editable` reads "tomorrow at 9pm") |
 | A time, or a span on one day | `TimeInput`, `TimeRangeInput` |

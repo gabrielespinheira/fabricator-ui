@@ -85,6 +85,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "app-nav-demo",
       filePath: "examples/base/app-nav-demo.tsx",
     },
+    "app-shell-bottom-bar-example": {
+      name: "app-shell-bottom-bar-example",
+      filePath: "examples/base/app-shell-bottom-bar-example.tsx",
+    },
     "app-shell-bottom-nav-example": {
       name: "app-shell-bottom-nav-example",
       filePath: "examples/base/app-shell-bottom-nav-example.tsx",
@@ -92,6 +96,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "app-shell-bottom-nav-item-example": {
       name: "app-shell-bottom-nav-item-example",
       filePath: "examples/base/app-shell-bottom-nav-item-example.tsx",
+    },
+    "app-shell-bottom-nav-more-example": {
+      name: "app-shell-bottom-nav-more-example",
+      filePath: "examples/base/app-shell-bottom-nav-more-example.tsx",
     },
     "app-shell-breadcrumb-example": {
       name: "app-shell-breadcrumb-example",
@@ -217,6 +225,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "attachment-image",
       filePath: "examples/base/attachment-image.tsx",
     },
+    "attachment-preview": {
+      name: "attachment-preview",
+      filePath: "examples/base/attachment-preview.tsx",
+    },
     "attachment-sizes": {
       name: "attachment-sizes",
       filePath: "examples/base/attachment-sizes.tsx",
@@ -273,6 +285,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "avatar-dropdown",
       filePath: "examples/base/avatar-dropdown.tsx",
     },
+    "avatar-fallback": {
+      name: "avatar-fallback",
+      filePath: "examples/base/avatar-fallback.tsx",
+    },
     "avatar-group-count-icon": {
       name: "avatar-group-count-icon",
       filePath: "examples/base/avatar-group-count-icon.tsx",
@@ -288,6 +304,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "avatar-group": {
       name: "avatar-group",
       filePath: "examples/base/avatar-group.tsx",
+    },
+    "avatar-shape": {
+      name: "avatar-shape",
+      filePath: "examples/base/avatar-shape.tsx",
     },
     "avatar-size": {
       name: "avatar-size",
@@ -365,9 +385,37 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bot-face-states",
       filePath: "examples/base/bot-face-states.tsx",
     },
+    "bottom-nav-accessory": {
+      name: "bottom-nav-accessory",
+      filePath: "examples/base/bottom-nav-accessory.tsx",
+    },
+    "bottom-nav-actions": {
+      name: "bottom-nav-actions",
+      filePath: "examples/base/bottom-nav-actions.tsx",
+    },
+    "bottom-nav-badge": {
+      name: "bottom-nav-badge",
+      filePath: "examples/base/bottom-nav-badge.tsx",
+    },
     "bottom-nav-demo": {
       name: "bottom-nav-demo",
       filePath: "examples/base/bottom-nav-demo.tsx",
+    },
+    "bottom-nav-icons": {
+      name: "bottom-nav-icons",
+      filePath: "examples/base/bottom-nav-icons.tsx",
+    },
+    "bottom-nav-labels": {
+      name: "bottom-nav-labels",
+      filePath: "examples/base/bottom-nav-labels.tsx",
+    },
+    "bottom-nav-links": {
+      name: "bottom-nav-links",
+      filePath: "examples/base/bottom-nav-links.tsx",
+    },
+    "bottom-nav-scenes": {
+      name: "bottom-nav-scenes",
+      filePath: "examples/base/bottom-nav-scenes.tsx",
     },
     "breadcrumb-basic": {
       name: "breadcrumb-basic",
@@ -392,46 +440,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "breadcrumb-separator": {
       name: "breadcrumb-separator",
       filePath: "examples/base/breadcrumb-separator.tsx",
-    },
-    "bubble-alignment": {
-      name: "bubble-alignment",
-      filePath: "examples/base/bubble-alignment.tsx",
-    },
-    "bubble-collapsible": {
-      name: "bubble-collapsible",
-      filePath: "examples/base/bubble-collapsible.tsx",
-    },
-    "bubble-demo": {
-      name: "bubble-demo",
-      filePath: "examples/base/bubble-demo.tsx",
-    },
-    "bubble-group-demo": {
-      name: "bubble-group-demo",
-      filePath: "examples/base/bubble-group-demo.tsx",
-    },
-    "bubble-link-button": {
-      name: "bubble-link-button",
-      filePath: "examples/base/bubble-link-button.tsx",
-    },
-    "bubble-markdown": {
-      name: "bubble-markdown",
-      filePath: "examples/base/bubble-markdown.tsx",
-    },
-    "bubble-popover": {
-      name: "bubble-popover",
-      filePath: "examples/base/bubble-popover.tsx",
-    },
-    "bubble-reactions": {
-      name: "bubble-reactions",
-      filePath: "examples/base/bubble-reactions.tsx",
-    },
-    "bubble-tooltip": {
-      name: "bubble-tooltip",
-      filePath: "examples/base/bubble-tooltip.tsx",
-    },
-    "bubble-variants": {
-      name: "bubble-variants",
-      filePath: "examples/base/bubble-variants.tsx",
     },
     "bump-chart-demo": {
       name: "bump-chart-demo",
@@ -556,6 +564,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "calendar-demo": {
       name: "calendar-demo",
       filePath: "examples/base/calendar-demo.tsx",
+    },
+    "calendar-footer": {
+      name: "calendar-footer",
+      filePath: "examples/base/calendar-footer.tsx",
     },
     "calendar-multiple": {
       name: "calendar-multiple",
@@ -701,9 +713,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "carousel-api",
       filePath: "examples/base/carousel-api.tsx",
     },
+    "carousel-arrows": {
+      name: "carousel-arrows",
+      filePath: "examples/base/carousel-arrows.tsx",
+    },
     "carousel-demo": {
       name: "carousel-demo",
       filePath: "examples/base/carousel-demo.tsx",
+    },
+    "carousel-images": {
+      name: "carousel-images",
+      filePath: "examples/base/carousel-images.tsx",
+    },
+    "carousel-loop": {
+      name: "carousel-loop",
+      filePath: "examples/base/carousel-loop.tsx",
     },
     "carousel-multiple": {
       name: "carousel-multiple",
@@ -756,6 +780,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "chat-input-mentions": {
       name: "chat-input-mentions",
       filePath: "examples/base/chat-input-mentions.tsx",
+    },
+    "chat-input-playground": {
+      name: "chat-input-playground",
+      filePath: "examples/base/chat-input-playground.tsx",
     },
     "chat-input-slash-commands": {
       name: "chat-input-slash-commands",
@@ -901,6 +929,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "combobox-popup",
       filePath: "examples/base/combobox-popup.tsx",
     },
+    "command-async": {
+      name: "command-async",
+      filePath: "examples/base/command-async.tsx",
+    },
     "command-basic": {
       name: "command-basic",
       filePath: "examples/base/command-basic.tsx",
@@ -916,6 +948,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "command-groups": {
       name: "command-groups",
       filePath: "examples/base/command-groups.tsx",
+    },
+    "command-pages": {
+      name: "command-pages",
+      filePath: "examples/base/command-pages.tsx",
+    },
+    "command-recent": {
+      name: "command-recent",
+      filePath: "examples/base/command-recent.tsx",
     },
     "command-scrollable": {
       name: "command-scrollable",
@@ -1245,6 +1285,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "date-picker-natural-language",
       filePath: "examples/base/date-picker-natural-language.tsx",
     },
+    "date-picker-presets": {
+      name: "date-picker-presets",
+      filePath: "examples/base/date-picker-presets.tsx",
+    },
     "date-picker-range": {
       name: "date-picker-range",
       filePath: "examples/base/date-picker-range.tsx",
@@ -1329,6 +1373,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "drawer-dialog",
       filePath: "examples/base/drawer-dialog.tsx",
     },
+    "drawer-inset": {
+      name: "drawer-inset",
+      filePath: "examples/base/drawer-inset.tsx",
+    },
     "drawer-nested": {
       name: "drawer-nested",
       filePath: "examples/base/drawer-nested.tsx",
@@ -1336,6 +1384,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "drawer-non-modal": {
       name: "drawer-non-modal",
       filePath: "examples/base/drawer-non-modal.tsx",
+    },
+    "drawer-overlay": {
+      name: "drawer-overlay",
+      filePath: "examples/base/drawer-overlay.tsx",
     },
     "drawer-sides": {
       name: "drawer-sides",
@@ -1525,6 +1577,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "file-tree-single",
       filePath: "examples/base/file-tree-single.tsx",
     },
+    "file-upload-avatar": {
+      name: "file-upload-avatar",
+      filePath: "examples/base/file-upload-avatar.tsx",
+    },
     "file-upload-button": {
       name: "file-upload-button",
       filePath: "examples/base/file-upload-button.tsx",
@@ -1536,6 +1592,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "file-upload-disabled": {
       name: "file-upload-disabled",
       filePath: "examples/base/file-upload-disabled.tsx",
+    },
+    "file-upload-dropzone": {
+      name: "file-upload-dropzone",
+      filePath: "examples/base/file-upload-dropzone.tsx",
     },
     "file-upload-field": {
       name: "file-upload-field",
@@ -1665,6 +1725,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "image-generation-states",
       filePath: "examples/base/image-generation-states.tsx",
     },
+    "input-addons": {
+      name: "input-addons",
+      filePath: "examples/base/input-addons.tsx",
+    },
     "input-badge": {
       name: "input-badge",
       filePath: "examples/base/input-badge.tsx",
@@ -1769,6 +1833,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "input-group-spinner",
       filePath: "examples/base/input-group-spinner.tsx",
     },
+    "input-group-states": {
+      name: "input-group-states",
+      filePath: "examples/base/input-group-states.tsx",
+    },
     "input-group-text": {
       name: "input-group-text",
       filePath: "examples/base/input-group-text.tsx",
@@ -1812,6 +1880,38 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "input-invalid": {
       name: "input-invalid",
       filePath: "examples/base/input-invalid.tsx",
+    },
+    "input-number-controlled": {
+      name: "input-number-controlled",
+      filePath: "examples/base/input-number-controlled.tsx",
+    },
+    "input-number-form": {
+      name: "input-number-form",
+      filePath: "examples/base/input-number-form.tsx",
+    },
+    "input-number-format": {
+      name: "input-number-format",
+      filePath: "examples/base/input-number-format.tsx",
+    },
+    "input-number-scrub": {
+      name: "input-number-scrub",
+      filePath: "examples/base/input-number-scrub.tsx",
+    },
+    "input-number-sizes": {
+      name: "input-number-sizes",
+      filePath: "examples/base/input-number-sizes.tsx",
+    },
+    "input-number-states": {
+      name: "input-number-states",
+      filePath: "examples/base/input-number-states.tsx",
+    },
+    "input-number-steppers": {
+      name: "input-number-steppers",
+      filePath: "examples/base/input-number-steppers.tsx",
+    },
+    "input-number": {
+      name: "input-number",
+      filePath: "examples/base/input-number.tsx",
     },
     "input-otp-alphanumeric": {
       name: "input-otp-alphanumeric",
@@ -1857,6 +1957,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "input-password",
       filePath: "examples/base/input-password.tsx",
     },
+    "input-prefix-suffix": {
+      name: "input-prefix-suffix",
+      filePath: "examples/base/input-prefix-suffix.tsx",
+    },
     "input-required": {
       name: "input-required",
       filePath: "examples/base/input-required.tsx",
@@ -1868,6 +1972,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "input-sizes": {
       name: "input-sizes",
       filePath: "examples/base/input-sizes.tsx",
+    },
+    "input-toggle-states": {
+      name: "input-toggle-states",
+      filePath: "examples/base/input-toggle-states.tsx",
+    },
+    "input-toggles": {
+      name: "input-toggles",
+      filePath: "examples/base/input-toggles.tsx",
     },
     "input-types": {
       name: "input-types",
@@ -1969,6 +2081,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "line-chart-series",
       filePath: "examples/base/line-chart-series.tsx",
     },
+    "loader-compare": {
+      name: "loader-compare",
+      filePath: "examples/base/loader-compare.tsx",
+    },
     "markdown-components": {
       name: "markdown-components",
       filePath: "examples/base/markdown-components.tsx",
@@ -2049,6 +2165,34 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "message-avatar",
       filePath: "examples/base/message-avatar.tsx",
     },
+    "message-bubble-alignment": {
+      name: "message-bubble-alignment",
+      filePath: "examples/base/message-bubble-alignment.tsx",
+    },
+    "message-bubble-collapsible": {
+      name: "message-bubble-collapsible",
+      filePath: "examples/base/message-bubble-collapsible.tsx",
+    },
+    "message-bubble-group": {
+      name: "message-bubble-group",
+      filePath: "examples/base/message-bubble-group.tsx",
+    },
+    "message-bubble-link-button": {
+      name: "message-bubble-link-button",
+      filePath: "examples/base/message-bubble-link-button.tsx",
+    },
+    "message-bubble-popover": {
+      name: "message-bubble-popover",
+      filePath: "examples/base/message-bubble-popover.tsx",
+    },
+    "message-bubble-tooltip": {
+      name: "message-bubble-tooltip",
+      filePath: "examples/base/message-bubble-tooltip.tsx",
+    },
+    "message-bubble-variants": {
+      name: "message-bubble-variants",
+      filePath: "examples/base/message-bubble-variants.tsx",
+    },
     "message-demo": {
       name: "message-demo",
       filePath: "examples/base/message-demo.tsx",
@@ -2065,9 +2209,9 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "message-markdown",
       filePath: "examples/base/message-markdown.tsx",
     },
-    "message-scroller-anchoring": {
-      name: "message-scroller-anchoring",
-      filePath: "examples/base/message-scroller-anchoring.tsx",
+    "message-reactions": {
+      name: "message-reactions",
+      filePath: "examples/base/message-reactions.tsx",
     },
     "message-scroller-animation": {
       name: "message-scroller-animation",
@@ -2081,10 +2225,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "message-scroller-demo",
       filePath: "examples/base/message-scroller-demo.tsx",
     },
-    "message-scroller-group-chat": {
-      name: "message-scroller-group-chat",
-      filePath: "examples/base/message-scroller-group-chat.tsx",
-    },
     "message-scroller-load-history": {
       name: "message-scroller-load-history",
       filePath: "examples/base/message-scroller-load-history.tsx",
@@ -2093,21 +2233,13 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "message-scroller-opening-position",
       filePath: "examples/base/message-scroller-opening-position.tsx",
     },
-    "message-scroller-previous-context": {
-      name: "message-scroller-previous-context",
-      filePath: "examples/base/message-scroller-previous-context.tsx",
+    "message-scroller-states": {
+      name: "message-scroller-states",
+      filePath: "examples/base/message-scroller-states.tsx",
     },
-    "message-scroller-scrollable": {
-      name: "message-scroller-scrollable",
-      filePath: "examples/base/message-scroller-scrollable.tsx",
-    },
-    "message-scroller-state": {
-      name: "message-scroller-state",
-      filePath: "examples/base/message-scroller-state.tsx",
-    },
-    "message-scroller-streaming": {
-      name: "message-scroller-streaming",
-      filePath: "examples/base/message-scroller-streaming.tsx",
+    "message-scroller-unread": {
+      name: "message-scroller-unread",
+      filePath: "examples/base/message-scroller-unread.tsx",
     },
     "message-scroller-visibility": {
       name: "message-scroller-visibility",
@@ -2120,6 +2252,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "model-picker-effort": {
       name: "model-picker-effort",
       filePath: "examples/base/model-picker-effort.tsx",
+    },
+    "model-picker-footer": {
+      name: "model-picker-footer",
+      filePath: "examples/base/model-picker-footer.tsx",
     },
     "morph-island-demo": {
       name: "morph-island-demo",
@@ -2152,46 +2288,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "navigation-menu-demo": {
       name: "navigation-menu-demo",
       filePath: "examples/base/navigation-menu-demo.tsx",
-    },
-    "number-field-basic": {
-      name: "number-field-basic",
-      filePath: "examples/base/number-field-basic.tsx",
-    },
-    "number-field-controlled": {
-      name: "number-field-controlled",
-      filePath: "examples/base/number-field-controlled.tsx",
-    },
-    "number-field-demo": {
-      name: "number-field-demo",
-      filePath: "examples/base/number-field-demo.tsx",
-    },
-    "number-field-disabled": {
-      name: "number-field-disabled",
-      filePath: "examples/base/number-field-disabled.tsx",
-    },
-    "number-field-field": {
-      name: "number-field-field",
-      filePath: "examples/base/number-field-field.tsx",
-    },
-    "number-field-format": {
-      name: "number-field-format",
-      filePath: "examples/base/number-field-format.tsx",
-    },
-    "number-field-invalid": {
-      name: "number-field-invalid",
-      filePath: "examples/base/number-field-invalid.tsx",
-    },
-    "number-field-min-max": {
-      name: "number-field-min-max",
-      filePath: "examples/base/number-field-min-max.tsx",
-    },
-    "number-field-sizes": {
-      name: "number-field-sizes",
-      filePath: "examples/base/number-field-sizes.tsx",
-    },
-    "number-field-steppers-end": {
-      name: "number-field-steppers-end",
-      filePath: "examples/base/number-field-steppers-end.tsx",
     },
     "outline-item-group": {
       name: "outline-item-group",
@@ -2284,6 +2380,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "properties-example": {
       name: "properties-example",
       filePath: "examples/base/properties-example.tsx",
+    },
+    "properties-label-width": {
+      name: "properties-label-width",
+      filePath: "examples/base/properties-label-width.tsx",
     },
     "properties-manager": {
       name: "properties-manager",
@@ -2433,6 +2533,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "record-view-example",
       filePath: "examples/base/record-view-example.tsx",
     },
+    "resizable-cards": {
+      name: "resizable-cards",
+      filePath: "examples/base/resizable-cards.tsx",
+    },
     "resizable-demo": {
       name: "resizable-demo",
       filePath: "examples/base/resizable-demo.tsx",
@@ -2452,6 +2556,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "sankey-chart-demo": {
       name: "sankey-chart-demo",
       filePath: "examples/base/sankey-chart-demo.tsx",
+    },
+    "scroll-area-controls": {
+      name: "scroll-area-controls",
+      filePath: "examples/base/scroll-area-controls.tsx",
     },
     "scroll-area-demo": {
       name: "scroll-area-demo",
@@ -2785,9 +2893,25 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "status-bar-maintenance",
       filePath: "examples/base/status-bar-maintenance.tsx",
     },
+    "stepper-bars": {
+      name: "stepper-bars",
+      filePath: "examples/base/stepper-bars.tsx",
+    },
     "stepper-demo": {
       name: "stepper-demo",
       filePath: "examples/base/stepper-demo.tsx",
+    },
+    "stepper-icons": {
+      name: "stepper-icons",
+      filePath: "examples/base/stepper-icons.tsx",
+    },
+    "stepper-states": {
+      name: "stepper-states",
+      filePath: "examples/base/stepper-states.tsx",
+    },
+    "stepper-vertical": {
+      name: "stepper-vertical",
+      filePath: "examples/base/stepper-vertical.tsx",
     },
     "switch-choice-card": {
       name: "switch-choice-card",
@@ -2813,6 +2937,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "switch-sizes",
       filePath: "examples/base/switch-sizes.tsx",
     },
+    "switch-with-input": {
+      name: "switch-with-input",
+      filePath: "examples/base/switch-with-input.tsx",
+    },
     "syntax-highlight-command": {
       name: "syntax-highlight-command",
       filePath: "examples/base/syntax-highlight-command.tsx",
@@ -2837,9 +2965,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "syntax-highlight-line-numbers",
       filePath: "examples/base/syntax-highlight-line-numbers.tsx",
     },
+    "syntax-highlight-plain": {
+      name: "syntax-highlight-plain",
+      filePath: "examples/base/syntax-highlight-plain.tsx",
+    },
     "syntax-highlight-scroll": {
       name: "syntax-highlight-scroll",
       filePath: "examples/base/syntax-highlight-scroll.tsx",
+    },
+    "syntax-highlight-streaming": {
+      name: "syntax-highlight-streaming",
+      filePath: "examples/base/syntax-highlight-streaming.tsx",
+    },
+    "syntax-highlight-well": {
+      name: "syntax-highlight-well",
+      filePath: "examples/base/syntax-highlight-well.tsx",
     },
     "syntax-highlight-wrap": {
       name: "syntax-highlight-wrap",
@@ -2857,9 +2997,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "table-demo",
       filePath: "examples/base/table-demo.tsx",
     },
+    "table-empty": {
+      name: "table-empty",
+      filePath: "examples/base/table-empty.tsx",
+    },
     "table-footer": {
       name: "table-footer",
       filePath: "examples/base/table-footer.tsx",
+    },
+    "table-lined": {
+      name: "table-lined",
+      filePath: "examples/base/table-lined.tsx",
+    },
+    "table-selection": {
+      name: "table-selection",
+      filePath: "examples/base/table-selection.tsx",
     },
     "tabs-demo": {
       name: "tabs-demo",
@@ -3009,6 +3161,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "time-input-seconds",
       filePath: "examples/base/time-input-seconds.tsx",
     },
+    "time-input-states": {
+      name: "time-input-states",
+      filePath: "examples/base/time-input-states.tsx",
+    },
     "toast-action": {
       name: "toast-action",
       filePath: "examples/base/toast-action.tsx",
@@ -3101,6 +3257,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "tool-approval-states",
       filePath: "examples/base/tool-approval-states.tsx",
     },
+    "tool-call-agent": {
+      name: "tool-call-agent",
+      filePath: "examples/base/tool-call-agent.tsx",
+    },
+    "tool-call-approval": {
+      name: "tool-call-approval",
+      filePath: "examples/base/tool-call-approval.tsx",
+    },
+    "tool-call-composition": {
+      name: "tool-call-composition",
+      filePath: "examples/base/tool-call-composition.tsx",
+    },
     "tool-call-demo": {
       name: "tool-call-demo",
       filePath: "examples/base/tool-call-demo.tsx",
@@ -3109,9 +3277,17 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "tool-call-group",
       filePath: "examples/base/tool-call-group.tsx",
     },
+    "tool-call-kinds": {
+      name: "tool-call-kinds",
+      filePath: "examples/base/tool-call-kinds.tsx",
+    },
     "tool-call-states": {
       name: "tool-call-states",
       filePath: "examples/base/tool-call-states.tsx",
+    },
+    "tool-call-streaming": {
+      name: "tool-call-streaming",
+      filePath: "examples/base/tool-call-streaming.tsx",
     },
     "toolbar-demo": {
       name: "toolbar-demo",
@@ -3133,6 +3309,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "toolbar-menu",
       filePath: "examples/base/toolbar-menu.tsx",
     },
+    "toolbar-overflow": {
+      name: "toolbar-overflow",
+      filePath: "examples/base/toolbar-overflow.tsx",
+    },
     "toolbar-sizes": {
       name: "toolbar-sizes",
       filePath: "examples/base/toolbar-sizes.tsx",
@@ -3148,6 +3328,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "toolbar-vertical": {
       name: "toolbar-vertical",
       filePath: "examples/base/toolbar-vertical.tsx",
+    },
+    "tooltip-arrow": {
+      name: "tooltip-arrow",
+      filePath: "examples/base/tooltip-arrow.tsx",
     },
     "tooltip-demo": {
       name: "tooltip-demo",
@@ -3353,6 +3537,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "app-nav-demo",
       filePath: "examples/__styles__/base-fabricator/app-nav-demo.tsx",
     },
+    "app-shell-bottom-bar-example": {
+      name: "app-shell-bottom-bar-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-bottom-bar-example.tsx",
+    },
     "app-shell-bottom-nav-example": {
       name: "app-shell-bottom-nav-example",
       filePath:
@@ -3362,6 +3551,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "app-shell-bottom-nav-item-example",
       filePath:
         "examples/__styles__/base-fabricator/app-shell-bottom-nav-item-example.tsx",
+    },
+    "app-shell-bottom-nav-more-example": {
+      name: "app-shell-bottom-nav-more-example",
+      filePath:
+        "examples/__styles__/base-fabricator/app-shell-bottom-nav-more-example.tsx",
     },
     "app-shell-breadcrumb-example": {
       name: "app-shell-breadcrumb-example",
@@ -3504,6 +3698,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "attachment-image",
       filePath: "examples/__styles__/base-fabricator/attachment-image.tsx",
     },
+    "attachment-preview": {
+      name: "attachment-preview",
+      filePath: "examples/__styles__/base-fabricator/attachment-preview.tsx",
+    },
     "attachment-sizes": {
       name: "attachment-sizes",
       filePath: "examples/__styles__/base-fabricator/attachment-sizes.tsx",
@@ -3561,6 +3759,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "avatar-dropdown",
       filePath: "examples/__styles__/base-fabricator/avatar-dropdown.tsx",
     },
+    "avatar-fallback": {
+      name: "avatar-fallback",
+      filePath: "examples/__styles__/base-fabricator/avatar-fallback.tsx",
+    },
     "avatar-group-count-icon": {
       name: "avatar-group-count-icon",
       filePath:
@@ -3577,6 +3779,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "avatar-group": {
       name: "avatar-group",
       filePath: "examples/__styles__/base-fabricator/avatar-group.tsx",
+    },
+    "avatar-shape": {
+      name: "avatar-shape",
+      filePath: "examples/__styles__/base-fabricator/avatar-shape.tsx",
     },
     "avatar-size": {
       name: "avatar-size",
@@ -3654,9 +3860,37 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bot-face-states",
       filePath: "examples/__styles__/base-fabricator/bot-face-states.tsx",
     },
+    "bottom-nav-accessory": {
+      name: "bottom-nav-accessory",
+      filePath: "examples/__styles__/base-fabricator/bottom-nav-accessory.tsx",
+    },
+    "bottom-nav-actions": {
+      name: "bottom-nav-actions",
+      filePath: "examples/__styles__/base-fabricator/bottom-nav-actions.tsx",
+    },
+    "bottom-nav-badge": {
+      name: "bottom-nav-badge",
+      filePath: "examples/__styles__/base-fabricator/bottom-nav-badge.tsx",
+    },
     "bottom-nav-demo": {
       name: "bottom-nav-demo",
       filePath: "examples/__styles__/base-fabricator/bottom-nav-demo.tsx",
+    },
+    "bottom-nav-icons": {
+      name: "bottom-nav-icons",
+      filePath: "examples/__styles__/base-fabricator/bottom-nav-icons.tsx",
+    },
+    "bottom-nav-labels": {
+      name: "bottom-nav-labels",
+      filePath: "examples/__styles__/base-fabricator/bottom-nav-labels.tsx",
+    },
+    "bottom-nav-links": {
+      name: "bottom-nav-links",
+      filePath: "examples/__styles__/base-fabricator/bottom-nav-links.tsx",
+    },
+    "bottom-nav-scenes": {
+      name: "bottom-nav-scenes",
+      filePath: "examples/__styles__/base-fabricator/bottom-nav-scenes.tsx",
     },
     "breadcrumb-basic": {
       name: "breadcrumb-basic",
@@ -3681,46 +3915,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "breadcrumb-separator": {
       name: "breadcrumb-separator",
       filePath: "examples/__styles__/base-fabricator/breadcrumb-separator.tsx",
-    },
-    "bubble-alignment": {
-      name: "bubble-alignment",
-      filePath: "examples/__styles__/base-fabricator/bubble-alignment.tsx",
-    },
-    "bubble-collapsible": {
-      name: "bubble-collapsible",
-      filePath: "examples/__styles__/base-fabricator/bubble-collapsible.tsx",
-    },
-    "bubble-demo": {
-      name: "bubble-demo",
-      filePath: "examples/__styles__/base-fabricator/bubble-demo.tsx",
-    },
-    "bubble-group-demo": {
-      name: "bubble-group-demo",
-      filePath: "examples/__styles__/base-fabricator/bubble-group-demo.tsx",
-    },
-    "bubble-link-button": {
-      name: "bubble-link-button",
-      filePath: "examples/__styles__/base-fabricator/bubble-link-button.tsx",
-    },
-    "bubble-markdown": {
-      name: "bubble-markdown",
-      filePath: "examples/__styles__/base-fabricator/bubble-markdown.tsx",
-    },
-    "bubble-popover": {
-      name: "bubble-popover",
-      filePath: "examples/__styles__/base-fabricator/bubble-popover.tsx",
-    },
-    "bubble-reactions": {
-      name: "bubble-reactions",
-      filePath: "examples/__styles__/base-fabricator/bubble-reactions.tsx",
-    },
-    "bubble-tooltip": {
-      name: "bubble-tooltip",
-      filePath: "examples/__styles__/base-fabricator/bubble-tooltip.tsx",
-    },
-    "bubble-variants": {
-      name: "bubble-variants",
-      filePath: "examples/__styles__/base-fabricator/bubble-variants.tsx",
     },
     "bump-chart-demo": {
       name: "bump-chart-demo",
@@ -3848,6 +4042,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "calendar-demo": {
       name: "calendar-demo",
       filePath: "examples/__styles__/base-fabricator/calendar-demo.tsx",
+    },
+    "calendar-footer": {
+      name: "calendar-footer",
+      filePath: "examples/__styles__/base-fabricator/calendar-footer.tsx",
     },
     "calendar-multiple": {
       name: "calendar-multiple",
@@ -3997,9 +4195,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "carousel-api",
       filePath: "examples/__styles__/base-fabricator/carousel-api.tsx",
     },
+    "carousel-arrows": {
+      name: "carousel-arrows",
+      filePath: "examples/__styles__/base-fabricator/carousel-arrows.tsx",
+    },
     "carousel-demo": {
       name: "carousel-demo",
       filePath: "examples/__styles__/base-fabricator/carousel-demo.tsx",
+    },
+    "carousel-images": {
+      name: "carousel-images",
+      filePath: "examples/__styles__/base-fabricator/carousel-images.tsx",
+    },
+    "carousel-loop": {
+      name: "carousel-loop",
+      filePath: "examples/__styles__/base-fabricator/carousel-loop.tsx",
     },
     "carousel-multiple": {
       name: "carousel-multiple",
@@ -4055,6 +4265,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "chat-input-mentions": {
       name: "chat-input-mentions",
       filePath: "examples/__styles__/base-fabricator/chat-input-mentions.tsx",
+    },
+    "chat-input-playground": {
+      name: "chat-input-playground",
+      filePath: "examples/__styles__/base-fabricator/chat-input-playground.tsx",
     },
     "chat-input-slash-commands": {
       name: "chat-input-slash-commands",
@@ -4206,6 +4420,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "combobox-popup",
       filePath: "examples/__styles__/base-fabricator/combobox-popup.tsx",
     },
+    "command-async": {
+      name: "command-async",
+      filePath: "examples/__styles__/base-fabricator/command-async.tsx",
+    },
     "command-basic": {
       name: "command-basic",
       filePath: "examples/__styles__/base-fabricator/command-basic.tsx",
@@ -4221,6 +4439,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "command-groups": {
       name: "command-groups",
       filePath: "examples/__styles__/base-fabricator/command-groups.tsx",
+    },
+    "command-pages": {
+      name: "command-pages",
+      filePath: "examples/__styles__/base-fabricator/command-pages.tsx",
+    },
+    "command-recent": {
+      name: "command-recent",
+      filePath: "examples/__styles__/base-fabricator/command-recent.tsx",
     },
     "command-scrollable": {
       name: "command-scrollable",
@@ -4578,6 +4804,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/base-fabricator/date-picker-natural-language.tsx",
     },
+    "date-picker-presets": {
+      name: "date-picker-presets",
+      filePath: "examples/__styles__/base-fabricator/date-picker-presets.tsx",
+    },
     "date-picker-range": {
       name: "date-picker-range",
       filePath: "examples/__styles__/base-fabricator/date-picker-range.tsx",
@@ -4664,6 +4894,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "drawer-dialog",
       filePath: "examples/__styles__/base-fabricator/drawer-dialog.tsx",
     },
+    "drawer-inset": {
+      name: "drawer-inset",
+      filePath: "examples/__styles__/base-fabricator/drawer-inset.tsx",
+    },
     "drawer-nested": {
       name: "drawer-nested",
       filePath: "examples/__styles__/base-fabricator/drawer-nested.tsx",
@@ -4671,6 +4905,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "drawer-non-modal": {
       name: "drawer-non-modal",
       filePath: "examples/__styles__/base-fabricator/drawer-non-modal.tsx",
+    },
+    "drawer-overlay": {
+      name: "drawer-overlay",
+      filePath: "examples/__styles__/base-fabricator/drawer-overlay.tsx",
     },
     "drawer-sides": {
       name: "drawer-sides",
@@ -4866,6 +5104,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "file-tree-single",
       filePath: "examples/__styles__/base-fabricator/file-tree-single.tsx",
     },
+    "file-upload-avatar": {
+      name: "file-upload-avatar",
+      filePath: "examples/__styles__/base-fabricator/file-upload-avatar.tsx",
+    },
     "file-upload-button": {
       name: "file-upload-button",
       filePath: "examples/__styles__/base-fabricator/file-upload-button.tsx",
@@ -4877,6 +5119,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "file-upload-disabled": {
       name: "file-upload-disabled",
       filePath: "examples/__styles__/base-fabricator/file-upload-disabled.tsx",
+    },
+    "file-upload-dropzone": {
+      name: "file-upload-dropzone",
+      filePath: "examples/__styles__/base-fabricator/file-upload-dropzone.tsx",
     },
     "file-upload-field": {
       name: "file-upload-field",
@@ -5012,6 +5258,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/base-fabricator/image-generation-states.tsx",
     },
+    "input-addons": {
+      name: "input-addons",
+      filePath: "examples/__styles__/base-fabricator/input-addons.tsx",
+    },
     "input-badge": {
       name: "input-badge",
       filePath: "examples/__styles__/base-fabricator/input-badge.tsx",
@@ -5120,6 +5370,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "input-group-spinner",
       filePath: "examples/__styles__/base-fabricator/input-group-spinner.tsx",
     },
+    "input-group-states": {
+      name: "input-group-states",
+      filePath: "examples/__styles__/base-fabricator/input-group-states.tsx",
+    },
     "input-group-text": {
       name: "input-group-text",
       filePath: "examples/__styles__/base-fabricator/input-group-text.tsx",
@@ -5168,6 +5422,39 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "input-invalid",
       filePath: "examples/__styles__/base-fabricator/input-invalid.tsx",
     },
+    "input-number-controlled": {
+      name: "input-number-controlled",
+      filePath:
+        "examples/__styles__/base-fabricator/input-number-controlled.tsx",
+    },
+    "input-number-form": {
+      name: "input-number-form",
+      filePath: "examples/__styles__/base-fabricator/input-number-form.tsx",
+    },
+    "input-number-format": {
+      name: "input-number-format",
+      filePath: "examples/__styles__/base-fabricator/input-number-format.tsx",
+    },
+    "input-number-scrub": {
+      name: "input-number-scrub",
+      filePath: "examples/__styles__/base-fabricator/input-number-scrub.tsx",
+    },
+    "input-number-sizes": {
+      name: "input-number-sizes",
+      filePath: "examples/__styles__/base-fabricator/input-number-sizes.tsx",
+    },
+    "input-number-states": {
+      name: "input-number-states",
+      filePath: "examples/__styles__/base-fabricator/input-number-states.tsx",
+    },
+    "input-number-steppers": {
+      name: "input-number-steppers",
+      filePath: "examples/__styles__/base-fabricator/input-number-steppers.tsx",
+    },
+    "input-number": {
+      name: "input-number",
+      filePath: "examples/__styles__/base-fabricator/input-number.tsx",
+    },
     "input-otp-alphanumeric": {
       name: "input-otp-alphanumeric",
       filePath:
@@ -5213,6 +5500,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "input-password",
       filePath: "examples/__styles__/base-fabricator/input-password.tsx",
     },
+    "input-prefix-suffix": {
+      name: "input-prefix-suffix",
+      filePath: "examples/__styles__/base-fabricator/input-prefix-suffix.tsx",
+    },
     "input-required": {
       name: "input-required",
       filePath: "examples/__styles__/base-fabricator/input-required.tsx",
@@ -5224,6 +5515,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "input-sizes": {
       name: "input-sizes",
       filePath: "examples/__styles__/base-fabricator/input-sizes.tsx",
+    },
+    "input-toggle-states": {
+      name: "input-toggle-states",
+      filePath: "examples/__styles__/base-fabricator/input-toggle-states.tsx",
+    },
+    "input-toggles": {
+      name: "input-toggles",
+      filePath: "examples/__styles__/base-fabricator/input-toggles.tsx",
     },
     "input-types": {
       name: "input-types",
@@ -5327,6 +5626,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "line-chart-series",
       filePath: "examples/__styles__/base-fabricator/line-chart-series.tsx",
     },
+    "loader-compare": {
+      name: "loader-compare",
+      filePath: "examples/__styles__/base-fabricator/loader-compare.tsx",
+    },
     "markdown-components": {
       name: "markdown-components",
       filePath: "examples/__styles__/base-fabricator/markdown-components.tsx",
@@ -5408,6 +5711,40 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "message-avatar",
       filePath: "examples/__styles__/base-fabricator/message-avatar.tsx",
     },
+    "message-bubble-alignment": {
+      name: "message-bubble-alignment",
+      filePath:
+        "examples/__styles__/base-fabricator/message-bubble-alignment.tsx",
+    },
+    "message-bubble-collapsible": {
+      name: "message-bubble-collapsible",
+      filePath:
+        "examples/__styles__/base-fabricator/message-bubble-collapsible.tsx",
+    },
+    "message-bubble-group": {
+      name: "message-bubble-group",
+      filePath: "examples/__styles__/base-fabricator/message-bubble-group.tsx",
+    },
+    "message-bubble-link-button": {
+      name: "message-bubble-link-button",
+      filePath:
+        "examples/__styles__/base-fabricator/message-bubble-link-button.tsx",
+    },
+    "message-bubble-popover": {
+      name: "message-bubble-popover",
+      filePath:
+        "examples/__styles__/base-fabricator/message-bubble-popover.tsx",
+    },
+    "message-bubble-tooltip": {
+      name: "message-bubble-tooltip",
+      filePath:
+        "examples/__styles__/base-fabricator/message-bubble-tooltip.tsx",
+    },
+    "message-bubble-variants": {
+      name: "message-bubble-variants",
+      filePath:
+        "examples/__styles__/base-fabricator/message-bubble-variants.tsx",
+    },
     "message-demo": {
       name: "message-demo",
       filePath: "examples/__styles__/base-fabricator/message-demo.tsx",
@@ -5424,10 +5761,9 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "message-markdown",
       filePath: "examples/__styles__/base-fabricator/message-markdown.tsx",
     },
-    "message-scroller-anchoring": {
-      name: "message-scroller-anchoring",
-      filePath:
-        "examples/__styles__/base-fabricator/message-scroller-anchoring.tsx",
+    "message-reactions": {
+      name: "message-reactions",
+      filePath: "examples/__styles__/base-fabricator/message-reactions.tsx",
     },
     "message-scroller-animation": {
       name: "message-scroller-animation",
@@ -5443,11 +5779,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "message-scroller-demo",
       filePath: "examples/__styles__/base-fabricator/message-scroller-demo.tsx",
     },
-    "message-scroller-group-chat": {
-      name: "message-scroller-group-chat",
-      filePath:
-        "examples/__styles__/base-fabricator/message-scroller-group-chat.tsx",
-    },
     "message-scroller-load-history": {
       name: "message-scroller-load-history",
       filePath:
@@ -5458,25 +5789,15 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/base-fabricator/message-scroller-opening-position.tsx",
     },
-    "message-scroller-previous-context": {
-      name: "message-scroller-previous-context",
+    "message-scroller-states": {
+      name: "message-scroller-states",
       filePath:
-        "examples/__styles__/base-fabricator/message-scroller-previous-context.tsx",
+        "examples/__styles__/base-fabricator/message-scroller-states.tsx",
     },
-    "message-scroller-scrollable": {
-      name: "message-scroller-scrollable",
+    "message-scroller-unread": {
+      name: "message-scroller-unread",
       filePath:
-        "examples/__styles__/base-fabricator/message-scroller-scrollable.tsx",
-    },
-    "message-scroller-state": {
-      name: "message-scroller-state",
-      filePath:
-        "examples/__styles__/base-fabricator/message-scroller-state.tsx",
-    },
-    "message-scroller-streaming": {
-      name: "message-scroller-streaming",
-      filePath:
-        "examples/__styles__/base-fabricator/message-scroller-streaming.tsx",
+        "examples/__styles__/base-fabricator/message-scroller-unread.tsx",
     },
     "message-scroller-visibility": {
       name: "message-scroller-visibility",
@@ -5490,6 +5811,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "model-picker-effort": {
       name: "model-picker-effort",
       filePath: "examples/__styles__/base-fabricator/model-picker-effort.tsx",
+    },
+    "model-picker-footer": {
+      name: "model-picker-footer",
+      filePath: "examples/__styles__/base-fabricator/model-picker-footer.tsx",
     },
     "morph-island-demo": {
       name: "morph-island-demo",
@@ -5523,48 +5848,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "navigation-menu-demo": {
       name: "navigation-menu-demo",
       filePath: "examples/__styles__/base-fabricator/navigation-menu-demo.tsx",
-    },
-    "number-field-basic": {
-      name: "number-field-basic",
-      filePath: "examples/__styles__/base-fabricator/number-field-basic.tsx",
-    },
-    "number-field-controlled": {
-      name: "number-field-controlled",
-      filePath:
-        "examples/__styles__/base-fabricator/number-field-controlled.tsx",
-    },
-    "number-field-demo": {
-      name: "number-field-demo",
-      filePath: "examples/__styles__/base-fabricator/number-field-demo.tsx",
-    },
-    "number-field-disabled": {
-      name: "number-field-disabled",
-      filePath: "examples/__styles__/base-fabricator/number-field-disabled.tsx",
-    },
-    "number-field-field": {
-      name: "number-field-field",
-      filePath: "examples/__styles__/base-fabricator/number-field-field.tsx",
-    },
-    "number-field-format": {
-      name: "number-field-format",
-      filePath: "examples/__styles__/base-fabricator/number-field-format.tsx",
-    },
-    "number-field-invalid": {
-      name: "number-field-invalid",
-      filePath: "examples/__styles__/base-fabricator/number-field-invalid.tsx",
-    },
-    "number-field-min-max": {
-      name: "number-field-min-max",
-      filePath: "examples/__styles__/base-fabricator/number-field-min-max.tsx",
-    },
-    "number-field-sizes": {
-      name: "number-field-sizes",
-      filePath: "examples/__styles__/base-fabricator/number-field-sizes.tsx",
-    },
-    "number-field-steppers-end": {
-      name: "number-field-steppers-end",
-      filePath:
-        "examples/__styles__/base-fabricator/number-field-steppers-end.tsx",
     },
     "outline-item-group": {
       name: "outline-item-group",
@@ -5661,6 +5944,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "properties-example": {
       name: "properties-example",
       filePath: "examples/__styles__/base-fabricator/properties-example.tsx",
+    },
+    "properties-label-width": {
+      name: "properties-label-width",
+      filePath:
+        "examples/__styles__/base-fabricator/properties-label-width.tsx",
     },
     "properties-manager": {
       name: "properties-manager",
@@ -5821,6 +6109,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "record-view-example",
       filePath: "examples/__styles__/base-fabricator/record-view-example.tsx",
     },
+    "resizable-cards": {
+      name: "resizable-cards",
+      filePath: "examples/__styles__/base-fabricator/resizable-cards.tsx",
+    },
     "resizable-demo": {
       name: "resizable-demo",
       filePath: "examples/__styles__/base-fabricator/resizable-demo.tsx",
@@ -5840,6 +6132,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "sankey-chart-demo": {
       name: "sankey-chart-demo",
       filePath: "examples/__styles__/base-fabricator/sankey-chart-demo.tsx",
+    },
+    "scroll-area-controls": {
+      name: "scroll-area-controls",
+      filePath: "examples/__styles__/base-fabricator/scroll-area-controls.tsx",
     },
     "scroll-area-demo": {
       name: "scroll-area-demo",
@@ -6180,9 +6476,25 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/base-fabricator/status-bar-maintenance.tsx",
     },
+    "stepper-bars": {
+      name: "stepper-bars",
+      filePath: "examples/__styles__/base-fabricator/stepper-bars.tsx",
+    },
     "stepper-demo": {
       name: "stepper-demo",
       filePath: "examples/__styles__/base-fabricator/stepper-demo.tsx",
+    },
+    "stepper-icons": {
+      name: "stepper-icons",
+      filePath: "examples/__styles__/base-fabricator/stepper-icons.tsx",
+    },
+    "stepper-states": {
+      name: "stepper-states",
+      filePath: "examples/__styles__/base-fabricator/stepper-states.tsx",
+    },
+    "stepper-vertical": {
+      name: "stepper-vertical",
+      filePath: "examples/__styles__/base-fabricator/stepper-vertical.tsx",
     },
     "switch-choice-card": {
       name: "switch-choice-card",
@@ -6207,6 +6519,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "switch-sizes": {
       name: "switch-sizes",
       filePath: "examples/__styles__/base-fabricator/switch-sizes.tsx",
+    },
+    "switch-with-input": {
+      name: "switch-with-input",
+      filePath: "examples/__styles__/base-fabricator/switch-with-input.tsx",
     },
     "syntax-highlight-command": {
       name: "syntax-highlight-command",
@@ -6236,10 +6552,24 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/base-fabricator/syntax-highlight-line-numbers.tsx",
     },
+    "syntax-highlight-plain": {
+      name: "syntax-highlight-plain",
+      filePath:
+        "examples/__styles__/base-fabricator/syntax-highlight-plain.tsx",
+    },
     "syntax-highlight-scroll": {
       name: "syntax-highlight-scroll",
       filePath:
         "examples/__styles__/base-fabricator/syntax-highlight-scroll.tsx",
+    },
+    "syntax-highlight-streaming": {
+      name: "syntax-highlight-streaming",
+      filePath:
+        "examples/__styles__/base-fabricator/syntax-highlight-streaming.tsx",
+    },
+    "syntax-highlight-well": {
+      name: "syntax-highlight-well",
+      filePath: "examples/__styles__/base-fabricator/syntax-highlight-well.tsx",
     },
     "syntax-highlight-wrap": {
       name: "syntax-highlight-wrap",
@@ -6257,9 +6587,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "table-demo",
       filePath: "examples/__styles__/base-fabricator/table-demo.tsx",
     },
+    "table-empty": {
+      name: "table-empty",
+      filePath: "examples/__styles__/base-fabricator/table-empty.tsx",
+    },
     "table-footer": {
       name: "table-footer",
       filePath: "examples/__styles__/base-fabricator/table-footer.tsx",
+    },
+    "table-lined": {
+      name: "table-lined",
+      filePath: "examples/__styles__/base-fabricator/table-lined.tsx",
+    },
+    "table-selection": {
+      name: "table-selection",
+      filePath: "examples/__styles__/base-fabricator/table-selection.tsx",
     },
     "tabs-demo": {
       name: "tabs-demo",
@@ -6410,6 +6752,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "time-input-seconds",
       filePath: "examples/__styles__/base-fabricator/time-input-seconds.tsx",
     },
+    "time-input-states": {
+      name: "time-input-states",
+      filePath: "examples/__styles__/base-fabricator/time-input-states.tsx",
+    },
     "toast-action": {
       name: "toast-action",
       filePath: "examples/__styles__/base-fabricator/toast-action.tsx",
@@ -6504,6 +6850,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "tool-approval-states",
       filePath: "examples/__styles__/base-fabricator/tool-approval-states.tsx",
     },
+    "tool-call-agent": {
+      name: "tool-call-agent",
+      filePath: "examples/__styles__/base-fabricator/tool-call-agent.tsx",
+    },
+    "tool-call-approval": {
+      name: "tool-call-approval",
+      filePath: "examples/__styles__/base-fabricator/tool-call-approval.tsx",
+    },
+    "tool-call-composition": {
+      name: "tool-call-composition",
+      filePath: "examples/__styles__/base-fabricator/tool-call-composition.tsx",
+    },
     "tool-call-demo": {
       name: "tool-call-demo",
       filePath: "examples/__styles__/base-fabricator/tool-call-demo.tsx",
@@ -6512,9 +6870,17 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "tool-call-group",
       filePath: "examples/__styles__/base-fabricator/tool-call-group.tsx",
     },
+    "tool-call-kinds": {
+      name: "tool-call-kinds",
+      filePath: "examples/__styles__/base-fabricator/tool-call-kinds.tsx",
+    },
     "tool-call-states": {
       name: "tool-call-states",
       filePath: "examples/__styles__/base-fabricator/tool-call-states.tsx",
+    },
+    "tool-call-streaming": {
+      name: "tool-call-streaming",
+      filePath: "examples/__styles__/base-fabricator/tool-call-streaming.tsx",
     },
     "toolbar-demo": {
       name: "toolbar-demo",
@@ -6536,6 +6902,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "toolbar-menu",
       filePath: "examples/__styles__/base-fabricator/toolbar-menu.tsx",
     },
+    "toolbar-overflow": {
+      name: "toolbar-overflow",
+      filePath: "examples/__styles__/base-fabricator/toolbar-overflow.tsx",
+    },
     "toolbar-sizes": {
       name: "toolbar-sizes",
       filePath: "examples/__styles__/base-fabricator/toolbar-sizes.tsx",
@@ -6551,6 +6921,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "toolbar-vertical": {
       name: "toolbar-vertical",
       filePath: "examples/__styles__/base-fabricator/toolbar-vertical.tsx",
+    },
+    "tooltip-arrow": {
+      name: "tooltip-arrow",
+      filePath: "examples/__styles__/base-fabricator/tooltip-arrow.tsx",
     },
     "tooltip-demo": {
       name: "tooltip-demo",

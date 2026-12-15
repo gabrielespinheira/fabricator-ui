@@ -1,23 +1,35 @@
 /* MARK: Avatar */
 
-/* An avatar with a tooltip takes focus: an outline, so a group's ring-2
-     cut-out stays. Opaque: the background under it, so overlapping avatars,
-     a transparent image and the fallback's tint never show what's behind. */
+/* Sized by the density, so avatars grow and shrink with the region. A circle
+     in every look (round corners even in Squircle); `square` takes the
+     control corner Item and Card media use, the inner corner at sm, and
+     never rounder than a circle. Its parts and the hairline read the same
+     corner. An avatar with a tooltip takes focus: an outline, so a group's
+     ring-2 cut-out stays. Opaque: the background under it, so overlapping
+     avatars, a transparent image and the fallback's tint never show what's
+     behind. */
 .cn-avatar {
-  @apply size-(--density-32) rounded-full bg-background after:rounded-full focus-visible:outline-[3px] focus-visible:outline-ring/50 data-[size=lg]:size-(--density-40) data-[size=sm]:size-(--density-24);
+  @apply size-(--avatar-size) rounded-(--avatar-radius) bg-background [--avatar-badge-size:var(--density-10)] [--avatar-radius:calc(var(--avatar-size)/2)] [--avatar-size:var(--density-32)] after:rounded-(--avatar-radius) focus-visible:outline-[3px] focus-visible:outline-ring/50 data-[shape=circle]:[--corner-shape:round] data-[shape=square]:[--avatar-radius:min(var(--radius-control),calc(var(--avatar-size)/2))] data-[size=lg]:[--avatar-badge-size:var(--density-12)] data-[size=lg]:[--avatar-size:var(--density-40)] data-[size=sm]:[--avatar-badge-size:var(--density-8)] data-[size=sm]:[--avatar-size:var(--density-24)] data-[shape=square]:data-[size=sm]:[--avatar-radius:min(var(--radius-inner),calc(var(--avatar-size)/2))];
 }
 
-/* Initials keep enough contrast on the active fill. */
+/* Initials keep enough contrast on the active fill, about two fifths of the
+     avatar's height at every size; a person icon at the size's icon step when
+     there's no name to take them from. */
 .cn-avatar-fallback {
-  @apply rounded-full bg-active font-medium text-foreground/80;
+  @apply rounded-(--avatar-radius) bg-active text-(length:--density-text-13) leading-none font-medium text-foreground/80 group-data-[size=lg]/avatar:text-(length:--density-text-16) group-data-[size=sm]/avatar:text-(length:--density-text-11) [&>svg]:size-(--density-icon-16) [&>svg]:[stroke-width:var(--density-icon-stroke-16)] group-data-[size=lg]/avatar:[&>svg]:size-(--density-icon-18) group-data-[size=lg]/avatar:[&>svg]:[stroke-width:var(--density-icon-stroke-18)] group-data-[size=sm]/avatar:[&>svg]:size-(--density-icon-12) group-data-[size=sm]/avatar:[&>svg]:[stroke-width:var(--density-icon-stroke-12)];
 }
 
 .cn-avatar-image {
-  @apply rounded-full;
+  @apply rounded-(--avatar-radius);
 }
 
+/* A status dot, a step of the density per size. Its centre sits on the
+     avatar's edge where the corner curves (the corner's radius times
+     1 - 1/√2 in from each side), so it lands on a circle's rim and on a square's
+     rounded corner alike. The ring cuts it out of the image. An icon fills
+     most of it; at sm the dot is too small for one. */
 .cn-avatar-badge {
-  @apply bg-primary text-primary-foreground ring-background;
+  @apply end-[calc(var(--avatar-radius,0px)*0.29-var(--avatar-badge-size,0px)/2)] bottom-[calc(var(--avatar-radius,0px)*0.29-var(--avatar-badge-size,0px)/2)] size-(--avatar-badge-size) rounded-full bg-primary text-primary-foreground ring-2 ring-background [--corner-shape:round] [&>svg]:size-[calc(var(--avatar-badge-size)*0.8)] [&>svg]:[stroke-width:3] group-data-[size=sm]/avatar:[&>svg]:hidden;
 }
 
 /* Avatars overlap by a third of their size. The group parts around the
@@ -30,7 +42,7 @@
      the moves. Each item stacks on its own, so a badge stays under the avatar
      in front. */
 .cn-avatar-group {
-  @apply [--avatar-group-size:var(--density-32)] *:z-0 *:transition-[translate,scale] *:duration-settle *:ease-settle *:not-first:-ms-[calc(var(--avatar-group-size)/3)] has-data-[size=lg]:[--avatar-group-size:var(--density-40)] has-data-[size=sm]:[--avatar-group-size:var(--density-24)] *:data-[parting=active]:z-10 motion-safe:*:data-[parting=active]:-translate-y-0.75 motion-safe:*:data-[parting=active]:scale-106 motion-safe:*:data-[parting=after]:translate-x-[calc(var(--avatar-group-size)/4)] motion-safe:*:data-[parting=before]:-translate-x-[calc(var(--avatar-group-size)/4)] motion-reduce:*:transition-none;
+  @apply [--avatar-group-radius:calc(var(--avatar-group-size)/2)] [--avatar-group-size:var(--density-32)] *:z-0 *:transition-[translate,scale] *:duration-settle *:ease-settle *:not-first:-ms-[calc(var(--avatar-group-size)/3)] has-data-[shape=square]:[--avatar-group-radius:min(var(--radius-control),calc(var(--avatar-group-size)/2))] has-data-[size=lg]:[--avatar-group-size:var(--density-40)] has-data-[size=sm]:[--avatar-group-size:var(--density-24)] has-data-[shape=square]:has-data-[size=sm]:[--avatar-group-radius:min(var(--radius-inner),calc(var(--avatar-group-size)/2))] *:data-[parting=active]:z-10 motion-safe:*:data-[parting=active]:-translate-y-0.75 motion-safe:*:data-[parting=active]:scale-106 motion-safe:*:data-[parting=after]:translate-x-[calc(var(--avatar-group-size)/4)] motion-safe:*:data-[parting=before]:-translate-x-[calc(var(--avatar-group-size)/4)] motion-reduce:*:transition-none;
 }
 
 /* A group's name label. The outer layer carries its place and glides
@@ -47,7 +59,8 @@
 }
 
 /* Opaque like an avatar: the active tint over the background, drawn as an
-     image over the colour. */
+     image over the colour. It takes the group's shape: a circle, or the
+     square avatars' corner. */
 .cn-avatar-group-count {
-  @apply size-(--density-32) rounded-full bg-background bg-[image:linear-gradient(var(--color-active),var(--color-active))] text-(length:--density-text-12) font-medium text-foreground/80 [--avatar-group-count-icon:var(--density-icon-16)] group-has-data-[size=lg]/avatar-group:size-(--density-40) group-has-data-[size=lg]/avatar-group:[--avatar-group-count-icon:var(--density-20)] group-has-data-[size=sm]/avatar-group:size-(--density-24) group-has-data-[size=sm]/avatar-group:[--avatar-group-count-icon:--spacing(3)] [&>svg]:size-(--avatar-group-count-icon) [&>svg]:[stroke-width:var(--density-icon-stroke-16)];
+  @apply size-(--avatar-group-size) rounded-(--avatar-group-radius) bg-background bg-[image:linear-gradient(var(--color-active),var(--color-active))] text-(length:--density-text-12) font-medium text-foreground/80 [--avatar-group-count-icon:var(--density-icon-16)] [--corner-shape:round] group-has-data-[shape=square]/avatar-group:[--corner-shape:inherit] group-has-data-[size=lg]/avatar-group:text-(length:--density-text-13) group-has-data-[size=lg]/avatar-group:[--avatar-group-count-icon:var(--density-20)] group-has-data-[size=sm]/avatar-group:text-(length:--density-text-11) group-has-data-[size=sm]/avatar-group:[--avatar-group-count-icon:var(--density-icon-12)] [&>svg]:size-(--avatar-group-count-icon) [&>svg]:[stroke-width:var(--density-icon-stroke-16)];
 }

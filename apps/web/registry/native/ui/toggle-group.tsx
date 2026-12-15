@@ -1,6 +1,6 @@
 import * as React from "react"
 import { useControllableState } from "@rn-primitives/hooks"
-import { type VariantProps } from "class-variance-authority"
+import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { View } from "react-native"
 
@@ -29,6 +29,11 @@ type ToggleGroupContextValue = VariantProps<typeof toggleVariants> & {
 const ToggleGroupContext = React.createContext<ToggleGroupContextValue | null>(
   null
 )
+
+// A joined group squares an item's own fill, as it squares the item. A cva
+// with no variants, so the compiler reaches the placeholder and the internal
+// switch stays outside the API that parity compares.
+const joinedItemFill = cva("cn-toggle-group-item-fill-joined")
 
 // `first-of-type` doesn't exist here: a joined group's items read their place.
 const ToggleGroupIndexContext = React.createContext(0)
@@ -193,6 +198,8 @@ function ToggleGroupItem({
       // The highlight paints the press, and in a single-select group the sliding
       // selection paints the on fill. Otherwise the item still paints its own on.
       paintsOwnFill={!group?.isSingle}
+      isFlat={Boolean(group)}
+      fillClassName={group?.spacing === 0 ? joinedItemFill() : undefined}
       className={cn("cn-toggle-group-item shrink-0", className)}
       {...rowProps}
       {...props}

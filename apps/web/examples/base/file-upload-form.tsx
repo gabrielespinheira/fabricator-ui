@@ -2,12 +2,6 @@
 
 import * as React from "react"
 
-import {
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentTitle,
-} from "@/styles/base-fabricator/ui/attachment"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Field,
@@ -17,21 +11,14 @@ import {
 } from "@/styles/base-fabricator/ui/field"
 import {
   FileUpload,
-  FileUploadDescription,
-  FileUploadDropzone,
-  FileUploadItem,
-  FileUploadItemDelete,
-  FileUploadItemPreview,
-  FileUploadList,
-  FileUploadMedia,
-  FileUploadTitle,
-  formatFileSize,
+  FileUploadArea,
 } from "@/styles/base-fabricator/ui/file-upload"
 import { Input } from "@/styles/base-fabricator/ui/input"
 
+// With `name`, the hidden input carries the file, so the form posts it with
+// the other fields. No `onUpload`: nothing is sent until Apply.
 export function FileUploadForm() {
-  const [files, setFiles] = React.useState<File[]>([])
-  const [submitted, setSubmitted] = React.useState<string | null>(null)
+  const [submitted, setSubmitted] = React.useState("")
 
   return (
     <form
@@ -39,11 +26,13 @@ export function FileUploadForm() {
       onSubmit={(event) => {
         event.preventDefault()
         const data = new FormData(event.currentTarget)
+        const name = data.get("name")
         const resume = data
           .getAll("resume")
-          .filter((entry) => entry instanceof File)
+          .filter((entry): entry is File => entry instanceof File)
+          .filter((file) => file.name !== "")
         setSubmitted(
-          `${data.get("name") || "Someone"} sent ${resume.map((file) => file.name).join(", ") || "no file"}.`
+          `${typeof name === "string" && name ? name : "Someone"} sent ${resume.map((file) => file.name).join(", ") || "no file"}.`
         )
       }}
     >
@@ -54,54 +43,22 @@ export function FileUploadForm() {
         </Field>
         <Field>
           <FieldLabel htmlFor="resume">Résumé</FieldLabel>
-          <FileUpload
-            inputId="resume"
-            name="resume"
-            value={files}
-            onValueChange={setFiles}
-            accept=".pdf,.doc,.docx"
-          >
-            {files.length === 0 ? (
-              <FileUploadDropzone aria-describedby="resume-description">
-                <FileUploadMedia />
-                <FileUploadTitle>
-                  Drop your résumé or click to browse
-                </FileUploadTitle>
-              </FileUploadDropzone>
-            ) : (
-              <FileUploadList>
-                {files.map((file) => (
-                  <FileUploadItem
-                    key={`${file.name}-${file.lastModified}`}
-                    file={file}
-                  >
-                    <FileUploadItemPreview />
-                    <AttachmentContent>
-                      <AttachmentTitle>{file.name}</AttachmentTitle>
-                      <AttachmentDescription>
-                        {formatFileSize(file.size)}
-                      </AttachmentDescription>
-                    </AttachmentContent>
-                    <AttachmentActions>
-                      <FileUploadItemDelete />
-                    </AttachmentActions>
-                  </FileUploadItem>
-                ))}
-              </FileUploadList>
-            )}
+          <FileUpload inputId="resume" name="resume" accept=".pdf,.doc,.docx">
+            <FileUploadArea
+              title="Drop your résumé or choose it"
+              className="[--file-upload-area-height:calc(var(--density-24)*6)]"
+            />
           </FileUpload>
-          <FieldDescription id="resume-description">
-            PDF or Word, one file.
+          <FieldDescription>
+            One file. We only read it for this role.
           </FieldDescription>
         </Field>
         <Field orientation="horizontal">
           <Button type="submit">Apply</Button>
-        </Field>
-        {submitted && (
-          <p role="status" className="text-sm text-muted-foreground">
+          <p role="status" className="truncate text-sm text-muted-foreground">
             {submitted}
           </p>
-        )}
+        </Field>
       </FieldGroup>
     </form>
   )

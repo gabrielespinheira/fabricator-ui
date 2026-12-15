@@ -70,7 +70,7 @@ function PaginationItem({
 
 type PaginationLinkProps = {
   isActive?: boolean
-  /** Multiplies the page sound's pitch: lower to go back, higher to go on. */
+  /** Optional pitch override for this page link. */
   pitch?: number
 } & Omit<React.ComponentProps<typeof Button>, "variant">
 
@@ -134,7 +134,6 @@ function PaginationPrevious({
     <PaginationLink
       aria-label="Go to previous page"
       size="default"
-      pitch={0.92}
       className={cn("cn-pagination-previous", className)}
       {...props}
     >
@@ -154,7 +153,6 @@ function PaginationNext({
     <PaginationLink
       aria-label="Go to next page"
       size="default"
-      pitch={1.08}
       className={cn("cn-pagination-next", className)}
       {...props}
     >

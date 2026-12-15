@@ -133,10 +133,8 @@ function describeShellPreview(project: ShellProject) {
 }
 
 export function SetupWizard({
-  enablePackage,
   enableTauriMobile,
 }: {
-  enablePackage: boolean
   enableTauriMobile: boolean
 }) {
   const [step, setStep] = useQueryState(
@@ -197,16 +195,13 @@ export function SetupWizard({
   }
 
   const isPackage = choices.distribution === "package"
-  const packageError = enablePackage
-    ? getPackageSetupError(choices)
-    : "Package setup is currently unavailable."
+  const packageError = getPackageSetupError(choices)
   const mobileError =
     isTauriMobile && !enableTauriMobile
       ? "Tauri mobile setup is currently unavailable."
       : getTauriMobileSetupError(choices)
   const installError = mobileError ?? (isPackage ? packageError : null)
   const isInvalid = Boolean(installError)
-  const showDistribution = isPackage || enablePackage
   const hasLookPreview = step === "look"
   const hasShellPreview = step === "shell"
   const hasProjectPreview = step === "project" || step === "extras"
@@ -254,7 +249,6 @@ export function SetupWizard({
           <TabsContent value="project">
             <ProjectControls
               choices={choices}
-              showDistribution={showDistribution}
               enableTauriMobile={enableTauriMobile}
               packageError={packageError}
               onChange={setChoices}
@@ -271,36 +265,16 @@ export function SetupWizard({
             />
           </TabsContent>
           <TabsContent value="shell">
-            {isPackage ? (
-              <div className="flex flex-col gap-4">
-                <p className="text-[13px] text-muted-foreground">
-                  The App Shell starter is available with Copy into project.
-                </p>
-                <Button
-                  variant="outline"
-                  className="self-start"
-                  onClick={() => setStep("project")}
-                >
-                  Change install method
-                </Button>
-                <StepFooter
-                  onBack={() => setStep("look")}
-                  onNext={() => setStep("extras")}
-                  nextLabel="Next: extras"
-                />
-              </div>
-            ) : (
-              <ShellControls
-                options={shell}
-                onOptionsChange={setShell}
-                isIncluded={choices.appShell}
-                onIncludedChange={(appShell) => setChoices({ appShell })}
-                project={shellProject}
-                hasTauriMobile={isTauriMobile}
-                onBack={() => setStep("look")}
-                onNext={() => setStep("extras")}
-              />
-            )}
+            <ShellControls
+              options={shell}
+              onOptionsChange={setShell}
+              isIncluded={choices.appShell}
+              onIncludedChange={(appShell) => setChoices({ appShell })}
+              project={shellProject}
+              hasTauriMobile={isTauriMobile}
+              onBack={() => setStep("look")}
+              onNext={() => setStep("extras")}
+            />
           </TabsContent>
           <TabsContent value="extras">
             <ExtrasControls
@@ -323,17 +297,13 @@ export function SetupWizard({
                 </Button>
               </div>
             ) : (
-              <SetupSummary
-                setup={setup}
-                onEdit={setStep}
-                showDistribution={enablePackage}
-              />
+              <SetupSummary setup={setup} onEdit={setStep} />
             )}
           </TabsContent>
         </aside>
         <div className="min-w-0 flex-1 lg:sticky lg:top-6">
           {/* Kept mounted past these steps, so coming back doesn't reload it. */}
-          {!isPackage ? (
+          {!isPackage || step !== "look" ? (
             <section
               aria-label="Preview"
               className={cn(
@@ -381,9 +351,6 @@ export function SetupWizard({
                 options={previewOptions}
                 size={size}
                 desktop={desktop}
-                hasNativeTabBar={
-                  project.hasMobile && !isTauriMobile && size === "phone"
-                }
                 windowTitle={projectName(projectSetup)}
                 className={hasShellPreview ? undefined : "hidden"}
               />
@@ -413,7 +380,7 @@ export function SetupWizard({
                   What the command does
                 </h2>
                 <PlanList steps={getSetupPlan(setup)} />
-                {showDistribution && step === "project" ? (
+                {step === "project" ? (
                   <div className="mt-4 flex flex-col gap-2">
                     <h3 className="text-[13px] font-medium">
                       Import a component

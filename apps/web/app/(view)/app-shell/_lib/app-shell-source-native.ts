@@ -4,11 +4,13 @@
 // navigation are the web file's.
 
 import { NATIVE_APP_SHELL_ROOT } from "./app-shell-root-source"
-import { normalizeInstallOptions } from "./app-shell-source"
+import {
+  getShellMobileSidebar,
+  normalizeInstallOptions,
+} from "./app-shell-source"
 import type { PlaygroundOptions } from "./options"
 
 const REGISTRY = "@/registry/native"
-const GLASS_PACKAGE = "expo-glass-effect"
 const ICONS_PACKAGE = "@fabricator-ui/icons-react-native"
 
 const blank = (line: string) => line.trim() === ""
@@ -21,10 +23,6 @@ function importLines(names: string[], from: string) {
   const oneLine = `import { ${names.join(", ")} } from "${from}"`
   if (names.length === 1 || oneLine.length <= 80) return [oneLine]
   return ["import {", ...names.map((name) => `  ${name},`), `} from "${from}"`]
-}
-
-function hasGlassTabBar(options: PlaygroundOptions) {
-  return options.bottomNav && options.bottomNavStyle === "glass"
 }
 
 export function getNativeAppShellDependencies(options: PlaygroundOptions) {
@@ -101,12 +99,6 @@ function buildImports(options: PlaygroundOptions) {
     ...(options.collapse === "none" ? [] : ["SidebarTrigger"]),
   ]
   return [
-    ...(hasGlassTabBar(options)
-      ? importLines(
-          ["GlassView", "isLiquidGlassAvailable", "isGlassEffectAPIAvailable"],
-          GLASS_PACKAGE
-        )
-      : []),
     ...importLines(usedIcons(options), ICONS_PACKAGE),
     ...(isRowOfTabs ? importLines(["View"], "react-native") : []),
     "",
@@ -372,14 +364,6 @@ function buildMain(options: PlaygroundOptions) {
           "    groups={groups}",
           "    pathname={pathname}",
           "    onNavigate={onNavigate}",
-          ...(options.bottomNavStyle === "flat"
-            ? []
-            : ['    variant="floating"']),
-          ...(hasGlassTabBar(options)
-            ? [
-                '    capsule={isLiquidGlassAvailable() && isGlassEffectAPIAvailable() ? <GlassView glassEffectStyle="regular" isInteractive /> : undefined}',
-              ]
-            : []),
           "  />",
         ]
       : []),
@@ -410,7 +394,8 @@ function buildLayout(options: PlaygroundOptions) {
     options.breadcrumb || (options.tabs === "none" && !options.breadcrumb)
   const attributes = [
     'storageKey="app"',
-    ...(options.mobileSidebar === "reveal"
+    ...(options.bottomNav ? [] : ['mobileNav="sidebar"']),
+    ...(options.mobileSidebar === getShellMobileSidebar(options)
       ? []
       : [`mobileSidebar="${options.mobileSidebar}"`]),
   ].join(" ")
@@ -490,10 +475,7 @@ export function buildNativeAppShellItem(rawOptions: PlaygroundOptions) {
     title: "App Shell layout",
     description:
       "An App Shell written out from your settings, for React Native.",
-    dependencies: [
-      ICONS_PACKAGE,
-      ...(hasGlassTabBar(options) ? [GLASS_PACKAGE] : []),
-    ],
+    dependencies: [ICONS_PACKAGE],
     registryDependencies: getNativeAppShellDependencies(options),
     files: [
       {
@@ -513,12 +495,6 @@ export function buildNativeAppShellItem(rawOptions: PlaygroundOptions) {
       '  import { AppShellRoot } from "@/components/app-shell-root"',
       "",
       "  <AppShellRoot><Slot /></AppShellRoot>",
-      ...(hasGlassTabBar(options)
-        ? [
-            "",
-            "Liquid Glass is a native module: rebuild the app with `npx expo run:ios`.",
-          ]
-        : []),
     ].join("\n"),
     meta: { fabricator: true },
   }

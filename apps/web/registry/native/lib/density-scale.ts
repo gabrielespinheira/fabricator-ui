@@ -201,12 +201,16 @@ export function getSizeDensity(
 
 /**
  * The fixed floor below `sm`, which a tablet's distance takes a step up. Its
- * icon stays at the 16pt floor for a component's own icons.
+ * icon keeps the proportion `sm` gives its own (16 in 28), so it's the one
+ * place a component's icon goes under the 16pt floor: 14pt in 24pt beside
+ * 12pt text. A trailing icon draws a step smaller, as at every other size.
  */
 export function getXsSize(around: SizeDensity) {
+  const isTablet = isTabletRung(around)
   return {
-    height: isTabletRung(around) ? 28 : 24,
-    icon: DENSITY_ICON_MIN,
+    height: isTablet ? 28 : 24,
+    icon: isTablet ? DENSITY_ICON_MIN : DENSITY_ICON_MIN - 2,
+    smallIcon: isTablet ? DENSITY_ICON_MIN - 2 : DENSITY_ICON_MIN - 4,
   }
 }
 

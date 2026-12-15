@@ -8,10 +8,8 @@ import {
 } from "@/registry/bases/base/components/example"
 import {
   Avatar,
-  AvatarFallback,
   AvatarGroup,
   AvatarGroupCount,
-  AvatarImage,
 } from "@/registry/bases/base/ui/avatar"
 import { Button } from "@/registry/bases/base/ui/button"
 import {
@@ -258,27 +256,12 @@ function CardMeetingNotes() {
         </CardContent>
         <CardFooter>
           <AvatarGroup>
-            <Avatar>
-              <AvatarImage
-                src="https://github.com/gabrielespinheira.png"
-                alt="@gabrielespinheira"
-              />
-              <AvatarFallback>CN</AvatarFallback>
-            </Avatar>
-            <Avatar>
-              <AvatarImage
-                src="https://github.com/maxleiter.png"
-                alt="@maxleiter"
-              />
-              <AvatarFallback>LR</AvatarFallback>
-            </Avatar>
-            <Avatar>
-              <AvatarImage
-                src="https://github.com/evilrabbit.png"
-                alt="@evilrabbit"
-              />
-              <AvatarFallback>ER</AvatarFallback>
-            </Avatar>
+            <Avatar
+              src="https://github.com/gabrielespinheira.png"
+              alt="Gabriel Espinheira"
+            />
+            <Avatar src="https://github.com/maxleiter.png" alt="Max Leiter" />
+            <Avatar src="https://github.com/evilrabbit.png" alt="Evil Rabbit" />
             <AvatarGroupCount>+8</AvatarGroupCount>
           </AvatarGroup>
         </CardFooter>

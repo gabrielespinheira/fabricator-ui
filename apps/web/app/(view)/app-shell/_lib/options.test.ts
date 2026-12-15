@@ -21,7 +21,8 @@ describe("playground options", () => {
     expect(DEFAULT_PLAYGROUND_OPTIONS).toMatchObject({
       variant: "inset",
       collapse: "offcanvas",
-      bottomNavStyle: "glass",
+      bottomNav: true,
+      mobileSidebar: "drawer",
       switcher: "menu",
       account: "footer",
       tabs: "none",
@@ -53,10 +54,10 @@ describe("playground options", () => {
     expect(countChangedOptions(load("tabs=main&status=true"))).toBe(2)
   })
 
-  it("reveals the phone sidebar unless asked for a sheet", () => {
-    expect(DEFAULT_PLAYGROUND_OPTIONS.mobileSidebar).toBe("reveal")
+  it("opens the phone sidebar as a drawer unless asked otherwise", () => {
+    expect(DEFAULT_PLAYGROUND_OPTIONS.mobileSidebar).toBe("drawer")
     expect(load("mobileSidebar=sheet").mobileSidebar).toBe("sheet")
-    expect(load("mobileSidebar=drawer").mobileSidebar).toBe("reveal")
+    expect(load("mobileSidebar=reveal").mobileSidebar).toBe("reveal")
   })
 
   it("counts against the defaults it is given", () => {
@@ -148,9 +149,6 @@ describe("what a project's shell offers", () => {
     expect(getShellOptionNotes(mobile).peek).toBe("Web and desktop only.")
     expect(getShellOptionNotes(desktop).glass).toBe("macOS only.")
     expect(getShellOptionNotes(expo).peek).toBeUndefined()
-    expect(getShellOptionNotes(desktop).bottomNavStyle).toBeUndefined()
-    expect(getShellOptionNotes(mobile).bottomNavStyle).toMatch(/React Native/)
-    expect(getShellOptionNotes(expo).bottomNavStyle).toMatch(/React Native/)
   })
 
   it("previews the app a project leads with", () => {

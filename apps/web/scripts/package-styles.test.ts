@@ -1,6 +1,6 @@
 import { expect, it } from "vitest"
 
-import { buildPackageStyles } from "./package-styles"
+import { buildPackageStyles, buildPackageStylesheets } from "./package-styles"
 
 it("applies text rendering inside React components without resetting the host document", async () => {
   const css = await buildPackageStyles(["fab:font-medium"])
@@ -8,4 +8,77 @@ it("applies text rendering inside React components without resetting the host do
   expect(css).toContain("-moz-osx-font-smoothing:grayscale")
   expect(css).toContain("font-kerning:normal")
   expect(css).not.toMatch(/html\s*\{[^}]*font-smoothing/)
+}, 30000)
+
+it("splits one stylesheet per file and keeps shared rules in the base", async () => {
+  const { base, files } = await buildPackageStylesheets(
+    new Map([
+      [
+        "ui/button.tsx",
+        ["fab:inline-flex", "fab:[&_svg:not([class^='size-'])]:size-4"],
+      ],
+      ["ui/card.tsx", ["fab:animate-in", "fab:p-4"]],
+      ["lib/model.ts", []],
+    ])
+  )
+  const button = files.get("ui/button.tsx") ?? ""
+  expect(button).toContain(".fab\\:inline-flex{display:inline-flex}")
+  expect(button).toContain("size-\\'")
+  expect(button).not.toContain("@property")
+  expect(files.get("ui/card.tsx")).toContain(".fab\\:p-4")
+  expect(files.get("ui/card.tsx")).not.toContain("@keyframes")
+  expect(files.has("lib/model.ts")).toBe(false)
+  expect(base).toContain("@property --tw-enter-opacity")
+  expect(base).toContain("@keyframes enter")
+  expect(base).toContain(":where(:root)")
+}, 30000)
+
+it("orders utilities by layer, whatever order the files load in", async () => {
+  // The sidebar hides below md; a later file repeats `hidden` on its own.
+  const { base, files } = await buildPackageStylesheets(
+    new Map([
+      ["ui/sidebar.tsx", ["fab:hidden", "fab:md:block", "fab:p-4", "fab:px-2"]],
+      ["ui/sheet.tsx", ["fab:hidden", "fab:p-4"]],
+    ])
+  )
+  // The last layer opened before the selector.
+  const layerOf = (css: string, selector: string) => {
+    const at = css.search(new RegExp(selector))
+    return [...css.slice(0, at).matchAll(/@layer (l[0-9a-z]+)\{/g)].at(-1)?.[1]
+  }
+  const sidebar = files.get("ui/sidebar.tsx") ?? ""
+  const sheet = files.get("ui/sheet.tsx") ?? ""
+  const order =
+    /@layer components\{@layer ([^;]+);\}/.exec(base)?.[1]?.split(",") ?? []
+  const rank = (name?: string) => order.indexOf(name ?? "")
+  expect(layerOf(sheet, "\\.fab\\\\:hidden")).toBe(
+    layerOf(sidebar, "\\.fab\\\\:hidden")
+  )
+  expect(rank(layerOf(sidebar, "\\.fab\\\\:hidden"))).toBeLessThan(
+    rank(layerOf(sidebar, "\\.fab\\\\:md\\\\:block"))
+  )
+  expect(rank(layerOf(sidebar, "\\.fab\\\\:p-4"))).toBeLessThan(
+    rank(layerOf(sidebar, "\\.fab\\\\:px-2"))
+  )
+}, 30000)
+
+it("declares important layers last to first, since importance reverses layer order", async () => {
+  const { base, files } = await buildPackageStylesheets(
+    new Map([
+      ["ui/toggle.tsx", ["fab:bg-transparent!", "fab:aria-pressed:bg-muted!"]],
+    ])
+  )
+  const css = files.get("ui/toggle.tsx") ?? ""
+  const layerOf = (selector: string) => {
+    const at = css.search(new RegExp(selector))
+    return [...css.slice(0, at).matchAll(/@layer ([il][0-9a-z]+)\{/g)].at(
+      -1
+    )?.[1]
+  }
+  const order =
+    /@layer components\{@layer ([^;]+);\}/.exec(base)?.[1]?.split(",") ?? []
+  // The later utility wins when its important layer comes first.
+  expect(order.indexOf(layerOf("aria-pressed") ?? "")).toBeLessThan(
+    order.indexOf(layerOf("bg-transparent") ?? "")
+  )
 }, 30000)

@@ -1,7 +1,13 @@
 import * as React from "react"
+import { IconProvider } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import { View, type LayoutChangeEvent } from "react-native"
+import {
+  Pressable,
+  View,
+  type GestureResponderEvent,
+  type LayoutChangeEvent,
+} from "react-native"
 import Animated, {
   useAnimatedProps,
   useAnimatedStyle,
@@ -14,64 +20,100 @@ import Svg, { Path } from "react-native-svg"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
 
 import {
+  canSelectStep,
+  getStepGrow,
+  getStepMark,
   getStepState,
+  getStepStatusLabel,
+  type StepMark,
   type StepState,
 } from "@/registry/fabricator/shared/lib/stepper-model"
-import { useMotion, useMotionSprings } from "@/registry/native/lib/motion"
+import { getTouchSlop } from "@/registry/native/lib/density-scale"
+import { useFeedback } from "@/registry/native/lib/feedback"
+import {
+  useMotion,
+  useMotionSprings,
+  usePressScale,
+} from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { StateFill } from "@/registry/native/lib/press-wash"
-import { Text, TextStyle } from "@/registry/native/ui/text"
+import { PressWash, StateFill } from "@/registry/native/lib/press-wash"
+import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 // Stepper: the steps of a flow (checkout, onboarding, a setup) and where the
-// person is in it. Finished steps draw a check, the current one pops up in
-// the primary fill, and the line between steps fills as each is finished.
-// The website's stepper is a container: under 36rem (576pt) only the current
-// step keeps its words, which on a phone is nearly always.
+// person is in it. No line joins the steps: progress reads from each step's
+// mark (a check when finished, solid when current, a ring ahead, the error
+// mark) and the colour of its words. With `track`, each step also draws a
+// bar, filled up to the current step. With `onValueChange`, a StepperTrigger
+// makes a step a button that moves there.
+// The website's stepper is a container: under 36rem (576pt) a horizontal one
+// keeps only the current step's words, which on a phone is nearly always.
 
 /** The website's `@max-xl/stepper` container width. */
 const NARROW_WIDTH = 576
 
+type StepperOrientation = "horizontal" | "vertical"
+
 const StepperContext = React.createContext<{
   current: number
-  count: number
+  orientation: StepperOrientation
   isNarrow: boolean
-}>({ current: 1, count: 0, isNarrow: false })
+  track: boolean
+  onValueChange?: (value: number) => void
+}>({ current: 1, orientation: "horizontal", isNarrow: false, track: false })
 const StepperItemContext = React.createContext<{
   step: number
   state: StepState
+  disabled: boolean
+  invalid: boolean
   setHasContent: (hasContent: boolean) => void
-}>({ step: 1, state: "upcoming", setHasContent: () => undefined })
+}>({
+  step: 1,
+  state: "upcoming",
+  disabled: false,
+  invalid: false,
+  setHasContent: () => undefined,
+})
 
 type StepperProps = React.ComponentProps<typeof View> & {
   className?: string
   /** The current step, counting from 1. Past the last, every step is done. */
   value: number
+  /** Called with a step's number when its StepperTrigger is pressed. */
+  onValueChange?: (value: number) => void
+  /** Steps in a row, or stacked in a column. */
+  orientation?: StepperOrientation
+  /** Draws a bar in each step, filled up to the current one. */
+  track?: boolean
 }
 
 function Stepper({
   value,
+  onValueChange,
+  orientation = "horizontal",
+  track = false,
   className,
   children,
   onLayout,
   ...props
 }: StepperProps) {
   const [width, setWidth] = React.useState(0)
-  // The last step takes only its own width; it is the one with the highest
-  // number, so the stepper counts its steps.
-  const count = React.Children.toArray(children).filter(
-    React.isValidElement
-  ).length
-  const isNarrow = width > 0 && width < NARROW_WIDTH
+  const isNarrow =
+    orientation === "horizontal" && width > 0 && width < NARROW_WIDTH
   const context = React.useMemo(
-    () => ({ current: value, count, isNarrow }),
-    [count, isNarrow, value]
+    () => ({ current: value, orientation, isNarrow, track, onValueChange }),
+    [isNarrow, onValueChange, orientation, track, value]
   )
   return (
     <StepperContext.Provider value={context}>
       <View
         data-slot="stepper"
+        data-orientation={orientation}
+        data-track={track ? "true" : "false"}
         role="list"
-        className={cn("cn-stepper flex-row self-stretch", className)}
+        className={cn(
+          "cn-stepper self-stretch data-[orientation=horizontal]:flex-row data-[orientation=vertical]:flex-col",
+          className
+        )}
         onLayout={(event: LayoutChangeEvent) => {
           setWidth(event.nativeEvent.layout.width)
           onLayout?.(event)
@@ -85,61 +127,199 @@ function Stepper({
 }
 
 /**
- * How a step shares the row. Yoga sizes an auto-width step from its line's
- * grown width, so a narrow stepper overflowed; steps share it in fixed parts
- * instead, the current one taking two so its words fit.
+ * The step's bar. Reached steps fill from their start on the soft spring, so
+ * moving on sweeps the next bar in and going back draws it out.
  */
-function getItemLayout({
-  isLast,
-  isNarrowCurrent,
+function StepperTrack({
+  orientation,
+  isFilled,
+  invalid,
 }: {
-  isLast: boolean
-  isNarrowCurrent: boolean
+  orientation: StepperOrientation
+  isFilled: boolean
+  invalid: boolean
 }) {
-  if (isLast) return "last"
-  return isNarrowCurrent ? "current" : "fill"
+  const { springs } = useMotionSprings()
+  const fill = useSharedValue(isFilled ? 1 : 0)
+  React.useEffect(() => {
+    const target = isFilled ? 1 : 0
+    fill.set(
+      springs ? withSpring(target, { ...springs.soft, mass: 1 }) : target
+    )
+  }, [fill, isFilled, springs])
+  const isVertical = orientation === "vertical"
+  const fillStyle = useAnimatedStyle(() => {
+    const scale = Math.max(fill.value, 0)
+    return {
+      transform: isVertical ? [{ scaleY: scale }] : [{ scaleX: scale }],
+    }
+  })
+  return (
+    <View
+      data-slot="stepper-track"
+      data-orientation={orientation}
+      pointerEvents="none"
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      className="cn-stepper-track absolute overflow-hidden"
+    >
+      <Animated.View
+        data-invalid={invalid ? "true" : "false"}
+        className="cn-stepper-track-fill absolute inset-0"
+        style={[{ transformOrigin: isVertical ? "top" : "left" }, fillStyle]}
+      />
+    </View>
+  )
 }
 
 function StepperItem({
   step,
+  disabled = false,
+  invalid = false,
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof View> & {
   className?: string
   /** This step's place in the flow, counting from 1. */
   step: number
+  /** The step can't be reached; its title is muted and its trigger is disabled. */
+  disabled?: boolean
+  /** The step has an error: its mark, words and any bar turn destructive. */
+  invalid?: boolean
 }) {
-  const { current, count, isNarrow } = React.useContext(StepperContext)
+  const { current, orientation, isNarrow, track } =
+    React.useContext(StepperContext)
   const state = getStepState(step, current)
   const [hasContent, setHasContent] = React.useState(false)
   const context = React.useMemo(
-    () => ({ step, state, setHasContent }),
-    [step, state]
+    () => ({ step, state, disabled, invalid, setHasContent }),
+    [disabled, invalid, state, step]
   )
+  // Yoga sizes an auto-width step from its content, so a narrow row would
+  // overflow; steps share it in fixed parts, the current one taking three.
+  const grow = getStepGrow({ state, isNarrow, hasContent })
   return (
     <StepperItemContext.Provider value={context}>
       <View
         data-slot="stepper-item"
         data-state={state}
-        data-layout={getItemLayout({
-          isLast: step === count,
-          // Two parts only make room for words; a step without them keeps one.
-          isNarrowCurrent: isNarrow && state === "current" && hasContent,
-        })}
+        data-orientation={orientation}
+        data-layout={
+          orientation === "vertical" ? "stack" : grow > 1 ? "current" : "fill"
+        }
+        data-disabled={disabled ? "true" : "false"}
+        // Where the step leaves room for its bar: above it, or at its start.
+        data-track={
+          track ? (orientation === "vertical" ? "start" : "top") : "none"
+        }
         role="listitem"
-        accessibilityState={{ selected: state === "current" }}
+        accessibilityState={{ selected: state === "current", disabled }}
         className={cn(
-          "cn-stepper-item relative min-w-0 flex-row items-center",
+          "cn-stepper-item relative min-w-0 flex-row items-start",
           className
         )}
         {...props}
-      />
+      >
+        {track ? (
+          <StepperTrack
+            orientation={orientation}
+            isFilled={invalid || state !== "upcoming"}
+            invalid={invalid}
+          />
+        ) : null}
+        {children}
+      </View>
     </StepperItemContext.Provider>
   )
 }
 
-// Resolved for the check's stroke: an SVG part takes no class.
+/**
+ * Makes a step a button that moves the stepper to it through the Stepper's
+ * `onValueChange`. Wrap the step's indicator and content in it.
+ */
+function StepperTrigger({
+  className,
+  disabled,
+  onPress,
+  onPressIn,
+  onPressOut,
+  children,
+  ...props
+}: React.ComponentProps<typeof Pressable> & { className?: string }) {
+  const { current, onValueChange } = React.useContext(StepperContext)
+  const item = React.useContext(StepperItemContext)
+  const isDisabled = Boolean(disabled) || item.disabled
+  const feedback = useFeedback()
+  const press = usePressScale()
+  const height = parseNumber(useCSSVariable("--density-36"), 36)
+  return (
+    <Pressable
+      data-slot="stepper-trigger"
+      role="button"
+      disabled={isDisabled}
+      accessibilityState={{
+        selected: item.state === "current",
+        disabled: isDisabled,
+      }}
+      hitSlop={getTouchSlop(height)}
+      className={cn(
+        "cn-stepper-trigger relative min-w-0 flex-1 flex-row items-start",
+        className
+      )}
+      onPressIn={(event: GestureResponderEvent) => {
+        press.onPressIn()
+        onPressIn?.(event)
+      }}
+      onPressOut={(event: GestureResponderEvent) => {
+        press.onPressOut()
+        onPressOut?.(event)
+      }}
+      onPress={(event: GestureResponderEvent) => {
+        onPress?.(event)
+        if (
+          canSelectStep({
+            step: item.step,
+            current,
+            disabled: isDisabled,
+          })
+        ) {
+          feedback("tap")
+          onValueChange?.(item.step)
+        }
+      }}
+      {...props}
+    >
+      {(state) => (
+        <>
+          <PressWash press={press} className="cn-stepper-trigger-wash" />
+          {typeof children === "function" ? children(state) : children}
+        </>
+      )}
+    </Pressable>
+  )
+}
+
+/** How a step's mark and words are coloured: its place, or its error. */
+type StepTone = StepState | "error"
+
+function getStepTone(state: StepState, invalid: boolean): StepTone {
+  return invalid ? "error" : state
+}
+
+// The number's colour, which an icon given as children takes too. One
+// resolver per tone: the tone is internal, so it isn't a variant axis.
+const stepperNumberVariants = cva("cn-stepper-number")
+const stepperNumberTones: Record<StepTone, () => string> = {
+  upcoming: cva("cn-stepper-number-upcoming"),
+  current: cva("cn-stepper-number-current"),
+  complete: cva("cn-stepper-number-complete"),
+  error: cva("cn-stepper-number-error"),
+}
+
+// Resolved for the marks' strokes: an SVG part takes no class.
 const stepperCheckVariants = cva("cn-stepper-check")
+const stepperErrorMarkVariants = cva("cn-stepper-error-mark")
 
 /** M5 12.5 l4.5 4.5 L19 7.5: the check's two strokes, end to end. */
 const CHECK_LENGTH = Math.hypot(4.5, 4.5) + Math.hypot(9.5, 9.5)
@@ -147,10 +327,9 @@ const CHECK_LENGTH = Math.hypot(4.5, 4.5) + Math.hypot(9.5, 9.5)
 const AnimatedPath = Animated.createAnimatedComponent(Path)
 
 /** A check drawn along its path, so finishing a step reads as ticking it off. */
-function StepperCheck({ isDrawn }: { isDrawn: boolean }) {
+function StepperCheck({ isDrawn, size }: { isDrawn: boolean; size: number }) {
   const move = useMotion("move")
   const feedback = useMotion("feedback")
-  const iconSize = parseNumber(useCSSVariable("--density-icon-14"), 14)
   const { color } = useResolveClassNames(stepperCheckVariants())
   const drawn = useSharedValue(isDrawn ? 1 : 0)
   React.useEffect(() => {
@@ -163,7 +342,7 @@ function StepperCheck({ isDrawn }: { isDrawn: boolean }) {
       duration: move.enterMs,
       easing: move.enterEasing,
     })
-    // It draws just after the fill lands, and goes at once.
+    // It draws just after the colour lands, and goes at once.
     drawn.set(isDrawn ? withDelay(feedback.enterMs, timing) : target)
   }, [drawn, feedback.enterMs, isDrawn, move])
   const pathProps = useAnimatedProps(() => ({
@@ -171,8 +350,8 @@ function StepperCheck({ isDrawn }: { isDrawn: boolean }) {
   }))
   return (
     <Svg
-      width={iconSize}
-      height={iconSize}
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke={typeof color === "string" ? color : undefined}
@@ -189,56 +368,95 @@ function StepperCheck({ isDrawn }: { isDrawn: boolean }) {
   )
 }
 
-function StepperIndicator({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<typeof View> & { className?: string }) {
-  const { step, state } = React.useContext(StepperItemContext)
-  const isComplete = state === "complete"
-  const { springs } = useMotionSprings()
+function StepperErrorMark({ size }: { size: number }) {
+  const { color } = useResolveClassNames(stepperErrorMarkVariants())
+  return (
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={typeof color === "string" ? color : undefined}
+      strokeWidth={3}
+      strokeLinecap="round"
+    >
+      <Path d="M12 5.5v8.5M12 18.5v.01" />
+    </Svg>
+  )
+}
+
+/** Fades a mark in and out on the feedback timing. */
+function useMarkOpacity(isShown: boolean) {
   const feedback = useMotion("feedback")
-  // Upcoming steps sit a little smaller; the current and finished ones pop
-  // up to size on the pop spring.
-  const scale = useSharedValue(state === "upcoming" ? 0.9 : 1)
-  const numberOpacity = useSharedValue(isComplete ? 0 : 1)
+  const opacity = useSharedValue(isShown ? 1 : 0)
   React.useEffect(() => {
-    const target = state === "upcoming" ? 0.9 : 1
-    scale.set(springs ? withSpring(target, { ...springs.pop, mass: 1 }) : 1)
-    numberOpacity.set(
-      withTiming(isComplete ? 0 : 1, {
+    opacity.set(
+      withTiming(isShown ? 1 : 0, {
         duration: feedback.enterMs,
         easing: feedback.feedbackEasing,
       })
     )
-  }, [feedback, isComplete, numberOpacity, scale, springs, state])
-  const style = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }))
-  const numberStyle = useAnimatedStyle(() => ({
-    opacity: numberOpacity.value,
-  }))
+  }, [feedback, isShown, opacity])
+  return useAnimatedStyle(() => ({ opacity: opacity.value }))
+}
+
+function StepperIndicator({
+  className,
+  children,
+  style,
+  ...props
+}: React.ComponentProps<typeof View> & { className?: string }) {
+  const { step, state, invalid } = React.useContext(StepperItemContext)
+  const mark: StepMark = getStepMark({ state, invalid })
+  const status = getStepStatusLabel({ state, invalid })
+  const tone = getStepTone(state, invalid)
+  const [leading, size, iconStep] = useCSSVariable([
+    "--type-body-leading",
+    "--density-24",
+    "--density-icon-12",
+  ])
+  const iconSize = parseNumber(iconStep, 12)
+  // Centred on the title's first line, whatever the line and mark sizes.
+  const offset = (parseNumber(leading, 20) - parseNumber(size, 24)) / 2
+  const numberStyle = useMarkOpacity(mark === "number")
+  const errorStyle = useMarkOpacity(mark === "error")
   return (
-    <Animated.View
+    <View
       data-slot="stepper-indicator"
       data-state={state}
+      data-mark={mark}
+      data-tone={tone}
       className={cn(
         "cn-stepper-indicator relative shrink-0 items-center justify-center overflow-hidden",
         className
       )}
-      style={style}
+      style={[{ marginVertical: offset }, style]}
       {...props}
     >
-      <StateFill isOn={isComplete} className="cn-stepper-indicator-fill" />
-      <Animated.View style={numberStyle}>
-        <TextStyle eases className="cn-stepper-number">
-          <Text
-            data-state={state}
-            accessibilityLabel={isComplete ? `${step}, done` : undefined}
-            className="cn-stepper-number-text tabular-nums"
-          >
-            {children ?? step}
-          </Text>
+      <StateFill
+        isOn={mark === "check"}
+        className="cn-stepper-indicator-wash"
+      />
+      <StateFill
+        isOn={state === "current" && mark === "number"}
+        className="cn-stepper-indicator-fill"
+      />
+      <StateFill
+        isOn={mark === "error"}
+        className="cn-stepper-indicator-error"
+      />
+      <Animated.View
+        style={numberStyle}
+        accessible
+        accessibilityLabel={status ? `${step}, ${status}` : undefined}
+      >
+        <TextStyle
+          eases
+          className={cn(stepperNumberVariants(), stepperNumberTones[tone]())}
+        >
+          <IconProvider size={iconSize}>
+            {renderTextChildren(children ?? step)}
+          </IconProvider>
         </TextStyle>
       </Animated.View>
       <View
@@ -247,9 +465,18 @@ function StepperIndicator({
         accessibilityElementsHidden
         className="cn-stepper-check-frame absolute inset-0 items-center justify-center"
       >
-        <StepperCheck isDrawn={isComplete} />
+        <StepperCheck isDrawn={mark === "check"} size={iconSize} />
       </View>
-    </Animated.View>
+      <Animated.View
+        pointerEvents="none"
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+        className="cn-stepper-error-frame absolute inset-0 items-center justify-center"
+        style={errorStyle}
+      >
+        <StepperErrorMark size={iconSize} />
+      </Animated.View>
+    </View>
   )
 }
 
@@ -266,8 +493,8 @@ function StepperContent({
     setHasContent(true)
     return () => setHasContent(false)
   }, [setHasContent])
-  // On a narrow stepper only the current step keeps its words, and they fade
-  // in as the step moves.
+  // On a narrow row only the current step keeps its words, and they fade in
+  // as the step moves.
   const isHidden = isNarrow && state !== "current"
   const shown = useSharedValue(isNarrow ? 0 : 1)
   React.useEffect(() => {
@@ -284,7 +511,7 @@ function StepperContent({
   return (
     <Animated.View
       data-slot="stepper-content"
-      className={cn("cn-stepper-content min-w-0 shrink flex-col", className)}
+      className={cn("cn-stepper-content min-w-0 flex-1 flex-col", className)}
       style={style}
       {...props}
     >
@@ -298,13 +525,16 @@ function StepperTitle({
   children,
   ...props
 }: React.ComponentProps<typeof Text>) {
-  const { state } = React.useContext(StepperItemContext)
+  const { orientation } = React.useContext(StepperContext)
+  const { state, disabled, invalid } = React.useContext(StepperItemContext)
   return (
     <TextStyle eases>
       <Text
         data-slot="stepper-title"
         data-state={state}
-        numberOfLines={1}
+        data-tone={getStepTone(disabled ? "upcoming" : state, invalid)}
+        // In a row each step owns a column, so words wrap to two lines there.
+        numberOfLines={orientation === "horizontal" ? 2 : undefined}
         className={cn("cn-stepper-title", className)}
         {...props}
       >
@@ -319,10 +549,13 @@ function StepperDescription({
   children,
   ...props
 }: React.ComponentProps<typeof Text>) {
+  const { orientation } = React.useContext(StepperContext)
+  const { invalid } = React.useContext(StepperItemContext)
   return (
     <Text
       data-slot="stepper-description"
-      numberOfLines={1}
+      data-invalid={invalid ? "true" : "false"}
+      numberOfLines={orientation === "horizontal" ? 2 : undefined}
       className={cn("cn-stepper-description", className)}
       {...props}
     >
@@ -331,46 +564,31 @@ function StepperDescription({
   )
 }
 
+/**
+ * Kept so existing steppers still compile: the marks carry the progress now,
+ * so it draws nothing.
+ */
 function StepperSeparator({
   className,
   ...props
 }: Omit<React.ComponentProps<typeof View>, "children"> & {
   className?: string
 }) {
-  const { state } = React.useContext(StepperItemContext)
-  const isComplete = state === "complete"
-  const { springs } = useMotionSprings()
-  // The line to the next step fills from its start on the soft spring once
-  // the step is complete.
-  const fill = useSharedValue(isComplete ? 1 : 0)
-  React.useEffect(() => {
-    const target = isComplete ? 1 : 0
-    fill.set(
-      springs ? withSpring(target, { ...springs.soft, mass: 1 }) : target
-    )
-  }, [fill, isComplete, springs])
-  const fillStyle = useAnimatedStyle(() => ({
-    transform: [{ scaleX: Math.max(fill.value, 0) }],
-  }))
   return (
     <View
       data-slot="stepper-separator"
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
-      className={cn("cn-stepper-separator relative overflow-hidden", className)}
+      className={cn("cn-stepper-separator", className)}
       {...props}
-    >
-      <Animated.View
-        className="cn-stepper-separator-fill absolute inset-0"
-        style={[{ transformOrigin: "left" }, fillStyle]}
-      />
-    </View>
+    />
   )
 }
 
 export {
   Stepper,
   StepperItem,
+  StepperTrigger,
   StepperIndicator,
   StepperContent,
   StepperTitle,

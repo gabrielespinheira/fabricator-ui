@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 
 import { getChangelogReleases } from "@/lib/changelog-releases"
 import { getComponentGroup } from "@/lib/component-groups"
-import { getReactComponentPages } from "@/lib/component-pages"
+import { getComponentPages } from "@/lib/component-pages"
 import { getNewIconKeys } from "@/lib/release-badges"
 
 import { ExplorerLoader } from "../_components/explorer-loader"
@@ -21,7 +21,7 @@ export default async function DesktopLayout({
   children: React.ReactNode
 }) {
   const newIcons = getNewIconKeys(getChangelogReleases())
-  const components = (await getReactComponentPages()).map((page) => {
+  const components = getComponentPages().map((page) => {
     const slug = page.slugs.at(-1) ?? ""
     return {
       slug,

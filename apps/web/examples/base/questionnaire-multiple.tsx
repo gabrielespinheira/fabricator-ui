@@ -43,7 +43,6 @@ export function QuestionnaireMultiple() {
     <Questionnaire
       className="mx-auto max-w-md"
       items={items}
-      shortcuts="letters"
       onSubmit={handleSubmit}
     >
       <QuestionnaireItem name="context" multiple required>

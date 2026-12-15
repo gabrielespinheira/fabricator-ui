@@ -10,6 +10,7 @@ import { useControllableState } from "@rn-primitives/hooks"
 import { cn } from "cn"
 import { Pressable, ScrollView, TextInput, View } from "react-native"
 import Animated, {
+  Keyframe,
   LinearTransition,
   ReduceMotion,
   useAnimatedStyle,
@@ -256,46 +257,32 @@ function useChipMotion() {
     if (motion.isOff) {
       return { entering: undefined, exiting: undefined, layout: undefined }
     }
-    const enter = {
-      duration: motion.enterMs,
-      easing: motion.enterEasing,
-      reduceMotion: ReduceMotion.Never,
-    }
-    const exit = {
-      duration: motion.exitMs,
-      easing: motion.exitEasing,
-      reduceMotion: ReduceMotion.Never,
-    }
     // Reduce Motion keeps the fade and drops the rise, the zoom and the glide.
     const rise = motion.isReduced ? 0 : 6
     const zoom = motion.isReduced ? 1 : 0.92
+    // Keyframes, as Reanimated's web layer plays no custom worklet animation:
+    // it logs a warning and shows the chip at once.
     return {
-      entering: () => {
-        "worklet"
-        return {
-          initialValues: {
-            opacity: 0,
-            transform: [{ translateY: rise }, { scale: zoom }],
-          },
-          animations: {
-            opacity: withTiming(1, enter),
-            transform: [
-              { translateY: withTiming(0, enter) },
-              { scale: withTiming(1, enter) },
-            ],
-          },
-        }
-      },
-      exiting: () => {
-        "worklet"
-        return {
-          initialValues: { opacity: 1, transform: [{ scale: 1 }] },
-          animations: {
-            opacity: withTiming(0, exit),
-            transform: [{ scale: withTiming(zoom, exit) }],
-          },
-        }
-      },
+      entering: new Keyframe({
+        0: { opacity: 0, transform: [{ translateY: rise }, { scale: zoom }] },
+        100: {
+          opacity: 1,
+          transform: [{ translateY: 0 }, { scale: 1 }],
+          easing: motion.enterEasing,
+        },
+      })
+        .duration(motion.enterMs)
+        .reduceMotion(ReduceMotion.Never),
+      exiting: new Keyframe({
+        0: { opacity: 1, transform: [{ scale: 1 }] },
+        100: {
+          opacity: 0,
+          transform: [{ scale: zoom }],
+          easing: motion.exitEasing,
+        },
+      })
+        .duration(motion.exitMs)
+        .reduceMotion(ReduceMotion.Never),
       layout: motion.isReduced
         ? undefined
         : LinearTransition.duration(motion.enterMs)

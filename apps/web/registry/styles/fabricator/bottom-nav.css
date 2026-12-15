@@ -1,40 +1,179 @@
 /* MARK: Bottom Nav */
 
-/* A floating bar of tabs: surface 3 with its shadow, a full pill around a
-     6px inset, the tabs 4px apart. */
+/* The plane: clusters in a row, an accessory above them. Sized like the
+     rest of the system: tabs and actions are 40px controls around the 18px
+     icon, a capsule's 4px inset makes the bar 48px, names use the label type,
+     and clusters keep 8px apart. Corners follow the look's shape, a third
+     rounder than a control's, as a floating bar reads softer: the control
+     corner worked out for the bar's own 40px controls (Squircle stays a
+     superellipse), capped at a capsule so Pill is exact, and capsules that
+     corner plus their inset, so the two stay concentric. With every name
+     under its icon the bar's controls are 48px, so the bar stands 56px and
+     its search, actions and corners grow with the tabs. */
 .cn-bottom-nav {
-  @apply w-fit gap-1 rounded-full bg-surface-3 p-1.5 shadow-surface-3;
+  @apply w-full gap-(--bottom-nav-gap) [--bottom-nav-beat:var(--transition-duration-feedback-exit)] [--bottom-nav-gap:var(--density-8)] [--bottom-nav-height:calc(var(--bottom-nav-item)+var(--bottom-nav-inset)*2)] [--bottom-nav-icon-stroke:var(--density-icon-stroke-18)] [--bottom-nav-icon:var(--density-icon-18)] [--bottom-nav-inset:var(--density-4)] [--bottom-nav-item:var(--density-40)] [--bottom-nav-radius:min(calc((var(--bottom-nav-item)*var(--radius-control-ratio,0)+var(--radius-control-base,0px))*var(--radius-corner-scale,1)*1.3),calc(var(--bottom-nav-item)/2))] [--bottom-nav-wrap-radius:calc(var(--bottom-nav-radius)+var(--bottom-nav-inset))] data-[labels=always]:[--bottom-nav-item:var(--density-48)];
 }
 
-/* The current tab's pill: one bg-active pill that slides between tabs on
-     the selection springs and stretches as it goes. */
+/* One cluster sits in the middle; more spread to the edges, so search and
+     page actions take the trailing end. The row lets presses through between
+     its clusters, to a minimized accessory under it. */
+.cn-bottom-nav-row {
+  @apply pointer-events-none min-w-0 justify-center gap-(--bottom-nav-gap) data-[layout=spread]:justify-between;
+}
+
+/* A cluster's width is a grid track: one that arrives grows from nothing on
+     the soft spring as it fades in and scales up from 90%, so the capsules
+     beside it make room as it does; one that search hides folds back the
+     same way. One that leaves fades and shrinks where it was, out of the
+     layout, while the next scene takes its place. Search grows into the room
+     the others give up, and gives way before the folded tab does. Reduced
+     motion keeps the fade alone. */
+.cn-bottom-nav-cluster {
+  @apply pointer-events-auto shrink-0 grid-cols-[minmax(0,1fr)] transition-[grid-template-columns,opacity,scale,flex-grow] duration-soft-spring ease-soft-spring data-grow:shrink data-grow:grow data-hidden:pointer-events-none data-hidden:scale-90 data-hidden:grid-cols-[minmax(0,0fr)] data-hidden:opacity-0 data-leaving:pointer-events-none data-leaving:scale-90 data-leaving:opacity-0 data-leaving:duration-move-exit data-leaving:ease-exit data-[part=tabs]:shrink in-data-[mode=search]:data-[part=tabs]:shrink-0 motion-reduce:scale-100! motion-reduce:transition-[opacity] motion-reduce:duration-feedback motion-reduce:ease-feedback starting:scale-90 starting:grid-cols-[minmax(0,0fr)] starting:opacity-0;
+}
+
+/* A capsule: surface 3 with its shadow, on the wrapping corner around a
+     4px inset, its items 2px apart. A prominent action alone fills its
+     capsule with the primary colour. */
+.cn-bottom-nav-capsule {
+  @apply min-h-(--bottom-nav-height) gap-(--density-2) rounded-(--bottom-nav-wrap-radius) bg-surface-3 p-(--bottom-nav-inset) shadow-surface-3 transition-[gap] duration-soft-spring ease-soft-spring data-prominent:bg-primary data-prominent:text-primary-foreground;
+}
+
+/* Actions that belong together, in one capsule. */
+.cn-bottom-nav-group {
+  @apply min-w-0;
+}
+
+/* Folded into the current tab, the tabs drop their gaps with their
+     neighbours. Unfolding beside an accessory, they wait a beat while it
+     lifts out of their way. */
+.cn-bottom-nav-tabs {
+  @apply in-data-unfolding:delay-(--bottom-nav-beat) data-collapsed:gap-0;
+}
+
+/* The current tab's highlight: one bg-active shape on the tab's corner
+     that slides between tabs on the selection springs and stretches as it
+     goes. */
 .cn-bottom-nav-selection {
-  @apply rounded-full;
+  @apply rounded-(--bottom-nav-radius);
 }
 
-/* A tab: a pill the height of a large control, at least as wide as it is
-     tall so an icon alone sits in a circle. Muted at rest, foreground on
-     hover and when current. Focus is the 1px ring. */
+/* A tab: a control whose padding makes an icon alone a centred square. When
+     the bar runs out of room the other tabs narrow first, down to 8px each
+     side of their icons so a badge stays clear of the next icon, then the
+     current tab's name ends in an ellipsis (the order is in source). Muted at
+     rest, foreground on hover and when current. Focus is the 1px ring.
+     Folded, every tab but the current one narrows to nothing from its own
+     width (an icon's square), so the fold keeps pace with what moves in
+     beside it, and leaves the tab order. With every name shown the name sits
+     4px under the icon, centred in the 48px tab with 8px sides, and the tabs
+     share the width, 72px at least. */
 .cn-bottom-nav-item {
-  @apply h-(--density-40) min-w-(--density-40) cursor-pointer justify-center rounded-full px-(--density-12) text-muted-foreground transition-colors duration-feedback ease-feedback hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring data-active:text-foreground;
+  @apply h-(--bottom-nav-item) max-w-48 min-w-[calc(var(--bottom-nav-icon)+var(--density-16))] cursor-pointer justify-center rounded-(--bottom-nav-radius) px-[calc((var(--bottom-nav-item)-var(--bottom-nav-icon))/2)] text-muted-foreground transition-[color,max-width,min-width,padding,opacity,visibility] transition-discrete duration-soft-spring ease-soft-spring hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring in-data-collapsed:not-data-active:invisible in-data-collapsed:not-data-active:max-w-0! in-data-collapsed:not-data-active:min-w-0 in-data-collapsed:not-data-active:px-0 in-data-collapsed:not-data-active:opacity-0 in-data-unfolding:delay-(--bottom-nav-beat) in-data-[labels=active]:not-data-active:max-w-(--bottom-nav-item) in-data-[labels=always]:h-auto in-data-[labels=always]:min-h-(--bottom-nav-item) in-data-[labels=always]:min-w-18 in-data-[labels=always]:flex-auto in-data-[labels=always]:flex-col in-data-[labels=always]:gap-(--density-4) in-data-[labels=always]:px-(--density-8) in-data-[labels=always]:py-(--density-4) in-data-[labels=never]:max-w-(--bottom-nav-item) motion-reduce:transition-[color,opacity,visibility] motion-reduce:duration-feedback motion-reduce:ease-feedback data-active:text-foreground;
 }
 
-/* A 20px icon. Pressing squashes it; letting go pops it back on the pop
-     spring, so picking a tab lands with a bounce. The current tab's icon is
-     drawn heavier. */
+/* The 18px icon at its density stroke, a quarter unit heavier when
+     current. Pressing squashes it; letting go pops it back on the pop
+     spring, so picking a tab lands with a bounce. A badge cuts a 2px gap
+     out of the icon around its near end, so it reads apart from the icon on
+     any fill under it: the bar, the highlight or the primary colour. */
 .cn-bottom-nav-icon {
-  @apply transition-[scale] duration-pop-spring ease-pop-spring group-active/bottom-nav-item:scale-85 group-active/bottom-nav-item:duration-feedback group-active/bottom-nav-item:ease-feedback motion-reduce:scale-100 [&_svg]:[stroke-width:1.9] [&_svg]:transition-[stroke-width] group-data-active/bottom-nav-item:[&_svg]:[stroke-width:2.15] [&_svg:not([class*='size-'])]:size-[calc(var(--density-icon-16)+4px)];
+  @apply size-(--bottom-nav-icon) transition-[scale] duration-pop-spring ease-pop-spring group-active/bottom-nav-item:scale-85 group-active/bottom-nav-item:duration-feedback group-active/bottom-nav-item:ease-feedback motion-reduce:scale-100 [&_svg]:[stroke-width:var(--bottom-nav-icon-stroke)] [&_svg]:transition-[stroke-width] [&_svg]:duration-feedback group-data-active/bottom-nav-item:[&_svg]:[stroke-width:calc(var(--bottom-nav-icon-stroke)+0.25)] [&_svg:not([class*='size-'])]:size-full has-data-[badge=count]:[&>svg]:[mask-image:radial-gradient(circle_at_calc(100%+var(--density-2))_0,transparent_var(--density-10),#000_calc(var(--density-10)+0.5px))] has-data-[badge=dot]:[&>svg]:[mask-image:radial-gradient(circle_at_calc(100%-var(--density-2))_var(--density-2),transparent_var(--density-6),#000_calc(var(--density-6)+0.5px))];
+}
+
+/* A count or a dot on the icon's top end corner, in the destructive fill.
+     It overlaps the icon by 6px across and 8px down (a dot by 6px each
+     way), so the icon keeps its shape, and grows away from it as its
+     digits do. Arriving, and when the count changes, it pops from half its
+     size as it fades in. */
+.cn-bottom-nav-badge {
+  @apply start-[calc(100%-var(--density-6))] top-[calc(var(--density-8)*-1)] h-(--density-16) min-w-(--density-16) rounded-full bg-destructive px-(--density-4) text-(length:--density-text-11) leading-none font-semibold text-destructive-foreground tabular-nums transition-[scale,opacity] duration-pop-spring ease-pop-spring data-[badge=dot]:start-[calc(100%-var(--density-6))] data-[badge=dot]:top-[calc(var(--density-2)*-1)] data-[badge=dot]:size-(--density-8) data-[badge=dot]:min-w-0 data-[badge=dot]:px-0 motion-reduce:transition-[opacity] motion-reduce:duration-feedback motion-reduce:ease-feedback starting:scale-50 starting:opacity-0 motion-reduce:starting:scale-100;
 }
 
 /* The name opens to its width on the soft spring as the tab becomes
      current, and closes as another does, so the tabs trade room. It stays in
-     the page for screen readers while closed. */
+     the page for screen readers while closed, and closes while the tabs are
+     folded. Every name shows with `labels="always"`, none with `never`. */
 .cn-bottom-nav-label-frame {
-  @apply grid-cols-[0fr] opacity-0 transition-[grid-template-columns,opacity,margin] duration-soft-spring ease-soft-spring group-data-active/bottom-nav-item:ms-(--density-8) group-data-active/bottom-nav-item:grid-cols-[1fr] group-data-active/bottom-nav-item:opacity-100 motion-reduce:transition-none;
+  @apply grid-cols-[minmax(0,0fr)] opacity-0 transition-[grid-template-columns,opacity] duration-soft-spring ease-soft-spring group-data-active/bottom-nav-item:grid-cols-[minmax(0,1fr)] group-data-active/bottom-nav-item:opacity-100 in-data-collapsed:grid-cols-[minmax(0,0fr)]! in-data-collapsed:opacity-0! in-data-unfolding:delay-(--bottom-nav-beat) in-data-[labels=always]:grid-cols-[minmax(0,1fr)] in-data-[labels=always]:opacity-100 in-data-[labels=never]:grid-cols-[minmax(0,0fr)]! in-data-[labels=never]:opacity-0! motion-reduce:transition-[opacity] motion-reduce:duration-feedback motion-reduce:ease-feedback;
 }
 
-/* 14px medium, trimmed to its cap height so it centres on the icon rather
-     than riding on its line box. */
+/* The label type, medium, trimmed to its cap height so it centres on the
+     icon, with descenders free to hang below the trim. 6px before it and 2px
+     after, so the tab's end balances the icon's side, inside the frame so a
+     squeezed name leaves no gap behind; past a count, the badge's room
+     comes first. It clips only sideways while it opens; once
+     open, a name too long for the bar ends in an ellipsis (switched on after
+     the opening spring and off as the tabs fold, so no ellipsis flickers
+     past). Under the icon it is
+     the 11px caption, centred. */
 .cn-bottom-nav-label {
-  @apply min-w-0 text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium [text-box:trim-both_cap_alphabetic];
+  @apply ps-(--density-6) pe-(--density-2) text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-clip transition-[text-overflow] transition-discrete duration-0 text-box-trim group-data-active/bottom-nav-item:text-ellipsis group-data-active/bottom-nav-item:delay-(--transition-duration-soft-spring) in-data-collapsed:text-clip! in-data-collapsed:delay-0! in-data-[labels=always]:px-0 in-data-[labels=always]:text-center in-data-[labels=always]:text-(length:--density-text-11) in-data-[labels=always]:text-ellipsis motion-reduce:delay-0!;
+}
+
+/* Room for a count before the name: an invisible copy of the count, as
+     wide as the badge however many digits it has, pulled back over the
+     icon by the badge's overlap, so the name starts 4px past it. Under the
+     icon the name needs none. */
+.cn-bottom-nav-badge-room {
+  @apply invisible -ms-(--density-8) inline-block h-0 min-w-(--density-16) overflow-hidden px-(--density-4) align-top text-(length:--density-text-11) font-semibold tabular-nums in-data-[labels=always]:hidden;
+}
+
+/* An action: the tab's square, in the foreground, with the hover wash and a
+     squash on press. A named action widens to its label; a prominent one
+     takes the primary colour. Pending, it waits on a spinner in its icon's
+     place and takes no presses. */
+.cn-bottom-nav-action {
+  @apply h-(--bottom-nav-item) min-w-(--bottom-nav-item) cursor-pointer gap-(--density-6) rounded-(--bottom-nav-radius) px-[calc((var(--bottom-nav-item)-var(--bottom-nav-icon))/2)] text-(length:--type-action-size) leading-(--type-action-leading) font-medium text-foreground transition-[background-color,color,scale] duration-feedback ease-feedback hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring active:scale-96 disabled:cursor-default disabled:opacity-50 in-data-prominent:hover:bg-primary-foreground/10 data-label:px-(--density-14) data-pending:opacity-100 data-prominent:bg-primary data-prominent:text-primary-foreground data-prominent:hover:bg-primary/90 motion-reduce:active:scale-100;
+}
+
+/* The action's 18px icon, at the tab's stroke, cut out under a badge as
+     a tab's is. */
+.cn-bottom-nav-action-icon {
+  @apply size-(--bottom-nav-icon) [&_svg]:[stroke-width:var(--bottom-nav-icon-stroke)] [&_svg:not([class*='size-'])]:size-full has-data-[badge=count]:[&>svg]:[mask-image:radial-gradient(circle_at_calc(100%+var(--density-2))_0,transparent_var(--density-10),#000_calc(var(--density-10)+0.5px))] has-data-[badge=dot]:[&>svg]:[mask-image:radial-gradient(circle_at_calc(100%-var(--density-2))_var(--density-2),transparent_var(--density-6),#000_calc(var(--density-6)+0.5px))];
+}
+
+.cn-bottom-nav-spacer {
+  @apply min-w-0;
+}
+
+/* Search: a button of its own that grows into a field. The field opens to the row's
+     free width on the soft spring as the tabs fold, and the close button
+     follows it in. */
+.cn-bottom-nav-search {
+  @apply gap-0;
+}
+
+.cn-bottom-nav-search-trigger {
+  @apply group-data-open/bottom-nav-search:cursor-text group-data-open/bottom-nav-search:text-muted-foreground group-data-open/bottom-nav-search:hover:bg-transparent;
+}
+
+.cn-bottom-nav-search-field {
+  @apply invisible grid-cols-[minmax(0,0fr)] opacity-0 transition-[grid-template-columns,opacity,visibility] transition-discrete duration-soft-spring ease-soft-spring group-data-open/bottom-nav-search:visible group-data-open/bottom-nav-search:grid-cols-[minmax(0,1fr)] group-data-open/bottom-nav-search:opacity-100 group-data-open/bottom-nav-search:transition-[grid-template-columns,opacity] motion-reduce:transition-[opacity,visibility] motion-reduce:duration-feedback motion-reduce:ease-feedback motion-reduce:group-data-open/bottom-nav-search:transition-[opacity];
+}
+
+/* 16px, so iOS Safari doesn't zoom in on focus. */
+.cn-bottom-nav-search-input {
+  @apply h-(--bottom-nav-item) text-base text-foreground placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none;
+}
+
+/* The close button slides in beside the field at full height, settling
+     from 90% as it fades in. */
+.cn-bottom-nav-search-close {
+  @apply invisible h-(--bottom-nav-item) w-0 scale-90 cursor-pointer rounded-(--bottom-nav-radius) text-muted-foreground opacity-0 transition-[width,scale,opacity,visibility,background-color] transition-discrete duration-soft-spring ease-soft-spring group-data-open/bottom-nav-search:visible group-data-open/bottom-nav-search:w-(--bottom-nav-item) group-data-open/bottom-nav-search:scale-100 group-data-open/bottom-nav-search:opacity-100 group-data-open/bottom-nav-search:transition-[width,scale,opacity,background-color] hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring motion-reduce:scale-100 motion-reduce:transition-[opacity,visibility,background-color] motion-reduce:duration-feedback motion-reduce:ease-feedback [&_svg:not([class*='size-'])]:size-(--density-icon-16) [&_svg:not([class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
+}
+
+/* The accessory: a capsule as wide as the bar and as tall as its
+     capsules, concentric with them. Search fades it where it is, under the
+     growing field, so the bar keeps its height. Minimized, it morphs
+     into the row: its margins draw it in from the start past the folded
+     tab, from the end past whatever stays there, and down onto the row, all
+     on the soft spring, so its box (and what it holds) reshapes in one
+     motion while the bar's height closes over it. It narrows a beat (the
+     feedback exit time) before it drops, so it lands beside the folding
+     tabs rather than on them, and expanding lifts it a beat before it
+     widens. Its fade never waits, so a closing field uncovers it as it
+     shrinks. */
+.cn-bottom-nav-accessory {
+  @apply min-h-(--bottom-nav-height) gap-(--density-8) rounded-(--bottom-nav-wrap-radius) bg-surface-3 px-(--density-8) shadow-surface-3 transition-[margin-inline-start,margin-inline-end,margin-bottom,opacity,scale] [transition-delay:var(--bottom-nav-across-delay),var(--bottom-nav-across-delay),var(--bottom-nav-down-delay),calc(var(--bottom-nav-beat)*0),calc(var(--bottom-nav-beat)*0)] duration-soft-spring ease-soft-spring [--bottom-nav-accessory-shift:calc(var(--bottom-nav-height)+var(--bottom-nav-gap))] [--bottom-nav-across-delay:var(--bottom-nav-beat)] [--bottom-nav-down-delay:calc(var(--bottom-nav-beat)*0)] data-minimized:ms-(--bottom-nav-accessory-shift) data-minimized:me-[var(--bottom-nav-accessory-end,0px)] data-minimized:-mb-(--bottom-nav-accessory-shift) data-minimized:[--bottom-nav-across-delay:calc(var(--bottom-nav-beat)*0)] data-minimized:[--bottom-nav-down-delay:var(--bottom-nav-beat)] data-[mode=search]:pointer-events-none data-[mode=search]:scale-90 data-[mode=search]:opacity-0 motion-reduce:scale-100! motion-reduce:transition-[opacity] motion-reduce:delay-0! motion-reduce:duration-feedback motion-reduce:ease-feedback starting:scale-90 starting:opacity-0;
 }

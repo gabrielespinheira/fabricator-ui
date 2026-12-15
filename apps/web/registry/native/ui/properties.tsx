@@ -4,13 +4,25 @@ import {
   CalendarIcon,
   CheckIcon,
   ChevronDownIcon,
+  ClockIcon,
   EyeIcon,
   EyeOffIcon,
+  PhoneIcon,
   PlusIcon,
+  Settings2Icon,
 } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
-import { Linking, Pressable, ScrollView, TextInput, View } from "react-native"
+import {
+  Keyboard,
+  Linking,
+  PanResponder,
+  Pressable,
+  ScrollView,
+  TextInput,
+  View,
+} from "react-native"
 import Svg, { Circle } from "react-native-svg"
+import { useCSSVariable } from "uniwind"
 
 import { useDelayedSave } from "@/registry/fabricator/shared/hooks/use-delayed-save"
 import {
@@ -18,13 +30,25 @@ import {
   usePropertyTypes,
 } from "@/registry/fabricator/shared/hooks/use-property-types"
 import {
+  formatPhoneDigits,
+  getPhoneFlag,
+  PHONE_COUNTRIES,
+  readPhoneField,
+  readPhoneInput,
+  toPhoneNumber,
+  type PhoneCountry,
+} from "@/registry/fabricator/shared/lib/phone-model"
+import {
+  clampPropertyLabelWidth,
   formatDuration,
+  formatPropertyClock,
   formatPropertyDateValue,
   formatPropertyLink,
   formatPropertyValue,
   getChoiceGroups,
   getNumberControl,
   getNumberRatio,
+  getPhoneOptions,
   getPropertyLink,
   getPropertyProgress,
   getPropertyTableType,
@@ -36,7 +60,10 @@ import {
   isPropertyShown,
   parsePropertyDay,
   parsePropertyInput,
+  PROPERTY_LABEL_WIDTH,
   readPropertyKeys,
+  readPropertyTime,
+  stepPropertyLabelWidth,
   suggestPropertyType,
   togglePropertyOption,
   toPropertyDate,
@@ -60,6 +87,7 @@ import {
 } from "@/registry/fabricator/shared/lib/property-types"
 import { ControlSheet } from "@/registry/native/lib/control-sheet"
 import { useMarkIcon } from "@/registry/native/lib/icon-stroke"
+import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { usePaletteMark } from "@/registry/native/lib/palette-color"
 import {
   PropertyFilesEditor,
@@ -83,16 +111,9 @@ import { Button } from "@/registry/native/ui/button"
 import { Calendar } from "@/registry/native/ui/calendar"
 import { Checkbox } from "@/registry/native/ui/checkbox"
 import { ColorPicker } from "@/registry/native/ui/color-picker"
+import { DatePicker } from "@/registry/native/ui/date-picker"
 import { Drawer, DrawerContent, DrawerTitle } from "@/registry/native/ui/drawer"
 import { Input } from "@/registry/native/ui/input"
-import { InputGroupText } from "@/registry/native/ui/input-group"
-import {
-  NumberField,
-  NumberFieldDecrement,
-  NumberFieldGroup,
-  NumberFieldIncrement,
-  NumberFieldInput,
-} from "@/registry/native/ui/number-field"
 import { Rating } from "@/registry/native/ui/rating"
 import { Switch } from "@/registry/native/ui/switch"
 import { Text } from "@/registry/native/ui/text"
@@ -134,9 +155,13 @@ function PropertyValue({
       {...props}
     >
       {isEmpty ? (
-        <Text className="cn-properties-empty">
-          {property.type === "checkbox" ? "No" : "Empty"}
-        </Text>
+        property.type === "switch" ? (
+          <PropertySwitchMark checked={false} />
+        ) : (
+          <Text className="cn-properties-empty">
+            {property.type === "checkbox" ? "No" : "Empty"}
+          </Text>
+        )
       ) : own ? (
         own({ property, value, variant })
       ) : (
@@ -164,6 +189,12 @@ function PropertyLine({
   )
 }
 
+// Every glyph in a row is one size, the label's icon and the value's alike,
+// as on the website: the density's 14 step, 18pt beside a phone's 15pt text.
+function useGlyphSize() {
+  return parseNumber(useCSSVariable("--density-icon-14"), 14)
+}
+
 function PropertyContent({
   property,
   value,
@@ -176,6 +207,7 @@ function PropertyContent({
   const muted = useMutedColor()
   const mark = useMarkIcon()
   const types = usePropertyTypes()
+  const glyph = useGlyphSize()
   switch (property.type) {
     case "person":
     case "created-by":
@@ -204,17 +236,21 @@ function PropertyContent({
         />
       )
     case "date":
+    case "date-time":
     case "created-time":
     case "edited-time": {
       const today = new Date()
       return (
         <>
-          <CalendarIcon {...(variant === "card" ? mark : {})} color={muted} />
+          <CalendarIcon
+            {...(variant === "card" ? mark : { size: glyph })}
+            color={muted}
+          />
           <Text
             numberOfLines={1}
             data-variant={variant}
             data-overdue={
-              property.type === "date" &&
+              (property.type === "date" || property.type === "date-time") &&
               readSwitchSetting(property, "isDue") &&
               isPropertyOverdue(value, today)
             }
@@ -243,12 +279,51 @@ function PropertyContent({
     case "checkbox":
       return (
         <>
-          <CheckIcon size={16} color={muted} />
+          <CheckIcon size={glyph} color={muted} />
           {variant === "card" && (
             <PropertyLine variant={variant}>{property.name}</PropertyLine>
           )}
         </>
       )
+    case "switch":
+      return variant === "card" ? (
+        <>
+          <PropertyIcon property={property} size={14} />
+          <PropertyLine variant={variant}>{property.name}</PropertyLine>
+        </>
+      ) : (
+        <PropertySwitchMark checked />
+      )
+    case "time":
+      return readPropertyTime(value) ? (
+        <>
+          <ClockIcon
+            {...(variant === "card" ? mark : { size: glyph })}
+            color={muted}
+          />
+          <Text
+            numberOfLines={1}
+            data-variant={variant}
+            className="cn-properties-date-text"
+          >
+            {formatPropertyClock(property, value)}
+          </Text>
+        </>
+      ) : null
+    case "money":
+      return typeof value === "number" ? (
+        <>
+          {variant === "card" && <PropertyIcon property={property} size={14} />}
+          <Text
+            numberOfLines={1}
+            data-variant={variant}
+            data-negative={value < 0}
+            className="cn-properties-value-text cn-properties-money shrink"
+          >
+            {formatPropertyValue(property, value)}
+          </Text>
+        </>
+      ) : null
     case "rating":
       return typeof value === "number" ? (
         <Rating
@@ -311,6 +386,22 @@ function PropertyContent({
         </>
       )
   }
+}
+
+/** A switch drawn, not pressed: a value that can't be changed here. */
+function PropertySwitchMark({ checked }: { checked: boolean }) {
+  return (
+    <>
+      <View
+        accessible={false}
+        data-checked={checked}
+        className="cn-properties-switch shrink-0 flex-row items-center"
+      >
+        <View data-checked={checked} className="cn-properties-switch-thumb" />
+      </View>
+      <PropertyLine variant="row">{checked ? "On" : "Off"}</PropertyLine>
+    </>
+  )
 }
 
 function PropertyChoice({
@@ -418,8 +509,7 @@ function PropertyLink({
 }: Required<Pick<PropertyValueProps, "property" | "value" | "variant">>) {
   const [hasFailed, setHasFailed] = React.useState(false)
   const link = getPropertyLink(property.type, value)
-  const text =
-    typeof value === "string" ? formatPropertyLink(property, value) : ""
+  const text = formatPropertyLink(property, value)
   if (!link || variant === "card")
     return <PropertyLine variant={variant}>{text}</PropertyLine>
   return (
@@ -455,6 +545,8 @@ type PropertyEditorProps = {
   onOptionCreate?: (property: PropertyDefinition, label: string) => string
   /** Picks and stores files, and returns how to reach them. */
   onFilesAdd?: PropertyFilesAdd
+  /** Opens the property's options: the "Edit options" row of its picker. */
+  onOptionsEdit?: () => void
   /** The app's own rules: why a value can't be kept. */
   validate?: (property: PropertyDefinition, value: unknown) => string | null
 }
@@ -499,7 +591,10 @@ function PropertyEditor({ property: source, ...props }: PropertyEditorProps) {
   return (
     <View data-slot="properties-editor">
       {definition?.renderEditor ? (
-        definition.renderEditor({ property, value, onValueChange: save })
+        // Rows align to the top, so a shorter custom editor centres on the label here.
+        <View className="min-h-(--density-36) justify-center">
+          {definition.renderEditor({ property, value, onValueChange: save })}
+        </View>
       ) : (
         <PropertyField
           {...props}
@@ -525,7 +620,14 @@ function PropertyField(props: PropertyFieldProps) {
   switch (property.type) {
     case "date":
       return <PropertyDateEditor {...props} />
+    case "date-time":
+      return <PropertyDateTimeEditor {...props} />
+    case "time":
+      return <PropertyTimeEditor {...props} />
+    case "phone":
+      return <PropertyPhoneEditor {...props} />
     case "number":
+    case "money":
       return <PropertyNumberEditor {...props} />
     case "color":
       return <PropertyColorEditor {...props} />
@@ -538,16 +640,28 @@ function PropertyField(props: PropertyFieldProps) {
           onFilesAdd={props.onFilesAdd}
         />
       )
-    case "checkbox": {
-      const Control =
-        readTextSetting(property, "display") === "switch" ? Switch : Checkbox
+    case "checkbox":
+    case "switch": {
+      const isSwitch =
+        property.type === "switch" ||
+        readTextSetting(property, "display") === "switch"
       return (
         <View className="cn-properties-inset justify-center">
-          <Control
-            accessibilityLabel={property.name}
-            checked={value === true}
-            onCheckedChange={onSave}
-          />
+          {isSwitch ? (
+            // The small switch, so it weighs no more than a checkbox.
+            <Switch
+              size="sm"
+              accessibilityLabel={property.name}
+              checked={value === true}
+              onCheckedChange={onSave}
+            />
+          ) : (
+            <Checkbox
+              accessibilityLabel={property.name}
+              checked={value === true}
+              onCheckedChange={onSave}
+            />
+          )}
         </View>
       )
     }
@@ -596,6 +710,7 @@ function PropertyChoiceEditor({
   value,
   onSave,
   onOptionCreate,
+  onOptionsEdit,
 }: PropertyFieldProps) {
   const [open, setOpen] = React.useState(false)
   const [name, setName] = React.useState("")
@@ -621,26 +736,44 @@ function PropertyChoiceEditor({
           open={open}
           onOpenChange={setOpen}
           label={property.name}
-          groups={getChoiceGroups(choices).map((group) => ({
-            id: group.id,
-            label: group.name ?? undefined,
-            items: group.options.map((option) => ({
-              type: "check" as const,
-              id: option.value,
-              label: option.label,
-              icon:
-                property.type === "person" ? (
-                  <PropertyAvatar person={option} />
-                ) : (
-                  <PropertyMark mark={option} />
-                ),
-              isChecked: selected.includes(option.value),
-              staysOpen: isMultiple,
-              onSelect: () => {
-                onSave(togglePropertyOption(property, value, option.value))
-              },
+          groups={[
+            ...getChoiceGroups(choices).map((group) => ({
+              id: group.id,
+              label: group.name ?? undefined,
+              items: group.options.map((option) => ({
+                type: "check" as const,
+                id: option.value,
+                label: option.label,
+                icon:
+                  property.type === "person" ? (
+                    <PropertyAvatar person={option} />
+                  ) : (
+                    <PropertyMark mark={option} />
+                  ),
+                isChecked: selected.includes(option.value),
+                staysOpen: isMultiple,
+                onSelect: () => {
+                  onSave(togglePropertyOption(property, value, option.value))
+                },
+              })),
             })),
-          }))}
+            ...(onOptionsEdit
+              ? [
+                  {
+                    id: "edit",
+                    label: undefined,
+                    items: [
+                      {
+                        id: "edit-options",
+                        label: "Edit options",
+                        icon: <Settings2Icon />,
+                        onSelect: onOptionsEdit,
+                      },
+                    ],
+                  },
+                ]
+              : []),
+          ]}
         />
       </>
     )
@@ -700,6 +833,19 @@ function PropertyChoiceEditor({
                 >
                   <PlusIcon />
                   Create “{label}”
+                </Button>
+              )}
+              {onOptionsEdit && (
+                <Button
+                  variant="ghost"
+                  className="cn-properties-sheet-row justify-start"
+                  onPress={() => {
+                    setOpen(false)
+                    onOptionsEdit()
+                  }}
+                >
+                  <Settings2Icon />
+                  Edit options
                 </Button>
               )}
             </ScrollView>
@@ -824,6 +970,249 @@ function PropertyDateEditor({ property, value, onSave }: PropertyFieldProps) {
   )
 }
 
+const dateFormats: Record<string, string> = {
+  short: "MMM d",
+  long: "MMMM d, yyyy",
+  numeric: "M/d/yyyy",
+  iso: "yyyy-MM-dd",
+}
+
+function readHourCycle(property: PropertyDefinition) {
+  const cycle = readNumberSetting(property, "hourCycle")
+  return cycle === 12 || cycle === 24 ? cycle : undefined
+}
+
+/** A day and its time, in the Date Picker's date and time mode. */
+function PropertyDateTimeEditor({
+  property,
+  value,
+  isInvalid,
+  onSave,
+}: PropertyFieldProps) {
+  const date = toPropertyDate(value)
+  const day = date ? parsePropertyDay(date.start) : null
+  const isOverdue =
+    readSwitchSetting(property, "isDue") && isPropertyOverdue(value, new Date())
+  return (
+    <View
+      data-overdue={isOverdue}
+      className="cn-properties-date-picker min-w-0 flex-row"
+    >
+      <DatePicker
+        hasTime
+        accessibilityLabel={property.name}
+        aria-invalid={isInvalid || undefined}
+        placeholder="Empty"
+        className="flex-1"
+        format={
+          dateFormats[readTextSetting(property, "dateFormat")] ?? "MMM d, yyyy"
+        }
+        hourCycle={readHourCycle(property)}
+        value={day ?? undefined}
+        onValueChange={(next) =>
+          onSave(
+            next
+              ? `${toPropertyDay(next)}T${String(next.getHours()).padStart(2, "0")}:${String(next.getMinutes()).padStart(2, "0")}`
+              : null
+          )
+        }
+      />
+    </View>
+  )
+}
+
+/** A time of day, typed or picked from the Time Input's wheel. */
+function PropertyTimeEditor({
+  property,
+  value,
+  isInvalid,
+  onSave,
+}: PropertyFieldProps) {
+  const saved = typeof value === "string" ? value : ""
+  return (
+    <TimeInput
+      accessibilityLabel={property.name}
+      aria-invalid={isInvalid || undefined}
+      placeholder="Empty"
+      className="cn-properties-time"
+      hourCycle={readHourCycle(property)}
+      step={readNumberSetting(property, "step")}
+      value={saved}
+      onValueChange={(time) => {
+        if ((time ?? "") !== saved) onSave(time ?? null)
+      }}
+    />
+  )
+}
+
+const phoneCountries = [...PHONE_COUNTRIES].sort((left, right) =>
+  left.name.localeCompare(right.name)
+)
+
+/**
+ * A phone number: the flag and dial code open a sheet of countries, and the
+ * number is grouped the country's way as it is typed. It is saved as E.164
+ * when typing ends.
+ */
+function PropertyPhoneEditor({
+  property,
+  value,
+  isInvalid,
+  onSave,
+}: PropertyFieldProps) {
+  const muted = useMutedColor()
+  const stored = readPhoneField(value, getPhoneOptions(property).defaultCountry)
+  const [country, setCountry] = React.useState(stored.country)
+  const [text, setText] = React.useState(stored.text)
+  const [seen, setSeen] = React.useState(value)
+  const [open, setOpen] = React.useState(false)
+  const [search, setSearch] = React.useState("")
+  if (seen !== value) {
+    setSeen(value)
+    setCountry(stored.country)
+    setText(stored.text)
+  }
+  const link = getPropertyLink("phone", value)
+
+  function commit(
+    next: PhoneCountry | null,
+    digits = readPhoneInput(text, country).digits
+  ) {
+    const number = digits ? toPhoneNumber(next, digits) : null
+    if (number === (typeof value === "string" ? value : null) && !isInvalid)
+      return
+    onSave(number)
+  }
+
+  function choose(next: PhoneCountry | null) {
+    const digits = readPhoneInput(text, country).digits
+    // Another country keeps the dial code in the field.
+    const moved = next ? digits : `${country?.dial ?? ""}${digits}`
+    setOpen(false)
+    setSearch("")
+    setCountry(next)
+    setText(
+      next
+        ? formatPhoneDigits(moved, next.pattern)
+        : readPhoneInput(`+${moved}`, null).text
+    )
+    if (moved) commit(next, moved)
+  }
+
+  const query = search.trim().toLowerCase().replace(/^\+/, "")
+  const found = phoneCountries.filter(
+    (entry) =>
+      !query ||
+      entry.name.toLowerCase().includes(query) ||
+      entry.dial.startsWith(query) ||
+      entry.code.toLowerCase() === query
+  )
+  const label = country
+    ? `${country.name}, +${country.dial}`
+    : "Another country"
+
+  return (
+    <View
+      data-slot="properties-phone"
+      className="cn-properties-phone flex-row items-center"
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Country: ${label}`}
+        className="cn-properties-phone-country flex-row items-center"
+        onPress={() => {
+          // The number pad would cover the list of countries.
+          Keyboard.dismiss()
+          setOpen(true)
+        }}
+      >
+        <Text className="cn-properties-flag">
+          {country ? getPhoneFlag(country.code) : "🌐"}
+        </Text>
+        <Text className="cn-properties-phone-dial">
+          +{country ? country.dial : ""}
+        </Text>
+      </Pressable>
+      <TextInput
+        accessibilityLabel={property.name}
+        aria-invalid={isInvalid || undefined}
+        value={text}
+        placeholder={
+          country ? formatPhoneDigits(country.example, country.pattern) : "+"
+        }
+        placeholderTextColorClassName="accent-muted-foreground"
+        selectionColorClassName="accent-primary"
+        keyboardType="phone-pad"
+        autoComplete="tel"
+        textContentType="telephoneNumber"
+        className="cn-properties-input cn-properties-phone-input flex-1"
+        onChangeText={(raw) => {
+          const next = readPhoneInput(raw, country)
+          setCountry(next.country)
+          setText(next.text)
+        }}
+        onEndEditing={() => commit(country)}
+      />
+      {link && <PropertyOpen property={property} link={link} color={muted} />}
+      <Drawer
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next)
+          if (!next) setSearch("")
+        }}
+      >
+        <DrawerContent>
+          <View className="cn-properties-sheet">
+            <DrawerTitle>Country</DrawerTitle>
+            <Input
+              accessibilityLabel="Search countries"
+              placeholder="Search countries"
+              autoCapitalize="none"
+              value={search}
+              onChangeText={setSearch}
+            />
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              className="max-h-96"
+            >
+              {found.map((entry) => (
+                <Button
+                  key={entry.code}
+                  variant="ghost"
+                  accessibilityState={{ selected: entry === country }}
+                  className="cn-properties-sheet-row justify-start"
+                  onPress={() => choose(entry)}
+                >
+                  <Text className="cn-properties-flag">
+                    {getPhoneFlag(entry.code)}
+                  </Text>
+                  <Text className="cn-properties-sheet-text flex-1">
+                    {entry.name}
+                  </Text>
+                  <Text className="cn-properties-kind">+{entry.dial}</Text>
+                  {entry === country && <CheckIcon />}
+                </Button>
+              ))}
+              <Button
+                variant="ghost"
+                accessibilityState={{ selected: country === null }}
+                className="cn-properties-sheet-row justify-start"
+                onPress={() => choose(null)}
+              >
+                <Text className="cn-properties-flag">🌐</Text>
+                <Text className="cn-properties-sheet-text flex-1">
+                  Another country
+                </Text>
+                {country === null && <CheckIcon />}
+              </Button>
+            </ScrollView>
+          </View>
+        </DrawerContent>
+      </Drawer>
+    </View>
+  )
+}
+
 /** A color, picked anywhere or from the ones the property offers. */
 function PropertyColorEditor({ property, value, onSave }: PropertyFieldProps) {
   const [open, setOpen] = React.useState(false)
@@ -902,42 +1291,46 @@ function PropertyNumberEditor({
     else schedule(next)
   }
   const { suffix, ...control } = getNumberControl(property)
+  const [isEditing, setIsEditing] = React.useState(false)
+  const negativeColor = useCSSVariable("--color-destructive-text")
+  const isNegative = property.type === "money" && draft !== null && draft < 0
+  // At rest a number reads as text with its unit, as every other value does;
+  // a press turns it into the field, focused, with its steppers, where the
+  // website shows them on hover.
+  if (!isEditing) {
+    return (
+      <PropertyTrigger
+        property={property}
+        value={draft}
+        onPress={() => setIsEditing(true)}
+      />
+    )
+  }
   return (
     <View className="flex-row items-center">
-      <NumberField
+      <Input
+        type="number"
         {...control}
+        autoFocus
         locale="en-US"
         value={draft}
         onValueChange={commit}
-        className="cn-properties-number-field flex-1"
-      >
-        <NumberFieldGroup className="cn-properties-number-group">
-          <NumberFieldInput
-            accessibilityLabel={property.name}
-            aria-invalid={isInvalid || undefined}
-            placeholder="Empty"
-            className="cn-properties-number-input"
-          />
-          {suffix !== "" && (
-            <InputGroupText className="cn-properties-number-suffix">
-              <Text>{suffix}</Text>
-            </InputGroupText>
-          )}
-          <NumberFieldDecrement
-            align="inline-end"
-            accessibilityLabel={`Decrease ${property.name}`}
-          />
-          <NumberFieldIncrement
-            accessibilityLabel={`Increase ${property.name}`}
-          />
-        </NumberFieldGroup>
-      </NumberField>
-      {draft !== null && (
-        <PropertyMeter
-          display={readTextSetting(property, "display")}
-          ratio={getNumberRatio(property, draft)}
-        />
-      )}
+        steppers="end"
+        onBlur={() => setIsEditing(false)}
+        decrementLabel={`Decrease ${property.name}`}
+        incrementLabel={`Increase ${property.name}`}
+        endAddon={suffix !== "" ? <Text>{suffix}</Text> : undefined}
+        accessibilityLabel={property.name}
+        aria-invalid={isInvalid || undefined}
+        placeholder="Empty"
+        // Money owed reads red, as on the website.
+        style={
+          isNegative && typeof negativeColor === "string"
+            ? { color: negativeColor }
+            : undefined
+        }
+        className="cn-properties-number-group flex-1"
+      />
     </View>
   )
 }
@@ -970,6 +1363,8 @@ function PropertyTextEditor({
       : raw
   const [text, setText] = React.useState(rest)
   const link = getPropertyLink(property.type, value)
+  const isMultiline =
+    property.type === "text" && readSwitchSetting(property, "isMultiline")
   function commit(entered: string) {
     if (entered === raw || entered === rest) {
       setText(rest)
@@ -988,9 +1383,7 @@ function PropertyTextEditor({
         placeholder="Empty"
         placeholderTextColorClassName="accent-muted-foreground"
         selectionColorClassName="accent-primary"
-        multiline={
-          property.type === "text" && readSwitchSetting(property, "isMultiline")
-        }
+        multiline={isMultiline}
         keyboardType={
           getPropertyTableType(property.type, types) === "number" &&
           property.type !== "duration"
@@ -998,7 +1391,11 @@ function PropertyTextEditor({
             : (keyboards[property.type] ?? "default")
         }
         autoCapitalize={property.type === "text" ? "sentences" : "none"}
-        className="cn-properties-input flex-1"
+        className={cn(
+          "cn-properties-input flex-1",
+          isMultiline &&
+            "h-auto min-h-(--density-36) -translate-y-px py-(--density-8) leading-(--type-body-leading)"
+        )}
         onChangeText={setText}
         onEndEditing={(event) => commit(event.nativeEvent.text)}
       />
@@ -1064,7 +1461,31 @@ type PropertyListProps = React.ComponentProps<typeof View> & {
     value: unknown,
     onChange: (value: unknown) => void
   ) => React.ReactNode
+  /** The label column's width in points. Left out, it is the default. */
+  labelWidth?: number
+  defaultLabelWidth?: number
+  /** Every change while the divider is dragged or adjusted. */
+  onLabelWidthChange?: (width: number) => void
+  /** Whether people can resize the label column. On by default. */
+  isLabelResizable?: boolean
 }
+
+/** What every row of a list needs to place and resize its label column. */
+type PropertyColumns = {
+  width: number | undefined
+  isResizable: boolean
+  isActive: boolean
+  /** The width laid out, for a drag that starts from the default. */
+  measure: (width: number) => void
+  begin: () => void
+  drag: (dx: number) => void
+  end: () => void
+  step: (key: string) => void
+  listWidth: number
+  laidOut: number
+}
+
+const PropertyColumnsContext = React.createContext<PropertyColumns | null>(null)
 
 function PropertyList({
   properties,
@@ -1079,13 +1500,56 @@ function PropertyList({
   validate,
   renderValue,
   renderEditor,
+  labelWidth: labelWidthProp,
+  defaultLabelWidth,
+  onLabelWidthChange,
+  isLabelResizable = true,
   className,
   children,
+  onLayout,
   ...props
 }: PropertyListProps) {
   const types = usePropertyTypes()
+  const [ownLabelWidth, setOwnLabelWidth] = React.useState(defaultLabelWidth)
+  const labelWidth = labelWidthProp ?? ownLabelWidth
+  const [listWidth, setListWidth] = React.useState(0)
+  const [laidOut, setLaidOut] = React.useState(0)
+  const [isActive, setIsActive] = React.useState(false)
+  const dragStart = React.useRef(0)
+  function resize(width: number) {
+    setOwnLabelWidth(width)
+    onLabelWidthChange?.(width)
+  }
+  const current = labelWidth ?? laidOut
+  const columns: PropertyColumns = {
+    width:
+      labelWidth === undefined || !listWidth
+        ? labelWidth
+        : clampPropertyLabelWidth(labelWidth, listWidth),
+    isResizable: isLabelResizable,
+    isActive,
+    measure: setLaidOut,
+    begin: () => {
+      dragStart.current = current
+      setIsActive(true)
+    },
+    drag: (dx) =>
+      resize(clampPropertyLabelWidth(dragStart.current + dx, listWidth)),
+    end: () => setIsActive(false),
+    step: (key) => {
+      const next = stepPropertyLabelWidth(current, key, listWidth)
+      if (next !== null) resize(next)
+    },
+    listWidth,
+    laidOut: current,
+  }
   const [isAllShown, setIsAllShown] = React.useState(false)
   const [settingsId, setSettingsId] = React.useState<string | null>(null)
+  const [settingsPanel, setSettingsPanel] = React.useState<"options">()
+  function openSettings(id: string, panel?: "options") {
+    setSettingsPanel(panel)
+    setSettingsId(id)
+  }
   // Hiding a property from its own settings keeps the row until they close.
   const shown = properties.filter(
     (property) =>
@@ -1117,6 +1581,11 @@ function PropertyList({
           onValueChange={edit}
           onOptionCreate={onOptionCreate}
           onFilesAdd={onFilesAdd}
+          onOptionsEdit={
+            onPropertiesChange
+              ? () => openSettings(property.id, "options")
+              : undefined
+          }
           validate={validate}
         />
       )
@@ -1127,19 +1596,26 @@ function PropertyList({
     <View
       data-slot="properties"
       className={cn("cn-properties w-full flex-col", className)}
+      onLayout={(event) => {
+        setListWidth(event.nativeEvent.layout.width)
+        onLayout?.(event)
+      }}
       {...props}
     >
-      {rows.map((property) => (
-        <PropertyRow
-          key={property.id}
-          property={property}
-          onSettings={
-            onPropertiesChange ? () => setSettingsId(property.id) : undefined
-          }
-        >
-          {drawValue(property)}
-        </PropertyRow>
-      ))}
+      <PropertyColumnsContext value={columns}>
+        {rows.map((property, index) => (
+          <PropertyRow
+            key={property.id}
+            property={property}
+            isFirst={index === 0}
+            onSettings={
+              onPropertiesChange ? () => openSettings(property.id) : undefined
+            }
+          >
+            {drawValue(property)}
+          </PropertyRow>
+        ))}
+      </PropertyColumnsContext>
       {children}
       {!isAllShown && hiddenCount > 0 && (
         <Button
@@ -1156,6 +1632,7 @@ function PropertyList({
           properties={properties}
           rows={rows}
           openId={settingsId}
+          initialPanel={settingsPanel}
           onClose={() => setSettingsId(null)}
           conversion={conversion}
           isOnCard={isOnCard}
@@ -1167,20 +1644,98 @@ function PropertyList({
   )
 }
 
+/**
+ * The divider between labels and values: a strip in the gap of every row,
+ * dragged sideways, lit together while it moves. The first row's strip is the
+ * adjustable control screen readers reach.
+ */
+function PropertyLabelResizer({ isFirst }: { isFirst: boolean }) {
+  const columns = React.use(PropertyColumnsContext)
+  const latest = React.useRef(columns)
+  latest.current = columns
+  const responder = React.useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: (_, gesture) =>
+          Math.abs(gesture.dx) > Math.abs(gesture.dy),
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderGrant: () => latest.current?.begin(),
+        onPanResponderMove: (_, gesture) => latest.current?.drag(gesture.dx),
+        onPanResponderRelease: () => latest.current?.end(),
+        onPanResponderTerminate: () => latest.current?.end(),
+      }),
+    []
+  )
+  if (!columns?.isResizable) return null
+  return (
+    <View
+      data-slot="properties-resize"
+      className="cn-properties-resize-cell"
+      pointerEvents="box-none"
+    >
+      <View
+        {...responder.panHandlers}
+        data-active={columns.isActive || undefined}
+        accessible={isFirst}
+        importantForAccessibility={isFirst ? "yes" : "no-hide-descendants"}
+        accessibilityRole="adjustable"
+        accessibilityLabel="Label width"
+        accessibilityValue={{
+          min: PROPERTY_LABEL_WIDTH.min,
+          max: Math.max(
+            PROPERTY_LABEL_WIDTH.min,
+            columns.listWidth - PROPERTY_LABEL_WIDTH.valueMin
+          ),
+          now: Math.round(columns.laidOut),
+        }}
+        accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+        onAccessibilityAction={(event) =>
+          columns.step(
+            event.nativeEvent.actionName === "increment"
+              ? "ArrowRight"
+              : "ArrowLeft"
+          )
+        }
+        className="cn-properties-resize absolute items-center"
+      >
+        <View
+          data-active={columns.isActive || undefined}
+          className="cn-properties-resize-bar"
+        />
+      </View>
+    </View>
+  )
+}
+
 function PropertyRow({
   property,
+  isFirst = false,
   onSettings,
   className,
   children,
   ...props
 }: React.ComponentProps<typeof View> & {
   property: PropertyDefinition
+  /** The first row's divider is the one screen readers adjust. */
+  isFirst?: boolean
   onSettings?: () => void
 }) {
+  const columns = React.use(PropertyColumnsContext)
+  const glyph = useGlyphSize()
   const label = (
     <>
-      <PropertyIcon property={property} size={16} />
-      <Text numberOfLines={1} className="cn-properties-label-text shrink">
+      <View
+        data-slot="properties-label-icon"
+        className="cn-properties-label-icon"
+      >
+        <PropertyIcon property={property} size={glyph} />
+      </View>
+      <Text
+        data-slot="properties-label-text"
+        numberOfLines={1}
+        className="cn-properties-label-text shrink"
+      >
         {property.name}
       </Text>
     </>
@@ -1191,25 +1746,39 @@ function PropertyRow({
       className={cn("cn-properties-row flex-row items-start", className)}
       {...props}
     >
-      {onSettings ? (
-        <Pressable
-          data-slot="properties-label"
-          accessibilityRole="button"
-          accessibilityLabel={`${property.name} settings`}
-          accessibilityHint={property.description}
-          className="cn-properties-label cn-properties-label-cell cn-properties-label-trigger w-32 flex-row items-center"
-          onPress={onSettings}
-        >
-          {label}
-        </Pressable>
-      ) : (
-        <View
-          data-slot="properties-label"
-          className="cn-properties-label w-32 flex-row items-center"
-        >
-          {label}
-        </View>
-      )}
+      <View
+        data-slot="properties-label-column"
+        className="cn-properties-label-column"
+        style={
+          columns?.width === undefined ? undefined : { width: columns.width }
+        }
+        onLayout={
+          isFirst
+            ? (event) => columns?.measure(event.nativeEvent.layout.width)
+            : undefined
+        }
+      >
+        {onSettings ? (
+          <Pressable
+            data-slot="properties-label"
+            accessibilityRole="button"
+            accessibilityLabel={`${property.name} settings`}
+            accessibilityHint={property.description}
+            className="cn-properties-label cn-properties-label-cell cn-properties-label-trigger flex-row items-center"
+            onPress={onSettings}
+          >
+            {label}
+          </Pressable>
+        ) : (
+          <View
+            data-slot="properties-label"
+            className="cn-properties-label flex-row items-center"
+          >
+            {label}
+          </View>
+        )}
+      </View>
+      <PropertyLabelResizer isFirst={isFirst} />
       <View className="min-w-0 flex-1">{children}</View>
     </View>
   )
@@ -1242,6 +1811,7 @@ function PropertySettingsSheet({
   properties,
   rows,
   openId,
+  initialPanel,
   onClose,
   conversion,
   isOnCard,
@@ -1252,6 +1822,7 @@ function PropertySettingsSheet({
   /** The rows on screen, which is what "up" and "down" mean. */
   rows: readonly PropertyDefinition[]
   openId: string | null
+  initialPanel?: PropertySettingsProps["initialPanel"]
   onClose: () => void
   conversion?: PropertyConversionControls
   isOnCard?: PropertyListProps["isOnCard"]
@@ -1281,6 +1852,7 @@ function PropertySettingsSheet({
           <PropertySettings
             key={property.id}
             property={property}
+            initialPanel={initialPanel}
             conversion={conversion}
             isOnCard={isOnCard?.(property)}
             onCardChange={
@@ -1322,6 +1894,7 @@ function PropertyAdd({
   label?: string
 }) {
   const types = usePropertyTypes()
+  const glyph = useGlyphSize()
   const [open, setOpen] = React.useState(false)
   const [name, setName] = React.useState("")
   const text = name.trim()
@@ -1350,10 +1923,11 @@ function PropertyAdd({
     <>
       <Button
         variant="ghost"
+        size="sm"
         className="cn-properties-add self-start"
         onPress={() => setOpen(true)}
       >
-        <PlusIcon />
+        <PlusIcon size={glyph} />
         {label}
       </Button>
       <Drawer open={open} onOpenChange={setOpen}>
@@ -1426,6 +2000,7 @@ function PropertyManager({
 }: PropertyManagerProps) {
   const [editingId, setEditingId] = React.useState<string | null>(null)
   const types = usePropertyTypes()
+  const glyph = useGlyphSize()
   return (
     <View
       data-slot="properties-manager"
@@ -1442,11 +2017,12 @@ function PropertyManager({
           >
             <Button
               variant="ghost"
+              size="sm"
               accessibilityLabel={`Edit ${property.name}`}
               className="cn-properties-manager-trigger flex-1 justify-start"
               onPress={() => setEditingId(property.id)}
             >
-              <PropertyIcon property={property} />
+              <PropertyIcon property={property} size={glyph} />
               <Text
                 numberOfLines={1}
                 className="cn-properties-sheet-text flex-1"
@@ -1460,7 +2036,7 @@ function PropertyManager({
             {visibleIds && onVisibleIdsChange && (
               <Button
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 accessibilityLabel={`Show ${property.name}`}
                 accessibilityState={{ selected: isVisible }}
                 onPress={() =>

@@ -1,5 +1,23 @@
 /* MARK: Resizable */
 
-  .cn-resizable-handle-icon {
-    @apply bg-border h-6 w-1 rounded-full;
-  }
+/* `aria-orientation` is the handle's own: panels side by side part with an
+     upright (vertical) line. The line is 1px of the border colour; the group's
+     hit band, wider than the line, drives `data-separator`. Over the line a 3px
+     bar of the primary role fades in on the feedback timing: 40% on hover, full
+     while dragging and on keyboard focus, so the handle answers before it
+     moves. Only opacity and colour change, which Reduce Motion keeps.
+     `gutter` swaps the line for a transparent gap, for panels that hold cards;
+     the bar still shows in it when the handle is used, inset by the 4px the
+     panels pad their cards with. */
+.cn-resizable-handle {
+  @apply bg-border transition-colors duration-feedback ease-feedback after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity after:duration-feedback after:ease-feedback aria-[orientation=horizontal]:h-px aria-[orientation=horizontal]:w-full aria-[orientation=horizontal]:after:inset-x-0 aria-[orientation=horizontal]:after:top-1/2 aria-[orientation=horizontal]:after:h-0.75 aria-[orientation=horizontal]:after:-translate-y-1/2 aria-[orientation=vertical]:w-px aria-[orientation=vertical]:after:inset-y-0 aria-[orientation=vertical]:after:left-1/2 aria-[orientation=vertical]:after:w-0.75 aria-[orientation=vertical]:after:-translate-x-1/2 data-[separator=active]:after:opacity-100 data-[separator=focus]:after:opacity-100 data-[separator=hover]:after:opacity-40 data-[variant=gutter]:bg-transparent data-[variant=gutter]:aria-[orientation=horizontal]:h-(--density-8) data-[variant=gutter]:aria-[orientation=horizontal]:after:inset-x-1 data-[variant=gutter]:aria-[orientation=vertical]:w-(--density-8) data-[variant=gutter]:aria-[orientation=vertical]:after:inset-y-1;
+}
+
+/* A knob on the line, 8 by 24px along it in either orientation: the
+     background colour framed by a border-colour hairline with a soft shadow,
+     like the slider's thumb. Hover tints the hairline with the primary role;
+     dragging and keyboard focus fill the knob with it. A disabled handle
+     keeps its line and fades the knob. */
+.cn-resizable-handle-icon {
+  @apply h-6 w-2 rounded-full bg-background shadow-xs ring-1 ring-border transition-[background-color,box-shadow] duration-feedback ease-feedback group-aria-[orientation=horizontal]/resizable-handle:h-2 group-aria-[orientation=horizontal]/resizable-handle:w-6 group-data-[separator=active]/resizable-handle:bg-primary group-data-[separator=active]/resizable-handle:ring-primary group-data-[separator=disabled]/resizable-handle:opacity-50 group-data-[separator=focus]/resizable-handle:bg-primary group-data-[separator=focus]/resizable-handle:ring-primary group-data-[separator=hover]/resizable-handle:ring-primary/40;
+}

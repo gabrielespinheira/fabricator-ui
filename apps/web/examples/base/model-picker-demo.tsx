@@ -7,18 +7,14 @@ import {
   GrokIcon,
   OpenaiIcon,
 } from "@fabricator-ui/icons/brands"
-import {
-  ChevronDownIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  WaypointsIcon,
-  ZapIcon,
-} from "lucide-react"
+import { ChevronDownIcon, WaypointsIcon, ZapIcon } from "lucide-react"
 
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   ModelPicker,
+  ModelPickerBack,
   ModelPickerEffort,
+  ModelPickerEffortMeter,
   ModelPickerGroup,
   ModelPickerGroupLabel,
   ModelPickerHeader,
@@ -27,6 +23,8 @@ import {
   ModelPickerItemName,
   ModelPickerRoute,
   ModelPickerRoutes,
+  ModelPickerViewTrigger,
+  modelPickerContentVariants,
 } from "@/styles/base-fabricator/ui/model-picker"
 import {
   Popover,
@@ -149,13 +147,14 @@ const EFFORTS = [
   { value: "low", label: "Low" },
   { value: "medium", label: "Medium" },
   { value: "high", label: "High" },
+  { value: "xhigh", label: "Extra high" },
   { value: "max", label: "Max" },
 ]
 
 export function ModelPickerDemo() {
   const [modelId, setModelId] = React.useState("claude-opus-5-5")
   const [isAuto, setAuto] = React.useState(false)
-  const [effort, setEffort] = React.useState<string | null>(null)
+  const [effort, setEffort] = React.useState<string | null>("xhigh")
   const [view, setView] = React.useState<"effort" | "models">("effort")
   const [isOpen, setOpen] = React.useState(false)
   const provider = PROVIDERS.find((entry) =>
@@ -163,6 +162,11 @@ export function ModelPickerDemo() {
   )
   const model = provider?.models.find((entry) => entry.id === modelId)
   const ProviderIcon = provider?.icon ?? ClaudeIcon
+  const pickModel = React.useCallback((id: string) => {
+    setModelId(id)
+    setAuto(false)
+    setView("effort")
+  }, [])
 
   return (
     <Popover
@@ -173,49 +177,46 @@ export function ModelPickerDemo() {
       }}
     >
       <PopoverTrigger
-        render={<Button variant="ghost" aria-label="Model and effort" />}
+        render={
+          <Button
+            variant="ghost"
+            aria-label={`Model and effort: ${isAuto ? "Auto" : `${model?.label}, ${EFFORTS.find((level) => level.value === effort)?.label ?? "default"} effort`}`}
+          />
+        }
       >
         {isAuto ? <WaypointsIcon /> : <ProviderIcon color="brand" />}
         {isAuto ? "Auto" : model?.short}
-        {!isAuto && effort && (
-          <span className="text-muted-foreground">{effort}</span>
-        )}
+        {!isAuto && <ModelPickerEffortMeter levels={EFFORTS} value={effort} />}
         <ChevronDownIcon data-icon="inline-end" />
       </PopoverTrigger>
-      <PopoverContent align="center" className="w-80 gap-0 p-1">
+      <PopoverContent
+        align="center"
+        aria-label="Model and effort"
+        className={modelPickerContentVariants({ className: "w-80" })}
+      >
         {view === "effort" && !isAuto && model ? (
-          <ModelPickerEffort
-            levels={EFFORTS}
-            value={effort}
-            onValueChange={setEffort}
-          >
-            <Button
-              variant="ghost"
-              size="sm"
-              className="-ms-1.5 text-foreground"
-              onClick={() => setView("models")}
+          <ModelPicker>
+            <ModelPickerEffort
+              levels={EFFORTS}
+              value={effort}
+              onValueChange={setEffort}
             >
-              <ProviderIcon color="brand" />
-              {model.label}
-              <ChevronRightIcon data-icon="inline-end" />
-            </Button>
-          </ModelPickerEffort>
+              <ModelPickerViewTrigger onClick={() => setView("models")}>
+                <ProviderIcon color="brand" />
+                <span>{model.label}</span>
+              </ModelPickerViewTrigger>
+            </ModelPickerEffort>
+          </ModelPicker>
         ) : (
           <ModelPicker>
             <ModelPickerHeader>
-              {!isAuto && (
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Back to effort"
-                  onClick={() => setView("effort")}
-                >
-                  <ChevronLeftIcon />
-                </Button>
+              {isAuto ? (
+                "Select model"
+              ) : (
+                <ModelPickerBack onClick={() => setView("effort")}>
+                  Select model
+                </ModelPickerBack>
               )}
-              <span className={isAuto ? "ps-1.5" : undefined}>
-                Select model
-              </span>
             </ModelPickerHeader>
             <ModelPickerRoutes>
               <ModelPickerRoute
@@ -230,34 +231,45 @@ export function ModelPickerDemo() {
                 Auto
               </ModelPickerRoute>
             </ModelPickerRoutes>
-            {PROVIDERS.map((entry) => (
-              <ModelPickerGroup key={entry.id}>
-                <ModelPickerGroupLabel>
-                  <entry.icon color="brand" />
-                  {entry.label}
-                </ModelPickerGroupLabel>
-                {entry.models.map((option) => (
-                  <ModelPickerItem
-                    key={option.id}
-                    selected={!isAuto && option.id === modelId}
-                    onClick={() => {
-                      setModelId(option.id)
-                      setAuto(false)
-                      setView("effort")
-                    }}
-                  >
-                    <ModelPickerItemName>{option.label}</ModelPickerItemName>
-                    <ModelPickerItemMeta>
-                      <span title="Context window">{option.context}</span>
-                      {option.fast && <ZapIcon role="img" aria-label="Fast" />}
-                    </ModelPickerItemMeta>
-                  </ModelPickerItem>
-                ))}
-              </ModelPickerGroup>
-            ))}
+            <ModelList
+              selectedId={isAuto ? null : modelId}
+              onSelect={pickModel}
+            />
           </ModelPicker>
         )}
       </PopoverContent>
     </Popover>
   )
 }
+
+// The list renders only when the selection changes: hover and focus are CSS,
+// and the effort lives in another view.
+const ModelList = React.memo(function ModelList({
+  selectedId,
+  onSelect,
+}: {
+  selectedId: string | null
+  onSelect: (id: string) => void
+}) {
+  return PROVIDERS.map((entry) => (
+    <ModelPickerGroup key={entry.id}>
+      <ModelPickerGroupLabel>
+        <entry.icon color="brand" />
+        {entry.label}
+      </ModelPickerGroupLabel>
+      {entry.models.map((option) => (
+        <ModelPickerItem
+          key={option.id}
+          selected={option.id === selectedId}
+          onClick={() => onSelect(option.id)}
+        >
+          <ModelPickerItemName>{option.label}</ModelPickerItemName>
+          <ModelPickerItemMeta>
+            <span title="Context window">{option.context}</span>
+            {option.fast && <ZapIcon role="img" aria-label="Fast" />}
+          </ModelPickerItemMeta>
+        </ModelPickerItem>
+      ))}
+    </ModelPickerGroup>
+  ))
+})

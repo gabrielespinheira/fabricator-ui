@@ -112,13 +112,13 @@ export const FEATURES = [
     title: "Interfaces you can hear",
     lead: "Thirty-two short, quiet sounds, synthesized with the Web Audio API at the moment they play. There are no audio files and no dependencies, and your components don't change.",
     reasons: [
-      "Each family has its own material, so you can tell what you touched without looking.",
-      "<SoundEffects /> finds the sound from data-slot and ARIA roles, so every component plays once it mounts.",
+      "A light click marks a selection. Every tab uses the same click, and selecting it again stays quiet.",
+      "<SoundEffects /> reads data-slot and ARIA roles. Opening a dialog plays one soft swell, with no extra button click.",
       "Pass the person's setting to enabled and they can switch sounds off.",
     ],
     code: `<SoundEffects enabled={soundsOn} />
 
-<Button data-sound="copy">Copy link</Button>`,
+<Button data-sound="none">Silent button</Button>`,
     language: "tsx",
     docs: { href: "/docs/foundations/sounds", label: "Sounds" },
   },
@@ -139,7 +139,7 @@ export const FEATURES = [
   {filters}
 </div>`,
     language: "tsx",
-    docs: { href: "/docs/utils/scroll-fade", label: "scroll-fade" },
+    docs: { href: "/docs/foundations/scroll#fading-edges", label: "Scroll" },
   },
   {
     id: "blueprint",
@@ -155,7 +155,7 @@ export const FEATURES = [
   <Card>…</Card>
 </Blueprint>`,
     language: "tsx",
-    docs: { href: "/docs/components/blueprint", label: "Blueprint" },
+    docs: { href: "/docs/foundations/loader#blueprint", label: "Loader" },
   },
   {
     id: "text-motion",

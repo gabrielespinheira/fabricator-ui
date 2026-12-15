@@ -7,7 +7,7 @@ import {
 
 export function DatePickerMonth() {
   return (
-    <Field className="max-w-52">
+    <Field className="max-w-64">
       <FieldLabel htmlFor="date-picker-month">Card expiry</FieldLabel>
       <DatePicker
         id="date-picker-month"
@@ -17,7 +17,7 @@ export function DatePickerMonth() {
         placeholder="Mar 2028"
       />
       <FieldDescription id="date-picker-month-description">
-        Type 3/2028 or Mar 2028, or pick it from the year.
+        Type 3/2028 or Mar 2028, or pick one.
       </FieldDescription>
     </Field>
   )

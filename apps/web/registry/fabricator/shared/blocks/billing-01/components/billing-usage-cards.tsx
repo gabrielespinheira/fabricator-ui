@@ -174,10 +174,13 @@ export function BillingUsageCards({
         badge={
           <AvatarGroup>
             {BILLING_PEOPLE.slice(0, 4).map((person) => (
-              <Avatar key={person.name} size="sm" tooltip={person.name}>
-                <AvatarImage src={person.photo} alt="" />
-                <AvatarFallback>{person.name.charAt(0)}</AvatarFallback>
-              </Avatar>
+              <Avatar
+                key={person.name}
+                size="sm"
+                src={person.photo}
+                alt={person.name}
+                tooltip
+              />
             ))}
             <AvatarGroupCount>+{account.people - 4}</AvatarGroupCount>
           </AvatarGroup>

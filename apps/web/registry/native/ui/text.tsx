@@ -6,7 +6,10 @@ import { Text as TextPrimitive } from "react-native"
 import Animated from "react-native-reanimated"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
 
-import { applyDataVariants } from "@/registry/native/lib/data-variants"
+import {
+  applyDataVariants,
+  resolveDataVariants,
+} from "@/registry/native/lib/data-variants"
 import { useMotion } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { wrapTextChildren } from "@/registry/native/lib/text-children"
@@ -92,14 +95,18 @@ function TextStyle({
   className,
   eases = false,
   children,
+  ...dataProps
 }: {
   className?: string
   /** Its colour changes with state: the text eases there, as on the website. */
   eases?: boolean
   children?: React.ReactNode
+  /** The state its `data-[…]:` classes read, as the web element's would. */
+  [dataAttribute: `data-${string}`]: unknown
 }) {
   const inherited = React.use(TextClassContext)
-  const merged = cn(inherited, className)
+  // No element here for `data-[…]:` to match, so it resolves them itself.
+  const merged = cn(inherited, resolveDataVariants(className ?? "", dataProps))
   const { color } = useResolveClassNames(merged)
   const iconSize = parseNumber(useCSSVariable("--density-icon-16"), 16)
   const inner = (

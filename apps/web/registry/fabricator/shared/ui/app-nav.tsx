@@ -28,7 +28,9 @@ import {
   findNavItem,
   getActiveNavItem,
   getCustomizableNavGroups,
-  getMobileTabItems,
+  BOTTOM_NAV_MORE_ID,
+  getActiveBottomNavTab,
+  getBottomNavTabs,
   getNavList,
   getNavRailLabel,
   getPinnedNavItems,
@@ -49,6 +51,7 @@ import {
 import {
   AppShellBottomNav,
   AppShellBottomNavItem,
+  AppShellBottomNavMore,
   IconSlot,
   useShortcutLabel,
   type IconLike,
@@ -1136,6 +1139,7 @@ function CustomizeRow({
         </label>
         <Switch
           id={switchId}
+          size="sm"
           aria-label={item.label}
           checked={!preferences.hidden.includes(item.id)}
           onCheckedChange={(checked) =>
@@ -1281,36 +1285,64 @@ function AppNavCustomize({
 
 // MARK: Bottom bar
 
-/** The items marked `mobile: "tab"` (at any depth), as the phone tab bar. */
+/**
+ * The phone's tab bar from the sidebar's navigation: the items marked
+ * `mobile: "tab"` (at any depth), or the first four top-level items with
+ * icons when none is marked. Past five, the rest fold into More, which opens
+ * the sidebar; `more` keeps it for the switcher and the account even when
+ * every place is a tab. `search` takes a BottomNavSearch, split off from the
+ * tabs at the trailing end.
+ */
 function AppNavBottomBar({
   groups,
   pathname = "",
   activeId: activeIdProp,
   renderLink = renderAnchor,
-  className,
+  more = true,
+  search,
   ...props
 }: React.ComponentProps<typeof AppShellBottomNav> & {
   groups: AppNavGroup[]
   pathname?: string
   activeId?: string | null
   renderLink?: AppNavRenderLink
+  more?: boolean
+  search?: React.ReactElement
 }) {
   const activeId =
     activeIdProp === undefined
       ? getActiveNavItem(groups, pathname)
       : activeIdProp
-  const items = getMobileTabItems(groups)
+  const { tabs, overflow } = getBottomNavTabs(groups)
+  const hasMore = more || overflow.length > 0
+  // A page outside the navigation keeps the tab it was reached from.
+  const [lastTab, setLastTab] = React.useState<string | null>(null)
+  const activeTab = getActiveBottomNavTab({
+    tabs,
+    activeId,
+    hasMore,
+    previous: lastTab,
+  })
+  if (activeTab !== lastTab) setLastTab(activeTab)
   return (
-    <AppShellBottomNav className={className} {...props}>
-      {items.map((item) => (
+    <AppShellBottomNav {...props}>
+      {tabs.map((item) => (
         <AppShellBottomNavItem
           key={item.id}
           icon={item.icon}
           label={item.label}
-          isActive={containsNavItem(item, activeId)}
+          badge={item.badge}
+          isActive={activeTab === item.id}
           render={emptyLink(renderLink(item))}
         />
       ))}
+      {hasMore && (
+        <AppShellBottomNavMore
+          key={BOTTOM_NAV_MORE_ID}
+          active={activeTab === BOTTOM_NAV_MORE_ID}
+        />
+      )}
+      {search}
     </AppShellBottomNav>
   )
 }

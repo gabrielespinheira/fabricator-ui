@@ -11,15 +11,44 @@ import Animated, {
 } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
-import { useFeedback } from "@/registry/native/lib/feedback"
+import { useChangeFeedback } from "@/registry/native/lib/feedback"
 import { useFieldControl } from "@/registry/native/lib/field-model"
 import { useMotion, useMotionSprings } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { DensityScope, useControlSize } from "@/registry/native/ui/density"
 
-// A press stretches the knob 4pt toward the centre and squashes it by the same.
-const PRESS_STRETCH = 4
-const TRACK_INSET = 2
+// Three sizes of one shape, as on the website. The default is the midpoint
+// of the 20 and 24 density steps (22 tall) and 14 wider, sm the midpoint of 16
+// and 20 (18 tall) and 12 wider, lg the control height (Input's) and 24 wider.
+// sm and default keep 2pt around the knob, lg 3pt. A press stretches the knob
+// toward the centre and squashes it top and bottom.
+const GEOMETRY = {
+  sm: {
+    height: ["--density-16", "--density-20"],
+    travel: "--density-12",
+    fallback: [16, 20, 12],
+    inset: 2,
+    stretch: 3,
+    squash: 2,
+  },
+  default: {
+    height: ["--density-20", "--density-24"],
+    travel: "--density-14",
+    fallback: [20, 24, 14],
+    inset: 2,
+    stretch: 4,
+    squash: 2,
+  },
+  lg: {
+    height: ["--density-36", "--density-36"],
+    travel: "--density-24",
+    fallback: [36, 36, 24],
+    inset: 3,
+    stretch: 7,
+    squash: 4,
+  },
+} as const
+
+type SwitchSize = keyof typeof GEOMETRY
 
 function SwitchControl({
   className,
@@ -35,7 +64,7 @@ function SwitchControl({
   onPressOut,
   ...props
 }: Omit<React.ComponentProps<typeof Pressable>, "children"> & {
-  size: "sm" | "default"
+  size: SwitchSize
   checked?: boolean
   defaultChecked?: boolean
   onCheckedChange?: (checked: boolean) => void
@@ -47,9 +76,9 @@ function SwitchControl({
     defaultProp: defaultChecked,
     onChange: onCheckedChange,
   })
-  const feedback = useFeedback()
+  const request = useChangeFeedback(isChecked)
   const toggle = () => {
-    feedback(isChecked ? "toggle-off" : "toggle-on")
+    request(!isChecked, isChecked ? "toggle-off" : "toggle-on")
     setIsChecked(!isChecked)
   }
   const field = useFieldControl({
@@ -63,9 +92,18 @@ function SwitchControl({
   const state = isChecked ? "checked" : "unchecked"
 
   // Height and travel read the density this switch is in, for the knob's numbers.
-  const [height, travelToken] = useCSSVariable(["--density-20", "--density-14"])
-  const knob = parseNumber(height, 20) - TRACK_INSET * 2
-  const travel = parseNumber(travelToken, 14)
+  const geometry = GEOMETRY[size]
+  const [low, high, travelToken] = useCSSVariable([
+    ...geometry.height,
+    geometry.travel,
+  ])
+  const height =
+    (parseNumber(low, geometry.fallback[0]) +
+      parseNumber(high, geometry.fallback[1])) /
+    2
+  const knob = height - geometry.inset * 2
+  const travel = parseNumber(travelToken, geometry.fallback[2])
+  const { stretch, squash } = geometry
 
   const slideMotion = useMotion("move")
   const colorMotion = useMotion("feedback")
@@ -93,11 +131,11 @@ function SwitchControl({
   const knobStyle = useAnimatedStyle(() => ({ opacity: slide.value }))
   const canStretch = !slideMotion.isReduced && !slideMotion.isOff
   const thumbStyle = useAnimatedStyle(() => ({
-    width: knob + press.value * PRESS_STRETCH,
-    height: knob - press.value * PRESS_STRETCH,
+    width: knob + press.value * stretch,
+    height: knob - press.value * squash,
     transform: [
       {
-        translateX: slide.value * (travel - press.value * PRESS_STRETCH),
+        translateX: slide.value * (travel - press.value * stretch),
       },
     ],
   }))
@@ -162,16 +200,9 @@ function Switch({
   size = "default",
   ...props
 }: Omit<React.ComponentProps<typeof SwitchControl>, "size"> & {
-  size?: "sm" | "default"
+  size?: SwitchSize
 }) {
-  // size="sm" takes a step down the scale, so the knob's numbers must be read
-  // inside the scope.
-  const { density } = useControlSize(size)
-  return (
-    <DensityScope density={density}>
-      <SwitchControl size={size} {...props} />
-    </DensityScope>
-  )
+  return <SwitchControl size={size} {...props} />
 }
 
 export { Switch }

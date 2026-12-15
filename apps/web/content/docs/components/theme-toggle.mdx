@@ -1,14 +1,14 @@
 ---
 title: Theme Toggle
-description: A theme button with a morphing sun and moon, eight page reveals that start at the pressed button.
+description: A light and dark button whose sun and moon turn into each other while the new theme sweeps the page from the pressed button.
 component: true
 ---
 
 <ComponentPreview name="theme-toggle-demo" previewClassName="h-auto" />
 
-Switch between light and dark with circle, blurred circle, square, diamond, rectangle, hexagon, triangle or blinds reveals. The default blurred circle expands from the centre of the pressed button, wherever it sits on screen. The incoming page starts at an 8px blur and sharpens to zero throughout the circular reveal. Polygon variants keep a feathered edge and sharp content. Square keeps equal sides; rectangle follows the viewport aspect ratio. The trigger composes Button, so it follows the region's density, focus ring, press feedback and motion speed. Its sun and moon rotate, scale and crossfade through a small blur.
+Pick a transition, turn blur on and press the button. The new theme spreads from the button as a circle, rectangle, wipe, square, diamond, hexagon, triangle or blinds, or fades in. `none` switches at once and keeps only the icon turn. `blur` softens the moving edge; blinds and fade have no single edge, so they blur the outgoing theme instead. The trigger composes Button, so it follows the region's density, focus ring, press feedback and motion speed.
 
-The [beUI theme toggle](https://beui.dev/components/motion/theme-toggle) and [Magic UI animated theme toggler](https://magicui.design/docs/components/animated-theme-toggler) are the interaction references. Theme Toggle is part of the Fabricator style and shares one implementation across all three web bases and desktop.
+The [beUI theme toggle](https://beui.dev/components/motion/theme-toggle) and [Magic UI animated theme toggler](https://magicui.design/docs/components/animated-theme-toggler) are the interaction references. In an app, the toggle usually sits in the App Shell's header or sidebar footer; User Menu offers the same reveal as a light, dark and system row.
 
 ## Installation
 
@@ -65,7 +65,12 @@ export function AppearanceButton() {
       : undefined
 
   return (
-    <ThemeToggle theme={theme} onThemeChange={setTheme} variant="circle-blur" />
+    <ThemeToggle
+      theme={theme}
+      onThemeChange={setTheme}
+      transition="circle"
+      blur
+    />
   )
 }
 ```
@@ -74,9 +79,9 @@ The component does not persist a preference or change the system theme itself. Y
 
 ## Composition
 
-`ThemeToggle` renders Button with decorative sun and moon layers. `buttonVariant` styles the trigger; `variant` selects the page reveal. The root forwards the button's props and ref. `children` is reserved for the icon.
+`ThemeToggle` renders Button with decorative sun and moon layers. `buttonVariant` styles the trigger; `transition` and `blur` choose the page reveal. The root forwards the button's props and ref. `children` is reserved for the icon.
 
-`useThemeToggle({ theme, onThemeChange, variant, start })` exposes `isDark`, `mounted` and `toggle(element?)` for a custom trigger. Pass its element so the reveal measures the button in viewport coordinates and reads the closest region's motion tokens. The position is measured on every activation, including after scrolling or resizing.
+`useThemeToggle({ theme, onThemeChange, transition, blur, start })` exposes `isDark`, `mounted` and `toggle(element?)` for a custom trigger. Pass its element so the reveal measures the button in viewport coordinates and reads the closest region's motion tokens. The position is measured on every activation, including after scrolling or resizing.
 
 ## Examples
 
@@ -88,7 +93,7 @@ The default `start="trigger"` follows the pressed button. Try each corner and th
 
 ### Explicit viewport origins
 
-Use `start` to opt into top-left, top-right, bottom-left, bottom-right, center or bottom-up instead. Blinds open first beside the origin and fan out across the page.
+Use `start` to opt into top-left, top-right, bottom-left, bottom-right, center or bottom-up instead. A wipe comes in from the origin's side, or splits from the centre. Blinds open the slat nearest the origin first, and bottom-up turns them into rising rows.
 
 <ComponentPreview name="theme-toggle-origins" />
 
@@ -100,16 +105,19 @@ All Button variants and sizes remain available. Use icon sizes for this icon-onl
 
 ## API Reference
 
-| Prop            | Type                                                                                                       | Default               |
-| --------------- | ---------------------------------------------------------------------------------------------------------- | --------------------- |
-| `theme`         | `"light" \| "dark" \| undefined`                                                                           | Required              |
-| `onThemeChange` | `(theme: "light" \| "dark") => void`                                                                       | Required              |
-| `variant`       | `"rectangle" \| "circle" \| "circle-blur" \| "blinds" \| "square" \| "diamond" \| "hexagon" \| "triangle"` | `"circle-blur"`       |
-| `start`         | `"trigger" \| "top-left" \| "top-right" \| "bottom-left" \| "bottom-right" \| "center" \| "bottom-up"`     | `"trigger"`           |
-| `buttonVariant` | Button's `variant`                                                                                         | `"ghost"`             |
-| `size`          | Button's `size`                                                                                            | `"icon"`              |
-| `labels`        | `{ switchToLight?: string; switchToDark?: string }`                                                        | English action labels |
-| `disabled`      | `boolean`                                                                                                  | `false`               |
+| Prop            | Type                                                                                                                    | Default               |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `theme`         | `"light" \| "dark" \| undefined`                                                                                        | Required              |
+| `onThemeChange` | `(theme: "light" \| "dark") => void`                                                                                    | Required              |
+| `transition`    | `"circle" \| "rectangle" \| "wipe" \| "square" \| "diamond" \| "hexagon" \| "triangle" \| "blinds" \| "fade" \| "none"` | `"circle"`            |
+| `blur`          | `boolean`                                                                                                               | `false`               |
+| `start`         | `"trigger" \| "top-left" \| "top-right" \| "bottom-left" \| "bottom-right" \| "center" \| "bottom-up"`                  | `"trigger"`           |
+| `buttonVariant` | Button's `variant`                                                                                                      | `"ghost"`             |
+| `size`          | Button's `size`                                                                                                         | `"icon"`              |
+| `labels`        | `{ switchToLight?: string; switchToDark?: string }`                                                                     | English action labels |
+| `disabled`      | `boolean`                                                                                                               | `false`               |
+
+`variant` is the older name for `transition` and still works; `variant="circle-blur"` is `transition="circle"` with `blur`. `THEME_TOGGLE_TRANSITIONS` and `THEME_TOGGLE_STARTS` list the values, for a picker of your own. User Menu's theme row takes the same `transition`, `blur` and `start`.
 
 `aria-label` overrides the default action label. An `onClick` handler can cancel a toggle with `event.preventDefault()`.
 
@@ -117,4 +125,4 @@ All Button variants and sizes remain available. Use icon sizes for this icon-onl
 
 Tab focuses the button; Enter or Space changes the theme. Focus stays on the trigger. Its accessible name describes the destination theme; decorative icons are hidden from screen readers. Use `labels` to translate the default labels.
 
-The page reveal uses the theme timing (700ms at default speed) and the reference curve, `cubic-bezier(0.4, 0, 0.2, 1)`. The sun/moon swap uses the move timing on its own snapshot layer, so it stays sharp and finishes before the page sweep. `circle-blur` animates the incoming snapshot from `blur(8px)` to `blur(0px)` over the full reveal, with a crisp circular clip expanding to 150% of the viewport reference size. Its page stays fully opaque; the old theme remains behind it. Polygon reveals feather the moving edge without blurring text. Circle keeps a crisp edge. Browsers without animated mask support use a sharp polygon reveal with a short fade. Reduced motion and motion off change the theme immediately. Browsers without View Transitions keep a working button and icon swap. A new press supersedes a pending reveal, so rapid toggles keep the latest choice.
+The page reveal uses the theme timing (700ms at default speed) on the theme curve, through the View Transitions API. Crisp shapes clip the new theme's snapshot, which the browser animates on the compositor. A blurred shape fades the new theme in across a soft edge (24 to 64px, by viewport) with an animated alpha mask, so text stays sharp; where masks can't animate, the edge stays crisp and the outgoing theme blurs. The sun and moon turn on their own snapshot layer: the leaving icon on the quicker exit timing, the arriving one on the pop spring, so it stays sharp and lands before the sweep ends. Reduced motion and motion off change the theme immediately. Browsers without View Transitions keep a working button and the icon turn. A new press supersedes a pending reveal, so rapid toggles keep the latest choice.

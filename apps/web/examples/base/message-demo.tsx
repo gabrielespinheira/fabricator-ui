@@ -1,91 +1,126 @@
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/styles/base-fabricator/ui/avatar"
-import {
-  Bubble,
-  BubbleContent,
-  BubbleGroup,
-  BubbleReactions,
-} from "@/styles/base-fabricator/ui/bubble"
+"use client"
+
+import { ReplyIcon, SmileIcon } from "lucide-react"
+
 import { Marker, MarkerContent } from "@/styles/base-fabricator/ui/marker"
 import {
   Message,
-  MessageAvatar,
+  MessageBubble,
+  MessageBubbleContent,
+  MessageBubbleGroup,
   MessageContent,
   MessageFooter,
+  MessageReactions,
 } from "@/styles/base-fabricator/ui/message"
+import {
+  MessageAction,
+  MessageActionCopy,
+  MessageActions,
+} from "@/styles/base-fabricator/ui/message-actions"
+
+type Run = {
+  id: string
+  align: "start" | "end"
+  time: string
+  dateTime: string
+  receipt?: string
+  bubbles: string[]
+  reaction?: { emoji: string; label: string }
+}
+
+const RUNS: Run[] = [
+  {
+    id: "maya-1",
+    align: "start",
+    time: "9:41 AM",
+    dateTime: "2026-12-13T09:41",
+    bubbles: [
+      "Morning! Did the staging deploy go out?",
+      "The preview link still shows last week's build.",
+    ],
+  },
+  {
+    id: "me-1",
+    align: "end",
+    time: "9:43 AM",
+    dateTime: "2026-12-13T09:43",
+    receipt: "Read",
+    bubbles: [
+      "It went out ten minutes ago.",
+      "Try a hard refresh, the CDN holds the old bundle for a bit.",
+    ],
+  },
+  {
+    id: "maya-2",
+    align: "start",
+    time: "9:44 AM",
+    dateTime: "2026-12-13T09:44",
+    bubbles: ["There it is. The new checkout feels so much faster."],
+    reaction: { emoji: "🎉", label: "Reactions: party popper" },
+  },
+]
+
+function RunActions({ text }: { text: string }) {
+  return (
+    <MessageActions>
+      <MessageAction label="Reply" onClick={() => {}}>
+        <ReplyIcon />
+      </MessageAction>
+      <MessageAction label="React" onClick={() => {}}>
+        <SmileIcon />
+      </MessageAction>
+      <MessageActionCopy text={text} />
+    </MessageActions>
+  )
+}
 
 export function MessageDemo() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-6 py-12">
-      <Message align="end">
-        <MessageAvatar>
-          <Avatar>
-            <AvatarImage src="/avatars/10.png" alt="@me" />
-            <AvatarFallback>ME</AvatarFallback>
-          </Avatar>
-        </MessageAvatar>
-        <MessageContent>
-          <Bubble>
-            <BubbleContent>Deploying to prod real quick.</BubbleContent>
-          </Bubble>
-        </MessageContent>
-      </Message>
-      <Message>
-        <MessageAvatar>
-          <Avatar>
-            <AvatarImage src="/avatars/02.png" alt="@rabbit" />
-            <AvatarFallback>R</AvatarFallback>
-          </Avatar>
-        </MessageAvatar>
-        <MessageContent>
-          <Bubble variant="muted">
-            <BubbleContent>It&apos;s 4:55 PM. On a Friday.</BubbleContent>
-          </Bubble>
-        </MessageContent>
-      </Message>
-      <Message align="end">
-        <MessageAvatar>
-          <Avatar>
-            <AvatarImage src="/avatars/10.png" alt="@me" />
-            <AvatarFallback>ME</AvatarFallback>
-          </Avatar>
-        </MessageAvatar>
-        <MessageContent>
-          <Bubble>
-            <BubbleContent>It&apos;s a one-line change.</BubbleContent>
-          </Bubble>
-          <MessageFooter>Delivered</MessageFooter>
-        </MessageContent>
-      </Message>
-      <Message>
-        <MessageAvatar>
-          <Avatar>
-            <AvatarImage src="/avatars/02.png" alt="@rabbit" />
-            <AvatarFallback>R</AvatarFallback>
-          </Avatar>
-        </MessageAvatar>
-        <MessageContent>
-          <BubbleGroup>
-            <Bubble variant="muted">
-              <BubbleContent>
-                It&apos;s always a one-line change 😭.
-              </BubbleContent>
-            </Bubble>
-            <Bubble variant="muted">
-              <BubbleContent>Alright, let me take a look.</BubbleContent>
-              <BubbleReactions aria-label="Reactions: thumbs up">
-                <span>👍</span>
-              </BubbleReactions>
-            </Bubble>
-          </BubbleGroup>
-        </MessageContent>
-      </Message>
-      <Marker role="status">
+    <div className="flex w-full max-w-md flex-col gap-(--density-4) py-12">
+      {RUNS.map((run) => {
+        const time = (
+          <time dateTime={run.dateTime}>
+            {run.time}
+            {run.receipt && ` · ${run.receipt}`}
+          </time>
+        )
+        const actions = <RunActions text={run.bubbles.join("\n")} />
+        return (
+          <Message key={run.id} align={run.align}>
+            <MessageContent>
+              <MessageBubbleGroup>
+                {run.bubbles.map((text, index) => (
+                  <MessageBubble
+                    key={text}
+                    variant={run.align === "end" ? "default" : "muted"}
+                  >
+                    <MessageBubbleContent>{text}</MessageBubbleContent>
+                    {run.reaction && index === run.bubbles.length - 1 && (
+                      <MessageReactions
+                        role="img"
+                        aria-label={run.reaction.label}
+                      >
+                        <span>{run.reaction.emoji}</span>
+                      </MessageReactions>
+                    )}
+                  </MessageBubble>
+                ))}
+              </MessageBubbleGroup>
+              {/* The time sits on the bubble's outer edge, the actions inside it. */}
+              <MessageFooter
+                reveal="hover"
+                className={run.reaction ? "mt-(--density-12)" : undefined}
+              >
+                {run.align === "end" ? actions : time}
+                {run.align === "end" ? time : actions}
+              </MessageFooter>
+            </MessageContent>
+          </Message>
+        )
+      })}
+      <Marker role="status" className="mt-(--density-4)">
         <MarkerContent className="shimmer">
-          <span className="font-medium">Oliver</span> is typing...
+          <span className="font-medium">Maya</span> is typing…
         </MarkerContent>
       </Marker>
     </div>

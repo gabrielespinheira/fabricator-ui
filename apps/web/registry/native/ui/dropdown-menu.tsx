@@ -35,6 +35,10 @@ import {
   useIconStroke,
   useMarkIcon,
 } from "@/registry/native/lib/icon-stroke"
+import {
+  MenuStaggerScope,
+  MenuStaggerView,
+} from "@/registry/native/lib/menu-stagger"
 import { useMotion, useSurfaceAnimation } from "@/registry/native/lib/motion"
 import {
   COLLISION_INSETS,
@@ -257,7 +261,9 @@ function DropdownMenuContent({
               <DropdownMenuInsideContext value={true}>
                 <TextStyle className="cn-dropdown-menu-text">
                   <FluidHoverScrollList style={{ maxHeight }}>
-                    {renderTextChildren(children)}
+                    <MenuStaggerScope>
+                      {renderTextChildren(children)}
+                    </MenuStaggerScope>
                   </FluidHoverScrollList>
                 </TextStyle>
               </DropdownMenuInsideContext>
@@ -283,12 +289,14 @@ function DropdownMenuLabel({
   inset?: boolean
 }) {
   return (
-    <Text
-      data-slot="dropdown-menu-label"
-      data-inset={inset}
-      className={cn("cn-dropdown-menu-label", className)}
-      {...props}
-    />
+    <MenuStaggerView>
+      <Text
+        data-slot="dropdown-menu-label"
+        data-inset={inset}
+        className={cn("cn-dropdown-menu-label", className)}
+        {...props}
+      />
+    </MenuStaggerView>
   )
 }
 
@@ -321,40 +329,42 @@ function DropdownMenuItem({
       onPress?.()
     },
   })
+  // A destructive row stays destructive under the highlight.
   return (
-    // A destructive row stays destructive under the highlight.
-    <TextStyle
-      eases
-      className={
-        isLit && variant === "default"
-          ? cn("cn-dropdown-menu-item-text-lit")
-          : dropdownMenuItemTextVariants({ variant })
-      }
-    >
-      <IconProvider strokeWidth={useIconStroke(isLit)}>
-        <DropdownMenuPrimitive.Item
-          data-slot="dropdown-menu-item"
-          data-inset={inset}
-          data-variant={variant}
-          closeOnPress={closeOnClick}
-          className={cn(
-            "cn-dropdown-menu-item relative flex-row items-center disabled:opacity-50",
-            className
-          )}
-          onPress={(event) => {
-            feedback("tick")
-            onPress?.(event)
-          }}
-          {...props}
-          {...rowProps}
-          asChild={resolved.asChild}
-        >
-          {resolved.asChild
-            ? resolved.children
-            : renderTextChildren(resolved.children)}
-        </DropdownMenuPrimitive.Item>
-      </IconProvider>
-    </TextStyle>
+    <MenuStaggerView>
+      <TextStyle
+        eases
+        className={
+          isLit && variant === "default"
+            ? cn("cn-dropdown-menu-item-text-lit")
+            : dropdownMenuItemTextVariants({ variant })
+        }
+      >
+        <IconProvider strokeWidth={useIconStroke(isLit)}>
+          <DropdownMenuPrimitive.Item
+            data-slot="dropdown-menu-item"
+            data-inset={inset}
+            data-variant={variant}
+            closeOnPress={closeOnClick}
+            className={cn(
+              "cn-dropdown-menu-item relative flex-row items-center disabled:opacity-50",
+              className
+            )}
+            onPress={(event) => {
+              feedback("tick")
+              onPress?.(event)
+            }}
+            {...props}
+            {...rowProps}
+            asChild={resolved.asChild}
+          >
+            {resolved.asChild
+              ? resolved.children
+              : renderTextChildren(resolved.children)}
+          </DropdownMenuPrimitive.Item>
+        </IconProvider>
+      </TextStyle>
+    </MenuStaggerView>
   )
 }
 
@@ -383,35 +393,37 @@ function DropdownMenuSubTrigger({
     },
   })
   return (
-    <TextStyle
-      eases
-      className={
-        isLit || open
-          ? cn("cn-dropdown-menu-item-text-lit")
-          : dropdownMenuItemTextVariants()
-      }
-    >
-      <IconProvider strokeWidth={useIconStroke(isLit)}>
-        <DropdownMenuPrimitive.SubTrigger
-          data-slot="dropdown-menu-sub-trigger"
-          data-inset={inset}
-          data-state={open ? "open" : "closed"}
-          data-lit={isLit}
-          className={cn(
-            "cn-dropdown-menu-sub-trigger flex-row items-center disabled:opacity-50",
-            className
-          )}
-          onPress={onPress}
-          {...props}
-          {...rowProps}
-        >
-          {renderTextChildren(children)}
-          <View className="ml-auto">
-            <SubmenuChevron isOpen={open} />
-          </View>
-        </DropdownMenuPrimitive.SubTrigger>
-      </IconProvider>
-    </TextStyle>
+    <MenuStaggerView>
+      <TextStyle
+        eases
+        className={
+          isLit || open
+            ? cn("cn-dropdown-menu-item-text-lit")
+            : dropdownMenuItemTextVariants()
+        }
+      >
+        <IconProvider strokeWidth={useIconStroke(isLit)}>
+          <DropdownMenuPrimitive.SubTrigger
+            data-slot="dropdown-menu-sub-trigger"
+            data-inset={inset}
+            data-state={open ? "open" : "closed"}
+            data-lit={isLit}
+            className={cn(
+              "cn-dropdown-menu-sub-trigger flex-row items-center disabled:opacity-50",
+              className
+            )}
+            onPress={onPress}
+            {...props}
+            {...rowProps}
+          >
+            {renderTextChildren(children)}
+            <View className="ml-auto">
+              <SubmenuChevron isOpen={open} />
+            </View>
+          </DropdownMenuPrimitive.SubTrigger>
+        </IconProvider>
+      </TextStyle>
+    </MenuStaggerView>
   )
 }
 
@@ -440,7 +452,9 @@ function DropdownMenuSubContent({
         className={cn("cn-dropdown-menu-sub-content", className)}
         {...props}
       >
-        {renderTextChildren(children)}
+        <MenuStaggerScope isOpen={open}>
+          {renderTextChildren(children)}
+        </MenuStaggerScope>
       </DropdownMenuPrimitive.SubContent>
     </DisclosurePanel>
   )
@@ -516,39 +530,41 @@ function DropdownMenuCheckboxItem({
     },
   })
   return (
-    <DropdownMenuChoiceText isChecked={isChecked} isLit={isLit}>
-      <DropdownMenuPrimitive.CheckboxItem
-        data-slot="dropdown-menu-checkbox-item"
-        data-inset={inset}
-        data-checked={isChecked}
-        checked={isChecked}
-        onCheckedChange={setIsChecked}
-        closeOnPress={closeOnClick}
-        className={cn(
-          "cn-dropdown-menu-checkbox-item relative flex-row items-center disabled:opacity-50",
-          className
-        )}
-        onPress={(event) => {
-          feedback(isChecked ? "uncheck" : "check")
-          onPress?.(event)
-        }}
-        {...props}
-        {...rowProps}
-      >
-        <View
-          data-slot="dropdown-menu-checkbox-item-indicator"
-          pointerEvents="none"
-          className="cn-dropdown-menu-item-indicator absolute items-center justify-center"
+    <MenuStaggerView>
+      <DropdownMenuChoiceText isChecked={isChecked} isLit={isLit}>
+        <DropdownMenuPrimitive.CheckboxItem
+          data-slot="dropdown-menu-checkbox-item"
+          data-inset={inset}
+          data-checked={isChecked}
+          checked={isChecked}
+          onCheckedChange={setIsChecked}
+          closeOnPress={closeOnClick}
+          className={cn(
+            "cn-dropdown-menu-checkbox-item relative flex-row items-center disabled:opacity-50",
+            className
+          )}
+          onPress={(event) => {
+            feedback(isChecked ? "uncheck" : "check")
+            onPress?.(event)
+          }}
+          {...props}
+          {...rowProps}
         >
-          <TextStyle className="cn-dropdown-menu-item-indicator-text">
-            <DropdownMenuPrimitive.ItemIndicator>
-              <CheckIcon {...indicatorIcon} />
-            </DropdownMenuPrimitive.ItemIndicator>
-          </TextStyle>
-        </View>
-        {renderTextChildren(children)}
-      </DropdownMenuPrimitive.CheckboxItem>
-    </DropdownMenuChoiceText>
+          <View
+            data-slot="dropdown-menu-checkbox-item-indicator"
+            pointerEvents="none"
+            className="cn-dropdown-menu-item-indicator absolute items-center justify-center"
+          >
+            <TextStyle className="cn-dropdown-menu-item-indicator-text">
+              <DropdownMenuPrimitive.ItemIndicator>
+                <CheckIcon {...indicatorIcon} />
+              </DropdownMenuPrimitive.ItemIndicator>
+            </TextStyle>
+          </View>
+          {renderTextChildren(children)}
+        </DropdownMenuPrimitive.CheckboxItem>
+      </DropdownMenuChoiceText>
+    </MenuStaggerView>
   )
 }
 
@@ -589,11 +605,13 @@ function DropdownMenuRadioItem({
   inset,
   value,
   closeOnClick = false,
+  "data-sound": sound,
   onPress,
   ...props
 }: Omit<DropdownMenuPrimitive.RadioItemProps, "children" | "onPress"> & {
   inset?: boolean
   closeOnClick?: boolean
+  "data-sound"?: "none"
   onPress?: DropdownMenuRowPress
   children?: React.ReactNode
 }) {
@@ -605,45 +623,47 @@ function DropdownMenuRadioItem({
   const { isLit, rowProps } = useFluidRow({
     ...props,
     onActivate: () => {
-      feedback("pick")
+      if (sound !== "none") feedback("pick")
       radio?.onValueChange(value)
       if (closeOnClick) closeMenu()
       onPress?.()
     },
   })
   return (
-    <DropdownMenuChoiceText isChecked={isChecked} isLit={isLit}>
-      <DropdownMenuPrimitive.RadioItem
-        data-slot="dropdown-menu-radio-item"
-        data-inset={inset}
-        data-checked={isChecked}
-        value={value}
-        closeOnPress={closeOnClick}
-        className={cn(
-          "cn-dropdown-menu-radio-item relative flex-row items-center disabled:opacity-50",
-          className
-        )}
-        onPress={(event) => {
-          feedback("pick")
-          onPress?.(event)
-        }}
-        {...props}
-        {...rowProps}
-      >
-        <View
-          data-slot="dropdown-menu-radio-item-indicator"
-          pointerEvents="none"
-          className="cn-dropdown-menu-item-indicator absolute items-center justify-center"
+    <MenuStaggerView>
+      <DropdownMenuChoiceText isChecked={isChecked} isLit={isLit}>
+        <DropdownMenuPrimitive.RadioItem
+          data-slot="dropdown-menu-radio-item"
+          data-inset={inset}
+          data-checked={isChecked}
+          value={value}
+          closeOnPress={closeOnClick}
+          className={cn(
+            "cn-dropdown-menu-radio-item relative flex-row items-center disabled:opacity-50",
+            className
+          )}
+          onPress={(event) => {
+            if (sound !== "none") feedback("pick")
+            onPress?.(event)
+          }}
+          {...props}
+          {...rowProps}
         >
-          <TextStyle className="cn-dropdown-menu-item-indicator-text">
-            <DropdownMenuPrimitive.ItemIndicator>
-              <CheckIcon {...indicatorIcon} />
-            </DropdownMenuPrimitive.ItemIndicator>
-          </TextStyle>
-        </View>
-        {renderTextChildren(children)}
-      </DropdownMenuPrimitive.RadioItem>
-    </DropdownMenuChoiceText>
+          <View
+            data-slot="dropdown-menu-radio-item-indicator"
+            pointerEvents="none"
+            className="cn-dropdown-menu-item-indicator absolute items-center justify-center"
+          >
+            <TextStyle className="cn-dropdown-menu-item-indicator-text">
+              <DropdownMenuPrimitive.ItemIndicator>
+                <CheckIcon {...indicatorIcon} />
+              </DropdownMenuPrimitive.ItemIndicator>
+            </TextStyle>
+          </View>
+          {renderTextChildren(children)}
+        </DropdownMenuPrimitive.RadioItem>
+      </DropdownMenuChoiceText>
+    </MenuStaggerView>
   )
 }
 
@@ -652,11 +672,13 @@ function DropdownMenuSeparator({
   ...props
 }: DropdownMenuPrimitive.SeparatorProps) {
   return (
-    <DropdownMenuPrimitive.Separator
-      data-slot="dropdown-menu-separator"
-      className={cn("cn-dropdown-menu-separator", className)}
-      {...props}
-    />
+    <MenuStaggerView kind="rule">
+      <DropdownMenuPrimitive.Separator
+        data-slot="dropdown-menu-separator"
+        className={cn("cn-dropdown-menu-separator", className)}
+        {...props}
+      />
+    </MenuStaggerView>
   )
 }
 

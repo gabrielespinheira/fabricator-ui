@@ -45,12 +45,12 @@ jobs:
         run: |
           bun run registry:build
           bash scripts/check-generated-output.sh registry:build
-      - name: Rebuild icon maps and native docs
+      - name: Rebuild icon maps and the React Native differences guide
         run: |
           bun run --cwd apps/web icons:build
           bash scripts/check-generated-output.sh icons:build
-          bun run --cwd apps/web native:docs
-          bash scripts/check-generated-output.sh native:docs
+          bun run --cwd apps/web native:differences
+          bash scripts/check-generated-output.sh native:differences
       - name: Build the component packages
         run: |
           bun run --cwd apps/web react:build
@@ -59,6 +59,7 @@ jobs:
           bun run --cwd apps/web composite:check
           bun run --cwd apps/web composite:size
           bun run --cwd apps/web react-native:build
+          bash scripts/check-generated-output.sh "the component package builds"
       # Fails when the wireframe reference in skills/ is stale or an item lacks an HTML example
       # without an exception; then renders every snippet in Chrome (the runner ships it).
       - name: HTML package

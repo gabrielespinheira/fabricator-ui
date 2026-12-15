@@ -9,6 +9,7 @@ import {
   getThemePreferenceStep,
   type ThemePreference,
   type ThemeToggleStart,
+  type ThemeToggleTransition,
   type ThemeToggleVariant,
 } from "@/registry/bases/__base__/lib/theme-toggle-model"
 import {
@@ -23,7 +24,10 @@ export type ThemePreferenceOptions = {
    */
   theme: string | undefined
   onThemeChange: (theme: ThemePreference) => void
-  /** The page reveal, as in Theme Toggle. */
+  /** The page reveal and its blur, as in Theme Toggle. */
+  transition?: ThemeToggleTransition
+  blur?: boolean
+  /** The older name for `transition`. */
   variant?: ThemeToggleVariant
   start?: ThemeToggleStart
 }
@@ -61,7 +65,9 @@ function moveBetweenTabs(event: KeyboardEvent) {
 export function useThemePreference({
   theme: appTheme,
   onThemeChange,
-  variant = "circle-blur",
+  transition,
+  blur,
+  variant,
   start = "trigger",
 }: ThemePreferenceOptions) {
   const theme =
@@ -110,6 +116,8 @@ export function useThemePreference({
       return
     }
     runThemeTransition({
+      transition,
+      blur,
       variant,
       start,
       element: getTab(tabs, next),

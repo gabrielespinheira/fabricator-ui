@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { cva } from "class-variance-authority"
+import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
@@ -25,12 +25,34 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 // tokenizer (lib/syntax-highlight-model) is plain data, shared with React
 // Native, so both draw the same tokens. Each token kind is one placeholder;
 // the style map gives it its colour.
+//
+// Every component that shows code draws it with these parts: the raised
+// panel for code people read (Markdown's blocks), the well for code a
+// component reports (a tool's output, a command, a stack trace), plain for
+// that code on a surface that already has a fill (a value among details).
+
+const syntaxHighlightVariants = cva(
+  "cn-syntax-highlight flex min-w-0 flex-col overflow-hidden",
+  {
+    variants: {
+      variant: {
+        default: "cn-syntax-highlight-variant-default",
+        well: "cn-syntax-highlight-variant-well",
+        plain: "cn-syntax-highlight-variant-plain",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+)
 
 type SyntaxHighlightContextValue = {
   code: string
   language: string | null
   filename?: string
   lines: SyntaxLine[]
+  variant: NonNullable<VariantProps<typeof syntaxHighlightVariants>["variant"]>
 }
 
 const SyntaxHighlightContext =
@@ -46,19 +68,21 @@ function useSyntaxHighlight() {
   return context
 }
 
-type SyntaxHighlightProps = React.ComponentProps<"div"> & {
-  /** The source to show. */
-  code: string
-  /** Precomputed tokens for this code and language, for server or worker tokenization. */
-  tokenizedLines?: SyntaxLine[]
-  /** A language name or alias (`tsx`, `sh`, `yml`). Read from `filename` when left out. */
-  language?: string
-  /** The file the code is from, shown by SyntaxHighlightTitle. */
-  filename?: string
-}
+type SyntaxHighlightProps = React.ComponentProps<"div"> &
+  VariantProps<typeof syntaxHighlightVariants> & {
+    /** The source to show. */
+    code: string
+    /** Precomputed tokens for this code and language, for server or worker tokenization. */
+    tokenizedLines?: SyntaxLine[]
+    /** A language name or alias (`tsx`, `sh`, `yml`). Read from `filename` when left out. */
+    language?: string
+    /** The file the code is from, shown by SyntaxHighlightTitle. */
+    filename?: string
+  }
 
 function SyntaxHighlight({
   code,
+  variant = "default",
   tokenizedLines,
   language,
   filename,
@@ -71,9 +95,16 @@ function SyntaxHighlight({
     () => tokenizedLines ?? highlightCode(code, requested),
     [code, requested, tokenizedLines]
   )
+  const resolvedVariant = variant ?? "default"
   const value = React.useMemo(
-    () => ({ code, language: requested ?? null, filename, lines }),
-    [code, requested, filename, lines]
+    () => ({
+      code,
+      language: requested ?? null,
+      filename,
+      lines,
+      variant: resolvedVariant,
+    }),
+    [code, requested, filename, lines, resolvedVariant]
   )
 
   return (
@@ -81,8 +112,9 @@ function SyntaxHighlight({
       <div
         data-slot="syntax-highlight"
         data-language={resolveLanguage(requested) ?? "text"}
+        data-variant={resolvedVariant}
         className={cn(
-          "cn-syntax-highlight flex min-w-0 flex-col overflow-hidden",
+          syntaxHighlightVariants({ variant: resolvedVariant }),
           className
         )}
         {...props}
@@ -338,6 +370,8 @@ type SyntaxHighlightContentProps = React.ComponentProps<"pre"> & {
   deletedLines?: readonly SyntaxLineRange[]
   /** Wraps long lines instead of scrolling sideways. */
   wrap?: boolean
+  /** The code is still arriving: a caret marks the end of the last line. */
+  streaming?: boolean
 }
 
 function SyntaxHighlightContent({
@@ -349,6 +383,7 @@ function SyntaxHighlightContent({
   insertedLines,
   deletedLines,
   wrap = false,
+  streaming = false,
   className,
   style,
   ...props
@@ -384,6 +419,9 @@ function SyntaxHighlightContent({
       start === 0 && end === lines.length ? lines : lines.slice(start, end)
     ).map((line, index) => {
       const number = startLine + start + index
+      // An empty line keeps its height with a newline; the caret does that
+      // on the last line while it streams.
+      const hasCaret = streaming && start + index === lines.length - 1
       const diff =
         line.diff ??
         (inserted.has(number)
@@ -413,7 +451,18 @@ function SyntaxHighlightContent({
             data-slot="syntax-highlight-line-content"
             className="cn-syntax-highlight-line-content min-w-0 flex-1"
           >
-            {line.tokens.length > 0 ? line.tokens.map(renderToken) : "\n"}
+            {line.tokens.length > 0
+              ? line.tokens.map(renderToken)
+              : hasCaret
+                ? null
+                : "\n"}
+            {hasCaret ? (
+              <span
+                data-slot="syntax-highlight-caret"
+                aria-hidden="true"
+                className="cn-syntax-highlight-caret"
+              />
+            ) : null}
           </span>
         </span>
       )
@@ -428,12 +477,14 @@ function SyntaxHighlightContent({
     highlightLines,
     insertedLines,
     deletedLines,
+    streaming,
   ])
 
   return (
     <pre
       data-slot="syntax-highlight-content"
       data-wrap={wrap ? "" : undefined}
+      data-streaming={streaming ? "" : undefined}
       // A scrolling region must take focus, so keyboard users can scroll it.
       onScroll={
         fixed
@@ -486,5 +537,6 @@ export {
   SyntaxHighlightLanguage,
   SyntaxHighlightTitle,
   SyntaxHighlightTokens,
+  syntaxHighlightVariants,
   useSyntaxHighlight,
 }

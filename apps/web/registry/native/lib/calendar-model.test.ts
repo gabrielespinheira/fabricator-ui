@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest"
 import {
   formatCaption,
   formatWeekdayName,
+  getDateFieldName,
+  getDayLabel,
   getDayModifiers,
   getDisplayMonths,
   getMonthOptions,
@@ -10,6 +12,7 @@ import {
   getNavBounds,
   getNextMonth,
   getPreviousMonth,
+  getRangeBand,
   getStartingMonth,
   getWeekdays,
   getYearOptions,
@@ -18,6 +21,7 @@ import {
   selectMultiple,
   selectRange,
   selectSingle,
+  type DayModifiers,
 } from "@/registry/native/lib/calendar-model"
 
 const day = (month: number, date: number, year = 2026) =>
@@ -381,5 +385,119 @@ describe("isStretchedCalendar", () => {
     expect(isStretchedCalendar("")).toBe(false)
     expect(isStretchedCalendar("sm:w-full")).toBe(false)
     expect(isStretchedCalendar("w-fullish")).toBe(false)
+  })
+})
+
+describe("getRangeBand", () => {
+  const modifiers = (...on: string[]) => {
+    const flags: DayModifiers = {
+      selected: false,
+      disabled: false,
+      hidden: false,
+      outside: false,
+      today: false,
+      focused: false,
+      range_start: false,
+      range_middle: false,
+      range_end: false,
+    }
+    for (const name of on) flags[name] = true
+    return flags
+  }
+
+  it("leaves days outside a range, and a one-day range, without a band", () => {
+    expect(getRangeBand(modifiers(), { column: 3 })).toEqual({
+      isInBand: false,
+      isStart: false,
+      isEnd: false,
+    })
+    expect(
+      getRangeBand(modifiers("range_start", "range_end"), {
+        column: 3,
+      }).isInBand
+    ).toBe(false)
+  })
+
+  it("rounds the band at the range's ends", () => {
+    expect(getRangeBand(modifiers("range_start"), { column: 1 })).toEqual({
+      isInBand: true,
+      isStart: true,
+      isEnd: false,
+    })
+    expect(getRangeBand(modifiers("range_end"), { column: 3 })).toEqual({
+      isInBand: true,
+      isStart: false,
+      isEnd: true,
+    })
+  })
+
+  it("rounds a week's run at the row's edges", () => {
+    expect(
+      getRangeBand(modifiers("range_middle"), { column: 0 })
+    ).toMatchObject({ isStart: true, isEnd: false })
+    expect(
+      getRangeBand(modifiers("range_middle"), { column: 6 })
+    ).toMatchObject({ isStart: false, isEnd: true })
+    expect(
+      getRangeBand(modifiers("range_middle"), { column: 3 })
+    ).toMatchObject({ isStart: false, isEnd: false })
+  })
+
+  it("rounds at the month's edges when the days past them are hidden", () => {
+    expect(
+      getRangeBand(modifiers("range_middle"), {
+        column: 1,
+        isMonthEnd: true,
+        hidesOutside: true,
+      })
+    ).toMatchObject({ isStart: false, isEnd: true })
+    expect(
+      getRangeBand(modifiers("range_middle"), {
+        column: 1,
+        isMonthEnd: true,
+        hidesOutside: false,
+      })
+    ).toMatchObject({ isEnd: false })
+    expect(
+      getRangeBand(modifiers("range_middle"), {
+        column: 4,
+        isMonthStart: true,
+        hidesOutside: true,
+      })
+    ).toMatchObject({ isStart: true })
+  })
+
+  it("draws no band on a hidden day", () => {
+    expect(
+      getRangeBand(modifiers("range_middle", "hidden"), {
+        column: 3,
+      }).isInBand
+    ).toBe(false)
+  })
+})
+
+describe("getDayLabel", () => {
+  it("names a day with the number it shows", () => {
+    const day = new Date(2026, 11, 18)
+    expect(getDayLabel(day, { today: false, selected: true })).toBe(
+      "Friday, December 18, 2026, selected"
+    )
+    expect(getDayLabel(day, { today: true, selected: false })).toBe(
+      "Today, Friday, December 18, 2026"
+    )
+  })
+})
+
+describe("getDateFieldName", () => {
+  it("is the visible text when the field has no label", () => {
+    expect(getDateFieldName(undefined, "Jan 12, 2027 9:30 AM")).toBe(
+      "Jan 12, 2027 9:30 AM"
+    )
+  })
+
+  it("puts the label before the visible text", () => {
+    expect(getDateFieldName("Kickoff", "Jan 12, 2027 9:30 AM")).toBe(
+      "Kickoff, Jan 12, 2027 9:30 AM"
+    )
   })
 })

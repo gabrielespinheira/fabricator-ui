@@ -1,6 +1,6 @@
 ---
 title: Carousel
-description: A carousel with motion and swipe built using Embla.
+description: Slides that glide with a swipe, dots or arrows, faded at the edges where more slides wait. Built on Embla.
 component: true
 links:
   doc: https://www.embla-carousel.com/get-started/react
@@ -11,7 +11,11 @@ links:
 
 ## About
 
-The carousel component is built using the [Embla Carousel](https://www.embla-carousel.com/) library.
+The carousel component is built using the [Embla Carousel](https://www.embla-carousel.com/) library. Fabricator UI adds:
+
+- **Dots** under the slides, one per scroll position, as the default navigation. Many positions window around the selected dot.
+- **Edge fades.** Slides dissolve as they leave instead of being cut at the carousel's edge. An edge only fades while more slides wait past it, so the first and last positions keep their outer edge solid.
+- **Motion** that follows the region's motion speed. Under reduced motion, the dots, arrows and arrow keys jump straight to the slide.
 
 ## Installation
 
@@ -58,9 +62,8 @@ npm install embla-carousel-react
 import {
   Carousel,
   CarouselContent,
+  CarouselDots,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
 } from "@/components/ui/carousel"
 ```
 
@@ -71,8 +74,7 @@ import {
     <CarouselItem>...</CarouselItem>
     <CarouselItem>...</CarouselItem>
   </CarouselContent>
-  <CarouselPrevious />
-  <CarouselNext />
+  <CarouselDots />
 </Carousel>
 ```
 
@@ -85,9 +87,60 @@ Carousel
 ├── CarouselContent
 │   ├── CarouselItem
 │   └── CarouselItem
-├── CarouselPrevious
-└── CarouselNext
+├── CarouselDots
+├── CarouselPrevious (optional)
+└── CarouselNext (optional)
 ```
+
+## Dots
+
+`CarouselDots` draws one dot per scroll position under the slides, or beside a vertical carousel. The selected dot stretches into a pill. Past seven positions the row windows around the selected dot and the dots at an edge shrink, so a long carousel keeps a short row. With a single position there is nothing to choose, and the row stays empty.
+
+The dots are a tablist: Tab reaches the selected dot, the arrow keys move between them, and Home and End go to the ends.
+
+<ComponentPreview name="carousel-loop" previewClassName="h-80 sm:h-[32rem]" />
+
+```tsx showLineNumbers {2,9}
+<Carousel opts={{ loop: true }}>
+  <CarouselContent>
+    {slides.map((slide) => (
+      <CarouselItem key={slide.id}>...</CarouselItem>
+    ))}
+  </CarouselContent>
+  <CarouselDots />
+</Carousel>
+```
+
+## Arrows
+
+`CarouselPrevious` and `CarouselNext` add round arrows outside the slides, alone or with the dots. When dots sit under the slides, the arrows centre on the slides.
+
+<ComponentPreview name="carousel-arrows" previewClassName="h-80 sm:h-[32rem]" />
+
+```tsx showLineNumbers {6-7}
+<Carousel>
+  <CarouselContent>
+    <CarouselItem>...</CarouselItem>
+    <CarouselItem>...</CarouselItem>
+  </CarouselContent>
+  <CarouselPrevious />
+  <CarouselNext />
+</Carousel>
+```
+
+## Edge fade
+
+The slides fade in a gutter just past the carousel's edge, 24px by default, so a slide at rest keeps its shadow and a slide leaving dissolves: it fades on an eased curve and goes out of focus under a light blur as it reaches the edge. An edge fades only while more slides wait past it. Set `--carousel-fade-size` on the carousel to change the gutter, for example deeper when the next slide peeks in, or to `0px` for a carousel that runs to the screen's edge, where the gutter would overflow the page.
+
+```tsx
+<Carousel className="[--carousel-fade-size:--spacing(10)]">...</Carousel>
+```
+
+## Cards with images
+
+Slides hold any content. Images inside slides take `draggable={false}`, so a drag with the mouse moves the carousel instead of picking up the picture.
+
+<ComponentPreview name="carousel-images" previewClassName="h-auto py-12" />
 
 ## Sizes
 
@@ -145,7 +198,7 @@ To set the spacing between the items, we use a `pl-[VALUE]` utility on the `<Car
 
 ## Orientation
 
-Use the `orientation` prop to set the orientation of the carousel.
+Use the `orientation` prop to set the orientation of the carousel. The dots stand in a column beside a vertical carousel, and its edges fade at the top and bottom.
 
 <ComponentPreview name="carousel-orientation" previewClassName="h-[32rem]" />
 
@@ -275,6 +328,33 @@ export function Example() {
 
 <ComponentPreview name="carousel-plugin" previewClassName="sm:h-[32rem]" />
 
+## Accessibility
+
+- The carousel is a region with the "carousel" role description, and each slide a group named "n of m" (your own `aria-label` wins).
+- The arrow keys move the carousel when focus is on it, a slide or an arrow, so fields and links inside slides keep theirs. A vertical carousel uses up and down, and right-to-left text mirrors left and right.
+- After a scroll the person made, a polite status names the slide in view. Autoplay stays quiet.
+- The dots are a tablist with one tab stop. Each dot is named after the slides it shows and is a 24px target.
+- Under reduced motion, the dots, arrows and keys jump to the slide.
+
 ## API Reference
+
+### Carousel
+
+| Prop          | Type                         | Default        |
+| ------------- | ---------------------------- | -------------- |
+| `opts`        | Embla options                | `{}`           |
+| `plugins`     | Embla plugins                |                |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
+| `setApi`      | `(api: CarouselApi) => void` |                |
+
+`opts.duration` defaults to a glide that follows the region's motion speed.
+
+### CarouselDots
+
+A `div` with the tablist inside. It takes every `div` prop; `aria-label` defaults to "Slides".
+
+### useCarousel
+
+Returns the API and the state the parts read: `scrollPrev`, `scrollNext`, `scrollTo(index)`, `canScrollPrev`, `canScrollNext`, `selectedIndex` and `snapCount`, for building your own controls.
 
 See the [Embla Carousel docs](https://www.embla-carousel.com/api/) for more information on props and plugins.

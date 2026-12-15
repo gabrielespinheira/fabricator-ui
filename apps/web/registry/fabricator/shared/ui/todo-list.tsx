@@ -1,16 +1,18 @@
 "use client"
 
-// Todo List: the agent's plan for this run, as a lifted card. Each task has
-// a mark that moves from a ring to a spinner to a check; the current task
-// shimmers by its active form, done ones step back to grey, cancelled ones
-// are struck through. "2 of 5" and a thin bar show how far along it is. The
-// list never reorders, keeps the current task in view past eight, and folds
-// to "Plan done" once every task is finished.
+// Todo List: the agent's plan for this run, as a lifted agent card. Folded,
+// it is one 40px row: a ring that fills as tasks finish, the title, the task
+// the agent is on, and "2 of 5". Open, each task has a mark that moves from
+// a ring to a spinner to a check; the current task is lit and shimmers by its
+// active form, done ones step back to grey, cancelled ones are struck
+// through. The list never reorders, keeps the current task in view past
+// eight, and folds to "Plan done" once every task is finished.
 import * as React from "react"
 import { cn } from "cn"
 
 import {
   getTodoAnnouncement,
+  getTodoFocus,
   getTodoId,
   getTodoListStatus,
   getTodoProgress,
@@ -68,13 +70,22 @@ function TodoList({
   const announcement = useTodoAnnouncement(items)
   const listRef = React.useRef<HTMLOListElement>(null)
 
-  // Past eight tasks the list scrolls; the current one stays in view.
+  // Past eight tasks the list scrolls; the current one stays in view. Only
+  // the list scrolls, never the page around it.
   React.useEffect(() => {
     if (!progress.currentId) return
-    const current = listRef.current?.querySelector("[data-current]")
-    current?.scrollIntoView({ block: "nearest" })
+    const list = listRef.current
+    const current = list?.querySelector("[data-current]")
+    if (!list || !current) return
+    const bounds = list.getBoundingClientRect()
+    const row = current.getBoundingClientRect()
+    if (row.top < bounds.top) list.scrollTop += row.top - bounds.top
+    else if (row.bottom > bounds.bottom) {
+      list.scrollTop += row.bottom - bounds.bottom
+    }
   }, [progress.currentId])
 
+  const focus = planning ? undefined : getTodoFocus(items, stopped)
   const summary = [
     stopped ? "Stopped" : undefined,
     `${progress.completed} of ${progress.total}`,
@@ -95,57 +106,100 @@ function TodoList({
       className={cn("cn-todo-list", className)}
       {...props}
     >
-      <AgentDisclosureTrigger className="cn-todo-list-header">
-        {progress.isDone ? <AgentStatusIcon status="success" /> : null}
-        <span
-          className={cn(
-            "cn-todo-list-title min-w-0 truncate",
-            planning && "shimmer"
+      <div
+        data-slot="todo-list-header"
+        className="cn-todo-list-header flex min-w-0 items-center"
+      >
+        <AgentDisclosureTrigger className="cn-todo-list-trigger flex-1">
+          {planning ? (
+            <AgentStatusIcon status="running" label="" />
+          ) : status === "pending" || status === "running" ? (
+            <TodoListProgress
+              variant="ring"
+              completed={progress.completed}
+              total={progress.total}
+              aria-hidden
+            />
+          ) : (
+            <AgentStatusIcon
+              key={status}
+              status={status}
+              label=""
+              className="cn-todo-list-mark"
+            />
           )}
-        >
-          {planning ? "Planning" : progress.isDone ? <>{title} done</> : title}
-        </span>
-        {planning ? null : (
-          <span className="cn-todo-list-summary ms-auto shrink-0 tabular-nums">
-            {summary}
-          </span>
-        )}
-        <AgentDisclosureChevron className={cn(planning && "ms-auto")} />
-      </AgentDisclosureTrigger>
-      {planning || progress.isDone ? null : (
-        <TodoListProgress
-          completed={progress.completed}
-          total={progress.total}
-        />
-      )}
-      <AgentDisclosurePanel>
-        <ol
-          ref={listRef}
-          data-slot="todo-list-items"
-          className="cn-todo-list-items flex flex-col"
-        >
-          {planning
-            ? ["70%", "52%"].map((width) => (
-                <li
-                  key={width}
-                  aria-hidden
-                  className="cn-todo-list-item flex items-center"
+          <span className="cn-todo-list-heading flex min-w-0 flex-1 items-center">
+            <span
+              className={cn(
+                "cn-todo-list-title min-w-0 truncate",
+                planning && "shimmer"
+              )}
+            >
+              {planning ? (
+                "Planning"
+              ) : progress.isDone ? (
+                <>{title} done</>
+              ) : (
+                title
+              )}
+            </span>
+            {focus ? (
+              <>
+                <span aria-hidden className="cn-todo-list-separator shrink-0">
+                  ·
+                </span>
+                <span
+                  key={focus.id}
+                  data-slot="todo-list-focus"
+                  data-task={focus.kind === "failed" ? "failed" : "in_progress"}
+                  className={cn(
+                    "cn-todo-list-focus min-w-0 flex-1 truncate",
+                    focus.kind === "current" && "shimmer"
+                  )}
                 >
-                  <AgentStatusIcon status="pending" label="" />
-                  <Skeleton
-                    className="cn-todo-list-skeleton"
-                    style={{ width }}
+                  {focus.label}
+                </span>
+              </>
+            ) : null}
+          </span>
+          {planning ? null : (
+            <span className="cn-todo-list-summary shrink-0 tabular-nums">
+              {summary}
+            </span>
+          )}
+          <AgentDisclosureChevron />
+        </AgentDisclosureTrigger>
+      </div>
+      <AgentDisclosurePanel>
+        <div className="cn-todo-list-body">
+          <ol
+            ref={listRef}
+            data-slot="todo-list-items"
+            className="cn-todo-list-items flex flex-col"
+          >
+            {planning
+              ? ["70%", "52%"].map((width) => (
+                  <li
+                    key={width}
+                    aria-hidden
+                    className="cn-todo-list-item flex items-center"
+                  >
+                    <AgentStatusIcon status="pending" label="" />
+                    <Skeleton
+                      className="cn-todo-list-skeleton"
+                      style={{ width }}
+                    />
+                  </li>
+                ))
+              : items.map((item) => (
+                  <TodoListItem
+                    key={getTodoId(item)}
+                    item={item}
+                    isCurrent={getTodoId(item) === progress.currentId}
                   />
-                </li>
-              ))
-            : items.map((item) => (
-                <TodoListItem
-                  key={getTodoId(item)}
-                  item={item}
-                  isCurrent={getTodoId(item) === progress.currentId}
-                />
-              ))}
-        </ol>
+                ))}
+          </ol>
+        </div>
       </AgentDisclosurePanel>
       <span className="sr-only" aria-live="polite">
         {announcement}
@@ -166,20 +220,31 @@ function useTodoAnnouncement(items: readonly TodoItem[]) {
   return announcement
 }
 
-/** "2 of 5" as a 2px bar; no percentage, since tasks aren't equal in size. */
+// The pie's radius and the stroke that fills it from the centre, in the
+// icon grid's 24 units: a 7-unit pie inside the 19-unit ring.
+const RING_PIE_RADIUS = 3.5
+
+/**
+ * "2 of 5" as a 2px bar, or as a ring that fills like a pie beside a title.
+ * No percentage, since tasks aren't equal in size.
+ */
 function TodoListProgress({
   completed,
   total,
+  variant = "bar",
   className,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
   completed: number
   total: number
+  /** A full-width bar, or a ring at icon size for a header row. */
+  variant?: "bar" | "ring"
 }) {
   const share = total === 0 ? 0 : (completed / total) * 100
   return (
     <div
       data-slot="todo-list-progress"
+      data-variant={variant}
       role="progressbar"
       aria-label="Tasks done"
       aria-valuemin={0}
@@ -189,12 +254,67 @@ function TodoListProgress({
       className={cn("cn-todo-list-progress overflow-hidden", className)}
       {...props}
     >
-      <span
-        className="cn-todo-list-progress-fill block h-full"
-        style={{ width: `${share}%` }}
-      />
+      {variant === "ring" ? (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden
+          className="block size-full"
+        >
+          <circle
+            className="cn-todo-list-progress-track"
+            cx="12"
+            cy="12"
+            r="9.5"
+          />
+          <circle
+            className="cn-todo-list-progress-pie"
+            cx="12"
+            cy="12"
+            r={RING_PIE_RADIUS}
+            pathLength={100}
+            strokeWidth={RING_PIE_RADIUS * 2}
+            strokeDasharray={`${share} 100`}
+            transform="rotate(-90 12 12)"
+          />
+        </svg>
+      ) : (
+        <span
+          className="cn-todo-list-progress-fill block h-full"
+          style={{ width: `${share}%` }}
+        />
+      )}
     </div>
   )
+}
+
+/**
+ * A task's wording changes as it starts ("Writing tests") and finishes
+ * ("Write tests"). When that rewraps it, the row eases to its new height on
+ * its own transition, so the rows below slide instead of jumping. Reduced
+ * motion turns the transition off and the row resizes at once.
+ */
+function useHeightTransition(
+  ref: React.RefObject<HTMLElement | null>,
+  content: string
+) {
+  const heightRef = React.useRef<number | undefined>(undefined)
+  React.useLayoutEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const previous = heightRef.current
+    const next = element.getBoundingClientRect().height
+    heightRef.current = next
+    if (previous === undefined || Math.abs(previous - next) < 1) return
+    const style = getComputedStyle(element)
+    if (!style.transitionProperty.includes("height")) return
+    const duration = Number.parseFloat(style.transitionDuration) * 1000
+    if (!duration) return
+    element.animate(
+      { height: [`${previous}px`, `${next}px`] },
+      { duration, easing: style.transitionTimingFunction }
+    )
+  }, [ref, content])
 }
 
 function TodoListItem({
@@ -204,11 +324,14 @@ function TodoListItem({
   ...props
 }: Omit<React.ComponentProps<"li">, "children"> & {
   item: TodoItem
-  /** The task the agent is on; it stays in view. */
+  /** The task the agent is on; it's lit and stays in view. */
   isCurrent?: boolean
 }) {
   const status = getTodoStatus(item.status)
   const isRunning = item.status === "in_progress"
+  const label = isRunning ? (item.activeForm ?? item.content) : item.content
+  const labelRef = React.useRef<HTMLSpanElement>(null)
+  useHeightTransition(labelRef, label)
   return (
     <li
       data-slot="todo-list-item"
@@ -222,15 +345,15 @@ function TodoListItem({
         status={status}
         className="cn-todo-list-mark"
       />
-      <span
-        className={cn(
-          "cn-todo-list-content min-w-0 flex-1",
-          isRunning && "shimmer"
-        )}
-      >
-        {isRunning ? (item.activeForm ?? item.content) : item.content}
+      <span className="cn-todo-list-text flex min-w-0 flex-1 flex-col">
+        <span
+          ref={labelRef}
+          className={cn("cn-todo-list-content", isRunning && "shimmer")}
+        >
+          {label}
+        </span>
         {item.detail ? (
-          <span className="cn-todo-list-detail"> · {item.detail}</span>
+          <span className="cn-todo-list-detail">{item.detail}</span>
         ) : null}
       </span>
     </li>

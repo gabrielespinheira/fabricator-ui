@@ -10,14 +10,28 @@ import { useDelayedSave } from "@/registry/bases/__base__/hooks/use-delayed-save
 import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import {
+  formatPhoneDigits,
+  getPhoneCaret,
+  getPhoneCountry,
+  getPhoneFlag,
+  PHONE_COUNTRIES,
+  readPhoneField,
+  readPhoneInput,
+  removePhoneDigit,
+  toPhoneNumber,
+  type PhoneCountry,
+} from "@/registry/bases/__base__/lib/phone-model"
+import {
   formatDuration,
   getChoiceGroups,
   getNumberControl,
   getNumberRatio,
+  getPhoneOptions,
   getPropertyLink,
   getPropertyTableType,
   isChoiceProperty,
   isMultiProperty,
+  isPropertyOverdue,
   parsePropertyDay,
   parsePropertyInput,
   readPropertyKeys,
@@ -36,6 +50,7 @@ import {
 } from "@/registry/bases/__base__/lib/property-types"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { ColorPicker } from "@/registry/bases/__base__/ui/color-picker"
+import { DatePicker } from "@/registry/bases/__base__/ui/date-picker"
 import { Input } from "@/registry/bases/__base__/ui/input"
 import {
   ControlCalendar,
@@ -57,6 +72,7 @@ import {
 import {
   PropertyMeter,
   PropertyValue,
+  useToday,
 } from "@/registry/bases/__base__/ui/property-value"
 import { Rating } from "@/registry/bases/__base__/ui/rating"
 import { Textarea } from "@/registry/bases/__base__/ui/textarea"
@@ -74,6 +90,8 @@ type PropertyEditorProps = {
   onFilesAdd?: PropertyFilesAdd
   /** The app's own rules: why a value can't be kept. */
   validate?: (property: PropertyDefinition, value: unknown) => string | null
+  /** Opens the property's options for editing, from the end of its picker. */
+  onOptionsEdit?: (property: PropertyDefinition) => void
 }
 
 type PropertyFieldProps = Omit<PropertyEditorProps, "onValueChange"> & {
@@ -142,8 +160,20 @@ function PropertyField(props: PropertyFieldProps) {
     return <PropertyChoiceEditor {...props} />
   switch (property.type) {
     case "date":
-      return <PropertyDateEditor {...props} />
+      return readSwitchSetting(property, "hasTime") &&
+        !readSwitchSetting(property, "hasRange") ? (
+        <PropertyDateTimeEditor {...props} />
+      ) : (
+        <PropertyDateEditor {...props} />
+      )
+    case "date-time":
+      return <PropertyDateTimeEditor {...props} />
+    case "time":
+      return <PropertyTimeEditor {...props} />
+    case "phone":
+      return <PropertyPhoneEditor {...props} />
     case "number":
+    case "money":
       return <PropertyNumberEditor {...props} />
     case "color":
       return <PropertyColorEditor {...props} />
@@ -156,8 +186,10 @@ function PropertyField(props: PropertyFieldProps) {
           onFilesAdd={props.onFilesAdd}
         />
       )
-    case "checkbox": {
+    case "checkbox":
+    case "switch": {
       const Control =
+        property.type === "switch" ||
         readTextSetting(property, "display") === "switch"
           ? ControlSwitch
           : ControlCheckbox
@@ -211,6 +243,7 @@ function PropertyChoiceEditor({
   value,
   onSave,
   onOptionCreate,
+  onOptionsEdit,
 }: PropertyFieldProps) {
   const [open, setOpen] = React.useState(false)
   const selected = readPropertyKeys(value)
@@ -241,6 +274,26 @@ function PropertyChoiceEditor({
         onCreate={
           canCreate
             ? (label) => select(onOptionCreate(property, label))
+            : undefined
+        }
+        action={
+          onOptionsEdit
+            ? {
+                label: "Edit options",
+                icon: (
+                  <IconPlaceholder
+                    lucide="Settings2Icon"
+                    tabler="IconAdjustmentsHorizontal"
+                    hugeicons="Settings05Icon"
+                    phosphor="SlidersHorizontalIcon"
+                    remixicon="RiEqualizerLine"
+                  />
+                ),
+                onSelect: () => {
+                  setOpen(false)
+                  onOptionsEdit(property)
+                },
+              }
             : undefined
         }
       />
@@ -371,6 +424,285 @@ function PropertyDateEditor({ property, value, onSave }: PropertyFieldProps) {
   )
 }
 
+const dateFormats: Record<string, string> = {
+  short: "MMM d",
+  long: "MMMM d, yyyy",
+  numeric: "M/d/yyyy",
+  iso: "yyyy-MM-dd",
+}
+
+function readHourCycle(property: PropertyDefinition) {
+  const cycle = readNumberSetting(property, "hourCycle")
+  return cycle === 12 || cycle === 24 ? cycle : undefined
+}
+
+/** A day and its time, in the Date Picker's date and time mode. */
+function PropertyDateTimeEditor({
+  property,
+  value,
+  errorId,
+  onSave,
+}: PropertyFieldProps) {
+  const now = useToday()
+  const id = React.useId()
+  const date = toPropertyDate(value)
+  const day = date ? parsePropertyDay(date.start) : null
+  const isOverdue =
+    readSwitchSetting(property, "isDue") && isPropertyOverdue(value, now)
+  return (
+    <div
+      data-overdue={isOverdue || undefined}
+      className="cn-properties-date-picker flex min-w-0"
+    >
+      {/* The name reads as the label, then the date it shows. */}
+      <span id={`${id}-name`} hidden>
+        {property.name}
+      </span>
+      <DatePicker
+        hasTime
+        id={id}
+        aria-labelledby={`${id}-name ${id}`}
+        aria-invalid={errorId ? true : undefined}
+        aria-describedby={errorId}
+        placeholder="Empty"
+        format={
+          dateFormats[readTextSetting(property, "dateFormat")] ?? "MMM d, yyyy"
+        }
+        hourCycle={readHourCycle(property)}
+        value={day ?? undefined}
+        onValueChange={(next) =>
+          onSave(
+            next
+              ? `${toPropertyDay(next)}T${String(next.getHours()).padStart(2, "0")}:${String(next.getMinutes()).padStart(2, "0")}`
+              : null
+          )
+        }
+      />
+    </div>
+  )
+}
+
+/** A time of day, typed or picked from the Time Input's wheel. */
+function PropertyTimeEditor({
+  property,
+  value,
+  errorId,
+  onSave,
+}: PropertyFieldProps) {
+  const saved = typeof value === "string" ? value : ""
+  return (
+    <TimeInput
+      className="cn-properties-time"
+      aria-label={property.name}
+      aria-invalid={errorId ? true : undefined}
+      aria-describedby={errorId}
+      placeholder="Empty"
+      data-escape="undo"
+      hourCycle={readHourCycle(property)}
+      step={readNumberSetting(property, "step")}
+      value={saved}
+      onValueChange={(time) => {
+        if ((time ?? "") !== saved) onSave(time ?? null)
+      }}
+    />
+  )
+}
+
+/**
+ * A phone number: the country's flag and dial code open a list of countries,
+ * and the number is grouped the country's way as it is typed. It is saved as
+ * E.164 on Enter or on leaving the field.
+ */
+function PropertyPhoneEditor({
+  property,
+  value,
+  errorId,
+  onSave,
+}: PropertyFieldProps) {
+  const stored = readPhoneField(value, getPhoneOptions(property).defaultCountry)
+  const [country, setCountry] = React.useState(stored.country)
+  const [text, setText] = React.useState(stored.text)
+  const [seen, setSeen] = React.useState(value)
+  const [open, setOpen] = React.useState(false)
+  const input = React.useRef<HTMLInputElement>(null)
+  const caret = React.useRef<number | null>(null)
+  const isEscaping = React.useRef(false)
+  if (seen !== value) {
+    setSeen(value)
+    setCountry(stored.country)
+    setText(stored.text)
+  }
+  React.useLayoutEffect(() => {
+    if (caret.current === null || !input.current) return
+    input.current.setSelectionRange(caret.current, caret.current)
+    caret.current = null
+  })
+  const link = getPropertyLink("phone", value)
+
+  function show(raw: string, caretDigits: number, from: PhoneCountry | null) {
+    const next = readPhoneInput(raw, from)
+    const switched = next.country !== from
+    setCountry(next.country)
+    setText(next.text)
+    caret.current = switched
+      ? next.text.length
+      : getPhoneCaret(next.text, caretDigits)
+  }
+
+  function commit(
+    next = country,
+    digits = readPhoneInput(text, country).digits
+  ) {
+    const number = digits ? toPhoneNumber(next, digits) : null
+    if (number === (typeof value === "string" ? value : null) && !errorId)
+      return
+    onSave(number)
+  }
+
+  function revert() {
+    setCountry(stored.country)
+    setText(stored.text)
+    if (errorId) onSave(value ?? null)
+  }
+
+  const label = country
+    ? `${country.name}, +${country.dial}`
+    : "Another country"
+
+  return (
+    <div
+      data-slot="properties-phone"
+      data-empty={text ? undefined : ""}
+      className="cn-properties-phone relative flex min-w-0 items-center"
+    >
+      <ControlPopover
+        label="Country"
+        triggerLabel={`Country: ${label}`}
+        open={open}
+        onOpenChange={setOpen}
+        isRaised
+        layout="picker"
+        className="cn-properties-phone-country"
+        trigger={
+          <>
+            <span aria-hidden="true" className="cn-properties-flag">
+              {country ? getPhoneFlag(country.code) : "🌐"}
+            </span>
+            <span className="tabular-nums">+{country ? country.dial : ""}</span>
+          </>
+        }
+      >
+        <ControlOptions
+          label="Country"
+          placeholder="Search countries…"
+          selected={[country?.code ?? "other"]}
+          options={[
+            ...[...PHONE_COUNTRIES]
+              .sort((left, right) => left.name.localeCompare(right.name))
+              .map((entry) => ({
+                value: entry.code,
+                label: entry.name,
+                detail: `+${entry.dial}`,
+                keywords: `+${entry.dial} ${entry.dial}`,
+                icon: (
+                  <span aria-hidden="true" className="cn-properties-flag">
+                    {getPhoneFlag(entry.code)}
+                  </span>
+                ),
+              })),
+            {
+              value: "other",
+              label: "Another country",
+              detail: "+",
+              icon: (
+                <span aria-hidden="true" className="cn-properties-flag">
+                  🌐
+                </span>
+              ),
+            },
+          ]}
+          onSelect={(code) => {
+            const next = getPhoneCountry(code) ?? null
+            const digits = readPhoneInput(text, country).digits
+            const moved = next
+              ? digits
+              : // Another country keeps the dial code in the field.
+                `${country?.dial ?? ""}${digits}`
+            setOpen(false)
+            setCountry(next)
+            setText(
+              next
+                ? formatPhoneDigits(moved, next.pattern)
+                : readPhoneInput(`+${moved}`, null).text
+            )
+            if (moved) commit(next, moved)
+            requestAnimationFrame(() => input.current?.focus())
+          }}
+        />
+      </ControlPopover>
+      <Input
+        ref={input}
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel"
+        aria-label={property.name}
+        aria-invalid={errorId ? true : undefined}
+        aria-describedby={errorId}
+        data-escape="undo"
+        data-link={link ? "" : undefined}
+        placeholder={
+          country ? formatPhoneDigits(country.example, country.pattern) : "+"
+        }
+        value={text}
+        className="cn-properties-input cn-properties-phone-input"
+        onChange={(event) => {
+          const field = event.currentTarget
+          const before = field.value.slice(
+            0,
+            field.selectionStart ?? field.value.length
+          )
+          show(field.value, before.replace(/\D/g, "").length, country)
+        }}
+        onKeyDown={(event) => {
+          if (isImeComposing(event.nativeEvent)) return
+          const field = event.currentTarget
+          if (
+            event.key === "Backspace" &&
+            field.selectionStart === field.selectionEnd
+          ) {
+            const removed = removePhoneDigit(
+              field.value,
+              field.selectionStart ?? 0
+            )
+            if (removed) {
+              event.preventDefault()
+              show(removed.text, removed.caretDigits, country)
+            }
+          }
+          if (event.key === "Escape") {
+            event.stopPropagation()
+            isEscaping.current = true
+            field.blur()
+          }
+          if (event.key === "Enter") {
+            event.preventDefault()
+            field.blur()
+          }
+        }}
+        onBlur={() => {
+          if (isEscaping.current) {
+            isEscaping.current = false
+            revert()
+            return
+          }
+          commit()
+        }}
+      />
+      {link && <PropertyOpenLink property={property} link={link} />}
+    </div>
+  )
+}
+
 /** A color, picked anywhere or from the ones the property offers. */
 function PropertyColorEditor({ property, value, onSave }: PropertyFieldProps) {
   const [open, setOpen] = React.useState(false)
@@ -444,7 +776,12 @@ function PropertyNumberEditor({
   const { cancel, schedule } = useDelayedSave(onSave)
 
   return (
-    <div className="flex w-full min-w-0 items-center">
+    <div
+      data-negative={
+        (property.type === "money" && draft !== null && draft < 0) || undefined
+      }
+      className="cn-properties-money flex w-full min-w-0 items-center"
+    >
       <ControlNumber
         key={revision}
         {...getNumberControl(property)}
@@ -532,7 +869,7 @@ function PropertyTextEditor({
     },
   }
   return (
-    <div className="flex min-w-0 items-center">
+    <div className="relative flex min-w-0 items-center">
       {property.type === "text" &&
       readSwitchSetting(property, "isMultiline") ? (
         <Textarea
@@ -556,28 +893,56 @@ function PropertyTextEditor({
                     ? "url"
                     : undefined
           }
+          data-link={link ? "" : undefined}
           className="cn-properties-input"
           onBlur={(event) => commit(event.target)}
         />
       )}
-      {link && (
-        <a
-          href={link}
-          target={/^https?:/.test(link) ? "_blank" : undefined}
-          rel="noreferrer"
-          aria-label={`Open ${property.name.toLowerCase()}`}
-          className="cn-properties-open shrink-0"
-        >
-          <IconPlaceholder
-            lucide="ArrowUpRightIcon"
-            tabler="IconArrowUpRight"
-            hugeicons="ArrowUpRightIcon"
-            phosphor="ArrowUpRightIcon"
-            remixicon="RiArrowRightUpLine"
-          />
-        </a>
-      )}
+      {link && <PropertyOpenLink property={property} link={link} />}
     </div>
+  )
+}
+
+/** Opens a link value: an address, a mail or a call. */
+function PropertyOpenLink({
+  property,
+  link,
+}: {
+  property: PropertyDefinition
+  link: string
+}) {
+  const isCall = link.startsWith("tel:")
+  return (
+    <a
+      href={link}
+      target={/^https?:/.test(link) ? "_blank" : undefined}
+      rel="noreferrer"
+      aria-label={
+        isCall
+          ? `Call ${property.name.toLowerCase()}`
+          : `Open ${property.name.toLowerCase()}`
+      }
+      data-slot="properties-open"
+      className="cn-properties-open absolute inset-y-0 my-auto"
+    >
+      {isCall ? (
+        <IconPlaceholder
+          lucide="PhoneIcon"
+          tabler="IconPhone"
+          hugeicons="Call02Icon"
+          phosphor="PhoneIcon"
+          remixicon="RiPhoneLine"
+        />
+      ) : (
+        <IconPlaceholder
+          lucide="ArrowUpRightIcon"
+          tabler="IconArrowUpRight"
+          hugeicons="ArrowUpRightIcon"
+          phosphor="ArrowUpRightIcon"
+          remixicon="RiArrowRightUpLine"
+        />
+      )}
+    </a>
   )
 }
 

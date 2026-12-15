@@ -47,6 +47,7 @@ import {
   PropertyMark,
   usePropertyIconNames,
 } from "@/registry/bases/__base__/ui/property-icons"
+import { Textarea } from "@/registry/bases/__base__/ui/textarea"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 const paletteNames = Object.keys(PALETTE_COLORS)
@@ -61,6 +62,8 @@ function moveEntry<Entry>(list: readonly Entry[], from: number, to: number) {
 type PropertySettingsProps = {
   property: PropertyDefinition
   onChange: (property: PropertyDefinition) => void
+  /** Opens on the options, for "Edit options" in a picker. */
+  initialPanel?: "options"
   /** Lets the type change, with a preview of what each value becomes. */
   conversion?: PropertyConversionControls
   /** Whether cards show its value. Left out, there is no such setting. */
@@ -94,6 +97,7 @@ const visibilities: readonly { value: PropertyVisibility; label: string }[] = [
 function PropertySettings({
   property,
   onChange,
+  initialPanel,
   conversion,
   isOnCard,
   onCardChange,
@@ -103,7 +107,9 @@ function PropertySettings({
   onRemove,
 }: PropertySettingsProps) {
   const types = usePropertyTypes()
-  const [panel, setPanel] = React.useState<Panel>({ id: "root" })
+  const [panel, setPanel] = React.useState<Panel>({
+    id: initialPanel ?? "root",
+  })
   const container = React.useRef<HTMLDivElement>(null)
   const isFirst = React.useRef(true)
   // A panel takes the place of the last one, and focus with it.
@@ -197,15 +203,18 @@ function PropertySettings({
                 onSelect={() => setPanel({ id: "default" })}
               />
             )}
-            {!isComputed && canEdit && property.type !== "checkbox" && (
-              <PropertySettingSwitch
-                label="Required"
-                checked={property.required ?? false}
-                onCheckedChange={(required) =>
-                  onChange({ ...property, required: required || undefined })
-                }
-              />
-            )}
+            {!isComputed &&
+              canEdit &&
+              property.type !== "checkbox" &&
+              property.type !== "switch" && (
+                <PropertySettingSwitch
+                  label="Required"
+                  checked={property.required ?? false}
+                  onCheckedChange={(required) =>
+                    onChange({ ...property, required: required || undefined })
+                  }
+                />
+              )}
           </PropertySettingList>
           <PropertySettingActions
             onMoveUp={onMoveUp}
@@ -386,18 +395,72 @@ function PropertyIdentity({
         />
       </div>
       {(!isFixed || property.description) && (
-        <PropertySettingInput
-          aria-label="Property description"
-          placeholder="Add a description"
+        <PropertyDescriptionInput
           value={property.description ?? ""}
           disabled={isFixed}
-          className="cn-properties-description"
-          onCommit={(text) => {
+          onCommit={(text) =>
             onChange({ ...property, description: text || undefined })
-            return true
-          }}
+          }
         />
       )}
+    </div>
+  )
+}
+
+/**
+ * What a property is for, in up to three lines. At rest a copy of the text is
+ * drawn over the field, clamped with an ellipsis; while it is edited the field
+ * shows and scrolls. Both are as tall as three lines at most, so focusing it
+ * moves nothing. Enter saves, Shift+Enter starts a new line.
+ */
+function PropertyDescriptionInput({
+  value,
+  disabled,
+  onCommit,
+}: {
+  value: string
+  disabled?: boolean
+  onCommit: (text: string) => void
+}) {
+  const [draft, setDraft] = React.useState(value)
+  const [seen, setSeen] = React.useState(value)
+  if (seen !== value) {
+    setSeen(value)
+    setDraft(value)
+  }
+  function commit() {
+    const text = draft.trim()
+    setDraft(text)
+    if (text !== value) onCommit(text)
+  }
+  return (
+    <div
+      data-slot="properties-description"
+      className="cn-properties-description grid"
+    >
+      <Textarea
+        aria-label="Property description"
+        placeholder="Add a description"
+        rows={1}
+        value={draft}
+        disabled={disabled}
+        className="cn-properties-description-input peer field-sizing-content resize-none [grid-area:1/1]"
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (isImeComposing(event.nativeEvent)) return
+          if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault()
+            commit()
+          }
+        }}
+      />
+      <p
+        aria-hidden="true"
+        className="cn-properties-description-text pointer-events-none line-clamp-3 [grid-area:1/1]"
+      >
+        {draft}
+      </p>
     </div>
   )
 }
@@ -477,7 +540,12 @@ function PropertySettingRow({
   )
   if (!onSelect)
     return (
-      <div className="cn-properties-setting flex items-center">{content}</div>
+      <div
+        data-slot="properties-setting"
+        className="cn-properties-setting flex items-center"
+      >
+        {content}
+      </div>
     )
   return (
     <Button
@@ -487,6 +555,7 @@ function PropertySettingRow({
     >
       {content}
       <IconPlaceholder
+        data-icon="inline-end"
         lucide="ChevronRightIcon"
         tabler="IconChevronRight"
         hugeicons="ArrowRight01Icon"
@@ -506,15 +575,21 @@ function PropertySettingSwitch({
   checked: boolean
   onCheckedChange: (checked: boolean) => void
 }) {
+  // The whole row is the switch's label, so a press anywhere on it toggles.
   return (
-    <div className="cn-properties-setting flex items-center">
+    <label
+      data-slot="properties-setting"
+      data-control="switch"
+      className="cn-properties-setting flex items-center"
+    >
       <span className="min-w-0 flex-1 truncate">{label}</span>
       <ControlSwitch
+        size="default"
         label={label}
         checked={checked}
         onCheckedChange={onCheckedChange}
       />
-    </div>
+    </label>
   )
 }
 
@@ -542,8 +617,13 @@ function PropertySettingControl({
         onCheckedChange={onChange}
       />
     )
+  // A press on the row's name puts the caret in its field.
   return (
-    <div className="cn-properties-setting flex items-center">
+    <label
+      data-slot="properties-setting"
+      data-control="input"
+      className="cn-properties-setting flex items-center"
+    >
       <span className="min-w-0 flex-1 truncate">{field.label}</span>
       <PropertySettingInput
         aria-label={field.label}
@@ -565,7 +645,7 @@ function PropertySettingControl({
           return isValid
         }}
       />
-    </div>
+    </label>
   )
 }
 
@@ -684,6 +764,7 @@ function PropertyChoiceList({
           </span>
           {picked.includes(choice.value) && (
             <IconPlaceholder
+              data-icon="inline-end"
               lucide="CheckIcon"
               tabler="IconCheck"
               hugeicons="Tick02Icon"

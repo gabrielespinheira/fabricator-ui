@@ -1,10 +1,10 @@
 /* MARK: Dialog */
 
-/* Scrim: 40% black (80% in dark), no blur. Fades on the dialog timing so
-     it lands with the panel; next to the command palette (data-motion=off
-     on the panel) it appears at once. */
+/* The palette uses a reversible fade. Keep its scrim transparent through
+     unmount, even on a quick reversal. Base UI inserts a focus guard
+     between the scrim and panel, so match a following sibling. */
 .cn-dialog-overlay {
-  @apply bg-black/40 motion-scrim has-[+[data-motion=off]]:[--motion-scale:0] dark:bg-black/80 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
+  @apply bg-black/40 motion-scrim has-[+[data-motion=off]]:[--motion-scale:0] has-[~[data-command-dialog]]:animate-none! has-[~[data-command-dialog]]:transition-opacity has-[~[data-command-dialog]]:data-ending-style:opacity-0 has-[~[data-command-dialog]]:data-ending-style:ease-move has-[~[data-command-dialog]]:data-starting-style:opacity-0 dark:bg-black/80 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
 }
 
 /* Panel: surface 5 with its shadow ring (no border), the surface corner, p-6.

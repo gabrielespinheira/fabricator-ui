@@ -30,6 +30,11 @@ it.each([
 
     expect(html).toContain('data-slot="app-shell-header"')
     expect(html).toContain('data-slot="sidebar"')
+    // The docs build their sidebar rows from Sidebar parts, so the rows
+    // follow the component when it changes.
+    expect(html).toMatch(
+      /<button[^>]*data-sidebar="menu-button"[^>]*>(?:(?!<\/button>).)*Search/
+    )
     expect(html).toContain(`data-content-size="${size}"`)
     expect(html).toContain("Article")
   }

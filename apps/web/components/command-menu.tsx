@@ -9,7 +9,6 @@ import {
   FileTextIcon,
   SquareDashedIcon,
 } from "@fabricator-ui/icons"
-import { cn } from "cn"
 import { useDocsSearch } from "fumadocs-core/search/client"
 
 import { compositeRoot } from "@/lib/composite"
@@ -21,20 +20,28 @@ import { SearchIcon } from "@/lib/site-icons"
 import { type source } from "@/lib/source"
 import { useConfig } from "@/hooks/use-config"
 import { copyToClipboardWithMeta } from "@/components/copy-button"
+import { useShortcutLabel } from "@/styles/base-fabricator/ui/app-shell"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Command,
   CommandDialog,
   CommandEmpty,
+  CommandFooter,
   CommandGroup,
   CommandInput,
   CommandItem,
   CommandList,
+  CommandLoading,
   CommandShortcut,
 } from "@/styles/base-fabricator/ui/command"
 import { Kbd, KbdGroup } from "@/styles/base-fabricator/ui/kbd"
 import { Separator } from "@/styles/base-fabricator/ui/separator"
-import { Spinner } from "@/styles/base-fabricator/ui/spinner"
+import {
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/styles/base-fabricator/ui/sidebar"
 
 type Block = { name: string; description: string; categories: string[] }
 
@@ -64,16 +71,16 @@ export function CommandMenu({
   blocks?: Block[]
   navItems?: { href: string; label: string }[]
   /**
-   * icon: the site header button. pill: a wide search button.
-   * sidebar: the docs sidebar row. search: the
-   * top bar's collapsible Search field, which hands its text to the dialog.
+   * icon: the site header button. sidebar: the docs sidebar's row, built
+   * from Sidebar parts.
    */
-  trigger?: "default" | "pill" | "sidebar" | "icon"
+  trigger?: "default" | "sidebar" | "icon"
 }) {
   const router = useRouter()
   const [config] = useConfig()
   const [open, setOpen] = React.useState(false)
   const triggerRef = React.useRef<HTMLButtonElement>(null)
+  const shortcutLabel = useShortcutLabel({ keys: "mod+k" })
   const [inputValue, setInputValue] = React.useState("")
   const [renderDelayedGroups, setRenderDelayedGroups] = React.useState(false)
   const [highlighted, setHighlighted] = React.useState("")
@@ -126,18 +133,9 @@ export function CommandMenu({
 
   // Render the long groups one frame after opening, so the dialog opens fast.
   React.useEffect(() => {
-    if (open) {
-      const frame = requestAnimationFrame(() => {
-        setRenderDelayedGroups(true)
-      })
-
-      return () => {
-        cancelAnimationFrame(frame)
-      }
-    }
-
-    setRenderDelayedGroups(false)
-    setHighlighted("")
+    if (!open) return
+    const frame = requestAnimationFrame(() => setRenderDelayedGroups(true))
+    return () => cancelAnimationFrame(frame)
   }, [open])
 
   // Cleanup timeout on unmount.
@@ -209,20 +207,10 @@ export function CommandMenu({
 
   const action = actions.get(highlighted) ?? PAGE_ACTION
 
-  // Closing the dialog empties its input.
-  const changeOpen = React.useCallback((next: boolean) => {
-    setOpen(next)
-    if (next) return
-    setInputValue("")
+  const runCommand = React.useCallback((command: () => unknown) => {
+    setOpen(false)
+    command()
   }, [])
-
-  const runCommand = React.useCallback(
-    (command: () => unknown) => {
-      changeOpen(false)
-      command()
-    },
-    [changeOpen]
-  )
 
   const navItemsSection = React.useMemo(() => {
     if (!navItems || navItems.length === 0) {
@@ -307,11 +295,13 @@ export function CommandMenu({
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || e.key === "/") {
+        if (e.defaultPrevented || e.repeat) return
         if (
-          (e.target instanceof HTMLElement && e.target.isContentEditable) ||
-          e.target instanceof HTMLInputElement ||
-          e.target instanceof HTMLTextAreaElement ||
-          e.target instanceof HTMLSelectElement
+          (!open || e.key === "/") &&
+          ((e.target instanceof HTMLElement && e.target.isContentEditable) ||
+            e.target instanceof HTMLInputElement ||
+            e.target instanceof HTMLTextAreaElement ||
+            e.target instanceof HTMLSelectElement)
         ) {
           return
         }
@@ -322,7 +312,7 @@ export function CommandMenu({
         }
 
         e.preventDefault()
-        changeOpen(!open)
+        setOpen(!open)
       }
 
       // ⌘C copies the highlighted item's payload, unless the reader is
@@ -348,9 +338,11 @@ export function CommandMenu({
       }
     }
 
-    document.addEventListener("keydown", down)
-    return () => document.removeEventListener("keydown", down)
-  }, [open, action, runCommand, changeOpen, config.packageManager])
+    // Let the page claim ⌘K first when closed. While open, capture Ctrl+K
+    // before cmdk interprets it as moving to the previous result.
+    window.addEventListener("keydown", down, { capture: open })
+    return () => window.removeEventListener("keydown", down, { capture: open })
+  }, [open, action, runCommand, config.packageManager])
 
   return (
     <>
@@ -376,44 +368,39 @@ export function CommandMenu({
           <span className="inline-flex xl:hidden">Search...</span>
         </Button>
       ) : (
-        <button
-          type="button"
-          data-trigger={trigger}
-          className={cn(
-            "group/search flex items-center gap-2.5 text-muted-foreground outline-none select-none focus-visible:ring-1 focus-visible:ring-focus-ring",
-            trigger === "pill" &&
-              "h-12 w-60 rounded-full bg-muted px-4 text-[15px] transition-colors duration-move ease-move hover:bg-active",
-            trigger === "sidebar" &&
-              "h-8 w-full rounded-lg px-2 text-[13px] transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground"
-          )}
-          ref={triggerRef}
-          onClick={() => setOpen(true)}
-        >
-          <svg
-            aria-hidden
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={cn(
-              "shrink-0",
-              trigger === "pill" ? "size-4.5" : "size-3.5"
+        // A Sidebar row, so it follows the rows below it: height, density,
+        // type, hover, focus and the icon rail's tooltip.
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              ref={triggerRef}
+              data-trigger={trigger}
+              icon={SearchIcon}
+              tooltip="Search"
+              onClick={() => setOpen(true)}
+            >
+              <span>Search</span>
+            </SidebarMenuButton>
+            {shortcutLabel && (
+              <SidebarMenuBadge>
+                <Kbd>{shortcutLabel}</Kbd>
+              </SidebarMenuBadge>
             )}
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-          <span className="flex-1 text-start">Search</span>
-          <kbd className="pointer-events-none rounded-md bg-foreground/8 px-1.5 font-sans text-[11px] leading-5 font-medium text-foreground/80">
-            ⌘K
-          </kbd>
-        </button>
+          </SidebarMenuItem>
+        </SidebarMenu>
       )}
       <CommandDialog
         open={open}
-        onOpenChange={changeOpen}
+        onOpenChange={setOpen}
+        onOpenChangeComplete={(isOpen) => {
+          // Keep the current results in place until the fade finishes.
+          if (isOpen) return
+          clearTimeout(searchTimeoutRef.current)
+          setInputValue("")
+          setSearch("")
+          setHighlighted("")
+          setRenderDelayedGroups(false)
+        }}
         title="Search documentation"
         description="Search pages, components, blocks, styles and colours."
         className="sm:max-w-xl"
@@ -422,27 +409,23 @@ export function CommandMenu({
           filter={commandFilter}
           value={highlighted}
           onValueChange={setHighlighted}
+          loading={query.isLoading}
         >
-          <div className="relative">
-            <CommandInput
-              placeholder={
-                scope === "composite"
-                  ? "Search Composite..."
-                  : "Search documentation..."
-              }
-              value={inputValue}
-              onValueChange={(value) => {
-                setInputValue(value)
-                handleSearchChange(value)
-              }}
-            />
-            {query.isLoading && (
-              <Spinner className="pointer-events-none absolute end-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            )}
-          </div>
-          <CommandList className="max-h-96 min-h-80">
-            <CommandEmpty>
-              {query.isLoading ? "Searching..." : "No results found."}
+          <CommandInput
+            placeholder={
+              scope === "composite"
+                ? "Search Composite..."
+                : "Search documentation..."
+            }
+            value={inputValue}
+            onValueChange={(value) => {
+              setInputValue(value)
+              handleSearchChange(value)
+            }}
+          />
+          <CommandList className="[&>[cmdk-list-sizer]]:min-h-80">
+            <CommandEmpty description="Try a component name, such as Button or Dialog.">
+              No results found
             </CommandEmpty>
             {navItemsSection}
             {renderDelayedGroups ? (
@@ -450,14 +433,15 @@ export function CommandMenu({
                 {pageGroupsSection}
                 {blocksSection}
                 <SearchResults
-                  setOpen={changeOpen}
+                  setOpen={setOpen}
                   query={query}
                   search={search}
                 />
               </>
             ) : null}
+            <CommandLoading rows={2} />
           </CommandList>
-          <div className="flex h-10 items-center gap-3 border-t border-border/60 px-3 text-[12px] text-muted-foreground">
+          <CommandFooter hints={false} className="gap-3">
             <div className="flex items-center gap-2">
               <Kbd>
                 <CornerDownLeftIcon />
@@ -479,7 +463,7 @@ export function CommandMenu({
                 </div>
               </>
             )}
-          </div>
+          </CommandFooter>
         </Command>
       </CommandDialog>
     </>

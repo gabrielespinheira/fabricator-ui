@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  SOUND_DEFINITIONS,
+  chooseSound,
+} from "@/registry/fabricator/shared/lib/sound-recipes"
+import {
   encodeWav,
   getSoundFileName,
   renderSound,
@@ -69,6 +73,19 @@ describe("renderSound", () => {
     expect(peak(samples.subarray(0, 40))).toBeLessThan(0.2)
     expect(peak(samples)).toBeGreaterThan(0.1)
     expect(peak(end)).toBeLessThan(0.01)
+  })
+
+  it("lets a resonance hold half its peak before the final fade", () => {
+    const samples = renderSound(
+      [{ ...sine, freq: 1000, attack: 4, decay: 30 }],
+      { sampleRate: RATE }
+    )
+    const levelAt = (ms: number) => {
+      const start = Math.round((ms * RATE) / 1000)
+      return peak(samples.subarray(start, start + 44))
+    }
+    expect(levelAt(34) / levelAt(4)).toBeCloseTo(0.5, 1)
+    expect(levelAt(95)).toBeLessThan(0.001)
   })
 
   it("rounds a square's edges with its low-pass", () => {
@@ -147,5 +164,49 @@ describe("getSoundFileName", () => {
 
   it("names each pitch", () => {
     expect(getSoundFileName("note", [sine], 1.5)).toContain("-1500-")
+  })
+})
+
+describe("interface mix", () => {
+  it("separates the switch throw from the snap at the end of travel", () => {
+    for (const { name, partials } of SOUND_DEFINITIONS) {
+      if (name !== "toggle-on" && name !== "toggle-off") continue
+      const samples = renderSound(partials, { sampleRate: RATE })
+      const level = (start: number, end: number) =>
+        rms(samples.subarray((start * RATE) / 1000, (end * RATE) / 1000))
+      const gap = level(13, 19)
+      expect(level(0, 7), name).toBeGreaterThan(gap * 3)
+      expect(level(20, 32), name).toBeGreaterThan(gap * 3)
+    }
+  })
+
+  it("leaves headroom for six voices and keeps the switch pair balanced", () => {
+    const energy = new Map<string, number>()
+    expect(SOUND_DEFINITIONS).toHaveLength(32)
+    for (const { name, partials } of SOUND_DEFINITIONS) {
+      const samples = renderSound(partials, { sampleRate: RATE })
+      expect(peak(samples) * 6, name).toBeLessThan(1)
+      expect(samples.length / RATE, name).toBeLessThanOrEqual(0.21)
+      energy.set(
+        name,
+        samples.reduce((sum, x) => sum + x * x, 0)
+      )
+    }
+    const ratio = energy.get("toggle-on")! / energy.get("toggle-off")!
+    expect(Math.abs(10 * Math.log10(ratio))).toBeLessThan(1.5)
+  })
+
+  it("chooses one cue independent of arrival order", () => {
+    for (const [low, high] of [
+      ["press", "close"],
+      ["dismiss", "pick"],
+      ["tick", "open"],
+      ["note", "slide-in"],
+      ["close", "thud"],
+      ["alert", "error"],
+    ] as const) {
+      expect(chooseSound(low, high)).toBe(high)
+      expect(chooseSound(high, low)).toBe(high)
+    }
   })
 })

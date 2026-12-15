@@ -15,8 +15,6 @@
 
 import {
   BLUEPRINT_GEOMETRY,
-  formatBlueprintClock,
-  formatBlueprintPoint,
   formatBlueprintSize,
   getBracketPath,
   getControlName,
@@ -28,6 +26,7 @@ import {
   getFrameGuides,
   getHoldReticle,
   getHoldScan,
+  getKeyLabelOpacity,
   getKeyState,
   getLinePath,
   getOutlineHalfPaths,
@@ -60,6 +59,7 @@ const NON_INTERACTIVE_CONTROLS = new Set([
   "BADGE",
   "KBD",
   "PROGRESS",
+  "PLACEHOLDER",
 ])
 
 /** The dot field's shades: each colour is drawn as this many paths. */
@@ -869,8 +869,6 @@ export type BlueprintDrawing = {
   outline: number[]
   partStrokes: number[][]
   partCounts: number[]
-  /** The strokes whose pen the readout follows, in drawing order. */
-  penOrder: number[]
   keys: BlueprintKey[]
   handles: { x: number; y: number; size: number }[]
   parts: { rect: BlueprintRect }[]
@@ -1065,9 +1063,6 @@ export function buildBlueprintDrawing(
     partCounts: partStrokes.map((ids) =>
       ids.length ? Math.max(...ids.map((id) => strokes[id].order)) + 1 : 1
     ),
-    penOrder: [...outline, ...partStrokes.flat()].filter(
-      (id) => !strokes[id].isIcon
-    ),
     keys,
     handles,
     parts: parts.map((part) => ({ rect: part.rect })),
@@ -1099,7 +1094,7 @@ export type BlueprintScene = {
   caps: number[]
   /** Per handle: its scale. */
   handles: number[]
-  /** The size and clock, the reticle's tag, the pen's readout, then each key's size. */
+  /** The size, the reticle's tag, an empty slot (once the pen's readout), then each key's size. */
   labels: BlueprintLabel[]
   reticle: { d: string; opacity: number }
   wireOpacity: number
@@ -1193,13 +1188,10 @@ export function getBlueprintScene(
       handles[handle] = state.handleScale * frame.keyFade
     }
     keyLabels.push({
-      text: formatBlueprintSize(
-        key.width * state.size,
-        key.height * state.size
-      ),
+      text: formatBlueprintSize(key.width, key.height),
       x: key.label.x,
       y: key.label.y,
-      opacity: state.isShown ? 0.9 * frame.keyFade : 0,
+      opacity: getKeyLabelOpacity(state, frame.keyFade),
     })
   }
 
@@ -1225,11 +1217,6 @@ export function getBlueprintScene(
       isLive ? 1 : 0
     )
     caps.push(isDrawn ? 1 : 0, value >= 1 ? 1 : 0)
-  }
-
-  let pen = -1
-  for (const id of drawing.penOrder) {
-    if (heads[id * 3 + 2] === 1) pen = id
   }
 
   const levels = BLUEPRINT_FIELD_LEVELS
@@ -1277,7 +1264,7 @@ export function getBlueprintScene(
 
   const labels: BlueprintLabel[] = [
     {
-      text: `${formatBlueprintSize(width * frame.outline, height * frame.outline)} ${formatBlueprintClock(elapsed)}`,
+      text: formatBlueprintSize(width, height),
       x: 0,
       y: -10,
       opacity: isComponent ? frame.dimOpacity : 0,
@@ -1290,14 +1277,9 @@ export function getBlueprintScene(
           opacity: current.opacity,
         }
       : { text: "", x: 0, y: 0, opacity: 0 },
-    pen >= 0
-      ? {
-          text: formatBlueprintPoint(heads[pen * 3], heads[pen * 3 + 1]),
-          x: heads[pen * 3] + 6,
-          y: heads[pen * 3 + 1] - 5,
-          opacity: 1,
-        }
-      : { text: "", x: 0, y: 0, opacity: 0 },
+    // The pen's readout is no longer drawn; its slot stays so the labels
+    // keep their places.
+    { text: "", x: 0, y: 0, opacity: 0 },
     ...keyLabels,
   ]
 

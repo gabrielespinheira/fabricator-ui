@@ -1,23 +1,5 @@
 import * as React from "react"
-import {
-  AppWindowIcon,
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  CopyIcon,
-  EllipsisVerticalIcon,
-  GlobeIcon,
-  IconProvider,
-  LockIcon,
-  PanelLeftIcon,
-  PlusIcon,
-  RotateCwIcon,
-  ShareIcon,
-  SlidersHorizontalIcon,
-  StarIcon,
-  XIcon,
-} from "@fabricator-ui/icons-react-native"
+import { IconProvider } from "@fabricator-ui/icons-react-native"
 import { useControllableState } from "@rn-primitives/hooks"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
@@ -27,10 +9,11 @@ import {
   View,
   type LayoutChangeEvent,
 } from "react-native"
-import Svg, { Path, Rect } from "react-native-svg"
+import Svg, { Circle, Path, Rect } from "react-native-svg"
 import { useResolveClassNames } from "uniwind"
 
 import {
+  BROWSER_GLYPHS,
   DEVICE_GLYPHS,
   getDeviceAddress,
   getHandheldGeometry,
@@ -38,19 +21,24 @@ import {
   getOpenTab,
   getWindowScale,
   isHandheldVariant,
+  TRAFFIC_LIGHT_GAP,
+  TRAFFIC_LIGHT_RIM,
+  TRAFFIC_LIGHT_SIZE,
+  TRAFFIC_LIGHTS,
   WINDOW_ACTIONS_MIN_WIDTH,
+  type BrowserGlyph,
+  type BrowserGlyphName,
   type DeviceTab as DeviceTabModel,
   type DeviceVariant,
   type HandheldVariant,
   type SideButton,
 } from "@/registry/fabricator/shared/lib/device-model"
-import { noteStep } from "@/registry/fabricator/shared/lib/sound-recipes"
-import { useFeedback } from "@/registry/native/lib/feedback"
+import { useChangeFeedback } from "@/registry/native/lib/feedback"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
 // A device around anything you want to show, as on the website: Safari,
 // Chrome and a Windows 11 window draw their toolbars in the interface's
-// surfaces; iPhone, iPad and Android draw their hardware in proportions
+// surfaces, with the browsers' own glyphs; iPhone, iPad and Android draw their hardware in proportions
 // measured from the real devices (device-model.ts). React Native has no
 // container units, so the device measures its width and sizes every part
 // from it. The chrome is a picture, hidden from screen readers.
@@ -553,6 +541,50 @@ type WindowScale = (pixels: number) => number
 
 const WINDOW_TAB_MIN_SIZE = 24
 
+// The browsers' glyphs rest muted; Windows' app icon takes the primary
+// colour. Read once per window for the SVGs.
+const toolbarGlyphVariants = cva("cn-device-toolbar-glyph")
+const appGlyphVariants = cva("cn-device-title-bar-icon")
+
+function useResolvedColor(className: string) {
+  const { color } = useResolveClassNames(className)
+  return typeof color === "string" ? color : undefined
+}
+
+// A browser's glyph (device-model.ts) on its 20-unit grid, `size` points
+// square; its lines scale with it.
+function Glyph({
+  name,
+  size,
+  color,
+  "data-slot": slot,
+}: {
+  name: BrowserGlyphName
+  size: number
+  color: string | undefined
+  "data-slot"?: string
+}) {
+  const glyph: BrowserGlyph = BROWSER_GLYPHS[name]
+  return (
+    <Svg viewBox="0 0 20 20" width={size} height={size} data-slot={slot}>
+      {glyph.stroke.map((path) => (
+        <Path
+          key={path}
+          d={path}
+          fill="none"
+          stroke={color}
+          strokeWidth={glyph.weight}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ))}
+      {glyph.fill?.map((path) => (
+        <Path key={path} d={path} fill={color} />
+      ))}
+    </Svg>
+  )
+}
+
 function DeviceWindow({
   variant,
   width,
@@ -575,6 +607,7 @@ function DeviceWindow({
   const scale = getWindowScale(width)
   const px = React.useCallback((pixels: number) => pixels * scale, [scale])
   const hasActions = width >= WINDOW_ACTIONS_MIN_WIDTH
+  const ink = useResolvedColor(toolbarGlyphVariants())
   const tabList =
     tabs && tabs.length > 0 && variant !== "windows" ? (
       <DeviceTabList
@@ -582,6 +615,8 @@ function DeviceWindow({
         tabs={tabs}
         value={openValue}
         px={px}
+        ink={ink}
+        hasActions={hasActions}
         onSelect={onSelect}
       />
     ) : null
@@ -596,16 +631,23 @@ function DeviceWindow({
       style={{ borderRadius: px(variant === "windows" ? 8 : 10) }}
     >
       {variant === "safari" && (
-        <SafariToolbar url={url} px={px} hasActions={hasActions} />
+        <SafariToolbar
+          url={url}
+          width={width}
+          px={px}
+          ink={ink}
+          hasActions={hasActions}
+        />
       )}
       {variant === "safari" && tabList && (
+        // Rides up over the toolbar's hairline so the open tab joins the
+        // toolbar; the others draw the line again.
         <View
           data-slot="device-tab-bar"
-          className="cn-device-tab-bar flex-row items-center"
+          className="cn-device-tab-bar flex-row items-stretch"
           style={{
-            height: Math.max(px(26), WINDOW_TAB_MIN_SIZE) + px(6),
-            paddingHorizontal: px(8),
-            paddingBottom: px(6),
+            height: px(28),
+            marginTop: -1,
           }}
         >
           {tabList}
@@ -616,6 +658,7 @@ function DeviceWindow({
           url={url}
           title={title}
           px={px}
+          ink={ink}
           hasActions={hasActions}
           tabList={tabList}
         />
@@ -632,25 +675,38 @@ function DeviceWindow({
   )
 }
 
-// Tabs as the browser draws them: Chrome's on the strip's floor, the open
-// one in the toolbar's colour; Safari's sharing the tab bar, the open one a
-// lifted card. A press opens a tab, with the tabs' note.
+// Tabs as the browser draws them. Chrome's sit on the strip's floor, the
+// open one in the toolbar's colour with a 10px top corner, the others
+// clear with a hairline between them that gives way beside the open tab.
+// Safari's are flat and fill the tab bar, divided the same way, the open one
+// in the toolbar's colour so it reads as part of it. A press opens a tab,
+// with the tabs' note.
 function DeviceTabList({
   variant,
   tabs,
   value,
   px,
+  ink,
+  hasActions,
   onSelect,
 }: {
   variant: "safari" | "chrome"
   tabs: readonly DeviceTab[]
   value: string | undefined
   px: WindowScale
+  ink: string | undefined
+  hasActions: boolean
   onSelect: (value: string) => void
 }) {
-  const feedback = useFeedback()
+  const request = useChangeFeedback(value)
   const isChrome = variant === "chrome"
   const fontSize = px(12)
+  // Tabs keep the chrome's proportions at any size; a touch reaches past a
+  // short tab's edges so it still takes a 24-point press.
+  const tabHeight = px(isChrome ? 32 : 28)
+  const slop = Math.max(0, (WINDOW_TAB_MIN_SIZE - tabHeight) / 2)
+  const hitSlop = { top: slop, bottom: slop }
+  const dividerHeight = px(isChrome ? 18 : 14)
   return (
     <ScrollView
       horizontal
@@ -666,11 +722,13 @@ function DeviceTabList({
           : { flex: 1 }
       }
       contentContainerStyle={
-        isChrome ? { alignItems: "flex-end" } : { flexGrow: 1, gap: px(6) }
+        isChrome ? { alignItems: "flex-end" } : { flexGrow: 1 }
       }
     >
       {tabs.map((tab, index) => {
         const isOpen = tab.value === value
+        const hasDivider =
+          !isOpen && index > 0 && tabs[index - 1]?.value !== value
         return (
           <Pressable
             key={tab.value}
@@ -684,44 +742,68 @@ function DeviceTabList({
             style={
               isChrome
                 ? {
-                    height: Math.max(px(34), WINDOW_TAB_MIN_SIZE),
+                    height: tabHeight,
                     minWidth: Math.max(px(40), WINDOW_TAB_MIN_SIZE),
                     width: px(240),
                     flexShrink: 1,
                     paddingHorizontal: px(12),
                     gap: px(8),
-                    borderTopLeftRadius: px(8),
-                    borderTopRightRadius: px(8),
+                    borderTopLeftRadius: px(10),
+                    borderTopRightRadius: px(10),
                   }
                 : {
                     flex: 1,
-                    height: Math.max(px(26), WINDOW_TAB_MIN_SIZE),
+                    height: tabHeight,
                     minWidth: Math.max(px(36), WINDOW_TAB_MIN_SIZE),
                     justifyContent: "center",
                     paddingHorizontal: px(10),
                     gap: px(8),
-                    borderRadius: px(6),
                   }
             }
+            hitSlop={hitSlop}
             onPress={() => {
               if (isOpen) return
-              feedback("note", { pitch: noteStep(index) })
+              request(tab.value)
               onSelect(tab.value)
             }}
           >
+            {hasDivider && (
+              <View
+                data-slot="device-tab-divider"
+                className="cn-device-tab-divider absolute left-0"
+                style={{
+                  width: 1,
+                  height: dividerHeight,
+                  top: (tabHeight - dividerHeight) / 2 - (isChrome ? px(2) : 0),
+                }}
+              />
+            )}
             <View data-slot="device-tab-icon" className="cn-device-tab-icon">
-              <IconProvider size={px(16)}>
-                {tab.icon ?? <GlobeIcon />}
-              </IconProvider>
+              {tab.icon ? (
+                <IconProvider size={px(16)}>{tab.icon}</IconProvider>
+              ) : (
+                <Glyph name="globe" size={px(16)} color={ink} />
+              )}
             </View>
             <Text
               numberOfLines={1}
+              data-slot="device-tab-title"
               data-state={isOpen ? "active" : "inactive"}
-              className="cn-device-tab-text min-w-0 flex-shrink"
+              className="cn-device-tab-title cn-device-tab-text flex-shrink"
               style={{ fontSize, lineHeight: fontSize * 1.3 }}
             >
               {tab.title}
             </Text>
+            {isChrome && hasActions && (
+              <View className="ml-auto shrink-0">
+                <Glyph
+                  name="chromeClose"
+                  size={px(16)}
+                  color={ink}
+                  data-slot="device-tab-close"
+                />
+              </View>
+            )}
           </Pressable>
         )
       })}
@@ -729,53 +811,64 @@ function DeviceTabList({
   )
 }
 
-// Lights, the gap after them, and three action icons with two gaps.
-const SAFARI_ACTIONS_WIDTH = 12 * 3 + 8 * 2 + 24 + 16 * 3 + 20 * 2
+// Lights, the gap after them, the sidebar glyph and its gap, and back and
+// forward close together, as the website's grid reserves.
+const SAFARI_ACTIONS_WIDTH =
+  TRAFFIC_LIGHT_SIZE * 3 + TRAFFIC_LIGHT_GAP * 2 + 24 + 20 + 16 + 20 * 2 + 8
 
-// macOS's close, minimise and zoom.
+// macOS's close, minimise and zoom: discs with their darker rims, drawn as
+// one picture so they stay round at any window size. A phone has no
+// pointer to hover them, so the marks stay off.
+const LIGHT_STEP = TRAFFIC_LIGHT_SIZE + TRAFFIC_LIGHT_GAP
+const LIGHTS_WIDTH = TRAFFIC_LIGHTS.length * LIGHT_STEP - TRAFFIC_LIGHT_GAP
+
 function TrafficLights({ px }: { px: WindowScale }) {
-  const size = { width: px(12), height: px(12) }
   return (
     <View
       data-slot="device-traffic-lights"
       className="cn-device-traffic-lights flex-row items-center"
-      style={{ gap: px(8) }}
     >
-      <View
-        data-light="close"
-        className="cn-device-traffic-light rounded-full"
-        style={size}
-      />
-      <View
-        data-light="minimize"
-        className="cn-device-traffic-light rounded-full"
-        style={size}
-      />
-      <View
-        data-light="zoom"
-        className="cn-device-traffic-light rounded-full"
-        style={size}
-      />
+      <Svg
+        width={px(LIGHTS_WIDTH)}
+        height={px(TRAFFIC_LIGHT_SIZE)}
+        viewBox={`0 0 ${LIGHTS_WIDTH} ${TRAFFIC_LIGHT_SIZE}`}
+      >
+        {TRAFFIC_LIGHTS.map((light, index) => (
+          <Circle
+            key={light.name}
+            cx={index * LIGHT_STEP + TRAFFIC_LIGHT_SIZE / 2}
+            cy={TRAFFIC_LIGHT_SIZE / 2}
+            r={(TRAFFIC_LIGHT_SIZE - TRAFFIC_LIGHT_RIM) / 2}
+            fill={light.fill}
+            stroke={light.rim}
+            strokeWidth={TRAFFIC_LIGHT_RIM}
+          />
+        ))}
+      </Svg>
     </View>
   )
 }
 
-function ToolbarIcons({
-  size,
-  style,
-  children,
+function ToolbarGlyphs({
+  names,
+  px,
+  ink,
+  gap,
 }: {
-  size: number
-  style?: React.ComponentProps<typeof View>["style"]
-  children: React.ReactNode
+  names: readonly BrowserGlyphName[]
+  px: WindowScale
+  ink: string | undefined
+  gap: number
 }) {
   return (
     <View
       data-slot="device-toolbar-actions"
       className="cn-device-toolbar-actions flex-row items-center"
-      style={style}
+      style={{ gap: px(gap) }}
     >
-      <IconProvider size={size}>{children}</IconProvider>
+      {names.map((name) => (
+        <Glyph key={name} name={name} size={px(20)} color={ink} />
+      ))}
     </View>
   )
 }
@@ -785,6 +878,7 @@ function DeviceAddress({
   url,
   placeholder,
   px,
+  ink,
   leading,
   trailing,
 }: {
@@ -792,24 +886,32 @@ function DeviceAddress({
   url: string | undefined
   placeholder: string
   px: WindowScale
-  leading: React.ReactNode
-  trailing: React.ReactNode
+  ink: string | undefined
+  leading: BrowserGlyphName
+  trailing: BrowserGlyphName
 }) {
   const address = getDeviceAddress(url)
   const isSafari = variant === "safari"
   const fontSize = px(isSafari ? 13 : 14)
+  const iconSize = px(isSafari ? 16 : 18)
   return (
     <View
       data-slot="device-address"
       data-variant={variant}
       className="cn-device-address min-w-0 flex-row items-center"
       style={{
-        height: px(isSafari ? 30 : 32),
-        paddingHorizontal: px(isSafari ? 10 : 14),
+        height: px(isSafari ? 32 : 34),
+        paddingHorizontal: px(isSafari ? 10 : 12),
         gap: px(6),
+        borderRadius: isSafari ? px(8) : undefined,
       }}
     >
-      <IconProvider size={px(isSafari ? 13 : 15)}>{leading}</IconProvider>
+      <Glyph
+        name={leading}
+        size={leading === "safariLock" ? px(13) : iconSize}
+        color={ink}
+        data-slot="device-address-icon"
+      />
       <Text
         data-slot="device-address-text"
         data-variant={variant}
@@ -833,22 +935,40 @@ function DeviceAddress({
           placeholder
         )}
       </Text>
-      <IconProvider size={px(isSafari ? 13 : 15)}>{trailing}</IconProvider>
+      <Glyph
+        name={trailing}
+        size={iconSize}
+        color={ink}
+        data-slot="device-address-icon"
+      />
     </View>
   )
 }
 
-// Safari on macOS: the window controls, the sidebar and history buttons,
+// Safari on macOS 15: the window controls, the sidebar and history buttons,
 // the address field in the middle, then share, new tab and the tab overview.
 function SafariToolbar({
   url,
+  width,
   px,
+  ink,
   hasActions,
 }: {
   url: string | undefined
+  width: number
   px: WindowScale
+  ink: string | undefined
   hasActions: boolean
 }) {
+  // The address takes up to 480px in the middle, what the sides leave it,
+  // as the website's grid gives it; set as a width, which Yoga keeps.
+  const addressWidth = Math.max(
+    0,
+    Math.min(
+      px(480),
+      width - px(20) * 2 - px(12) * 2 - px(SAFARI_ACTIONS_WIDTH) * 2
+    )
+  )
   return (
     <View
       data-slot="device-toolbar"
@@ -857,71 +977,75 @@ function SafariToolbar({
       className="cn-device-toolbar flex-row items-center"
       style={{ height: px(52), paddingHorizontal: px(20), gap: px(12) }}
     >
-      <TextStyle className="cn-device-toolbar-text">
-        <View
-          data-slot="device-toolbar-start"
-          className="cn-device-toolbar-start flex-row items-center"
-          style={
-            hasActions
-              ? { flex: 1, gap: px(24), minWidth: px(SAFARI_ACTIONS_WIDTH) }
-              : undefined
-          }
-        >
-          <TrafficLights px={px} />
-          {hasActions && (
-            <ToolbarIcons size={px(16)} style={{ gap: px(20) }}>
-              <PanelLeftIcon />
-              <ChevronLeftIcon />
-              <ChevronRightIcon />
-            </ToolbarIcons>
-          )}
-        </View>
-        <View
-          className="min-w-0"
-          style={
-            hasActions
-              ? { flexShrink: 1, flexBasis: px(480), maxWidth: px(480) }
-              : { flex: 1 }
-          }
-        >
-          <DeviceAddress
-            variant="safari"
-            url={url}
-            placeholder="Search or enter website name"
-            px={px}
-            leading={<LockIcon data-slot="device-address-icon" />}
-            trailing={<RotateCwIcon data-slot="device-address-icon" />}
-          />
-        </View>
+      <View
+        data-slot="device-toolbar-start"
+        className="cn-device-toolbar-start flex-row items-center"
+        style={
+          hasActions
+            ? { flex: 1, gap: px(24), minWidth: px(SAFARI_ACTIONS_WIDTH) }
+            : undefined
+        }
+      >
+        <TrafficLights px={px} />
         {hasActions && (
-          <View
-            className="flex-1 flex-row justify-end"
-            style={{ minWidth: px(SAFARI_ACTIONS_WIDTH) }}
-          >
-            <ToolbarIcons size={px(16)} style={{ gap: px(20) }}>
-              <ShareIcon />
-              <PlusIcon />
-              <CopyIcon />
-            </ToolbarIcons>
+          <View className="flex-row items-center" style={{ gap: px(16) }}>
+            <Glyph name="safariSidebar" size={px(20)} color={ink} />
+            <View
+              data-slot="device-toolbar-history"
+              className="cn-device-toolbar-history flex-row items-center"
+              style={{ gap: px(8) }}
+            >
+              <Glyph name="safariBack" size={px(20)} color={ink} />
+              <Glyph name="safariForward" size={px(20)} color={ink} />
+            </View>
           </View>
         )}
-      </TextStyle>
+      </View>
+      <View
+        className="min-w-0"
+        style={hasActions ? { width: addressWidth } : { flex: 1 }}
+      >
+        <DeviceAddress
+          variant="safari"
+          url={url}
+          placeholder="Search or enter website name"
+          px={px}
+          ink={ink}
+          leading="safariLock"
+          trailing="safariReload"
+        />
+      </View>
+      {hasActions && (
+        <View
+          className="flex-1 flex-row justify-end"
+          style={{ minWidth: px(SAFARI_ACTIONS_WIDTH) }}
+        >
+          <ToolbarGlyphs
+            names={["safariShare", "safariNewTab", "safariTabOverview"]}
+            px={px}
+            ink={ink}
+            gap={16}
+          />
+        </View>
+      )}
     </View>
   )
 }
 
-// Chrome on macOS: the window controls and the open tab in the tab strip,
-// then history, the omnibox, the profile and the menu.
+// Chrome on macOS: the window controls and the tabs in the tab strip, then
+// history, the omnibox, the profile and the menu.
 function ChromeToolbar({
   url,
   title,
   px,
+  ink,
   hasActions,
   tabList,
 }: {
   url: string | undefined
   title: string | undefined
   px: WindowScale
+  ink: string | undefined
   hasActions: boolean
   tabList: React.ReactNode
 }) {
@@ -934,9 +1058,7 @@ function ChromeToolbar({
           data-slot="device-tab-strip"
           className="cn-device-tab-strip flex-row items-end"
           style={{
-            height:
-              (tabList ? Math.max(px(34), WINDOW_TAB_MIN_SIZE) : px(34)) +
-              px(6),
+            height: px(38),
             gap: px(18),
             paddingLeft: px(16),
           }}
@@ -952,32 +1074,34 @@ function ChromeToolbar({
               aria-hidden
               className="cn-device-tab min-w-0 flex-row items-center"
               style={{
-                height: px(34),
+                height: px(32),
                 width: px(240),
                 maxWidth: "45%",
                 paddingHorizontal: px(12),
                 gap: px(8),
-                borderTopLeftRadius: px(8),
-                borderTopRightRadius: px(8),
+                borderTopLeftRadius: px(10),
+                borderTopRightRadius: px(10),
               }}
             >
               <View data-slot="device-tab-icon" className="cn-device-tab-icon">
-                <IconProvider size={px(16)}>
-                  <GlobeIcon />
-                </IconProvider>
+                <Glyph name="globe" size={px(16)} color={ink} />
               </View>
               <Text
                 numberOfLines={1}
+                data-slot="device-tab-title"
                 data-state="active"
-                className="cn-device-tab-text min-w-0 flex-1"
+                className="cn-device-tab-title cn-device-tab-text flex-1"
                 style={{ fontSize: tabFont, lineHeight: tabFont * 1.3 }}
               >
                 {tabTitle}
               </Text>
               {hasActions && (
-                <IconProvider size={px(14)}>
-                  <XIcon />
-                </IconProvider>
+                <Glyph
+                  name="chromeClose"
+                  size={px(16)}
+                  color={ink}
+                  data-slot="device-tab-close"
+                />
               )}
             </View>
           )}
@@ -988,9 +1112,7 @@ function ChromeToolbar({
               className="cn-device-tab-new items-center justify-center self-center"
               style={{ width: px(28), height: px(28) }}
             >
-              <IconProvider size={px(16)}>
-                <PlusIcon />
-              </IconProvider>
+              <Glyph name="chromeNewTab" size={px(20)} color={ink} />
             </View>
           )}
         </View>
@@ -999,14 +1121,15 @@ function ChromeToolbar({
           data-variant="chrome"
           aria-hidden
           className="cn-device-toolbar flex-row items-center"
-          style={{ height: px(44), paddingHorizontal: px(12), gap: px(10) }}
+          style={{ height: px(44), paddingHorizontal: px(12), gap: px(12) }}
         >
           {hasActions && (
-            <ToolbarIcons size={px(16)} style={{ gap: px(20) }}>
-              <ArrowLeftIcon />
-              <ArrowRightIcon />
-              <RotateCwIcon />
-            </ToolbarIcons>
+            <ToolbarGlyphs
+              names={["chromeBack", "chromeForward", "chromeReload"]}
+              px={px}
+              ink={ink}
+              gap={12}
+            />
           )}
           <View className="min-w-0 flex-1">
             <DeviceAddress
@@ -1014,21 +1137,24 @@ function ChromeToolbar({
               url={url}
               placeholder="Search Google or type a URL"
               px={px}
-              leading={
-                <SlidersHorizontalIcon data-slot="device-address-icon" />
-              }
-              trailing={<StarIcon data-slot="device-address-icon" />}
+              ink={ink}
+              leading="chromeTune"
+              trailing="chromeStar"
             />
           </View>
           {hasActions && (
-            <ToolbarIcons size={px(16)} style={{ gap: px(20) }}>
+            <View
+              data-slot="device-toolbar-actions"
+              className="cn-device-toolbar-actions flex-row items-center"
+              style={{ gap: px(12) }}
+            >
               <View
                 data-slot="device-profile"
                 className="cn-device-profile rounded-full"
                 style={{ width: px(22), height: px(22) }}
               />
-              <EllipsisVerticalIcon />
-            </ToolbarIcons>
+              <Glyph name="chromeMenu" size={px(20)} color={ink} />
+            </View>
           )}
         </View>
       </TextStyle>
@@ -1046,8 +1172,8 @@ function WindowsTitleBar({
   px: WindowScale
 }) {
   const { windowsMinimize, windowsMaximize, windowsClose } = DEVICE_GLYPHS
-  const { color } = useResolveClassNames(statusGlyphVariants())
-  const stroke = typeof color === "string" ? color : undefined
+  const stroke = useResolvedColor(statusGlyphVariants())
+  const accent = useResolvedColor(appGlyphVariants())
   const fontSize = px(12)
   return (
     <View
@@ -1056,11 +1182,7 @@ function WindowsTitleBar({
       className="cn-device-title-bar flex-row items-center"
       style={{ height: px(32), gap: px(10), paddingLeft: px(12) }}
     >
-      <TextStyle className="cn-device-title-bar-icon">
-        <IconProvider size={px(16)}>
-          <AppWindowIcon />
-        </IconProvider>
-      </TextStyle>
+      <Glyph name="windowsApp" size={px(16)} color={accent} />
       <Text
         numberOfLines={1}
         className="cn-device-title-bar-text min-w-0 flex-1"

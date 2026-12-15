@@ -62,7 +62,11 @@ export function DatePickerDateTimeRange() {
             <span>Pick the days</span>
           )}
         </PopoverTrigger>
-        <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+        <PopoverContent
+          aria-label="Choose days"
+          className="w-auto overflow-hidden p-0"
+          align="start"
+        >
           <Calendar
             mode="range"
             selected={range}

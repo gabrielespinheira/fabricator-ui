@@ -3,6 +3,7 @@ import { Example, ExampleWrapper } from "@/examples/native/example"
 import {
   ArrowUpIcon,
   CopyIcon,
+  GlobeIcon,
   MailIcon,
   SearchIcon,
 } from "@fabricator-ui/icons-react-native"
@@ -46,6 +47,17 @@ function InputGroupExample() {
           <InputGroupInput placeholder="fabricator.dev" autoCapitalize="none" />
           <InputGroupAddon align="inline-end">
             <InputGroupText>.com</InputGroupText>
+          </InputGroupAddon>
+        </InputGroup>
+      </Example>
+      <Example title="Two addons on one side">
+        <InputGroup>
+          <InputGroupInput placeholder="fabricator" autoCapitalize="none" />
+          <InputGroupAddon>
+            <GlobeIcon />
+          </InputGroupAddon>
+          <InputGroupAddon>
+            <InputGroupText>app.dev/</InputGroupText>
           </InputGroupAddon>
         </InputGroup>
       </Example>
@@ -123,6 +135,11 @@ function InputGroupExample() {
             editable={false}
             defaultValue="gabs@fabricator.dev"
           />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton size="icon-xs" accessibilityLabel="Copy">
+              <CopyIcon />
+            </InputGroupButton>
+          </InputGroupAddon>
         </InputGroup>
       </Example>
     </ExampleWrapper>

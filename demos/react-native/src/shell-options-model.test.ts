@@ -6,16 +6,14 @@ import { getShellOptionSections } from "../../../apps/web/registry/fabricator/ap
 import {
   buildInstallCommand,
   countChangedOptions,
-  getBottomNavStyleChoices,
   getDefaultShellOptions,
   getNativeHiddenOptions,
-  getOptionNotes,
   NATIVE_HIDDEN_OPTIONS,
   NATIVE_PROJECT,
   type ShellOptions,
 } from "./shell-options-model"
 
-const defaults = getDefaultShellOptions({ hasGlass: true })
+const defaults = getDefaultShellOptions()
 
 function parseCommand(options: ShellOptions) {
   const url = buildInstallCommand(options).match(/"(.+)"/)?.[1]
@@ -24,24 +22,8 @@ function parseCommand(options: ShellOptions) {
 }
 
 describe("the React Native App Shell card", () => {
-  it("starts on Liquid Glass where it can be drawn, and flat where it can't", () => {
-    expect(defaults.bottomNavStyle).toBe("glass")
-    expect(getDefaultShellOptions({ hasGlass: false }).bottomNavStyle).toBe(
-      "flat"
-    )
-  })
-
-  it("always offers Glass first, disabled when it can't be drawn", () => {
-    expect(getBottomNavStyleChoices({ hasGlass: true })).toEqual([
-      { value: "glass", label: "Glass", disabled: false },
-      { value: "floating", label: "Floating", disabled: false },
-      { value: "flat", label: "Flat", disabled: false },
-    ])
-    expect(getBottomNavStyleChoices({ hasGlass: false })[0]).toEqual({
-      value: "glass",
-      label: "Glass",
-      disabled: true,
-    })
+  it("opens the sidebar as a drawer, as on the web", () => {
+    expect(defaults.mobileSidebar).toBe("drawer")
   })
 
   it("counts what differs from the defaults", () => {
@@ -55,10 +37,9 @@ describe("the React Native App Shell card", () => {
   })
 
   it("starts from the desktop example's shell, with a tab bar", () => {
-    expect(getDefaultShellOptions({ hasGlass: true })).toEqual({
+    expect(getDefaultShellOptions()).toEqual({
       ...DEFAULT_EXPLORER_OPTIONS,
       bottomNav: true,
-      bottomNavStyle: "glass",
     })
   })
 
@@ -87,17 +68,7 @@ describe("the React Native App Shell card", () => {
     )
   })
 
-  it("leaves out header actions on a phone, where this example has none", () => {
-    expect(getNativeHiddenOptions({ isPhone: true }).has("actions")).toBe(true)
-    expect(getNativeHiddenOptions({ isPhone: false }).has("actions")).toBe(
-      false
-    )
-  })
-
-  it("explains what this build can't draw", () => {
-    expect(getOptionNotes({ hasGlass: true })).toEqual({})
-    expect(getOptionNotes({ hasGlass: false })).toEqual({
-      bottomNavStyle: expect.stringContaining("Glass"),
-    })
+  it("offers header actions on a phone, where the primary action joins the bar", () => {
+    expect(getNativeHiddenOptions({ isPhone: true }).has("actions")).toBe(false)
   })
 })

@@ -69,7 +69,6 @@ const shards: Record<
       "kbd",
       "direction",
       "attachment",
-      "bubble",
       "message-scroller",
       "questionnaire",
       "marker",

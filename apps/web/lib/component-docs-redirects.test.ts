@@ -14,7 +14,6 @@ function listPages(folder: string) {
 }
 
 const pages = new Set(listPages("content/docs/components"))
-const reactNativeHalves = listPages("content/native-docs")
 
 // Where Next sends a URL: the first redirect whose source matches, using
 // the matcher and options Next builds redirects with.
@@ -42,7 +41,7 @@ function isPage(url: string) {
 }
 
 describe("component docs redirects", () => {
-  it.each(["base", "radix", "aria"])(
+  it.each(["base", "radix", "aria", "native"])(
     "sends every /docs/components/%s/<name> to its page in one 308",
     (prefix) => {
       for (const name of pages) {
@@ -56,19 +55,6 @@ describe("component docs redirects", () => {
     }
   )
 
-  it("sends every React Native page to its page, with the platform", () => {
-    for (const name of reactNativeHalves) {
-      expect(redirect(`/docs/components/native/${name}`)).toEqual({
-        destination: `/docs/components/${name}?platform=react-native`,
-        permanent: true,
-      })
-      expect(redirect(`/docs/components/native/${name}.md`)).toEqual({
-        destination: `/docs/components/${name}.md`,
-        permanent: true,
-      })
-    }
-  })
-
   it("serves the one page itself", () => {
     for (const name of pages) {
       expect(redirect(`/docs/components/${name}`), name).toBeNull()
@@ -81,10 +67,7 @@ describe("component docs redirects", () => {
     ["/docs/components/base/form", "/docs/components/field"],
     ["/docs/forms/react-hook-form", "/docs/components/field"],
     ["/docs/components/radix/search", "/docs/components/input#search"],
-    [
-      "/docs/components/native/search",
-      "/docs/components/input?platform=react-native",
-    ],
+    ["/docs/components/native/search", "/docs/components/input#search"],
     ["/docs/components/aria/menubar", "/docs/components/dropdown-menu"],
     ["/docs/components/date-input", "/docs/components/date-picker"],
     [
@@ -96,6 +79,9 @@ describe("component docs redirects", () => {
     ["/docs/components/base/sonner", "/docs/components/toast"],
     ["/docs/components/radix/sonner.md", "/docs/components/toast.md"],
     ["/docs/components/base/direction", "/docs"],
+    ["/docs/components/number-field", "/docs/components/input#number"],
+    ["/docs/components/number-field.md", "/docs/components/input.md"],
+    ["/docs/components/native/number-field", "/docs/components/input#number"],
   ])("sends the alias %s to %s in one hop", (from, to) => {
     const target = redirect(from)
     expect(target?.destination).toBe(to)
@@ -104,6 +90,7 @@ describe("component docs redirects", () => {
   })
 
   it.each([
+    ["scroll-area", "/docs/foundations/scroll"],
     ["sonner", "/docs/components/toast"],
     ["direction", "/docs"],
     ["time-wheel", "/docs/components/time-input"],
@@ -119,9 +106,7 @@ describe("component docs redirects", () => {
       })
     }
     expect(redirect(`/docs/components/native/${name}`)?.destination).toBe(
-      destination.startsWith("/docs/components/")
-        ? destination + "?platform=react-native"
-        : destination
+      destination
     )
   })
 })

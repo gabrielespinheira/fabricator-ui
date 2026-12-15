@@ -73,6 +73,17 @@ function getTestRunCounts(suites: readonly TestSuite[]) {
 
 const SUMMARY_ORDER = ["failed", "passed", "skipped"] as const
 
+const READING_ORDER = ["passed", "failed", "skipped"] as const
+
+/** The counts a run's header shows: those that aren't zero, in reading
+ * order, or "0 passed" before anything has finished. */
+function getTestSummaryStatuses(
+  counts: TestCounts
+): (typeof READING_ORDER)[number][] {
+  const shown = READING_ORDER.filter((status) => counts[status] > 0)
+  return shown.length > 0 ? shown : ["passed"]
+}
+
 /** "1 failed · 2 passed": the counts that aren't zero, failures first. */
 function getTestCountsSummary(counts: TestCounts) {
   return SUMMARY_ORDER.filter((status) => counts[status] > 0)
@@ -389,6 +400,7 @@ export {
   getTestCountsSummary,
   getTestRunCounts,
   getTestStatus,
+  getTestSummaryStatuses,
   getTestSuiteStatus,
   InvalidTestReportError,
   parseJUnitXml,

@@ -131,7 +131,12 @@ function SlideToConfirm({
         )
       }}
       onPointerUp={end}
-      onPointerCancel={end}
+      onPointerCancel={() => {
+        if (!drag.current) return
+        drag.current = null
+        setPhase("idle")
+        setProgress(0)
+      }}
       onKeyDown={(event) => {
         onKeyDown?.(event)
         if (isLocked || (event.key !== "Enter" && event.key !== " ")) return

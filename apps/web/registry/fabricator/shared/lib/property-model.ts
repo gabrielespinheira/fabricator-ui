@@ -9,6 +9,13 @@ import {
   type DataTableFilter,
 } from "./data-table-model"
 import {
+  checkPhoneNumber,
+  formatPhoneNumber,
+  getPhoneCountry,
+  readPhoneInput,
+  toPhoneNumber,
+} from "./phone-model"
+import {
   getPropertyType,
   readNumberSetting,
   readSwitchSetting,
@@ -46,18 +53,36 @@ function getPropertyFilterKind(
 
 const LOCALE = "en-US"
 
+/** An amount in a currency: the money type, or a number shown as currency. */
+function isMoneyProperty(property: PropertyDefinition) {
+  return (
+    property.type === "money" ||
+    readTextSetting(property, "numberFormat") === "currency"
+  )
+}
+
 /** How a number is written, in full. A short form is only for reading. */
 function getNumberOptions(property: PropertyDefinition) {
   const format = readTextSetting(property, "numberFormat")
   const decimals = readNumberSetting(property, "decimals")
+  const display = readTextSetting(property, "currencyDisplay")
   const options: Intl.NumberFormatOptions = {
     useGrouping: format !== "plain",
     minimumFractionDigits: decimals ?? 0,
     ...(decimals === undefined
       ? undefined
       : { maximumFractionDigits: decimals }),
-    ...(format === "currency"
-      ? { style: "currency", currency: readTextSetting(property, "currency") }
+    ...(isMoneyProperty(property)
+      ? {
+          style: "currency",
+          currency: readTextSetting(property, "currency") || "USD",
+          ...(display === "code" || display === "narrowSymbol"
+            ? { currencyDisplay: display }
+            : undefined),
+          ...(readTextSetting(property, "negative") === "parentheses"
+            ? { currencySign: "accounting" }
+            : undefined),
+        }
       : undefined),
   }
   return options
@@ -74,7 +99,7 @@ function getNumberControl(property: PropertyDefinition) {
     suffix:
       readTextSetting(property, "numberFormat") === "percent"
         ? "%"
-        : readTextSetting(property, "numberFormat") === "currency"
+        : isMoneyProperty(property)
           ? ""
           : readTextSetting(property, "unit"),
   }
@@ -128,6 +153,63 @@ function parseDuration(text: string): number | undefined {
   return Math.round(Number(parts[1] ?? 0) * 60) + Number(parts[2] ?? 0)
 }
 
+const typedTime =
+  /^(\d{1,2})(?:(?::|\.)?(\d{2}))?(?::(\d{2}))?\s*(?:([ap])\.?\s*m?\.?)?$/i
+
+/** A time of day, typed as "14:30", "1430", "9", "2:30 pm" or "12am". */
+function parsePropertyTime(text: string): string | undefined {
+  const parts = typedTime.exec(text.trim())
+  if (!parts) return undefined
+  let hours = Number(parts[1])
+  const minutes = Number(parts[2] ?? 0)
+  const meridiem = parts[4]?.toLowerCase()
+  if (meridiem) {
+    if (hours < 1 || hours > 12) return undefined
+    hours = (hours % 12) + (meridiem === "p" ? 12 : 0)
+  }
+  if (hours > 23 || minutes > 59) return undefined
+  const pad = (part: number) => String(part).padStart(2, "0")
+  const seconds = parts[3] === undefined ? "" : `:${parts[3]}`
+  if (seconds && Number(parts[3]) > 59) return undefined
+  return `${pad(hours)}:${pad(minutes)}${seconds}`
+}
+
+const storedTime = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/
+
+/** A time property's value, "HH:mm" or "HH:mm:ss", as its parts. */
+function readPropertyTime(value: unknown) {
+  const parts = typeof value === "string" ? storedTime.exec(value) : null
+  if (!parts) return null
+  return {
+    hours: Number(parts[1]),
+    minutes: Number(parts[2]),
+    seconds: parts[3] === undefined ? undefined : Number(parts[3]),
+  }
+}
+
+const timeFormats = new Map<string, Intl.DateTimeFormat>()
+
+/** A time of day in its property's hour cycle. */
+function formatPropertyClock(property: PropertyDefinition, value: unknown) {
+  const time = readPropertyTime(value)
+  if (!time) return typeof value === "string" ? value : ""
+  const cycle = readTextSetting(property, "hourCycle")
+  const key = `${cycle}/${time.seconds !== undefined}`
+  let format = timeFormats.get(key)
+  if (!format) {
+    format = new Intl.DateTimeFormat(LOCALE, {
+      hour: cycle === "24" ? "2-digit" : "numeric",
+      minute: "2-digit",
+      second: time.seconds === undefined ? undefined : "2-digit",
+      hourCycle: cycle === "24" ? "h23" : cycle === "12" ? "h12" : undefined,
+    })
+    timeFormats.set(key, format)
+  }
+  return format.format(
+    new Date(2000, 0, 1, time.hours, time.minutes, time.seconds ?? 0)
+  )
+}
+
 function formatDuration(minutes: number) {
   const hours = Math.floor(minutes / 60)
   const rest = Math.round(minutes % 60)
@@ -153,6 +235,12 @@ function formatPropertyValue(
     return readPropertyFiles(value)
       .map(({ name }) => name)
       .join(", ")
+  if (property.type === "money" && typeof value === "number")
+    return formatPropertyNumber(property, value)
+  if (property.type === "switch" && typeof value === "boolean")
+    return value ? "On" : "Off"
+  if (property.type === "time") return formatPropertyClock(property, value)
+  if (property.type === "phone") return formatPropertyLink(property, value)
   if (property.type === "number" && typeof value === "number") {
     const unit = readTextSetting(property, "unit")
     const text = formatPropertyNumber(property, value)
@@ -181,10 +269,8 @@ const typeHints: readonly (readonly [RegExp, PropertyType])[] = [
   [/\b(status|stage|state|phase)\b/i, "status"],
   [/\b(labels|tags|topics|platforms|skills|categories)\b/i, "multi-select"],
   [/\b(priority|type|team|severity|category|size|label|tag)\b/i, "select"],
-  [
-    /\b(estimate|points|price|cost|amount|budget|count|number|hours|score)\b/i,
-    "number",
-  ],
+  [/\b(price|cost|amount|budget|revenue|salary|fee|spend)\b/i, "money"],
+  [/\b(estimate|points|count|number|hours|score)\b/i, "number"],
   [
     /\b(file|attachment|image|photo|picture|cover|media|document)s?\b/i,
     "files",
@@ -264,6 +350,8 @@ const dateFormatNames: readonly DateFormatName[] = [
   "iso",
 ]
 
+// A cached Intl formatter keeps its original system zone. Format in UTC
+// using the local calendar fields for each instant, even after a zone change.
 const dateFormats = new Map<string, Intl.DateTimeFormat>()
 
 function getDateFormat(
@@ -277,10 +365,11 @@ function getDateFormat(
   const created = new Intl.DateTimeFormat(
     locale,
     name === "long"
-      ? { month: "long", day: "numeric", year: "numeric" }
+      ? { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" }
       : name === "numeric"
-        ? { month: "numeric", day: "numeric", year: "numeric" }
+        ? { timeZone: "UTC", month: "numeric", day: "numeric", year: "numeric" }
         : {
+            timeZone: "UTC",
             month: "short",
             day: "numeric",
             year: hasYear ? "numeric" : undefined,
@@ -310,18 +399,32 @@ function formatPropertyDate(
     locale,
     format,
     !!today && date.getFullYear() !== today.getFullYear()
-  ).format(date)
+  ).format(
+    date.setUTCFullYear(date.getFullYear(), date.getMonth(), date.getDate())
+  )
 }
+
+const dateTimeFormats = new Map<
+  "h12" | "h23" | undefined,
+  Intl.DateTimeFormat
+>()
 
 function formatPropertyTime(property: PropertyDefinition, value: string) {
   const date = parsePropertyDay(value)
   if (!date) return ""
   const cycle = readTextSetting(property, "hourCycle")
-  return new Intl.DateTimeFormat(LOCALE, {
-    hour: "numeric",
-    minute: "2-digit",
-    hourCycle: cycle === "24" ? "h23" : cycle === "12" ? "h12" : undefined,
-  }).format(date)
+  const hourCycle = cycle === "24" ? "h23" : cycle === "12" ? "h12" : undefined
+  let format = dateTimeFormats.get(hourCycle)
+  if (!format) {
+    format = new Intl.DateTimeFormat(LOCALE, {
+      hour: "numeric",
+      minute: "2-digit",
+      hourCycle,
+      timeZone: "UTC",
+    })
+    dateTimeFormats.set(hourCycle, format)
+  }
+  return format.format(Date.UTC(1970, 0, 1, date.getHours(), date.getMinutes()))
 }
 
 /** A date property's value in its own format. */
@@ -396,6 +499,8 @@ function readPropertyFiles(value: unknown): PropertyFile[] {
 }
 
 const imageName = /\.(avif|bmp|gif|heic|jpe?g|png|svg|webp)$/i
+const videoName = /\.(m4v|mov|mp4|ogv|webm)$/i
+const audioName = /\.(aac|flac|m4a|mp3|oga|ogg|opus|wav)$/i
 
 function isImageFile(file: PropertyFile) {
   if (file.type) return file.type.startsWith("image/")
@@ -404,6 +509,36 @@ function isImageFile(file: PropertyFile) {
     imageName.test(file.name) ||
     imageName.test(file.url.replace(/[?#][\s\S]*/, ""))
   )
+}
+
+type PropertyFileKind = "image" | "svg" | "video" | "audio" | "file"
+
+/** What a file is, for how it previews: by its MIME type, or its name. */
+function getFileKind(file: PropertyFile): PropertyFileKind {
+  const path = file.url.replace(/[?#][\s\S]*/, "")
+  const named = (pattern: RegExp) =>
+    pattern.test(file.name) || pattern.test(path)
+  if (file.type) {
+    if (file.type === "image/svg+xml") return "svg"
+    if (file.type.startsWith("image/")) return "image"
+    if (file.type.startsWith("video/")) return "video"
+    if (file.type.startsWith("audio/")) return "audio"
+    return "file"
+  }
+  if (file.url.startsWith("data:image/svg") || named(/\.svg$/i)) return "svg"
+  if (isImageFile(file)) return "image"
+  if (named(videoName)) return "video"
+  if (named(audioName)) return "audio"
+  return "file"
+}
+
+/** A name as its stem and extension, so a trimmed name can keep what kind
+ *  of file it is: "Discovery c….m4a". Dotfiles and long tails have none. */
+function splitFileName(name: string) {
+  const match = /^(.+)(\.[\w-]{1,8})$/.exec(name)
+  return match?.[1] && match[2]
+    ? { stem: match[1], extension: match[2] }
+    : { stem: name, extension: "" }
 }
 
 /** Where a file opens. Scripts and inline documents don't. */
@@ -434,6 +569,7 @@ function getCoverProperty(
 const acceptTypes: Record<string, string | undefined> = {
   images: "image/*",
   media: "image/*,video/*",
+  audio: "audio/*",
   documents: ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.md,.csv",
 }
 
@@ -467,7 +603,8 @@ function hasPropertyValue(
   const isEmpty = getPropertyType(property.type, types).isEmpty
   if (isEmpty) return !isEmpty(value, property)
   if (property.type === "progress") return getPropertyProgress(value) !== null
-  if (property.type === "checkbox") return value === true
+  if (property.type === "checkbox" || property.type === "switch")
+    return value === true
   if (property.type === "files") return readPropertyFiles(value).length > 0
   if (Array.isArray(value)) return value.length > 0
   return value !== null && value !== undefined && value !== ""
@@ -677,20 +814,87 @@ function getPropertyLink(type: string, value: unknown) {
   return /^(https?:\/\/|mailto:|tel:)[^\s]+$/i.test(link) ? link : undefined
 }
 
-/** An address as people know it: its site, unless the property shows it all. */
-function formatPropertyLink(property: PropertyDefinition, value: string) {
+/** Where a phone number is read: its dial code and the default country. */
+function getPhoneOptions(property: PropertyDefinition) {
+  return {
+    display:
+      readTextSetting(property, "display") === "national"
+        ? ("national" as const)
+        : ("international" as const),
+    defaultCountry: readTextSetting(property, "defaultCountry"),
+  }
+}
+
+/**
+ * An address as people know it: its site, unless the property shows it all,
+ * and a phone number grouped as its country writes it.
+ */
+function formatPropertyLink(property: PropertyDefinition, value: unknown) {
+  if (typeof value !== "string") return ""
+  if (property.type === "phone")
+    return formatPhoneNumber(value, getPhoneOptions(property))
   if (
     property.type !== "url" ||
     readTextSetting(property, "display") === "full"
   )
     return value
   const host = /^https?:\/\/(?:www\.)?([^/?#]+)/i.exec(value)
-  return host ? host[1] : value
+  return host?.[1] ?? value
+}
+
+/**
+ * The label column's limits in pixels: a label keeps its icon and a short
+ * name, and the value keeps room for a date or two chips.
+ */
+const PROPERTY_LABEL_WIDTH = {
+  min: 80,
+  valueMin: 128,
+  step: 8,
+  largeStep: 40,
+} as const
+
+/** A label column width that fits a list this wide, in whole pixels. */
+function clampPropertyLabelWidth(width: number, listWidth: number) {
+  const max = Math.max(
+    PROPERTY_LABEL_WIDTH.min,
+    listWidth - PROPERTY_LABEL_WIDTH.valueMin
+  )
+  return Math.round(Math.min(Math.max(width, PROPERTY_LABEL_WIDTH.min), max))
+}
+
+/** The width a key moves the column divider to, or null for other keys. */
+function stepPropertyLabelWidth(
+  width: number,
+  key: string,
+  listWidth: number,
+  isLarge = false
+) {
+  const step = isLarge
+    ? PROPERTY_LABEL_WIDTH.largeStep
+    : PROPERTY_LABEL_WIDTH.step
+  const next =
+    key === "ArrowLeft"
+      ? width - step
+      : key === "ArrowRight"
+        ? width + step
+        : key === "Home"
+          ? -Infinity
+          : key === "End"
+            ? Infinity
+            : null
+  return next === null ? null : clampPropertyLabelWidth(next, listWidth)
 }
 
 const typedNumber = /^[-+]?[^\d.\-+\sa-z]?\s*(\d[\d,]*(?:\.\d+)?|\.\d+)\s*%?$/i
 
-function parseNumber(text: string) {
+function parseNumber(input: string): number | undefined {
+  // An accounting negative: "(1,200)" or "(€1,200)".
+  const bracketed = /^\((.+)\)$/.exec(input)
+  if (bracketed) {
+    const inner = parseNumber(bracketed[1] ?? "")
+    return inner === undefined ? undefined : -Math.abs(inner)
+  }
+  const text = input
   const digits = typedNumber.exec(text)?.[1]
   if (!digits) return undefined
   const number = Number(digits.replaceAll(",", ""))
@@ -710,6 +914,12 @@ function parsePropertyInput(
   const custom = getPropertyType(property.type, types).parse
   if (custom) return custom(value, property)
   if (property.type === "duration") return parseDuration(value)
+  if (property.type === "time") return parsePropertyTime(value)
+  if (property.type === "phone") {
+    const { defaultCountry } = getPhoneOptions(property)
+    const typed = readPhoneInput(value, getPhoneCountry(defaultCountry) ?? null)
+    return typed.digits ? toPhoneNumber(typed.country, typed.digits) : undefined
+  }
   if (property.type === "url" && bareSite.test(value)) return `https://${value}`
   if (property.type === "color" && /^[\da-f]{3}([\da-f]{3})?$/i.test(value))
     return `#${value}`
@@ -749,7 +959,6 @@ const textRules: Record<string, { pattern: RegExp; message: string }> = {
     message: "Enter an email address.",
   },
   url: { pattern: /^https?:\/\/\S+$/i, message: "Enter a web address." },
-  phone: { pattern: /^\+?[\d\s().-]{4,}$/, message: "Enter a phone number." },
   color: {
     pattern: /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i,
     message: "Enter a hex color.",
@@ -779,6 +988,11 @@ function validatePropertyValue(
       return `${name} takes ${longest} characters at most.`
     const rule = Object.hasOwn(textRules, type) ? textRules[type] : undefined
     if (rule && !rule.pattern.test(value)) return rule.message
+    if (type === "phone") {
+      const problem = checkPhoneNumber(value)
+      if (problem) return problem
+    }
+    if (type === "time" && !readPropertyTime(value)) return "Enter a time."
   }
   if (type === "files") {
     const { maxFiles } = getFileLimits(property)
@@ -791,8 +1005,11 @@ function validatePropertyValue(
 const convertiblePropertyTypes = [
   "text",
   "number",
+  "money",
   "date",
+  "date-time",
   "checkbox",
+  "switch",
   "select",
   "multi-select",
   "status",
@@ -970,12 +1187,14 @@ export {
   convertiblePropertyTypes,
   formatDuration,
   formatPropertyDate,
+  formatPropertyClock,
   formatPropertyDateValue,
   formatPropertyLink,
   formatPropertyNumber,
   formatPropertyValue,
   getChoiceGroups,
   getCoverProperty,
+  getFileKind,
   getFileLimits,
   getFileLink,
   getNumberControl,
@@ -984,7 +1203,9 @@ export {
   getPropertyCover,
   getPropertyDefaults,
   getPropertyFilterKind,
+  getPhoneOptions,
   getPropertyGlyph,
+  clampPropertyLabelWidth,
   getPropertyLink,
   getPropertyProgress,
   getPropertyTableType,
@@ -992,6 +1213,7 @@ export {
   hasPropertyValue,
   isChoiceProperty,
   isImageFile,
+  isMoneyProperty,
   isMultiProperty,
   isPropertyOverdue,
   isPropertyShown,
@@ -999,9 +1221,14 @@ export {
   parseDuration,
   parsePropertyDay,
   parsePropertyInput,
+  parsePropertyTime,
   previewPropertyConversion,
+  PROPERTY_LABEL_WIDTH,
   readPropertyFiles,
   readPropertyKeys,
+  readPropertyTime,
+  splitFileName,
+  stepPropertyLabelWidth,
   suggestPropertyType,
   toggleOptionFilter,
   togglePropertyOption,
@@ -1012,6 +1239,7 @@ export {
   type PropertyConversionControls,
   type PropertyDateValue,
   type PropertyFile,
+  type PropertyFileKind,
   type PropertyFilter,
   type PropertyFilterGroup,
   type PropertyGlyph,

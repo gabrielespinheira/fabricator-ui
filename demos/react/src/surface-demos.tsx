@@ -142,8 +142,14 @@ function SonnerDemo() {
 function SoundsDemo() {
   return (
     <div className="flex flex-wrap gap-3">
-      <Button onClick={() => playSound("press")}>Button sound</Button>
-      <Button variant="outline" onClick={() => playSound("success")}>
+      <Button data-sound="none" onClick={() => playSound("press")}>
+        Button sound
+      </Button>
+      <Button
+        data-sound="none"
+        variant="outline"
+        onClick={() => playSound("success")}
+      >
         Success sound
       </Button>
       <p className="w-full text-muted-foreground">

@@ -159,6 +159,7 @@ export function ScrollFadePreview() {
         <span className="flex items-center gap-2">
           <Switch
             id="feature-scroll-fade"
+            size="sm"
             checked={isFaded}
             onCheckedChange={setIsFaded}
           />

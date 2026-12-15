@@ -12,6 +12,11 @@
   @apply h-(--density-36) cursor-pointer gap-(--density-8) rounded-(--radius-control) bg-transparent px-(--density-10) text-(length:--type-input-size) leading-(--type-input-leading) text-foreground tabular-nums ring-1 ring-border transition-[color,background-color,box-shadow] duration-feedback ease-feedback select-none ring-inset hover:bg-muted/50 focus-visible:ring-ring aria-expanded:bg-card aria-invalid:ring-destructive/50 aria-invalid:hover:bg-destructive/5 data-invalid:ring-destructive/50 data-invalid:hover:bg-destructive/5 data-placeholder:text-muted-foreground;
 }
 
+/* With a time, the time follows the date a step quieter. */
+.cn-date-picker-field-time {
+  @apply ms-(--density-6) text-muted-foreground;
+}
+
 .cn-date-picker-field-icon {
   @apply size-(--density-icon-16) [stroke-width:var(--density-icon-stroke-16)] text-muted-foreground;
 }
@@ -26,16 +31,40 @@
   @apply p-0;
 }
 
-/* The calendar and the time column side by side, the column as tall as
-     the calendar. */
+/* With a time, the panel is the calendar and the time column side by side
+     over a footer. */
 .cn-date-picker-panel {
   @apply items-stretch;
 }
 
-/* The time column: a hairline from the calendar, the wheel inside as tall
-     as it. */
+.cn-date-picker-body {
+  @apply items-stretch;
+}
+
+/* The time column: a hairline from the calendar, padded as the calendar is,
+     so the band ends as far from the popup's edge as the days do. On a phone
+     it moves under the calendar, a hairline above it. */
 .cn-date-picker-time {
-  @apply border-s border-border px-(--density-4) py-(--density-8);
+  @apply border-s border-border/60 p-(--density-12) max-sm:border-s-0 max-sm:border-t max-sm:pt-(--density-8);
+}
+
+/* "Time" on the calendar's caption row, in the caption's type, with the
+     calendar's gap below it. A phone has the calendar's caption right above,
+     so it drops this one. */
+.cn-date-picker-time-header {
+  @apply mb-(--density-8) h-(--density-36) text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground max-sm:hidden;
+}
+
+/* The wheel fills the column under its caption, in the Time Wheel's own
+     sizes, as Time Input's does. On a phone it is four rows tall. */
+.cn-date-picker-time-wheel {
+  @apply h-auto max-sm:h-[calc(var(--density-36)*4)] max-sm:flex-none;
+}
+
+/* Now on the left, Clear and Done on the right, under a hairline. The inset
+     keeps the small buttons' corners concentric with the popup's. */
+.cn-date-picker-footer {
+  @apply gap-(--density-6) border-t border-border/60 p-(--density-10);
 }
 
 /* With a month or year granularity: a grid of twelve under its heading,

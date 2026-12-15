@@ -1,6 +1,6 @@
 ---
 title: Avatar
-description: An image element with a fallback for representing the user.
+description: A person or a team as a photo, with their initials until it loads.
 component: true
 links:
   doc: https://base-ui.com/react/components/avatar
@@ -41,6 +41,16 @@ The `Avatar` component uses the `Tooltip` component for its optional `tooltip`. 
 
 <Step>Copy and paste the following code into your project.</Step>
 
+<ComponentSource
+  src="styles/base-fabricator/lib/avatar-model.ts"
+  title="lib/avatar-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/avatar-group-parting.tsx"
+  title="lib/avatar-group-parting.tsx"
+/>
+
 <ComponentSource name="avatar" title="components/ui/avatar.tsx" />
 
 <Step>Update the import paths to match your project setup.</Step>
@@ -54,19 +64,28 @@ The `Avatar` component uses the `Tooltip` component for its optional `tooltip`. 
 ## Usage
 
 ```tsx showLineNumbers
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar } from "@/components/ui/avatar"
 ```
 
 ```tsx showLineNumbers
-<Avatar>
-  <AvatarImage src="https://github.com/gabrielespinheira.png" />
-  <AvatarFallback>CN</AvatarFallback>
-</Avatar>
+<Avatar
+  src="https://github.com/gabrielespinheira.png"
+  alt="Gabriel Espinheira"
+/>
 ```
+
+`alt` names the person. Until the image loads, or when it fails, the avatar shows the initials of `alt`, so a missing photo still reads as someone. Add `tooltip` to show the name on hover and focus.
 
 ## Composition
 
-Use the following composition to build an `Avatar`:
+`src`, `alt`, `fallback` and `tooltip` cover most avatars. A badge goes inside as a child:
+
+```text
+Avatar (src, alt, fallback, tooltip)
+└── AvatarBadge
+```
+
+For full control, leave out `src`, `alt` and `fallback` and compose the parts yourself:
 
 ```text
 Avatar
@@ -80,56 +99,78 @@ Use the following composition to build an `AvatarGroup`:
 ```text
 AvatarGroup
 ├── Avatar
-│   ├── AvatarImage
-│   ├── AvatarFallback
-│   └── AvatarBadge
 ├── Avatar
-│   ├── AvatarImage
-│   ├── AvatarFallback
-│   └── AvatarBadge
 └── AvatarGroupCount
 ```
 
 ## Basic
 
-A basic avatar component with an image and a fallback.
+An image, named by `alt`.
 
 <ComponentPreview name="avatar-basic" />
 
+## Fallback
+
+The fallback shows while the image loads and stays when it fails. By default it is the initials of `alt`: the first letters of the first and last names, read past a handle's `@` or an email's domain. Pass `fallback` for other text or a node. With no name to take initials from, a person icon shows.
+
+<ComponentPreview name="avatar-fallback" />
+
+```tsx showLineNumbers
+<Avatar src="/avatars/ana.png" alt="Ana Costa" />
+<Avatar alt="Ana Costa" fallback="AnC" />
+```
+
+## Tooltip
+
+Pass `tooltip` to show the name on hover and keyboard focus. `true` shows `alt`; a string or a node shows itself; an object is passed to the tooltip's content, for its `side` or `className`.
+
+```tsx showLineNumbers
+<Avatar src="/avatars/ada.png" alt="Ada Lovelace" tooltip />
+<Avatar src="/avatars/ada.png" alt="Ada Lovelace" tooltip="Ada Lovelace, admin" />
+<Avatar alt="Ada Lovelace" tooltip={{ side: "bottom" }} />
+```
+
+## Sizes
+
+Use the `size` prop to change the size of the avatar. Sizes follow the region's density, and the initials and badge scale with them.
+
+<ComponentPreview name="avatar-size" />
+
+## Shape
+
+Avatars are circles, which read as people. Use `shape="square"` for a workspace, a team or a company: it takes the look's control corner, a squircle in the Squircle look, and an `AvatarGroup` of square avatars draws its count to match.
+
+<ComponentPreview name="avatar-shape" />
+
 ## Badge
 
-Use the `AvatarBadge` component to add a badge to the avatar. The badge is positioned at the bottom right of the avatar.
+Use the `AvatarBadge` component to add a status dot. It sits where the avatar's edge curves at the bottom right, on a circle's rim and on a square's corner, at every size.
 
 <ComponentPreview name="avatar-badge" />
 
-Use the `className` prop to add custom styles to the badge such as custom colors, sizes, etc.
+Use the `className` prop to add custom styles to the badge such as custom colors.
 
 ```tsx showLineNumbers
-<Avatar>
-  <AvatarImage
-    src="https://github.com/gabrielespinheira.png"
-    alt="@gabrielespinheira"
-  />
-  <AvatarFallback>CN</AvatarFallback>
-  <AvatarBadge className="bg-green-600 dark:bg-green-800" />
+<Avatar src="https://github.com/gabrielespinheira.png" alt="Gabriel Espinheira">
+  <AvatarBadge className="bg-success" />
 </Avatar>
 ```
 
 ## Badge with Icon
 
-You can also use an icon inside `<AvatarBadge>`.
+You can also use an icon inside `<AvatarBadge>`. At `size="sm"` the badge is a plain dot.
 
 <ComponentPreview name="avatar-badge-icon" />
 
 ## Avatar Group
 
-Use the `AvatarGroup` component to add a group of avatars.
+Use the `AvatarGroup` component to add a group of avatars. They overlap by a third of their size, each cut out of the one before by a ring in the background colour.
 
 <ComponentPreview name="avatar-group" />
 
 ## Avatar Group Count
 
-Use `<AvatarGroupCount>` to add a count to the group.
+Use `<AvatarGroupCount>` to add a count to the group. It takes the size of the group's avatars.
 
 <ComponentPreview name="avatar-group-count" />
 
@@ -147,19 +188,11 @@ Pass `tooltip` to name each person on hover and keyboard focus. The group parts 
 
 ```tsx showLineNumbers
 <AvatarGroup>
-  <Avatar tooltip="Gabriel Espinheira">
-    <AvatarImage src="https://github.com/gabrielespinheira.png" alt="" />
-    <AvatarFallback>GE</AvatarFallback>
-  </Avatar>
+  <Avatar src="/avatars/gabriel.png" alt="Gabriel Espinheira" tooltip />
+  <Avatar alt="Ana Costa" tooltip />
   <AvatarGroupCount>+3</AvatarGroupCount>
 </AvatarGroup>
 ```
-
-## Sizes
-
-Use the `size` prop to change the size of the avatar.
-
-<ComponentPreview name="avatar-size" />
 
 ## Dropdown
 
@@ -167,19 +200,43 @@ You can use the `Avatar` component as a trigger for a dropdown menu.
 
 <ComponentPreview name="avatar-dropdown" />
 
+## Custom composition
+
+`AvatarImage` and `AvatarFallback` stay available when the props don't fit, for example to pass Base UI's `delay` to the fallback or `keepMounted` to the image for `loading="lazy"`.
+
+```tsx showLineNumbers
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+
+;<Avatar>
+  <AvatarImage
+    src="/avatars/ada.png"
+    alt="Ada Lovelace"
+    keepMounted
+    loading="lazy"
+  />
+  <AvatarFallback delay={600}>AL</AvatarFallback>
+</Avatar>
+```
+
 ## API Reference
 
 ### Avatar
 
-The `Avatar` component is the root component that wraps the avatar image and fallback.
+The `Avatar` component is the root. With `src`, `alt` or `fallback`, or with no children, it draws its image and fallback itself; children such as `AvatarBadge` go on top.
 
-| Prop        | Type                            | Default     |
-| ----------- | ------------------------------- | ----------- |
-| `size`      | `"default" \| "sm" \| "lg"`     | `"default"` |
-| `tooltip`   | `string \| TooltipContentProps` | -           |
-| `className` | `string`                        | -           |
+| Prop        | Type                                       | Default     |
+| ----------- | ------------------------------------------ | ----------- |
+| `src`       | `string`                                   | -           |
+| `alt`       | `string`                                   | -           |
+| `fallback`  | `ReactNode`                                | initials    |
+| `tooltip`   | `ReactNode \| true \| TooltipContentProps` | -           |
+| `size`      | `"default" \| "sm" \| "lg"`                | `"default"` |
+| `shape`     | `"circle" \| "square"`                     | `"circle"`  |
+| `className` | `string`                                   | -           |
 
-A string is the tooltip's text; an object is passed to the tooltip's content, for its `side`, `className` or richer `children`. An avatar with a tooltip takes focus and becomes an image named by a string tooltip; pass `aria-label` when its content isn't a string. In an `AvatarGroup` only its `children` are used, as the name in the group's label.
+`alt` names the avatar and gives the fallback its initials. Pass `alt=""` for an avatar beside the name it shows, so screen readers don't read the name twice. `fallback` defaults to the initials of `alt` or a string `tooltip`, then a person icon.
+
+`tooltip` takes a string or a node to show, `true` to show `alt`, or an object passed to the tooltip's content, for its `side`, `className` or richer `children`. An avatar with a tooltip takes focus. In an `AvatarGroup` only the content is used, as the name in the group's label.
 
 ### AvatarImage
 
@@ -225,8 +282,10 @@ The `AvatarGroupCount` component displays a count indicator in an avatar group, 
 
 ## Accessibility
 
-- An avatar's image takes its `alt`; with an image that fails, the fallback's initials show instead.
-- With a `tooltip`, the avatar is in the tab order with `role="img"`, named by the tooltip's text, which also shows on focus.
+- With `alt`, the avatar is one `role="img"` named by it, whether the photo, the initials or the icon shows. The fallback inside is hidden from assistive tech, so the initials are never read as the name.
+- With a `tooltip`, the avatar is in the tab order and its name also shows on focus. It is named by `alt`, or by a string tooltip; pass `aria-label` when neither gives a name.
+- Composed by hand, `AvatarImage` takes its own `alt`, as Base UI's does.
+- On React Native, touch has no hover: a long press shows the tooltip, and in a group the others part around the held avatar. Screen readers read the name from the avatar's label, `alt` or a string tooltip, without opening it.
 - The group parts for a mouse and for keyboard focus, never for touch, and reduced motion keeps the avatar coming forward without the moves.
 - A group's name label is hidden from assistive tech: each avatar is already named by its `tooltip`.
 

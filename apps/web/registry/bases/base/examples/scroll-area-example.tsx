@@ -65,7 +65,7 @@ function ScrollAreaHorizontal() {
                 <Image
                   src={artwork.art}
                   alt={`Photo by ${artwork.artist}`}
-                  className="aspect-[3/4] h-fit w-fit object-cover"
+                  className="h-40 w-32 object-cover"
                   width={300}
                   height={400}
                 />

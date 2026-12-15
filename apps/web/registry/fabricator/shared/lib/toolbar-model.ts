@@ -1,7 +1,7 @@
 // The Toolbar's rules, shared by the web bases and React Native: where its
 // separators run, which axis its toggle group's highlight travels, how a
-// press changes a toggle group's value, and which arrow keys a text field in
-// it keeps.
+// press changes a toggle group's value, which arrow keys a text field in
+// it keeps, and when it scrolls.
 
 type ToolbarOrientation = "horizontal" | "vertical"
 
@@ -61,10 +61,45 @@ function isToolbarFieldKey({
   return false
 }
 
+/**
+ * Whether the toolbar's items run past it along its axis, so it scrolls.
+ * Half a pixel of rounding between the two measures doesn't count.
+ */
+function isToolbarScrollable({
+  content,
+  viewport,
+}: {
+  content: number
+  viewport: number
+}) {
+  return content - viewport > 0.5
+}
+
+/**
+ * How much content is past each edge of a scrolling toolbar, for its edge
+ * fades. An overscroll bounce counts as the edge it passed.
+ */
+function getToolbarEdgeDistances({
+  offset,
+  content,
+  viewport,
+}: {
+  offset: number
+  content: number
+  viewport: number
+}) {
+  "worklet"
+  const range = Math.max(0, content - viewport)
+  const fromStart = Math.min(range, Math.max(0, offset))
+  return { fromStart, toEnd: range - fromStart }
+}
+
 export {
   getToolbarAxis,
+  getToolbarEdgeDistances,
   getToolbarSeparatorOrientation,
   getToolbarToggleValue,
   isToolbarFieldKey,
+  isToolbarScrollable,
   type ToolbarOrientation,
 }

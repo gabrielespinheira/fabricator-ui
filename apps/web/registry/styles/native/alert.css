@@ -3,7 +3,7 @@
 /* Borderless: a hover-tinted panel, the surface corner, 13pt body. High contrast draws
      a hairline: a border here, because a Tailwind ring doesn't reach React Native. */
 .cn-alert {
-  @apply corner-curve gap-(--density-10) rounded-(--radius-surface) border p-(--density-16) data-[action=true]:pe-18;
+  @apply corner-curve gap-(--density-10) rounded-(--radius-surface) border p-(--density-16);
 }
 
 .cn-alert-text {
@@ -110,5 +110,5 @@
 }
 
 .cn-alert-action {
-  @apply end-3 top-3;
+  @apply ms-(--density-6) shrink-0 justify-center self-start;
 }

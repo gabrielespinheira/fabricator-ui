@@ -53,13 +53,9 @@ describe("explorer options", () => {
     })
   })
 
-  it("hides runtime choices and native bottom navigation materials", () => {
+  it("hides the runtime choices the window makes", () => {
     const hidden = getHiddenExplorerOptions({ hasGlass: true })
-    expect([...hidden].sort()).toEqual([
-      "bottomNavStyle",
-      "fullscreen",
-      "window",
-    ])
+    expect([...hidden].sort()).toEqual(["fullscreen", "window"])
   })
 
   it("hides glass where the window has none", () => {

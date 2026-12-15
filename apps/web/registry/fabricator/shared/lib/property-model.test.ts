@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import {
+  clampPropertyLabelWidth,
   comparePropertyValues,
   formatDuration,
   formatPropertyDate,
@@ -8,6 +9,7 @@ import {
   formatPropertyValue,
   getChoiceGroups,
   getCoverProperty,
+  getFileKind,
   getFileLink,
   getNumberControl,
   getPropertyCover,
@@ -21,10 +23,13 @@ import {
   isPropertyShown,
   matchesPropertyFilters,
   parseDuration,
+  PROPERTY_LABEL_WIDTH,
   parsePropertyDay,
   parsePropertyInput,
   previewPropertyConversion,
   readPropertyFiles,
+  splitFileName,
+  stepPropertyLabelWidth,
   suggestPropertyType,
   toggleOptionFilter,
   togglePropertyOption,
@@ -517,4 +522,285 @@ describe("rows and choices", () => {
     )
     expect(isMultiProperty({ ...person, type: "relation" })).toBe(true)
   })
+})
+
+describe("property label width", () => {
+  it("keeps the label column between its minimum and the value's room", () => {
+    expect(clampPropertyLabelWidth(40, 480)).toBe(PROPERTY_LABEL_WIDTH.min)
+    expect(clampPropertyLabelWidth(160, 480)).toBe(160)
+    expect(clampPropertyLabelWidth(460, 480)).toBe(
+      480 - PROPERTY_LABEL_WIDTH.valueMin
+    )
+  })
+
+  it("gives the minimum when the list is too narrow for both", () => {
+    expect(clampPropertyLabelWidth(160, 150)).toBe(PROPERTY_LABEL_WIDTH.min)
+  })
+
+  it("rounds to whole pixels", () => {
+    expect(clampPropertyLabelWidth(150.6, 480)).toBe(151)
+  })
+
+  it("steps with the arrow keys and jumps with Home and End", () => {
+    expect(stepPropertyLabelWidth(160, "ArrowRight", 480)).toBe(
+      160 + PROPERTY_LABEL_WIDTH.step
+    )
+    expect(stepPropertyLabelWidth(160, "ArrowLeft", 480)).toBe(
+      160 - PROPERTY_LABEL_WIDTH.step
+    )
+    expect(stepPropertyLabelWidth(160, "ArrowRight", 480, true)).toBe(
+      160 + PROPERTY_LABEL_WIDTH.largeStep
+    )
+    expect(stepPropertyLabelWidth(160, "Home", 480)).toBe(
+      PROPERTY_LABEL_WIDTH.min
+    )
+    expect(stepPropertyLabelWidth(160, "End", 480)).toBe(
+      480 - PROPERTY_LABEL_WIDTH.valueMin
+    )
+    expect(stepPropertyLabelWidth(84, "ArrowLeft", 480)).toBe(
+      PROPERTY_LABEL_WIDTH.min
+    )
+  })
+
+  it("leaves other keys alone", () => {
+    expect(stepPropertyLabelWidth(160, "ArrowUp", 480)).toBeNull()
+    expect(stepPropertyLabelWidth(160, "Enter", 480)).toBeNull()
+  })
+})
+
+describe("money properties", () => {
+  const deal: PropertyDefinition = { id: "value", name: "Value", type: "money" }
+  const read = (settings: PropertyDefinition["settings"], value: number) =>
+    formatPropertyValue({ ...deal, settings }, value)
+
+  it("reads in its currency, whole amounts without cents", () => {
+    expect(read(undefined, 48_000)).toBe("$48,000")
+    expect(read({ currency: "EUR" }, 19.99)).toBe("€19.99")
+    expect(read({ currency: "EUR", decimals: "2" }, 48_000)).toBe("€48,000.00")
+    expect(read({ currency: "JPY" }, 1200)).toBe("¥1,200")
+  })
+
+  it("shows a code or a sign for a negative amount", () => {
+    expect(read({ currency: "EUR" }, -1200)).toBe("-€1,200")
+    expect(read({ currency: "EUR", negative: "parentheses" }, -1200)).toBe(
+      "(€1,200)"
+    )
+    expect(read({ currency: "EUR", currencyDisplay: "code" }, 5)).toMatch(
+      /^EUR\s5$/
+    )
+  })
+
+  it("edits as a number field in its currency", () => {
+    const control = getNumberControl({ ...deal, settings: { currency: "GBP" } })
+    expect(control.suffix).toBe("")
+    expect(new Intl.NumberFormat("en-US", control.format).format(5)).toBe("£5")
+  })
+
+  it("is read back from typed text, brackets as negative", () => {
+    expect(parsePropertyInput(deal, "€1,200.50")).toBe(1200.5)
+    expect(parsePropertyInput(deal, "(1,200)")).toBe(-1200)
+    expect(parsePropertyInput(deal, "a lot")).toBeUndefined()
+  })
+
+  it("sorts, filters and checks its limits as a number", () => {
+    expect(comparePropertyValues(deal, 5, 40)).toBeLessThan(0)
+    expect(
+      validatePropertyValue({ ...deal, settings: { minimum: 0 } }, -5)
+    ).toBe("Value is 0 at least.")
+  })
+
+  it("keeps the number type's currency format", () => {
+    expect(
+      formatPropertyValue(
+        { ...deal, type: "number", settings: { numberFormat: "currency" } },
+        12
+      )
+    ).toBe("$12")
+  })
+})
+
+describe("switch properties", () => {
+  const renews: PropertyDefinition = {
+    id: "renews",
+    name: "Renews",
+    type: "switch",
+  }
+
+  it("is on or off, and empty when off", () => {
+    expect(formatPropertyValue(renews, true)).toBe("On")
+    expect(formatPropertyValue(renews, false)).toBe("Off")
+    expect(hasPropertyValue(renews, true)).toBe(true)
+    expect(hasPropertyValue(renews, false)).toBe(false)
+    expect(parsePropertyInput(renews, "true")).toBe(true)
+  })
+})
+
+describe("time properties", () => {
+  const call: PropertyDefinition = { id: "call", name: "Call", type: "time" }
+
+  it("is read from how people type a time", () => {
+    expect(parsePropertyInput(call, "14:30")).toBe("14:30")
+    expect(parsePropertyInput(call, "1430")).toBe("14:30")
+    expect(parsePropertyInput(call, "9")).toBe("09:00")
+    expect(parsePropertyInput(call, "2:30 pm")).toBe("14:30")
+    expect(parsePropertyInput(call, "12am")).toBe("00:00")
+    expect(parsePropertyInput(call, "12 PM")).toBe("12:00")
+    expect(parsePropertyInput(call, "9:05:30")).toBe("09:05:30")
+    expect(parsePropertyInput(call, "25:00")).toBeUndefined()
+    expect(parsePropertyInput(call, "noonish")).toBeUndefined()
+  })
+
+  it("reads in the chosen hour cycle", () => {
+    expect(formatPropertyValue(call, "14:30")).toBe("2:30 PM")
+    expect(
+      formatPropertyValue({ ...call, settings: { hourCycle: "24" } }, "09:05")
+    ).toBe("09:05")
+  })
+
+  it("sorts by the time of day and says when one isn't a time", () => {
+    expect(comparePropertyValues(call, "09:30", "14:00")).toBeLessThan(0)
+    expect(validatePropertyValue(call, "later")).toBe("Enter a time.")
+    expect(validatePropertyValue(call, "08:15")).toBeNull()
+  })
+})
+
+describe("date and time properties", () => {
+  const kickoff: PropertyDefinition = {
+    id: "kickoff",
+    name: "Kickoff",
+    type: "date-time",
+  }
+
+  it("reads a day and its time in one value", () => {
+    expect(formatPropertyValue(kickoff, "2026-11-27T14:30")).toBe(
+      "Nov 27, 2:30 PM"
+    )
+    expect(
+      formatPropertyDateValue(
+        { ...kickoff, settings: { hourCycle: "24", dateFormat: "iso" } },
+        "2026-11-27T14:30",
+        null
+      )
+    ).toBe("2026-11-27, 14:30")
+  })
+
+  it("sorts and filters as a date", () => {
+    expect(
+      comparePropertyValues(kickoff, "2026-11-27T09:00", "2026-11-27T14:30")
+    ).toBeLessThan(0)
+    expect(parsePropertyInput(kickoff, "2026-11-27T14:30")).toBe(
+      "2026-11-27T14:30"
+    )
+  })
+})
+
+describe("phone properties", () => {
+  const phone: PropertyDefinition = {
+    id: "phone",
+    name: "Phone",
+    type: "phone",
+  }
+
+  it("reads stored E.164 with its dial code, or nationally", () => {
+    expect(formatPropertyValue(phone, "+351912345678")).toBe("+351 912 345 678")
+    expect(
+      formatPropertyValue(
+        { ...phone, settings: { display: "national" } },
+        "+351912345678"
+      )
+    ).toBe("912 345 678")
+  })
+
+  it("stores typed numbers as E.164, in the default country", () => {
+    expect(parsePropertyInput(phone, "(415) 555-0132")).toBe("+14155550132")
+    expect(
+      parsePropertyInput(
+        { ...phone, settings: { defaultCountry: "PT" } },
+        "912 345 678"
+      )
+    ).toBe("+351912345678")
+    expect(parsePropertyInput(phone, "+44 07400 123456")).toBe("+447400123456")
+    expect(parsePropertyInput(phone, "call me")).toBeUndefined()
+  })
+
+  it("checks a number's length for its country", () => {
+    expect(validatePropertyValue(phone, "+35191234")).toBe(
+      "A Portugal number has 9 digits."
+    )
+    expect(validatePropertyValue(phone, "+351912345678")).toBeNull()
+  })
+})
+
+describe("file kinds", () => {
+  it("tells pictures, drawings, video and sound from other files", () => {
+    const kind = (name: string, type?: string) =>
+      getFileKind({ id: name, name, url: `/files/${name}`, type })
+    expect(kind("cover.jpg")).toBe("image")
+    expect(kind("logo.svg")).toBe("svg")
+    expect(kind("logo", "image/svg+xml")).toBe("svg")
+    expect(kind("demo.mp4")).toBe("video")
+    expect(kind("clip", "video/webm")).toBe("video")
+    expect(kind("call.mp3")).toBe("audio")
+    expect(kind("memo", "audio/mpeg")).toBe("audio")
+    expect(kind("brief.pdf")).toBe("file")
+  })
+
+  it("splits a name so a trimmed one keeps its extension", () => {
+    expect(splitFileName("Discovery call.m4a")).toEqual({
+      stem: "Discovery call",
+      extension: ".m4a",
+    })
+    expect(splitFileName("archive.tar.gz")).toEqual({
+      stem: "archive.tar",
+      extension: ".gz",
+    })
+    expect(splitFileName("README")).toEqual({ stem: "README", extension: "" })
+    expect(splitFileName(".env")).toEqual({ stem: ".env", extension: "" })
+    expect(splitFileName("notes.")).toEqual({ stem: "notes.", extension: "" })
+    expect(splitFileName("a.verylongextension")).toEqual({
+      stem: "a.verylongextension",
+      extension: "",
+    })
+  })
+})
+
+it("reuses one time formatter per hour cycle across dates and ranges", async () => {
+  vi.resetModules()
+  const { formatPropertyDateValue: format } = await import("./property-model")
+  const cycles = ["24", "12", "default", "24"]
+  const expected = cycles.map(
+    (cycle) =>
+      new Intl.DateTimeFormat("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        hourCycle: cycle === "24" ? "h23" : cycle === "12" ? "h12" : undefined,
+      })
+  )
+  const spy = vi.spyOn(Intl, "DateTimeFormat")
+  try {
+    const read = (hourCycle: string, value: unknown) =>
+      format(
+        { ...source, type: "date", settings: { dateFormat: "iso", hourCycle } },
+        value,
+        null
+      )
+    expect(read("24", "2026-03-29")).toBe("2026-03-29")
+    expect(spy).not.toHaveBeenCalled()
+    for (let i = 0; i < 1000; i++) read("24", "2026-03-29T00:01")
+    expect(spy).toHaveBeenCalledTimes(1)
+    cycles.forEach((cycle, i) => {
+      for (const end of [
+        "2026-03-29T00:01",
+        "2026-03-29T03:30",
+        "2026-10-25T13:15",
+      ]) {
+        expect(read(cycle, { start: "2026-03-28", end })).toBe(
+          `2026-03-28 – ${end.slice(0, 10)}, ${expected[i].format(new Date(end))}`
+        )
+      }
+    })
+    expect(spy).toHaveBeenCalledTimes(3)
+  } finally {
+    spy.mockRestore()
+  }
 })

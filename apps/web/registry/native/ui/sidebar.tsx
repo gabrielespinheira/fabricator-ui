@@ -1,8 +1,9 @@
 // Fabricator Sidebar on touch. Keeps the website's parts and `SidebarProvider` API.
 //
 // - Phones: `mobileSidebar="reveal"` shows it behind the page, which moves aside and
-//   shrinks; `"sheet"` slides it over the page. A tap on the page or dragging back
-//   closes it, and a swipe from the leading edge opens it.
+//   shrinks; `"sheet"` slides it over the page; `"drawer"` raises it from the bottom
+//   edge, as a bottom nav's More tab does. A tap on the page or dragging back
+//   closes it, and a swipe from the leading edge opens the reveal and the sheet.
 // - Tablets: docked, collapsing off-canvas or to a rail of icons on the move timing.
 // - SidebarGroup `collapsible`, SidebarMenuSub `open`, row actions, badges, status
 //   dots and nested rows work as on the website, always visible: touch has no hover.
@@ -109,7 +110,7 @@ const DEFAULT_WIDTH_MOBILE = parseSidebarWidth(SIDEBAR_WIDTH_MOBILE, 288)
 const NO_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 }
 
 type SidebarSide = "left" | "right"
-type SidebarMobile = "sheet" | "reveal"
+type SidebarMobile = "sheet" | "reveal" | "drawer"
 type SidebarPeek = "none" | "hover" | "click"
 type SidebarVariant = "sidebar" | "floating" | "inset"
 type SidebarCollapsible = "offcanvas" | "icon" | "none"
@@ -262,8 +263,9 @@ function SidebarProvider({
   /** Width of the phone's sidebar. Default 18rem. */
   widthMobile?: string
   /**
-   * On phones: a sheet over the page, or `reveal`, where the page moves aside
-   * and shrinks to show the sidebar behind it. Default "sheet".
+   * On phones: a sheet over the page, `reveal`, where the page moves aside
+   * and shrinks to show the sidebar behind it, or `drawer`, a bottom drawer in
+   * thumb reach (what a bottom nav's More tab opens). Default "sheet".
    */
   mobileSidebar?: SidebarMobile
   /** Kept so code from the website compiles: nothing drags to resize here. */
@@ -711,6 +713,12 @@ function SidebarReveal({
   )
 }
 
+/** How much of the screen the drawer may take: the page stays in view above it. */
+const DRAWER_HEIGHT = 0.85
+
+const sidebarDrawerVariants = cva("cn-sidebar-drawer")
+const sidebarSheetVariants = cva("cn-sidebar-sheet")
+
 /** The phone sidebar over the page, on the sheet every overlay shares. */
 function SidebarSheet({
   side,
@@ -718,12 +726,13 @@ function SidebarSheet({
   children,
   style,
   ...props
-}: React.ComponentProps<typeof View> & { side: SidebarSide }) {
+}: React.ComponentProps<typeof View> & { side: SidebarSide | "bottom" }) {
   const sidebar = useSidebar()
   const internal = useSidebarInternal()
   const frame = React.use(SidebarFrameContext)
   const portal = useSidebarPortal()
-  const { width: windowWidth } = useWindowDimensions()
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions()
+  const isDrawer = side === "bottom"
   return (
     <SheetSurface
       data-sidebar="sidebar"
@@ -733,9 +742,17 @@ function SidebarSheet({
       open={sidebar.openMobile}
       onOpenChange={sidebar.setOpenMobile}
       side={side}
-      className={cn("cn-sidebar-sheet", className)}
+      data-placement={isDrawer ? "drawer" : undefined}
+      className={cn(
+        isDrawer ? sidebarDrawerVariants() : sidebarSheetVariants(),
+        className
+      )}
       style={[
-        { width: internal.sheetWidth, maxWidth: windowWidth },
+        isDrawer
+          ? // A set height: the sidebar's rows scroll inside it, and a
+            // scroller in a sheet that sizes to its content has none.
+            { width: windowWidth, height: windowHeight * DRAWER_HEIGHT }
+          : { width: internal.sheetWidth, maxWidth: windowWidth },
         // An undefined backgroundColor would still override the class's.
         typeof frame?.["--sidebar"] === "string" && {
           backgroundColor: frame["--sidebar"],
@@ -946,7 +963,12 @@ function Sidebar({
 
   if (isMobile) {
     return (
-      <SidebarSheet side={side} className={className} style={style} {...props}>
+      <SidebarSheet
+        side={mobileSidebar === "drawer" ? "bottom" : side}
+        className={className}
+        style={style}
+        {...props}
+      >
         {children}
       </SidebarSheet>
     )

@@ -393,12 +393,7 @@ function GuestRow({ guest }: { guest: CalendarAppGuest }) {
   const note = guest.isOrganizer ? "Organizer" : undefined
   return (
     <li className="flex min-h-(--density-36) items-center gap-(--density-10)">
-      <Avatar size="sm">
-        {guest.avatar ? <AvatarImage src={guest.avatar} alt="" /> : null}
-        <AvatarFallback className="text-foreground">
-          {guest.initials}
-        </AvatarFallback>
-      </Avatar>
+      <Avatar size="sm" src={guest.avatar} alt="" fallback={guest.initials} />
       <span className="min-w-0 flex-1 truncate">
         {guest.name}
         {guest.isYou ? " (you)" : ""}

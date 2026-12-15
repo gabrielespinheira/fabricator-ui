@@ -10,11 +10,17 @@ import {
 
 const SWATCHES = [
   "#ef4444",
+  "#f97316",
   "#f59e0b",
   "#22c55e",
+  "#06b6d4",
   "#3b82f6",
   "#8b5cf6",
+  "#ec4899",
   "#171717",
+  "#737373",
+  "#ffffff",
+  "#3b82f680",
 ]
 function ColorPickerExample() {
   return (
@@ -31,17 +37,16 @@ function ColorPickerExample() {
             <ColorPickerPopover
               key={size}
               size={size}
-              triggerLabel={size}
-              triggerShowValue
               defaultValue="#22c55e"
               swatches={SWATCHES}
             />
           ))}
+          <ColorPickerPopover triggerLabel="Fill" defaultValue="#3b82f6" />
         </View>
       </Example>
       <Example title="Swatches and tiles">
         <View className="flex-row flex-wrap gap-2">
-          {SWATCHES.map((color) => (
+          {SWATCHES.slice(0, 6).map((color) => (
             <ColorSwatch key={color} color={color} />
           ))}
           <ColorTile color="#3b82f680" />

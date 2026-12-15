@@ -11,6 +11,13 @@ import {
   getCarouselStatus,
   getSlideLabel,
 } from "@/registry/bases/__base__/lib/carousel-model"
+import {
+  getCarouselDotKey,
+  getCarouselDots,
+  getCarouselDuration,
+  getCarouselEdges,
+  getCarouselFadeRoom,
+} from "@/registry/bases/__base__/lib/carousel-nav-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
@@ -24,9 +31,17 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 //   Autoplay stays quiet.
 // - When the focused arrow disables at either end, focus moves to the other
 //   arrow instead of falling to the page.
+// - The viewport fades and blurs its edges where more slides wait
+//   (data-fade-start, data-fade-end): one mask on the viewport and a blur
+//   strip per edge (carousel-blur), nothing per slide.
+// - CarouselDots, a tablist of the scroll positions under the slides.
+// - The glide follows the region's motion speed; under reduced motion the
+//   arrows, dots and keys jump.
 const OWN_TARGET =
   '[data-slot="carousel-item"], [data-slot="carousel-previous"], [data-slot="carousel-next"]'
 const SLIDE_LABEL = "data-carousel-label"
+// Each blur strip's ten bands.
+const BLUR_BANDS = Array.from({ length: 10 }, (_, index) => index)
 const ARROW = {
   previous: '[data-slot="carousel-previous"]',
   next: '[data-slot="carousel-next"]',
@@ -49,18 +64,26 @@ type CarouselContextProps = {
   api: ReturnType<typeof useEmblaCarousel>[1]
   scrollPrev: () => void
   scrollNext: () => void
+  /** Moves to a scroll position, as the dots do. */
+  scrollTo: (index: number) => void
   canScrollPrev: boolean
   canScrollNext: boolean
+  /** The scroll position in view. */
+  selectedIndex: number
+  /** How many scroll positions there are: one per dot. */
+  snapCount: number
 } & CarouselProps
 
 const CarouselContext = React.createContext<CarouselContextProps | null>(null)
 
 // What the track and its slides read. It is its own context so a snap, which
 // changes the buttons' state, renders none of the slides.
-const CarouselLayoutContext = React.createContext<Pick<
-  CarouselContextProps,
-  "carouselRef" | "orientation"
-> | null>(null)
+const CarouselLayoutContext = React.createContext<
+  | (Pick<CarouselContextProps, "carouselRef" | "orientation"> & {
+      isDraggable: boolean
+    })
+  | null
+>(null)
 
 function useCarouselLayout() {
   const context = React.useContext(CarouselLayoutContext)
@@ -82,6 +105,17 @@ function useCarousel() {
   return context
 }
 
+// Reduced motion, or a region whose motion is off: moves jump.
+function isMotionStill(element: Element | null | undefined) {
+  if (typeof window === "undefined") return false
+  return (
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    (element != null &&
+      getComputedStyle(element).getPropertyValue("--motion-scale").trim() ===
+        "0")
+  )
+}
+
 function Carousel({
   orientation = "horizontal",
   opts,
@@ -92,8 +126,14 @@ function Carousel({
   onKeyDown,
   ...props
 }: React.ComponentProps<"div"> & CarouselProps) {
+  const resolvedOrientation =
+    orientation || (opts?.axis === "y" ? "vertical" : "horizontal")
+
+  // The glide for the region's motion speed, read once the carousel mounts.
+  const [duration, setDuration] = React.useState(() => getCarouselDuration(1))
   const [carouselRef, api] = useEmblaCarousel(
     {
+      duration,
       ...opts,
       axis: orientation === "horizontal" ? "x" : "y",
     },
@@ -101,6 +141,8 @@ function Carousel({
   )
   const [canScrollPrev, setCanScrollPrev] = React.useState(false)
   const [canScrollNext, setCanScrollNext] = React.useState(false)
+  const [selectedIndex, setSelectedIndex] = React.useState(0)
+  const [snapCount, setSnapCount] = React.useState(0)
   const [status, setStatus] = React.useState("")
   // The arrow to focus once the focused one has disabled.
   const focusAfterSelect = React.useRef<"previous" | "next" | null>(null)
@@ -120,6 +162,8 @@ function Carousel({
     }
     setCanScrollPrev(api.canScrollPrev())
     setCanScrollNext(api.canScrollNext())
+    setSelectedIndex(api.selectedScrollSnap())
+    setSnapCount(api.scrollSnapList().length)
   }, [])
 
   React.useLayoutEffect(() => {
@@ -135,16 +179,87 @@ function Carousel({
 
   const scrollPrev = React.useCallback(() => {
     isUserScroll.current = true
-    api?.scrollPrev()
+    api?.scrollPrev(isMotionStill(api.rootNode()))
   }, [api])
 
   const scrollNext = React.useCallback(() => {
     isUserScroll.current = true
-    api?.scrollNext()
+    api?.scrollNext(isMotionStill(api.rootNode()))
   }, [api])
 
-  const resolvedOrientation =
-    orientation || (opts?.axis === "y" ? "vertical" : "horizontal")
+  // The dots name the position themselves, so the status stays quiet.
+  const scrollTo = React.useCallback(
+    (index: number) => {
+      api?.scrollTo(index, isMotionStill(api.rootNode()))
+    },
+    [api]
+  )
+
+  React.useEffect(() => {
+    if (!api) return
+    const scale = Number.parseFloat(
+      getComputedStyle(api.rootNode()).getPropertyValue("--motion-scale")
+    )
+    if (Number.isFinite(scale) && scale > 0) {
+      setDuration(getCarouselDuration(scale))
+    }
+  }, [api])
+
+  // The edge fades and the drag state, written to the viewport as it moves,
+  // so a frame of motion renders nothing.
+  React.useEffect(() => {
+    if (!api) return
+    const viewport = api.rootNode()
+    const setFlag = (name: string, isOn: boolean) => {
+      if (viewport.hasAttribute(name) !== isOn) {
+        viewport.toggleAttribute(name, isOn)
+      }
+    }
+    const updateEdges = () => {
+      const edges = getCarouselEdges({
+        progress: api.scrollProgress(),
+        canScrollPrev: api.canScrollPrev(),
+        canScrollNext: api.canScrollNext(),
+        loop: api.internalEngine().options.loop,
+      })
+      setFlag("data-fade-start", edges.start)
+      setFlag("data-fade-end", edges.end)
+    }
+    const startDrag = () => setFlag("data-dragging", true)
+    const endDrag = () => setFlag("data-dragging", false)
+    // A sideways gutter narrows to the room left before the window's edge.
+    const fitGutter = () => {
+      const box = viewport.parentElement?.getBoundingClientRect()
+      if (!box || resolvedOrientation === "vertical") {
+        viewport.style.removeProperty("--carousel-fade-room")
+        return
+      }
+      const room = getCarouselFadeRoom({
+        left: box.left,
+        right: box.right,
+        width: document.documentElement.clientWidth,
+      })
+      viewport.style.setProperty("--carousel-fade-room", `${room}px`)
+    }
+    updateEdges()
+    fitGutter()
+    api.on("scroll", updateEdges)
+    api.on("select", updateEdges)
+    api.on("reInit", updateEdges)
+    api.on("resize", fitGutter)
+    api.on("pointerDown", startDrag)
+    api.on("pointerUp", endDrag)
+    window.addEventListener("resize", fitGutter)
+    return () => {
+      api.off("scroll", updateEdges)
+      api.off("select", updateEdges)
+      api.off("reInit", updateEdges)
+      api.off("resize", fitGutter)
+      api.off("pointerDown", startDrag)
+      api.off("pointerUp", endDrag)
+      window.removeEventListener("resize", fitGutter)
+    }
+  }, [api, resolvedOrientation])
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -231,8 +346,11 @@ function Carousel({
       orientation: resolvedOrientation,
       scrollPrev,
       scrollNext,
+      scrollTo,
       canScrollPrev,
       canScrollNext,
+      selectedIndex,
+      snapCount,
     }),
     [
       carouselRef,
@@ -241,20 +359,24 @@ function Carousel({
       resolvedOrientation,
       scrollPrev,
       scrollNext,
+      scrollTo,
       canScrollPrev,
       canScrollNext,
+      selectedIndex,
+      snapCount,
     ]
   )
+  const isDraggable = opts?.watchDrag !== false
   const layout = React.useMemo(
-    () => ({ carouselRef, orientation: resolvedOrientation }),
-    [carouselRef, resolvedOrientation]
+    () => ({ carouselRef, orientation: resolvedOrientation, isDraggable }),
+    [carouselRef, resolvedOrientation, isDraggable]
   )
 
   return (
     <CarouselContext.Provider value={context}>
       <CarouselLayoutContext.Provider value={layout}>
         <div
-          className={cn("relative", className)}
+          className={cn("cn-carousel relative", className)}
           role="region"
           aria-roledescription="carousel"
           data-slot="carousel"
@@ -272,13 +394,22 @@ function Carousel({
 }
 
 function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
-  const { carouselRef, orientation } = useCarouselLayout()
+  const { carouselRef, orientation, isDraggable } = useCarouselLayout()
 
   return (
     <div
       ref={carouselRef}
-      className="overflow-hidden"
+      className={cn(
+        "cn-carousel-content overflow-hidden",
+        // The page keeps the other axis and pinch zoom; the carousel takes
+        // its own, so a swipe never scrolls the page sideways too.
+        orientation === "horizontal"
+          ? "touch-pan-y touch-pinch-zoom"
+          : "touch-pan-x touch-pinch-zoom"
+      )}
       data-slot="carousel-content"
+      data-orientation={orientation}
+      data-draggable={isDraggable ? "" : undefined}
     >
       <div
         className={cn(
@@ -288,6 +419,23 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
         )}
         {...props}
       />
+      {/* Blur strips at the edges, still while the track moves under them. */}
+      {(orientation === "horizontal"
+        ? (["start", "end"] as const)
+        : (["top", "bottom"] as const)
+      ).map((edge) => (
+        <span
+          key={edge}
+          aria-hidden
+          data-slot="carousel-blur"
+          data-edge={edge}
+          className="cn-carousel-blur"
+        >
+          {BLUR_BANDS.map((band) => (
+            <span key={band} />
+          ))}
+        </span>
+      ))}
     </div>
   )
 }
@@ -326,7 +474,7 @@ function CarouselPrevious({
       className={cn(
         "cn-carousel-previous absolute touch-manipulation",
         orientation === "horizontal"
-          ? "inset-y-0 -left-12 my-auto"
+          ? "top-0 bottom-(--carousel-dots-space,0px) -left-12 my-auto"
           : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
         className
       )}
@@ -363,7 +511,7 @@ function CarouselNext({
       className={cn(
         "cn-carousel-next absolute touch-manipulation",
         orientation === "horizontal"
-          ? "inset-y-0 -right-12 my-auto"
+          ? "top-0 -right-12 bottom-(--carousel-dots-space,0px) my-auto"
           : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
         className
       )}
@@ -384,6 +532,97 @@ function CarouselNext({
   )
 }
 
+/**
+ * One dot per scroll position, under the slides (beside a vertical carousel).
+ * A tablist: Tab reaches the selected dot, the arrows, Home and End move.
+ * Many positions window around the selected dot, shrinking at an edge with
+ * more beyond it.
+ */
+function CarouselDots({
+  className,
+  style,
+  onKeyDown,
+  "aria-label": ariaLabel = "Slides",
+  ...props
+}: React.ComponentProps<"div">) {
+  const { api, opts, orientation, scrollTo, selectedIndex, snapCount } =
+    useCarousel()
+  const dots = React.useRef<(HTMLButtonElement | null)[]>([])
+  const { offset, visible, scales } = getCarouselDots({
+    count: snapCount,
+    selected: selectedIndex,
+  })
+  const hasDots = snapCount > 1
+  const slideCount = api?.slideNodes().length ?? 0
+  const registry = api?.internalEngine().slideRegistry
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(event)
+    if (event.defaultPrevented) return
+    const target = getCarouselDotKey({
+      key: event.key,
+      index: selectedIndex,
+      count: snapCount,
+      orientation: orientation ?? "horizontal",
+      direction: opts?.direction ?? "ltr",
+      loop: opts?.loop,
+    })
+    if (target === null) return
+    event.preventDefault()
+    scrollTo(target)
+    dots.current[target]?.focus()
+  }
+
+  return (
+    <div
+      data-slot="carousel-dots"
+      data-orientation={orientation}
+      role={hasDots ? "tablist" : undefined}
+      aria-label={hasDots ? ariaLabel : undefined}
+      aria-orientation={hasDots ? orientation : undefined}
+      className={cn(
+        "cn-carousel-dots group/carousel-dots flex overflow-clip",
+        orientation === "vertical" && "flex-col",
+        className
+      )}
+      style={
+        {
+          "--carousel-dots-offset": offset,
+          "--carousel-dots-visible": visible,
+          ...style,
+        } as React.CSSProperties
+      }
+      onKeyDown={handleKeyDown}
+      {...props}
+    >
+      {hasDots &&
+        scales.map((scale, index) => {
+          const isSelected = index === selectedIndex
+          return (
+            <button
+              key={index}
+              ref={(node) => {
+                dots.current[index] = node
+              }}
+              type="button"
+              role="tab"
+              data-slot="carousel-dot"
+              aria-selected={isSelected}
+              aria-label={
+                getCarouselStatus(registry?.[index] ?? [index], slideCount) ||
+                `Slide ${index + 1}`
+              }
+              tabIndex={isSelected ? 0 : -1}
+              className="cn-carousel-dot shrink-0 touch-manipulation outline-none"
+              style={{ "--carousel-dot-scale": scale } as React.CSSProperties}
+              onClick={() => scrollTo(index)}
+            />
+          )
+        })}
+    </div>
+  )
+}
+
 export {
   type CarouselApi,
   Carousel,
@@ -391,5 +630,6 @@ export {
   CarouselItem,
   CarouselPrevious,
   CarouselNext,
+  CarouselDots,
   useCarousel,
 }

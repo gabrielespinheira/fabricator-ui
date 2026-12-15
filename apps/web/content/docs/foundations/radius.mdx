@@ -36,9 +36,9 @@ Components never write `rounded-lg` or a pixel value. Each corner takes one of f
 | Role    | Class                        | For                                                         |
 | ------- | ---------------------------- | ----------------------------------------------------------- |
 | Control | `rounded-(--radius-control)` | Buttons, inputs, select triggers, badges, toggles, tooltips |
-| Surface | `rounded-(--radius-surface)` | Popovers, menus, dialogs, alerts, toasts                    |
+| Surface | `rounded-(--radius-surface)` | Popovers, menus, dialogs, alerts, toasts, App Shell insets  |
 | Card    | `rounded-(--radius-card)`    | Cards, and the tiles of a grid built like them              |
-| Panel   | `rounded-(--radius-panel)`   | The App Shell's inset and panels, sheet and drawer edges    |
+| Panel   | `rounded-(--radius-panel)`   | Sheet and drawer edges                                      |
 | Mark    | `rounded-(--radius-mark)`    | Checkboxes, keycaps, inline marks                           |
 
 Switches, avatars, status dots and slider thumbs are fully round in every shape. They are CSS variables, so class merging still lets a `className="rounded-none"` you pass replace a component's corner.
@@ -49,11 +49,13 @@ When one rounded layer sits inside another, the inner corner is the outer one mi
 
 <ShapeDemo />
 
-| Class                       | Corner                  | For                                         |
-| --------------------------- | ----------------------- | ------------------------------------------- |
-| `rounded-(--radius-nested)` | Surface − 4px           | Rows and highlights in a `p-1` popup        |
-| `rounded-(--radius-inner)`  | Control − `--density-4` | A button or chip inside an input or trigger |
-| `rounded-(--radius-wrap)`   | Control + `--density-4` | A tab track or group around its controls    |
+| Class                          | Corner                        | For                                             |
+| ------------------------------ | ----------------------------- | ----------------------------------------------- |
+| `rounded-(--radius-nested)`    | Surface − 4px                 | Rows and highlights in a `p-1` popup            |
+| `rounded-(--radius-inner)`     | Control − `--density-4`       | A button or chip inside an input or trigger     |
+| `rounded-(--radius-wrap)`      | Control + `--density-4`       | A tab track or group around its controls        |
+| `rounded-(--radius-addon)`     | Control − a 24px part's inset | A small button, badge or select inside an input |
+| `rounded-(--radius-addon-key)` | Control − a 20px part's inset | A keycap inside an input                        |
 
 Any other gap writes the same sum, with the gap equal on both sides of the corner:
 

@@ -115,6 +115,16 @@ function importLines(names: string[], from: string) {
 }
 
 /**
+ * The sidebar a phone gets when the layout doesn't name one: a drawer under
+ * the bottom bar's More tab, or the reveal when the sidebar is the only menu.
+ */
+export function getShellMobileSidebar({
+  bottomNav,
+}: Pick<PlaygroundOptions, "bottomNav">) {
+  return bottomNav ? "drawer" : "reveal"
+}
+
+/**
  * The choices that shape the install: the preview's fullscreen is left out, and
  * so is whatever the other choices rule out, so the URL and the code say only
  * what takes effect.
@@ -123,14 +133,12 @@ export function normalizeInstallOptions(
   options: PlaygroundOptions,
   target: AppShellTarget = {}
 ): PlaygroundOptions {
-  const { bottomNavStyle, fullscreen, glass, panelMobile, peek } =
-    DEFAULT_PLAYGROUND_OPTIONS
+  const { fullscreen, glass, panelMobile, peek } = DEFAULT_PLAYGROUND_OPTIONS
   return {
     ...options,
     fullscreen,
     peek: isPeekAvailable(options) ? options.peek : peek,
     panelMobile: options.panel ? options.panelMobile : panelMobile,
-    bottomNavStyle: options.bottomNav ? options.bottomNavStyle : bottomNavStyle,
     glass: options.window === "web" && !target.desktop ? glass : options.glass,
   }
 }
@@ -689,7 +697,8 @@ function buildLayout(options: PlaygroundOptions, target: AppShellTarget) {
       ? [["storage={createLocalStorage()}"]]
       : []),
     ...(options.peek === defaults.peek ? [] : [[`peek="${options.peek}"`]]),
-    ...(options.mobileSidebar === defaults.mobileSidebar
+    ...(options.bottomNav ? [] : [['mobileNav="sidebar"']]),
+    ...(options.mobileSidebar === getShellMobileSidebar(options)
       ? []
       : [[`mobileSidebar="${options.mobileSidebar}"`]]),
     ...buildWindowAttribute(options, target),

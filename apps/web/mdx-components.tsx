@@ -17,11 +17,6 @@ import { foundationsMdxComponents } from "@/components/foundations"
 import { iconsMdxComponents } from "@/components/icon-demos"
 import { getIconForLanguageExtension } from "@/components/icons"
 import {
-  NativeComponentSource,
-  NativeExampleSource,
-} from "@/components/native-component-source"
-import { NativePreview } from "@/components/native-preview"
-import {
   Accordion,
   AccordionContent,
   AccordionItem,
@@ -123,14 +118,13 @@ function HeadingAnchor({
 type HeadingTag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
 
 // `prefix` keeps a page's two halves (React and React Native) from sharing ids.
-function createHeading(Tag: HeadingTag, prefix = "") {
+function createHeading(Tag: HeadingTag) {
   function Heading({
     children,
     id,
     ...props
   }: React.ComponentProps<HeadingTag>) {
-    const baseId = id ?? getHeadingId(children)
-    const headingId = baseId && `${prefix}${baseId}`
+    const headingId = id ?? getHeadingId(children)
 
     return (
       <Tag id={headingId} {...props}>
@@ -324,9 +318,6 @@ export const mdxComponents = {
   AspectRatio,
   CodeTabs,
   ComponentPreview,
-  NativePreview,
-  NativeComponentSource,
-  NativeExampleSource,
   ComponentSource,
   CodeCollapsibleWrapper,
   ComponentsList: ComponentsListWrapper,
@@ -345,15 +336,4 @@ export const mdxComponents = {
   ...foundationsMdxComponents,
   CompositeLesson,
   ...iconsMdxComponents,
-}
-
-/** The React Native half of a component page: its headings get their own ids. */
-export const nativeMdxComponents = {
-  ...mdxComponents,
-  h1: createHeading("h1", "react-native-"),
-  h2: createHeading("h2", "react-native-"),
-  h3: createHeading("h3", "react-native-"),
-  h4: createHeading("h4", "react-native-"),
-  h5: createHeading("h5", "react-native-"),
-  h6: createHeading("h6", "react-native-"),
 }

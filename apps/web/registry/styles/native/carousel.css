@@ -1,19 +1,52 @@
 /* MARK: Carousel */
 
-  /* Round arrow buttons (outline icon-sm buttons in the component). */
-  .cn-carousel-previous {
-    @apply rounded-full;
-  }
+/* The root holds the slides, the dots and the arrows. */
+.cn-carousel {
+  @apply relative;
+}
 
-  .cn-carousel-next {
-    @apply rounded-full;
-  }
+/* As on the website, the viewport reaches a 16px gutter past the carousel
+     along its axis, so a slide leaving dissolves there and a slide at rest
+     keeps its shadow. */
+.cn-carousel-content {
+  @apply data-[orientation=horizontal]:-mx-4 data-[orientation=horizontal]:px-4 data-[orientation=vertical]:-my-4 data-[orientation=vertical]:py-4;
+}
 
-  /* The pressed wash follows the round arrow. */
-  .cn-carousel-previous-wash {
-    @apply rounded-full;
-  }
+/* An edge's fade fills its gutter, painted in the colour behind the
+     carousel; it shows while content waits past that edge. */
+.cn-carousel-fade {
+  @apply data-[horizontal=false]:inset-x-0 data-[horizontal=false]:h-4 data-[horizontal=false]:data-[edge=end]:bottom-0 data-[horizontal=false]:data-[edge=start]:top-0 data-[horizontal=true]:inset-y-0 data-[horizontal=true]:w-4 data-[horizontal=true]:data-[edge=end]:right-0 data-[horizontal=true]:data-[edge=start]:left-0;
+}
 
-  .cn-carousel-next-wash {
-    @apply rounded-full;
-  }
+.cn-carousel-fade-color {
+  @apply text-background;
+}
+
+/* Round arrow buttons (outline icon-sm buttons in the component). */
+.cn-carousel-previous {
+  @apply rounded-full;
+}
+
+.cn-carousel-next {
+  @apply rounded-full;
+}
+
+/* The pressed wash follows the round arrow. */
+.cn-carousel-previous-wash {
+  @apply rounded-full;
+}
+
+.cn-carousel-next-wash {
+  @apply rounded-full;
+}
+
+/* The dots: a row centred under the slides, a gap below them; beside a
+     vertical carousel, a column at its end. */
+.cn-carousel-dots {
+  @apply items-center data-[orientation=horizontal]:mt-(--density-8) data-[orientation=vertical]:absolute data-[orientation=vertical]:inset-y-0 data-[orientation=vertical]:-right-8 data-[orientation=vertical]:justify-center;
+}
+
+/* A dot's target: the row's pitch, with the mark centred in it. */
+.cn-carousel-dot {
+  @apply size-(--density-24);
+}

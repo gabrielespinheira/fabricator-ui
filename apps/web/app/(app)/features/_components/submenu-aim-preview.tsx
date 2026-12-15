@@ -330,6 +330,7 @@ export function SubmenuAimPreview() {
           <span className="flex items-center gap-2">
             <Switch
               id="feature-submenu-aim"
+              size="sm"
               checked={isAimOn}
               onCheckedChange={setIsAimOn}
             />

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   compareCellValues,
+  createCellComparator,
   countOptionValues,
   formatDataTableAggregate,
   formatDataTableValue,
@@ -37,6 +38,7 @@ import {
   summarizeRows,
   toPixels,
   toSearchText,
+  relativeTimeFallback,
 } from "./data-table-model"
 
 const NOW = new Date(2026, 10, 12, 15, 30).getTime()
@@ -893,4 +895,81 @@ describe("getSortAnnouncement", () => {
   it("says when nothing is sorted", () => {
     expect(getSortAnnouncement([], getLabel)).toBe("Not sorted")
   })
+})
+
+describe("relativeTimeFallback", () => {
+  const intl = new Intl.RelativeTimeFormat("en-US", { numeric: "auto" })
+  const units = [
+    "second",
+    "minute",
+    "hour",
+    "day",
+    "week",
+    "month",
+    "year",
+  ] as const
+  it.each(units)("says %s as Intl does", (unit) => {
+    for (const value of [-45, -12, -2, -1, 0, 1, 2, 12, 45]) {
+      if (value === 0 && (unit === "minute" || unit === "hour")) continue
+      expect(relativeTimeFallback.format(value, unit)).toBe(
+        intl.format(value, unit)
+      )
+    }
+  })
+})
+
+it("matches pairwise ordering with unknown, blank, array and duplicate choices", () => {
+  const options = [
+    { value: "x", label: "Zoe" },
+    { value: "y", label: "Adam" },
+    { value: "x", label: "Aaron" },
+    { value: "2", label: "Two" },
+  ]
+  const values = [
+    null,
+    undefined,
+    "",
+    "x",
+    "y",
+    "z",
+    "2",
+    2,
+    ["x", "y"],
+    [],
+    ["x", "z"],
+  ]
+  for (const type of ["person", "tags", "status"] as const) {
+    const column = { type, options }
+    const compare = createCellComparator(column, "de")
+    for (const a of values)
+      for (const b of values)
+        expect(compare(a, b)).toBe(compareCellValues(a, b, column, "de"))
+  }
+})
+
+it("indexes each sorted column once per query and respects replacement options", () => {
+  let reads = 0
+  const options = ["a", "b"].map((id) => ({
+    get value() {
+      reads++
+      return id
+    },
+    label: id,
+  }))
+  const rows = ["a", "b", "a", "b"]
+  const sort = () =>
+    queryRows(
+      rows,
+      { sorting: [{ id: "stage", desc: false }] },
+      {
+        stage: { type: "status", options },
+        unused: { type: "person", options },
+      },
+      (row) => row
+    )
+  expect(sort()).toEqual(["a", "a", "b", "b"])
+  expect(reads).toBe(2)
+  options.reverse()
+  expect(sort()).toEqual(["b", "b", "a", "a"])
+  expect(reads).toBe(4)
 })

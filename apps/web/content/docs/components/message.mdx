@@ -1,12 +1,12 @@
 ---
 title: Message
-description: Displays a message in a conversation, with optional avatar, header, footer, and alignment.
+description: Displays a message in a conversation, with a bubble, reactions, a header and a footer that can wait for hover, and an optional avatar.
 component: true
 ---
 
 <ComponentPreview name="message-demo" previewClassName="h-auto theme-blue" />
 
-The `Message` component lays out a single message in a conversation. It handles the avatar, alignment, header, and footer around the message surface.
+The `Message` component lays out a single message in a conversation. It handles alignment, the header and the footer, and draws the message surface with `MessageBubble`. Hover a run of bubbles to see its time and actions: they keep their space while hidden, so nothing moves when they show.
 
 For AI apps, you can render reasoning steps, tool calls and assistant messages using the `Message` component.
 
@@ -45,34 +45,30 @@ npx fabricator-ui@latest add message
 ## Usage
 
 ```tsx showLineNumbers
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Bubble, BubbleContent } from "@/components/ui/bubble"
-import { Message, MessageAvatar, MessageContent } from "@/components/ui/message"
+import {
+  Message,
+  MessageBubble,
+  MessageBubbleContent,
+  MessageContent,
+  MessageFooter,
+} from "@/components/ui/message"
 ```
 
 ```tsx showLineNumbers
 <Message>
-  <MessageAvatar>
-    <Avatar>
-      <AvatarImage
-        src="https://github.com/gabrielespinheira.png"
-        alt="@gabrielespinheira"
-      />
-      <AvatarFallback>CN</AvatarFallback>
-    </Avatar>
-  </MessageAvatar>
   <MessageContent>
-    <Bubble>
-      <BubbleContent>How can I help you today?</BubbleContent>
-    </Bubble>
+    <MessageBubble variant="muted">
+      <MessageBubbleContent>How can I help you today?</MessageBubbleContent>
+    </MessageBubble>
+    <MessageFooter reveal="hover">
+      <time dateTime="2026-12-13T09:41">9:41 AM</time>
+    </MessageFooter>
   </MessageContent>
 </Message>
 ```
 
-**Note:** `Message` owns the row layout—avatar, alignment, header, and footer.
-Render the visible message surface inside it with
-[`Bubble`](/docs/components/bubble). For the scroll container around a
-conversation, use [`MessageScroller`](/docs/components/message-scroller).
+**Note:** For the scroll container around a conversation, use
+[`MessageScroller`](/docs/components/message-scroller).
 
 ## Composition
 
@@ -80,33 +76,137 @@ Use the following composition to build a message:
 
 ```text
 Message
-├── MessageAvatar
+├── MessageAvatar (optional)
 └── MessageContent
     ├── MessageHeader
-    ├── Bubble
+    ├── MessageBubble
+    │   ├── MessageBubbleContent
+    │   └── MessageReactions
     └── MessageFooter
 ```
 
-Use `MessageGroup` to stack consecutive messages from the same sender:
+Use `MessageBubbleGroup` to stack consecutive bubbles in one message, and `MessageGroup` to stack consecutive messages from the same sender:
 
 ```text
 MessageGroup
 ├── Message
 └── Message
+    └── MessageContent
+        └── MessageBubbleGroup
+            ├── MessageBubble
+            └── MessageBubble
 ```
 
 ## Features
 
 - Start and end alignment for sender and receiver rows via the `align` prop
-- Avatar slot that anchors to the bottom of the message and stays clear of the footer
+- Seven bubble variants, from the user's filled bubble to unframed ghost text
+- Bubble corners follow the look's radius and shape, Squircle included, and tighten where grouped bubbles meet
+- A footer that waits for hover, focus or a tap, for the time and [Message Actions](/docs/components/message-actions), without moving anything when it shows
+- Bubbles size to their content, up to 80% of the row; ghost bubbles span it
+- Reactions that anchor to the bubble edge, on either side and at either end
+- Link and button bubbles through the `render` prop
+- An optional avatar slot that anchors to the bottom of the message
 - Header and footer slots for sender names, status, and message actions
-- Footer follows the message side; actions stay aligned on `align="end"` rows
-- Group wrapper for stacking consecutive messages from the same sender
 - Customizable styling through the `className` prop on every part
+
+## Bubble
+
+`MessageBubble` draws the message surface and `MessageBubbleContent` holds its text. Set `variant` on the bubble to change its treatment.
+
+<ComponentPreview
+  name="message-bubble-variants"
+  previewClassName="h-auto theme-blue"
+/>
+
+| Variant       | Description                                                   |
+| ------------- | ------------------------------------------------------------- |
+| `default`     | A wash of the theme's primary, usually for the current user.  |
+| `secondary`   | A stronger neutral fill for the other side of a conversation. |
+| `muted`       | The quietest fill, for supporting content.                    |
+| `tinted`      | A soft wash of the accent colour.                             |
+| `outline`     | A border and no fill, for secondary or rich content.          |
+| `ghost`       | No frame, full width, for assistant replies and rich content. |
+| `destructive` | An error tint for failed messages and actions.                |
+
+A bubble sizes to its content, up to 80% of the row. The `ghost` variant lifts the limit so assistant text and rich content span the full row.
+
+A bubble's corner is the surface radius of the look, so a one-line bubble is close to a capsule in the Squircle and Pill shapes and a soft card in Rounded. Where the browser supports `corner-shape`, Squircle draws it as a superellipse. Set `--message-radius` on a message or any parent to change it, and `--message-radius-joined` for the corners grouped bubbles share.
+
+### Bubble alignment
+
+Set `align` on `Message` for a whole row. Set it on `MessageBubble` when a bubble stands on its own, outside a message.
+
+<ComponentPreview
+  name="message-bubble-alignment"
+  previewClassName="h-auto theme-blue"
+/>
+
+### Bubble group
+
+Use `MessageBubbleGroup` to stack consecutive bubbles from the same sender with a tighter gap. The corners where they meet tighten on the sender's side, so the run reads as one. Set `align` on each bubble, or on the surrounding `Message`.
+
+<ComponentPreview
+  name="message-bubble-group"
+  previewClassName="h-auto theme-blue"
+/>
+
+### Links and buttons
+
+Turn a bubble into a link or button with the `render` prop on `MessageBubbleContent`. It keeps the bubble's fill, darkens on hover and shows the focus ring.
+
+<ComponentPreview
+  name="message-bubble-link-button"
+  previewClassName="h-auto theme-blue"
+/>
+
+```tsx showLineNumbers
+<MessageBubble variant="tinted" align="end">
+  <MessageBubbleContent render={<button type="button" onClick={onReply} />}>
+    I forgot my password
+  </MessageBubbleContent>
+</MessageBubble>
+```
+
+## Reactions
+
+Use `MessageReactions` inside a bubble to show reactions or quick actions on its edge. `side` picks the top or bottom edge and `align` the end it sits at. Reactions overlap the bubble edge, so leave vertical space between rows.
+
+<ComponentPreview
+  name="message-reactions"
+  previewClassName="h-auto theme-blue"
+/>
+
+## Show more
+
+Compose long bubble content with [`Collapsible`](/docs/components/collapsible) for a show more and show less toggle.
+
+<ComponentPreview
+  name="message-bubble-collapsible"
+  previewClassName="h-auto theme-blue"
+/>
+
+## Tooltip
+
+Put a [`Tooltip`](/docs/components/tooltip) in the reactions to reveal metadata on hover, such as when a message was read.
+
+<ComponentPreview
+  name="message-bubble-tooltip"
+  previewClassName="h-auto theme-blue"
+/>
+
+## Popover
+
+Pair a bubble with a [`Popover`](/docs/components/popover) to show more on demand, such as the full error for a failed action.
+
+<ComponentPreview
+  name="message-bubble-popover"
+  previewClassName="h-auto theme-blue"
+/>
 
 ## Avatar
 
-Use `MessageAvatar` to render an avatar next to the message. Set `align="end"` on the message to align the avatar to the end of the message.
+Messages show no avatar by default: alignment and the header already say who wrote what. Add `MessageAvatar` when a conversation needs faces, such as a group chat with many people. It sits at the bottom of the message, on the side of its `align`.
 
 <ComponentPreview name="message-avatar" previewClassName="h-auto theme-blue" />
 
@@ -117,7 +217,7 @@ Use `MessageAvatar` to render an avatar next to the message. Set `align="end"` o
 
 ## Group
 
-Use `MessageGroup` to stack consecutive messages from the same sender. Render an empty `MessageAvatar` on the earlier messages to keep them aligned with the avatar on the last one.
+Use `MessageGroup` to stack consecutive messages from the same sender. Their bubbles join like a `MessageBubbleGroup`'s. With avatars, render an empty `MessageAvatar` on the earlier messages to keep them aligned with the avatar on the last one.
 
 <ComponentPreview name="message-group" previewClassName="h-auto theme-blue" />
 
@@ -130,11 +230,37 @@ Use `MessageHeader` for a sender name and `MessageFooter` for metadata such as a
   previewClassName="h-auto theme-blue"
 />
 
-## Actions
+## Time and actions on hover
 
-Place message-level actions in `MessageFooter`, such as copy, retry, or feedback buttons.
+Set `reveal="hover"` on `MessageFooter` and put the time and [Message Actions](/docs/components/message-actions) in it. The row keeps its space while it's hidden, so nothing moves when it shows.
+
+- **Pointer:** hovering anywhere on the message shows the row at once. It stays a moment after the pointer leaves, so moving from the bubble down to a button, or across the gap to the next message, never makes it flicker.
+- **Keyboard:** focus on anything in the message shows it, so tabbing reaches every action.
+- **Touch:** a tap on the message shows it and a tap elsewhere hides it. Links and buttons in the bubble keep their own taps, and a long press is left for a context menu. A hidden row's buttons can't be pressed by accident.
+- **Menus:** a menu or popover opened from one of its buttons holds the row open.
+- **Reduced motion:** the row only fades, so nothing moves.
+
+In a message at the end, put the actions before the time, so the time sits on the bubble's outer edge. Under an assistant reply, lead with the actions so the first icon lines up with the text.
 
 <ComponentPreview name="message-actions" previewClassName="h-auto theme-blue" />
+
+```tsx showLineNumbers
+<Message align="end">
+  <MessageContent>
+    <MessageBubble>
+      <MessageBubbleContent>{text}</MessageBubbleContent>
+    </MessageBubble>
+    <MessageFooter reveal="hover">
+      <MessageActions>
+        <MessageActionCopy text={text} />
+      </MessageActions>
+      <time dateTime={sentAt}>{time}</time>
+    </MessageFooter>
+  </MessageContent>
+</Message>
+```
+
+For a status that should always show, such as "Not delivered", use a plain `MessageFooter`.
 
 ## Attachment
 
@@ -149,7 +275,7 @@ Place message-level actions in `MessageFooter`, such as copy, retry, or feedback
 
 ### Label icon-only actions
 
-Action buttons in `MessageFooter` are usually icon-only, so give each one an `aria-label`.
+Action buttons in `MessageFooter` are usually icon-only, so give each one an `aria-label`. [Message Actions](/docs/components/message-actions) name theirs for you.
 
 ```tsx showLineNumbers
 <MessageFooter>
@@ -158,6 +284,31 @@ Action buttons in `MessageFooter` are usually icon-only, so give each one an `ar
   </Button>
 </MessageFooter>
 ```
+
+### Label reactions
+
+A screen reader reads each emoji with no context, and a counter like `+8` reads as "plus eight". Group a row of emoji as one image with a descriptive `aria-label`. `role="img"` also hides the single glyphs from assistive tech.
+
+```tsx showLineNumbers
+<MessageReactions
+  role="img"
+  aria-label="Reactions: thumbs up, fire, and 8 more"
+>
+  <span>👍</span>
+  <span>🔥</span>
+  <span>+8</span>
+</MessageReactions>
+```
+
+When reactions are interactive, render buttons instead and give icon-only buttons an `aria-label`.
+
+### Interactive bubbles
+
+Render a clickable bubble as a real `<button>` or `<a>` with the `render` prop, so it takes focus and exposes the right role. Its text is its accessible name.
+
+### Meaning beyond colour
+
+Bubble variants signal role and tone with colour. Pair them with text, alignment or icons, and keep the error in the text of a `destructive` bubble.
 
 ### Status updates
 
@@ -185,6 +336,8 @@ The message row wrapper.
 | `align`     | `"start" \| "end"` | `"start"` | The alignment of the message in the conversation. |
 | `className` | `string`           | -         | Additional classes to apply to the row.           |
 
+A tap on a touch screen sets `data-revealed` on the message until a tap lands outside it, which shows its `reveal="hover"` rows.
+
 ### MessageGroup
 
 Groups consecutive messages from the same sender.
@@ -195,7 +348,7 @@ Groups consecutive messages from the same sender.
 
 ### MessageAvatar
 
-The avatar slot, aligned to the bottom of the message. When the message has a `MessageFooter`, the avatar shifts up to stay aligned with the message surface instead of the footer.
+The optional avatar slot, aligned to the bottom of the message. When the message has a `MessageFooter`, the avatar shifts up to stay aligned with the message surface instead of the footer.
 
 | Prop        | Type     | Default | Description                                     |
 | ----------- | -------- | ------- | ----------------------------------------------- |
@@ -209,6 +362,43 @@ Wraps the header, message surface, and footer.
 | ----------- | -------- | ------- | ------------------------------------------------ |
 | `className` | `string` | -       | Additional classes to apply to the content slot. |
 
+### MessageBubble
+
+The message surface. Sizes to its content, up to 80% of the row.
+
+| Prop        | Type                                                                                       | Default     | Description                                         |
+| ----------- | ------------------------------------------------------------------------------------------ | ----------- | --------------------------------------------------- |
+| `variant`   | `"default" \| "secondary" \| "muted" \| "tinted" \| "outline" \| "ghost" \| "destructive"` | `"default"` | The bubble's treatment.                             |
+| `align`     | `"start" \| "end"`                                                                         | `"start"`   | The bubble's side when it stands outside a message. |
+| `className` | `string`                                                                                   | -           | Additional classes to apply to the bubble.          |
+
+### MessageBubbleContent
+
+The bubble's fill and text.
+
+| Prop        | Type                       | Default | Description                                            |
+| ----------- | -------------------------- | ------- | ------------------------------------------------------ |
+| `render`    | `ReactElement \| function` | -       | Render the content as another element, such as a link. |
+| `className` | `string`                   | -       | Additional classes to apply to the content.            |
+
+### MessageBubbleGroup
+
+Stacks consecutive bubbles from the same sender.
+
+| Prop        | Type     | Default | Description                               |
+| ----------- | -------- | ------- | ----------------------------------------- |
+| `className` | `string` | -       | Additional classes to apply to the group. |
+
+### MessageReactions
+
+Reactions or quick actions on the bubble's edge.
+
+| Prop        | Type                | Default    | Description                             |
+| ----------- | ------------------- | ---------- | --------------------------------------- |
+| `side`      | `"top" \| "bottom"` | `"bottom"` | The bubble edge the row sits on.        |
+| `align`     | `"start" \| "end"`  | `"end"`    | The end of the bubble the row sits at.  |
+| `className` | `string`            | -          | Additional classes to apply to the row. |
+
 ### MessageHeader
 
 Displays content above the message, such as a sender name. Stays aligned to the start regardless of `align`.
@@ -219,8 +409,9 @@ Displays content above the message, such as a sender name. Stays aligned to the 
 
 ### MessageFooter
 
-Displays content below the message, such as status or actions. Aligns to the message side.
+Displays content below the message, such as the time, a status or actions. Aligns to the message side.
 
-| Prop        | Type     | Default | Description                                |
-| ----------- | -------- | ------- | ------------------------------------------ |
-| `className` | `string` | -       | Additional classes to apply to the footer. |
+| Prop        | Type                  | Default    | Description                                                                                         |
+| ----------- | --------------------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| `reveal`    | `"always" \| "hover"` | `"always"` | `hover` keeps the row's space but hides it until the pointer, the focus or a tap is on the message. |
+| `className` | `string`              | -          | Additional classes to apply to the footer.                                                          |

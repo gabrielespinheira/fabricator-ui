@@ -13,9 +13,23 @@ import { Input } from "@/registry/bases/__base__/ui/input"
 import { Textarea } from "@/registry/bases/__base__/ui/textarea"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
+// A disabled control disables the buttons beside it. The group reads its own
+// children so the first render, on the server too, is already right.
+const InputGroupDisabledContext = React.createContext(false)
+
+function hasDisabledControl(children: React.ReactNode) {
+  return React.Children.toArray(children).some(
+    (child) =>
+      React.isValidElement<{ disabled?: boolean }>(child) &&
+      child.type !== InputGroupAddon &&
+      child.props.disabled === true
+  )
+}
+
 function InputGroup({
   className,
   role = "group",
+  children,
   ...props
 }: React.ComponentProps<"div">) {
   return (
@@ -27,7 +41,11 @@ function InputGroup({
         className
       )}
       {...props}
-    />
+    >
+      <InputGroupDisabledContext value={hasDisabledControl(children)}>
+        {children}
+      </InputGroupDisabledContext>
+    </div>
   )
 }
 
@@ -50,18 +68,34 @@ const inputGroupAddonVariants = cva(
   }
 )
 
+// Bare text becomes InputGroupText, which the style map lines up with the
+// value. Whitespace between elements stays as it is.
+function wrapAddonText(children: React.ReactNode) {
+  return React.Children.map(children, (child) =>
+    (typeof child === "string" && child.trim() !== "") ||
+    typeof child === "number" ? (
+      <InputGroupText>{child}</InputGroupText>
+    ) : (
+      child
+    )
+  )
+}
+
 function InputGroupAddon({
   className,
   align = "inline-start",
   role = "group",
   onPointerUp,
+  children,
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
+  const isGroupDisabled = React.use(InputGroupDisabledContext)
   return (
     <div
       role={role}
       data-slot="input-group-addon"
       data-align={align}
+      aria-disabled={isGroupDisabled || undefined}
       className={cn(inputGroupAddonVariants({ align }), className)}
       onPointerUp={(event) => {
         onPointerUp?.(event)
@@ -69,10 +103,14 @@ function InputGroupAddon({
           return
         if (event.target instanceof Element && event.target.closest("button"))
           return
-        event.currentTarget.parentElement?.querySelector("input")?.focus()
+        event.currentTarget.parentElement
+          ?.querySelector<HTMLElement>("[data-slot=input-group-control]")
+          ?.focus()
       }}
       {...props}
-    />
+    >
+      {wrapAddonText(children)}
+    </div>
   )
 }
 
@@ -98,16 +136,19 @@ function InputGroupButton({
   type = "button",
   variant = "ghost",
   size = "xs",
+  disabled,
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "size" | "type"> &
   VariantProps<typeof inputGroupButtonVariants> & {
     type?: "button" | "submit" | "reset"
   }) {
+  const isGroupDisabled = React.use(InputGroupDisabledContext)
   return (
     <Button
       type={type}
       data-size={size}
       variant={variant}
+      disabled={disabled ?? isGroupDisabled}
       className={cn(inputGroupButtonVariants({ size }), className)}
       {...props}
     />
@@ -117,8 +158,9 @@ function InputGroupButton({
 function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
+      data-slot="input-group-text"
       className={cn(
-        "cn-input-group-text flex items-center [&_svg]:pointer-events-none",
+        "cn-input-group-text flex items-baseline [&_svg]:pointer-events-none [&>svg]:self-center",
         className
       )}
       {...props}

@@ -2,7 +2,6 @@
 
 import * as React from "react"
 
-import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import {
   BotFace,
   type BotFaceColor,
@@ -12,6 +11,14 @@ import {
 } from "@/styles/base-fabricator/ui/bot-face"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import { ColorPickerPopover } from "@/styles/base-fabricator/ui/color-picker"
+import {
+  SyntaxHighlight,
+  SyntaxHighlightContent,
+  SyntaxHighlightCopy,
+  SyntaxHighlightHeader,
+  SyntaxHighlightIcon,
+  SyntaxHighlightTitle,
+} from "@/styles/base-fabricator/ui/syntax-highlight"
 
 const shapes = [
   "circle",
@@ -73,8 +80,6 @@ export function BotFaceStates() {
     '  size="lg"',
     "/>",
   ].join("\n")
-  const { copyToClipboard, isCopied } = useCopyToClipboard()
-  const configurationLabel = React.useId()
 
   return (
     <div
@@ -225,33 +230,19 @@ export function BotFaceStates() {
           </div>
         </section>
       </div>
-      <div className="w-full overflow-hidden rounded-xl border">
-        <div className="flex items-center justify-between gap-4 border-b px-4 py-2">
-          <p
-            id={configurationLabel}
-            className="text-xs font-medium text-muted-foreground"
-          >
-            Configuration
-          </p>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => copyToClipboard(configuration)}
-          >
-            {isCopied ? "Copied" : "Copy code"}
-          </Button>
-        </div>
-        <pre
-          aria-labelledby={configurationLabel}
-          tabIndex={0}
-          className="overflow-x-auto bg-muted/30 p-4 font-mono text-xs leading-relaxed text-foreground"
-        >
-          <code data-testid="bot-face-configuration">{configuration}</code>
-        </pre>
-        <span role="status" className="sr-only">
-          {isCopied ? "Configuration copied" : ""}
-        </span>
-      </div>
+      <SyntaxHighlight
+        code={configuration}
+        language="tsx"
+        data-testid="bot-face-configuration"
+        className="w-full"
+      >
+        <SyntaxHighlightHeader>
+          <SyntaxHighlightIcon />
+          <SyntaxHighlightTitle>Configuration</SyntaxHighlightTitle>
+          <SyntaxHighlightCopy />
+        </SyntaxHighlightHeader>
+        <SyntaxHighlightContent aria-label="Configuration" />
+      </SyntaxHighlight>
     </div>
   )
 }

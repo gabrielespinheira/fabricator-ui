@@ -1,6 +1,6 @@
 # Opt-in React package distribution
 
-**Status** Implemented locally for the Base UI preview. Publishing and fresh package-manager qualification are release gates.
+**Status** Implemented locally. On 2026-12-14 the preview's 12 components became the whole catalog: every component, hook and lib item on web (172 items) and native (157), with the App Shell and sounds in package setups and per-component CSS in ordered cascade layers. Where this plan says package setup omits the App Shell or sounds, or lists the 12-component preview, the [registry](../REGISTRY.md) and [CLI](../CLI.md) docs now own the behaviour. Publishing and fresh package-manager qualification are release gates.
 
 ## Product contract
 
@@ -96,8 +96,8 @@ Write behavior tests alongside the implementation. Use existing setup tests, CLI
 
 1. **Package pilot.** Qualify the three components and capture CSS, dependency and bundle baselines. Expand to the preview catalog only where the package gates hold.
 2. **CLI opt-in.** Implement and test `init` first, then qualify the clean `create` scaffold. Update the owning CLI, registry and release docs, the package README, generated project docs and agent instructions for package-mode imports and upgrades. Record the feature in the unreleased site changelog.
-3. **Release.** Use the repository's lockstep version and existing package release process. Publish the matching icon dependency before `@fabricator-ui/react`, then publish the CLI. Verify the actual npm artifacts and run fresh-install smoke tests. The current deploy publishes the site before the CLI, so expose the wizard option in a follow-up site deploy after `fabricator-ui@latest` understands the flag and resolves the matching package. A preview site can use the checkout's packed artifacts for qualification. [Release process](../MAINTAINING.md#releases) · [Deploy order](../../scripts/deploy.sh)
-4. **Get started rollout.** Expose the qualified package configurations, document the preview catalog and upgrade path, and check the published site's copied command against a fresh consumer. Add further frameworks, desktop and mixed app scaffolds, and package-backed starters as their own qualified increments. If the wizard rollout fails, remove the opt-in selector from the site while keeping released packages installable by version.
+3. **Release.** Use the repository's lockstep version and existing package release process. Publish the matching icon dependency before `@fabricator-ui/react`, then publish the CLI. Verify the actual npm artifacts and run fresh-install smoke tests. A preview site can use the checkout's packed artifacts for qualification. [Release process](../MAINTAINING.md#releases) · [Deploy order](../../scripts/deploy.sh)
+4. **Get started rollout.** Expose the qualified package configurations, document the preview catalog and upgrade path, and check the published site's copied command against a fresh consumer. Add further frameworks, desktop and mixed app scaffolds, and package-backed starters as their own qualified increments. Use the shared project validation rules to disable unsupported configurations.
 
 ## Local verification
 

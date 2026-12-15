@@ -23,11 +23,12 @@ export function ToggleGroupFontWeightSelector() {
         variant="outline"
         spacing={2}
         size="lg"
+        className="[--fluid-hover-radius:var(--radius-surface)]"
       >
         <ToggleGroupItem
           value="light"
           aria-label="Light"
-          className="flex size-16 flex-col items-center justify-center rounded-xl"
+          className="flex size-16 flex-col items-center justify-center rounded-(--radius-surface)"
         >
           <span className="text-2xl leading-none font-light">Aa</span>
           <span className="text-xs text-muted-foreground">Light</span>
@@ -35,7 +36,7 @@ export function ToggleGroupFontWeightSelector() {
         <ToggleGroupItem
           value="normal"
           aria-label="Normal"
-          className="flex size-16 flex-col items-center justify-center rounded-xl"
+          className="flex size-16 flex-col items-center justify-center rounded-(--radius-surface)"
         >
           <span className="text-2xl leading-none font-normal">Aa</span>
           <span className="text-xs text-muted-foreground">Normal</span>
@@ -43,7 +44,7 @@ export function ToggleGroupFontWeightSelector() {
         <ToggleGroupItem
           value="medium"
           aria-label="Medium"
-          className="flex size-16 flex-col items-center justify-center rounded-xl"
+          className="flex size-16 flex-col items-center justify-center rounded-(--radius-surface)"
         >
           <span className="text-2xl leading-none font-medium">Aa</span>
           <span className="text-xs text-muted-foreground">Medium</span>
@@ -51,7 +52,7 @@ export function ToggleGroupFontWeightSelector() {
         <ToggleGroupItem
           value="bold"
           aria-label="Bold"
-          className="flex size-16 flex-col items-center justify-center rounded-xl"
+          className="flex size-16 flex-col items-center justify-center rounded-(--radius-surface)"
         >
           <span className="text-2xl leading-none font-bold">Aa</span>
           <span className="text-xs text-muted-foreground">Bold</span>

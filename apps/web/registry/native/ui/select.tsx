@@ -32,6 +32,10 @@ import {
   useIconStroke,
   useMarkIcon,
 } from "@/registry/native/lib/icon-stroke"
+import {
+  MenuStaggerScope,
+  MenuStaggerView,
+} from "@/registry/native/lib/menu-stagger"
 import { useSurfaceAnimation } from "@/registry/native/lib/motion"
 import {
   COLLISION_INSETS,
@@ -416,7 +420,9 @@ function SelectContent({
                     role="list"
                     style={{ maxHeight: getMenuMaxHeight(height, width) }}
                   >
-                    {renderTextChildren(children)}
+                    <MenuStaggerScope>
+                      {renderTextChildren(children)}
+                    </MenuStaggerScope>
                   </SelectList>
                 </TextStyle>
               </SelectContext>
@@ -433,11 +439,13 @@ function SelectLabel({
   ...props
 }: React.ComponentProps<typeof Text>) {
   return (
-    <Text
-      data-slot="select-label"
-      className={cn("cn-select-label", className)}
-      {...props}
-    />
+    <MenuStaggerView>
+      <Text
+        data-slot="select-label"
+        className={cn("cn-select-label", className)}
+        {...props}
+      />
+    </MenuStaggerView>
   )
 }
 
@@ -509,42 +517,44 @@ function SelectItem({
     return () => setSelectedRow?.(undefined)
   }, [isSlidingSelection, key, setSelectedRow])
   return (
-    <SelectItemText isSelected={isSelected} isLit={isLit}>
-      <Pressable
-        data-slot="select-item"
-        data-selected={isSelected}
-        data-multiple={multiple}
-        role="option"
-        aria-selected={isSelected}
-        aria-disabled={disabled ?? undefined}
-        disabled={disabled}
-        className={cn(
-          "cn-select-item relative w-full flex-row items-center disabled:opacity-50",
-          className
-        )}
-        onPress={(event: GestureResponderEvent) => {
-          feedback("pick")
-          choose(value)
-          onPress?.(event)
-        }}
-        {...props}
-        {...rowProps}
-      >
-        <View className="cn-select-item-text shrink flex-row items-center">
-          {renderTextChildren(children)}
-        </View>
-        {isSelected ? (
-          <View
-            pointerEvents="none"
-            className="cn-select-item-indicator cn-select-item-indicator-icon absolute items-center justify-center"
-          >
-            <TextStyle className="cn-select-item-indicator-text">
-              <CheckIcon {...indicatorIcon} />
-            </TextStyle>
+    <MenuStaggerView>
+      <SelectItemText isSelected={isSelected} isLit={isLit}>
+        <Pressable
+          data-slot="select-item"
+          data-selected={isSelected}
+          data-multiple={multiple}
+          role="option"
+          aria-selected={isSelected}
+          aria-disabled={disabled ?? undefined}
+          disabled={disabled}
+          className={cn(
+            "cn-select-item relative w-full flex-row items-center disabled:opacity-50",
+            className
+          )}
+          onPress={(event: GestureResponderEvent) => {
+            feedback("pick")
+            choose(value)
+            onPress?.(event)
+          }}
+          {...props}
+          {...rowProps}
+        >
+          <View className="cn-select-item-text shrink flex-row items-center">
+            {renderTextChildren(children)}
           </View>
-        ) : null}
-      </Pressable>
-    </SelectItemText>
+          {isSelected ? (
+            <View
+              pointerEvents="none"
+              className="cn-select-item-indicator cn-select-item-indicator-icon absolute items-center justify-center"
+            >
+              <TextStyle className="cn-select-item-indicator-text">
+                <CheckIcon {...indicatorIcon} />
+              </TextStyle>
+            </View>
+          ) : null}
+        </Pressable>
+      </SelectItemText>
+    </MenuStaggerView>
   )
 }
 
@@ -553,13 +563,15 @@ function SelectSeparator({
   ...props
 }: React.ComponentProps<typeof View>) {
   return (
-    <View
-      data-slot="select-separator"
-      role="separator"
-      pointerEvents="none"
-      className={cn("cn-select-separator", className)}
-      {...props}
-    />
+    <MenuStaggerView kind="rule">
+      <View
+        data-slot="select-separator"
+        role="separator"
+        pointerEvents="none"
+        className={cn("cn-select-separator", className)}
+        {...props}
+      />
+    </MenuStaggerView>
   )
 }
 

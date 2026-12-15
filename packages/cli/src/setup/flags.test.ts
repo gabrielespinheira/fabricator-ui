@@ -154,20 +154,28 @@ describe("setupFromCreateFlags", () => {
     expect(() => setupFromCreateFlags(undefined, { look: "shape" })).toThrow()
   })
 
-  it("applies package defaults and rejects explicit source-only flags", () => {
+  it("includes the App Shell and sounds in a package setup, and rejects source-only flags", () => {
     expect(
       setupFromCreateFlags("acme", { distribution: "package" })
     ).toMatchObject({
       distribution: "package",
-      appShell: false,
-      sound: false,
+      appShell: true,
+      sound: true,
     })
-    expect(() =>
-      setupFromCreateFlags("acme", { distribution: "package", all: true })
-    ).toThrow("--all")
-    expect(() =>
+    expect(
+      setupFromCreateFlags("acme", {
+        distribution: "package",
+        shell: false,
+        sounds: false,
+        all: true,
+      })
+    ).toMatchObject({ appShell: false, sound: false })
+    expect(
       setupFromInitFlags({ distribution: "package", shell: true })
-    ).toThrow("--shell")
+    ).toMatchObject({ appShell: true })
+    expect(() =>
+      setupFromCreateFlags("acme", { distribution: "package", icons: "lucide" })
+    ).toThrow("--icons")
     expect(hasSetupFlags({ distribution: "package" })).toBe(true)
     expect(hasSetupFlags({ distribution: "source" })).toBe(false)
   })

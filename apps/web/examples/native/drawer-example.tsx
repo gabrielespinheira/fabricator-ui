@@ -16,6 +16,11 @@ import {
 import { Input } from "@/registry/native/ui/input"
 
 const DIRECTIONS = ["down", "up", "left", "right"] as const
+const OVERLAYS = [
+  { overlay: "fade", label: "Fade" },
+  { overlay: "static", label: "Static" },
+  { overlay: "none", label: "No overlay" },
+] as const
 
 function DrawerExample() {
   const [isOpen, setIsOpen] = React.useState(false)
@@ -57,6 +62,26 @@ function DrawerExample() {
                 <DrawerTitle>Swipe {direction}</DrawerTitle>
                 <DrawerDescription>
                   Flick it, or drag it past half way.
+                </DrawerDescription>
+              </DrawerHeader>
+              <DrawerFooter>
+                <DrawerClose render={<Button />}>Close</DrawerClose>
+              </DrawerFooter>
+            </DrawerContent>
+          </Drawer>
+        ))}
+      </Example>
+      <Example title="Overlay" className="flex-row flex-wrap">
+        {OVERLAYS.map(({ overlay, label }) => (
+          <Drawer key={overlay} overlay={overlay} showSwipeHandle>
+            <DrawerTrigger render={<Button variant="outline" />}>
+              {label}
+            </DrawerTrigger>
+            <DrawerContent>
+              <DrawerHeader>
+                <DrawerTitle>{label}</DrawerTitle>
+                <DrawerDescription>
+                  Press outside or swipe it away to close.
                 </DrawerDescription>
               </DrawerHeader>
               <DrawerFooter>

@@ -17,7 +17,8 @@ AppShell                       one per app, in the root layout, never remounted
 │   ├── AppShellHeader         breadcrumb, actions, panel trigger last
 │   ├── AppShellContent        exactly one: the only page scroller
 │   │   └── AppShellPageTitle  the h1
-│   └── AppNavBottomBar        phones
+│   ├── AppNavBottomBar        phones: tabs, More, search; last in AppShellMain
+│   └── AppShellBottomBar      optional: a page's own actions in the phone bar
 ├── AppShellPanel              optional, right by default
 └── AppShellStatusBar          optional, last
 titlebar={<AppShellTitlebar/>} a prop of AppShell: a row over sidebar and main
@@ -40,7 +41,6 @@ None of these throws or logs. Most look right at one width and wrong at another.
 | `AppShellMain` before `Sidebar` | The page starts under the sidebar | Sidebar first |
 | A panel inside `AppShellMain` or `AppShellContent` | It stacks under the page; its trigger lands off screen | A sibling after `AppShellMain` |
 | A right panel placed before `AppShellMain`, or a left one after | The toggle lands off screen | Order follows `side` |
-| `AppNavBottomBar` outside `AppShellMain` | Fine on desktop; on phones it takes a third of the width | Last in `AppShellMain` |
 | `AppShellStatusBar` inside `AppShellMain` | It covers the page, shifted by the sidebar's width | Last in `AppShell` |
 | A wrapper between `AppShellMain` and `AppShellContent` | Nothing scrolls, the page's end and the bottom nav are cut off | Direct child; wrap inside the content |
 | `AppShellHeader` inside `AppShellContent` | It scrolls away and loses its edge | Above it |
@@ -148,7 +148,7 @@ A layout generated with the header inside it works while every page has the same
 
 ## Responsive and desktop
 
-- **Phones:** the sidebar sits behind the page, panels are drawers or the screen, actions fold, the primary floats, the status bar hides. What people act on there (availability, an incident, offline) needs a second home: a small control in the header, or the user menu. Mark three to five items `mobile: "tab"` and render `AppNavBottomBar` (or `AppShellBottomNav` with `AppShellBottomNavItem`s when the tabs aren't sidebar destinations). It draws no `badge`, so a count that matters is also in the page's title or lead; leave `pb-20` under the page for the floating primary.
+- **Phones:** the bottom bar is the way around (`mobileNav="bottom"`, the default): panels are drawers or the screen, actions fold, the primary action joins the bar as a tinted button, the status bar hides. Render `AppNavBottomBar` last in `AppShellMain`; mark three to five items `mobile: "tab"`, or it takes the first four top-level items with icons. Its More tab (`AppShellBottomNavMore` when you build the bar yourself) opens the whole sidebar as a bottom drawer, so the switcher, user menu and every other place stay one tap away, and the header drops its toggle. What people act on there (availability, an incident, offline) needs a second home: a small control in the header, or the user menu. Tab `badge`s show on the bar. Pass `search={<BottomNavSearch />}` when the app's search is a main place. A page with its own actions (a selection, a cart, a checkout) renders `AppShellBottomBar` with `BottomNavAction`s while it shows, and the tabs come back when it leaves; never stack a second bar or a floating button. The shell pads the page's end clear of the bar, so add no `pb-20`. Use `AppShellBottomNav` with `AppShellBottomNavItem`s when the tabs aren't sidebar destinations, and `mobileNav="sidebar"` only when a phone needs the sidebar behind a header toggle.
 - **Tablets:** 834px minus an open sidebar is a phone's column. Use `collapsible="icon"` and collapse it on entering that size ([recipes/app-shell.md](recipes/app-shell.md#tablets)).
 - **Don't branch on `window.innerWidth`.** Use `useAppShell().size` for behaviour and container queries for layout.
 - **Desktop windows:** pass `window` from `useDesktopWindow()` and let the same tree render. The shell owns traffic lights, insets, drag regions and the toggle; mark custom interactive parts in a top row `data-no-drag`.

@@ -160,4 +160,52 @@ describe("SyntaxHighlight", () => {
       "b",
     ])
   })
+
+  it("draws a raised panel by default and a well on request", () => {
+    expect(
+      tags(render(<SyntaxHighlight code="a" />), "syntax-highlight")[0]
+    ).toContain('data-variant="default"')
+    expect(
+      tags(
+        render(<SyntaxHighlight variant="well" code="a" />),
+        "syntax-highlight"
+      )[0]
+    ).toContain('data-variant="well"')
+  })
+
+  it("puts the streaming caret at the end of the last line only", () => {
+    const markup = render(
+      <SyntaxHighlight code={"a\nb"} language="text">
+        <SyntaxHighlightContent streaming />
+      </SyntaxHighlight>
+    )
+    expect(tags(markup, "syntax-highlight-content")[0]).toContain(
+      "data-streaming"
+    )
+    expect(tags(markup, "syntax-highlight-caret")).toHaveLength(1)
+    const lines = markup.split('data-slot="syntax-highlight-line"').slice(1)
+    expect(lines[0]).not.toContain("syntax-highlight-caret")
+    expect(lines[1]).toContain("syntax-highlight-caret")
+  })
+
+  it("holds an empty last line's place with the caret, not a newline", () => {
+    const markup = render(
+      <SyntaxHighlight code={"a\n"} language="text">
+        <SyntaxHighlightContent streaming />
+      </SyntaxHighlight>
+    )
+    const last = markup.split('data-slot="syntax-highlight-line"').at(-1)
+    expect(last).toContain("syntax-highlight-caret")
+    expect(last).not.toContain("\n")
+  })
+
+  it("shows no caret once the code has arrived", () => {
+    const markup = render(
+      <SyntaxHighlight code="a" language="text">
+        <SyntaxHighlightContent />
+      </SyntaxHighlight>
+    )
+    expect(markup).not.toContain("data-streaming")
+    expect(tags(markup, "syntax-highlight-caret")).toHaveLength(0)
+  })
 })

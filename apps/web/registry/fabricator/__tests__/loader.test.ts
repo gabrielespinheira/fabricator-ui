@@ -53,6 +53,17 @@ describe("loaders", () => {
     expect(LOADERS.skeleton["loader-trace"]).toBe("none")
   })
 
+  it("edges every skeleton block top and left, in the theme's edge colour", () => {
+    for (const name of LOADER_NAMES) {
+      expect(LOADERS[name]["loader-edge"]).toBe("var(--skeleton-edge)")
+    }
+    expect(LOADERS.skeleton["loader-control-edge"]).toBe("var(--skeleton-edge)")
+  })
+
+  it("draws no edge on a blueprint control: the outline is its edge", () => {
+    expect(LOADERS.blueprint["loader-control-edge"]).toBe("transparent")
+  })
+
   it("switches with data-loader and a utility, and ships the trace", () => {
     expect(
       LOADER_CSS[':root[data-loader="blueprint"], [data-loader="blueprint"]']

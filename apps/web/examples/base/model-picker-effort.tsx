@@ -2,24 +2,42 @@
 
 import * as React from "react"
 
-import { ModelPickerEffort } from "@/styles/base-fabricator/ui/model-picker"
+import {
+  ModelPickerEffort,
+  ModelPickerEffortMeter,
+  modelPickerContentVariants,
+} from "@/styles/base-fabricator/ui/model-picker"
 
-const FIVE = [
-  { value: "minimal", label: "Minimal" },
+const LEVELS = [
   { value: "low", label: "Low" },
   { value: "medium", label: "Medium" },
   { value: "high", label: "High" },
-  { value: "ultra", label: "Ultra" },
+  { value: "xhigh", label: "Extra high" },
+  { value: "max", label: "Max" },
 ]
 
 export function ModelPickerEffortDemo() {
-  const [effort, setEffort] = React.useState<string | null>(null)
+  const [effort, setEffort] = React.useState<string | null>("high")
 
   return (
-    <div className="mx-auto grid w-full max-w-xs gap-4 rounded-xl bg-popover p-1 shadow-surface-3">
-      <ModelPickerEffort levels={FIVE} value={effort} onValueChange={setEffort}>
-        <span className="text-sm">Reasoning</span>
-      </ModelPickerEffort>
+    <div className="mx-auto grid w-full max-w-xs gap-3">
+      <div
+        className={modelPickerContentVariants({
+          className: "bg-popover shadow-surface-3",
+        })}
+      >
+        <ModelPickerEffort
+          levels={LEVELS}
+          value={effort}
+          onValueChange={setEffort}
+        >
+          <span className="text-sm text-foreground">Reasoning</span>
+        </ModelPickerEffort>
+      </div>
+      <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+        In the trigger
+        <ModelPickerEffortMeter levels={LEVELS} value={effort} showLabel />
+      </p>
     </div>
   )
 }

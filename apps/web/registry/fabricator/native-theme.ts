@@ -48,6 +48,7 @@ export const APP_SHELL_CARD_SHADOW_DARK = "0 1px 2px oklch(0 0 0/0.24)"
 const RADIUS_VAR_NAMES: Record<string, string> = {
   cardSmall: "card-sm",
   cardInner: "card-inner",
+  addonKey: "addon-key",
 }
 
 function toRadiusVarName(role: string) {
@@ -404,6 +405,7 @@ export function getNativeCssVariables(
     "--active": toNativeColor(tokens.active),
     "--tint": toNativeColor(tokens.tint),
     "--tint-hover": toNativeColor(tokens["tint-hover"]),
+    "--skeleton-edge": toNativeColor(tokens["skeleton-edge"]),
     "--focus-ring": toNativeColor(tokens["focus-ring"]),
     ...getSyntaxVariables(mode, look),
     ...getChartVariables(mode),
@@ -425,6 +427,8 @@ export function getNativeCssVariables(
     ),
     // iOS draws continuous (squircle) corners; Android ignores it.
     "--corner-curve": look.radius === "squircle" ? "continuous" : "circular",
+    // The website's fallback for a drawer's float. Drawer reads it at runtime.
+    "--drawer-inset": 8,
     ...getDensityVariables(DENSITIES[look.density]),
     ...getMotionVariables(look.motion),
   }

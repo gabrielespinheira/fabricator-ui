@@ -38,10 +38,16 @@ function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
   return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />
 }
 
+// The gap to the trigger on every side. An arrow sits in it, so the gap grows
+// to keep its tip clear of the trigger.
+const TOOLTIP_SIDE_OFFSET = 8
+const TOOLTIP_ARROW_SIDE_OFFSET = 10
+
 function TooltipContent({
   className,
   side = "top",
-  sideOffset = 4,
+  arrow = false,
+  sideOffset = arrow ? TOOLTIP_ARROW_SIDE_OFFSET : TOOLTIP_SIDE_OFFSET,
   align = "center",
   alignOffset = 0,
   children,
@@ -51,7 +57,10 @@ function TooltipContent({
   Pick<
     TooltipPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset"
-  >) {
+  > & {
+    /** Points at the trigger with a small arrow. */
+    arrow?: boolean
+  }) {
   const density = useDensity()
   // Moving between triggers, the tooltip travels instead of reappearing.
   const travelRef = useTooltipTravel()
@@ -70,6 +79,7 @@ function TooltipContent({
           ref={mergedRef}
           data-slot="tooltip-content"
           data-density={density}
+          data-arrow={arrow ? "" : undefined}
           className={cn(
             "cn-tooltip-content cn-tooltip-content-logical z-50 w-fit max-w-xs origin-(--transform-origin) bg-foreground text-background",
             className
@@ -77,7 +87,7 @@ function TooltipContent({
           {...props}
         >
           {children}
-          <TooltipPrimitive.Arrow className="cn-tooltip-arrow cn-tooltip-arrow-logical z-50 bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5" />
+          <TooltipPrimitive.Arrow className="cn-tooltip-arrow cn-tooltip-arrow-logical bg-foreground" />
         </TooltipPrimitive.Popup>
       </TooltipPrimitive.Positioner>
     </TooltipPrimitive.Portal>

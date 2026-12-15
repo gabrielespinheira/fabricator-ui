@@ -2,7 +2,6 @@ import {
   Avatar,
   AvatarFallback,
   AvatarGroup,
-  AvatarImage,
 } from "@/styles/base-fabricator/ui/avatar"
 import { Badge } from "@/styles/base-fabricator/ui/badge"
 import {
@@ -26,13 +25,11 @@ export function FolderDemo() {
           </FolderFiles>
           <FolderCover>
             <AvatarGroup>
-              <Avatar size="sm">
-                <AvatarImage
-                  src="https://github.com/gabrielespinheira.png"
-                  alt="@gabrielespinheira"
-                />
-                <AvatarFallback>GE</AvatarFallback>
-              </Avatar>
+              <Avatar
+                size="sm"
+                src="https://github.com/gabrielespinheira.png"
+                alt="Gabriel Espinheira"
+              />
               <Avatar size="sm">
                 <AvatarFallback
                   style={{

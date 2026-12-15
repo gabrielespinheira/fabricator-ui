@@ -57,6 +57,7 @@ type ColorChannel =
   | "oklchLightness"
   | "oklchChroma"
   | "oklchHue"
+  | "alpha"
 
 type ChannelRange = {
   min: number
@@ -75,6 +76,8 @@ type ChannelField = ChannelRange & {
   step: number
   /** The step with Shift held. */
   shiftStep: number
+  /** Characters in the widest value ("255", "0.40"), to size the field. */
+  chars: number
 }
 
 const DEFAULT_HSVA: Hsva = { h: 0, s: 1, v: 1, a: 1 }
@@ -356,6 +359,28 @@ function getHexText(parsed: ParsedColor) {
   return parsed.hex.slice(1, 7).toUpperCase()
 }
 
+/** Leading "#" and spaces dropped, so a pasted "#6B97FF" shows its digits. */
+function stripHexPrefix(text: string) {
+  return text.replace(/^[\s#]+/, "")
+}
+
+/** The hex field's text as a color: bare digits gain "#"; names pass as typed. */
+function readHexFieldText(text: string) {
+  const trimmed = text.trim()
+  const digits = stripHexPrefix(trimmed)
+  return /^[0-9a-f]+$/i.test(digits) ? `#${digits}` : trimmed
+}
+
+/** "#" and six uppercase digits for a trigger, or null when unreadable. */
+function getHexLabel(value: string) {
+  const rgba = parseColor(value)
+  return rgba
+    ? `#${formatHex({ ...rgba, a: 1 })
+        .slice(1, 7)
+        .toUpperCase()}`
+    : null
+}
+
 /** An opaque `rgb()` of the color, for thumbs and gradients. */
 function getOpaqueColor({ h, s, v }: Hsva) {
   const { r, g, b } = hsvToRgb(h, s, v)
@@ -404,6 +429,8 @@ const CHANNEL_RANGES: Record<ColorChannel, ChannelRange> = {
   // is reachable; anything past the gamut clips.
   oklchChroma: { min: 0, max: 0.4, wrap: false, decimals: 2 },
   oklchHue: { min: 0, max: 360, wrap: true, decimals: 0 },
+  // A whole percent, as the alpha slider shows it.
+  alpha: { min: 0, max: 100, wrap: false, decimals: 0 },
 }
 
 const CHANNEL_LABELS: Record<ColorChannel, [string, string]> = {
@@ -416,9 +443,10 @@ const CHANNEL_LABELS: Record<ColorChannel, [string, string]> = {
   oklchLightness: ["Lightness", "L"],
   oklchChroma: ["Chroma", "C"],
   oklchHue: ["Hue", "H"],
+  alpha: ["Alpha", "A"],
 }
 
-// Alpha is the alpha slider's, and hex is one field of its own.
+// Alpha is a field of its own after any format's, and hex is one text field.
 const FORMAT_CHANNELS: Record<ColorFormat, ColorChannel[]> = {
   hex: [],
   rgb: ["red", "green", "blue"],
@@ -448,6 +476,24 @@ function getChannelValue(state: ColorState, channel: ColorChannel) {
       return rgbToOklch(rgb.r, rgb.g, rgb.b).C
     case "oklchHue":
       return state.oklchHue ?? rgbToOklch(rgb.r, rgb.g, rgb.b).H
+    case "alpha":
+      return state.hsva.a * 100
+  }
+}
+
+function getChannelField(state: ColorState, channel: ColorChannel) {
+  const range = CHANNEL_RANGES[channel]
+  const [label, shortLabel] = CHANNEL_LABELS[channel]
+  const step = 10 ** -range.decimals
+  return {
+    ...range,
+    channel,
+    label,
+    shortLabel,
+    value: roundTo(getChannelValue(state, channel), range.decimals),
+    step,
+    shiftStep: step * 10,
+    chars: range.max.toFixed(range.decimals).length,
   }
 }
 
@@ -456,20 +502,14 @@ function getChannelFields(
   state: ColorState,
   format: ColorFormat
 ): ChannelField[] {
-  return FORMAT_CHANNELS[format].map((channel) => {
-    const range = CHANNEL_RANGES[channel]
-    const [label, shortLabel] = CHANNEL_LABELS[channel]
-    const step = 10 ** -range.decimals
-    return {
-      ...range,
-      channel,
-      label,
-      shortLabel,
-      value: roundTo(getChannelValue(state, channel), range.decimals),
-      step,
-      shiftStep: step * 10,
-    }
-  })
+  return FORMAT_CHANNELS[format].map((channel) =>
+    getChannelField(state, channel)
+  )
+}
+
+/** Alpha as a field, in whole percents, shown after every format's own. */
+function getAlphaField(state: ColorState): ChannelField {
+  return getChannelField(state, "alpha")
 }
 
 /** Sets one channel, keeping the others and, where it has none, the hue. */
@@ -483,6 +523,11 @@ function setColorChannel(
   const rgb = hsvToRgb(h, s, v)
 
   switch (channel) {
+    case "alpha":
+      return {
+        hsva: { ...state.hsva, a: value / 100 },
+        oklchHue: state.oklchHue,
+      }
     case "red":
     case "green":
     case "blue": {
@@ -601,6 +646,20 @@ function nudgeArea(
   }
 }
 
+/**
+ * The scroll offset that brings an item (the selected swatch) into a row that
+ * scrolls, moving it the least: unchanged when it's already in view.
+ */
+function getRevealScroll(
+  item: { start: number; size: number },
+  view: { scroll: number; size: number }
+) {
+  if (item.start < view.scroll) return item.start
+  const end = item.start + item.size
+  if (end > view.scroll + view.size) return end - view.size
+  return view.scroll
+}
+
 /** A color as lowercase hex, so swatches match however they're written. */
 function getSwatchKey(color: string) {
   const rgba = parseColor(color)
@@ -613,10 +672,13 @@ export {
   COLOR_FORMATS,
   formatColor,
   formatHex,
+  getAlphaField,
   getAreaValueFromPoint,
   getChannelFields,
+  getHexLabel,
   getHexText,
   getInitialColorState,
+  getRevealScroll,
   getOpaqueColor,
   getScrubbedValue,
   getSwatchKey,
@@ -626,11 +688,13 @@ export {
   parseChannelText,
   parseColor,
   parseHex,
+  readHexFieldText,
   rgbToOklch,
   setColorChannel,
   setColorFromRgba,
   setColorHsva,
   stepChannelValue,
+  stripHexPrefix,
   type ChannelField,
   type ChannelRange,
   type ColorChannel,

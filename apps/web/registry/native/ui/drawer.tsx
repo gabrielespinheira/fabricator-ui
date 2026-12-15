@@ -13,12 +13,18 @@ import {
   type GestureResponderEvent,
 } from "react-native"
 import type Animated from "react-native-reanimated"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { useCSSVariable } from "uniwind"
 
+import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { NO_LAYOUT } from "@/registry/native/lib/overlay-model"
 import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
 import {
+  getDrawerOverlay,
   getDrawerSnapSizes,
+  getFloatingFrame,
   getSnapSize,
+  type DrawerOverlay,
   type SnapPoint,
   getSideForSwipe,
   getSwipeAxis,
@@ -34,6 +40,7 @@ type DrawerContextProps = {
   isOpen: boolean
   setIsOpen: (open: boolean) => void
   modal: boolean
+  overlay: DrawerOverlay
   disablePointerDismissal: boolean
   showSwipeHandle: boolean
   swipeDirection: SwipeDirection
@@ -62,6 +69,7 @@ function Drawer({
   defaultOpen = false,
   onOpenChange,
   modal = true,
+  overlay,
   disablePointerDismissal = false,
   showSwipeHandle = false,
   snapPoints,
@@ -76,6 +84,12 @@ function Drawer({
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
   modal?: boolean
+  /**
+   * What covers the screen: a scrim that fades with the drawer, one that shows
+   * and hides at once, or none. Defaults to `fade` when modal and `none`
+   * otherwise. Modality stays `modal`'s.
+   */
+  overlay?: DrawerOverlay
   disablePointerDismissal?: boolean
   showSwipeHandle?: boolean
   snapPoint?: SnapPoint
@@ -124,6 +138,7 @@ function Drawer({
       isOpen,
       setIsOpen,
       modal,
+      overlay: getDrawerOverlay(overlay, modal),
       disablePointerDismissal,
       showSwipeHandle,
       swipeDirection,
@@ -139,6 +154,7 @@ function Drawer({
       disablePointerDismissal,
       isOpen,
       modal,
+      overlay,
       setIsOpen,
       showSwipeHandle,
       swipeDirection,
@@ -264,8 +280,12 @@ function DrawerSwipeHandle({
   )
 }
 
+// The website's --drawer-inset fallback, 8px.
+const DRAWER_INSET = 8
+
 function DrawerContent({
   className,
+  style,
   children,
   ...props
 }: Omit<
@@ -274,6 +294,17 @@ function DrawerContent({
 >) {
   const drawer = useDrawer()
   const { swipeAxis, swipeDirection } = drawer
+  const side = getSideForSwipe(swipeDirection)
+  const safeArea = useSafeAreaInsets()
+  const screen = useWindowDimensions()
+  const inset = parseNumber(useCSSVariable("--drawer-inset"), DRAWER_INSET)
+  const frame = getFloatingFrame(side, inset, safeArea)
+  // The panel spans the edges it meets less the inset: a top or bottom drawer
+  // the window's width (capped from md up), a side one the height left.
+  const span =
+    swipeAxis === "y"
+      ? { width: screen.width - frame.marginLeft - frame.marginRight }
+      : { height: "auto" as const, flexGrow: 1, flexShrink: 1 }
   const handle = drawer.showSwipeHandle ? <DrawerSwipeHandle /> : null
   // The handle sits on the edge away from the one it swipes toward.
   const isHandleLast = swipeDirection === "up" || swipeDirection === "left"
@@ -286,14 +317,18 @@ function DrawerContent({
       viewportProps={{ "data-slot": "drawer-viewport" }}
       open={drawer.isOpen}
       onOpenChange={drawer.setIsOpen}
-      side={getSideForSwipe(swipeDirection)}
+      side={side}
       snapSizes={drawer.snapSizes}
       snapSize={drawer.snapSize}
       onSnap={drawer.onSnap}
       modal={drawer.modal}
+      overlayMode={drawer.overlay}
+      bleed={inset === 0}
       dismissible={!drawer.disablePointerDismissal}
-      overlay={<DrawerOverlay />}
+      overlay={<DrawerOverlay data-overlay={drawer.overlay} />}
+      data-inset={inset === 0 ? "none" : "float"}
       className={cn("cn-drawer-popup", className)}
+      style={[frame, span, style]}
       {...props}
     >
       <DrawerContext value={drawer}>

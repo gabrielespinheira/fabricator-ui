@@ -166,36 +166,16 @@ describe("normalizeInstallOptions", () => {
         .peek
     ).toBe("hover")
   })
-
-  it("drops the tab bar's style without a tab bar", () => {
-    expect(
-      normalizeInstallOptions(
-        pick({ bottomNav: false, bottomNavStyle: "floating" })
-      ).bottomNavStyle
-    ).toBe("glass")
-    expect(
-      normalizeInstallOptions(
-        pick({ bottomNav: true, bottomNavStyle: "floating" })
-      ).bottomNavStyle
-    ).toBe("floating")
-  })
 })
 
 describe("toProjectSetup", () => {
-  it("carries the tab bar's style into the setup command", () => {
+  it("carries a phone menu without the bottom bar into the setup command", () => {
     const { shell } = toProjectSetup({
       ...DEFAULT_SETUP,
       mobile: true,
-      shell: {
-        ...DEFAULT_SETUP.shell,
-        bottomNav: true,
-        bottomNavStyle: "floating",
-      },
+      shell: { ...DEFAULT_SETUP.shell, bottomNav: false },
     })
-    expect(shell).toMatchObject({
-      bottomNav: "true",
-      bottomNavStyle: "floating",
-    })
+    expect(shell).toMatchObject({ bottomNav: "false" })
   })
 })
 
@@ -296,9 +276,11 @@ describe("buildAppShellSource", () => {
     )
   })
 
-  it("adds the phone tab bar only when asked", () => {
-    expect(source()).not.toContain("AppNavBottomBar")
-    expect(source({ bottomNav: true })).toContain("<AppNavBottomBar")
+  it("adds the phone's bottom bar unless the sidebar is the only menu", () => {
+    expect(source()).toContain("<AppNavBottomBar")
+    const sidebarOnly = source({ bottomNav: false })
+    expect(sidebarOnly).not.toContain("AppNavBottomBar")
+    expect(sidebarOnly).toContain('mobileNav="sidebar"')
   })
 
   it("lays out around a macOS window, with lights that fit its titlebar", () => {
@@ -418,7 +400,7 @@ describe("the tab bar", () => {
   it("has items to show when it's on", () => {
     const code = source({ bottomNav: true })
     expect(code.match(/mobile: "tab"/g)?.length).toBe(3)
-    expect(source()).not.toContain('mobile: "tab"')
+    expect(source({ bottomNav: false })).not.toContain('mobile: "tab"')
   })
 })
 

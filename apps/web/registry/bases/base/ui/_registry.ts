@@ -76,7 +76,7 @@ export const ui: Registry["items"] = [
   {
     name: "avatar",
     type: "registry:ui",
-    registryDependencies: ["tooltip", "avatar-group-parting"],
+    registryDependencies: ["tooltip", "avatar-group-parting", "avatar-model"],
     files: [
       {
         path: "ui/avatar.tsx",
@@ -210,7 +210,7 @@ export const ui: Registry["items"] = [
         type: "registry:ui",
       },
     ],
-    registryDependencies: ["button", "carousel-model"],
+    registryDependencies: ["button", "carousel-model", "carousel-nav-model"],
     dependencies: ["embla-carousel-react"],
     meta: {
       links: {
@@ -306,7 +306,15 @@ export const ui: Registry["items"] = [
     name: "command",
     type: "registry:ui",
     dependencies: ["cmdk"],
-    registryDependencies: ["dialog", "input-group", "fluid-hover"],
+    registryDependencies: [
+      "command-model",
+      "dialog",
+      "fluid-hover",
+      "kbd",
+      "keyboard",
+      "skeleton",
+      "spinner",
+    ],
     files: [
       {
         path: "ui/command.tsx",
@@ -325,7 +333,12 @@ export const ui: Registry["items"] = [
   {
     name: "context-menu",
     type: "registry:ui",
-    registryDependencies: ["fluid-hover", "density", "submenu-aim"],
+    registryDependencies: [
+      "fluid-hover",
+      "density",
+      "submenu-aim",
+      "menu-stagger",
+    ],
     files: [
       {
         path: "ui/context-menu.tsx",
@@ -383,7 +396,12 @@ export const ui: Registry["items"] = [
   {
     name: "dropdown-menu",
     type: "registry:ui",
-    registryDependencies: ["fluid-hover", "density", "submenu-aim"],
+    registryDependencies: [
+      "fluid-hover",
+      "density",
+      "submenu-aim",
+      "menu-stagger",
+    ],
     files: [
       {
         path: "ui/dropdown-menu.tsx",
@@ -460,7 +478,13 @@ export const ui: Registry["items"] = [
   {
     name: "input",
     type: "registry:ui",
-    registryDependencies: ["field-control"],
+    registryDependencies: [
+      "button",
+      "field-control",
+      "input-number-model",
+      "input-type-model",
+      "number-roll",
+    ],
     files: [
       {
         path: "ui/input.tsx",
@@ -682,6 +706,7 @@ export const ui: Registry["items"] = [
   {
     name: "scroll-area",
     type: "registry:ui",
+    registryDependencies: ["pointer-focus", "smooth-scroll"],
     files: [
       {
         path: "ui/scroll-area.tsx",
@@ -690,7 +715,7 @@ export const ui: Registry["items"] = [
     ],
     meta: {
       links: {
-        docs: "https://fabricator.sharphaw.com/docs/components/scroll-area",
+        docs: "https://fabricator.sharphaw.com/docs/foundations/scroll",
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/scroll-area-example.tsx",
         api: "https://base-ui.com/react/components/scroll-area.md",
@@ -700,7 +725,7 @@ export const ui: Registry["items"] = [
   {
     name: "select",
     type: "registry:ui",
-    registryDependencies: ["fluid-hover", "density"],
+    registryDependencies: ["fluid-hover", "density", "menu-stagger"],
     files: [
       {
         path: "ui/select.tsx",
@@ -759,6 +784,7 @@ export const ui: Registry["items"] = [
     dependencies: ["@fabricator-ui/icons"],
     registryDependencies: [
       "button",
+      "drawer",
       "input",
       "separator",
       "sheet",
@@ -1078,7 +1104,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   {
     name: "attachment",
     type: "registry:ui",
-    registryDependencies: ["button", "use-render"],
+    registryDependencies: [
+      "attachment-model",
+      "audio-player",
+      "button",
+      "dialog",
+      "keyboard",
+      "spinner",
+      "use-render",
+      "video-player",
+    ],
     files: [
       {
         path: "ui/attachment.tsx",
@@ -1087,21 +1122,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     ],
   },
   {
-    name: "bubble",
-    type: "registry:ui",
-    registryDependencies: ["use-render"],
-    files: [
-      {
-        path: "ui/bubble.tsx",
-        type: "registry:ui",
-      },
-    ],
-  },
-  {
     name: "message-scroller",
     type: "registry:ui",
     dependencies: ["@shadcn/react"],
-    registryDependencies: ["button"],
+    registryDependencies: [
+      "badge",
+      "button",
+      "spinner",
+      "message-scroller-controls-model",
+    ],
     files: [
       {
         path: "ui/message-scroller.tsx",
@@ -1112,8 +1141,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   {
     name: "questionnaire",
     type: "registry:ui",
-    dependencies: ["@shadcn/react"],
-    registryDependencies: ["button", "fluid-hover"],
+    registryDependencies: [
+      "button",
+      "fluid-hover",
+      "questionnaire-model",
+      "use-render",
+    ],
     files: [
       {
         path: "ui/questionnaire.tsx",
@@ -1142,6 +1175,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   {
     name: "message",
     type: "registry:ui",
+    registryDependencies: ["use-render"],
     files: [
       {
         path: "ui/message.tsx",

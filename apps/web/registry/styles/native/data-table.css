@@ -1,137 +1,340 @@
 /* MARK: Data Table */
 
+/* registry/native/ui/data-table.tsx follows the website's table for touch.
+     The parts stack 12 apart: the toolbar, the table on its card, then the
+     pagination. Heads are the 32 step, rows the 40 step (40 and 48pt on a
+     phone); cells sit 12 in, muted, with the record's name in the
+     foreground. */
 .cn-data-table {
-  @apply overflow-hidden;
+  @apply gap-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading);
 }
 
-.cn-data-table-selection-count {
-  @apply font-medium;
-}
-
-.cn-data-table-pagination-range {
-  @apply tabular-nums;
-}
-
-.cn-data-table-row-number {
-  @apply text-muted-foreground;
-}
-
-.cn-data-table-empty {
-  @apply p-(--density-12) text-muted-foreground;
-}
-
-.cn-data-table-header {
-  @apply border-b border-border bg-muted;
-}
-
-.cn-data-table-footer {
-  @apply border-t border-border bg-muted;
-}
-
-.cn-data-table-row {
-  @apply border-b border-border/60;
-}
-
-.cn-data-table-head-content {
-  @apply min-w-0;
-}
-
-.cn-data-table-sort {
-  @apply font-medium;
-}
-
-.cn-data-table-filter {
-  @apply gap-1;
-}
-
-.cn-data-table-edit-trigger {
-  @apply min-h-(--density-24) justify-center;
-}
-
-.cn-data-table-edit-input {
-  @apply w-full;
-}
-
-.cn-data-table-filler {
-  @apply p-(--density-8) text-muted-foreground;
-}
-
-.cn-data-table-aggregate {
-  @apply font-medium tabular-nums;
+.cn-data-table-toolbar {
+  @apply gap-(--density-8);
 }
 
 .cn-data-table-search {
-  @apply shrink;
+  @apply min-w-0 flex-1;
 }
 
+/* The card: surface 2 on the card, rounded, clipping the pinned columns'
+     corners. Flat, it sits on the page. */
 .cn-data-table-content {
-  @apply shrink;
+  @apply corner-curve shrink overflow-hidden data-[variant=card]:rounded-(--radius-surface) data-[variant=card]:bg-card data-[variant=card]:shadow-surface-2;
+}
+
+/* MARK: Header */
+
+.cn-data-table-header {
+  @apply border-b border-border/60;
+}
+
+.cn-data-table-head {
+  @apply h-(--density-32) px-(--density-12) data-[grid=true]:border-e data-[grid=true]:border-border/60 data-[kind=actions]:px-0 data-[kind=select]:px-0;
+}
+
+/* The head's content: the button, filling the head. */
+.cn-data-table-head-content {
+  @apply flex-1;
+}
+
+/* A head is one button: the type's icon (an arrow once sorted), the
+     label, and a dot while it filters. */
+.cn-data-table-sort {
+  @apply -mx-(--density-4) min-h-(--density-28) min-w-0 flex-1 gap-(--density-6) rounded-(--radius-inner) px-(--density-4) active:bg-hover;
+}
+
+.cn-data-table-sort-icon {
+  @apply text-muted-foreground;
+}
+
+.cn-data-table-sort-arrow {
+  @apply text-foreground;
+}
+
+.cn-data-table-sort-label {
+  @apply shrink text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+}
+
+.cn-data-table-sort-index {
+  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-muted-foreground tabular-nums;
+}
+
+.cn-data-table-filter-dot {
+  @apply size-1.5 rounded-full bg-primary;
+}
+
+/* The view's sliders hold the head's end over the card's surface. */
+.cn-data-table-view-trigger {
+  @apply h-(--density-32) w-(--density-40) bg-card data-[variant=flat]:bg-background;
+}
+
+/* MARK: Rows */
+
+.cn-data-table-row {
+  @apply min-h-(--density-40) border-b border-border/60;
+}
+
+/* The row's wash: chosen, pressed, or every other row when striped. Pinned
+     cells draw it too, over their own surface. */
+.cn-data-table-tint {
+  @apply data-[tint=pressed]:bg-hover data-[tint=selected]:bg-active data-[tint=striped]:bg-muted/45;
+}
+
+/* Grid lines: a hairline after each column. A cell being edited gives its
+     padding to the field. */
+.cn-data-table-cell {
+  @apply min-h-(--density-40) px-(--density-12) data-[editing=true]:bg-hover data-[editing=true]:px-0 data-[grid=true]:border-e data-[grid=true]:border-border/60 data-[kind=actions]:px-0 data-[kind=select]:px-0;
+}
+
+/* Pinned columns paint the card under them; the hairline at their inner
+     edge shows once rows scroll under them. */
+.cn-data-table-pinned {
+  @apply bg-card data-[variant=flat]:bg-background;
+}
+
+.cn-data-table-pin-edge {
+  @apply absolute inset-y-0 w-px bg-border data-[pin-edge=end]:start-0 data-[pin-edge=start]:end-0;
+}
+
+/* Numbered rows: the figure where the checkbox will be, until a long press
+     or a tap on it starts a selection. */
+.cn-data-table-row-number {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+}
+
+.cn-data-table-checkbox {
+  @apply self-center;
+}
+
+/* A pending row: a bar where its text will be. */
+.cn-data-table-filler {
+  @apply px-(--density-12);
+}
+
+.cn-data-table-skeleton {
+  @apply h-(--density-8) rounded-full bg-hover;
+}
+
+.cn-data-table-empty {
+  @apply min-h-60 justify-center gap-(--density-12) p-(--density-16);
+}
+
+.cn-data-table-empty-title {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+}
+
+.cn-data-table-empty-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
+
+.cn-data-table-loading-more {
+  @apply p-(--density-12);
+}
+
+.cn-data-table-loading-bar {
+  @apply top-(--density-32) h-0.5 bg-primary/40;
+}
+
+/* MARK: Editing */
+
+.cn-data-table-edit-trigger {
+  @apply min-h-(--density-40) self-stretch;
+}
+
+/* The value's own cell becomes the field: no frame, the cell's wash
+     behind it. */
+.cn-data-table-edit-input {
+  @apply h-(--density-40) min-h-0 self-stretch rounded-none border-0 px-(--density-12) data-[align=end]:text-right;
+}
+
+/* MARK: Footer */
+
+.cn-data-table-footer {
+  @apply border-t border-border/60;
+}
+
+.cn-data-table-footer-cell {
+  @apply h-(--density-32) px-(--density-8) data-[grid=true]:border-e data-[grid=true]:border-border/60 data-[kind=actions]:px-0 data-[kind=select]:px-0;
+}
+
+.cn-data-table-aggregate {
+  @apply min-h-(--density-28) gap-(--density-6) rounded-(--radius-inner) px-(--density-4) active:bg-hover;
+}
+
+.cn-data-table-aggregate-label {
+  @apply shrink-0 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
+
+.cn-data-table-aggregate-value {
+  @apply shrink text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground tabular-nums;
+}
+
+/* MARK: Filters */
+
+/* Active filters as chips over the head, and the field a text or number
+     filter types into. */
+.cn-data-table-filters {
+  @apply gap-(--density-8) border-b border-border/60 py-(--density-8);
+}
+
+.cn-data-table-filter-chip {
+  @apply corner-curve h-(--density-28) rounded-(--radius-control) bg-active ps-(--density-8) pe-(--density-4);
+}
+
+.cn-data-table-filter-chip-body {
+  @apply min-w-0 shrink gap-(--density-4);
+}
+
+.cn-data-table-filter-chip-label {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+}
+
+.cn-data-table-filter-chip-operator {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+}
+
+.cn-data-table-filter-chip-value {
+  @apply max-w-40 shrink text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+}
+
+.cn-data-table-filter-chip-remove {
+  @apply ms-(--density-2) size-(--density-20) rounded-full active:bg-hover;
+}
+
+.cn-data-table-filter-chip-icon {
+  @apply text-muted-foreground;
+}
+
+.cn-data-table-filter-editor {
+  @apply gap-(--density-8) px-(--density-8);
+}
+
+.cn-data-table-filter {
+  @apply gap-(--density-8);
 }
 
 .cn-data-table-filter-inputs {
   @apply min-w-0;
 }
 
-.cn-data-table-head {
-  @apply px-(--density-10) py-(--density-8);
-}
+/* MARK: Selection */
 
-.cn-data-table-cell {
-  @apply px-(--density-10) py-(--density-8);
-}
-
-.cn-data-table-footer-cell {
-  @apply px-(--density-10) py-(--density-8);
-}
-
-.cn-data-table-toolbar {
-  @apply gap-(--density-8) p-(--density-8);
+/* The selection bar: an ink pill, like the website's. Inside the content
+     it floats over the rows' foot; elsewhere it takes its own line. */
+.cn-data-table-selection-layer {
+  @apply items-center data-[position=above-footer]:absolute data-[position=above-footer]:inset-x-0 data-[position=above-footer]:bottom-[calc(var(--density-32)+var(--density-12))] data-[position=floating]:absolute data-[position=floating]:inset-x-0 data-[position=floating]:bottom-(--density-12);
 }
 
 .cn-data-table-selection-bar {
-  @apply gap-(--density-8) p-(--density-8);
+  @apply corner-curve gap-(--density-8) rounded-(--radius-surface) bg-foreground p-(--density-4) ps-(--density-12) shadow-surface-6;
 }
+
+.cn-data-table-selection-text {
+  @apply text-background;
+}
+
+.cn-data-table-selection-count {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-background tabular-nums;
+}
+
+.cn-data-table-selection-actions {
+  @apply gap-(--density-4);
+}
+
+/* MARK: Pagination */
 
 .cn-data-table-pagination {
-  @apply gap-(--density-8) p-(--density-8);
+  @apply gap-(--density-8);
 }
 
+.cn-data-table-pagination-pages {
+  @apply gap-(--density-2);
+}
+
+.cn-data-table-pagination-range {
+  @apply me-(--density-4) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+}
+
+/* MARK: Values */
+
 .cn-data-table-text {
-  @apply text-foreground;
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[primary=true]:font-medium data-[primary=true]:text-foreground;
 }
 
 .cn-data-table-number {
-  @apply tabular-nums;
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-data-table-date {
-  @apply tabular-nums;
-}
-
-.cn-data-table-boolean {
-  @apply text-foreground;
-}
-
-.cn-data-table-link {
-  @apply text-primary;
-}
-
-.cn-data-table-tags {
-  @apply text-foreground;
-}
-
-.cn-data-table-status {
-  @apply text-foreground;
-}
-
-.cn-data-table-person {
-  @apply text-foreground;
-}
-
-.cn-data-table-progress {
-  @apply tabular-nums;
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-data-table-empty-value {
-  @apply text-muted-foreground;
+  @apply text-muted-foreground/60;
+}
+
+/* Badges centre in the row (a badge holds the start of its column). */
+.cn-data-table-status {
+  @apply max-w-full gap-(--density-6) self-center px-(--density-8);
+}
+
+.cn-data-table-status-dot {
+  @apply size-1.5 shrink-0 rounded-full bg-foreground data-[tone=destructive]:bg-destructive-text data-[tone=info]:bg-info-text data-[tone=success]:bg-success-text data-[tone=warning]:bg-warning-text;
+}
+
+.cn-data-table-tags {
+  @apply max-w-full gap-(--density-4) overflow-hidden;
+}
+
+.cn-data-table-tag {
+  @apply shrink-0 self-center px-(--density-8);
+}
+
+.cn-data-table-person {
+  @apply max-w-full min-w-0 gap-(--density-8);
+}
+
+.cn-data-table-person-avatar {
+  @apply shrink-0;
+}
+
+.cn-data-table-person-fallback {
+  @apply text-foreground/75;
+}
+
+.cn-data-table-person-name {
+  @apply shrink text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+}
+
+.cn-data-table-link-text {
+  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-primary-text;
+}
+
+.cn-data-table-link {
+  @apply max-w-full gap-(--density-4);
+}
+
+.cn-data-table-link-icon {
+  @apply shrink-0 opacity-60;
+}
+
+.cn-data-table-boolean-icon {
+  @apply text-muted-foreground data-[checked=true]:text-foreground;
+}
+
+.cn-data-table-boolean {
+  @apply self-start;
+}
+
+.cn-data-table-progress {
+  @apply w-full gap-(--density-8);
+}
+
+.cn-data-table-progress-bar {
+  @apply min-w-0 flex-1;
+}
+
+.cn-data-table-progress-value {
+  @apply w-9 shrink-0 text-right text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
 }

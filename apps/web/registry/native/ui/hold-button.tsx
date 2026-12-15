@@ -167,7 +167,6 @@ function HoldButtonControl({
     cancelAnimation(fill)
     fill.set(1)
     moveTo("complete")
-    feedback("success")
     AccessibilityInfo.announceForAccessibility("Confirmed")
     onHoldComplete?.()
   }
@@ -195,7 +194,6 @@ function HoldButtonControl({
       return
     clearTimeout(timer.current)
     moveTo("idle")
-    feedback("deny")
     fill.set(springs ? withSpring(0, { ...springs.settle, mass: 1 }) : 0)
     if (!springs || isReduced) return
     const step = shakeMotion.enterMs / SHAKE.length

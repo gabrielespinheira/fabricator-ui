@@ -45,6 +45,14 @@ export function pickFadeColor({
   )
 }
 
+/** iOS provides a light and a dark scroll indicator. */
+export function getIndicatorStyle(color: string) {
+  const channels = parseChannels(color)
+  if (!channels) return "default"
+  const [r, g, b] = channels
+  return r * 0.299 + g * 0.587 + b * 0.114 >= 128 ? "black" : "white"
+}
+
 /** Grows with the distance to an edge, reaching full at the fade's size. */
 export function getFadeOpacity(distance: number, size: number) {
   "worklet"

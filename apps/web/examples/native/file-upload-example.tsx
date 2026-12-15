@@ -8,6 +8,7 @@ import {
 } from "@/registry/native/ui/attachment"
 import {
   FileUpload,
+  FileUploadArea,
   FileUploadDescription,
   FileUploadDropzone,
   FileUploadField,
@@ -16,23 +17,79 @@ import {
   FileUploadItemPreview,
   FileUploadList,
   FileUploadMedia,
+  FileUploadPickerProvider,
   FileUploadTitle,
   FileUploadTrigger,
   formatFileSize,
   useFileUpload,
   type FileUploadFile,
+  type FileUploadHandler,
 } from "@/registry/native/ui/file-upload"
 import { Text } from "@/registry/native/ui/text"
 
-function PickerStatus() {
-  const { canPick } = useFileUpload()
-  return canPick ? null : (
-    <Text className="text-muted-foreground">
-      The host app supplies document picking. Validation and file removal work
-      independently.
-    </Text>
-  )
+const SAMPLE_FILES: FileUploadFile[] = [
+  {
+    uri: "file:///brand-guidelines.pdf",
+    name: "brand-guidelines.pdf",
+    size: 1_884_160,
+    type: "application/pdf",
+  },
+  {
+    uri: "file:///launch-plan-draft.pdf",
+    name: "launch-plan-draft.pdf",
+    size: 634_880,
+    type: "application/pdf",
+  },
+  {
+    uri: "file:///keynote-recording.mov",
+    name: "keynote-recording.mov",
+    size: 12_697_600,
+    type: "video/quicktime",
+  },
+]
+
+const attempts = new Map<string, number>()
+
+// Stands in for a real upload. A file with "draft" in its name fails until
+// it's retried once.
+const simulateUpload: FileUploadHandler<FileUploadFile> = (
+  file,
+  { signal, onProgress }
+) =>
+  new Promise((resolve, reject) => {
+    const attempt = (attempts.get(file.name) ?? 0) + 1
+    attempts.set(file.name, attempt)
+    const fails = file.name.includes("draft") && attempt === 1
+    let progress = 0
+    const timer = setInterval(() => {
+      progress = Math.min(100, progress + 6 + Math.random() * 12)
+      if (fails && progress > 40) {
+        clearInterval(timer)
+        reject(new Error("The server timed out"))
+        return
+      }
+      onProgress(progress)
+      if (progress === 100) {
+        clearInterval(timer)
+        resolve(undefined)
+      }
+    }, 200)
+    signal.addEventListener("abort", () => clearInterval(timer))
+  })
+
+let picks = 0
+
+// Stands in for the host's document picker (expo-document-picker in an app):
+// one sample file, or all of them when the box takes several. Each pick gets
+// its own URI, so picking again adds rather than repeats.
+const pickSampleFiles = async ({ multiple }: { multiple: boolean }) => {
+  picks += 1
+  const files = multiple
+    ? SAMPLE_FILES
+    : [SAMPLE_FILES[(picks - 1) % SAMPLE_FILES.length]]
+  return files.map((file) => ({ ...file, uri: `${file.uri}?pick=${picks}` }))
 }
+
 function PickedFiles() {
   const { files } = useFileUpload()
   return (
@@ -52,59 +109,57 @@ function PickedFiles() {
     </FileUploadList>
   )
 }
-const INITIAL_FILES: FileUploadFile[] = [
-  {
-    uri: "file:///example-report.pdf",
-    name: "example-report.pdf",
-    size: 2048,
-    type: "application/pdf",
-  },
-]
+
 function FileUploadExample() {
-  const [error, setError] = React.useState("")
   return (
-    <ExampleWrapper fit>
-      <Example title="Multiple files and validation">
-        <FileUpload
-          multiple
-          accept="image/*,.pdf"
-          maxSize={5 * 1024 * 1024}
-          maxFiles={3}
-          defaultValue={INITIAL_FILES}
-          onFileReject={(rejections) =>
-            setError(
-              rejections
-                .map(({ file, reason }) => `${file.name}: ${reason}`)
-                .join(", ")
-            )
-          }
-        >
-          <FileUploadDropzone>
-            <FileUploadMedia />
-            <FileUploadTitle>Choose files</FileUploadTitle>
-            <FileUploadDescription>
-              Images or PDF, up to 5 MB each. At most 3 files.
-            </FileUploadDescription>
-            <FileUploadTrigger>Browse files</FileUploadTrigger>
-          </FileUploadDropzone>
-          <PickerStatus />
-          <PickedFiles />
-        </FileUpload>
-        {error ? <Text className="text-destructive-text">{error}</Text> : null}
-      </Example>
-      <Example title="Single file field">
-        <FileUpload accept=".pdf">
-          <FileUploadField placeholder="Choose a PDF" />
-          <PickedFiles />
-        </FileUpload>
-      </Example>
-      <Example title="Disabled">
-        <FileUpload disabled defaultValue={INITIAL_FILES}>
-          <FileUploadField />
-          <PickedFiles />
-        </FileUpload>
-      </Example>
-    </ExampleWrapper>
+    <FileUploadPickerProvider pickFiles={pickSampleFiles}>
+      <ExampleWrapper fit>
+        <Example title="Uploads in one box">
+          <FileUpload
+            multiple
+            maxSize={10 * 1024 * 1024}
+            onUpload={simulateUpload}
+          >
+            <FileUploadArea />
+          </FileUpload>
+        </Example>
+        <Example title="One file">
+          <FileUpload accept=".pdf" defaultValue={SAMPLE_FILES.slice(0, 1)}>
+            <FileUploadArea />
+          </FileUpload>
+        </Example>
+        <Example title="Turned away">
+          <FileUpload accept="image/*" maxSize={1024 * 1024}>
+            <FileUploadArea />
+          </FileUpload>
+        </Example>
+        <Example title="Dropzone and list">
+          <FileUpload multiple defaultValue={SAMPLE_FILES.slice(0, 1)}>
+            <FileUploadDropzone>
+              <FileUploadMedia />
+              <FileUploadTitle>Choose files</FileUploadTitle>
+              <FileUploadDescription>
+                Documents, images and video.
+              </FileUploadDescription>
+              <FileUploadTrigger>
+                <Text>Browse files</Text>
+              </FileUploadTrigger>
+            </FileUploadDropzone>
+            <PickedFiles />
+          </FileUpload>
+        </Example>
+        <Example title="Field">
+          <FileUpload accept=".pdf">
+            <FileUploadField placeholder="Choose a PDF" />
+          </FileUpload>
+        </Example>
+        <Example title="Disabled">
+          <FileUpload disabled defaultValue={SAMPLE_FILES.slice(0, 1)}>
+            <FileUploadArea />
+          </FileUpload>
+        </Example>
+      </ExampleWrapper>
+    </FileUploadPickerProvider>
   )
 }
 export { FileUploadExample }

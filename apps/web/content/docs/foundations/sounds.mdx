@@ -13,17 +13,9 @@ This adds `lib/sounds.ts`, the sound engine, and `components/sound-effects.tsx`,
 
 ## The catalogue
 
-Thirty-two sounds, each made for one kind of component. Every family has its own material, so you can tell what you touched without looking:
+Try **tap**, **toggle-on** and **slide-in**. A button makes a dry click. A switch moves and then snaps into place. A drawer glides to a soft stop. Tabs play the same short wooden **note** at every position, even after you reorder them.
 
-- **Buttons** are wood: a knock that gets heavier from secondary to primary, and a damped thud for destructive actions.
-- **Selection controls** are a mechanism: a checkbox clicks twice like a check mark being drawn, a toggle presses in and catches, and a radio clicks and rings.
-- **Switches** are liquid: a soft, round drop as the thumb settles on, and a quieter sigh as it lets go.
-- **Rows and links** are glass: a tick light enough for every menu item.
-- **Tabs** are bells, tuned to a chord across their positions.
-- **Surfaces** each move differently: menus pop, dialogs bloom on a fifth, alert dialogs open on a minor third, sheets and drawers move air, and accordions unfold.
-- **Toasts** chime by type: info, success, warning and error each have their own.
-
-Press one to hear it.
+Compare **deny**, a muted buzz for a rejected action, with **error**, two falling tones for a failed operation. You can preview all 32 sounds here even when interface sounds are off.
 
 <SoundCatalog />
 
@@ -62,40 +54,67 @@ Sounds are on by default. Set `enabled` to `false`, or call `setSoundsEnabled(fa
 | -------------------------------------------------------------------------- | -------------------------------------------------- |
 | Primary button                                                             | `press`                                            |
 | Outline, secondary or ghost button                                         | `tap`                                              |
-| Destructive button                                                         | `thud`                                             |
+| Destructive button                                                         | `tap`                                              |
 | Link button, menu item, sidebar and navigation link, breadcrumb, tree item | `tick`                                             |
 | Checkbox, menu checkbox                                                    | `check` on, `uncheck` off                          |
 | Switch                                                                     | `toggle-on` on, `toggle-off` off                   |
 | Toggle, toggle group item                                                  | `latch` pressed, `unlatch` released                |
 | Radio, select and combobox option, command item, menu radio, calendar day  | `pick`                                             |
-| Tab                                                                        | `note`, one chord tone per position                |
-| Pagination, calendar month buttons                                         | `page`, higher for next, lower for previous        |
+| Tab, in-place bottom navigation, carousel dot                              | `note` on a selection change                       |
+| Pagination, calendar month buttons                                         | `page` in either direction                         |
 | Carousel previous and next                                                 | `whisk`                                            |
 | Accordion, collapsible, `<details>`                                        | `expand` and `collapse`                            |
-| Dropdown, context menu, popover, select, combobox, hover card, nav menu    | `pop` and `dismiss`                                |
+| Dropdown, context menu, popover, select, combobox                          | `pop` and `dismiss`                                |
 | Dialog, command palette, Search                                            | `open` and `close`                                 |
 | Alert dialog                                                               | `alert` and `close`                                |
 | Sheet, drawer                                                              | `slide-in` and `slide-out`                         |
 | Toast                                                                      | `notify`, `success`, `warning` or `error`, by type |
 | Slider                                                                     | `notch`, pitched by the value                      |
 | Resizable handle                                                           | `grab` and `drop`                                  |
-| A control with `aria-disabled="true"`                                      | `deny`                                             |
+| A control with `aria-disabled="true"`                                      | Silent                                             |
 
-Small buttons sound slightly higher and large ones slightly lower. Base UI's Button doesn't set `data-variant`, so the variant is read from the classes every style gives it.
-
-Triggers that open a popup stay quiet, so opening a menu plays one `pop` rather than a tap and a pop. A click that closes a popup plays only one sound: picking an option plays `pick`, and Cancel plays the surface closing. Surfaces only sound when someone has just clicked or typed, so a hover card or navigation menu opening under the pointer stays quiet. A loading toast plays when it settles into success or error. Tooltips and the sidebar toggle never play: they happen too often.
+Button size and navigation direction leave pitch unchanged. Selecting the current tab again, moving focus without choosing a tab, and hovering over a card stay quiet. A selection that closes a menu plays once. Escape or Cancel plays the closing sound. A loading toast waits for a result.
 
 ## Choose a sound
 
 Set `data-sound` on any element to choose its sound, or `data-sound="none"` to silence it and everything inside it:
 
 ```tsx
-<Button data-sound="copy" onClick={copyLink}>
-  Copy link
+<Button data-sound="tick">
+  Next row
 </Button>
 
 <section data-sound="none">{/* a quiet area */}</section>
 ```
+
+## Confirm a result
+
+A destructive button now plays `tap`. A button press can start a request, but only your app knows whether it succeeded. Give the result one owner. A typed toast can announce it automatically. To use `thud` instead, silence the confirmation button and its result toast, then play the sound after the removal succeeds.
+
+```tsx
+async function confirmDelete() {
+  try {
+    await removeFile(file.id)
+  } catch {
+    toast.add({ type: "error", description: "Couldn’t delete the file." })
+    return
+  }
+  playSound("thud")
+  toast.add({ description: "File deleted.", data: { sound: "none" } })
+}
+
+function DeleteButton() {
+  return (
+    <Button variant="destructive" data-sound="none" onClick={confirmDelete}>
+      Delete file
+    </Button>
+  )
+}
+```
+
+For a local action, update the list and play the result together. For example, an Undo button can call `restoreFile(file)` and then `playSound("success")`. For clipboard actions, await the write before playing `copy`. Hold Button and Slide to Confirm leave the result to your callback. Canceling a gesture never announces completion.
+
+If you already installed the source, update `sounds` and the affected components together. React Native controls also need the updated `feedback` helper. Remove any `data-sound="thud"` overrides that run before deletion.
 
 ## Play sounds yourself
 
@@ -118,10 +137,10 @@ const [enabled, setEnabled] = useSoundsEnabled()
 | `useSound(name, options?)`  | A stable callback that plays the sound.                                                                                               |
 | `setSoundsEnabled(enabled)` | Turns sounds on or off. They start on.                                                                                                |
 | `useSoundsEnabled()`        | `[enabled, setEnabled]`, kept in sync everywhere.                                                                                     |
-| `setSoundVolume(volume)`    | The master volume, 0 to 1 (0.6 by default).                                                                                           |
+| `setSoundVolume(volume)`    | The master volume, 0 to 1 (0.72 by default).                                                                                          |
 | `SOUNDS`                    | The catalogue: name, category, description, where it plays, length and pitch.                                                         |
 
-The same sound can't repeat within 35ms, and no more than six play at once, so a fast drag or a burst of events stays quiet. Each play is detuned by about 1%, so a sound repeated many times doesn't sound mechanical.
+The same sound can't repeat within 35ms, and no more than six play at once, so a fast drag or a burst of events stays quiet. Slider steps are limited to ten per second. Use `pitch` for deliberate variation.
 
 ## Accessibility
 
@@ -131,7 +150,7 @@ The same sound can't repeat within 35ms, and no more than six play at once, so a
 
 ## On React Native
 
-`<SoundEffects />` plays the same catalogue, from the same recipes. React Native has no Web Audio, so each sound is rendered to a small file the first time it's needed, and `expo-audio` plays it. Every sound also has a haptic, which `haptics={false}` turns off. The ring switch silences the sounds, and music or calls in other apps keep playing under them.
+`<SoundEffects />` plays the same catalogue, from the same recipes. React Native has no Web Audio, so each sound is rendered to a small file the first time it's needed, and `expo-audio` plays it. Selection, presses and outcomes can also give haptic feedback. Panels and ordinary popups move without a buzz. Set `haptics={false}` to turn haptics off independently. The ring switch silences the sounds, and music or calls in other apps keep playing under them.
 
 ## Credits
 

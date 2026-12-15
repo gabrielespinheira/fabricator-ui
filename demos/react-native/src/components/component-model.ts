@@ -83,7 +83,7 @@ export function getComponentDocsUrl(slug: string) {
   // A component not on React Native yet opens its page on React.
   if (getDeferral(slug)) return `${SITE_URL}/docs/components/${slug}`
   if (slug === "typography") return `${SITE_URL}/docs/foundations/typography`
-  return `${SITE_URL}/docs/components/${slug}?platform=react-native`
+  return `${SITE_URL}/docs/components/${slug}`
 }
 
 // A component's link can name one of its reference pages after it.

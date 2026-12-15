@@ -12,7 +12,7 @@ Time Input is part of the Fabricator style. It's composed from [Input Group](/do
 
 ## Time Wheel
 
-Time Input installs the wheel on both platforms. To render it directly, import `TimeWheel` from `@/components/ui/time-wheel`. Keep its value in your form state.
+Time Input installs the wheel on both platforms. To render it directly, import `TimeWheel` from `@/components/ui/time-wheel`. Keep its value in your form state. It is five rows tall in 16px figures, the same wheel the [Date Picker](/docs/components/date-picker) shows beside its calendar. Give it a height, such as `className="h-64"`, and the drum follows. On React Native, `rows` sets its height.
 
 ```tsx
 <TimeWheel value={time} onValueChange={setTime} hourCycle={24} step={5} />
@@ -113,6 +113,12 @@ Put it in a `Field` with a `FieldLabel` pointing at its `id`, and a `FieldDescri
 
 <ComponentPreview name="time-input-field" />
 
+### States
+
+The field is an [Input Group](/docs/components/input-group), so beside an [Input](/docs/components/input) it has the same height, corner, padding, text and placeholder colour, and the same focus, disabled and invalid frames. `disabled` greys the frame and the clock and keeps the wheel shut. `aria-invalid`, with a `FieldError` named by `aria-describedby`, turns the frame red.
+
+<ComponentPreview name="time-input-states" />
+
 ### 24-hour
 
 Without `hourCycle`, the field follows the reader's locale: `6:45 PM` in the US, `18:45` in most of Europe. It renders 12-hour on the server and switches right after hydration. `hourCycle={24}` or `hourCycle={12}` fixes the clock. Typing reads both either way, and the value is `"18:45"` in both.
@@ -209,6 +215,7 @@ The rules are pure functions in `lib/time-input-model.ts` (`parseTimeText`, `com
 | Attribute                               | Element          | Present when  |
 | --------------------------------------- | ---------------- | ------------- |
 | `data-slot="time-input"`                | root             | always        |
+| `data-disabled`                         | root             | `disabled`    |
 | `data-slot="input-group-control"`       | the text input   | always        |
 | `data-slot="time-wheel"`                | the wheel        | open          |
 | `data-slot="time-wheel-column"`         | each column      | open          |
@@ -225,6 +232,6 @@ The rules are pure functions in `lib/time-input-model.ts` (`parseTimeText`, `com
 - Enter or Escape on the wheel closes it and returns focus to the field. In the field, Enter commits the typed text and Escape closes the wheel.
 - Text that isn't a time, a time outside the range, or an end at or before its start sets `aria-invalid` on the field, so the frame turns red and screen readers announce it.
 - Time Range Input is a `group`; its fields are named by `startLabel` and `endLabel`. The duration is plain text after them.
-- The field is never narrower than its longest time (`12:45 PM`, or `23:45` on a 24-hour clock), so a time is never cropped; it grows past a width set on it if it has to.
+- The field is never narrower than its longest time (`12:45 PM`, or `23:45` on a 24-hour clock), so a time is never cropped; it grows past a width set on it only if it has to. Times use tabular figures, so the text holds its width while you type.
 - The drum turns only under a drag, a flick, a scroll or a key, on the `settle` spring; with reduced motion, or motion off, the wheel is flat and jumps.
 - Disabled, the field leaves the tab order and the hidden input isn't submitted.

@@ -10,7 +10,12 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated"
 import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg"
-import { useCSSVariable, useResolveClassNames, useUniwind } from "uniwind"
+import {
+  ScopedVariables,
+  useCSSVariable,
+  useResolveClassNames,
+  useUniwind,
+} from "uniwind"
 
 import {
   FOLDER_FRONT_PATH,
@@ -71,6 +76,8 @@ const PERSPECTIVE = { default: 3.2, glass: 10 }
 const FRONT_TILT = { default: -24, glass: -14 }
 const FRONT_DROP = { default: 0, glass: 0.04 }
 const STAGGER = 0.5
+// How long a tapped folder rests open after its front has tipped.
+const PEEK_HOLD_MS = 260
 
 const folderVariants = cva("cn-folder items-center", {
   variants: {
@@ -169,6 +176,19 @@ function Folder({
 }: FolderProps) {
   const [isPressed, setIsPressed] = React.useState(false)
   const [isHovered, setIsHovered] = React.useState(false)
+  // A tap is quicker than the folder opens: it lets the pose finish (the
+  // front tipped, the last file up) before closing, so a tap plays the
+  // whole peek instead of a twitch. A hold keeps it open.
+  const move = useMotion("move")
+  const pressedAt = React.useRef(0)
+  const closeTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  React.useEffect(
+    () => () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current)
+    },
+    []
+  )
+  const peekMs = move.isOff || move.isReduced ? 0 : move.enterMs + PEEK_HOLD_MS
   const [width, setWidth] = React.useState(0)
   const colors = useFolderColors(color)
   const press = usePressScale()
@@ -199,12 +219,17 @@ function Folder({
           onPress(event)
         }}
         onPressIn={(event) => {
+          if (closeTimer.current) clearTimeout(closeTimer.current)
+          pressedAt.current = Date.now()
           setIsPressed(true)
           if (isInteractive) press.onPressIn()
           onPressIn?.(event)
         }}
         onPressOut={(event) => {
-          setIsPressed(false)
+          const left = peekMs - (Date.now() - pressedAt.current)
+          if (left > 0)
+            closeTimer.current = setTimeout(() => setIsPressed(false), left)
+          else setIsPressed(false)
           if (isInteractive) press.onPressOut()
           onPressOut?.(event)
         }}
@@ -254,6 +279,7 @@ function FolderPreview({
         className="cn-folder-back absolute"
         style={{
           backgroundColor: colors.back,
+          borderColor: colors.edge,
           borderRadius: width * BACK_RADIUS,
           // Glass widens the back to fill the front, as on the website.
           left: isGlass ? 0 : "5%",
@@ -462,7 +488,9 @@ function FolderFile({
   children,
   style,
   ...props
-}: React.ComponentProps<typeof Animated.View>) {
+}: Omit<React.ComponentProps<typeof Animated.View>, "children"> & {
+  children?: React.ReactNode
+}) {
   const { colors, width } = useFolder("FolderFile")
   const { index, count } = React.use(FolderFileContext)
   const pose = useFilePose(index, count)
@@ -470,7 +498,7 @@ function FolderFile({
     <Animated.View
       data-slot="folder-file"
       data-index={index}
-      className={cn("cn-folder-file absolute overflow-hidden", className)}
+      className={cn("cn-folder-file absolute", className)}
       style={[
         {
           left: "27%",
@@ -481,13 +509,36 @@ function FolderFile({
           backgroundColor: colors.paper,
           transformOrigin: "bottom",
           zIndex: pose.layer,
+          // The website's sheet: a faint ring in the folder's tint and a soft
+          // drop, scaled with the folder. A clipped view would lose both, so
+          // the content clips inside.
+          boxShadow: [
+            {
+              offsetX: 0,
+              offsetY: 0,
+              blurRadius: 0,
+              spreadDistance: 1,
+              color: colors.edge,
+            },
+            {
+              offsetX: 0,
+              offsetY: width * 0.005,
+              blurRadius: width * 0.02,
+              color: "rgba(0, 0, 0, 0.08)",
+            },
+          ],
         },
         pose.style,
         style,
       ]}
       {...props}
     >
-      {children ?? <FolderFileLines />}
+      <View
+        className="cn-folder-file-content flex-1 overflow-hidden"
+        style={{ borderRadius: width * FILE_RADIUS }}
+      >
+        {children ?? <FolderFileLines />}
+      </View>
     </Animated.View>
   )
 }
@@ -527,8 +578,12 @@ function FolderCover({
 }: Omit<React.ComponentProps<typeof Animated.View>, "children"> & {
   children?: React.ReactNode
 }) {
-  const { width } = useFolder("FolderCover")
+  const { width, colors } = useFolder("FolderCover")
   const tilt = useFrontTilt()
+  const coverVariables = React.useMemo(
+    () => ({ "--hover": colors.pill, "--active": colors.pill }),
+    [colors.pill]
+  )
   const margin = (FRONT_MARGIN / FRONT_WIDTH) * width
   return (
     <Animated.View
@@ -557,9 +612,13 @@ function FolderCover({
         className={cn("flex-row items-center justify-between", className)}
         style={{ gap: width * 0.03 }}
       >
-        <TextStyle className="cn-folder-cover-text">
-          {renderTextChildren(children)}
-        </TextStyle>
+        {/* Badges on the cover turn frosted pills of the brightest surface,
+            as on the website: their fills read these. */}
+        <ScopedVariables variables={coverVariables}>
+          <TextStyle className="cn-folder-cover-text">
+            {renderTextChildren(children)}
+          </TextStyle>
+        </ScopedVariables>
       </View>
     </Animated.View>
   )

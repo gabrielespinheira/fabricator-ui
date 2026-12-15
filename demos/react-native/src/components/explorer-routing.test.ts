@@ -32,7 +32,7 @@ describe("native explorer routes", () => {
       "npx fabricator-ui@latest add text"
     )
     expect(getComponentDocsUrl("data-table")).toBe(
-      "https://fabricator.sharphaw.com/docs/components/data-table?platform=react-native"
+      "https://fabricator.sharphaw.com/docs/components/data-table"
     )
   })
 })

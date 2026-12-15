@@ -1,7 +1,6 @@
 "use client"
 
 import { createChat, getMessageText } from "@/lib/ai"
-import { Bubble, BubbleContent } from "@/styles/base-fabricator/ui/bubble"
 import {
   Card,
   CardContent,
@@ -14,7 +13,12 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/styles/base-fabricator/ui/hover-card"
-import { Message, MessageContent } from "@/styles/base-fabricator/ui/message"
+import {
+  Message,
+  MessageBubble,
+  MessageBubbleContent,
+  MessageContent,
+} from "@/styles/base-fabricator/ui/message"
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -60,8 +64,8 @@ export function MessageScrollerVisibility() {
     <MessageScrollerProvider scrollMargin={12}>
       <div className="relative flex flex-col gap-4">
         <div className="relative mx-auto w-full max-w-sm">
-          <Card className="h-140 w-full gap-0">
-            <CardHeader className="gap-1 border-b">
+          <Card className="h-140 w-full">
+            <CardHeader>
               <CardTitle>Transcript Outline</CardTitle>
               <CardDescription>
                 Track the current anchored turn.
@@ -69,8 +73,8 @@ export function MessageScrollerVisibility() {
             </CardHeader>
             <CardContent className="flex-1 overflow-hidden p-0">
               <MessageScroller>
-                <MessageScrollerViewport>
-                  <MessageScrollerContent className="p-(--card-spacing)">
+                <MessageScrollerViewport aria-label="Outlined conversation">
+                  <MessageScrollerContent className="px-(--card-spacing) py-(--density-8)">
                     {messages.map((message) => {
                       const isUserMessage = message.role === "user"
                       const text = getMessageText(message)
@@ -83,10 +87,10 @@ export function MessageScrollerVisibility() {
                         >
                           <Message align={isUserMessage ? "end" : "start"}>
                             <MessageContent>
-                              <Bubble
+                              <MessageBubble
                                 variant={isUserMessage ? "muted" : "ghost"}
                               >
-                                <BubbleContent className="space-y-2">
+                                <MessageBubbleContent className="space-y-2">
                                   {text
                                     .split(/\n\s*\n/)
                                     .map((paragraph) => paragraph.trim())
@@ -99,8 +103,8 @@ export function MessageScrollerVisibility() {
                                         {paragraph}
                                       </p>
                                     ))}
-                                </BubbleContent>
-                              </Bubble>
+                                </MessageBubbleContent>
+                              </MessageBubble>
                             </MessageContent>
                           </Message>
                         </MessageScrollerItem>

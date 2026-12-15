@@ -1,20 +1,23 @@
 /* MARK: File Diff */
 
 /* A lifted card at the second surface level, like Todo List, so an edit
-     reads as a thing the agent made rather than text in the reply. Inside a
+     reads as a thing the agent made rather than text in the reply. Its corner
+     is the agent card's, which never changes as the body folds. Inside a
      group it drops the card and sits as a row. */
 .cn-file-diff {
-  @apply overflow-hidden rounded-(--radius-card) bg-card text-(length:--type-body-size) leading-(--type-body-leading) text-card-foreground shadow-surface-2 data-in-group:rounded-none data-in-group:bg-transparent data-in-group:shadow-none;
+  @apply overflow-hidden rounded-(--agent-card-radius) bg-card text-(length:--type-body-size) leading-(--type-body-leading) text-card-foreground shadow-surface-2 data-in-group:rounded-none data-in-group:bg-transparent data-in-group:shadow-none;
 }
 
+/* The 40px header: a 32px row 4px inside the card, so its hover fill and
+     focus ring sit whole on the concentric corner. */
 .cn-file-diff-header {
-  @apply gap-(--density-4) pe-(--density-8);
+  @apply gap-(--density-2) p-(--density-4);
 }
 
-/* The header row is the fold's button; it reaches the card's edge so the
-     whole row answers. */
+/* The row is the fold's button. The file icon lands 12px from the card's
+     edge, where the rows' numbers start. */
 .cn-file-diff-trigger {
-  @apply min-h-(--density-40) gap-(--density-8) ps-(--density-12) pe-(--density-4) focus-visible:ring-inset;
+  @apply min-h-(--density-32) gap-(--density-8) rounded-(--agent-card-row-radius) px-(--density-8) transition-colors duration-feedback ease-feedback enabled:hover:bg-hover enabled:active:bg-active;
 }
 
 .cn-file-diff-icon {
@@ -25,10 +28,11 @@
   @apply size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground;
 }
 
-/* Mono path in caption size: the folder in grey gives way from its start,
-     the name in the text colour never truncates. */
+/* Mono path in caption size, one run cut at its start behind a grey
+     ellipsis: the folder in grey goes first, then the name in the text
+     colour, so the extension stays. */
 .cn-file-diff-path {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
 }
 
 .cn-file-diff-directory {
@@ -39,8 +43,9 @@
   @apply font-medium text-foreground in-data-deleted:text-muted-foreground in-data-deleted:line-through in-data-deleted:decoration-foreground/30;
 }
 
+/* New and Deleted at the path's scale, so the name keeps the room. */
 .cn-file-diff-badge {
-  @apply shrink-0;
+  @apply min-h-(--density-20) shrink-0 rounded-(--radius-inner) px-(--density-6);
 }
 
 /* Counts, status and notes at the end, in caption size. A failure colours
@@ -84,8 +89,9 @@
   @apply text-muted-foreground hover:text-foreground [&_svg]:size-(--density-icon-12)! [&_svg]:[stroke-width:var(--density-icon-stroke-12)]! hover:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-12)+0.25)]!;
 }
 
+/* Under the path, past the icon. */
 .cn-file-diff-error {
-  @apply px-(--density-12) ps-[calc(var(--density-12)+var(--density-icon-16)+var(--density-8))] pb-(--density-12) text-muted-foreground;
+  @apply px-(--density-12) ps-[calc(var(--density-12)+var(--density-icon-16)+var(--density-8))] pt-(--density-2) pb-(--density-12) text-muted-foreground;
 }
 
 /* The rows in caption mono, on the card with a hairline above that the
@@ -121,6 +127,13 @@
      underline and strike. */
 .cn-file-diff-code {
   @apply no-underline;
+}
+
+/* The words that changed against the line this one replaces, in the row's
+     fill again on top of it: twice the tint, with every syntax colour still
+     at 4.5:1. */
+.cn-file-diff-word {
+  @apply rounded-(--radius-mark) box-decoration-clone in-data-[kind=added]:bg-success/12 in-data-[kind=removed]:bg-destructive/12;
 }
 
 /* Hunk headers never show; where the line numbers jump between two hunks,

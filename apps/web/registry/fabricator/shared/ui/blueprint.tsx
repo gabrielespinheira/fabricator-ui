@@ -1,10 +1,10 @@
 "use client"
 
 // Blueprint: wraps a component and sketches it into place. It measures what
-// it wraps (the frame, boxes, text lines, small icons), draws a construction
-// overlay from that (dot field, guides, a dotted outline with a size and a
-// clock, each part traced under a reticle) and fades the real content in as
-// the drawing clears. The timeline is blueprint-model; every time is a
+// it wraps (the frame, its controls, lines of text, small icons), draws a
+// construction overlay from that (a dot field, guides, a dotted outline with
+// its size, each part traced under a reticle) and fades the real content in
+// as the drawing clears. The timeline is blueprint-model; every time is a
 // multiple of the reveal motion role, so `data-motion` and `--motion-scale`
 // retime it. Reduce Motion skips the drawing and keeps a plain fade.
 //
@@ -12,9 +12,16 @@
 // turn. With `loading`, the sketch draws and then waits, scanning, until the
 // content is ready, so it doubles as a loading state.
 //
-// The overlay sits under the content, so the content covers the drawing as
-// it fades in. It is decoration and hidden from assistive technology; the
-// content stays in the document the whole time.
+// Nothing moves the layout. The overlay is out of flow and contained; the
+// content keeps its box the whole time (hidden, not removed, until it is
+// revealed), so what is around a Blueprint never shifts. The one shift left
+// is the caller's: a box that waits at another size than what replaces it,
+// which it warns about in the console.
+//
+// The whole drawing is one canvas, painted each frame from geometry read
+// once: no element is written per frame but the content's own fade, so the
+// page isn't restyled while it plays. It is decoration and hidden from
+// assistive technology; the content stays in the document the whole time.
 import * as React from "react"
 import { cn } from "cn"
 
@@ -22,8 +29,6 @@ import {
   BLUEPRINT_GEOMETRY,
   BLUEPRINT_HOLD,
   BLUEPRINT_STAGGER,
-  formatBlueprintClock,
-  formatBlueprintPoint,
   formatBlueprintSize,
   getBlueprintDuration,
   getBlueprintFrame,
@@ -31,36 +36,36 @@ import {
   getBracketPath,
   getControlName,
   getCorners,
-  getDottedDashArray,
+  getDrawnDotCount,
   getFieldDotIntensity,
   getFieldDots,
   getFlyers,
   getFlyerState,
-  getFrameGuides,
+  getFrameGuideSegments,
   getHoldReticle,
   getHoldScan,
+  getKeyLabelOpacity,
   getKeyState,
-  getLinePath,
-  getOutlineHalfPaths,
+  getOutlineHalfSegments,
   getOverlayInsets,
   getPartWindows,
-  getPenDistance,
   getReticle,
-  getRoundedRectPath,
+  getRoundedRectSegments,
   getStrokeProgress,
   isComponentSized,
   mix,
+  sampleBlueprintSegments,
   selectBlueprintParts,
   type BlueprintFrame,
   type BlueprintPartInput,
   type BlueprintRect,
+  type BlueprintSegment,
 } from "@/registry/bases/__base__/lib/blueprint-model"
 
 type BlueprintTrigger = "mount" | "view"
 
 type BlueprintState = "idle" | "playing" | "done"
 
-const SVG_NS = "http://www.w3.org/2000/svg"
 const SKIP = "script, style, template, [data-blueprint-skip]"
 const ICON_SHAPES = "path, circle, ellipse, rect, line, polyline, polygon"
 const ICON_MAX_SIZE = 120
@@ -71,18 +76,46 @@ const NON_INTERACTIVE_CONTROLS = new Set([
   "BADGE",
   "KBD",
   "PROGRESS",
+  "PLACEHOLDER",
 ])
 const MAX_PARTS = 40
 const KEY_COUNT = 4
 /** The most one frame may move the sketch on, in ms: about four frames. */
 const MAX_FRAME_STEP = 64
+/** The most canvas pixels one drawing allocates: a large block draws softer. */
+const MAX_CANVAS_PIXELS = 6_000_000
+const TAU = Math.PI * 2
+
+// The drawing's marks, in element px. Strokes are dotted: a dot every `gap`.
+const WIRE = { gap: BLUEPRINT_GEOMETRY.strokeGap, radius: 0.9 }
+const ICON = { gap: 3.6, radius: 0.9 }
+const GUIDE = { gap: BLUEPRINT_GEOMETRY.guideGap, radius: 0.55 }
+const OUTLINE_PEN = 2.8
+const PART_PEN = 2.4
+const CAP = 1.7
+const FLYER = 1.6
+/** Field dots share a few opacities, so each shade is one fill. */
+const FIELD_SHADES = 12
+
+/** A dotted path, sampled once: flat (x, y) pairs of every dot it can draw. */
+type Dots = { points: Float32Array; length: number; gap: number }
+
+type Stroke = Dots & {
+  /** Strokes with the same order draw together. */
+  order: number
+  /** The pen's radius while it draws, 0 for none. */
+  pen: number
+  /** Dots on both ends: a line of text. */
+  hasCaps: boolean
+  /** Where it was cut off this frame, 0 before it starts. */
+  drawn: number
+  isLive: boolean
+}
 
 type MeasuredPart = BlueprintPartInput & {
   lines?: BlueprintRect[]
-  shapes?: { element: SVGGraphicsElement; matrix: DOMMatrix }[]
+  icon?: Dots[]
 }
-
-type OverlayInsets = ReturnType<typeof getOverlayInsets>
 
 type Measurement = {
   /** Screen px per element px: 1 unless a container scales it. */
@@ -93,6 +126,15 @@ type Measurement = {
   parts: MeasuredPart[]
 }
 
+/** What the drawing paints with, read from the overlay's computed style. */
+type Ink = {
+  ink: string
+  pen: string
+  paper: string
+  font: string
+  fontSize: number
+}
+
 function toViewportRect(rect: DOMRect): BlueprintRect {
   return { x: rect.left, y: rect.top, width: rect.width, height: rect.height }
 }
@@ -101,25 +143,59 @@ function isMotionReduced() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches
 }
 
-function isHidden(element: Element, root: Element) {
-  for (
-    let node: Element | null = element;
-    node && node !== root;
-    node = node.parentElement
-  ) {
-    const style = getComputedStyle(node)
-    if (
-      style.display === "none" ||
-      style.visibility === "hidden" ||
-      Number(style.opacity) < 0.05
-    ) {
-      return true
-    }
-  }
-  return false
+function isHiddenStyle(style: CSSStyleDeclaration) {
+  return (
+    style.display === "none" ||
+    style.visibility === "hidden" ||
+    Number(style.opacity) < 0.05
+  )
 }
 
-/** Reads the parts worth drawing from the rendered content, relative to it. */
+/**
+ * An icon's shapes as dots, in the element's px: each shape's own path,
+ * sampled where it is, through the matrix that places it.
+ */
+function sampleIcon(
+  svg: SVGSVGElement,
+  origin: DOMRect,
+  scale: number
+): Dots[] {
+  return Array.from(svg.querySelectorAll<SVGGeometryElement>(ICON_SHAPES))
+    .filter((shape) => !shape.closest("defs, clipPath, mask, symbol"))
+    .flatMap((shape) => {
+      const screen = shape.getScreenCTM()
+      if (!screen) return []
+      const a = screen.a / scale
+      const b = screen.b / scale
+      const c = screen.c / scale
+      const d = screen.d / scale
+      const e = (screen.e - origin.left) / scale
+      const f = (screen.f - origin.top) / scale
+      const shapeScale = Math.sqrt(Math.abs(a * d - b * c)) || 1
+      let length = 0
+      try {
+        length = shape.getTotalLength()
+      } catch {
+        return []
+      }
+      if (!length) return []
+      const gap = ICON.gap / shapeScale
+      const count = Math.floor(length / gap) + 1
+      const points = new Float32Array(count * 2)
+      for (let index = 0; index < count; index++) {
+        const point = shape.getPointAtLength(Math.min(length, index * gap))
+        points[index * 2] = a * point.x + c * point.y + e
+        points[index * 2 + 1] = b * point.x + d * point.y + f
+      }
+      return [{ points, length: length * shapeScale, gap: ICON.gap }]
+    })
+}
+
+/**
+ * Reads the parts worth drawing from the rendered content, relative to it.
+ * Only reads: it runs with every Blueprint that starts in the same commit,
+ * before any of them writes, so the page lays out once for all of them.
+ */
 function measureContent(root: HTMLElement): Measurement {
   const origin = root.getBoundingClientRect()
   // Rects come in screen px; the drawing is in the element's own px, which
@@ -134,11 +210,14 @@ function measureContent(root: HTMLElement): Measurement {
   })
   let radius = parseFloat(getComputedStyle(root).borderTopLeftRadius) || 0
 
+  // Hidden elements are skipped with everything inside them, so each
+  // element's style is read once, as the walk reaches it.
   const walk = (parent: Element) => {
     for (const element of parent.children) {
-      if (element.matches(SKIP) || isHidden(element, root)) continue
-      const box = element.getBoundingClientRect()
+      if (element.matches(SKIP)) continue
       const style = getComputedStyle(element)
+      if (isHiddenStyle(style)) continue
+      const box = element.getBoundingClientRect()
       if (!box.width || !box.height) {
         walk(element)
         continue
@@ -151,28 +230,9 @@ function measureContent(root: HTMLElement): Measurement {
       }
       if (element instanceof SVGSVGElement) {
         if (box.width <= ICON_MAX_SIZE && box.height <= ICON_MAX_SIZE) {
-          const shapes = Array.from(
-            element.querySelectorAll<SVGGraphicsElement>(ICON_SHAPES)
-          ).flatMap((shape) => {
-            if (shape.closest("defs, clipPath, mask, symbol")) return []
-            const matrix = shape.getScreenCTM()
-            if (!matrix) return []
-            return [
-              {
-                element: shape,
-                matrix: new DOMMatrix([
-                  matrix.a / scale,
-                  matrix.b / scale,
-                  matrix.c / scale,
-                  matrix.d / scale,
-                  (matrix.e - origin.left) / scale,
-                  (matrix.f - origin.top) / scale,
-                ]),
-              },
-            ]
-          })
-          if (shapes.length) {
-            parts.push({ kind: "icon", name: "SVG", rect: toRect(box), shapes })
+          const icon = sampleIcon(element, origin, scale)
+          if (icon.length) {
+            parts.push({ kind: "icon", name: "SVG", rect: toRect(box), icon })
           }
         }
         continue
@@ -249,247 +309,149 @@ function measureContent(root: HTMLElement): Measurement {
   }
 }
 
-function createElement<Tag extends keyof SVGElementTagNameMap>(
-  tag: Tag,
-  attributes: Record<string, string | number>,
-  parent: Element
-) {
-  const element = document.createElementNS(SVG_NS, tag)
-  for (const [name, value] of Object.entries(attributes)) {
-    element.setAttribute(name, String(value))
+function readInk(overlay: HTMLElement): Ink {
+  const style = getComputedStyle(overlay)
+  return {
+    ink: style.color,
+    pen: style.fill,
+    paper: style.stroke,
+    font: style.fontFamily,
+    fontSize: parseFloat(style.fontSize) || 9,
   }
-  parent.appendChild(element)
-  return element
-}
-
-// Writes an attribute or text only when it changes: every write restyles.
-function setAttribute(element: Element, name: string, value: string) {
-  if (element.getAttribute(name) !== value) element.setAttribute(name, value)
-}
-
-function setStyle(
-  element: HTMLElement | SVGElement,
-  name: "opacity" | "filter",
-  value: string
-) {
-  if (element.style[name] !== value) element.style[name] = value
-}
-
-// Labels change every frame. Replacing their text node would be a DOM
-// insert, which pages with `:has()` rules answer by restyling everything, so
-// the existing node's data changes instead.
-function setText(element: Element, value: string) {
-  const node = element.firstChild
-  if (node instanceof Text) {
-    if (node.data !== value) node.data = value
-    return
-  }
-  element.textContent = value
-}
-
-type Stroke = {
-  element: SVGGeometryElement
-  length: number
-  gap: number
-  /** The drawing scale of an icon's stroke, 1 elsewhere. */
-  scale: number
-  /** Strokes with the same order draw together. */
-  order: number
-  head?: SVGCircleElement
-  caps?: [SVGCircleElement, SVGCircleElement]
-  isIcon: boolean
-  /** Where each dot of the stroke sits, read once while building. */
-  points: DOMPoint[]
-  pen: DOMPoint | null
-}
-
-// Reading a path's geometry mid-frame would force a restyle after each
-// write, so every dot position is read once, up front.
-function samplePoints(
-  element: SVGGeometryElement,
-  length: number,
-  gap: number
-) {
-  const count = Math.floor(length / gap) + 1
-  return Array.from({ length: count }, (_, index) =>
-    element.getPointAtLength(Math.min(length, index * gap))
-  )
 }
 
 function createStroke(
-  path: string,
-  parent: Element,
-  slot: string,
-  gap: number,
-  order = 0
+  segments: BlueprintSegment[],
+  mark: { gap: number },
+  options: { order?: number; pen?: number; hasCaps?: boolean } = {}
 ): Stroke {
-  const element = createElement(
-    "path",
-    { d: path, "data-slot": slot, opacity: 0 },
-    parent
-  )
   return {
-    element,
-    length: 0,
-    gap,
-    scale: 1,
-    order,
-    isIcon: false,
-    points: [],
-    pen: null,
+    ...sampleBlueprintSegments(segments, mark.gap),
+    gap: mark.gap,
+    order: options.order ?? 0,
+    pen: options.pen ?? 0,
+    hasCaps: options.hasCaps ?? false,
+    drawn: 0,
+    isLive: false,
   }
 }
 
-// Geometry is read once the whole drawing is in the page: reading it while
-// building, between inserts, would restyle the page for every stroke.
-function measureStroke(stroke: Stroke) {
-  stroke.length = stroke.element.getTotalLength()
-  stroke.points = samplePoints(
-    stroke.element,
-    stroke.length,
-    stroke.gap / stroke.scale
+/** Moves a stroke to `progress`: how many of its dots show, and its pen. */
+function setProgress(stroke: Stroke, progress: number) {
+  stroke.drawn = Math.min(
+    stroke.points.length / 2,
+    getDrawnDotCount(stroke.length, stroke.gap, progress)
   )
+  stroke.isLive = progress > 0 && progress < 1
 }
 
-function drawStroke(stroke: Stroke, progress: number) {
-  const gap = stroke.gap / stroke.scale
-  const isDrawn = progress > 0
-  setAttribute(stroke.element, "opacity", isDrawn ? "1" : "0")
-  if (isDrawn) {
-    const dashes = getDottedDashArray(stroke.length, gap, progress)
-    if (dashes) setAttribute(stroke.element, "stroke-dasharray", dashes)
-  }
-  const isLive = progress > 0 && progress < 1
-  const dot = Math.round(getPenDistance(stroke.length, gap, progress) / gap)
-  stroke.pen = isLive
-    ? (stroke.points[Math.min(dot, stroke.points.length - 1)] ?? null)
-    : null
-  if (stroke.head) {
-    setAttribute(stroke.head, "opacity", isLive ? "1" : "0")
-    if (stroke.pen) {
-      setAttribute(stroke.head, "cx", stroke.pen.x.toFixed(2))
-      setAttribute(stroke.head, "cy", stroke.pen.y.toFixed(2))
-    }
-  }
-  if (stroke.caps) {
-    setAttribute(stroke.caps[0], "opacity", isDrawn ? "1" : "0")
-    setAttribute(stroke.caps[1], "opacity", progress >= 1 ? "1" : "0")
+/** Adds a stroke's drawn dots to the current path. */
+function traceDots(
+  context: CanvasRenderingContext2D,
+  stroke: Stroke,
+  radius: number
+) {
+  const { points, drawn } = stroke
+  for (let index = 0; index < drawn; index++) {
+    const x = points[index * 2]!
+    const y = points[index * 2 + 1]!
+    context.moveTo(x + radius, y)
+    context.arc(x, y, radius, 0, TAU)
   }
 }
 
-function createHead(parent: Element, radius: number) {
-  return createElement(
-    "circle",
-    { r: radius, "data-slot": "blueprint-head", opacity: 0 },
-    parent
-  )
+/** Adds a stroke's pen (its last drawn dot, while it draws) to the path. */
+function tracePen(context: CanvasRenderingContext2D, stroke: Stroke) {
+  if (!stroke.isLive || !stroke.pen || !stroke.drawn) return
+  const x = stroke.points[(stroke.drawn - 1) * 2]!
+  const y = stroke.points[(stroke.drawn - 1) * 2 + 1]!
+  context.moveTo(x + stroke.pen, y)
+  context.arc(x, y, stroke.pen, 0, TAU)
 }
 
-function createHandle(parent: Element, x: number, y: number, size: number) {
-  const element = createElement(
-    "rect",
-    {
-      x: -size / 2,
-      y: -size / 2,
-      width: size,
-      height: size,
-      "data-slot": "blueprint-handle",
-      transform: `translate(${x} ${y}) scale(0)`,
-    },
-    parent
-  )
-  return { element, x, y }
+/** Adds a text line's end dots: the start once drawn, the end when done. */
+function traceCaps(context: CanvasRenderingContext2D, stroke: Stroke) {
+  if (!stroke.hasCaps || !stroke.drawn) return
+  const count = stroke.points.length / 2
+  const ends = stroke.isLive ? [0] : [0, count - 1]
+  for (const index of ends) {
+    const x = stroke.points[index * 2]!
+    const y = stroke.points[index * 2 + 1]!
+    context.moveTo(x + CAP, y)
+    context.arc(x, y, CAP, 0, TAU)
+  }
 }
 
-function scaleHandle(
-  handle: { element: SVGRectElement; x: number; y: number },
+function drawHandle(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
   scale: number
 ) {
-  setAttribute(
-    handle.element,
-    "transform",
-    `translate(${handle.x.toFixed(2)} ${handle.y.toFixed(2)}) scale(${scale.toFixed(2)})`
-  )
+  if (scale < 0.01) return
+  const side = size * scale
+  context.lineWidth = scale
+  context.fillRect(x - side / 2, y - side / 2, side, side)
+  context.strokeRect(x - side / 2, y - side / 2, side, side)
 }
 
 type DrawFrame = (frame: BlueprintFrame, holdElapsed: number | null) => void
 
 /**
- * Builds the overlay for one measurement: every write, then a read phase
- * that takes the geometry it needs and returns the per-frame draw.
+ * Lays out one measurement's drawing (only arithmetic, no DOM), and returns
+ * the canvas it paints on and the per-frame paint.
  */
 function buildDrawing(
-  overlay: HTMLDivElement,
   measurement: Measurement,
-  insets: OverlayInsets,
+  insets: ReturnType<typeof getOverlayInsets>,
+  ink: Ink,
   seed: number
 ) {
   const { width, height, radius } = measurement
-  const { margin, fieldSpacing, strokeGap, guideGap, keyOvershoot } =
-    BLUEPRINT_GEOMETRY
+  const { margin, fieldSpacing, keyOvershoot } = BLUEPRINT_GEOMETRY
   const frameRect = { x: 0, y: 0, width, height }
   const { left, top, right, bottom } = insets
   const boxWidth = width + left + right
   const boxHeight = height + top + bottom
-  Object.assign(overlay.style, {
-    left: `${-left}px`,
-    top: `${-top}px`,
-    width: `${boxWidth}px`,
-    height: `${boxHeight}px`,
-  })
-  // The dot field and the flyers are hundreds of marks that change every
-  // frame, so they paint on one canvas; strokes and labels stay SVG.
+
   const canvas = document.createElement("canvas")
   canvas.setAttribute("data-slot", "blueprint-field")
-  const ratio = window.devicePixelRatio || 1
-  canvas.width = Math.round(boxWidth * ratio)
-  canvas.height = Math.round(boxHeight * ratio)
-  // Everything is built into a detached SVG and inserted once.
-  const svg = document.createElementNS(SVG_NS, "svg")
-  svg.setAttribute("viewBox", `${-left} ${-top} ${boxWidth} ${boxHeight}`)
+  const density = (window.devicePixelRatio || 1) * measurement.scale
+  const ratio = Math.min(
+    density,
+    Math.sqrt(MAX_CANVAS_PIXELS / Math.max(1, boxWidth * boxHeight))
+  )
+  canvas.width = Math.max(1, Math.round(boxWidth * ratio))
+  canvas.height = Math.max(1, Math.round(boxHeight * ratio))
+  const context = canvas.getContext("2d")
+
+  // A large element is layout: no field, no frame, only the controls in it
+  // are drawn, or a page would read as one patterned surface.
+  const isComponent = isComponentSized(width, height)
   const fieldDots = getFieldDots(width, height, {
     margin,
     spacing: fieldSpacing,
     seed,
   })
   const { maxDistance } = fieldDots
-  // Dots past a cut-back side would never show, so they aren't drawn. A
-  // large element is layout: no field, no frame, only the controls in it
-  // are drawn (isComponentSized).
-  const isComponent = isComponentSized(width, height)
-  const dots = fieldDots.dots.filter(
-    (dot) =>
-      isComponent &&
-      dot.x >= -left &&
-      dot.x <= width + right &&
-      dot.y >= -top &&
-      dot.y <= height + bottom
-  )
+  // Dots past a cut-back side would never show, so they aren't drawn.
+  const dots = isComponent
+    ? fieldDots.dots.filter(
+        (dot) =>
+          dot.x >= -left &&
+          dot.x <= width + right &&
+          dot.y >= -top &&
+          dot.y <= height + bottom
+      )
+    : []
 
-  const probe = createElement(
-    "path",
-    {
-      d: `M0 ${-margin}V${height + margin}`,
-      "data-slot": "blueprint-probe",
-      opacity: 0,
-    },
-    svg
+  const guides = getFrameGuideSegments(frameRect, margin).map((segments) =>
+    createStroke(segments, GUIDE)
   )
-  const guides = getFrameGuides(frameRect, margin).map((path) =>
-    createStroke(path, svg, "blueprint-guide", guideGap)
+  const outline = getOutlineHalfSegments(frameRect, radius).map((segments) =>
+    createStroke(segments, WIRE, { pen: OUTLINE_PEN })
   )
-  const dimension = createElement(
-    "text",
-    { x: 0, y: -10, "data-slot": "blueprint-label", opacity: 0 },
-    svg
-  )
-
-  const wire = createElement("g", { "data-slot": "blueprint-wire-group" }, svg)
-  const outline = getOutlineHalfPaths(frameRect, radius).map((path) => {
-    const stroke = createStroke(path, wire, "blueprint-wire", strokeGap)
-    stroke.head = createHead(wire, 2.8)
-    return stroke
-  })
 
   const parts = selectBlueprintParts(measurement.parts, {
     maxParts: MAX_PARTS,
@@ -499,96 +461,47 @@ function buildDrawing(
   const partStrokes = parts.map((part) => {
     const strokes: Stroke[] = []
     if (part.kind === "box" && part.isKey) {
-      for (const path of getOutlineHalfPaths(part.rect, part.radius ?? 0)) {
-        strokes.push(createStroke(path, wire, "blueprint-wire", strokeGap))
+      for (const half of getOutlineHalfSegments(part.rect, part.radius ?? 0)) {
+        strokes.push(createStroke(half, WIRE, { pen: PART_PEN }))
       }
     } else if (part.kind === "box") {
       strokes.push(
         createStroke(
-          getRoundedRectPath(part.rect, part.radius ?? 0),
-          wire,
-          "blueprint-wire",
-          strokeGap
+          getRoundedRectSegments(part.rect, part.radius ?? 0),
+          WIRE,
+          { pen: PART_PEN }
         )
       )
     }
     for (const [index, line] of (part.lines ?? []).entries()) {
       const y = line.y + line.height * 0.56
-      const stroke = createStroke(
-        getLinePath(line.x, y, line.x + line.width, y),
-        wire,
-        "blueprint-wire",
-        strokeGap,
-        index
+      strokes.push(
+        createStroke(
+          [{ kind: "line", x1: line.x, y1: y, x2: line.x + line.width, y2: y }],
+          WIRE,
+          { order: index, hasCaps: true }
+        )
       )
-      stroke.caps = [
-        createElement(
-          "circle",
-          {
-            cx: line.x,
-            cy: y,
-            r: 1.7,
-            opacity: 0,
-            "data-slot": "blueprint-head",
-          },
-          wire
-        ),
-        createElement(
-          "circle",
-          {
-            cx: line.x + line.width,
-            cy: y,
-            r: 1.7,
-            opacity: 0,
-            "data-slot": "blueprint-head",
-          },
-          wire
-        ),
-      ]
-      strokes.push(stroke)
     }
-    for (const [index, shape] of (part.shapes ?? []).entries()) {
-      const { a, b, c, d, e, f } = shape.matrix
-      const scale = Math.sqrt(Math.abs(a * d - b * c)) || 1
-      const group = createElement(
-        "g",
-        {
-          transform: `matrix(${[a, b, c, d, e, f].map((value) => value.toFixed(3)).join(" ")})`,
-        },
-        wire
-      )
-      group.style.setProperty("--blueprint-scale", String(scale))
-      const element = shape.element.cloneNode(false) as SVGGeometryElement
-      for (const name of [
-        "class",
-        "style",
-        "fill",
-        "stroke",
-        "stroke-width",
-        "opacity",
-      ]) {
-        element.removeAttribute(name)
-      }
-      element.setAttribute("data-slot", "blueprint-wire")
-      element.setAttribute("opacity", "0")
-      group.appendChild(element)
+    for (const [index, shape] of (part.icon ?? []).entries()) {
       strokes.push({
-        element,
-        length: 0,
-        gap: 3.6,
-        scale,
+        ...shape,
         order: index,
-        head: createHead(group, 2.4 / scale),
-        isIcon: true,
-        points: [],
-        pen: null,
+        pen: PART_PEN,
+        hasCaps: false,
+        drawn: 0,
+        isLive: false,
       })
     }
-    for (const stroke of strokes) {
-      if (!stroke.head && !stroke.caps) stroke.head = createHead(wire, 2.4)
+    return {
+      strokes,
+      count: Math.max(0, ...strokes.map((stroke) => stroke.order)) + 1,
     }
-    return strokes
   })
+  const wire = [
+    ...(isComponent ? outline : []),
+    ...partStrokes.flatMap((part) => part.strokes),
+  ]
 
   const keys = parts.flatMap((part, index) => {
     const keyWindow = windows[index]
@@ -597,246 +510,267 @@ function buildDrawing(
       {
         part,
         window: keyWindow,
-        guides: getFrameGuides(part.rect, keyOvershoot).map((path) =>
-          createStroke(path, svg, "blueprint-guide", guideGap)
+        guides: getFrameGuideSegments(part.rect, keyOvershoot).map((segments) =>
+          createStroke(segments, GUIDE)
         ),
-        handles: getCorners(part.rect).map(([x, y]) =>
-          createHandle(svg, x, y, 4)
-        ),
-        label: createElement(
-          "text",
-          {
-            x: (part.rect.x + part.rect.width).toFixed(2),
-            y: (part.rect.y + part.rect.height + 10).toFixed(2),
-            "text-anchor": "end",
-            "data-slot": "blueprint-label",
-            "data-size": "sm",
-            opacity: 0,
-          },
-          svg
-        ),
+        handles: getCorners(part.rect),
+        label: formatBlueprintSize(part.rect.width, part.rect.height),
       },
     ]
   })
+  const handles = getCorners(frameRect)
+  const tags = parts.map(
+    (part) =>
+      `${part.name} ${Math.round(part.rect.width)}×${Math.round(part.rect.height)}`
+  )
+  const size = formatBlueprintSize(width, height)
+  // The size label needs room: a frame narrower than it (a small tile in a
+  // row) leaves it out rather than write over its neighbours.
+  const font = `${ink.fontSize}px ${ink.font}`
+  const smallFont = `${ink.fontSize * 0.85}px ${ink.font}`
+  if (context) context.font = font
+  const hasSize = (context?.measureText(size).width ?? 0) <= width + 8
 
-  const reticle = createElement(
-    "path",
-    { "data-slot": "blueprint-reticle", opacity: 0 },
-    svg
-  )
-  const tag = createElement(
-    "text",
-    { "data-slot": "blueprint-label", "data-size": "sm", opacity: 0 },
-    svg
-  )
-  const handles = getCorners(frameRect).map(([x, y]) =>
-    createHandle(svg, x, y, 5)
-  )
-  const readout = createElement(
-    "text",
-    { "data-slot": "blueprint-label", "data-size": "sm", opacity: 0 },
-    svg
-  )
+  const flyers = isComponent
+    ? getFlyers(seed).flatMap((flyer) => {
+        const half = outline[flyer.half]
+        if (!half) return []
+        const dot = Math.min(
+          half.points.length / 2 - 1,
+          Math.round((half.length * flyer.along) / half.gap)
+        )
+        const to = { x: half.points[dot * 2]!, y: half.points[dot * 2 + 1]! }
+        return {
+          flyer,
+          from: {
+            x: to.x + Math.cos(flyer.angle) * flyer.distance,
+            y: to.y + Math.sin(flyer.angle) * flyer.distance,
+          },
+          to,
+        }
+      })
+    : []
   const span = height + 2 * margin
+  const shades = Array.from({ length: FIELD_SHADES * 2 }, () => [] as number[])
 
-  overlay.replaceChildren(canvas, svg)
-  return (): DrawFrame => {
-    for (const stroke of [
-      ...guides,
-      ...outline,
-      ...partStrokes.flat(),
-      ...keys.flatMap((key) => key.guides),
-    ]) {
-      measureStroke(stroke)
+  // `holdElapsed` is how long it has waited for the content, null when it
+  // isn't waiting: the probe then sweeps on a loop and the reticle hops.
+  const draw: DrawFrame = (frame, holdElapsed) => {
+    if (!context) return
+    const { e, elapsed, duration } = frame
+    const clean = frame.overlayOpacity
+    context.setTransform(ratio, 0, 0, ratio, left * ratio, top * ratio)
+    context.clearRect(-left, -top, boxWidth, boxHeight)
+    if (clean < 0.005) return
+
+    // The probe sweeps a component; across a large block it would be one
+    // line through the whole page, so there the reticle alone carries it.
+    const sweep =
+      holdElapsed === null ? frame : getHoldScan(holdElapsed, duration)
+    const scan = {
+      ...frame,
+      probe: sweep.probe,
+      probeOpacity: isComponent ? sweep.probeOpacity : 0,
     }
-    const flyers = getFlyers(seed).flatMap((flyer) => {
-      const half = outline[flyer.half]
-      if (!half) return []
-      const target = half.element.getPointAtLength(half.length * flyer.along)
-      return {
-        flyer,
-        from: {
-          x: target.x + Math.cos(flyer.angle) * flyer.distance,
-          y: target.y + Math.sin(flyer.angle) * flyer.distance,
-        },
-        to: target,
-      }
-    })
-    const context = canvas.getContext("2d")
-    const canvasStyle = getComputedStyle(canvas)
-    const inkColor = canvasStyle.color
-    const penColor = canvasStyle.fill
-    context?.setTransform(ratio, 0, 0, ratio, left * ratio, top * ratio)
+    const probeX = mix(-margin, width + margin, scan.probe)
+    const current =
+      holdElapsed === null
+        ? getReticle(parts, windows, frameRect, e)
+        : getHoldReticle(parts, holdElapsed, duration)
 
-    // `holdElapsed` is how long it has waited for the content, null when it
-    // isn't waiting: the probe then sweeps on a loop and the reticle hops.
-    return (frame, holdElapsed) => {
-      const { e, elapsed, duration } = frame
-      // The probe sweeps a component; across a large block it would be one
-      // line through the whole page, so there the reticle alone carries it.
-      const sweep =
-        holdElapsed === null ? frame : getHoldScan(holdElapsed, duration)
-      const scan = {
-        ...frame,
-        probe: sweep.probe,
-        probeOpacity: isComponent ? sweep.probeOpacity : 0,
+    // The field: each dot's light, then one fill per shade.
+    for (const shade of shades) shade.length = 0
+    for (const dot of dots) {
+      const light = getFieldDotIntensity(dot, scan, {
+        elapsed,
+        span,
+        margin,
+        maxDistance,
+        probeX,
+        reticle: current?.rect,
+        reticleOpacity: current?.opacity,
+      })
+      if (light.opacity < 0.01) continue
+      const level = Math.min(
+        FIELD_SHADES - 1,
+        Math.round(light.opacity * (FIELD_SHADES - 1))
+      )
+      shades[(light.isLit ? FIELD_SHADES : 0) + level]!.push(
+        dot.x,
+        dot.y,
+        light.radius
+      )
+    }
+    for (const [index, shade] of shades.entries()) {
+      if (!shade.length) continue
+      const level = index % FIELD_SHADES
+      context.globalAlpha = (Math.max(level, 0.5) / (FIELD_SHADES - 1)) * clean
+      context.fillStyle = index >= FIELD_SHADES ? ink.pen : ink.ink
+      context.beginPath()
+      for (let dot = 0; dot < shade.length; dot += 3) {
+        const x = shade[dot]!
+        const y = shade[dot + 1]!
+        const r = shade[dot + 2]!
+        context.moveTo(x + r, y)
+        context.arc(x, y, r, 0, TAU)
       }
-      const probeX = mix(-margin, width + margin, scan.probe)
-      setAttribute(probe, "transform", `translate(${probeX.toFixed(2)} 0)`)
-      setAttribute(probe, "opacity", scan.probeOpacity.toFixed(2))
+      context.fill()
+    }
 
-      const current =
-        holdElapsed === null
-          ? getReticle(parts, windows, frameRect, e)
-          : getHoldReticle(parts, holdElapsed, duration)
-      context?.clearRect(-left, -top, boxWidth, boxHeight)
-      for (const dot of dots) {
-        const light = getFieldDotIntensity(dot, scan, {
-          elapsed,
-          span,
-          margin,
-          maxDistance,
-          probeX,
-          reticle: current?.rect,
-          reticleOpacity: current?.opacity,
-        })
-        if (!context || light.opacity < 0.01) continue
-        context.globalAlpha = light.opacity
-        context.fillStyle = light.isLit ? penColor : inkColor
+    // A component's own frame: the flyers that land on it, the probe,
+    // guides, size, outline and handles. Layout has none.
+    if (isComponent) {
+      context.fillStyle = ink.ink
+      for (const { flyer, from, to } of flyers) {
+        const state = getFlyerState(flyer, e)
+        if (state.opacity < 0.01) continue
+        context.globalAlpha = state.opacity * clean * clean
         context.beginPath()
-        context.arc(dot.x, dot.y, light.radius, 0, Math.PI * 2)
+        context.arc(
+          mix(from.x, to.x, state.travel),
+          mix(from.y, to.y, state.travel),
+          FLYER,
+          0,
+          TAU
+        )
         context.fill()
       }
 
-      // A component's own frame: guides, size and clock, outline, handles
-      // and the flyers that land on it. Layout has none.
-      if (isComponent) {
-        for (const [index, guide] of guides.entries()) {
-          const progress = frame.guides[index]
-          if (progress === undefined) continue
-          drawStroke(guide, progress)
-          setStyle(
-            guide.element,
-            "opacity",
-            progress > 0 ? frame.guideOpacity.toFixed(2) : "0"
-          )
-        }
-
-        setText(
-          dimension,
-          `${formatBlueprintSize(width * frame.outline, height * frame.outline)} ${formatBlueprintClock(elapsed)}`
-        )
-        setAttribute(dimension, "opacity", frame.dimOpacity.toFixed(2))
-        for (const stroke of outline) drawStroke(stroke, frame.outline)
-        for (const [index, handle] of handles.entries()) {
-          const scale = frame.handleScales[index]
-          if (scale !== undefined) scaleHandle(handle, scale)
-        }
-
-        for (const { flyer, from, to } of flyers) {
-          const state = getFlyerState(flyer, e)
-          if (!context || state.opacity < 0.01) continue
-          context.globalAlpha = state.opacity * frame.overlayOpacity
-          context.fillStyle = inkColor
-          context.beginPath()
-          context.arc(
-            mix(from.x, to.x, state.travel),
-            mix(from.y, to.y, state.travel),
-            1.6,
-            0,
-            Math.PI * 2
-          )
-          context.fill()
-        }
+      if (scan.probeOpacity > 0.01) {
+        context.globalAlpha = scan.probeOpacity * clean
+        context.strokeStyle = ink.ink
+        context.lineWidth = 1
+        context.setLineDash([2, 4])
+        context.beginPath()
+        context.moveTo(probeX, -margin)
+        context.lineTo(probeX, height + margin)
+        context.stroke()
+        context.setLineDash([])
       }
 
-      for (const [index, strokes] of partStrokes.entries()) {
-        const partWindow = windows[index]
-        if (!partWindow) continue
-        const count = Math.max(...strokes.map((stroke) => stroke.order)) + 1
-        for (const stroke of strokes) {
-          drawStroke(
-            stroke,
-            getStrokeProgress(partWindow, e, stroke.order, count)
-          )
-        }
+      context.globalAlpha = frame.guideOpacity * clean
+      context.fillStyle = ink.ink
+      context.beginPath()
+      for (const [index, guide] of guides.entries()) {
+        setProgress(guide, frame.guides[index] ?? 0)
+        traceDots(context, guide, GUIDE.radius)
       }
+      context.fill()
 
-      for (const key of keys) {
-        const state = getKeyState(key.window, e)
-        for (const [index, guide] of key.guides.entries()) {
-          const progress = state.guides[index]
-          if (progress === undefined) continue
-          drawStroke(guide, progress)
-          setStyle(
-            guide.element,
-            "opacity",
-            progress > 0 ? (0.5 * frame.keyFade).toFixed(2) : "0"
-          )
-        }
-        for (const handle of key.handles) {
-          scaleHandle(handle, state.handleScale * frame.keyFade)
-        }
-        setAttribute(
-          key.label,
-          "opacity",
-          state.isShown ? (0.9 * frame.keyFade).toFixed(2) : "0"
-        )
-        setText(
-          key.label,
-          formatBlueprintSize(
-            key.part.rect.width * state.size,
-            key.part.rect.height * state.size
-          )
-        )
+      if (hasSize && frame.dimOpacity > 0.01) {
+        context.globalAlpha = frame.dimOpacity * clean
+        context.font = font
+        context.textAlign = "start"
+        context.fillText(size, 0, -10)
       }
-
-      const reticleOpacity = current ? current.opacity.toFixed(2) : "0"
-      setAttribute(reticle, "opacity", reticleOpacity)
-      setAttribute(tag, "opacity", reticleOpacity)
-      if (current) {
-        setAttribute(reticle, "d", getBracketPath(current.rect))
-        setAttribute(tag, "x", current.rect.x.toFixed(2))
-        setAttribute(tag, "y", (current.rect.y - 4).toFixed(2))
-        const part = parts[current.index]
-        if (part) {
-          setText(
-            tag,
-            `${part.name} ${Math.round(part.rect.width)}×${Math.round(part.rect.height)}`
-          )
-        }
-      }
-
-      const pen = [...outline, ...partStrokes.flat()].findLast(
-        (stroke) => stroke.pen && !stroke.isIcon
-      )?.pen
-      setAttribute(readout, "opacity", pen ? "1" : "0")
-      if (pen) {
-        setAttribute(readout, "x", (pen.x + 6).toFixed(2))
-        setAttribute(readout, "y", (pen.y - 5).toFixed(2))
-        setText(readout, formatBlueprintPoint(pen.x, pen.y))
-      }
-
-      setAttribute(wire, "opacity", frame.wireOpacity.toFixed(2))
-      setStyle(overlay, "opacity", frame.overlayOpacity.toFixed(2))
     }
+
+    // The wire: the outline and every part, each part's strokes in turn.
+    if (isComponent) {
+      setProgress(outline[0]!, frame.outline)
+      setProgress(outline[1]!, frame.outline)
+    }
+    for (const [index, { strokes, count }] of partStrokes.entries()) {
+      const partWindow = windows[index]
+      if (!partWindow) continue
+      for (const stroke of strokes) {
+        setProgress(
+          stroke,
+          getStrokeProgress(partWindow, e, stroke.order, count)
+        )
+      }
+    }
+    context.globalAlpha = frame.wireOpacity * clean
+    context.fillStyle = ink.ink
+    context.beginPath()
+    for (const stroke of wire) traceDots(context, stroke, WIRE.radius)
+    context.fill()
+    context.fillStyle = ink.pen
+    context.beginPath()
+    for (const stroke of wire) {
+      tracePen(context, stroke)
+      traceCaps(context, stroke)
+    }
+    context.fill()
+
+    // Keys: their own guides, corner handles and size.
+    for (const key of keys) {
+      const state = getKeyState(key.window, e)
+      context.globalAlpha = 0.5 * frame.keyFade * clean
+      context.fillStyle = ink.ink
+      context.beginPath()
+      for (const [index, guide] of key.guides.entries()) {
+        setProgress(guide, state.guides[index] ?? 0)
+        traceDots(context, guide, GUIDE.radius)
+      }
+      context.fill()
+      context.globalAlpha = clean
+      context.fillStyle = ink.paper
+      context.strokeStyle = ink.pen
+      for (const [x, y] of key.handles) {
+        drawHandle(context, x, y, 4, state.handleScale * frame.keyFade)
+      }
+      const labelOpacity = getKeyLabelOpacity(state, frame.keyFade)
+      if (labelOpacity > 0.01) {
+        context.globalAlpha = labelOpacity * clean
+        context.fillStyle = ink.ink
+        context.font = smallFont
+        context.textAlign = "end"
+        context.fillText(
+          key.label,
+          key.part.rect.x + key.part.rect.width,
+          key.part.rect.y + key.part.rect.height + 10
+        )
+      }
+    }
+
+    // The reticle on the part being drawn, and its tag.
+    if (current && current.opacity > 0.01) {
+      context.globalAlpha = current.opacity * clean
+      context.strokeStyle = ink.pen
+      context.lineWidth = 1.2
+      context.stroke(new Path2D(getBracketPath(current.rect)))
+      const tag = tags[current.index]
+      if (tag) {
+        context.fillStyle = ink.ink
+        context.font = smallFont
+        context.textAlign = "start"
+        context.fillText(tag, current.rect.x, current.rect.y - 4)
+      }
+    }
+
+    if (isComponent) {
+      context.globalAlpha = clean
+      context.fillStyle = ink.paper
+      context.strokeStyle = ink.pen
+      for (const [index, [x, y]] of handles.entries()) {
+        drawHandle(context, x, y, 5, frame.handleScales[index] ?? 0)
+      }
+    }
+    context.globalAlpha = 1
+  }
+
+  return {
+    canvas,
+    draw,
+    insets: { left, top, width: boxWidth, height: boxHeight },
   }
 }
 
 let nextSeed = 1
 
-// Drawings that start together build together: every write first, then every
-// read, so the page restyles once for all of them instead of once each.
-const pendingBuilds = new Set<() => () => void>()
+// Drawings that start together are inserted together, on the next frame:
+// every Blueprint reads first (in its layout effect), then all of them
+// write, so the page lays out once for the set instead of once each.
+const pendingBuilds = new Set<() => void>()
 
 function flushBuilds() {
   const builds = [...pendingBuilds]
   pendingBuilds.clear()
-  const reads = builds.map((build) => build())
-  for (const read of reads) read()
+  for (const build of builds) build()
 }
 
-function scheduleBuild(build: () => () => void) {
+function scheduleBuild(build: () => void) {
   if (!pendingBuilds.size) requestAnimationFrame(flushBuilds)
   pendingBuilds.add(build)
   return () => {
@@ -885,6 +819,15 @@ function getGroupOrder(element: HTMLElement) {
   )
 }
 
+/** Web fonts that are still loading, or null once every face is in. */
+function getPendingFonts() {
+  const fonts = document.fonts
+  return fonts && fonts.status === "loading" ? fonts.ready : null
+}
+
+/** One warning a page: the first mismatch says what to fix. */
+let hasWarnedOfShift = false
+
 function useTrigger(
   ref: React.RefObject<HTMLElement | null>,
   trigger: BlueprintTrigger | null,
@@ -910,6 +853,41 @@ function useTrigger(
     observer.observe(element)
     return () => observer.disconnect()
   }, [ref, trigger, onStart])
+}
+
+/**
+ * Warns, once a page, when the content changes size as loading ends: the
+ * box that waited wasn't the size of what replaced it, so everything after
+ * the Blueprint moved. It reads the size only when `loading` changes.
+ */
+function useLoadingShiftWarning(
+  ref: React.RefObject<HTMLElement | null>,
+  loading: boolean
+) {
+  const sizeRef = React.useRef<{ width: number; height: number } | null>(null)
+  React.useLayoutEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const size = { width: element.offsetWidth, height: element.offsetHeight }
+    if (loading) {
+      sizeRef.current = size
+      return
+    }
+    const before = sizeRef.current
+    sizeRef.current = null
+    if (
+      before &&
+      !hasWarnedOfShift &&
+      (Math.abs(size.width - before.width) >= 1 ||
+        Math.abs(size.height - before.height) >= 1)
+    ) {
+      hasWarnedOfShift = true
+      console.warn(
+        `Blueprint: the content went from ${before.width}×${before.height} to ${size.width}×${size.height} when loading ended, so the layout after it shifted. Give the box that waits the size of what replaces it.`,
+        element
+      )
+    }
+  }, [ref, loading])
 }
 
 const BlueprintGroupContext = React.createContext<{
@@ -975,6 +953,7 @@ function Blueprint({
     onCompleteRef.current = onComplete
     loadingRef.current = loading
   })
+  useLoadingShiftWarning(contentRef, loading)
 
   const start = React.useCallback(
     () => setState((current) => (current === "idle" ? "playing" : current)),
@@ -1004,23 +983,6 @@ function Blueprint({
       finish()
       return
     }
-    const measure = () => {
-      const measurement = measureContent(content)
-      const room = getOverlayInsets(
-        toViewportRect(content.getBoundingClientRect()),
-        getScrollBounds(root),
-        BLUEPRINT_GEOMETRY.margin * measurement.scale
-      )
-      return {
-        measurement,
-        insets: {
-          left: room.left / measurement.scale,
-          top: room.top / measurement.scale,
-          right: room.right / measurement.scale,
-          bottom: room.bottom / measurement.scale,
-        },
-      }
-    }
     const seed = nextSeed++
     const delay = (order ?? getGroupOrder(root)) * BLUEPRINT_STAGGER * duration
     const holdAt = BLUEPRINT_HOLD * duration
@@ -1033,12 +995,15 @@ function Blueprint({
     let clock: number | null = null
     let last = 0
     // Where the sketch is (stopping at the hold while loading) and how long
-    // it has waited there; the clock and the field keep running.
+    // it has waited there.
     let timeline = 0
     let holdElapsed: number | null = null
     let request = 0
     let isRunning = false
-    let drawFrame: DrawFrame = () => {}
+    let isCancelled = false
+    let draw: DrawFrame = () => {}
+    let contentOpacity = ""
+    let contentFilter = ""
     const tick = (now: number) => {
       const frameStep =
         clock === null ? 0 : Math.min(MAX_FRAME_STEP, now - last)
@@ -1057,35 +1022,70 @@ function Blueprint({
         Math.max(0, clock - delay),
         duration
       )
-      drawFrame(frame, holdElapsed)
-      setStyle(content, "opacity", frame.contentOpacity.toFixed(2))
-      setStyle(
-        content,
-        "filter",
-        frame.contentBlur ? `blur(${frame.contentBlur.toFixed(2)}px)` : ""
-      )
+      draw(frame, holdElapsed)
+      // The content's fade is the only style written per frame, and only
+      // while it changes.
+      const opacity = frame.contentOpacity.toFixed(2)
+      const filter = frame.contentBlur
+        ? `blur(${frame.contentBlur.toFixed(2)}px)`
+        : ""
+      if (opacity !== contentOpacity) {
+        content.style.opacity = opacity
+        contentOpacity = opacity
+      }
+      if (filter !== contentFilter) {
+        content.style.filter = filter
+        contentFilter = filter
+      }
       if (timeline >= length) {
         finish()
         return
       }
       request = requestAnimationFrame(tick)
     }
-    // Measured now, with every Blueprint that starts in this commit, and
-    // built on the next frame together with them. The clock starts with the
-    // first drawing.
+    // Measured now, with every Blueprint that starts in this commit (reads
+    // only), and inserted on the next frame together with them (writes
+    // only). The clock starts with the first drawing.
     const build = () => {
-      const { measurement, insets } = measure()
+      const measurement = measureContent(content)
+      const room = getOverlayInsets(
+        toViewportRect(content.getBoundingClientRect()),
+        getScrollBounds(root),
+        BLUEPRINT_GEOMETRY.margin * measurement.scale
+      )
+      const insets = {
+        left: room.left / measurement.scale,
+        top: room.top / measurement.scale,
+        right: room.right / measurement.scale,
+        bottom: room.bottom / measurement.scale,
+      }
+      const ink = readInk(overlay)
       return scheduleBuild(() => {
-        const read = buildDrawing(overlay, measurement, insets, seed)
-        return () => {
-          drawFrame = read()
-          if (isRunning) return
-          isRunning = true
-          request = requestAnimationFrame(tick)
-        }
+        const drawing = buildDrawing(measurement, insets, ink, seed)
+        Object.assign(overlay.style, {
+          left: `${-drawing.insets.left}px`,
+          top: `${-drawing.insets.top}px`,
+          width: `${drawing.insets.width}px`,
+          height: `${drawing.insets.height}px`,
+        })
+        overlay.replaceChildren(drawing.canvas)
+        draw = drawing.draw
+        if (isRunning) return
+        isRunning = true
+        request = requestAnimationFrame(tick)
       })
     }
-    let cancelBuild = build()
+    let cancelBuild = () => {}
+    // Text is measured in the font it will show in: a sketch measured in a
+    // fallback font would trace lines that don't match the content.
+    const pendingFonts = getPendingFonts()
+    if (pendingFonts) {
+      void pendingFonts.then(() => {
+        if (!isCancelled) cancelBuild = build()
+      })
+    } else {
+      cancelBuild = build()
+    }
     // If the content's layout changes mid-sketch (fonts arrive, a container
     // settles its size, the data lands while it holds), the drawing is
     // measured and built again; the clock carries on.
@@ -1104,6 +1104,7 @@ function Blueprint({
     })
     observer.observe(content)
     return () => {
+      isCancelled = true
       observer.disconnect()
       cancelBuild()
       cancelAnimationFrame(request)
@@ -1126,7 +1127,7 @@ function Blueprint({
           ref={overlayRef}
           aria-hidden="true"
           data-slot="blueprint-overlay"
-          className="cn-blueprint-overlay pointer-events-none absolute *:absolute *:inset-0 *:size-full *:overflow-visible"
+          className="cn-blueprint-overlay pointer-events-none absolute *:absolute *:inset-0 *:size-full"
         />
       )}
       <div

@@ -16,6 +16,7 @@ import {
 } from "@/registry/native/lib/fluid-hover"
 import {
   getCellColumns,
+  getRowShapes,
   getSpanWidth,
   pickTextClasses,
   reportColumnWidth,
@@ -33,10 +34,18 @@ const TableContext = React.createContext<{
 }>({ widths: [], report: () => {} })
 
 type TableSection = "header" | "body" | "footer"
+type TableVariant = "default" | "lined"
+
+const TableVariantContext = React.createContext<TableVariant>("default")
 
 const TableSectionContext = React.createContext<TableSection>("body")
 const TableRowPositionContext = React.createContext<{
   isLast: boolean
+  /** Odd body rows carry the stripe. */
+  isStriped?: boolean
+  /** Selected neighbours join into one block, square where they meet. */
+  joinsAbove?: boolean
+  joinsBelow?: boolean
   /** The row's key in the table's Fluid Hover. */
   itemKey?: string
   /** The row under this one is lit, so this one's divider gives way. */
@@ -64,8 +73,12 @@ function useCell(
 function Table({
   className,
   children,
+  variant = "default",
   ...props
-}: React.ComponentProps<typeof View>) {
+}: React.ComponentProps<typeof View> & {
+  /** `default` separates rows with stripes; `lined` with a rule under each. */
+  variant?: TableVariant
+}) {
   const [natural, setNatural] = React.useState<readonly number[]>([])
   const [available, setAvailable] = React.useState(0)
   const widths = React.useMemo(
@@ -103,32 +116,36 @@ function Table({
 
   return (
     <TableContext value={context}>
-      <View className="w-full">
-        <ScrollView
-          horizontal
-          data-slot="table-container"
-          onLayout={(event) => setAvailable(event.nativeEvent.layout.width)}
-          contentContainerClassName="min-w-full"
-          className="cn-table-container grow-0"
-        >
-          <TextStyle className="cn-table-text">
-            <View
-              ref={fluid.attach}
-              data-slot="table"
-              role="table"
-              className={cn("cn-table relative grow", className)}
-              {...props}
-            >
-              <FluidHoverHighlight
-                hover={fluid.hover}
-                className="cn-table-highlight"
-              />
-              <FluidHoverProvider fluid={fluid}>{body}</FluidHoverProvider>
-            </View>
-          </TextStyle>
-        </ScrollView>
-        <TextStyle className="cn-table-text">{captions}</TextStyle>
-      </View>
+      <TableVariantContext value={variant}>
+        <View className="w-full">
+          <ScrollView
+            horizontal
+            data-slot="table-container"
+            onLayout={(event) => setAvailable(event.nativeEvent.layout.width)}
+            contentContainerClassName="min-w-full"
+            className="cn-table-container grow-0"
+          >
+            <TextStyle className="cn-table-text">
+              <View
+                ref={fluid.attach}
+                data-slot="table"
+                data-variant={variant}
+                role="table"
+                className={cn("cn-table relative grow", className)}
+                {...props}
+              >
+                <FluidHoverHighlight
+                  hover={fluid.hover}
+                  data-variant={variant}
+                  className="cn-table-highlight"
+                />
+                <FluidHoverProvider fluid={fluid}>{body}</FluidHoverProvider>
+              </View>
+            </TextStyle>
+          </ScrollView>
+          <TextStyle className="cn-table-text">{captions}</TextStyle>
+        </View>
+      </TableVariantContext>
     </TableContext>
   )
 }
@@ -137,10 +154,12 @@ function TableHeader({
   className,
   ...props
 }: React.ComponentProps<typeof View>) {
+  const variant = React.use(TableVariantContext)
   return (
     <TableSectionContext value="header">
       <View
         data-slot="table-header"
+        data-variant={variant}
         role="rowgroup"
         className={cn("cn-table-header", className)}
         {...props}
@@ -156,6 +175,13 @@ function TableBody({
 }: React.ComponentProps<typeof View>) {
   const rows = React.Children.toArray(children)
   const id = React.useId()
+  const shapes = getRowShapes(
+    rows.map((row) =>
+      React.isValidElement<{ "data-state"?: string }>(row)
+        ? row.props["data-state"]
+        : undefined
+    )
+  )
   return (
     <TableSectionContext value="body">
       <View
@@ -168,6 +194,7 @@ function TableBody({
           <TableRowPosition
             key={React.isValidElement(row) ? row.key : index}
             isLast={index === rows.length - 1}
+            {...shapes[index]}
             itemKey={`${id}-${index}`}
             nextKey={`${id}-${index + 1}`}
           >
@@ -181,19 +208,25 @@ function TableBody({
 
 function TableRowPosition({
   isLast,
+  isStriped,
+  joinsAbove,
+  joinsBelow,
   itemKey,
   nextKey,
   children,
 }: {
   isLast: boolean
+  isStriped: boolean
+  joinsAbove: boolean
+  joinsBelow: boolean
   itemKey: string
   nextKey: string
   children: React.ReactNode
 }) {
   const isBeforeLit = useFluidRowLit(nextKey)
   const value = React.useMemo(
-    () => ({ isLast, itemKey, isBeforeLit }),
-    [isLast, itemKey, isBeforeLit]
+    () => ({ isLast, isStriped, joinsAbove, joinsBelow, itemKey, isBeforeLit }),
+    [isLast, isStriped, joinsAbove, joinsBelow, itemKey, isBeforeLit]
   )
   return (
     <TableRowPositionContext value={value}>{children}</TableRowPositionContext>
@@ -227,13 +260,18 @@ function TableRow({
   onHoverOut,
   onLayout,
   "aria-expanded": isExpanded,
+  "data-state": state,
   ...props
 }: Omit<React.ComponentProps<typeof Pressable>, "children"> & {
   children?: React.ReactNode
   "aria-expanded"?: boolean
+  /** `selected` fills the row and turns its text to the foreground. */
+  "data-state"?: string
 }) {
   const section = React.use(TableSectionContext)
-  const { isLast, itemKey, isBeforeLit } = React.use(TableRowPositionContext)
+  const variant = React.use(TableVariantContext)
+  const { isLast, isStriped, joinsAbove, joinsBelow, itemKey, isBeforeLit } =
+    React.use(TableRowPositionContext)
   // Only body rows light: the header and footer switch it off, as on the website.
   const { isLit, rowProps } = useFluidRow({
     itemKey,
@@ -255,8 +293,13 @@ function TableRow({
   return (
     <Pressable
       data-slot="table-row"
+      data-state={state}
       data-section={section}
+      data-variant={variant}
       data-last={isLast}
+      data-striped={Boolean(isStriped)}
+      data-joins-above={Boolean(joinsAbove)}
+      data-joins-below={Boolean(joinsBelow)}
       data-expanded={Boolean(isExpanded)}
       data-lit={isLit}
       data-before-lit={Boolean(isBeforeLit)}
@@ -269,14 +312,11 @@ function TableRow({
       accessible={Boolean(onPress)}
       disabled={disabled}
       onPress={onPress}
-      className={cn(
-        "cn-table-row flex-row data-[expanded=true]:bg-muted/50",
-        className
-      )}
+      className={cn("cn-table-row flex-row", className)}
       {...rowProps}
       {...props}
     >
-      <TableRowLitContext value={isLit}>
+      <TableRowLitContext value={isLit || state === "selected"}>
         {cells.map((cell, index) => (
           <TableColumnContext
             key={React.isValidElement(cell) ? cell.key : index}

@@ -8,11 +8,19 @@ export function DeviceTablet() {
     <Device variant="ipad" className="max-w-2xl">
       <div className="size-full pt-(--device-inset-top)">
         <img
+          width={2560}
+          height={1440}
+          loading="lazy"
+          decoding="async"
           src="/blocks/members-01-light.webp"
           alt="Acme members on an iPad"
           className="size-full object-cover object-left-top dark:hidden"
         />
         <img
+          width={2560}
+          height={1440}
+          loading="lazy"
+          decoding="async"
           src="/blocks/members-01-dark.webp"
           alt="Acme members on an iPad"
           className="hidden size-full object-cover object-left-top dark:block"

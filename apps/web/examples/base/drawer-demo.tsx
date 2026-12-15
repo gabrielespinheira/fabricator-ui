@@ -122,9 +122,7 @@ export function DrawerDemo() {
           </RadioGroup>
         </div>
         <DrawerFooter>
-          <Button onClick={handleConfirm} className="h-[34px]">
-            Confirm Delivery Time
-          </Button>
+          <Button onClick={handleConfirm}>Confirm Delivery Time</Button>
           <DrawerClose render={<Button variant="outline" />}>
             Cancel
           </DrawerClose>

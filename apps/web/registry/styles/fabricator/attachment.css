@@ -1,10 +1,12 @@
 /* MARK: Attachment */
 
-/* A soft tile: the surface shadow ring is the edge (the inline border is
-     made transparent). Idle drafts keep a dashed hairline instead; errors a
-     destructive one. Focus is the 1px blue ring. */
+/* Chat Input's tile, shared by every attachment: surface 2 with a hairline
+     ring for its edge (the inline border stays transparent), the control
+     corner. Idle drafts trade the ring for a dashed hairline; errors tint
+     the ring and a faint destructive wash. One that opens something
+     darkens its ring under the pointer; keyboard focus is the blue ring. */
 .cn-attachment {
-  @apply w-fit rounded-(--radius-control) border-transparent bg-surface-2 shadow-surface-2 transition-[background-color,box-shadow] duration-feedback ease-feedback focus-within:ring-1 focus-within:ring-ring data-[state=error]:shadow-none data-[state=idle]:border-border data-[state=idle]:shadow-none dark:shadow-surface-3;
+  @apply w-fit rounded-(--radius-control) border-transparent bg-surface-2 ring-1 ring-border transition-[background-color,box-shadow] duration-feedback ease-feedback has-focus-visible:ring-ring has-data-[slot=attachment-trigger]:hover:ring-foreground/20 data-preview:hover:ring-foreground/20 data-[state=error]:bg-destructive/5 data-[state=error]:ring-destructive/40 data-[state=idle]:border-dashed data-[state=idle]:border-border data-[state=idle]:ring-0;
 }
 
 .cn-attachment-orientation-horizontal {
@@ -17,9 +19,9 @@
 
 /* Padding: a media tile is inset evenly (concentric with its well); a
      horizontal tile with text gets a wider end, a text-only chip a wider
-     inline inset. */
+     inline inset. A tile drawn from its file sets its own box below. */
 .cn-attachment-size-default {
-  @apply gap-(--density-10) p-(--density-6) text-(length:--type-body-size) leading-(--type-body-leading) not-has-data-[slot=attachment-media]:px-(--density-10) not-has-data-[slot=attachment-media]:py-(--density-8) data-[orientation=horizontal]:has-data-[slot=attachment-content]:pe-(--density-10);
+  @apply gap-(--density-10) p-(--density-6) text-(length:--type-body-size) leading-(--type-body-leading) not-has-data-[slot=attachment-media]:px-(--density-10) not-has-data-[slot=attachment-media]:py-(--density-8) data-[orientation=horizontal]:has-data-[slot=attachment-content]:pe-(--density-10) data-[kind=file]:data-[orientation=horizontal]:p-[calc(var(--density-8)-1px)] data-[kind=file]:data-[orientation=horizontal]:pe-(--density-12);
 }
 
 .cn-attachment-size-sm {
@@ -30,14 +32,27 @@
   @apply gap-(--density-6) rounded-(--radius-control) p-1 text-(length:--type-caption-size) leading-(--type-caption-leading) not-has-data-[slot=attachment-media]:px-(--density-6) data-[orientation=horizontal]:has-data-[slot=attachment-content]:pe-(--density-6);
 }
 
-/* Media well: the hover fill with an inset hairline painted over the
-     preview. */
-.cn-attachment-media {
-  @apply w-9 rounded-[max(var(--radius-mark),calc(var(--radius-control)-var(--density-6)-1px))] bg-hover text-muted-foreground outline-1 -outline-offset-1 outline-black/10 group-data-[orientation=vertical]/attachment:w-full group-data-[orientation=vertical]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-surface)-var(--density-6)-1px))] group-data-[size=sm]/attachment:w-7 group-data-[size=sm]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-control)-5px))] group-data-[size=xs]/attachment:w-6 group-data-[size=xs]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-control)-5px))] group-data-[orientation=vertical]/attachment:*:data-[slot=spinner]:size-(--density-24)! dark:outline-white/10 [&_svg:not([class*='size-'])]:size-(--density-icon-16) group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-(--density-24) group-[[data-size=xs][data-orientation=horizontal]]/attachment:[&_svg:not([class*='size-'])]:size-(--density-icon-14) [&_svg:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] group-[[data-size=xs][data-orientation=horizontal]]/attachment:[&_svg:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-14)];
+/* A picture drawn from its file is the tile itself, as in Chat Input: a
+     square with no inset, edged by the picture's own inset hairline, 56px by default (40 small, 32 extra small),
+     following the density. Vertical, it's a message's picture: 240px wide
+     at its own proportions, up to 288px tall. A drawn file chip is 56px
+     high (its border inside that) with its icon in a 40px well, and stops at
+     256px wide. */
+.cn-attachment-drawn {
+  @apply data-[kind=image]:min-w-0 data-[kind=image]:border-0 data-[kind=image]:p-0 data-[kind=image]:ring-0 data-[kind=image]:has-focus-visible:ring-1 data-[kind=file]:data-[orientation=horizontal]:w-auto data-[kind=file]:data-[orientation=horizontal]:max-w-64 data-[kind=file]:data-[orientation=horizontal]:min-w-0 data-[kind=image]:data-[orientation=horizontal]:size-[calc(var(--density-40)+var(--density-16))] data-[kind=image]:data-[orientation=vertical]:w-[calc(var(--density-48)*5)] data-[kind=image]:data-[orientation=vertical]:rounded-(--radius-surface) data-[kind=image]:data-[size=sm]:size-(--density-40) data-[kind=image]:data-[size=xs]:size-(--density-32);
 }
 
+/* Media well: the hover fill with an inset hairline painted over the
+     preview, darkening under the pointer when the tile opens a preview. A drawn picture fills its tile and takes its corner, and a
+     drawn chip's well is 40px. */
+.cn-attachment-media {
+  @apply w-9 rounded-[max(var(--radius-mark),calc(var(--radius-control)-var(--density-6)-1px))] bg-hover text-muted-foreground outline-1 -outline-offset-1 outline-black/10 group-data-preview/attachment:group-hover/attachment:outline-foreground/25 group-data-[kind=image]/attachment:size-full group-data-[kind=image]/attachment:rounded-[inherit] group-data-[orientation=vertical]/attachment:w-full group-data-[orientation=vertical]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-surface)-var(--density-6)-1px))] group-data-[kind=image]/attachment:group-data-[orientation=vertical]/attachment:aspect-auto group-data-[kind=image]/attachment:group-data-[orientation=vertical]/attachment:rounded-[inherit] group-data-[kind=file]/attachment:group-data-[size=default]/attachment:w-(--density-40) group-data-[kind=file]/attachment:group-data-[size=default]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-control)-var(--density-8)-1px))] group-data-[size=sm]/attachment:w-7 group-data-[size=sm]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-control)-5px))] group-data-[size=xs]/attachment:w-6 group-data-[size=xs]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-control)-5px))] group-data-[state=error]/attachment:bg-destructive/10 group-data-[state=error]/attachment:text-destructive group-data-[orientation=vertical]/attachment:*:data-[slot=spinner]:size-(--density-24)! dark:outline-white/10 [&_svg:not([class*='size-'])]:size-(--density-icon-16) group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-(--density-24) group-[[data-size=xs][data-orientation=horizontal]]/attachment:[&_svg:not([class*='size-'])]:size-(--density-icon-14) [&_svg:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] group-[[data-size=xs][data-orientation=horizontal]]/attachment:[&_svg:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-14)];
+}
+
+/* A picture dims while it uploads and clears on the move timing; a drawn
+     vertical one keeps its own proportions under a height cap. */
 .cn-attachment-media-variant-image {
-  @apply opacity-60 transition-opacity duration-move ease-move group-data-[state=done]/attachment:opacity-100 group-data-[state=idle]/attachment:opacity-100;
+  @apply opacity-60 transition-opacity duration-move ease-move group-data-[state=done]/attachment:opacity-100 group-data-[state=idle]/attachment:opacity-100 group-data-[kind=image]/attachment:*:[img]:size-full group-data-[kind=image]/attachment:group-data-[orientation=vertical]/attachment:*:[img]:aspect-auto group-data-[kind=image]/attachment:group-data-[orientation=vertical]/attachment:*:[img]:h-auto group-data-[kind=image]/attachment:group-data-[orientation=vertical]/attachment:*:[img]:max-h-[calc(var(--density-48)*6)];
 }
 
 .cn-attachment-content {
@@ -48,18 +63,153 @@
   @apply font-medium text-foreground;
 }
 
+/* Errors say why in the description, in the destructive text colour. */
 .cn-attachment-description {
-  @apply mt-0.5 text-(length:--type-helper-size) leading-(--type-helper-leading) tabular-nums;
+  @apply mt-0.5 text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground tabular-nums group-data-[state=error]/attachment:text-destructive-text;
 }
 
 .cn-attachment-actions {
   @apply relative z-20 gap-0.5 group-data-[orientation=vertical]/attachment:absolute group-data-[orientation=vertical]/attachment:end-2.5 group-data-[orientation=vertical]/attachment:top-2.5 group-data-[orientation=vertical]/attachment:gap-1;
 }
 
+/* A video or audio file's picture carries a small play mark: the
+     translucent card colour over the picture, whatever it shows. */
+.cn-attachment-badge {
+  @apply size-(--density-24) rounded-full bg-background/80 text-foreground shadow-surface-2 backdrop-blur-sm [&_svg]:size-(--density-icon-12) [&_svg]:translate-x-px [&_svg]:fill-current;
+}
+
+/* An uploading picture's spinner, centred over the dimmed picture. */
+.cn-attachment-progress {
+  @apply text-foreground;
+}
+
+/* Chat Input's remove: a small round button on the tile's corner, shown on
+     hover and focus, and always on touch where there's no hover. */
+.cn-attachment-remove {
+  @apply -end-1.5 -top-1.5 size-(--density-20) cursor-pointer rounded-full bg-surface-4 text-muted-foreground opacity-0 shadow-surface-3 transition-[opacity,color] duration-feedback ease-feedback outline-none group-focus-within/attachment:opacity-100 group-hover/attachment:opacity-100 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-ring pointer-coarse:opacity-100 [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+}
+
+/* Room for each tile's remove button and focus ring inside the scroller. */
 .cn-attachment-group {
-  @apply scroll-px-1 gap-(--density-8) p-1;
+  @apply scroll-px-1 gap-(--density-8) px-1 pt-2 pb-1;
 }
 
 .cn-attachment-trigger {
   @apply absolute inset-0 z-10 cursor-pointer rounded-[inherit] outline-none;
+}
+
+/* MARK: Attachment Preview */
+
+/* The whole window, the page's own background a breath from opaque and
+     blurred behind (98%, so the page never reads as noise), so the file reads alone in either theme. The surface and its
+     chrome fade on the dialog timing while the panel itself stays opaque,
+     so a picture flying from its tile stays solid; reduced motion keeps
+     just the fade. The ! settings beat the Dialog panel's. */
+.cn-attachment-preview {
+  @apply h-full! max-h-none w-full max-w-none animate-none! gap-0 overflow-hidden rounded-none bg-background/98 p-0 text-foreground shadow-none backdrop-blur-xl transition-[background-color,backdrop-filter] duration-dialog ease-enter data-ending-style:bg-transparent data-ending-style:backdrop-blur-none data-ending-style:duration-dialog-exit data-ending-style:ease-exit data-starting-style:bg-transparent data-starting-style:backdrop-blur-none sm:max-w-none;
+}
+
+/* Name and position on the left, the tools on the right, 56px high. */
+.cn-attachment-preview-header {
+  @apply h-(--density-48) gap-(--density-12) ps-(--density-16) pe-(--density-8) transition-opacity duration-dialog ease-enter in-data-ending-style:opacity-0 in-data-starting-style:opacity-0;
+}
+
+.cn-attachment-preview-title {
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium;
+}
+
+.cn-attachment-preview-description {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+}
+
+.cn-attachment-preview-actions {
+  @apply gap-(--density-4);
+}
+
+/* Zoom: out, the level (which resets) and in. A touch screen pinches and
+     double-taps instead, so the buttons give way to the name there. */
+.cn-attachment-preview-zoom {
+  @apply gap-0.5 pe-(--density-4) pointer-coarse:hidden;
+}
+
+.cn-attachment-preview-zoom-level {
+  @apply min-w-14 tabular-nums;
+}
+
+/* The stage centres the file with a gutter, wider on desktop for the
+     arrows. Pictures take every touch (pinch, pan, swipe); the cursor
+     says a click zooms in, or grabs once zoomed. */
+.cn-attachment-preview-stage {
+  @apply touch-none p-(--density-16) data-zoomable:cursor-zoom-in data-zoomed:cursor-grab data-zoomed:data-gesturing:cursor-grabbing data-[kind=audio]:touch-auto data-[kind=video]:touch-auto md:px-[calc(var(--density-48)+var(--density-24))];
+}
+
+/* A new file eases in from the side it came from; a swiped picture eases
+     back when the swipe falls short. Opening and closing, it fades with the
+     surface unless it's the picture flying to or from its tile. Reduced
+     motion only fades. */
+.cn-attachment-preview-media {
+  @apply p-(--density-16) transition-[transform,opacity] duration-move ease-move motion-dialog [--tw-enter-scale:1]! in-data-ending-style:not-data-flying:opacity-0 in-data-gesturing:transition-none in-data-starting-style:not-data-origin:opacity-0 data-direction:animate-in data-direction:fade-in-0 data-[direction=next]:slide-in-from-right-6 data-[direction=previous]:slide-in-from-left-6 motion-reduce:transition-none md:px-[calc(var(--density-48)+var(--density-24))];
+}
+
+/* The picture at its fitted size, scaled and moved by the view. Zoom steps
+     glide on the move timing; a pan or pinch follows the hand exactly. A
+     drawing sits on a faint checkerboard so its transparent parts read. */
+.cn-attachment-preview-image {
+  @apply rounded-(--radius-surface) opacity-0 transition-[transform,opacity] duration-move ease-move will-change-transform in-data-gesturing:transition-[opacity] data-loaded:opacity-100 data-[kind=svg]:bg-[repeating-conic-gradient(var(--color-hover)_0_25%,transparent_0_50%)] data-[kind=svg]:bg-size-[var(--density-16)_var(--density-16)] motion-reduce:transition-[opacity];
+}
+
+.cn-attachment-preview-spinner {
+  @apply absolute inset-0 m-auto size-(--density-24) text-muted-foreground;
+}
+
+/* Players fill the stage at their own proportions. */
+.cn-attachment-preview-video {
+  @apply max-h-full w-full max-w-[calc((100dvh-var(--density-48)*4)*16/9)];
+}
+
+.cn-attachment-preview-audio {
+  @apply w-full max-w-md shadow-surface-3;
+}
+
+/* A file the browser can't show: a raised card with its icon, name and
+     what it is, and open and download. */
+.cn-attachment-preview-card {
+  @apply w-full max-w-sm gap-(--density-16) rounded-(--radius-card) bg-surface-3 p-(--density-24) shadow-surface-3;
+}
+
+.cn-attachment-preview-card-icon {
+  @apply size-[calc(var(--density-32)*2)] rounded-(--radius-surface) bg-hover text-muted-foreground [&_svg]:size-(--density-24) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+}
+
+.cn-attachment-preview-card-title {
+  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium;
+}
+
+.cn-attachment-preview-card-description {
+  @apply mt-0.5 text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+}
+
+.cn-attachment-preview-card-actions {
+  @apply gap-(--density-8);
+}
+
+/* Previous and next ride the stage's edges as round raised buttons, as in
+     Carousel, opaque so they read over a zoomed picture; a phone swipes, so
+     they sit closer to the edge there. At either end the spent one fades. */
+.cn-attachment-preview-previous {
+  @apply start-(--density-8) z-10 rounded-full bg-surface-4 shadow-surface-4 hover:bg-surface-5 disabled:opacity-0 in-data-ending-style:opacity-0 in-data-starting-style:opacity-0 md:start-(--density-16);
+}
+
+.cn-attachment-preview-next {
+  @apply end-(--density-8) z-10 rounded-full bg-surface-4 shadow-surface-4 hover:bg-surface-5 disabled:opacity-0 in-data-ending-style:opacity-0 in-data-starting-style:opacity-0 md:end-(--density-16);
+}
+
+/* Every file in the group as a 40px thumbnail; the one showing is lit with
+     the primary ring, the rest rest dimmed. */
+.cn-attachment-preview-strip {
+  @apply [justify-content:safe_center] gap-(--density-6) px-(--density-16) pt-(--density-4) pb-(--density-16) transition-opacity duration-dialog ease-enter in-data-ending-style:opacity-0 in-data-starting-style:opacity-0;
+}
+
+.cn-attachment-preview-thumbnail {
+  @apply size-(--density-40) cursor-pointer rounded-(--radius-control) bg-surface-3 text-muted-foreground opacity-60 ring-1 ring-border transition-[opacity,box-shadow] duration-feedback ease-feedback outline-none hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-ring aria-current:opacity-100 aria-current:ring-2 aria-current:ring-primary [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }

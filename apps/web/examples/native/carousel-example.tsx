@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/registry/native/ui/card"
 import {
   Carousel,
   CarouselContent,
+  CarouselDots,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
@@ -15,6 +16,7 @@ import {
 import { Text } from "@/registry/native/ui/text"
 
 const SLIDES = [1, 2, 3, 4, 5]
+const MANY_SLIDES = Array.from({ length: 12 }, (_, index) => index + 1)
 
 function Slide({ value }: { value: number }) {
   return (
@@ -56,6 +58,21 @@ function CarouselExample() {
                 </CarouselItem>
               ))}
             </CarouselContent>
+            <CarouselDots />
+          </Carousel>
+        </View>
+      </Example>
+      <Example title="Arrows" className="items-center">
+        <View className="w-48">
+          <Carousel>
+            <CarouselContent>
+              {SLIDES.map((value) => (
+                <CarouselItem key={value}>
+                  <Slide value={value} />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselDots />
             <CarouselPrevious />
             <CarouselNext />
           </Carousel>
@@ -74,12 +91,11 @@ function CarouselExample() {
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <CarouselPrevious />
-            <CarouselNext />
+            <CarouselDots />
           </Carousel>
         </View>
       </Example>
-      <Example title="Vertical" className="items-center pt-16 pb-16">
+      <Example title="Vertical" className="items-center">
         <View className="w-48">
           <Carousel orientation="vertical" opts={{ align: "start" }}>
             <CarouselContent className="-mt-1 h-[270px]">
@@ -93,23 +109,21 @@ function CarouselExample() {
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <CarouselPrevious />
-            <CarouselNext />
+            <CarouselDots />
           </Carousel>
         </View>
       </Example>
-      <Example title="Loop" className="items-center">
+      <Example title="Loop, with many slides" className="items-center">
         <View className="w-48">
           <Carousel opts={{ loop: true }}>
             <CarouselContent>
-              {SLIDES.map((value) => (
+              {MANY_SLIDES.map((value) => (
                 <CarouselItem key={value}>
                   <Slide value={value} />
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <CarouselPrevious />
-            <CarouselNext />
+            <CarouselDots />
           </Carousel>
         </View>
       </Example>

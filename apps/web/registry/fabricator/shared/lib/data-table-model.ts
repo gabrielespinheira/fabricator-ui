@@ -589,7 +589,7 @@ export function getDatePresetRange(
 
 const numberFormats = new Map<string, Intl.NumberFormat>()
 const dateFormats = new Map<string, Intl.DateTimeFormat>()
-const relativeFormats = new Map<string, Intl.RelativeTimeFormat>()
+const relativeFormats = new Map<string, RelativeFormat>()
 
 function getNumberFormat(locale: string, options: Intl.NumberFormatOptions) {
   const key = `${locale}|${JSON.stringify(options)}`
@@ -608,10 +608,42 @@ function getDateFormat(locale: string) {
   return format
 }
 
-function getRelativeFormat(locale: string) {
+type RelativeFormat = {
+  format: (value: number, unit: Intl.RelativeTimeFormatUnit) => string
+}
+
+const RELATIVE_WORDS: Partial<
+  Record<Intl.RelativeTimeFormatUnit, [string, string, string]>
+> = {
+  day: ["yesterday", "today", "tomorrow"],
+  week: ["last week", "this week", "next week"],
+  month: ["last month", "this month", "next month"],
+  year: ["last year", "this year", "next year"],
+}
+
+/**
+ * English relative time with `numeric: "auto"`, as Intl.RelativeTimeFormat
+ * says it, for runtimes without it (Hermes, on React Native).
+ */
+export const relativeTimeFallback: RelativeFormat = {
+  format(value, unit) {
+    if (unit === "second" && value === 0) return "now"
+    const words = RELATIVE_WORDS[unit]
+    const word = Math.abs(value) <= 1 ? words?.[Math.round(value) + 1] : null
+    if (word) return word
+    const count = Math.abs(value)
+    const name = `${unit}${count === 1 ? "" : "s"}`
+    return value < 0 ? `${count} ${name} ago` : `in ${count} ${name}`
+  },
+}
+
+function getRelativeFormat(locale: string): RelativeFormat {
   const cached = relativeFormats.get(locale)
   if (cached) return cached
-  const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" })
+  const format =
+    typeof Intl.RelativeTimeFormat === "function"
+      ? new Intl.RelativeTimeFormat(locale, { numeric: "auto" })
+      : relativeTimeFallback
   relativeFormats.set(locale, format)
   return format
 }
@@ -636,11 +668,7 @@ function formatRelativeDate(time: number, now: number, locale: string) {
   return formatRelativeDays(time, now, format)
 }
 
-function formatRelativeDays(
-  time: number,
-  now: number,
-  format: Intl.RelativeTimeFormat
-) {
+function formatRelativeDays(time: number, now: number, format: RelativeFormat) {
   const days = Math.round((startOfDay(time) - startOfDay(now)) / DAY)
   const elapsed = Math.abs(days)
   const sign = days < 0 ? -1 : 1
@@ -1123,9 +1151,31 @@ function getCollator(locale: string) {
   return collator
 }
 
-function toLabels(value: unknown, options?: readonly Option<string>[]) {
-  const label = (item: unknown) =>
-    options?.find((option) => option.value === item)?.label ?? toText(item)
+type OptionIndex = Map<string, { label: string; rank: number }>
+
+function indexOptions(options: readonly Option<string>[]) {
+  const index: OptionIndex = new Map()
+  for (const [rank, { value, label }] of options.entries()) {
+    // Match the first occurrence, as find and indexOf do.
+    if (!index.has(value)) index.set(value, { label, rank })
+  }
+  return index
+}
+
+function toLabels(
+  value: unknown,
+  options?: readonly Option<string>[],
+  index?: OptionIndex
+) {
+  const label = (item: unknown) => {
+    if (index)
+      return typeof item === "string"
+        ? (index.get(item)?.label ?? item)
+        : toText(item)
+    return (
+      options?.find((option) => option.value === item)?.label ?? toText(item)
+    )
+  }
   return Array.isArray(value) ? value.map(label).join(" ") : label(value)
 }
 
@@ -1137,8 +1187,30 @@ function toLabels(value: unknown, options?: readonly Option<string>[]) {
 export function compareCellValues(
   a: unknown,
   b: unknown,
-  { type, options }: ColumnDescription,
+  column: ColumnDescription,
   locale = DATA_TABLE_LOCALE
+) {
+  return compareValues(a, b, column, locale)
+}
+
+/** Reuse the column's option order and labels across all row comparisons. */
+export function createCellComparator(
+  column: ColumnDescription,
+  locale = DATA_TABLE_LOCALE
+) {
+  let index: OptionIndex | undefined
+  return (a: unknown, b: unknown) => {
+    if (column.options) index ??= indexOptions(column.options)
+    return compareValues(a, b, column, locale, index)
+  }
+}
+
+function compareValues(
+  a: unknown,
+  b: unknown,
+  { type, options }: ColumnDescription,
+  locale: string,
+  index?: OptionIndex
 ) {
   const blankA = isBlank(a)
   const blankB = isBlank(b)
@@ -1147,12 +1219,18 @@ export function compareCellValues(
   if (type === "boolean") return Number(Boolean(a)) - Number(Boolean(b))
   if (type === "date") return (toTimestamp(a) ?? 0) - (toTimestamp(b) ?? 0)
   if (type === "status" && options) {
-    const order = options.map((option) => option.value)
-    const indexA = order.indexOf(toText(a))
-    const indexB = order.indexOf(toText(b))
+    const rank = (value: string) =>
+      index
+        ? (index.get(value)?.rank ?? -1)
+        : options.findIndex((option) => option.value === value)
+    const indexA = rank(toText(a))
+    const indexB = rank(toText(b))
     if (indexA !== -1 && indexB !== -1) return indexA - indexB
   }
-  return getCollator(locale).compare(toLabels(a, options), toLabels(b, options))
+  return getCollator(locale).compare(
+    toLabels(a, options, index),
+    toLabels(b, options, index)
+  )
 }
 
 const SEARCHABLE: ReadonlySet<string> = new Set<DataTableColumnType>([
@@ -1226,16 +1304,12 @@ export function queryRows<TRow>(
   })
   const sorts = sorting.flatMap((sort) => {
     const column = columns[sort.id]
-    return column ? [{ ...sort, column }] : []
+    return column ? [{ ...sort, compare: createCellComparator(column) }] : []
   })
   if (sorts.length === 0) return result
   return result.sort((a, b) => {
     for (const sort of sorts) {
-      const order = compareCellValues(
-        read(a, sort.id),
-        read(b, sort.id),
-        sort.column
-      )
+      const order = sort.compare(read(a, sort.id), read(b, sort.id))
       if (order !== 0) return sort.desc ? -order : order
     }
     return 0

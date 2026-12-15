@@ -32,7 +32,6 @@ const GENERATED = [
   "apps/web/lib/site-icons.*.ts",
   "apps/web/examples/__index__.tsx",
   "apps/web/examples/native/__index__.ts",
-  "apps/web/content/native-docs/**",
   "apps/web/content/docs/components/{density,direction,fabricator-root,sonner,text,time-wheel}.mdx",
   "apps/web/content/docs/installation/react-native-differences.mdx",
   "skills/fabricator/wireframes/elements.md",

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   getCellColumns,
+  getRowShapes,
   getSpanWidth,
   pickTextClasses,
   reportColumnWidth,
@@ -78,5 +79,35 @@ describe("pickTextClasses", () => {
     expect(pickTextClasses("sm:text-right dark:text-muted-foreground")).toBe(
       "sm:text-right dark:text-muted-foreground"
     )
+  })
+})
+
+describe("getRowShapes", () => {
+  it("stripes every other row, starting with the first", () => {
+    const shapes = getRowShapes([undefined, undefined, undefined])
+    expect(shapes.map((shape) => shape.isStriped)).toEqual([true, false, true])
+  })
+
+  it("joins neighbouring selected rows into one rounded block", () => {
+    const shapes = getRowShapes([
+      "selected",
+      "selected",
+      "selected",
+      undefined,
+      "selected",
+    ])
+    expect(
+      shapes.map(({ joinsAbove, joinsBelow }) => [joinsAbove, joinsBelow])
+    ).toEqual([
+      [false, true],
+      [true, true],
+      [true, false],
+      [false, false],
+      [false, false],
+    ])
+  })
+
+  it("handles an empty body", () => {
+    expect(getRowShapes([])).toEqual([])
   })
 })

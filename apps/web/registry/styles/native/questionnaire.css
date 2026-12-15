@@ -1,12 +1,13 @@
 /* MARK: Questionnaire */
 
 /* registry/native/ui/questionnaire.tsx follows the website's Fabricator
-     questionnaire, drawn after Relay's agent questions: rows with a chip at the
-     end, and a single pick that can move on. The free-text answer takes the
-     Input's look. */
+     questionnaire, drawn after Relay's agent questions: rows with a keycap
+     at the start and a radio or checkbox mark at the end, and a single pick
+     that can move on. Among the choices the free-text answer is the next
+     row. Header, question and actions sit 16 apart. */
 
 .cn-questionnaire {
-  @apply gap-(--density-12);
+  @apply gap-(--density-16);
 }
 
 /* The progress at the start, actions such as Stop at the end, pulled in so a
@@ -15,9 +16,23 @@
   @apply -my-(--density-4) gap-(--density-8);
 }
 
-/* "Question 1 of 3": a quiet 12pt caption. */
+/* "Question 1 of 3" as a quiet 12pt caption, after one short bar per step. */
 .cn-questionnaire-progress {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal;
+  @apply gap-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal;
+}
+
+.cn-questionnaire-progress-label {
+  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground tabular-nums;
+}
+
+.cn-questionnaire-progress-steps {
+  @apply gap-(--density-4);
+}
+
+/* A 4pt bar, faint ahead, half tone behind, and the foreground for the
+     question showing, which is wider. */
+.cn-questionnaire-progress-step {
+  @apply h-1 w-(--density-8) rounded-full bg-foreground/15 data-[state=current]:w-(--density-20) data-[state=current]:bg-foreground data-[state=done]:bg-foreground/45;
 }
 
 /* Only the active item shows. The rest stay mounted, so they keep their
@@ -35,16 +50,15 @@
   @apply -mt-(--density-4) text-(length:--type-body-size) leading-(--type-body-leading);
 }
 
-/* Choices bleed 12pt each side so the labels line up with the title. */
+/* Choices bleed 8pt each side so the keycaps line up with the title. */
 .cn-questionnaire-choices {
-  @apply -mx-(--density-12) mt-(--density-4) gap-0.5;
+  @apply -mx-(--density-8) mt-(--density-4) gap-(--density-2);
 }
 
-/* A row: the label and the chip at the end, the website's coarse-pointer
-     48pt (40pt from the density's step up). A chosen row holds the active
-     fill. */
+/* A row: keycap, label and mark, the website's coarse-pointer 48pt (40pt
+     from the density's step up). A chosen row holds the active fill. */
 .cn-questionnaire-choice {
-  @apply corner-curve min-h-(--density-40) gap-(--density-12) rounded-(--radius-control) bg-transparent py-(--density-8) ps-(--density-12) pe-(--density-8) data-[checked=true]:bg-active;
+  @apply corner-curve min-h-(--density-48) gap-(--density-12) rounded-(--radius-control) bg-transparent py-(--density-8) ps-(--density-8) pe-(--density-12) data-[checked=true]:bg-active;
 }
 
 /* 14pt medium, as the website's row. */
@@ -57,28 +71,53 @@
   @apply corner-curve rounded-(--radius-control) bg-hover;
 }
 
-/* The chip: 20pt. A multiple choice's is a square with a hairline that fills
-     with the foreground once chosen; the row's press gives it the control's
-     scale. */
-.cn-questionnaire-choice-indicator {
-  @apply corner-curve size-(--density-20) rounded-(--radius-inner) data-[boxed=true]:border data-[boxed=true]:border-border data-[filled=true]:border-foreground data-[filled=true]:bg-foreground;
+/* The keycap: 20pt on the mark corner, like a Kbd. Under a chosen answer it
+     fills with the foreground. */
+.cn-questionnaire-shortcut {
+  @apply corner-curve size-(--density-20) rounded-(--radius-mark) bg-foreground/[0.07] data-[checked=true]:bg-foreground;
 }
 
-/* The chip sits in its row as an input does on the website. */
+.cn-questionnaire-choice-shortcut {
+  @apply self-center;
+}
+
+.cn-questionnaire-input-shortcut {
+  @apply self-center;
+}
+
+/* The key in 11pt medium muted figures; a chosen row's takes the
+     background's colour. */
+.cn-questionnaire-shortcut-text {
+  @apply text-(length:--type-mark-size) leading-none font-medium text-muted-foreground tabular-nums data-[checked=true]:text-background;
+}
+
+/* The mark at the end is the Radio Group's ring (a 1.5pt outline at 18pt)
+     or the Checkbox's box. Chosen, the ring turns primary around an 8pt dot
+     and the box fills primary with its check. The row's press gives it the
+     control's scale. */
+.cn-questionnaire-choice-indicator {
+  @apply size-[calc(var(--density-icon-16)+2px)] rounded-full border-[1.5px] border-foreground/25 data-[checked=true]:border-primary data-[invalid=true]:border-destructive data-[type=checkbox]:rounded-(--radius-mark) data-[type=checkbox]:data-[checked=true]:bg-primary;
+}
+
+/* The mark sits in its row as an input does on the website. */
 .cn-questionnaire-choice-input {
   @apply shrink-0;
 }
 
-/* A multiple choice's check, in the filled chip's background colour. */
+.cn-questionnaire-choice-indicator-dot {
+  @apply size-[calc(var(--density-icon-16)/2)] rounded-full bg-primary;
+}
+
+/* The checkbox's 12pt check, in the primary's foreground. */
 .cn-questionnaire-choice-check {
-  @apply size-(--density-icon-14);
+  @apply size-(--density-icon-12);
 }
 
 .cn-questionnaire-choice-check-text {
-  @apply text-background;
+  @apply text-primary-foreground;
 }
 
-/* The label takes what the chip leaves. */
+/* The label takes what the keycap and mark leave. */
 .cn-questionnaire-choice-label {
   @apply flex-1;
 }
@@ -93,37 +132,24 @@
   @apply text-(length:--type-helper-size) leading-(--type-helper-leading) font-normal text-muted-foreground;
 }
 
-/* The shortcut fills the chip. */
-.cn-questionnaire-choice-shortcut {
-  @apply size-full;
-}
-
-.cn-questionnaire-shortcut {
-  @apply corner-curve rounded-(--radius-inner);
-}
-
-/* 11pt muted figures; the chosen row's turns foreground, and a filled chip's
-     takes the background's colour. */
-.cn-questionnaire-shortcut-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums data-[checked=true]:font-semibold data-[checked=true]:text-foreground data-[filled=true]:text-background;
-}
-
-/* Inside the choices, back out of their bleed so the field lines up with the
-     text. */
+/* Among the choices the free text is the next row: its keycap, the field
+     without a frame, and the mark, chosen once it holds text. Elsewhere it's
+     a plain Input. */
 .cn-questionnaire-input-wrapper {
-  @apply data-[nested=true]:mx-(--density-12) data-[nested=true]:mt-1;
+  @apply corner-curve data-[checked=true]:bg-active data-[nested=true]:min-h-(--density-48) data-[nested=true]:gap-(--density-12) data-[nested=true]:rounded-(--radius-control) data-[nested=true]:ps-(--density-8) data-[nested=true]:pe-(--density-12);
 }
 
 .cn-questionnaire-input {
-  @apply w-full;
+  @apply w-full data-[nested=true]:h-(--density-40) data-[nested=true]:min-h-0 data-[nested=true]:rounded-none data-[nested=true]:border-0 data-[nested=true]:bg-transparent data-[nested=true]:px-0 data-[nested=true]:py-0 data-[nested=true]:text-(length:--type-body-size) data-[nested=true]:font-medium;
 }
 
 .cn-questionnaire-error {
   @apply text-(length:--type-helper-size) leading-(--type-helper-leading);
 }
 
+/* Back and Skip are quiet ghosts; Next and Submit carry the primary fill. */
 .cn-questionnaire-actions {
-  @apply mt-1 gap-(--density-8) sm:min-h-(--density-36);
+  @apply gap-(--density-8) sm:min-h-(--density-36);
 }
 
 /* Previous sits at the start; the rest hold the end. */

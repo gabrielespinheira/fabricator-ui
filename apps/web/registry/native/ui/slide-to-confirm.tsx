@@ -213,7 +213,6 @@ function SlideToConfirm({
     const result = onConfirm?.()
     if (!isPromise(result)) {
       setPhase("confirmed")
-      feedback("success")
       AccessibilityInfo.announceForAccessibility(
         typeof confirmedLabel === "string" ? confirmedLabel : "Confirmed"
       )
@@ -226,14 +225,12 @@ function SlideToConfirm({
     result.then(
       () => {
         setPhase("confirmed")
-        feedback("success")
         if (typeof confirmedLabel === "string") {
           AccessibilityInfo.announceForAccessibility(confirmedLabel)
         }
       },
       () => {
         setPhase("idle")
-        feedback("error")
         springTo(0)
       }
     )
@@ -251,7 +248,6 @@ function SlideToConfirm({
     }
     setPhase("idle")
     setIsArmed(false)
-    feedback("drop")
   }
 
   const arm = (next: boolean) => {
@@ -281,10 +277,10 @@ function SlideToConfirm({
       const travel = width.value - thumbSize - INSET * 2
       progress.value = getSlideProgress(event.translationX, travel)
     })
-    .onFinalize(() => {
+    .onFinalize((_, success) => {
       if (!isDragging.value) return
       isDragging.value = false
-      const shouldConfirm = shouldConfirmSlide(progress.value)
+      const shouldConfirm = success && shouldConfirmSlide(progress.value)
       if (!shouldConfirm) springTo(0)
       runOnJS(endDrag)(shouldConfirm)
     })

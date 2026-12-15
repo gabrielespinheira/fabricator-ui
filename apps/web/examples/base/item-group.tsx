@@ -1,4 +1,3 @@
-import * as React from "react"
 import { PlusIcon } from "lucide-react"
 
 import {
@@ -14,7 +13,6 @@ import {
   ItemDescription,
   ItemGroup,
   ItemMedia,
-  ItemSeparator,
   ItemTitle,
 } from "@/styles/base-fabricator/ui/item"
 
@@ -23,36 +21,41 @@ const people = [
     username: "gabrielespinheira",
     avatar: "https://github.com/gabrielespinheira.png",
     email: "gabriel@example.com",
+    actionLabel: "Add gabrielespinheira",
   },
   {
     username: "maxleiter",
     avatar: "https://github.com/maxleiter.png",
     email: "maxleiter@vercel.com",
+    actionLabel: "Add maxleiter",
   },
   {
     username: "evilrabbit",
     avatar: "https://github.com/evilrabbit.png",
     email: "evilrabbit@vercel.com",
+    actionLabel: "Add evilrabbit",
   },
 ]
 
 export function ItemGroupExample() {
   return (
     <ItemGroup className="max-w-sm">
-      {people.map((person, index) => (
-        <Item key={person.username} variant="outline">
+      {people.map((person) => (
+        <Item key={person.username} role="listitem" variant="outline">
           <ItemMedia>
-            <Avatar>
-              <AvatarImage src={person.avatar} />
-              <AvatarFallback>{person.username.charAt(0)}</AvatarFallback>
-            </Avatar>
+            <Avatar src={person.avatar} alt={person.username} />
           </ItemMedia>
           <ItemContent className="gap-1">
             <ItemTitle>{person.username}</ItemTitle>
             <ItemDescription>{person.email}</ItemDescription>
           </ItemContent>
           <ItemActions>
-            <Button variant="ghost" size="icon" className="rounded-full">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="rounded-full"
+              aria-label={person.actionLabel}
+            >
               <PlusIcon />
             </Button>
           </ItemActions>

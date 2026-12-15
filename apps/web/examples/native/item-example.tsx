@@ -7,11 +7,7 @@ import {
 } from "@fabricator-ui/icons-react-native"
 import { Image, Pressable } from "react-native"
 
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/registry/native/ui/avatar"
+import { Avatar } from "@/registry/native/ui/avatar"
 import { Button } from "@/registry/native/ui/button"
 import {
   Item,
@@ -69,13 +65,10 @@ function ItemExample() {
       <Example title="Media" className="items-stretch">
         <Item variant="outline">
           <ItemMedia>
-            <Avatar>
-              <AvatarImage
-                src="https://github.com/gabrielespinheira.png"
-                alt="@gabrielespinheira"
-              />
-              <AvatarFallback>GE</AvatarFallback>
-            </Avatar>
+            <Avatar
+              src="https://github.com/gabrielespinheira.png"
+              alt="Gabriel Espinheira"
+            />
           </ItemMedia>
           <ItemContent>
             <ItemTitle>Gabs</ItemTitle>

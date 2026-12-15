@@ -5,8 +5,8 @@
 // corners follow the density and a component's `size`. The roles:
 //
 // - control: single-line controls (button, input, select trigger, toggle).
-// - surface: containers (card, popover, menu, dialog, alert, toast).
-// - panel:   large frames (App Shell frame and inset, sheet edges).
+// - surface: containers (popover, menu, dialog, alert, toast, App Shell inset).
+// - panel:   large frames (sheet and drawer edges).
 // - card:    cards, rounder than popups and equal to the panel at the default
 //            density, so a grid of cards reads soft without loosening menus.
 // - mark:    small parts (checkbox, kbd, tooltip, inline code).
@@ -141,7 +141,7 @@ export function getWrappingRadius({
 /** Every corner in px for React Native, which has no calc(). */
 export function getNativeRadii(
   shape: RadiusShape,
-  density: { space: { 4: number; 36: number } }
+  density: { space: { 4: number; 20: number; 24: number; 36: number } }
 ) {
   const height = density.space[36]
   const control = getRoleRadius(shape, "control", height)
@@ -160,6 +160,18 @@ export function getNativeRadii(
     nested: getNestedRadius({ outer: surface, inset: POPUP_INSET, mark }),
     inner: getNestedRadius({ outer: control, inset: density.space[4], mark }),
     wrap: getWrappingRadius({ inner: control, inset: density.space[4] }),
+    // Native's small buttons are the density's 24 at every density (the
+    // website floors them at 24px), so their inset is the density's own.
+    addon: getNestedRadius({
+      outer: control,
+      inset: (height - density.space[24]) / 2,
+      mark,
+    }),
+    addonKey: getNestedRadius({
+      outer: control,
+      inset: (height - density.space[20]) / 2,
+      mark,
+    }),
   }
 }
 
@@ -207,6 +219,13 @@ export const RADIUS_ROLE_VARS: Record<string, string> = {
   // A small part inside a control: an input group's button, a chip.
   "radius-inner":
     "max(var(--radius-mark), calc(var(--radius-control) - var(--density-4)))",
+  // A small button in an input group (24px, never below 24px for touch),
+  // centred in the frame: the control corner minus the inset it leaves.
+  "radius-addon":
+    "max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - max(1.5rem, var(--density-24))) / 2))",
+  // A keycap (20px) centred in an input group's frame.
+  "radius-addon-key":
+    "max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - var(--density-20)) / 2))",
   // A track or group hugging controls with `p-(--density-4)`.
   "radius-wrap": "calc(var(--radius-control) + var(--density-4))",
   // A `size="sm"` card: its inset is one step smaller, so its corner is too.

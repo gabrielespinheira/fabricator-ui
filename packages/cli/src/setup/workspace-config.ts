@@ -34,11 +34,16 @@ export function withPins(
 }
 
 /**
- * Native modules that packages hoisted to the root take as peers: Reanimated
- * takes worklets, and the icons take the SVG module. Their ranges would hoist a
- * newer version than Expo's pin, and a native module can't be duplicated.
+ * Native modules that must follow Expo's pins when peers are hoisted. Keep the
+ * keyboard controller, Reanimated and worklets in step, and use Expo's SVG
+ * version for the icons.
  */
-const NATIVE_PEERS = ["react-native-worklets", "react-native-svg"]
+const NATIVE_PEERS = [
+  "react-native-keyboard-controller",
+  "react-native-reanimated",
+  "react-native-worklets",
+  "react-native-svg",
+]
 
 /** Expo's pin for each of them, from its `bundledNativeModules.json`. */
 export function getNativePeerPins(bundled: Record<string, unknown>) {
@@ -113,6 +118,35 @@ export function buildWebPackageForDesktop(
   }
 }
 
+const WEB_TYPE_LIBRARIES = ["ESNext", "DOM", "DOM.Iterable"]
+
+const nextWorkspaceTsconfigSchema = z.strictObject({
+  $schema: z.string(),
+  display: z.literal("Next.js"),
+  extends: z.literal("./base.json"),
+  compilerOptions: z.strictObject({
+    plugins: z.tuple([z.strictObject({ name: z.literal("next") })]),
+    module: z.literal("ESNext"),
+    moduleResolution: z.literal("Bundler"),
+    allowJs: z.literal(true),
+    jsx: z.literal("preserve"),
+    noEmit: z.literal(true),
+  }),
+})
+
+/** Next checks the shared UI source with its own inherited libraries. */
+export function buildNextWorkspaceTsconfig(current: unknown) {
+  const parsed = nextWorkspaceTsconfigSchema.safeParse(current)
+  if (!parsed.success) return null
+  return {
+    ...parsed.data,
+    compilerOptions: {
+      ...parsed.data.compilerOptions,
+      lib: WEB_TYPE_LIBRARIES,
+    },
+  }
+}
+
 // The template's packages/typescript-config/react-library.json, exactly.
 const reactLibraryTsconfigSchema = z.strictObject({
   $schema: z.string(),
@@ -137,7 +171,7 @@ export function buildReactLibraryTsconfig(current: unknown) {
       ...parsed.data.compilerOptions,
       module: "ESNext",
       moduleResolution: "Bundler",
-      lib: ["ESNext", "DOM", "DOM.Iterable"],
+      lib: WEB_TYPE_LIBRARIES,
       noUncheckedSideEffectImports: false,
     },
   }

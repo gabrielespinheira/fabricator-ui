@@ -1,10 +1,10 @@
 "use client"
 
 // File Diff: an edit the agent made to one file. The header names the file
-// (folder in grey, the name never truncated) with its counts and five squares
-// for the share; the body streams unified rows with both line numbers in
-// soft green and red, coloured in the file's language, and folds away once
-// the edit lands. Long unchanged runs fold into a row that opens in place.
+// (folder in grey, the path giving way from its start) with its counts and
+// five squares for the share; the body streams unified rows with both line
+// numbers in soft green and red, coloured in the file's language, with the
+// words that changed in a stronger tint, and folds away once the edit lands. Long unchanged runs fold into a row that opens in place.
 // Files too large to show, binaries and failed edits keep to one row.
 // Consecutive edits fold under one "Edited 3 files" line.
 import * as React from "react"
@@ -16,13 +16,16 @@ import {
   foldUnchangedLines,
   getFileDiffCounts,
   getFileDiffShare,
+  getFileDiffWordChanges,
   highlightFileDiff,
   isFileDiffTooLarge,
   parsePatch,
   splitFilePath,
+  splitTokensAtRanges,
   toSplitRows,
   type FileDiffChange,
   type FileDiffLine,
+  type FileDiffRange,
 } from "@/registry/bases/__base__/lib/file-diff-model"
 import {
   getCriticalSpring,
@@ -303,9 +306,10 @@ function FileDiff({
 }
 
 /**
- * The folder in grey, then the name. The folder gives way first; the name
- * keeps up to 35% of the row before it truncates, so the row's notes give way
- * before it. A rename's old name gives way like a folder.
+ * The folder in grey, then the name, as one run that loses its start: the
+ * folder gives way first, then the name, so the extension always shows. The
+ * name keeps up to 35% of the row before it truncates, so the row's notes
+ * give way before it. A rename's old path gives way like a folder.
  */
 function FileDiffPath({
   path,
@@ -321,23 +325,23 @@ function FileDiffPath({
     <span
       data-slot="file-diff-path"
       data-deleted={isDeleted ? "" : undefined}
-      className="cn-file-diff-path flex min-w-0 shrink-[9999] items-baseline"
-      // The path is mono, so the name's width is its length in ch; a folder
-      // keeps "…/" of itself.
+      className="cn-file-diff-path min-w-0 shrink-[9999] truncate text-end [direction:rtl]"
+      // The path is mono, so the name's width is its length in ch, plus the
+      // ellipsis when a folder is cut.
       style={
         isPrevious
           ? undefined
           : {
-              minWidth: `min(${name.length + (directory ? 2 : 0) + 0.25}ch, 35cqw)`,
+              minWidth: `min(${name.length + (directory ? 1 : 0) + 0.25}ch, 35cqw)`,
             }
       }
     >
-      {directory ? (
-        <span className="cn-file-diff-directory min-w-[2ch] shrink-[9999] truncate [direction:rtl]">
-          <bdi>{directory}</bdi>
-        </span>
-      ) : null}
-      <span className="cn-file-diff-name min-w-0 truncate">{name}</span>
+      <bdi>
+        {directory ? (
+          <span className="cn-file-diff-directory">{directory}</span>
+        ) : null}
+        <span className="cn-file-diff-name">{name}</span>
+      </bdi>
     </span>
   )
 }
@@ -367,7 +371,7 @@ function FileDiffStats({
       {...props}
     >
       <span className="sr-only">
-        {added} lines added, {removed} removed
+        {added} {added === 1 ? "line" : "lines"} added, {removed} removed
       </span>
       {added > 0 ? (
         <span aria-hidden className="cn-file-diff-added">
@@ -453,6 +457,7 @@ function FileDiffContent({
     () => foldUnchangedLines(lines, { isOpenEnded: isStreaming }),
     [lines, isStreaming]
   )
+  const words = React.useMemo(() => getFileDiffWordChanges(lines), [lines])
   const lastNumber = lines.reduce(
     (largest, line) =>
       Math.max(largest, line.oldNumber ?? 0, line.newNumber ?? 0),
@@ -506,8 +511,18 @@ function FileDiffContent({
                   data-slot="file-diff-split-row"
                   className="cn-file-diff-split-row grid grid-cols-2"
                 >
-                  <FileDiffSide line={row.old} side="old" tokens={tokens} />
-                  <FileDiffSide line={row.new} side="new" tokens={tokens} />
+                  <FileDiffSide
+                    line={row.old}
+                    side="old"
+                    tokens={tokens}
+                    words={words}
+                  />
+                  <FileDiffSide
+                    line={row.new}
+                    side="new"
+                    tokens={tokens}
+                    words={words}
+                  />
                 </div>
               )
             )
@@ -519,6 +534,7 @@ function FileDiffContent({
                       key={`${row.id}-${line.oldNumber}`}
                       line={line}
                       tokens={tokens.get(line) ?? []}
+                      words={words.get(line)}
                     />
                   ))
                 }
@@ -549,6 +565,7 @@ function FileDiffContent({
                   key={`${line.kind}-${line.oldNumber}-${line.newNumber}`}
                   line={line}
                   tokens={tokens.get(line) ?? []}
+                  words={words.get(line)}
                 />
               )
             })}
@@ -652,15 +669,30 @@ function useHasMounted() {
   return hasMounted
 }
 
-function FileDiffCode({
-  line,
-  tokens,
-}: {
+type FileDiffCodeProps = {
   line: FileDiffLine
   tokens: readonly SyntaxToken[]
-}) {
+  /** The words that changed against the line this one replaces. */
+  words?: readonly FileDiffRange[]
+}
+
+function FileDiffCode({ line, tokens, words }: FileDiffCodeProps) {
   const code =
-    tokens.length > 0 ? <SyntaxHighlightTokens tokens={tokens} /> : "\n"
+    tokens.length === 0 ? (
+      "\n"
+    ) : words ? (
+      splitTokensAtRanges(tokens, words).map((segment, index) =>
+        segment.isChanged ? (
+          <span key={index} className="cn-file-diff-word">
+            <SyntaxHighlightTokens tokens={segment.tokens} />
+          </span>
+        ) : (
+          <SyntaxHighlightTokens key={index} tokens={segment.tokens} />
+        )
+      )
+    ) : (
+      <SyntaxHighlightTokens tokens={tokens} />
+    )
   if (line.kind === "added") {
     return <ins className="cn-file-diff-code min-w-0 flex-1">{code}</ins>
   }
@@ -670,13 +702,7 @@ function FileDiffCode({
   return <span className="cn-file-diff-code min-w-0 flex-1">{code}</span>
 }
 
-function FileDiffRow({
-  line,
-  tokens,
-}: {
-  line: FileDiffLine
-  tokens: readonly SyntaxToken[]
-}) {
+function FileDiffRow({ line, tokens, words }: FileDiffCodeProps) {
   return (
     <div
       data-slot="file-diff-line"
@@ -692,7 +718,7 @@ function FileDiffRow({
       <span aria-hidden className="cn-file-diff-sign shrink-0">
         {SIGNS[line.kind]}
       </span>
-      <FileDiffCode line={line} tokens={tokens} />
+      <FileDiffCode line={line} tokens={tokens} words={words} />
     </div>
   )
 }
@@ -701,10 +727,12 @@ function FileDiffSide({
   line,
   side,
   tokens,
+  words,
 }: {
   line: FileDiffLine | undefined
   side: "old" | "new"
   tokens: ReadonlyMap<FileDiffLine, readonly SyntaxToken[]>
+  words: ReadonlyMap<FileDiffLine, readonly FileDiffRange[]>
 }) {
   if (!line) {
     return <div data-kind="empty" className="cn-file-diff-line flex" />
@@ -721,7 +749,11 @@ function FileDiffSide({
       <span aria-hidden className="cn-file-diff-sign shrink-0">
         {SIGNS[line.kind]}
       </span>
-      <FileDiffCode line={line} tokens={tokens.get(line) ?? []} />
+      <FileDiffCode
+        line={line}
+        tokens={tokens.get(line) ?? []}
+        words={words.get(line)}
+      />
     </div>
   )
 }

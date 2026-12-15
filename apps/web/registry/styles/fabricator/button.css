@@ -47,9 +47,12 @@
 /* Sizes follow the density (registry/fabricator/density.ts): default takes
      the nearest one, sm pins the button to compact and lg to spacious, so a
      size prop always means the same height. An icon sits a step closer to
-     its edge than text does. xs is the fixed 24px floor. */
+     its edge than text does. xs is the fixed 24px floor in every density, and
+     so are its icons: 14px beside 12px text (the proportion sm keeps, 16 in
+     28) and 12px trailing, with their auto strokes. That is the one place a
+     component's icon goes under the 16px floor; a Spinner inside follows. */
 .cn-button-size-xs {
-  @apply min-h-6 gap-1 px-2 text-xs leading-4 has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5;
+  @apply min-h-6 gap-1 px-2 text-xs leading-4 [--density-icon-14:0.75rem] [--density-icon-16:0.875rem] [--density-icon-stroke-14:2.5] [--density-icon-stroke-16:2.286] has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5;
 }
 
 .cn-button-size-sm {
@@ -65,7 +68,7 @@
 }
 
 .cn-button-size-icon-xs {
-  @apply size-6;
+  @apply size-6 [--density-icon-14:0.75rem] [--density-icon-16:0.875rem] [--density-icon-stroke-14:2.5] [--density-icon-stroke-16:2.286];
 }
 
 .cn-button-size-icon-sm {

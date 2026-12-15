@@ -139,7 +139,8 @@ export function readComponentShape(source: string): ComponentShape {
     partProps,
     slots: [
       ...new Set(
-        [...source.matchAll(/data-slot"?\s*[=:]\s*"([^"]+)"/g)].map(
+        // A part rendered through useRender names its slot in `state.slot`.
+        [...source.matchAll(/(?:data-slot"?|\bslot)\s*[=:]\s*"([^"]+)"/g)].map(
           (match) => match[1]
         )
       ),

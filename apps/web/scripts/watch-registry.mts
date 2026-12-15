@@ -45,7 +45,6 @@ const { values } = parseArgs({
     style: { type: "string", multiple: true },
     registry: { type: "string", multiple: true },
     native: { type: "boolean" },
-    "native-previews": { type: "boolean" },
     once: { type: "boolean" },
     "watch-only": { type: "boolean" },
     parent: { type: "string" },
@@ -56,7 +55,7 @@ const { values } = parseArgs({
 const targets: RegistryWatchTargets = {
   styles: (values.style ?? []).flatMap((style) => style.split(",")),
   registries: (values.registry ?? []).flatMap((style) => style.split(",")),
-  native: Boolean(values.native || values["native-previews"]),
+  native: Boolean(values.native),
 }
 
 function run(args: string[]) {
@@ -88,9 +87,6 @@ async function build(plan: RegistryBuildPlan) {
   }
   if (plan.native) {
     isOk &&= await run(["./scripts/build-native-registry.mts"])
-  }
-  if (values["native-previews"] && (plan.native || plan.examples)) {
-    isOk &&= await run(["./scripts/build-native-previews.mts"])
   }
   if (!isOk) {
     console.warn(

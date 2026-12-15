@@ -1,18 +1,12 @@
 import { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { mdxComponents, nativeMdxComponents } from "@/mdx-components"
+import { mdxComponents } from "@/mdx-components"
 import { ArrowLeftIcon, ArrowRightIcon } from "@fabricator-ui/icons"
 import { cn } from "cn"
 
 import { getDateFromFile, isChangelogEntry } from "@/lib/changelog"
 import { formatChangelogDate } from "@/lib/changelog-order"
-import {
-  getComponentPageName,
-  getPagePlatforms,
-  isReactNativeOnlyPage,
-  toComponentMarkdown,
-} from "@/lib/component-page"
 import { compositeRoot } from "@/lib/composite"
 import { getDocsNeighbours } from "@/lib/docs-explorer"
 import { getDocsExplorerPages } from "@/lib/docs-explorer-pages"
@@ -20,7 +14,6 @@ import { getDocsOverview } from "@/lib/docs-overview"
 import { getDocsScope, type DocsScope } from "@/lib/docs-scope"
 import { isWideDocsPage } from "@/lib/docs-wide-pages"
 import { processMdxForLLMs, replaceComponentsList } from "@/lib/llm"
-import { getNativeDoc } from "@/lib/native-docs"
 import { SITE_STYLE_NAME } from "@/lib/site-style"
 import { source } from "@/lib/source"
 import { absoluteUrl } from "@/lib/utils"
@@ -30,10 +23,6 @@ import {
   DocsOverview,
   DocsOverviewWithSearch,
 } from "@/components/fabricator/docs-overview"
-import {
-  DocsPlatformOptions,
-  DocsPlatformOptionsFallback,
-} from "@/components/fabricator/docs-platform-options"
 import { AppShellPageTitle } from "@/styles/base-fabricator/ui/app-shell"
 import {
   Tooltip,
@@ -135,31 +124,10 @@ async function DocsPage({ page }: { page: Page }) {
         page.url
       )
   const pageRaw = await page.data.getText("raw")
-  const componentName = getComponentPageName(page.slugs)
-  const nativeDoc = componentName ? getNativeDoc(componentName) : undefined
-  const platforms = componentName
-    ? getPagePlatforms({
-        hasReact: !isReactNativeOnlyPage(pageRaw),
-        hasReactNative: nativeDoc !== undefined,
-      })
-    : []
-  const NativeMDX = nativeDoc?.body
-  const platformContent = {
-    platforms,
-    reactContent: platforms.includes("react") && (
-      <MDX components={mdxComponents} />
-    ),
-    nativeContent: NativeMDX && <NativeMDX components={nativeMdxComponents} />,
-  }
   const raw =
     getDocsScope(page.url) === "composite"
       ? processMdxForLLMs(pageRaw, SITE_STYLE_NAME)
-      : replaceComponentsList(
-          toComponentMarkdown({
-            page: pageRaw,
-            reactNative: nativeDoc ? await nativeDoc.getText("raw") : null,
-          })
-        )
+      : replaceComponentsList(pageRaw)
   // On /docs the overview above holds the page title and lead, so the
   // introduction reads as one more section of the page.
   const isOverview = page.url === "/docs"
@@ -257,17 +225,9 @@ async function DocsPage({ page }: { page: Page }) {
               )}
             </header>
             {page.url === compositeRoot && <CompositeOverview />}
-            {platforms.length > 0 ? (
-              <Suspense
-                fallback={<DocsPlatformOptionsFallback {...platformContent} />}
-              >
-                <DocsPlatformOptions {...platformContent} />
-              </Suspense>
-            ) : (
-              <div className="typeset w-full flex-1 *:data-[slot=alert]:first:mt-0">
-                <MDX components={mdxComponents} />
-              </div>
-            )}
+            <div className="typeset w-full flex-1 *:data-[slot=alert]:first:mt-0">
+              <MDX components={mdxComponents} />
+            </div>
             <nav className="mt-4 hidden items-center gap-2 border-t pt-5 sm:flex">
               {neighbours.previous && (
                 <Link href={neighbours.previous.url} className={NAV_LINK_CLASS}>

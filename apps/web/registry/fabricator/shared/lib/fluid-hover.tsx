@@ -76,6 +76,70 @@ function measure(element: HTMLElement, container: HTMLElement): Rect {
   return { top, left, width: element.offsetWidth, height: element.offsetHeight }
 }
 
+// The layout rect to the subpixel. Offsets round to whole pixels, which
+// leaves a sliver of fill beside an outlined item; the boxes carry the
+// fraction. A box more than a pixel from its offset is under a transform (a
+// row dropping in, a popup scaling), so that side keeps the offset.
+export function refineRect(layout: Rect, fine: Rect | null): Rect {
+  if (!fine) return layout
+  const pick = (rough: number, exact: number) =>
+    Math.abs(exact - rough) < 1 ? exact : rough
+  return {
+    top: pick(layout.top, fine.top),
+    left: pick(layout.left, fine.left),
+    width: pick(layout.width, fine.width),
+    height: pick(layout.height, fine.height),
+  }
+}
+
+// The fine rect `refineRect` reads: the item's centre from its box (a press
+// scale keeps it), its size from the used width and height (which ignore
+// transforms), in the container's padding box. Null when the container is
+// scaled, or the size isn't a border-box length.
+function measureFine(
+  element: HTMLElement,
+  container: HTMLElement
+): Rect | null {
+  const box = container.getBoundingClientRect()
+  if (
+    Math.abs(box.width - container.offsetWidth) >= 1 ||
+    Math.abs(box.height - container.offsetHeight) >= 1
+  ) {
+    return null
+  }
+  const style = getComputedStyle(element)
+  const width = parseFloat(style.width)
+  const height = parseFloat(style.height)
+  if (style.boxSizing !== "border-box" || !width || !height) return null
+  const item = element.getBoundingClientRect()
+  const centreX =
+    item.left +
+    item.width / 2 -
+    box.left -
+    container.clientLeft +
+    container.scrollLeft
+  const centreY =
+    item.top +
+    item.height / 2 -
+    box.top -
+    container.clientTop +
+    container.scrollTop
+  return {
+    top: centreY - height / 2,
+    left: centreX - width / 2,
+    width,
+    height,
+  }
+}
+
+// Where an overlay draws over an item.
+function measureOverlay(element: HTMLElement, container: HTMLElement): Rect {
+  return refineRect(
+    measure(element, container),
+    measureFine(element, container)
+  )
+}
+
 // How far a coordinate is outside a span; 0 inside it.
 function getGap(start: number, size: number, at: number) {
   return Math.max(start - at, 0, at - (start + size))
@@ -303,7 +367,8 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
         element?.setAttribute(ACTIVE_ATTR, "")
         litRef.current = element
       }
-      const rect = element && container ? measure(element, container) : null
+      const rect =
+        element && container ? measureOverlay(element, container) : null
       hover.set((current) => {
         if (sameRect(current.rect, rect)) return current
         // Appearing (from nothing) fades in place; moving glides.
@@ -323,7 +388,7 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
     const element = ownItems(selected)[0] ?? null
     const rect =
       element && element.offsetParent !== null
-        ? measure(element, container)
+        ? measureOverlay(element, container)
         : null
     selection.set((current) => {
       if (sameRect(current.rect, rect)) return current

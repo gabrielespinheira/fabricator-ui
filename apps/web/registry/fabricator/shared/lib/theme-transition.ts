@@ -1,9 +1,10 @@
 import {
   getThemeToggleDuration,
-  getThemeToggleFrames,
-  getThemeToggleMask,
+  getThemeTogglePageAnimation,
+  getThemeToggleTransition,
   THEME_TOGGLE_PROGRESS,
   type ThemeToggleStart,
+  type ThemeToggleTransition,
   type ThemeToggleVariant,
 } from "@/registry/bases/__base__/lib/theme-toggle-model"
 
@@ -80,13 +81,19 @@ function forwardPresses(control: HTMLElement) {
 /** Browser adapter. A newer request owns both the update and its snapshots. */
 export function runThemeTransition({
   update,
-  variant = "circle-blur",
+  transition: requested,
+  variant,
+  blur: requestedBlur,
   start = "trigger",
   element = document.documentElement,
   layer,
 }: {
   update: () => void
+  transition?: ThemeToggleTransition
+  /** The older name for `transition`; `circle-blur` also turns `blur` on. */
   variant?: ThemeToggleVariant
+  /** Feathers the reveal's edge, or blurs the outgoing theme. */
+  blur?: boolean
   start?: ThemeToggleStart
   element?: Element
   /** Keeps its own snapshot above the reveal, so its content stays sharp. */
@@ -102,7 +109,13 @@ export function runThemeTransition({
     style.getPropertyValue("--motion-theme"),
     multiplier
   )
+  const { transition: shape, blur } = getThemeToggleTransition({
+    transition: requested,
+    variant,
+    blur: requestedBlur,
+  })
   if (
+    shape === "none" ||
     hasReducedMotion() ||
     duration === 0 ||
     typeof document.startViewTransition !== "function"
@@ -114,31 +127,24 @@ export function runThemeTransition({
   // trigger must never leave a cached origin behind.
   const rectangle =
     element === root ? undefined : element.getBoundingClientRect()
-  const frames = getThemeToggleFrames(
-    variant,
+  const page = getThemeTogglePageAnimation(
+    shape,
+    blur,
     start,
     window.innerWidth,
     window.innerHeight,
-    rectangle
+    rectangle,
+    {
+      masks:
+        typeof CSS !== "undefined" &&
+        typeof CSS.registerProperty === "function" &&
+        CSS.supports("mask-composite", "intersect"),
+    }
   )
-  const mask =
-    typeof CSS !== "undefined" &&
-    typeof CSS.registerProperty === "function" &&
-    CSS.supports("mask-composite", "intersect")
-      ? getThemeToggleMask(
-          variant,
-          start,
-          window.innerWidth,
-          window.innerHeight,
-          rectangle
-        )
-      : null
-  const pageFrames = mask
-    ? [{ [THEME_TOGGLE_PROGRESS]: "0" }, { [THEME_TOGGLE_PROGRESS]: "1" }]
-    : frames
-  const pageStyle = mask
-    ? `mask-image: ${mask.image}; mask-composite: ${mask.composite}; mask-mode: alpha; mask-repeat: no-repeat; mask-size: 100% 100%;`
-    : `clip-path: ${frames[0]?.clipPath};`
+  if (!page) {
+    update()
+    return
+  }
   const icon =
     element === root
       ? null
@@ -164,7 +170,7 @@ export function runThemeTransition({
     ::view-transition-old(root), ::view-transition-new(root),
     ::view-transition-old(${ICON_NAME}), ::view-transition-new(${ICON_NAME}) { animation: none; mix-blend-mode: normal; }
     ::view-transition-old(root) { z-index: 1; }
-    ::view-transition-new(root) { z-index: 2; ${pageStyle} }
+    ::view-transition-new(root) { z-index: 2; ${page.next.style} }
     ::view-transition-group(${ICON_NAME}) { animation: none; z-index: 1; }
     ::view-transition-group(${LAYER_NAME}) { animation: none; z-index: 1; }
     ::view-transition-old(${LAYER_NAME}), ::view-transition-new(${LAYER_NAME}) { animation-duration: ${layerDuration}ms; animation-fill-mode: both; }
@@ -193,23 +199,34 @@ export function runThemeTransition({
   void transition.ready.then(
     () => {
       if (active?.id !== id) return
-      animate(pageFrames, {
+      const pageTiming = {
         duration,
         easing: style.getPropertyValue("--motion-ease-theme").trim(),
-        pseudoElement: "::view-transition-new(root)",
-        fill: "both",
-      })
-      if (!icon) return
-      const iconTiming = {
-        duration: getThemeToggleDuration(
-          style.getPropertyValue("--motion-move"),
-          multiplier
-        ),
-        easing:
-          style.getPropertyValue("--motion-ease-enter").trim() ||
-          style.getPropertyValue("--motion-ease-drawer").trim(),
         fill: "both",
       } satisfies KeyframeAnimationOptions
+      animate(page.next.frames, {
+        ...pageTiming,
+        pseudoElement: "::view-transition-new(root)",
+      })
+      if (page.previous)
+        animate(page.previous.frames, {
+          ...pageTiming,
+          pseudoElement: "::view-transition-old(root)",
+        })
+      if (!icon) return
+      const move = getThemeToggleDuration(
+        style.getPropertyValue("--motion-move"),
+        multiplier
+      )
+      const leave = getThemeToggleDuration(
+        style.getPropertyValue("--motion-move-exit"),
+        multiplier
+      )
+      const land = getThemeToggleDuration(
+        style.getPropertyValue("--motion-spring-pop-duration"),
+        multiplier
+      )
+      const enter = style.getPropertyValue("--motion-ease-enter").trim()
       animate(
         [
           {
@@ -219,17 +236,22 @@ export function runThemeTransition({
           },
           {
             opacity: 0,
-            transform: "scale(0.25) rotate(-45deg)",
+            transform: "scale(0.5) rotate(-90deg)",
             filter: "blur(2px)",
           },
         ],
-        { ...iconTiming, pseudoElement: `::view-transition-old(${ICON_NAME})` }
+        {
+          duration: leave > 0 ? leave : move,
+          easing: style.getPropertyValue("--motion-ease-exit").trim() || enter,
+          fill: "both",
+          pseudoElement: `::view-transition-old(${ICON_NAME})`,
+        }
       )
       animate(
         [
           {
             opacity: 0,
-            transform: "scale(0.25) rotate(45deg)",
+            transform: "scale(0.5) rotate(90deg)",
             filter: "blur(2px)",
           },
           {
@@ -238,7 +260,13 @@ export function runThemeTransition({
             filter: "blur(0px)",
           },
         ],
-        { ...iconTiming, pseudoElement: `::view-transition-new(${ICON_NAME})` }
+        {
+          duration: land > 0 ? land : move,
+          easing:
+            style.getPropertyValue("--motion-ease-pop-spring").trim() || enter,
+          fill: "both",
+          pseudoElement: `::view-transition-new(${ICON_NAME})`,
+        }
       )
     },
     () => {

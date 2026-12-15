@@ -14,7 +14,8 @@
 //   SidebarMenuActions clusters; arrow keys move between rows.
 // - Each menu is a fluid hover container.
 // - SidebarProvider `mobileSidebar="reveal"` shows the phone sidebar behind the
-//   page instead of in a sheet over it.
+//   page instead of in a sheet over it; `drawer` raises it from the bottom
+//   edge, as the Bottom Nav's More tab does.
 //
 // Motion is CSS on the motion tokens, so --motion-scale reaches all of it.
 import * as React from "react"
@@ -40,6 +41,13 @@ import {
 } from "@/registry/bases/__base__/lib/tracked-store"
 import { mergeProps, useRender } from "@/registry/bases/__base__/lib/use-render"
 import { Button } from "@/registry/bases/__base__/ui/button"
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/registry/bases/__base__/ui/drawer"
 import { Input } from "@/registry/bases/__base__/ui/input"
 import { Kbd } from "@/registry/bases/__base__/ui/kbd"
 import { Separator } from "@/registry/bases/__base__/ui/separator"
@@ -81,7 +89,7 @@ const SIDEBAR_RAIL_TOOLTIP_DELAY = 900
 const REVEAL_DRAG_SLOP = 4
 
 type SidebarSide = "left" | "right"
-type SidebarMobile = "sheet" | "reveal"
+type SidebarMobile = "sheet" | "reveal" | "drawer"
 type SidebarPeek = "none" | "hover" | "click"
 
 type SidebarContextProps = {
@@ -249,8 +257,9 @@ function SidebarProvider({
   /** Width of the mobile drawer. Default 18rem. */
   widthMobile?: string
   /**
-   * On phones: a sheet over the page, or `reveal`, where the page moves aside
-   * and shrinks to show the sidebar behind it. Default "sheet".
+   * On phones: a sheet over the page, `reveal`, where the page moves aside
+   * and shrinks to show the sidebar behind it, or `drawer`, a bottom drawer
+   * in thumb reach (what a bottom nav's More tab opens). Default "sheet".
    */
   mobileSidebar?: SidebarMobile
   /** Called once when a SidebarRail resize ends, with the new width. */
@@ -692,6 +701,30 @@ function Sidebar({
       <SidebarReveal side={side} className={className} {...props}>
         {children}
       </SidebarReveal>
+    )
+  }
+
+  if (isMobile && mobileSidebar === "drawer") {
+    return (
+      <Drawer open={openMobile} onOpenChange={setOpenMobile}>
+        <DrawerContent
+          dir={dir}
+          data-sidebar="sidebar"
+          data-slot="sidebar"
+          data-mobile="true"
+          data-placement="drawer"
+          className={cn(
+            "cn-sidebar-drawer bg-sidebar text-sidebar-foreground",
+            className
+          )}
+        >
+          <DrawerHeader className="sr-only">
+            <DrawerTitle>Sidebar</DrawerTitle>
+            <DrawerDescription>Displays the mobile sidebar.</DrawerDescription>
+          </DrawerHeader>
+          <div className="flex min-h-0 w-full flex-1 flex-col">{children}</div>
+        </DrawerContent>
+      </Drawer>
     )
   }
 

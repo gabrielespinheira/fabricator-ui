@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
   DayPicker,
@@ -8,6 +9,7 @@ import {
   useDayPicker,
   type ChevronProps,
   type DayButton,
+  type DayProps,
   type DropdownProps,
   type Locale,
   type RootProps,
@@ -27,9 +29,41 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 const defaultClassNames = getDefaultClassNames()
 
+// DayPicker takes its parts' classes as a map, and the style map reaches
+// only JSX classNames and cva: each part is a cva.
+const calendarMonthsVariants = cva(
+  "cn-calendar-months relative flex flex-col md:flex-row"
+)
+const calendarMonthVariants = cva("cn-calendar-month flex w-full flex-col")
+const calendarNavVariants = cva(
+  "cn-calendar-nav pointer-events-none absolute inset-x-0 top-0 flex w-full items-center justify-between"
+)
+const calendarNavButtonVariants = cva("cn-calendar-nav-button select-none")
+const calendarMonthCaptionVariants = cva(
+  "cn-calendar-month-caption flex w-full items-center justify-center"
+)
+const calendarDropdownsVariants = cva(
+  "cn-calendar-dropdowns flex w-full items-center justify-center"
+)
+const calendarCaptionVariants = cva("cn-calendar-caption select-none")
+const calendarCaptionLabelVariants = cva(
+  "cn-calendar-caption-label flex items-center select-none"
+)
+const calendarWeekdayVariants = cva(
+  "cn-calendar-weekday flex flex-1 items-center justify-center select-none"
+)
+const calendarWeekNumberVariants = cva(
+  "cn-calendar-week-number flex flex-none items-center justify-center select-none"
+)
+const calendarDayVariants = cva(
+  "cn-calendar-day relative aspect-square flex-1 text-center select-none"
+)
+const calendarFooterVariants = cva("cn-calendar-footer")
+
 // Fabricator override of the upstream calendar: the month and year dropdowns
 // (captionLayout="dropdown") are the library's Select instead of a native
-// <select>, so their list looks and moves like every other popup.
+// <select>, so their list looks and moves like every other popup. Every day
+// state is drawn on the day's button; the cell only draws the range band.
 
 function Calendar({
   className,
@@ -39,6 +73,7 @@ function Calendar({
   buttonVariant = "ghost",
   locale,
   formatters,
+  labels,
   components,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
@@ -57,102 +92,79 @@ function Calendar({
       locale={locale}
       formatters={{
         formatMonthDropdown: (date) =>
-          date.toLocaleString(locale?.code, { month: "short" }),
+          date.toLocaleString(locale?.code, { month: "long" }),
         ...formatters,
+      }}
+      labels={{
+        labelDayButton: (date, modifiers, options) => {
+          // A day is named with the number it shows ("December 18", not
+          // "18th"), so voice control can say what it sees.
+          const name = date.toLocaleDateString(options?.locale?.code, {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            timeZone: options?.timeZone,
+          })
+          return `${modifiers.today ? "Today, " : ""}${name}${modifiers.selected ? ", selected" : ""}`
+        },
+        ...labels,
       }}
       classNames={{
         root: cn("w-fit", defaultClassNames.root),
-        months: cn(
-          "relative flex flex-col gap-4 md:flex-row",
-          defaultClassNames.months
-        ),
-        month: cn("flex w-full flex-col gap-4", defaultClassNames.month),
-        nav: cn(
-          "absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1",
-          defaultClassNames.nav
-        ),
+        months: cn(calendarMonthsVariants(), defaultClassNames.months),
+        month: cn(calendarMonthVariants(), defaultClassNames.month),
+        nav: cn(calendarNavVariants(), defaultClassNames.nav),
         button_previous: cn(
-          buttonVariants({ variant: buttonVariant }),
-          "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
+          buttonVariants({ variant: buttonVariant, size: "icon" }),
+          calendarNavButtonVariants(),
           defaultClassNames.button_previous
         ),
         button_next: cn(
-          buttonVariants({ variant: buttonVariant }),
-          "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
+          buttonVariants({ variant: buttonVariant, size: "icon" }),
+          calendarNavButtonVariants(),
           defaultClassNames.button_next
         ),
         month_caption: cn(
-          "flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)",
+          calendarMonthCaptionVariants(),
           defaultClassNames.month_caption
         ),
-        dropdowns: cn(
-          "flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium",
-          defaultClassNames.dropdowns
-        ),
-        dropdown_root: cn(
-          "cn-calendar-dropdown-root relative rounded-(--cell-radius)",
-          defaultClassNames.dropdown_root
-        ),
-        dropdown: cn(
-          "absolute inset-0 bg-popover opacity-0",
-          defaultClassNames.dropdown
-        ),
+        dropdowns: cn(calendarDropdownsVariants(), defaultClassNames.dropdowns),
+        dropdown_root: cn("relative", defaultClassNames.dropdown_root),
+        dropdown: cn("absolute inset-0 opacity-0", defaultClassNames.dropdown),
         caption_label: cn(
-          "font-medium select-none",
           captionLayout === "label"
-            ? "cn-calendar-caption text-sm"
-            : "cn-calendar-caption-label flex items-center gap-1 rounded-(--cell-radius) text-sm [&>svg]:size-4 [&>svg]:text-muted-foreground",
+            ? calendarCaptionVariants()
+            : calendarCaptionLabelVariants(),
           defaultClassNames.caption_label
         ),
         month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
         weekdays: cn("flex", defaultClassNames.weekdays),
-        weekday: cn(
-          "flex-1 rounded-(--cell-radius) text-[0.8rem] font-normal text-muted-foreground select-none",
-          defaultClassNames.weekday
-        ),
-        week: cn("mt-2 flex w-full", defaultClassNames.week),
+        weekday: cn(calendarWeekdayVariants(), defaultClassNames.weekday),
+        week: cn("flex w-full", defaultClassNames.week),
         week_number_header: cn(
-          "w-(--cell-size) select-none",
+          calendarWeekNumberVariants(),
           defaultClassNames.week_number_header
         ),
         week_number: cn(
-          "text-[0.8rem] text-muted-foreground select-none",
+          calendarWeekNumberVariants(),
           defaultClassNames.week_number
         ),
-        day: cn(
-          "group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-r-(--cell-radius)",
-          props.showWeekNumber
-            ? "[&:nth-child(2)[data-selected=true]_button]:rounded-l-(--cell-radius)"
-            : "[&:first-child[data-selected=true]_button]:rounded-l-(--cell-radius)",
-          defaultClassNames.day
-        ),
-        range_start: cn(
-          "relative isolate z-0 rounded-l-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:right-0 after:w-4 after:bg-muted",
-          defaultClassNames.range_start
-        ),
-        range_middle: cn("rounded-none", defaultClassNames.range_middle),
-        range_end: cn(
-          "relative isolate z-0 rounded-r-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:left-0 after:w-4 after:bg-muted",
-          defaultClassNames.range_end
-        ),
-        today: cn(
-          "rounded-(--cell-radius) bg-muted text-foreground data-[selected=true]:rounded-none",
-          defaultClassNames.today
-        ),
-        outside: cn(
-          "text-muted-foreground aria-selected:text-muted-foreground",
-          defaultClassNames.outside
-        ),
-        disabled: cn(
-          "text-muted-foreground opacity-50",
-          defaultClassNames.disabled
-        ),
+        day: cn(calendarDayVariants(), defaultClassNames.day),
+        range_start: defaultClassNames.range_start,
+        range_middle: defaultClassNames.range_middle,
+        range_end: defaultClassNames.range_end,
+        today: defaultClassNames.today,
+        outside: defaultClassNames.outside,
+        disabled: defaultClassNames.disabled,
         hidden: cn("invisible", defaultClassNames.hidden),
+        footer: cn(calendarFooterVariants(), defaultClassNames.footer),
         ...classNames,
       }}
       components={{
         Root: CalendarRoot,
         Chevron: CalendarChevron,
+        Day: CalendarDayCell,
         DayButton: CalendarDay,
         WeekNumber: CalendarWeekNumber,
         Dropdown: CalendarDropdown,
@@ -227,13 +239,63 @@ function CalendarDay(props: React.ComponentProps<typeof DayButton>) {
   return <CalendarDayButton locale={dayPickerProps.locale} {...props} />
 }
 
-function CalendarWeekNumber({ children, ...props }: WeekNumberProps) {
+// DayPicker hands the week number a row header's props (`scope="row"`).
+function CalendarWeekNumber({
+  week: _week,
+  children,
+  ...props
+}: WeekNumberProps) {
+  return <th {...props}>{children}</th>
+}
+
+// The range band runs behind the days, one run per week row. Each cell says
+// whether a run starts or ends on it, so the band's corners round there and
+// only there: at the range's ends, at the row's edges, and at the month's
+// edges when the days around it are hidden.
+function CalendarDayCell({ day, modifiers, ...props }: DayProps) {
+  const { dayPickerProps } = useDayPicker()
+  const { date } = day
+  const isSameDayRange = modifiers.range_start && modifiers.range_end
+  const isInBand =
+    !modifiers.hidden &&
+    !isSameDayRange &&
+    Boolean(
+      modifiers.range_start || modifiers.range_middle || modifiers.range_end
+    )
+  const weekStartsOn = dayPickerProps.ISOWeek
+    ? 1
+    : (dayPickerProps.weekStartsOn ??
+      dayPickerProps.locale?.options?.weekStartsOn ??
+      0)
+  const column = (date.getDay() - weekStartsOn + 7) % 7
+  const hidesOutside = !dayPickerProps.showOutsideDays
+  const isMonthStart = date.getDate() === 1
+  const isMonthEnd =
+    new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate() + 1
+    ).getDate() === 1
+
   return (
-    <td {...props}>
-      <div className="flex size-(--cell-size) items-center justify-center text-center">
-        {children}
-      </div>
-    </td>
+    <td
+      {...props}
+      data-band={isInBand || undefined}
+      data-band-start={
+        (isInBand &&
+          (modifiers.range_start ||
+            column === 0 ||
+            (hidesOutside && isMonthStart))) ||
+        undefined
+      }
+      data-band-end={
+        (isInBand &&
+          (modifiers.range_end ||
+            column === 6 ||
+            (hidesOutside && isMonthEnd))) ||
+        undefined
+      }
+    />
   )
 }
 
@@ -266,8 +328,10 @@ function CalendarDayButton({
       data-range-start={modifiers.range_start}
       data-range-end={modifiers.range_end}
       data-range-middle={modifiers.range_middle}
+      data-today={(modifiers.today && !modifiers.selected) || undefined}
+      data-outside={day.outside || undefined}
       className={cn(
-        "cn-calendar-day-button relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-r-(--cell-radius) data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-muted data-[range-middle=true]:text-foreground data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-l-(--cell-radius) data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-foreground [&>span]:text-xs [&>span]:opacity-70",
+        "cn-calendar-day-button relative flex size-full flex-col items-center justify-center",
         defaultClassNames.day,
         className
       )}
@@ -311,7 +375,11 @@ function CalendarDropdown({
           nativeSelect.dispatchEvent(new Event("change", { bubbles: true }))
         }}
       >
-        <SelectTrigger size="sm" aria-label={ariaLabel}>
+        <SelectTrigger
+          size="sm"
+          aria-label={ariaLabel}
+          className="cn-calendar-dropdown-root"
+        >
           <SelectValue />
         </SelectTrigger>
         {/* A year list holds a century: open it below the trigger, a few rows

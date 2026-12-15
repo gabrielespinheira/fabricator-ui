@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.12.0](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.11.0...fabricator-ui@0.12.0) (2026-12-14)
+
+### Highlights
+
+Fabricator UI now uses Base UI across React web. The React and React Native packages expand from 12 components to the full catalog, and package-based setup supports App Shell and sound effects. Navigation, typography, and rendering performance improve across platforms.
+
+### Breaking changes
+
+- Web projects using Radix UI, React Aria, or the `new-york`, `new-york-v4`, and `default` styles must [migrate to Base UI](https://fabricator.sharphaw.com/docs/installation/migrate-to-base-ui) before the CLI can install or update components.
+- Replace `bubble` with `MessageBubble` and its companion parts from `message`. Update CSS and tests that target the old bubble slots.
+- Replace `number-field` with `Input` using `type="number"`. Use `steppers`, `scrub`, and `startAddon` for the corresponding controls.
+- App Shell defaults to Bottom Nav on phones. Place `AppNavBottomBar` after `AppShellContent` in custom layouts, or set `mobileNav="sidebar"` to keep the sidebar menu. The React Native in-app bar always floats. `nativeTabs` still renders system tabs.
+
+### Features
+
+- Add Bottom Nav search, badges, accessory and action clusters, and scroll-driven minimization. Give Command nested pages and Scroll configurable fade, blur, and smooth wheel scrolling.
+- Add a shared typography scale, retune 32 sounds, and render Blueprint on one canvas. Refine drawers, resizing, tooltips, menus, and browser previews on web and React Native.
+- Add unread counts and history loading to Message Scroller, fullscreen attachment previews, and shared code wells and streaming carets across the AI components.
+- Expand native Data Table with pinned columns, editable cells, filters, and selection actions. Move Particle Chart animation to the UI thread, and add vertical drawer snap points and accessible form labels.
+- Consolidate the docs into one page per component, with redirects for legacy URLs and a dedicated React Native differences guide.
+
+### Performance and fixes
+
+- Reparse only the unfinished tail of streaming Markdown and virtualize long option lists and file trees. Reduce rendering during App Shell resize, sidebar drag, and chat input.
+- Include missing dependencies in standalone signup and sidebar blocks. Keep installed copy-in files out of the generated project's lint and formatter fixes.
+
+See the [full release notes](https://fabricator.sharphaw.com/docs/changelog/v0-12-0) for component changes and upgrade examples.
+
 ## [0.11.0](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.10.0...fabricator-ui@0.11.0) (2026-12-09)
 
 ### Highlights

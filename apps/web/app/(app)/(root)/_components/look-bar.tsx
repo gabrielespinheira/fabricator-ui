@@ -227,6 +227,7 @@ export function LookBar() {
       >
         <ToggleGroup
           aria-label="Your look"
+          className="w-full"
           spacing={0.5}
           value={openValue ? [openValue] : []}
           onValueChange={(next) => {
@@ -244,7 +245,7 @@ export function LookBar() {
                 aria-label={label}
                 aria-controls={panelId}
                 data-setting={value}
-                className="px-0"
+                className="flex-1 data-[size=default]:min-w-0 data-[size=default]:px-0"
                 render={<TooltipTrigger />}
               >
                 {isHydrated ? <Icon /> : <Placeholder />}
@@ -274,7 +275,7 @@ export function LookBar() {
           size="sm"
           nativeButton={false}
           render={<Link href="/create" />}
-          className="col-start-2 row-start-1 hidden self-center sm:inline-flex"
+          className="col-start-2 row-start-1 hidden self-center whitespace-nowrap sm:inline-flex"
         >
           Use this look
           <ArrowRightIcon aria-hidden="true" />

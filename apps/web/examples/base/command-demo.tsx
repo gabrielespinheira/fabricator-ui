@@ -1,18 +1,23 @@
 import {
-  Calculator,
-  Calendar,
-  CreditCard,
-  Settings,
-  Smile,
-  User,
+  CalculatorIcon,
+  CalendarIcon,
+  CreditCardIcon,
+  SettingsIcon,
+  SmileIcon,
+  UserIcon,
 } from "lucide-react"
 
 import {
   Command,
   CommandEmpty,
+  CommandFooter,
   CommandGroup,
   CommandInput,
   CommandItem,
+  CommandItemContent,
+  CommandItemDescription,
+  CommandItemIcon,
+  CommandItemTitle,
   CommandList,
   CommandSeparator,
   CommandShortcut,
@@ -20,43 +25,65 @@ import {
 
 export function CommandDemo() {
   return (
-    <Command className="max-w-sm rounded-lg border">
-      <CommandInput placeholder="Type a command or search..." />
+    <Command className="max-w-xl shadow-surface-3">
+      <CommandInput placeholder="Search apps and commands..." />
       <CommandList>
-        <CommandEmpty>No results found.</CommandEmpty>
+        <CommandEmpty description="Check the spelling, or try a shorter word.">
+          No matching commands
+        </CommandEmpty>
         <CommandGroup heading="Suggestions">
           <CommandItem>
-            <Calendar />
-            <span>Calendar</span>
+            <CommandItemIcon>
+              <CalendarIcon />
+            </CommandItemIcon>
+            <CommandItemContent>
+              <CommandItemTitle>Calendar</CommandItemTitle>
+              <CommandItemDescription>
+                Three events today, the first at 10:00
+              </CommandItemDescription>
+            </CommandItemContent>
           </CommandItem>
           <CommandItem>
-            <Smile />
-            <span>Search Emoji</span>
+            <CommandItemIcon>
+              <SmileIcon />
+            </CommandItemIcon>
+            <CommandItemContent>
+              <CommandItemTitle>Search emoji</CommandItemTitle>
+              <CommandItemDescription>
+                Insert one where the cursor is
+              </CommandItemDescription>
+            </CommandItemContent>
           </CommandItem>
           <CommandItem disabled>
-            <Calculator />
-            <span>Calculator</span>
+            <CommandItemIcon>
+              <CalculatorIcon />
+            </CommandItemIcon>
+            <CommandItemContent>
+              <CommandItemTitle>Calculator</CommandItemTitle>
+              <CommandItemDescription>Not installed</CommandItemDescription>
+            </CommandItemContent>
           </CommandItem>
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading="Settings">
           <CommandItem>
-            <User />
+            <UserIcon />
             <span>Profile</span>
-            <CommandShortcut>⌘P</CommandShortcut>
+            <CommandShortcut keys={["⌘", "P"]} />
           </CommandItem>
           <CommandItem>
-            <CreditCard />
+            <CreditCardIcon />
             <span>Billing</span>
-            <CommandShortcut>⌘B</CommandShortcut>
+            <CommandShortcut keys={["⌘", "B"]} />
           </CommandItem>
           <CommandItem>
-            <Settings />
+            <SettingsIcon />
             <span>Settings</span>
-            <CommandShortcut>⌘S</CommandShortcut>
+            <CommandShortcut keys={["⌘", ","]} />
           </CommandItem>
         </CommandGroup>
       </CommandList>
+      <CommandFooter>Fabricator</CommandFooter>
     </Command>
   )
 }

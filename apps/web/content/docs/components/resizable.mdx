@@ -88,13 +88,36 @@ Use `orientation="vertical"` for vertical resizing.
 
 ## Handle
 
-Use the `withHandle` prop on `ResizableHandle` to show a visible handle.
+Use the `withHandle` prop on `ResizableHandle` to show a grip on the line. It reads as something to drag in either orientation.
 
 <ComponentPreview name="resizable-handle" />
 
+The handle answers before it moves: hovering it fades in a bar in the primary colour, and dragging it or focusing it with the keyboard fills the bar and the grip. Only colour and opacity change, so Reduce Motion keeps the feedback.
+
+## Cards
+
+Use `variant="gutter"` when the panels hold cards. The handle becomes a gap with no line until it is hovered, dragged or focused. Pad the panels slightly so the cards' edges and shadows aren't clipped.
+
+<ComponentPreview name="resizable-cards" previewClassName="h-80" />
+
 ## API Reference
 
-See the [react-resizable-panels](https://github.com/bvaughn/react-resizable-panels/tree/main/packages/react-resizable-panels) documentation.
+### ResizablePanelGroup
+
+Takes every prop of the library's `Group`. The hit area around each handle defaults to 12px for a mouse and 32px for touch; pass `resizeTargetMinimumSize` to change it.
+
+### ResizableHandle
+
+| Prop         | Type                 | Default  |
+| ------------ | -------------------- | -------- |
+| `withHandle` | `boolean`            | `false`  |
+| `variant`    | `"line" \| "gutter"` | `"line"` |
+
+See the [react-resizable-panels](https://github.com/bvaughn/react-resizable-panels/tree/main/packages/react-resizable-panels) documentation for the rest.
+
+## Accessibility
+
+Each handle is a `separator` with its value, minimum and maximum. Tab moves to it, the arrow keys resize the panels beside it, Home and End jump to the limits, and Enter collapses a collapsible panel. The cursor shows the direction a handle can move, and a handle at a limit shows the one direction left.
 
 ## Changelog
 

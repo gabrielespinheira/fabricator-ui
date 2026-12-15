@@ -1,6 +1,6 @@
 ---
 title: Input
-description: A text input component for forms and user data entry with built-in styling and accessibility features.
+description: A text field for forms, with prefixes and suffixes inside it, that also draws a number field with steppers and a checkbox, radio or switch for its control types.
 component: true
 ---
 
@@ -56,23 +56,111 @@ import { Input } from "@/components/ui/input"
 
 `Input` is for text: `text`, `email`, `tel`, `url`, and `password` and
 `search` below. It never shows the browser's own controls, so every field
-looks and moves like the rest of the library in light and dark. Every other
-input type has a component of its own, built on the same frame. The preview at the top of this page shows each one:
+looks and moves like the rest of the library in light and dark. `number`
+draws a number field with steppers ([below](#number)), and `checkbox`,
+`radio` and `switch` draw the library's controls ([below](#checkbox-radio-and-switch)).
+Every other input type has a component of its own, built on the same frame.
+The preview at the top of this page shows each one:
 
-| Type                          | Use                                                                                                  |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `text`, `email`, `tel`, `url` | `Input`                                                                                              |
-| `password`                    | `Input` in an [Input Group](/docs/components/input-group) with a show button ([Password](#password)) |
-| `search`                      | [`InputSearch`](#search), from [Input Group](/docs/components/input-group)                           |
-| `number`                      | [Number Field](/docs/components/number-field)                                                        |
-| `date`                        | [Date Picker](/docs/components/date-picker)                                                          |
-| `time`                        | [Time Input](/docs/components/time-input)                                                            |
-| `datetime-local`              | [Date Picker](/docs/components/date-picker) with `hasTime`                                           |
-| `month`                       | [Date Picker](/docs/components/date-picker#month-and-year) with `granularity="month"`                |
-| `color`                       | [Color Picker](/docs/components/color-picker)                                                        |
-| `file`                        | [File Upload](/docs/components/file-upload)                                                          |
-| `range`                       | [Slider](/docs/components/slider)                                                                    |
-| `checkbox`, `radio`           | [Checkbox](/docs/components/checkbox), [Radio Group](/docs/components/radio-group)                   |
+| Type                          | Use                                                                                                                                          |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`, `email`, `tel`, `url` | `Input`                                                                                                                                      |
+| `password`                    | `Input` in an [Input Group](/docs/components/input-group) with a show button ([Password](#password))                                         |
+| `search`                      | [`InputSearch`](#search), from [Input Group](/docs/components/input-group)                                                                   |
+| `number`                      | `Input` with steppers, limits and locale formatting ([Number](#number))                                                                      |
+| `date`                        | [Date Picker](/docs/components/date-picker)                                                                                                  |
+| `time`                        | [Time Input](/docs/components/time-input)                                                                                                    |
+| `datetime-local`              | [Date Picker](/docs/components/date-picker) with `hasTime`                                                                                   |
+| `month`                       | [Date Picker](/docs/components/date-picker#month-and-year) with `granularity="month"`                                                        |
+| `color`                       | [Color Picker](/docs/components/color-picker)                                                                                                |
+| `file`                        | [File Upload](/docs/components/file-upload)                                                                                                  |
+| `range`                       | [Slider](/docs/components/slider)                                                                                                            |
+| `checkbox`, `radio`, `switch` | `Input` draws [Checkbox](/docs/components/checkbox), a [Radio Group](/docs/components/radio-group) item or [Switch](/docs/components/switch) |
+
+## Addons
+
+For one icon, text, keycap or spinner at an end, pass it to `startAddon` or
+`endAddon`. The input draws the same frame as an
+[Input Group](/docs/components/input-group), so the two look and behave alike:
+text takes the input's size and lines up with the value, a prefix such as
+`https://` runs straight into it, and a click on an addon puts the caret in the
+field. With an addon, `className` styles the frame.
+
+<ComponentPreview name="input-addons" previewClassName="h-auto p-6 sm:p-10" />
+
+```tsx
+<Input aria-label="Search" startAddon={<SearchIcon />} endAddon={<Kbd>⌘K</Kbd>} />
+<Input aria-label="Website" startAddon="https://" />
+<Input aria-label="Price" startAddon="$" endAddon="USD" />
+```
+
+## Prefix and suffix
+
+For buttons, menus, selects or more than one item at an end, compose an
+[Input Group](/docs/components/input-group). Each addon sits as far from the
+side as it sits from the top, so it stays centred and evenly inset at every
+density. A button inside keeps that inset on all four sides, and its corner is
+the field's corner minus the inset, so the two curves stay concentric in every
+shape. Text, given bare or in `InputGroupText`, takes the input's size and
+lines up with the value. The focus ring, the invalid ring and the disabled fill
+belong to the whole field, and a disabled input disables the buttons beside it.
+
+<ComponentPreview
+  name="input-prefix-suffix"
+  previewClassName="h-auto p-6 sm:p-10"
+/>
+
+```tsx
+<InputGroup>
+  <InputGroupInput placeholder="fabricator.dev" />
+  <InputGroupAddon>
+    <InputGroupText>https://</InputGroupText>
+  </InputGroupAddon>
+  <InputGroupAddon align="inline-end">
+    <InputGroupButton size="icon-xs" aria-label="Copy">
+      <CopyIcon />
+    </InputGroupButton>
+  </InputGroupAddon>
+</InputGroup>
+```
+
+## Checkbox, radio and switch
+
+`type="checkbox"`, `type="radio"` and `type="switch"` draw the library's
+Checkbox, Radio Group item and Switch on a native input. They look and move
+like those components, and they behave as form inputs: `name`, `value`,
+`checked`, `defaultChecked`, `required`, form submission and reset, and a
+`<label htmlFor>` all work as the browser does. Radios that share a `name`
+check one at a time and move with the arrow keys. A switch is a checkbox with
+the `switch` role, so it submits `on` when on.
+
+Each type renders the bare control, the same size as Checkbox, Radio Group
+item or Switch. Lay it out with a label in a horizontal
+[Field](/docs/components/field), exactly as you would those components, so a
+form keeps one layout whichever control it uses and the ref, `className` and
+every prop land on the input itself.
+
+<ComponentPreview name="input-toggles" previewClassName="h-auto p-6 sm:p-10" />
+
+```tsx
+<Field orientation="horizontal">
+  <Input type="switch" id="alerts" name="alerts" />
+  <FieldLabel htmlFor="alerts">Push alerts</FieldLabel>
+</Field>
+```
+
+Use them where a form posts or a form library registers native inputs. For a
+controlled checkbox, `onCheckedChange` hands you the new state, and
+`indeterminate` shows the minus while some, but not all, of a set are
+checked. Reach for [Checkbox](/docs/components/checkbox),
+[Radio Group](/docs/components/radio-group) or [Switch](/docs/components/switch)
+when you want their own API, such as a radio group's `value` and the dot that
+glides between its items.
+
+<ComponentPreview
+  name="input-toggle-states"
+  previewClassName="h-auto p-6 sm:p-10"
+/>
 
 ## Password
 
@@ -139,10 +227,90 @@ Use the `aria-invalid` prop to mark the input as invalid. To style the invalid s
 
 ## Number
 
-For numbers, use [Number Field](/docs/components/number-field): steppers, min and
-max, keyboard stepping and locale formatting such as currency or percent.
+`type="number"` is a number field built on the Base UI Number Field: minus and
+plus steppers, `min`, `max` and `step`, keyboard stepping and locale
+formatting such as currency or percent. It keeps the Input's frame, so its
+height, corner, padding, focus, hover, invalid and disabled states match the
+fields around it at every density. A stepped value rolls into place.
 
-<ComponentPreview name="number-field-field" />
+The value is a number, or `null` when the field is empty. Read it with
+`onValueChange`, and use `onValueCommitted` for the value once a person
+leaves the field, finishes a step or ends a drag. Text such as
+`defaultValue="1"` is read as a number, so a form written for the browser's
+number input keeps working. Set `name` and the form submits the plain number.
+
+<ComponentPreview name="input-number" />
+
+### Steppers
+
+`steppers` places them: `"both"` (the default) puts minus and plus at the
+ends and centres the value, `"end"` puts both at the end, `"stacked"` puts an
+up and a down chevron in one column at the end, and `"none"` leaves the field
+bare, for table cells and filters.
+
+The stacked column is a quiet tile split by a hairline, inset so its outer
+corners follow the field's radius and shape. Each half washes on hover,
+deepens on press and nudges its chevron the way it steps. At `min` or `max`
+only that chevron fades. Each half's target reaches the frame's edge, and on
+a touch screen the column widens to 32px. It suits dense forms and tool
+panels; where touch matters most, the default steppers give bigger targets.
+
+The steppers are named "Decrease" and "Increase". Name them for your field
+with `decrementLabel` and `incrementLabel`, such as "Fewer seats".
+
+<ComponentPreview name="input-number-steppers" />
+
+### Min, max and step
+
+The steppers and the arrow keys stop at `min` and `max`, and a stepper turns
+disabled at its limit. A typed value is clamped when the field loses focus,
+unless `allowOutOfRange` is set. `step` sets the amount; hold Shift or press
+PageUp and PageDown for `largeStep` (10), and hold Alt for `smallStep` (0.1).
+Home and End jump to `min` and `max`. Holding a stepper steps again after a
+short pause, then keeps stepping until you let go.
+
+### Formatting
+
+`format` takes [`Intl.NumberFormat` options](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat#options).
+The value stays a plain number: `0.15` shows as 15% with `style: "percent"`.
+`locale` sets the locale; it defaults to the reader's.
+
+<ComponentPreview name="input-number-format" />
+
+### Scrub and wheel
+
+With `scrub`, dragging the `startAddon` sideways changes the value, as in
+design tools. While a mouse drags, the pointer is locked and a resize cursor
+follows in its place. `scrub="vertical"` drags up and down. Set
+`allowWheelScrub` to step with the scroll wheel while the field has focus.
+Name the field with `aria-label`, since the addon is only its short label.
+
+<ComponentPreview name="input-number-scrub" />
+
+### Disabled, read-only and invalid
+
+`disabled` dims the field and turns it and its steppers off. `readOnly`
+keeps the value focusable and selectable, but it can't change. Set
+`aria-invalid` on the input and `data-invalid` on the `Field` to mark it
+invalid.
+
+<ComponentPreview name="input-number-states" />
+
+### In a form
+
+A number lines up with the Inputs around it at each density: the same
+height, corner, padding and type.
+
+<ComponentPreview name="input-number-form" />
+
+<ComponentPreview name="input-number-sizes" />
+
+### Controlled
+
+Control the value with `value` and `onValueChange`. The value is `null` when
+the field is empty.
+
+<ComponentPreview name="input-number-controlled" />
 
 ## Date
 
@@ -207,7 +375,7 @@ Use `Badge` in the label to highlight a recommended field.
 
 ## Input Group
 
-To add icons, text, or buttons inside an input, use the `InputGroup` component. See the [Input Group](/docs/components/input-group) component for more examples.
+To add one icon or text inside an input, use `startAddon` and `endAddon` ([Addons](#addons)). For buttons and more, use the `InputGroup` component ([Prefix and suffix](#prefix-and-suffix)). See the [Input Group](/docs/components/input-group) component for more examples.
 
 <ComponentPreview name="input-input-group" previewClassName="*:max-w-xs" />
 
@@ -229,12 +397,48 @@ A full form example with multiple inputs, a select, and a button.
 
 `Input` takes every prop of the native `input` element and passes it through.
 
-| Prop           | Type      | Default  | Description                                                         |
-| -------------- | --------- | -------- | ------------------------------------------------------------------- |
-| `type`         | `string`  | `"text"` | A text type: `text`, `email`, `password`, `tel`, `url` or `search`. |
-| `aria-invalid` | `boolean` | -        | Turns the frame red. Pair with `data-invalid` on the `Field`.       |
-| `disabled`     | `boolean` | `false`  | Dims the input and blocks interaction.                              |
-| `className`    | `string`  | -        | Merged last, for layout such as width.                              |
+| Prop              | Type                         | Default  | Description                                                                                                                                            |
+| ----------------- | ---------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `type`            | `string`                     | `"text"` | A text type: `text`, `email`, `password`, `tel`, `url` or `search`. `number` draws a number field; `checkbox`, `radio` or `switch` draws that control. |
+| `aria-invalid`    | `boolean`                    | -        | Turns the frame, or the control's outline, red. Pair with `data-invalid` on the `Field`.                                                               |
+| `disabled`        | `boolean`                    | `false`  | Dims the input and blocks interaction.                                                                                                                 |
+| `onCheckedChange` | `(checked: boolean) => void` | -        | Checkbox, radio and switch: called with the new checked state, after `onChange`.                                                                       |
+| `indeterminate`   | `boolean`                    | `false`  | Checkbox: shows the minus. Set after every render, so it holds while the prop does.                                                                    |
+| `startAddon`      | `ReactNode`                  | -        | Text types: an icon, text, keycap or spinner before the value. Frames the input as an Input Group does.                                                |
+| `endAddon`        | `ReactNode`                  | -        | Text types: an icon, text, keycap or spinner after the value.                                                                                          |
+| `className`       | `string`                     | -        | Merged last, for layout such as width. With an addon, it styles the frame.                                                                             |
+
+### Number
+
+With `type="number"`, `Input` also takes:
+
+| Prop               | Type                                       | Default      | Description                                                             |
+| ------------------ | ------------------------------------------ | ------------ | ----------------------------------------------------------------------- |
+| `value`            | `number \| null`                           | -            | The value, controlled. `null` is empty. Text is read as a number.       |
+| `defaultValue`     | `number`                                   | -            | The value on first render, uncontrolled. Text is read as a number.      |
+| `onValueChange`    | `(value: number \| null, details) => void` | -            | Called as the value changes: typing, a step or a drag.                  |
+| `onValueCommitted` | `(value: number \| null, details) => void` | -            | Called when a value is committed: on blur, a step or the end of a drag. |
+| `min`              | `number`                                   | -            | The lowest value.                                                       |
+| `max`              | `number`                                   | -            | The highest value.                                                      |
+| `step`             | `number \| "any"`                          | `1`          | The amount a stepper or an arrow key moves the value.                   |
+| `smallStep`        | `number`                                   | `0.1`        | The step with Alt.                                                      |
+| `largeStep`        | `number`                                   | `10`         | The step with Shift, PageUp and PageDown.                               |
+| `format`           | `Intl.NumberFormatOptions`                 | -            | How the value shows: a currency, percent or unit.                       |
+| `locale`           | `Intl.LocalesArgument`                     | the reader's | The locale the value is shown and read in.                              |
+| `steppers`         | `"both" \| "end" \| "stacked" \| "none"`   | `"both"`     | Where the steppers sit.                                                 |
+| `decrementLabel`   | `string`                                   | `"Decrease"` | The decrement stepper's name.                                           |
+| `incrementLabel`   | `string`                                   | `"Increase"` | The increment stepper's name.                                           |
+| `scrub`            | `boolean \| "horizontal" \| "vertical"`    | `false`      | Dragging the `startAddon` changes the value, along this axis.           |
+| `allowWheelScrub`  | `boolean`                                  | `false`      | The scroll wheel steps the value while the field has focus.             |
+| `snapOnStep`       | `boolean`                                  | `false`      | A step snaps the value to the nearest multiple of `step`.               |
+| `allowOutOfRange`  | `boolean`                                  | `false`      | Typed values may leave `min` and `max`. The steppers still stop there.  |
+| `readOnly`         | `boolean`                                  | `false`      | The value can be focused and selected, but not changed.                 |
+
+The frame has `data-slot="input-group"` with `data-type="number"` and
+`data-steppers`; the steppers have `data-slot="input-decrement"` and
+`data-slot="input-increment"`, and a scrubbing addon has
+`data-slot="input-scrub-area"`. Base UI also sets `data-disabled`,
+`data-readonly`, `data-invalid` and `data-scrubbing` on its parts.
 
 ### InputSearch
 
@@ -257,4 +461,18 @@ A full form example with multiple inputs, a select, and a button.
 - Describe errors with `FieldError` inside a `Field` that has `data-invalid`,
   and set `aria-invalid` on the input so assistive technology announces it.
 - Focus shows a firmer neutral ring; the caret marks the focused field.
+- Checkbox, radio and switch are native inputs: Space toggles them, arrow keys
+  move between radios of one name, and a switch announces its `switch` role.
+  Their focus ring is the blue ring, offset, as on Checkbox and Switch.
+- An icon-only button inside a field needs an `aria-label`; a show-password
+  button also reports `aria-pressed`.
 - Text is 16px below the `md` breakpoint so iOS doesn't zoom into the field.
+- A number is a text input described as a "Number field". ArrowUp and
+  ArrowDown step by `step`, Shift and Alt step by `largeStep` and
+  `smallStep`, PageUp and PageDown by `largeStep`, and Home and End jump to
+  `min` and `max` when they're set. Typing accepts the locale's digits,
+  separators, currency signs and percent signs. On phones it opens a numeric
+  keyboard, or the decimal one when the value can have decimals.
+- A number's steppers stay out of the tab order, so Tab moves from the field
+  to the next control. A scrubbing addon is for the pointer; the keyboard
+  steps the same value from the field.

@@ -33,17 +33,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/registry/bases/__base__/ui/dropdown-menu"
-import {
-  InputGroupAddon,
-  InputGroupText,
-} from "@/registry/bases/__base__/ui/input-group"
-import {
-  NumberField,
-  NumberFieldDecrement,
-  NumberFieldGroup,
-  NumberFieldIncrement,
-  NumberFieldInput,
-} from "@/registry/bases/__base__/ui/number-field"
+import { Input } from "@/registry/bases/__base__/ui/input"
 import {
   Popover,
   PopoverContent,
@@ -131,10 +121,13 @@ type ControlPopoverProps = {
     | "settings"
     | "view"
     | "file"
+    | "media"
   /** On a panel or a dialog, where a popup's own level would sink into it. */
   isRaised?: boolean
   /** Its trigger is also what a sortable row is dragged by. */
   isDraggable?: boolean
+  /** Said on hover and focus, for a trigger that shows no words. */
+  tooltip?: string
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }
@@ -144,6 +137,10 @@ type ControlOption = {
   label: string
   icon?: React.ReactNode
   count?: number
+  /** Short text at the end of its row, such as a dial code. */
+  detail?: string
+  /** More words it is found by. */
+  keywords?: string
   /** The heading it is under. Options of one heading follow each other. */
   group?: string
   isDisabled?: boolean
@@ -160,6 +157,8 @@ type ControlOptionsProps = {
   emptyText?: string
   /** Takes the focus as it appears. A drawer leaves it out: the keyboard would cover it. */
   hasFocus?: boolean
+  /** A last row that does something else, such as editing the options. */
+  action?: { label: string; icon?: React.ReactNode; onSelect: () => void }
 }
 
 type ControlToggleProps = {
@@ -322,24 +321,35 @@ function ControlPopover({
   layout,
   isRaised,
   isDraggable,
+  tooltip,
   open,
   onOpenChange,
 }: ControlPopoverProps) {
+  const popoverTrigger = (
+    <PopoverTrigger
+      render={
+        <Button
+          aria-label={triggerLabel ?? undefined}
+          variant={variant}
+          size={size}
+          className={className}
+          data-sortable-ignore={isDraggable ? undefined : ""}
+        />
+      }
+    >
+      {trigger}
+    </PopoverTrigger>
+  )
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger
-        render={
-          <Button
-            aria-label={triggerLabel ?? undefined}
-            variant={variant}
-            size={size}
-            className={className}
-            data-sortable-ignore={isDraggable ? undefined : ""}
-          />
-        }
-      >
-        {trigger}
-      </PopoverTrigger>
+      {tooltip ? (
+        <Tooltip>
+          <TooltipTrigger delay={400} render={popoverTrigger} />
+          <TooltipContent>{tooltip}</TooltipContent>
+        </Tooltip>
+      ) : (
+        popoverTrigger
+      )}
       <PopoverContent
         align={align}
         aria-label={label}
@@ -372,6 +382,7 @@ function ControlOptions({
   placeholder = "Search…",
   emptyText = "No results.",
   hasFocus = true,
+  action,
 }: ControlOptionsProps) {
   const [query, setQuery] = React.useState("")
   const name = query.trim()
@@ -380,7 +391,7 @@ function ControlOptions({
     name !== "" &&
     !options.some((option) => option.label.toLowerCase() === name.toLowerCase())
   return (
-    <Command label={label}>
+    <Command label={label} size="sm">
       <CommandInput
         autoFocus={hasFocus}
         placeholder={placeholder}
@@ -394,7 +405,7 @@ function ControlOptions({
             {group.options.map((option) => (
               <CommandItem
                 key={option.value}
-                value={`${option.label} ${option.value}`}
+                value={`${option.label} ${option.value}${option.keywords ? ` ${option.keywords}` : ""}`}
                 data-checked={selected.includes(option.value)}
                 disabled={option.isDisabled}
                 onSelect={() => onSelect(option.value)}
@@ -404,6 +415,11 @@ function ControlOptions({
                 {option.count !== undefined && (
                   <CommandShortcut className="cn-properties-option-count">
                     {option.count}
+                  </CommandShortcut>
+                )}
+                {option.detail && (
+                  <CommandShortcut className="cn-properties-option-count">
+                    {option.detail}
                   </CommandShortcut>
                 )}
               </CommandItem>
@@ -428,6 +444,21 @@ function ControlOptions({
                 remixicon="RiAddLine"
               />
               <span className="truncate">Create “{name}”</span>
+            </CommandItem>
+          </CommandGroup>
+        )}
+        {action && (
+          <CommandGroup
+            data-slot="properties-options-action"
+            className="cn-properties-options-action"
+          >
+            <CommandItem
+              forceMount
+              value={`action ${action.label}`}
+              onSelect={action.onSelect}
+            >
+              {action.icon}
+              <span className="truncate">{action.label}</span>
             </CommandItem>
           </CommandGroup>
         )}
@@ -501,40 +532,28 @@ function ControlNumber({
   onEscape,
 }: ControlNumberProps) {
   return (
-    <NumberField
+    <Input
+      type="number"
       locale="en-US"
       value={value}
       min={min}
       max={max}
       step={step}
       format={format}
-      className="cn-properties-number-field"
+      steppers="end"
+      decrementLabel={`Decrease ${label}`}
+      incrementLabel={`Increase ${label}`}
+      endAddon={suffix || undefined}
+      aria-label={label}
+      aria-invalid={isInvalid || undefined}
+      aria-describedby={describedBy}
+      placeholder="Empty"
+      data-escape="undo"
+      className="cn-properties-number-group"
+      onKeyDown={(event) => handleNumberKeys(event, onEscape)}
       onValueChange={(next) => onValueChange(next)}
       onValueCommitted={(next) => onValueCommit(next)}
-    >
-      <NumberFieldGroup className="cn-properties-number-group">
-        <NumberFieldInput
-          aria-label={label}
-          aria-invalid={isInvalid || undefined}
-          aria-describedby={describedBy}
-          placeholder="Empty"
-          data-escape="undo"
-          className="cn-properties-number-input"
-          onKeyDown={(event) => handleNumberKeys(event, onEscape)}
-        />
-        <InputGroupAddon
-          align="inline-end"
-          className="cn-properties-number-suffix"
-        >
-          {suffix && <InputGroupText>{suffix}</InputGroupText>}
-        </InputGroupAddon>
-        <NumberFieldDecrement
-          align="inline-end"
-          aria-label={`Decrease ${label}`}
-        />
-        <NumberFieldIncrement aria-label={`Increase ${label}`} />
-      </NumberFieldGroup>
-    </NumberField>
+    />
   )
 }
 
@@ -542,10 +561,11 @@ function ControlSwitch({
   label,
   checked,
   onCheckedChange,
-}: ControlToggleProps) {
+  size = "sm",
+}: ControlToggleProps & { size?: "sm" | "default" }) {
   return (
     <Switch
-      size="sm"
+      size={size}
       aria-label={label}
       checked={checked}
       onCheckedChange={onCheckedChange}

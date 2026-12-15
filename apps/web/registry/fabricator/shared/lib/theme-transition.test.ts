@@ -144,30 +144,98 @@ it("measures the clicked button and uses page-reveal timing", async () => {
   const browser = createBrowser()
   const update = vi.fn()
   const element = document.createElement("button")
-  runThemeTransition({ update, variant: "circle-blur", element })
+  runThemeTransition({ update, transition: "circle", element })
   browser.callbacks[0]?.()
   finishTransitions[0]?.()
   await Promise.resolve()
   expect(update).toHaveBeenCalledOnce()
   expect(browser.animate).toHaveBeenCalledWith(
-    expect.arrayContaining([
-      expect.objectContaining({
-        clipPath: "circle(0% at 67.5% 8.75%)",
-        filter: "blur(8px)",
-      }),
-    ]),
+    [
+      { clipPath: "circle(0px at 270px 70px)" },
+      {
+        clipPath: `circle(${Math.ceil(Math.hypot(270, 730))}px at 270px 70px)`,
+      },
+    ],
     expect.objectContaining({
       duration: 700,
       easing: "cubic-bezier(0.4, 0, 0.2, 1)",
       pseudoElement: "::view-transition-new(root)",
     })
   )
-  expect(browser.styles.at(-1)?.textContent).toContain("at 67.5% 8.75%")
+  expect(browser.styles.at(-1)?.textContent).toContain(
+    "clip-path: circle(0px at 270px 70px)"
+  )
   expect(browser.styles.at(-1)?.textContent).not.toContain("mask-image:")
   expect(browser.styles.at(-1)?.textContent).not.toContain("filter:")
 })
 
-it("keeps a sharp polygon reveal when alpha masks cannot animate", async () => {
+it("changes theme immediately for the none transition", () => {
+  const browser = createBrowser()
+  const update = vi.fn()
+  runThemeTransition({
+    update,
+    transition: "none",
+    element: document.createElement("button"),
+  })
+  expect(update).toHaveBeenCalledOnce()
+  expect(browser.startViewTransition).not.toHaveBeenCalled()
+})
+
+it("feathers a blurred reveal's edge with an animated mask", async () => {
+  const browser = createBrowser()
+  runThemeTransition({ update: vi.fn(), transition: "diamond", blur: true })
+  finishTransitions[0]?.()
+  await Promise.resolve()
+  expect(browser.animate).toHaveBeenCalledWith(
+    [
+      { "--fabricator-theme-progress": "0" },
+      { "--fabricator-theme-progress": "1" },
+    ],
+    expect.objectContaining({ pseudoElement: "::view-transition-new(root)" })
+  )
+  expect(browser.styles.at(-1)?.textContent).toContain(
+    "mask-image: linear-gradient"
+  )
+})
+
+it("keeps circle-blur as a blurred circle", async () => {
+  const browser = createBrowser()
+  runThemeTransition({ update: vi.fn(), variant: "circle-blur" })
+  finishTransitions[0]?.()
+  await Promise.resolve()
+  expect(browser.styles.at(-1)?.textContent).toContain(
+    "mask-image: radial-gradient"
+  )
+})
+
+it.each([
+  { transition: "blinds", masks: true },
+  { transition: "fade", masks: true },
+  { transition: "rectangle", masks: false },
+] as const)(
+  "blurs the outgoing theme for $transition (masks: $masks)",
+  async ({ transition, masks }) => {
+    const browser = createBrowser({ masks })
+    runThemeTransition({
+      update: vi.fn(),
+      transition,
+      blur: true,
+      element: document.createElement("button"),
+    })
+    finishTransitions[0]?.()
+    await Promise.resolve()
+    expect(browser.animate).toHaveBeenCalledWith(
+      [{ filter: "blur(0px)" }, { filter: "blur(8px)" }],
+      expect.objectContaining({
+        duration: 700,
+        pseudoElement: "::view-transition-old(root)",
+      })
+    )
+    expect(browser.styles.at(-1)?.textContent).not.toContain("mask-image")
+  }
+)
+
+it("keeps a sharp rectangle reveal when alpha masks cannot animate", async () => {
   const browser = createBrowser({ masks: false })
   runThemeTransition({
     variant: "rectangle",
@@ -177,12 +245,10 @@ it("keeps a sharp polygon reveal when alpha masks cannot animate", async () => {
   finishTransitions[0]?.()
   await Promise.resolve()
   expect(browser.animate).toHaveBeenCalledWith(
-    expect.arrayContaining([
-      expect.objectContaining({
-        clipPath: "inset(70px 130px 730px 270px)",
-        opacity: 0,
-      }),
-    ]),
+    [
+      { clipPath: "inset(70px 130px 730px 270px)" },
+      { clipPath: "inset(0px 0px 0px 0px)" },
+    ],
     expect.objectContaining({ pseudoElement: "::view-transition-new(root)" })
   )
   expect(browser.styles.at(-1)?.textContent).toContain(
@@ -227,23 +293,6 @@ it("a rapid second press supersedes a pending update and releases the old icon n
   expect(browser.icon.style.viewTransitionName).toBe("existing-icon-name")
   expect(first).not.toHaveBeenCalled()
   expect(latest).toHaveBeenCalledOnce()
-})
-
-it("keeps polygon edge masks independent of circle-blur", async () => {
-  const browser = createBrowser()
-  runThemeTransition({ update: vi.fn(), variant: "diamond" })
-  finishTransitions[0]?.()
-  await Promise.resolve()
-  expect(browser.animate).toHaveBeenCalledWith(
-    [
-      { "--fabricator-theme-progress": "0" },
-      { "--fabricator-theme-progress": "1" },
-    ],
-    expect.objectContaining({ pseudoElement: "::view-transition-new(root)" })
-  )
-  expect(browser.styles.at(-1)?.textContent).toContain(
-    "mask-image: linear-gradient"
-  )
 })
 
 it("keeps a control sharp above the reveal and restores its name", async () => {

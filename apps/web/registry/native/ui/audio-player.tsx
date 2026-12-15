@@ -910,6 +910,7 @@ function AudioPlayerSpeed({ rate }: { rate: number }) {
     <Animated.View key={rate} entering={entering}>
       <Text
         data-slot="audio-player-speed"
+        numberOfLines={1}
         className="cn-audio-player-speed tabular-nums"
       >
         {formatAudioRate(rate)}

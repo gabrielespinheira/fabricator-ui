@@ -1,4 +1,5 @@
 import * as React from "react"
+import { IconProvider } from "@fabricator-ui/icons-react-native"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { useWindowDimensions, View } from "react-native"
@@ -60,11 +61,13 @@ const alertDescriptionVariants = cva("cn-alert-description", {
 type AlertVariant = NonNullable<VariantProps<typeof alertVariants>["variant"]>
 type AlertContrast = NonNullable<VariantProps<typeof alertVariants>["contrast"]>
 
-// React Native has no `*:data-[slot=…]`: the description reads these from here.
+// React Native has no `*:data-[slot=…]`: the description reads the variant
+// from here, and the action the first line's height it centres on.
 const AlertContext = React.createContext<{
   variant: AlertVariant
   contrast: AlertContrast
-}>({ variant: "default", contrast: "low" })
+  firstLine: number
+}>({ variant: "default", contrast: "low", firstLine: 20 })
 
 function isPart(child: React.ReactNode, ...parts: unknown[]) {
   return React.isValidElement(child) && parts.includes(child.type)
@@ -81,14 +84,14 @@ function Alert({
   const { fontScale } = useWindowDimensions()
   const parts = React.Children.toArray(children)
   const hasTitle = parts.some((part) => isPart(part, AlertTitle))
-  const [lineHeight, mediaSize] = useCSSVariable([
+  // The icon grows a step beside a title, to balance its weight.
+  const [lineHeight, mediaToken] = useCSSVariable([
     hasTitle ? "--type-subtitle-leading" : "--type-body-leading",
-    "--density-icon-16",
+    hasTitle ? "--density-icon-18" : "--density-icon-16",
   ])
-  const mediaInset =
-    (parseNumber(lineHeight, hasTitle ? 22 : 20) * fontScale -
-      parseNumber(mediaSize, 16)) /
-    2
+  const firstLine = parseNumber(lineHeight, hasTitle ? 22 : 20) * fontScale
+  const mediaSize = parseNumber(mediaToken, hasTitle ? 18 : 16)
+  const mediaInset = (firstLine - mediaSize) / 2
   // No grid here: the title and description get a column of their own, and
   // anything else, an icon on the website, sits beside it.
   const actions = parts.filter((part) => isPart(part, AlertAction))
@@ -100,8 +103,12 @@ function Alert({
     (part) => !actions.includes(part) && !body.includes(part)
   )
   const context = React.useMemo(
-    () => ({ variant: resolvedVariant, contrast: contrast ?? "low" }),
-    [resolvedVariant, contrast]
+    () => ({
+      variant: resolvedVariant,
+      contrast: contrast ?? "low",
+      firstLine,
+    }),
+    [resolvedVariant, contrast, firstLine]
   )
   return (
     <AlertContext value={context}>
@@ -117,12 +124,14 @@ function Alert({
         >
           {media.length > 0 ? (
             <TextStyle className={alertIconVariants({ variant })}>
-              <View
-                className="cn-alert-media shrink-0 self-start"
-                style={{ marginTop: mediaInset }}
-              >
-                {media}
-              </View>
+              <IconProvider size={mediaSize}>
+                <View
+                  className="cn-alert-media shrink-0 self-start"
+                  style={{ marginTop: mediaInset }}
+                >
+                  {media}
+                </View>
+              </IconProvider>
             </TextStyle>
           ) : null}
           <View className="cn-alert-body min-w-0 flex-1">
@@ -163,15 +172,20 @@ function AlertDescription({
   )
 }
 
+// A box one first line tall beside the text, so a control taller than the
+// line overflows it evenly and stays centred on it.
 function AlertAction({
   className,
   children,
+  style,
   ...props
 }: React.ComponentProps<typeof View>) {
+  const { firstLine } = React.use(AlertContext)
   return (
     <View
       data-slot="alert-action"
-      className={cn("cn-alert-action absolute", className)}
+      className={cn("cn-alert-action", className)}
+      style={[{ height: firstLine }, style]}
       {...props}
     >
       {renderTextChildren(children)}

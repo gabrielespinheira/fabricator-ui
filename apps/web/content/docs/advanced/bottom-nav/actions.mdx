@@ -1,0 +1,65 @@
+---
+title: "Bottom Nav actions"
+description: "Put a page's own commands under the thumb: icon actions, text buttons, a primary action and capsules of actions."
+---
+
+A page's commands sit in the bar too. `BottomNavAction` is one command, icon only by default and named by `label`. One on its own in the bar gets a capsule of its own; `BottomNavGroup` puts actions that belong together in one capsule. `BottomNavSpacer` pushes the clusters on either side of it to the ends.
+
+<ComponentPreview name="bottom-nav-actions" previewClassName="h-auto py-12" />
+
+```tsx
+<BottomNav aria-label="Recipe actions">
+  <BottomNavAction icon={<ArrowLeftIcon />} label="Back" />
+  <BottomNavSpacer />
+  <BottomNavGroup>
+    <BottomNavAction icon={<StarIcon />} label="Favourite" />
+    <BottomNavAction icon={<ShareIcon />} label="Share" />
+  </BottomNavGroup>
+</BottomNav>
+```
+
+## Text, primary and pending
+
+`showLabel` makes an action a text button. Keep a text action in a capsule of its own, so it doesn't read as one button with the icon beside it. `prominent` fills the page's primary action with the primary colour, one per bar. `pending` holds a spinner in the icon's place and takes no presses until it's done.
+
+```tsx
+<BottomNavAction
+  icon={<ShoppingBagIcon />}
+  label="Check out"
+  prominent
+  pending={isSubmitting}
+/>
+```
+
+## Menus and links
+
+`render` composes another element, such as a menu trigger or a router link. Keep a menu inside a `BottomNavGroup`, so the bar sorts it with the actions rather than the tabs:
+
+```tsx
+<BottomNavGroup>
+  <BottomNavAction icon={<ShareIcon />} label="Share" />
+  <DropdownMenu>
+    <DropdownMenuTrigger
+      render={<BottomNavAction icon={<EllipsisIcon />} label="More actions" />}
+    />
+    <DropdownMenuContent side="top">{/* items */}</DropdownMenuContent>
+  </DropdownMenu>
+</BottomNavGroup>
+```
+
+## Badges
+
+`badge` takes a dot or a count, as on a tab. A count joins the action's name for screen readers, so a basket with three items reads "Basket 3".
+
+## API
+
+| Component         | Prop        | Type                          | Default |
+| ----------------- | ----------- | ----------------------------- | ------- |
+| `BottomNavAction` | `label`     | `string`                      |         |
+|                   | `icon`      | `ReactNode`                   |         |
+|                   | `showLabel` | `boolean`                     | `false` |
+|                   | `prominent` | `boolean`                     | `false` |
+|                   | `pending`   | `boolean`                     | `false` |
+|                   | `badge`     | `boolean \| number \| string` |         |
+
+`BottomNavAction` renders a `button` with `data-slot="bottom-nav-action"` and takes its props and `render`. `BottomNavGroup` renders a `div` with `role="group"`; name it with `aria-label` when its actions need a shared name. `BottomNavSpacer` renders an empty `div`.

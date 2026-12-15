@@ -234,7 +234,7 @@ function TwoFactorRow({
       status={status}
       isInline
     >
-      <AvatarGroup className="-mt-0.5 self-start">
+      <AvatarGroup className="-mt-px self-start">
         {WITHOUT_TWO_FACTOR.map((person) => (
           <Avatar key={person.id} size="sm" tooltip={person.name}>
             {person.photo && <AvatarImage src={person.photo} alt="" />}

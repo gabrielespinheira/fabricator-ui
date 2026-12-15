@@ -12,6 +12,7 @@ import {
   REACT_NATIVE_PACKAGE_STYLES,
   REACT_PACKAGE,
   REACT_PACKAGE_STYLES,
+  REACT_PACKAGE_TAILWIND,
 } from "@fabricator-ui/setup"
 import { z } from "zod"
 
@@ -36,6 +37,7 @@ import {
   configureNativePackage,
   validateExpoPackageTarget,
 } from "./package-native"
+import { mountPackageWeb } from "./package-shell"
 import type { SetupContext } from "./steps"
 
 const THEME_FILE = "fabricator-theme.css"
@@ -171,9 +173,16 @@ export function findPackageStylesheet(
 }
 
 function hasPackageImport(css: string) {
-  return /(?:@import|import)\s*["']@fabricator-ui\/react\/styles\.css["']/.test(
+  return /(?:@import|import)\s*["']@fabricator-ui\/react\/(?:styles|tailwind)\.css["']/.test(
     css
   )
+}
+
+const TAILWIND_IMPORT = /^@import\s+["']tailwindcss["'][^;]*;[^\S\r\n]*\r?\n?/m
+
+/** Whether a stylesheet runs Tailwind CSS 4, which the App Shell's own files need. */
+export function usesTailwind(css: string) {
+  return TAILWIND_IMPORT.test(css)
 }
 
 export function wirePackageStyles(
@@ -197,10 +206,16 @@ export function wirePackageStyles(
     ]
   }
   const css = readFileSync(filename, "utf8")
-  const imports =
+  const tailwind = TAILWIND_IMPORT.exec(css)
+  // With Tailwind, the theme goes after it: the app's classes then reach
+  // Fabricator's tokens. Without it, the compiled base alone.
+  const packageImport =
     isLoadedByEntry || hasPackageImport(css)
       ? []
-      : [`@import "${REACT_PACKAGE_STYLES}";`]
+      : [
+          `@import "${tailwind ? REACT_PACKAGE_TAILWIND : REACT_PACKAGE_STYLES}";`,
+        ]
+  const imports: string[] = []
   const notes: string[] = []
   if (look) {
     const theme = path.join(path.dirname(filename), THEME_FILE)
@@ -212,32 +227,90 @@ export function wirePackageStyles(
     if (!/\bimport\s*["']\.\/fabricator-theme\.css["']/.test(css))
       imports.push(`@import "./${THEME_FILE}";`)
   }
-  if (imports.length) {
+  if (tailwind && (packageImport.length || imports.length)) {
+    const at = tailwind.index + tailwind[0].length
+    const line = tailwind[0].endsWith("\n") ? "" : "\n"
+    writeFileSync(
+      filename,
+      `${css.slice(0, at)}${line}${[...packageImport, ...imports].join("\n")}\n${css.slice(at)}`
+    )
+  } else if (packageImport.length || imports.length) {
     const charset = /^@charset [^;]+;\r?\n?/.exec(css)?.[0] ?? ""
     writeFileSync(
       filename,
-      `${charset}${imports.join("\n")}\n${css.slice(charset.length)}`
+      `${charset}${[...packageImport, ...imports].join("\n")}\n${css.slice(charset.length)}`
     )
   }
   return notes
 }
 
-export function resolveVersion(directory: string, name: string) {
+function installedManifestPath(directory: string, name: string) {
   const require = createRequire(path.join(directory, "package.json"))
-  let manifest: string
   try {
-    manifest =
-      name === REACT_PACKAGE || name === REACT_NATIVE_PACKAGE
-        ? path.resolve(
-            path.dirname(require.resolve(`${name}/styles.css`)),
-            "../package.json"
-          )
-        : require.resolve(`${name}/package.json`)
+    // The component packages don't export package.json; styles.css sits in dist/.
+    return name === REACT_PACKAGE || name === REACT_NATIVE_PACKAGE
+      ? path.resolve(
+          path.dirname(require.resolve(`${name}/styles.css`)),
+          "../package.json"
+        )
+      : require.resolve(`${name}/package.json`)
   } catch {
     return undefined
   }
+}
+
+export function resolveVersion(directory: string, name: string) {
+  const manifest = installedManifestPath(directory, name)
+  if (!manifest) return undefined
   return installedManifest.parse(JSON.parse(readFileSync(manifest, "utf8")))
     .version
+}
+
+const componentManifest = z.object({
+  version: z.string(),
+  exports: z.record(z.string(), z.unknown()),
+  devDependencies: z.record(z.string(), z.string()).optional(),
+  fabricator: z
+    .object({ peers: z.record(z.string(), z.array(z.string())) })
+    .optional(),
+})
+
+/**
+ * The installed component package's catalog: what `add` can name comes from
+ * its exports, so a new component needs no CLI release.
+ */
+export function readComponentPackage(directory: string, name: string) {
+  const file = installedManifestPath(directory, name)
+  if (!file)
+    throw new Error(
+      `${name} isn't installed here. Run your package manager's install first.`
+    )
+  const manifest = componentManifest.parse(
+    JSON.parse(readFileSync(file, "utf8"))
+  )
+  const subpaths = Object.keys(manifest.exports).filter(
+    (key) => key.startsWith("./") && !key.endsWith(".css")
+  )
+  return {
+    ...manifest,
+    /** Components and blocks: `./button`, not `./lib/utils` or `./hooks/x`. */
+    components: subpaths
+      .map((key) => key.slice(2))
+      .filter((key) => !key.includes("/")),
+    subpaths: new Set(subpaths),
+    /** Native modules an export needs that the app doesn't declare yet, at tested versions. */
+    missingPeers(exports: string[], declared: Record<string, string> = {}) {
+      const peers = new Set(
+        exports.flatMap((key) => manifest.fabricator?.peers[key] ?? [])
+      )
+      return [...peers]
+        .filter((peer) => !declared[peer])
+        .map((peer) => {
+          const version = manifest.devDependencies?.[peer]
+          return version ? `${peer}@${version}` : peer
+        })
+    },
+  }
 }
 
 export function getPackageStatus(directory: string) {
@@ -379,4 +452,11 @@ export async function setUpReactPackage(context: SetupContext) {
     )
   }
   context.notes.push(...wirePackageStyles(cwd, framework, look))
+  const stylesheet = findPackageStylesheet(cwd, framework)
+  await mountPackageWeb(
+    context,
+    cwd,
+    framework,
+    Boolean(stylesheet && usesTailwind(readFileSync(stylesheet, "utf8")))
+  )
 }

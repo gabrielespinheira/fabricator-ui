@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { format } from "date-fns"
+import { CalendarIcon } from "lucide-react"
 
 import { Button } from "@/styles/base-fabricator/ui/button"
 import { Calendar } from "@/styles/base-fabricator/ui/calendar"
@@ -13,29 +14,39 @@ import {
 } from "@/styles/base-fabricator/ui/popover"
 
 export function DatePickerSimple() {
+  const [open, setOpen] = React.useState(false)
   const [date, setDate] = React.useState<Date>()
 
   return (
-    <Field className="mx-auto w-44">
+    <Field className="mx-auto max-w-60">
       <FieldLabel htmlFor="date-picker-simple">Date</FieldLabel>
-      <Popover>
+      <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
             <Button
               variant="outline"
               id="date-picker-simple"
-              className="justify-start font-normal"
+              data-empty={!date}
+              className="justify-start font-normal tabular-nums data-[empty=true]:text-muted-foreground"
             />
           }
         >
-          {date ? format(date, "PPP") : <span>Pick a date</span>}
+          <CalendarIcon data-icon="inline-start" />
+          {date ? format(date, "PPP") : "Pick a date"}
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
+        <PopoverContent
+          aria-label="Choose date"
+          className="w-auto overflow-hidden p-0"
+          align="start"
+        >
           <Calendar
             mode="single"
             selected={date}
-            onSelect={setDate}
             defaultMonth={date}
+            onSelect={(date) => {
+              setDate(date)
+              setOpen(false)
+            }}
           />
         </PopoverContent>
       </Popover>

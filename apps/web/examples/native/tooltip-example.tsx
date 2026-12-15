@@ -11,7 +11,7 @@ import {
   TooltipTrigger,
 } from "@/registry/native/ui/tooltip"
 
-const SIDES = ["top", "bottom"] as const
+const SIDES = ["top", "bottom", "left", "right"] as const
 
 function TooltipExample() {
   const [isOpen, setIsOpen] = React.useState(false)
@@ -41,6 +41,30 @@ function TooltipExample() {
           </Tooltip>
         ))}
       </Example>
+      <Example title="Arrow" className="flex-row flex-wrap">
+        {SIDES.map((side) => (
+          <Tooltip key={side}>
+            <TooltipTrigger render={<Button variant="outline" />}>
+              {side}
+            </TooltipTrigger>
+            <TooltipContent side={side} arrow>
+              On the {side}
+            </TooltipContent>
+          </Tooltip>
+        ))}
+      </Example>
+      <Example title="Align to an edge" className="flex-row flex-wrap">
+        {(["start", "end"] as const).map((align) => (
+          <Tooltip key={align}>
+            <TooltipTrigger render={<Button variant="outline" />}>
+              {align}
+            </TooltipTrigger>
+            <TooltipContent align={align} arrow>
+              Lined up with the {align}
+            </TooltipContent>
+          </Tooltip>
+        ))}
+      </Example>
       <Example title="An icon button: the text is also its accessibility hint">
         <Tooltip>
           <TooltipTrigger
@@ -49,7 +73,7 @@ function TooltipExample() {
           >
             <InfoIcon />
           </TooltipTrigger>
-          <TooltipContent>
+          <TooltipContent side="right" arrow>
             Press and hold on any control for help
           </TooltipContent>
         </Tooltip>

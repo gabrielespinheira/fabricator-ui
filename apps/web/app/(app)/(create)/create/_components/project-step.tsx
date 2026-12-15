@@ -63,7 +63,6 @@ import {
 
 type StepProps = {
   choices: SetupChoices
-  showDistribution: boolean
   enableTauriMobile: boolean
   packageError: string | null
   onChange: (patch: Partial<SetupChoices>) => void
@@ -424,7 +423,6 @@ function ProjectApps({
 export function ProjectControls({
   choices,
   enableTauriMobile,
-  showDistribution,
   packageError,
   onChange,
   onMobileChange,
@@ -433,7 +431,7 @@ export function ProjectControls({
 }: StepProps) {
   const isExisting = choices.project === "existing"
   const { hasMobile, hasDesktop } = getShellProject(choices)
-  const distribution = showDistribution ? (
+  const distribution = (
     <StepSection title="Install components" description={packageError}>
       <RadioGroup
         value={choices.distribution}
@@ -462,7 +460,7 @@ export function ProjectControls({
         Compare install methods
       </Link>
     </StepSection>
-  ) : null
+  )
 
   const changeProject = (project: SetupChoices["project"]) => {
     if (project === "monorepo") {

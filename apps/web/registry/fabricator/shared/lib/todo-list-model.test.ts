@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   getTodoAnnouncement,
+  getTodoFocus,
   getTodoListStatus,
   getTodoProgress,
   getTodoStatus,
@@ -124,5 +125,38 @@ describe("getTodoAnnouncement", () => {
       { id: "docs", content: "Update the docs", status: "pending" as const },
     ]
     expect(getTodoAnnouncement(PLAN, added)).toBe("Added: Update the docs")
+  })
+})
+
+describe("getTodoFocus", () => {
+  it("names the running task by its active form", () => {
+    expect(getTodoFocus(PLAN)).toEqual({
+      id: "tests",
+      kind: "current",
+      label: "Writing tests",
+    })
+  })
+
+  it("falls back to the content when there's no active form", () => {
+    const plan: TodoItem[] = [{ content: "Write tests", status: "in_progress" }]
+    expect(getTodoFocus(plan)?.label).toBe("Write tests")
+  })
+
+  it("names a failed task over a running one", () => {
+    const plan: TodoItem[] = [
+      { id: "apply", content: "Apply it", status: "failed" },
+      { id: "fill", content: "Backfill", status: "in_progress" },
+    ]
+    expect(getTodoFocus(plan)).toEqual({
+      id: "apply",
+      kind: "failed",
+      label: "Apply it",
+    })
+  })
+
+  it("names nothing once the run stopped or before anything started", () => {
+    expect(getTodoFocus(PLAN, true)).toBeUndefined()
+    const waiting: TodoItem[] = [{ content: "Read", status: "pending" }]
+    expect(getTodoFocus(waiting)).toBeUndefined()
   })
 })

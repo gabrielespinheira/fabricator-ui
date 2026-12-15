@@ -38,6 +38,9 @@ type ToolApprovalStatus =
   | "expired"
   | "error"
 
+// A command among the details sits on the details' well, so it drops its own.
+const ToolApprovalParameterContext = React.createContext(false)
+
 const DEFAULT_SCOPES: readonly ToolApprovalScope[] = [
   { id: "chat", label: "In this chat" },
   { id: "project", label: "In this project" },
@@ -479,7 +482,11 @@ function ToolApprovalParameter({
       {...props}
     >
       <dt className="cn-tool-approval-parameter-label">{label}</dt>
-      <dd className="cn-tool-approval-parameter-value min-w-0">{children}</dd>
+      <dd className="cn-tool-approval-parameter-value min-w-0">
+        <ToolApprovalParameterContext value={true}>
+          {children}
+        </ToolApprovalParameterContext>
+      </dd>
     </div>
   )
 }
@@ -494,15 +501,17 @@ function ToolApprovalCode({
   code: string
   language?: string
 }) {
+  const isInParameter = React.use(ToolApprovalParameterContext)
   return (
     <SyntaxHighlight
       data-slot="tool-approval-code"
+      variant={isInParameter ? "plain" : "well"}
       code={code}
       language={language}
-      className={cn("cn-tool-approval-code", className)}
+      className={className}
       {...props}
     >
-      <SyntaxHighlightContent wrap className="cn-tool-approval-code-content" />
+      <SyntaxHighlightContent wrap />
     </SyntaxHighlight>
   )
 }
