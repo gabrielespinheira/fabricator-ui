@@ -39,7 +39,7 @@ import {
 } from "@tanstack/react-table"
 
 import {
-  compareCellValues,
+  createCellComparator,
   DATA_TABLE_LOCALE,
   getColumnTypeDefaults,
   getFilterKind,
@@ -226,13 +226,9 @@ function getTypeDefaults<TData extends RowData>(
       ),
     { autoRemove: (filter: unknown) => !isFilterActive(kind, filter) }
   )
+  const compare = createCellComparator({ type, options: meta.options }, locale)
   const sortFn: SortFn<DataTableFeatures, TData> = (rowA, rowB, columnId) =>
-    compareCellValues(
-      rowA.getValue(columnId),
-      rowB.getValue(columnId),
-      { type, options: meta.options },
-      locale
-    )
+    compare(rowA.getValue(columnId), rowB.getValue(columnId))
   return {
     size: defaults.size,
     minSize: defaults.minSize,

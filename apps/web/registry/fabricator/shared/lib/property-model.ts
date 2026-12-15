@@ -350,6 +350,8 @@ const dateFormatNames: readonly DateFormatName[] = [
   "iso",
 ]
 
+// A cached Intl formatter keeps its original system zone. Format in UTC
+// using the local calendar fields for each instant, even after a zone change.
 const dateFormats = new Map<string, Intl.DateTimeFormat>()
 
 function getDateFormat(
@@ -363,10 +365,11 @@ function getDateFormat(
   const created = new Intl.DateTimeFormat(
     locale,
     name === "long"
-      ? { month: "long", day: "numeric", year: "numeric" }
+      ? { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" }
       : name === "numeric"
-        ? { month: "numeric", day: "numeric", year: "numeric" }
+        ? { timeZone: "UTC", month: "numeric", day: "numeric", year: "numeric" }
         : {
+            timeZone: "UTC",
             month: "short",
             day: "numeric",
             year: hasYear ? "numeric" : undefined,
@@ -396,18 +399,32 @@ function formatPropertyDate(
     locale,
     format,
     !!today && date.getFullYear() !== today.getFullYear()
-  ).format(date)
+  ).format(
+    date.setUTCFullYear(date.getFullYear(), date.getMonth(), date.getDate())
+  )
 }
+
+const dateTimeFormats = new Map<
+  "h12" | "h23" | undefined,
+  Intl.DateTimeFormat
+>()
 
 function formatPropertyTime(property: PropertyDefinition, value: string) {
   const date = parsePropertyDay(value)
   if (!date) return ""
   const cycle = readTextSetting(property, "hourCycle")
-  return new Intl.DateTimeFormat(LOCALE, {
-    hour: "numeric",
-    minute: "2-digit",
-    hourCycle: cycle === "24" ? "h23" : cycle === "12" ? "h12" : undefined,
-  }).format(date)
+  const hourCycle = cycle === "24" ? "h23" : cycle === "12" ? "h12" : undefined
+  let format = dateTimeFormats.get(hourCycle)
+  if (!format) {
+    format = new Intl.DateTimeFormat(LOCALE, {
+      hour: "numeric",
+      minute: "2-digit",
+      hourCycle,
+      timeZone: "UTC",
+    })
+    dateTimeFormats.set(hourCycle, format)
+  }
+  return format.format(Date.UTC(1970, 0, 1, date.getHours(), date.getMinutes()))
 }
 
 /** A date property's value in its own format. */

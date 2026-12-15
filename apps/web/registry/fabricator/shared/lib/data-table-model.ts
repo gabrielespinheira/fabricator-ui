@@ -1151,9 +1151,31 @@ function getCollator(locale: string) {
   return collator
 }
 
-function toLabels(value: unknown, options?: readonly Option<string>[]) {
-  const label = (item: unknown) =>
-    options?.find((option) => option.value === item)?.label ?? toText(item)
+type OptionIndex = Map<string, { label: string; rank: number }>
+
+function indexOptions(options: readonly Option<string>[]) {
+  const index: OptionIndex = new Map()
+  for (const [rank, { value, label }] of options.entries()) {
+    // Match the first occurrence, as find and indexOf do.
+    if (!index.has(value)) index.set(value, { label, rank })
+  }
+  return index
+}
+
+function toLabels(
+  value: unknown,
+  options?: readonly Option<string>[],
+  index?: OptionIndex
+) {
+  const label = (item: unknown) => {
+    if (index)
+      return typeof item === "string"
+        ? (index.get(item)?.label ?? item)
+        : toText(item)
+    return (
+      options?.find((option) => option.value === item)?.label ?? toText(item)
+    )
+  }
   return Array.isArray(value) ? value.map(label).join(" ") : label(value)
 }
 
@@ -1165,8 +1187,30 @@ function toLabels(value: unknown, options?: readonly Option<string>[]) {
 export function compareCellValues(
   a: unknown,
   b: unknown,
-  { type, options }: ColumnDescription,
+  column: ColumnDescription,
   locale = DATA_TABLE_LOCALE
+) {
+  return compareValues(a, b, column, locale)
+}
+
+/** Reuse the column's option order and labels across all row comparisons. */
+export function createCellComparator(
+  column: ColumnDescription,
+  locale = DATA_TABLE_LOCALE
+) {
+  let index: OptionIndex | undefined
+  return (a: unknown, b: unknown) => {
+    if (column.options) index ??= indexOptions(column.options)
+    return compareValues(a, b, column, locale, index)
+  }
+}
+
+function compareValues(
+  a: unknown,
+  b: unknown,
+  { type, options }: ColumnDescription,
+  locale: string,
+  index?: OptionIndex
 ) {
   const blankA = isBlank(a)
   const blankB = isBlank(b)
@@ -1175,12 +1219,18 @@ export function compareCellValues(
   if (type === "boolean") return Number(Boolean(a)) - Number(Boolean(b))
   if (type === "date") return (toTimestamp(a) ?? 0) - (toTimestamp(b) ?? 0)
   if (type === "status" && options) {
-    const order = options.map((option) => option.value)
-    const indexA = order.indexOf(toText(a))
-    const indexB = order.indexOf(toText(b))
+    const rank = (value: string) =>
+      index
+        ? (index.get(value)?.rank ?? -1)
+        : options.findIndex((option) => option.value === value)
+    const indexA = rank(toText(a))
+    const indexB = rank(toText(b))
     if (indexA !== -1 && indexB !== -1) return indexA - indexB
   }
-  return getCollator(locale).compare(toLabels(a, options), toLabels(b, options))
+  return getCollator(locale).compare(
+    toLabels(a, options, index),
+    toLabels(b, options, index)
+  )
 }
 
 const SEARCHABLE: ReadonlySet<string> = new Set<DataTableColumnType>([
@@ -1254,16 +1304,12 @@ export function queryRows<TRow>(
   })
   const sorts = sorting.flatMap((sort) => {
     const column = columns[sort.id]
-    return column ? [{ ...sort, column }] : []
+    return column ? [{ ...sort, compare: createCellComparator(column) }] : []
   })
   if (sorts.length === 0) return result
   return result.sort((a, b) => {
     for (const sort of sorts) {
-      const order = compareCellValues(
-        read(a, sort.id),
-        read(b, sort.id),
-        sort.column
-      )
+      const order = sort.compare(read(a, sort.id), read(b, sort.id))
       if (order !== 0) return sort.desc ? -order : order
     }
     return 0

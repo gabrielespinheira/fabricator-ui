@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import {
   clampPropertyLabelWidth,
@@ -762,4 +762,45 @@ describe("file kinds", () => {
       extension: "",
     })
   })
+})
+
+it("reuses one time formatter per hour cycle across dates and ranges", async () => {
+  vi.resetModules()
+  const { formatPropertyDateValue: format } = await import("./property-model")
+  const cycles = ["24", "12", "default", "24"]
+  const expected = cycles.map(
+    (cycle) =>
+      new Intl.DateTimeFormat("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        hourCycle: cycle === "24" ? "h23" : cycle === "12" ? "h12" : undefined,
+      })
+  )
+  const spy = vi.spyOn(Intl, "DateTimeFormat")
+  try {
+    const read = (hourCycle: string, value: unknown) =>
+      format(
+        { ...source, type: "date", settings: { dateFormat: "iso", hourCycle } },
+        value,
+        null
+      )
+    expect(read("24", "2026-03-29")).toBe("2026-03-29")
+    expect(spy).not.toHaveBeenCalled()
+    for (let i = 0; i < 1000; i++) read("24", "2026-03-29T00:01")
+    expect(spy).toHaveBeenCalledTimes(1)
+    cycles.forEach((cycle, i) => {
+      for (const end of [
+        "2026-03-29T00:01",
+        "2026-03-29T03:30",
+        "2026-10-25T13:15",
+      ]) {
+        expect(read(cycle, { start: "2026-03-28", end })).toBe(
+          `2026-03-28 – ${end.slice(0, 10)}, ${expected[i].format(new Date(end))}`
+        )
+      }
+    })
+    expect(spy).toHaveBeenCalledTimes(3)
+  } finally {
+    spy.mockRestore()
+  }
 })
