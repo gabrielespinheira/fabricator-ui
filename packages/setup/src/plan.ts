@@ -1,5 +1,6 @@
 // What a setup does, step by step: the page lists these and the CLI runs them.
 
+import { getBackendDashboardUrl } from "./backend"
 import { forPackageManager } from "./cli-args"
 import {
   REACT_NATIVE_PACKAGE,
@@ -7,8 +8,10 @@ import {
   REACT_PACKAGE_TAILWIND,
 } from "./react-package"
 import {
+  backendNeedsDocker,
   EXPO_SDK,
   getAssistantLabel,
+  getBackendLabel,
   getBaseLabel,
   getFrameworkLabel,
   hasExpoApp,
@@ -36,12 +39,14 @@ export type StepId =
   | "scaffold-mobile"
   | "scaffold-tauri-mobile"
   | "scaffold-desktop"
+  | "scaffold-backend"
   | "configure-workspace"
   | "configure-package-mobile"
   | "configure-tooling"
   | "install"
   | "setup-mobile"
   | "mount"
+  | "wire-backend"
   | "agents"
   | "write-project-docs"
   | "format-code"
@@ -102,6 +107,37 @@ function agentSteps(setup: ProjectSetup): PlanStep[] {
       id: "agents",
       title: `Set up ${listLabels(setup.assistants.map(getAssistantLabel))}`,
       detail: `Adds ${listLabels(parts)}, so your assistant knows the components and can install them.`,
+    },
+  ]
+}
+
+const BACKEND_DETAILS = {
+  convex:
+    "Convex in packages/backend, with its backend and dashboard in Docker, and a health query.",
+  supabase:
+    "Supabase in packages/backend, its local stack in Docker, and a health() function in a migration.",
+  hono: "A Hono API in packages/backend, with a typed client and a health route.",
+} as const
+
+function backendSteps(setup: ProjectSetup): PlanStep[] {
+  if (setup.backend === "none") return []
+  return [
+    {
+      id: "scaffold-backend",
+      title: `Add the ${getBackendLabel(setup.backend)} backend`,
+      detail: BACKEND_DETAILS[setup.backend],
+    },
+  ]
+}
+
+function wireBackendSteps(setup: ProjectSetup): PlanStep[] {
+  if (setup.backend === "none") return []
+  return [
+    {
+      id: "wire-backend",
+      title: "Connect the apps to the backend",
+      detail:
+        "A client in each app, and a status on its home page that shows the backend answers.",
     },
   ]
 }
@@ -224,6 +260,7 @@ function mobileMonorepoSteps(setup: ProjectSetup): PlanStep[] {
       detail: "A workspace for your apps, with room to add more.",
     },
     SCAFFOLD_MOBILE,
+    ...backendSteps(setup),
     {
       id: "configure-workspace",
       title: "Configure the workspace",
@@ -237,6 +274,7 @@ function mobileMonorepoSteps(setup: ProjectSetup): PlanStep[] {
     },
     setupMobileStep(setup),
     ...mountStep(setup),
+    ...wireBackendSteps(setup),
     ...agentSteps(setup),
     WRITE_PROJECT_DOCS,
     ...formatSteps(setup),
@@ -275,6 +313,7 @@ function monorepoSteps(setup: ProjectSetup): PlanStep[] {
             detail: "A window around apps/web, in apps/desktop.",
           },
         ]),
+    ...backendSteps(setup),
     {
       id: "configure-workspace",
       title: "Configure the workspace",
@@ -288,6 +327,7 @@ function monorepoSteps(setup: ProjectSetup): PlanStep[] {
     },
     ...(hasExpoApp(setup) ? [setupMobileStep(setup)] : []),
     ...mountStep(setup),
+    ...wireBackendSteps(setup),
     ...agentSteps(setup),
     WRITE_PROJECT_DOCS,
     ...formatSteps(setup),
@@ -388,6 +428,7 @@ export function planSetup(rawSetup: ProjectSetup): PlanStep[] {
               detail: `The ${setup.desktop === "electron" ? "Electron" : "Tauri"} window loads apps/web.`,
             },
           ]),
+      ...backendSteps(setup),
       {
         id: "configure-workspace",
         title: "Configure the workspace",
@@ -408,6 +449,7 @@ export function planSetup(rawSetup: ProjectSetup): PlanStep[] {
         title: "Install dependencies",
         detail: "Once, at the root.",
       },
+      ...wireBackendSteps(setup),
       ...agentSteps(setup),
       WRITE_PROJECT_DOCS,
       ...formatSteps(setup),
@@ -462,10 +504,32 @@ export function getNextSteps(
   const open = { label: "Open the project", code: `cd ${projectName(setup)}` }
 
   if (setup.project === "monorepo") {
+    const hasBackend = setup.backend !== "none"
+    const dashboard =
+      setup.backend === "none"
+        ? null
+        : getBackendDashboardUrl(setup.backend, projectName(setup))
     return [
       open,
       ...(setup.web
-        ? [{ label: "Start the web app", code: run("npm run dev") }]
+        ? [
+            {
+              label: hasBackend
+                ? "Start the backend and the web app"
+                : "Start the web app",
+              code: run("npm run dev"),
+            },
+          ]
+        : hasBackend
+          ? [{ label: "Start the backend", code: run("npm run dev:backend") }]
+          : []),
+      ...(dashboard
+        ? [
+            {
+              label: `Open ${setup.backend === "supabase" ? "Studio" : "the dashboard"}`,
+              code: dashboard,
+            },
+          ]
         : []),
       ...(hasTauriMobile(setup)
         ? [
@@ -529,7 +593,7 @@ export function getDarkModeGuide(rawSetup: ProjectSetup) {
 }
 
 export type Prerequisite = {
-  id: "rust" | "native-build" | "laravel"
+  id: "rust" | "native-build" | "laravel" | "docker"
   title: string
   detail: string
   href: string
@@ -539,6 +603,16 @@ export function getPrerequisites(rawSetup: ProjectSetup): Prerequisite[] {
   const setup = normalizeProjectSetup(rawSetup)
   if (setup.project === "existing") return []
   return [
+    ...(backendNeedsDocker(setup.backend)
+      ? [
+          {
+            id: "docker" as const,
+            title: "Docker",
+            detail: `${setup.backend === "convex" ? "Convex" : "Supabase"} runs in it while you develop. The project is created either way.`,
+            href: "https://docs.docker.com/get-docker/",
+          },
+        ]
+      : []),
     ...(setup.framework === "laravel"
       ? [
           {

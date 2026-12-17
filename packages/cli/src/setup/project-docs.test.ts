@@ -118,7 +118,18 @@ describe("scaffold documentation", () => {
     }
     expect(agents).toContain("`fabricator` skill")
     expect(agents).toContain("[README.md](README.md#fabricator-ui)")
-    expect(read("CLAUDE.md")).toBe("@AGENTS.md\n")
+    // Claude Code reads AGENTS.md itself when there's no CLAUDE.md.
+    expect(existsSync(path.join(root, "CLAUDE.md"))).toBe(false)
+  })
+
+  it("drops the template's bare CLAUDE.md import, and keeps a real one importing AGENTS.md", () => {
+    writeFileSync(path.join(root, "CLAUDE.md"), "@AGENTS.md\n")
+    writeProjectDocs(root, DEFAULT_PROJECT_SETUP, "bun")
+    expect(existsSync(path.join(root, "CLAUDE.md"))).toBe(false)
+
+    writeFileSync(path.join(root, "CLAUDE.md"), "# House rules\n")
+    writeProjectDocs(root, DEFAULT_PROJECT_SETUP, "bun")
+    expect(read("CLAUDE.md")).toBe("# House rules\n\n@AGENTS.md\n")
   })
 
   it("explains how to configure Fabricator UI on Laravel's stock React starter", () => {
@@ -153,6 +164,32 @@ describe("scaffold documentation", () => {
     )
     expect(readme).not.toContain("apps/web")
     expect(readme).not.toContain("packages/ui")
+  })
+
+  it("names the backend in the stack, the layout and the agents' notes", () => {
+    writeProjectDocs(
+      root,
+      { ...DEFAULT_PROJECT_SETUP, backend: "convex" },
+      "pnpm"
+    )
+    const readme = read("README.md")
+    expect(readme).toContain("· Convex ·")
+    expect(readme).toContain(
+      "[`packages/backend`](packages/backend) contains the Convex backend"
+    )
+    expect(readme).toContain("pnpm dev")
+    const agents = read("AGENTS.md")
+    expect(agents).toContain("read [its README](packages/backend/README.md)")
+    expect(agents).toContain(
+      "packages/backend/node_modules/convex/docs/what-to-use-when.md"
+    )
+  })
+
+  it("keeps Convex's docs note to Convex", () => {
+    writeProjectDocs(root, { ...DEFAULT_PROJECT_SETUP, backend: "hono" }, "bun")
+    const agents = read("AGENTS.md")
+    expect(agents).toContain("The Hono backend lives in `packages/backend`")
+    expect(agents).not.toContain("convex")
   })
 
   it("shows the desktop command for a workspace without a website", () => {

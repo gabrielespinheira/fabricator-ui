@@ -98,6 +98,7 @@ function createArgs(setup: ProjectSetup) {
     ...(hasRunnerChoice(setup) && setup.runner !== DEFAULT_PROJECT_SETUP.runner
       ? ["--runner", setup.runner]
       : []),
+    ...(setup.backend === "none" ? [] : ["--backend", setup.backend]),
     ...sharedFlags(setup),
     ...(setup.appShell
       ? Object.keys(setup.shell).length > 0

@@ -240,11 +240,16 @@ function monorepoScenario(
         fs.existsSync(path.join(root, ".agents/skills/fabricator/SKILL.md")),
         "Codex has no skill"
       )
+      // Claude Code reads AGENTS.md itself when there's no CLAUDE.md.
       assert(
-        fs
-          .readFileSync(path.join(root, "CLAUDE.md"), "utf8")
-          .includes("@AGENTS.md"),
-        "CLAUDE.md doesn't import AGENTS.md"
+        !fs.existsSync(path.join(root, "CLAUDE.md")),
+        "A new project got a CLAUDE.md"
+      )
+      // One root tsconfig.json in place of the template's config package.
+      assert(
+        !fs.existsSync(path.join(root, "packages/typescript-config")) &&
+          !fs.existsSync(path.join(root, ".npmrc")),
+        "The scaffold kept packages/typescript-config or an empty .npmrc"
       )
       assert(
         fs
@@ -590,9 +595,203 @@ function assertInstalledTypes(appDir: string) {
   )
 }
 
-type Scenario = { name: string; run: (dir: string) => void }
+type Scenario = { name: string; run: (dir: string) => void | Promise<void> }
+
+type ScenarioBackend = "convex" | "supabase" | "hono"
+
+const BACKEND_LABELS: Record<ScenarioBackend, string> = {
+  convex: "Convex",
+  supabase: "Supabase",
+  hono: "Hono",
+}
+
+/** The URL and key an app's lib/backend.ts falls back to. */
+function readBackendDefaults(clientFile: string) {
+  const source = fs.readFileSync(clientFile, "utf8")
+  const url = /"(http:\/\/127\.0\.0\.1:\d+)"/.exec(source)?.[1]
+  assert(url, `No local URL in ${clientFile}`)
+  return { url, key: /"(sb_publishable_[^"]+)"/.exec(source)?.[1] }
+}
+
+/** Whether the health check answers true, the way the apps ask. */
+async function isBackendHealthy(
+  backend: ScenarioBackend,
+  { url, key }: { url: string; key?: string }
+) {
+  const request =
+    backend === "hono"
+      ? fetch(`${url}/health`)
+      : backend === "convex"
+        ? fetch(`${url}/api/query`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              path: "health:check",
+              args: {},
+              format: "json",
+            }),
+          })
+        : fetch(`${url}/rest/v1/rpc/health`, {
+            method: "POST",
+            headers: { apikey: key ?? "", "Content-Type": "application/json" },
+            body: "{}",
+          })
+  const response = await request.catch(() => null)
+  if (!response?.ok) return false
+  const body: unknown = await response.json().catch(() => null)
+  return (
+    body === true ||
+    (typeof body === "object" &&
+      body !== null &&
+      "value" in body &&
+      body.value === true)
+  )
+}
+
+/**
+ * Starts `dev:backend` and waits for the health check. Convex and Supabase
+ * need Docker; without it, this says so and returns.
+ */
+async function assertBackendRuns(
+  root: string,
+  backend: ScenarioBackend,
+  packageManager: keyof typeof USER_AGENTS = "bun"
+) {
+  if (
+    backend !== "hono" &&
+    spawnSync("docker", ["info"], { stdio: "ignore" }).status !== 0
+  ) {
+    console.log(
+      `  Skipped running ${BACKEND_LABELS[backend]}: Docker isn't running.`
+    )
+    return
+  }
+  const defaults = readBackendDefaults(
+    fs.existsSync(path.join(root, "apps/web"))
+      ? path.join(
+          root,
+          "apps/web",
+          fs.existsSync(path.join(root, "apps/web/src/lib"))
+            ? "src/lib/backend.ts"
+            : "lib/backend.ts"
+        )
+      : path.join(root, "apps/mobile/src/lib/backend.ts")
+  )
+  console.log(`  $ ${packageManager} run dev:backend`)
+  const server = spawn(packageManager, ["run", "dev:backend"], {
+    cwd: root,
+    env,
+    stdio: "ignore",
+    detached: true,
+  })
+  // A first Supabase start pulls its images, which takes minutes.
+  const deadline = Date.now() + (backend === "supabase" ? 30 : 5) * 60_000
+  try {
+    while (!(await isBackendHealthy(backend, defaults))) {
+      assert(
+        Date.now() < deadline,
+        `${BACKEND_LABELS[backend]} never answered true`
+      )
+      await new Promise((resolve) => setTimeout(resolve, 2000))
+    }
+  } finally {
+    if (server.pid) process.kill(-server.pid, "SIGTERM")
+    if (backend !== "hono") run(packageManager, ["run", "backend:stop"], root)
+  }
+}
+
+/** A backend monorepo's own checks, and each app's typecheck and build. */
+function assertBackendProject(
+  root: string,
+  backend: ScenarioBackend,
+  packageManager: keyof typeof USER_AGENTS = "bun"
+) {
+  const backendDir = path.join(root, "packages/backend")
+  assert(
+    readJson(path.join(backendDir, "package.json")).name ===
+      "@workspace/backend",
+    "No @workspace/backend package"
+  )
+  const scripts = readJson(path.join(root, "package.json")).scripts ?? {}
+  assert(scripts["dev:backend"], "The root can't start the backend")
+  const hasWeb = fs.existsSync(path.join(root, "apps/web"))
+  for (const app of [
+    ...(hasWeb ? ["apps/web"] : []),
+    ...(fs.existsSync(path.join(root, "apps/mobile"))
+      ? ["apps/mobile/src"]
+      : []),
+  ]) {
+    const appDir = path.join(root, app)
+    const lib = fs.existsSync(path.join(appDir, "lib"))
+      ? path.join(appDir, "lib")
+      : path.join(appDir, "src/lib")
+    assert(
+      fs.existsSync(path.join(lib, "backend.ts")),
+      `No backend client in ${app}`
+    )
+  }
+  run(packageManager, ["run", "check"], root)
+  run(packageManager, ["run", "typecheck"], backendDir)
+  if (hasWeb) run(packageManager, ["run", "build"], path.join(root, "apps/web"))
+  if (fs.existsSync(path.join(root, "apps/mobile"))) {
+    run("npx", ["tsc", "--noEmit"], path.join(root, "apps/mobile"))
+  }
+  // The format step mustn't touch what the backend's own CLI writes.
+  assert(
+    run("git", ["status", "--porcelain"], root).trim() === "",
+    "The new project has uncommitted changes"
+  )
+}
+
+function backendScenario(
+  name: string,
+  backend: ScenarioBackend,
+  createArgs: string[],
+  packageManager: keyof typeof USER_AGENTS = "bun"
+): Scenario {
+  return {
+    name,
+    async run(dir: string) {
+      if (!hasCommand(packageManager)) {
+        console.log(`  Skipped: ${packageManager} isn't installed.`)
+        return
+      }
+      cli(
+        [
+          "create",
+          "app",
+          "--backend",
+          backend,
+          ...createArgs,
+          "--yes",
+          "-c",
+          dir,
+        ],
+        dir,
+        { npm_config_user_agent: USER_AGENTS[packageManager] }
+      )
+      const root = path.join(dir, "app")
+      assertBackendProject(root, backend, packageManager)
+      await assertBackendRuns(root, backend, packageManager)
+    },
+  }
+}
 
 const scenarios: Scenario[] = [
+  backendScenario("backend-convex", "convex", [
+    "--mobile",
+    "--desktop",
+    "electron",
+  ]),
+  backendScenario("backend-supabase", "supabase", ["--mobile"]),
+  backendScenario("backend-hono", "hono", [
+    "--mobile",
+    "--desktop",
+    "electron",
+  ]),
+  // Node, not Bun, runs Hono for every other package manager.
+  backendScenario("backend-hono-node", "hono", ["-t", "vite"], "npm"),
+  backendScenario("backend-mobile-only", "hono", ["--mobile", "--no-web"]),
   ...(["mobile", "mixed"] as const).map((target) => ({
     name: `package-${target}`,
     run(dir: string) {
@@ -1548,7 +1747,7 @@ for (const scenario of selected) {
   const started = Date.now()
   console.log(`\n▶ ${scenario.name} (${dir})`)
   try {
-    scenario.run(dir)
+    await scenario.run(dir)
     console.log(
       `✔ ${scenario.name} in ${((Date.now() - started) / 1000).toFixed(0)}s`
     )

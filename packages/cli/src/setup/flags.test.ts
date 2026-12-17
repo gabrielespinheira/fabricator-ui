@@ -78,6 +78,11 @@ const CREATE_SETUPS: Partial<ProjectSetup>[] = [
   { tooling: "vite-plus", web: false, mobile: true },
   { tooling: "eslint-prettier", runner: "turborepo" },
   { tooling: "eslint-prettier", web: false, mobile: true },
+  { backend: "convex" },
+  { backend: "supabase", mobile: true, desktop: "electron" },
+  { backend: "hono", framework: "expo" },
+  { backend: "hono", project: "new", framework: "vite" },
+  { backend: "convex", distribution: "package", appShell: false, sound: false },
 ]
 
 describe("the command the site writes", () => {
@@ -116,6 +121,21 @@ describe("the command the site writes", () => {
 })
 
 describe("setupFromCreateFlags", () => {
+  it("names the backends it knows and refuses the rest", () => {
+    expect(setupFromCreateFlags("acme", { backend: "hono" }).backend).toBe(
+      "hono"
+    )
+    expect(() => setupFromCreateFlags("acme", { backend: "firebase" })).toThrow(
+      'Unknown backend "firebase". Choose convex, supabase or hono.'
+    )
+    expect(() =>
+      setupFromCreateFlags("acme", { backend: "supabase", monorepo: false })
+    ).toThrow("--no-monorepo")
+    expect(() =>
+      setupFromCreateFlags("acme", { backend: "convex", template: "laravel" })
+    ).toThrow("Laravel")
+  })
+
   it("defaults Tauri mobile to Vite and rejects incompatible options", () => {
     expect(
       setupFromCreateFlags("acme", { mobileRuntime: "tauri" })

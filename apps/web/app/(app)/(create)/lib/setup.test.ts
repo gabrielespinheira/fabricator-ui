@@ -272,6 +272,29 @@ describe("getShellProject", () => {
   })
 })
 
+describe("the backend", () => {
+  it("goes into the command of a new monorepo", () => {
+    expect(buildSetupCommand(setup({ backend: "convex" }), "bun")).toContain(
+      "--backend convex"
+    )
+  })
+
+  it("is dropped for an existing project, which keeps its own", () => {
+    expect(
+      buildSetupCommand(
+        setup({ project: "existing", backend: "convex" }),
+        "bun"
+      )
+    ).not.toContain("--backend")
+  })
+
+  it("adds its steps to the plan", () => {
+    expect(
+      getSetupPlan(setup({ backend: "hono" })).map(({ id }) => id)
+    ).toEqual(expect.arrayContaining(["scaffold-backend", "wire-backend"]))
+  })
+})
+
 describe("setup params", () => {
   it("writes nothing for the default setup", () => {
     expect(setupToParams(DEFAULT_SETUP).toString()).toBe("")
@@ -287,6 +310,7 @@ describe("setup params", () => {
       mobile: true,
       mobileRuntime: "expo",
       desktop: "tauri",
+      backend: "supabase",
       tooling: "biome",
       runner: "vite-plus",
       base: "base",

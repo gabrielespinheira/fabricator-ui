@@ -4,6 +4,7 @@
 
 import {
   ASSISTANT_VALUES,
+  BACKEND_VALUES,
   BASE_VALUES,
   BASES,
   CLI_PACKAGE,
@@ -54,6 +55,8 @@ import {
 
 export {
   ASSISTANTS,
+  BACKENDS,
+  canHaveBackend,
   DEFAULT_PROJECT_NAME,
   DESKTOP_RUNTIMES,
   forPackageManager,
@@ -65,6 +68,7 @@ export {
   TOOLINGS,
   RUNNERS,
   type Assistant,
+  type Backend,
   type DesktopRuntime,
   type Framework,
   type PackageManager,
@@ -105,6 +109,8 @@ export const setupParsers = {
     "expo"
   ),
   desktop: parseAsStringLiteral(DESKTOP_RUNTIME_VALUES).withDefault("none"),
+  /** packages/backend, in a new monorepo. */
+  backend: parseAsStringLiteral(BACKEND_VALUES).withDefault("none"),
   /** What lints and formats a new monorepo. */
   tooling: parseAsStringLiteral(TOOLING_VALUES).withDefault(
     DEFAULT_PROJECT_SETUP.tooling
@@ -194,6 +200,7 @@ export function toProjectSetup(setup: Setup): ProjectSetup {
     mobile: setup.mobile,
     mobileRuntime: setup.mobileRuntime,
     desktop: setup.desktop,
+    backend: setup.backend,
     tooling: setup.tooling,
     runner: setup.runner,
     appShell: setup.appShell,

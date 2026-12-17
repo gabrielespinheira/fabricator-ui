@@ -1,0 +1,20 @@
+// Supabase's local stack for __PROJECT_NAME__. Anything left out keeps the
+// CLI's default: https://supabase.com/docs/guides/local-development/cli/config
+// The ports are this project's own, so another project can run beside it.
+{
+  "project_id": "__PROJECT_SLUG__",
+  "api": { "port": __SUPABASE_API_PORT__ },
+  "db": {
+    "port": __SUPABASE_DB_PORT__,
+    "shadow_port": __SUPABASE_SHADOW_DB_PORT__,
+    "pooler": { "port": __SUPABASE_POOLER_PORT__ }
+  },
+  "studio": { "port": __SUPABASE_STUDIO_PORT__ },
+  "local_smtp": { "port": __SUPABASE_MAIL_PORT__ },
+  // Off until you need them: logs, and functions in supabase/functions.
+  "analytics": { "enabled": false, "port": __SUPABASE_ANALYTICS_PORT__ },
+  "edge_runtime": {
+    "enabled": false,
+    "inspector_port": __SUPABASE_INSPECTOR_PORT__
+  }
+}

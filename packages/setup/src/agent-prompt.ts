@@ -16,6 +16,8 @@ import {
 } from "./react-package"
 import {
   ASSISTANT_VALUES,
+  backendNeedsDocker,
+  getBackendLabel,
   hasExpoApp,
   hasTauriMobile,
   hasWebApp,
@@ -62,6 +64,18 @@ function checkStep(
       : `\`${packageManager} run build\` passes`
   const where = isExisting ? "In this project" : `In \`${projectName(setup)}\``
   return `${where}, check that \`${cli("doctor")}\` reports no failures and ${buildCheck}.`
+}
+
+function backendStep(setup: ProjectSetup, packageManager: PackageManager) {
+  if (setup.backend === "none") return []
+  const label = getBackendLabel(setup.backend)
+  const where = setup.web ? "open the web app" : "open the mobile app"
+  const docker = backendNeedsDocker(setup.backend)
+    ? ` ${label} runs in Docker: if Docker isn't running, tell me rather than starting it.`
+    : ""
+  return [
+    `Run \`${packageManager} run dev\`, ${where} and check that its home page says "${label} is running". The backend's code is in packages/backend; read its README before changing it.${docker}`,
+  ]
 }
 
 function assistantSteps(setup: ProjectSetup, cli: (args: string) => string) {
@@ -159,6 +173,7 @@ export function getAgentPrompt(
     commandStep(setup, packageManager),
     "If the CLI printed a snippet instead of editing a file, make that edit.",
     checkStep(setup, packageManager, cli),
+    ...backendStep(setup, packageManager),
     ...assistantSteps(setup, cli),
     ...themeStep(setup),
     ...buildStep(setup, cli),

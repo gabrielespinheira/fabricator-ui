@@ -4,8 +4,11 @@ import * as React from "react"
 import Link from "next/link"
 import {
   BiomeIcon,
+  ConvexIcon,
   ElectronIcon,
+  HonoIcon,
   ReactIcon,
+  SupabaseIcon,
   TauriIcon,
   TurborepoIcon,
   ViteIcon,
@@ -14,6 +17,7 @@ import { hasTauriMobile, MOBILE_RUNTIMES } from "@fabricator-ui/setup"
 
 import {
   CodeIcon,
+  DatabaseIcon,
   GitBranchIcon,
   GlobeIcon,
   MonitorIcon,
@@ -39,6 +43,7 @@ import {
 } from "@/styles/base-fabricator/ui/select"
 import { Switch } from "@/styles/base-fabricator/ui/switch"
 import {
+  BACKENDS,
   DEFAULT_PROJECT_NAME,
   FRAMEWORKS,
   getShellProject,
@@ -47,6 +52,7 @@ import {
   RUNNERS,
   STARTING_POINTS,
   TOOLINGS,
+  type Backend,
   type Runner,
   type SetupChoices,
   type Tooling,
@@ -116,6 +122,58 @@ const RUNNER_VALUES = RUNNERS.map(({ value }) => value)
 const RUNNER_ICONS: Record<Runner, React.ReactNode> = {
   turborepo: <TurborepoIcon />,
   "vite-plus": <ViteIcon />,
+}
+
+type BackendService = Exclude<Backend, "none">
+
+const BACKEND_OPTIONS = BACKENDS.map(({ value, label }) => ({
+  value,
+  label,
+  icon: {
+    convex: <ConvexIcon />,
+    supabase: <SupabaseIcon />,
+    hono: <HonoIcon />,
+  }[value],
+}))
+
+/** One backend in packages/backend, which every app reaches. */
+function ProjectBackend({
+  choices,
+  onChange,
+}: Pick<StepProps, "choices" | "onChange">) {
+  const isOn = choices.backend !== "none"
+  // Switching off keeps the last pick in the dropdown for switching back on.
+  const [lastBackend, setLastBackend] = React.useState<BackendService>(
+    choices.backend === "none" ? BACKEND_OPTIONS[0].value : choices.backend
+  )
+  const backend = choices.backend === "none" ? lastBackend : choices.backend
+  const current = BACKENDS.find(({ value }) => value === backend)
+
+  return (
+    <div className="flex flex-col gap-3">
+      <AppRow
+        title="Backend"
+        icon={<DatabaseIcon />}
+        isOn={isOn}
+        isLocked={false}
+        onToggle={(next) => onChange({ backend: next ? backend : "none" })}
+        options={BACKEND_OPTIONS}
+        value={backend}
+        isPickerEnabled={isOn}
+        pickerLabel="Backend service"
+        onValueChange={(next) => {
+          setLastBackend(next)
+          onChange({ backend: next })
+        }}
+      />
+      {isOn && current?.needsDocker ? (
+        <FieldDescription>
+          {current.label} runs on your computer in Docker. Install Docker before
+          you start the project.
+        </FieldDescription>
+      ) : null}
+    </div>
+  )
 }
 
 /** A labelled group of answers inside a step's section. */
@@ -200,6 +258,7 @@ function AppRow<T extends string>({
   value,
   isPickerEnabled,
   onValueChange,
+  pickerLabel,
 }: {
   title: string
   icon: React.ReactNode
@@ -211,6 +270,8 @@ function AppRow<T extends string>({
   value: T
   isPickerEnabled: boolean
   onValueChange: (value: T) => void
+  /** Names the dropdown when it picks something other than a framework. */
+  pickerLabel?: string
 }) {
   const id = React.useId()
   const current = options.find((option) => option.value === value)
@@ -240,7 +301,7 @@ function AppRow<T extends string>({
         }}
       >
         <SelectTrigger
-          aria-label={`${title} framework`}
+          aria-label={pickerLabel ?? `${title} framework`}
           className="min-w-0 flex-1"
         >
           <SelectValue>
@@ -551,6 +612,13 @@ export function ProjectControls({
               onMobileChange={onMobileChange}
               onDesktopRemoved={onDesktopRemoved}
             />
+          </StepSection>
+
+          <StepSection
+            title="Backend"
+            description="A backend in packages/backend. Each app's home page shows that it answers."
+          >
+            <ProjectBackend choices={choices} onChange={onChange} />
           </StepSection>
 
           {distribution}

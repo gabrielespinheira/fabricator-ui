@@ -84,6 +84,10 @@ export function createCreateCommand(): Command {
       "--runner <runner>",
       `what runs the monorepo's tasks: ${RUNNER_VALUES.join(", ")} (default: ${DEFAULT_PROJECT_SETUP.runner})`
     )
+    .option(
+      "--backend <backend>",
+      "add packages/backend: convex, supabase or hono"
+    )
   return addSetupOptions(command)
     .option("-y, --yes", "use the defaults for anything not given")
     .option("--dry-run", "print the plan and write nothing")

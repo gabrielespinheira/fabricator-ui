@@ -5,6 +5,7 @@ import {
   buildFixCommand,
   buildRootToolingScripts,
   buildViteConfig,
+  getGeneratedPaths,
   getRegistryPaths,
   stripEslintAndPrettier,
   toViteTaskScripts,
@@ -161,12 +162,42 @@ describe("the toolchain configs", () => {
     )
   })
 
+  it("types an empty registry list, which the type check can't infer", () => {
+    expect(buildViteConfig({ hasWebApp: true, registryPaths: [] })).toContain(
+      "const registryPatterns: string[] = []"
+    )
+  })
+
   it("keeps Biome off installed registry code", () => {
     const config = JSON.parse(
       buildBiomeConfig({ registryPaths: ["packages/ui/src"] })
     )
     expect(config.files.includes).toContain("!packages/ui/src")
     expect(config.files.includes).toContain("!**/dist")
+  })
+})
+
+describe("getGeneratedPaths", () => {
+  it("is what each backend's CLI writes", () => {
+    expect(getGeneratedPaths("convex")).toEqual([
+      "packages/backend/convex/_generated",
+    ])
+    expect(getGeneratedPaths("supabase")).toEqual([
+      "packages/backend/src/database.types.ts",
+    ])
+    expect(getGeneratedPaths("hono")).toEqual([])
+    expect(getGeneratedPaths("none")).toEqual([])
+  })
+
+  it("keeps Vite+ and Biome off them", () => {
+    const generatedPaths = getGeneratedPaths("convex")
+    expect(
+      buildViteConfig({ hasWebApp: true, registryPaths: [], generatedPaths })
+    ).toContain('"packages/backend/convex/_generated/**"]')
+    expect(
+      JSON.parse(buildBiomeConfig({ registryPaths: [], generatedPaths })).files
+        .includes
+    ).toContain("!packages/backend/convex/_generated")
   })
 })
 

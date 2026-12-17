@@ -37,6 +37,7 @@ Creates the app, installs the look and components, adds the App Shell and sounds
 | `--desktop <runtime>`              |       | Add `apps/desktop`: `electron` or `tauri`                                                                              |
 | `--tooling <toolchain>`            |       | `vite-plus` (default), `biome` or `eslint-prettier`                                                                    |
 | `--runner <runner>`                |       | `vite-plus` (default) or `turborepo`                                                                                   |
+| `--backend <backend>`              |       | Add `packages/backend`: `convex`, `supabase` (both local in Docker) or `hono`. Makes a monorepo                        |
 | `--look <values>`                  |       | `key=value` pairs: `primary=260_0.2,shape=pill,loader=blueprint` (`shape`: `squircle` default, `rounded`, `pill`)      |
 | `--shell [options]` / `--no-shell` |       | The App Shell, with `key=value` options: `variant=floating,panel=true,status=true` (no panel or status bar by default) |
 | `--icons <library>`                |       | An icon library other than Fabricator's                                                                                |

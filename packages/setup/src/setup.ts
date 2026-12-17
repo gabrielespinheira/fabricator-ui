@@ -141,11 +141,57 @@ export const DESKTOP_RUNTIMES = [
   { value: "tauri", label: "Tauri" },
 ] as const
 
+/** The backend a monorepo keeps in packages/backend. */
+export const BACKEND_VALUES = ["none", "convex", "supabase", "hono"] as const
+export type Backend = (typeof BACKEND_VALUES)[number]
+
+export const BACKENDS = [
+  {
+    value: "convex",
+    label: "Convex",
+    description: "A reactive database with functions in TypeScript.",
+    needsDocker: true,
+  },
+  {
+    value: "supabase",
+    label: "Supabase",
+    description: "Postgres with an instant API.",
+    needsDocker: true,
+  },
+  {
+    value: "hono",
+    label: "Hono",
+    description: "A typed HTTP API, on Bun or Node.",
+    needsDocker: false,
+  },
+] as const satisfies readonly {
+  value: Exclude<Backend, "none">
+  label: string
+  description: string
+  needsDocker: boolean
+}[]
+
+export function getBackendLabel(backend: Exclude<Backend, "none">) {
+  return BACKENDS.find(({ value }) => value === backend)?.label ?? backend
+}
+
+/** Convex and Supabase run their local stack in Docker; Hono is one process. */
+export function backendNeedsDocker(backend: Backend) {
+  return BACKENDS.some(
+    ({ value, needsDocker }) => value === backend && needsDocker
+  )
+}
+
 /** One toolchain lints and formats the whole monorepo. */
-export const TOOLING_VALUES = ["eslint-prettier", "biome", "vite-plus"] as const
+export const TOOLING_VALUES = ["vite-plus", "eslint-prettier", "biome"] as const
 export type Tooling = (typeof TOOLING_VALUES)[number]
 
 export const TOOLINGS = [
+  {
+    value: "vite-plus",
+    label: "Vite+",
+    description: "Oxlint, Oxfmt and type checks in one command.",
+  },
   {
     value: "eslint-prettier",
     label: "ESLint + Prettier",
@@ -156,11 +202,6 @@ export const TOOLINGS = [
     label: "Biome",
     description: "One fast tool that lints and formats.",
   },
-  {
-    value: "vite-plus",
-    label: "Vite+",
-    description: "Oxlint, Oxfmt and type checks in one command.",
-  },
 ] as const satisfies readonly {
   value: Tooling
   label: string
@@ -168,19 +209,19 @@ export const TOOLINGS = [
 }[]
 
 /** What runs a monorepo's tasks (dev, build, typecheck) across its packages. */
-export const RUNNER_VALUES = ["turborepo", "vite-plus"] as const
+export const RUNNER_VALUES = ["vite-plus", "turborepo"] as const
 export type Runner = (typeof RUNNER_VALUES)[number]
 
 export const RUNNERS = [
   {
-    value: "turborepo",
-    label: "Turborepo",
-    description: "Vercel's task runner, with remote caching.",
-  },
-  {
     value: "vite-plus",
     label: "Vite+",
     description: "vp run, with caching built in.",
+  },
+  {
+    value: "turborepo",
+    label: "Turborepo",
+    description: "Vercel's task runner, with remote caching.",
   },
 ] as const satisfies readonly {
   value: Runner
@@ -235,6 +276,8 @@ export const projectSetupSchema = z.object({
   runner: z.enum(RUNNER_VALUES).default("vite-plus"),
   /** The look's values that differ from the defaults, as URL params. */
   look: z.record(z.string(), z.string()),
+  /** A backend in packages/backend. Only a new monorepo has one. */
+  backend: z.enum(BACKEND_VALUES).default("none"),
 })
 
 export type ProjectSetup = z.infer<typeof projectSetupSchema>
@@ -261,6 +304,7 @@ export const DEFAULT_PROJECT_SETUP: ProjectSetup = {
   tooling: "vite-plus",
   runner: "vite-plus",
   look: {},
+  backend: "none",
 }
 
 export function isWebFramework(framework: Framework) {
@@ -300,7 +344,31 @@ export type AppChoices = Pick<
   ProjectSetup,
   "project" | "framework" | "web" | "mobile" | "desktop"
 > &
-  Partial<Pick<ProjectSetup, "mobileRuntime">>
+  Partial<Pick<ProjectSetup, "mobileRuntime" | "backend">>
+
+/** Laravel is its own backend, and an existing project keeps its own. */
+export function canHaveBackend(
+  apps: Pick<AppChoices, "project" | "framework">
+) {
+  return apps.project !== "existing" && apps.framework !== "laravel"
+}
+
+/** Why a backend can't go with these apps, or null when it can. */
+export function getBackendSetupError(
+  apps: Pick<AppChoices, "project" | "framework" | "backend">
+) {
+  if (!apps.backend || apps.backend === "none") return null
+  if (apps.framework === "laravel") {
+    return "Laravel is its own backend. Choose another template for --backend."
+  }
+  if (apps.project === "new") {
+    return "A backend lives in packages/backend, so it needs a monorepo. Drop --no-monorepo."
+  }
+  if (apps.project === "existing") {
+    return "A backend is only set up in a new project."
+  }
+  return null
+}
 
 export function hasTauriMobile(
   apps: Pick<AppChoices, "mobile" | "mobileRuntime">
@@ -340,16 +408,20 @@ export function resolveApps(choices: AppChoices): AppChoices {
     return { ...choices, web: true, mobile: false, desktop: "none" }
   }
   if (hasTauriMobile(choices)) return choices
+  // A backend lives beside the apps, so any project with one is a monorepo.
+  const hasBackend =
+    (choices.backend ?? "none") !== "none" && canHaveBackend(choices)
+  const project = hasBackend ? "monorepo" : choices.project
   const isExpo = choices.framework === "expo"
   const web = choices.web && !isExpo
   const mobile = choices.mobile || isExpo
   const framework = isExpo ? DEFAULT_PROJECT_SETUP.framework : choices.framework
-  if (choices.project === "new") {
+  if (project === "new") {
     if (mobile) return EXPO_ONLY
     return { project: "new", framework, web: true, mobile, desktop: "none" }
   }
   const { desktop } = choices
-  if (isExpo && desktop === "none") return EXPO_ONLY
+  if (isExpo && desktop === "none" && !hasBackend) return EXPO_ONLY
   if (mobile && !web && desktop === "none") {
     return {
       project: "monorepo",
@@ -393,6 +465,10 @@ export function normalizeProjectSetup(setup: ProjectSetup): ProjectSetup {
   return {
     ...setup,
     ...apps,
+    backend:
+      apps.project === "monorepo" && canHaveBackend(apps)
+        ? setup.backend
+        : "none",
     mobileRuntime: hasTauriMobile(apps) ? "tauri" : "expo",
     base: hasWebApp(apps) ? setup.base : DEFAULT_PROJECT_SETUP.base,
     tooling: hasToolingChoice(apps) ? setup.tooling : TEMPLATE_TOOLING,

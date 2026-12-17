@@ -1,8 +1,9 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import {
   formatCommand,
   forPackageManager,
+  getBackendLabel,
   getBaseLabel,
   getExpoBuildCommand,
   getFrameworkLabel,
@@ -29,6 +30,7 @@ import {
   readComponentsJson,
 } from "../utils/config"
 import { DEFAULT_BASE_URL } from "../utils/urls"
+import { getConvexDocsPath } from "./backend"
 import { writeDesignGuide } from "./skill"
 
 const DOCS_URL = `${DEFAULT_BASE_URL}/docs`
@@ -58,6 +60,7 @@ function describeStack(
   if (setup.desktop !== "none") {
     stack.push(setup.desktop === "tauri" ? "Tauri" : "Electron")
   }
+  if (setup.backend !== "none") stack.push(getBackendLabel(setup.backend))
   if (setup.project === "monorepo") {
     if (hasWebApp(setup)) {
       stack.push(setup.runner === "vite-plus" ? "Vite+" : "Turborepo")
@@ -144,6 +147,11 @@ function renderWorkspace(setup: ProjectSetup) {
       ...(setup.desktop !== "none"
         ? [
             `- [\`apps/desktop\`](apps/desktop) contains the ${setup.desktop === "tauri" ? "Tauri" : "Electron"} window and desktop configuration.`,
+          ]
+        : []),
+      ...(setup.backend !== "none"
+        ? [
+            `- [\`packages/backend\`](packages/backend) contains the ${getBackendLabel(setup.backend)} backend. Its README covers running and changing it.`,
           ]
         : []),
     ].join("\n"),
@@ -310,6 +318,7 @@ export function writeProjectDocs(
         needsLaravelSetup ? stack : `${stack} · Fabricator UI`,
         "",
         "- Read [DESIGN.md](DESIGN.md) before changing a screen.",
+        ...getBackendAgentLines(setup, packageManager),
         ...(hasSkill
           ? ["- Load the `fabricator` skill before writing UI code."]
           : []),
@@ -321,9 +330,31 @@ export function writeProjectDocs(
       ].join("\n")
     )
   )
-  if (!setup.assistants.includes("claude")) return
+  // Claude Code reads AGENTS.md when there's no CLAUDE.md (v2.1.277 and
+  // later), so a new project needs none. One with its own CLAUDE.md, which
+  // hides AGENTS.md, imports it; the template's bare import goes.
   const claude = path.join(root, "CLAUDE.md")
-  writeFileSync(claude, mergeClaudeImport(readIfPresent(claude)))
+  const claudeFile = readIfPresent(claude)
+  if (claudeFile === undefined) return
+  if (claudeFile.trim() === "@AGENTS.md") rmSync(claude)
+  else writeFileSync(claude, mergeClaudeImport(claudeFile))
+}
+
+/** Where agents learn the backend: its README, and Convex's own docs. */
+function getBackendAgentLines(
+  setup: ProjectSetup,
+  packageManager: PackageManager
+) {
+  if (setup.backend === "none") return []
+  const label = getBackendLabel(setup.backend)
+  return [
+    `- The ${label} backend lives in \`packages/backend\`; read [its README](packages/backend/README.md) before changing it.`,
+    ...(setup.backend === "convex"
+      ? [
+          `- Read \`${getConvexDocsPath(packageManager)}\` before writing Convex code; it matches the installed version.`,
+        ]
+      : []),
+  ]
 }
 
 /** Where a package project's agents import components from, per app. */

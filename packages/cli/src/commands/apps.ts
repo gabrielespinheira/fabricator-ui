@@ -255,6 +255,15 @@ export function createAppsCommand(): Command {
             `Added apps/${app}. Start it with ${highlight.info(`dev:${app}`)} from the root.`
           )
           for (const note of notes) logger.log(`  ${note}`)
+          // The desktop window renders apps/web, which already calls it.
+          if (
+            app === "mobile" &&
+            existsSync(path.join(root, "packages/backend/package.json"))
+          ) {
+            logger.log(
+              `  apps/mobile doesn't call packages/backend yet. Add "@workspace/backend" to its dependencies and call it the way apps/web's lib/backend.ts does.`
+            )
+          }
         } catch (error) {
           fail(error)
         }

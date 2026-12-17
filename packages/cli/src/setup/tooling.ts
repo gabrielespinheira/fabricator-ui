@@ -3,7 +3,7 @@
 // once from the root. Versions are the ones this CLI was tested with.
 
 import path from "node:path"
-import type { Runner, Tooling } from "@fabricator-ui/setup"
+import type { Backend, Runner, Tooling } from "@fabricator-ui/setup"
 
 export const TOOLING_VERSIONS = {
   biome: "2.6.9",
@@ -78,11 +78,16 @@ export const VITE_PLUS_DEPENDENCY = { "vite-plus": TOOLING_VERSIONS.vitePlus }
 /** The root scripts that start apps, written for the monorepo's task runner. */
 export function buildDevScripts(
   runner: Runner,
-  { hasDesktop }: { hasDesktop: boolean }
+  {
+    hasDesktop,
+    hasBackend = false,
+  }: { hasDesktop: boolean; hasBackend?: boolean }
 ) {
   if (runner === "vite-plus") {
     return {
-      dev: "vp run --filter web dev",
+      dev: hasBackend
+        ? "vp run --parallel --filter web --filter @workspace/backend dev"
+        : "vp run --filter web dev",
       ...(hasDesktop
         ? {
             "dev:desktop":
@@ -93,7 +98,9 @@ export function buildDevScripts(
   }
   return {
     // A plain `turbo dev` would launch Expo and a window too.
-    dev: "turbo run dev --filter=web",
+    dev: hasBackend
+      ? "turbo run dev --filter=web --filter=@workspace/backend"
+      : "turbo run dev --filter=web",
     ...(hasDesktop
       ? { "dev:desktop": "turbo run dev --filter=web --filter=desktop" }
       : {}),
@@ -181,6 +188,16 @@ export function getRegistryPaths({
   ]
 }
 
+/**
+ * Files a backend's own CLI writes. A reformat would show as a change on every
+ * run of `convex dev` or `db:types`.
+ */
+export function getGeneratedPaths(backend: Backend): string[] {
+  if (backend === "convex") return ["packages/backend/convex/_generated"]
+  if (backend === "supabase") return ["packages/backend/src/database.types.ts"]
+  return []
+}
+
 function toGlob(registryPath: string) {
   return path.extname(registryPath) ? registryPath : `${registryPath}/**`
 }
@@ -188,8 +205,10 @@ function toGlob(registryPath: string) {
 /** The template's Prettier style, in Biome, with Tailwind's CSS understood. */
 export function buildBiomeConfig({
   registryPaths,
+  generatedPaths = [],
 }: {
   registryPaths: readonly string[]
+  generatedPaths?: readonly string[]
 }) {
   const config = {
     $schema: `https://biomejs.dev/schemas/${TOOLING_VERSIONS.biome}/schema.json`,
@@ -199,6 +218,7 @@ export function buildBiomeConfig({
         "**",
         ...IGNORED_FOLDERS.map((folder) => `!**/${folder}`),
         ...registryPaths.map((registryPath) => `!${registryPath}`),
+        ...generatedPaths.map((generatedPath) => `!${generatedPath}`),
       ],
     },
     formatter: {
@@ -226,13 +246,16 @@ export function buildBiomeConfig({
 export function buildViteConfig({
   hasWebApp,
   registryPaths,
+  generatedPaths = [],
 }: {
   hasWebApp: boolean
   registryPaths: readonly string[]
+  generatedPaths?: readonly string[]
 }) {
-  const ignorePatterns = JSON.stringify(
-    IGNORED_FOLDERS.map((folder) => `**/${folder}/**`)
-  )
+  const ignorePatterns = JSON.stringify([
+    ...IGNORED_FOLDERS.map((folder) => `**/${folder}/**`),
+    ...generatedPaths.map(toGlob),
+  ])
   const registryPatterns = JSON.stringify(registryPaths.map(toGlob))
   const tailwind = hasWebApp
     ? `
@@ -247,7 +270,7 @@ const ignorePatterns = ${ignorePatterns}
 
 // Fabricator UI's code, as \`fabricator-ui add\` and \`update\` write it. Kept out
 // of formatting and linting so an update replaces exactly what it installed.
-const registryPatterns = ${registryPatterns}
+const registryPatterns${registryPaths.length === 0 ? ": string[]" : ""} = ${registryPatterns}
 
 export default defineConfig({
   fmt: {

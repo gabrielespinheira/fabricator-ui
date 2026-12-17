@@ -1,6 +1,6 @@
 ---
 title: Unreleased
-description: Faster sorting in Data Table and faster timestamp formatting in Properties on web and React Native.
+description: Faster sorting in Data Table and faster timestamp formatting in Properties on web and React Native. New projects can start with a Convex, Supabase or Hono backend.
 updated:
   - data-table
   - input
@@ -26,3 +26,11 @@ Clicking an item on the web no longer activates a nearby highlighted item when t
 ### Properties
 
 [Properties](/docs/components/properties) reuses time formatters across timestamps and date ranges. Each timestamp still uses the local time at that instant.
+
+## CLI
+
+**New projects can start with a backend.** `fabricator-ui create --backend convex`, `supabase` or `hono` adds `packages/backend` to the monorepo, and every app calls it. Convex and Supabase run on your computer in Docker, with their dashboards; Hono runs on Bun or Node. `dev` starts the backend beside the web app, and each app's home page shows whether it answers. Choose one in the Backend section of [Get started](/create). See the [CLI](/docs/cli#create).
+
+**New Next.js monorepos have fewer config files.** One root `tsconfig.json` replaces `packages/typescript-config`, and `apps/web` and `packages/ui` extend it. New projects get no `CLAUDE.md`, since Claude Code 2.1.277 and later reads `AGENTS.md` when there is none, and no empty `.npmrc`. Existing projects keep their files, and `add` works with both layouts.
+
+**Package installs type-check their Vite+ config.** A `create --distribution package` project wrote an untyped empty ignore list to `vite.config.ts`, which failed `vp check`.

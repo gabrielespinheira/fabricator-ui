@@ -46,7 +46,8 @@ describe("getProjectTree", () => {
       "expo",
       "next",
     ])
-    expect(names(find(tree, "packages"))).toEqual(["typescript-config", "ui"])
+    // The root tsconfig.json replaces the template's config package.
+    expect(names(find(tree, "packages"))).toEqual(["ui"])
   })
 
   it("leaves out the apps it doesn't have", () => {
@@ -74,23 +75,13 @@ describe("getProjectTree", () => {
   it("shows the project docs at the root without the agent skill", () => {
     expect(
       names(getProjectTree(setup({ assistants: ["claude"], skill: false })))
-    ).toEqual(
-      expect.arrayContaining([
-        "README.md",
-        "DESIGN.md",
-        "AGENTS.md",
-        "CLAUDE.md",
-      ])
-    )
+    ).toEqual(expect.arrayContaining(["README.md", "DESIGN.md", "AGENTS.md"]))
   })
 
-  it("shows AGENTS.md beside the design guide, and CLAUDE.md for Claude Code", () => {
-    expect(names(getProjectTree(setup({ assistants: ["claude"] })))).toEqual(
-      expect.arrayContaining(["AGENTS.md", "CLAUDE.md"])
-    )
-    const codex = names(getProjectTree(setup({ assistants: ["codex"] })))
-    expect(codex).toContain("AGENTS.md")
-    expect(codex).not.toContain("CLAUDE.md")
+  it("shows AGENTS.md, which Claude Code reads without a CLAUDE.md", () => {
+    const claude = names(getProjectTree(setup({ assistants: ["claude"] })))
+    expect(claude).toContain("AGENTS.md")
+    expect(claude).not.toContain("CLAUDE.md")
   })
 
   it("has no tree of its own for an existing project", () => {

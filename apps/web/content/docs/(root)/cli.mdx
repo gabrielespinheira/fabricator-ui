@@ -38,6 +38,18 @@ npx fabricator-ui@latest create my-app --mobile --no-web --yes
 npx fabricator-ui@latest create my-app --desktop electron --no-web --yes
 ```
 
+**Backend.** `--backend convex`, `--backend supabase` or `--backend hono` adds a backend in `packages/backend` that every app calls, and makes the project a monorepo. Each app's home page shows whether the backend answers. `dev` starts it beside the web app, on ports picked from the project's name so two projects can run side by side.
+
+- **Convex** runs on your computer in Docker, with its dashboard. The first `dev` writes an admin key to `packages/backend/.env.local`.
+- **Supabase** runs the Supabase CLI's local stack in Docker, with Studio, and applies `supabase/migrations`. `backend:stop` stops it.
+- **Hono** runs on Bun when you install with Bun, otherwise on Node, and needs no Docker. The apps call it through its typed client.
+
+```bash
+npx fabricator-ui@latest create my-app --mobile --backend convex --yes
+```
+
+`create` only writes the files and installs them: it starts no containers and signs in nowhere. Each backend's README in `packages/backend` explains how to deploy it.
+
 **Tooling.** A monorepo lints, formats and type-checks with Vite+, configured once at the root in `vite.config.ts`, with `lint`, `format` and `check` scripts there. `--tooling biome` uses Biome instead (`biome.json`), and `--tooling eslint-prettier` keeps the ESLint and Prettier the framework templates ship; React Router and the mobile app then get the ESLint config their templates leave out.
 
 Vite+ also runs the monorepo's tasks, with `vp run`, so there is no `turbo.json`. `--runner turborepo` keeps Turborepo, as in the templates. A lone mobile app has no tasks to run across packages, so it gets neither.
@@ -59,8 +71,9 @@ Options:
   --no-web                    no website: a mobile app alone stays in apps/mobile
   --mobile                    add apps/mobile: React Native with Expo
   --desktop <runtime>         add apps/desktop: electron or tauri
-  --tooling <toolchain>       linting and formatting: eslint-prettier, biome, vite-plus (default: vite-plus)
-  --runner <runner>           what runs the monorepo's tasks: turborepo, vite-plus (default: vite-plus)
+  --tooling <toolchain>       linting and formatting: vite-plus, eslint-prettier, biome (default: vite-plus)
+  --runner <runner>           what runs the monorepo's tasks: vite-plus, turborepo (default: vite-plus)
+  --backend <backend>         add packages/backend: convex, supabase or hono
   --look <values>             your look, as key=value pairs: primary=260_0.2,shape=pill,loader=blueprint
   --shell [options]           the App Shell, with key=value options
   --no-shell                  skip the App Shell

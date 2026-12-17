@@ -3,7 +3,9 @@
 import { confirm, text } from "@clack/prompts"
 import {
   ASSISTANTS,
+  BACKENDS,
   BASES,
+  canHaveBackend,
   DEFAULT_PROJECT_NAME,
   DEFAULT_PROJECT_SETUP,
   DESKTOP_RUNTIMES,
@@ -157,6 +159,21 @@ export async function askForSetup(
     if (!flags.base) {
       next.base = await promptSelect("Component primitives", toChoices(BASES))
     }
+  }
+
+  if (project === "monorepo" && canHaveBackend(next) && !flags.backend) {
+    next.backend = await promptSelect(
+      "Backend",
+      [
+        {
+          title: "None",
+          value: "none" as const,
+          description: "apps only, for now",
+        },
+        ...toChoices(BACKENDS),
+      ],
+      { initial: DEFAULT_PROJECT_SETUP.backend }
+    )
   }
 
   if (project === "monorepo" && hasWebApp(apps) && !flags.runner) {

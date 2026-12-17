@@ -3,7 +3,9 @@
 
 import {
   ASSISTANT_VALUES,
+  BACKEND_VALUES,
   DEFAULT_PROJECT_SETUP,
+  getBackendSetupError,
   getPackageSetupError,
   getTauriMobileSetupError,
   parseKeyValues,
@@ -26,6 +28,7 @@ export type SetupFlags = {
   desktop?: string
   tooling?: string
   runner?: string
+  backend?: string
   look?: string
   shell?: string | boolean
   spinner?: string
@@ -116,6 +119,19 @@ function getCreateProject({
     : "monorepo"
 }
 
+const BACKEND_CHOICES = BACKEND_VALUES.filter((value) => value !== "none")
+
+function parseBackend(value: string | undefined) {
+  if (value === undefined) return DEFAULT_PROJECT_SETUP.backend
+  const backend = BACKEND_VALUES.find((choice) => choice === value)
+  if (!backend) {
+    throw new Error(
+      `Unknown backend "${value}". Choose ${BACKEND_CHOICES.slice(0, -1).join(", ")} or ${BACKEND_CHOICES.at(-1)}.`
+    )
+  }
+  return backend
+}
+
 /** Everything is on unless a flag says otherwise. */
 export function setupFromCreateFlags(
   name: string | undefined,
@@ -137,10 +153,11 @@ export function setupFromCreateFlags(
     desktop: flags.desktop ?? "none",
     tooling: flags.tooling ?? DEFAULT_PROJECT_SETUP.tooling,
     runner: flags.runner ?? DEFAULT_PROJECT_SETUP.runner,
+    backend: parseBackend(flags.backend),
     appShell: flags.shell !== false,
     sound: flags.sounds ?? true,
   })
-  const issue = getTauriMobileSetupError(setup)
+  const issue = getTauriMobileSetupError(setup) ?? getBackendSetupError(setup)
   if (issue) throw new Error(issue)
   return validatePackageFlags(setup, flags)
 }

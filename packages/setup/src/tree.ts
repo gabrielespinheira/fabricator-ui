@@ -95,12 +95,7 @@ function withIds(draft: Draft, parentId?: string): ProjectTreeNode {
 }
 
 function projectDocs(setup: ProjectSetup): Draft[] {
-  return [
-    file("README.md"),
-    file("DESIGN.md"),
-    file("AGENTS.md"),
-    ...(setup.assistants.includes("claude") ? [file("CLAUDE.md")] : []),
-  ]
+  return [file("README.md"), file("DESIGN.md"), file("AGENTS.md")]
 }
 
 /** The optional skill and each assistant's MCP config. */
@@ -145,6 +140,17 @@ const WEB_COMPONENTS_DIRS: Record<Framework, string> = {
   astro: "src/components",
   laravel: "resources/js/components",
   expo: "src/components",
+}
+
+/** The folder each web template's `@/` alias points at. */
+const WEB_SOURCE_ROOTS: Record<Framework, string> = {
+  next: "",
+  vite: "src",
+  start: "src",
+  "react-router": "app",
+  astro: "src",
+  laravel: "resources/js",
+  expo: "src",
 }
 
 /** The App Shell's layout and the sounds' component, written into the app. */
@@ -223,6 +229,7 @@ function webApp(setup: ProjectSetup, note: string): Draft {
       ...eslintFiles(setup),
       { name: "package.json", ...(isPackage && { note: REACT_PACKAGE }) },
       ...webAppComponents(setup),
+      ...backendAppFiles(setup, WEB_SOURCE_ROOTS[setup.framework]),
     ],
   }
 }
@@ -275,6 +282,7 @@ function mobileApp(setup: ProjectSetup): Draft {
             file("package.json"),
             ...nativeFiles(setup),
           ]),
+      ...backendAppFiles(setup, "src"),
     ],
   }
 }
@@ -297,9 +305,7 @@ function webPackages(setup: ProjectSetup): Draft {
       ...(sharedConfigs && isEslint
         ? [{ name: "eslint-config", children: [file("package.json")] }]
         : []),
-      ...(sharedConfigs
-        ? [{ name: "typescript-config", children: [file("package.json")] }]
-        : []),
+      ...backendPackage(setup),
       {
         name: "ui",
         note: "Web components",
@@ -318,6 +324,63 @@ function webPackages(setup: ProjectSetup): Draft {
   }
 }
 
+const BACKEND_NOTES = {
+  convex: "Convex, in Docker",
+  supabase: "Supabase, in Docker",
+  hono: "Hono API",
+} as const
+
+const BACKEND_FILES = {
+  convex: [
+    { name: "convex", children: [file("health.ts"), file("schema.ts")] },
+    file("docker-compose.yml"),
+  ],
+  supabase: [
+    {
+      name: "supabase",
+      children: [
+        file("config.jsonc"),
+        { name: "migrations", children: [file("…_health.sql")] },
+      ],
+    },
+    { name: "src", children: [file("database.types.ts")] },
+  ],
+  hono: [
+    {
+      name: "src",
+      children: [file("app.ts"), file("client.ts"), file("server.ts")],
+    },
+  ],
+} satisfies Record<string, Draft[]>
+
+function backendPackage(setup: ProjectSetup): Draft[] {
+  if (setup.backend === "none") return []
+  return [
+    {
+      name: "backend",
+      note: BACKEND_NOTES[setup.backend],
+      children: [
+        ...BACKEND_FILES[setup.backend],
+        file("package.json"),
+        file("README.md"),
+      ],
+    },
+  ]
+}
+
+/** The client and the home page's status, beside the app's own code. */
+function backendAppFiles(setup: ProjectSetup, sourceRoot: string): Draft[] {
+  if (setup.backend === "none") return []
+  return [
+    ...folderPath(sourceRoot ? `${sourceRoot}/lib` : "lib", [
+      file("backend.ts"),
+    ]),
+    ...folderPath(sourceRoot ? `${sourceRoot}/components` : "components", [
+      file("backend-status.tsx"),
+    ]),
+  ]
+}
+
 function monorepoTree(setup: ProjectSetup, note: string): Draft {
   const hasWeb = hasWebApp(setup)
   return {
@@ -334,7 +397,9 @@ function monorepoTree(setup: ProjectSetup, note: string): Draft {
       // A mobile app keeps its React Native components in apps/mobile.
       ...(hasWeb && setup.distribution === "source"
         ? [webPackages(setup)]
-        : []),
+        : backendPackage(setup).length > 0
+          ? [{ name: "packages", children: backendPackage(setup) }]
+          : []),
       ...(hasWeb && setup.runner === "turborepo" ? [file("turbo.json")] : []),
       ...toolingFiles(setup),
       ...projectDocs(setup),
