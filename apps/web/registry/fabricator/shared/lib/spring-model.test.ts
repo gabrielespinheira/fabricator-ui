@@ -12,10 +12,10 @@ import {
   resolveSpringTransition,
   retimeSpring,
   sampleSpring,
-  stepRectMotion,
-  stepSpring,
   type SpringConfig,
   type SpringState,
+  stepRectMotion,
+  stepSpring,
 } from "./spring-model"
 
 const FRAME = 1 / 60

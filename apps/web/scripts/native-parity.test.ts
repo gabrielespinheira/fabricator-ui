@@ -9,10 +9,10 @@ import {
   findUnresolvedImports,
   getItemClosure,
   getMissingComponentStatus,
-  readComponentShape,
-  readImports,
   type NativeItem,
   type ParityException,
+  readComponentShape,
+  readImports,
 } from "./native-parity"
 
 const WEB = `

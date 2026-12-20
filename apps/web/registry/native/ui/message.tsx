@@ -23,7 +23,7 @@ import {
 } from "@/registry/fabricator/shared/lib/message-model"
 import { useMotion } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 type MessageAlign = "start" | "end"

@@ -6,10 +6,10 @@ import {
   getShellPlatform,
   getTabChoices,
   isPeekAvailable,
-  splitShellOptionGroups,
   type ShellOptionSection,
   type ShellOptionValues,
   type ShellProject,
+  splitShellOptionGroups,
 } from "./app-shell-options"
 
 const OPTIONS: ShellOptionValues = {

@@ -1,8 +1,8 @@
 import {
+  type BrandIconComponent,
   ClaudeIcon,
   GoogleGeminiIcon,
   OpenaiIcon,
-  type BrandIconComponent,
 } from "@fabricator-ui/icons/brands"
 
 // The models people can pick, by provider. List the ones your API serves.

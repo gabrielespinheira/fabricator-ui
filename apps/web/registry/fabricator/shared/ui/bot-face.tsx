@@ -11,6 +11,11 @@ import {
 } from "@/registry/bases/__base__/lib/bot-face-eye-morph"
 import {
   BOT_FACE_SIZES,
+  type BotFaceColor,
+  type BotFaceEyes,
+  type BotFaceGaze,
+  type BotFaceShape,
+  type BotFaceSize,
   clampBotFaceGaze,
   getBotFaceBlink,
   getBotFaceCustomColors,
@@ -18,21 +23,16 @@ import {
   getBotFacePath,
   getBotFacePhase,
   isBotFaceNamedColor,
-  type BotFaceColor,
-  type BotFaceEyes,
-  type BotFaceGaze,
-  type BotFaceShape,
-  type BotFaceSize,
 } from "@/registry/bases/__base__/lib/bot-face-model"
 import {
   BOT_FACE_GAZE_TRAVEL,
+  type BotFacePose,
+  type BotFaceState,
   createBotFaceMotion,
   getBotFaceBlinkOpening,
   getBotFaceTarget,
   stepBotFaceMotion,
   stepBotFacePlayback,
-  type BotFacePose,
-  type BotFaceState,
 } from "@/registry/bases/__base__/lib/bot-face-motion"
 
 const botFaceVariants = cva("cn-bot-face", {

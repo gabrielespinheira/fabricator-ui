@@ -1,4 +1,4 @@
-import { hasWebApp, type AppChoices, type ProjectSetup } from "./setup"
+import { type AppChoices, hasWebApp, type ProjectSetup } from "./setup"
 
 /**
  * The npm scopes the packages publish under. `@fabjs` is the short mirror of

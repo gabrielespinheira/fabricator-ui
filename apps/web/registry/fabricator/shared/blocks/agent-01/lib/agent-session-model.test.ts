@@ -6,8 +6,8 @@ import {
   parseGoalCommand,
 } from "@/registry/bases/__base__/blocks/agent-01/lib/agent-session-model"
 import {
-  createChainRun,
   type ChainStep,
+  createChainRun,
 } from "@/registry/bases/__base__/lib/chain-of-thought-model"
 import { type ThreadMessage } from "@/registry/bases/__base__/lib/thread-model"
 

@@ -10,13 +10,13 @@ import {
   formatMailDateTime,
   formatMailTime,
   getMessageSnippet,
-  ME,
-  splitQuote,
-  toMailMarkdown,
   type MailAttachment,
   type MailContact,
   type MailMessage,
+  ME,
+  splitQuote,
   type TimeFormat,
+  toMailMarkdown,
 } from "@/registry/bases/__base__/blocks/mail-01/lib/mail-model"
 import {
   Attachment,

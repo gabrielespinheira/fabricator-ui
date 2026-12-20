@@ -2,10 +2,10 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  formatMoney,
-  formatMoneyCompact,
   type CashPoint,
   type FinanceOverview,
+  formatMoney,
+  formatMoneyCompact,
 } from "@/registry/bases/__base__/blocks/finance-01/lib/finance-model"
 import {
   type ChartActive,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { indexCanvasGuides, getSnap, snapToGrid } from "./canvas-guides"
+import { getSnap, indexCanvasGuides, snapToGrid } from "./canvas-guides"
 
 describe("snapToGrid", () => {
   it("rounds to the nearest grid point", () => {

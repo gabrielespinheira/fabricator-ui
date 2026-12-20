@@ -16,18 +16,18 @@ import {
   isWebFramework,
   MOBILE_RUNTIMES,
   MONOREPO_FRAMEWORKS,
+  type ProjectSetup,
   resolveApps,
   RUNNERS,
   SPINNER_VALUES,
   TOOLINGS,
-  type ProjectSetup,
 } from "@fabricator-ui/setup"
 
 import {
   exitIfCancelled,
   promptCheckboxes,
-  promptSelect,
   type PromptChoice,
+  promptSelect,
 } from "../commands/shared"
 import type { SetupFlags } from "./flags"
 

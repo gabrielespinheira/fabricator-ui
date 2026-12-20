@@ -7,9 +7,9 @@ import { SafeAreaListener } from "react-native-safe-area-context"
 import { ScopedVariables, Uniwind, useCSSVariable } from "uniwind"
 
 import {
-  themeToString,
   type Theme,
   type ThemeInput,
+  themeToString,
 } from "@/registry/fabricator/theme"
 import {
   applyLook,

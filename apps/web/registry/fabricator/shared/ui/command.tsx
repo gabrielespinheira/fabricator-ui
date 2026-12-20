@@ -6,11 +6,11 @@ import { cn } from "cn"
 
 import {
   closeCommandPage,
+  type CommandHint,
+  type CommandPageEntry,
   getCommandHints,
   getCommandKeyAction,
   openCommandPage,
-  type CommandHint,
-  type CommandPageEntry,
 } from "@/registry/bases/__base__/lib/command-model"
 import {
   FluidHoverHighlight,

@@ -4,10 +4,10 @@ import * as React from "react"
 
 import {
   applyChainEvent,
-  createChainRun,
-  splitChainTurn,
   type ChainRun,
   type ChainToolStep,
+  createChainRun,
+  splitChainTurn,
 } from "@/styles/base-fabricator/lib/chain-of-thought-model"
 import {
   ChainOfThought,

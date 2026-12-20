@@ -1,6 +1,6 @@
 import { fabricatorBlocks } from "@/registry/fabricator/blocks"
 
-import { getBlockSummary, orderBlocks, type BlockSummary } from "./blocks"
+import { type BlockSummary, getBlockSummary, orderBlocks } from "./blocks"
 
 /** Every screen block, in the gallery's order. */
 export const BLOCKS: BlockSummary[] = orderBlocks(fabricatorBlocks).map(

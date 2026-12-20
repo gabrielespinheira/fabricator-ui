@@ -2,15 +2,15 @@
 
 import {
   createDataTableColumnHelper,
-  useDataTable,
   type DataTableOption,
   type DataTablePage,
   type DataTableQuery,
+  useDataTable,
 } from "@/styles/base-fabricator/hooks/use-data-table"
 import {
+  type DataTableColumnType,
   queryRows,
   summarizeRows,
-  type DataTableColumnType,
 } from "@/styles/base-fabricator/lib/data-table-model"
 import {
   DataTable,

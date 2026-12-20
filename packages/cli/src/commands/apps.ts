@@ -3,10 +3,10 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import {
   DEFAULT_PROJECT_SETUP,
+  type DesktopRuntime,
   formatCommand,
   getNextSteps,
   getTauriMobileSetupError,
-  type DesktopRuntime,
   type ProjectSetup,
 } from "@fabricator-ui/setup"
 import { Command } from "commander"
@@ -14,7 +14,7 @@ import { Command } from "commander"
 import { addLookOptions, hasLookFlags, lookFromFlags } from "../setup/flags"
 import { addDesktopWindowToLayout } from "../setup/layout-window"
 import { getPackageOnlyDirectory } from "../setup/package-install"
-import { STEPS, type SetupContext } from "../setup/steps"
+import { type SetupContext, STEPS } from "../setup/steps"
 import { getRegistryUrl, readComponentsJson } from "../utils/config"
 import { detectFramework } from "../utils/frameworks"
 import { highlight, logger } from "../utils/logger"

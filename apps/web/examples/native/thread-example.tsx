@@ -364,8 +364,7 @@ function PosterCard(props: ChatComponentPropsOf<typeof poster>) {
 
 function PaletteRow(props: ChatComponentPropsOf<typeof palette>) {
   const output = props.output as
-    | { colors: { name: string; color: string }[] }
-    | undefined
+    { colors: { name: string; color: string }[] } | undefined
   if (!output) return null
   return (
     <View className="flex-row flex-wrap gap-3 py-1">

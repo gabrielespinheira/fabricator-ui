@@ -1,8 +1,8 @@
 import {
+  getStudioIntent,
   POSTER_ASPECTS,
   POSTER_PHOTOS,
   STUDIO_FILM,
-  getStudioIntent,
 } from "@/registry/bases/__base__/blocks/studio-01/lib/studio-media"
 import {
   applyChainEvent,

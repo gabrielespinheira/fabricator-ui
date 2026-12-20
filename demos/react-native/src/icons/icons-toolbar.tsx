@@ -4,13 +4,13 @@ import * as React from "react"
 import { View } from "react-native"
 
 import {
+  type CategoryOption,
   hasStrokeWidth,
   ICON_TAB_LABELS,
   ICON_TABS,
+  type IconTab,
   PREVIEW_SIZES,
   PREVIEW_STROKE,
-  type CategoryOption,
-  type IconTab,
 } from "@/lib/icon-explorer"
 import { Button } from "@/registry/native/ui/button"
 import { Input } from "@/registry/native/ui/input"

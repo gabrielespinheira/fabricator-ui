@@ -5,8 +5,8 @@ import {
 import {
   createDataTableSelectColumn,
   DataTable,
-  DataTableContent,
   DataTableColumnFilter,
+  DataTableContent,
 } from "@/registry/bases/__base__/ui/data-table"
 
 import { mountFixture } from "./mount"

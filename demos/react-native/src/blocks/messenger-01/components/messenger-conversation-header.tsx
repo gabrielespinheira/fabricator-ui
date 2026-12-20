@@ -14,25 +14,25 @@ import {
 import { View } from "react-native"
 
 import {
-  formatPresence,
   type Conversation,
+  formatPresence,
   type Person,
   type TimeFormat,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
 import {
+  type AppShellAction,
   AppShellHeader,
   AppShellHeaderActions,
   AppShellPanelTrigger,
   useAppShell,
-  type AppShellAction,
 } from "@/registry/native/ui/app-shell"
 import { Text } from "@/registry/native/ui/text"
 
 import { MessengerConversationAvatar } from "./messenger-avatar"
 import {
   MessengerIconButton,
-  MessengerMenuItems,
   type MessengerMenuEntry,
+  MessengerMenuItems,
 } from "./messenger-controls"
 
 /** What the conversation's menu does. */

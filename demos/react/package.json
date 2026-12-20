@@ -12,8 +12,7 @@
     "check:all": "bun run test && bun run typecheck && bun run build",
     "check:browser": "bun ./scripts/check-browser.ts",
     "typecheck": "bun check",
-    "test": "bun test --isolate ./src",
-    "format:check": "bun fmt --check src scripts package.json tsconfig.json explorer-config.ts vite.config.ts index.html postcss.config.mjs README.md"
+    "test": "bun test --isolate ./src"
   },
   "dependencies": {
     "@fabricator-ui/icons": "workspace:*",

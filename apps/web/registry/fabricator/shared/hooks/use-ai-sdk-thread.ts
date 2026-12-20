@@ -3,10 +3,10 @@
 import * as React from "react"
 
 import {
-  createAiSdkThread,
   type AiSdkChat,
   type AiSdkThread,
   type AiSdkThreadOptions,
+  createAiSdkThread,
 } from "@/registry/bases/__base__/lib/thread-ai-sdk"
 import type { ThreadController } from "@/registry/bases/__base__/lib/thread-model"
 

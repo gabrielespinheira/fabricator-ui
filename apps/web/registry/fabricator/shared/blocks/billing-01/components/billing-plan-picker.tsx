@@ -10,12 +10,17 @@ import {
   BillingSeatsField,
 } from "@/registry/bases/__base__/blocks/billing-01/components/billing-controls"
 import {
-  getCardBrandName,
   type BillingCard,
+  getCardBrandName,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-card-model"
 import { SAMPLE_NOW } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import {
   BILLING_PLANS,
+  type BillingAccount,
+  type BillingDifference,
+  type BillingPlan,
+  type BillingPlanChange,
+  type BillingSelection,
   formatDay,
   formatMoney,
   formatQuantity,
@@ -25,11 +30,6 @@ import {
   getPlanDifferences,
   getYearlySaving,
   isBillingPlanId,
-  type BillingAccount,
-  type BillingDifference,
-  type BillingPlan,
-  type BillingPlanChange,
-  type BillingSelection,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 import { Badge } from "@/registry/bases/__base__/ui/badge"
 import { Button } from "@/registry/bases/__base__/ui/button"

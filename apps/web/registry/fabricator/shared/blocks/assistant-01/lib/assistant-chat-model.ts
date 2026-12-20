@@ -1,11 +1,11 @@
 import {
+  type AssistantArtifact,
   toArtifactMarkdown,
   toFileSlug,
-  type AssistantArtifact,
 } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-artifact-model"
 import {
-  getToolStepTitle,
   type ChainStep,
+  getToolStepTitle,
 } from "@/registry/bases/__base__/lib/chain-of-thought-model"
 import {
   getReplySources,

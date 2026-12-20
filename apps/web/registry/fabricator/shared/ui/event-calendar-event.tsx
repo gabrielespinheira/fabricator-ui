@@ -8,10 +8,10 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  getEventColorVariables,
   type CalendarEvent,
   type EventCalendarColor,
   type EventColorVariables,
+  getEventColorVariables,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
 
 type EventCalendarEventVariant = "block" | "row" | "dot"
@@ -48,7 +48,7 @@ function getChipColorStyle(color: EventCalendarColor): React.CSSProperties {
     variables = getEventColorVariables(color)
     colorCache.set(key, variables)
   }
-  return variables as React.CSSProperties
+  return variables
 }
 
 function EventCalendarEventInner<TData>({

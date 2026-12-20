@@ -15,7 +15,7 @@ import path from "node:path"
 import { parsePackageName } from "@fabricator-ui/setup"
 import { z } from "zod"
 
-import { readComponentsJson, serialize, type ComponentsJson } from "./config"
+import { type ComponentsJson, readComponentsJson, serialize } from "./config"
 import { NAMESPACE } from "./names"
 import { isReactNativeProject, readPackageJson } from "./native"
 

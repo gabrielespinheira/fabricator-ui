@@ -19,11 +19,11 @@ import {
   ICON_LIBRARIES,
   MOTION_SPEEDS,
   ROLE_PRESETS,
-  SURFACE_PRESETS,
-  useSiteSetting,
   type SiteIconLibrary,
   type SiteMotion,
   type SiteRadius,
+  SURFACE_PRESETS,
+  useSiteSetting,
 } from "@/lib/site-settings"
 import { useHydrated } from "@/hooks/use-hydrated"
 import {
@@ -32,8 +32,8 @@ import {
   type ThemedSwatch,
 } from "@/components/fabricator/look/swatch-colors"
 import {
-  sameRoleColor,
   type RoleColor,
+  sameRoleColor,
 } from "@/registry/fabricator/color-roles"
 import type { DensityName } from "@/registry/fabricator/density"
 import type { LoaderName } from "@/registry/fabricator/loader"
@@ -43,10 +43,10 @@ import {
 } from "@/registry/fabricator/shared/lib/spinner-model"
 import {
   sameTint,
-  tintToHex,
   type SurfaceTint,
+  tintToHex,
 } from "@/registry/fabricator/surface-tint"
-import { TYPEFACE_OPTIONS, type Typeface } from "@/registry/fabricator/typeface"
+import { type Typeface, TYPEFACE_OPTIONS } from "@/registry/fabricator/typeface"
 import {
   Select,
   SelectContent,
@@ -173,7 +173,7 @@ function SettingSelect<T extends string>({
       items={options.map(({ value, label }) => ({ value, label }))}
       value={value}
       onValueChange={(next) => {
-        if (typeof next === "string") onValueChange(next as T)
+        if (typeof next === "string") onValueChange(next)
       }}
     >
       <SelectTrigger

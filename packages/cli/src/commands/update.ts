@@ -113,8 +113,7 @@ function describePackage(status: PackageStatus) {
 /** Components a package app ejected (`fabricator.ejected`), which an update leaves alone. */
 export function readEjected(directory: string) {
   const manifest = readPackageJson(directory) as
-    | { fabricator?: { ejected?: Record<string, string> } }
-    | undefined
+    { fabricator?: { ejected?: Record<string, string> } } | undefined
   return Object.entries(manifest?.fabricator?.ejected ?? {})
 }
 

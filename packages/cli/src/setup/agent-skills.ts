@@ -7,8 +7,8 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
-  readFileSync,
   readdirSync,
+  readFileSync,
   realpathSync,
   rmSync,
   statSync,
@@ -16,8 +16,8 @@ import {
 } from "node:fs"
 import path from "node:path"
 import {
-  getSkillDirectories,
   type Assistant,
+  getSkillDirectories,
   type PackageManifest,
   type StackSkill,
 } from "@fabricator-ui/setup"

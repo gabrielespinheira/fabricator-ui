@@ -14,9 +14,9 @@ import {
   getShellProject,
   isPackageSetup,
   parseSetupParams,
+  type Setup,
   setupToParams,
   toProjectSetup,
-  type Setup,
 } from "./setup"
 
 const setup = (changes: Partial<Setup> = {}): Setup => ({

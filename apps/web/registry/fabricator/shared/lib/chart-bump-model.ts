@@ -8,20 +8,12 @@ import { curveBumpX, line } from "d3-shape"
 
 import {
   CHART_LABEL_GAP,
-  getAxisLabelHeight,
-  getPointPositions,
   type ChartRect,
   type ChartTick,
+  getAxisLabelHeight,
+  getPointPositions,
 } from "./chart-cartesian-model"
 import {
-  estimateTextWidth,
-  formatChartNumber,
-  getChartSeries,
-  getIndexLabelIndices,
-  interpolateNumber,
-  MISSING_VALUE,
-  readChartNumber,
-  readChartText,
   type ChartConfig,
   type ChartDatum,
   type ChartPaint,
@@ -30,6 +22,14 @@ import {
   type ChartSize,
   type ChartTableData,
   type ChartTooltipContent,
+  estimateTextWidth,
+  formatChartNumber,
+  getChartSeries,
+  getIndexLabelIndices,
+  interpolateNumber,
+  MISSING_VALUE,
+  readChartNumber,
+  readChartText,
 } from "./chart-model"
 
 /** Ranks as given (1 is the top), or scores ranked per index, highest first. */

@@ -9,10 +9,10 @@ import {
 } from "@/registry/bases/__base__/blocks/calendar-app-01/lib/calendar-app-events"
 import {
   CALENDAR_APP_RESPONSE_LABELS,
+  type CalendarAppResponses,
   getChipResponse,
   isEventOver,
   orderGuests,
-  type CalendarAppResponses,
 } from "@/registry/bases/__base__/blocks/calendar-app-01/lib/calendar-app-model"
 import {
   formatEventTimeRange,
@@ -27,8 +27,8 @@ import {
   AvatarGroupCount,
 } from "@/registry/native/ui/avatar"
 import {
-  EventCalendarEmpty,
   type EventCalendarController,
+  EventCalendarEmpty,
 } from "@/registry/native/ui/event-calendar"
 import { ChipPaletteProvider } from "@/registry/native/ui/event-calendar-event"
 import { Text } from "@/registry/native/ui/text"

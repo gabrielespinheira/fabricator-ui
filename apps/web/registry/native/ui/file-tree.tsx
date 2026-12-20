@@ -5,15 +5,20 @@ import { LegendList } from "@legendapp/list/react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
+  type GestureResponderEvent,
   Pressable,
   ScrollView,
   StyleSheet,
   View,
-  type GestureResponderEvent,
 } from "react-native"
 
 import {
   FILE_TREE_STATUSES,
+  type FileTreeNesting,
+  type FileTreeNode,
+  type FileTreeRow,
+  type FileTreeSelectionMode,
+  type FileTreeStatus,
   getFileTreeDeleteNodes,
   getFileTreeIconKind,
   getFileTreeItemLabel,
@@ -23,11 +28,6 @@ import {
   isFileTreeExpandable,
   isFileTreeFolder,
   nestFileTreeNodes,
-  type FileTreeNesting,
-  type FileTreeRow,
-  type FileTreeNode,
-  type FileTreeSelectionMode,
-  type FileTreeStatus,
 } from "@/registry/fabricator/shared/lib/file-tree-model"
 import { FluidHoverList, useFluidRow } from "@/registry/native/lib/fluid-hover"
 import { useChevronIcon } from "@/registry/native/lib/icon-stroke"

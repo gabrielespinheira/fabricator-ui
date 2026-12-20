@@ -6,8 +6,8 @@ import {
 import { View } from "react-native"
 
 import {
-  SAMPLE_NOW,
   type BillingInvoiceRecord,
+  SAMPLE_NOW,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import {
   formatDay,

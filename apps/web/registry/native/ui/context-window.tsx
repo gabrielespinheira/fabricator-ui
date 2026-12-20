@@ -6,10 +6,10 @@ import { Pressable, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import {
-  formatContextTokens,
-  getContextUsage,
   type ContextCategory,
   type ContextItem,
+  formatContextTokens,
+  getContextUsage,
 } from "@/registry/fabricator/shared/lib/context-window-model"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { Button } from "@/registry/native/ui/button"

@@ -18,17 +18,17 @@ import { AspectRatio } from "@/registry/native/ui/aspect-ratio"
 import {
   ChatInput,
   ChatInputActions,
+  type ChatInputApi,
   ChatInputAttachment,
   ChatInputAttachments,
   ChatInputButton,
+  type ChatInputFile,
   ChatInputFooter,
   ChatInputHeader,
   ChatInputSubmit,
   ChatInputTextarea,
   ChatInputTools,
   useChatInputAttachments,
-  type ChatInputApi,
-  type ChatInputFile,
 } from "@/registry/native/ui/chat-input"
 import {
   Drawer,
@@ -48,8 +48,8 @@ import { Text } from "@/registry/native/ui/text"
 
 import {
   isPhoto,
-  SAMPLE_FILES,
   type MessengerSampleFile,
+  SAMPLE_FILES,
 } from "../hooks/use-messenger"
 import { MessengerIconButton } from "./messenger-controls"
 

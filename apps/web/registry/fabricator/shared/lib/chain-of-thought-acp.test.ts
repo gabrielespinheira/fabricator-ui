@@ -5,17 +5,17 @@ import { describe, expect, it } from "vitest"
 
 import geminiEdit from "./__fixtures__/chain-of-thought/acp/gemini-edit.json"
 import {
+  type AcpPermissionRequest,
+  type AcpUpdate,
   applyAcpPermission,
   applyAcpStopReason,
   applyAcpUpdate,
-  type AcpPermissionRequest,
-  type AcpUpdate,
 } from "./chain-of-thought-acp"
 import {
-  createChainRun,
-  getChainHeader,
   type ChainRun,
   type ChainToolStep,
+  createChainRun,
+  getChainHeader,
 } from "./chain-of-thought-model"
 
 type FixtureEvent =
@@ -45,13 +45,13 @@ describe("ACP", () => {
   const runs = replay(geminiEdit.events as FixtureEvent[])
 
   it("joins thought chunks into one reasoning step", () => {
-    expect(runs[1]!.steps).toHaveLength(1)
-    expect(runs[1]!.steps[0]).toMatchObject({
+    expect(runs[1].steps).toHaveLength(1)
+    expect(runs[1].steps[0]).toMatchObject({
       type: "reasoning",
       text: "**Finding the retry logic**\n\nThe upload retries live in the client.",
       status: "running",
     })
-    expect(getChainHeader(runs[1]!).title).toBe("Finding the retry logic")
+    expect(getChainHeader(runs[1]).title).toBe("Finding the retry logic")
   })
 
   it("keeps one plan, replaced by each update", () => {
@@ -63,13 +63,13 @@ describe("ACP", () => {
   })
 
   it("moves a tool call through its statuses", () => {
-    expect(tool(runs[3]!, "call_1")).toMatchObject({
+    expect(tool(runs[3], "call_1")).toMatchObject({
       kind: "search",
       status: "pending",
     })
-    expect(runs[3]!.steps[0]!.status).toBe("success")
-    expect(tool(runs[4]!, "call_1").status).toBe("running")
-    expect(tool(runs[5]!, "call_1")).toMatchObject({
+    expect(runs[3].steps[0].status).toBe("success")
+    expect(tool(runs[4], "call_1").status).toBe("running")
+    expect(tool(runs[5], "call_1")).toMatchObject({
       status: "success",
       output: "src/upload.ts:42",
       locations: ["src/upload.ts"],
@@ -77,18 +77,18 @@ describe("ACP", () => {
   })
 
   it("waits for permission, then resolves it when the call runs", () => {
-    const asking = runs[7]!
+    const asking = runs[7]
     expect(tool(asking, "call_2")).toMatchObject({
       approval: "requested",
       status: "pending",
     })
     expect(asking.status).toBe("awaiting")
     expect(getChainHeader(asking).title).toBe("Waiting for your approval")
-    expect(tool(runs[8]!, "call_2")).toMatchObject({
+    expect(tool(runs[8], "call_2")).toMatchObject({
       approval: "approved",
       status: "running",
     })
-    expect(tool(runs[9]!, "call_2").diffs).toEqual([
+    expect(tool(runs[9], "call_2").diffs).toEqual([
       {
         path: "src/upload.ts",
         oldText: "retry(3)",

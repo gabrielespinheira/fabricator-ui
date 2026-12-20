@@ -2,9 +2,9 @@ import * as React from "react"
 import { View } from "react-native"
 
 import {
+  type BillingDetails,
   canHaveVatId,
   getCountryName,
-  type BillingDetails,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 import { Badge } from "@/registry/native/ui/badge"
 import { Button } from "@/registry/native/ui/button"

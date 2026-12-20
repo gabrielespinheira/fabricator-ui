@@ -9,13 +9,13 @@ import {
   formatMailDateTime,
   formatMailTime,
   getMessageSnippet,
-  ME,
-  splitQuote,
-  toMailMarkdown,
   type MailAttachment,
   type MailContact,
   type MailMessage,
+  ME,
+  splitQuote,
   type TimeFormat,
+  toMailMarkdown,
 } from "@/registry/bases/__base__/blocks/mail-01/lib/mail-model"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { useAppShell } from "@/registry/native/ui/app-shell"

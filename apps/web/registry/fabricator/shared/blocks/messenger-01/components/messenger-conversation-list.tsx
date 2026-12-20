@@ -8,11 +8,11 @@ import {
   WarningIcon,
 } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-icons"
 import {
+  type Conversation,
   formatListTime,
   getAdjacentId,
   getMessagePreview,
   getVisibleUnread,
-  type Conversation,
   type Person,
   type TimeFormat,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"

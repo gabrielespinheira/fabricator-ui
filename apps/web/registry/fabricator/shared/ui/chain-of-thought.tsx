@@ -15,21 +15,10 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  isAgentStatusSettled,
   type AgentStatus,
+  isAgentStatusSettled,
 } from "@/registry/bases/__base__/lib/agent-status-model"
 import {
-  getChainAgentStatus,
-  getChainDiffLines,
-  getChainHeader,
-  getChainWindow,
-  getChainWork,
-  getOnlyReasoning,
-  getToolStepTitle,
-  isChainEmpty,
-  isChainRunLive,
-  splitChainTurn,
-  withChainTiming,
   type ChainCount,
   type ChainHeaderTone,
   type ChainMediaStep,
@@ -42,6 +31,17 @@ import {
   type ChainSourcesStep,
   type ChainStep,
   type ChainToolStep,
+  getChainAgentStatus,
+  getChainDiffLines,
+  getChainHeader,
+  getChainWindow,
+  getChainWork,
+  getOnlyReasoning,
+  getToolStepTitle,
+  isChainEmpty,
+  isChainRunLive,
+  splitChainTurn,
+  withChainTiming,
 } from "@/registry/bases/__base__/lib/chain-of-thought-model"
 import { markChatQuestions } from "@/registry/bases/__base__/lib/chat-component-model"
 import type { CitationSource } from "@/registry/bases/__base__/lib/citation-model"
@@ -53,12 +53,12 @@ import {
 } from "@/registry/bases/__base__/ui/agent-status"
 import { buttonVariants } from "@/registry/bases/__base__/ui/button"
 import {
+  type ChatComponentItem,
   ChatComponents,
   ChatComponentStep,
   useChatComponentEntry,
   useChatComponentPinning,
   useChatComponents,
-  type ChatComponentItem,
 } from "@/registry/bases/__base__/ui/chat-component"
 import { CitationFavicon } from "@/registry/bases/__base__/ui/citation"
 import { FileDiff } from "@/registry/bases/__base__/ui/file-diff"

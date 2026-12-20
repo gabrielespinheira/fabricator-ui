@@ -9,16 +9,14 @@
     "./runtime/*": "./src/runtime/*.ts"
   },
   "scripts": {
-    "lint:code": "bun ./scripts/check.ts && bun lint src scripts",
     "compare": "bun ./scripts/compare-lucide.ts",
     "brands": "bun ./scripts/import-brands.ts",
-    "check:icons": "bun ./scripts/check.ts",
     "sheet": "bun ./scripts/sheet.ts",
     "typecheck": "bun check",
     "test": "bun test --parallel --timeout=30000 ./src ./scripts",
-    "format:write": "bun fmt \"{src,scripts}/**/*.ts\" package.json tsconfig.json icons.lock.json CONTRIBUTING.md",
-    "format:check": "bun fmt --check \"{src,scripts}/**/*.ts\" package.json tsconfig.json icons.lock.json CONTRIBUTING.md",
-    "files": "bun ./scripts/sync-files.ts"
+    "files": "bun ./scripts/sync-files.ts",
+    "validate": "bun ./scripts/check.ts",
+    "animated": "bun ./scripts/sync-animated.ts"
   },
   "dependencies": {
     "@typescript/typescript6": "6.0.2",

@@ -3,7 +3,7 @@ import path from "node:path"
 import { z } from "zod"
 
 import { NATIVE_FONT_FILES, registerNativeFonts } from "../setup/expo-config"
-import { getRegistryUrl, type ComponentsJson } from "./config"
+import { type ComponentsJson, getRegistryUrl } from "./config"
 import { fabricatorRegistryTemplate, NATIVE_ENGINE_STYLE } from "./urls"
 
 /** The registry template for React Native projects. */

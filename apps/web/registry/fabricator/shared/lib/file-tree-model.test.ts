@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  type FileTreeNode,
+  getFileTreeDeleteNodes,
+  getFileTreeIconKind,
   getFileTreeItemLabel,
+  getFileTreeNavigationTarget,
+  getFileTreeSelection,
   getFileTreeStatuses,
+  getFileTreeTypeaheadTarget,
+  getVisibleFileTreeNodes,
   isFileTreeExpandable,
   isFileTreeFolder,
   nestFileTreeNodes,
-  getFileTreeDeleteNodes,
-  getFileTreeIconKind,
-  getFileTreeNavigationTarget,
-  getFileTreeSelection,
-  getFileTreeTypeaheadTarget,
-  getVisibleFileTreeNodes,
   removeFileTreeNodes,
-  type FileTreeNode,
 } from "./file-tree-model"
 
 const nodes: FileTreeNode[] = [
@@ -315,7 +315,7 @@ describe("file tree statuses", () => {
 
   it("names a row with its description and change", () => {
     const statuses = getFileTreeStatuses(changes)
-    expect(getFileTreeItemLabel(changes[0]!, statuses.get("src"))).toBe(
+    expect(getFileTreeItemLabel(changes[0], statuses.get("src"))).toBe(
       "src, Contains changes"
     )
     expect(
@@ -377,8 +377,8 @@ describe("file tree nesting", () => {
       "src/button.test.tsx",
       "src/button.stories.tsx",
     ])
-    expect(isFileTreeFolder(pkg!)).toBe(false)
-    expect(isFileTreeExpandable(pkg!)).toBe(true)
+    expect(isFileTreeFolder(pkg)).toBe(false)
+    expect(isFileTreeExpandable(pkg)).toBe(true)
   })
 
   it("keeps the tree when nothing matches", () => {

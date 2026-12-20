@@ -7,9 +7,9 @@ import type {
 
 import {
   COMPONENT_GROUPS,
+  type ComponentGroup,
   getComponentHierarchy,
   orderComponentPages,
-  type ComponentGroup,
 } from "./component-groups"
 import { RELEASE_BADGE_LABELS, type ReleaseBadge } from "./release-badges"
 

@@ -18,8 +18,8 @@ import { View } from "react-native"
 import Animated from "react-native-reanimated"
 
 import {
-  isAgentStatusSettled,
   type AgentStatus,
+  isAgentStatusSettled,
 } from "@/registry/fabricator/shared/lib/agent-status-model"
 import type {
   ChatComponentDisplay,

@@ -1,7 +1,7 @@
 import * as React from "react"
 import { useComposedRefs } from "@rn-primitives/hooks"
 import { cn } from "cn"
-import { useWindowDimensions, View, type LayoutChangeEvent } from "react-native"
+import { type LayoutChangeEvent, useWindowDimensions, View } from "react-native"
 import Animated, {
   ReduceMotion,
   useAnimatedStyle,
@@ -16,12 +16,12 @@ import { useCSSVariable, useResolveClassNames } from "uniwind"
 import {
   getTextMotionEffects,
   getTextMotionOrder,
-  getTextMotionUnit,
   getTextMotionProgress,
   getTextMotionScramble,
   getTextMotionSpan,
   getTextMotionStagger,
   getTextMotionStarts,
+  getTextMotionUnit,
   splitTextMotion,
   type TextMotionBy,
   type TextMotionEffect,

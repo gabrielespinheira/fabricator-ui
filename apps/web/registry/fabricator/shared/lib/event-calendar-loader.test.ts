@@ -2,18 +2,18 @@ import { describe, expect, it } from "vitest"
 
 import {
   collectChunkEvents,
+  type EventCalendarChunks,
   getChunkKeys,
   getChunkRange,
   getKeysToEvict,
   getKeysToLoad,
   patchChunks,
-  type EventCalendarChunks,
 } from "@/registry/fabricator/shared/lib/event-calendar-loader"
 import {
+  type CalendarEvent,
   createEventChange,
   formatEventDate,
   parseEventDate,
-  type CalendarEvent,
 } from "@/registry/fabricator/shared/lib/event-calendar-model"
 
 const LISBON = "Europe/Lisbon"

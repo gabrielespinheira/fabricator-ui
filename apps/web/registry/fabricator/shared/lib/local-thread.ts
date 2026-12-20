@@ -5,8 +5,8 @@
 
 import {
   applyChainEvent,
-  isChainRunLive,
   type ChainRun,
+  isChainRunLive,
 } from "./chain-of-thought-model"
 import type { MessageFeedback } from "./message-actions-model"
 import {

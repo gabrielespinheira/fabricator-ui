@@ -8,7 +8,7 @@ import { useCSSVariable } from "uniwind"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { CardListContext } from "@/registry/native/lib/icon-stroke"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { Separator } from "@/registry/native/ui/separator"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 

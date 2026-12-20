@@ -3,8 +3,8 @@ import {
   MessageBubble,
   MessageBubbleContent,
   MessageContent,
-  MessageText,
   type MessageSize,
+  MessageText,
 } from "@/styles/base-fabricator/ui/message"
 import { MessageResponse } from "@/styles/base-fabricator/ui/message-response"
 

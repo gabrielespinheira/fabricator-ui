@@ -11,10 +11,10 @@ import {
 } from "@/registry/bases/__base__/blocks/calendar-app-01/lib/calendar-app-events"
 import {
   CALENDAR_APP_RESPONSE_LABELS,
+  type CalendarAppResponses,
   getChipResponse,
   isEventOver,
   orderGuests,
-  type CalendarAppResponses,
 } from "@/registry/bases/__base__/blocks/calendar-app-01/lib/calendar-app-model"
 import {
   formatEventTimeRange,
@@ -30,8 +30,8 @@ import {
   AvatarImage,
 } from "@/registry/bases/__base__/ui/avatar"
 import {
-  EventCalendarEmpty,
   type EventCalendarController,
+  EventCalendarEmpty,
 } from "@/registry/bases/__base__/ui/event-calendar"
 
 const MAX_AVATARS = 3

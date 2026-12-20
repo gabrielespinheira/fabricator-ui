@@ -7,8 +7,8 @@ import {
   AssistantArtifactPanel,
 } from "@/registry/bases/__base__/blocks/assistant-01/components/assistant-artifact-panel"
 import {
-  AssistantChatDialogs,
   type AssistantChatDialog,
+  AssistantChatDialogs,
 } from "@/registry/bases/__base__/blocks/assistant-01/components/assistant-chat-dialogs"
 import { AssistantChatSearch } from "@/registry/bases/__base__/blocks/assistant-01/components/assistant-chat-search"
 import { AssistantColumn } from "@/registry/bases/__base__/blocks/assistant-01/components/assistant-column"
@@ -26,10 +26,10 @@ import {
 import { AssistantThread } from "@/registry/bases/__base__/blocks/assistant-01/components/assistant-thread"
 import { useAssistantChats } from "@/registry/bases/__base__/blocks/assistant-01/hooks/use-assistant-chats"
 import {
+  type AssistantChat,
   formatChatAsMarkdown,
   getChatArtifacts,
   toMarkdownFileName,
-  type AssistantChat,
 } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-chat-model"
 import {
   ASSISTANT_CHATS,

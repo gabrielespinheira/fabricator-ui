@@ -33,10 +33,10 @@ import { TextStyle } from "@/registry/native/ui/text"
 
 import { useTheme, useThemeSettings } from "../theme"
 import {
+  type BubbleSpot,
   getBubbleFrame,
   getBubbleSpot,
   placeBubble,
-  type BubbleSpot,
 } from "./bubble-model"
 
 /** Its size until it's measured: the density setting scales it. */

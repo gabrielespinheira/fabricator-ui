@@ -14,9 +14,9 @@ import * as React from "react"
 import {
   BackHandler,
   Keyboard,
-  View,
   type ScrollView,
   type TextInput,
+  View,
 } from "react-native"
 import { useCSSVariable } from "uniwind"
 
@@ -44,17 +44,17 @@ import {
   getVisibleThreads,
   hasDraftContent,
   isSameDraft,
-  mailReducer,
-  ME,
-  splitDraftBody,
   type MailAccountId,
   type MailAction,
   type MailBox,
   type MailFilter,
+  mailReducer,
   type MailReplyDraft,
   type MailThread,
   type MailThreadMove,
   type MailView,
+  ME,
+  splitDraftBody,
 } from "@/registry/bases/__base__/blocks/mail-01/lib/mail-model"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import {
@@ -82,14 +82,14 @@ import { mailIcons } from "./components/mail-icons"
 import { MailCaughtUp, MailListEmpty } from "./components/mail-list-empty"
 import {
   MailListPanel,
-  MailPhoneList,
   type MailListProps,
+  MailPhoneList,
 } from "./components/mail-list-pane"
 import { type MailBulkAction } from "./components/mail-list-toolbar"
 import { getMailViewLabel, MailSidebar } from "./components/mail-sidebar"
 import {
-  MailThreadHeader,
   type MailThreadAction,
+  MailThreadHeader,
 } from "./components/mail-thread-header"
 import {
   MailThreadList,
@@ -98,8 +98,8 @@ import {
 import { MailThreadView } from "./components/mail-thread-view"
 import {
   fromDraftFiles,
-  toMailAttachments,
   type MailFile,
+  toMailAttachments,
 } from "./lib/mail-sample-files"
 
 const NOW = SAMPLE_NOW

@@ -11,8 +11,8 @@ import {
   formatDay,
   getRoleLabel,
   getRowName,
-  isProblem,
   type Invitation,
+  isProblem,
   type MemberRole,
   type Person,
   type TeamRow,
@@ -34,8 +34,8 @@ import {
   MembersButton,
   MembersCheckbox,
   MembersMenuButton,
-  MembersRolePicker,
   type MembersMenuItem,
+  MembersRolePicker,
 } from "./members-controls"
 import { MembersInvitationBadge, MembersTwoFactor } from "./members-status"
 

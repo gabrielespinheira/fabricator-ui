@@ -8,12 +8,12 @@ import { useQueryStates } from "nuqs"
 
 import {
   COMPONENT_PATH,
+  type ExplorerComponent,
   getExplorerInstallNames,
   getExplorerNavGroups,
   getExplorerTabId,
   getNewTabId,
   isNewTab,
-  type ExplorerComponent,
 } from "@/lib/component-explorer"
 import { EXPLORER_ICONS } from "@/lib/explorer-icons"
 import {
@@ -54,7 +54,7 @@ import { OptionShell } from "../../app-shell/_components/option-shell"
 import { SetupCards } from "../../app-shell/_components/options-card"
 import { getWindowOption } from "../../app-shell/_lib/install"
 import { getTabsPlacement } from "../../app-shell/_lib/options"
-import { withGlass, type DesktopHost } from "../_lib/desktop"
+import { type DesktopHost, withGlass } from "../_lib/desktop"
 import {
   DEFAULT_EXPLORER_OPTIONS,
   DESKTOP_EXPLORER_PARTS,

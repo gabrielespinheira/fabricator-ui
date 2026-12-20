@@ -314,9 +314,9 @@
       .fs {
         --gcol: 0px;
         display: grid;
-        grid-template-columns: [gutter] var(--gcol) [label] fit-content(
-            40%
-          ) [control] minmax(0, 1fr) [end];
+        grid-template-columns:
+          [gutter] var(--gcol) [label] fit-content(40%)
+          [control] minmax(0, 1fr) [end];
         row-gap: var(--row-gap);
         align-items: center;
       }
@@ -423,10 +423,9 @@
       /* Narrow: under 240px each row stacks */
       @container (max-width:239px) {
         .fs {
-          grid-template-columns: [gutter] var(--gcol) [label control] minmax(
-              0,
-              1fr
-            ) [end];
+          grid-template-columns:
+            [gutter] var(--gcol) [label control] minmax(0, 1fr)
+            [end];
         }
         .label {
           line-height: 1.4;

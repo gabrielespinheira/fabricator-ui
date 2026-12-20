@@ -14,6 +14,7 @@ import { cn } from "cn"
 
 import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
 import {
+  type AppShellContentSize,
   foldBreadcrumbs,
   formatShortcut,
   getDefaultPanelShortcut,
@@ -29,22 +30,21 @@ import {
   hasWindowTitlebar,
   isChordShortcut,
   matchesShortcut,
+  type PanelMobile,
+  type PanelPlacement,
+  type PanelState,
   parseShellLayout,
   parseShortcut,
   readStoredJson,
   revealPanelView,
   selectPanelView,
   SHELL_BREAKPOINTS,
-  stepSize,
-  type AppShellContentSize,
-  type PanelMobile,
-  type PanelPlacement,
-  type PanelState,
   type ShellBreakpoints,
   type ShellLayoutState,
   type ShellSize,
   type ShellStorage,
   type ShortcutPlatform,
+  stepSize,
 } from "@/registry/bases/__base__/lib/app-shell-model"
 import {
   getBottomNavFit,
@@ -52,9 +52,9 @@ import {
 } from "@/registry/bases/__base__/lib/bottom-nav-model"
 import {
   createTrackedStore,
+  type TrackedStore,
   useTracked,
   useTrackedSelector,
-  type TrackedStore,
 } from "@/registry/bases/__base__/lib/tracked-store"
 import {
   BottomNav,

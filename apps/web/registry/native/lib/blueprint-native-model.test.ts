@@ -11,6 +11,9 @@ import {
 
 import {
   BLUEPRINT_FIELD_LEVELS,
+  type BlueprintClock,
+  type BlueprintHostNode,
+  type BlueprintMeasurement,
   buildBlueprintDrawing,
   createPathSampler,
   flattenStyle,
@@ -25,9 +28,6 @@ import {
   isBlueprintInView,
   measureBlueprintContent,
   stepBlueprintClock,
-  type BlueprintClock,
-  type BlueprintHostNode,
-  type BlueprintMeasurement,
 } from "./blueprint-native-model"
 
 type FakeNode = BlueprintHostNode & { props: Record<string, unknown> }
@@ -251,7 +251,7 @@ describe("getHostProps", () => {
   })
 
   it("is empty where it can't read them", () => {
-    expect(getHostProps({} as BlueprintHostNode)).toEqual({})
+    expect(getHostProps({})).toEqual({})
   })
 })
 

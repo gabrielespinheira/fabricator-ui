@@ -27,8 +27,7 @@ export const BLOCK_CATEGORIES = [
 export const ALL_BLOCKS = "all"
 
 export type BlockFilter =
-  | typeof ALL_BLOCKS
-  | (typeof BLOCK_CATEGORIES)[number]["id"]
+  typeof ALL_BLOCKS | (typeof BLOCK_CATEGORIES)[number]["id"]
 
 export const BLOCK_FILTERS: BlockFilter[] = [
   ALL_BLOCKS,

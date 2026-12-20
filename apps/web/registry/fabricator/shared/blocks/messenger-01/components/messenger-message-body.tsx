@@ -2,12 +2,12 @@ import { FileTypeIcon } from "@fabricator-ui/icons/files"
 import { cn } from "cn"
 
 import {
+  type ChatMessage,
   describeBody,
   describeFile,
   describeReaction,
   formatDuration,
   ME,
-  type ChatMessage,
   type Person,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
 import { AspectRatio } from "@/registry/bases/__base__/ui/aspect-ratio"

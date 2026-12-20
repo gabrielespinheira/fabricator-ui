@@ -10,10 +10,10 @@ import {
 } from "@/registry/bases/__base__/blocks/mail-01/lib/mail-data"
 import {
   findContact,
-  ME,
   type MailAccountId,
   type MailFolder,
   type MailView,
+  ME,
 } from "@/registry/bases/__base__/blocks/mail-01/lib/mail-model"
 import { AppNav, type AppNavGroup } from "@/registry/bases/__base__/ui/app-nav"
 import {

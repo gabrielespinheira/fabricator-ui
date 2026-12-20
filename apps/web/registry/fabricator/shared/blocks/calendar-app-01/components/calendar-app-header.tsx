@@ -18,11 +18,11 @@ import {
   useAppShell,
 } from "@/registry/bases/__base__/ui/app-shell"
 import {
+  type EventCalendarController,
   EventCalendarMiniMonth,
   EventCalendarNavigation,
   EventCalendarToday,
   EventCalendarViewSelect,
-  type EventCalendarController,
 } from "@/registry/bases/__base__/ui/event-calendar"
 import { useSidebar } from "@/registry/bases/__base__/ui/sidebar"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"

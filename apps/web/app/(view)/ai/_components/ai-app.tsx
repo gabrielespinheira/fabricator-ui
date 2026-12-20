@@ -9,13 +9,13 @@ import {
   BookOpenIcon,
   ClipboardListIcon,
   CloudSunIcon,
-  HotelIcon,
-  MapIcon,
-  PlaneIcon,
   Code2Icon,
   FootprintsIcon,
+  HotelIcon,
   ListTreeIcon,
+  MapIcon,
   MousePointerClickIcon,
+  PlaneIcon,
   RotateCcwIcon,
   SlidersHorizontalIcon,
   SparklesIcon,
@@ -53,22 +53,22 @@ import {
   findAnatomyElement,
   getAnatomyPart,
   getLessonScenario,
-  SCENARIOS,
   type ScenarioGroup,
   type ScenarioId,
+  SCENARIOS,
 } from "../_lib/anatomy"
 import type { LessonFile } from "../_lib/lesson-code"
-import { LESSONS, type LessonId } from "../_lib/lessons"
+import { type LessonId, LESSONS } from "../_lib/lessons"
 import { AiChat, type AppOptions } from "./ai-chat"
 import {
   CodeView,
   flattenAnatomy,
   getLesson,
   InspectOverlay,
+  type OverlayItem,
   PropsView,
   StructureView,
   useAnatomy,
-  type OverlayItem,
 } from "./inspector"
 
 const SCENARIO_ICONS: Record<ScenarioId, React.ReactElement> = {
@@ -391,7 +391,7 @@ function Workspace({ root }: { root: HTMLDivElement }) {
             element={selected}
             root={root}
             lessonId={lessonId}
-            options={options[lessonId] as Record<string, unknown>}
+            options={options[lessonId]}
             scenarioLesson={current.lesson}
             onChange={change}
             onSelect={selectFromPanel}

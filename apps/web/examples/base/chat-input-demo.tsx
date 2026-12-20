@@ -10,6 +10,7 @@ import {
 import {
   AtSignIcon,
   DollarSignIcon,
+  type LucideIcon,
   PaperclipIcon,
   PlusIcon,
   ShieldCheckIcon,
@@ -19,7 +20,6 @@ import {
   TargetIcon,
   WandSparklesIcon,
   ZapIcon,
-  type LucideIcon,
 } from "lucide-react"
 import { useMicrophone } from "voice-glow"
 
@@ -29,20 +29,20 @@ import {
   ChatInputAttachment,
   ChatInputAttachments,
   ChatInputButton,
+  type ChatInputCommand,
   ChatInputCommands,
   ChatInputContextMeter,
   ChatInputFooter,
   ChatInputMic,
+  type ChatInputMicActivity,
   ChatInputOption,
   ChatInputOptions,
+  type ChatInputStatus,
   ChatInputSubmit,
   ChatInputTextarea,
   ChatInputTools,
   formatTokenCount,
   useChatInputAttachments,
-  type ChatInputCommand,
-  type ChatInputMicActivity,
-  type ChatInputStatus,
 } from "@/styles/base-fabricator/ui/chat-input"
 import {
   DropdownMenu,
@@ -55,6 +55,7 @@ import {
 import {
   ModelPicker,
   ModelPickerBack,
+  modelPickerContentVariants,
   ModelPickerEffort,
   ModelPickerEffortMeter,
   ModelPickerGroup,
@@ -65,7 +66,6 @@ import {
   ModelPickerItemName,
   ModelPickerSetting,
   ModelPickerViewTrigger,
-  modelPickerContentVariants,
 } from "@/styles/base-fabricator/ui/model-picker"
 import {
   Popover,

@@ -1,12 +1,12 @@
 "use client"
 
 import {
+  type Ref,
   useCallback,
   useEffect,
   useImperativeHandle,
   useRef,
   useState,
-  type Ref,
 } from "react"
 
 import type { AnimatedIconHandle, AnimatedIconProps } from "./animated-icon.js"

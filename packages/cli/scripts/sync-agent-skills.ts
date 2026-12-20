@@ -2,7 +2,7 @@
 // repository's latest commit, and lists their files, in
 // src/setup/agent-skills.lock.json. The CLI fetches exactly those files at
 // those commits. Run it when a skill set changes or to take upstream updates:
-// `bun run skills:sync`. It reads GITHUB_TOKEN, or the gh CLI's token.
+// `bun run --cwd packages/cli skills:sync`. It reads GITHUB_TOKEN, or the gh CLI's token.
 
 import { execFileSync } from "node:child_process"
 import { writeFileSync } from "node:fs"

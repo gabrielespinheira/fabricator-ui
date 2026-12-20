@@ -15,11 +15,11 @@
 import type { CssObject } from "@/registry/fabricator/css-object"
 import { DENSITY_CSS } from "@/registry/fabricator/density"
 import {
+  type CssVars,
   FABRICATOR_PALETTE,
   FABRICATOR_TOKENS,
   PALETTE_LINKS,
   SURFACE_PALETTE_LINKS,
-  type CssVars,
 } from "@/registry/fabricator/foundation-tokens"
 import { LOADER_CSS } from "@/registry/fabricator/loader"
 import { MOTION_CSS } from "@/registry/fabricator/motion"

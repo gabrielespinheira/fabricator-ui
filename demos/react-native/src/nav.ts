@@ -2,8 +2,8 @@
 // with the same groups and reference pages, the screen blocks, and the
 // library's icons. The app adds what only it has: its native Icons screen.
 import {
-  BoxesIcon,
   AppWindowIcon,
+  BoxesIcon,
   BoxIcon,
   ChartColumnIcon,
   HomeIcon,

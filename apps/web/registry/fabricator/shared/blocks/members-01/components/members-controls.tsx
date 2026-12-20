@@ -3,13 +3,13 @@
 import * as React from "react"
 
 import {
+  type CheckedAddress,
   getRoleLabel,
   isMemberRole,
   isMembersView,
   MEMBER_ROLES,
-  MEMBERS_VIEWS,
-  type CheckedAddress,
   type MemberRole,
+  MEMBERS_VIEWS,
   type MembersView,
 } from "@/registry/bases/__base__/blocks/members-01/lib/members-model"
 import {

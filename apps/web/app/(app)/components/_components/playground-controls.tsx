@@ -17,11 +17,11 @@ import { Switch } from "@/styles/base-fabricator/ui/switch"
 
 import {
   formatNumberValue,
-  roundToStep,
   type NumberControl,
   type PlaygroundControl,
   type PlaygroundValue,
   type PlaygroundValues,
+  roundToStep,
   type SelectControl,
 } from "../_lib/playground"
 

@@ -1,6 +1,6 @@
 import { CLI_PACKAGE } from "@fabricator-ui/setup"
 
-import { REACT_PACKAGE, toPackageIcons, type Distribution } from "./playground"
+import { type Distribution, REACT_PACKAGE, toPackageIcons } from "./playground"
 
 // An example's code as the reader installs Fabricator UI, and the part they
 // paste. The source route serves code with the paths the CLI writes

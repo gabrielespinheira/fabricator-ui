@@ -187,14 +187,11 @@
     "access": "public"
   },
   "scripts": {
-    "lint:code": "bun run generate && bun lint",
     "generate": "bun ./scripts/generate.ts",
     "build": "bun run generate && bun ./scripts/build.ts",
     "typecheck": "bun run generate && bun check",
     "test": "bun run generate && bun test --parallel --timeout=60000 ./src && bun ./scripts/size.ts",
-    "audit:animated": "bun run generate && bun ./scripts/audit-animated.ts",
-    "format:write": "bun fmt \"{src,scripts}/**/*.{ts,tsx}\" \"!src/generated/**\" package.json tsconfig.json tsconfig.build.json tsconfig.cjs.json README.md",
-    "format:check": "bun fmt --check \"{src,scripts}/**/*.{ts,tsx}\" \"!src/generated/**\" package.json tsconfig.json tsconfig.build.json tsconfig.cjs.json README.md"
+    "audit:animated": "bun run generate && bun ./scripts/audit-animated.ts"
   },
   "devDependencies": {
     "@fabricator-ui/icons-core": "workspace:*",

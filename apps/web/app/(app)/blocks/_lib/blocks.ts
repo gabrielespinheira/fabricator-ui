@@ -3,8 +3,8 @@ import { CLI_PACKAGE } from "@fabricator-ui/setup"
 import {
   ALL_BLOCKS,
   BLOCK_CATEGORIES,
-  filterBlocks,
   type BlockFilter,
+  filterBlocks,
 } from "@/lib/block-gallery"
 
 // The gallery itself (order, categories, summaries) is shared with the React

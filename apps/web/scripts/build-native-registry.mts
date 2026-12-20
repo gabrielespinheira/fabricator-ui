@@ -1,7 +1,7 @@
 import { promises as fs } from "fs"
 import path from "path"
 import { pathToFileURL } from "url"
-import { registryItemSchema, type RegistryItem } from "shadcn/schema"
+import { type RegistryItem, registryItemSchema } from "shadcn/schema"
 import { createStyleMap, transformStyle } from "shadcn/utils"
 
 import { getNewIconKeys } from "@/lib/release-badges"

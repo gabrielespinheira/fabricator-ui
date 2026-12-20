@@ -16,8 +16,8 @@ import { Text } from "@/registry/native/ui/text"
 import {
   checkMailFiles,
   fromDraftFiles,
-  toDraftFiles,
   type MailFile,
+  toDraftFiles,
 } from "../lib/mail-sample-files"
 import { MailAttachMenu, MailIconButton, MailMenuButton } from "./mail-controls"
 import { MailFileList } from "./mail-file-list"

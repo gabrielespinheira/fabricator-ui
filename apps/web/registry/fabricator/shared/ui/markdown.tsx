@@ -4,10 +4,10 @@ import { cn } from "cn"
 
 import { splitCitations } from "@/registry/bases/__base__/lib/citation-model"
 import {
-  getRunsText,
   type EditorBlock,
   type EditorInline,
   type EditorMark,
+  getRunsText,
 } from "@/registry/bases/__base__/lib/editor-model"
 import type { MarkdownSyntax } from "@/registry/bases/__base__/lib/markdown-parse"
 import {
@@ -92,7 +92,7 @@ type ResolvedComponents = MarkdownComponents & {
 }
 
 function getMentionOptions(components: MarkdownComponents | undefined) {
-  return (components as ResolvedComponents | undefined)?.[MENTIONS]
+  return components?.[MENTIONS]
 }
 
 const markdownVariants = cva("cn-markdown", {

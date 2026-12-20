@@ -4,9 +4,9 @@ import { AccessibilityInfo, findNodeHandle, type View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import {
+  type FinanceApproval,
   formatMoney,
   getDueStatus,
-  type FinanceApproval,
 } from "@/registry/bases/__base__/blocks/finance-01/lib/finance-model"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { useAppShell } from "@/registry/native/ui/app-shell"

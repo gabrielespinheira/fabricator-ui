@@ -39,8 +39,8 @@ import type { BlockScreenProps } from "../block-screens"
 import { notifySaved, SettingsMenuItems } from "./components/settings-controls"
 import {
   getSection,
-  SettingsGeneral,
   type SettingsDrafts,
+  SettingsGeneral,
   type SettingsSectionId,
 } from "./components/settings-general"
 import { SettingsScrollContext } from "./components/settings-section"

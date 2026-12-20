@@ -8,6 +8,8 @@ import {
   SAMPLE_NOW,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import {
+  type BillingAccount,
+  type BillingForecast,
   formatCount,
   formatDay,
   formatStorage,
@@ -15,8 +17,6 @@ import {
   getPlan,
   getUsageForecast,
   getUsageReset,
-  type BillingAccount,
-  type BillingForecast,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 import {
   Avatar,

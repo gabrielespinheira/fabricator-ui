@@ -34,11 +34,8 @@
     "access": "public"
   },
   "scripts": {
-    "lint:code": "bun lint",
     "typecheck": "bun check",
-    "test": "bun test --isolate ./src",
-    "format:write": "bun fmt \"src/**/*.{ts,tsx}\" package.json tsconfig.json axe-baseline.json exceptions.json size-baseline.json",
-    "format:check": "bun fmt --check \"src/**/*.{ts,tsx}\" package.json tsconfig.json axe-baseline.json exceptions.json size-baseline.json"
+    "test": "bun test --isolate ./src"
   },
   "devDependencies": {
     "@fabricator-ui/icons": "workspace:*",

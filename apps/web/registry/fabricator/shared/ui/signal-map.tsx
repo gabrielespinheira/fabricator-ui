@@ -4,9 +4,9 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
+  type ChartColor,
   getChartPaint,
   getScaledDuration,
-  type ChartColor,
 } from "@/registry/bases/__base__/lib/chart-model"
 import {
   createSignalRandom,

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { View, type TextInput } from "react-native"
+import { type TextInput, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useCSSVariable } from "uniwind"
 
@@ -9,11 +9,11 @@ import {
   formatSnoozedUntil,
   getReplyRecipientIds,
   getShortName,
-  ME,
   type MailAttachment,
   type MailContact,
   type MailReplyDraft,
   type MailThread,
+  ME,
   type TimeFormat,
 } from "@/registry/bases/__base__/blocks/mail-01/lib/mail-model"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
@@ -29,8 +29,8 @@ import { mailIcons } from "./mail-icons"
 import {
   MailCollapsedMessage,
   MailOpenMessage,
-  useAvatarIndent,
   type MailThreadColumn,
+  useAvatarIndent,
 } from "./mail-message"
 import { MailReplyBox } from "./mail-reply-box"
 import { MailLabelMark } from "./mail-sidebar"

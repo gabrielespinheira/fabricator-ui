@@ -14,31 +14,31 @@
 import * as React from "react"
 import {
   ChevronRightIcon,
-  IconProvider,
   type IconProps,
+  IconProvider,
 } from "@fabricator-ui/icons-react-native"
 import { SidebarToggleIcon as AnimatedSidebarToggleIcon } from "@fabricator-ui/icons-react-native/animated"
 import { useEffectEvent as useLatestCallback } from "@rn-primitives/hooks"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import {
+  type GestureResponderEvent,
+  type LayoutChangeEvent,
   Pressable,
   useWindowDimensions,
   View,
-  type GestureResponderEvent,
-  type LayoutChangeEvent,
 } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 import {
+  type EdgeInsets,
   initialWindowMetrics,
   SafeAreaInsetsContext,
-  type EdgeInsets,
 } from "react-native-safe-area-context"
 import { scheduleOnRN } from "react-native-worklets"
 import { ScopedVariables, useCSSVariable, useResolveClassNames } from "uniwind"
@@ -64,7 +64,7 @@ import { useIconStroke } from "@/registry/native/lib/icon-stroke"
 import { useMotion } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { getTextContent } from "@/registry/native/lib/overlay-model"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { SheetSurface } from "@/registry/native/lib/sheet-surface"
 import {
   getHeaderTriggerEnd,

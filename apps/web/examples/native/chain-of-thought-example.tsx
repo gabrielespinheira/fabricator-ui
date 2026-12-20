@@ -4,11 +4,11 @@ import { View } from "react-native"
 
 import {
   applyChainEvent,
-  createChainRun,
-  splitChainTurn,
   type ChainEvent,
   type ChainRun,
   type ChainToolStep,
+  createChainRun,
+  splitChainTurn,
 } from "@/registry/fabricator/shared/lib/chain-of-thought-model"
 import { Button } from "@/registry/native/ui/button"
 import {

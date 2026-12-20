@@ -4,12 +4,12 @@
 import * as React from "react"
 import { GlobeIcon } from "@fabricator-ui/icons-react-native"
 import {
+  type BrandIconComponent,
   HubspotIcon,
   MixpanelIcon,
   PosthogIcon,
   StripeIcon,
   SubstackIcon,
-  type BrandIconComponent,
 } from "@fabricator-ui/icons-react-native/brands"
 import { cn } from "cn"
 import { Linking, Pressable, View } from "react-native"

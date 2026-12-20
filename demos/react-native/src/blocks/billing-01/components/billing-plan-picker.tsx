@@ -16,12 +16,17 @@ import { View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import {
-  getCardBrandName,
   type BillingCard,
+  getCardBrandName,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-card-model"
 import { SAMPLE_NOW } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import {
   BILLING_PLANS,
+  type BillingAccount,
+  type BillingDifference,
+  type BillingPlan,
+  type BillingPlanChange,
+  type BillingSelection,
   formatDay,
   formatMoney,
   formatQuantity,
@@ -31,11 +36,6 @@ import {
   getPlanDifferences,
   getYearlySaving,
   isBillingPlanId,
-  type BillingAccount,
-  type BillingDifference,
-  type BillingPlan,
-  type BillingPlanChange,
-  type BillingSelection,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { Badge } from "@/registry/native/ui/badge"

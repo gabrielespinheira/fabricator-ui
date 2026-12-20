@@ -2,6 +2,7 @@ import { cn } from "cn"
 
 import { SAMPLE_NOW } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import {
+  type BillingAccount,
   formatCount,
   formatDay,
   formatMoney,
@@ -10,7 +11,6 @@ import {
   getPlan,
   getProration,
   getYearlySaving,
-  type BillingAccount,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 import { Badge } from "@/registry/bases/__base__/ui/badge"
 import { Button } from "@/registry/bases/__base__/ui/button"

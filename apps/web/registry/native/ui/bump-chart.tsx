@@ -14,6 +14,8 @@ import Svg, {
 import { useResolveClassNames } from "uniwind"
 
 import {
+  type BumpRanking,
+  type BumpSeriesGeometry,
   getBumpAnchor,
   getBumpChartModel,
   getBumpLegendValue,
@@ -23,17 +25,15 @@ import {
   getBumpTable,
   getBumpTooltip,
   interpolateBumpSeries,
-  type BumpRanking,
-  type BumpSeriesGeometry,
 } from "@/registry/fabricator/shared/lib/chart-bump-model"
 import {
-  getChartSeries,
-  getNearestIndex,
   type ChartActive,
   type ChartConfig,
   type ChartDatum,
   type ChartPoint,
   type ChartSeries,
+  getChartSeries,
+  getNearestIndex,
 } from "@/registry/fabricator/shared/lib/chart-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import {

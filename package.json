@@ -13,45 +13,14 @@
   ],
   "type": "module",
   "scripts": {
-    "prepare": "git config core.hooksPath .githooks || true",
+    "prepare": "git config core.hooksPath scripts/git-hooks || true",
     "dev": "bun run --cwd apps/web dev",
-    "demo": "bun run --cwd demos",
     "build": "bun run --filter '*' --filter '!./demos/*' build",
-    "build:packages": "bun run --filter '@fabricator-ui/icons*' build",
-    "registry:build": "bun run --filter web registry:build",
-    "react:build": "bun run --cwd apps/web registry:build --registry base-fabricator && bun run --cwd apps/web react:build",
-    "react-native:build": "bun run --cwd apps/web registry:native && bun run --cwd apps/web react-native:build",
-    "html:build": "bun run --cwd apps/web registry:build --registry base-fabricator && bun run --cwd apps/web html:build",
-    "cli": "bun ./packages/cli/src/index.ts",
-    "cli:build": "bun run --filter fabricator-ui build",
-    "skills:sync": "bun run --filter fabricator-ui skills:sync",
-    "lint:all": "bun run typecheck && bun run --parallel lint:root lint:packages",
-    "lint:packages": "bun run --parallel --filter '*' --filter '!./demos/*' lint:code",
-    "typecheck": "bun run build:packages && bun run --parallel --filter '*' --filter '!./demos/*' typecheck",
-    "format:write": "bun run --sequential --filter '*' --filter '!./demos/*' format:write",
-    "format:check": "bun run --parallel format:root format:packages",
-    "format:packages": "bun run --sequential --filter '*' --filter '!./demos/*' format:check",
-    "check": "bun run --parallel format:check lint:all",
-    "test": "bun run --parallel test:source test:built",
-    "test:source": "bun run --parallel --filter '@fabricator-ui/icons-core' --filter fabricator-ui --filter '@fabricator-ui/setup' --filter '@fabricator-ui/editor-native' test",
-    "test:built": "bun run build:packages && bun run --parallel --filter '*' --filter '!./demos/*' --filter '!@fabricator-ui/icons-core' --filter '!fabricator-ui' --filter '!@fabricator-ui/setup' --filter '!@fabricator-ui/editor-native' test",
-    "perf": "bun run --cwd apps/web perf",
-    "test:scripts": "bun test --isolate ./scripts",
-    "test:e2e": "bun run --filter @fabricator-ui/tests test:e2e",
-    "release:check": "bun ./scripts/check-versions.ts",
-    "release:publish": "./scripts/publish.sh",
-    "deploy": "./scripts/deploy.sh",
-    "rebrand": "bun ./scripts/rebrand.ts",
-    "icons:compare": "bun ./packages/icons-core/scripts/compare-lucide.ts",
-    "icons:animated": "bun ./packages/icons-core/scripts/sync-animated.ts",
-    "icons:audit": "bun run --cwd packages/icons audit:animated",
-    "release:icons": "./scripts/publish-icons.sh",
-    "icons:brands": "bun ./packages/icons-core/scripts/import-brands.ts",
-    "icons:check": "bun ./packages/icons-core/scripts/check.ts",
-    "icons:sheet": "bun ./packages/icons-core/scripts/sheet.ts",
-    "icons:files": "bun ./packages/icons-core/scripts/sync-files.ts",
-    "lint:root": "bun lint scripts oxfmt.config.ts oxlint.config.ts",
-    "format:root": "bun fmt --check scripts oxfmt.config.ts oxlint.config.ts package.json .commitlintrc.json .github/workflows && bash scripts/check-style-format.sh"
+    "demo": "bun run --cwd demos",
+    "registry:build": "bun run --cwd apps/web registry:build",
+    "check": "bun fmt --check && bun lint && bun run typecheck",
+    "typecheck": "bun run --filter '@fabricator-ui/icons*' build && bun run --parallel --filter '*' --filter '!./demos/*' typecheck && bun check --no-script",
+    "test": "bun run --filter '@fabricator-ui/icons*' build && bun run --parallel --filter '*' --filter '!./demos/*' test && bun test --isolate ./scripts"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
@@ -64,6 +33,54 @@
   "overrides": {
     "mdast-util-to-markdown": "2.1.2",
     "prettier": "3.6.2"
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ],
+    "rules": {
+      "scope-empty": [
+        2,
+        "never"
+      ],
+      "scope-enum": [
+        2,
+        "always",
+        [
+          "registry",
+          "styles",
+          "tokens",
+          "native",
+          "icons",
+          "web",
+          "docs",
+          "cli",
+          "setup",
+          "desktop",
+          "mobile",
+          "tests",
+          "release",
+          "deps"
+        ]
+      ],
+      "type-enum": [
+        2,
+        "always",
+        [
+          "feat",
+          "fix",
+          "refactor",
+          "docs",
+          "build",
+          "test",
+          "ci",
+          "chore"
+        ]
+      ]
+    }
+  },
+  "engines": {
+    "node": "22.24.0"
   },
   "packageManager": "bun@1.5.0"
 }

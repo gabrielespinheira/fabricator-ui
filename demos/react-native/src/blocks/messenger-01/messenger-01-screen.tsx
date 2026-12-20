@@ -16,7 +16,7 @@
 
 import * as React from "react"
 import * as Clipboard from "expo-clipboard"
-import { BackHandler, Keyboard, View, type TextInput } from "react-native"
+import { BackHandler, Keyboard, type TextInput, View } from "react-native"
 import { KeyboardAvoidingView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useCSSVariable } from "uniwind"
@@ -27,13 +27,13 @@ import {
   SAMPLE_TIME_FORMAT,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-data"
 import {
+  type ChatMessage,
   describeBody,
   filterConversations,
   getVisibleUnread,
   ME,
-  sortConversations,
-  type ChatMessage,
   type Person,
+  sortConversations,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import {
@@ -58,8 +58,8 @@ import { MessengerConversationHeader } from "./components/messenger-conversation
 import { MessengerDetails } from "./components/messenger-details"
 import {
   MessengerListPanel,
-  MessengerPhoneList,
   type MessengerListProps,
+  MessengerPhoneList,
 } from "./components/messenger-list-pane"
 import { type MessengerMessageHandlers } from "./components/messenger-message"
 import { type Photo } from "./components/messenger-message-body"

@@ -11,11 +11,11 @@ import Svg, { Defs, Line, Pattern, Rect } from "react-native-svg"
 import { useResolveClassNames } from "uniwind"
 
 import {
+  type BillingInvoiceSum,
+  type BillingWaterfallStep,
   formatMoney,
   formatSignedMoney,
   getWaterfall,
-  type BillingInvoiceSum,
-  type BillingWaterfallStep,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 import { useMotion } from "@/registry/native/lib/motion"
 import { Badge } from "@/registry/native/ui/badge"

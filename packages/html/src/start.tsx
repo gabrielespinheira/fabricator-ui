@@ -1,12 +1,12 @@
-import { createElement, type ComponentType, type ReactNode } from "react"
+import { type ComponentType, createElement, type ReactNode } from "react"
 import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
 
 import {
+  type Action,
   ACTION_ATTRIBUTES,
   createOpenStore,
   readActions,
-  type Action,
   type ToastType,
 } from "./actions/model"
 import { isComponentTag } from "./convert/names"
@@ -21,7 +21,7 @@ import { defineKit, KIT_CSS, reportFrameHeight } from "./kit/kit"
 import type { BlockSpec, ComponentSpec, Manifest } from "./manifest"
 import { readPageSettings } from "./page"
 import type { IconLoader } from "./react/icon"
-import { IslandBoundary, renderNodes, type Renderers } from "./react/render"
+import { IslandBoundary, type Renderers, renderNodes } from "./react/render"
 import { createReporter } from "./report"
 
 type AnyComponent = ComponentType<Record<string, unknown>>

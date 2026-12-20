@@ -7,11 +7,11 @@ import { EXPLORER_DEFAULTS, EXPLORER_PARTS } from "@/lib/component-explorer"
 
 import {
   ACCOUNT_PLACEMENTS,
+  type PlaygroundOptions,
   playgroundParsers,
+  type ShellPreviewParts,
   SWITCHER_VARIANTS,
   TAB_PLACEMENTS,
-  type PlaygroundOptions,
-  type ShellPreviewParts,
 } from "../../app-shell/_lib/options"
 
 export const explorerParsers = {

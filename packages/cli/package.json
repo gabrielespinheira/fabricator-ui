@@ -34,14 +34,11 @@
     "access": "public"
   },
   "scripts": {
-    "lint:code": "bun lint",
     "build": "bun ./scripts/build.ts",
     "start:dev": "bun ./src/index.ts",
     "skills:sync": "bun ./scripts/sync-agent-skills.ts",
     "typecheck": "bun check",
-    "test": "bun test --parallel --timeout=30000 ./src",
-    "format:write": "bun fmt \"**/*.{ts,md}\"",
-    "format:check": "bun fmt --check \"**/*.{ts,md}\""
+    "test": "bun test --parallel --timeout=30000 ./src"
   },
   "dependencies": {
     "@clack/prompts": "1.9.0",

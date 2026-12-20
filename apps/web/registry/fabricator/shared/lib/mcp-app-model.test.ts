@@ -10,11 +10,11 @@ import {
   getMcpToolTitle,
   MCP_APP_STYLE_VARIABLES,
   MCP_APP_THEME_TOKENS,
-  toMcpAppResource,
-  withMcpAppCsp,
   type McpAppBridgeOptions,
   type McpAppMessage,
   type McpAppTool,
+  toMcpAppResource,
+  withMcpAppCsp,
 } from "./mcp-app-model"
 
 const showRoute: McpAppTool = {
@@ -404,7 +404,10 @@ describe("the bridge", () => {
     const { view, replyTo } = setup({ onCallTool })
     await view.connect()
     const allowed = await replyTo(
-      view.request("tools/call", { name: "refresh_route", arguments: { x: 1 } })
+      view.request("tools/call", {
+        name: "refresh_route",
+        arguments: { x: 1 },
+      })
     )
     expect(allowed.result).toEqual({ content: [{ type: "text", text: "ok" }] })
     expect(onCallTool).toHaveBeenCalledWith({

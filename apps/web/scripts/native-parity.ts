@@ -6,8 +6,8 @@ import {
   Node,
   Project,
   ScriptKind,
-  type TypeNode,
   type SourceFile,
+  type TypeNode,
 } from "ts-morph"
 
 export type ComponentShape = {

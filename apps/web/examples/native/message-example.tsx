@@ -27,9 +27,9 @@ import {
   MessageGroup,
   MessageHeader,
   MessageMention,
+  type MessageMentionData,
   MessageReactions,
   MessageText,
-  type MessageMentionData,
   type MessageTextPart,
 } from "@/registry/native/ui/message"
 import { Text } from "@/registry/native/ui/text"

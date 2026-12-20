@@ -14,9 +14,9 @@ import {
   DropdownMenuSeparator,
 } from "@/registry/bases/__base__/ui/dropdown-menu"
 import {
+  type EventCalendarController,
   EventCalendarMiniMonth,
   EventCalendarSources,
-  type EventCalendarController,
 } from "@/registry/bases/__base__/ui/event-calendar"
 import { getChipColorStyle } from "@/registry/bases/__base__/ui/event-calendar-event"
 import {

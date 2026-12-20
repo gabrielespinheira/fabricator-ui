@@ -5,7 +5,7 @@
 // sheet that rises, so the list is drawn as the phone's own screen instead,
 // sliding aside for the thread and back.
 import * as React from "react"
-import { ScrollView, View, type TextInput } from "react-native"
+import { ScrollView, type TextInput, View } from "react-native"
 import Animated, {
   ReduceMotion,
   useAnimatedStyle,

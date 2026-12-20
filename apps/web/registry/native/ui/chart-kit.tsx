@@ -2,11 +2,11 @@ import * as React from "react"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
+  type LayoutChangeEvent,
   Pressable,
   StyleSheet,
   useWindowDimensions,
   View,
-  type LayoutChangeEvent,
   type ViewProps,
 } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
@@ -24,12 +24,6 @@ import { useCSSVariable, useResolveClassNames } from "uniwind"
 import { MOTION_SPEED_NAMES, MOTION_SPEEDS } from "@/registry/fabricator/motion"
 import { type ChartTick } from "@/registry/fabricator/shared/lib/chart-cartesian-model"
 import {
-  getCubicBezier,
-  getScrubTick,
-  getSteadyDrawOrder,
-  getSteppedIndex,
-  getTooltipPosition,
-  parseCubicBezier,
   type ChartConfig,
   type ChartPaint,
   type ChartPoint,
@@ -37,6 +31,12 @@ import {
   type ChartSize,
   type ChartTableData,
   type ChartTooltipContent,
+  getCubicBezier,
+  getScrubTick,
+  getSteadyDrawOrder,
+  getSteppedIndex,
+  getTooltipPosition,
+  parseCubicBezier,
 } from "@/registry/fabricator/shared/lib/chart-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { useMotion } from "@/registry/native/lib/motion"

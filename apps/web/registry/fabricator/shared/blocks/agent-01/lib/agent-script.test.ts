@@ -8,9 +8,9 @@ import {
 } from "@/registry/bases/__base__/blocks/agent-01/lib/agent-script"
 import {
   applyChainEvent,
-  createChainRun,
   type ChainRun,
   type ChainStep,
+  createChainRun,
 } from "@/registry/bases/__base__/lib/chain-of-thought-model"
 import { type LocalThreadRun } from "@/registry/bases/__base__/lib/local-thread"
 import {

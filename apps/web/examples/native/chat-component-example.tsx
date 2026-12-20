@@ -5,10 +5,10 @@ import { View } from "react-native"
 
 import {
   applyChainEvent,
-  createChainRun,
-  splitChainTurn,
   type ChainEvent,
   type ChainRun,
+  createChainRun,
+  splitChainTurn,
 } from "@/registry/fabricator/shared/lib/chain-of-thought-model"
 import { defineChatComponent } from "@/registry/fabricator/shared/lib/chat-component-model"
 import {
@@ -25,9 +25,9 @@ import {
   ChainOfThoughtSteps,
 } from "@/registry/native/ui/chain-of-thought"
 import {
+  type ChatComponentPropsOf,
   ChatComponents,
   useChatComponentPinning,
-  type ChatComponentPropsOf,
 } from "@/registry/native/ui/chat-component"
 import { MessageResponse } from "@/registry/native/ui/message-response"
 import { Text } from "@/registry/native/ui/text"

@@ -6,8 +6,8 @@ import type { CssObject } from "@/registry/fabricator/css-object"
 import {
   APPLE_SYSTEM_FONTS,
   DEFAULT_TYPEFACE,
-  TYPEFACES,
   type Typeface,
+  TYPEFACES,
 } from "@/registry/fabricator/typeface"
 
 const FALLBACK =

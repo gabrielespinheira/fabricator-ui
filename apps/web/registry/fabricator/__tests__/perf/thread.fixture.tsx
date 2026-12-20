@@ -3,8 +3,8 @@ import * as React from "react"
 import { useLocalThread } from "@/registry/bases/__base__/hooks/use-local-thread"
 import {
   applyChainEvent,
-  createChainRun,
   type ChainRun,
+  createChainRun,
 } from "@/registry/bases/__base__/lib/chain-of-thought-model"
 import type {
   ThreadMessage,

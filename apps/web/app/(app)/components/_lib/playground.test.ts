@@ -8,11 +8,11 @@ import {
   getControlProps,
   getDefaultValues,
   getExampleFunctionName,
+  type NumberControl,
+  type PlaygroundControl,
   resolveModule,
   roundToStep,
   sortImports,
-  type NumberControl,
-  type PlaygroundControl,
 } from "./playground"
 
 const size: NumberControl = {

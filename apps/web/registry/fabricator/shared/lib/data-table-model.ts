@@ -17,12 +17,7 @@ export type DataTableColumnType =
   | "progress"
 
 export type DataTableFilterKind =
-  | "text"
-  | "number"
-  | "date"
-  | "option"
-  | "multi"
-  | "boolean"
+  "text" | "number" | "date" | "option" | "multi" | "boolean"
 
 export type DataTableOperator =
   | "contains"

@@ -1,12 +1,12 @@
 import {
   BookingComIcon,
+  type BrandIconComponent,
   FigmaIcon,
   GithubIcon,
   LinearIcon,
   NotionIcon,
   StripeIcon,
   VercelIcon,
-  type BrandIconComponent,
 } from "@fabricator-ui/icons/brands"
 
 import { type MailContact } from "@/registry/bases/__base__/blocks/mail-01/lib/mail-model"

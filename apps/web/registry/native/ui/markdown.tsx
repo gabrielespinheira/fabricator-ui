@@ -6,10 +6,10 @@ import { Image, Linking, ScrollView, View } from "react-native"
 
 import { splitCitations } from "@/registry/fabricator/shared/lib/citation-model"
 import {
-  getRunsText,
   type EditorBlock,
   type EditorInline,
   type EditorMark,
+  getRunsText,
 } from "@/registry/fabricator/shared/lib/editor-model"
 import type { MarkdownSyntax } from "@/registry/fabricator/shared/lib/markdown-parse"
 import {

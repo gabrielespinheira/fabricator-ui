@@ -2,23 +2,23 @@
 
 import { automationIcons } from "@/registry/bases/__base__/blocks/automation-01/components/automation-icons"
 import {
-  formatDuration,
-  isStepData,
   type AutomationResource,
   type AutomationRoute,
+  formatDuration,
+  isStepData,
 } from "@/registry/bases/__base__/blocks/automation-01/lib/automation-model"
 import {
   CanvasHandle,
   CanvasNode,
+  type CanvasNodeComponent,
   CanvasNodeContent,
   CanvasNodeDescription,
   CanvasNodeFooter,
   CanvasNodeHeader,
   CanvasNodeIcon,
+  type CanvasNodeProps,
   CanvasNodeStatus,
   CanvasNodeTitle,
-  type CanvasNodeComponent,
-  type CanvasNodeProps,
 } from "@/registry/bases/__base__/ui/canvas"
 
 // Steps pass one kind of value, an item, from output to input. An agent also

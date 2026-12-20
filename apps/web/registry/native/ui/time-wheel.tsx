@@ -7,12 +7,12 @@ import Animated, {
   ReduceMotion,
   runOnJS,
   runOnUI,
+  type SharedValue,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withSpring,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
@@ -23,11 +23,11 @@ import {
   getHourValues,
   getMinuteValues,
   getTimeOfDay,
+  type HourCycle,
   joinTime,
   splitTime,
-  toHour12,
-  type HourCycle,
   type TimeParts,
+  toHour12,
 } from "@/registry/fabricator/shared/lib/time-input-model"
 import {
   clampWheelPosition,

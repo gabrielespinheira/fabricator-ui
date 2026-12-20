@@ -4,17 +4,23 @@ import * as React from "react"
 import { FileTypeIcon } from "@fabricator-ui/icons/files"
 import {
   defaultRangeExtractor,
-  useVirtualizer,
   type Range,
+  useVirtualizer,
 } from "@tanstack/react-virtual"
 import { cn } from "cn"
 
 import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
 import {
   FILE_TREE_STATUSES,
+  type FileTreeNesting,
+  type FileTreeNode,
+  type FileTreeRow,
+  type FileTreeSelectionMode,
+  type FileTreeStatus,
+  type FileTreeStatusEntry,
   getFileTreeDeleteNodes,
-  getFileTreeIndex,
   getFileTreeIconKind,
+  getFileTreeIndex,
   getFileTreeItemLabel,
   getFileTreeNavigationTarget,
   getFileTreeSelection,
@@ -24,12 +30,6 @@ import {
   isFileTreeExpandable,
   isFileTreeFolder,
   nestFileTreeNodes,
-  type FileTreeNesting,
-  type FileTreeNode,
-  type FileTreeRow,
-  type FileTreeSelectionMode,
-  type FileTreeStatus,
-  type FileTreeStatusEntry,
 } from "@/registry/bases/__base__/lib/file-tree-model"
 import {
   FluidHoverHighlight,

@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest"
 import {
   countUnreadMessages,
   formatUnreadCount,
-  getSeenMessageId,
   getPlaceShift,
+  getSeenMessageId,
   getUnreadLabel,
   shouldLoadEarlier,
   shouldReleaseReplySpace,

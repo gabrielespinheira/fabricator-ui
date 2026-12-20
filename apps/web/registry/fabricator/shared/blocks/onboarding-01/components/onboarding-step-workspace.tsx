@@ -7,8 +7,8 @@ import { OnboardingMark } from "@/registry/bases/__base__/blocks/onboarding-01/c
 import {
   getAddressState,
   ONBOARDING_COLORS,
-  toAddress,
   type OnboardingAnswers,
+  toAddress,
 } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { ColorPickerPopover } from "@/registry/bases/__base__/ui/color-picker"

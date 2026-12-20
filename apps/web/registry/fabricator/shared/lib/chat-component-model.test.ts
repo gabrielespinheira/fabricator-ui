@@ -9,18 +9,18 @@ import {
   getChatComponentFallback,
   getChatComponentGuide,
   getChatComponentState,
+  getChatReferenceId,
   getMcpProgress,
   getSafeUrl,
+  joinChatReferences,
+  markChatQuestions,
   matchChatComponent,
   parseChatReferences,
+  splitChatReferences,
   toAiSdkTools,
   toChatReferenceText,
   toMcpTools,
   validateChatInput,
-  joinChatReferences,
-  splitChatReferences,
-  getChatReferenceId,
-  markChatQuestions,
 } from "./chat-component-model"
 
 const poster = defineChatComponent({
@@ -289,9 +289,9 @@ describe("exporters", () => {
       description: "Make poster takes.",
       execute,
     })
-    expect(tools.generate_poster!.inputSchema).toBe(poster.input)
-    expect(tools.pick_plan!.execute).toBeUndefined()
-    const toModelOutput = tools.generate_poster!.toModelOutput as (
+    expect(tools.generate_poster.inputSchema).toBe(poster.input)
+    expect(tools.pick_plan.execute).toBeUndefined()
+    const toModelOutput = tools.generate_poster.toModelOutput as (
       options: unknown
     ) => unknown
     expect(
@@ -310,23 +310,23 @@ describe("exporters", () => {
   it("wraps plain JSON Schema with the SDK's helper", () => {
     const wrapped = { wrapped: true }
     const tools = toAiSdkTools([askUser], { jsonSchema: () => wrapped })
-    expect(tools.askUser!.inputSchema).toBe(wrapped)
+    expect(tools.askUser.inputSchema).toBe(wrapped)
     expect(() => toAiSdkTools([askUser])).toThrow(/jsonSchema/)
   })
 
   it("carries the same JSON Schema to MCP, with content and structured content", () => {
     const [mcp] = toMcpTools([poster])
-    expect(mcp!.config.inputSchema).toMatchObject({
+    expect(mcp.config.inputSchema).toMatchObject({
       type: "object",
       properties: { prompt: { type: "string" } },
     })
-    expect(mcp!.config.outputSchema).toMatchObject({ type: "object" })
+    expect(mcp.config.outputSchema).toMatchObject({ type: "object" })
     const output = { takes: [{ id: "a", url: "https://x" }] }
-    expect(mcp!.toResult({ prompt: "A" }, output)).toEqual({
+    expect(mcp.toResult({ prompt: "A" }, output)).toEqual({
       content: [{ type: "text", text: "Made takes a." }],
       structuredContent: output,
     })
-    expect(toMcpTools([askUser])[0]!.config.inputSchema).toBe(askUser.input)
+    expect(toMcpTools([askUser])[0].config.inputSchema).toBe(askUser.input)
   })
 
   it("writes a guide for the system prompt", () => {

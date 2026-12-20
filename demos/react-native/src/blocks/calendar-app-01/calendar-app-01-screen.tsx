@@ -20,11 +20,12 @@ import { useCalendarAppNow } from "@/registry/bases/__base__/blocks/calendar-app
 import {
   CALENDAR_APP_CALENDARS,
   CALENDAR_APP_COLLEAGUES,
-  createCalendarAppEvents,
   type CalendarAppEvent,
   type CalendarAppEventData,
+  createCalendarAppEvents,
 } from "@/registry/bases/__base__/blocks/calendar-app-01/lib/calendar-app-events"
 import {
+  type CalendarAppResponses,
   describeStartsIn,
   findConflicts,
   getCreateRange,
@@ -35,16 +36,15 @@ import {
   getUpNext,
   getYourResponse,
   isEventOver,
-  type CalendarAppResponses,
 } from "@/registry/bases/__base__/blocks/calendar-app-01/lib/calendar-app-model"
 import {
   createEventDraft,
+  type EventCalendarView,
   formatEventTime,
   formatEventTimeRange,
   getEventTimes,
   resolveEventColor,
   setEventTimes,
-  type EventCalendarView,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
 import {
   expandEvents,
@@ -59,8 +59,8 @@ import {
 import {
   EventCalendar,
   EventCalendarContent,
-  useEventCalendar,
   type EventCalendarController,
+  useEventCalendar,
 } from "@/registry/native/ui/event-calendar"
 import { useSidebar } from "@/registry/native/ui/sidebar"
 import { Toaster } from "@/registry/native/ui/toast"
@@ -73,9 +73,9 @@ import {
 } from "./components/calendar-app-event-chip"
 import {
   CALENDAR_APP_EVENT_PANEL,
+  type CalendarAppConflict,
   CalendarAppConflictAlert,
   CalendarAppEventPanel,
-  type CalendarAppConflict,
 } from "./components/calendar-app-event-panel"
 import { CalendarAppHeader } from "./components/calendar-app-header"
 import { CalendarAppSidebar } from "./components/calendar-app-sidebar"

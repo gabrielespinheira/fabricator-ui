@@ -36,8 +36,7 @@ const REQUIRED_PEERS = new Set(
     (name) =>
       !(
         manifest.peerDependenciesMeta as
-          | Record<string, { optional?: boolean }>
-          | undefined
+          Record<string, { optional?: boolean }> | undefined
       )?.[name]?.optional
   )
 )

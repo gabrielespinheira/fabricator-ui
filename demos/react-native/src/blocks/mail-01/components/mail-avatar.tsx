@@ -5,13 +5,13 @@
 import * as React from "react"
 import {
   BookingComIcon,
+  type BrandIconComponent,
   FigmaIcon,
   GithubIcon,
   LinearIcon,
   NotionIcon,
   StripeIcon,
   VercelIcon,
-  type BrandIconComponent,
 } from "@fabricator-ui/icons-react-native/brands"
 import { useCSSVariable } from "uniwind"
 

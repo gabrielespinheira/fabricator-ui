@@ -40,7 +40,7 @@ Adding, removing, renaming or reordering one changes every surface at once, so i
 - `COMPONENT_GROUPS` and the slugs in `apps/web/lib/component-groups.ts`, with `component-groups.test.ts`.
 - The group icons in `apps/web/lib/explorer-icons.ts`, `demos/react/src/app.tsx` and `demos/react-native/src/nav.ts`. Update summaries in `apps/web/lib/docs-overview.ts`.
 - The navigation IDs in `apps/web/lib/component-explorer.ts`. Saved navigation preferences store them, so they never change on a rename (`Layout` keeps `group-navigation-layout` and `AI` keeps `group-ai-chat`). A new group gets a new ID.
-- The group headings and links in `apps/web/public/llms.txt`. Run `bun run html:build` to regenerate the offline HTML reference.
+- The group headings and links in `apps/web/public/llms.txt`. Run `bun run --cwd apps/web html:build` after `bun run registry:build` to regenerate the offline HTML reference.
 - This file, the root [`DESIGN.md`](../DESIGN.md) if its "Choosing a component" table moves, and a section in the unreleased changelog page.
 
 ## Done when

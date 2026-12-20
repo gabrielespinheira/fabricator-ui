@@ -3,19 +3,19 @@ import { View } from "react-native"
 
 import { sendInvitations } from "@/registry/bases/__base__/blocks/members-01/lib/members-api"
 import {
+  type AddressProblem,
   checkAddresses,
+  type CheckedAddress,
   countSeatsUsed,
   describeProblem,
   formatMoney,
   getSeatPlan,
   isEmail,
   MEMBER_ROLES,
-  parseAddresses,
-  pluralize,
-  type AddressProblem,
-  type CheckedAddress,
   type MemberRole,
+  parseAddresses,
   type ParsedAddress,
+  pluralize,
   type Seats,
   type SendFailure,
   type TeamRow,

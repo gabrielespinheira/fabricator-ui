@@ -6,6 +6,7 @@ import { GET } from "@/app/(app)/(create)/init/app-shell/route"
 import { DEFAULT_SETUP, toProjectSetup } from "@/app/(app)/(create)/lib/setup"
 
 import {
+  type AppShellTarget,
   buildAppShellInstallUrl,
   buildAppShellItem,
   buildAppShellSource,
@@ -13,7 +14,6 @@ import {
   normalizeInstallOptions,
   parseAppShellParams,
   parseAppShellTarget,
-  type AppShellTarget,
 } from "./app-shell-source"
 import { buildNativeAppShellSource } from "./app-shell-source-native"
 import {

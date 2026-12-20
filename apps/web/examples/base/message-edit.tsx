@@ -19,8 +19,8 @@ import {
   MessageContent,
   MessageFooter,
   MessageMention,
-  MessageText,
   type MessageMentionData,
+  MessageText,
 } from "@/styles/base-fabricator/ui/message"
 import {
   MessageAction,

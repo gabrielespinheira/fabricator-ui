@@ -13,11 +13,11 @@ import {
 import {
   ChatInput,
   ChatInputActions,
+  type ChatInputCommand,
   ChatInputCommands,
   ChatInputFooter,
   ChatInputSubmit,
   ChatInputTextarea,
-  type ChatInputCommand,
 } from "@/styles/base-fabricator/ui/chat-input"
 
 const COMMANDS: ChatInputCommand[] = [

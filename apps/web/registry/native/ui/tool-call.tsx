@@ -26,8 +26,8 @@ import Animated, {
 import { useCSSVariable } from "uniwind"
 
 import {
-  isAgentStatusSettled,
   type AgentStatus,
+  isAgentStatusSettled,
 } from "@/registry/fabricator/shared/lib/agent-status-model"
 import {
   getToolCallArguments,
@@ -707,7 +707,9 @@ function ToolCallStatus({
       <React.Fragment key="result">
         {renderText(
           result,
-          statusTextVariants({ tone: status === "error" ? "error" : "default" })
+          statusTextVariants({
+            tone: status === "error" ? "error" : "default",
+          })
         )}
       </React.Fragment>
     ) : null,

@@ -3,10 +3,10 @@ import { IconProvider } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
-  Pressable,
-  View,
   type GestureResponderEvent,
   type LayoutChangeEvent,
+  Pressable,
+  View,
 } from "react-native"
 import Animated, {
   useAnimatedProps,

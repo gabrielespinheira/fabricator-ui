@@ -30,11 +30,11 @@ import {
   getStepIssue,
   getStepPosition,
   ONBOARDING_USES,
-  toggleValue,
-  withUse,
   type OnboardingAnswers,
   type OnboardingQuestion,
   type OnboardingStep,
+  toggleValue,
+  withUse,
 } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-model"
 import { useIsMobile } from "@/registry/bases/__base__/hooks/use-mobile"
 import { Button } from "@/registry/bases/__base__/ui/button"

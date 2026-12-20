@@ -10,8 +10,8 @@ import { writeNativePages } from "../mount/pages"
 import { mountNativeRoot } from "../mount/root"
 import {
   isExpoProject,
-  readPackageJson,
   NATIVE_FONT_NOTE,
+  readPackageJson,
   writeNativeEnvironment,
 } from "../utils/native"
 import { getAppPackages } from "../utils/package-scope"

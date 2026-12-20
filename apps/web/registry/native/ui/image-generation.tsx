@@ -24,12 +24,12 @@ import Animated, {
   cancelAnimation,
   Easing,
   runOnJS,
+  type SharedValue,
   useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 import Svg, { Circle, Defs, G, Pattern, Rect } from "react-native-svg"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
@@ -43,11 +43,11 @@ import {
   getImageFieldRing,
   getImageGenerationLabel,
   getImageGridColumns,
+  type ImageGenerationStatus as ImageGenerationStage,
   isImageGenerationWorking,
   isImageGridSettled,
   summarizeImageGrid,
   toImageAgentStatus,
-  type ImageGenerationStatus as ImageGenerationStage,
 } from "@/registry/fabricator/shared/lib/image-generation-model"
 import { useMotion } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"

@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { Pressable, View, type LayoutChangeEvent } from "react-native"
+import { type LayoutChangeEvent, Pressable, View } from "react-native"
 import Animated, {
   ReduceMotion,
   useAnimatedStyle,
@@ -25,8 +25,8 @@ import {
 } from "@/registry/fabricator/shared/lib/folder-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import {
-  getFolderColors,
   type FolderColors,
+  getFolderColors,
 } from "@/registry/native/lib/folder-colors"
 import { useMotion, usePressScale } from "@/registry/native/lib/motion"
 import { usePaletteMark } from "@/registry/native/lib/palette-color"

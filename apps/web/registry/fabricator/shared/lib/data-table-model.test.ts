@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest"
 
 import {
   compareCellValues,
-  createCellComparator,
   countOptionValues,
+  createCellComparator,
   formatDataTableAggregate,
   formatDataTableValue,
   getAggregateOptions,
@@ -24,9 +24,6 @@ import {
   getWindowsToCancel,
   getWindowsToLoad,
   indexWindows,
-  replaceDataTableWindowRow,
-  replaceIndexedRow,
-  retainDataTableWindows,
   isFilterActive,
   matchesFilter,
   matchesSearch,
@@ -34,11 +31,14 @@ import {
   needsFilterValue,
   parseEditText,
   queryRows,
+  relativeTimeFallback,
+  replaceDataTableWindowRow,
+  replaceIndexedRow,
+  retainDataTableWindows,
   shouldLoadMore,
   summarizeRows,
   toPixels,
   toSearchText,
-  relativeTimeFallback,
 } from "./data-table-model"
 
 const NOW = new Date(2026, 10, 12, 15, 30).getTime()
@@ -509,7 +509,10 @@ describe("aggregates", () => {
     expect(formatDataTableAggregate("currency", "unique", 3)).toBe("3")
     expect(formatDataTableAggregate("percent", "average", 0.5)).toBe("50%")
     expect(
-      formatDataTableAggregate("date", "max", NOW, { relative: true, now: NOW })
+      formatDataTableAggregate("date", "max", NOW, {
+        relative: true,
+        now: NOW,
+      })
     ).toBe("Nov 12, 2026")
     expect(formatDataTableAggregate("number", "sum", null)).toBe("–")
   })

@@ -10,8 +10,8 @@ import {
   ImageGenerationExpand,
   ImageGenerationMedia,
   ImageGenerationRegenerate,
-  ImageGenerationStatus,
   type ImageGenerationStage,
+  ImageGenerationStatus,
 } from "@/styles/base-fabricator/ui/image-generation"
 
 const IMAGE =

@@ -9,10 +9,10 @@ import {
 import path from "node:path"
 import {
   projectName,
+  type ProjectSetup,
   REACT_PACKAGE,
   REACT_PACKAGE_TAILWIND,
   THEME_PACKAGE,
-  type ProjectSetup,
 } from "@fabricator-ui/setup"
 import { z } from "zod"
 

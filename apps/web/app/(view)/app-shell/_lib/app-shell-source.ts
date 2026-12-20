@@ -4,9 +4,9 @@
 // components.json resolves the `@fabricator` dependencies to its own.
 
 import {
-  FRAMEWORK_VALUES,
   type DesktopRuntime,
   type Framework,
+  FRAMEWORK_VALUES,
 } from "@fabricator-ui/setup"
 import { createLoader, createSerializer } from "nuqs/server"
 
@@ -18,8 +18,8 @@ import {
   getTabsPlacement,
   getTrafficLights,
   isPeekAvailable,
-  playgroundParsers,
   type PlaygroundOptions,
+  playgroundParsers,
 } from "./options"
 
 const REGISTRY = "@/registry/base-fabricator"

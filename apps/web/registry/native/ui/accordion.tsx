@@ -4,9 +4,9 @@ import * as AccordionPrimitive from "@rn-primitives/accordion"
 import { useControllableState } from "@rn-primitives/hooks"
 import { cn } from "cn"
 import {
+  type GestureResponderEvent,
   useWindowDimensions,
   View,
-  type GestureResponderEvent,
 } from "react-native"
 import Animated, {
   useAnimatedStyle,

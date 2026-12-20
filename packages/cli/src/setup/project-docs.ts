@@ -14,14 +14,14 @@ import {
   hasWebApp,
   mergeAgentInstructions,
   mergeClaudeImport,
+  type PackageManager,
   projectName,
+  type ProjectSetup,
   REACT_NATIVE_PACKAGE,
   REACT_NATIVE_PACKAGE_STYLES,
   REACT_PACKAGE,
   REACT_PACKAGE_TAILWIND,
   RUNNERS,
-  type PackageManager,
-  type ProjectSetup,
 } from "@fabricator-ui/setup"
 import { z } from "zod"
 

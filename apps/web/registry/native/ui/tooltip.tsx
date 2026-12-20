@@ -10,7 +10,7 @@ import {
   getTextContent,
   useTriggerOpen,
 } from "@/registry/native/lib/overlay-model"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import {
   getTooltipPlacement,
   TOOLTIP_ARROW_SIDE_OFFSET,

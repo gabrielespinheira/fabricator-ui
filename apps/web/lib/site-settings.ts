@@ -2,15 +2,15 @@ import * as React from "react"
 
 import {
   COLOR_ROLES,
+  type ColorRole,
   normalizeRoleColor,
   ROLE_DEFAULTS,
-  type ColorRole,
   type RoleColor,
 } from "@/registry/fabricator/color-roles"
 import {
   DEFAULT_DENSITY,
-  isDensityName,
   type DensityName,
+  isDensityName,
 } from "@/registry/fabricator/density"
 import {
   DEFAULT_LOADER,
@@ -22,8 +22,8 @@ import {
   MOTION_OPTIONS,
   RADIUS_OPTIONS,
   ROLE_PRESETS,
-  SURFACE_PRESETS,
   type RolePreset,
+  SURFACE_PRESETS,
 } from "@/registry/fabricator/look-presets"
 import { RADIUS_SHAPES, type RadiusShape } from "@/registry/fabricator/radius"
 import {
@@ -40,9 +40,9 @@ import {
   DEFAULT_THEME,
   getThemeAttributes,
   getThemeStyle,
+  type Theme,
   THEME_ATTRIBUTES,
   THEME_SEEDS,
-  type Theme,
 } from "@/registry/fabricator/theme"
 import {
   DEFAULT_TYPEFACE,
@@ -249,8 +249,7 @@ export function useSiteSettings(): SiteSettings {
 export function useSiteSetting<K extends keyof SiteSettings>(key: K) {
   const settings = useSiteSettings()
   const set = React.useCallback(
-    (value: SiteSettings[K]) =>
-      setSiteSettings({ [key]: value } as Partial<SiteSettings>),
+    (value: SiteSettings[K]) => setSiteSettings({ [key]: value }),
     [key]
   )
   return [settings[key], set] as const

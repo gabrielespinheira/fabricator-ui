@@ -11,9 +11,9 @@ import {
   CardTitle,
 } from "@/styles/base-fabricator/ui/card"
 import {
-  EventCalendar,
   type CalendarEvent,
   type CalendarSource,
+  EventCalendar,
   type EventCalendarLoadRequest,
 } from "@/styles/base-fabricator/ui/event-calendar"
 import { Spinner } from "@/styles/base-fabricator/ui/spinner"

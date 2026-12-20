@@ -19,12 +19,12 @@ import {
 import { useCSSVariable, useUniwind } from "uniwind"
 
 import {
-  isAgentStatusSettled,
   type AgentStatus,
+  isAgentStatusSettled,
 } from "@/registry/fabricator/shared/lib/agent-status-model"
 import {
-  defineChatComponent,
   type ChatStep,
+  defineChatComponent,
 } from "@/registry/fabricator/shared/lib/chat-component-model"
 import {
   createMcpAppBridge,
@@ -33,7 +33,6 @@ import {
   getMcpAppStyleVariables,
   getMcpToolTitle,
   MCP_APP_THEME_TOKENS,
-  withMcpAppCsp,
   type McpAppBridge,
   type McpAppBridgeOptions,
   type McpAppCallToolResult,
@@ -42,6 +41,7 @@ import {
   type McpAppPhase,
   type McpAppResource,
   type McpAppTool,
+  withMcpAppCsp,
 } from "@/registry/fabricator/shared/lib/mcp-app-model"
 import {
   Artifact,

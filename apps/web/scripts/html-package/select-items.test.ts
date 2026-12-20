@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { selectItems, type Exceptions } from "./select-items"
+import { type Exceptions, selectItems } from "./select-items"
 
 const entries = [
   { name: "button", type: "registry:ui" },

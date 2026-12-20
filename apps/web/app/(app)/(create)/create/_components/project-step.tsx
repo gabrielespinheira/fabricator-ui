@@ -44,19 +44,19 @@ import {
 } from "@/styles/base-fabricator/ui/select"
 import { Switch } from "@/styles/base-fabricator/ui/switch"
 import {
+  type Backend,
   BACKENDS,
   DEFAULT_PROJECT_NAME,
   FRAMEWORKS,
   getShellProject,
   isNativeFramework,
   MONOREPO_FRAMEWORKS,
-  RUNNERS,
-  STARTING_POINTS,
-  TOOLINGS,
-  type Backend,
   type Runner,
+  RUNNERS,
   type SetupChoices,
+  STARTING_POINTS,
   type Tooling,
+  TOOLINGS,
 } from "@/app/(app)/(create)/lib/setup"
 
 import { FRAMEWORK_ICONS } from "./framework-icons"

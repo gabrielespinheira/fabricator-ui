@@ -4,37 +4,37 @@ import { useQueryStates } from "nuqs"
 import {
   createLoader,
   createSerializer,
+  type inferParserType,
+  type Options,
   parseAsBoolean,
   parseAsInteger,
   parseAsString,
   parseAsStringLiteral,
-  type inferParserType,
-  type Options,
 } from "nuqs/server"
 import { decodePreset, isPresetCode } from "shadcn/preset"
 
 import {
   BASE_COLORS,
-  BASES,
-  DEFAULT_CONFIG,
-  getThemesForBaseColor,
-  iconLibraries,
-  MENU_ACCENTS,
-  MENU_COLORS,
-  RADII,
-  STYLES,
-  THEMES,
   type BaseColorName,
   type BaseName,
+  BASES,
   type ChartColorName,
+  DEFAULT_CONFIG,
   type FontHeadingValue,
   type FontValue,
+  getThemesForBaseColor,
+  iconLibraries,
   type IconLibraryName,
+  MENU_ACCENTS,
+  MENU_COLORS,
   type MenuAccentValue,
   type MenuColorValue,
+  RADII,
   type RadiusValue,
   type StyleName,
+  STYLES,
   type ThemeName,
+  THEMES,
 } from "@/registry/config"
 import { FONTS } from "@/app/(app)/(create)/lib/fonts"
 import { getPresetCode } from "@/app/(app)/(create)/lib/preset-code"
@@ -186,11 +186,11 @@ function normalizeDesignSystemParams(
     const chartColorValid = available.some((t) => t.name === result.chartColor)
 
     if (!themeValid || !chartColorValid) {
-      const fallback = (available[0]?.name ?? result.baseColor) as ThemeName
+      const fallback = available[0]?.name ?? result.baseColor
       result = {
         ...result,
         ...(!themeValid && { theme: fallback }),
-        ...(!chartColorValid && { chartColor: fallback as ChartColorName }),
+        ...(!chartColorValid && { chartColor: fallback }),
       }
     }
   }
@@ -297,7 +297,7 @@ export function useDesignSystemSearchParams(options: Options = {}) {
     hasSyncedPresetToUrl = true
 
     const merged = normalizeDesignSystemParams(paramsRef.current)
-    void rawSetParams(buildPresetUrlUpdate(merged) as RawSetParamsInput, {
+    void rawSetParams(buildPresetUrlUpdate(merged), {
       history: "replace",
     })
   }, [rawSetParams, searchParams])
@@ -323,7 +323,7 @@ export function useDesignSystemSearchParams(options: Options = {}) {
 
       if (!hasDesignSystemUpdate) {
         // No design system change, pass through directly.
-        return rawSetParams(resolvedUpdates as RawSetParamsInput, setOptions)
+        return rawSetParams(resolvedUpdates, setOptions)
       }
 
       // Merge current decoded values with updates.
@@ -332,7 +332,7 @@ export function useDesignSystemSearchParams(options: Options = {}) {
         ...resolvedUpdates,
       })
       return rawSetParams(
-        buildPresetUrlUpdate(merged, resolvedUpdates) as RawSetParamsInput,
+        buildPresetUrlUpdate(merged, resolvedUpdates),
         setOptions
       )
     },

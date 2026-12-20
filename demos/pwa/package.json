@@ -11,8 +11,7 @@
     "preview": "vite preview --strictPort",
     "check:all": "bun run test && bun run typecheck && bun run build",
     "typecheck": "bun check",
-    "test": "bun test --isolate ./src",
-    "format:check": "bun fmt --check src public/manifest.webmanifest public/sw.js package.json tsconfig.json vite.config.ts index.html postcss.config.mjs README.md"
+    "test": "bun test --isolate ./src"
   },
   "dependencies": {
     "@fabricator-ui/icons": "workspace:*",

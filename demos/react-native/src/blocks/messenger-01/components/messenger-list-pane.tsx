@@ -12,8 +12,8 @@ import { useCSSVariable } from "uniwind"
 
 import { PEOPLE } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-data"
 import {
-  filterPeople,
   type Conversation,
+  filterPeople,
   type Person,
   type TimeFormat,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"

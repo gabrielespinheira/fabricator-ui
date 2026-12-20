@@ -12,8 +12,8 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  isAgentStatusSettled,
   type AgentStatus,
+  isAgentStatusSettled,
 } from "@/registry/bases/__base__/lib/agent-status-model"
 import type {
   ChatComponentDisplay,

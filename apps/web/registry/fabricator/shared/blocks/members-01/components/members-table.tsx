@@ -7,11 +7,11 @@ import { MembersAvatar } from "@/registry/bases/__base__/blocks/members-01/compo
 import {
   MembersButton,
   MembersCheckbox,
+  type MembersColumn,
   MembersMenuButton,
+  type MembersMenuItem,
   MembersRolePicker,
   MembersTableHeader,
-  type MembersColumn,
-  type MembersMenuItem,
 } from "@/registry/bases/__base__/blocks/members-01/components/members-controls"
 import {
   MembersInvitationBadge,
@@ -22,8 +22,8 @@ import {
   formatDay,
   getRoleLabel,
   getRowName,
-  isProblem,
   type Invitation,
+  isProblem,
   type MemberRole,
   type Person,
   type TeamRow,

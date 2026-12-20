@@ -1,4 +1,4 @@
-import { registryItemSchema, type Registry } from "shadcn/schema"
+import { type Registry, registryItemSchema } from "shadcn/schema"
 import { z } from "zod"
 
 import { fonts } from "@/registry/fonts"

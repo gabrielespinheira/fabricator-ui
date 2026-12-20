@@ -77,7 +77,7 @@ A change that breaks one of these is a bug, even if everything builds. Code comm
 
 ## Brand
 
-Write "Fabricator UI", "the CLI" (`npx fabjs@latest …`), "the registry" and "styles". User-facing commands and imports use the short npm names, `fabjs` and `@fabjs/*`; the workspace and the copy-in registry keep `fabricator-ui` and `@fabricator-ui/*`. The shadcn name appears only in attribution (`LICENSE.md`, `NOTICE.md`, READMEs, the docs' Acknowledgements, the Version 0.2.0 changelog page), compatibility notes (docs introduction, Registry page, one line on the CLI page and CLI README), technical identifiers (`shadcn/tailwind.css`, `@shadcn/react`, `shadcn migrate`) and internal docs and code. Demo content uses the identity in `scripts/rebrand.ts`; CI runs `bun run rebrand --check`.
+Write "Fabricator UI", "the CLI" (`npx fabjs@latest …`), "the registry" and "styles". User-facing commands and imports use the short npm names, `fabjs` and `@fabjs/*`; the workspace and the copy-in registry keep `fabricator-ui` and `@fabricator-ui/*`. The shadcn name appears only in attribution (`LICENSE.md`, `NOTICE.md`, READMEs, the docs' Acknowledgements, the Version 0.2.0 changelog page), compatibility notes (docs introduction, Registry page, one line on the CLI page and CLI README), technical identifiers (`shadcn/tailwind.css`, `@shadcn/react`, `shadcn migrate`) and internal docs and code. Demo content uses the identity in `scripts/rebrand.ts`; CI runs `bun scripts/rebrand.ts --check`.
 
 ## Definition of done
 

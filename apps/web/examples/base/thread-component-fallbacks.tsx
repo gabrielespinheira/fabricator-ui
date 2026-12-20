@@ -5,8 +5,8 @@ import { z } from "zod"
 
 import { useLocalThread } from "@/styles/base-fabricator/hooks/use-local-thread"
 import {
-  createChainRun,
   type ChainStep,
+  createChainRun,
 } from "@/styles/base-fabricator/lib/chain-of-thought-model"
 import { defineChatComponent } from "@/styles/base-fabricator/lib/chat-component-model"
 import {

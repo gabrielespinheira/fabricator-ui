@@ -7,6 +7,11 @@ import { cn } from "cn"
 import {
   ATTACHMENT_FIT,
   ATTACHMENT_MAX_ZOOM,
+  type AttachmentFile,
+  type AttachmentKind,
+  type AttachmentPoint,
+  type AttachmentSize,
+  type AttachmentView,
   clampAttachmentView,
   describeAttachment,
   formatAttachmentPosition,
@@ -22,11 +27,6 @@ import {
   stepAttachmentZoom,
   toggleAttachmentZoom,
   zoomAttachmentView,
-  type AttachmentFile,
-  type AttachmentKind,
-  type AttachmentPoint,
-  type AttachmentSize,
-  type AttachmentView,
 } from "@/registry/bases/__base__/lib/attachment-model"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import { mergeProps, useRender } from "@/registry/bases/__base__/lib/use-render"
@@ -1042,7 +1042,7 @@ function AttachmentPreviewBody({
       }
       setSwipeX(0)
     } else if (points.length === 1) {
-      const start = points[0] as AttachmentPoint
+      const start = points[0]
       gesture.current =
         view.scale > 1
           ? { type: "pan", start, view }

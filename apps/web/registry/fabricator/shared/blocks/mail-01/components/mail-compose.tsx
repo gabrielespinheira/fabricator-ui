@@ -10,11 +10,11 @@ import { MailFileList } from "@/registry/bases/__base__/blocks/mail-01/component
 import { mailIcons } from "@/registry/bases/__base__/blocks/mail-01/components/mail-icons"
 import {
   getComposeErrors,
-  splitQuote,
-  toMailMarkdown,
   type MailComposeErrors,
   type MailContact,
   type MailDraft,
+  splitQuote,
+  toMailMarkdown,
 } from "@/registry/bases/__base__/blocks/mail-01/lib/mail-model"
 import { Alert, AlertTitle } from "@/registry/bases/__base__/ui/alert"
 import { Button } from "@/registry/bases/__base__/ui/button"

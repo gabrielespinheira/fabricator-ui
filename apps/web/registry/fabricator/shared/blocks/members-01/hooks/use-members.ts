@@ -8,12 +8,12 @@ import {
   getFirstName,
   getRoleWithArticle,
   getRowName,
-  pluralize,
-  removeRows,
-  setRoles,
   type MemberRole,
   type ParsedAddress,
+  pluralize,
+  removeRows,
   type Seats,
+  setRoles,
   type TeamRow,
 } from "@/registry/bases/__base__/blocks/members-01/lib/members-model"
 

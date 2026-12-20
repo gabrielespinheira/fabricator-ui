@@ -6,9 +6,9 @@ import {
 } from "@/examples/native/__index__"
 
 import {
+  type ExplorerComponent,
   getExplorerComponentSections,
   getExplorerInstallNames,
-  type ExplorerComponent,
 } from "@/lib/component-explorer"
 import { getComponentGroup } from "@/lib/component-groups"
 

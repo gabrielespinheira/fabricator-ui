@@ -3,12 +3,12 @@
 import * as React from "react"
 
 import {
+  type DesktopHost,
   getAppearanceSetter,
   getDesktopWindow,
   getTrafficLightsSetter,
   isFullscreenWindow,
   readDesktopRuntime,
-  type DesktopHost,
 } from "@/registry/bases/__base__/lib/desktop-window"
 
 const SERVER_HOST: DesktopHost = { runtime: "browser", platform: "linux" }

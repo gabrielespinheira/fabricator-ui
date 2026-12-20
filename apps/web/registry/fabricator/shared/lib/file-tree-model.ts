@@ -1,11 +1,6 @@
 /** A change as source control reports it, shown as a letter after the name. */
 type FileTreeStatus =
-  | "modified"
-  | "added"
-  | "untracked"
-  | "deleted"
-  | "renamed"
-  | "conflict"
+  "modified" | "added" | "untracked" | "deleted" | "renamed" | "conflict"
 
 type FileTreeNode = {
   /** Unique across the whole tree; a full relative path works well. */

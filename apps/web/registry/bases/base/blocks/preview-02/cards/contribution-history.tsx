@@ -14,10 +14,10 @@ import {
   CardTitle,
 } from "@/registry/bases/base/ui/card"
 import {
+  type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-  type ChartConfig,
 } from "@/registry/bases/base/ui/chart"
 import {
   Item,

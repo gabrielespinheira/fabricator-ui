@@ -4,9 +4,9 @@ import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 
 import {
-  getBlockFingerprint,
   type EditorBlock,
   type EditorDocument,
+  getBlockFingerprint,
 } from "./editor-model"
 import { parseMarkdown } from "./markdown-parse"
 import { serializeMarkdown } from "./markdown-serialize"

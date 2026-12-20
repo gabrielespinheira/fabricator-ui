@@ -1,6 +1,6 @@
 import type * as React from "react"
 
-import { roleLiterals, type RoleColor } from "@/registry/fabricator/color-roles"
+import { type RoleColor, roleLiterals } from "@/registry/fabricator/color-roles"
 import {
   surfaceLadder,
   type SurfaceTint,

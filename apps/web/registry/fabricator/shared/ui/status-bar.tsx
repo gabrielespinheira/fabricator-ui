@@ -4,10 +4,10 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  getNearestIndex,
-  getStaggeredProgress,
   type ChartActive,
   type ChartDatum,
+  getNearestIndex,
+  getStaggeredProgress,
 } from "@/registry/bases/__base__/lib/chart-model"
 import {
   getStatusBarModel,

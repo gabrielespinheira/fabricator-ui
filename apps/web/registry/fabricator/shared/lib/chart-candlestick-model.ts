@@ -6,12 +6,19 @@
 // oldest slides along.
 
 import {
-  getBandPositions,
-  getCartesianLayout,
   type CartesianLayout,
   type ChartRect,
+  getBandPositions,
+  getCartesianLayout,
 } from "./chart-cartesian-model"
 import {
+  type ChartDatum,
+  type ChartPaint,
+  type ChartSeriesConfig,
+  type ChartSize,
+  type ChartTableData,
+  type ChartTooltipContent,
+  type ChartTooltipRow,
   estimateTextWidth,
   formatChartNumber,
   getChartPaint,
@@ -20,13 +27,6 @@ import {
   MISSING_VALUE,
   readChartNumber,
   readChartText,
-  type ChartDatum,
-  type ChartPaint,
-  type ChartSeriesConfig,
-  type ChartSize,
-  type ChartTableData,
-  type ChartTooltipContent,
-  type ChartTooltipRow,
 } from "./chart-model"
 
 export type CandlestickField = "open" | "high" | "low" | "close" | "volume"

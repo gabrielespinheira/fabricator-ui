@@ -14,11 +14,11 @@ import {
   getImageCompareValueAtPoint,
   getImageCompareValueText,
   getImageCompareVelocity,
-  isImageCompareSettled,
-  stepImageCompareMotion,
   type ImageCompareMotion,
   type ImageCompareMotionMode,
   type ImageComparePointerSample,
+  isImageCompareSettled,
+  stepImageCompareMotion,
 } from "@/registry/bases/__base__/lib/image-compare-model"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
@@ -96,7 +96,7 @@ function useImageCompareDrawing(initialValue: number) {
     height: 0,
     labelCenters: { before: 0, after: 0 },
     target: initialValue,
-    mode: "glide" as ImageCompareMotionMode,
+    mode: "glide",
     motion: null as ImageCompareMotion | null,
     frame: 0,
     last: 0,

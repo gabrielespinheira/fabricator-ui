@@ -19,12 +19,12 @@ import {
   StepperTrigger,
 } from "@/styles/base-fabricator/ui/stepper"
 import {
-  getShellProject,
-  parseSetupParams,
-  setupParsers,
   getPackageAppsError,
+  getShellProject,
   isPackageSetup,
+  parseSetupParams,
   type Setup,
+  setupParsers,
 } from "@/app/(app)/(create)/lib/setup"
 import {
   DEFAULT_PLAYGROUND_OPTIONS,

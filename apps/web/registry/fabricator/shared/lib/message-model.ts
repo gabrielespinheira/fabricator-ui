@@ -5,8 +5,8 @@
 import {
   getMentionName,
   getMentionTone,
-  splitMentions,
   type MentionTone,
+  splitMentions,
 } from "./mention-model"
 
 /**

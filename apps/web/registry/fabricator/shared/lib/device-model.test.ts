@@ -9,9 +9,9 @@ import {
   getOpenTab,
   getTabTargetIndex,
   getWindowScale,
+  type HandheldVariant,
   isHandheldVariant,
   WINDOW_REFERENCE_WIDTH,
-  type HandheldVariant,
 } from "./device-model"
 
 const HANDHELDS: HandheldVariant[] = ["iphone", "ipad", "android"]

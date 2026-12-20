@@ -6,8 +6,8 @@ import * as React from "react"
 import {
   BellIcon,
   CalendarIcon,
-  IconProvider,
   CopyIcon,
+  IconProvider,
   MapPinIcon,
   PencilIcon,
   Trash2Icon,

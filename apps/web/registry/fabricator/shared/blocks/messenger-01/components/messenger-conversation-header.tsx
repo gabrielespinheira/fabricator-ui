@@ -3,13 +3,13 @@
 import { MessengerConversationAvatar } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-avatar"
 import {
   MessengerIconButton,
-  MessengerMenuItems,
   type MessengerMenuEntry,
+  MessengerMenuItems,
 } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-controls"
 import { WarningIcon } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-icons"
 import {
-  formatPresence,
   type Conversation,
+  formatPresence,
   type Person,
   type TimeFormat,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"

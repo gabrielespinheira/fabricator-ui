@@ -11,10 +11,10 @@ import * as React from "react"
 
 import type { EditorBlock } from "./editor-model"
 import {
-  parseMarkdown,
-  parseMarkdownSections,
   type MarkdownOptions,
   type MarkdownSection,
+  parseMarkdown,
+  parseMarkdownSections,
 } from "./markdown-parse"
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})/

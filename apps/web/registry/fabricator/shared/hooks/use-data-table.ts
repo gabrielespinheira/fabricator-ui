@@ -2,10 +2,15 @@
 
 import * as React from "react"
 import {
+  type CellData,
+  type Column,
+  type ColumnDef,
   columnFacetingFeature,
   columnFilteringFeature,
+  type ColumnFiltersState,
   columnOrderingFeature,
   columnPinningFeature,
+  type ColumnPinningState,
   columnResizingFeature,
   columnSizingFeature,
   columnVisibilityFeature,
@@ -15,58 +20,49 @@ import {
   createFilteredRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
+  type FilterFn,
   globalFilteringFeature,
   metaHelper,
-  rowPaginationFeature,
-  rowSelectionFeature,
-  rowSortingFeature,
-  tableFeatures,
-  useTable,
-  type CellData,
-  type Column,
-  type ColumnDef,
-  type ColumnFiltersState,
-  type ColumnPinningState,
-  type FilterFn,
   type PaginationState,
   type Row,
   type RowData,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
   type SortFn,
   type SortingState,
   type Table,
   type TableFeatures,
+  tableFeatures,
   type TableOptions,
+  useTable,
 } from "@tanstack/react-table"
 
 import {
   createCellComparator,
   DATA_TABLE_LOCALE,
+  type DataTableAggregate,
+  type DataTableAlign,
+  type DataTableColumnType,
+  type DataTableFormatOptions,
   getColumnTypeDefaults,
   getFilterKind,
   getWindowsToCancel,
   getWindowsToLoad,
   indexWindows,
-  replaceDataTableWindowRow,
-  replaceIndexedRow,
-  retainDataTableWindows,
   isFilterActive,
   isSearchable,
   matchesFilter,
+  replaceDataTableWindowRow,
+  replaceIndexedRow,
+  retainDataTableWindows,
   toSearchText,
-  type DataTableAggregate,
-  type DataTableAlign,
-  type DataTableColumnType,
-  type DataTableFormatOptions,
 } from "@/registry/bases/__base__/lib/data-table-model"
 import { DataTableCell } from "@/registry/bases/__base__/ui/data-table-cells"
 
 /** Colours a status, person or tag, as Badge's status variants do. */
 export type DataTableTone =
-  | "neutral"
-  | "info"
-  | "success"
-  | "warning"
-  | "destructive"
+  "neutral" | "info" | "success" | "warning" | "destructive"
 
 export type DataTableOption = {
   value: string

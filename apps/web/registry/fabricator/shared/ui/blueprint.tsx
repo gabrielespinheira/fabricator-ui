@@ -29,6 +29,10 @@ import {
   BLUEPRINT_GEOMETRY,
   BLUEPRINT_HOLD,
   BLUEPRINT_STAGGER,
+  type BlueprintFrame,
+  type BlueprintPartInput,
+  type BlueprintRect,
+  type BlueprintSegment,
   formatBlueprintSize,
   getBlueprintDuration,
   getBlueprintFrame,
@@ -56,10 +60,6 @@ import {
   mix,
   sampleBlueprintSegments,
   selectBlueprintParts,
-  type BlueprintFrame,
-  type BlueprintPartInput,
-  type BlueprintRect,
-  type BlueprintSegment,
 } from "@/registry/bases/__base__/lib/blueprint-model"
 
 type BlueprintTrigger = "mount" | "view"
@@ -353,8 +353,8 @@ function traceDots(
 ) {
   const { points, drawn } = stroke
   for (let index = 0; index < drawn; index++) {
-    const x = points[index * 2]!
-    const y = points[index * 2 + 1]!
+    const x = points[index * 2]
+    const y = points[index * 2 + 1]
     context.moveTo(x + radius, y)
     context.arc(x, y, radius, 0, TAU)
   }
@@ -363,8 +363,8 @@ function traceDots(
 /** Adds a stroke's pen (its last drawn dot, while it draws) to the path. */
 function tracePen(context: CanvasRenderingContext2D, stroke: Stroke) {
   if (!stroke.isLive || !stroke.pen || !stroke.drawn) return
-  const x = stroke.points[(stroke.drawn - 1) * 2]!
-  const y = stroke.points[(stroke.drawn - 1) * 2 + 1]!
+  const x = stroke.points[(stroke.drawn - 1) * 2]
+  const y = stroke.points[(stroke.drawn - 1) * 2 + 1]
   context.moveTo(x + stroke.pen, y)
   context.arc(x, y, stroke.pen, 0, TAU)
 }
@@ -375,8 +375,8 @@ function traceCaps(context: CanvasRenderingContext2D, stroke: Stroke) {
   const count = stroke.points.length / 2
   const ends = stroke.isLive ? [0] : [0, count - 1]
   for (const index of ends) {
-    const x = stroke.points[index * 2]!
-    const y = stroke.points[index * 2 + 1]!
+    const x = stroke.points[index * 2]
+    const y = stroke.points[index * 2 + 1]
     context.moveTo(x + CAP, y)
     context.arc(x, y, CAP, 0, TAU)
   }
@@ -539,7 +539,7 @@ function buildDrawing(
           half.points.length / 2 - 1,
           Math.round((half.length * flyer.along) / half.gap)
         )
-        const to = { x: half.points[dot * 2]!, y: half.points[dot * 2 + 1]! }
+        const to = { x: half.points[dot * 2], y: half.points[dot * 2 + 1] }
         return {
           flyer,
           from: {
@@ -595,7 +595,7 @@ function buildDrawing(
         FIELD_SHADES - 1,
         Math.round(light.opacity * (FIELD_SHADES - 1))
       )
-      shades[(light.isLit ? FIELD_SHADES : 0) + level]!.push(
+      shades[(light.isLit ? FIELD_SHADES : 0) + level].push(
         dot.x,
         dot.y,
         light.radius
@@ -608,9 +608,9 @@ function buildDrawing(
       context.fillStyle = index >= FIELD_SHADES ? ink.pen : ink.ink
       context.beginPath()
       for (let dot = 0; dot < shade.length; dot += 3) {
-        const x = shade[dot]!
-        const y = shade[dot + 1]!
-        const r = shade[dot + 2]!
+        const x = shade[dot]
+        const y = shade[dot + 1]
+        const r = shade[dot + 2]
         context.moveTo(x + r, y)
         context.arc(x, y, r, 0, TAU)
       }
@@ -667,8 +667,8 @@ function buildDrawing(
 
     // The wire: the outline and every part, each part's strokes in turn.
     if (isComponent) {
-      setProgress(outline[0]!, frame.outline)
-      setProgress(outline[1]!, frame.outline)
+      setProgress(outline[0], frame.outline)
+      setProgress(outline[1], frame.outline)
     }
     for (const [index, { strokes, count }] of partStrokes.entries()) {
       const partWindow = windows[index]

@@ -25,7 +25,6 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
-    "lint:code": "bun lint",
     "test": "bun test ./src/content-update.test.ts"
   },
   "devDependencies": {},

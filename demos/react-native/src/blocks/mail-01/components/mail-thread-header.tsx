@@ -17,12 +17,7 @@ import { mailIcons } from "./mail-icons"
 import { getSnoozeMenu } from "./mail-list-toolbar"
 
 export type MailThreadAction =
-  | "archive"
-  | "delete"
-  | "toggleUnread"
-  | "spam"
-  | "moveToInbox"
-  | "toggleStar"
+  "archive" | "delete" | "toggleUnread" | "spam" | "moveToInbox" | "toggleStar"
 
 function getMoreMenu(
   thread: MailThread,

@@ -10,12 +10,12 @@
 
 import type { AgentStatus } from "./agent-status-model"
 import {
-  inferToolKind,
-  getMcpToolName,
   type ChainRun,
   type ChainRunStatus,
   type ChainStep,
   type ChainToolStep,
+  getMcpToolName,
+  inferToolKind,
 } from "./chain-of-thought-model"
 import type { CitationSource } from "./citation-model"
 import type { ReasoningVisibility } from "./reasoning-model"
@@ -269,7 +269,7 @@ function fromAiSdkMessage(
       settledSteps[index] = {
         ...step,
         status: step.type === "tool" ? "cancelled" : "success",
-      } as ChainStep
+      }
     }
   }
   const hasRequest = settledSteps.some(

@@ -42,10 +42,7 @@ export type TextControl = ControlBase & {
 }
 
 export type PlaygroundControl =
-  | SelectControl
-  | BooleanControl
-  | NumberControl
-  | TextControl
+  SelectControl | BooleanControl | NumberControl | TextControl
 
 export type PlaygroundValue = string | number | boolean
 
@@ -256,8 +253,7 @@ export type ControlValues<Controls extends readonly PlaygroundControl[]> = {
  */
 export type ControlProps<Controls extends readonly PlaygroundControl[]> = {
   [Control in Controls[number] as Control["name"]]:
-    | ControlValue<Control>
-    | undefined
+    ControlValue<Control> | undefined
 }
 
 export function getControlProps(

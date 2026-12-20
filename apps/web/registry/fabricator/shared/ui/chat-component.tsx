@@ -14,15 +14,10 @@ import { cn } from "cn"
 import { createPortal } from "react-dom"
 
 import {
-  isAgentStatusSettled,
   type AgentStatus,
+  isAgentStatusSettled,
 } from "@/registry/bases/__base__/lib/agent-status-model"
 import {
-  getArtifactView,
-  getChatComponentFallback,
-  getChatComponentPlacement,
-  getChatComponentState,
-  matchChatComponent,
   type AnyChatComponent,
   type ChatArtifacts,
   type ChatCallStep,
@@ -33,6 +28,11 @@ import {
   type ChatDataStep,
   type ChatReference,
   type ChatStep,
+  getArtifactView,
+  getChatComponentFallback,
+  getChatComponentPlacement,
+  getChatComponentState,
+  matchChatComponent,
 } from "@/registry/bases/__base__/lib/chat-component-model"
 import { buttonVariants } from "@/registry/bases/__base__/ui/button"
 import {
@@ -100,7 +100,6 @@ type ChatComponentPropsOf<Definition> =
 type ChatComponentRenderer = React.ComponentType<ChatComponentProps<any, any>>
 
 /** One entry of `components`: `poster.render(PosterCard)`. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ChatComponentItem = ChatComponentEntry<
   any,
   any,
@@ -231,7 +230,6 @@ function ChatComponents({
 
 // ── The component's own context ─────────────────────────────────────────────
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const ChatComponentContext = React.createContext<ChatComponentProps<
   any,
   any
@@ -489,9 +487,7 @@ function ChatComponentView({ step, entry }: ChatComponentViewProps) {
     view && view.state !== "merged"
       ? Math.min(selected ?? view.version, versions!.length)
       : undefined
-  const shownStep = (
-    version !== undefined ? versions![version - 1]!.step : step
-  ) as ChatCallStep | ChatDataStep
+  const shownStep = version !== undefined ? versions![version - 1].step : step
   const state = React.useMemo(
     () => getChatComponentState(shownStep, definition),
     [shownStep, definition]
@@ -617,8 +613,7 @@ function ChatComponentView({ step, entry }: ChatComponentViewProps) {
       : {}),
     ...(waiting && host.respond
       ? {
-          respond: (output: unknown) =>
-            host.respond!(step as ChatCallStep, output),
+          respond: (output: unknown) => host.respond!(step, output),
         }
       : {}),
     ...(host.send ? { send: host.send } : {}),

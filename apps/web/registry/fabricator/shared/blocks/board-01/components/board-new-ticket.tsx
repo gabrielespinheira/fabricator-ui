@@ -20,8 +20,8 @@ import {
 } from "@/registry/bases/__base__/ui/field"
 import { Input } from "@/registry/bases/__base__/ui/input"
 import {
-  PropertyList,
   type PropertyDefinition,
+  PropertyList,
 } from "@/registry/bases/__base__/ui/properties"
 import { Textarea } from "@/registry/bases/__base__/ui/textarea"
 

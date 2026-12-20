@@ -11,36 +11,33 @@ import * as React from "react"
 import {
   Background,
   BackgroundVariant,
-  MiniMap,
-  ReactFlow,
-  SelectionMode,
-  useNode,
-  useReactFlow,
-  useViewport,
-  ViewportPortal,
   type Edge,
   type EdgeChangeset,
   type EdgeProps,
   type EdgeTypes,
   type FinalConnectionState,
   type FitViewOptions,
+  MiniMap,
   type NodeChangeset,
   type NodeProps,
   type NodeTypes,
+  ReactFlow,
   type ReactFlowProps,
+  SelectionMode,
+  useNode,
+  useReactFlow,
+  useViewport,
+  ViewportPortal,
 } from "@xyflow/react"
 import { cn } from "cn"
 
 import { type CanvasApi } from "@/registry/bases/__base__/hooks/use-canvas"
 import {
+  type CanvasGuide,
   getSnap,
   indexCanvasGuides,
-  type CanvasGuide,
 } from "@/registry/bases/__base__/lib/canvas-guides"
 import {
-  getAbsolutePosition,
-  getNodeSize,
-  indexNodes,
   type CanvasConnection,
   type CanvasData,
   type CanvasEdge as CanvasEdgeRecord,
@@ -48,23 +45,26 @@ import {
   type CanvasNodeChange,
   type CanvasPosition,
   type CanvasViewport,
+  getAbsolutePosition,
+  getNodeSize,
+  indexNodes,
 } from "@/registry/bases/__base__/lib/canvas-model"
 import {
-  getLevelOfDetail,
-  getMotionDuration,
-  getNextZoom,
-  getViewportToReveal,
   type CanvasFitOptions,
   type CanvasLevelOfDetail,
   type CanvasPadding,
   type CanvasPaddingValue,
+  getLevelOfDetail,
+  getMotionDuration,
+  getNextZoom,
+  getViewportToReveal,
 } from "@/registry/bases/__base__/lib/canvas-viewport"
 import {
+  type CanvasMode,
   CanvasNodeContext,
+  type CanvasNodeState,
   useCanvas,
   useCanvasContext,
-  type CanvasMode,
-  type CanvasNodeState,
 } from "@/registry/bases/__base__/ui/canvas-context"
 import {
   CanvasConnectionLine,

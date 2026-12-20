@@ -132,15 +132,15 @@ import * as toolCall from "@/styles/base-fabricator/ui/tool-call"
 import * as toolbar from "@/styles/base-fabricator/ui/toolbar"
 import * as tooltip from "@/styles/base-fabricator/ui/tooltip"
 
-import { indexExports, withCode, writeJsx, type ExportNames } from "../_lib/jsx"
+import { type ExportNames, indexExports, withCode, writeJsx } from "../_lib/jsx"
 import {
   definePlayground,
+  type Distribution,
   formatExample,
   getExampleFunctionName,
-  sortImports,
-  type Distribution,
   type Playground,
   type PlaygroundValues,
+  sortImports,
 } from "../_lib/playground"
 
 // The components whose props the dialog lets people change. Each renders

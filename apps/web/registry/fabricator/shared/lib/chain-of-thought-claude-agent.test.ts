@@ -10,11 +10,11 @@ import {
   type ClaudeAgentMessage,
 } from "./chain-of-thought-claude-agent"
 import {
+  type ChainRun,
+  type ChainToolStep,
   createChainRun,
   findStep,
   getChainHeader,
-  type ChainRun,
-  type ChainToolStep,
 } from "./chain-of-thought-model"
 
 function replay(messages: readonly unknown[]) {
@@ -37,7 +37,7 @@ describe("Claude Agent SDK", () => {
   const runs = replay(subagentEdit.messages)
 
   it("streams thinking, then confirms it with the assistant message", () => {
-    expect(runs[3]!.steps).toEqual([
+    expect(runs[3].steps).toEqual([
       expect.objectContaining({
         id: "msg_1:0",
         type: "reasoning",
@@ -45,18 +45,18 @@ describe("Claude Agent SDK", () => {
         status: "running",
       }),
     ])
-    expect(getChainHeader(runs[3]!).title).toBe("Planning the fix")
-    expect(runs[5]!.steps[0]).toMatchObject({
+    expect(getChainHeader(runs[3]).title).toBe("Planning the fix")
+    expect(runs[5].steps[0]).toMatchObject({
       status: "success",
       startedAt: 2_000,
       endedAt: 5_000,
     })
-    expect(runs[6]!.steps).toHaveLength(1)
+    expect(runs[6].steps).toHaveLength(1)
   })
 
   it("turns TodoWrite into the plan", () => {
-    expect(runs[7]!.steps).toHaveLength(1)
-    expect(runs[8]!.steps[1]).toMatchObject({
+    expect(runs[7].steps).toHaveLength(1)
+    expect(runs[8].steps[1]).toMatchObject({
       id: "plan",
       type: "plan",
       entries: [
@@ -71,7 +71,7 @@ describe("Claude Agent SDK", () => {
   })
 
   it("nests a sub-agent's work under its Task call", () => {
-    const task = step(runs[12]!, "toolu_task") as ChainToolStep
+    const task = step(runs[12], "toolu_task") as ChainToolStep
     expect(task).toMatchObject({ kind: "agent", status: "running" })
     expect(task.steps?.[0]).toMatchObject({
       id: "toolu_grep",
@@ -79,15 +79,15 @@ describe("Claude Agent SDK", () => {
       status: "running",
       progress: { elapsedSeconds: 2 },
     })
-    expect(runs[12]!.steps.some((item) => item.id === "toolu_grep")).toBe(false)
+    expect(runs[12].steps.some((item) => item.id === "toolu_grep")).toBe(false)
 
-    const done = step(runs[15]!, "toolu_task") as ChainToolStep
+    const done = step(runs[15], "toolu_task") as ChainToolStep
     expect(done.status).toBe("success")
     expect(done.steps?.map((item) => item.type)).toEqual(["tool", "message"])
   })
 
   it("shows one retry with its countdown", () => {
-    const retrying = runs[17]!
+    const retrying = runs[17]
     const notices = retrying.steps.filter((item) => item.type === "notice")
     expect(notices).toHaveLength(1)
     expect(notices[0]).toMatchObject({

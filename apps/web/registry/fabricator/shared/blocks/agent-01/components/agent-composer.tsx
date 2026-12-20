@@ -9,16 +9,16 @@ import { type ThreadUsageCategory } from "@/registry/bases/__base__/lib/thread-m
 import {
   ChatInput,
   ChatInputActions,
+  type ChatInputApi,
+  type ChatInputCommand,
   ChatInputCommands,
   ChatInputContextMeter,
   ChatInputFooter,
+  type ChatInputPart,
+  type ChatInputStatus,
   ChatInputSubmit,
   ChatInputTextarea,
   formatTokenCount,
-  type ChatInputApi,
-  type ChatInputCommand,
-  type ChatInputPart,
-  type ChatInputStatus,
 } from "@/registry/bases/__base__/ui/chat-input"
 import { ContextWindow } from "@/registry/bases/__base__/ui/context-window"
 import {
@@ -62,7 +62,7 @@ const COMMANDS: ChatInputCommand[] = [
     ["simplify", "Clean up the code that changed"],
     ["write-tests", "Write tests for what changed"],
   ].map(([value, description]): ChatInputCommand => ({
-    value: value!,
+    value: value,
     kind: "skill",
     description,
     icon: (

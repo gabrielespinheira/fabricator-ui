@@ -10,10 +10,10 @@ import {
 
 import {
   applyChainEvent,
-  createChainRun,
-  splitChainTurn,
   type ChainEvent,
   type ChainRun,
+  createChainRun,
+  splitChainTurn,
 } from "@/styles/base-fabricator/lib/chain-of-thought-model"
 import { defineChatComponent } from "@/styles/base-fabricator/lib/chat-component-model"
 import {
@@ -29,9 +29,9 @@ import {
   ChainOfThoughtSteps,
 } from "@/styles/base-fabricator/ui/chain-of-thought"
 import {
+  type ChatComponentPropsOf,
   ChatComponents,
   useChatComponentPinning,
-  type ChatComponentPropsOf,
 } from "@/styles/base-fabricator/ui/chat-component"
 import {
   Message,

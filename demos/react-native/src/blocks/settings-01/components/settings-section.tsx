@@ -2,7 +2,7 @@
 // while it saves, and one setting's row: the website's settings-section.
 import * as React from "react"
 import { CheckIcon } from "@fabricator-ui/icons-react-native"
-import { View, type ScrollView } from "react-native"
+import { type ScrollView, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import { parseNumber } from "@/registry/native/lib/motion-tokens"

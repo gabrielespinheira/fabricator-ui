@@ -10,13 +10,14 @@ import { cn } from "cn"
 import { Image, View } from "react-native"
 
 import {
-  getToolStepTarget,
-  splitChainTurn,
   type ChainNarration,
   type ChainStep,
   type ChainToolStep,
+  getToolStepTarget,
+  splitChainTurn,
 } from "@/registry/fabricator/shared/lib/chain-of-thought-model"
 import {
+  type ChatReference,
   getChainQuestion,
   getChatArtifacts,
   getChatReferenceId,
@@ -24,7 +25,6 @@ import {
   matchChatComponent,
   splitChatReferences,
   toChatReferenceText,
-  type ChatReference,
 } from "@/registry/fabricator/shared/lib/chat-component-model"
 import {
   getReplySources,
@@ -44,28 +44,28 @@ import {
   type ChainRenderStep,
 } from "@/registry/native/ui/chain-of-thought"
 import {
+  type ChatComponentHostDisplay,
+  type ChatComponentItem,
   ChatComponents,
+  type ChatComponentSendOptions,
   ChatComponentStep,
   useChatComponentNode,
   useChatComponentPinning,
-  type ChatComponentHostDisplay,
-  type ChatComponentItem,
-  type ChatComponentSendOptions,
 } from "@/registry/native/ui/chat-component"
 import {
   ChatInput,
   ChatInputActions,
+  type ChatInputApi,
   ChatInputButton,
   ChatInputFooter,
+  type ChatInputPart,
+  type ChatInputStatus,
   ChatInputSubmit,
   ChatInputTextarea,
   ChatInputTools,
   ChatInputTray,
   ChatInputTrayItem,
   ChatInputTrays,
-  type ChatInputApi,
-  type ChatInputPart,
-  type ChatInputStatus,
 } from "@/registry/native/ui/chat-input"
 import { CitationGroup, CitationProvider } from "@/registry/native/ui/citation"
 import {

@@ -5,11 +5,11 @@ import { cn } from "cn"
 import Animated, {
   cancelAnimation,
   Easing,
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 import Svg, { Polygon } from "react-native-svg"
 import { useCSSVariable, useResolveClassNames } from "uniwind"

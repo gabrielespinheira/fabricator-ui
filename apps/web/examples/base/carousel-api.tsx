@@ -5,11 +5,11 @@ import * as React from "react"
 import { Card, CardContent } from "@/styles/base-fabricator/ui/card"
 import {
   Carousel,
+  type CarouselApi,
   CarouselContent,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-  type CarouselApi,
 } from "@/styles/base-fabricator/ui/carousel"
 
 export default function CarouselDApiDemo() {

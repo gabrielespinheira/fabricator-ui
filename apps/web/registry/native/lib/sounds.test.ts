@@ -1,4 +1,4 @@
-import { beforeEach, afterEach, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, expect, it, vi } from "vitest"
 
 const { play, impact, selection, create, mode } = vi.hoisted(() => ({
   play: vi.fn(),

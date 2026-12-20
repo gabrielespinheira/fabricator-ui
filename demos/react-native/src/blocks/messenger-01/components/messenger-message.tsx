@@ -9,10 +9,10 @@ import {
 
 import {
   canReact,
+  type ChatMessage,
   formatClock,
   getMessageActions,
   ME,
-  type ChatMessage,
   type MessageActionId,
   type Person,
   type RunPosition,
@@ -28,9 +28,9 @@ import {
 import { Text } from "@/registry/native/ui/text"
 
 import {
+  type MessengerMenuEntry,
   MessengerMessageMenu,
   MessengerNotDelivered,
-  type MessengerMenuEntry,
 } from "./messenger-controls"
 import { MessengerMessageBody, type Photo } from "./messenger-message-body"
 

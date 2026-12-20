@@ -3,6 +3,7 @@
 // @fabricator-ui/setup, which the CLI runs.
 
 import {
+  type AppChoices,
   ASSISTANT_VALUES,
   BACKEND_VALUES,
   BASE_VALUES,
@@ -12,39 +13,38 @@ import {
   DESKTOP_RUNTIME_VALUES,
   DISTRIBUTIONS,
   formatCommand,
+  type Framework,
   FRAMEWORK_VALUES,
   getPackageSetupError,
   getSetupPackageManager,
   ICON_LIBRARY_VALUES,
+  type IconLibrary,
   MOBILE_RUNTIME_VALUES,
   needsBun,
   normalizeProjectSetup,
+  type PackageManager,
   planSetup,
+  type ProjectSetup,
   resolveApps,
   RUNNER_VALUES,
   toCliArgs,
   TOOLING_VALUES,
-  type AppChoices,
-  type Framework,
-  type IconLibrary,
-  type PackageManager,
-  type ProjectSetup,
 } from "@fabricator-ui/setup"
 import {
   createLoader,
   createSerializer,
+  type inferParserType,
   parseAsArrayOf,
   parseAsBoolean,
   parseAsString,
   parseAsStringLiteral,
-  type inferParserType,
 } from "nuqs"
 
 import {
   DEFAULT_LOOK,
+  type FabricatorLook,
   lookToSearchParams,
   parseLook,
-  type FabricatorLook,
 } from "@/registry/fabricator/look"
 import {
   isSpinnerVariant,
@@ -52,8 +52,8 @@ import {
 } from "@/registry/fabricator/shared/lib/spinner-model"
 import { normalizeInstallOptions } from "@/app/(view)/app-shell/_lib/app-shell-source"
 import {
-  playgroundParsers,
   type PlaygroundOptions,
+  playgroundParsers,
   type ShellProject,
 } from "@/app/(view)/app-shell/_lib/options"
 

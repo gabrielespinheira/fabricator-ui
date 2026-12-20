@@ -6,8 +6,8 @@ import tailwindcss from "@tailwindcss/postcss"
 import postcss from "postcss"
 import {
   configSchema,
-  registryItemSchema,
   type RegistryItem,
+  registryItemSchema,
 } from "shadcn/schema"
 import { describe, expect, it } from "vitest"
 

@@ -138,13 +138,10 @@
     "access": "public"
   },
   "scripts": {
-    "lint:code": "bun run generate && bun lint",
     "generate": "bun ./scripts/generate.ts",
     "build": "bun run generate && bun ./scripts/build.ts",
     "typecheck": "bun run generate && bun check",
-    "test": "bun run generate && bun test --parallel --timeout=60000 ./src",
-    "format:write": "bun fmt \"{src,scripts}/**/*.ts\" \"!src/generated/**\" package.json tsconfig.json tsconfig.build.json tsconfig.cjs.json README.md",
-    "format:check": "bun fmt --check \"{src,scripts}/**/*.ts\" \"!src/generated/**\" package.json tsconfig.json tsconfig.build.json tsconfig.cjs.json README.md"
+    "test": "bun run generate && bun test --parallel --timeout=60000 ./src"
   },
   "devDependencies": {
     "@fabricator-ui/icons-core": "workspace:*",

@@ -19,10 +19,10 @@ import {
 import {
   buildSetupCommand,
   isPackageSetup,
+  type Setup,
   setupNeedsBun,
   setupToParams,
   toProjectSetup,
-  type Setup,
 } from "@/app/(app)/(create)/lib/setup"
 
 import { CommandText } from "./setup-command"

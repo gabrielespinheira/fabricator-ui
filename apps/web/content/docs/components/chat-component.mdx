@@ -60,8 +60,9 @@ npx fabjs@latest add chat-component
 ### 1. Define it once
 
 ```ts title="chat/components.ts"
-import { defineChatComponent } from "@/lib/chat-component-model"
 import { z } from "zod"
+
+import { defineChatComponent } from "@/lib/chat-component-model"
 
 export const poster = defineChatComponent({
   name: "generate_poster",
@@ -93,9 +94,10 @@ Schemas are [Standard Schema](https://standardschema.dev): Zod 4.2+ and ArkType 
 ### 2. Give it to the agent
 
 ```ts title="app/api/chat/route.ts"
-import { jsonSchema, streamText } from "ai"
-import { getChatComponentGuide, toAiSdkTools } from "@/lib/chat-component-model"
 import { film, poster } from "@/chat/components"
+import { jsonSchema, streamText } from "ai"
+
+import { getChatComponentGuide, toAiSdkTools } from "@/lib/chat-component-model"
 
 const result = streamText({
   model,
@@ -128,8 +130,8 @@ for (const tool of toMcpTools([poster, film])) {
 ### 3. Render it
 
 ```tsx
-import { Thread } from "@/components/ui/thread"
 import { askUser } from "@/lib/chat-component-model"
+import { Thread } from "@/components/ui/thread"
 
 ;<Thread
   controller={thread}

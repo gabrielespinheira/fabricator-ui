@@ -46,8 +46,8 @@ import {
 } from "../_lib/example-code"
 import { getComponentHref } from "../_lib/gallery"
 import {
-  getDefaultValues,
   type Distribution,
+  getDefaultValues,
   type Playground,
   type PlaygroundValue,
   type PlaygroundValues,

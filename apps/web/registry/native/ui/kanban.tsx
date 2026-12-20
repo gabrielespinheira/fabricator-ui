@@ -43,18 +43,18 @@ import { runOnJS } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
 import {
-  useKanban,
-  useKanbanBoardGroups,
   type KanbanController,
   type KanbanDraft,
   type KanbanOptions,
   type KanbanView,
+  useKanban,
+  useKanbanBoardGroups,
 } from "@/registry/fabricator/shared/hooks/use-kanban"
 import {
   getKanbanLimitState,
-  renameKanbanColumn,
   type KanbanColumn as KanbanColumnDefinition,
   type KanbanLane,
+  renameKanbanColumn,
 } from "@/registry/fabricator/shared/lib/kanban-model"
 import {
   getOptionFilter,
@@ -72,15 +72,15 @@ import {
   type PropertyDefinition,
 } from "@/registry/fabricator/shared/lib/property-types"
 import {
-  ControlSheet,
   type ControlMenuGroup,
   type ControlMenuItem,
+  ControlSheet,
 } from "@/registry/native/lib/control-sheet"
 import {
   KanbanDragArea,
+  type KanbanNativeDrag,
   KanbanNativeDragOverlay,
   useKanbanDrag,
-  type KanbanNativeDrag,
 } from "@/registry/native/lib/kanban-drag"
 import { usePaletteMark } from "@/registry/native/lib/palette-color"
 import { Button } from "@/registry/native/ui/button"

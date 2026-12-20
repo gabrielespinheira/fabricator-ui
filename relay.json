@@ -9,18 +9,14 @@
     }
   },
   "checks": {
-    "format": "format:check",
-    "lint": "lint",
-    "typecheck": "typecheck",
-    "test": "test",
-    "build": "build"
+    "lint": "check"
   },
   "sandbox": {
     "default": true
   },
   "workflow": {
     "ci": {
-      "kinds": ["format", "lint", "typecheck", "test", "build"]
+      "kinds": ["lint", "typecheck", "test", "build"]
     }
   }
 }

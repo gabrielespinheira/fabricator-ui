@@ -8,8 +8,8 @@ import {
 } from "@/registry/bases/__base__/blocks/agent-01/components/agent-composer"
 import { AgentHeader } from "@/registry/bases/__base__/blocks/agent-01/components/agent-header"
 import {
-  AgentSidebar,
   type AgentSessionEntry,
+  AgentSidebar,
 } from "@/registry/bases/__base__/blocks/agent-01/components/agent-sidebar"
 import { AgentThread } from "@/registry/bases/__base__/blocks/agent-01/components/agent-thread"
 import {
@@ -25,15 +25,15 @@ import {
   TEST_RESULTS_STEP,
 } from "@/registry/bases/__base__/blocks/agent-01/lib/agent-script"
 import {
+  type AgentGoal,
   getAgentTasks,
   hasPassingTests,
-  type AgentGoal,
 } from "@/registry/bases/__base__/blocks/agent-01/lib/agent-session-model"
 import {
   AGENT_SESSIONS,
+  type AgentSession,
   createSessionId,
   DEFAULT_SESSION_ID,
-  type AgentSession,
 } from "@/registry/bases/__base__/blocks/agent-01/lib/agent-sessions"
 import { useLocalThread } from "@/registry/bases/__base__/hooks/use-local-thread"
 import { type AgentStatus } from "@/registry/bases/__base__/lib/agent-status-model"

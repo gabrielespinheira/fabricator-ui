@@ -2,11 +2,9 @@ import { describe, expect, it } from "vitest"
 
 import {
   activateTab,
-  BOTTOM_NAV_MORE_ID,
-  getActiveBottomNavTab,
-  getBottomNavTabs,
   APP_SHELL_CONTENT_WIDTHS,
   applyNavPreferences,
+  BOTTOM_NAV_MORE_ID,
   closeOtherTabs,
   closeTabs,
   closeTabsToRight,
@@ -15,8 +13,10 @@ import {
   findNavItem,
   foldBreadcrumbs,
   formatShortcut,
+  getActiveBottomNavTab,
   getActiveNavItem,
   getActiveTab,
+  getBottomNavTabs,
   getBreadcrumbsFromPath,
   getCustomizableNavGroups,
   getDefaultPanelShortcut,
@@ -41,6 +41,8 @@ import {
   moveCustomizableNavItem,
   moveNavItem,
   moveTab,
+  type NavGroup,
+  type NavItem,
   openTab,
   parseNavPreferences,
   parseShellLayout,
@@ -54,10 +56,8 @@ import {
   setNavItemPinned,
   setNavOpen,
   stepSize,
-  togglePinnedTab,
-  type NavGroup,
-  type NavItem,
   type TabStripState,
+  togglePinnedTab,
 } from "@/registry/fabricator/shared/lib/app-shell-model"
 
 const groups: NavGroup[] = [

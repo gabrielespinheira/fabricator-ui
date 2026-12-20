@@ -107,7 +107,7 @@ Fabricator maintains the UI icon catalog, including original additions and names
 - Edit UI artwork in `sources/outline/` and `sources/rounded/`. Category labels live in `sources/categories.json`. The frozen import in `sources/lucide/` provides the compatibility baseline and attribution. `src/generated/`, `dist/` and the static outputs are gitignored.
 - Registry source uses `IconPlaceholder` on web and real imports from `icons-react-native` in the native tree. How the site renders icons: [WEBSITE.md](WEBSITE.md#icons).
 - Sidebar and App Shell use the packaged `SidebarToggleIcon` on both platforms. The web subpath is `@fabricator-ui/icons/animated/sidebar-toggle`. React Native uses `@fabricator-ui/icons-react-native/animated` and the Reanimated UI thread.
-- `bun run icons:check` (part of `check`) validates sources. Use `bun run icons:sheet <names…>` for a review PNG and `bun run icons:audit` to check animations in Chrome after drawing or motion changes.
+- `bun run --cwd packages/icons-core validate` validates sources; `bun run test` runs the same checks. Use `bun run --cwd packages/icons-core sheet <names…>` for a review PNG and `bun run --cwd packages/icons audit:animated` to check animations in Chrome after drawing or motion changes.
 
 ## editor-native
 
@@ -119,4 +119,4 @@ Fabricator maintains the UI icon catalog, including original additions and names
 - [ ] `add <item>` works in a fresh Expo project using nothing from `demos/react-native`.
 - [ ] `bun run demo react-native:check` passes, and the demo was checked on the iOS Simulator and Android Emulator, light and dark, with VoiceOver and TalkBack.
 - [ ] `bun run native:differences` was rerun after a native item or its differences changed; it rewrites the React Native differences guide. Component pages document the web component only. Setup helpers and compatibility items keep their install targets and link to their owning guides through `registry/native/items/shared.ts`.
-- [ ] Icon changes pass `bun run icons:check` and `bun run test`, with a review sheet on the PR for new drawings.
+- [ ] Icon changes pass `bun run --cwd packages/icons-core validate` and `bun run test`, with a review sheet on the PR for new drawings.

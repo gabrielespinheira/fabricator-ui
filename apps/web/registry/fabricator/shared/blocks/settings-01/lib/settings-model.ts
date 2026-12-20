@@ -139,9 +139,7 @@ export function describeRetention(
 // Export
 
 export type ExportState =
-  | { kind: "idle" }
-  | { kind: "running"; progress: number }
-  | { kind: "ready" }
+  { kind: "idle" } | { kind: "running"; progress: number } | { kind: "ready" }
 
 export const EXPORT_STEPS = [
   { until: 30, label: "Collecting 248 customers" },

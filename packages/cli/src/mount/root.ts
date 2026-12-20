@@ -3,7 +3,7 @@
 // snippet instead of guessing at someone's code. `@/components` is where `add`
 // writes them in every template.
 
-import { THEME_PACKAGE, type Framework } from "@fabricator-ui/setup"
+import { type Framework, THEME_PACKAGE } from "@fabricator-ui/setup"
 
 export type MountOptions = {
   shell: boolean

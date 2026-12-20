@@ -20,8 +20,8 @@ import { toast } from "@/registry/native/ui/sonner"
 
 import type { BlockScreenProps } from "../block-screens"
 import {
-  FinancePageMenu,
   type FinancePageAction,
+  FinancePageMenu,
 } from "./components/finance-controls"
 import { FinanceOverview } from "./components/finance-overview"
 import { FinanceSidebar } from "./components/finance-sidebar"

@@ -14,8 +14,8 @@ import {
 } from "@/registry/fabricator/foundation-tokens"
 import {
   DEFAULT_LOOK,
-  parseLook,
   type FabricatorLook,
+  parseLook,
 } from "@/registry/fabricator/look"
 import {
   DEFAULT_MOTION_SPEED,

@@ -2,12 +2,12 @@
 
 import * as React from "react"
 import {
+  type BrandIconComponent,
   HubspotIcon,
   MixpanelIcon,
   PosthogIcon,
   StripeIcon,
   SubstackIcon,
-  type BrandIconComponent,
 } from "@fabricator-ui/icons/brands"
 import { cn } from "cn"
 

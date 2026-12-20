@@ -13,14 +13,14 @@ import { cn } from "cn"
 
 import {
   createRectMotion,
+  type EdgeRect,
   getRectEdgeSprings,
   isRectMotionAtRest,
   readRectMotion,
-  resolveSpring,
-  stepRectMotion,
-  type EdgeRect,
   type RectEdgeSprings,
   type RectMotion,
+  resolveSpring,
+  stepRectMotion,
 } from "@/registry/bases/__base__/lib/spring-model"
 
 type Rect = { top: number; left: number; width: number; height: number }

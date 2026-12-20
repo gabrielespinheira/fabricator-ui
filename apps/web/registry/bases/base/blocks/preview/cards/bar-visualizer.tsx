@@ -14,11 +14,7 @@ import {
 } from "@/registry/bases/base/ui/card"
 
 type AgentState =
-  | "connecting"
-  | "initializing"
-  | "listening"
-  | "speaking"
-  | "thinking"
+  "connecting" | "initializing" | "listening" | "speaking" | "thinking"
 
 type AnimationState = AgentState | undefined
 

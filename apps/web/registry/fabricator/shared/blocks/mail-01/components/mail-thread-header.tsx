@@ -14,12 +14,7 @@ import {
 } from "@/registry/bases/__base__/blocks/mail-01/lib/mail-model"
 
 export type MailThreadAction =
-  | "archive"
-  | "delete"
-  | "toggleUnread"
-  | "spam"
-  | "moveToInbox"
-  | "toggleStar"
+  "archive" | "delete" | "toggleUnread" | "spam" | "moveToInbox" | "toggleStar"
 
 function getMoreMenu(
   thread: MailThread,

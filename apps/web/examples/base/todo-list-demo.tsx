@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { Button } from "@/styles/base-fabricator/ui/button"
-import { TodoList, type TodoItem } from "@/styles/base-fabricator/ui/todo-list"
+import { type TodoItem, TodoList } from "@/styles/base-fabricator/ui/todo-list"
 
 const PLAN: TodoItem[] = [
   {

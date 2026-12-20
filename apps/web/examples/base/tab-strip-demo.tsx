@@ -8,9 +8,9 @@ import {
   TabStripList,
   TabStripNew,
   TabStripOverflow,
+  type TabStripStatus,
   TabStripTab,
   useTabStripState,
-  type TabStripStatus,
 } from "@/styles/base-fabricator/ui/tab-strip"
 
 type Doc = {

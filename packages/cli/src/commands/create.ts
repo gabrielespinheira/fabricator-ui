@@ -9,8 +9,8 @@ import { Command } from "commander"
 
 import {
   addSetupOptions,
-  setupFromCreateFlags,
   type SetupFlags,
+  setupFromCreateFlags,
 } from "../setup/flags"
 import { askForSetup } from "../setup/prompts"
 import { runSetup } from "../setup/run-setup"

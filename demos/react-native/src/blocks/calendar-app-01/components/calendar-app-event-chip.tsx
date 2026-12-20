@@ -5,7 +5,7 @@
 // bar, since its days have no room for words.
 import * as React from "react"
 import { cn } from "cn"
-import { View, type LayoutChangeEvent, type ViewStyle } from "react-native"
+import { type LayoutChangeEvent, View, type ViewStyle } from "react-native"
 import Svg, { Defs, Line, Pattern, Rect } from "react-native-svg"
 import { useResolveClassNames } from "uniwind"
 
@@ -15,14 +15,14 @@ import {
   type CalendarAppEventData,
 } from "@/registry/bases/__base__/blocks/calendar-app-01/lib/calendar-app-events"
 import {
-  getChipResponse,
   type CalendarAppResponses,
+  getChipResponse,
 } from "@/registry/bases/__base__/blocks/calendar-app-01/lib/calendar-app-model"
 import {
+  type EventCalendarHourCycle,
   formatEventTime,
   getEventTimes,
   resolveEventColor,
-  type EventCalendarHourCycle,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
 import { withAlpha } from "@/registry/native/lib/event-calendar-native-model"
 import { type EventCalendarRenderEventProps } from "@/registry/native/ui/event-calendar"

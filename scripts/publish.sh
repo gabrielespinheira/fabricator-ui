@@ -24,7 +24,7 @@ notes=$(awk -v heading="## [$version]" '
 ' CHANGELOG.md)
 # Stop before publishing anything: a version without notes was never cut.
 [ -n "$notes" ] || { echo "CHANGELOG.md has no section for $version. Cut the release with /release first." >&2; exit 1; }
-bun run release:check
+bun scripts/check-versions.ts
 
 # The same build goes out as `fabjs`, the short name the docs use (mirror-package.ts).
 mirror_tag="fabjs@${version}"
@@ -40,7 +40,7 @@ if npm view "$mirror_tag" version > /dev/null 2>&1; then
 fi
 if [ "$needs_package" = true ] || [ "$needs_mirror" = true ]; then
   # The CLI inlines its version at build time, so build after versioning.
-  bun run cli:build
+  bun run --cwd packages/cli build
   (
     cd packages/cli
     rm -f ./*.tgz

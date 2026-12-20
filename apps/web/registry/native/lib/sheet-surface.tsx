@@ -8,11 +8,11 @@ import { cn } from "cn"
 import {
   BackHandler,
   KeyboardAvoidingView,
+  type LayoutChangeEvent,
   Pressable,
   ScrollView,
   useWindowDimensions,
   View,
-  type LayoutChangeEvent,
   type ViewProps,
 } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
@@ -27,16 +27,16 @@ import { scheduleOnRN } from "react-native-worklets"
 import { useSurfaceFeedback } from "@/registry/native/lib/feedback"
 import { useMotion } from "@/registry/native/lib/motion"
 import {
+  type DrawerOverlay,
   getClosedOffset,
   getDismissDuration,
   getDragOffset,
   getDrawerOverlay,
   getNextSnapSize,
   getOverlayOpacity,
-  type DrawerOverlay,
   getSwipeAxis,
-  shouldDismissSheet,
   type SheetSide,
+  shouldDismissSheet,
 } from "@/registry/native/lib/sheet-model"
 import { DensityScope, useDensity } from "@/registry/native/ui/density"
 

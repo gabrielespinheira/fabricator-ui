@@ -9,8 +9,8 @@ import { siteConfig } from "@/lib/config"
 import {
   ADVANCED_REFERENCE_PATH,
   APP_SHELL_REFERENCE_PATH,
-  getDocsExplorerGroups,
   type ExplorerPage,
+  getDocsExplorerGroups,
 } from "@/lib/docs-explorer"
 import { countComponentPages } from "@/lib/docs-overview"
 import { isWideDocsPage } from "@/lib/docs-wide-pages"

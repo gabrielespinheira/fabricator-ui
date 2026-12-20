@@ -6,8 +6,8 @@ import * as React from "react"
 import {
   ChevronDownIcon,
   EllipsisIcon,
-  PlusIcon,
   type IconProps,
+  PlusIcon,
 } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
 import { View } from "react-native"

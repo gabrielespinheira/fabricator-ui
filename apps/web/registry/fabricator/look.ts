@@ -15,26 +15,26 @@
 
 import {
   COLOR_ROLES,
+  type ColorRole,
   normalizeRoleColor,
   ROLE_DEFAULTS,
   ROLE_PALETTE_LINKS,
-  sameRoleColor,
-  type ColorRole,
   type RoleColor,
+  sameRoleColor,
 } from "@/registry/fabricator/color-roles"
 import {
   DEFAULT_DENSITY,
   DENSITIES,
   DENSITY_NAMES,
-  toDensityVars,
   type DensityName,
+  toDensityVars,
 } from "@/registry/fabricator/density"
 import { SURFACE_PALETTE_LINKS } from "@/registry/fabricator/foundation-tokens"
 import {
   DEFAULT_LOADER,
   LOADER_NAMES,
-  LOADERS,
   type LoaderName,
+  LOADERS,
 } from "@/registry/fabricator/loader"
 import {
   ROLE_PRESETS,
@@ -49,9 +49,9 @@ import {
 import {
   DEFAULT_RADIUS_SHAPE,
   RADIUS_SHAPES,
+  type RadiusShape,
   SHAPE_ROOT_RADIUS,
   toChangedShapeVars,
-  type RadiusShape,
 } from "@/registry/fabricator/radius"
 import {
   hexToOklch,
@@ -65,8 +65,8 @@ import {
 import {
   DEFAULT_TYPEFACE,
   isTypeface,
-  typefaceCssVars,
   type Typeface,
+  typefaceCssVars,
 } from "@/registry/fabricator/typeface"
 
 export const LOOK_SHAPES = RADIUS_SHAPES
@@ -221,8 +221,7 @@ export function lookToSearchParams(look: FabricatorLook) {
 }
 
 type ParseResult =
-  | { success: true; look: FabricatorLook }
-  | { success: false; error: string }
+  { success: true; look: FabricatorLook } | { success: false; error: string }
 
 /**
  * A look from its params. Params it leaves out keep `base`'s value, the

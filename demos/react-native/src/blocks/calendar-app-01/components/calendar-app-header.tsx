@@ -19,11 +19,11 @@ import {
 } from "@/registry/native/ui/app-shell"
 import { DensityProvider } from "@/registry/native/ui/density"
 import {
+  type EventCalendarController,
   EventCalendarMiniMonth,
   EventCalendarNavigation,
   EventCalendarToday,
   EventCalendarViewSelect,
-  type EventCalendarController,
 } from "@/registry/native/ui/event-calendar"
 import { useSidebar } from "@/registry/native/ui/sidebar"
 import { Text } from "@/registry/native/ui/text"

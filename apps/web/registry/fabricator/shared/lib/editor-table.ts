@@ -6,21 +6,21 @@
 import {
   createBlock,
   createBlockId,
-  getBlockIndex,
-  getBlockText,
-  normalizeRuns,
   type EditorBlock,
   type EditorInline,
   type EditorJson,
+  getBlockIndex,
+  getBlockText,
+  normalizeRuns,
 } from "./editor-model"
 import {
   applyTransaction,
   createSelection,
+  type EditorOperation,
+  type EditorState,
   insertBlocks,
   removeBlocks,
   setBlock,
-  type EditorOperation,
-  type EditorState,
 } from "./editor-transaction"
 import { parseMarkdown } from "./markdown-parse"
 import { serializeRuns } from "./markdown-serialize"

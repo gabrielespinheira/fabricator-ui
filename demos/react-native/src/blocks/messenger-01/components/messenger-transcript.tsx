@@ -3,11 +3,11 @@ import { MessageCircleIcon } from "@fabricator-ui/icons-react-native"
 import { useCSSVariable } from "uniwind"
 
 import {
+  type Conversation,
   getReadReceipt,
   getRunPosition,
   groupTranscript,
   ME,
-  type Conversation,
   type Person,
   type TimeFormat,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"

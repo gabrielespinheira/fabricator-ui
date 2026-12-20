@@ -20,9 +20,9 @@ import {
   DropdownMenuSeparator,
 } from "@/registry/native/ui/dropdown-menu"
 import {
+  type EventCalendarController,
   EventCalendarMiniMonth,
   EventCalendarSources,
-  type EventCalendarController,
 } from "@/registry/native/ui/event-calendar"
 import {
   ChipPaletteContext,

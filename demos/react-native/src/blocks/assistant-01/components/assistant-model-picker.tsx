@@ -16,6 +16,7 @@ import {
 import {
   ModelPicker,
   ModelPickerBack,
+  modelPickerContentVariants,
   ModelPickerEffort,
   ModelPickerEffortMeter,
   ModelPickerGroup,
@@ -25,7 +26,6 @@ import {
   ModelPickerItemMeta,
   ModelPickerItemName,
   ModelPickerViewTrigger,
-  modelPickerContentVariants,
 } from "@/registry/native/ui/model-picker"
 import {
   Popover,

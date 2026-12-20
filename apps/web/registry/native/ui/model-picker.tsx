@@ -9,25 +9,25 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { LinearGradient } from "expo-linear-gradient"
 import {
+  type AccessibilityActionEvent,
+  type GestureResponderEvent,
+  type LayoutChangeEvent,
   Pressable,
   ScrollView,
   useWindowDimensions,
   View,
-  type AccessibilityActionEvent,
-  type GestureResponderEvent,
-  type LayoutChangeEvent,
 } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
   cancelAnimation,
   Easing,
   ReduceMotion,
+  type SharedValue,
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
   withRepeat,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
 

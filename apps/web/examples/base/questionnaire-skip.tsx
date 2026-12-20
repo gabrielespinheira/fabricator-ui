@@ -12,13 +12,13 @@ import {
   QuestionnaireError,
   QuestionnaireInput,
   QuestionnaireItem,
+  type QuestionnaireItemStatus,
   QuestionnaireNext,
   QuestionnairePrevious,
   QuestionnaireProgress,
   QuestionnaireSkip,
   QuestionnaireSubmit,
   QuestionnaireTitle,
-  type QuestionnaireItemStatus,
 } from "@/styles/base-fabricator/ui/questionnaire"
 
 const items = [

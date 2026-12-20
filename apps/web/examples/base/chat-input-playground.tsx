@@ -21,22 +21,22 @@ import { Card, CardContent } from "@/styles/base-fabricator/ui/card"
 import {
   ChatInput,
   ChatInputActions,
+  type ChatInputApi,
   ChatInputAttachment,
   ChatInputAttachments,
   ChatInputButton,
+  type ChatInputCommand,
   ChatInputCommands,
   ChatInputContextMeter,
   ChatInputFooter,
+  type ChatInputLayout,
   ChatInputMic,
+  type ChatInputMicActivity,
+  type ChatInputStatus,
   ChatInputSubmit,
   ChatInputTextarea,
   ChatInputTools,
   useChatInputAttachments,
-  type ChatInputApi,
-  type ChatInputCommand,
-  type ChatInputLayout,
-  type ChatInputMicActivity,
-  type ChatInputStatus,
 } from "@/styles/base-fabricator/ui/chat-input"
 import {
   DropdownMenu,
@@ -55,6 +55,7 @@ import {
 } from "@/styles/base-fabricator/ui/field"
 import {
   ModelPicker,
+  modelPickerContentVariants,
   ModelPickerEffort,
   ModelPickerEffortMeter,
   ModelPickerFooter,
@@ -62,7 +63,6 @@ import {
   ModelPickerGroupLabel,
   ModelPickerItem,
   ModelPickerItemName,
-  modelPickerContentVariants,
 } from "@/styles/base-fabricator/ui/model-picker"
 import {
   Popover,

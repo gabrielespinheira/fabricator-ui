@@ -8,18 +8,18 @@
 // so each one is typed by your rows.
 import * as React from "react"
 import {
-  Subscribe,
   type Cell,
   type Column,
   type Header,
   type Row,
   type RowData,
+  Subscribe,
   type Table,
 } from "@tanstack/react-table"
 import {
   defaultRangeExtractor,
-  useVirtualizer,
   type Range,
+  useVirtualizer,
 } from "@tanstack/react-virtual"
 import { cn } from "cn"
 
@@ -33,6 +33,11 @@ import {
   countOptionValues,
   DATA_TABLE_AGGREGATE_LABELS,
   DATA_TABLE_DATE_PRESETS,
+  type DataTableAggregate,
+  type DataTableAlign,
+  type DataTableFilter,
+  type DataTableFilterKind,
+  type DataTableOperator,
   formatDataTableAggregate,
   formatDataTableValue,
   getAggregateOptions,
@@ -54,20 +59,15 @@ import {
   readFilter,
   shouldLoadMore,
   toTimestamp,
-  type DataTableAggregate,
-  type DataTableAlign,
-  type DataTableFilter,
-  type DataTableFilterKind,
-  type DataTableOperator,
 } from "@/registry/bases/__base__/lib/data-table-model"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import {
   BoardDragProvider,
+  type BoardPointer,
+  type SortableMove,
   SortableProvider,
   useBoardDragItem,
   useSortableItem,
-  type BoardPointer,
-  type SortableMove,
 } from "@/registry/bases/__base__/lib/sortable"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { Calendar } from "@/registry/bases/__base__/ui/calendar"
@@ -79,9 +79,9 @@ import {
   DataTableValue,
 } from "@/registry/bases/__base__/ui/data-table-cells"
 import {
+  type Density,
   DensityProvider,
   useDensity,
-  type Density,
 } from "@/registry/bases/__base__/ui/density"
 import {
   DropdownMenu,

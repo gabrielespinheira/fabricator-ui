@@ -19,21 +19,21 @@ import {
   MailListEmpty,
 } from "@/registry/bases/__base__/blocks/mail-01/components/mail-list-empty"
 import {
-  MailListToolbar,
   type MailBulkAction,
+  MailListToolbar,
 } from "@/registry/bases/__base__/blocks/mail-01/components/mail-list-toolbar"
 import {
   getMailViewLabel,
   MailSidebar,
 } from "@/registry/bases/__base__/blocks/mail-01/components/mail-sidebar"
 import {
-  MailThreadHeader,
   type MailThreadAction,
+  MailThreadHeader,
 } from "@/registry/bases/__base__/blocks/mail-01/components/mail-thread-header"
 import {
+  type MailRowAction,
   MailThreadList,
   MailThreadListSkeleton,
-  type MailRowAction,
 } from "@/registry/bases/__base__/blocks/mail-01/components/mail-thread-list"
 import { MailThreadView } from "@/registry/bases/__base__/blocks/mail-01/components/mail-thread-view"
 import { useMailShortcuts } from "@/registry/bases/__base__/blocks/mail-01/hooks/use-mail-shortcuts"
@@ -62,17 +62,17 @@ import {
   getVisibleThreads,
   hasDraftContent,
   isSameDraft,
-  mailReducer,
-  ME,
-  splitDraftBody,
   type MailAccountId,
   type MailAction,
   type MailBox,
   type MailFilter,
+  mailReducer,
   type MailReplyDraft,
   type MailThread,
   type MailThreadMove,
   type MailView,
+  ME,
+  splitDraftBody,
 } from "@/registry/bases/__base__/blocks/mail-01/lib/mail-model"
 import { useIsMobile } from "@/registry/bases/__base__/hooks/use-mobile"
 import {

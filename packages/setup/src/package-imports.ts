@@ -6,9 +6,9 @@
 import {
   getPackageNames,
   PACKAGE_SCOPE,
+  type PackageScope,
   toPackageScope,
   toScopedName,
-  type PackageScope,
 } from "./react-package"
 
 const REGISTRY_IMPORT =

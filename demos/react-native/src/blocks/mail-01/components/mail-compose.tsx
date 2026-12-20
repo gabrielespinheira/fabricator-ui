@@ -10,11 +10,11 @@ import { Platform, ScrollView, View } from "react-native"
 
 import {
   getComposeErrors,
-  splitQuote,
-  toMailMarkdown,
   type MailComposeErrors,
   type MailContact,
   type MailDraft,
+  splitQuote,
+  toMailMarkdown,
 } from "@/registry/bases/__base__/blocks/mail-01/lib/mail-model"
 import { SheetSurfaceScrollView } from "@/registry/native/lib/sheet-surface"
 import { Alert, AlertTitle } from "@/registry/native/ui/alert"

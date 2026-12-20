@@ -9,8 +9,8 @@ import {
   MessageBubbleContent,
   MessageContent,
   MessageMention,
-  MessageText,
   type MessageMentionData,
+  MessageText,
   type MessageTextPart,
 } from "@/styles/base-fabricator/ui/message"
 

@@ -9,7 +9,7 @@ import { Toaster } from "@/registry/native/ui/sonner"
 
 import { ScreenBoundary } from "../screen-boundary"
 import { BlockBubble } from "./block-bubble"
-import { getBlockScreen, type BlockScreenProps } from "./block-screens"
+import { type BlockScreenProps, getBlockScreen } from "./block-screens"
 import { getBlockTitle } from "./catalog"
 
 /** Loads the screen inside the boundary, so a module that throws stays here. */

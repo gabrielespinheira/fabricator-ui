@@ -17,8 +17,8 @@ import { BotFace } from "@/registry/native/ui/bot-face"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
 import {
-  AssistantComposerSlot,
   type AssistantColumnBox,
+  AssistantComposerSlot,
 } from "./assistant-column"
 
 type Suggestion = (typeof ASSISTANT_SUGGESTIONS)[number]

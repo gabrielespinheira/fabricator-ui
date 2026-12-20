@@ -11,11 +11,11 @@
 import type { AgentStatus } from "./agent-status-model"
 import {
   applyChainEvent,
-  findStep,
   type ChainDiff,
   type ChainEvent,
   type ChainRun,
   type ChainToolStep,
+  findStep,
 } from "./chain-of-thought-model"
 import type { CitationSource } from "./citation-model"
 import type { TodoItem } from "./todo-list-model"
@@ -35,11 +35,7 @@ type AcpPermissionRequest = {
 }
 
 type AcpStopReason =
-  | "end_turn"
-  | "max_tokens"
-  | "max_turn_requests"
-  | "refusal"
-  | "cancelled"
+  "end_turn" | "max_tokens" | "max_turn_requests" | "refusal" | "cancelled"
 
 type AcpOptions = {
   /** Your tool titles or names as kinds, where ACP's kind doesn't say. */
@@ -267,7 +263,7 @@ function toPlanEntries(entries: unknown): TodoItem[] {
           : status === "in_progress"
             ? "in_progress"
             : "pending",
-    } as TodoItem
+    }
   })
 }
 

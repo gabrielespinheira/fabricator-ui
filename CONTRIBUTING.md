@@ -4,7 +4,7 @@ Thanks for helping build Fabricator UI. The rules every change follows (human or
 
 ## Setup
 
-Use [Bun](https://bun.sh) 1.4.4 and the Node.js version in `.nvmrc` (`nvm use`). CI reads the same Node pin.
+Use [Bun](https://bun.sh) 1.5 (the `packageManager` pin) and the Node.js version in `engines.node`, both in the root `package.json`. CI reads the same pins. Settings for the formatter, linter and installs are in `bunfig.toml`.
 
 ```bash
 bun install
@@ -16,15 +16,16 @@ See [registry output ownership](docs/REGISTRY.md#authored-and-generated) for the
 
 ## Common tasks
 
-| Task                                                           | Command                                                                                                                                                     |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Full registry build (run before committing registry changes)   | `bun run registry:build`                                                                                                                                    |
-| Fast targeted builds while iterating                           | `cd apps/web && bun run registry:build --style base-fabricator` (also `--registry`, `--examples`, `--indexes`); `bun run dev` and the demos rebuild on save |
-| Lint, types, format                                            | `bun run check`                                                                                                                                             |
-| Unit tests                                                     | `bun run test`                                                                                                                                              |
-| CLI end-to-end tests (dev server running, `bun run cli:build`) | `bun run test:e2e`                                                                                                                                          |
-| Run the local CLI against a project                            | `FABRICATOR_REGISTRY_URL=http://localhost:4000 bun run cli add button -c ~/my-app`                                                                          |
-| Run a demo                                                     | `bun run demo <command>`, such as `react`, `electron` or `react-native:ios`                                                                                 |
+| Task                                                                          | Command                                                                                                                                                     |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Full registry build (run before committing registry changes)                  | `bun run registry:build`                                                                                                                                    |
+| Fast targeted builds while iterating                                          | `cd apps/web && bun run registry:build --style base-fabricator` (also `--registry`, `--examples`, `--indexes`); `bun run dev` and the demos rebuild on save |
+| Format, lint, types                                                           | `bun run check`                                                                                                                                             |
+| Format and fix what lint can                                                  | `bun fmt && bun lint --fix`                                                                                                                                 |
+| Unit tests                                                                    | `bun run test`                                                                                                                                              |
+| CLI end-to-end tests (dev server running, `bun run --cwd packages/cli build`) | `bun run --cwd packages/tests test:e2e`                                                                                                                     |
+| Run the local CLI against a project                                           | `FABRICATOR_REGISTRY_URL=http://localhost:4000 bun packages/cli/src/index.ts add button -c ~/my-app`                                                        |
+| Run a demo                                                                    | `bun run demo <command>`, such as `react`, `electron` or `react-native:ios`                                                                                 |
 
 The demos and their commands are in [`demos/`](demos/README.md). CI and the root
 scripts skip them; check one you changed with `bun run demo check`.

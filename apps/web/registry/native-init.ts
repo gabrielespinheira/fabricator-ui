@@ -4,7 +4,7 @@
 
 import { type RegistryItem } from "shadcn/schema"
 
-import { parseLook, type FabricatorLook } from "@/registry/fabricator/look"
+import { type FabricatorLook, parseLook } from "@/registry/fabricator/look"
 import {
   DEFAULT_NATIVE_LOOK,
   toNativeStylesheet,
@@ -19,8 +19,7 @@ export function isNativeInit(searchParams: URLSearchParams) {
 }
 
 type NativeLookResult =
-  | { success: true; look: FabricatorLook }
-  | { success: false; error: string }
+  { success: true; look: FabricatorLook } | { success: false; error: string }
 
 /** The look a URL asks for, at a phone's density unless it names one. */
 export function parseNativeLook(

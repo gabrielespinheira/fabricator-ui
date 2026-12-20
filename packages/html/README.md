@@ -46,7 +46,8 @@ Theme a page with the same keys as [Get started](https://fabricator.sharphaw.com
 The package is generated from the registry: nothing in `dist/` is written by hand. From the repository root:
 
 ```bash
-bun run html:build                      # registry build + package
+bun run registry:build                  # registry build
+bun run --cwd apps/web html:build       # package
 bun run --cwd apps/web html:smoke       # render every snippet in Chrome
 bun run --cwd packages/html test        # runtime unit tests
 ```

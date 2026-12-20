@@ -2,10 +2,10 @@
 // and the React Native example. No React here: both import it.
 
 import {
-  ROLE_DEFAULTS,
-  roleMaxChroma,
   type ColorRole,
+  ROLE_DEFAULTS,
   type RoleColor,
+  roleMaxChroma,
 } from "@/registry/fabricator/color-roles"
 import type { DensityName } from "@/registry/fabricator/density"
 import {

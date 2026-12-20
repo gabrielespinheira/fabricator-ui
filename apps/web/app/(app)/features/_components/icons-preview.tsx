@@ -4,6 +4,8 @@ import * as React from "react"
 import Link from "next/link"
 import { BellIcon as BellOutlineIcon } from "@fabricator-ui/icons"
 import {
+  type AnimatedIconHandle,
+  type AnimatedIconProps,
   BellIcon,
   CalendarIcon,
   CameraIcon,
@@ -20,8 +22,6 @@ import {
   StarIcon,
   UploadIcon,
   UserIcon,
-  type AnimatedIconHandle,
-  type AnimatedIconProps,
 } from "@fabricator-ui/icons/animated"
 import { BellIcon as BellDuotoneIcon } from "@fabricator-ui/icons/duotone"
 import { BellIcon as BellFillIcon } from "@fabricator-ui/icons/fill"

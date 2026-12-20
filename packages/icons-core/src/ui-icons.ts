@@ -15,7 +15,7 @@ import type { IconData, IconMotion, IconWeight } from "./runtime/types"
 import { renderUiSvg } from "./runtime/ui-svg"
 import { parseSvg } from "./svg"
 import type { IconElement, OutlineIcon } from "./types"
-import { drawCalendarGlyph, type CalendarFrame } from "./ui-calendar-glyphs"
+import { type CalendarFrame, drawCalendarGlyph } from "./ui-calendar-glyphs"
 import {
   authoredIconFrames,
   drawPanelDuotone,

@@ -4,8 +4,8 @@ import * as React from "react"
 
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
-  PropertyList,
   type PropertyDefinition,
+  PropertyList,
 } from "@/styles/base-fabricator/ui/properties"
 
 const properties: PropertyDefinition[] = [

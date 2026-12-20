@@ -6,10 +6,10 @@ import Animated from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
 import {
+  type Conversation,
   formatListTime,
   getMessagePreview,
   getVisibleUnread,
-  type Conversation,
   type Person,
   type TimeFormat,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"

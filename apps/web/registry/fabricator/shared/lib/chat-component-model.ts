@@ -225,7 +225,7 @@ function defineChatComponent<
 /** MCP tools arrive as `mcp__<server>__<tool>`. */
 function splitMcpName(name: string) {
   const match = /^mcp__(.+?)__(.+)$/.exec(name)
-  return match ? { server: match[1]!, tool: match[2]! } : undefined
+  return match ? { server: match[1], tool: match[2] } : undefined
 }
 
 function matchesDefinition(step: ChatStep, definition: ChatComponent) {
@@ -387,8 +387,7 @@ function getChatComponentState<Input, Output>(
   const output = isData
     ? undefined
     : ((step.output ?? (step.preliminary ? step.progress : undefined)) as
-        | Output
-        | undefined)
+        Output | undefined)
   const progress =
     !isData && isProgress(step.progress) && !step.preliminary
       ? step.progress
@@ -488,8 +487,8 @@ function parseChatReferences(
   text: string
 ): Omit<ChatReference, "kind" | "id">[] {
   return [...text.matchAll(REFERENCE_PATTERN)].map((match) => ({
-    label: match[1]!,
-    key: decodeURIComponent(match[5]!),
+    label: match[1],
+    key: decodeURIComponent(match[5]),
     version: Number(match[6]),
     ...(match[2] ? { take: match[2] } : {}),
     ...(match[3] !== undefined
@@ -522,14 +521,13 @@ function splitChatReferences(
     if (start > last)
       parts.push({ type: "text", text: text.slice(last, start) })
     const [reference] = parseChatReferences(match[0])
-    const take = reference!.take ? ` · take ${reference!.take}` : ""
-    const at =
-      reference!.at !== undefined ? ` at ${formatAt(reference!.at)}` : ""
+    const take = reference.take ? ` · take ${reference.take}` : ""
+    const at = reference.at !== undefined ? ` at ${formatAt(reference.at)}` : ""
     parts.push({
       type: "mention",
       kind: "artifact",
-      id: getChatReferenceId(reference!),
-      label: `${reference!.label}${take}${at}`,
+      id: getChatReferenceId(reference),
+      label: `${reference.label}${take}${at}`,
     })
     last = start + match[0].length
   }
@@ -573,7 +571,7 @@ function toJsonSchema(schema: ChatSchema | undefined): Record<string, unknown> {
     }
     return converter.input({ target: JSON_SCHEMA_TARGET })
   }
-  return schema as Record<string, unknown>
+  return schema
 }
 
 function isStandard(schema: ChatSchema | undefined): schema is StandardSchema {
@@ -608,7 +606,7 @@ function toAiSdkTools(
       isStandard(schema)
         ? schema
         : schema && jsonSchema
-          ? jsonSchema(schema as Record<string, unknown>)
+          ? jsonSchema(schema)
           : undefined
     const inputSchema = schemaFor(component.input)
     if (!inputSchema) {
@@ -640,7 +638,7 @@ function toAiSdkTools(
               output: unknown
             }) => ({
               type: "text",
-              value: modelOutput({ input, output } as never),
+              value: modelOutput({ input, output }),
             }),
           }
         : {}),
@@ -690,8 +688,8 @@ function toMcpTools(components: readonly AnyChatComponent[]): McpToolConfig[] {
         toResult: (input, output) => {
           const text =
             component.modelOutput?.({
-              input: input as never,
-              output: output as never,
+              input: input,
+              output: output,
             }) ?? JSON.stringify(output)
           const structured =
             output && typeof output === "object" && !Array.isArray(output)
@@ -771,14 +769,13 @@ function getChatArtifacts(
       for (const step of flattenSteps(message.run.steps)) {
         if (!isCall(step) && !isData(step)) continue
         const definition = matchChatComponent(step, components)?.definition as
-          | ChatComponent
-          | undefined
+          ChatComponent | undefined
         if (!definition?.artifact) continue
         const input = (isData(step) ? step.data : step.input) ?? {}
         const output = isCall(step) ? step.output : undefined
         const key = definition.artifact({
-          input: input as never,
-          output: output as never,
+          input: input,
+          output: output,
           status: step.status,
         })
         if (!key) continue
@@ -829,11 +826,11 @@ function getArtifactView(
   if (!entry) return undefined
   const { key, version } = entry
   const { versions } = artifacts.byKey.get(key)!
-  const self = versions[version - 1]!
+  const self = versions[version - 1]
   const next = versions[version]
   if (next && next.messageId === self.messageId) return { state: "merged", key }
   const latest = versions.length
-  const isNewestTurn = versions[latest - 1]!.messageId === self.messageId
+  const isNewestTurn = versions[latest - 1].messageId === self.messageId
   if (!isNewestTurn) return { state: "replaced", key, version, latest }
   if (ui.panel?.key === key)
     return { state: "elsewhere", key, version, where: "panel" }
@@ -873,7 +870,7 @@ const askUser = defineChatComponent({
       },
     },
     required: ["question"],
-  } as JsonSchemaObject,
+  },
   mode: "ask",
   placement: "composer",
   text: ({ input, output }) =>

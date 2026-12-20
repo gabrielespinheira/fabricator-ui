@@ -20,13 +20,13 @@ import { getFabricatorSiteUrl } from "@/registry/fabricator"
 import {
   getShellOptionSections,
   getShellPlatform,
-  splitShellOptionGroups,
   type ShellOptionGroup,
   type ShellOptionKey,
   type ShellOptionRow,
   type ShellOptionSection,
   type ShellPlatform,
   type ShellProject,
+  splitShellOptionGroups,
 } from "@/registry/fabricator/app-shell-options"
 import { useAppShell } from "@/styles/base-fabricator/ui/app-shell"
 import { Badge } from "@/styles/base-fabricator/ui/badge"

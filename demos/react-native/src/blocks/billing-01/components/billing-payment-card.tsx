@@ -4,10 +4,10 @@ import { cn } from "cn"
 import { View } from "react-native"
 
 import {
+  type BillingCard,
   formatCardExpiry,
   getCardBrandName,
   getExpiryState,
-  type BillingCard,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-card-model"
 import { SAMPLE_NOW } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import { Badge } from "@/registry/native/ui/badge"

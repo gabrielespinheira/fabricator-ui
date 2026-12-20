@@ -1,13 +1,13 @@
 "use client"
 
 import {
-  AutomationMenuItems,
   type AutomationMenuEntry,
+  AutomationMenuItems,
 } from "@/registry/bases/__base__/blocks/automation-01/components/automation-controls"
 import { automationIcons } from "@/registry/bases/__base__/blocks/automation-01/components/automation-icons"
 import {
-  formatDuration,
   type AutomationRun,
+  formatDuration,
 } from "@/registry/bases/__base__/blocks/automation-01/lib/automation-model"
 import {
   AppShellHeader,

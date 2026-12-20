@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest"
 
 import {
   DEFAULT_LOOK,
-  lookToSearchParams,
   type FabricatorLook,
+  lookToSearchParams,
 } from "@/registry/fabricator/look"
 import {
   APP_SHELL_CARD_SHADOW_DARK,

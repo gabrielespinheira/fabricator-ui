@@ -1,10 +1,10 @@
 import {
   Geist as FontGeist,
   Geist_Mono as FontMono,
+  Inter as FontSans,
   Noto_Sans as FontNotoSans,
   Noto_Sans_Arabic as FontNotoSansArabic,
   Noto_Sans_Hebrew as FontNotoSansHebrew,
-  Inter as FontSans,
 } from "next/font/google"
 import { cn } from "cn"
 

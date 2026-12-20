@@ -5,10 +5,10 @@ import * as React from "react"
 import { automationIcons } from "@/registry/bases/__base__/blocks/automation-01/components/automation-icons"
 import { AUTOMATION_STATS } from "@/registry/bases/__base__/blocks/automation-01/lib/automation-data"
 import {
-  formatDuration,
-  readStep,
   type AutomationRun,
   type AutomationStepData,
+  formatDuration,
+  readStep,
 } from "@/registry/bases/__base__/blocks/automation-01/lib/automation-model"
 import {
   type CanvasEdge,

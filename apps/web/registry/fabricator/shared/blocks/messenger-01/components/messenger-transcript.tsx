@@ -8,12 +8,12 @@ import {
   type MessengerMessageHandlers,
 } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-message"
 import {
+  type Conversation,
   getAdjacentId,
   getReadReceipt,
   getRunPosition,
   groupTranscript,
   ME,
-  type Conversation,
   type Person,
   type TimeFormat,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"

@@ -4,22 +4,22 @@
 
 ## Sources
 
-| Path                            | What                                                              | Edited by                   |
-| ------------------------------- | ----------------------------------------------------------------- | --------------------------- |
-| `sources/lucide/`               | Frozen import of drawings, metadata and notices                   | Read-only reference         |
-| `sources/categories.json`       | Category labels and added memberships for frozen imports          | you                         |
-| `sources/outline/`              | Custom icons, Fabricator's own: `<name>.svg` + `<name>.json`      | you                         |
-| `sources/brands/allowlist.json` | Which brand marks ship, where each comes from, held marks and why | you                         |
-| `sources/brands/*.svg, *.json`  | Imported marks                                                    | `bun run icons:brands` only |
-| `sources/rounded/`              | Canonical drawing overrides: `<name>-<weight>.svg`                | you                         |
-| `fixtures/sharpos-brands.json`  | SharpOS's brand set, for the parity test                          | exported once               |
+| Path                            | What                                                              | Edited by                                       |
+| ------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------- |
+| `sources/lucide/`               | Frozen import of drawings, metadata and notices                   | Read-only reference                             |
+| `sources/categories.json`       | Category labels and added memberships for frozen imports          | you                                             |
+| `sources/outline/`              | Custom icons, Fabricator's own: `<name>.svg` + `<name>.json`      | you                                             |
+| `sources/brands/allowlist.json` | Which brand marks ship, where each comes from, held marks and why | you                                             |
+| `sources/brands/*.svg, *.json`  | Imported marks                                                    | `bun run --cwd packages/icons-core brands` only |
+| `sources/rounded/`              | Canonical drawing overrides: `<name>-<weight>.svg`                | you                                             |
+| `fixtures/sharpos-brands.json`  | SharpOS's brand set, for the parity test                          | exported once                                   |
 
 ## Catalog ownership
 
 Fabricator maintains the shipped names, categories, drawings and variants in this repository. The catalog includes the frozen Lucide import in `icons.lock.json` to preserve existing names and aliases. Add new icons and redraw existing entries here.
 
 ```sh
-bun run icons:compare --ref <tag>
+bun run --cwd packages/icons-core compare --ref <tag>
 ```
 
 Use this read-only report to compare a Lucide tag with the frozen import. The compatibility fixtures use the version recorded in `icons.lock.json`.
@@ -31,7 +31,7 @@ Fabricator's own icons form the Custom category. Every icon in `sources/outline/
 1. Choose a kebab-case name that is free in the Fabricator catalog, including its aliases. Use an override in `sources/rounded/` to redraw an existing icon.
 2. Draw on a 24 × 24 grid with a 1.75-unit round stroke. Keep the visible stroke inside the 1-unit margin and match the proportions of related Fabricator icons.
 3. Add `sources/outline/<name>.svg` and `<name>.json` with `tags`, `categories` and any aliases. Use category names from `sources/categories.json`. The generator adds Custom and derives Fill, Duotone and Animated from the new entry.
-4. Run `bun run icons:check` and `bun run icons:sheet <name>`. Review the drawing at 14, 16 and 18 px in both themes and attach the sheet to the PR.
+4. Run `bun run --cwd packages/icons-core validate` and `bun run --cwd packages/icons-core sheet <name>`. Review the drawing at 14, 16 and 18 px in both themes and attach the sheet to the PR.
 
 For a frozen import, add its canonical name to the category's `importedIcons` list in `sources/categories.json`. Its source metadata and previous categories are preserved.
 
@@ -43,8 +43,8 @@ For a frozen import, add its canonical name to the category's `importedIcons` li
    - Use `{ "from": "art", "mergeShapes": true }` for `mono` only when the artwork's solid paths and ellipses form the same legible silhouette in one colour. Set `guidelines` when the owner's current terms differ from the source's guidelines or the source has none.
    - Linear and radial gradients are kept, renamed to local ids (`g0`, `g1`, …) that every renderer prefixes per copy. Masks, clip paths, `<use>`, filters and gradients that inherit from another (`href`) are refused; such marks keep their official flat colour. The exception is a filter that only paints a shadow behind a shape: `"dropShadows": true` on the `logos` source removes it and keeps the shape.
 2. Read the brand's terms. If they forbid redistributing the logo, add the entry with `held` and the reason instead.
-3. Run `bun run icons:brands --measure --only <name>` to import the mark and record its compatibility scale. Repeat `--only` for several marks. A full import updates the source versions in `icons.lock.json`, and targeted imports record their provenance on each mark. The package generator measures the published viewport for the one-colour and full-colour artwork.
-4. Run `bun run icons:check` and `bun run test`.
+3. Run `bun run --cwd packages/icons-core brands --measure --only <name>` to import the mark and record its compatibility scale. Repeat `--only` for several marks. A full import updates the source versions in `icons.lock.json`, and targeted imports record their provenance on each mark. The package generator measures the published viewport for the one-colour and full-colour artwork.
+4. Run `bun run --cwd packages/icons-core validate` and `bun run test`.
 
 Marks are never redrawn: the only change allowed is the uniform scale.
 
@@ -66,4 +66,4 @@ The generator measures rendered ink, including translucent layers and cutouts, o
 
 Each canonical UI icon has a motion recipe in the web package. It uses the same static data at rest and accepts `variant="outline"`, `"fill"`, or `"duotone"`. Assign motion by family in `src/icon-motion.ts`. Define timing in the web package's `animated-gestures.ts` and match moving SVG parts in `animated-recipes.ts`. Include a corresponding cutout movement when a Fill detail is masked.
 
-Run `bun run icons:audit` to verify motion, rest geometry, hover, loop playback, panel state and reduced motion in Chrome. `sources/animated/` remains the pinned upstream animation reference. Update it only through `bun run icons:animated`.
+Run `bun run --cwd packages/icons audit:animated` to verify motion, rest geometry, hover, loop playback, panel state and reduced motion in Chrome. `sources/animated/` remains the pinned upstream animation reference. Update it only through `bun run --cwd packages/icons-core animated`.

@@ -17,15 +17,15 @@ import { SheetSurfaceScrollView } from "@/registry/native/lib/sheet-surface"
 import {
   ChatInput,
   ChatInputActions,
+  type ChatInputApi,
   ChatInputAttachment,
   ChatInputAttachments,
   ChatInputButton,
   ChatInputFooter,
+  type ChatInputStatus,
   ChatInputSubmit,
   ChatInputTextarea,
   ChatInputTools,
-  type ChatInputApi,
-  type ChatInputStatus,
   type useChatInputAttachments,
 } from "@/registry/native/ui/chat-input"
 import {
@@ -45,8 +45,8 @@ import {
 
 import {
   ASSISTANT_SAMPLE_FILES,
-  toAssistantAttachments,
   type AssistantSampleFile,
+  toAssistantAttachments,
 } from "../lib/assistant-sample-files"
 import { AssistantModelPicker } from "./assistant-model-picker"
 

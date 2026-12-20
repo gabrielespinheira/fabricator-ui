@@ -7,16 +7,16 @@ import { type ThreadAttachment } from "@/registry/bases/__base__/lib/thread-mode
 import {
   ChatInput,
   ChatInputActions,
+  type ChatInputApi,
   ChatInputAttachment,
   ChatInputAttachments,
   ChatInputButton,
   ChatInputFooter,
+  type ChatInputStatus,
   ChatInputSubmit,
   ChatInputTextarea,
   ChatInputTools,
   useChatInputAttachments,
-  type ChatInputApi,
-  type ChatInputStatus,
 } from "@/registry/bases/__base__/ui/chat-input"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 

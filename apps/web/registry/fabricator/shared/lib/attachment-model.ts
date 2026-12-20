@@ -24,13 +24,7 @@ type AttachmentPoint = { x: number; y: number }
 type AttachmentView = { scale: number; x: number; y: number }
 
 type AttachmentKeyAction =
-  | "previous"
-  | "next"
-  | "first"
-  | "last"
-  | "zoom-in"
-  | "zoom-out"
-  | "reset"
+  "previous" | "next" | "first" | "last" | "zoom-in" | "zoom-out" | "reset"
 
 type AttachmentMove = "previous" | "next" | "first" | "last"
 

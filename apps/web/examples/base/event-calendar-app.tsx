@@ -3,6 +3,8 @@
 import * as React from "react"
 
 import {
+  type CalendarEvent,
+  type CalendarSource,
   EventCalendar,
   EventCalendarContent,
   EventCalendarCreateButton,
@@ -15,8 +17,6 @@ import {
   EventCalendarToday,
   EventCalendarViewSelect,
   useEventCalendar,
-  type CalendarEvent,
-  type CalendarSource,
 } from "@/styles/base-fabricator/ui/event-calendar"
 
 const calendars: CalendarSource[] = [

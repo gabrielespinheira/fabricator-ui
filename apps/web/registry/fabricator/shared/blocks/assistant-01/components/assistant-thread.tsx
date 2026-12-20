@@ -7,9 +7,9 @@ import { AssistantSources } from "@/registry/bases/__base__/blocks/assistant-01/
 import { type AssistantArtifact } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-artifact-model"
 import {
   ARTIFACT_STEP,
+  type AssistantSignIn,
   getAssistantSources,
   SIGN_IN_STEP,
-  type AssistantSignIn,
 } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-chat-model"
 import { isChainRunLive } from "@/registry/bases/__base__/lib/chain-of-thought-model"
 import { defineChatComponent } from "@/registry/bases/__base__/lib/chat-component-model"

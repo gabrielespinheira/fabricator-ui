@@ -4,6 +4,8 @@ import { View } from "react-native"
 
 import { SAMPLE_NOW } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import {
+  type BillingAccount,
+  type BillingDetails,
   canHaveVatId,
   formatMoney,
   getNextInvoice,
@@ -11,8 +13,6 @@ import {
   getVatIdError,
   getVatIdExample,
   isVatIdValid,
-  type BillingAccount,
-  type BillingDetails,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 import { Button } from "@/registry/native/ui/button"
 import {

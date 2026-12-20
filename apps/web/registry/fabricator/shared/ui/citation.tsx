@@ -13,10 +13,10 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 
 import {
+  type CitationSource,
   getCitationGroup,
   getSourceInitial,
   getSourceSite,
-  type CitationSource,
 } from "@/registry/bases/__base__/lib/citation-model"
 import { buttonVariants } from "@/registry/bases/__base__/ui/button"
 import { CitationHoverCard } from "@/registry/bases/__base__/ui/citation-hover-card"

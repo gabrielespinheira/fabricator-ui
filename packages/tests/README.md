@@ -4,11 +4,12 @@ End-to-end install tests. Each scenario scaffolds a real app with the `fabricato
 
 ```bash
 bun run dev                 # terminal 1: serves the registry on http://localhost:4000
-bun run cli:build           # build packages/cli/dist
-bun run react:build         # build the React package tarball input
-bun run react-native:build  # build the React Native package tarball input
-bun run test:e2e            # terminal 2: every scenario
-bun run test:e2e --only create-next,monorepo-web
+bun run --cwd packages/cli build           # build packages/cli/dist
+bun run registry:build                   # registry output the packages build from
+bun run --cwd apps/web react:build        # build the React package tarball input
+bun run --cwd apps/web react-native:build # build the React Native package tarball input
+bun run --cwd packages/tests test:e2e            # terminal 2: every scenario
+bun run --cwd packages/tests test:e2e --only create-next,monorepo-web
 ```
 
 Scenarios install `@fabricator-ui/icons` and `-react-native` from tarballs of the workspace packages (`src/local-npm.ts`), and everything else from npm, so they test the icons this checkout builds. Build the package first: `bun run dev` and `bun run build` both do.

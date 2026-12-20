@@ -10,13 +10,13 @@ import {
   NATIVE_REACT_MINIMUM,
 } from "../setup/package-install"
 import {
+  type ComponentsJson,
   getBaseFromStyle,
   getRegistryUrl,
   getRemovedBase,
   readComponentsJson,
-  STYLE_PATTERN,
-  type ComponentsJson,
   type ReadResult,
+  STYLE_PATTERN,
 } from "../utils/config"
 import { highlight, logger } from "../utils/logger"
 import { NAMESPACE } from "../utils/names"

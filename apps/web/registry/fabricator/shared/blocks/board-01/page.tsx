@@ -14,13 +14,13 @@ import { BoardTicketView } from "@/registry/bases/__base__/blocks/board-01/compo
 import { useBoard } from "@/registry/bases/__base__/blocks/board-01/hooks/use-board"
 import { BOARD_ME } from "@/registry/bases/__base__/blocks/board-01/lib/board-data"
 import {
+  type BoardTicket,
+  type BoardTicketDraft,
   getTicketTitle,
   getTicketValue,
   moveTicket,
   readTicketLink,
   setTicketValue,
-  type BoardTicket,
-  type BoardTicketDraft,
 } from "@/registry/bases/__base__/blocks/board-01/lib/board-model"
 import { type KanbanPage } from "@/registry/bases/__base__/lib/kanban-model"
 import {

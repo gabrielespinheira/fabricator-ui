@@ -16,8 +16,8 @@ import {
 } from "@/registry/native/ui/markdown"
 import {
   MessageMention,
-  useMessageSize,
   type MessageMentionData,
+  useMessageSize,
 } from "@/registry/native/ui/message"
 import { usePulse } from "@/registry/native/ui/skeleton"
 import { Text } from "@/registry/native/ui/text"

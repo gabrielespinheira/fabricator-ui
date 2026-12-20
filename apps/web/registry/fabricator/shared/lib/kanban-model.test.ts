@@ -14,11 +14,11 @@ import {
   groupKanbanLanes,
   insertKanbanItems,
   isKanbanFieldShown,
+  type KanbanPage,
   mergeKanbanPage,
   renameKanbanColumn,
   showKanbanField,
   unassignedColumn,
-  type KanbanPage,
 } from "./kanban-model"
 
 const items = [

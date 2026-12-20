@@ -41615,10 +41615,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         @layer ley {
           :where([data-label-width])
             .fab\:in-data-label-width\:grid-cols-\[min\(var\(--properties-label-width\)\,max\(5rem\,100\%_-_8rem\)\)_minmax\(0\,1fr\)\] {
-            grid-template-columns: min(
-                var(--properties-label-width),
-                max(5rem, 100% - 8rem)
-              ) minmax(0, 1fr);
+            grid-template-columns:
+              min(var(--properties-label-width), max(5rem, 100% - 8rem))
+              minmax(0, 1fr);
           }
         }
         @layer lf2 {

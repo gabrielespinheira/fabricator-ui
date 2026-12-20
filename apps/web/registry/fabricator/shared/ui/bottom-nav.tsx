@@ -17,13 +17,13 @@ import { cn } from "cn"
 import { flushSync } from "react-dom"
 
 import {
-  getBottomNavBadge,
-  mergeBottomNavPresence,
-  trackBottomNavScroll,
   BOTTOM_NAV_SCROLL_START,
   type BottomNavBadge,
   type BottomNavMode,
   type BottomNavPresenceEntry,
+  getBottomNavBadge,
+  mergeBottomNavPresence,
+  trackBottomNavScroll,
 } from "@/registry/bases/__base__/lib/bottom-nav-model"
 import {
   FluidHoverSelection,
@@ -159,12 +159,7 @@ function playMoveFrom(element: HTMLElement, from: DOMRect) {
 // MARK: Parts
 
 type BottomNavPart =
-  | "tabs"
-  | "group"
-  | "action"
-  | "search"
-  | "spacer"
-  | "accessory"
+  "tabs" | "group" | "action" | "search" | "spacer" | "accessory"
 
 /**
  * A component that renders a part says which with a static `bottomNavPart`,

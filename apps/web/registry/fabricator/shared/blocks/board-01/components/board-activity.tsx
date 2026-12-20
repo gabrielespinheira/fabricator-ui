@@ -5,9 +5,9 @@ import * as React from "react"
 import { boardIcons } from "@/registry/bases/__base__/blocks/board-01/components/board-icons"
 import { BOARD_PEOPLE } from "@/registry/bases/__base__/blocks/board-01/lib/board-data"
 import {
+  type BoardActivity,
   describeChange,
   formatTicketTime,
-  type BoardActivity,
 } from "@/registry/bases/__base__/blocks/board-01/lib/board-model"
 import {
   InputGroup,

@@ -24,8 +24,8 @@ import {
 } from "@/styles/base-fabricator/ui/breadcrumb"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
-  DensityProvider,
   type Density,
+  DensityProvider,
 } from "@/styles/base-fabricator/ui/density"
 import {
   DropdownMenu,

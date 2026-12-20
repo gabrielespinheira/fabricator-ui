@@ -16,10 +16,10 @@ import {
   type SaveStatus,
 } from "@/registry/bases/__base__/blocks/settings-01/hooks/use-workspace-settings"
 import {
+  type AddressState,
   canSaveAddress,
   lookUpAddress,
   toAddress,
-  type AddressState,
 } from "@/registry/bases/__base__/blocks/settings-01/lib/settings-address-model"
 import {
   ADDRESS_ENDING,

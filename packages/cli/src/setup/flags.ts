@@ -10,15 +10,15 @@ import {
   getTauriMobileSetupError,
   LOOK_KEYS,
   lookFlag,
+  type LookKey,
   parseKeyValues,
+  type ProjectSetup,
   projectSetupSchema,
   SPINNER_VALUES,
   TEMPLATE_RUNNER,
   TEMPLATE_TOOLING,
-  type LookKey,
-  type ProjectSetup,
 } from "@fabricator-ui/setup"
-import { Option, type Command } from "commander"
+import { type Command, Option } from "commander"
 
 import { logger } from "../utils/logger"
 

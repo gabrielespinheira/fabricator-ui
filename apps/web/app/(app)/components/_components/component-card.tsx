@@ -8,10 +8,10 @@ import { Button } from "@/styles/base-fabricator/ui/button"
 import { type GalleryItem } from "@/app/(app)/(root)/_components/gallery"
 
 import {
+  type CardPlacement,
   getRowCount,
   GRID_GAP,
   GRID_ROW,
-  type CardPlacement,
 } from "../_lib/gallery"
 import { prefetchExampleSource } from "./component-code"
 import { ComponentDemo } from "./component-demo"

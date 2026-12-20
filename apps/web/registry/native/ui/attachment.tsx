@@ -19,13 +19,13 @@ import { cn } from "cn"
 import {
   AccessibilityInfo,
   BackHandler,
+  type GestureResponderEvent,
   Image,
+  type LayoutChangeEvent,
   Linking,
   Pressable,
   ScrollView,
   View,
-  type GestureResponderEvent,
-  type LayoutChangeEvent,
 } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
@@ -40,6 +40,10 @@ import { useCSSVariable } from "uniwind"
 
 import {
   ATTACHMENT_FIT,
+  type AttachmentFile,
+  type AttachmentKind,
+  type AttachmentSize as AttachmentBox,
+  type AttachmentView,
   clampAttachmentView,
   describeAttachment,
   formatAttachmentPosition,
@@ -52,10 +56,6 @@ import {
   stepAttachmentZoom,
   toggleAttachmentZoom,
   zoomAttachmentView,
-  type AttachmentSize as AttachmentBox,
-  type AttachmentFile,
-  type AttachmentKind,
-  type AttachmentView,
 } from "@/registry/fabricator/shared/lib/attachment-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import {
@@ -65,7 +65,7 @@ import {
 } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { PressWash } from "@/registry/native/lib/press-wash"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { AudioPlayer } from "@/registry/native/ui/audio-player"
 import { Button } from "@/registry/native/ui/button"
 import {

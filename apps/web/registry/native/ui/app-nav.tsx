@@ -28,12 +28,12 @@ import {
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
+  type AccessibilityActionEvent,
   AccessibilityInfo,
   Pressable,
   ScrollView,
   useWindowDimensions,
   View,
-  type AccessibilityActionEvent,
 } from "react-native"
 import { GestureDetector } from "react-native-gesture-handler"
 import Animated from "react-native-reanimated"
@@ -51,13 +51,13 @@ import {
   getPinnedNavItems,
   moveCustomizableNavItem,
   moveNavItem,
-  setNavItemHidden,
-  setNavItemPinned,
-  setNavOpen,
   type NavAction,
   type NavGroup,
   type NavItem,
   type NavPreferences,
+  setNavItemHidden,
+  setNavItemPinned,
+  setNavOpen,
 } from "@/registry/fabricator/shared/lib/app-shell-model"
 import {
   getMoveAnnouncement,
@@ -77,8 +77,8 @@ import {
   AppShellBottomNav,
   AppShellBottomNavItem,
   AppShellBottomNavMore,
-  IconSlot,
   type IconLike,
+  IconSlot,
 } from "@/registry/native/ui/app-shell"
 import { Button } from "@/registry/native/ui/button"
 import {

@@ -1,7 +1,7 @@
 import {
+  type BrandIconComponent,
   ClaudeIcon,
   OpenaiIcon,
-  type BrandIconComponent,
 } from "@fabricator-ui/icons/brands"
 
 // The models the agent can run on, by provider. List the ones your agent

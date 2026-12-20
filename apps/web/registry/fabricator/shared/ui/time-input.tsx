@@ -20,10 +20,10 @@ import {
   formatTimeValue,
   getLocaleHourCycle,
   getTimeDuration,
+  type HourCycle,
   joinTime,
   shiftEndTime,
   splitTime,
-  type HourCycle,
 } from "@/registry/bases/__base__/lib/time-input-model"
 import {
   InputGroup,

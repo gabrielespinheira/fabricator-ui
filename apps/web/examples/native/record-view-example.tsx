@@ -5,9 +5,9 @@ import { View } from "react-native"
 import { Button } from "@/registry/native/ui/button"
 import {
   RecordView,
-  RecordViewSection,
   type RecordViewMode,
   type RecordViewProps,
+  RecordViewSection,
 } from "@/registry/native/ui/record-view"
 import { Text } from "@/registry/native/ui/text"
 

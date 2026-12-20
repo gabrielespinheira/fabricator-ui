@@ -11,7 +11,7 @@ import {
   TYPE_TRACKING,
   type TypeStyle,
 } from "@/registry/fabricator/type-scale"
-import { TYPEFACE_OPTIONS, type Typeface } from "@/registry/fabricator/typeface"
+import { type Typeface, TYPEFACE_OPTIONS } from "@/registry/fabricator/typeface"
 import { Tabs, TabsList, TabsTrigger } from "@/styles/base-fabricator/ui/tabs"
 import { Text } from "@/styles/base-fabricator/ui/text"
 

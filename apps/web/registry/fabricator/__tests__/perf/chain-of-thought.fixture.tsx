@@ -2,10 +2,10 @@ import * as React from "react"
 
 import {
   applyChainEvent,
-  createChainRun,
   type ChainEvent,
   type ChainRun,
   type ChainStep,
+  createChainRun,
 } from "@/registry/bases/__base__/lib/chain-of-thought-model"
 import {
   ChainOfThought,

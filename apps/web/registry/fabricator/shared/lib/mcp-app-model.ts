@@ -506,8 +506,7 @@ function createMcpAppBridge(options: McpAppBridgeOptions) {
     switch (message.method) {
       case "ui/initialize": {
         const capabilities = params.appCapabilities as
-          | { availableDisplayModes?: McpAppDisplayMode[] }
-          | undefined
+          { availableDisplayModes?: McpAppDisplayMode[] } | undefined
         appModes = capabilities?.availableDisplayModes
         lastContext = options.context()
         setPhase("connecting")
@@ -590,8 +589,7 @@ function createMcpAppBridge(options: McpAppBridgeOptions) {
       }
       case "ui/message": {
         const content = params.content as
-          | { type?: string; text?: unknown }
-          | undefined
+          { type?: string; text?: unknown } | undefined
         if (content?.type !== "text" || typeof content.text !== "string") {
           fail(message.id, INVALID_PARAMS, "Invalid message format")
           return
@@ -629,8 +627,7 @@ function createMcpAppBridge(options: McpAppBridgeOptions) {
         options.onModelContext?.({
           content: params.content as readonly unknown[] | undefined,
           structuredContent: params.structuredContent as
-            | Record<string, unknown>
-            | undefined,
+            Record<string, unknown> | undefined,
         })
         reply(message.id, {})
         return

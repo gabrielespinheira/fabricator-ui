@@ -5,11 +5,11 @@ import Animated from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
 import {
-  isAgentStatusSettled,
   type AgentStatus,
+  isAgentStatusSettled,
 } from "@/registry/fabricator/shared/lib/agent-status-model"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import {
   AgentDisclosure,
   AgentDisclosureChevron,

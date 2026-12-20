@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  type DayModifiers,
   formatCaption,
   formatWeekdayName,
   getDateFieldName,
@@ -21,7 +22,6 @@ import {
   selectMultiple,
   selectRange,
   selectSingle,
-  type DayModifiers,
 } from "@/registry/native/lib/calendar-model"
 
 const day = (month: number, date: number, year = 2026) =>
@@ -297,7 +297,9 @@ describe("getDayModifiers", () => {
 
   it("adds custom modifiers", () => {
     expect(
-      getDayModifiers(inJune(day(5, 10)), { modifiers: { booked: day(5, 10) } })
+      getDayModifiers(inJune(day(5, 10)), {
+        modifiers: { booked: day(5, 10) },
+      })
     ).toMatchObject({ booked: true })
   })
 })

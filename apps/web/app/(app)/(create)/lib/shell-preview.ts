@@ -13,9 +13,9 @@ import { z } from "zod"
 import { getFrameScale } from "@/lib/frame-preview-model"
 import {
   NO_PREVIEW_PARTS,
+  type PlaygroundOptions,
   playgroundParsers,
   previewPartParsers,
-  type PlaygroundOptions,
   type PreviewSize,
   type ShellPreviewParts,
 } from "@/app/(view)/app-shell/_lib/options"

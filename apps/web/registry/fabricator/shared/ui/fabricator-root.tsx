@@ -6,11 +6,11 @@ import {
   getThemeAttributes,
   getThemeStyle,
   mergeTheme,
+  type Theme,
   THEME_ATTRIBUTES,
   THEME_SEEDS,
-  themeToString,
-  type Theme,
   type ThemeInput,
+  themeToString,
 } from "@fabricator-ui/theme"
 
 import { TooltipProvider } from "@/registry/bases/__base__/ui/tooltip"

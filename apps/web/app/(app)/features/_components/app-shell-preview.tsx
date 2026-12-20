@@ -10,9 +10,9 @@ import { Switch } from "@/styles/base-fabricator/ui/switch"
 import { ShellPreviewFrame } from "@/app/(app)/(create)/create/_components/shell-preview-frame"
 import {
   DEFAULT_PLAYGROUND_OPTIONS,
-  SIDEBAR_COLLAPSE_CHOICES,
   type PlaygroundOptions,
   type ShellPreviewParts,
+  SIDEBAR_COLLAPSE_CHOICES,
 } from "@/app/(view)/app-shell/_lib/options"
 
 import { PreviewStage } from "./preview-stage"

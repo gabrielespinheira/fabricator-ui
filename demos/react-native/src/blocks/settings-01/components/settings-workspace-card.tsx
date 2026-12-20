@@ -13,10 +13,10 @@ import { Pressable, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import {
+  type AddressState,
   canSaveAddress,
   lookUpAddress,
   toAddress,
-  type AddressState,
 } from "@/registry/bases/__base__/blocks/settings-01/lib/settings-address-model"
 import {
   ADDRESS_ENDING,

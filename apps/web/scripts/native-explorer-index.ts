@@ -19,9 +19,9 @@ import {
   getComponentReferences,
 } from "@/lib/docs-explorer"
 import {
+  type ChangelogRelease,
   getPageReleaseBadge,
   getReleaseBadges,
-  type ChangelogRelease,
   type ReleaseBadge,
 } from "@/lib/release-badges"
 import { nativeGuidePaths } from "@/registry/native/items/shared"

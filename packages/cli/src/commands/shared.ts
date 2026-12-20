@@ -8,12 +8,12 @@ import {
 } from "@clack/prompts"
 
 import {
+  type ComponentsJson,
   getCatalogStyle,
   getRemovedBase,
   getRemovedBaseMessage,
   hasRegistry,
   readComponentsJson,
-  type ComponentsJson,
 } from "../utils/config"
 import { highlight, logger } from "../utils/logger"
 import { NAMESPACE, rewriteNames, toAbsoluteAddresses } from "../utils/names"

@@ -1,9 +1,9 @@
 "use client"
 
 import {
+  type ChainRun,
   createChainRun,
   splitChainTurn,
-  type ChainRun,
 } from "@/styles/base-fabricator/lib/chain-of-thought-model"
 import { ChainOfThought } from "@/styles/base-fabricator/ui/chain-of-thought"
 import { MessageResponse } from "@/styles/base-fabricator/ui/message-response"

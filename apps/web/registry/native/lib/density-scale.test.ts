@@ -11,11 +11,11 @@ import {
   getTouchSlop,
   getXsSize,
   LARGE_DENSITY,
+  type SizeDensity,
   TABLET_DENSITY,
   TABLET_LARGE_DENSITY,
   TABLET_MIN_WIDTH,
   TABLET_SMALL_DENSITY,
-  type SizeDensity,
 } from "@/registry/native/lib/density-scale"
 
 const ALL_DENSITIES: SizeDensity[] = [

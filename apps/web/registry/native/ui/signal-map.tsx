@@ -13,8 +13,8 @@ import Svg, {
 import { useResolveClassNames } from "uniwind"
 
 import {
-  getChartPaint,
   type ChartColor,
+  getChartPaint,
 } from "@/registry/fabricator/shared/lib/chart-model"
 import {
   createSignalRandom,

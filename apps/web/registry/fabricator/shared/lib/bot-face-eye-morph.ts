@@ -1,8 +1,8 @@
 import { type BotFaceEyes } from "./bot-face-model"
 import {
-  getBotFaceEyeContours,
   type BotFacePose,
   type BotFaceState,
+  getBotFaceEyeContours,
 } from "./bot-face-motion"
 
 const POINTS = 48

@@ -2,7 +2,7 @@ import * as React from "react"
 import { ArrowRightIcon, ClockIcon } from "@fabricator-ui/icons-react-native"
 import { useControllableState } from "@rn-primitives/hooks"
 import { cn } from "cn"
-import { Pressable, View, type TextInput } from "react-native"
+import { Pressable, type TextInput, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import {
@@ -12,10 +12,10 @@ import {
   formatTimeValue,
   getLocaleHourCycle,
   getTimeDuration,
+  type HourCycle,
   joinTime,
   shiftEndTime,
   splitTime,
-  type HourCycle,
 } from "@/registry/fabricator/shared/lib/time-input-model"
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import { useMarkIcon } from "@/registry/native/lib/icon-stroke"

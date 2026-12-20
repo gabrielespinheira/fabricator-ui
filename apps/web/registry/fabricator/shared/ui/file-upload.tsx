@@ -16,29 +16,29 @@ import {
   describeFileRules,
   describeUploadEvent,
   describeUploadSummary,
+  type FileRejection as SharedFileRejection,
+  type FileRejectionReason,
+  type FileRules,
+  type FileUploadError as SharedFileUploadError,
+  type FileUploadErrorReason,
+  type FileUploadHandler,
   fileUploadReducer,
+  type FileUploadRejected,
+  type FileUploadStatus,
+  type FileUploadSummary,
   formatFileSize,
   getFileUpload,
   isFileTypeAccepted,
   runFileUpload,
   summarizeUploads,
-  type FileRejectionReason,
-  type FileRules,
-  type FileUploadErrorReason,
-  type FileUploadHandler,
-  type FileUploadRejected,
-  type FileUploadStatus,
-  type FileUploadSummary,
-  type FileRejection as SharedFileRejection,
-  type FileUploadError as SharedFileUploadError,
 } from "@/registry/bases/__base__/lib/file-upload-model"
 import {
   Attachment,
   AttachmentMedia,
 } from "@/registry/bases/__base__/ui/attachment"
 import {
-  buttonVariants,
   type Button,
+  buttonVariants,
 } from "@/registry/bases/__base__/ui/button"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 

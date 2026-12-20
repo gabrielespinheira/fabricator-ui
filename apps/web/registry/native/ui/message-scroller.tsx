@@ -3,14 +3,14 @@ import { ArrowDownIcon, ArrowUpIcon } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { LinearGradient } from "expo-linear-gradient"
-import { FlatList, View, type FlatListProps } from "react-native"
+import { FlatList, type FlatListProps, View } from "react-native"
 import Animated, {
   makeMutable,
   ReduceMotion,
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
 
@@ -31,7 +31,7 @@ import {
 } from "@/registry/native/lib/message-scroller-model"
 import { useMotion } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import {
   getEdgeFade,
   getFadeOpacity,

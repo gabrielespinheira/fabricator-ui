@@ -1,4 +1,4 @@
-import { createElement, useId, type ReactElement, type ReactNode } from "react"
+import { createElement, type ReactElement, type ReactNode, useId } from "react"
 import {
   Defs,
   LinearGradient,
@@ -8,7 +8,7 @@ import {
   type SvgProps,
 } from "react-native-svg"
 
-import { useIconDefaults, type ResolvedIconDefaults } from "./context.js"
+import { type ResolvedIconDefaults, useIconDefaults } from "./context.js"
 import { renderShapes } from "./elements.js"
 import {
   getBrandArtworkViewBox,

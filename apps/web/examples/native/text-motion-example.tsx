@@ -6,11 +6,11 @@ import { Button } from "@/registry/native/ui/button"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 import {
   TextMotion,
-  TextMotionGroup,
-  TextMotionRotate,
   type TextMotionBy,
   type TextMotionEffect,
   type TextMotionFrom,
+  TextMotionGroup,
+  TextMotionRotate,
 } from "@/registry/native/ui/text-motion"
 
 const EFFECTS: TextMotionEffect[] = [

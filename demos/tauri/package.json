@@ -18,8 +18,7 @@
     "check:all": "bun ./scripts/run.ts check",
     "tauri": "tauri",
     "typecheck": "bun check",
-    "check:assets": "bun ./scripts/check-assets.ts",
-    "format:check": "bun fmt --check src scripts package.json tsconfig.json vite.config.ts index.html postcss.config.mjs README.md verification.md src-tauri/tauri.conf.json src-tauri/capabilities desktop/src-tauri/tauri.conf.json desktop/src-tauri/capabilities"
+    "check:assets": "bun ./scripts/check-assets.ts"
   },
   "dependencies": {
     "@fabricator-ui/icons": "workspace:*",

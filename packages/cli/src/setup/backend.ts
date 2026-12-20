@@ -11,20 +11,20 @@ import {
 } from "node:fs"
 import path from "node:path"
 import {
+  type Backend,
+  type Framework,
   getBackendEnv,
   getBackendLabel,
   getBackendPorts,
   getPublicEnvPrefix,
   hasExpoApp,
   hasWebApp,
+  type PackageManager,
   projectName,
+  type ProjectSetup,
   REACT_NATIVE_PACKAGE,
   REACT_PACKAGE,
   SUPABASE_LOCAL_PUBLISHABLE_KEY,
-  type Backend,
-  type Framework,
-  type PackageManager,
-  type ProjectSetup,
 } from "@fabricator-ui/setup"
 import { z } from "zod"
 

@@ -12,8 +12,8 @@ import { cn } from "cn"
 import {
   getMessageBranch,
   MESSAGE_FEEDBACK_REASONS,
-  toggleMessageFeedback,
   type MessageFeedback,
+  toggleMessageFeedback,
 } from "@/registry/bases/__base__/lib/message-actions-model"
 import { buttonVariants } from "@/registry/bases/__base__/ui/button"
 import {

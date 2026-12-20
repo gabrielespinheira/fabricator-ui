@@ -12,11 +12,11 @@ import {
   SAMPLE_REPLIES,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-data"
 import {
+  type ChatMessage,
+  type Conversation,
   formatFileSize,
   ME,
   messengerReducer,
-  type ChatMessage,
-  type Conversation,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
 import type { ChatInputFile } from "@/registry/native/ui/chat-input"
 

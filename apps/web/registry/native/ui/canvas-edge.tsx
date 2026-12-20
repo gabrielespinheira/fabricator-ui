@@ -7,9 +7,9 @@ import { Circle, Defs, Marker, Path } from "react-native-svg"
 import { useResolveClassNames } from "uniwind"
 
 import {
-  getCanvasEdgePath,
   type CanvasEdgeShape,
   type CanvasSide,
+  getCanvasEdgePath,
 } from "@/registry/fabricator/shared/lib/canvas-geometry"
 import { type CanvasEdge as CanvasEdgeRecord } from "@/registry/fabricator/shared/lib/canvas-model"
 import { type CanvasLiveConnection } from "@/registry/native/lib/canvas-surface"

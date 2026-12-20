@@ -9,10 +9,10 @@ import {
   lookArgs,
   MONOREPO_FRAMEWORKS,
   normalizeProjectSetup,
-  projectName,
-  writeKeyValues,
   type PackageManager,
+  projectName,
   type ProjectSetup,
+  writeKeyValues,
 } from "./setup"
 
 /** The CLI's short npm name; `fabricator-ui` publishes the same build. */

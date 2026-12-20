@@ -18,8 +18,8 @@ import {
   MessageContent,
   MessageFooter,
   MessageMention,
-  MessageText,
   type MessageMentionData,
+  MessageText,
 } from "@/styles/base-fabricator/ui/message"
 import { MessageResponse } from "@/styles/base-fabricator/ui/message-response"
 

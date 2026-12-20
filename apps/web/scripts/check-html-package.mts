@@ -20,13 +20,13 @@ import { readdir, readFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import path from "node:path"
 import { gzipSync } from "node:zlib"
-import puppeteer, { TimeoutError, type Browser } from "puppeteer-core"
+import puppeteer, { type Browser, TimeoutError } from "puppeteer-core"
 
 import {
+  type AxeBaseline,
   findNewViolations,
   findStaticImports,
   isOverBudget,
-  type AxeBaseline,
   type SizeBaseline,
 } from "./html-package/baselines"
 

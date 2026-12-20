@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  type CalendarEvent,
   getViewRange,
   overlapsRange,
   parseEventDate,
-  type CalendarEvent,
 } from "@/registry/fabricator/shared/lib/event-calendar-model"
 import {
   applyRecurringDelete,

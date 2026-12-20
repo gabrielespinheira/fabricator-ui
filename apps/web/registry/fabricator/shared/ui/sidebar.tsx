@@ -36,8 +36,8 @@ import {
 } from "@/registry/bases/__base__/lib/sidebar-model"
 import {
   createTrackedStore,
-  useTracked,
   type TrackedStore,
+  useTracked,
 } from "@/registry/bases/__base__/lib/tracked-store"
 import { mergeProps, useRender } from "@/registry/bases/__base__/lib/use-render"
 import { Button } from "@/registry/bases/__base__/ui/button"

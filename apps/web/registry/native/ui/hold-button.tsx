@@ -3,10 +3,10 @@ import { CheckIcon } from "@fabricator-ui/icons-react-native"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import {
-  AccessibilityInfo,
-  Pressable,
   type AccessibilityActionEvent,
+  AccessibilityInfo,
   type LayoutChangeEvent,
+  Pressable,
 } from "react-native"
 import Animated, {
   cancelAnimation,
@@ -200,7 +200,10 @@ function HoldButtonControl({
     shake.set(
       withSequence(
         ...SHAKE.map((offset) =>
-          withTiming(offset, { duration: step, easing: shakeMotion.moveEasing })
+          withTiming(offset, {
+            duration: step,
+            easing: shakeMotion.moveEasing,
+          })
         )
       )
     )

@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react"
 import {
+  AppWindowIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
-  AppWindowIcon,
   BoxIcon,
   CheckIcon,
   Grid2X2Icon,
@@ -69,10 +69,10 @@ import { Toaster } from "@/styles/base-fabricator/ui/toast"
 import { FullScreenBlockViewer } from "./block-viewer"
 import type { ExplorerHost } from "./explorer-host"
 import {
+  type CatalogItem,
   filterCatalog,
   resolveExplorerRoute,
   writeExplorerRoute,
-  type CatalogItem,
 } from "./explorer-model"
 import { DemoFrame, keepInDemo, LoadingDemo, RenderDemo } from "./render-demo"
 import { useSettings } from "./settings"

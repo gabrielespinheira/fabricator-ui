@@ -4,7 +4,7 @@
 // measures itself and the same threshold applies.
 import * as React from "react"
 import { cn } from "cn"
-import { View, type LayoutChangeEvent } from "react-native"
+import { type LayoutChangeEvent, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import { parseNumber } from "@/registry/native/lib/motion-tokens"

@@ -126,8 +126,7 @@ const RAIL_BLOCKS = getBlockCards([
 ])
 
 type Step = { title: string; description: string } & (
-  | { command: string }
-  | { href: string }
+  { command: string } | { href: string }
 )
 
 const STEPS: Step[] = [

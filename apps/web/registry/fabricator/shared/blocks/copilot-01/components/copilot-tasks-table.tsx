@@ -7,8 +7,8 @@ import {
 } from "@/registry/bases/__base__/blocks/copilot-01/lib/copilot-tasks"
 import {
   createDataTableColumnHelper,
-  useDataTable,
   type DataTableOption,
+  useDataTable,
 } from "@/registry/bases/__base__/hooks/use-data-table"
 import {
   DataTable,
@@ -65,7 +65,7 @@ export function CopilotTasksTable({
 }) {
   const table = useDataTable({
     columns,
-    data: tasks as CopilotTask[],
+    data: tasks,
     now: COPILOT_NOW,
     getRowId: (row) => row.id,
     initialState: { sorting: [{ id: "due", desc: false }] },

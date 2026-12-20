@@ -23,10 +23,10 @@ import { useCSSVariable } from "uniwind"
 
 import { useAssistantChats } from "@/registry/bases/__base__/blocks/assistant-01/hooks/use-assistant-chats"
 import {
+  type AssistantChat,
   formatChatAsMarkdown,
   getChatArtifacts,
   toMarkdownFileName,
-  type AssistantChat,
 } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-chat-model"
 import {
   ASSISTANT_CHATS,
@@ -54,8 +54,8 @@ import {
   AssistantArtifactPanel,
 } from "./components/assistant-artifact-panel"
 import {
-  AssistantChatDialogs,
   type AssistantChatDialog,
+  AssistantChatDialogs,
 } from "./components/assistant-chat-dialogs"
 import { AssistantChatSearch } from "./components/assistant-chat-search"
 import {

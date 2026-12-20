@@ -21,11 +21,7 @@ import {
 import { Kbd } from "@/registry/bases/__base__/ui/kbd"
 
 export type MailBulkAction =
-  | "archive"
-  | "moveToInbox"
-  | "delete"
-  | "markRead"
-  | "markUnread"
+  "archive" | "moveToInbox" | "delete" | "markRead" | "markUnread"
 
 /** "Snooze until" as a menu's rows, for the toolbar and the open thread. */
 export function getSnoozeMenu(

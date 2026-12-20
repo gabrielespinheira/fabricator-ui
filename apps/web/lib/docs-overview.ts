@@ -3,7 +3,7 @@ import type { NavItem } from "@/registry/fabricator/shared/lib/app-shell-model"
 import { sortNewestFirst } from "./changelog-order"
 import { getGroupNavId } from "./component-explorer"
 import { COMPONENT_GROUPS, type ComponentGroup } from "./component-groups"
-import { getDocsExplorerGroups, type ExplorerPage } from "./docs-explorer"
+import { type ExplorerPage, getDocsExplorerGroups } from "./docs-explorer"
 
 const CHANGELOG_PREFIX = "/docs/changelog/"
 

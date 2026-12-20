@@ -10,8 +10,8 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  formatAgentDuration,
   type AgentStatus,
+  formatAgentDuration,
 } from "@/registry/bases/__base__/lib/agent-status-model"
 import {
   filterTestSuites,
@@ -20,8 +20,8 @@ import {
   getTestCountsSummary,
   getTestRunCounts,
   getTestStatus,
-  getTestSummaryStatuses,
   getTestSuiteStatus,
+  getTestSummaryStatuses,
   sortTestSuites,
   type TestCase,
   type TestCounts,

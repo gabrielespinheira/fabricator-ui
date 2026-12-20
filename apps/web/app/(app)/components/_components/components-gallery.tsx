@@ -17,11 +17,11 @@ import {
 import {
   ALL_COMPONENTS,
   filterGalleryItems,
+  type GalleryFilter,
   getGalleryFilters,
   isGalleryFilter,
   placeCards,
   resolveGalleryFilter,
-  type GalleryFilter,
 } from "../_lib/gallery"
 import { ComponentCard, ESTIMATED_HEIGHTS } from "./component-card"
 import { ComponentDialog } from "./component-dialog"

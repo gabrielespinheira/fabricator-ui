@@ -9,10 +9,10 @@
 import type { AgentStatus } from "./agent-status-model"
 import {
   applyChainEvent,
-  inferToolKind,
   type ChainRun,
   type ChainStepInput,
   type ChainUsage,
+  inferToolKind,
 } from "./chain-of-thought-model"
 import type { ToolCallKind } from "./tool-call-model"
 

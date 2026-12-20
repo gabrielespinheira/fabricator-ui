@@ -28,13 +28,13 @@ import {
   getShellStorageKey,
   moveTab,
   openTab,
+  type OpenTabOptions,
   parseTabStripState,
   readStoredJson,
   reopenClosedTab,
-  togglePinnedTab,
-  type OpenTabOptions,
   type ShellStorage,
   type TabStripState,
+  togglePinnedTab,
 } from "@/registry/bases/__base__/lib/app-shell-model"
 import {
   FluidHoverHighlight,
@@ -49,12 +49,12 @@ import {
   useSortableItem,
 } from "@/registry/bases/__base__/lib/sortable"
 import {
+  type IconLike,
   IconSlot,
+  type ShellShortcut,
   useDragRegionProps,
   useShellShortcut,
   useShortcutLabel,
-  type IconLike,
-  type ShellShortcut,
 } from "@/registry/bases/__base__/ui/app-shell"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {

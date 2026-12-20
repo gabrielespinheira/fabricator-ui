@@ -11,6 +11,7 @@ import { ChevronDownIcon } from "lucide-react"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   ModelPicker,
+  modelPickerContentVariants,
   ModelPickerEffort,
   ModelPickerEffortMeter,
   ModelPickerFooter,
@@ -18,7 +19,6 @@ import {
   ModelPickerGroupLabel,
   ModelPickerItem,
   ModelPickerItemName,
-  modelPickerContentVariants,
 } from "@/styles/base-fabricator/ui/model-picker"
 import {
   Popover,

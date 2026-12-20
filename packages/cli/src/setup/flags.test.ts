@@ -1,9 +1,9 @@
 import {
   DEFAULT_PROJECT_SETUP,
   normalizeProjectSetup,
+  type ProjectSetup,
   SPINNER_VALUES,
   toCliArgs,
-  type ProjectSetup,
 } from "@fabricator-ui/setup"
 import type { Command } from "commander"
 import { describe, expect, it } from "vitest"
@@ -12,9 +12,9 @@ import { createCreateCommand } from "../commands/create"
 import { createInitCommand } from "../commands/init"
 import {
   hasSetupFlags,
+  type SetupFlags,
   setupFromCreateFlags,
   setupFromInitFlags,
-  type SetupFlags,
 } from "./flags"
 
 const setup = (changes: Partial<ProjectSetup> = {}): ProjectSetup => ({
@@ -229,7 +229,10 @@ describe("setupFromCreateFlags", () => {
       setupFromInitFlags({ distribution: "package", shell: true })
     ).toMatchObject({ appShell: true })
     expect(() =>
-      setupFromCreateFlags("acme", { distribution: "package", icons: "lucide" })
+      setupFromCreateFlags("acme", {
+        distribution: "package",
+        icons: "lucide",
+      })
     ).toThrow("--icons")
     expect(hasSetupFlags({ distribution: "package" })).toBe(true)
     expect(hasSetupFlags({ distribution: "source" })).toBe(false)

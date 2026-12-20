@@ -17,9 +17,9 @@ import { fabricatorBlocks } from "@/registry/fabricator/blocks"
 import type { DensityName } from "@/registry/fabricator/density"
 import {
   isTypeface,
+  type Typeface,
   TYPEFACE_OPTIONS,
   TYPEFACES,
-  type Typeface,
 } from "@/registry/fabricator/typeface"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import { Markdown } from "@/styles/base-fabricator/ui/markdown"
@@ -42,12 +42,12 @@ import { ARTICLE, GUIDE } from "../_lib/documents"
 import {
   DOCUMENT_SIZE_VALUES,
   DOCUMENT_SIZES,
+  type DocumentSize,
   getPairingStyle,
+  type Pairing,
   shufflePairing,
   TYPESET_EXAMPLE_NAMES,
   TYPESET_EXAMPLES,
-  type DocumentSize,
-  type Pairing,
 } from "../_lib/typeset"
 import { TypesetCode } from "./typeset-code"
 import { TypesetSpecimen } from "./typeset-specimen"

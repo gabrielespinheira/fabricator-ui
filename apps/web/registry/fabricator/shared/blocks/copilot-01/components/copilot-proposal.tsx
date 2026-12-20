@@ -3,13 +3,13 @@
 import * as React from "react"
 
 import {
-  PROPOSE_CHANGE,
   type CopilotProposalInput,
   type CopilotProposalOutput,
+  PROPOSE_CHANGE,
 } from "@/registry/bases/__base__/blocks/copilot-01/lib/copilot-replies"
 import {
-  describeChange,
   type CopilotTask,
+  describeChange,
 } from "@/registry/bases/__base__/blocks/copilot-01/lib/copilot-tasks"
 import {
   defineChatComponent,
@@ -58,7 +58,7 @@ export const proposeChange = defineChatComponent({
       },
     },
     required: ["summary", "changes"],
-  } as JsonSchemaObject,
+  },
   mode: "ask",
   text: ({ input, output }) => {
     const { summary } = input as ProposalInput
@@ -89,8 +89,7 @@ function ProposalCard(props: ChatComponentPropsOf<typeof proposeChange>) {
   const input = props.input as ProposalInput
   const output = props.output as CopilotProposalOutput | undefined
   const respond = props.respond as
-    | ((output: CopilotProposalOutput) => void)
-    | undefined
+    ((output: CopilotProposalOutput) => void) | undefined
   const tasks = React.use(CopilotTasksContext)
   // Describe against the page as it was proposed: once applied, the rows
   // already show the new owners.

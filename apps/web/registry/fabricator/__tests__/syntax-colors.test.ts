@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  type ColorRole,
   normalizeRoleColor,
   ROLE_DEFAULTS,
-  roleLiterals,
-  type ColorRole,
   type RoleColor,
+  roleLiterals,
 } from "@/registry/fabricator/color-roles"
 import { contrast, layer, parseOklch } from "@/registry/fabricator/contrast"
 import { FABRICATOR_TOKENS } from "@/registry/fabricator/foundation-tokens"

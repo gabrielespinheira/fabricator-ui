@@ -1,8 +1,5 @@
 export type PwaDisplayMode =
-  | "standalone"
-  | "minimal-ui"
-  | "fullscreen"
-  | "browser"
+  "standalone" | "minimal-ui" | "fullscreen" | "browser"
 
 export type ServiceWorkerState =
   | "unsupported"

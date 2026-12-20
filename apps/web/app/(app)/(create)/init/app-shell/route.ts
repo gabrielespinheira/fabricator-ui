@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server"
+import { type NextRequest, NextResponse } from "next/server"
 import { PACKAGE_SCOPES, type PackageScope } from "@fabricator-ui/setup"
 import { registryItemSchema } from "shadcn/schema"
 

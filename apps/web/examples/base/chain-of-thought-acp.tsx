@@ -3,14 +3,14 @@
 import * as React from "react"
 
 import {
+  type AcpUpdate,
   applyAcpStopReason,
   applyAcpUpdate,
-  type AcpUpdate,
 } from "@/styles/base-fabricator/lib/chain-of-thought-acp"
 import {
+  type ChainRun,
   createChainRun,
   splitChainTurn,
-  type ChainRun,
 } from "@/styles/base-fabricator/lib/chain-of-thought-model"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {

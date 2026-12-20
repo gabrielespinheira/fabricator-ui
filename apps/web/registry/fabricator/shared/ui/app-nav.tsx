@@ -22,27 +22,27 @@ import { cn } from "cn"
 
 import {
   applyNavPreferences,
+  BOTTOM_NAV_MORE_ID,
   containsNavItem,
   describeMove,
   EMPTY_NAV_PREFERENCES,
   findNavItem,
-  getActiveNavItem,
-  getCustomizableNavGroups,
-  BOTTOM_NAV_MORE_ID,
   getActiveBottomNavTab,
+  getActiveNavItem,
   getBottomNavTabs,
+  getCustomizableNavGroups,
   getNavList,
   getNavRailLabel,
   getPinnedNavItems,
   moveCustomizableNavItem,
   moveNavItem,
-  setNavItemHidden,
-  setNavItemPinned,
-  setNavOpen,
   type NavAction,
   type NavGroup,
   type NavItem,
   type NavPreferences,
+  setNavItemHidden,
+  setNavItemPinned,
+  setNavOpen,
 } from "@/registry/bases/__base__/lib/app-shell-model"
 import {
   SortableProvider,
@@ -52,9 +52,9 @@ import {
   AppShellBottomNav,
   AppShellBottomNavItem,
   AppShellBottomNavMore,
+  type IconLike,
   IconSlot,
   useShortcutLabel,
-  type IconLike,
 } from "@/registry/bases/__base__/ui/app-shell"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {

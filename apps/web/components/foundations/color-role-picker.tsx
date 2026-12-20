@@ -37,15 +37,15 @@ import {
 import { THEME_VARS } from "@/components/foundations/theme-vars"
 import {
   COLOR_ROLES,
+  type ColorRole,
   normalizeRoleColor,
   ROLE_HUE_RANGES,
+  type RoleColor,
   roleLiterals,
   roleMaxChroma,
   roleStrength,
   roleVariables,
   sameRoleColor,
-  type ColorRole,
-  type RoleColor,
 } from "@/registry/fabricator/color-roles"
 import { contrast, layer } from "@/registry/fabricator/contrast"
 import {
@@ -58,8 +58,8 @@ import {
   sameTint,
   SURFACE_MAX_CHROMA,
   surfaceLadder,
-  tintedLiteral,
   type SurfaceTint,
+  tintedLiteral,
 } from "@/registry/fabricator/surface-tint"
 import {
   Alert,

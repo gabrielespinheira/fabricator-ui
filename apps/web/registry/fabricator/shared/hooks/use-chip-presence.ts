@@ -3,13 +3,13 @@
 import * as React from "react"
 
 import {
+  type ChipPoint,
+  type ChipPresence,
   getChipShift,
   getTransitionTime,
   parseTranslate,
   reconcileChips,
   removeExitedChip,
-  type ChipPoint,
-  type ChipPresence,
 } from "@/registry/bases/__base__/lib/multi-select-model"
 
 // Marks each chip the hook animates; the value is the chip's key.

@@ -2,9 +2,9 @@ import type { LocalThreadRun } from "@/styles/base-fabricator/hooks/use-local-th
 import {
   applyChainEvent,
   applyChainEvents,
-  createChainRun,
   type ChainEvent,
   type ChainStepInput,
+  createChainRun,
 } from "@/styles/base-fabricator/lib/chain-of-thought-model"
 import type { ThreadMessageInit } from "@/styles/base-fabricator/lib/thread-model"
 

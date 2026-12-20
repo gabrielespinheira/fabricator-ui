@@ -6,10 +6,10 @@ import {
   describeFileError,
   describeFileRules,
   FileUpload,
+  type FileUploadHandler,
   FileUploadTrigger,
   useFileUpload,
   useFileUrl,
-  type FileUploadHandler,
 } from "@/styles/base-fabricator/ui/file-upload"
 
 const simulateUpload: FileUploadHandler<File> = (

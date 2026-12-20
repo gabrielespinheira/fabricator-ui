@@ -5,12 +5,12 @@ import { Image, Pressable, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import {
+  type ChatMessage,
   describeBody,
   describeFile,
   describeReaction,
   formatDuration,
   ME,
-  type ChatMessage,
   type Person,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
 import { getTouchSlop } from "@/registry/native/lib/density-scale"

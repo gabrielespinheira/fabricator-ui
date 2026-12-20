@@ -3,9 +3,9 @@
 
 import {
   createLoader,
+  type inferParserType,
   parseAsBoolean,
   parseAsStringLiteral,
-  type inferParserType,
 } from "nuqs/server"
 
 import type {

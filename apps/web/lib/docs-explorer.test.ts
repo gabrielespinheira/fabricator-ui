@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  type ExplorerPage,
   getComponentReferences,
   getDocsExplorerGroups,
   getDocsNeighbours,
-  type ExplorerPage,
 } from "./docs-explorer"
 
 describe("getComponentReferences", () => {

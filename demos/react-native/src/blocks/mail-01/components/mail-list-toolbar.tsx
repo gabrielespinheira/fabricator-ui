@@ -1,5 +1,5 @@
 import * as React from "react"
-import { View, type TextInput } from "react-native"
+import { type TextInput, View } from "react-native"
 
 import {
   type MailThreadMove,
@@ -19,11 +19,7 @@ import {
 import { mailIcons } from "./mail-icons"
 
 export type MailBulkAction =
-  | "archive"
-  | "moveToInbox"
-  | "delete"
-  | "markRead"
-  | "markUnread"
+  "archive" | "moveToInbox" | "delete" | "markRead" | "markUnread"
 
 /** "Snooze until" as a menu's rows, for the toolbar and the open thread. */
 export function getSnoozeMenu(

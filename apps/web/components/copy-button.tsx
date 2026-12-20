@@ -4,7 +4,7 @@ import * as React from "react"
 import { CheckIcon, CopyIcon } from "@fabricator-ui/icons"
 import { cn } from "cn"
 
-import { trackEvent, type Event } from "@/lib/events"
+import { type Event, trackEvent } from "@/lib/events"
 import { Button } from "@/styles/base-fabricator/ui/button"
 
 function legacyCopyToClipboard(value: string) {

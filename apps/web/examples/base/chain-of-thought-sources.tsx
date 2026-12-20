@@ -1,9 +1,9 @@
 "use client"
 
 import {
+  type ChainRun,
   createChainRun,
   splitChainTurn,
-  type ChainRun,
 } from "@/styles/base-fabricator/lib/chain-of-thought-model"
 import {
   ChainOfThought,

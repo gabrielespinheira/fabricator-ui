@@ -43,11 +43,11 @@ import {
   getRemovalBlock,
   getRoleChange,
   getTeamSummary,
-  isProblem,
-  sortRows,
   type Invitation,
+  isProblem,
   type MemberRole,
   type MembersFilter,
+  sortRows,
   type TeamRow,
 } from "@/registry/bases/__base__/blocks/members-01/lib/members-model"
 import {
@@ -80,11 +80,11 @@ import { Text } from "@/registry/native/ui/text"
 import type { BlockScreenProps } from "../block-screens"
 import {
   MembersButton,
+  type MembersMenuItem,
   MembersMenuItems,
   MembersViewPanel,
   MembersViewTabs,
   notifyMembers,
-  type MembersMenuItem,
 } from "./components/members-controls"
 import { MembersDetail } from "./components/members-detail"
 import {

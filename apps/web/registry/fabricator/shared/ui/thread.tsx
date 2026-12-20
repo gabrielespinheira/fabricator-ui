@@ -4,13 +4,14 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  getToolStepTarget,
-  splitChainTurn,
   type ChainNarration,
   type ChainStep,
   type ChainToolStep,
+  getToolStepTarget,
+  splitChainTurn,
 } from "@/registry/bases/__base__/lib/chain-of-thought-model"
 import {
+  type ChatReference,
   getChainQuestion,
   getChatArtifacts,
   getChatReferenceId,
@@ -18,7 +19,6 @@ import {
   matchChatComponent,
   splitChatReferences,
   toChatReferenceText,
-  type ChatReference,
 } from "@/registry/bases/__base__/lib/chat-component-model"
 import {
   getReplySources,
@@ -37,29 +37,29 @@ import {
   type ChainRenderStep,
 } from "@/registry/bases/__base__/ui/chain-of-thought"
 import {
+  type ChatComponentHostDisplay,
+  type ChatComponentItem,
   ChatComponentOutlet,
   ChatComponents,
+  type ChatComponentSendOptions,
   ChatComponentStep,
   useChatComponentNode,
   useChatComponentPinning,
-  type ChatComponentHostDisplay,
-  type ChatComponentItem,
-  type ChatComponentSendOptions,
 } from "@/registry/bases/__base__/ui/chat-component"
 import {
   ChatInput,
   ChatInputActions,
+  type ChatInputApi,
   ChatInputButton,
   ChatInputFooter,
+  type ChatInputPart,
+  type ChatInputStatus,
   ChatInputSubmit,
   ChatInputTextarea,
   ChatInputTools,
   ChatInputTray,
   ChatInputTrayItem,
   ChatInputTrays,
-  type ChatInputApi,
-  type ChatInputPart,
-  type ChatInputStatus,
 } from "@/registry/bases/__base__/ui/chat-input"
 import {
   CitationGroup,
@@ -1676,10 +1676,10 @@ function ThreadQuestion({
       }}
     >
       <QuestionnaireItem name={name} required>
-        <QuestionnaireTitle>{items[0]!.title}</QuestionnaireTitle>
-        {items[0]!.choices.length > 0 ? (
+        <QuestionnaireTitle>{items[0].title}</QuestionnaireTitle>
+        {items[0].choices.length > 0 ? (
           <QuestionnaireChoices>
-            {items[0]!.choices.map((choice) => (
+            {items[0].choices.map((choice) => (
               <QuestionnaireChoice key={choice.value} value={choice.value}>
                 {choice.label}
               </QuestionnaireChoice>

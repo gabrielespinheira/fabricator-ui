@@ -22,24 +22,26 @@ import {
 import { cn } from "cn"
 import {
   Animated,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   Pressable,
   ScrollView,
   View,
   VirtualizedList,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
 } from "react-native"
 import { ScopedVariables, useCSSVariable } from "uniwind"
 
 import {
   createDataTableColumnHelper,
-  useDataTable,
   type DataTableFeatures,
   type DataTableInstance,
+  useDataTable,
 } from "@/registry/fabricator/shared/hooks/use-data-table"
 import {
   DATA_TABLE_AGGREGATE_LABELS,
   DATA_TABLE_DATE_PRESETS,
+  type DataTableAggregate,
+  type DataTableOperator,
   formatDataTableAggregate,
   getAggregateOptions,
   getAggregateValue,
@@ -54,12 +56,10 @@ import {
   parseEditText,
   readFilter,
   shouldLoadMore,
-  type DataTableAggregate,
-  type DataTableOperator,
 } from "@/registry/fabricator/shared/lib/data-table-model"
 import {
-  ControlSheet,
   type ControlMenuGroup,
+  ControlSheet,
 } from "@/registry/native/lib/control-sheet"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { Button } from "@/registry/native/ui/button"

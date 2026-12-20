@@ -73,7 +73,7 @@
 
 	/* Only finished work takes a role colour; waiting and running stay muted. */
 	.cn-agent-status-icon-text {
-		@apply text-muted-foreground data-[status=success]:text-success data-[status=warning]:text-warning data-[status=error]:text-destructive;
+		@apply text-muted-foreground data-[status=error]:text-destructive data-[status=success]:text-success data-[status=warning]:text-warning;
 	}
 
 	/* Waiting work is an empty ring, inset like the icons' own circles. */
@@ -3515,13 +3515,13 @@
      in the role's foreground. The press gives on the feedback timing, in the
      source: a class could only snap. */
 	.cn-checkbox {
-		@apply size-[calc(var(--density-icon-16)+2px)] rounded-(--radius-mark) border-[1.5px] border-foreground/25 bg-transparent data-[invalid=true]:border-destructive corner-curve;
+		@apply corner-curve size-[calc(var(--density-icon-16)+2px)] rounded-(--radius-mark) border-[1.5px] border-foreground/25 bg-transparent data-[invalid=true]:border-destructive;
 	}
 
 	/* Checked fills with the primary role, or the destructive one when invalid,
      over the outline, easing on the feedback timing. */
 	.cn-checkbox-fill {
-		@apply -inset-[1.5px] rounded-(--radius-mark) bg-primary data-[invalid=true]:bg-destructive corner-curve;
+		@apply corner-curve -inset-[1.5px] rounded-(--radius-mark) bg-primary data-[invalid=true]:bg-destructive;
 	}
 
 	/* The mark fades in from 0.6 while its stroke draws itself, in the source:
@@ -6494,11 +6494,11 @@
 
 	/* The highlight and the selection, under the rows. */
 	.cn-fluid-hover-highlight {
-		@apply bg-hover rounded-(--radius-control) corner-curve;
+		@apply corner-curve rounded-(--radius-control) bg-hover;
 	}
 
 	.cn-fluid-hover-selection {
-		@apply bg-active rounded-(--radius-control) corner-curve;
+		@apply corner-curve rounded-(--radius-control) bg-active;
 	}
 
 	/* MARK: Folder */
@@ -10044,7 +10044,7 @@
 	/* The centre figure leads, large and tabular; its size comes from the
      innermost ring. */
 	.cn-radial-chart-center {
-		@apply text-foreground text-center font-semibold tracking-tight tabular-nums;
+		@apply text-center font-semibold tracking-tight text-foreground tabular-nums;
 	}
 
 	/* MARK: Radio Group */
@@ -10057,14 +10057,14 @@
      destructive. The press gives on the feedback timing, in the source: a
      class could only snap. */
 	.cn-radio-group-item {
-		@apply border-foreground/25 data-[invalid=true]:border-destructive size-[calc(var(--density-icon-16)+2px)] rounded-full border-[1.5px] bg-transparent;
+		@apply size-[calc(var(--density-icon-16)+2px)] rounded-full border-[1.5px] border-foreground/25 bg-transparent data-[invalid=true]:border-destructive;
 	}
 
 	/* Checked turns the ring primary, or destructive when invalid, easing on the
      feedback timing; the inside stays clear so the dot can glide between
      radios. */
 	.cn-radio-group-fill {
-		@apply border-primary data-[invalid=true]:border-destructive -inset-[1.5px] rounded-full border-[1.5px];
+		@apply -inset-[1.5px] rounded-full border-[1.5px] border-primary data-[invalid=true]:border-destructive;
 	}
 
 	.cn-radio-group-indicator {
@@ -10073,7 +10073,7 @@
 
 	/* The 8pt dot in the role, gliding between radios in the source. */
 	.cn-radio-group-indicator-icon {
-		@apply bg-primary data-[invalid=true]:bg-destructive size-[calc(var(--density-icon-16)/2)] rounded-full;
+		@apply size-[calc(var(--density-icon-16)/2)] rounded-full bg-primary data-[invalid=true]:bg-destructive;
 	}
 
 	/* MARK: Rating */
@@ -10556,7 +10556,7 @@
 	/* MARK: Separator */
 
 	.cn-separator {
-		@apply bg-border shrink-0 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch;
+		@apply shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch;
 	}
 
 	/* MARK: Sheet Surface */
@@ -10574,13 +10574,13 @@
 	/* Spans the edge it attaches to, and clears the safe areas it touches. */
 	/* Past the edge the panel opens from: a sheet pulled past open shows no gap. */
 	.cn-sheet-surface-bleed {
-		@apply bg-surface-3 data-[side=bottom]:inset-x-0 data-[side=bottom]:-bottom-12 data-[side=bottom]:h-12 data-[side=top]:inset-x-0 data-[side=top]:-top-12 data-[side=top]:h-12 data-[side=left]:inset-y-0 data-[side=left]:-left-12 data-[side=left]:w-12 data-[side=right]:inset-y-0 data-[side=right]:-right-12 data-[side=right]:w-12;
+		@apply bg-surface-3 data-[side=bottom]:inset-x-0 data-[side=bottom]:-bottom-12 data-[side=bottom]:h-12 data-[side=left]:inset-y-0 data-[side=left]:-left-12 data-[side=left]:w-12 data-[side=right]:inset-y-0 data-[side=right]:-right-12 data-[side=right]:w-12 data-[side=top]:inset-x-0 data-[side=top]:-top-12 data-[side=top]:h-12;
 	}
 
 	/* On a tablet a top or bottom sheet stays a sheet's width, centred on its edge: its
      buttons and rows have no use for a screen's. */
 	.cn-sheet-surface-panel {
-		@apply md:data-[side=bottom]:max-w-xl md:data-[side=bottom]:self-center md:data-[side=top]:max-w-xl md:data-[side=top]:self-center max-h-full data-[side=bottom]:w-full data-[side=bottom]:pb-safe data-[side=left]:h-full data-[side=left]:pt-safe data-[side=left]:pb-safe data-[side=left]:pl-safe data-[side=right]:h-full data-[side=right]:pt-safe data-[side=right]:pr-safe data-[side=right]:pb-safe data-[side=top]:w-full data-[side=top]:pt-safe;
+		@apply data-[side=bottom]:pb-safe data-[side=left]:pt-safe data-[side=left]:pb-safe data-[side=left]:pl-safe data-[side=right]:pt-safe data-[side=right]:pr-safe data-[side=right]:pb-safe data-[side=top]:pt-safe max-h-full data-[side=bottom]:w-full data-[side=left]:h-full data-[side=right]:h-full data-[side=top]:w-full md:data-[side=bottom]:max-w-xl md:data-[side=bottom]:self-center md:data-[side=top]:max-w-xl md:data-[side=top]:self-center;
 	}
 
 	/* MARK: Sheet */
@@ -11075,7 +11075,7 @@
 
 	/* A 16pt pill framed by the border colour, transparent inside. */
 	.cn-slider-track {
-		@apply border-border rounded-full border bg-transparent data-[orientation=horizontal]:h-[calc(var(--density-icon-14)+2px)] data-[orientation=vertical]:w-[calc(var(--density-icon-14)+2px)];
+		@apply rounded-full border border-border bg-transparent data-[orientation=horizontal]:h-[calc(var(--density-icon-14)+2px)] data-[orientation=vertical]:w-[calc(var(--density-icon-14)+2px)];
 	}
 
 	/* The filled range is a soft wash of the primary role: a neutral grey while
@@ -11087,7 +11087,7 @@
 	/* One 4pt dot per step, the foreground at 25%. Under the range it shrinks
      away (the component animates it), so the fill reads as one piece. */
 	.cn-slider-step {
-		@apply bg-foreground/25 size-1 rounded-full;
+		@apply size-1 rounded-full bg-foreground/25;
 	}
 
 	/* White knob with a soft drop shadow and a hairline, sized by the component:
@@ -11096,13 +11096,13 @@
      round, as the website's. No ring under a finger: the website's ring is
      keyboard focus. */
 	.cn-slider-thumb {
-		@apply shadow-surface-2 rounded-full border border-black/5 bg-white;
+		@apply rounded-full border border-black/5 bg-white shadow-surface-2;
 	}
 
 	/* The deeper shadow, fading in while the thumb is held. It covers the border
      box, so it sits exactly on the knob's edge. */
 	.cn-slider-thumb-held {
-		@apply shadow-surface-3 -inset-px rounded-full;
+		@apply -inset-px rounded-full shadow-surface-3;
 	}
 
 	/* MARK: Sonner */
@@ -11114,7 +11114,7 @@
 	}
 
 	.cn-sonner-cancel {
-		@apply my-(--density-4) h-(--density-28) rounded-(--radius-inner) px-(--density-10) corner-curve;
+		@apply corner-curve my-(--density-4) h-(--density-28) rounded-(--radius-inner) px-(--density-10);
 	}
 
 	.cn-sonner-custom {

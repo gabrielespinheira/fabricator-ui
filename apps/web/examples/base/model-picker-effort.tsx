@@ -3,9 +3,9 @@
 import * as React from "react"
 
 import {
+  modelPickerContentVariants,
   ModelPickerEffort,
   ModelPickerEffortMeter,
-  modelPickerContentVariants,
 } from "@/styles/base-fabricator/ui/model-picker"
 
 const LEVELS = [

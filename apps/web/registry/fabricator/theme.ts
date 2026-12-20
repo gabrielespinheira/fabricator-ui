@@ -5,9 +5,9 @@
 
 import {
   COLOR_ROLES,
+  type ColorRole,
   ROLE_DEFAULTS,
   sameRoleColor,
-  type ColorRole,
 } from "@/registry/fabricator/color-roles"
 import {
   DEFAULT_DENSITY,
@@ -16,11 +16,11 @@ import {
 import { DEFAULT_LOADER, type LoaderName } from "@/registry/fabricator/loader"
 import {
   DEFAULT_LOOK,
-  lookToSearchParams,
-  parseLook,
   type FabricatorLook,
   type LookMotion,
   type LookShape,
+  lookToSearchParams,
+  parseLook,
 } from "@/registry/fabricator/look"
 import { DEFAULT_MOTION_SPEED } from "@/registry/fabricator/motion"
 import { DEFAULT_RADIUS_SHAPE } from "@/registry/fabricator/radius"
@@ -48,8 +48,7 @@ export type ThemeInput = Partial<Record<ColorRole | "surface", string>> & {
 }
 
 export type ThemeParseResult =
-  | { success: true; theme: Theme }
-  | { success: false; error: string }
+  { success: true; theme: Theme } | { success: false; error: string }
 
 /** The attributes a theme can set on a page, in the order they're written. */
 export const THEME_ATTRIBUTES = [
@@ -118,7 +117,7 @@ export function themeToString(theme: Theme) {
 
 /** The input that defines `theme`: only what differs from the default. */
 export function themeToInput(theme: Theme): ThemeInput {
-  return Object.fromEntries(themeToSearchParams(theme)) as ThemeInput
+  return Object.fromEntries(themeToSearchParams(theme))
 }
 
 /** `theme` with `patch` on top; a field the patch leaves out keeps its value. */

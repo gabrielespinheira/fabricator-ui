@@ -12,12 +12,12 @@ import {
   getHeirs,
   getRoleWithArticle,
   getRowName,
-  isEmail,
-  pluralize,
-  suggestAddress,
   type Invitation,
+  isEmail,
   type MemberRole,
   type Person,
+  pluralize,
+  suggestAddress,
   type TeamRow,
 } from "@/registry/bases/__base__/blocks/members-01/lib/members-model"
 import {

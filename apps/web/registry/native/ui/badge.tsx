@@ -6,7 +6,7 @@ import { View } from "react-native"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
 
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { renderTextChildren, TextStyle } from "@/registry/native/ui/text"
 
 // Fabricator's badge: the status variants info, success, warning and error are

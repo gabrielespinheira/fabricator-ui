@@ -15,8 +15,8 @@ import * as React from "react"
 import {
   ChevronRightIcon,
   EllipsisIcon,
-  PlusIcon,
   type IconProps,
+  PlusIcon,
 } from "@fabricator-ui/icons-react-native"
 import {
   useComposedRefs,
@@ -28,14 +28,14 @@ import { cn } from "cn"
 import {
   AccessibilityInfo,
   findNodeHandle,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   Platform,
   Pressable,
   ScrollView,
   useWindowDimensions,
   View,
-  type LayoutChangeEvent,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
 } from "react-native"
 import Animated, {
   FadeIn,
@@ -49,6 +49,7 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context"
 import { ScopedVariables, useCSSVariable, useResolveClassNames } from "uniwind"
 
 import {
+  type AppShellContentSize,
   foldBreadcrumbs,
   formatShortcut,
   getDefaultPanelShortcut,
@@ -58,16 +59,15 @@ import {
   getPanelTriggerAnchor,
   getShellSize,
   getShellStorageKey,
+  type PanelMobile,
+  type PanelPlacement,
+  type PanelState,
   parseShellLayout,
   parseShortcut,
   readStoredJson,
   revealPanelView,
   selectPanelView,
   SHELL_BREAKPOINTS,
-  type AppShellContentSize,
-  type PanelMobile,
-  type PanelPlacement,
-  type PanelState,
   type ShellBreakpoints,
   type ShellLayoutState,
   type ShellSize,
@@ -79,10 +79,10 @@ import { getBottomNavFit } from "@/registry/fabricator/shared/lib/bottom-nav-mod
 import {
   applyPanelUpdate,
   FALLBACK_PANEL,
+  getBottomBarFrame,
   getContentBottomInset,
   getContentColumn,
   getContentViewport,
-  getBottomBarFrame,
   getOtherPanelsWidth,
   getPanelFrame,
   getPanelHeaderEnd,
@@ -103,7 +103,7 @@ import {
 import { BottomNavFade, HeaderFade } from "@/registry/native/lib/edge-fade"
 import { useMotion, useSurfaceAnimation } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import {
   SheetSurface,
   SheetSurfaceScrollView,

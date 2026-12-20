@@ -10,12 +10,12 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  isAgentStatusSettled,
   type AgentStatus,
+  isAgentStatusSettled,
 } from "@/registry/bases/__base__/lib/agent-status-model"
 import {
-  defineChatComponent,
   type ChatStep,
+  defineChatComponent,
 } from "@/registry/bases/__base__/lib/chat-component-model"
 import {
   createMcpAppBridge,
@@ -44,8 +44,8 @@ import {
 } from "@/registry/bases/__base__/ui/artifact"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import type {
-  ChatComponentProps,
   ChatComponentItem,
+  ChatComponentProps,
 } from "@/registry/bases/__base__/ui/chat-component"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
@@ -508,7 +508,7 @@ function toCallToolResult(output: unknown): McpAppCallToolResult | undefined {
     record &&
     (Array.isArray(record.content) || "structuredContent" in record)
   ) {
-    return record as McpAppCallToolResult
+    return record
   }
   return typeof output === "string"
     ? { content: [{ type: "text", text: output }] }

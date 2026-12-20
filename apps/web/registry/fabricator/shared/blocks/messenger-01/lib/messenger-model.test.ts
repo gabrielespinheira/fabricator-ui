@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 
 import {
   canReact,
+  type ChatMessage,
+  type Conversation,
   createMessengerState,
   describeFile,
   describeReaction,
@@ -22,12 +24,10 @@ import {
   groupTranscript,
   ME,
   messengerReducer,
-  sortConversations,
-  toggleReaction,
-  type ChatMessage,
-  type Conversation,
   type MessengerState,
   type Person,
+  sortConversations,
+  toggleReaction,
 } from "@/registry/fabricator/shared/blocks/messenger-01/lib/messenger-model"
 
 const FORMAT = { locale: "en-US", timeZone: "UTC" }

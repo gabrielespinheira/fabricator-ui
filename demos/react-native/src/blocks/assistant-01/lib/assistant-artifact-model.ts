@@ -3,8 +3,8 @@
 // it printed "$348,000" and "$1,497,600.00". The same short form is built
 // here by hand; everything else is the shared model's.
 import {
-  formatArtifactValue as formatSharedValue,
   type AssistantArtifactFormat,
+  formatArtifactValue as formatSharedValue,
 } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-artifact-model"
 
 export {

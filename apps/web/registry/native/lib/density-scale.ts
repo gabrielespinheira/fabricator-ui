@@ -3,10 +3,10 @@
 
 import {
   DENSITIES,
-  DENSITY_ICON_MIN,
-  isDensityName,
-  type DensityName,
   type Density as DensityTokens,
+  DENSITY_ICON_MIN,
+  type DensityName,
+  isDensityName,
 } from "@/registry/fabricator/density"
 import { getDensityVariables } from "@/registry/fabricator/density-variables"
 import {

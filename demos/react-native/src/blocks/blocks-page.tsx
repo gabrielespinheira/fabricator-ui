@@ -2,6 +2,7 @@ import * as React from "react"
 import {
   CalendarIcon,
   ChevronRightIcon,
+  type IconComponent,
   KanbanIcon,
   KeyRoundIcon,
   LayoutDashboardIcon,
@@ -10,7 +11,6 @@ import {
   RocketIcon,
   SettingsIcon,
   WorkflowIcon,
-  type IconComponent,
 } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
 import { Pressable, View } from "react-native"
@@ -35,10 +35,10 @@ import { Text } from "@/registry/native/ui/text"
 
 import { hasBlockScreen } from "./block-screens"
 import {
-  getBlockPath,
-  getBlockSections,
   type BlockCategoryId,
   type DemoBlock,
+  getBlockPath,
+  getBlockSections,
 } from "./catalog"
 
 const SECTIONS = getBlockSections()

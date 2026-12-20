@@ -20,13 +20,13 @@ import {
   getLanguageLabel,
   getLineNumbers,
   getSyntaxWindow,
-  type SyntaxViewport,
   highlightCode,
   resolveLanguage,
   type SyntaxLine,
   type SyntaxLineRange,
   type SyntaxToken,
   type SyntaxTokenKind,
+  type SyntaxViewport,
 } from "@/registry/fabricator/shared/lib/syntax-highlight-model"
 import { useMotion, useMotionSprings } from "@/registry/native/lib/motion"
 import { Button } from "@/registry/native/ui/button"

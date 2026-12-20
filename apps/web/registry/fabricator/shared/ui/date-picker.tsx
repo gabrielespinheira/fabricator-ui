@@ -14,6 +14,8 @@ import { type Locale } from "date-fns"
 
 import {
   commitDateText,
+  type DateGranularity,
+  type DateGridGranularity,
   formatDateValue,
   formatIsoDate,
   formatIsoDateTime,
@@ -28,8 +30,6 @@ import {
   setDateTime,
   splitDateTimeText,
   startOfGranularity,
-  type DateGranularity,
-  type DateGridGranularity,
 } from "@/registry/bases/__base__/lib/date-picker-model"
 import {
   FluidHoverHighlight,
@@ -40,8 +40,8 @@ import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import {
   formatTimeValue,
   getTimeOfDay,
-  parseTimeText,
   type HourCycle,
+  parseTimeText,
 } from "@/registry/bases/__base__/lib/time-input-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { Calendar } from "@/registry/bases/__base__/ui/calendar"

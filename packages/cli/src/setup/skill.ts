@@ -4,7 +4,7 @@
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import { getSkillDirectories, type Assistant } from "@fabricator-ui/setup"
+import { type Assistant, getSkillDirectories } from "@fabricator-ui/setup"
 
 /** Inside the published CLI it's in `dist`; in this repo, at its root. */
 function getBundledPath(name: string) {

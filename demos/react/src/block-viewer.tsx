@@ -21,9 +21,9 @@ import {
 import {
   BUBBLE_MARGIN,
   BUBBLE_SIZE,
+  type BubbleSpot,
   placeBubbleInViewport,
   snapBubbleSpot,
-  type BubbleSpot,
 } from "./bubble-model"
 import { writeExplorerRoute, writePreview } from "./explorer-model"
 

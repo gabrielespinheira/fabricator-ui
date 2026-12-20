@@ -3,8 +3,8 @@
 import * as React from "react"
 
 import {
-  TEST_RESULTS_STEP,
   type AgentTestSuite,
+  TEST_RESULTS_STEP,
 } from "@/registry/bases/__base__/blocks/agent-01/lib/agent-script"
 import { defineChatComponent } from "@/registry/bases/__base__/lib/chat-component-model"
 import { type ThreadController } from "@/registry/bases/__base__/lib/thread-model"
@@ -43,7 +43,7 @@ function AgentTestResults({ input, status }: ChatComponentProps) {
     .find((test) => test.status === "running")
   return (
     <TestResults
-      suites={suites as AgentTestSuite[]}
+      suites={suites}
       status={isRunning ? "running" : "complete"}
       duration={duration}
       currentTest={current?.name}

@@ -15,12 +15,12 @@ import {
   getImageFileName,
   getImageGenerationLabel,
   getImageGridColumns,
+  type ImageGenerationStatus as ImageGenerationStage,
   isImageGenerationWorking,
   isImageGridSettled,
   moveImageGridIndex,
   summarizeImageGrid,
   toImageAgentStatus,
-  type ImageGenerationStatus as ImageGenerationStage,
 } from "@/registry/bases/__base__/lib/image-generation-model"
 import { AgentStatusIcon } from "@/registry/bases/__base__/ui/agent-status"
 import {

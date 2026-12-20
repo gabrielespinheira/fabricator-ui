@@ -5,16 +5,23 @@ import { describe, expect, test } from "vitest"
 // `bun lint`, `bun fmt` and `bun check` run a package's script of the same
 // name when it has one. Bun before 1.5 has no `bun lint`, so a `lint` script
 // that calls `bun lint` (or another script calling it beside one) runs itself
-// until the machine runs out of processes. Name scripts so that never happens.
+// until the machine runs out of processes. Name scripts so that never happens,
+// or pass `--no-script`, which always runs the built-in.
 const BUILT_INS = ["lint", "fmt", "check", "compile"]
 
 function findShadowedBuiltIns(scripts: Record<string, string>) {
-  return Object.entries(scripts).flatMap(([name, command]) =>
-    BUILT_INS.filter(
+  return Object.entries(scripts).flatMap(([name, command]) => {
+    const calls = command.split(/&&|\|\||;|\|/)
+    return BUILT_INS.filter(
       (builtIn) =>
-        builtIn in scripts && new RegExp(`\\bbun ${builtIn}\\b`).test(command)
+        builtIn in scripts &&
+        calls.some(
+          (call) =>
+            new RegExp(`\\bbun ${builtIn}\\b`).test(call) &&
+            !call.includes("--no-script")
+        )
     ).map((builtIn) => `${name} calls \`bun ${builtIn}\``)
-  )
+  })
 }
 
 describe("findShadowedBuiltIns", () => {
@@ -37,6 +44,12 @@ describe("findShadowedBuiltIns", () => {
         check: "bun fmt --check",
       })
     ).toEqual([])
+    expect(
+      findShadowedBuiltIns({
+        check: "bun run typecheck",
+        typecheck: "bun run build && bun check --no-script",
+      })
+    ).toEqual([])
   })
 })
 
@@ -53,4 +66,17 @@ test("no package script calls a Bun built-in its package shadows", () => {
     return findShadowedBuiltIns(scripts).map((problem) => `${file}: ${problem}`)
   })
   expect(problems).toEqual([])
+})
+
+// Whatever the formatter skips as generated, the linter skips too.
+test("bunfig.toml lints no file it doesn't format", async () => {
+  const { fmt, lint } = (await import("../bunfig.toml")).default as {
+    fmt: { ignorePatterns: string[] }
+    lint: { ignorePatterns: string[] }
+  }
+  expect(
+    fmt.ignorePatterns.filter(
+      (pattern) => !lint.ignorePatterns.includes(pattern)
+    )
+  ).toEqual([])
 })

@@ -47,6 +47,7 @@ import {
 } from "@/styles/base-fabricator/ui/chat-input"
 import {
   ModelPicker,
+  modelPickerContentVariants,
   ModelPickerEffort,
   ModelPickerEffortMeter,
   ModelPickerFooter,
@@ -54,7 +55,6 @@ import {
   ModelPickerGroupLabel,
   ModelPickerItem,
   ModelPickerItemName,
-  modelPickerContentVariants,
 } from "@/styles/base-fabricator/ui/model-picker"
 import {
   Popover,
@@ -72,7 +72,7 @@ import {
   useThreadComposer,
 } from "@/styles/base-fabricator/ui/thread"
 
-import { SCENARIOS, type ScenarioId } from "../_lib/anatomy"
+import { type ScenarioId, SCENARIOS } from "../_lib/anatomy"
 import type { ComposerOptions } from "../_lib/lesson-code"
 import type { LessonId, LessonOptionsById } from "../_lib/lessons"
 import {
@@ -223,9 +223,9 @@ function ModelMenu() {
   const group =
     MODELS.find((entry) =>
       entry.models.some((model) => model.id === modelId)
-    ) ?? MODELS[0]!
+    ) ?? MODELS[0]
   const model =
-    group.models.find((entry) => entry.id === modelId) ?? group.models[0]!
+    group.models.find((entry) => entry.id === modelId) ?? group.models[0]
   const effortLabel =
     EFFORTS.find((level) => level.value === effort)?.label ?? "Default"
 

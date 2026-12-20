@@ -26,8 +26,8 @@ import {
 import { FABRICATOR_PALETTE } from "@/registry/fabricator/foundations"
 import {
   DEFAULT_LOOK,
-  lookCssVars,
   type FabricatorLook,
+  lookCssVars,
 } from "@/registry/fabricator/look"
 import { FABRICATOR_REQUIRED_ITEMS } from "@/registry/fabricator/registry"
 import {
@@ -35,8 +35,8 @@ import {
   type SpinnerVariant,
 } from "@/registry/fabricator/shared/lib/spinner-model"
 import {
-  isTypeface,
   getInstallHeadingFont,
+  isTypeface,
   TYPEFACE_INSTALL_FONT,
   typefaceCssVars,
 } from "@/registry/fabricator/typeface"

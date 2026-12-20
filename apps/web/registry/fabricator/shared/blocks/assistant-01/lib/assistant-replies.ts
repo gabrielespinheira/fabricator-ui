@@ -1,9 +1,9 @@
 import { type AssistantArtifact } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-artifact-model"
 import {
   ARTIFACT_STEP,
+  type AssistantSignIn,
   SIGN_IN_STEP,
   splitIntoChunks,
-  type AssistantSignIn,
 } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-chat-model"
 import { type LocalThreadRun } from "@/registry/bases/__base__/hooks/use-local-thread"
 import {

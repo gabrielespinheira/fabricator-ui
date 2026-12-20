@@ -5,9 +5,9 @@ import {
 } from "@fabricator-ui/icons-react-native"
 
 import {
+  type DeltaUnit,
   formatDelta,
   getDeltaTone,
-  type DeltaUnit,
 } from "@/registry/bases/__base__/blocks/finance-01/lib/finance-model"
 import { Badge } from "@/registry/native/ui/badge"
 import { Text } from "@/registry/native/ui/text"

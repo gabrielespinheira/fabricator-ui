@@ -1,13 +1,13 @@
 import {
   COPILOT_NOW,
   COPILOT_PROJECT,
+  type CopilotChange,
+  type CopilotTask,
   describeChange,
   getOwnerLoad,
   isOpen,
   isOverdue,
   planRebalance,
-  type CopilotChange,
-  type CopilotTask,
 } from "@/registry/bases/__base__/blocks/copilot-01/lib/copilot-tasks"
 import {
   applyChainEvent,
@@ -114,7 +114,7 @@ export function createCopilotRun({
         return
       }
       const load = getOwnerLoad(tasks)
-      const busiest = [...load].sort((a, b) => b[1] - a[1])[0]!
+      const busiest = [...load].sort((a, b) => b[1] - a[1])[0]
       await stream(
         update,
         signal,
@@ -181,7 +181,7 @@ export function createCopilotRun({
         id("answer"),
         "message",
         late.length
-          ? `${late.length === 1 ? "One task is" : `${late.length} tasks are`} overdue:\n\n${lines.join("\n")}\n\n${first(late[0]!.owner)} also has the most open work, which is likely why. Rebalancing would free her up.`
+          ? `${late.length === 1 ? "One task is" : `${late.length} tasks are`} overdue:\n\n${lines.join("\n")}\n\n${first(late[0].owner)} also has the most open work, which is likely why. Rebalancing would free her up.`
           : "Nothing is overdue."
       )
       return

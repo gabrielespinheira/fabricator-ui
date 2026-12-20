@@ -7,18 +7,18 @@ import {
   BOARD_CARD_PROPERTIES,
   BOARD_ME,
   BOARD_VIEWS,
+  type BoardProject,
   createBoardProjects,
   createBoardProperties,
-  type BoardProject,
 } from "@/registry/bases/__base__/blocks/board-01/lib/board-data"
 import {
+  type BoardTicket,
+  type BoardTicketDraft,
   countOpenTickets,
   getActiveViewId,
   getFilterDefaults,
   getNextTicketNumber,
   recordChanges,
-  type BoardTicket,
-  type BoardTicketDraft,
 } from "@/registry/bases/__base__/blocks/board-01/lib/board-model"
 import { type KanbanColumn } from "@/registry/bases/__base__/lib/kanban-model"
 import { type KanbanView } from "@/registry/bases/__base__/ui/kanban"

@@ -6,17 +6,17 @@
 // only places things for a given reading.
 
 import {
-  formatChartNumber,
-  getChartPaint,
-  MISSING_VALUE,
-  readChartNumber,
-  readChartText,
   type ChartConfig,
   type ChartDatum,
   type ChartPaint,
   type ChartPoint,
   type ChartSize,
   type ChartTableData,
+  formatChartNumber,
+  getChartPaint,
+  MISSING_VALUE,
+  readChartNumber,
+  readChartText,
 } from "./chart-model"
 
 export type DialShape = "arc" | "full" | "half"

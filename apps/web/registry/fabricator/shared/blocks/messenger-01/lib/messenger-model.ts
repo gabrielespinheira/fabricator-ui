@@ -12,8 +12,7 @@ const RUN_GAP = 15 * 60_000
 export type TimeFormat = { locale: string; timeZone: string }
 
 export type Presence =
-  | { kind: "online" }
-  | { kind: "offline"; lastSeenAt: number }
+  { kind: "online" } | { kind: "offline"; lastSeenAt: number }
 
 export type Person = {
   id: string

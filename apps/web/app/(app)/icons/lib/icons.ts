@@ -1,16 +1,16 @@
 import type { IconData, IconElement } from "@fabricator-ui/icons"
 import { renderUiSvg } from "@fabricator-ui/icons-static/svg"
 import {
+  type BrandIconData,
   getBrandArtworkViewBox,
   prefixGradientFills,
   renderGradientMarkup,
-  type BrandIconData,
 } from "@fabricator-ui/icons/brands"
 import type { CatalogEntry, IconSet } from "@fabricator-ui/icons/catalog"
 import {
-  renderFileSvg,
   type FileIconData,
   type FilePalette,
+  renderFileSvg,
 } from "@fabricator-ui/icons/files"
 
 import { hasStrokeWidth } from "@/lib/icon-explorer"

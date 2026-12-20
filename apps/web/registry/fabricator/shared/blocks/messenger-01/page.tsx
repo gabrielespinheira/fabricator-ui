@@ -29,14 +29,14 @@ import {
   SAMPLE_TIME_FORMAT,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-data"
 import {
+  type ChatMessage,
   describeBody,
   filterConversations,
   filterPeople,
   getVisibleUnread,
   ME,
-  sortConversations,
-  type ChatMessage,
   type Person,
+  sortConversations,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
 import {
   AppShell,

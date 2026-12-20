@@ -10,8 +10,8 @@ import {
   applyChanges,
   COPILOT_PROJECT,
   COPILOT_TASKS,
-  getPageSuggestions,
   type CopilotTask,
+  getPageSuggestions,
 } from "@/registry/bases/__base__/blocks/copilot-01/lib/copilot-tasks"
 import { useLocalThread } from "@/registry/bases/__base__/hooks/use-local-thread"
 import {

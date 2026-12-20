@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from "vitest"
 
 import type { AiSdkMessage } from "./chain-of-thought-ai-sdk"
 import {
+  type AiSdkChat,
   createAiSdkThread,
   getAiSdkSiblings,
   saveAiSdkVersion,
-  type AiSdkChat,
 } from "./thread-ai-sdk"
 
 const user = (id: string, text: string): AiSdkMessage => ({
@@ -114,8 +114,8 @@ describe("createAiSdkThread", () => {
     })
     expect(messages[1]).toMatchObject({ role: "assistant", parentId: "u1" })
     expect(
-      messages[1]!.role === "assistant" &&
-        messages[1]!.run.steps.map((s) => s.type)
+      messages[1].role === "assistant" &&
+        messages[1].run.steps.map((s) => s.type)
     ).toEqual(["reasoning", "message"])
   })
 
@@ -249,7 +249,7 @@ describe("createAiSdkThread", () => {
       text: "Name a short flag",
       branch: { index: 1, count: 2 },
     })
-    controller.selectBranch?.(controller.messages[0]!.id, 0)
+    controller.selectBranch?.(controller.messages[0].id, 0)
     expect(thread.getController(chat).messages.map((m) => m.id)).toEqual([
       "u1",
       "a1",

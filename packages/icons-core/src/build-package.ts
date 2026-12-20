@@ -67,7 +67,7 @@ export async function buildPackage(root: string) {
     )
 
     // Swapped in only when complete: a running dev server imports dist, and
-    // `bun run check` and `bun run test` rebuild it first (`build:packages`).
+    // `bun run check` and `bun run test` rebuild it first.
     if (fs.existsSync(dist)) fs.renameSync(dist, previous)
     fs.renameSync(next, dist)
     fs.rmSync(previous, { recursive: true, force: true })

@@ -4,7 +4,7 @@
 // field stacks above its controls. No React and no DOM, so the website and
 // React Native share it.
 
-import { splitMentions, type MentionSegment } from "./mention-model"
+import { type MentionSegment, splitMentions } from "./mention-model"
 
 /** The reply's progress, named as the AI SDK's `useChat` names it. */
 type ChatInputStatus = "ready" | "submitted" | "streaming" | "error"
@@ -15,21 +15,11 @@ type ChatInputLayout = "default" | "large"
 
 /** What the microphone is doing while voice chat is on. */
 type ChatInputMicActivity =
-  | "muted"
-  | "listening"
-  | "hearing"
-  | "transcribing"
-  | "speaking"
+  "muted" | "listening" | "hearing" | "transcribing" | "speaking"
 
 /** What the send slot does: its look and what a press does follow. */
 type ChatInputSendAction =
-  | "send"
-  | "queue"
-  | "idle"
-  | "uploading"
-  | "voice"
-  | "stop"
-  | "busy"
+  "send" | "queue" | "idle" | "uploading" | "voice" | "stop" | "busy"
 
 type ChatInputKey = {
   key: string

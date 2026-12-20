@@ -7,14 +7,14 @@
 
 import {
   applyChainEvent,
+  type ChainRun,
+  type ChainStep,
+  type ChainUsage,
   createChainRun,
   flattenSteps,
   isChainRequest,
   isChainRunLive,
   splitChainTurn,
-  type ChainRun,
-  type ChainStep,
-  type ChainUsage,
 } from "./chain-of-thought-model"
 import type { CitationSource } from "./citation-model"
 import type { MessageFeedback } from "./message-actions-model"
@@ -288,8 +288,7 @@ function updateNode<Node extends ThreadNode>(
 /** A linear tree from stored messages, oldest first. */
 function createThreadTree(messages: readonly ThreadMessageInit[] = []) {
   return messages.reduce<ThreadTree>(
-    (tree, message) =>
-      addNode(tree, { ...message, parentId: tree.headId } as ThreadNode),
+    (tree, message) => addNode(tree, { ...message, parentId: tree.headId }),
     EMPTY_TREE
   )
 }
@@ -721,7 +720,7 @@ function reduceThread(
       }
       const firstViewed = state.tree.lastViewed[ROOT]
       if (firstViewed) lastViewed[lastLoaded] = firstViewed
-      lastViewed[ROOT] = loaded.children[ROOT]![0]!
+      lastViewed[ROOT] = loaded.children[ROOT][0]!
       return {
         ...state,
         tree: {

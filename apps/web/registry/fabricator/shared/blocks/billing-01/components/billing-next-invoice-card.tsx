@@ -10,6 +10,8 @@ import {
 import { BillingInvoiceLines } from "@/registry/bases/__base__/blocks/billing-01/components/billing-invoice-lines"
 import { SAMPLE_NOW } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import {
+  type BillingAccount,
+  type BillingEstimate,
   formatCount,
   formatDay,
   formatMoney,
@@ -19,8 +21,6 @@ import {
   getPlan,
   getProration,
   toEstimateDiff,
-  type BillingAccount,
-  type BillingEstimate,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {

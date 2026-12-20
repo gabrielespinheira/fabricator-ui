@@ -71,12 +71,7 @@ type PropertySettingField = {
 )
 
 type PropertyTypeGroup =
-  | "basic"
-  | "time"
-  | "people"
-  | "media"
-  | "advanced"
-  | "system"
+  "basic" | "time" | "people" | "media" | "advanced" | "system"
 
 /** What a renderer of an app's own type is given. */
 type PropertyRenderProps = {

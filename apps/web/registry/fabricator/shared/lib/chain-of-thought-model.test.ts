@@ -3,6 +3,11 @@ import { describe, expect, it } from "vitest"
 import {
   applyChainEvent,
   applyChainEvents,
+  type ChainEvent,
+  type ChainRun,
+  type ChainStep,
+  type ChainToolStep,
+  countChainSteps,
   createChainRun,
   getChainDiffLines,
   getChainHeader,
@@ -13,13 +18,8 @@ import {
   inferToolKind,
   isChainEmpty,
   splitChainTurn,
-  countChainSteps,
   summarizeChainSteps,
   withChainTiming,
-  type ChainEvent,
-  type ChainRun,
-  type ChainStep,
-  type ChainToolStep,
 } from "./chain-of-thought-model"
 
 const tool = (

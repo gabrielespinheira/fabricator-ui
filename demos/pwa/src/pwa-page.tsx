@@ -36,15 +36,15 @@ import {
   getInstallGuidance,
   getInstallPrompt,
   isIosUserAgent,
+  type PwaDisplayMode,
   readCacheStats,
   readDisplayMode,
   readSafeAreaInsets,
   registerPwaServiceWorker,
-  subscribeInstallPrompt,
-  triggerInstallPrompt,
-  type PwaDisplayMode,
   type SafeAreaInsets,
   type ServiceWorkerState,
+  subscribeInstallPrompt,
+  triggerInstallPrompt,
 } from "./pwa-runtime"
 
 const NOTE_STORAGE_KEY = "fabricator.pwa.note"

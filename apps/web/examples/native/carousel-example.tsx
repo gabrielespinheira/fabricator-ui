@@ -6,12 +6,12 @@ import { Button } from "@/registry/native/ui/button"
 import { Card, CardContent } from "@/registry/native/ui/card"
 import {
   Carousel,
+  type CarouselApi,
   CarouselContent,
   CarouselDots,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-  type CarouselApi,
 } from "@/registry/native/ui/carousel"
 import { Text } from "@/registry/native/ui/text"
 

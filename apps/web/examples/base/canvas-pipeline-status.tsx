@@ -11,9 +11,9 @@ import {
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Canvas,
+  type CanvasEdgeRecord,
   CanvasPanel,
   useCanvasState,
-  type CanvasEdgeRecord,
 } from "@/styles/base-fabricator/ui/canvas"
 
 type Status = "idle" | "running" | "success" | "error" | "skipped"
@@ -27,7 +27,7 @@ const steps = [
 const initialNodes = steps.map((step, index) => ({
   id: step.id,
   position: { x: index * 280, y: 0 },
-  status: "idle" as Status,
+  status: "idle",
   data: { title: step.title, icon: step.icon },
 }))
 

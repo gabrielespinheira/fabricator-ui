@@ -7,12 +7,12 @@
 // is pure, so React web and React Native read the same turn.
 
 import {
+  type AgentStatus,
   formatAgentDuration,
   isAgentStatusSettled,
-  type AgentStatus,
 } from "./agent-status-model"
 import type { CitationSource } from "./citation-model"
-import { parsePatch, type FileDiffLine } from "./file-diff-model"
+import { type FileDiffLine, parsePatch } from "./file-diff-model"
 import {
   getReasoningSummaryTitle,
   type ReasoningVisibility,
@@ -146,12 +146,7 @@ type ChainStep =
   | ChainDataStep
 
 type ChainRunStatus =
-  | "pending"
-  | "running"
-  | "awaiting"
-  | "success"
-  | "error"
-  | "cancelled"
+  "pending" | "running" | "awaiting" | "success" | "error" | "cancelled"
 
 type ChainUsage = {
   inputTokens?: number
@@ -339,16 +334,11 @@ function applyChainEvent(
       // A start for a step that exists is an update (a replayed snapshot).
       if (findStep(started.steps, step.id)) {
         return withRunStatus(
-          updateStep(
-            started,
-            step.id,
-            (current) =>
-              ({
-                ...current,
-                ...step,
-                startedAt: current.startedAt ?? step.startedAt,
-              }) as ChainStep
-          )
+          updateStep(started, step.id, (current) => ({
+            ...current,
+            ...step,
+            startedAt: current.startedAt ?? step.startedAt,
+          }))
         )
       }
       if (event.parentId !== undefined) {
@@ -397,7 +387,7 @@ function applyChainEvent(
               ...(step.type === "tool" && step.approval === "requested"
                 ? { approval: undefined }
                 : {}),
-            } as ChainStep,
+            },
             at
           )
         )
@@ -600,7 +590,7 @@ function splitChainTurn(
 
   const flush = () => {
     if (bucket.length === 0) return
-    segments.push({ type: "work", id: `work-${bucket[0]!.id}`, steps: bucket })
+    segments.push({ type: "work", id: `work-${bucket[0].id}`, steps: bucket })
     bucket = []
   }
 
@@ -788,7 +778,7 @@ function inferToolKind(
 function getMcpToolName(name: string) {
   const match = /^mcp__(.+?)__(.+)$/.exec(name)
   if (!match) return undefined
-  return { server: match[1]!, tool: match[2]! }
+  return { server: match[1], tool: match[2] }
 }
 
 function readString(input: unknown, keys: readonly string[]) {
@@ -977,7 +967,7 @@ function hasTools(steps: readonly ChainStep[]) {
 
 function lastOf<T>(items: readonly T[], match: (item: T) => boolean) {
   for (let index = items.length - 1; index >= 0; index -= 1) {
-    if (match(items[index]!)) return items[index]
+    if (match(items[index])) return items[index]
   }
   return undefined
 }
@@ -1167,10 +1157,10 @@ function getChainDiffLines(diff: ChainDiff): FileDiffLine[] | undefined {
       for (let column = added.length - 1; column >= 0; column -= 1) {
         table[row * columns + column] =
           removed[row] === added[column]
-            ? table[(row + 1) * columns + column + 1]! + 1
+            ? table[(row + 1) * columns + column + 1] + 1
             : Math.max(
-                table[(row + 1) * columns + column]!,
-                table[row * columns + column + 1]!
+                table[(row + 1) * columns + column],
+                table[row * columns + column + 1]
               )
       }
     }
@@ -1182,20 +1172,20 @@ function getChainDiffLines(diff: ChainDiff): FileDiffLine[] | undefined {
         column < added.length &&
         removed[row] === added[column]
       ) {
-        middle.push(context(removed[row]!))
+        middle.push(context(removed[row]))
         row += 1
         column += 1
       } else if (
         row < removed.length &&
         (column === added.length ||
-          table[(row + 1) * columns + column]! >=
-            table[row * columns + column + 1]!)
+          table[(row + 1) * columns + column] >=
+            table[row * columns + column + 1])
       ) {
         // Removed lines come before added ones, as a unified diff reads.
-        middle.push({ kind: "removed", content: removed[row]! })
+        middle.push({ kind: "removed", content: removed[row] })
         row += 1
       } else {
-        middle.push({ kind: "added", content: added[column]! })
+        middle.push({ kind: "added", content: added[column] })
         column += 1
       }
     }
@@ -1248,9 +1238,7 @@ function getChainWork(run: ChainRun) {
  */
 function getOnlyReasoning(run: ChainRun) {
   const work = getChainWork(run)
-  return work.length === 1 && work[0]!.type === "reasoning"
-    ? (work[0] as ChainReasoningStep)
-    : undefined
+  return work.length === 1 && work[0].type === "reasoning" ? work[0] : undefined
 }
 
 /** A run's status as the mark and fold of a Trace collapsible read it. */

@@ -1922,7 +1922,7 @@ if (!health?.ok) {
 }
 if (!fs.existsSync(CLI)) {
   console.error(
-    "✖ packages/cli/dist/index.js is missing. Run `bun run cli:build`."
+    "✖ packages/cli/dist/index.js is missing. Run `bun run --cwd packages/cli build`."
   )
   process.exit(1)
 }

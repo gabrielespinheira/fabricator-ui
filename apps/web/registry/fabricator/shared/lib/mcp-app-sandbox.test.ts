@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest"
 import {
   getMcpAppAllow,
   getMcpAppCsp,
-  withMcpAppCsp,
   type McpAppCsp,
+  withMcpAppCsp,
 } from "./mcp-app-model"
 import { getMcpAppSandboxPage, SANDBOX_SCRIPT } from "./mcp-app-sandbox"
 
@@ -22,7 +22,7 @@ function runProxy(
   search = ""
 ) {
   const page = getMcpAppSandboxPage(options)
-  const script = /<script>([\s\S]*)<\/script>/.exec(page)![1]!
+  const script = /<script>([\s\S]*)<\/script>/.exec(page)![1]
   const listeners: ((event: {
     data: unknown
     source: unknown
@@ -147,11 +147,11 @@ describe("the proxy page", () => {
     dispatch(ready, parent)
     dispatch(ready, parent)
     expect(frames).toHaveLength(1)
-    expect(frames[0]!.attributes).toMatchObject({
+    expect(frames[0].attributes).toMatchObject({
       sandbox: "allow-scripts allow-same-origin allow-forms",
       allow: "camera",
     })
-    expect(frames[0]!.srcdoc).toBe(
+    expect(frames[0].srcdoc).toBe(
       withMcpAppCsp(
         "<p>Route</p>",
         getMcpAppCsp({ connectDomains: ["https://api.dev"] })
@@ -187,7 +187,7 @@ describe("the proxy page", () => {
       },
       parent
     )
-    const view = frames[0]!.contentWindow
+    const view = frames[0].contentWindow
     const init = { jsonrpc: "2.0", id: 1, method: "ui/initialize", params: {} }
     dispatch(init, view, "null")
     dispatch(

@@ -9,16 +9,16 @@ import hidden from "./__fixtures__/chain-of-thought/ai-sdk/hidden.json"
 import openaiSummary from "./__fixtures__/chain-of-thought/ai-sdk/openai-summary.json"
 import preliminary from "./__fixtures__/chain-of-thought/ai-sdk/preliminary.json"
 import {
-  fromAiSdkMessage,
   type AiSdkChatStatus,
   type AiSdkMessage,
+  fromAiSdkMessage,
 } from "./chain-of-thought-ai-sdk"
 import {
+  type ChainRun,
+  type ChainToolStep,
   getChainHeader,
   splitChainTurn,
   withChainTiming,
-  type ChainRun,
-  type ChainToolStep,
 } from "./chain-of-thought-model"
 
 type Fixture = { status: string[]; snapshots: unknown[] }
@@ -46,9 +46,9 @@ describe("fromAiSdkMessage", () => {
     expect(runs).toMatchSnapshot()
 
     expect(runs[0]).toMatchObject({ status: "running", steps: [] })
-    expect(getChainHeader(runs[0]!).title).toBe("Thinking")
+    expect(getChainHeader(runs[0]).title).toBe("Thinking")
 
-    const reading = runs[2]!
+    const reading = runs[2]
     expect(getChainHeader(reading).title).toBe("Reading chat-input.tsx")
     expect(splitChainTurn(reading).work.map((step) => step.type)).toEqual([
       "reasoning",
@@ -56,20 +56,20 @@ describe("fromAiSdkMessage", () => {
       "tool",
     ])
 
-    const asking = runs[3]!
+    const asking = runs[3]
     expect(asking.status).toBe("awaiting")
     expect(getChainHeader(asking).title).toBe("Waiting for your approval")
     const sources = asking.steps.find((step) => step.type === "sources")
     expect(sources?.type === "sources" && sources.sources).toHaveLength(2)
 
-    const answering = runs[5]!
+    const answering = runs[5]
     const turn = splitChainTurn(answering)
     expect(turn.answer).toBe("The composer now keeps the draft")
     expect(turn.answering).toBe(true)
     // An unknown part type is skipped; an unknown data part is a data step.
     expect(answering.steps.some((step) => step.type === "data")).toBe(true)
 
-    const done = runs[6]!
+    const done = runs[6]
     expect(done.status).toBe("success")
     expect(getChainHeader(done)).toMatchObject({
       title: "Worked for 6s",
@@ -82,25 +82,25 @@ describe("fromAiSdkMessage", () => {
     const runs = replay(claudeTools)
     const read = (run: ChainRun) =>
       run.steps.find((step) => step.id === "call_1") as ChainToolStep
-    expect(read(runs[2]!).startedAt).toBe(2_000)
-    expect(read(runs[3]!)).toMatchObject({ startedAt: 2_000, endedAt: 3_000 })
-    expect(read(runs[6]!)).toMatchObject({ startedAt: 2_000, endedAt: 3_000 })
+    expect(read(runs[2]).startedAt).toBe(2_000)
+    expect(read(runs[3])).toMatchObject({ startedAt: 2_000, endedAt: 3_000 })
+    expect(read(runs[6])).toMatchObject({ startedAt: 2_000, endedAt: 3_000 })
   })
 
   it("reads OpenAI summaries and follows the newest title", () => {
     const runs = replay(openaiSummary)
-    expect(runs[0]!.steps[0]).toMatchObject({
+    expect(runs[0].steps[0]).toMatchObject({
       visibility: "summary",
       status: "running",
     })
-    expect(getChainHeader(runs[0]!).title).toBe("Planning the fix")
+    expect(getChainHeader(runs[0]).title).toBe("Planning the fix")
     expect(runs).toMatchSnapshot()
   })
 
   it("marks redacted and encrypted reasoning hidden", () => {
     const [run] = replay(hidden)
     expect(
-      run!.steps
+      run.steps
         .filter((step) => step.type === "reasoning")
         .map((step) => step.type === "reasoning" && step.visibility)
     ).toEqual(["hidden", "hidden", "hidden"])
@@ -109,21 +109,21 @@ describe("fromAiSdkMessage", () => {
   it("turns preliminary outputs into progress", () => {
     const runs = replay(preliminary)
     const film = (run: ChainRun) => run.steps[0] as ChainToolStep
-    expect(film(runs[1]!)).toMatchObject({
+    expect(film(runs[1])).toMatchObject({
       status: "running",
       progress: { progress: 0.3 },
       preliminary: true,
     })
-    expect(film(runs[2]!)).toMatchObject({
+    expect(film(runs[2])).toMatchObject({
       status: "running",
       progress: { progress: 0.7 },
     })
-    expect(film(runs[2]!).output).toBeUndefined()
-    expect(film(runs[3]!)).toMatchObject({
+    expect(film(runs[2]).output).toBeUndefined()
+    expect(film(runs[3])).toMatchObject({
       status: "success",
       output: { progress: 1, url: "/media/film.mp4" },
     })
-    expect(film(runs[3]!).preliminary).toBeUndefined()
+    expect(film(runs[3]).preliminary).toBeUndefined()
   })
 
   it("hands a client tool left without output to the app", () => {

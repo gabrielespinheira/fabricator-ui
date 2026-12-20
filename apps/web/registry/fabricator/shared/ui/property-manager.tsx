@@ -8,8 +8,8 @@ import { cn } from "cn"
 import { usePropertyTypes } from "@/registry/bases/__base__/hooks/use-property-types"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import {
-  suggestPropertyType,
   type PropertyConversionControls,
+  suggestPropertyType,
 } from "@/registry/bases/__base__/lib/property-model"
 import {
   getCreatableTypes,

@@ -7,8 +7,8 @@ import { Command } from "commander"
 import {
   addSetupOptions,
   hasSetupFlags,
-  setupFromInitFlags,
   type SetupFlags,
+  setupFromInitFlags,
 } from "../setup/flags"
 import { findPackageTarget } from "../setup/package-install"
 import { writeProjectDocs } from "../setup/project-docs"
@@ -23,8 +23,8 @@ import { highlight, logger } from "../utils/logger"
 import { rewriteNames } from "../utils/names"
 import {
   isReactNativeProject,
-  readPackageJson,
   type ProjectPackageJson,
+  readPackageJson,
 } from "../utils/native"
 import {
   buildInstallArgs,
@@ -34,13 +34,13 @@ import { runLogged } from "../utils/process"
 import { assertSupportedRenderer } from "../utils/retired-renderers"
 import { exitLike, formatShadcnCommand, runShadcn } from "../utils/shadcn"
 import {
+  type Base,
   buildInitUrl,
   buildNativeInitUrl,
   fabricatorRegistryTemplate,
   formatBases,
   getBaseUrl,
   isBase,
-  type Base,
 } from "../utils/urls"
 import {
   alignWorkspaceAliases,

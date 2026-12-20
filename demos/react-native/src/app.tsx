@@ -86,8 +86,8 @@ import { useScreenCheck } from "./screen-check/use-screen-check"
 import { SettingsCard } from "./settings"
 import {
   DEFAULT_SHELL_OPTIONS,
-  ShellOptionsCard,
   type ShellOptions,
+  ShellOptionsCard,
 } from "./shell-options"
 import {
   EDITOR_NATIVE_SPIKE_PATH,

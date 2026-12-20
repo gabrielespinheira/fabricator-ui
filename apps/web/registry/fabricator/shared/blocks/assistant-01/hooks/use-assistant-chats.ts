@@ -3,8 +3,8 @@
 import * as React from "react"
 
 import {
-  getChatTitle,
   type AssistantChat,
+  getChatTitle,
 } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-chat-model"
 import { SAMPLE_NOW } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-chats"
 import {

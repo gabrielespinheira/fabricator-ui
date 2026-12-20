@@ -1,8 +1,8 @@
 "use client"
 
 import {
-  fromAiSdkMessage,
   type AiSdkMessage,
+  fromAiSdkMessage,
 } from "@/styles/base-fabricator/lib/chain-of-thought-ai-sdk"
 import { splitChainTurn } from "@/styles/base-fabricator/lib/chain-of-thought-model"
 import { ChainOfThought } from "@/styles/base-fabricator/ui/chain-of-thought"

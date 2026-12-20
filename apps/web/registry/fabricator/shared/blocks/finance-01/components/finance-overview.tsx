@@ -22,6 +22,10 @@ import {
   SAMPLE_NOW,
 } from "@/registry/bases/__base__/blocks/finance-01/lib/finance-data"
 import {
+  type FinanceAccountId,
+  type FinanceApproval,
+  type FinancePeriod,
+  type FinanceTransaction,
   formatMoney,
   getApprovalsLead,
   getCardSpent,
@@ -31,10 +35,6 @@ import {
   getTotalCash,
   getWaitingApprovals,
   toPayment,
-  type FinanceAccountId,
-  type FinanceApproval,
-  type FinancePeriod,
-  type FinanceTransaction,
 } from "@/registry/bases/__base__/blocks/finance-01/lib/finance-model"
 import {
   Alert,

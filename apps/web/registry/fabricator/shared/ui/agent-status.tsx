@@ -9,10 +9,10 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
+  type AgentStatus,
   formatAgentDuration,
   isAgentStatusSettled,
   shouldFoldOnSettle,
-  type AgentStatus,
 } from "@/registry/bases/__base__/lib/agent-status-model"
 import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"

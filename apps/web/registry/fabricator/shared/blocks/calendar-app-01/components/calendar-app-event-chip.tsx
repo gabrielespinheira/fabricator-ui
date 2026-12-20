@@ -10,16 +10,16 @@ import {
 } from "@/registry/bases/__base__/blocks/calendar-app-01/lib/calendar-app-events"
 import {
   CALENDAR_APP_RESPONSE_LABELS,
+  type CalendarAppResponses,
   getChipLines,
   getChipResponse,
   getLabelColumn,
-  type CalendarAppResponses,
 } from "@/registry/bases/__base__/blocks/calendar-app-01/lib/calendar-app-model"
 import {
+  type EventCalendarHourCycle,
   formatEventTime,
   getEventTimes,
   resolveEventColor,
-  type EventCalendarHourCycle,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
 import {
   EventCalendarEvent,

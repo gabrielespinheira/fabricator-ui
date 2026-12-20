@@ -2,21 +2,21 @@ import { describe, expect, it } from "vitest"
 
 import {
   COLOR_ROLES,
+  type ColorRole,
   ROLE_DEFAULTS,
   ROLE_PALETTE_LINKS,
-  roleMaxChroma,
-  type ColorRole,
   type RoleColor,
+  roleMaxChroma,
 } from "@/registry/fabricator/color-roles"
 import { DENSITIES, toDensityVars } from "@/registry/fabricator/density"
 import { SURFACE_PALETTE_LINKS } from "@/registry/fabricator/foundations"
 import { LOADERS } from "@/registry/fabricator/loader"
 import {
   DEFAULT_LOOK,
+  type FabricatorLook,
   lookCssVars,
   lookToSearchParams,
   parseLook,
-  type FabricatorLook,
 } from "@/registry/fabricator/look"
 import { ROLE_PRESETS } from "@/registry/fabricator/look-presets"
 import { MOTION_SPEEDS, toMotionVars } from "@/registry/fabricator/motion"
@@ -389,7 +389,11 @@ describe("lookCssVars", () => {
     })
     // Two faces that need nothing add nothing.
     expect(
-      lookCssVars({ ...COMPILED_LOOK, font: "geist", fontHeading: "noto-sans" })
+      lookCssVars({
+        ...COMPILED_LOOK,
+        font: "geist",
+        fontHeading: "noto-sans",
+      })
     ).toEqual(lookCssVars(COMPILED_LOOK))
   })
 

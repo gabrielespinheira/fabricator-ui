@@ -16,8 +16,8 @@ import {
 } from "@/registry/bases/__base__/ui/markdown"
 import {
   MessageMention,
-  useMessageSize,
   type MessageMentionData,
+  useMessageSize,
 } from "@/registry/bases/__base__/ui/message"
 
 // An assistant's reply: Markdown with no frame, the full width of its row,

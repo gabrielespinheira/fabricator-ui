@@ -4,11 +4,11 @@ import { FinanceCardLink } from "@/registry/bases/__base__/blocks/finance-01/com
 import { FinanceCounterpartyMark } from "@/registry/bases/__base__/blocks/finance-01/components/finance-counterparty"
 import { FinanceTransactionTableHeader } from "@/registry/bases/__base__/blocks/finance-01/components/finance-transaction-table-header"
 import {
-  formatDate,
-  formatMoney,
   type FinanceAccountId,
   type FinanceStatus,
   type FinanceTransaction,
+  formatDate,
+  formatMoney,
 } from "@/registry/bases/__base__/blocks/finance-01/lib/finance-model"
 import { Badge } from "@/registry/bases/__base__/ui/badge"
 import {

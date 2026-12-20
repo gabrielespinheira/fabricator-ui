@@ -1,5 +1,5 @@
 /**
- * bun run icons:sheet <names...>
+ * bun run --cwd packages/icons-core sheet <names...>
  *
  * Renders a review sheet for outline icons: each icon at 14, 16, 18 and 24px
  * with stroke 1.75 and 2 (Fabricator's resting and hover strokes), beside the
@@ -25,7 +25,7 @@ const THEMES = [
 
 const names = process.argv.slice(2)
 if (names.length === 0) {
-  console.error("Usage: bun run icons:sheet <names...>")
+  console.error("Usage: bun run --cwd packages/icons-core sheet <names...>")
   process.exit(1)
 }
 

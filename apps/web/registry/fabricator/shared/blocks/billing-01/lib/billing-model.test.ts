@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   BILLING_PLANS,
+  type BillingAccount,
   formatCount,
   formatDay,
   formatMoney,
@@ -22,7 +23,6 @@ import {
   isBillingInterval,
   isVatIdValid,
   toEstimateDiff,
-  type BillingAccount,
 } from "@/registry/fabricator/shared/blocks/billing-01/lib/billing-model"
 
 const NOW = new Date("2026-11-24T15:00:00Z")

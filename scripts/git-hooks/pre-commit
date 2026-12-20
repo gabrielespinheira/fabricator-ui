@@ -1,9 +1,8 @@
 #!/bin/sh
 # Lint and format the staged files on disk, then stage them again. Bun 1.5.0's
-# `--staged` mode formats the staged copy without oxfmt.config.ts or
-# .editorconfig (tabs, no import order), so the hook passes paths instead. A
-# partly staged file is staged whole. Root Markdown is formatted by hand, and
-# the configs' ignorePatterns skip generated output.
+# `--staged` mode formats the staged copy without bunfig.toml (tabs, no import
+# order), so the hook passes paths instead. A partly staged file is staged
+# whole. bunfig.toml's ignorePatterns skip generated output.
 set -e
 
 # A shell can pin an older Bun ahead of the packageManager one, without bun lint
@@ -40,15 +39,15 @@ pick() {
   printf '%s\n' "$staged" | grep -E "$1" || true
 }
 
-lint_files=$(pick '^((apps/web|scripts|packages/(cli|editor-native|html|icons|icons-core|icons-react-native|icons-static|setup))/.*\.(ts|tsx|mts|js|mjs|cjs)|(oxfmt|oxlint)\.config\.ts)$')
-fmt_files=$(pick '^((apps/web|scripts|packages|demos)/.*\.(ts|tsx|mts|js|mjs|cjs)|apps/web/registry/styles/(fabricator|native)/[^/]*\.css|(apps/web|packages|demos)/.*\.(md|mdx|json|jsonc)|package\.json|\.commitlintrc\.json|(oxfmt|oxlint)\.config\.ts|\.github/workflows/[^/]*\.ya?ml)$')
+lint_files=$(pick '\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$')
+fmt_files=$(pick '\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|json|jsonc|md|mdx|css|ya?ml|html)$')
 
 if [ -n "$lint_files" ]; then
   printf '%s\n' "$lint_files" | tr '\n' '\0' | xargs -0 bun lint --fix
 fi
 
 if [ -n "$fmt_files" ]; then
-  # bun fmt exits 2 when every path is ignored; that is not a failure here.
+  # bun fmt and bun lint exit 2 when every path is ignored; not a failure here.
   out=$(printf '%s\n' "$fmt_files" | tr '\n' '\0' | xargs -0 bun fmt 2>&1) || {
     case "$out" in
       *"Expected at least one target file"*) ;;

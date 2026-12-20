@@ -1,6 +1,6 @@
 import {
-  createChainRun,
   type ChainStep,
+  createChainRun,
 } from "@/registry/bases/__base__/lib/chain-of-thought-model"
 import {
   createThreadTree,
@@ -232,7 +232,7 @@ export const AGENT_SESSIONS: AgentSession[] = [
   },
 ]
 
-export const DEFAULT_SESSION_ID = AGENT_SESSIONS[0]!.id
+export const DEFAULT_SESSION_ID = AGENT_SESSIONS[0].id
 
 export function createSessionId() {
   return `session-${Date.now().toString(36)}`

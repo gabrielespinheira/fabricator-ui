@@ -13,6 +13,7 @@ import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   ModelPicker,
   ModelPickerBack,
+  modelPickerContentVariants,
   ModelPickerEffort,
   ModelPickerEffortMeter,
   ModelPickerGroup,
@@ -22,7 +23,6 @@ import {
   ModelPickerItemMeta,
   ModelPickerItemName,
   ModelPickerViewTrigger,
-  modelPickerContentVariants,
 } from "@/styles/base-fabricator/ui/model-picker"
 import {
   Popover,

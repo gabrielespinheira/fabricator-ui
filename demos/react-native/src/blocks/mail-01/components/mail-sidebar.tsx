@@ -12,11 +12,11 @@ import {
 } from "@/registry/bases/__base__/blocks/mail-01/lib/mail-data"
 import {
   findContact,
-  ME,
   type MailAccountId,
   type MailFolder,
   type MailLabelId,
   type MailView,
+  ME,
 } from "@/registry/bases/__base__/blocks/mail-01/lib/mail-model"
 import { AppNav, type AppNavGroup } from "@/registry/native/ui/app-nav"
 import {
@@ -37,7 +37,7 @@ import { UserMenu } from "@/registry/native/ui/user-menu"
 import { WorkspaceSwitcher } from "@/registry/native/ui/workspace-switcher"
 
 import { MAIL_LABEL_DOTS } from "../lib/mail-label-dots"
-import { notifyMail, type MailIcon } from "./mail-controls"
+import { type MailIcon, notifyMail } from "./mail-controls"
 import { mailIcons } from "./mail-icons"
 
 const FOLDERS: { id: MailFolder; label: string; icon: MailIcon }[] = [

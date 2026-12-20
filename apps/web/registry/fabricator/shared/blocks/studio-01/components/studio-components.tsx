@@ -3,17 +3,17 @@
 import * as React from "react"
 
 import {
-  getPosterPhoto,
-  STUDIO_FILM,
   type FilmInput,
   type FilmOutput,
+  getPosterPhoto,
   type PosterInput,
   type PosterOutput,
+  STUDIO_FILM,
 } from "@/registry/bases/__base__/blocks/studio-01/lib/studio-media"
 import {
   askUser,
-  defineChatComponent,
   type ChatReference,
+  defineChatComponent,
   type JsonSchemaObject,
 } from "@/registry/bases/__base__/lib/chat-component-model"
 import {
@@ -54,7 +54,7 @@ export const posters = defineChatComponent({
       aspect: { type: "string", enum: ["3:4", "1:1", "16:9"] },
     },
     required: ["prompt"],
-  } as JsonSchemaObject,
+  },
   displays: ["inline", "panel", "fullscreen"],
   artifact: () => "posters:launch",
   size: ({ input }) => ({
@@ -77,7 +77,7 @@ export const film = defineChatComponent({
   input: {
     type: "object",
     properties: { title: { type: "string" }, notes: { type: "array" } },
-  } as JsonSchemaObject,
+  },
   displays: ["inline", "panel", "pip", "fullscreen"],
   artifact: () => "film:launch",
   size: () => ({ aspectRatio: "16 / 9" }),

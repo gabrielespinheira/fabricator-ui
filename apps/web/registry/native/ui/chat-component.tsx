@@ -14,15 +14,10 @@ import { cn } from "cn"
 import { Linking, View } from "react-native"
 
 import {
-  isAgentStatusSettled,
   type AgentStatus,
+  isAgentStatusSettled,
 } from "@/registry/fabricator/shared/lib/agent-status-model"
 import {
-  getArtifactView,
-  getChatComponentFallback,
-  getChatComponentPlacement,
-  getChatComponentState,
-  matchChatComponent,
   type AnyChatComponent,
   type ChatArtifacts,
   type ChatCallStep,
@@ -33,6 +28,11 @@ import {
   type ChatDataStep,
   type ChatReference,
   type ChatStep,
+  getArtifactView,
+  getChatComponentFallback,
+  getChatComponentPlacement,
+  getChatComponentState,
+  matchChatComponent,
 } from "@/registry/fabricator/shared/lib/chat-component-model"
 import { SheetSurfaceScrollView } from "@/registry/native/lib/sheet-surface"
 import { Button } from "@/registry/native/ui/button"

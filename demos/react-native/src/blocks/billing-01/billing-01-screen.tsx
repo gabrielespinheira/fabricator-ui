@@ -18,36 +18,36 @@ import {
   MinusIcon,
   PencilIcon,
 } from "@fabricator-ui/icons-react-native"
-import { View, type ScrollView } from "react-native"
+import { type ScrollView, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import {
-  getSampleState,
-  SAMPLE_NOW,
   type BillingInvoiceRecord,
   type BillingSample,
+  getSampleState,
+  SAMPLE_NOW,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import {
+  type BillingAccount,
+  type BillingEstimate,
+  type BillingSelection,
   formatDay,
   formatMoney,
   getBillingLead,
   getPlan,
   toEstimateDiff,
-  type BillingAccount,
-  type BillingEstimate,
-  type BillingSelection,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import {
   AppShell,
   AppShellBreadcrumb,
+  type AppShellBreadcrumbItem,
   AppShellContent,
   AppShellHeader,
   AppShellHeaderActions,
   AppShellMain,
   AppShellPageTitle,
   useAppShell,
-  type AppShellBreadcrumbItem,
 } from "@/registry/native/ui/app-shell"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 

@@ -16,8 +16,8 @@ import {
   createKanbanSizes,
   getKanbanCardShift,
   getKanbanLimitState,
-  renameKanbanColumn,
   type KanbanColumn as KanbanColumnDefinition,
+  renameKanbanColumn,
 } from "@/registry/bases/__base__/lib/kanban-model"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import {
@@ -859,7 +859,7 @@ function KanbanColumnBody<Item>({
           )}
           <ul
             ref={list}
-            role="list"
+
             aria-label={`Cards in ${column.name}`}
             data-slot="kanban-card-list"
             data-sliding={isSliding || undefined}

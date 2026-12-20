@@ -5,6 +5,8 @@ import { View } from "react-native"
 
 import { SAMPLE_NOW } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import {
+  type BillingAccount,
+  type BillingEstimate,
   formatCount,
   formatDay,
   formatMoney,
@@ -14,8 +16,6 @@ import {
   getPlan,
   getProration,
   toEstimateDiff,
-  type BillingAccount,
-  type BillingEstimate,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 import { Button } from "@/registry/native/ui/button"
 import {

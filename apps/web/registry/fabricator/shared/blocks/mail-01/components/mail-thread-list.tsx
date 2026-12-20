@@ -19,10 +19,10 @@ import {
   getLatestAt,
   getParticipants,
   getSnippet,
-  ME,
   type MailContact,
   type MailReplyDraft,
   type MailThread,
+  ME,
   type TimeFormat,
 } from "@/registry/bases/__base__/blocks/mail-01/lib/mail-model"
 import {

@@ -5,15 +5,15 @@ import { TableIcon } from "@fabricator-ui/icons"
 import {
   Canvas,
   CanvasControls,
+  type CanvasEdgeRecord,
   CanvasHandle,
   CanvasNode,
+  type CanvasNodeComponent,
   CanvasNodeContent,
   CanvasNodeHeader,
   CanvasNodeIcon,
-  CanvasNodeTitle,
-  type CanvasEdgeRecord,
-  type CanvasNodeComponent,
   type CanvasNodeProps,
+  CanvasNodeTitle,
 } from "@/styles/base-fabricator/ui/canvas"
 
 type Column = { name: string; type: string; key?: "primary" | "foreign" }

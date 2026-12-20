@@ -4,10 +4,10 @@ import { TYPEFACE_FAMILIES } from "@/lib/site-typefaces"
 import {
   getInstallHeadingFont,
   isTypeface,
+  type Typeface,
   TYPEFACE_INSTALL_FONT,
   TYPEFACE_OPTIONS,
   TYPEFACES,
-  type Typeface,
 } from "@/registry/fabricator/typeface"
 
 /** A heading face over a text face. */

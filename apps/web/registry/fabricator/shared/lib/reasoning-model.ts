@@ -2,7 +2,7 @@
 // latest summary's title while it streams, "Thought for 8s" once it settles,
 // and one quiet sentence when the provider keeps the thinking to itself.
 
-import { formatAgentDuration, type AgentStatus } from "./agent-status-model"
+import { type AgentStatus, formatAgentDuration } from "./agent-status-model"
 
 /**
  * How much of the thinking the provider shows: all of it, summaries of it

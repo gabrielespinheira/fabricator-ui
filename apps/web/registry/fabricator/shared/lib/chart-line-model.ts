@@ -6,11 +6,17 @@
 import { area, curveLinear, curveMonotoneX, curveStep, line } from "d3-shape"
 
 import {
+  type CartesianLayout,
   getCartesianLayout,
   getPointPositions,
-  type CartesianLayout,
 } from "./chart-cartesian-model"
 import {
+  type ChartConfig,
+  type ChartDatum,
+  type ChartPaint,
+  type ChartSize,
+  type ChartTableData,
+  type ChartTooltipContent,
   estimateTextWidth,
   formatChartNumber,
   formatChartPercent,
@@ -20,12 +26,6 @@ import {
   MISSING_VALUE,
   readChartNumber,
   readChartText,
-  type ChartConfig,
-  type ChartDatum,
-  type ChartPaint,
-  type ChartSize,
-  type ChartTableData,
-  type ChartTooltipContent,
 } from "./chart-model"
 
 export type ChartCurve = "smooth" | "linear" | "step"

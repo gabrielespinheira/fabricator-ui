@@ -33,10 +33,10 @@ import {
   formatPhoneDigits,
   getPhoneFlag,
   PHONE_COUNTRIES,
+  type PhoneCountry,
   readPhoneField,
   readPhoneInput,
   toPhoneNumber,
-  type PhoneCountry,
 } from "@/registry/fabricator/shared/lib/phone-model"
 import {
   clampPropertyLabelWidth,
@@ -61,6 +61,7 @@ import {
   parsePropertyDay,
   parsePropertyInput,
   PROPERTY_LABEL_WIDTH,
+  type PropertyConversionControls,
   readPropertyKeys,
   readPropertyTime,
   stepPropertyLabelWidth,
@@ -69,7 +70,6 @@ import {
   toPropertyDate,
   toPropertyDay,
   validatePropertyValue,
-  type PropertyConversionControls,
 } from "@/registry/fabricator/shared/lib/property-model"
 import {
   getCreatableTypes,
@@ -77,30 +77,30 @@ import {
   getPropertyType,
   getPropertyTypeName,
   groupPropertyTypes,
+  type PropertyDefinition,
+  type PropertyOption,
+  type PropertyTypeDefinition,
   readNumberSetting,
   readSwitchSetting,
   readTextSetting,
   resolveProperty,
-  type PropertyDefinition,
-  type PropertyOption,
-  type PropertyTypeDefinition,
 } from "@/registry/fabricator/shared/lib/property-types"
 import { ControlSheet } from "@/registry/native/lib/control-sheet"
 import { useMarkIcon } from "@/registry/native/lib/icon-stroke"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { usePaletteMark } from "@/registry/native/lib/palette-color"
 import {
+  type PropertyFilesAdd,
   PropertyFilesEditor,
   PropertyThumbnails,
-  type PropertyFilesAdd,
 } from "@/registry/native/lib/property-files"
 import {
   PropertyAvatar,
   PropertyIcon,
+  type PropertyIconMap,
   PropertyIconProvider,
   PropertyMark,
   useMutedColor,
-  type PropertyIconMap,
 } from "@/registry/native/lib/property-marks"
 import {
   moveEntry,

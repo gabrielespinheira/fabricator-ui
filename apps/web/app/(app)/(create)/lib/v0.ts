@@ -1,9 +1,9 @@
 import dedent from "dedent"
 import {
-  registryItemFileSchema,
-  registryItemSchema,
   type configSchema,
   type RegistryItem,
+  registryItemFileSchema,
+  registryItemSchema,
 } from "shadcn/schema"
 import {
   transformFont,
@@ -16,10 +16,10 @@ import { z } from "zod"
 
 import {
   buildRegistryBase,
+  type DesignSystemConfig,
   getBodyFont,
   getHeadingFont,
   getInheritedHeadingFontValue,
-  type DesignSystemConfig,
 } from "@/registry/config"
 import { getItemsForBase } from "@/app/(app)/(create)/lib/api"
 
@@ -168,10 +168,10 @@ type V0Transformer = (opts: {
 }) => Promise<unknown>
 
 const transformers: V0Transformer[] = [
-  transformIcons as V0Transformer,
-  transformMenu as V0Transformer,
-  transformRender as V0Transformer,
-  transformFont as V0Transformer,
+  transformIcons,
+  transformMenu,
+  transformRender,
+  transformFont,
 ]
 
 function getStyle(designSystemConfig: DesignSystemConfig) {

@@ -30,15 +30,15 @@ import { Text } from "@/registry/native/ui/text"
 
 import { useAssistantCopy } from "../hooks/use-assistant-copy"
 import {
+  type AssistantArtifact,
+  type AssistantArtifactColumn,
+  type AssistantArtifactRow,
   formatArtifactValue,
   getArtifactChartData,
   isEndAligned,
   toArtifactCsv,
   toArtifactFileName,
   toArtifactText,
-  type AssistantArtifact,
-  type AssistantArtifactColumn,
-  type AssistantArtifactRow,
 } from "../lib/assistant-artifact-model"
 import { downloadAssistantFile } from "../lib/assistant-download"
 import {

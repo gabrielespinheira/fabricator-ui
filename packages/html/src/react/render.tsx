@@ -1,12 +1,12 @@
 import {
   Component,
+  type ComponentType,
   createElement,
+  type ErrorInfo,
   Fragment,
+  type ReactNode,
   useCallback,
   useSyncExternalStore,
-  type ComponentType,
-  type ErrorInfo,
-  type ReactNode,
 } from "react"
 
 import type { OpenStore } from "../actions/model"

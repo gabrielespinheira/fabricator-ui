@@ -3,8 +3,8 @@
 import { CloudIcon } from "lucide-react"
 
 import {
-  createChainRun,
   type ChainRun,
+  createChainRun,
 } from "@/styles/base-fabricator/lib/chain-of-thought-model"
 import { Badge } from "@/styles/base-fabricator/ui/badge"
 import {

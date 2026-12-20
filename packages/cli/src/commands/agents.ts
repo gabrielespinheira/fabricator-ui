@@ -1,9 +1,9 @@
 import {
+  type Assistant,
   ASSISTANT_VALUES,
   detectSkillSets,
   getAssistantLabel,
   getStackSkills,
-  type Assistant,
 } from "@fabricator-ui/setup"
 import { Command } from "commander"
 

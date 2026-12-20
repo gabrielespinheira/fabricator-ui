@@ -18,6 +18,7 @@ import { Button } from "@/registry/native/ui/button"
 import {
   ModelPicker,
   ModelPickerBack,
+  modelPickerContentVariants,
   ModelPickerEffort,
   ModelPickerEffortMeter,
   ModelPickerFooter,
@@ -31,7 +32,6 @@ import {
   ModelPickerRoutes,
   ModelPickerSetting,
   ModelPickerViewTrigger,
-  modelPickerContentVariants,
 } from "@/registry/native/ui/model-picker"
 import {
   Popover,

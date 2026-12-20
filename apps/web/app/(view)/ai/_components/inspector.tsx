@@ -30,17 +30,17 @@ import { Tabs, TabsList, TabsTrigger } from "@/styles/base-fabricator/ui/tabs"
 
 import {
   ANATOMY,
+  type AnatomyNode,
   getAnatomyPart,
   getAnatomyPath,
   readAnatomy,
-  type AnatomyNode,
 } from "../_lib/anatomy"
 import { getChangedLines, type LessonFile } from "../_lib/lesson-code"
 import {
   COMPONENT_LAYERS,
-  LESSONS,
   type LessonId,
   type LessonOption,
+  LESSONS,
 } from "../_lib/lessons"
 
 type Options = Record<string, unknown>
@@ -573,7 +573,7 @@ export function CodeView({
   files: readonly LessonFile[]
 }) {
   const [active, setActive] = React.useState(0)
-  const file = files[Math.min(active, files.length - 1)]!
+  const file = files[Math.min(active, files.length - 1)]
   const previous = React.useRef(new Map<string, string>())
   const [changed, setChanged] = React.useState<[number, number][]>([])
   const lesson = getLesson(lessonId)
