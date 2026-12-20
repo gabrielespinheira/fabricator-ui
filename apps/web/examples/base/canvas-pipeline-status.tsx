@@ -27,7 +27,7 @@ const steps = [
 const initialNodes = steps.map((step, index) => ({
   id: step.id,
   position: { x: index * 280, y: 0 },
-  status: "idle",
+  status: "idle" as Status,
   data: { title: step.title, icon: step.icon },
 }))
 

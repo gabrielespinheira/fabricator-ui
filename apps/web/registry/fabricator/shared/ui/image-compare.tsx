@@ -96,7 +96,7 @@ function useImageCompareDrawing(initialValue: number) {
     height: 0,
     labelCenters: { before: 0, after: 0 },
     target: initialValue,
-    mode: "glide",
+    mode: "glide" as ImageCompareMotionMode,
     motion: null as ImageCompareMotion | null,
     frame: 0,
     last: 0,

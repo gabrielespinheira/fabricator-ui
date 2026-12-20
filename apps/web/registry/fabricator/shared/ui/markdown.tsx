@@ -91,7 +91,7 @@ type ResolvedComponents = MarkdownComponents & {
   [MENTIONS]?: MentionOptions
 }
 
-function getMentionOptions(components: MarkdownComponents | undefined) {
+function getMentionOptions(components: ResolvedComponents | undefined) {
   return components?.[MENTIONS]
 }
 
