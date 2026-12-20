@@ -192,7 +192,7 @@ function SyntaxHighlightExample() {
       </Example>
       <Example title="Command">
         <SyntaxHighlight
-          code="npx fabricator-ui@latest add syntax-highlight"
+          code="npx fabjs@latest add syntax-highlight"
           language="bash"
           className="flex-row items-center pe-1"
         >

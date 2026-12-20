@@ -3,8 +3,8 @@
 Components for conversation and chat UI. Compose these instead of hand-rolling
 bubbles, scroll containers, dividers, or attachment cards.
 
-Install: `npx fabricator-ui@latest add thread` for an AI chat, or
-`npx fabricator-ui@latest add message-scroller message attachment marker` for
+Install: `npx fabjs@latest add thread` for an AI chat, or
+`npx fabjs@latest add message-scroller message attachment marker` for
 messaging between people.
 
 Parts take another element through `render`. See [bases.md](./bases.md).

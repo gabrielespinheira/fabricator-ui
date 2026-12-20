@@ -9,6 +9,7 @@ import {
   FileTextIcon,
   SquareDashedIcon,
 } from "@fabricator-ui/icons"
+import { CLI_PACKAGE } from "@fabricator-ui/setup"
 import { useDocsSearch } from "fumadocs-core/search/client"
 
 import { trackEvent } from "@/lib/events"
@@ -184,7 +185,7 @@ export function CommandMenu({
           isComponentPage(item.url)
             ? {
                 kind: "component",
-                copy: `${runner} fabricator-ui@latest add ${item.url.split("/").pop()}`,
+                copy: `${runner} ${CLI_PACKAGE} add ${item.url.split("/").pop()}`,
               }
             : { kind: "page" }
         )
@@ -193,7 +194,7 @@ export function CommandMenu({
     blocks?.forEach((block) => {
       map.set(block.name, {
         kind: "block",
-        copy: `${runner} fabricator-ui@latest add ${block.name}`,
+        copy: `${runner} ${CLI_PACKAGE} add ${block.name}`,
       })
     })
 

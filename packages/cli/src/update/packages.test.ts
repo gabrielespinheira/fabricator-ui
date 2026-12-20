@@ -14,13 +14,13 @@ describe("findDeclaredPackages", () => {
       findDeclaredPackages({
         dependencies: {
           react: "19.2.0",
-          "@fabricator-ui/react": "0.9.0",
+          "@fabjs/react": "0.9.0",
           "@fabricator-ui/icons": "^0.9.0",
         },
         devDependencies: { "@fabricator-ui/icons-static": "~0.8.0" },
       })
     ).toEqual([
-      { name: "@fabricator-ui/react", range: "0.9.0", field: "dependencies" },
+      { name: "@fabjs/react", range: "0.9.0", field: "dependencies" },
       { name: "@fabricator-ui/icons", range: "^0.9.0", field: "dependencies" },
       {
         name: "@fabricator-ui/icons-static",
@@ -135,7 +135,7 @@ describe("buildPackageInstalls", () => {
   it("runs one add per folder and dependency kind", () => {
     expect(
       buildPackageInstalls("pnpm", [
-        outdated("/repo/apps/web", "@fabricator-ui/react", "dependencies"),
+        outdated("/repo/apps/web", "@fabjs/react", "dependencies"),
         outdated("/repo/apps/web", "@fabricator-ui/icons", "dependencies"),
         outdated(
           "/repo/apps/web",
@@ -150,7 +150,7 @@ describe("buildPackageInstalls", () => {
         args: [
           "add",
           "-E",
-          "@fabricator-ui/react@0.10.0",
+          "@fabjs/react@0.10.0",
           "@fabricator-ui/icons@0.10.0",
         ],
       },
@@ -168,11 +168,11 @@ describe("buildPackageInstalls", () => {
   it("separates ranges from exact pins", () => {
     expect(
       buildPackageInstalls("bun", [
-        outdated("/app", "@fabricator-ui/react", "dependencies"),
+        outdated("/app", "@fabjs/react", "dependencies"),
         outdated("/app", "@fabricator-ui/icons", "dependencies", "^0.9.0"),
       ]).map(({ args }) => args)
     ).toEqual([
-      ["add", "-E", "@fabricator-ui/react@0.10.0"],
+      ["add", "-E", "@fabjs/react@0.10.0"],
       ["add", "@fabricator-ui/icons@^0.10.0"],
     ])
   })

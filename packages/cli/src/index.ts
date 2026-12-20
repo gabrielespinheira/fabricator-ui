@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { CLI_NAME } from "@fabricator-ui/setup"
 import { Command } from "commander"
 
 import pkg from "../package.json" with { type: "json" }
@@ -22,7 +23,7 @@ import { highlight } from "./utils/logger"
 
 export function createProgram(): Command {
   const program = new Command()
-    .name("fabricator-ui")
+    .name(CLI_NAME)
     .description("Add Fabricator UI components to your project.")
     .version(pkg.version, "-v, --version", "display the version number")
     .option("--verbose", "print the underlying commands")
@@ -34,7 +35,7 @@ export function createProgram(): Command {
     .showHelpAfterError()
     .addHelpText(
       "beforeAll",
-      `${highlight.bold("fabricator-ui")} ${highlight.dim(`v${pkg.version} · https://fabricator.sharphaw.com`)}\n`
+      `${highlight.bold("Fabricator UI")} ${highlight.dim(`v${pkg.version} · https://fabricator.sharphaw.com`)}\n`
     )
     .addHelpText(
       "afterAll",

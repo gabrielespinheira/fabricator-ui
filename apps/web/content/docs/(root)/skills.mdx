@@ -26,7 +26,7 @@ The skill is published on [skills.sh](https://skills.sh/gabrielespinheira/fabric
 The CLI can do it for you, for as many assistants as you use. It writes the skill into your project, with the [official skills for your stack](#skills-for-your-stack):
 
 ```bash
-npx fabricator-ui@latest agents add claude codex
+npx fabjs@latest agents add claude codex
 ```
 
 Or install it with the `skills` CLI:
@@ -38,7 +38,7 @@ Or install it with the `skills` CLI:
 The skill works in projects whose `components.json` lists the `@fabricator` registry. If yours doesn't yet, run `init`. See [Installation](/docs/installation).
 
 ```bash
-npx fabricator-ui@latest init
+npx fabjs@latest init
 ```
 
 ### Install the skill
@@ -98,7 +98,7 @@ When the skill loads, the assistant follows the same process, scaled to the task
 7. **Build** with the API rules for your base.
 8. **Refine.** After any change to what a screen looks like, it takes screenshots at phone, tablet and desktop widths in both themes and in the failure states, has them judged, shows you a list of findings, asks which to address, fixes those and looks again. See [Refining a screen](#refining-a-screen).
 
-It runs `fabricator-ui` commands only when the task needs them, through the runner that matches your lockfile, and never overwrites a component without your approval.
+It runs `fabjs` commands only when the task needs them, through the runner that matches your lockfile, and never overwrites a component without your approval.
 
 ### Refining a screen
 
@@ -205,12 +205,12 @@ npx skills remove fabricator
 
 1. **Check that it's installed.** Run `npx skills list` and look for `fabricator` under your agent.
 2. **Start a new session.** Most assistants read skills when a session starts.
-3. **Check the project.** Run `npx fabricator-ui@latest doctor`. The skill looks for `@fabricator` in your `components.json`.
+3. **Check the project.** Run `npx fabjs@latest doctor`. The skill looks for `@fabricator` in your `components.json`.
 4. **Name the library.** Mentioning "Fabricator UI" or `@fabricator` in your request makes the assistant load the skill.
 
 ### The assistant writes code for the wrong base or icon library
 
-The skill reads both from your project's files and, when they leave it unclear, from `npx fabricator-ui@latest info --json`. Run it yourself and check `config.base` and `config.iconLibrary`. If they are wrong, fix them in `components.json`.
+The skill reads both from your project's files and, when they leave it unclear, from `npx fabjs@latest info --json`. Run it yourself and check `config.base` and `config.iconLibrary`. If they are wrong, fix them in `components.json`.
 
 ---
 
@@ -218,6 +218,6 @@ The skill reads both from your project's files and, when they leave it unclear, 
 
 - [skills.sh](https://skills.sh/gabrielespinheira/fabricator-ui/fabricator): the Fabricator skill in the skills directory
 - [Source](https://github.com/gabrielespinheira/fabricator-ui/tree/main/skills/fabricator): the skill's files on GitHub
-- [CLI](/docs/cli): the `fabricator-ui` command reference
+- [CLI](/docs/cli): the `fabjs` command reference
 - [MCP Server](/docs/mcp): connect the Fabricator MCP server
 - [Registry](/docs/registry): the `@fabricator` registry and its modes

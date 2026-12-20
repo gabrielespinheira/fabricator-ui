@@ -24,7 +24,7 @@
 Or start a page with the CLI:
 
 ```bash
-npx fabricator-ui@latest html new home.html
+npx fabjs@latest html new home.html
 ```
 
 Read the [HTML Wireframes guide](https://fabricator.sharphaw.com/docs/html) for attributes, actions (`wf-open`, `wf-toast`), the wireframe kit (`wf-states`, `wf-frames`, `wf-note`, `wf-placeholder`) and page settings (`?theme=dark`, `?fidelity=low`, `?frames=390,1280`).

@@ -15,48 +15,50 @@ The package supports Next.js App Router and Vite as web renderers, including ins
 **Web and desktop** share the React app in `apps/web`. Electron and Tauri load that app, so adding a desktop window uses the same dependency, styles, and imports.
 
 ```tsx
-import { Button } from "@fabricator-ui/react/button"
+import { Button } from "@fabjs/react/button"
 ```
 
-Each component loads its own compiled CSS when you import it, so an app that uses three components ships the styles for three. With Tailwind CSS 4, import `@fabricator-ui/react/tailwind.css` after `tailwindcss` in your stylesheet so your own classes reach the theme tokens (`bg-surface-2`, `rounded-control`). Without Tailwind, import `@fabricator-ui/react/styles.css` once. The CLI wires this into recognized Next.js and Vite projects and sets up Tailwind in the apps it creates.
+Each component loads its own compiled CSS when you import it, so an app that uses three components ships the styles for three. With Tailwind CSS 4, import `@fabjs/react/tailwind.css` after `tailwindcss` in your stylesheet so your own classes reach the theme tokens (`bg-surface-2`, `rounded-control`). Without Tailwind, import `@fabjs/react/styles.css` once. The CLI wires this into recognized Next.js and Vite projects and sets up Tailwind in the apps it creates.
 
 **Mobile** uses React Native in `apps/mobile`. The CLI configures Expo's Uniwind stylesheet and mounts the package's `FabricatorRoot` in the router layout. Import components from the native package.
 
 ```tsx
-import { Button } from "@fabricator-ui/react-native/button"
+import { Button } from "@fabjs/react-native/button"
 ```
 
-Both packages expose every component, including the App Shell and its parts, plus the hooks and helpers they use (`@fabricator-ui/react/lib/utils`, `@fabricator-ui/react/hooks/use-mobile`). The native package also exposes `fabricator-root` for the Expo root layout. Components that need a native module, such as Video Player or the sounds, list it as an optional peer: `add` installs it when you name the component. Refer to the [React Native differences](/docs/installation/react-native-differences) for renderer-specific props and interactions.
+Both packages expose every component, including the App Shell and its parts, plus the hooks and helpers they use (`@fabjs/react/lib/utils`, `@fabjs/react/hooks/use-mobile`). The native package also exposes `fabricator-root` for the Expo root layout. Components that need a native module, such as Video Player or the sounds, list it as an optional peer: `add` installs it when you name the component. Refer to the [React Native differences](/docs/installation/react-native-differences) for renderer-specific props and interactions.
 
-**App Shell.** With the package, the CLI writes two editable files into your app, `app-shell-layout.tsx` and `app-shell-root.tsx`, built from your Get started choices and importing every part from the package. Change the navigation, menus and panels there. The sounds mount from `@fabricator-ui/react/sound-effects`.
+**Package names.** Every package is published twice, at the same version: under the short `@fabjs` scope (`@fabjs/react`, `@fabjs/react-native`, `@fabjs/theme`, `@fabjs/icons`) and under `@fabricator-ui`. `create` and `init` install `@fabjs`. An app already on `@fabricator-ui` keeps it, and the CLI follows whichever scope the app declares. Use one scope per app: each name installs its own copy of the components.
+
+**App Shell.** With the package, the CLI writes two editable files into your app, `app-shell-layout.tsx` and `app-shell-root.tsx`, built from your Get started choices and importing every part from the package. Change the navigation, menus and panels there. The sounds mount from `@fabjs/react/sound-effects`.
 
 For an existing supported app, run the command in the app workspace. From a monorepo root, add `--cwd apps/web` or `--cwd apps/mobile`.
 
 ```bash
-npx fabricator-ui@latest init
+npx fabjs@latest init
 ```
 
 `init` keeps a project that already has a `components.json` as copy-in. For a new monorepo, one command sets up all selected apps. Each app receives the dependency for its renderer, a `fabricator.theme.ts` and `FabricatorRoot`.
 
 ```bash
-npx fabricator-ui@latest create my-app --mobile --desktop electron --yes
+npx fabjs@latest create my-app --mobile --desktop electron --yes
 ```
 
 **Eject a component.** When one component needs a change its props and classes can't make, copy its source into your app:
 
 ```bash
-npx fabricator-ui@latest eject button
+npx fabjs@latest eject button
 ```
 
-The file lands in `components/ui/button.tsx`, keeps importing the rest from the package, and the CLI lists every import to point at it (`src/app.tsx:3  @fabricator-ui/react/button → @/components/ui/button`). It changes nothing else, and `update` leaves ejected files alone. Components that use Button inside, such as Dialog, keep the package's Button.
+The file lands in `components/ui/button.tsx`, keeps importing the rest from the package, and the CLI lists every import to point at it (`src/app.tsx:3  @fabjs/react/button → @/components/ui/button`). It changes nothing else, and `update` leaves ejected files alone. Components that use Button inside, such as Dialog, keep the package's Button.
 
 ## Copy into project
 
 Add `--distribution source` to `create` or `init`, then add components by name.
 
 ```bash
-npx fabricator-ui@latest init --distribution source
-npx fabricator-ui@latest add button
+npx fabjs@latest init --distribution source
+npx fabjs@latest add button
 ```
 
 Import the generated file through the aliases in `components.json`. For example, a standalone app typically imports `@/components/ui/button`. A web monorepo scaffold keeps shared UI in `packages/ui`. An Expo scaffold keeps native source in its own app workspace.

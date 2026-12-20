@@ -31,7 +31,7 @@ export function requireComponentsJson(cwd: string): ComponentsJson {
       `No ${highlight.info("components.json")} found in ${highlight.info(cwd)}.`
     )
     logger.log(
-      `  Run ${highlight.info("fabricator-ui init")} first, or pass ${highlight.info("-c <path>")}.`
+      `  Run ${highlight.info("fabjs init")} first, or pass ${highlight.info("-c <path>")}.`
     )
     process.exit(1)
   }

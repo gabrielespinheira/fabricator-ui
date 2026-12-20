@@ -6394,6 +6394,16 @@ export const Components: Record<string, any> = {
       ) || "select-groups"
     return { default: mod.default || mod[exportName] }
   }),
+  "select-icons": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/select-icons"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "select-icons"
+    return { default: mod.default || mod[exportName] }
+  }),
   "select-invalid": React.lazy(async () => {
     const mod = await import(
       "@/examples/__styles__/base-fabricator/select-invalid"

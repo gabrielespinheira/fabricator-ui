@@ -154,7 +154,7 @@ function printPlan(
 function warnIfCliOutdated(latest: string | undefined) {
   if (!latest || !isOlderVersion(pkg.version, latest)) return
   logger.warn(
-    `This is fabricator-ui ${pkg.version}; ${latest} is out. Run ${highlight.info("npx fabricator-ui@latest update")} for its fixes and agent skill.`
+    `This is Fabricator UI's CLI ${pkg.version}; ${latest} is out. Run ${highlight.info("npx fabjs@latest update")} for its fixes and agent skill.`
   )
 }
 
@@ -182,7 +182,7 @@ async function update(names: string[], options: UpdateOptions) {
     requireComponentsJson(cwd)
   if (checks.length === 0 && componentFolders.length === 0) {
     throw new Error(
-      `No Fabricator UI packages or components in ${cwd}. Run fabricator-ui init first, or pass -c <path>.`
+      `No Fabricator UI packages or components in ${cwd}. Run fabjs init first, or pass -c <path>.`
     )
   }
 

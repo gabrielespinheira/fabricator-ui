@@ -12,13 +12,14 @@ import {
   writeFileSync,
 } from "node:fs"
 import path from "node:path"
-import { REACT_NATIVE_PACKAGE, REACT_PACKAGE } from "@fabricator-ui/setup"
+import { parsePackageName } from "@fabricator-ui/setup"
 import { z } from "zod"
 
 import { readComponentsJson, serialize, type ComponentsJson } from "./config"
 import { NAMESPACE } from "./names"
 import { isReactNativeProject, readPackageJson } from "./native"
 
+/** Copy-in components import the registry's name; package apps import their scope's. */
 export const ICONS_PACKAGE = "@fabricator-ui/icons"
 const LUCIDE_PACKAGE = "lucide-react"
 const FABRICATOR_ICON_IMPORT = /["'`]@fabricator-ui\/icons(?:["'`]|\/)/
@@ -84,8 +85,13 @@ export function listWorkspaceApps(
         statSync(dir).isDirectory() &&
         (existsSync(path.join(dir, "components.json")) ||
           (includePackages &&
-            [REACT_PACKAGE, REACT_NATIVE_PACKAGE].some(
-              (name) => readPackageJson(dir)?.dependencies?.[name]
+            Object.keys(readPackageJson(dir)?.dependencies ?? {}).some(
+              (name) => {
+                const parsed = parsePackageName(name)
+                return (
+                  parsed?.name === "react" || parsed?.name === "react-native"
+                )
+              }
             )))
     )
     .map(({ name, dir }) => ({

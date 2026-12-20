@@ -127,7 +127,7 @@ function getNativeChecks(
     checks.push({
       status: "fail",
       label: "uniwind is not a dependency",
-      fix: `Run ${highlight.info("fabricator-ui init")}: components style themselves through Uniwind.`,
+      fix: `Run ${highlight.info("fabjs init")}: components style themselves through Uniwind.`,
     })
   }
 
@@ -169,13 +169,13 @@ export function collectChecks(input: DoctorInput): Check[] {
     checks.push({
       status: "fail",
       label: "components.json not found",
-      fix: `Run ${highlight.info("fabricator-ui init")} in your project, or pass ${highlight.info("-c <path>")}.`,
+      fix: `Run ${highlight.info("fabjs init")} in your project, or pass ${highlight.info("-c <path>")}.`,
     })
   } else if ("error" in read) {
     checks.push({
       status: "fail",
       label: `components.json is not valid JSON (${read.error})`,
-      fix: "Fix the syntax error, or re-run fabricator-ui init --force.",
+      fix: "Fix the syntax error, or re-run fabjs init --force.",
     })
   } else {
     checks.push({ status: "pass", label: "components.json found and valid" })
@@ -227,7 +227,7 @@ export function collectChecks(input: DoctorInput): Check[] {
       checks.push({
         status: "fail",
         label: `${NAMESPACE} registry not configured`,
-        fix: `Run ${highlight.info("fabricator-ui init")} and choose "Add the @fabricator registry only", or add "${NAMESPACE}": "${fabricatorRegistryTemplate(input.baseUrl)}" to "registries".`,
+        fix: `Run ${highlight.info("fabjs init")} and choose "Add the @fabricator registry only", or add "${NAMESPACE}": "${fabricatorRegistryTemplate(input.baseUrl)}" to "registries".`,
       })
     }
 
@@ -311,7 +311,7 @@ export function collectChecks(input: DoctorInput): Check[] {
       checks.push({
         status: "fail",
         label: `${input.cssPath} does not import shadcn/tailwind.css`,
-        fix: `Add ${highlight.info('@import "shadcn/tailwind.css";')} and install the ${highlight.info("shadcn")} package, or run ${highlight.info("fabricator-ui apply")}.`,
+        fix: `Add ${highlight.info('@import "shadcn/tailwind.css";')} and install the ${highlight.info("shadcn")} package, or run ${highlight.info("fabjs apply")}.`,
       })
     }
   }
@@ -323,7 +323,7 @@ export function collectChecks(input: DoctorInput): Check[] {
       checks.push({
         status: "warn",
         label: "cn is not a dependency",
-        fix: `It is installed with ${highlight.info("@fabricator/utils")} on your next ${highlight.info("fabricator-ui add")}, or run ${highlight.info("npm install cn")}.`,
+        fix: `It is installed with ${highlight.info("@fabricator/utils")} on your next ${highlight.info("fabjs add")}, or run ${highlight.info("npm install cn")}.`,
       })
     }
   }
@@ -409,7 +409,7 @@ export function getWorkspaceChecks(input: {
     checks.push({
       status: "fail",
       label: `apps/${name} writes libs where packages/ui can't import them`,
-      fix: `Run ${highlight.info(`fabricator-ui add button -c apps/${name}`)}: it points "lib" and "hooks" at the shared package.`,
+      fix: `Run ${highlight.info(`fabjs add button -c apps/${name}`)}: it points "lib" and "hooks" at the shared package.`,
     })
   }
   for (const app of input.apps) {
@@ -446,7 +446,7 @@ export function getWorkspaceChecks(input: {
         : {
             status: "fail",
             label: "Tauri mobile renderer setup is missing",
-            fix: "Run fabricator-ui apps add mobile tauri from the workspace root.",
+            fix: "Run fabjs apps add mobile tauri from the workspace root.",
           },
       hasAppleProject
         ? { status: "pass", label: "Tauri Apple host is initialized" }
@@ -477,7 +477,7 @@ async function doctorWorkspace(root: string) {
   const apps = listWorkspaceApps(root, { includePackages: true })
   const mobile = path.join(root, "apps/mobile/src-tauri")
   const hasMobile = existsSync(path.join(mobile, "tauri.conf.json"))
-  logger.log(`${highlight.bold("fabricator-ui doctor")} ${highlight.dim(root)}`)
+  logger.log(`${highlight.bold("fabjs doctor")} ${highlight.dim(root)}`)
   logger.break()
   const checks = getWorkspaceChecks({
     apps: apps.map((app) => {
@@ -555,7 +555,7 @@ export async function doctor(options: { cwd?: string }): Promise<void> {
   )
 
   logger.log(
-    `${highlight.bold("fabricator-ui doctor")} ${highlight.dim(cwd)}${base ? highlight.dim(` (base: ${base})`) : ""}`
+    `${highlight.bold("fabjs doctor")} ${highlight.dim(cwd)}${base ? highlight.dim(` (base: ${base})`) : ""}`
   )
   logger.break()
   for (const check of checks) {

@@ -20,10 +20,10 @@ Changing what the tokens are. What they mean on a screen: [foundations.md](../fo
 
 CSS variables in the global stylesheet (`project.tailwindCss` in `info --json`) define the theme for `:root` and `.dark`; Tailwind v4 maps them to utilities; components use the utilities. Change a variable and everything follows. Keep the imports of `tailwindcss`, `tw-animate-css` and `shadcn/tailwind.css`. Colours are OKLCH.
 
-In a package app (`@fabricator-ui/react` or `-react-native`), the look lives in `fabricator.theme.ts` instead, and `FabricatorRoot` applies it:
+In a package app (`@fabjs/react` or `-react-native`, or their `@fabricator-ui` names), the look lives in `fabricator.theme.ts` instead, and `FabricatorRoot` applies it:
 
 ```ts
-import { defineTheme } from "@fabricator-ui/theme"
+import { defineTheme } from "@fabjs/theme"
 export const theme = defineTheme({ primary: "violet", shape: "pill", density: "compact", font: "geist" })
 ```
 
@@ -65,8 +65,8 @@ Primary and secondary take any hue; statuses are clamped to their family. The pr
 ## Changing the theme
 
 ```bash
-npx fabricator-ui@latest apply <preset> --only theme,font   # colours and fonts, no component reinstall
-npx fabricator-ui@latest apply <preset>                      # also reinstalls components: ask first
+npx fabjs@latest apply <preset> --only theme,font   # colours and fonts, no component reinstall
+npx fabjs@latest apply <preset>                      # also reinstalls components: ask first
 ```
 
 Preset codes are opaque; pass them through. See [cli.md](cli.md#switching-presets).
@@ -138,9 +138,9 @@ export function ConfirmDialog({
 ## Checking for updates
 
 ```bash
-npx fabricator-ui@latest diff button
-npx fabricator-ui@latest add button --dry-run
-npx fabricator-ui@latest add button --diff button.tsx
+npx fabjs@latest diff button
+npx fabjs@latest add button --dry-run
+npx fabjs@latest add button --diff button.tsx
 ```
 
 Merge by hand around local edits: [cli.md](cli.md#updating-components).

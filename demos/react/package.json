@@ -1,37 +1,37 @@
 {
-	"name": "@fabricator-ui/demo-react",
-	"version": "0.12.0",
-	"private": true,
-	"description": "The React demo: every web component, example and block in a Vite app.",
-	"license": "MIT",
-	"type": "module",
-	"scripts": {
-		"dev": "vite",
-		"build": "vite build",
-		"preview": "vite preview --strictPort",
-		"check": "bun run test && bun run typecheck && bun run build",
-		"check:browser": "bun ./scripts/check-browser.ts",
-		"typecheck": "bun check --no-script",
-		"test": "bun test --isolate ./src",
-		"format:check": "bun fmt --check src scripts package.json tsconfig.json explorer-config.ts vite.config.ts index.html postcss.config.mjs README.md"
-	},
-	"dependencies": {
-		"@fabricator-ui/icons": "workspace:*",
-		"next-themes": "0.4.6",
-		"react": "19.3.1",
-		"react-dom": "19.3.1",
-		"zod": "4.6.7"
-	},
-	"devDependencies": {
-		"@tailwindcss/postcss": "4.3.5",
-		"@types/node": "22.20.7",
-		"@types/react": "19.3.3",
-		"@types/react-dom": "19.3.0",
-		"@typescript/typescript6": "6.0.2",
-		"axe-core": "4.14.1",
-		"puppeteer-core": "25.19.0",
-		"tailwindcss": "4.3.5",
-		"typescript": "7.0.2",
-		"vite": "8.4.1"
-	}
+  "name": "@fabricator-ui/demo-react",
+  "version": "0.12.0",
+  "private": true,
+  "description": "The React demo: every web component, example and block in a Vite app.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --strictPort",
+    "check:all": "bun run test && bun run typecheck && bun run build",
+    "check:browser": "bun ./scripts/check-browser.ts",
+    "typecheck": "bun check",
+    "test": "bun test --isolate ./src",
+    "format:check": "bun fmt --check src scripts package.json tsconfig.json explorer-config.ts vite.config.ts index.html postcss.config.mjs README.md"
+  },
+  "dependencies": {
+    "@fabricator-ui/icons": "workspace:*",
+    "next-themes": "0.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@typescript/typescript6": "6.0.2",
+    "axe-core": "4.14.1",
+    "puppeteer-core": "25.19.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
 }

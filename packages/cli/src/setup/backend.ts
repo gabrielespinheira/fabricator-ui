@@ -18,6 +18,8 @@ import {
   hasExpoApp,
   hasWebApp,
   projectName,
+  REACT_NATIVE_PACKAGE,
+  REACT_PACKAGE,
   SUPABASE_LOCAL_PUBLISHABLE_KEY,
   type Backend,
   type Framework,
@@ -483,11 +485,11 @@ const POLL = `function poll(
 function componentImport(app: AppKind, component: string) {
   if (app.framework === "expo") {
     return app.isPackage
-      ? `@fabricator-ui/react-native/${component}`
+      ? `${REACT_NATIVE_PACKAGE}/${component}`
       : `@/components/ui/${component}`
   }
   return app.isPackage
-    ? `@fabricator-ui/react/${component}`
+    ? `${REACT_PACKAGE}/${component}`
     : `@workspace/ui/components/${component}`
 }
 

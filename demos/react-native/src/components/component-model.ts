@@ -78,7 +78,7 @@ export const SITE_URL = "https://fabricator.sharphaw.com"
 
 /** What adds a component to a React Native project. */
 export function getComponentInstallCommand(slug: string) {
-  return `npx fabricator-ui@latest add ${getExplorerInstallNames(slug).join(" ")}`
+  return `npx fabjs@latest add ${getExplorerInstallNames(slug).join(" ")}`
 }
 
 export function getComponentDocsUrl(slug: string) {

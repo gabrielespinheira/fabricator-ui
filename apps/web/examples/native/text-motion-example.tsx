@@ -275,7 +275,7 @@ function TextMotionExample() {
               <TextStyle className="font-mono text-sm text-foreground">
                 <Text className="text-muted-foreground">$ </Text>
                 <TextMotion effect="type" className="shrink">
-                  npx fabricator-ui@latest add text-motion
+                  npx fabjs@latest add text-motion
                 </TextMotion>
               </TextStyle>
             </View>

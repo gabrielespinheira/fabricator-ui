@@ -3,16 +3,13 @@
   "version": "0.12.0",
   "description": "Fabricator UI components for Expo and React Native.",
   "license": "MIT",
-  "type": "module",
   "files": [
     "dist"
   ],
+  "type": "module",
   "sideEffects": [
     "**/*.css"
   ],
-  "publishConfig": {
-    "access": "public"
-  },
   "exports": {
     "./accordion": "./dist/ui/accordion.tsx",
     "./agent-status": "./dist/ui/agent-status.tsx",
@@ -21,6 +18,7 @@
     "./app-nav": "./dist/ui/app-nav.tsx",
     "./app-shell": "./dist/ui/app-shell.tsx",
     "./area-chart": "./dist/ui/area-chart.tsx",
+    "./artifact": "./dist/ui/artifact.tsx",
     "./aspect-ratio": "./dist/ui/aspect-ratio.tsx",
     "./attachment": "./dist/ui/attachment.tsx",
     "./audio-player": "./dist/ui/audio-player.tsx",
@@ -43,10 +41,12 @@
     "./canvas-node": "./dist/ui/canvas-node.tsx",
     "./card": "./dist/ui/card.tsx",
     "./carousel": "./dist/ui/carousel.tsx",
+    "./chain-of-thought": "./dist/ui/chain-of-thought.tsx",
     "./chart-bar-plot": "./dist/ui/chart-bar-plot.tsx",
     "./chart-kit": "./dist/ui/chart-kit.tsx",
     "./chart-line-plot": "./dist/ui/chart-line-plot.tsx",
     "./chart-pie-plot": "./dist/ui/chart-pie-plot.tsx",
+    "./chat-component": "./dist/ui/chat-component.tsx",
     "./chat-input": "./dist/ui/chat-input.tsx",
     "./checkbox": "./dist/ui/checkbox.tsx",
     "./citation": "./dist/ui/citation.tsx",
@@ -83,6 +83,7 @@
     "./funnel-chart": "./dist/ui/funnel-chart.tsx",
     "./heat-calendar": "./dist/ui/heat-calendar.tsx",
     "./hold-button": "./dist/ui/hold-button.tsx",
+    "./hooks/use-ai-sdk-thread": "./dist/hooks/use-ai-sdk-thread.ts",
     "./hooks/use-bot-face-state": "./dist/hooks/use-bot-face-state.ts",
     "./hooks/use-canvas": "./dist/hooks/use-canvas.ts",
     "./hooks/use-data-table": "./dist/hooks/use-data-table.ts",
@@ -90,6 +91,7 @@
     "./hooks/use-event-calendar": "./dist/hooks/use-event-calendar.ts",
     "./hooks/use-kanban": "./dist/hooks/use-kanban.ts",
     "./hooks/use-kanban-pages": "./dist/hooks/use-kanban-pages.ts",
+    "./hooks/use-local-thread": "./dist/hooks/use-local-thread.ts",
     "./hooks/use-mobile": "./dist/hooks/use-mobile.ts",
     "./hooks/use-property-types": "./dist/hooks/use-property-types.ts",
     "./hover-card": "./dist/ui/hover-card.tsx",
@@ -135,6 +137,11 @@
     "./lib/canvas-viewport": "./dist/lib/canvas-viewport.ts",
     "./lib/carousel-model": "./dist/lib/carousel-model.ts",
     "./lib/carousel-nav-model": "./dist/lib/carousel-nav-model.ts",
+    "./lib/chain-of-thought-acp": "./dist/lib/chain-of-thought-acp.ts",
+    "./lib/chain-of-thought-ai-sdk": "./dist/lib/chain-of-thought-ai-sdk.ts",
+    "./lib/chain-of-thought-claude-agent": "./dist/lib/chain-of-thought-claude-agent.ts",
+    "./lib/chain-of-thought-codex": "./dist/lib/chain-of-thought-codex.ts",
+    "./lib/chain-of-thought-model": "./dist/lib/chain-of-thought-model.ts",
     "./lib/chart-bar-model": "./dist/lib/chart-bar-model.ts",
     "./lib/chart-bump-model": "./dist/lib/chart-bump-model.ts",
     "./lib/chart-candlestick-model": "./dist/lib/chart-candlestick-model.ts",
@@ -153,6 +160,7 @@
     "./lib/chart-signal-map-model": "./dist/lib/chart-signal-map-model.ts",
     "./lib/chart-status-bar-model": "./dist/lib/chart-status-bar-model.ts",
     "./lib/chart-treemap-model": "./dist/lib/chart-treemap-model.ts",
+    "./lib/chat-component-model": "./dist/lib/chat-component-model.ts",
     "./lib/chat-input-commands-model": "./dist/lib/chat-input-commands-model.ts",
     "./lib/chat-input-mentions-model": "./dist/lib/chat-input-mentions-model.ts",
     "./lib/chat-input-model": "./dist/lib/chat-input-model.ts",
@@ -190,6 +198,7 @@
     "./lib/fabricator/foundation-tokens": "./dist/lib/fabricator/foundation-tokens.ts",
     "./lib/fabricator/loaders": "./dist/lib/fabricator/loaders.ts",
     "./lib/fabricator/look": "./dist/lib/fabricator/look.ts",
+    "./lib/fabricator/look-presets": "./dist/lib/fabricator/look-presets.ts",
     "./lib/fabricator/motion-speeds": "./dist/lib/fabricator/motion-speeds.ts",
     "./lib/fabricator/native-theme": "./dist/lib/fabricator/native-theme.ts",
     "./lib/fabricator/radius": "./dist/lib/fabricator/radius.ts",
@@ -219,10 +228,12 @@
     "./lib/input-type-model": "./dist/lib/input-type-model.ts",
     "./lib/kanban-drag": "./dist/lib/kanban-drag.tsx",
     "./lib/kanban-model": "./dist/lib/kanban-model.ts",
+    "./lib/local-thread": "./dist/lib/local-thread.ts",
     "./lib/markdown-parse": "./dist/lib/markdown-parse.ts",
     "./lib/markdown-serialize": "./dist/lib/markdown-serialize.ts",
     "./lib/markdown-stream": "./dist/lib/markdown-stream.ts",
     "./lib/markdown-tree": "./dist/lib/markdown-tree.ts",
+    "./lib/mcp-app-model": "./dist/lib/mcp-app-model.ts",
     "./lib/mention-model": "./dist/lib/mention-model.ts",
     "./lib/menu-sheet": "./dist/lib/menu-sheet.tsx",
     "./lib/menu-stagger": "./dist/lib/menu-stagger.tsx",
@@ -283,6 +294,8 @@
     "./lib/text-motion-model": "./dist/lib/text-motion-model.ts",
     "./lib/text-motion-native-model": "./dist/lib/text-motion-native-model.ts",
     "./lib/theme-toggle-model": "./dist/lib/theme-toggle-model.ts",
+    "./lib/thread-ai-sdk": "./dist/lib/thread-ai-sdk.ts",
+    "./lib/thread-model": "./dist/lib/thread-model.ts",
     "./lib/time-input-model": "./dist/lib/time-input-model.ts",
     "./lib/time-wheel-model": "./dist/lib/time-wheel-model.ts",
     "./lib/toast-model": "./dist/lib/toast-model.ts",
@@ -299,6 +312,7 @@
     "./line-chart": "./dist/ui/line-chart.tsx",
     "./markdown": "./dist/ui/markdown.tsx",
     "./marker": "./dist/ui/marker.tsx",
+    "./mcp-app": "./dist/ui/mcp-app.tsx",
     "./message": "./dist/ui/message.tsx",
     "./message-actions": "./dist/ui/message-actions.tsx",
     "./message-response": "./dist/ui/message-response.tsx",
@@ -349,6 +363,7 @@
     "./text-motion": "./dist/ui/text-motion.tsx",
     "./textarea": "./dist/ui/textarea.tsx",
     "./theme-toggle": "./dist/ui/theme-toggle.tsx",
+    "./thread": "./dist/ui/thread.tsx",
     "./time-input": "./dist/ui/time-input.tsx",
     "./time-wheel": "./dist/ui/time-wheel.tsx",
     "./toast": "./dist/ui/toast.tsx",
@@ -365,6 +380,9 @@
     "./video-player": "./dist/ui/video-player.tsx",
     "./workspace-switcher": "./dist/ui/workspace-switcher.tsx",
     "./styles.css": "./dist/styles.css"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "dependencies": {
     "@dagrejs/dagre": "3.1.4",
@@ -395,41 +413,7 @@
     "date-fns": "4.4.0",
     "refractor": "5.0.0"
   },
-  "peerDependencies": {
-    "react": ">=19.3.0",
-    "react-native": ">=0.88.0",
-    "react-native-gesture-handler": ">=3.3.0",
-    "react-native-reanimated": ">=4.7.1",
-    "react-native-safe-area-context": ">=5.11.1",
-    "react-native-svg": ">=15.16.0",
-    "react-native-worklets": ">=0.13.0",
-    "tailwindcss": ">=4.0.0",
-    "uniwind": ">=1.14.1",
-    "react-native-keyboard-controller": ">=1.25.0",
-    "expo-font": ">=58.0.12",
-    "@expo-google-fonts/inter": ">=0.4.2",
-    "@fabricator-ui/editor-native": "workspace:*",
-    "expo": ">=58.1.1",
-    "expo-audio": ">=58.0.12",
-    "expo-blur": ">=58.0.6",
-    "expo-clipboard": ">=58.0.4",
-    "expo-file-system": ">=58.0.17",
-    "expo-haptics": ">=58.0.8",
-    "expo-linear-gradient": ">=58.0.4",
-    "expo-video": ">=58.0.14"
-  },
   "devDependencies": {
-    "react": "19.3.1",
-    "react-native": "0.88.2",
-    "react-native-gesture-handler": "3.5.1",
-    "react-native-reanimated": "4.8.1",
-    "react-native-safe-area-context": "5.11.1",
-    "react-native-svg": "15.16.2",
-    "react-native-worklets": "0.14.1",
-    "tailwindcss": "4.3.5",
-    "uniwind": "1.14.1",
-    "react-native-keyboard-controller": "1.25.0",
-    "expo-font": "58.0.12",
     "@expo-google-fonts/inter": "0.4.2",
     "@fabricator-ui/editor-native": "workspace:*",
     "expo": "58.1.1",
@@ -437,9 +421,45 @@
     "expo-blur": "58.0.6",
     "expo-clipboard": "58.0.4",
     "expo-file-system": "58.0.17",
+    "expo-font": "58.0.12",
     "expo-haptics": "58.0.8",
     "expo-linear-gradient": "58.0.4",
-    "expo-video": "58.0.14"
+    "expo-video": "58.0.14",
+    "react": "19.3.1",
+    "react-native": "0.88.2",
+    "react-native-gesture-handler": "3.5.1",
+    "react-native-keyboard-controller": "1.25.0",
+    "react-native-reanimated": "4.8.1",
+    "react-native-safe-area-context": "5.11.1",
+    "react-native-svg": "15.16.2",
+    "react-native-webview": "14.0.1",
+    "react-native-worklets": "0.14.1",
+    "tailwindcss": "4.3.5",
+    "uniwind": "1.14.1"
+  },
+  "peerDependencies": {
+    "@expo-google-fonts/inter": ">=0.4.2",
+    "@fabricator-ui/editor-native": "workspace:*",
+    "expo": ">=58.1.1",
+    "expo-audio": ">=58.0.12",
+    "expo-blur": ">=58.0.6",
+    "expo-clipboard": ">=58.0.4",
+    "expo-file-system": ">=58.0.17",
+    "expo-font": ">=58.0.12",
+    "expo-haptics": ">=58.0.8",
+    "expo-linear-gradient": ">=58.0.4",
+    "expo-video": ">=58.0.14",
+    "react": ">=19.3.0",
+    "react-native": ">=0.88.0",
+    "react-native-gesture-handler": ">=3.3.0",
+    "react-native-keyboard-controller": ">=1.25.0",
+    "react-native-reanimated": ">=4.7.1",
+    "react-native-safe-area-context": ">=5.11.1",
+    "react-native-svg": ">=15.16.0",
+    "react-native-webview": ">=14.0.1",
+    "react-native-worklets": ">=0.13.0",
+    "tailwindcss": ">=4.0.0",
+    "uniwind": ">=1.14.1"
   },
   "peerDependenciesMeta": {
     "@fabricator-ui/editor-native": {
@@ -467,6 +487,9 @@
       "optional": true
     },
     "expo-video": {
+      "optional": true
+    },
+    "react-native-webview": {
       "optional": true
     }
   },
@@ -512,6 +535,9 @@
       "./carousel": [
         "expo-linear-gradient"
       ],
+      "./chain-of-thought": [
+        "expo-clipboard"
+      ],
       "./chat-input": [
         "expo",
         "expo-audio",
@@ -550,6 +576,9 @@
       "./markdown": [
         "expo-clipboard"
       ],
+      "./mcp-app": [
+        "react-native-webview"
+      ],
       "./message-actions": [
         "expo-clipboard"
       ],
@@ -585,6 +614,13 @@
       ],
       "./theme-toggle": [
         "expo-blur"
+      ],
+      "./thread": [
+        "expo",
+        "expo-audio",
+        "expo-clipboard",
+        "expo-linear-gradient",
+        "expo-video"
       ],
       "./tool-approval": [
         "expo-clipboard"

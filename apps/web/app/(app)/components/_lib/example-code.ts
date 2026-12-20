@@ -1,20 +1,22 @@
-import { REACT_PACKAGE, type Distribution } from "./playground"
+import { CLI_PACKAGE } from "@fabricator-ui/setup"
+
+import { REACT_PACKAGE, toPackageIcons, type Distribution } from "./playground"
 
 // An example's code as the reader installs Fabricator UI, and the part they
 // paste. The source route serves code with the paths the CLI writes
 // (`@/components/ui/button`); a package app imports the same modules from
-// `@fabricator-ui/react`. Pure, so it is tested without a browser.
+// `@fabjs/react`. Pure, so it is tested without a browser.
 
 const CLI_IMPORT = /(["'])@\/(components\/ui|lib|hooks)\/([a-z0-9-]+)\1/g
 
 /**
- * `@/components/ui/button` → `@fabricator-ui/react/button`, and `@/lib/utils`
- * → `@fabricator-ui/react/lib/utils`, for the package. Copy-in code is
- * returned as it is.
+ * `@/components/ui/button` → `@fabjs/react/button`, `@/lib/utils` →
+ * `@fabjs/react/lib/utils` and `@fabricator-ui/icons` → `@fabjs/icons`, for the
+ * package. Copy-in code is returned as it is.
  */
 export function toDistribution(code: string, distribution: Distribution) {
   if (distribution === "source") return code
-  return code.replace(
+  return toPackageIcons(code).replace(
     CLI_IMPORT,
     (_, quote: string, folder: string, name: string) =>
       `${quote}${REACT_PACKAGE}/${folder === "components/ui" ? name : `${folder}/${name}`}${quote}`
@@ -111,5 +113,5 @@ export function getInstallCommand(
 ) {
   return distribution === "package"
     ? `${INSTALLERS[packageManager]} ${REACT_PACKAGE}`
-    : `${RUNNERS[packageManager]} fabricator-ui@latest add ${slug}`
+    : `${RUNNERS[packageManager]} ${CLI_PACKAGE} add ${slug}`
 }

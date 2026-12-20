@@ -277,6 +277,7 @@ function ToolApproval({
                   variant="secondary"
                   size="sm"
                   disabled={isBusy}
+                  data-joined={scopes.length > 1}
                   className="cn-tool-approval-split-main"
                   onPress={() => onAlwaysAllow(scopes[0].id)}
                 >

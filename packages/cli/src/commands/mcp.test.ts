@@ -12,19 +12,19 @@ describe("mcp init", () => {
   it("builds a fabricator server entry for each client format", () => {
     expect(buildMcpServerConfig("claude")).toEqual({
       mcpServers: {
-        fabricator: { command: "npx", args: ["fabricator-ui@latest", "mcp"] },
+        fabricator: { command: "npx", args: ["fabjs@latest", "mcp"] },
       },
     })
     expect(buildMcpServerConfig("vscode")).toEqual({
       servers: {
-        fabricator: { command: "npx", args: ["fabricator-ui@latest", "mcp"] },
+        fabricator: { command: "npx", args: ["fabjs@latest", "mcp"] },
       },
     })
     expect(buildMcpServerConfig("opencode")).toMatchObject({
       mcp: {
         fabricator: {
           type: "local",
-          command: ["npx", "fabricator-ui@latest", "mcp"],
+          command: ["npx", "fabjs@latest", "mcp"],
           enabled: true,
         },
       },
@@ -44,7 +44,7 @@ describe("mcp init", () => {
       other: true,
       mcpServers: {
         github: { command: "gh-mcp" },
-        fabricator: { command: "npx", args: ["fabricator-ui@latest", "mcp"] },
+        fabricator: { command: "npx", args: ["fabjs@latest", "mcp"] },
       },
     })
   })
@@ -54,7 +54,7 @@ describe("mcp init", () => {
       mcpServers: {
         fabricator: {
           command: "npx",
-          args: ["fabricator-ui@latest", "mcp", "-c", "apps/web"],
+          args: ["fabjs@latest", "mcp", "-c", "apps/web"],
         },
       },
     })
@@ -66,7 +66,7 @@ describe("mcp init", () => {
     expect(merged).toContain("[mcp_servers.fabricator]")
     expect(mergeCodexConfig(merged)).toBe(merged)
     expect(mergeCodexConfig("", "apps/web")).toContain(
-      'args = ["fabricator-ui@latest", "mcp", "-c", "apps/web"]'
+      'args = ["fabjs@latest", "mcp", "-c", "apps/web"]'
     )
   })
 

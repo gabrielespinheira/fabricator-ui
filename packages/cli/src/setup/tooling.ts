@@ -6,76 +6,76 @@ import path from "node:path"
 import type { Backend, Runner, Tooling } from "@fabricator-ui/setup"
 
 export const TOOLING_VERSIONS = {
-	biome: "2.6.9",
-	vitePlus: "1.8.0",
-	prettier: "3.10.1",
-	eslint: "10.15.0",
-	/** eslint-config-expo's React plugin doesn't load in ESLint 10 yet. */
-	expoEslint: "9.39.5",
-	eslintJs: "10.0.1",
-	eslintConfigExpo: "58.0.4",
-	eslintPluginReactHooks: "7.1.1",
-	eslintPluginReactRefresh: "0.5.8",
-	globals: "17.14.0",
-	typescriptEslint: "8.74.0",
+  biome: "2.6.9",
+  vitePlus: "1.8.0",
+  prettier: "3.10.1",
+  eslint: "10.15.0",
+  /** eslint-config-expo's React plugin doesn't load in ESLint 10 yet. */
+  expoEslint: "9.39.5",
+  eslintJs: "10.0.1",
+  eslintConfigExpo: "58.0.4",
+  eslintPluginReactHooks: "7.1.1",
+  eslintPluginReactRefresh: "0.5.8",
+  globals: "17.14.0",
+  typescriptEslint: "8.74.0",
 } as const
 
 export type PackageJson = Record<string, unknown> & {
-	scripts?: Record<string, string>
-	devDependencies?: Record<string, string>
+  scripts?: Record<string, string>
+  devDependencies?: Record<string, string>
 }
 
 type TurboJson = Record<string, unknown> & {
-	tasks?: Record<string, unknown>
+  tasks?: Record<string, unknown>
 }
 
 /** ESLint, Prettier and the packages that exist only for them. */
 function isLintOrFormatPackage(name: string) {
-	return (
-		name.includes("eslint") || name.includes("prettier") || name === "globals"
-	)
+  return (
+    name.includes("eslint") || name.includes("prettier") || name === "globals"
+  )
 }
 
 /** A workspace package without the template's ESLint and Prettier. */
 export function stripEslintAndPrettier(pkg: PackageJson): PackageJson {
-	const { scripts, devDependencies, ...rest } = pkg
-	const next: PackageJson = { ...rest }
-	if (scripts) {
-		const { lint: _lint, format: _format, ...kept } = scripts
-		next.scripts = kept
-	}
-	if (devDependencies) {
-		next.devDependencies = Object.fromEntries(
-			Object.entries(devDependencies).filter(
-				([name]) => !isLintOrFormatPackage(name),
-			),
-		)
-	}
-	return next
+  const { scripts, devDependencies, ...rest } = pkg
+  const next: PackageJson = { ...rest }
+  if (scripts) {
+    const { lint: _lint, format: _format, ...kept } = scripts
+    next.scripts = kept
+  }
+  if (devDependencies) {
+    next.devDependencies = Object.fromEntries(
+      Object.entries(devDependencies).filter(
+        ([name]) => !isLintOrFormatPackage(name)
+      )
+    )
+  }
+  return next
 }
 
 /** Lint and format run once from the root, so Turborepo no longer fans them out. */
 export function withoutTurboTasks(turbo: TurboJson): TurboJson {
-	if (!turbo.tasks) return turbo
-	const { lint: _lint, format: _format, ...tasks } = turbo.tasks
-	return { ...turbo, tasks }
+  if (!turbo.tasks) return turbo
+  const { lint: _lint, format: _format, ...tasks } = turbo.tasks
+  return { ...turbo, tasks }
 }
 
 function toTaskScripts(
-	scripts: Record<string, string>,
-	run: (task: string) => string,
+  scripts: Record<string, string>,
+  run: (task: string) => string
 ): Record<string, string> {
-	return Object.fromEntries(
-		Object.entries(scripts).map(([name, command]) => {
-			const task = /^turbo (?:run )?([\w:-]+)$/.exec(command)?.[1]
-			return [name, task ? run(task) : command]
-		}),
-	)
+  return Object.fromEntries(
+    Object.entries(scripts).map(([name, command]) => {
+      const task = /^turbo (?:run )?([\w:-]+)$/.exec(command)?.[1]
+      return [name, task ? run(task) : command]
+    })
+  )
 }
 
 /** `turbo build` → `vp run -r build`: the same task in every package, in order. */
 export function toViteTaskScripts(scripts: Record<string, string>) {
-	return toTaskScripts(scripts, (task) => `vp run -r ${task}`)
+  return toTaskScripts(scripts, (task) => `vp run -r ${task}`)
 }
 
 /**
@@ -83,82 +83,83 @@ export function toViteTaskScripts(scripts: Record<string, string>) {
  * script, each after the workspace packages it depends on. The root isn't one.
  */
 export function toBunTaskScripts(scripts: Record<string, string>) {
-	return toTaskScripts(scripts, (task) => `bun run --filter '*' ${task}`)
+  return toTaskScripts(scripts, (task) => `bun run --filter '*' ${task}`)
 }
 
 export const VITE_PLUS_DEPENDENCY = { "vite-plus": TOOLING_VERSIONS.vitePlus }
 
 /** The root scripts that start apps, written for the monorepo's task runner. */
 export function buildDevScripts(
-	runner: Runner,
-	{
-		hasDesktop,
-		hasBackend = false,
-	}: { hasDesktop: boolean; hasBackend?: boolean },
+  runner: Runner,
+  {
+    hasDesktop,
+    hasBackend = false,
+  }: { hasDesktop: boolean; hasBackend?: boolean }
 ) {
-	if (runner === "bun") {
-		// --parallel starts both at once: web depends on the backend, and a
-		// dependency's `dev` never finishes.
-		return {
-			dev: hasBackend
-				? "bun run --parallel --filter web --filter @workspace/backend dev"
-				: "bun run --filter web dev",
-			...(hasDesktop
-				? {
-						"dev:desktop":
-							"bun run --parallel --filter web --filter desktop dev",
-					}
-				: {}),
-		}
-	}
-	if (runner === "vite-plus") {
-		return {
-			dev: hasBackend
-				? "vp run --parallel --filter web --filter @workspace/backend dev"
-				: "vp run --filter web dev",
-			...(hasDesktop
-				? {
-						"dev:desktop":
-							"vp run --parallel --filter web --filter desktop dev",
-					}
-				: {}),
-		}
-	}
-	return {
-		// A plain `turbo dev` would launch Expo and a window too.
-		dev: hasBackend
-			? "turbo run dev --filter=web --filter=@workspace/backend"
-			: "turbo run dev --filter=web",
-		...(hasDesktop
-			? { "dev:desktop": "turbo run dev --filter=web --filter=desktop" }
-			: {}),
-	}
+  if (runner === "bun") {
+    // --parallel starts both at once: web depends on the backend, and a
+    // dependency's `dev` never finishes.
+    return {
+      dev: hasBackend
+        ? "bun run --parallel --filter web --filter @workspace/backend dev"
+        : "bun run --filter web dev",
+      ...(hasDesktop
+        ? {
+            "dev:desktop":
+              "bun run --parallel --filter web --filter desktop dev",
+          }
+        : {}),
+    }
+  }
+  if (runner === "vite-plus") {
+    return {
+      dev: hasBackend
+        ? "vp run --parallel --filter web --filter @workspace/backend dev"
+        : "vp run --filter web dev",
+      ...(hasDesktop
+        ? {
+            "dev:desktop":
+              "vp run --parallel --filter web --filter desktop dev",
+          }
+        : {}),
+    }
+  }
+  return {
+    // A plain `turbo dev` would launch Expo and a window too.
+    dev: hasBackend
+      ? "turbo run dev --filter=web --filter=@workspace/backend"
+      : "turbo run dev --filter=web",
+    ...(hasDesktop
+      ? { "dev:desktop": "turbo run dev --filter=web --filter=desktop" }
+      : {}),
+  }
 }
 
 /** React Router's template has no lint task; ESLint adds one. */
 export function withTurboLintTask(turbo: TurboJson): TurboJson {
-	return { ...turbo, tasks: { ...turbo.tasks, lint: { dependsOn: ["^lint"] } } }
+  return { ...turbo, tasks: { ...turbo.tasks, lint: { dependsOn: ["^lint"] } } }
 }
 
 export function buildRootToolingScripts(
-	tooling: Exclude<Tooling, "eslint-prettier">,
-) {
-	if (tooling === "bun") {
-		// Lint type-checks too (bunfig.toml's typeCheck), as `vp check` does.
-		return {
-			lint: "bun lint",
-			format: "bun fmt",
-			check: "bun fmt --check && bun lint",
-		}
-	}
-	if (tooling === "biome") {
-		return {
-			lint: "biome lint .",
-			format: "biome format --write .",
-			check: "biome check .",
-		}
-	}
-	return { lint: "vp lint", format: "vp fmt", check: "vp check" }
+  tooling: Exclude<Tooling, "eslint-prettier">
+): Record<string, string> {
+  if (tooling === "bun") {
+    // Lint type-checks too (bunfig.toml's typeCheck), as `vp check` does.
+    // No `lint` script: `bun lint` is the command, and a `lint` script that
+    // calls it runs itself forever on a Bun before 1.5.
+    return {
+      format: "bun fmt",
+      check: "bun fmt --check && bun lint",
+    }
+  }
+  if (tooling === "biome") {
+    return {
+      lint: "biome lint .",
+      format: "biome format --write .",
+      check: "biome check .",
+    }
+  }
+  return { lint: "vp lint", format: "vp fmt", check: "vp check" }
 }
 
 /**
@@ -166,45 +167,45 @@ export function buildRootToolingScripts(
  * Every command runs, in order, even after one reports what it can't fix.
  */
 export function buildFixCommands(
-	tooling: Exclude<Tooling, "eslint-prettier">,
-	root: string,
+  tooling: Exclude<Tooling, "eslint-prettier">,
+  root: string
 ): { command: string; args: string[] }[] {
-	const bin = path.join(root, "node_modules/.bin")
-	if (tooling === "bun") {
-		// Lint fixes first, so the formatter has the last word.
-		return [
-			{ command: "bun", args: ["lint", "--fix"] },
-			{ command: "bun", args: ["fmt"] },
-		]
-	}
-	return tooling === "biome"
-		? [{ command: path.join(bin, "biome"), args: ["check", "--write", "."] }]
-		: [{ command: path.join(bin, "vp"), args: ["check", "--fix"] }]
+  const bin = path.join(root, "node_modules/.bin")
+  if (tooling === "bun") {
+    // Lint fixes first, so the formatter has the last word.
+    return [
+      { command: "bun", args: ["lint", "--fix"] },
+      { command: "bun", args: ["fmt"] },
+    ]
+  }
+  return tooling === "biome"
+    ? [{ command: path.join(bin, "biome"), args: ["check", "--write", "."] }]
+    : [{ command: path.join(bin, "vp"), args: ["check", "--fix"] }]
 }
 
 export function getRootToolingDevDependencies(
-	tooling: Exclude<Tooling, "eslint-prettier">,
+  tooling: Exclude<Tooling, "eslint-prettier">
 ): Record<string, string> {
-	if (tooling === "bun") return {}
-	return tooling === "biome"
-		? { "@biomejs/biome": TOOLING_VERSIONS.biome }
-		: VITE_PLUS_DEPENDENCY
+  if (tooling === "bun") return {}
+  return tooling === "biome"
+    ? { "@biomejs/biome": TOOLING_VERSIONS.biome }
+    : VITE_PLUS_DEPENDENCY
 }
 
 /** Build output, generated and native folders no tool should read. */
 const IGNORED_FOLDERS = [
-	".astro",
-	".expo",
-	".next",
-	".output",
-	".react-router",
-	".tanstack",
-	".turbo",
-	"*.icon",
-	"android",
-	"build",
-	"dist",
-	"ios",
+  ".astro",
+  ".expo",
+  ".next",
+  ".output",
+  ".react-router",
+  ".tanstack",
+  ".turbo",
+  "*.icon",
+  "android",
+  "build",
+  "dist",
+  "ios",
 ]
 
 /**
@@ -214,25 +215,25 @@ const IGNORED_FOLDERS = [
  * The CLI also merges tokens into the stylesheet by matching rules as written.
  */
 export function getRegistryPaths({
-	hasWebSource,
-	hasExpoSource,
+  hasWebSource,
+  hasExpoSource,
 }: {
-	hasWebSource: boolean
-	hasExpoSource: boolean
+  hasWebSource: boolean
+  hasExpoSource: boolean
 }): string[] {
-	return [
-		// packages/ui holds the web components, their libs, hooks and stylesheet.
-		...(hasWebSource ? ["packages/ui/src"] : []),
-		// The mobile app's own screens live in src/app and src/components.
-		...(hasExpoSource
-			? [
-					"apps/mobile/src/components/ui",
-					"apps/mobile/src/lib",
-					"apps/mobile/src/hooks",
-					"apps/mobile/src/global.css",
-				]
-			: []),
-	]
+  return [
+    // packages/ui holds the web components, their libs, hooks and stylesheet.
+    ...(hasWebSource ? ["packages/ui/src"] : []),
+    // The mobile app's own screens live in src/app and src/components.
+    ...(hasExpoSource
+      ? [
+          "apps/mobile/src/components/ui",
+          "apps/mobile/src/lib",
+          "apps/mobile/src/hooks",
+          "apps/mobile/src/global.css",
+        ]
+      : []),
+  ]
 }
 
 /**
@@ -240,13 +241,13 @@ export function getRegistryPaths({
  * run of `convex dev` or `db:types`.
  */
 export function getGeneratedPaths(backend: Backend): string[] {
-	if (backend === "convex") return ["packages/backend/convex/_generated"]
-	if (backend === "supabase") return ["packages/backend/src/database.types.ts"]
-	return []
+  if (backend === "convex") return ["packages/backend/convex/_generated"]
+  if (backend === "supabase") return ["packages/backend/src/database.types.ts"]
+  return []
 }
 
 function toGlob(registryPath: string) {
-	return path.extname(registryPath) ? registryPath : `${registryPath}/**`
+  return path.extname(registryPath) ? registryPath : `${registryPath}/**`
 }
 
 /**
@@ -256,53 +257,53 @@ function toGlob(registryPath: string) {
  * Expo's own ESLint config has no such rule.
  */
 export function buildBiomeConfig({
-	registryPaths,
-	generatedPaths = [],
-	hasExpoApp = false,
+  registryPaths,
+  generatedPaths = [],
+  hasExpoApp = false,
 }: {
-	registryPaths: readonly string[]
-	generatedPaths?: readonly string[]
-	hasExpoApp?: boolean
+  registryPaths: readonly string[]
+  generatedPaths?: readonly string[]
+  hasExpoApp?: boolean
 }) {
-	const config = {
-		$schema: `https://biomejs.dev/schemas/${TOOLING_VERSIONS.biome}/schema.json`,
-		vcs: { enabled: true, clientKind: "git", useIgnoreFile: true },
-		files: {
-			includes: [
-				"**",
-				...IGNORED_FOLDERS.map((folder) => `!**/${folder}`),
-				...registryPaths.map((registryPath) => `!${registryPath}`),
-				...generatedPaths.map((generatedPath) => `!${generatedPath}`),
-			],
-		},
-		formatter: {
-			enabled: true,
-			indentStyle: "space",
-			indentWidth: 2,
-			lineWidth: 80,
-			lineEnding: "lf",
-		},
-		javascript: {
-			formatter: {
-				quoteStyle: "double",
-				semicolons: "asNeeded",
-				trailingCommas: "es5",
-			},
-		},
-		css: { parser: { tailwindDirectives: true } },
-		linter: hasExpoApp
-			? {
-					enabled: true,
-					rules: { correctness: { noReactNativeRawText: "off" } },
-				}
-			: { enabled: true },
-		assist: { actions: { source: { organizeImports: "on" } } },
-	}
-	return `${JSON.stringify(config, null, 2)}\n`
+  const config = {
+    $schema: `https://biomejs.dev/schemas/${TOOLING_VERSIONS.biome}/schema.json`,
+    vcs: { enabled: true, clientKind: "git", useIgnoreFile: true },
+    files: {
+      includes: [
+        "**",
+        ...IGNORED_FOLDERS.map((folder) => `!**/${folder}`),
+        ...registryPaths.map((registryPath) => `!${registryPath}`),
+        ...generatedPaths.map((generatedPath) => `!${generatedPath}`),
+      ],
+    },
+    formatter: {
+      enabled: true,
+      indentStyle: "space",
+      indentWidth: 2,
+      lineWidth: 80,
+      lineEnding: "lf",
+    },
+    javascript: {
+      formatter: {
+        quoteStyle: "double",
+        semicolons: "asNeeded",
+        trailingCommas: "es5",
+      },
+    },
+    css: { parser: { tailwindDirectives: true } },
+    linter: hasExpoApp
+      ? {
+          enabled: true,
+          rules: { correctness: { noReactNativeRawText: "off" } },
+        }
+      : { enabled: true },
+    assist: { actions: { source: { organizeImports: "on" } } },
+  }
+  return `${JSON.stringify(config, null, 2)}\n`
 }
 
 function toTomlArray(values: readonly string[]) {
-	return `[\n${values.map((value) => `  ${JSON.stringify(value)},`).join("\n")}\n]`
+  return `[\n${values.map((value) => `  ${JSON.stringify(value)},`).join("\n")}\n]`
 }
 
 /**
@@ -311,30 +312,30 @@ function toTomlArray(values: readonly string[]) {
  * lines relative to the file; a leading slash anchors one to the root.
  */
 export function buildBunConfig({
-	hasWebApp,
-	registryPaths,
-	generatedPaths = [],
+  hasWebApp,
+  registryPaths,
+  generatedPaths = [],
 }: {
-	hasWebApp: boolean
-	registryPaths: readonly string[]
-	generatedPaths?: readonly string[]
+  hasWebApp: boolean
+  registryPaths: readonly string[]
+  generatedPaths?: readonly string[]
 }) {
-	const ignorePatterns = toTomlArray([
-		...IGNORED_FOLDERS.map((folder) => `${folder}/`),
-		// Fabricator UI's code, as `fabricator-ui add` and `update` write it. Kept
-		// out so an update replaces exactly what it installed.
-		...[...registryPaths, ...generatedPaths].map((ignored) =>
-			path.extname(ignored) ? `/${ignored}` : `/${ignored}/`,
-		),
-	])
-	const tailwind = hasWebApp
-		? `
+  const ignorePatterns = toTomlArray([
+    ...IGNORED_FOLDERS.map((folder) => `${folder}/`),
+    // Fabricator UI's code, as `fabjs add` and `update` write it. Kept
+    // out so an update replaces exactly what it installed.
+    ...[...registryPaths, ...generatedPaths].map((ignored) =>
+      path.extname(ignored) ? `/${ignored}` : `/${ignored}/`
+    ),
+  ])
+  const tailwind = hasWebApp
+    ? `
 [fmt.sortTailwindcss]
 stylesheet = "packages/ui/src/styles/globals.css"
 functions = ["cn", "cva"]
 `
-		: ""
-	return `# bun fmt and bun lint read these. \`bun fmt --doctor\` and
+    : ""
+  return `# bun fmt and bun lint read these. \`bun fmt --doctor\` and
 # \`bun lint --doctor\` show what each one runs.
 [fmt]
 semi = false
@@ -350,31 +351,31 @@ ignorePatterns = ${ignorePatterns}
 
 /** The template's Prettier style in Oxfmt, and Oxlint with type checks. */
 export function buildViteConfig({
-	hasWebApp,
-	registryPaths,
-	generatedPaths = [],
+  hasWebApp,
+  registryPaths,
+  generatedPaths = [],
 }: {
-	hasWebApp: boolean
-	registryPaths: readonly string[]
-	generatedPaths?: readonly string[]
+  hasWebApp: boolean
+  registryPaths: readonly string[]
+  generatedPaths?: readonly string[]
 }) {
-	const ignorePatterns = JSON.stringify([
-		...IGNORED_FOLDERS.map((folder) => `**/${folder}/**`),
-		...generatedPaths.map(toGlob),
-	])
-	const registryPatterns = JSON.stringify(registryPaths.map(toGlob))
-	const tailwind = hasWebApp
-		? `
+  const ignorePatterns = JSON.stringify([
+    ...IGNORED_FOLDERS.map((folder) => `**/${folder}/**`),
+    ...generatedPaths.map(toGlob),
+  ])
+  const registryPatterns = JSON.stringify(registryPaths.map(toGlob))
+  const tailwind = hasWebApp
+    ? `
     sortTailwindcss: {
       stylesheet: "packages/ui/src/styles/globals.css",
       functions: ["cn", "cva"],
     },`
-		: ""
-	return `import { defineConfig } from "vite-plus"
+    : ""
+  return `import { defineConfig } from "vite-plus"
 
 const ignorePatterns = ${ignorePatterns}
 
-// Fabricator UI's code, as \`fabricator-ui add\` and \`update\` write it. Kept out
+// Fabricator UI's code, as \`fabjs add\` and \`update\` write it. Kept out
 // of formatting and linting so an update replaces exactly what it installed.
 const registryPatterns${registryPaths.length === 0 ? ": string[]" : ""} = ${registryPatterns}
 
@@ -399,12 +400,12 @@ export default defineConfig({
 
 /** Expo's flat config, leaving installed registry files to the registry. */
 export function buildExpoEslintConfig(hasSource: boolean) {
-	const registryPaths = getRegistryPaths({
-		hasWebSource: false,
-		hasExpoSource: hasSource,
-	}).map((registryPath) => path.posix.relative("apps/mobile", registryPath))
-	const ignores = ["dist/*", ...registryPaths]
-	return `// https://docs.expo.dev/guides/using-eslint/
+  const registryPaths = getRegistryPaths({
+    hasWebSource: false,
+    hasExpoSource: hasSource,
+  }).map((registryPath) => path.posix.relative("apps/mobile", registryPath))
+  const ignores = ["dist/*", ...registryPaths]
+  return `// https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require("eslint/config")
 const expoConfig = require("eslint-config-expo/flat")
 
@@ -413,13 +414,13 @@ module.exports = defineConfig([expoConfig, { ignores: ${JSON.stringify(ignores)}
 }
 
 export const EXPO_ESLINT_DEPENDENCIES = {
-	eslint: TOOLING_VERSIONS.expoEslint,
-	"eslint-config-expo": TOOLING_VERSIONS.eslintConfigExpo,
+  eslint: TOOLING_VERSIONS.expoEslint,
+  "eslint-config-expo": TOOLING_VERSIONS.eslintConfigExpo,
 }
 
 /** The Vite template's ESLint config, for React Router, which ships none. */
 export function buildReactEslintConfig(ignores: string[]) {
-	return `import js from "@eslint/js"
+  return `import js from "@eslint/js"
 import globals from "globals"
 import reactHooks from "eslint-plugin-react-hooks"
 import reactRefresh from "eslint-plugin-react-refresh"
@@ -448,26 +449,26 @@ export default defineConfig([
 }
 
 export const REACT_ESLINT_DEPENDENCIES = {
-	"@eslint/js": TOOLING_VERSIONS.eslintJs,
-	eslint: TOOLING_VERSIONS.eslint,
-	"eslint-plugin-react-hooks": TOOLING_VERSIONS.eslintPluginReactHooks,
-	"eslint-plugin-react-refresh": TOOLING_VERSIONS.eslintPluginReactRefresh,
-	globals: TOOLING_VERSIONS.globals,
-	"typescript-eslint": TOOLING_VERSIONS.typescriptEslint,
+  "@eslint/js": TOOLING_VERSIONS.eslintJs,
+  eslint: TOOLING_VERSIONS.eslint,
+  "eslint-plugin-react-hooks": TOOLING_VERSIONS.eslintPluginReactHooks,
+  "eslint-plugin-react-refresh": TOOLING_VERSIONS.eslintPluginReactRefresh,
+  globals: TOOLING_VERSIONS.globals,
+  "typescript-eslint": TOOLING_VERSIONS.typescriptEslint,
 }
 
 /** The template's Prettier style, for a monorepo that has no template. */
 export const PRETTIER_CONFIG = `${JSON.stringify(
-	{
-		endOfLine: "lf",
-		semi: false,
-		singleQuote: false,
-		tabWidth: 2,
-		trailingComma: "es5",
-		printWidth: 80,
-	},
-	null,
-	2,
+  {
+    endOfLine: "lf",
+    semi: false,
+    singleQuote: false,
+    tabWidth: 2,
+    trailingComma: "es5",
+    printWidth: 80,
+  },
+  null,
+  2
 )}\n`
 
 export const PRETTIER_IGNORE = `${IGNORED_FOLDERS.map((folder) => `${folder}/`).join("\n")}\nnode_modules/\n`

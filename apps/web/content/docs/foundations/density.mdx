@@ -41,7 +41,7 @@ Densities nest, so a compact toolbar can sit inside a spacious page, and `data-d
 
 ### With popups
 
-If you need to scope popups to a region, install the provider with `npx fabricator-ui@latest add density`.
+If you need to scope popups to a region, install the provider with `npx fabjs@latest add density`.
 
 Menus, selects, popovers, tooltips, dialogs and sheets render in a portal at the end of `<body>`, outside the container, so the attribute alone doesn't reach them: they follow `<html>`. `DensityProvider` sets the attribute and passes the density through React context, which portals keep, so everything a component opens matches the region it opened from:
 

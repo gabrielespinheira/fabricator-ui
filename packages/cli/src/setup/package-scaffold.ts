@@ -11,6 +11,7 @@ import {
   projectName,
   REACT_PACKAGE,
   REACT_PACKAGE_TAILWIND,
+  THEME_PACKAGE,
   type ProjectSetup,
 } from "@fabricator-ui/setup"
 import { z } from "zod"
@@ -93,7 +94,7 @@ function nextLayout({ appShell, sound }: ProjectSetup, fontImports: string[]) {
     ...fontImports.map((spec) => `import "${spec}"`),
     'import type { Metadata } from "next"',
     'import type { ReactNode } from "react"',
-    'import { getThemeAttributes } from "@fabricator-ui/theme"',
+    `import { getThemeAttributes } from "${THEME_PACKAGE}"`,
     ROOT_IMPORT,
     ...(sound ? [SOUNDS_IMPORT] : []),
     "",

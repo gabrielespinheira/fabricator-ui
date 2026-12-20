@@ -178,7 +178,7 @@ Show up to four period presets with the default `TabsList`. Use a `Select` for m
 
 ## Delta
 
-Use the `delta` component (`npx fabricator-ui@latest add delta`); never rebuild it. `change` is in the unit's terms, `null` when there is nothing to compare ("No data", never a zero), `isGoodWhenUp={false}` for churn, cost and latency, `unit="pt"` for rates.
+Use the `delta` component (`npx fabjs@latest add delta`); never rebuild it. `change` is in the unit's terms, `null` when there is nothing to compare ("No data", never a zero), `isGoodWhenUp={false}` for churn, cost and latency, `unit="pt"` for rates.
 
 ```tsx
 <Delta change={12.4} />

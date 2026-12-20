@@ -7,10 +7,10 @@ The command-line tool for [Fabricator UI](https://fabricator.sharphaw.com), an o
 Run it with the package manager you already use:
 
 ```bash
-npx fabricator-ui@latest create my-app
-pnpm dlx fabricator-ui@latest create my-app
-yarn dlx fabricator-ui@latest create my-app
-bunx --bun fabricator-ui@latest create my-app
+npx fabjs@latest create my-app
+pnpm dlx fabjs@latest create my-app
+yarn dlx fabjs@latest create my-app
+bunx --bun fabjs@latest create my-app
 ```
 
 Requires Node.js 22.12 or later (or Bun). Projects need React 19 and Tailwind CSS v4.
@@ -23,28 +23,28 @@ One command for a project or a monorepo: it creates the app, installs your look 
 
 ```bash
 # A monorepo with a Next.js app, and every default
-npx fabricator-ui@latest create my-app --yes
+npx fabjs@latest create my-app --yes
 
 # Web, mobile and desktop, one look, two assistants
-npx fabricator-ui@latest create my-app -t vite --mobile --desktop tauri --agents claude,codex --yes
+npx fabjs@latest create my-app -t vite --mobile --desktop tauri --agents claude,codex --yes
 
 # Bun by default; Vite+, Biome or ESLint and Prettier, and Turborepo, on request
-npx fabricator-ui@latest create my-app --tooling biome --runner turborepo --yes
+npx fabjs@latest create my-app --tooling biome --runner turborepo --yes
 
 # A backend in packages/backend that every app calls: convex, supabase or hono
-npx fabricator-ui@latest create my-app --mobile --backend convex --yes
+npx fabjs@latest create my-app --mobile --backend convex --yes
 
 # One app in one folder
-npx fabricator-ui@latest create my-app --no-monorepo --yes
+npx fabjs@latest create my-app --no-monorepo --yes
 
 # Only a React Native app, in apps/mobile
-npx fabricator-ui@latest create my-app --mobile --no-web --yes
+npx fabjs@latest create my-app --mobile --no-web --yes
 
 # A plain Expo project, with no monorepo
-npx fabricator-ui@latest create my-app -t expo --yes
+npx fabjs@latest create my-app -t expo --yes
 
 # See what it would do
-npx fabricator-ui@latest create my-app --mobile --dry-run
+npx fabjs@latest create my-app --mobile --dry-run
 ```
 
 The setup page at https://fabricator.sharphaw.com/create writes this command for you. If a step fails, run the same command again to pick up where it stopped.
@@ -54,10 +54,10 @@ Each app depends on `@fabricator-ui/react` or `@fabricator-ui/react-native` and 
 ### `apps add`, `agents add`, `update`
 
 ```bash
-npx fabricator-ui@latest apps add mobile          # add an app to a monorepo
-npx fabricator-ui@latest apps add desktop tauri
-npx fabricator-ui@latest agents add claude codex  # Fabricator UI's skill and your stack's
-npx fabricator-ui@latest update                   # packages, icons and components to latest
+npx fabjs@latest apps add mobile          # add an app to a monorepo
+npx fabjs@latest apps add desktop tauri
+npx fabjs@latest agents add claude codex  # Fabricator UI's skill and your stack's
+npx fabjs@latest update                   # packages, icons and components to latest
 ```
 
 ### `init`
@@ -65,8 +65,8 @@ npx fabricator-ui@latest update                   # packages, icons and componen
 Set up an existing project. It changes only what its flags name.
 
 ```bash
-npx fabricator-ui@latest init --shell --sounds --agents claude --yes
-npx fabricator-ui@latest init
+npx fabjs@latest init --shell --sounds --agents claude --yes
+npx fabjs@latest init
 ```
 
 In a React or Expo app, `init` installs the package, writes `fabricator.theme.ts` and wraps the app in `FabricatorRoot`. It copies the components in instead when the project has a `components.json`, when you name components, with `--distribution source`, or when an option needs their code (`--spinner`, `--icons`, `--rtl`, …), and says which applied.
@@ -97,7 +97,7 @@ In an Expo or React Native project, `init` sets up the React Native components i
 ### `add`
 
 ```bash
-npx fabricator-ui@latest add button dialog
+npx fabjs@latest add button dialog
 ```
 
 Bare names resolve to the Fabricator registry (`button` becomes `@fabricator/button`). Namespaced items (`@acme/card`), GitHub addresses (`owner/repo/item`), URLs and local `.json` files pass through unchanged. If `components.json` has no `@fabricator` registry, it is added first.
@@ -111,7 +111,7 @@ In a package app, `add` prints the import to use and installs any native modules
 ### `eject <components…>`
 
 ```bash
-npx fabricator-ui@latest eject button
+npx fabjs@latest eject button
 ```
 
 Copies a component's source into a package app, for the package version installed, installs the packages it imports that the app doesn't declare, and records it under `fabricator.ejected` in `package.json`. It stops when the registry serves another version (`update` first, or `--force`), and when a web app lacks Tailwind CSS 4. It prints each import to point at the new file and edits none. `update` and `doctor` list ejected components. `--force` replaces an earlier eject; `--dry-run` writes nothing.
@@ -125,9 +125,9 @@ Apply a Fabricator preset to an existing project. Use `--only theme,font` to app
 Browse the Fabricator registry:
 
 ```bash
-npx fabricator-ui@latest search date
-npx fabricator-ui@latest view button
-npx fabricator-ui@latest docs dialog
+npx fabjs@latest search date
+npx fabjs@latest view button
+npx fabjs@latest docs dialog
 ```
 
 ### `diff <item>`

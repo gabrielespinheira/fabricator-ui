@@ -492,7 +492,7 @@ async function main() {
   await mkdir(path.join(output, "snippets"), { recursive: true })
   for (const [name, html] of snippets)
     await writeFile(path.join(output, "snippets", `${name}.html`), html)
-  // `fabricator-ui docs <item> --html` reads this to find an item's snippets.
+  // `fabjs docs <item> --html` reads this to find an item's snippets.
   await writeFile(
     path.join(output, "snippets", "index.json"),
     `${JSON.stringify(groupSnippetsByItem([...snippets.keys()], [...itemFiles.keys()]), null, 2)}\n`

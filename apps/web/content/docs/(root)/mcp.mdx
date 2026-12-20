@@ -10,10 +10,10 @@ For example, you can ask "Show me the components in the fabricator registry" or 
 The server is part of the Fabricator CLI. It runs over stdio:
 
 ```bash
-npx fabricator-ui@latest mcp
+npx fabjs@latest mcp
 ```
 
-The MCP server reads registries from your project's `components.json`. Make sure `@fabricator` is configured (`npx fabricator-ui@latest init` does it for you):
+The MCP server reads registries from your project's `components.json`. Make sure `@fabricator` is configured (`npx fabjs@latest init` does it for you):
 
 ```json title="components.json" showLineNumbers
 {
@@ -40,7 +40,7 @@ Select your MCP client and run `mcp init` to write the configuration for it. If 
   <TabsContent value="claude" className="mt-4">
     **Run the following command** in your project:
        ```bash
-       npx fabricator-ui@latest mcp init --client claude
+       npx fabjs@latest mcp init --client claude
        ```
 
     **Restart Claude Code** and try the following prompts:
@@ -55,7 +55,7 @@ Select your MCP client and run `mcp init` to write the configuration for it. If 
   <TabsContent value="cursor" className="mt-4">
     **Run the following command** in your project:
        ```bash
-       npx fabricator-ui@latest mcp init --client cursor
+       npx fabjs@latest mcp init --client cursor
        ```
 
     Open **Cursor Settings** and **Enable the MCP server** for fabricator. Then try the following prompts:
@@ -68,7 +68,7 @@ Select your MCP client and run `mcp init` to write the configuration for it. If 
   <TabsContent value="vscode" className="mt-4">
     **Run the following command** in your project:
        ```bash
-       npx fabricator-ui@latest mcp init --client vscode
+       npx fabjs@latest mcp init --client vscode
        ```
 
     Open `.vscode/mcp.json` and click **Start** next to the fabricator server. Then try the following prompts with GitHub Copilot:
@@ -81,7 +81,7 @@ Select your MCP client and run `mcp init` to write the configuration for it. If 
   <TabsContent value="codex" className="mt-4">
     **Run the following command** in your project:
        ```bash
-       npx fabricator-ui@latest mcp init --client codex
+       npx fabjs@latest mcp init --client codex
        ```
 
     It writes `.codex/config.toml`, which Codex reads once you trust the project.
@@ -96,7 +96,7 @@ Select your MCP client and run `mcp init` to write the configuration for it. If 
   <TabsContent value="opencode" className="mt-4">
     **Run the following command** in your project:
        ```bash
-       npx fabricator-ui@latest mcp init --client opencode
+       npx fabjs@latest mcp init --client opencode
        ```
 
     **Restart OpenCode** and try the following prompts:
@@ -144,7 +144,7 @@ To use the Fabricator MCP server with Claude Code, add the following configurati
   "mcpServers": {
     "fabricator": {
       "command": "npx",
-      "args": ["fabricator-ui@latest", "mcp"]
+      "args": ["fabjs@latest", "mcp"]
     }
   }
 }
@@ -163,7 +163,7 @@ To configure MCP in Cursor, add the fabricator server to your project's `.cursor
   "mcpServers": {
     "fabricator": {
       "command": "npx",
-      "args": ["fabricator-ui@latest", "mcp"]
+      "args": ["fabjs@latest", "mcp"]
     }
   }
 }
@@ -184,7 +184,7 @@ To configure MCP in VS Code with GitHub Copilot, add the fabricator server to yo
   "servers": {
     "fabricator": {
       "command": "npx",
-      "args": ["fabricator-ui@latest", "mcp"]
+      "args": ["fabjs@latest", "mcp"]
     }
   }
 }
@@ -206,7 +206,7 @@ To configure MCP in Codex, add the fabricator server to `~/.codex/config.toml`:
 ```toml title="~/.codex/config.toml" showLineNumbers
 [mcp_servers.fabricator]
 command = "npx"
-args = ["fabricator-ui@latest", "mcp"]
+args = ["fabjs@latest", "mcp"]
 ```
 
 After adding the configuration, restart Codex to load the MCP server.
@@ -220,7 +220,7 @@ To configure MCP in OpenCode, add the fabricator server to your project's `openc
   "mcp": {
     "fabricator": {
       "type": "local",
-      "command": ["npx", "fabricator-ui@latest", "mcp"],
+      "command": ["npx", "fabjs@latest", "mcp"],
       "enabled": true
     }
   }
@@ -233,7 +233,7 @@ After adding the configuration, restart OpenCode to load the MCP server.
 
 ## Configuring Registries
 
-`npx fabricator-ui@latest init` adds the `@fabricator` registry to your `components.json`. The MCP server also works with any other namespaced registry listed there, such as private company libraries and third-party registries:
+`npx fabjs@latest init` adds the `@fabricator` registry to your `components.json`. The MCP server also works with any other namespaced registry listed there, such as private company libraries and third-party registries:
 
 ```json title="components.json" showLineNumbers
 {
@@ -296,7 +296,7 @@ If the MCP server isn't responding to prompts:
 
 1. **Check Configuration** - Verify the MCP server is properly configured and enabled in your MCP client
 2. **Restart MCP Client** - Restart your MCP client after configuration changes
-3. **Verify Installation** - Ensure `fabricator-ui` can run (`npx fabricator-ui@latest --version`)
+3. **Verify Installation** - Ensure `fabjs` can run (`npx fabjs@latest --version`)
 4. **Check Network** - Confirm you can access the configured registries
 
 ### Registry Access Issues
@@ -331,5 +331,5 @@ If you see the `No tools or prompts` message, try the following:
 
 - [Registry](/docs/registry) - Using the `@fabricator` registry
 - [components.json](/docs/components-json#registries) - Configure registries
-- [CLI](/docs/cli) - The `fabricator-ui` CLI
+- [CLI](/docs/cli) - The `fabjs` CLI
 - [MCP Specification](https://modelcontextprotocol.io) - Learn about Model Context Protocol

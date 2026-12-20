@@ -41,7 +41,7 @@
      after another as the menu opens, top to bottom across its groups
      (motion-stagger, ordered by use-menu-stagger). */
 .cn-select-item {
-  @apply h-(--density-36) motion-stagger cursor-pointer gap-(--density-8) rounded-(--radius-nested) py-0 ps-(--density-8) pe-[calc(var(--density-8)*2+var(--density-icon-16))] text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground transition-colors duration-feedback data-fluid-hover-active:text-foreground data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-[selected]:bg-active data-[selected]:font-semibold data-[selected]:text-foreground in-data-[fluid-hover]:data-[selected]:bg-transparent data-checked:bg-active data-checked:font-semibold data-checked:text-foreground in-data-[fluid-hover]:data-checked:bg-transparent [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-fluid-hover-active:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-(--density-8);
+  @apply h-(--density-36) motion-stagger cursor-pointer gap-(--density-8) rounded-(--radius-nested) py-0 ps-(--density-8) pe-[calc(var(--density-8)*2+var(--density-icon-16))] text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground transition-colors duration-feedback data-fluid-hover-active:text-foreground data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-[selected]:bg-active data-[selected]:font-semibold data-[selected]:text-foreground in-data-[fluid-hover]:data-[selected]:bg-transparent data-checked:bg-active data-checked:font-semibold data-checked:text-foreground in-data-[fluid-hover]:data-checked:bg-transparent [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-fluid-hover-active:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
 }
 
 .cn-select-item-indicator {
@@ -52,8 +52,9 @@
   @apply scroll-my-1;
 }
 
+/* Base UI's ItemText is a div: centre an icon on its label's line. */
 .cn-select-item-text {
-  @apply flex flex-1 gap-(--density-8);
+  @apply flex flex-1 items-center gap-(--density-8);
 }
 
 /* Rules come in with the row after them, so a group and its rule appear

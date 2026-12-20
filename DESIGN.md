@@ -12,7 +12,7 @@ omitted: [colors, typography, rounded, spacing, motion, components]
 
 # Fabricator UI
 
-The design guide for products built with Fabricator UI. Read it as a designer would: it decides what a screen is for, how it is laid out, and which component each part calls for. How to write a component (props, parts, base differences) is in its docs page (`npx fabricator-ui@latest docs <name>`); working layout code is in the fabricator skill's recipes. Read the docs of every component you use before writing with it.
+The design guide for products built with Fabricator UI. Read it as a designer would: it decides what a screen is for, how it is laid out, and which component each part calls for. How to write a component (props, parts, base differences) is in its docs page (`npx fabjs@latest docs <name>`); working layout code is in the fabricator skill's recipes. Read the docs of every component you use before writing with it.
 
 - **Any screen:** follow [Designing a screen](#designing-a-screen) and check the result against [the review checklist](#review-checklist).
 - **A dashboard or any page of cards:** [The grid](#the-grid), [Cards](#cards) and [Dashboards](#dashboards).
@@ -362,7 +362,7 @@ A card has one inset (12, 16 or 20px by density). The title, the description, a 
 
 ### Kinds of card
 
-Each kind has a docs example (`npx fabricator-ui@latest docs card`) built from the same parts in the same order.
+Each kind has a docs example (`npx fabjs@latest docs card`) built from the same parts in the same order.
 
 - **KPI row:** three to six stat cards side by side on the grid, parted by the gutter alone. On phones they go two by two.
 - **Stat:** the title names the number with its `Delta` beside it in `CardAction`, then `CardValue` and the previous value on a line under it ("from $879.5K"). In a KPI row it keeps the default size; `size="sm"` when six go across. **Goal:** a stat with a `Progress` and "62% of $80K".

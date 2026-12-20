@@ -33,7 +33,7 @@ project's `style` field.
 ## The `@fabricator` Registry
 
 Fabricator UI is served as the `@fabricator` registry from
-`https://fabricator.sharphaw.com/r`. `npx fabricator-ui@latest init` writes it to
+`https://fabricator.sharphaw.com/r`. `npx fabjs@latest init` writes it to
 `components.json`; `add`, `apply`, and `mcp init` add it if it is missing.
 
 ```json
@@ -46,7 +46,7 @@ Fabricator UI is served as the `@fabricator` registry from
 }
 ```
 
-With this config, `npx fabricator-ui@latest add button` installs
+With this config, `npx fabjs@latest add button` installs
 `@fabricator/button` from
 `https://fabricator.sharphaw.com/r/fabricator/base-nova/button.json`.
 
@@ -66,7 +66,7 @@ Rules:
 - **Fabricator items depend on each other as `@fabricator/<name>`.** Installing
   one never pulls in an unrelated item by accident.
 - Fabricator UI also works in an existing project whose `style` starts with
-  `base-`: add the `@fabricator` registry with `npx fabricator-ui@latest init`
+  `base-`: add the `@fabricator` registry with `npx fabjs@latest init`
   and keep everything else.
 
 ## The Registry URL
@@ -77,7 +77,7 @@ are compiled in the Fabricator design using Base UI; colours, radius and fonts c
 
 Projects set up with the retired blend-mode URL
 (`https://fabricator.sharphaw.com/r/{style}/{name}.json`) are redirected to the
-same items. `npx fabricator-ui@latest doctor` flags it; replace it with the URL
+same items. `npx fabjs@latest doctor` flags it; replace it with the URL
 above.
 
 ## Other Namespaced Registries
@@ -106,7 +106,7 @@ ones with auth headers:
 Install with the full address; the Fabricator CLI passes it through unchanged:
 
 ```bash
-npx fabricator-ui@latest add @acme/login-form
+npx fabjs@latest add @acme/login-form
 ```
 
 After installing from another registry, check the added files for hardcoded
@@ -139,12 +139,12 @@ that have a root `registry.json`.
 ## Inspecting Items Before Installing
 
 ```bash
-npx fabricator-ui@latest search date            # search @fabricator
-npx fabricator-ui@latest view button            # @fabricator item metadata and files
-npx fabricator-ui@latest view @acme/login-form  # any namespaced item
-npx fabricator-ui@latest view owner/repo/item   # public GitHub registry item
-npx fabricator-ui@latest add @acme/login-form --dry-run
-npx fabricator-ui@latest add @acme/login-form --view
+npx fabjs@latest search date            # search @fabricator
+npx fabjs@latest view button            # @fabricator item metadata and files
+npx fabjs@latest view @acme/login-form  # any namespaced item
+npx fabjs@latest view owner/repo/item   # public GitHub registry item
+npx fabjs@latest add @acme/login-form --dry-run
+npx fabjs@latest add @acme/login-form --view
 ```
 
 `search` covers `@fabricator` only. To search other configured registries,
@@ -155,7 +155,7 @@ installing when the user asks for a review.
 
 ## Troubleshooting
 
-- **Item not found / 404** → run `npx fabricator-ui@latest doctor`. A custom
+- **Item not found / 404** → run `npx fabjs@latest doctor`. A custom
   `style` id or a missing `@fabricator` entry are the usual causes.
 - **Private registry 401/403** → check that the `${VAR}` in `headers` is set in
   the environment.

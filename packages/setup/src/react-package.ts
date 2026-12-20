@@ -1,13 +1,97 @@
 import { hasWebApp, type AppChoices, type ProjectSetup } from "./setup"
 
-export const REACT_PACKAGE = "@fabricator-ui/react"
-export const REACT_PACKAGE_STYLES = `${REACT_PACKAGE}/styles.css`
-export const REACT_NATIVE_PACKAGE = "@fabricator-ui/react-native"
-export const REACT_NATIVE_PACKAGE_STYLES = `${REACT_NATIVE_PACKAGE}/styles.css`
+/**
+ * The npm scopes the packages publish under. `@fabjs` is the short mirror of
+ * `@fabricator-ui`: the same build at the same version, its imports pointing at
+ * `@fabjs` (`scripts/mirror-package.ts`, docs/THEME.md). New projects install
+ * `@fabjs`; an app keeps the scope it already has.
+ */
+export const PACKAGE_SCOPES = ["@fabjs", "@fabricator-ui"] as const
+export type PackageScope = (typeof PACKAGE_SCOPES)[number]
+export const PACKAGE_SCOPE: PackageScope = "@fabjs"
+/** The packages published under both scopes. */
+export const MIRRORED_PACKAGES = [
+  "react",
+  "react-native",
+  "theme",
+  "icons",
+  "icons-react-native",
+] as const
+
+/** A scope's package names: what an app installs, imports and checks for. */
+export function getPackageNames(scope: PackageScope = PACKAGE_SCOPE) {
+  const react = `${scope}/react`
+  const reactNative = `${scope}/react-native`
+  return {
+    scope,
+    react,
+    reactStyles: `${react}/styles.css`,
+    /** Fabricator's theme and utilities for an app's own Tailwind CSS. */
+    reactTailwind: `${react}/tailwind.css`,
+    reactNative,
+    reactNativeStyles: `${reactNative}/styles.css`,
+    /** The theme contract a package app's `fabricator.theme.ts` imports. */
+    theme: `${scope}/theme`,
+    icons: `${scope}/icons`,
+    iconsReactNative: `${scope}/icons-react-native`,
+  }
+}
+
+/**
+ * The scope an app's dependencies install the component packages from: the
+ * first scope with `react`, `react-native` or `theme`, else the default.
+ */
+export function getPackageScope(
+  dependencies: Record<string, string> | undefined = {}
+): PackageScope {
+  return (
+    PACKAGE_SCOPES.find((scope) =>
+      ["react", "react-native", "theme"].some(
+        (name) => `${scope}/${name}` in dependencies
+      )
+    ) ?? PACKAGE_SCOPE
+  )
+}
+
+/** A mirrored package name under any scope (`@fabjs/react`), with its scope. */
+export function parsePackageName(name: string) {
+  for (const scope of PACKAGE_SCOPES) {
+    const rest = name.startsWith(`${scope}/`)
+      ? name.slice(scope.length + 1)
+      : undefined
+    if (rest && (MIRRORED_PACKAGES as readonly string[]).includes(rest))
+      return { scope, name: rest as (typeof MIRRORED_PACKAGES)[number] }
+  }
+  return undefined
+}
+
+/** A mirrored package's name under `scope`; any other name as it is. */
+export function toScopedName(name: string, scope: PackageScope) {
+  const parsed = parsePackageName(name)
+  return parsed ? `${scope}/${parsed.name}` : name
+}
+
+/**
+ * Points `@fabricator-ui/<mirrored>` specifiers in source at another scope:
+ * registry files name `@fabricator-ui/icons`, a `@fabjs` app imports `@fabjs/icons`.
+ */
+export function toPackageScope(source: string, scope: PackageScope) {
+  if (scope === "@fabricator-ui") return source
+  return source.replace(
+    /(["'`])@fabricator-ui\/(react-native|react|theme|icons-react-native|icons)(?=["'`/])/g,
+    `$1${scope}/$2`
+  )
+}
+
+const DEFAULT_NAMES = getPackageNames()
+export const REACT_PACKAGE = DEFAULT_NAMES.react
+export const REACT_PACKAGE_STYLES = DEFAULT_NAMES.reactStyles
+export const REACT_NATIVE_PACKAGE = DEFAULT_NAMES.reactNative
+export const REACT_NATIVE_PACKAGE_STYLES = DEFAULT_NAMES.reactNativeStyles
 /** Fabricator's theme and utilities for an app's own Tailwind CSS. */
-export const REACT_PACKAGE_TAILWIND = `${REACT_PACKAGE}/tailwind.css`
+export const REACT_PACKAGE_TAILWIND = DEFAULT_NAMES.reactTailwind
 /** The theme contract a package app's `fabricator.theme.ts` imports. */
-export const THEME_PACKAGE = "@fabricator-ui/theme"
+export const THEME_PACKAGE = DEFAULT_NAMES.theme
 
 /**
  * The Fontsource stylesheet a package app imports for its typeface, by the

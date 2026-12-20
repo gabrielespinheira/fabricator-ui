@@ -1,3 +1,5 @@
+import { CLI_PACKAGE } from "@fabricator-ui/setup"
+
 import {
   ALL_BLOCKS,
   BLOCK_CATEGORIES,
@@ -85,7 +87,7 @@ const RUNNERS: Record<PackageManager, string> = {
 }
 
 export function getCliCommand(packageManager: PackageManager, args: string) {
-  return `${RUNNERS[packageManager]} fabricator-ui@latest ${args}`
+  return `${RUNNERS[packageManager]} ${CLI_PACKAGE} ${args}`
 }
 
 export function getAddCommand(packageManager: PackageManager, name: string) {

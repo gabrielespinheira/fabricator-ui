@@ -88,13 +88,13 @@
 }
 
 /* The split button: the action and its scope menu joined, with a hairline
-     cut between them. */
+     cut between them. The action squares its end only when the menu follows. */
 .cn-tool-approval-split {
   @apply gap-px;
 }
 
 .cn-tool-approval-split-main {
-  @apply rounded-e-none;
+  @apply data-[joined=true]:rounded-e-none;
 }
 
 .cn-tool-approval-split-menu {

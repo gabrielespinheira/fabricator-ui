@@ -2585,6 +2585,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "select-groups",
       filePath: "examples/base/select-groups.tsx",
     },
+    "select-icons": {
+      name: "select-icons",
+      filePath: "examples/base/select-icons.tsx",
+    },
     "select-invalid": {
       name: "select-invalid",
       filePath: "examples/base/select-invalid.tsx",
@@ -6145,6 +6149,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "select-groups": {
       name: "select-groups",
       filePath: "examples/__styles__/base-fabricator/select-groups.tsx",
+    },
+    "select-icons": {
+      name: "select-icons",
+      filePath: "examples/__styles__/base-fabricator/select-icons.tsx",
     },
     "select-invalid": {
       name: "select-invalid",

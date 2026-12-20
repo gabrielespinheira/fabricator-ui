@@ -6,7 +6,7 @@ description: Define your look once in fabricator.theme.ts. Every component, on t
 A theme is your look: colours, shape, density, motion, loader and fonts. You write it once, and `FabricatorRoot` applies it to the whole app. The keys are the ones [Get started](/create) and the CLI's theme flags use, so a look you pick there drops straight into the file.
 
 ```ts title="fabricator.theme.ts"
-import { defineTheme } from "@fabricator-ui/theme"
+import { defineTheme } from "@fabjs/theme"
 
 export const theme = defineTheme({
   surface: "slate",
@@ -17,7 +17,7 @@ export const theme = defineTheme({
 })
 ```
 
-`npx fabricator-ui@latest create` and `init` write this file for you, from the look you chose. Anything you leave out keeps the default: Squircle corners, the default density and motion, the skeleton loader and Inter.
+`npx fabjs@latest create` and `init` write this file for you, from the look you chose. Anything you leave out keeps the default: Squircle corners, the default density and motion, the skeleton loader and Inter.
 
 | Key                    | Values                                                                         |
 | ---------------------- | ------------------------------------------------------------------------------ |
@@ -41,8 +41,8 @@ Wrap your app once. On the web:
 
 ```tsx title="app/layout.tsx"
 import "@fontsource-variable/inter/opsz.css"
-import { FabricatorRoot } from "@fabricator-ui/react/fabricator-root"
-import { getThemeAttributes } from "@fabricator-ui/theme"
+import { FabricatorRoot } from "@fabjs/react/fabricator-root"
+import { getThemeAttributes } from "@fabjs/theme"
 
 import { theme } from "../fabricator.theme"
 
@@ -68,7 +68,7 @@ export default function RootLayout({
 React Native takes the same theme:
 
 ```tsx title="src/app/_layout.tsx"
-import { FabricatorRoot } from "@fabricator-ui/react-native/fabricator-root"
+import { FabricatorRoot } from "@fabjs/react-native/fabricator-root"
 
 import { theme } from "../fabricator.theme"
 
@@ -86,8 +86,8 @@ export default function Layout() {
 `useTheme()` returns the theme and `setTheme`, which changes only the keys you pass. A settings screen can switch density or colour and keep everything else.
 
 ```tsx
-import { Button } from "@fabricator-ui/react/button"
-import { useTheme } from "@fabricator-ui/react/fabricator-root"
+import { Button } from "@fabjs/react/button"
+import { useTheme } from "@fabjs/react/fabricator-root"
 
 function CompactToggle() {
   const { theme, setTheme } = useTheme()

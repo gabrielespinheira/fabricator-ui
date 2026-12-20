@@ -87,9 +87,10 @@
 }
 
 /* The split button: the action and its scope menu joined, with a hairline
-     cut between them and the control corner only on the outside. */
+     cut between them and the control corner only on the outside. Without a
+     menu the action stands alone and keeps every corner. */
 .cn-tool-approval-split {
-  @apply gap-px *:first:rounded-e-none *:last:rounded-s-none;
+  @apply gap-px *:not-first:rounded-s-none *:not-last:rounded-e-none;
 }
 
 .cn-tool-approval-split-main {

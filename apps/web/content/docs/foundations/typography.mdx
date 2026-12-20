@@ -12,7 +12,7 @@ Every component sets its text from the same ten styles. Six headings, `h1` to `h
 The scale ships with the foundations, which every component installs.
 
 ```bash
-npx fabricator-ui@latest add foundations
+npx fabjs@latest add foundations
 ```
 
 ## The scale
@@ -81,7 +81,7 @@ On React Native, projects use Inter. The font setting applies on the web.
 Headings `h1` to `h4` use `--font-heading`, and everything else uses `--font-sans`. Give headings a face of their own on [Typeset](/typeset): it shows a pairing across the scale, two documents and four screens, then gives you the command that installs it. Pass `--font-heading` to pair fonts when you create a project:
 
 ```bash
-npx fabricator-ui@latest create my-app --font inter --font-heading noto-sans
+npx fabjs@latest create my-app --font inter --font-heading noto-sans
 ```
 
 Each face keeps its own tracking. When SF Pro sets the headings and another face sets the text, the headings set `--font-heading-tracking: 0` and the text keeps the scale's tracking.

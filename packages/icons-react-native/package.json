@@ -1,172 +1,172 @@
 {
-	"name": "@fabricator-ui/icons-react-native",
-	"version": "0.12.0",
-	"description": "Fabricator UI's rounded Outline, Fill and Duotone icons, brand marks and file icons for React Native and Expo.",
-	"keywords": [
-		"brand-icons",
-		"duotone",
-		"expo",
-		"fabricator-ui",
-		"icons",
-		"react-native",
-		"svg"
-	],
-	"homepage": "https://fabricator.sharphaw.com/icons",
-	"bugs": {
-		"url": "https://github.com/gabrielespinheira/fabricator-ui/issues"
-	},
-	"license": "MIT",
-	"repository": {
-		"type": "git",
-		"url": "https://github.com/gabrielespinheira/fabricator-ui",
-		"directory": "packages/icons-react-native"
-	},
-	"files": [
-		"dist",
-		"LICENSE.md",
-		"BRANDS.md"
-	],
-	"type": "module",
-	"sideEffects": false,
-	"main": "./dist/cjs/index.js",
-	"module": "./dist/esm/index.js",
-	"types": "./dist/esm/index.d.ts",
-	"exports": {
-		".": {
-			"import": {
-				"types": "./dist/esm/index.d.ts",
-				"default": "./dist/esm/index.js"
-			},
-			"require": {
-				"types": "./dist/cjs/index.d.ts",
-				"default": "./dist/cjs/index.js"
-			}
-		},
-		"./brands": {
-			"import": {
-				"types": "./dist/esm/brands.d.ts",
-				"default": "./dist/esm/brands.js"
-			},
-			"require": {
-				"types": "./dist/cjs/brands.d.ts",
-				"default": "./dist/cjs/brands.js"
-			}
-		},
-		"./animated": {
-			"import": {
-				"types": "./dist/esm/animated.d.ts",
-				"default": "./dist/esm/animated.js"
-			},
-			"require": {
-				"types": "./dist/cjs/animated.d.ts",
-				"default": "./dist/cjs/animated.js"
-			}
-		},
-		"./duotone": {
-			"import": {
-				"types": "./dist/esm/duotone.d.ts",
-				"default": "./dist/esm/duotone.js"
-			},
-			"require": {
-				"types": "./dist/cjs/duotone.d.ts",
-				"default": "./dist/cjs/duotone.js"
-			}
-		},
-		"./icons/*": {
-			"import": {
-				"types": "./dist/esm/generated/icons/*.d.ts",
-				"default": "./dist/esm/generated/icons/*.js"
-			},
-			"require": {
-				"types": "./dist/cjs/generated/icons/*.d.ts",
-				"default": "./dist/cjs/generated/icons/*.js"
-			}
-		},
-		"./package.json": "./package.json",
-		"./files": {
-			"import": {
-				"types": "./dist/esm/files.d.ts",
-				"default": "./dist/esm/files.js"
-			},
-			"require": {
-				"types": "./dist/cjs/files.d.ts",
-				"default": "./dist/cjs/files.js"
-			}
-		},
-		"./files/*": {
-			"import": {
-				"types": "./dist/esm/generated/files/*.d.ts",
-				"default": "./dist/esm/generated/files/*.js"
-			},
-			"require": {
-				"types": "./dist/cjs/generated/files/*.d.ts",
-				"default": "./dist/cjs/generated/files/*.js"
-			}
-		},
-		"./fill": {
-			"import": {
-				"types": "./dist/esm/fill.d.ts",
-				"default": "./dist/esm/fill.js"
-			},
-			"require": {
-				"types": "./dist/cjs/fill.d.ts",
-				"default": "./dist/cjs/fill.js"
-			}
-		},
-		"./fill/*": {
-			"import": {
-				"types": "./dist/esm/generated/fill/*.d.ts",
-				"default": "./dist/esm/generated/fill/*.js"
-			},
-			"require": {
-				"types": "./dist/cjs/generated/fill/*.d.ts",
-				"default": "./dist/cjs/generated/fill/*.js"
-			}
-		},
-		"./duotone/*": {
-			"import": {
-				"types": "./dist/esm/generated/duotone/*.d.ts",
-				"default": "./dist/esm/generated/duotone/*.js"
-			},
-			"require": {
-				"types": "./dist/cjs/generated/duotone/*.d.ts",
-				"default": "./dist/cjs/generated/duotone/*.js"
-			}
-		}
-	},
-	"publishConfig": {
-		"access": "public"
-	},
-	"scripts": {
-		"lint": "bun run generate && bun lint",
-		"generate": "bun ./scripts/generate.ts",
-		"build": "bun run generate && bun ./scripts/build.ts",
-		"typecheck": "bun run generate && bun check",
-		"test": "bun run generate && bun test --parallel --timeout=60000 ./src",
-		"format:write": "bun fmt \"{src,scripts}/**/*.ts\" \"!src/generated/**\" package.json tsconfig.json tsconfig.build.json tsconfig.cjs.json README.md",
-		"format:check": "bun fmt --check \"{src,scripts}/**/*.ts\" \"!src/generated/**\" package.json tsconfig.json tsconfig.build.json tsconfig.cjs.json README.md"
-	},
-	"devDependencies": {
-		"@fabricator-ui/icons-core": "workspace:*",
-		"@types/node": "22.20.7",
-		"@types/react": "19.3.3",
-		"@types/react-dom": "19.3.0",
-		"react": "19.3.1",
-		"react-dom": "19.3.1",
-		"react-native": "0.88.2",
-		"react-native-reanimated": "4.8.1",
-		"react-native-svg": "15.16.2",
-		"typescript": "7.0.2"
-	},
-	"peerDependencies": {
-		"react": ">=19.0.0",
-		"react-native": "*",
-		"react-native-reanimated": ">=4.7.1",
-		"react-native-svg": ">=15.0.0"
-	},
-	"peerDependenciesMeta": {
-		"react-native-reanimated": {
-			"optional": true
-		}
-	}
+  "name": "@fabricator-ui/icons-react-native",
+  "version": "0.12.0",
+  "description": "Fabricator UI's rounded Outline, Fill and Duotone icons, brand marks and file icons for React Native and Expo.",
+  "keywords": [
+    "brand-icons",
+    "duotone",
+    "expo",
+    "fabricator-ui",
+    "icons",
+    "react-native",
+    "svg"
+  ],
+  "homepage": "https://fabricator.sharphaw.com/icons",
+  "bugs": {
+    "url": "https://github.com/gabrielespinheira/fabricator-ui/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gabrielespinheira/fabricator-ui",
+    "directory": "packages/icons-react-native"
+  },
+  "files": [
+    "dist",
+    "LICENSE.md",
+    "BRANDS.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./brands": {
+      "import": {
+        "types": "./dist/esm/brands.d.ts",
+        "default": "./dist/esm/brands.js"
+      },
+      "require": {
+        "types": "./dist/cjs/brands.d.ts",
+        "default": "./dist/cjs/brands.js"
+      }
+    },
+    "./animated": {
+      "import": {
+        "types": "./dist/esm/animated.d.ts",
+        "default": "./dist/esm/animated.js"
+      },
+      "require": {
+        "types": "./dist/cjs/animated.d.ts",
+        "default": "./dist/cjs/animated.js"
+      }
+    },
+    "./duotone": {
+      "import": {
+        "types": "./dist/esm/duotone.d.ts",
+        "default": "./dist/esm/duotone.js"
+      },
+      "require": {
+        "types": "./dist/cjs/duotone.d.ts",
+        "default": "./dist/cjs/duotone.js"
+      }
+    },
+    "./icons/*": {
+      "import": {
+        "types": "./dist/esm/generated/icons/*.d.ts",
+        "default": "./dist/esm/generated/icons/*.js"
+      },
+      "require": {
+        "types": "./dist/cjs/generated/icons/*.d.ts",
+        "default": "./dist/cjs/generated/icons/*.js"
+      }
+    },
+    "./package.json": "./package.json",
+    "./files": {
+      "import": {
+        "types": "./dist/esm/files.d.ts",
+        "default": "./dist/esm/files.js"
+      },
+      "require": {
+        "types": "./dist/cjs/files.d.ts",
+        "default": "./dist/cjs/files.js"
+      }
+    },
+    "./files/*": {
+      "import": {
+        "types": "./dist/esm/generated/files/*.d.ts",
+        "default": "./dist/esm/generated/files/*.js"
+      },
+      "require": {
+        "types": "./dist/cjs/generated/files/*.d.ts",
+        "default": "./dist/cjs/generated/files/*.js"
+      }
+    },
+    "./fill": {
+      "import": {
+        "types": "./dist/esm/fill.d.ts",
+        "default": "./dist/esm/fill.js"
+      },
+      "require": {
+        "types": "./dist/cjs/fill.d.ts",
+        "default": "./dist/cjs/fill.js"
+      }
+    },
+    "./fill/*": {
+      "import": {
+        "types": "./dist/esm/generated/fill/*.d.ts",
+        "default": "./dist/esm/generated/fill/*.js"
+      },
+      "require": {
+        "types": "./dist/cjs/generated/fill/*.d.ts",
+        "default": "./dist/cjs/generated/fill/*.js"
+      }
+    },
+    "./duotone/*": {
+      "import": {
+        "types": "./dist/esm/generated/duotone/*.d.ts",
+        "default": "./dist/esm/generated/duotone/*.js"
+      },
+      "require": {
+        "types": "./dist/cjs/generated/duotone/*.d.ts",
+        "default": "./dist/cjs/generated/duotone/*.js"
+      }
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "lint:code": "bun run generate && bun lint",
+    "generate": "bun ./scripts/generate.ts",
+    "build": "bun run generate && bun ./scripts/build.ts",
+    "typecheck": "bun run generate && bun check",
+    "test": "bun run generate && bun test --parallel --timeout=60000 ./src",
+    "format:write": "bun fmt \"{src,scripts}/**/*.ts\" \"!src/generated/**\" package.json tsconfig.json tsconfig.build.json tsconfig.cjs.json README.md",
+    "format:check": "bun fmt --check \"{src,scripts}/**/*.ts\" \"!src/generated/**\" package.json tsconfig.json tsconfig.build.json tsconfig.cjs.json README.md"
+  },
+  "devDependencies": {
+    "@fabricator-ui/icons-core": "workspace:*",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-native": "0.88.2",
+    "react-native-reanimated": "4.8.1",
+    "react-native-svg": "15.16.2",
+    "typescript": "7.0.2"
+  },
+  "peerDependencies": {
+    "react": ">=19.0.0",
+    "react-native": "*",
+    "react-native-reanimated": ">=4.7.1",
+    "react-native-svg": ">=15.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react-native-reanimated": {
+      "optional": true
+    }
+  }
 }

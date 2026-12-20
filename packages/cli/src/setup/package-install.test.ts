@@ -40,7 +40,7 @@ describe("package CSS setup", () => {
     expect(wirePackageStyles(root, "vite")).toEqual([])
     const after = readFileSync(css, "utf8")
     expect(after).toBe(
-      '@charset "UTF-8";\n@import "tailwindcss";\n@import "@fabricator-ui/react/tailwind.css";\nbody { color: red; }\n'
+      '@charset "UTF-8";\n@import "tailwindcss";\n@import "@fabjs/react/tailwind.css";\nbody { color: red; }\n'
     )
     expect(wirePackageStyles(root, "vite")).toEqual([])
     expect(readFileSync(css, "utf8")).toBe(after)
@@ -53,14 +53,32 @@ describe("package CSS setup", () => {
     writeFileSync(css, "body { color: red; }\n")
     expect(wirePackageStyles(root, "vite")).toEqual([])
     expect(readFileSync(css, "utf8")).toBe(
-      '@import "@fabricator-ui/react/styles.css";\nbody { color: red; }\n'
+      '@import "@fabjs/react/styles.css";\nbody { color: red; }\n'
     )
+  })
+
+  it("keeps an app's @fabricator-ui scope and sees its existing import", () => {
+    const root = app()
+    const css = path.join(root, "src/index.css")
+    writeFileSync(
+      path.join(root, "package.json"),
+      JSON.stringify({ dependencies: { "@fabricator-ui/react": "0.12.0" } })
+    )
+    writeFileSync(path.join(root, "src/main.tsx"), 'import "./index.css"\n')
+    writeFileSync(css, '@import "tailwindcss";\n')
+    wirePackageStyles(root, "vite")
+    const after = readFileSync(css, "utf8")
+    expect(after).toBe(
+      '@import "tailwindcss";\n@import "@fabricator-ui/react/tailwind.css";\n'
+    )
+    wirePackageStyles(root, "vite")
+    expect(readFileSync(css, "utf8")).toBe(after)
   })
 
   it("prints the import when the entry and stylesheet are unknown", () => {
     const root = app()
     expect(wirePackageStyles(root, "next")).toEqual([
-      'Add import "@fabricator-ui/react/styles.css" to your app entry or root layout.',
+      'Add import "@fabjs/react/styles.css" to your app entry or root layout.',
     ])
   })
 })

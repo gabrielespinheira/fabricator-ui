@@ -517,11 +517,13 @@ export function ProjectControls({
           title="Install as a package"
           description="One dependency to import and update. Eject a component when you need to change its code."
           disabled={Boolean(packageError)}
+          example={'import { Button }\n  from "@fabjs/react/button"'}
         />
         <ChoiceCard
           value="source"
           title="Copy into project"
           description="Every component's code in your project, to edit."
+          example={"components/ui/\n  button.tsx"}
         />
       </RadioGroup>
       <Link

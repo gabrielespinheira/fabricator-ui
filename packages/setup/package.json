@@ -1,24 +1,24 @@
 {
-	"name": "@fabricator-ui/setup",
-	"version": "0.12.0",
-	"private": true,
-	"description": "One setup, one command: what the setup page shows and the CLI runs. Bundled into the CLI.",
-	"license": "MIT",
-	"type": "module",
-	"exports": {
-		".": "./src/index.ts"
-	},
-	"scripts": {
-		"lint": "bun lint",
-		"typecheck": "bun check",
-		"test": "bun test --isolate ./src",
-		"format:write": "bun fmt \"src/**/*.ts\" package.json tsconfig.json",
-		"format:check": "bun fmt --check \"src/**/*.ts\" package.json tsconfig.json"
-	},
-	"dependencies": {
-		"zod": "4.6.7"
-	},
-	"devDependencies": {
-		"typescript": "7.0.2"
-	}
+  "name": "@fabricator-ui/setup",
+  "version": "0.12.0",
+  "private": true,
+  "description": "One setup, one command: what the setup page shows and the CLI runs. Bundled into the CLI.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint:code": "bun lint",
+    "typecheck": "bun check",
+    "test": "bun test --isolate ./src",
+    "format:write": "bun fmt \"src/**/*.ts\" package.json tsconfig.json",
+    "format:check": "bun fmt --check \"src/**/*.ts\" package.json tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
 }

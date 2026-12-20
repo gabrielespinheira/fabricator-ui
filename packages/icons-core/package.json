@@ -1,36 +1,36 @@
 {
-	"name": "@fabricator-ui/icons-core",
-	"version": "0.12.0",
-	"private": true,
-	"license": "MIT",
-	"type": "module",
-	"exports": {
-		".": "./src/index.ts",
-		"./runtime/*": "./src/runtime/*.ts"
-	},
-	"scripts": {
-		"lint": "bun ./scripts/check.ts && bun lint src scripts",
-		"compare": "bun ./scripts/compare-lucide.ts",
-		"brands": "bun ./scripts/import-brands.ts",
-		"check:icons": "bun ./scripts/check.ts",
-		"sheet": "bun ./scripts/sheet.ts",
-		"typecheck": "bun check",
-		"test": "bun test --parallel --timeout=30000 ./src ./scripts",
-		"format:write": "bun fmt \"{src,scripts}/**/*.ts\" package.json tsconfig.json icons.lock.json CONTRIBUTING.md",
-		"format:check": "bun fmt --check \"{src,scripts}/**/*.ts\" package.json tsconfig.json icons.lock.json CONTRIBUTING.md",
-		"files": "bun ./scripts/sync-files.ts"
-	},
-	"dependencies": {
-		"@typescript/typescript6": "6.0.2",
-		"svgpath": "2.6.0",
-		"svgson": "5.3.1",
-		"zod": "4.6.7"
-	},
-	"devDependencies": {
-		"@iconify-json/logos": "1.2.21",
-		"@resvg/resvg-js": "2.6.2",
-		"@types/node": "22.20.7",
-		"simple-icons": "16.40.0",
-		"typescript": "7.0.2"
-	}
+  "name": "@fabricator-ui/icons-core",
+  "version": "0.12.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./runtime/*": "./src/runtime/*.ts"
+  },
+  "scripts": {
+    "lint:code": "bun ./scripts/check.ts && bun lint src scripts",
+    "compare": "bun ./scripts/compare-lucide.ts",
+    "brands": "bun ./scripts/import-brands.ts",
+    "check:icons": "bun ./scripts/check.ts",
+    "sheet": "bun ./scripts/sheet.ts",
+    "typecheck": "bun check",
+    "test": "bun test --parallel --timeout=30000 ./src ./scripts",
+    "format:write": "bun fmt \"{src,scripts}/**/*.ts\" package.json tsconfig.json icons.lock.json CONTRIBUTING.md",
+    "format:check": "bun fmt --check \"{src,scripts}/**/*.ts\" package.json tsconfig.json icons.lock.json CONTRIBUTING.md",
+    "files": "bun ./scripts/sync-files.ts"
+  },
+  "dependencies": {
+    "@typescript/typescript6": "6.0.2",
+    "svgpath": "2.6.0",
+    "svgson": "5.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@iconify-json/logos": "1.2.21",
+    "@resvg/resvg-js": "2.6.2",
+    "@types/node": "22.20.7",
+    "simple-icons": "16.40.0",
+    "typescript": "7.0.2"
+  }
 }

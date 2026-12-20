@@ -52,14 +52,14 @@ describe("fabricator.theme.ts", () => {
       "@fontsource-variable/geist/index.css",
     ])
     expect(getThemeDependencies({}).specs).toEqual([
-      expect.stringMatching(/^@fabricator-ui\/theme@\d/),
+      expect.stringMatching(/^@fabjs\/theme@\d/),
       "@fontsource-variable/inter@5.3.2",
     ])
     expect(
       getThemeDependencies({ font: "inter", fontHeading: "noto-sans" })
     ).toMatchObject({
       specs: [
-        expect.stringMatching(/^@fabricator-ui\/theme@\d/),
+        expect.stringMatching(/^@fabjs\/theme@\d/),
         "@fontsource-variable/inter@5.3.2",
         "@fontsource-variable/noto-sans@5.3.1",
       ],

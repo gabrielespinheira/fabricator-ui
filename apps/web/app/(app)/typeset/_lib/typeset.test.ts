@@ -20,16 +20,16 @@ const SITE = "https://example.com"
 describe("getCreateCommand", () => {
   it("writes no look for Inter alone, the default", () => {
     expect(getCreateCommand({ heading: "inter", body: "inter" })).toBe(
-      "npx fabricator-ui@latest create my-app"
+      "npx fabjs@latest create my-app"
     )
   })
 
   it("writes the text font and a different heading font", () => {
     expect(getCreateCommand({ heading: "noto-sans", body: "geist" })).toBe(
-      "npx fabricator-ui@latest create my-app --font geist --font-heading noto-sans"
+      "npx fabjs@latest create my-app --font geist --font-heading noto-sans"
     )
     expect(getCreateCommand({ heading: "sf-pro", body: "inter" })).toBe(
-      "npx fabricator-ui@latest create my-app --font-heading sf-pro"
+      "npx fabjs@latest create my-app --font-heading sf-pro"
     )
   })
 })
@@ -37,7 +37,7 @@ describe("getCreateCommand", () => {
 describe("getApplyCommand", () => {
   it("applies only the fonts through the init URL", () => {
     expect(getApplyCommand(SITE, { heading: "noto-sans", body: "inter" })).toBe(
-      'npx fabricator-ui@latest apply "https://example.com/init?font=inter&fontHeading=noto-sans&only=font" --only font'
+      'npx fabjs@latest apply "https://example.com/init?font=inter&fontHeading=noto-sans&only=font" --only font'
     )
   })
 

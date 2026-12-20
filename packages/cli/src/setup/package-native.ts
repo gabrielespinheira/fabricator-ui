@@ -1,11 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import path from "node:path"
-import {
-  EXPO_SDK,
-  REACT_NATIVE_PACKAGE,
-  REACT_NATIVE_PACKAGE_STYLES,
-} from "@fabricator-ui/setup"
+import { EXPO_SDK, parsePackageName } from "@fabricator-ui/setup"
 import { z } from "zod"
 
 import manifest from "../../../react-native/package.json" with { type: "json" }
@@ -18,8 +14,9 @@ import {
   NATIVE_FONT_NOTE,
   writeNativeEnvironment,
 } from "../utils/native"
+import { getAppPackages } from "../utils/package-scope"
 import {
-  PACKAGE_SOUNDS,
+  getPackageSounds,
   packageComponentsDir,
   writePackageShell,
 } from "./package-shell"
@@ -30,7 +27,6 @@ import {
 } from "./package-theme"
 import type { SetupContext } from "./steps"
 
-const ROOT_MODULE = `${REACT_NATIVE_PACKAGE}/fabricator-root`
 const packageSchema = z
   .object({
     dependencies: z.record(z.string(), z.string()).optional(),
@@ -46,7 +42,9 @@ const packageSchema = z
   })
   .loose()
 
-const STARTER = `import { Button } from "${REACT_NATIVE_PACKAGE}/button"
+const starter = (
+  reactNative: string
+) => `import { Button } from "${reactNative}/button"
 import { View } from "react-native"
 
 export default function HomeScreen() {
@@ -139,6 +137,8 @@ export async function configureNativePackage(
 ) {
   validateExpoPackageTarget(directory)
   const { setup } = context
+  const names = getAppPackages(directory)
+  const rootModule = `${names.reactNative}/fabricator-root`
   const { cssEntry, hasCustomMetro, needsFontConfig } =
     writeNativeEnvironment(directory)
   if (needsFontConfig) context.notes.push(NATIVE_FONT_NOTE)
@@ -146,9 +146,14 @@ export async function configureNativePackage(
   const template = readFileSync(stylesheet, "utf8")
   const css = isNew ? stripTemplateFonts(template) : template
   const imports = []
-  if (!css.includes(REACT_NATIVE_PACKAGE_STYLES))
-    imports.push(`@import "${REACT_NATIVE_PACKAGE_STYLES}";`)
-  const themeFile = writeThemeFile(directory, setup.look, context.notes)
+  if (!css.includes(names.reactNativeStyles))
+    imports.push(`@import "${names.reactNativeStyles}";`)
+  const themeFile = writeThemeFile(
+    directory,
+    setup.look,
+    context.notes,
+    names.scope
+  )
   if (!imports.length && css !== template) writeFileSync(stylesheet, css)
   if (imports.length) {
     const preamble =
@@ -183,23 +188,26 @@ export async function configureNativePackage(
     const source = readFileSync(file, "utf8")
     const cssImport = path.posix.relative(path.posix.dirname(layout), cssEntry)
     const next =
-      source.includes("<FabricatorRoot") && !source.includes(ROOT_MODULE)
+      source.includes("<FabricatorRoot") && !source.includes(rootModule)
         ? null
         : mountNativeRoot(source, {
             cssImport: cssImport.startsWith(".") ? cssImport : `./${cssImport}`,
-            rootImport: `import { FabricatorRoot } from "${ROOT_MODULE}"`,
+            rootImport: `import { FabricatorRoot } from "${rootModule}"`,
             themeImport: themeImportFrom(file, themeFile),
             replaceDemo: isNew,
             shell: hasShell,
             sounds: setup.sound,
-            soundsModule: PACKAGE_SOUNDS.native,
+            soundsModule: getPackageSounds(directory).native,
           })
     if (isNew && next && next !== source) {
-      writeFileSync(path.join(path.dirname(file), "index.tsx"), STARTER)
+      writeFileSync(
+        path.join(path.dirname(file), "index.tsx"),
+        starter(names.reactNative)
+      )
       // The shell's sample navigation needs its screens on the first run.
       if (hasShell)
         writeNativePages(directory, {
-          textModule: `${REACT_NATIVE_PACKAGE}/text`,
+          textModule: `${names.reactNative}/text`,
         })
     }
     if (next && next !== source) writeFileSync(file, next)
@@ -209,13 +217,13 @@ export async function configureNativePackage(
       )
     if (!next)
       context.notes.push(
-        `Import "${cssEntry}" in your root layout and wrap the navigator in <FabricatorRoot theme={theme}> from "${ROOT_MODULE}", with theme from ${path.relative(directory, themeFile)}.`
+        `Import "${cssEntry}" in your root layout and wrap the navigator in <FabricatorRoot theme={theme}> from "${rootModule}", with theme from ${path.relative(directory, themeFile)}.`
       )
   } else {
     if (isNew)
       throw new Error("The Expo template did not create a router layout.")
     context.notes.push(
-      `Import "${cssEntry}" at the app entry and wrap your app in <FabricatorRoot theme={theme}> from "${ROOT_MODULE}", with theme from ${path.relative(directory, themeFile)}.`
+      `Import "${cssEntry}" at the app entry and wrap your app in <FabricatorRoot theme={theme}> from "${rootModule}", with theme from ${path.relative(directory, themeFile)}.`
     )
   }
 
@@ -236,12 +244,12 @@ export async function configureNativePackage(
       ...project,
       dependencies: {
         ...pinned,
-        [REACT_NATIVE_PACKAGE]: cliPackage.version,
+        [names.reactNative]: cliPackage.version,
         // The theme package only: the device draws with installed fonts.
         ...Object.fromEntries(
-          Object.entries(getThemeDependencies(setup.look).versions).filter(
-            ([name]) => name.startsWith("@fabricator-ui/")
-          )
+          Object.entries(
+            getThemeDependencies(setup.look, names.scope).versions
+          ).filter(([name]) => parsePackageName(name))
         ),
         ...project.dependencies,
       },

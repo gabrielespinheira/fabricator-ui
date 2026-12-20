@@ -50,13 +50,13 @@ write by hand.
 The CLI writes a starter page with a sidebar, a dialog and a load check:
 
 ```bash
-npx fabricator-ui@latest html new home.html
+npx fabjs@latest html new home.html
 ```
 
 `--block` starts from a block instead:
 
 ```bash
-npx fabricator-ui@latest html new login.html --block login-01
+npx fabjs@latest html new login.html --block login-01
 ```
 
 Or add the script tag above to any HTML file. `https://fabricator.sharphaw.com/html.js`
@@ -99,7 +99,7 @@ Nest them as you nest the React components.
 Icons are `<fab-icon name="user-plus"></fab-icon>`, with any name from
 [Fabricator Icons](/icons). Blocks are `<fab-block name="dashboard-01"></fab-block>`.
 
-Run `npx fabricator-ui@latest docs <component> --html` to print a component's
+Run `npx fabjs@latest docs <component> --html` to print a component's
 examples as HTML.
 
 ## Add behaviour
@@ -179,7 +179,7 @@ When every component has rendered, `<html>` gets `data-fab-ready` and
 The markup maps one to one to React. `<fab-button variant="outline">` becomes
 `<Button variant="outline">`, `class` becomes `className`, JSON attributes
 become JavaScript values, and `wf-*` actions become state and handlers. Install
-the components with `npx fabricator-ui@latest add` and copy the structure
+the components with `npx fabjs@latest add` and copy the structure
 across.
 
 ## Limits

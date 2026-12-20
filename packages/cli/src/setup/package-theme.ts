@@ -5,8 +5,10 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import {
   getPackageFont,
+  getPackageNames,
   PACKAGE_FONTS,
-  THEME_PACKAGE,
+  PACKAGE_SCOPE,
+  type PackageScope,
 } from "@fabricator-ui/setup"
 
 import cliPackage from "../../package.json" with { type: "json" }
@@ -14,19 +16,24 @@ import cliPackage from "../../package.json" with { type: "json" }
 export const THEME_FILE = "fabricator.theme.ts"
 
 /** The theme package at the CLI's version: they release together. */
-export const THEME_PACKAGE_SPEC = `${THEME_PACKAGE}@${cliPackage.version}`
+export function getThemePackageSpec(scope: PackageScope = PACKAGE_SCOPE) {
+  return `${getPackageNames(scope).theme}@${cliPackage.version}`
+}
 
 function toKey(name: string) {
   return /^[A-Za-z_$][\w$]*$/.test(name) ? name : JSON.stringify(name)
 }
 
 /** The file's text for a look, as the flags give it (`{ primary: "violet" }`). */
-export function buildThemeFile(look: Record<string, string>) {
+export function buildThemeFile(
+  look: Record<string, string>,
+  scope: PackageScope = PACKAGE_SCOPE
+) {
   const entries = Object.entries(look)
   const input = entries.length
     ? `{\n${entries.map(([name, value]) => `  ${toKey(name)}: ${JSON.stringify(value)},`).join("\n")}\n}`
     : ""
-  return `import { defineTheme } from "${THEME_PACKAGE}"
+  return `import { defineTheme } from "${getPackageNames(scope).theme}"
 
 // The app's look: shape, density, motion, loader, typeface and colours, as
 // fabricator.sharphaw.com/create sets them. A colour is a name ("violet") or a
@@ -51,10 +58,11 @@ export function getThemeFilePath(appDir: string) {
 export function writeThemeFile(
   appDir: string,
   look: Record<string, string>,
-  notes: string[]
+  notes: string[],
+  scope: PackageScope = PACKAGE_SCOPE
 ) {
   const file = getThemeFilePath(appDir)
-  const content = buildThemeFile(look)
+  const content = buildThemeFile(look, scope)
   if (!existsSync(file)) writeFileSync(file, content, { flag: "wx" })
   else if (
     Object.keys(look).length > 0 &&
@@ -77,7 +85,10 @@ export function themeImportFrom(fromFile: string, themeFile: string) {
 }
 
 /** The packages a package app adds for its theme: the contract and its typefaces. */
-export function getThemeDependencies(look: Record<string, string>) {
+export function getThemeDependencies(
+  look: Record<string, string>,
+  scope: PackageScope = PACKAGE_SCOPE
+) {
   const fonts = [getPackageFont(look.font)]
   if (look.fontHeading && look.fontHeading in PACKAGE_FONTS) {
     const heading = getPackageFont(look.fontHeading)
@@ -86,9 +97,9 @@ export function getThemeDependencies(look: Record<string, string>) {
     }
   }
   return {
-    specs: [THEME_PACKAGE_SPEC, ...fonts.map((entry) => entry.spec)],
+    specs: [getThemePackageSpec(scope), ...fonts.map((entry) => entry.spec)],
     versions: {
-      [THEME_PACKAGE]: cliPackage.version,
+      [getPackageNames(scope).theme]: cliPackage.version,
       ...Object.fromEntries(
         fonts.map((entry) => [entry.package, entry.version])
       ),

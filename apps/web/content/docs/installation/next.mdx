@@ -36,13 +36,13 @@ Choose the setup that matches your starting point.
 Run the `init` command to scaffold a new Next.js project. Follow the prompts to configure your project: base, preset, monorepo, and more.
 
 ```bash
-npx fabricator-ui@latest init -t next
+npx fabjs@latest init -t next
 ```
 
 **For a monorepo project, use `--monorepo` flag:**
 
 ```bash
-npx fabricator-ui@latest init -t next --monorepo
+npx fabjs@latest init -t next --monorepo
 ```
 
 ### Add Components
@@ -50,13 +50,13 @@ npx fabricator-ui@latest init -t next --monorepo
 Add the `Card` component to your project:
 
 ```bash
-npx fabricator-ui@latest add card
+npx fabjs@latest add card
 ```
 
 If you created a monorepo, run the command from `apps/web` or specify the workspace from the repo root:
 
 ```bash
-npx fabricator-ui@latest add card -c apps/web
+npx fabjs@latest add card -c apps/web
 ```
 
 The command above will add the `Card` component to your project. You can then import it like this:
@@ -139,7 +139,7 @@ If you used `--src-dir`, point the alias to `./src/*` instead.
 Run the `init` command to set up Fabricator UI in your project.
 
 ```bash
-npx fabricator-ui@latest init
+npx fabjs@latest init
 ```
 
 If the project already has components installed, `init` asks whether to add the `@fabricator` registry only, or to also apply the Fabricator theme. See <Link href="/docs/registry">Registry</Link>.
@@ -149,7 +149,7 @@ If the project already has components installed, `init` asks whether to add the 
 You can now start adding components to your project.
 
 ```bash
-npx fabricator-ui@latest add button
+npx fabjs@latest add button
 ```
 
 The command above will add the `Button` component to your project. You can then import it like this:

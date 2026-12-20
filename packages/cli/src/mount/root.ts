@@ -3,7 +3,7 @@
 // snippet instead of guessing at someone's code. `@/components` is where `add`
 // writes them in every template.
 
-import type { Framework } from "@fabricator-ui/setup"
+import { THEME_PACKAGE, type Framework } from "@fabricator-ui/setup"
 
 export type MountOptions = {
   shell: boolean
@@ -16,7 +16,13 @@ export type MountOptions = {
    * FabricatorRoot from `module` around the app, with the theme from
    * `themeImport` (`./fabricator.theme`) and the typefaces' stylesheets.
    */
-  root?: { module: string; themeImport: string; fontImports?: string[] }
+  root?: {
+    module: string
+    themeImport: string
+    /** The theme package, for Next.js's `getThemeAttributes` (`@fabjs/theme`). */
+    themeModule?: string
+    fontImports?: string[]
+  }
 }
 
 const DEFAULT_COMPONENTS_ALIAS = "@/components"
@@ -159,17 +165,14 @@ const WEB_MOUNTS: Partial<
   "react-router": mountOutlet,
 }
 
-const THEME_ATTRIBUTES_IMPORT =
-  'import { getThemeAttributes } from "@fabricator-ui/theme"'
-
 /** Next.js renders the theme on <html>, so the first paint has it. */
-function withThemeAttributes(source: string) {
+function withThemeAttributes(source: string, themeModule = THEME_PACKAGE) {
   if (source.includes("getThemeAttributes(")) return source
   const html = /<html(?=[\s>])/.exec(source)
   if (!html) return source
   return addImports(
     source.replace(html[0], "<html {...getThemeAttributes(theme)}"),
-    [THEME_ATTRIBUTES_IMPORT]
+    [`import { getThemeAttributes } from "${themeModule}"`]
   )
 }
 
@@ -182,7 +185,7 @@ export function mountWebRoot(
   if (!mount) return null
   const mounted = isMounted(source, options) ? source : mount(source, options)
   return mounted && options.root && framework === "next"
-    ? withThemeAttributes(mounted)
+    ? withThemeAttributes(mounted, options.root.themeModule)
     : mounted
 }
 

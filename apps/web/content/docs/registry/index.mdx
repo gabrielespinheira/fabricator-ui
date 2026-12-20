@@ -7,7 +7,7 @@ Fabricator UI is distributed as a registry. Components, blocks, hooks, themes an
 
 The registry follows the [shadcn registry](https://ui.shadcn.com/docs/registry) format. That means it also works in existing shadcn/ui projects and with the shadcn CLI. This page explains how.
 
-There is no package to install. Any project with a `components.json` can use the registry, whether it was created with `fabricator-ui init` or with `shadcn init`.
+There is no package to install. Any project with a `components.json` can use the registry, whether it was created with `fabjs init` or with `shadcn init`.
 
 ## Namespaces
 
@@ -19,16 +19,16 @@ npx shadcn@latest add @fabricator/button
 
 A bare name, such as `button`, always resolves to the upstream shadcn/ui registry. Fabricator items depend on each other with fully qualified names (`@fabricator/button`), so installing a Fabricator component never pulls in an upstream item by accident.
 
-The `fabricator-ui` CLI maps bare names to `@fabricator` for you:
+The `fabjs` CLI maps bare names to `@fabricator` for you:
 
 ```bash
-npx fabricator-ui@latest add button
+npx fabjs@latest add button
 ```
 
 To keep a bare name as it is and install the upstream shadcn/ui item, pass `--upstream`:
 
 ```bash
-npx fabricator-ui@latest add button --upstream
+npx fabjs@latest add button --upstream
 ```
 
 ## How @fabricator resolves
@@ -50,14 +50,14 @@ The base (`base`) is read from your `style` field, and the visual style is alway
 
 The `style` field always holds a valid shadcn style id, such as `base-nova`. It is never set to a Fabricator style. Bare names and third-party items are resolved against shadcn/ui with that same field, so a custom style id would make them fail.
 
-Projects set up with the earlier `https://fabricator.sharphaw.com/r/{style}/{name}.json` URL are redirected to the same items. Update the URL when you can; `npx fabricator-ui@latest doctor` flags it.
+Projects set up with the earlier `https://fabricator.sharphaw.com/r/{style}/{name}.json` URL are redirected to the same items. Update the URL when you can; `npx fabjs@latest doctor` flags it.
 
 ## Add the registry to an existing project
 
 In a project that already uses shadcn/ui, run `init`:
 
 ```bash
-npx fabricator-ui@latest init
+npx fabjs@latest init
 ```
 
 It offers two options:
@@ -72,7 +72,7 @@ To do it by hand, add the URL above to the `registries` field of your `component
 `init` in an empty directory creates a project with the registry already configured:
 
 ```bash
-npx fabricator-ui@latest init -t next
+npx fabjs@latest init -t next
 ```
 
 With the shadcn CLI, pass the Fabricator init URL instead:
@@ -97,7 +97,7 @@ Inspect an item, including its files and dependencies, before installing it:
 npx shadcn@latest view @fabricator/button
 ```
 
-The `fabricator-ui` CLI has the same commands without the namespace: `npx fabricator-ui@latest search date` and `npx fabricator-ui@latest view button`. See <Link href="/docs/cli">CLI</Link>.
+The `fabjs` CLI has the same commands without the namespace: `npx fabjs@latest search date` and `npx fabjs@latest view button`. See <Link href="/docs/cli">CLI</Link>.
 
 ## MCP
 

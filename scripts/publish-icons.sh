@@ -16,14 +16,28 @@ cd "$(dirname "$0")/.."
 for dir in packages/icons packages/icons-react-native packages/icons-static packages/editor-native packages/theme packages/react packages/react-native packages/html; do
   name=$(node -p "require('./$dir/package.json').name")
   version=$(node -p "require('./$dir/package.json').version")
+  # The @fabjs name for the same build, if the package has one (mirror-package.ts).
+  mirror=$(bun -e "import { getMirrorName } from './scripts/mirror-package.ts'; console.log(getMirrorName('$name') ?? '')")
 
   if [ "$version" = 0.0.0 ]; then
     echo "$name is still 0.0.0. Cut a release with /release first." >&2
     exit 1
   fi
 
+  needs_package=true
+  needs_mirror=false
   if npm view "$name@$version" version > /dev/null 2>&1; then
     echo "$name@$version is already on npm."
+    needs_package=false
+  fi
+  if [ -n "$mirror" ]; then
+    if npm view "$mirror@$version" version > /dev/null 2>&1; then
+      echo "$mirror@$version is already on npm."
+    else
+      needs_mirror=true
+    fi
+  fi
+  if [ "$needs_package" = false ] && [ "$needs_mirror" = false ]; then
     continue
   fi
 
@@ -42,7 +56,15 @@ for dir in packages/icons packages/icons-react-native packages/icons-static pack
     fi
     rm -f ./*.tgz
     bun pm pack
-    npm publish ./*.tgz --access public
+    tarball=$(ls ./*.tgz)
+    if [ "$needs_package" = true ]; then
+      npm publish "$tarball" --access public
+    fi
+    if [ "$needs_mirror" = true ]; then
+      mirror_dir=$(mktemp -d)
+      npm publish "$(bun ../../scripts/mirror-package.ts "$tarball" "$mirror_dir")" --access public
+      rm -rf "$mirror_dir"
+    fi
     rm -f ./*.tgz
   )
 done

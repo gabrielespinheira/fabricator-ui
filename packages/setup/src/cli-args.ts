@@ -15,7 +15,9 @@ import {
   type ProjectSetup,
 } from "./setup"
 
-export const CLI_PACKAGE = "fabricator-ui@latest"
+/** The CLI's short npm name; `fabricator-ui` publishes the same build. */
+export const CLI_NAME = "fabjs"
+export const CLI_PACKAGE = `${CLI_NAME}@latest`
 
 function sharedFlags(setup: ProjectSetup) {
   // The package is the CLI's default, so it needs no flag.

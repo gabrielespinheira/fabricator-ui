@@ -33,11 +33,13 @@ updated:
   - message-scroller
   - model-picker
   - properties
+  - select
   - spinner
   - switch
   - syntax-highlight
   - test-results
   - todo-list
+  - tool-approval
   - tool-call
   - tooltip
 ---
@@ -100,15 +102,17 @@ The Message page now leads with an AI conversation and adds Text size, AI replie
 
 ## One package, one theme
 
-**The package is the default install.** `npx fabricator-ui@latest create` gives Next.js and Vite monorepos `@fabricator-ui/react`, and Expo apps `@fabricator-ui/react-native`, instead of copying every component in. `init` does the same in a Next.js, Vite or Expo app that doesn't have a `components.json` yet. Other frameworks, single-app projects, `--icons` and `--spinner` still copy components in, and the CLI says why. Add `--distribution source` for copy-in anywhere. [Get started](/create) selects **Install as a package** first. See [Package or copy-in](/docs/installation/install-methods).
+**The package is the default install.** `npx fabjs@latest create` gives Next.js and Vite monorepos `@fabjs/react`, and Expo apps `@fabjs/react-native`, instead of copying every component in. `init` does the same in a Next.js, Vite or Expo app that doesn't have a `components.json` yet. Other frameworks, single-app projects, `--icons` and `--spinner` still copy components in, and the CLI says why. Add `--distribution source` for copy-in anywhere. [Get started](/create) selects **Install as a package** first. See [Package or copy-in](/docs/installation/install-methods).
 
-**One theme file.** New package apps get `fabricator.theme.ts`, a `defineTheme({ ... })` with the keys of Get started and the CLI's theme flags, and the CLI writes it with no network. The new `@fabricator-ui/theme` package reads it, and `FabricatorRoot` applies it as a few attributes and colour seeds, so a package update reaches your look too. See [Theme](/docs/foundations/theme).
+**Short package names.** The CLI is also `fabjs` (`npx fabjs@latest add button`), and every package apps install is also published under `@fabjs`: `@fabjs/react`, `@fabjs/react-native`, `@fabjs/theme`, `@fabjs/icons` and `@fabjs/icons-react-native`. They're the same release as the `@fabricator-ui` names, at the same version. `create` and `init` now install `@fabjs`, and an app already on `@fabricator-ui` keeps working as it is. See [Package or copy-in](/docs/installation/install-methods#install-as-a-package).
+
+**One theme file.** New package apps get `fabricator.theme.ts`, a `defineTheme({ ... })` with the keys of Get started and the CLI's theme flags, and the CLI writes it with no network. The new `@fabjs/theme` package reads it, and `FabricatorRoot` applies it as a few attributes and colour seeds, so a package update reaches your look too. See [Theme](/docs/foundations/theme).
 
 **`FabricatorRoot` on the web.** Wrap the app once with `theme` and `colorScheme`. `useTheme()` returns the theme and `setTheme`, which changes only what you pass, so a settings screen can switch density or colour at runtime. Next.js renders `getThemeAttributes(theme)` on `<html>` for the first paint. On React Native, `FabricatorRoot` takes the same `theme`, `setTheme` merges instead of replacing the look, the root mounts `KeyboardProvider`, and Pill controls are capsules at a phone's 44pt height.
 
-**Eject one component.** `npx fabricator-ui@latest eject button` copies Button's source into a package app's `components/ui`, keeps its other imports on the package, installs what it needs, and lists every import to point at it, with file and line. It stops when your package isn't the CLI's version. `update` and `doctor` list ejected components.
+**Eject one component.** `npx fabjs@latest eject button` copies Button's source into a package app's `components/ui`, keeps its other imports on the package, installs what it needs, and lists every import to point at it, with file and line. It stops when your package isn't the CLI's version. `update` and `doctor` list ejected components.
 
-**Package components take the theme's font.** Components render in Inter, or the theme's font, with or without Tailwind, instead of the browser's default. `@fabricator-ui/react/base.css` adds Fabricator's page base for apps that want it. Setting `--primary-hue` and `--primary-chroma` now recolours Button, Switch, Checkbox and Progress along with the text and borders. `data-shape` switches the corner shape anywhere, as `data-density` does.
+**Package components take the theme's font.** Components render in Inter, or the theme's font, with or without Tailwind, instead of the browser's default. `@fabjs/react/base.css` adds Fabricator's page base for apps that want it. Setting `--primary-hue` and `--primary-chroma` now recolours Button, Switch, Checkbox and Progress along with the text and borders. `data-shape` switches the corner shape anywhere, as `data-density` does.
 
 **HTML wireframes take a look.** `<html data-look="primary=violet,shape=pill">`, or `?look=` in the URL, themes a page with the same keys. A page without a look draws the default Squircle corners, as an app does. A page with `data-density` no longer fails to load its components.
 
@@ -178,6 +182,10 @@ Folding [Chain of Thought](/docs/components/chain-of-thought), or any fold built
 
 **Clearer kind icons.** A web search is a globe instead of a compass, a request two arrows instead of the globe it shared with the web, and `thinking` Reasoning's brain instead of a light bulb, on web and React Native. `ToolCallKindIcon` draws a kind's icon on its own, as Chain of Thought's counts do.
 
+### Tool Approval
+
+With a single scope, [Tool Approval](/docs/components/tool-approval)'s Always allow button keeps all four rounded corners on web and React Native. It squared them before, as if a scope menu were attached.
+
 ### Chat Input
 
 The API from `apiRef` adds `addMention`, which turns a label in the draft into a chip as picking it from a menu does. The field is 16px at every width, or the base type where that's larger, to match the messages it sends. Mentions stop before closing brackets and trailing punctuation, so `(@checkout.ts)` and `@checkout.ts,` tint only the mention.
@@ -208,6 +216,10 @@ Clicking an item on the web no longer activates a nearby highlighted item when t
 
 [Properties](/docs/components/properties) reuses time formatters across timestamps and date ranges. Each timestamp still uses the local time at that instant.
 
+### Select
+
+[Select](/docs/components/select) centres an icon on its label in the open list. Icons sat about 3px high in each item; the trigger was already centred. A new example shows a select with icons.
+
 ### Docs
 
 A component page's first example is now its playground where the component has one: the component live, its props to change under it, Reset, and the code for exactly what's shown, with the page's own demo after it. 83 pages open this way, rendered on the server so nothing swaps in after load. [Chat Component](/docs/components/chat-component)'s demo is a forecast card in a chat with Chain of Thought and an answer, and [MCP App](/docs/components/mcp-app)'s shows a server's page in the card Thread draws for it.
@@ -222,7 +234,7 @@ A component page's first example is now its playground where the component has o
 
 **New monorepos use Bun's own tools.** `create` lints with `bun lint`, formats with `bun fmt` and type-checks, all configured in one `bunfig.toml`, and runs the monorepo's tasks with `bun run --filter`. There's nothing to install for any of it. The Tooling section of [Get started](/create) offers Bun first, beside Vite+, Turborepo, Biome and ESLint with Prettier. See the [CLI](/docs/cli#create).
 
-**New projects can start with a backend.** `fabricator-ui create --backend convex`, `supabase` or `hono` adds `packages/backend` to the monorepo, and every app calls it. Convex and Supabase run on your computer in Docker, with their dashboards; Hono runs on Bun or Node. `dev` starts the backend beside the web app, and each app's home page shows whether it answers. Choose one in the Backend section of [Get started](/create). See the [CLI](/docs/cli#create).
+**New projects can start with a backend.** `fabjs create --backend convex`, `supabase` or `hono` adds `packages/backend` to the monorepo, and every app calls it. Convex and Supabase run on your computer in Docker, with their dashboards; Hono runs on Bun or Node. `dev` starts the backend beside the web app, and each app's home page shows whether it answers. Choose one in the Backend section of [Get started](/create). See the [CLI](/docs/cli#create).
 
 **Assistants learn your whole stack.** With `--agents`, `create` installs the official skills for the frameworks, backend and tools you chose, beside the Fabricator UI skill: Vercel's React best practices for web apps, Expo's for the mobile app, and Convex's, Supabase's or Hono's for the backend, plus React Router, TanStack Start and Turborepo. `agents add` finds them in your `package.json` files. Each comes from its makers, at a pinned commit. `--no-stack-skills` leaves them out. See [Skills for your stack](/docs/skills#skills-for-your-stack).
 
@@ -244,9 +256,9 @@ A component page's first example is now its playground where the component has o
 
 **Package apps start Squircle, and `--look` writes `fabricator.theme.ts`.** Package apps used the compiled Rounded corners; they now start from the same default look as the site and copy-in projects. `--look` no longer writes `fabricator-theme.css`: an existing one keeps working, and moving its values into `fabricator.theme.ts` lets a package update reach them.
 
-**`react-native-keyboard-controller` is a required peer of `@fabricator-ui/react-native`.** `FabricatorRoot` mounts its provider. The CLI's Expo setup already installs it and keeps `expo install --fix` from changing its version.
+**`react-native-keyboard-controller` is a required peer of `@fabjs/react-native`.** `FabricatorRoot` mounts its provider. The CLI's Expo setup already installs it and keeps `expo install --fix` from changing its version.
 
-**`expo-font` and `@expo-google-fonts/inter` are required peers of `@fabricator-ui/react-native`.** The components draw in Inter, which the app embeds with expo-font. The CLI installs both and adds the fonts to `app.json`.
+**`expo-font` and `@expo-google-fonts/inter` are required peers of `@fabjs/react-native`.** The components draw in Inter, which the app embeds with expo-font. The CLI installs both and adds the fonts to `app.json`.
 
 **React Native's `AppShellBottomNav` drops `variant`, `capsule` and `nativeTabs`.** `variant` and `capsule` have done nothing since 0.12.0, so delete them. `nativeTabs` put the system's tab view in place of the bar. Move those tabs into `AppShellBottomNav` or `AppNavBottomBar` instead.
 

@@ -7,13 +7,7 @@ import {
 } from "node:fs"
 import { createRequire } from "node:module"
 import path from "node:path"
-import {
-  REACT_NATIVE_PACKAGE,
-  REACT_NATIVE_PACKAGE_STYLES,
-  REACT_PACKAGE,
-  REACT_PACKAGE_STYLES,
-  REACT_PACKAGE_TAILWIND,
-} from "@fabricator-ui/setup"
+import { PACKAGE_SCOPES, parsePackageName } from "@fabricator-ui/setup"
 import { z } from "zod"
 
 import nativePackage from "../../../react-native/package.json" with { type: "json" }
@@ -31,6 +25,7 @@ import {
   buildInstallArgs,
   detectPackageManager,
 } from "../utils/package-manager"
+import { getAppPackages } from "../utils/package-scope"
 import { runLogged } from "../utils/process"
 import { findWorkspaceRoot, listWorkspaceApps } from "../utils/workspace"
 import {
@@ -49,10 +44,12 @@ export function getPackageDeclaration(directory: string) {
   ]
 }
 
+/** The app's component package, in the scope it installs (`@fabjs/react`). */
 export function getComponentPackage(directory: string) {
+  const names = getAppPackages(directory)
   return isExpoProject(readPackageJson(directory))
-    ? REACT_NATIVE_PACKAGE
-    : REACT_PACKAGE
+    ? names.reactNative
+    : names.react
 }
 
 export function getPackageOnlyDirectory(cwd: string) {
@@ -167,10 +164,12 @@ export function findPackageStylesheet(
     : css
 }
 
+const PACKAGE_STYLES_IMPORT = new RegExp(
+  `(?:@import|import)\\s*["'](?:${PACKAGE_SCOPES.join("|")})\\/react\\/(?:styles|tailwind)\\.css["']`
+)
+
 function hasPackageImport(css: string) {
-  return /(?:@import|import)\s*["']@fabricator-ui\/react\/(?:styles|tailwind)\.css["']/.test(
-    css
-  )
+  return PACKAGE_STYLES_IMPORT.test(css)
 }
 
 const TAILWIND_IMPORT = /^@import\s+["']tailwindcss["'][^;]*;[^\S\r\n]*\r?\n?/m
@@ -185,6 +184,7 @@ export function usesTailwind(css: string) {
  * for the app's own classes; without it, the compiled styles.
  */
 export function wirePackageStyles(root: string, framework: PackageFramework) {
+  const names = getAppPackages(root)
   const entry = entryText(root, framework)
   const isLoadedByEntry = hasPackageImport(entry?.source ?? "")
   const filename = findPackageStylesheet(root, framework)
@@ -193,7 +193,7 @@ export function wirePackageStyles(root: string, framework: PackageFramework) {
       ...(isLoadedByEntry
         ? []
         : [
-            `Add import "${REACT_PACKAGE_STYLES}" to your app entry or root layout.`,
+            `Add import "${names.reactStyles}" to your app entry or root layout.`,
           ]),
     ]
   }
@@ -204,9 +204,7 @@ export function wirePackageStyles(root: string, framework: PackageFramework) {
   const packageImport =
     isLoadedByEntry || hasPackageImport(css)
       ? []
-      : [
-          `@import "${tailwind ? REACT_PACKAGE_TAILWIND : REACT_PACKAGE_STYLES}";`,
-        ]
+      : [`@import "${tailwind ? names.reactTailwind : names.reactStyles}";`]
   const imports: string[] = []
   const notes: string[] = []
   if (tailwind && (packageImport.length || imports.length)) {
@@ -230,7 +228,8 @@ function installedManifestPath(directory: string, name: string) {
   const require = createRequire(path.join(directory, "package.json"))
   try {
     // The component packages don't export package.json; styles.css sits in dist/.
-    return name === REACT_PACKAGE || name === REACT_NATIVE_PACKAGE
+    const parsed = parsePackageName(name)
+    return parsed?.name === "react" || parsed?.name === "react-native"
       ? path.resolve(
           path.dirname(require.resolve(`${name}/styles.css`)),
           "../package.json"
@@ -297,8 +296,9 @@ export function readComponentPackage(directory: string, name: string) {
 }
 
 export function getPackageStatus(directory: string) {
+  const names = getAppPackages(directory)
   const componentPackage = getComponentPackage(directory)
-  const isNative = componentPackage === REACT_NATIVE_PACKAGE
+  const isNative = componentPackage === names.reactNative
   const framework = detectFramework(directory)
   const entry =
     framework === "next" || framework === "vite"
@@ -339,7 +339,7 @@ export function getPackageStatus(directory: string) {
           nativeStylesheet &&
           existsSync(nativeStylesheet) &&
           readFileSync(nativeStylesheet, "utf8").includes(
-            REACT_NATIVE_PACKAGE_STYLES
+            names.reactNativeStyles
           )
         )
       : hasPackageImport(entry?.source ?? "") ||
@@ -388,17 +388,21 @@ export async function setUpReactPackage(context: SetupContext) {
     })
     return
   }
-  const themeDependencies = getThemeDependencies(context.setup.look)
+  const names = getAppPackages(cwd)
+  const themeDependencies = getThemeDependencies(
+    context.setup.look,
+    names.scope
+  )
   const declared = readPackageJson(cwd)?.dependencies ?? {}
   const missing = [
-    ...(declared[REACT_PACKAGE]
+    ...(declared[names.react]
       ? []
-      : [`${REACT_PACKAGE}@${REACT_PACKAGE_VERSION}`]),
+      : [`${names.react}@${REACT_PACKAGE_VERSION}`]),
     ...themeDependencies.specs.filter(
       (spec) => !declared[spec.slice(0, spec.lastIndexOf("@"))]
     ),
   ]
-  if (missing.length > 0 || !resolveVersion(cwd, REACT_PACKAGE)) {
+  if (missing.length > 0 || !resolveVersion(cwd, names.react)) {
     await runLogged(
       packageManager,
       missing.length > 0
@@ -412,7 +416,12 @@ export async function setUpReactPackage(context: SetupContext) {
     )
   }
   context.notes.push(...wirePackageStyles(cwd, framework))
-  const themeFile = writeThemeFile(cwd, context.setup.look, context.notes)
+  const themeFile = writeThemeFile(
+    cwd,
+    context.setup.look,
+    context.notes,
+    names.scope
+  )
   const stylesheet = findPackageStylesheet(cwd, framework)
   await mountPackageWeb(
     context,

@@ -133,20 +133,33 @@ export function formatElement(
 }
 
 /**
- * How a reader installs Fabricator UI: the package (`@fabricator-ui/react`),
- * or the CLI copying each component's source into the app.
+ * How a reader installs Fabricator UI: the package (`@fabjs/react`), or the
+ * CLI copying each component's source into the app.
  */
 export type Distribution = "package" | "source"
 
-export const REACT_PACKAGE = "@fabricator-ui/react"
+/** What `create` and `init` install: the `@fabjs` names (packages/setup). */
+export const REACT_PACKAGE = "@fabjs/react"
+
+/**
+ * A package app installs the icons as `@fabjs/icons`, beside `@fabjs/react`;
+ * copy-in code keeps the registry's `@fabricator-ui/icons`.
+ */
+export function toPackageIcons(code: string) {
+  return code.replace(/(["'])@fabricator-ui\/icons(?=["'/])/g, "$1@fabjs/icons")
+}
 
 /**
  * A playground's module, by the reader's distribution. A bare name is a
  * component (`tabs`): its package subpath, or the file the CLI writes. A full
- * specifier (`@fabricator-ui/icons`, `react`) stays as written.
+ * specifier (`@fabricator-ui/icons`, `react`) stays as written, the icons in
+ * the package's scope.
  */
 export function resolveModule(module: string, distribution: Distribution) {
-  if (module === "react" || !/^[a-z0-9-]+$/.test(module)) return module
+  if (module === "react" || !/^[a-z0-9-]+$/.test(module))
+    return distribution === "package"
+      ? toPackageIcons(`"${module}"`).slice(1, -1)
+      : module
   return distribution === "package"
     ? `${REACT_PACKAGE}/${module}`
     : `@/components/ui/${module}`

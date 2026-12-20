@@ -20,7 +20,7 @@ component: true
 <TabsContent value="cli">
 
 ```bash
-npx fabricator-ui@latest add spinner
+npx fabjs@latest add spinner
 ```
 
 </TabsContent>
@@ -43,7 +43,7 @@ npx fabricator-ui@latest add spinner
 
 ## Usage
 
-If you installed the package, import `Spinner` from `@fabricator-ui/react/spinner`. For a copy-in installation, use the local path.
+If you installed the package, import `Spinner` from `@fabjs/react/spinner`. For a copy-in installation, use the local path.
 
 ```tsx
 import { Spinner } from "@/components/ui/spinner"
@@ -85,8 +85,8 @@ Compare all 22 patterns at the size you plan to use. Below 20px, dense patterns 
 Choose **Spinner** in the Look step on [Get started](/create?step=look) or in the settings on [App Shell](/app-shell). The previews follow your choice, and the install command saves it for every `<Spinner />` without a `variant`.
 
 ```bash
-npx fabricator-ui@latest create my-app --spinner ripple
-npx fabricator-ui@latest init --spinner braid --yes
+npx fabjs@latest create my-app --spinner ripple
+npx fabjs@latest init --spinner braid --yes
 ```
 
 The CLI also asks for a default spinner during interactive setup. Choosing a project spinner with `--spinner` selects copy-in installation. An explicit `variant` always overrides the project default.

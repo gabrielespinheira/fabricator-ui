@@ -494,7 +494,7 @@ export function toNativeStylesheet(
   const mode = (name: NativeMode) =>
     `    @variant ${name} {\n${toCssBlock({ ...getNativeCssVariables(name, look), "--spinner-variant": spinnerIndex }, "      ")}\n    }`
   return [
-    "/* Fabricator UI's tokens for React Native. Generated; change the look with `fabricator-ui init` or at runtime with applyLook. */",
+    "/* Fabricator UI's tokens for React Native. Generated; change the look with `fabjs init` or at runtime with applyLook. */",
     `@layer theme {\n  :root {\n${mode("light")}\n${mode("dark")}\n    --fabricator-font-mono: Menlo;\n    @media android { --fabricator-font-mono: monospace; }\n  }\n}`,
     `@theme inline {\n${toCssBlock(getThemeMapping(), "  ")}\n}`,
     // Corners take the look's curve: continuous (squircle) on iOS for

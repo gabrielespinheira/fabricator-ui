@@ -4,14 +4,15 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import {
-  REACT_NATIVE_PACKAGE,
-  REACT_PACKAGE,
+  PACKAGE_SCOPES,
+  parsePackageName,
   type Framework,
 } from "@fabricator-ui/setup"
 import { z } from "zod"
 
 import cliPackage from "../../package.json" with { type: "json" }
 import { mountWebRoot } from "../mount/root"
+import { getAppPackages } from "../utils/package-scope"
 import { buildShellUrl } from "./items"
 import { themeImportFrom } from "./package-theme"
 import type { SetupContext } from "./steps"
@@ -21,13 +22,15 @@ const shellItem = z.object({
   files: z.array(z.object({ path: z.string(), content: z.string() })),
 })
 
-/** The package App Shell's own files, from the registry. */
+/** The package App Shell's own files, from the registry, in the app's scope. */
 export async function fetchPackageShell(
   context: SetupContext,
-  framework: Framework
+  framework: Framework,
+  appDir: string
 ) {
   const url = new URL(buildShellUrl(context.setup, context.baseUrl, framework))
   url.searchParams.set("distribution", "package")
+  url.searchParams.set("scope", getAppPackages(appDir).scope)
   const response = await fetch(url, { signal: AbortSignal.timeout(10_000) })
   if (!response.ok)
     throw new Error(`Could not load the App Shell (${response.status}).`)
@@ -41,8 +44,7 @@ function withShellDependencies(appDir: string, dependencies: string[]) {
     readFileSync(file, "utf8")
   )
   const missing = dependencies.filter(
-    (name) =>
-      name.startsWith("@fabricator-ui/") && !manifest.dependencies?.[name]
+    (name) => parsePackageName(name) && !manifest.dependencies?.[name]
   )
   if (missing.length === 0) return
   manifest.dependencies = {
@@ -62,12 +64,10 @@ export async function writePackageShell(
   framework: Framework,
   componentsDir: string
 ) {
-  const item = await fetchPackageShell(context, framework)
+  const item = await fetchPackageShell(context, framework, appDir)
   const imports = new Set<string>()
   for (const file of item.files) {
-    for (const [, subpath] of file.content.matchAll(
-      /from\s+["']@fabricator-ui\/react(?:-native)?(\/[^"']+)["']/g
-    ))
+    for (const [, subpath] of file.content.matchAll(PACKAGE_IMPORT))
       imports.add(`.${subpath}`)
     const target = path.join(appDir, componentsDir, path.basename(file.path))
     if (existsSync(target)) continue
@@ -83,9 +83,18 @@ const ROOT_FILES = {
   vite: ["src/main.tsx"],
 } as const
 
-export const PACKAGE_SOUNDS = {
-  web: `${REACT_PACKAGE}/sound-effects`,
-  native: `${REACT_NATIVE_PACKAGE}/sound-effects`,
+const PACKAGE_IMPORT = new RegExp(
+  `from\\s+["'](?:${PACKAGE_SCOPES.join("|")})\\/react(?:-native)?(\\/[^"']+)["']`,
+  "g"
+)
+
+/** The sound effects module in the app's scope, by platform. */
+export function getPackageSounds(appDir: string) {
+  const names = getAppPackages(appDir)
+  return {
+    web: `${names.react}/sound-effects`,
+    native: `${names.reactNative}/sound-effects`,
+  }
 }
 
 /** Where an app keeps its components: beside its source, in `src` if it has one. */
@@ -114,6 +123,8 @@ export async function mountPackageWeb(
   theme: { file: string; fontImports: string[] }
 ) {
   const { setup, notes } = context
+  const names = getAppPackages(appDir)
+  const sounds = getPackageSounds(appDir)
   const shell = setup.appShell && hasTailwind
   if (setup.appShell && !hasTailwind)
     notes.push(
@@ -135,9 +146,10 @@ export async function mountPackageWeb(
             file,
             path.join(appDir, componentsDir)
           ),
-          soundsModule: PACKAGE_SOUNDS.web,
+          soundsModule: sounds.web,
           root: {
-            module: `${REACT_PACKAGE}/fabricator-root`,
+            module: `${names.react}/fabricator-root`,
+            themeModule: names.theme,
             themeImport: themeImportFrom(file, theme.file),
             fontImports: theme.fontImports,
           },
@@ -149,7 +161,7 @@ export async function mountPackageWeb(
   }
   const fonts = theme.fontImports.map((spec) => `"${spec}"`).join(" and ")
   notes.push(
-    `Wrap your app in <FabricatorRoot theme={theme}> from "${REACT_PACKAGE}/fabricator-root", with theme from ${path.relative(appDir, theme.file)}, and import ${fonts} once.`
+    `Wrap your app in <FabricatorRoot theme={theme}> from "${names.react}/fabricator-root", with theme from ${path.relative(appDir, theme.file)}, and import ${fonts} once.`
   )
   if (shell)
     notes.push(
@@ -157,6 +169,6 @@ export async function mountPackageWeb(
     )
   if (setup.sound)
     notes.push(
-      `To turn sounds on, render <SoundEffects /> from "${PACKAGE_SOUNDS.web}" once near the root of your app.`
+      `To turn sounds on, render <SoundEffects /> from "${sounds.web}" once near the root of your app.`
     )
 }

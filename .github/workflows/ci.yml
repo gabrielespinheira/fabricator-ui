@@ -69,7 +69,7 @@ jobs:
       # The web typecheck peaks near 5.5 GB; all tasks at
       # once starved the 16 GB hosted runner until it lost contact.
       - name: Lint, typecheck, format
-        run: bun run check --concurrency=2
+        run: bun run check
       - name: Unit tests
         run: bun run test
       - name: React Native parity with the web components

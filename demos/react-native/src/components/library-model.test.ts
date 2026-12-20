@@ -62,7 +62,7 @@ describe("the React Native example's explorer", () => {
 describe("the React Native example's details panel", () => {
   it("installs a component with the CLI", () => {
     expect(getComponentInstallCommand("button")).toBe(
-      "npx fabricator-ui@latest add button"
+      "npx fabjs@latest add button"
     )
   })
 

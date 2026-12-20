@@ -1,4 +1,4 @@
-// `fabricator-ui eject <component>`: one component's editable source in a
+// `fabjs eject <component>`: one component's editable source in a
 // package app, for when it needs to change. The registry serves the latest
 // release, so the app's package must be that version. The source imports
 // every other Fabricator part from the package, so only these files are local.
@@ -13,11 +13,7 @@ import {
 } from "node:fs"
 import { devNull } from "node:os"
 import path from "node:path"
-import {
-  REACT_NATIVE_PACKAGE,
-  REACT_PACKAGE_TAILWIND,
-  toPackageImports,
-} from "@fabricator-ui/setup"
+import { toPackageImports, toScopedName } from "@fabricator-ui/setup"
 import { Command } from "commander"
 import { z } from "zod"
 
@@ -34,6 +30,7 @@ import { detectFramework } from "../utils/frameworks"
 import { highlight, logger } from "../utils/logger"
 import { readPackageJson } from "../utils/native"
 import { buildAddArgs, detectPackageManager } from "../utils/package-manager"
+import { getAppPackages } from "../utils/package-scope"
 import { runLogged } from "../utils/process"
 import { DEFAULT_STYLE, fabricatorItemUrl, getBaseUrl } from "../utils/urls"
 import { findWorkspaceRoot } from "../utils/workspace"
@@ -189,15 +186,16 @@ export async function eject(components: string[], options: EjectOptions) {
   const appDir = getPackageOnlyDirectory(cwd)
   if (!appDir)
     throw new Error(
-      "eject works in an app that installs @fabricator-ui/react or @fabricator-ui/react-native. In a copy-in project the source is already yours."
+      "eject works in an app that installs @fabjs/react or @fabjs/react-native (or their @fabricator-ui names). In a copy-in project the source is already yours."
     )
   if (components.length === 0) throw new Error("Name a component to eject.")
+  const names = getAppPackages(appDir)
   const packageName = getComponentPackage(appDir)
-  const isNative = packageName === REACT_NATIVE_PACKAGE
+  const isNative = packageName === names.reactNative
   const installed = readComponentPackage(appDir, packageName)
   if (installed.version !== cliPackage.version && !options.force)
     throw new Error(
-      `The registry serves Fabricator UI ${cliPackage.version}, and this app has ${packageName}@${installed.version}. Run fabricator-ui update first so the source matches, or pass --force.`
+      `The registry serves Fabricator UI ${cliPackage.version}, and this app has ${packageName}@${installed.version}. Run fabjs update first so the source matches, or pass --force.`
     )
 
   if (!isNative) {
@@ -208,7 +206,7 @@ export async function eject(components: string[], options: EjectOptions) {
         : undefined
     if (!stylesheet || !usesTailwind(readFileSync(stylesheet, "utf8")))
       throw new Error(
-        `An ejected component styles itself with Tailwind CSS classes. Add Tailwind CSS 4 to this app, and in its stylesheet:\n@import "tailwindcss";\n@import "${REACT_PACKAGE_TAILWIND}";`
+        `An ejected component styles itself with Tailwind CSS classes. Add Tailwind CSS 4 to this app, and in its stylesheet:\n@import "tailwindcss";\n@import "${names.reactTailwind}";`
       )
   }
 
@@ -242,9 +240,15 @@ export async function eject(components: string[], options: EjectOptions) {
           `${path.relative(appDir, file.target)} already exists. Pass --force to replace it.`
         )
     writes.push(...files)
-    for (const spec of item.dependencies ?? [])
-      if (!dependencies.has(dependencyName(spec)))
-        dependencies.set(dependencyName(spec), spec)
+    for (const declared of item.dependencies ?? []) {
+      // The registry names @fabricator-ui/icons; the app's scope may differ.
+      const dependency = toScopedName(dependencyName(declared), names.scope)
+      if (!dependencies.has(dependency))
+        dependencies.set(
+          dependency,
+          `${dependency}${declared.slice(dependencyName(declared).length)}`
+        )
+    }
     // At the versions the installed package was built and tested with.
     for (const file of files)
       for (const name of importedPackages(file.content)) {

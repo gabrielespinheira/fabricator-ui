@@ -38,10 +38,10 @@ export function TabsDemo() {
 describe("toDistribution", () => {
   it("imports components, hooks and helpers from the package", () => {
     const code = toDistribution(EXAMPLE, "package")
-    expect(code).toContain('from "@fabricator-ui/react/lib/utils"')
-    expect(code).toContain('from "@fabricator-ui/react/hooks/use-mobile"')
-    expect(code).toContain('} from "@fabricator-ui/react/tabs"')
-    expect(code).toContain('from "@fabricator-ui/icons"')
+    expect(code).toContain('from "@fabjs/react/lib/utils"')
+    expect(code).toContain('from "@fabjs/react/hooks/use-mobile"')
+    expect(code).toContain('} from "@fabjs/react/tabs"')
+    expect(code).toContain('from "@fabjs/icons"')
   })
 
   it("keeps copy-in code as the CLI writes it", () => {
@@ -79,7 +79,7 @@ describe("getExampleJsx", () => {
 describe("getComponentImport", () => {
   it("joins the component's import onto one line", () => {
     expect(getComponentImport(toDistribution(EXAMPLE, "package"), "tabs")).toBe(
-      'import { Tabs, TabsList, TabsTrigger } from "@fabricator-ui/react/tabs"'
+      'import { Tabs, TabsList, TabsTrigger } from "@fabjs/react/tabs"'
     )
   })
 
@@ -93,10 +93,10 @@ describe("getComponentImport", () => {
 describe("getInstallCommand", () => {
   it("installs the package, or copies the component in", () => {
     expect(getInstallCommand("bun", "package", "tabs")).toBe(
-      "bun add @fabricator-ui/react"
+      "bun add @fabjs/react"
     )
     expect(getInstallCommand("npm", "source", "tabs")).toBe(
-      "npx fabricator-ui@latest add tabs"
+      "npx fabjs@latest add tabs"
     )
   })
 })
