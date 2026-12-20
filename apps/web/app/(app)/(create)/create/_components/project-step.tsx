@@ -517,7 +517,7 @@ export function ProjectControls({
           title="Install as a package"
           description="One dependency to import and update. Eject a component when you need to change its code."
           disabled={Boolean(packageError)}
-          example={'import { Button }\n  from "@fabjs/react/button"'}
+          example={'import { Button }\n  from "@fab-js/react/button"'}
         />
         <ChoiceCard
           value="source"

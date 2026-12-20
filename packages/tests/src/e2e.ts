@@ -862,7 +862,7 @@ const scenarios: Scenario[] = [
       const mobile = path.join(root, "apps/mobile")
       const manifest = path.join(mobile, "package.json")
       assert(
-        readJson(manifest).dependencies["@fabjs/react-native"],
+        readJson(manifest).dependencies["@fab-js/react-native"],
         "missing native package"
       )
       for (const filename of [
@@ -878,13 +878,13 @@ const scenarios: Scenario[] = [
       assert(
         fs
           .readFileSync(path.join(mobile, "src/app/_layout.tsx"), "utf8")
-          .includes("@fabjs/react-native/fabricator-root"),
+          .includes("@fab-js/react-native/fabricator-root"),
         "missing packaged root"
       )
       assert(
         fs
           .readFileSync(path.join(mobile, "src/app/index.tsx"), "utf8")
-          .includes("@fabjs/react-native/button"),
+          .includes("@fab-js/react-native/button"),
         "missing package import"
       )
       // Inter's cuts are embedded at build time, from where the install put them.
@@ -896,7 +896,7 @@ const scenarios: Scenario[] = [
         "@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf"
       )
       const stylesheet = createRequire(manifest).resolve(
-        "@fabjs/react-native/styles.css"
+        "@fab-js/react-native/styles.css"
       )
       assert(
         fs.readFileSync(stylesheet, "utf8").includes('@source "./"'),
@@ -920,14 +920,16 @@ const scenarios: Scenario[] = [
       }
       assert(
         cli(["add", "button", "--cwd", mobile], root).includes(
-          "@fabjs/react-native/button"
+          "@fab-js/react-native/button"
         ),
         "incorrect mobile import hint"
       )
       if (target === "mixed") {
         const web = path.join(root, "apps/web")
         assert(
-          readJson(path.join(web, "package.json")).dependencies["@fabjs/react"],
+          readJson(path.join(web, "package.json")).dependencies[
+            "@fab-js/react"
+          ],
           "missing web package"
         )
         run("bun", ["run", "build:static"], web)
@@ -957,7 +959,7 @@ const scenarios: Scenario[] = [
       const manifest = path.join(web, "package.json")
       const pkg = readJson(manifest)
       const packageCss = createRequire(manifest).resolve(
-        "@fabjs/react/styles.css"
+        "@fab-js/react/styles.css"
       )
       assert(
         fs
@@ -967,9 +969,9 @@ const scenarios: Scenario[] = [
       )
       assert(
         Object.keys(pkg.dependencies)
-          .filter((name) => name.startsWith("@fabjs/"))
+          .filter((name) => name.startsWith("@fab-js/"))
           .sort()
-          .join() === "@fabjs/icons,@fabjs/react,@fabjs/theme",
+          .join() === "@fab-js/icons,@fab-js/react,@fab-js/theme",
         "expected the package, its theme and the icons the App Shell imports"
       )
       assert(
@@ -1006,7 +1008,7 @@ const scenarios: Scenario[] = [
       )
       assert(
         entry.includes("<AppShellRoot>") &&
-          entry.includes('from "@fabjs/react/sound-effects"'),
+          entry.includes('from "@fab-js/react/sound-effects"'),
         "the App Shell or sounds weren't mounted"
       )
       assert(
@@ -1033,20 +1035,20 @@ const scenarios: Scenario[] = [
       )
       fs.writeFileSync(
         starter,
-        `import { Button } from "@fabjs/react/button"\nimport { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@fabjs/react/dialog"\nimport { Input } from "@fabjs/react/input"\nexport default function Page() { return <Dialog><DialogTrigger render={<Button />}>Edit</DialogTrigger><DialogContent><DialogTitle>Edit profile</DialogTitle><Input aria-label="Name" /></DialogContent></Dialog> }\n`
+        `import { Button } from "@fab-js/react/button"\nimport { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@fab-js/react/dialog"\nimport { Input } from "@fab-js/react/input"\nexport default function Page() { return <Dialog><DialogTrigger render={<Button />}>Edit</DialogTrigger><DialogContent><DialogTitle>Edit profile</DialogTitle><Input aria-label="Name" /></DialogContent></Dialog> }\n`
       )
       fs.writeFileSync(
         stylesheet,
         '@import "tailwindcss";\nbody { color: inherit; }\n'
       )
-      delete pkg.dependencies["@fabjs/react"]
+      delete pkg.dependencies["@fab-js/react"]
       fs.writeFileSync(manifest, `${JSON.stringify(pkg, null, 2)}\n`)
       // An app without components.json gets the package by default.
       cli(["init", "--look", "shape=pill", "--yes", "--cwd", web], root)
       const before = fs.readFileSync(stylesheet, "utf8")
       assert(
         before.includes(
-          '@import "tailwindcss";\n@import "@fabjs/react/tailwind.css";'
+          '@import "tailwindcss";\n@import "@fab-js/react/tailwind.css";'
         ) && before.includes("body { color: inherit; }"),
         "stylesheet entry was not preserved"
       )
@@ -1070,7 +1072,7 @@ const scenarios: Scenario[] = [
       cli(["doctor", "--cwd", web], root)
       assert(
         cli(["add", "button", "--cwd", web], root).includes(
-          "@fabjs/react/button"
+          "@fab-js/react/button"
         ),
         "add did not report the package import"
       )
@@ -1078,7 +1080,7 @@ const scenarios: Scenario[] = [
       // since the CLI shipped needs no CLI release.
       assert(
         cli(["add", "app-shell", "data-table", "--cwd", web], root).includes(
-          "@fabjs/react/data-table"
+          "@fab-js/react/data-table"
         ),
         "add did not list the installed package's exports"
       )
@@ -1086,7 +1088,7 @@ const scenarios: Scenario[] = [
       // still builds with both in place.
       assert(
         cli(["eject", "button", "--cwd", web], root).includes(
-          "@fabjs/react/button →"
+          "@fab-js/react/button →"
         ),
         "eject didn't list the imports to change"
       )
@@ -1882,7 +1884,7 @@ const packedPackages = [
   const [tarball] = fs.readdirSync(packDir)
   assert(tarball, `Packing ${packagePath} failed: run \`bun run build\` first`)
   const packed = path.join(packDir, tarball)
-  // New apps install the @fabjs mirror of the component packages.
+  // New apps install the @fab-js mirror of the component packages.
   const manifest = JSON.parse(
     fs.readFileSync(path.join(packageDir, "package.json"), "utf8")
   )

@@ -62,7 +62,7 @@ npx fabjs@latest init
 Next.js, Vite and Expo apps get the package and a theme file; import components by name:
 
 ```tsx
-import { Button } from "@fabjs/react/button"
+import { Button } from "@fab-js/react/button"
 
 export function Example() {
   return <Button variant="outline">Click me</Button>
@@ -71,12 +71,12 @@ export function Example() {
 
 ```ts
 // fabricator.theme.ts, written by the CLI
-import { defineTheme } from "@fabjs/theme"
+import { defineTheme } from "@fab-js/theme"
 
 export const theme = defineTheme({ primary: "260_0.15", shape: "pill" })
 ```
 
-`fabjs` and `@fabjs/*` are the short npm names; the same releases are also published as `fabricator-ui` and `@fabricator-ui/*`.
+`fabjs` and `@fab-js/*` are the short npm names; the same releases are also published as `fabricator-ui` and `@fabricator-ui/*`.
 
 To change one component's code, `npx fabjs@latest eject button` copies it into your app. To own every component's source, add `--distribution source` to `create` or `init`, then copy components in with `npx fabjs@latest add button dialog`. Other frameworks (React Router, TanStack Start, Astro, Laravel) copy components in.
 

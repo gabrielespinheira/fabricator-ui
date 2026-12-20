@@ -20,10 +20,10 @@ Changing what the tokens are. What they mean on a screen: [foundations.md](../fo
 
 CSS variables in the global stylesheet (`project.tailwindCss` in `info --json`) define the theme for `:root` and `.dark`; Tailwind v4 maps them to utilities; components use the utilities. Change a variable and everything follows. Keep the imports of `tailwindcss`, `tw-animate-css` and `shadcn/tailwind.css`. Colours are OKLCH.
 
-In a package app (`@fabjs/react` or `-react-native`, or their `@fabricator-ui` names), the look lives in `fabricator.theme.ts` instead, and `FabricatorRoot` applies it:
+In a package app (`@fab-js/react` or `-react-native`, or their `@fabricator-ui` names), the look lives in `fabricator.theme.ts` instead, and `FabricatorRoot` applies it:
 
 ```ts
-import { defineTheme } from "@fabjs/theme"
+import { defineTheme } from "@fab-js/theme"
 export const theme = defineTheme({
   primary: "violet",
   shape: "pill",

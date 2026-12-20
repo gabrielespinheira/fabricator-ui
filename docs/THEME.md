@@ -23,15 +23,15 @@ On a page, a theme becomes attributes and colour seeds, never a list of resolved
 
 In the package and HTML stylesheets the palette is linked to the seeds (`PALETTE_LINKS` in `foundation-tokens.ts`), so setting `--primary-hue` and `--primary-chroma` recolours `--primary`, its text, borders and every component that uses them. At the default seeds every linked token equals the literal palette.
 
-## `@fabjs/theme`
+## `@fab-js/theme`
 
-Published as `@fabjs/theme` and `@fabricator-ui/theme` (the workspace's name, `packages/theme`), one build under both scopes like the component packages ([CLI.md](CLI.md#react-package-setup)). Generated, never hand-edited (contract 6). `bun run --cwd apps/web theme:build` (`scripts/build-theme-package.mts`) compiles the pure modules in `apps/web/registry/fabricator/` into `packages/theme/dist`. It follows the import closure of three entries and fails on any import outside `@/registry/fabricator/*`, so React, the DOM and the website can't leak in. `react:build` and `react-native:build` run it first; `scripts/publish-icons.sh` publishes it before the React packages.
+Published as `@fab-js/theme` and `@fabricator-ui/theme` (the workspace's name, `packages/theme`), one build under both scopes like the component packages ([CLI.md](CLI.md#react-package-setup)). Generated, never hand-edited (contract 6). `bun run --cwd apps/web theme:build` (`scripts/build-theme-package.mts`) compiles the pure modules in `apps/web/registry/fabricator/` into `packages/theme/dist`. It follows the import closure of three entries and fails on any import outside `@/registry/fabricator/*`, so React, the DOM and the website can't leak in. `react:build` and `react-native:build` run it first; `scripts/publish-icons.sh` publishes it before the React packages.
 
-| Export                | What                                                                                                                                                                         |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@fabjs/theme`        | `defineTheme`, `parseTheme`, `themeToString`, `themeToSearchParams`, `mergeTheme`, `getThemeAttributes`, `getThemeStyle`, `THEME_ATTRIBUTES`, `THEME_SEEDS`, `DEFAULT_THEME` |
-| `@fabjs/theme/native` | The React Native theme: `getNativeTheme`, `getNativeCssVariables`, `getNativeRuntimeVariables`, `toNativeStylesheet`                                                         |
-| `@fabjs/theme/fonts`  | `TYPEFACE_FAMILIES`, `TYPEFACE_FONTSOURCE`, `getFontsourceImport`, `getFontsourceUrl`                                                                                        |
+| Export                 | What                                                                                                                                                                         |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@fab-js/theme`        | `defineTheme`, `parseTheme`, `themeToString`, `themeToSearchParams`, `mergeTheme`, `getThemeAttributes`, `getThemeStyle`, `THEME_ATTRIBUTES`, `THEME_SEEDS`, `DEFAULT_THEME` |
+| `@fab-js/theme/native` | The React Native theme: `getNativeTheme`, `getNativeCssVariables`, `getNativeRuntimeVariables`, `toNativeStylesheet`                                                         |
+| `@fab-js/theme/fonts`  | `TYPEFACE_FAMILIES`, `TYPEFACE_FONTSOURCE`, `getFontsourceImport`, `getFontsourceUrl`                                                                                        |
 
 `defineTheme(input)` takes the comma form's keys as an object (`{ primary: "violet", shape: "pill" }`), fills the rest from the default and throws on a bad value with the key's name. `parseTheme` reads the text or `URLSearchParams` form and returns `{ success, theme }` or `{ success: false, error }`. `mergeTheme(theme, patch)` changes only what the patch names.
 
@@ -47,11 +47,11 @@ Each platform wraps the app once in `FabricatorRoot`, with the same props (contr
 
 ```tsx
 // src/fabricator.theme.ts, written by the CLI
-import { defineTheme } from "@fabjs/theme"
+import { defineTheme } from "@fab-js/theme"
 export const theme = defineTheme({ primary: "violet", shape: "pill" })
 
 // The app's root
-import { FabricatorRoot } from "@fabjs/react/fabricator-root"
+import { FabricatorRoot } from "@fab-js/react/fabricator-root"
 
 import { theme } from "./fabricator.theme"
 ;<FabricatorRoot theme={theme} colorScheme="system">
@@ -69,10 +69,10 @@ import { theme } from "./fabricator.theme"
 
 ## Setup
 
-- **Package by default.** `create` installs `@fabjs/react` (and `@fabjs/react-native` for Expo) where `getPackageSetupError` allows it: Next.js and Vite monorepos and Expo. Anything else, `--icons` and `--spinner` fall back to copy-in with a one-line note. `init` installs the package in a Next.js App Router, Vite React or Expo app without `components.json`, and copies in when the project already does, names components or passes a copy-in option (`getInitDistribution` in `packages/cli/src/commands/init.ts`). `--distribution source` always copies in. Get started selects **Install as a package** first and shows the same fallback.
-- **Theme file.** The CLI writes `fabricator.theme.ts` (`src/` when the app has one) from the theme flags, with no network, installs `@fabjs/theme` and the font at the CLI's version, and mounts `FabricatorRoot`. It never overwrites an existing theme file.
+- **Package by default.** `create` installs `@fab-js/react` (and `@fab-js/react-native` for Expo) where `getPackageSetupError` allows it: Next.js and Vite monorepos and Expo. Anything else, `--icons` and `--spinner` fall back to copy-in with a one-line note. `init` installs the package in a Next.js App Router, Vite React or Expo app without `components.json`, and copies in when the project already does, names components or passes a copy-in option (`getInitDistribution` in `packages/cli/src/commands/init.ts`). `--distribution source` always copies in. Get started selects **Install as a package** first and shows the same fallback.
+- **Theme file.** The CLI writes `fabricator.theme.ts` (`src/` when the app has one) from the theme flags, with no network, installs `@fab-js/theme` and the font at the CLI's version, and mounts `FabricatorRoot`. It never overwrites an existing theme file.
 - **Copy-in projects** keep getting the look as cssVars from `/init` (contracts 2 and 4). The foundations CSS has the `data-shape`, `data-density`, `data-motion` and `data-loader` switches, so `FabricatorRoot` changes those at runtime there too. Colour seeds and `data-font` take effect in package and HTML apps only: copy-in palettes are written at install, and copy-in fonts come from the framework's font loader.
-- **Eject.** `fabjs eject <component>` copies one component's source from the registry into the app's `components/ui`, when it needs to change. It stops when the installed package isn't the CLI's version (`--force` to proceed), needs Tailwind on web, installs the file's undeclared dependencies, records it under `fabricator.ejected` in `package.json`, and prints every import to change (`src/app.tsx:3  @fabjs/react/button → @/components/ui/button`) without editing them. `update` and `doctor` list ejected components.
+- **Eject.** `fabjs eject <component>` copies one component's source from the registry into the app's `components/ui`, when it needs to change. It stops when the installed package isn't the CLI's version (`--force` to proceed), needs Tailwind on web, installs the file's undeclared dependencies, records it under `fabricator.ejected` in `package.json`, and prints every import to change (`src/app.tsx:3  @fab-js/react/button → @/components/ui/button`) without editing them. `update` and `doctor` list ejected components.
 - **Blocks** stay copy-in. `add <block>` in a package app explains that and links the block's page.
 
 ## How it fits
@@ -82,14 +82,14 @@ flowchart TB
   subgraph source["Source: apps/web/registry/fabricator"]
     modules["look, color-roles, radius, density<br/>motion, typeface, package-fonts, theme"]
   end
-  subgraph theme["@fabjs/theme (generated)"]
+  subgraph theme["@fab-js/theme (generated)"]
     api["defineTheme, parseTheme<br/>getThemeAttributes, getThemeStyle"]
     native["/native"]
     fonts["/fonts"]
   end
   subgraph renderers["Renderers"]
-    react["@fabjs/react<br/>FabricatorRoot, styles.css"]
-    rn["@fabjs/react-native<br/>FabricatorRoot"]
+    react["@fab-js/react<br/>FabricatorRoot, styles.css"]
+    rn["@fab-js/react-native<br/>FabricatorRoot"]
     html["@fabricator-ui/html<br/>data-look, ?look="]
     copyin["Copy-in projects<br/>/init cssVars"]
   end

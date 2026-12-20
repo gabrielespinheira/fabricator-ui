@@ -18,13 +18,13 @@ describe("toPackageImports", () => {
           'import { useMobile } from "@/registry/base-fabricator/hooks/use-mobile"',
           'import { look } from "@/registry/native/lib/fabricator/look"',
         ].join("\n"),
-        "@fabjs/react"
+        "@fab-js/react"
       )
     ).toBe(
       [
-        'import { Button } from "@fabjs/react/button"',
-        'import { useMobile } from "@fabjs/react/hooks/use-mobile"',
-        'import { look } from "@fabjs/react/lib/fabricator/look"',
+        'import { Button } from "@fab-js/react/button"',
+        'import { useMobile } from "@fab-js/react/hooks/use-mobile"',
+        'import { look } from "@fab-js/react/lib/fabricator/look"',
       ].join("\n")
     )
   })
@@ -33,7 +33,7 @@ describe("toPackageImports", () => {
     expect(
       toPackageImports(
         'import { Plot } from "@/registry/base-fabricator/ui/chart-bar-plot"',
-        "@fabjs/react",
+        "@fab-js/react",
         new Set(["chart-bar-plot"])
       )
     ).toBe('import { Plot } from "./chart-bar-plot"')
@@ -41,20 +41,24 @@ describe("toPackageImports", () => {
 
   it("refuses an import a package app can't resolve", () => {
     expect(() =>
-      toPackageImports('import x from "@/lib/site"', "@fabjs/react")
+      toPackageImports('import x from "@/lib/site"', "@fab-js/react")
     ).toThrow("@/lib/site")
   })
 })
 
 describe("package scopes", () => {
-  it("keeps the scope an app already installs, else @fabjs", () => {
+  it("keeps the scope an app already installs, else @fab-js", () => {
     expect(getPackageScope({ "@fabricator-ui/react": "0.12.0" })).toBe(
       "@fabricator-ui"
     )
-    expect(getPackageScope({ "@fabjs/react-native": "0.13.0" })).toBe("@fabjs")
+    expect(getPackageScope({ "@fab-js/react-native": "0.13.0" })).toBe(
+      "@fab-js"
+    )
     // A copy-in app's icons don't make it a package app.
-    expect(getPackageScope({ "@fabricator-ui/icons": "0.12.0" })).toBe("@fabjs")
-    expect(getPackageScope(undefined)).toBe("@fabjs")
+    expect(getPackageScope({ "@fabricator-ui/icons": "0.12.0" })).toBe(
+      "@fab-js"
+    )
+    expect(getPackageScope(undefined)).toBe("@fab-js")
   })
 
   it("moves only the mirrored packages to another scope", () => {
@@ -67,19 +71,21 @@ describe("package scopes", () => {
           'import { svg } from "@fabricator-ui/icons-static"',
           'import { prompt } from "@fabricator-ui/setup"',
         ].join("\n"),
-        "@fabjs"
+        "@fab-js"
       )
     ).toBe(
       [
-        'import { HouseIcon } from "@fabjs/icons"',
-        'import { Icon } from "@fabjs/icons-react-native/animated"',
-        'import "@fabjs/react-native/styles.css"',
+        'import { HouseIcon } from "@fab-js/icons"',
+        'import { Icon } from "@fab-js/icons-react-native/animated"',
+        'import "@fab-js/react-native/styles.css"',
         'import { svg } from "@fabricator-ui/icons-static"',
         'import { prompt } from "@fabricator-ui/setup"',
       ].join("\n")
     )
-    expect(toScopedName("@fabricator-ui/theme", "@fabjs")).toBe("@fabjs/theme")
-    expect(toScopedName("@fabricator-ui/editor-native", "@fabjs")).toBe(
+    expect(toScopedName("@fabricator-ui/theme", "@fab-js")).toBe(
+      "@fab-js/theme"
+    )
+    expect(toScopedName("@fabricator-ui/editor-native", "@fab-js")).toBe(
       "@fabricator-ui/editor-native"
     )
   })
@@ -100,13 +106,13 @@ describe("package scopes", () => {
       registryDependencies: ["@fabricator/sidebar"],
     }
     expect(toPackageItem(item, "web")).toEqual({
-      dependencies: ["@fabjs/react", "@fabjs/icons"],
+      dependencies: ["@fab-js/react", "@fab-js/icons"],
       files: [
         {
           ...item.files[0],
           content: [
-            'import { Sidebar } from "@fabjs/react/sidebar"',
-            'import { HouseIcon } from "@fabjs/icons"',
+            'import { Sidebar } from "@fab-js/react/sidebar"',
+            'import { HouseIcon } from "@fab-js/icons"',
           ].join("\n"),
         },
       ],

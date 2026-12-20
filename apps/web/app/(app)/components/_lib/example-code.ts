@@ -5,13 +5,13 @@ import { type Distribution, REACT_PACKAGE, toPackageIcons } from "./playground"
 // An example's code as the reader installs Fabricator UI, and the part they
 // paste. The source route serves code with the paths the CLI writes
 // (`@/components/ui/button`); a package app imports the same modules from
-// `@fabjs/react`. Pure, so it is tested without a browser.
+// `@fab-js/react`. Pure, so it is tested without a browser.
 
 const CLI_IMPORT = /(["'])@\/(components\/ui|lib|hooks)\/([a-z0-9-]+)\1/g
 
 /**
- * `@/components/ui/button` → `@fabjs/react/button`, `@/lib/utils` →
- * `@fabjs/react/lib/utils` and `@fabricator-ui/icons` → `@fabjs/icons`, for the
+ * `@/components/ui/button` → `@fab-js/react/button`, `@/lib/utils` →
+ * `@fab-js/react/lib/utils` and `@fabricator-ui/icons` → `@fab-js/icons`, for the
  * package. Copy-in code is returned as it is.
  */
 export function toDistribution(code: string, distribution: Distribution) {

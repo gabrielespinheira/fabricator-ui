@@ -1,5 +1,5 @@
 // Which npm scope an app installs the component packages from. New setups
-// install `@fabjs`; an app on `@fabricator-ui` keeps it, so every command that
+// install `@fab-js`; an app on `@fabricator-ui` keeps it, so every command that
 // writes an import or a dependency asks the app first.
 
 import { getPackageNames, getPackageScope } from "@fabricator-ui/setup"

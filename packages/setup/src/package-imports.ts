@@ -1,5 +1,5 @@
 // Registry source as a package app installs it: imports of other Fabricator
-// parts point at the app's react or react-native package (`@fabjs/react`), so
+// parts point at the app's react or react-native package (`@fab-js/react`), so
 // only the files written into the app are local. Used for the package App
 // Shell and for `eject`.
 
@@ -15,7 +15,7 @@ const REGISTRY_IMPORT =
   /(["'])@\/registry\/(?:base-fabricator|native)\/(ui|components|hooks|lib)\/([a-z0-9/-]+)\1/g
 
 /**
- * `@/registry/base-fabricator/ui/sidebar` → `@fabjs/react/sidebar`, the
+ * `@/registry/base-fabricator/ui/sidebar` → `@fab-js/react/sidebar`, the
  * package's subpaths, and `@fabricator-ui/icons` → the package's scope. `local` names modules written beside this file, which
  * stay relative (`./chart-kit`). Throws on any other `@/` import.
  */

@@ -224,8 +224,8 @@ describe("scaffold documentation", () => {
       "bun"
     )
     const agents = read("AGENTS.md")
-    expect(agents).toContain("`@fabjs/react-native/<component>`")
-    expect(agents).not.toContain("`@fabjs/react/<component>`")
+    expect(agents).toContain("`@fab-js/react-native/<component>`")
+    expect(agents).not.toContain("`@fab-js/react/<component>`")
   })
 
   it("points a web and Expo package project at both packages", () => {
@@ -235,9 +235,9 @@ describe("scaffold documentation", () => {
       "bun"
     )
     const agents = read("AGENTS.md")
-    expect(agents).toContain("`@fabjs/react/<component>` in `apps/web`")
+    expect(agents).toContain("`@fab-js/react/<component>` in `apps/web`")
     expect(agents).toContain(
-      "`@fabjs/react-native/<component>` in `apps/mobile`"
+      "`@fab-js/react-native/<component>` in `apps/mobile`"
     )
   })
 

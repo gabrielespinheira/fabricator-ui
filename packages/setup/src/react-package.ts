@@ -1,14 +1,14 @@
 import { type AppChoices, hasWebApp, type ProjectSetup } from "./setup"
 
 /**
- * The npm scopes the packages publish under. `@fabjs` is the short mirror of
+ * The npm scopes the packages publish under. `@fab-js` is the short mirror of
  * `@fabricator-ui`: the same build at the same version, its imports pointing at
- * `@fabjs` (`scripts/mirror-package.ts`, docs/THEME.md). New projects install
- * `@fabjs`; an app keeps the scope it already has.
+ * `@fab-js` (`scripts/mirror-package.ts`, docs/THEME.md). New projects install
+ * `@fab-js`; an app keeps the scope it already has.
  */
-export const PACKAGE_SCOPES = ["@fabjs", "@fabricator-ui"] as const
+export const PACKAGE_SCOPES = ["@fab-js", "@fabricator-ui"] as const
 export type PackageScope = (typeof PACKAGE_SCOPES)[number]
-export const PACKAGE_SCOPE: PackageScope = "@fabjs"
+export const PACKAGE_SCOPE: PackageScope = "@fab-js"
 /** The packages published under both scopes. */
 export const MIRRORED_PACKAGES = [
   "react",
@@ -53,7 +53,7 @@ export function getPackageScope(
   )
 }
 
-/** A mirrored package name under any scope (`@fabjs/react`), with its scope. */
+/** A mirrored package name under any scope (`@fab-js/react`), with its scope. */
 export function parsePackageName(name: string) {
   for (const scope of PACKAGE_SCOPES) {
     const rest = name.startsWith(`${scope}/`)
@@ -73,7 +73,7 @@ export function toScopedName(name: string, scope: PackageScope) {
 
 /**
  * Points `@fabricator-ui/<mirrored>` specifiers in source at another scope:
- * registry files name `@fabricator-ui/icons`, a `@fabjs` app imports `@fabjs/icons`.
+ * registry files name `@fabricator-ui/icons`, a `@fab-js` app imports `@fab-js/icons`.
  */
 export function toPackageScope(source: string, scope: PackageScope) {
   if (scope === "@fabricator-ui") return source

@@ -6,7 +6,7 @@ description: Define your look once in fabricator.theme.ts. Every component, on t
 A theme is your look: colours, shape, density, motion, loader and fonts. You write it once, and `FabricatorRoot` applies it to the whole app. The keys are the ones [Get started](/create) and the CLI's theme flags use, so a look you pick there drops straight into the file.
 
 ```ts title="fabricator.theme.ts"
-import { defineTheme } from "@fabjs/theme"
+import { defineTheme } from "@fab-js/theme"
 
 export const theme = defineTheme({
   surface: "slate",
@@ -41,8 +41,8 @@ Wrap your app once. On the web:
 
 ```tsx title="app/layout.tsx"
 import "@fontsource-variable/inter/opsz.css"
-import { FabricatorRoot } from "@fabjs/react/fabricator-root"
-import { getThemeAttributes } from "@fabjs/theme"
+import { FabricatorRoot } from "@fab-js/react/fabricator-root"
+import { getThemeAttributes } from "@fab-js/theme"
 
 import { theme } from "../fabricator.theme"
 
@@ -68,7 +68,7 @@ export default function RootLayout({
 React Native takes the same theme:
 
 ```tsx title="src/app/_layout.tsx"
-import { FabricatorRoot } from "@fabjs/react-native/fabricator-root"
+import { FabricatorRoot } from "@fab-js/react-native/fabricator-root"
 
 import { theme } from "../fabricator.theme"
 
@@ -86,8 +86,8 @@ export default function Layout() {
 `useTheme()` returns the theme and `setTheme`, which changes only the keys you pass. A settings screen can switch density or colour and keep everything else.
 
 ```tsx
-import { Button } from "@fabjs/react/button"
-import { useTheme } from "@fabjs/react/fabricator-root"
+import { Button } from "@fab-js/react/button"
+import { useTheme } from "@fab-js/react/fabricator-root"
 
 function CompactToggle() {
   const { theme, setTheme } = useTheme()

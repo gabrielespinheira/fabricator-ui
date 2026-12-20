@@ -734,7 +734,7 @@ const LANGUAGES = ["TypeScript", "Rust", "Go", "Python", "Swift", "Kotlin"]
 
 const SWATCHES = ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7"]
 
-const SAVE_BUTTON_CODE = `import { Button } from "@fabjs/react/button"
+const SAVE_BUTTON_CODE = `import { Button } from "@fab-js/react/button"
 
 export function SaveButton({ onSave }: { onSave: () => void }) {
   return <Button onClick={onSave}>Save changes</Button>

@@ -16,7 +16,7 @@ cd "$(dirname "$0")/.."
 for dir in packages/icons packages/icons-react-native packages/icons-static packages/editor-native packages/theme packages/react packages/react-native packages/html; do
   name=$(node -p "require('./$dir/package.json').name")
   version=$(node -p "require('./$dir/package.json').version")
-  # The @fabjs name for the same build, if the package has one (mirror-package.ts).
+  # The @fab-js name for the same build, if the package has one (mirror-package.ts).
   mirror=$(bun -e "import { getMirrorName } from './scripts/mirror-package.ts'; console.log(getMirrorName('$name') ?? '')")
 
   if [ "$version" = 0.0.0 ]; then

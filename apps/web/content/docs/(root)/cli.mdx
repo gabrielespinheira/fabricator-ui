@@ -25,7 +25,7 @@ On a terminal it asks for what your flags leave open. With `--yes`, or in CI, it
 
 It starts a **monorepo** unless you say otherwise, with a web app in `apps/web`. `--mobile` adds a React Native app with Expo, and `--desktop` adds an Electron or Tauri window around the web app. `--no-monorepo` makes one app in one folder instead.
 
-**Package or copied in.** Components install as a package: each app depends on `@fabjs/react` or `@fabjs/react-native`, imports from it, and reads your look from one `fabricator.theme.ts`. `--distribution source` copies their code into the project instead, with the web components in `packages/ui`. The package serves a monorepo whose web app is Next.js or Vite. Any other setup, and `--icons` or `--spinner`, copies the components in and says why; with `--distribution package` it stops instead. See [Install methods](/docs/installation/install-methods).
+**Package or copied in.** Components install as a package: each app depends on `@fab-js/react` or `@fab-js/react-native`, imports from it, and reads your look from one `fabricator.theme.ts`. `--distribution source` copies their code into the project instead, with the web components in `packages/ui`. The package serves a monorepo whose web app is Next.js or Vite. Any other setup, and `--icons` or `--spinner`, copies the components in and says why; with `--distribution package` it stops instead. See [Install methods](/docs/installation/install-methods).
 
 ```bash
 npx fabjs@latest create my-app --mobile --desktop tauri --agents claude,codex --yes
@@ -133,7 +133,7 @@ Use the `init` command to set up Fabricator UI in an existing project. It change
 npx fabjs@latest init --shell --sounds --agents claude,codex --yes
 ```
 
-In a React or Expo app, it installs the package: `@fabjs/react` or `@fabjs/react-native`, a `fabricator.theme.ts` and the `FabricatorRoot` around your app. It copies the components in instead when the project already has a `components.json`, when you name components, when you pass `--distribution source`, or when an option needs their code, such as `--spinner`, `--icons` or `--rtl`. It says which one applied.
+In a React or Expo app, it installs the package: `@fab-js/react` or `@fab-js/react-native`, a `fabricator.theme.ts` and the `FabricatorRoot` around your app. It copies the components in instead when the project already has a `components.json`, when you name components, when you pass `--distribution source`, or when an option needs their code, such as `--spinner`, `--icons` or `--rtl`. It says which one applied.
 
 - `--shell` writes the App Shell and adds it to your root layout, when it recognises the file. When it doesn't, it leaves the file alone and tells you what to add.
 - `--spinner <variant>` installs [Spinner](/docs/components/spinner) and saves the default pattern for your project. `orbit` is the default. All twenty-two patterns on the Spinner page work with this flag.

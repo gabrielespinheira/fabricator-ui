@@ -324,7 +324,7 @@ describe("the tree's components", () => {
     )
     expect(find(next, "apps/web/fabricator.theme.ts")).toBeDefined()
     expect(find(next, "apps/web/components.json")).toBeUndefined()
-    expect(find(next, "apps/web/package.json")?.note).toBe("@fabjs/react")
+    expect(find(next, "apps/web/package.json")?.note).toBe("@fab-js/react")
     expect(find(next, "apps/mobile/src/fabricator.theme.ts")).toBeDefined()
     const vite = getProjectTree(
       setup({ distribution: "package", framework: "vite", name: "acme" })

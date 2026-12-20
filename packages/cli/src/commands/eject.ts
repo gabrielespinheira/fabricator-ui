@@ -186,7 +186,7 @@ export async function eject(components: string[], options: EjectOptions) {
   const appDir = getPackageOnlyDirectory(cwd)
   if (!appDir)
     throw new Error(
-      "eject works in an app that installs @fabjs/react or @fabjs/react-native (or their @fabricator-ui names). In a copy-in project the source is already yours."
+      "eject works in an app that installs @fab-js/react or @fab-js/react-native (or their @fabricator-ui names). In a copy-in project the source is already yours."
     )
   if (components.length === 0) throw new Error("Name a component to eject.")
   const names = getAppPackages(appDir)

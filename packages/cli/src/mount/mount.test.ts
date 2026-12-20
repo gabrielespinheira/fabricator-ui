@@ -285,7 +285,7 @@ export default [index("routes/home.tsx")] satisfies RouteConfig
 
 describe("package root with a theme", () => {
   const root = {
-    module: "@fabjs/react/fabricator-root",
+    module: "@fab-js/react/fabricator-root",
     themeImport: "./fabricator.theme",
     fontImports: ["@fontsource-variable/inter/opsz.css"],
   }
@@ -336,7 +336,7 @@ describe("package root with a theme", () => {
       '<html {...getThemeAttributes(theme)} lang="en" suppressHydrationWarning>'
     )
     expect(result).toContain(
-      'import { getThemeAttributes } from "@fabjs/theme"'
+      'import { getThemeAttributes } from "@fab-js/theme"'
     )
     expect(result).toContain("<FabricatorRoot theme={theme}>")
   })
@@ -349,7 +349,7 @@ describe("package root with a theme", () => {
         sounds: false,
         cssImport: "../global.css",
         rootImport:
-          'import { FabricatorRoot } from "@fabjs/react-native/fabricator-root"',
+          'import { FabricatorRoot } from "@fab-js/react-native/fabricator-root"',
         themeImport: "../fabricator.theme",
       }
     )

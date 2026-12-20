@@ -19,7 +19,7 @@ export type MountOptions = {
   root?: {
     module: string
     themeImport: string
-    /** The theme package, for Next.js's `getThemeAttributes` (`@fabjs/theme`). */
+    /** The theme package, for Next.js's `getThemeAttributes` (`@fab-js/theme`). */
     themeModule?: string
     fontImports?: string[]
   }

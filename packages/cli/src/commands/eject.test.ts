@@ -48,7 +48,7 @@ function app({
     JSON.stringify({
       name: "web",
       dependencies: {
-        "@fabjs/react": version,
+        "@fab-js/react": version,
         "@base-ui/react": "1.0.0",
         "class-variance-authority": "0.7.0",
         cn: "1.0.0",
@@ -64,9 +64,9 @@ function app({
     '{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }\n'
   )
   write(
-    "node_modules/@fabjs/react/package.json",
+    "node_modules/@fab-js/react/package.json",
     JSON.stringify({
-      name: "@fabjs/react",
+      name: "@fab-js/react",
       version,
       dependencies: { "class-variance-authority": "0.7.1", cn: "0.5.2" },
       exports: {
@@ -76,7 +76,7 @@ function app({
       },
     })
   )
-  write("node_modules/@fabjs/react/dist/styles.css", "")
+  write("node_modules/@fab-js/react/dist/styles.css", "")
   write("src/main.tsx", 'import "./index.css"\n')
   write(
     "src/index.css",
@@ -84,7 +84,7 @@ function app({
   )
   write(
     "src/app.tsx",
-    'import { Card } from "@fabjs/react/card"\nimport { Button } from "@fabjs/react/button"\n'
+    'import { Card } from "@fab-js/react/card"\nimport { Button } from "@fab-js/react/button"\n'
   )
   return root
 }
@@ -116,15 +116,15 @@ describe("eject", () => {
     await eject(["button"], { cwd: root })
     const file = path.join(root, "src/components/ui/button.tsx")
     const source = readFileSync(file, "utf8")
-    expect(source).toContain('from "@fabjs/react/density"')
+    expect(source).toContain('from "@fab-js/react/density"')
     expect(source).toContain('from "cn"')
     expect(source).not.toContain("@/registry")
     // The app's own files are left alone.
     expect(readFileSync(path.join(root, "src/app.tsx"), "utf8")).toContain(
-      "@fabjs/react/button"
+      "@fab-js/react/button"
     )
     expect(output.join("\n")).toContain(
-      "src/app.tsx:2  @fabjs/react/button → @/components/ui/button"
+      "src/app.tsx:2  @fab-js/react/button → @/components/ui/button"
     )
     expect(
       JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"))
@@ -139,7 +139,7 @@ describe("eject", () => {
     delete manifest.dependencies["class-variance-authority"]
     writeFileSync(manifestFile, JSON.stringify(manifest))
     await eject(["button"], { cwd: root, dryRun: true })
-    // @base-ui/react and cn are declared; @fabjs/react is the package.
+    // @base-ui/react and cn are declared; @fab-js/react is the package.
     expect(logger.info).toHaveBeenCalledWith(
       "Would add: class-variance-authority@0.7.1."
     )
@@ -151,7 +151,7 @@ describe("eject", () => {
       'import type { VariantProps } from "class-variance-authority"',
       'import "tw-animate-css"',
       'const Chart = lazy(() => import("recharts"))',
-      'export { x } from "@fabjs/react/density"',
+      'export { x } from "@fab-js/react/density"',
       'import { y } from "./local"',
       'import { z } from "@/lib/utils"',
       'import fs from "node:fs"',
@@ -161,7 +161,7 @@ describe("eject", () => {
       "class-variance-authority",
       "tw-animate-css",
       "recharts",
-      "@fabjs/react",
+      "@fab-js/react",
     ])
   })
 
@@ -179,7 +179,7 @@ describe("eject", () => {
   it("stops when the package is another version, unless forced", async () => {
     app({ version: "0.1.0" })
     await expect(eject(["button"], { cwd: root })).rejects.toThrow(
-      `serves Fabricator UI ${cliPackage.version}, and this app has @fabjs/react@0.1.0`
+      `serves Fabricator UI ${cliPackage.version}, and this app has @fab-js/react@0.1.0`
     )
     await eject(["button"], { cwd: root, force: true })
     expect(existsSync(path.join(root, "src/components/ui/button.tsx"))).toBe(
@@ -190,7 +190,7 @@ describe("eject", () => {
   it("asks for Tailwind first, since the source styles itself with it", async () => {
     app({ tailwind: false })
     await expect(eject(["button"], { cwd: root })).rejects.toThrow(
-      '@import "@fabjs/react/tailwind.css"'
+      '@import "@fab-js/react/tailwind.css"'
     )
   })
 

@@ -1,6 +1,6 @@
 # Fabricator UI
 
-> Fabricator UI is the foundation for your design system: a component registry with accessible components, extra components and its own design language. The `fabjs` CLI installs the components as one package, `@fabjs/react` or `@fabjs/react-native`, themed by one `fabricator.theme.ts`; `--distribution source` copies their source into your project instead, and `eject <name>` copies one component into a package app. Every web component is built on Base UI in the Fabricator style, and most have a React Native version. Built with TypeScript, React 19 and Tailwind CSS v4. Built on shadcn/ui (MIT).
+> Fabricator UI is the foundation for your design system: a component registry with accessible components, extra components and its own design language. The `fabjs` CLI installs the components as one package, `@fab-js/react` or `@fab-js/react-native`, themed by one `fabricator.theme.ts`; `--distribution source` copies their source into your project instead, and `eject <name>` copies one component into a package app. Every web component is built on Base UI in the Fabricator style, and most have a React Native version. Built with TypeScript, React 19 and Tailwind CSS v4. Built on shadcn/ui (MIT).
 
 The full documentation is also available as a single file: [llms-full.txt](https://fabricator.sharphaw.com/llms-full.txt). Every docs page is available as Markdown by appending `.md` to its URL. Each component has one page, `/docs/components/<name>`; its Markdown has the React half, then the React Native half.
 

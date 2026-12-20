@@ -9,11 +9,11 @@ import {
 } from "./mirror-package"
 
 describe("mirror-package", () => {
-  test("mirrors the packages the CLI installs under @fabjs", () => {
+  test("mirrors the packages the CLI installs under @fab-js", () => {
     expect([...MIRRORED].sort()).toEqual([...MIRRORED_PACKAGES].sort())
   })
 
-  test("points mirrored imports at @fabjs and leaves the rest", () => {
+  test("points mirrored imports at @fab-js and leaves the rest", () => {
     expect(
       toMirrorText(
         [
@@ -27,10 +27,10 @@ describe("mirror-package", () => {
       )
     ).toBe(
       [
-        'import "@fabjs/react/styles.css"',
-        'export * from "@fabjs/icons/animated/sidebar-toggle"',
-        'require("@fabjs/icons-react-native")',
-        "bun add @fabjs/react-native",
+        'import "@fab-js/react/styles.css"',
+        'export * from "@fab-js/icons/animated/sidebar-toggle"',
+        'require("@fab-js/icons-react-native")',
+        "bun add @fab-js/react-native",
         'import "@fabricator-ui/editor-native"',
         'import "@fabricator-ui/icons-static"',
       ].join("\n")
@@ -49,9 +49,9 @@ describe("mirror-package", () => {
       )
     )
     expect(manifest).toEqual({
-      name: "@fabjs/react-native",
+      name: "@fab-js/react-native",
       version: "0.13.0",
-      dependencies: { "@fabjs/icons-react-native": "0.13.0" },
+      dependencies: { "@fab-js/icons-react-native": "0.13.0" },
       peerDependencies: { "@fabricator-ui/editor-native": ">=0.13.0" },
     })
   })
@@ -77,6 +77,6 @@ describe("mirror-package", () => {
   test("names no mirror for the other packages", () => {
     expect(getMirrorName("@fabricator-ui/html")).toBeUndefined()
     expect(getMirrorName("@fabricator-ui/editor-native")).toBeUndefined()
-    expect(getMirrorName("@fabricator-ui/theme")).toBe("@fabjs/theme")
+    expect(getMirrorName("@fabricator-ui/theme")).toBe("@fab-js/theme")
   })
 })

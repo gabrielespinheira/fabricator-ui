@@ -477,14 +477,14 @@ describe("getNextSteps in an existing app with the package", () => {
 
   it("names the package the CLI installed", () => {
     const expo = getNextSteps(existing, "npm", "expo").map(({ code }) => code)
-    expect(expo.join("\n")).toContain("@fabjs/react-native/button")
-    expect(expo.join("\n")).not.toContain('"@fabjs/react/button"')
+    expect(expo.join("\n")).toContain("@fab-js/react-native/button")
+    expect(expo.join("\n")).not.toContain('"@fab-js/react/button"')
     expect(expo).toContain("fabricator.theme.ts")
   })
 
   it("lists both when it doesn't know", () => {
     const steps = getNextSteps(existing, "npm").map(({ code }) => code)
-    expect(steps.join("\n")).toContain("@fabjs/react/button")
-    expect(steps.join("\n")).toContain("@fabjs/react-native/button")
+    expect(steps.join("\n")).toContain("@fab-js/react/button")
+    expect(steps.join("\n")).toContain("@fab-js/react-native/button")
   })
 })

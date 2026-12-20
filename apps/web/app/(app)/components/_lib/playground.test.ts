@@ -149,7 +149,7 @@ describe("formatExample", () => {
         body: "<Badge>New</Badge>",
       })
     ).toBe(
-      'import { Badge } from "@fabjs/react/badge"\n\nexport function BadgeExample() {\n  return <Badge>New</Badge>\n}\n'
+      'import { Badge } from "@fab-js/react/badge"\n\nexport function BadgeExample() {\n  return <Badge>New</Badge>\n}\n'
     )
   })
 
@@ -201,7 +201,7 @@ describe("roundToStep", () => {
 
 describe("resolveModule", () => {
   it("points a component at the package, or at the file the CLI writes", () => {
-    expect(resolveModule("tabs", "package")).toBe("@fabjs/react/tabs")
+    expect(resolveModule("tabs", "package")).toBe("@fab-js/react/tabs")
     expect(resolveModule("tabs", "source")).toBe("@/components/ui/tabs")
   })
 
@@ -214,7 +214,7 @@ describe("resolveModule", () => {
 
   it("imports the icons from the package's scope", () => {
     expect(resolveModule("@fabricator-ui/icons/brands", "package")).toBe(
-      "@fabjs/icons/brands"
+      "@fab-js/icons/brands"
     )
   })
 })

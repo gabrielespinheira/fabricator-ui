@@ -130,20 +130,23 @@ export function formatElement(
 }
 
 /**
- * How a reader installs Fabricator UI: the package (`@fabjs/react`), or the
+ * How a reader installs Fabricator UI: the package (`@fab-js/react`), or the
  * CLI copying each component's source into the app.
  */
 export type Distribution = "package" | "source"
 
-/** What `create` and `init` install: the `@fabjs` names (packages/setup). */
-export const REACT_PACKAGE = "@fabjs/react"
+/** What `create` and `init` install: the `@fab-js` names (packages/setup). */
+export const REACT_PACKAGE = "@fab-js/react"
 
 /**
- * A package app installs the icons as `@fabjs/icons`, beside `@fabjs/react`;
+ * A package app installs the icons as `@fab-js/icons`, beside `@fab-js/react`;
  * copy-in code keeps the registry's `@fabricator-ui/icons`.
  */
 export function toPackageIcons(code: string) {
-  return code.replace(/(["'])@fabricator-ui\/icons(?=["'/])/g, "$1@fabjs/icons")
+  return code.replace(
+    /(["'])@fabricator-ui\/icons(?=["'/])/g,
+    "$1@fab-js/icons"
+  )
 }
 
 /**

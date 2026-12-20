@@ -102,17 +102,17 @@ The Message page now leads with an AI conversation and adds Text size, AI replie
 
 ## One package, one theme
 
-**The package is the default install.** `npx fabjs@latest create` gives Next.js and Vite monorepos `@fabjs/react`, and Expo apps `@fabjs/react-native`, instead of copying every component in. `init` does the same in a Next.js, Vite or Expo app that doesn't have a `components.json` yet. Other frameworks, single-app projects, `--icons` and `--spinner` still copy components in, and the CLI says why. Add `--distribution source` for copy-in anywhere. [Get started](/create) selects **Install as a package** first. See [Package or copy-in](/docs/installation/install-methods).
+**The package is the default install.** `npx fabjs@latest create` gives Next.js and Vite monorepos `@fab-js/react`, and Expo apps `@fab-js/react-native`, instead of copying every component in. `init` does the same in a Next.js, Vite or Expo app that doesn't have a `components.json` yet. Other frameworks, single-app projects, `--icons` and `--spinner` still copy components in, and the CLI says why. Add `--distribution source` for copy-in anywhere. [Get started](/create) selects **Install as a package** first. See [Package or copy-in](/docs/installation/install-methods).
 
-**Short package names.** The CLI is also `fabjs` (`npx fabjs@latest add button`), and every package apps install is also published under `@fabjs`: `@fabjs/react`, `@fabjs/react-native`, `@fabjs/theme`, `@fabjs/icons` and `@fabjs/icons-react-native`. They're the same release as the `@fabricator-ui` names, at the same version. `create` and `init` now install `@fabjs`, and an app already on `@fabricator-ui` keeps working as it is. See [Package or copy-in](/docs/installation/install-methods#install-as-a-package).
+**Short package names.** The CLI is also `fabjs` (`npx fabjs@latest add button`), and every package apps install is also published under `@fab-js`: `@fab-js/react`, `@fab-js/react-native`, `@fab-js/theme`, `@fab-js/icons` and `@fab-js/icons-react-native`. They're the same release as the `@fabricator-ui` names, at the same version. `create` and `init` now install `@fab-js`, and an app already on `@fabricator-ui` keeps working as it is. See [Package or copy-in](/docs/installation/install-methods#install-as-a-package).
 
-**One theme file.** New package apps get `fabricator.theme.ts`, a `defineTheme({ ... })` with the keys of Get started and the CLI's theme flags, and the CLI writes it with no network. The new `@fabjs/theme` package reads it, and `FabricatorRoot` applies it as a few attributes and colour seeds, so a package update reaches your look too. See [Theme](/docs/foundations/theme).
+**One theme file.** New package apps get `fabricator.theme.ts`, a `defineTheme({ ... })` with the keys of Get started and the CLI's theme flags, and the CLI writes it with no network. The new `@fab-js/theme` package reads it, and `FabricatorRoot` applies it as a few attributes and colour seeds, so a package update reaches your look too. See [Theme](/docs/foundations/theme).
 
 **`FabricatorRoot` on the web.** Wrap the app once with `theme` and `colorScheme`. `useTheme()` returns the theme and `setTheme`, which changes only what you pass, so a settings screen can switch density or colour at runtime. Next.js renders `getThemeAttributes(theme)` on `<html>` for the first paint. On React Native, `FabricatorRoot` takes the same `theme`, `setTheme` merges instead of replacing the look, the root mounts `KeyboardProvider`, and Pill controls are capsules at a phone's 44pt height.
 
 **Eject one component.** `npx fabjs@latest eject button` copies Button's source into a package app's `components/ui`, keeps its other imports on the package, installs what it needs, and lists every import to point at it, with file and line. It stops when your package isn't the CLI's version. `update` and `doctor` list ejected components.
 
-**Package components take the theme's font.** Components render in Inter, or the theme's font, with or without Tailwind, instead of the browser's default. `@fabjs/react/base.css` adds Fabricator's page base for apps that want it. Setting `--primary-hue` and `--primary-chroma` now recolours Button, Switch, Checkbox and Progress along with the text and borders. `data-shape` switches the corner shape anywhere, as `data-density` does.
+**Package components take the theme's font.** Components render in Inter, or the theme's font, with or without Tailwind, instead of the browser's default. `@fab-js/react/base.css` adds Fabricator's page base for apps that want it. Setting `--primary-hue` and `--primary-chroma` now recolours Button, Switch, Checkbox and Progress along with the text and borders. `data-shape` switches the corner shape anywhere, as `data-density` does.
 
 **HTML wireframes take a look.** `<html data-look="primary=violet,shape=pill">`, or `?look=` in the URL, themes a page with the same keys. A page without a look draws the default Squircle corners, as an app does. A page with `data-density` no longer fails to load its components.
 
@@ -256,9 +256,9 @@ A component page's first example is now its playground where the component has o
 
 **Package apps start Squircle, and `--look` writes `fabricator.theme.ts`.** Package apps used the compiled Rounded corners; they now start from the same default look as the site and copy-in projects. `--look` no longer writes `fabricator-theme.css`: an existing one keeps working, and moving its values into `fabricator.theme.ts` lets a package update reach them.
 
-**`react-native-keyboard-controller` is a required peer of `@fabjs/react-native`.** `FabricatorRoot` mounts its provider. The CLI's Expo setup already installs it and keeps `expo install --fix` from changing its version.
+**`react-native-keyboard-controller` is a required peer of `@fab-js/react-native`.** `FabricatorRoot` mounts its provider. The CLI's Expo setup already installs it and keeps `expo install --fix` from changing its version.
 
-**`expo-font` and `@expo-google-fonts/inter` are required peers of `@fabjs/react-native`.** The components draw in Inter, which the app embeds with expo-font. The CLI installs both and adds the fonts to `app.json`.
+**`expo-font` and `@expo-google-fonts/inter` are required peers of `@fab-js/react-native`.** The components draw in Inter, which the app embeds with expo-font. The CLI installs both and adds the fonts to `app.json`.
 
 **React Native's `AppShellBottomNav` drops `variant`, `capsule` and `nativeTabs`.** `variant` and `capsule` have done nothing since 0.12.0, so delete them. `nativeTabs` put the system's tab view in place of the bar. Move those tabs into `AppShellBottomNav` or `AppNavBottomBar` instead.
 

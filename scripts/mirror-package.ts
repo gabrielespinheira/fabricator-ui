@@ -1,7 +1,7 @@
-// The short npm names: `@fabjs/<name>` for each mirrored `@fabricator-ui/<name>`
+// The short npm names: `@fab-js/<name>` for each mirrored `@fabricator-ui/<name>`
 // and `fabjs` for the `fabricator-ui` CLI. A mirror is the same build at the
 // same version, so the two names never drift. A component package's mirror
-// points its imports and dependencies at `@fabjs`, so an app on `@fabjs` gets one
+// points its imports and dependencies at `@fab-js`, so an app on `@fab-js` gets one
 // copy of each package and one React context. The CLI's mirror changes only its
 // name and command: its code reads apps on either scope. docs/MAINTAINING.md.
 //
@@ -39,17 +39,17 @@ const SPECIFIER = new RegExp(
 )
 const TEXT = /\.(?:[cm]?js|[cm]?ts|tsx|jsx|css|json|md|map)$/
 
-/** `@fabricator-ui/react/button` → `@fabjs/react/button`; other packages stay. */
+/** `@fabricator-ui/react/button` → `@fab-js/react/button`; other packages stay. */
 export function toMirrorText(text: string) {
-  return text.replace(SPECIFIER, "@fabjs/$1")
+  return text.replace(SPECIFIER, "@fab-js/$1")
 }
 
 /** The mirror's name for a package, or undefined when it has none. */
 export function getMirrorName(name: string) {
   if (name === CLI.name) return CLI.mirror
   const match = /^@fabricator-ui\/(.+)$/.exec(name)
-  return match && (MIRRORED as readonly string[]).includes(match[1]!)
-    ? `@fabjs/${match[1]}`
+  return match && (MIRRORED as readonly string[]).includes(match[1])
+    ? `@fab-js/${match[1]}`
     : undefined
 }
 

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Fabricator UI is an open-source component library for React web, React Native and desktop. By default people install it as a package (`@fabjs/react`, `@fabjs/react-native`) themed by one `fabricator.theme.ts`; copy-in source through the shadcn CLI engine and registry format stays available, and `eject` copies one component's source into a package app. This repo holds the registry, the `fabricator-ui` CLI, the packages, Fabricator Icons and the website (fabricator.sharphaw.com) that documents and serves the registry. These rules bind every agent and contributor. `CLAUDE.md` imports this file. When a convention changes, update the doc that owns it in the same change.
+Fabricator UI is an open-source component library for React web, React Native and desktop. By default people install it as a package (`@fab-js/react`, `@fab-js/react-native`) themed by one `fabricator.theme.ts`; copy-in source through the shadcn CLI engine and registry format stays available, and `eject` copies one component's source into a package app. This repo holds the registry, the `fabricator-ui` CLI, the packages, Fabricator Icons and the website (fabricator.sharphaw.com) that documents and serves the registry. These rules bind every agent and contributor. `CLAUDE.md` imports this file. When a convention changes, update the doc that owns it in the same change.
 
 ## Read before you work
 
@@ -56,7 +56,7 @@ Scripts live in the root `package.json`; the demos' live in `demos/package.json`
 - **Parity:** The same public API across platforms, with documented native exceptions.
 - **Look:** a project's visual settings (`registry/fabricator/look.ts`): surface, colour roles, shape, motion, density, loader and fonts. Its text form is `primary=260_0.15,shape=pill`.
 - **Theme:** a look as an app holds it: `defineTheme({...})` in `fabricator.theme.ts`, applied by `FabricatorRoot` as `data-*` attributes and colour seeds ([`docs/THEME.md`](docs/THEME.md)).
-- **Short names:** `fabjs` and `@fabjs/*`, the same releases as `fabricator-ui` and `@fabricator-ui/*` under shorter npm names, published from one build ([`docs/CLI.md`](docs/CLI.md#react-package-setup)). New projects install them.
+- **Short names:** `fabjs` and `@fab-js/*`, the same releases as `fabricator-ui` and `@fabricator-ui/*` under shorter npm names, published from one build ([`docs/CLI.md`](docs/CLI.md#react-package-setup)). New projects install them.
 - **Eject:** `fabricator-ui eject <component>` copies one component's source into a package app, which then imports it instead of the package's.
 
 ## The contract
@@ -77,7 +77,7 @@ A change that breaks one of these is a bug, even if everything builds. Code comm
 
 ## Brand
 
-Write "Fabricator UI", "the CLI" (`npx fabjs@latest …`), "the registry" and "styles". User-facing commands and imports use the short npm names, `fabjs` and `@fabjs/*`; the workspace and the copy-in registry keep `fabricator-ui` and `@fabricator-ui/*`. The shadcn name appears only in attribution (`LICENSE.md`, `NOTICE.md`, READMEs, the docs' Acknowledgements, the Version 0.2.0 changelog page), compatibility notes (docs introduction, Registry page, one line on the CLI page and CLI README), technical identifiers (`shadcn/tailwind.css`, `@shadcn/react`, `shadcn migrate`) and internal docs and code. Demo content uses the identity in `scripts/rebrand.ts`; CI runs `bun scripts/rebrand.ts --check`.
+Write "Fabricator UI", "the CLI" (`npx fabjs@latest …`), "the registry" and "styles". User-facing commands and imports use the short npm names, `fabjs` and `@fab-js/*`; the workspace and the copy-in registry keep `fabricator-ui` and `@fabricator-ui/*`. The shadcn name appears only in attribution (`LICENSE.md`, `NOTICE.md`, READMEs, the docs' Acknowledgements, the Version 0.2.0 changelog page), compatibility notes (docs introduction, Registry page, one line on the CLI page and CLI README), technical identifiers (`shadcn/tailwind.css`, `@shadcn/react`, `shadcn migrate`) and internal docs and code. Demo content uses the identity in `scripts/rebrand.ts`; CI runs `bun scripts/rebrand.ts --check`.
 
 ## Definition of done
 

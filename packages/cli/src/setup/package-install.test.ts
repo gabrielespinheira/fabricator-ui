@@ -40,7 +40,7 @@ describe("package CSS setup", () => {
     expect(wirePackageStyles(root, "vite")).toEqual([])
     const after = readFileSync(css, "utf8")
     expect(after).toBe(
-      '@charset "UTF-8";\n@import "tailwindcss";\n@import "@fabjs/react/tailwind.css";\nbody { color: red; }\n'
+      '@charset "UTF-8";\n@import "tailwindcss";\n@import "@fab-js/react/tailwind.css";\nbody { color: red; }\n'
     )
     expect(wirePackageStyles(root, "vite")).toEqual([])
     expect(readFileSync(css, "utf8")).toBe(after)
@@ -53,7 +53,7 @@ describe("package CSS setup", () => {
     writeFileSync(css, "body { color: red; }\n")
     expect(wirePackageStyles(root, "vite")).toEqual([])
     expect(readFileSync(css, "utf8")).toBe(
-      '@import "@fabjs/react/styles.css";\nbody { color: red; }\n'
+      '@import "@fab-js/react/styles.css";\nbody { color: red; }\n'
     )
   })
 
@@ -78,7 +78,7 @@ describe("package CSS setup", () => {
   it("prints the import when the entry and stylesheet are unknown", () => {
     const root = app()
     expect(wirePackageStyles(root, "next")).toEqual([
-      'Add import "@fabjs/react/styles.css" to your app entry or root layout.',
+      'Add import "@fab-js/react/styles.css" to your app entry or root layout.',
     ])
   })
 })

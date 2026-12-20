@@ -25,7 +25,7 @@ Scale it to the task: a bug fix needs steps 1, 7 and 8 for the part it touches; 
 Read the project's agent instructions, `DESIGN.md`, `package.json`, lockfile, `components.json`, global stylesheet, and one neighbouring screen that already looks right. In a monorepo, work in the package that owns the UI.
 
 - A project's `DESIGN.md` settles product decisions and wins over this skill. The guide the CLI writes (frontmatter `name: Fabricator UI`) states the same rules as this skill: read its Overview and whatever the product changed, and use the rest as lookup.
-- If the app or its shared UI workspace depends on `@fabjs/react` (or the same package as `@fabricator-ui/react`), use its exported subpaths in the scope it declares and load `<scope>/react/styles.css` once. Never mix the two scopes in one app. Otherwise components are copied into the project, belong to the user and may be customized.
+- If the app or its shared UI workspace depends on `@fab-js/react` (or the same package as `@fabricator-ui/react`), use its exported subpaths in the scope it declares and load `<scope>/react/styles.css` once. Never mix the two scopes in one app. Otherwise components are copied into the project, belong to the user and may be customized.
 
 - **Changing a screen that exists? Capture it now** ([refine.md](refine.md#1-capture)): the "before" can't be taken later.
 

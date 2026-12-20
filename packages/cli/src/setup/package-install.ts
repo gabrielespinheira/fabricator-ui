@@ -44,7 +44,7 @@ export function getPackageDeclaration(directory: string) {
   ]
 }
 
-/** The app's component package, in the scope it installs (`@fabjs/react`). */
+/** The app's component package, in the scope it installs (`@fab-js/react`). */
 export function getComponentPackage(directory: string) {
   const names = getAppPackages(directory)
   return isExpoProject(readPackageJson(directory))
