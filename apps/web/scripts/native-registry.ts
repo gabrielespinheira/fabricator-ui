@@ -21,6 +21,7 @@ const TOKEN_MODULES: Record<string, string> = {
   typeface: "typeface",
   radius: "radius",
   "foundation-tokens": "foundation-tokens",
+  "look-presets": "look-presets",
   look: "look",
   "native-theme": "native-theme",
   theme: "theme",

@@ -6,6 +6,7 @@ import {
   hasRunnerChoice,
   hasTauriMobile,
   hasToolingChoice,
+  lookArgs,
   MONOREPO_FRAMEWORKS,
   normalizeProjectSetup,
   projectName,
@@ -19,11 +20,7 @@ export const CLI_PACKAGE = "fabricator-ui@latest"
 function sharedFlags(setup: ProjectSetup) {
   // The package is the CLI's default, so it needs no flag.
   if (setup.distribution === "package") {
-    return [
-      ...(Object.keys(setup.look).length > 0
-        ? ["--look", writeKeyValues(setup.look)]
-        : []),
-    ]
+    return [...lookArgs(setup.look)]
   }
   return [
     // Copy-in is a choice only where the package would be the default.
@@ -36,9 +33,7 @@ function sharedFlags(setup: ProjectSetup) {
     ...(setup.iconLibrary === DEFAULT_PROJECT_SETUP.iconLibrary
       ? []
       : ["--icons", setup.iconLibrary]),
-    ...(Object.keys(setup.look).length > 0
-      ? ["--look", writeKeyValues(setup.look)]
-      : []),
+    ...lookArgs(setup.look),
   ]
 }
 
@@ -48,7 +43,15 @@ function assistantFlags(setup: ProjectSetup) {
     "--agents",
     setup.assistants.join(","),
     ...(setup.skill ? [] : ["--no-skill"]),
-    ...(setup.mcp ? [] : ["--no-mcp"]),
+    ...(setup.stackSkills ? [] : ["--no-stack-skills"]),
+  ]
+}
+
+/** Only a new project gets the root docs. */
+function docFlags(setup: ProjectSetup) {
+  return [
+    ...(setup.designMd ? [] : ["--no-design-md"]),
+    ...(setup.agentsMd ? [] : ["--no-agents-md"]),
   ]
 }
 
@@ -112,6 +115,7 @@ function createArgs(setup: ProjectSetup) {
     ...(setup.sound ? [] : ["--no-sounds"]),
     ...(setup.components === "all" ? ["--all"] : []),
     ...assistantFlags(setup),
+    ...docFlags(setup),
     "--yes",
   ]
 }

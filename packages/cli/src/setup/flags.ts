@@ -8,18 +8,23 @@ import {
   getBackendSetupError,
   getPackageSetupError,
   getTauriMobileSetupError,
+  LOOK_KEYS,
+  lookFlag,
   parseKeyValues,
   projectSetupSchema,
   SPINNER_VALUES,
   TEMPLATE_RUNNER,
   TEMPLATE_TOOLING,
+  type LookKey,
   type ProjectSetup,
 } from "@fabricator-ui/setup"
-import type { Command } from "commander"
+import { Option, type Command } from "commander"
 
 import { logger } from "../utils/logger"
 
-export type SetupFlags = {
+type LookFlags = Partial<Record<LookKey, string>> & { look?: string }
+
+export type SetupFlags = LookFlags & {
   distribution?: string
   template?: string
   base?: string
@@ -31,7 +36,6 @@ export type SetupFlags = {
   tooling?: string
   runner?: string
   backend?: string
-  look?: string
   shell?: string | boolean
   spinner?: string
   icons?: string
@@ -39,18 +43,72 @@ export type SetupFlags = {
   all?: boolean
   agents?: string
   skill?: boolean
-  mcp?: boolean
+  stackSkills?: boolean
+  designMd?: boolean
+  agentsMd?: boolean
+}
+
+// A colour is a name or any hex (registry/fabricator/look.ts); the theme
+// keeps its hue and strength and sets the lightness for contrast.
+const LOOK_HELP: Record<LookKey, [string, string]> = {
+  surface: ["<colour>", "tint the surfaces: a name like slate, or a hex"],
+  primary: [
+    "<colour>",
+    'buttons, links and focus: a name like violet, or a hex like "#7c3aed"',
+  ],
+  secondary: ["<colour>", "soft buttons: a name like teal, or a hex"],
+  info: ["<colour>", "a blue: sky, blue, indigo, or a hex"],
+  success: ["<colour>", "a green: lime, green, emerald, or a hex"],
+  warning: ["<colour>", "an orange to yellow: orange, amber, yellow, or a hex"],
+  destructive: ["<colour>", "a red: rose, red, orange, or a hex"],
+  shape: ["<shape>", "rounded, squircle (default) or pill"],
+  motion: ["<speed>", "smooth, default, snappy, instant or off"],
+  density: ["<density>", "compact, default or spacious"],
+  loader: ["<loader>", "skeleton (default) or blueprint"],
+  font: ["<typeface>", "inter (default), geist, sf-pro or noto-sans"],
+  fontHeading: ["<typeface>", "headings in another typeface"],
+}
+
+/** The theme's flags, one per look param, under their own heading. */
+export function addLookOptions(command: Command, scope = "") {
+  for (const key of LOOK_KEYS) {
+    const [value, description] = LOOK_HELP[key]
+    command.addOption(
+      new Option(`${lookFlag(key)} ${value}`, description + scope).helpGroup(
+        "Theme:"
+      )
+    )
+  }
+  return command.addOption(
+    new Option(
+      "--look <values>",
+      `the whole theme in one value, as key=value pairs: primary=violet,shape=pill${scope}`
+    ).helpGroup("Theme:")
+  )
+}
+
+/** The look the flags ask for: `--look`, then each param's flag on top. */
+export function lookFromFlags(flags: LookFlags): Record<string, string> {
+  const look = flags.look ? parseKeyValues(flags.look) : {}
+  for (const key of LOOK_KEYS) {
+    const value = flags[key]
+    if (value !== undefined) look[key] = value
+  }
+  return look
+}
+
+export function hasLookFlags(flags: LookFlags) {
+  return (
+    Boolean(flags.look) || LOOK_KEYS.some((key) => flags[key] !== undefined)
+  )
 }
 
 export function addSetupOptions(command: Command) {
+  addLookOptions(command)
   return command
     .option(
       "--distribution <mode>",
       "package (default where it fits) or source, to copy components in"
-    )
-    .option(
-      "--look <values>",
-      "your look, as key=value pairs: primary=260_0.2,shape=pill,loader=blueprint"
     )
     .option("--shell [options]", "the App Shell, with key=value options")
     .option("--no-shell", "skip the App Shell")
@@ -66,8 +124,16 @@ export function addSetupOptions(command: Command) {
       "--agents <assistants>",
       `AI assistants, comma-separated: ${ASSISTANT_VALUES.join(", ")}`
     )
-    .option("--no-skill", "don't install the agent skill for --agents")
-    .option("--no-mcp", "don't configure the MCP server for --agents")
+    .option("--no-skill", "don't install the Fabricator UI skill for --agents")
+    .option(
+      "--no-stack-skills",
+      "don't install the official skills for the project's stack for --agents"
+    )
+    .option("--no-design-md", "don't write DESIGN.md in a new project")
+    .option(
+      "--no-agents-md",
+      "don't write Fabricator UI's section of AGENTS.md in a new project"
+    )
 }
 
 function parseAssistants(value: string | undefined) {
@@ -81,11 +147,13 @@ function shellOptions(shell: SetupFlags["shell"]) {
 function commonFields(flags: SetupFlags) {
   return {
     distribution: flags.distribution ?? DEFAULT_PROJECT_SETUP.distribution,
-    look: flags.look ? parseKeyValues(flags.look) : {},
+    look: lookFromFlags(flags),
     shell: shellOptions(flags.shell),
     assistants: parseAssistants(flags.agents),
     skill: flags.skill ?? true,
-    mcp: flags.mcp ?? true,
+    stackSkills: flags.stackSkills ?? true,
+    designMd: flags.designMd ?? true,
+    agentsMd: flags.agentsMd ?? true,
     components: flags.all ? "all" : "starter",
     spinner: flags.spinner ?? DEFAULT_PROJECT_SETUP.spinner,
     iconLibrary: flags.icons ?? DEFAULT_PROJECT_SETUP.iconLibrary,
@@ -194,7 +262,7 @@ export function setupFromInitFlags(flags: SetupFlags): ProjectSetup {
 export function hasSetupFlags(flags: SetupFlags) {
   return Boolean(
     flags.distribution === "package" ||
-    flags.look ||
+    hasLookFlags(flags) ||
     flags.shell ||
     flags.sounds ||
     flags.all ||

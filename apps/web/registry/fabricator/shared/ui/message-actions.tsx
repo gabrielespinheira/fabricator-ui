@@ -159,7 +159,10 @@ function MessageActionRetry({
   )
 }
 
-/** Thumbs up and down. Pressing the rating the reply has clears it. */
+/**
+ * Thumbs up and down. The rating the reply has turns solid; pressing it
+ * again clears it.
+ */
 function MessageActionFeedback({
   value,
   onValueChange,
@@ -174,26 +177,46 @@ function MessageActionFeedback({
         isPressed={value === "good"}
         onClick={() => onValueChange(toggleMessageFeedback(value, "good"))}
       >
-        <IconPlaceholder
-          lucide="ThumbsUpIcon"
-          tabler="IconThumbUp"
-          hugeicons="ThumbsUpIcon"
-          phosphor="ThumbsUpIcon"
-          remixicon="RiThumbUpLine"
-        />
+        {value === "good" ? (
+          <IconPlaceholder
+            lucide="ThumbsUpIcon"
+            tabler="IconThumbUpFilled"
+            hugeicons="ThumbsUpIcon"
+            phosphor="ThumbsUpIcon"
+            remixicon="RiThumbUpFill"
+          />
+        ) : (
+          <IconPlaceholder
+            lucide="ThumbsUpIcon"
+            tabler="IconThumbUp"
+            hugeicons="ThumbsUpIcon"
+            phosphor="ThumbsUpIcon"
+            remixicon="RiThumbUpLine"
+          />
+        )}
       </MessageActionButton>
       <MessageActionButton
         label="Bad response"
         isPressed={value === "bad"}
         onClick={() => onValueChange(toggleMessageFeedback(value, "bad"))}
       >
-        <IconPlaceholder
-          lucide="ThumbsDownIcon"
-          tabler="IconThumbDown"
-          hugeicons="ThumbsDownIcon"
-          phosphor="ThumbsDownIcon"
-          remixicon="RiThumbDownLine"
-        />
+        {value === "bad" ? (
+          <IconPlaceholder
+            lucide="ThumbsDownIcon"
+            tabler="IconThumbDownFilled"
+            hugeicons="ThumbsDownIcon"
+            phosphor="ThumbsDownIcon"
+            remixicon="RiThumbDownFill"
+          />
+        ) : (
+          <IconPlaceholder
+            lucide="ThumbsDownIcon"
+            tabler="IconThumbDown"
+            hugeicons="ThumbsDownIcon"
+            phosphor="ThumbsDownIcon"
+            remixicon="RiThumbDownLine"
+          />
+        )}
       </MessageActionButton>
     </>
   )

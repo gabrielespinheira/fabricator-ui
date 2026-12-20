@@ -131,8 +131,13 @@ export const setupParsers = {
   assistants: parseAsArrayOf(
     parseAsStringLiteral(ASSISTANT_VALUES)
   ).withDefault([]),
+  /** Fabricator UI's agent skill. */
   skill: parseAsBoolean.withDefault(true),
-  mcp: parseAsBoolean.withDefault(true),
+  /** The official skills for the stack's frameworks, backend and tools. */
+  stackSkills: parseAsBoolean.withDefault(true),
+  /** A new project's DESIGN.md and its section of AGENTS.md. */
+  designMd: parseAsBoolean.withDefault(true),
+  agentsMd: parseAsBoolean.withDefault(true),
 }
 
 export type SetupChoices = inferParserType<typeof setupParsers>
@@ -225,7 +230,9 @@ export function toProjectSetup(setup: Setup): ProjectSetup {
     components: isPackage ? DEFAULT_PROJECT_SETUP.components : setup.components,
     assistants: setup.assistants,
     skill: setup.skill,
-    mcp: setup.mcp,
+    stackSkills: setup.stackSkills,
+    designMd: setup.designMd,
+    agentsMd: setup.agentsMd,
     iconLibrary: isPackage
       ? DEFAULT_PROJECT_SETUP.iconLibrary
       : setup.iconLibrary,

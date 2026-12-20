@@ -1,4 +1,4 @@
-import { CLI_PACKAGE } from "@fabricator-ui/setup"
+import { CLI_PACKAGE, formatCommand, lookArgs } from "@fabricator-ui/setup"
 
 import { TYPEFACE_FAMILIES } from "@/lib/site-typefaces"
 import {
@@ -77,7 +77,7 @@ export function getPairingStyle({ heading, body }: Pairing) {
   }
 }
 
-/** The look values a pairing installs, as `--look` and `/init` read them. */
+/** The look values a pairing installs, as the CLI's flags and `/init` read them. */
 export function getPairingLook({ heading, body }: Pairing) {
   const values: Record<string, string> = {}
   if (body !== "inter") values.font = body
@@ -85,15 +85,12 @@ export function getPairingLook({ heading, body }: Pairing) {
   return values
 }
 
-/** `npx fabricator-ui@latest create my-app --look "font=…,fontHeading=…"` */
+/** `npx fabricator-ui@latest create my-app --font … --font-heading …` */
 export function getCreateCommand(pairing: Pairing) {
-  const look = Object.entries(getPairingLook(pairing))
-    .map(([key, value]) => `${key}=${value}`)
-    .join(",")
-  return [
-    `npx ${CLI_PACKAGE} create my-app`,
-    ...(look ? [`--look "${look}"`] : []),
-  ].join(" ")
+  return formatCommand(
+    ["create", "my-app", ...lookArgs(getPairingLook(pairing))],
+    "npm"
+  )
 }
 
 /** The init URL that applies only a pairing's fonts to a project. */

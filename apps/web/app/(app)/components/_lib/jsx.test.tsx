@@ -20,6 +20,13 @@ function Button(props: {
 }) {
   return <button>{props.children}</button>
 }
+function AreaChart(_props: {
+  data: readonly object[]
+  index: string
+  label: string
+}) {
+  return <svg />
+}
 function PlusIcon() {
   return <svg />
 }
@@ -28,6 +35,7 @@ const NAMES = indexExports({
   "@fabricator-ui/icons": { PlusIcon },
   tabs: { Tabs, TabsList, TabsTrigger },
   button: { Button, buttonVariants: () => "" },
+  "area-chart": { AreaChart },
 })
 
 describe("writeJsx", () => {
@@ -90,6 +98,29 @@ describe("writeJsx", () => {
       NAMES
     )
     expect(jsx).toBe('<Tabs defaultValue={["a", "b"]} max={5} />')
+  })
+
+  it("puts long data one item per line and closes a long tag on its own line", () => {
+    const data = [
+      { month: "January", revenue: 36400 },
+      { month: "February", revenue: 43000 },
+    ]
+    const { jsx } = writeJsx(
+      <AreaChart data={data} index="month" label="Monthly revenue" />,
+      NAMES
+    )
+    expect(jsx).toBe(
+      [
+        "<AreaChart",
+        "  data={[",
+        '    { month: "January", revenue: 36400 },',
+        '    { month: "February", revenue: 43000 },',
+        "  ]}",
+        '  index="month"',
+        '  label="Monthly revenue"',
+        "/>",
+      ].join("\n")
+    )
   })
 
   it("writes a render function from its code", () => {

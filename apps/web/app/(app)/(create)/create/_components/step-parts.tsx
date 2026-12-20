@@ -136,21 +136,23 @@ export function ChoiceTile({
   title,
   description,
   icon,
+  disabled,
 }: {
   value: string
   title: string
   description: string
   icon: React.ReactNode
+  disabled?: boolean
 }) {
   const id = React.useId()
 
   return (
     <FieldLabel htmlFor={id}>
-      <Field className="gap-2">
+      <Field className="gap-2" data-disabled={disabled || undefined}>
         <div className="flex items-center gap-2.5">
           <CardIcon>{icon}</CardIcon>
           <FieldTitle className="flex-1">{title}</FieldTitle>
-          <RadioGroupItem value={value} id={id} />
+          <RadioGroupItem value={value} id={id} disabled={disabled} />
         </div>
         <CardHint>{description}</CardHint>
       </Field>

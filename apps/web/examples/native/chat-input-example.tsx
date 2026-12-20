@@ -434,8 +434,8 @@ const PROVIDERS = [
     models: [
       {
         id: "sol",
-        label: "GPT-6.1 Sol",
-        short: "GPT-6.1 Sol",
+        label: "GPT-6.2 Sol",
+        short: "GPT-6.2 Sol",
         context: "1.05M",
       },
       {

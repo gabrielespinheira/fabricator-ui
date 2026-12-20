@@ -32,7 +32,9 @@
 }
 
 /* Floating jump button: a round chip raised to surface 4, so it reads over
-     a card of the same colour as the page. */
+     a card of the same colour as the page. It sits 8px off the edge, inside
+     the band where the conversation fades out, so it covers dissolved text
+     rather than a line being read, and stays close to the composer. */
 .cn-message-scroller-button {
   @apply cursor-pointer rounded-full border-0 bg-surface-4! shadow-surface-4 duration-popup! ease-enter! hover:bg-surface-5! data-[active=false]:scale-(--motion-popup-scale)! data-[active=false]:duration-popup-exit! data-[active=false]:ease-exit!;
 }

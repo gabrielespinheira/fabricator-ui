@@ -60,7 +60,7 @@ describe("formatImageQueuePosition", () => {
 
 describe("getImageGenerationLabel", () => {
   it("names each stage", () => {
-    expect(getImageGenerationLabel("queued")).toBe("Waiting to generate")
+    expect(getImageGenerationLabel("queued")).toBe("Queued")
     expect(getImageGenerationLabel("generating")).toBe("Generating")
     expect(getImageGenerationLabel("refining")).toBe("Refining details")
     expect(getImageGenerationLabel("error")).toBe(

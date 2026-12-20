@@ -1,6 +1,6 @@
 ---
 title: Unreleased
-description: A new type scale with 15px body text and iOS sizes on phones, a cross-platform Text component, four fonts with heading pairings, and the Typeset page to try them. Thread is a whole AI chat in one component, with Chain of Thought for an agent's work, Reasoning, Trace, and your own components in the chat through Chat Component and Artifact, and MCP servers' own UI through MCP App. A new block, `agent-01`, is a coding agent built on Thread. Message is ready for AI chat, with 16px reading text, sent mentions as chips, folded long pastes and the new Message Response for replies. Faster sorting in Data Table and faster timestamp formatting in Properties on web and React Native. File Tree shows source control changes as VS Code does and nests related files under one file. New projects can start with a Convex, Supabase or Hono backend. App Shell starts from fewer choices, with an inset sidebar and a bottom bar and drawer on phones. Components install as one package by default, themed by one `fabricator.theme.ts`, and `eject` copies out the one you need to change.
+description: A new type scale with 15px body text and iOS sizes on phones, a cross-platform Text component, four fonts with heading pairings, and the Typeset page to try them. Thread is a whole AI chat in one component, with Chain of Thought for an agent's work, Reasoning, Trace, and your own components in the chat through Chat Component and Artifact, and MCP servers' own UI through MCP App. A new block, `agent-01`, is a coding agent built on Thread. Message is ready for AI chat, with 16px reading text, sent mentions as chips, folded long pastes and the new Message Response for replies. Faster sorting in Data Table and faster timestamp formatting in Properties on web and React Native. File Tree shows source control changes as VS Code does and nests related files under one file. New projects can start with a Convex, Supabase or Hono backend, and their assistants get the official skills for the whole stack. App Shell starts from fewer choices, with an inset sidebar and a bottom bar and drawer on phones. Components install as one package by default, themed by one `fabricator.theme.ts`, and `eject` copies out the one you need to change.
 new:
   - artifact
   - chain-of-thought
@@ -13,22 +13,28 @@ new:
   - trace
   - /docs/foundations/theme
 updated:
+  - /docs/cli
   - /docs/foundations/motion
   - /docs/installation/install-methods
+  - /docs/skills
   - app-shell
   - attachment
   - bottom-nav
   - chat-input
   - data-table
+  - file-diff
   - file-tree
   - hold-button
   - image-generation
   - input
   - markdown
   - message
+  - message-actions
   - message-scroller
+  - model-picker
   - properties
   - spinner
+  - switch
   - syntax-highlight
   - test-results
   - todo-list
@@ -50,7 +56,7 @@ updated:
 
 **Four fonts.** The homepage look bar and Make it yours on [Get started](/create) now have a Font choice: Inter, Geist, SF Pro or Noto Sans. Geist and Noto Sans install in place of Inter. SF Pro uses the Apple system font with Inter on other systems, and leaves tracking to the system. The setting applies on the web; React Native projects keep Inter.
 
-**Heading fonts and Typeset.** Headings `h1` to `h4` can take a face of their own with the `fontHeading` look value, such as `--look "font=inter,fontHeading=noto-sans"`. Each face keeps its own tracking, so SF Pro headings over Inter text track as each font needs, in Markdown and the Editor too. The new [Typeset](/typeset) page previews a pairing across the type scale, two documents and four screens, then gives the command that applies it to your project or a new one, and a prompt for coding agents.
+**Heading fonts and Typeset.** Headings `h1` to `h4` can take a face of their own with the `fontHeading` look value, such as `--font inter --font-heading noto-sans`. Each face keeps its own tracking, so SF Pro headings over Inter text track as each font needs, in Markdown and the Editor too. The new [Typeset](/typeset) page previews a pairing across the type scale, two documents and four screens, then gives the command that applies it to your project or a new one, and a prompt for coding agents.
 
 **Existing class names keep working.** The old `type-body`, `type-caption`, `type-title` and other role utilities and their `--type-*` variables remain as aliases of the new styles. Update the foundations along with the components you copy.
 
@@ -66,7 +72,7 @@ updated:
 
 **Long messages fold.** Past 12 lines, sent text fades out under Show more (on React Native it stops at the line), measured before paint. Show more is three-quarter foreground, so it passes 4.5:1 on a tinted bubble. Set `maxLines` to change the limit or `false` to turn it off.
 
-The Message page now leads with an AI conversation and adds Text size, AI replies, Mentions and skills, Long messages and Edit a message. The messenger demo moved to Messaging.
+The Message page now leads with an AI conversation and adds Text size, AI replies, Mentions and skills, Long messages and Time on hover. Its examples no longer carry Message Actions, and Edit a message moved to [Message Actions](/docs/components/message-actions#edit-a-message). The messenger demo moved to Messaging.
 
 ## AI chat
 
@@ -96,7 +102,7 @@ The Message page now leads with an AI conversation and adds Text size, AI replie
 
 **The package is the default install.** `npx fabricator-ui@latest create` gives Next.js and Vite monorepos `@fabricator-ui/react`, and Expo apps `@fabricator-ui/react-native`, instead of copying every component in. `init` does the same in a Next.js, Vite or Expo app that doesn't have a `components.json` yet. Other frameworks, single-app projects, `--icons` and `--spinner` still copy components in, and the CLI says why. Add `--distribution source` for copy-in anywhere. [Get started](/create) selects **Install as a package** first. See [Package or copy-in](/docs/installation/install-methods).
 
-**One theme file.** New package apps get `fabricator.theme.ts`, a `defineTheme({ ... })` with the keys of Get started and `--look`, and the CLI writes it with no network. The new `@fabricator-ui/theme` package reads it, and `FabricatorRoot` applies it as a few attributes and colour seeds, so a package update reaches your look too. See [Theme](/docs/foundations/theme).
+**One theme file.** New package apps get `fabricator.theme.ts`, a `defineTheme({ ... })` with the keys of Get started and the CLI's theme flags, and the CLI writes it with no network. The new `@fabricator-ui/theme` package reads it, and `FabricatorRoot` applies it as a few attributes and colour seeds, so a package update reaches your look too. See [Theme](/docs/foundations/theme).
 
 **`FabricatorRoot` on the web.** Wrap the app once with `theme` and `colorScheme`. `useTheme()` returns the theme and `setTheme`, which changes only what you pass, so a settings screen can switch density or colour at runtime. Next.js renders `getThemeAttributes(theme)` on `<html>` for the first paint. On React Native, `FabricatorRoot` takes the same `theme`, `setTheme` merges instead of replacing the look, the root mounts `KeyboardProvider`, and Pill controls are capsules at a phone's 44pt height.
 
@@ -104,7 +110,7 @@ The Message page now leads with an AI conversation and adds Text size, AI replie
 
 **Package components take the theme's font.** Components render in Inter, or the theme's font, with or without Tailwind, instead of the browser's default. `@fabricator-ui/react/base.css` adds Fabricator's page base for apps that want it. Setting `--primary-hue` and `--primary-chroma` now recolours Button, Switch, Checkbox and Progress along with the text and borders. `data-shape` switches the corner shape anywhere, as `data-density` does.
 
-**HTML wireframes take a look.** `<html data-look="primary=260_0.15,shape=pill">`, or `?look=` in the URL, themes a page with the same keys. A page without a look draws the default Squircle corners, as an app does. A page with `data-density` no longer fails to load its components.
+**HTML wireframes take a look.** `<html data-look="primary=violet,shape=pill">`, or `?look=` in the URL, themes a page with the same keys. A page without a look draws the default Squircle corners, as an app does. A page with `data-density` no longer fails to load its components.
 
 **Text in examples follows density.** Examples size their own text with the type styles (`type-sm`) instead of Tailwind's fixed `text-sm`, so copied code and wireframes follow density. Markdown's `sm`, default and `lg` sizes are the `sm`, `base` and `lg` type styles: 13, 15 and 17px at the default density, down from 14, 16 and 18px, and they follow density.
 
@@ -139,6 +145,32 @@ The Message page now leads with an AI conversation and adds Text size, AI replie
 ### Message Scroller
 
 [Message Scroller](/docs/components/message-scroller) keeps the reader's place when content above them changes height, such as a step folding, in browsers without scroll anchoring, and stops following the end while text in the transcript is selected.
+
+The jump button sits 8px off the scroller's edge instead of 16px, inside the band where the conversation fades out, so it stays close to the composer and covers dissolved text rather than the line being read, on web and React Native. A new [full chat](/docs/components/message-scroller#in-a-full-chat) example shows the scroller across a whole screen, with the messages and Chat Input in one reading column.
+
+### Image Generation
+
+[Image Generation](/docs/components/image-generation)'s working field is now CSS: a faint dot texture with a soft light drifting through it, moved by transform under a still dot mask, so it costs no script per frame however many images are working. Before, a canvas redrew every dot each frame, which made a page of six working images slow. The pointer no longer bends the field, and the progress front is gone; the hairline bar still shows progress. The finished image opens out of the field in a soft widening circle as it sharpens, and fades in under Reduce Motion. The size label is a quiet label on the page's surface while the image works, and the status line is caption size with a medium-weight label. A queued image reads "Queued" instead of "Waiting to generate", so "2nd in line" fits beside it. The canvas helpers in `lib/image-generation-model` stay exported.
+
+### Attachment
+
+Clicking outside the picture in [Attachment](/docs/components/attachment)'s preview closes it, as Escape does; a drag that starts there doesn't. A click on a photo zooms straight to its own pixels, at least double, and a second click returns to fit; touch keeps the double tap. React Native closes on a tap outside the picture too. File chips that aren't images or video are smaller: a 32px icon well, the name at caption size and the size beneath it.
+
+### Message Actions
+
+[Message Actions](/docs/components/message-actions) are a step larger: 32px targets with 16px icons. A pressed thumbs up or down turns solid. The branch pager's arrows are drawn a quarter larger, so they read at the size of the other actions. React Native matches.
+
+### Model Picker
+
+[Model Picker](/docs/components/model-picker)'s examples list current models from the big labs (Claude Fable 5.2, GPT-6.3 Astra, GPT-6.2 Sol, Gemini 4 Argon and others) without Auto, which belongs only in apps that really route. The effort slider sits 8px below the selected model's line instead of 4px, on web and React Native.
+
+### File Diff and Test Results
+
+[File Diff](/docs/components/file-diff) sets code at Syntax Highlight's size, 14px at the default density instead of 12px. [Test Results](/docs/components/test-results) drops the line between the header and the results.
+
+### Chain of Thought
+
+Folding [Chain of Thought](/docs/components/chain-of-thought), or any fold built on the agent disclosure, keeps its rows until the fold finishes. Before, they unmounted a moment in and the height jumped. While a run is live, the rail keeps the newest steps in a steady window and eases to each new height, and the whole list returns only when you reopen it afterwards. An [Artifact](/docs/components/artifact) notice draws its status mark before its words.
 
 ### Tool Call
 
@@ -176,9 +208,23 @@ Clicking an item on the web no longer activates a nearby highlighted item when t
 
 [Properties](/docs/components/properties) reuses time formatters across timestamps and date ranges. Each timestamp still uses the local time at that instant.
 
+### Docs
+
+A component page's first example is now its playground where the component has one: the component live, its props to change under it, Reset, and the code for exactly what's shown, with the page's own demo after it. 83 pages open this way, rendered on the server so nothing swaps in after load. [Chat Component](/docs/components/chat-component)'s demo is a forecast card in a chat with Chain of Thought and an answer, and [MCP App](/docs/components/mcp-app)'s shows a server's page in the card Thread draws for it.
+
+### Switch
+
+[Switch](/docs/components/switch) is wider, so the knob has room to travel. The default is 44 by 24 at the default density instead of 36 by 22, `size="sm"` 32 by 18 instead of 30 by 18, and `size="lg"` 66 by 36 instead of 60 by 36. `Input type="switch"` and the switches drawn as values in Properties follow, on web and React Native.
+
 ## CLI
 
+**A flag for each theme value, and colours by name or hex.** `create` and `init` take `--surface`, `--primary`, `--secondary`, `--info`, `--success`, `--warning`, `--destructive`, `--shape`, `--motion`, `--density`, `--loader`, `--font` and `--font-heading`, so a look reads `--surface slate --primary violet --shape pill` instead of one `--look "surface=260_0.02,primary=300_0.22,shape=pill"`. A colour is a name from [Get started](/create) or any hex, such as your brand's `"#7c3aed"`: Fabricator UI keeps its hue and strength and sets the lightness, so text on it stays readable. The same values work in `fabricator.theme.ts`, `data-look` and `useTheme().setTheme`, and Get started writes them. `--look` and `<hue>_<chroma>` values keep working. See [Theme](/docs/foundations/theme).
+
 **New projects can start with a backend.** `fabricator-ui create --backend convex`, `supabase` or `hono` adds `packages/backend` to the monorepo, and every app calls it. Convex and Supabase run on your computer in Docker, with their dashboards; Hono runs on Bun or Node. `dev` starts the backend beside the web app, and each app's home page shows whether it answers. Choose one in the Backend section of [Get started](/create). See the [CLI](/docs/cli#create).
+
+**Assistants learn your whole stack.** With `--agents`, `create` installs the official skills for the frameworks, backend and tools you chose, beside the Fabricator UI skill: Vercel's React best practices for web apps, Expo's for the mobile app, and Convex's, Supabase's or Hono's for the backend, plus React Router, TanStack Start and Turborepo. `agents add` finds them in your `package.json` files. Each comes from its makers, at a pinned commit. `--no-stack-skills` leaves them out. See [Skills for your stack](/docs/skills#skills-for-your-stack).
+
+**`DESIGN.md` and `AGENTS.md` are optional.** `--no-design-md` and `--no-agents-md`, or the Project docs switches in [Get started](/create), leave them out of a new project.
 
 **New Next.js monorepos have fewer config files.** One root `tsconfig.json` replaces `packages/typescript-config`, and `apps/web` and `packages/ui` extend it. New projects get no `CLAUDE.md`, since Claude Code 2.1.277 and later reads `AGENTS.md` when there is none, and no empty `.npmrc`. Existing projects keep their files, and `add` works with both layouts.
 
@@ -189,6 +235,8 @@ Clicking an item on the web no longer activates a nearby highlighted item when t
 ## Breaking changes
 
 **`create` and `init` install the package by default.** Scripts that relied on copy-in add `--distribution source`.
+
+**Setting up assistants no longer configures the MCP server.** `--agents` and `agents add` drop `--no-mcp`, and write no `.mcp.json` or other MCP config. Components come from one package now, so the assistant has nothing to install. Run `mcp init --client <client>` to add the server yourself.
 
 **Package apps start Squircle, and `--look` writes `fabricator.theme.ts`.** Package apps used the compiled Rounded corners; they now start from the same default look as the site and copy-in projects. `--look` no longer writes `fabricator-theme.css`: an existing one keeps working, and moving its values into `fabricator.theme.ts` lets a package update reach them.
 

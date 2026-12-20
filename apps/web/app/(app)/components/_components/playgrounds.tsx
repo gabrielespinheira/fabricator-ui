@@ -1146,7 +1146,7 @@ export const PLAYGROUNDS: Record<string, Playground> = {
       },
     ],
     render: (props) => (
-      <Table variant={props.variant} className="max-w-md">
+      <Table variant={props.variant}>
         <TableHeader>
           <TableRow>
             <TableHead>Name</TableHead>
@@ -1165,6 +1165,8 @@ export const PLAYGROUNDS: Record<string, Playground> = {
         </TableBody>
       </Table>
     ),
+    // The table fills its container, so the stage gives it a reader's width.
+    stage: (example) => <div className="w-full max-w-md">{example}</div>,
   }),
 
   tabs: definePlayground({

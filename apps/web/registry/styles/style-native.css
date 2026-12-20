@@ -675,6 +675,11 @@
   @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[tone=error]:text-destructive-text data-[tone=waiting]:text-foreground;
 }
 
+/* The run's mark before the words, the size of a row's icon. */
+.cn-artifact-notice-icon {
+  @apply shrink-0;
+}
+
 .cn-artifact-notice-action {
   @apply shrink-0;
 }
@@ -755,9 +760,9 @@
 
 /* Media well: the hover fill with an inset hairline painted over the preview.
      A drawn picture fills its tile and takes its corner; a drawn chip's well
-     is 40pt. */
+     is 32pt. */
 .cn-attachment-media {
-  @apply corner-curve w-9 rounded-(--radius-inner) bg-hover outline-1 -outline-offset-1 outline-black/10 data-[kind=image]:aspect-auto data-[kind=image]:size-full data-[kind=image]:rounded-(--radius-control) data-[kind=file]:data-[layout=default]:w-(--density-40) data-[layout=sm]:w-7 data-[layout=vertical]:w-full data-[layout=vertical]:rounded-(--radius-control) data-[kind=image]:data-[layout=vertical]:rounded-(--radius-surface) data-[layout=xs]:w-6 data-[layout=xs]:rounded-(--radius-mark) data-[state=error]:bg-destructive/10 dark:outline-white/10;
+  @apply corner-curve w-9 rounded-(--radius-inner) bg-hover outline-1 -outline-offset-1 outline-black/10 data-[kind=image]:aspect-auto data-[kind=image]:size-full data-[kind=image]:rounded-(--radius-control) data-[kind=file]:data-[layout=default]:w-(--density-32) data-[layout=sm]:w-7 data-[layout=vertical]:w-full data-[layout=vertical]:rounded-(--radius-control) data-[kind=image]:data-[layout=vertical]:rounded-(--radius-surface) data-[layout=xs]:w-6 data-[layout=xs]:rounded-(--radius-mark) data-[state=error]:bg-destructive/10 dark:outline-white/10;
 }
 
 .cn-attachment-media-text {
@@ -790,6 +795,16 @@
   @apply mt-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums data-[state=error]:text-destructive/80;
 }
 
+/* A drawn file chip's name and description, a step smaller than a
+     composed tile's, as on the website. */
+.cn-attachment-drawn-title {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
+}
+
+.cn-attachment-drawn-description {
+  @apply mt-0 text-(length:--type-xs-size) leading-(--type-xs-leading);
+}
+
 .cn-attachment-actions {
   @apply relative z-20 gap-0.5 data-[orientation=vertical]:absolute data-[orientation=vertical]:end-2.5 data-[orientation=vertical]:top-2.5 data-[orientation=vertical]:gap-1;
 }
@@ -820,9 +835,10 @@
 /* A tile drawn from its file. A picture is a square with no inset, edged by
      the picture's own hairline, 56pt by default (40 small, 32 extra small),
      following the density; vertical, a message's 240pt-wide picture. A file
-     chip keeps its icon in a 40pt well and stops at 256pt wide. */
+     chip is a quieter 56pt row beside them: its icon in a 32pt well, the
+     name in small text over its type and size, stopping at 208pt wide. */
 .cn-attachment-drawn {
-  @apply data-[kind=image]:min-w-0 data-[kind=image]:border-0 data-[kind=image]:p-0 data-[kind=image]:shadow-none data-[kind=file]:data-[orientation=horizontal]:max-w-64 data-[kind=file]:data-[orientation=horizontal]:min-w-0 data-[kind=image]:data-[orientation=horizontal]:size-[calc(var(--density-40)+var(--density-16))] data-[kind=image]:data-[orientation=vertical]:h-[calc(var(--density-48)*4)] data-[kind=image]:data-[orientation=vertical]:w-[calc(var(--density-48)*5)] data-[kind=image]:data-[size=sm]:size-(--density-40) data-[kind=image]:data-[size=xs]:size-(--density-32);
+  @apply data-[kind=image]:min-w-0 data-[kind=image]:border-0 data-[kind=image]:p-0 data-[kind=image]:shadow-none data-[kind=file]:data-[orientation=horizontal]:h-[calc(var(--density-40)+var(--density-16))] data-[kind=file]:data-[orientation=horizontal]:max-w-52 data-[kind=file]:data-[orientation=horizontal]:min-w-0 data-[kind=file]:data-[orientation=horizontal]:py-0 data-[kind=file]:data-[orientation=horizontal]:ps-(--density-12) data-[kind=file]:data-[orientation=horizontal]:pe-(--density-14) data-[kind=image]:data-[orientation=horizontal]:size-[calc(var(--density-40)+var(--density-16))] data-[kind=image]:data-[orientation=vertical]:h-[calc(var(--density-48)*4)] data-[kind=image]:data-[orientation=vertical]:w-[calc(var(--density-48)*5)] data-[kind=image]:data-[size=sm]:size-(--density-40) data-[kind=image]:data-[size=xs]:size-(--density-32);
 }
 
 /* A video or audio file's picture carries a small play mark. */
@@ -6157,10 +6173,10 @@
   @apply max-h-65 border-t border-border/60 pb-(--density-4);
 }
 
-/* Caption mono on a relaxed line height for every row; the syntax tokens
-     read it from the content, as in Syntax Highlight. */
+/* Syntax Highlight's 14pt mono for every row; the syntax tokens read it
+     from the content. */
 .cn-file-diff-content-text {
-  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
+  @apply font-mono text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* Added and removed lines take their status's soft fill; the sign and the
@@ -6905,25 +6921,31 @@
   @apply mt-(--density-4);
 }
 
-/* White on a black scrim whatever the theme: it sits on the picture. */
 .cn-image-generation-badge {
-  @apply z-10 h-(--density-20) justify-center rounded-(--radius-mark) bg-black/45 px-(--density-6);
+  @apply z-10 h-(--density-20) justify-center rounded-(--radius-mark) px-(--density-6);
 }
 
 .cn-image-generation-badge-text {
-  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-white;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium;
 }
 
+/* The size shows only while the image works: a quiet label on the page's
+     surface, as on the web. */
 .cn-image-generation-size {
-  @apply end-(--density-8) top-(--density-8);
+  @apply end-(--density-8) top-(--density-8) bg-background/80;
 }
 
+.cn-image-generation-size-text {
+  @apply text-muted-foreground;
+}
+
+/* On the picture: white on a black scrim whatever the theme. */
 .cn-image-generation-count {
-  @apply start-(--density-8) top-(--density-8);
+  @apply start-(--density-8) top-(--density-8) bg-black/45;
 }
 
 .cn-image-generation-count-text {
-  @apply font-sans;
+  @apply font-sans text-white;
 }
 
 /* A hairline pill inside the bottom edge, clear of the corners. */
@@ -6951,8 +6973,9 @@
   @apply gap-(--density-2);
 }
 
+/* The caption size, the label in medium weight over the prompt. */
 .cn-image-generation-status-row {
-  @apply gap-(--density-8);
+  @apply gap-(--density-6);
 }
 
 .cn-image-generation-status-icon {
@@ -6960,11 +6983,11 @@
 }
 
 .cn-image-generation-status-label {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }
 
 .cn-image-generation-status-meta {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Stop's label lines up with the box's edge. */
@@ -8769,7 +8792,7 @@
      white knob at 24pt, 2pt proud of the rail; it steps between levels on the
      feedback timing and gives a little under a finger. */
 .cn-model-picker-effort {
-  @apply gap-(--density-4) px-(--density-8) pt-0.5 pb-(--density-10);
+  @apply gap-(--density-8) px-(--density-8) pt-0.5 pb-(--density-10);
 }
 
 .cn-model-picker-effort-label {
@@ -9726,7 +9749,7 @@
 
 /* A switch drawn as a value, the Switch's sm track. */
 .cn-properties-switch {
-  @apply h-[calc((var(--density-16)+var(--density-20))/2)] w-[calc((var(--density-16)+var(--density-20))/2+var(--density-12))] justify-start rounded-full bg-accent p-0.5 data-[checked=true]:justify-end data-[checked=true]:bg-primary;
+  @apply h-[calc((var(--density-16)+var(--density-20))/2)] w-[calc((var(--density-16)+var(--density-20))/2+var(--density-14))] justify-start rounded-full bg-accent p-0.5 data-[checked=true]:justify-end data-[checked=true]:bg-primary;
 }
 
 .cn-properties-switch-thumb {
@@ -11291,15 +11314,16 @@
 
 /* MARK: Switch */
 
-/* Three sizes of one shape, each following the density. The default is 22
-     tall and 14 wider (36 by 22, the iOS proportion), so it centres on a line
-     of body text; size sm is 18 tall and 12 wider, a Checkbox's height, for
-     dense rows; size lg is the control height (36, like Input) and 24 wider.
+/* Three sizes of one shape, each following the density and a little wider
+     than the iOS proportion. The default is 24 tall and 20 wider (44 by 24),
+     so it centres on a line of body text; size sm is 18 tall and 14 wider, a
+     Checkbox's height, for dense rows; size lg is the control height (36,
+     like Input) and 30 wider.
      The smaller sizes keep 2pt around the knob, lg 3pt. Off is the accent
      tint: React Native has no color-mix() for the web's deeper tint. Invalid
      draws a ring outside the track, so the knob stays put. */
 .cn-switch {
-  @apply h-[calc((var(--density-20)+var(--density-24))/2)] w-[calc((var(--density-20)+var(--density-24))/2+var(--density-14))] shrink-0 rounded-full bg-accent px-0.5 data-[invalid=true]:outline-1 data-[invalid=true]:outline-offset-2 data-[invalid=true]:outline-destructive/50 data-[size=lg]:h-(--density-36) data-[size=lg]:w-[calc(var(--density-36)+var(--density-24))] data-[size=lg]:px-[3px] data-[size=sm]:h-[calc((var(--density-16)+var(--density-20))/2)] data-[size=sm]:w-[calc((var(--density-16)+var(--density-20))/2+var(--density-12))];
+  @apply h-(--density-24) w-[calc(var(--density-24)+var(--density-20))] shrink-0 rounded-full bg-accent px-0.5 data-[invalid=true]:outline-1 data-[invalid=true]:outline-offset-2 data-[invalid=true]:outline-destructive/50 data-[size=lg]:h-(--density-36) data-[size=lg]:w-[calc(var(--density-36)+var(--density-30))] data-[size=lg]:px-[3px] data-[size=sm]:h-[calc((var(--density-16)+var(--density-20))/2)] data-[size=sm]:w-[calc((var(--density-16)+var(--density-20))/2+var(--density-14))];
 }
 
 /* On is the primary role's fill, fading over the tint on the feedback timing:
@@ -11897,9 +11921,9 @@
   @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
-/* Under a hairline, inset 12pt like the header's icon. */
+/* Inset 12pt like the header's icon, straight under the header row. */
 .cn-test-results-body {
-  @apply gap-(--density-12) border-t border-border/60 px-(--density-12) pt-(--density-12) pb-(--density-4);
+  @apply gap-(--density-12) px-(--density-12) pt-(--density-12) pb-(--density-4);
 }
 
 /* A 6pt track; passed, failed and skipped sit end to end in status colours. */

@@ -24,6 +24,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/styles/base-fabricator/ui/dialog"
+import { Skeleton } from "@/styles/base-fabricator/ui/skeleton"
 import {
   Tabs,
   TabsContent,
@@ -59,7 +60,7 @@ import {
 } from "./component-code"
 import { ComponentDemo } from "./component-demo"
 import { PlaygroundControls } from "./playground-controls"
-import { getPlaygroundCode, PLAYGROUNDS } from "./playgrounds"
+import { loadPlaygrounds } from "./playgrounds-loader"
 
 type View = "preview" | "code"
 
@@ -105,11 +106,16 @@ export function ComponentDialog({
         className="max-h-[calc(100dvh-1rem)] grid-cols-[minmax(0,1fr)] gap-2 overflow-y-auto overscroll-contain rounded-[28px] bg-surface-2 p-2 sm:max-h-[calc(100dvh-2rem)] sm:max-w-[min(1240px,calc(100%-2rem))] lg:overflow-hidden"
       >
         {shownItem ? (
-          <ComponentDialogBody
-            key={shownItem.slug}
-            item={shownItem}
-            description={shownDescription}
-          />
+          <LoadBoundary key={shownItem.slug} title={shownItem.title}>
+            <React.Suspense
+              fallback={<ComponentDialogLoading title={shownItem.title} />}
+            >
+              <ComponentDialogBody
+                item={shownItem}
+                description={shownDescription}
+              />
+            </React.Suspense>
+          </LoadBoundary>
         ) : null}
       </DialogContent>
     </Dialog>
@@ -128,12 +134,17 @@ type ExampleCode =
       importLine: string | undefined
     }
 
+type GetPlaygroundCode = Awaited<
+  ReturnType<typeof loadPlaygrounds>
+>["getPlaygroundCode"]
+
 /** The code for what the stage shows, at the reader's distribution. */
 function useExampleCode(
   slug: string,
   playground: Playground | undefined,
   values: PlaygroundValues,
-  distribution: Distribution
+  distribution: Distribution,
+  getPlaygroundCode: GetPlaygroundCode
 ): ExampleCode {
   const source = useExampleSource(slug, !playground)
   return React.useMemo(() => {
@@ -161,7 +172,7 @@ function useExampleCode(
       jsx: getExampleJsx(file) ?? file,
       importLine: getComponentImport(file, slug),
     }
-  }, [slug, playground, values, distribution, source])
+  }, [slug, playground, values, distribution, source, getPlaygroundCode])
 }
 
 function ComponentDialogBody({
@@ -171,6 +182,7 @@ function ComponentDialogBody({
   item: GalleryItem
   description: string | undefined
 }) {
+  const { PLAYGROUNDS, getPlaygroundCode } = React.use(loadPlaygrounds())
   const playground = PLAYGROUNDS[item.slug]
   const [view, setView] = React.useState<View>("preview")
   const defaults = React.useMemo(
@@ -181,7 +193,13 @@ function ComponentDialogBody({
   const [run, setRun] = React.useState(0)
   const [config, setConfig] = useConfig()
   const distribution = config.distribution ?? "package"
-  const code = useExampleCode(item.slug, playground, values, distribution)
+  const code = useExampleCode(
+    item.slug,
+    playground,
+    values,
+    distribution,
+    getPlaygroundCode
+  )
   const docsHref = `/docs/components/${item.slug}`
   const isChanged = Object.entries(defaults).some(
     ([name, value]) => values[name] !== value
@@ -374,6 +392,58 @@ function ComponentDialogBody({
       </aside>
     </div>
   )
+}
+
+const DIALOG_HEIGHT =
+  "min-h-[min(640px,calc(100dvh-2rem))] lg:h-[min(720px,calc(100dvh-4rem))]"
+
+/** While the playgrounds load: one quiet skeleton, shown after a beat. */
+function ComponentDialogLoading({ title }: { title: string }) {
+  return (
+    <div role="status" aria-busy className={cn("relative", DIALOG_HEIGHT)}>
+      <DialogTitle className="sr-only">{title}</DialogTitle>
+      <span className="sr-only">Loading</span>
+      <Skeleton className="absolute inset-0 animate-in rounded-[22px] delay-300 duration-300 fade-in-0 fill-mode-both" />
+    </div>
+  )
+}
+
+/** The playgrounds failed to load: say so and offer another try. */
+class LoadBoundary extends React.Component<
+  { title: string; children: React.ReactNode },
+  { hasFailed: boolean }
+> {
+  state = { hasFailed: false }
+
+  static getDerivedStateFromError() {
+    return { hasFailed: true }
+  }
+
+  render() {
+    if (!this.state.hasFailed) return this.props.children
+    return (
+      <div
+        className={cn(
+          "flex flex-col items-center justify-center gap-3 rounded-[22px] bg-background p-6 text-center",
+          DIALOG_HEIGHT
+        )}
+      >
+        <DialogTitle className="text-[15px] font-medium">
+          {this.props.title} didn&apos;t load
+        </DialogTitle>
+        <DialogDescription className="text-[13px] text-muted-foreground">
+          Check your connection and try again.
+        </DialogDescription>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => this.setState({ hasFailed: false })}
+        >
+          Try again
+        </Button>
+      </div>
+    )
+  }
 }
 
 function PlaygroundPreview({

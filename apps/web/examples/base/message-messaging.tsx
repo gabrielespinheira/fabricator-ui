@@ -1,7 +1,5 @@
 "use client"
 
-import { ReplyIcon, SmileIcon } from "lucide-react"
-
 import { Marker, MarkerContent } from "@/styles/base-fabricator/ui/marker"
 import {
   Message,
@@ -12,11 +10,6 @@ import {
   MessageFooter,
   MessageReactions,
 } from "@/styles/base-fabricator/ui/message"
-import {
-  MessageAction,
-  MessageActionCopy,
-  MessageActions,
-} from "@/styles/base-fabricator/ui/message-actions"
 
 type Run = {
   id: string
@@ -60,20 +53,6 @@ const RUNS: Run[] = [
   },
 ]
 
-function RunActions({ text }: { text: string }) {
-  return (
-    <MessageActions>
-      <MessageAction label="Reply" onClick={() => {}}>
-        <ReplyIcon />
-      </MessageAction>
-      <MessageAction label="React" onClick={() => {}}>
-        <SmileIcon />
-      </MessageAction>
-      <MessageActionCopy text={text} />
-    </MessageActions>
-  )
-}
-
 export function MessageMessaging() {
   return (
     <div className="flex w-full max-w-md flex-col gap-(--density-4) py-12">
@@ -84,7 +63,6 @@ export function MessageMessaging() {
             {run.receipt && ` · ${run.receipt}`}
           </time>
         )
-        const actions = <RunActions text={run.bubbles.join("\n")} />
         return (
           <Message key={run.id} align={run.align}>
             <MessageContent>
@@ -106,13 +84,11 @@ export function MessageMessaging() {
                   </MessageBubble>
                 ))}
               </MessageBubbleGroup>
-              {/* The time sits on the bubble's outer edge, the actions inside it. */}
               <MessageFooter
                 reveal="hover"
                 className={run.reaction ? "mt-(--density-12)" : undefined}
               >
-                {run.align === "end" ? actions : time}
-                {run.align === "end" ? time : actions}
+                {time}
               </MessageFooter>
             </MessageContent>
           </Message>

@@ -66,13 +66,25 @@ const CREATE_SETUPS: Partial<ProjectSetup>[] = [
   { distribution: "source", iconLibrary: "lucide" },
   { distribution: "source", spinner: "ripple" },
   { look: { primary: "260_0.2", shape: "pill" } },
+  {
+    look: {
+      surface: "slate",
+      primary: "#7c3aed",
+      info: "sky",
+      fontHeading: "geist",
+      loader: "blueprint",
+    },
+  },
   { shell: { switcher: "command", tabs: "main" } },
   { appShell: false },
   { sound: false },
   { components: "all" },
   { assistants: ["claude", "codex"] },
   { assistants: ["cursor"], skill: false },
-  { assistants: ["cursor"], mcp: false },
+  { assistants: ["cursor"], stackSkills: false },
+  { assistants: ["claude"], skill: false, stackSkills: false },
+  { designMd: false },
+  { agentsMd: false, designMd: false },
   { tooling: "biome" },
   { runner: "vite-plus", tooling: "biome" },
   { tooling: "vite-plus", web: false, mobile: true },
@@ -84,6 +96,29 @@ const CREATE_SETUPS: Partial<ProjectSetup>[] = [
   { backend: "hono", project: "new", framework: "vite" },
   { backend: "convex", distribution: "package", appShell: false, sound: false },
 ]
+
+describe("the theme flags", () => {
+  it("take one look param each, over --look", () => {
+    const { name, flags } = parse(createCreateCommand(), [
+      "my-app",
+      "--look",
+      "primary=red,shape=pill",
+      "--primary",
+      "#7c3aed",
+      "--surface",
+      "slate",
+      "--font-heading",
+      "geist",
+    ])
+    expect(setupFromCreateFlags(name, flags).look).toEqual({
+      primary: "#7c3aed",
+      shape: "pill",
+      surface: "slate",
+      fontHeading: "geist",
+    })
+    expect(hasSetupFlags({ density: "compact" })).toBe(true)
+  })
+})
 
 describe("the command the site writes", () => {
   it.each(CREATE_SETUPS)("parses back to the setup: %j", (changes) => {
@@ -204,7 +239,7 @@ describe("setupFromCreateFlags", () => {
 describe("hasSetupFlags", () => {
   it("is false for a plain init, which only sets up the registry", () => {
     expect(hasSetupFlags({})).toBe(false)
-    expect(hasSetupFlags({ skill: true, mcp: true })).toBe(false)
+    expect(hasSetupFlags({ skill: true, stackSkills: true })).toBe(false)
     expect(hasSetupFlags({ shell: false })).toBe(false)
   })
 

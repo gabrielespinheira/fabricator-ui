@@ -48,6 +48,7 @@ import { markChatQuestions } from "@/registry/fabricator/shared/lib/chat-compone
 import type { CitationSource } from "@/registry/fabricator/shared/lib/citation-model"
 import { useStreamingText } from "@/registry/fabricator/shared/lib/markdown-stream"
 import {
+  useAgentDisclosure,
   useAgentDuration,
   useAuxiliaryIconSize,
 } from "@/registry/native/ui/agent-status"
@@ -599,15 +600,26 @@ function ChainOfThoughtContent({
   ...props
 }: React.ComponentProps<typeof View>) {
   const { work, isLive, liveEdge, keepMounted } = useChainOfThoughtContext()
+  const { isOpen } = useAgentDisclosure()
   const [isExpanded, setExpanded] = React.useState(false)
   const earlierIconSize = useAuxiliaryIconSize(12)
+  // The live window outlasts the run until the fold closes, so the rail
+  // doesn't stretch to every earlier step as it folds; opened again, it
+  // shows them all. As on the website.
+  const [isWindowed, setWindowed] = React.useState(isLive)
+  const [wasOpen, setWasOpen] = React.useState(isOpen)
+  if (isLive && !isWindowed) setWindowed(true)
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen)
+    if (isOpen && !isLive && isWindowed) setWindowed(false)
+  }
   const items = children
     ? React.Children.toArray(children)
     : work.map((step) => <ChainStepView key={step.id} step={step} />)
   const { hidden } = getChainWindow({
     total: items.length,
     liveEdge,
-    isRunning: isLive,
+    isRunning: isWindowed,
     isExpanded,
   })
 

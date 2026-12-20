@@ -121,7 +121,7 @@ describe("planSetup", () => {
   it("sets up assistants only when there are any", () => {
     expect(ids({ assistants: ["claude"] })).toContain("agents")
     expect(
-      ids({ assistants: ["claude"], skill: false, mcp: false })
+      ids({ assistants: ["claude"], skill: false, stackSkills: false })
     ).not.toContain("agents")
   })
 
@@ -258,6 +258,34 @@ describe("planSetup", () => {
     expect(
       detail({ project: "existing", assistants: ["claude"] })
     ).toBeUndefined()
+  })
+
+  it("leaves the root docs out of the plan when they're off", () => {
+    const detail = (changes: Partial<ProjectSetup>) =>
+      planSetup(setup(changes)).find((item) => item.id === "write-project-docs")
+        ?.detail
+    expect(detail({ designMd: false })).not.toContain("DESIGN.md")
+    expect(detail({ agentsMd: false })).not.toContain("AGENTS.md")
+    expect(detail({ designMd: false, agentsMd: false })).toContain("README.md")
+  })
+
+  it("names the stack whose skills the assistants get", () => {
+    const detail = (changes: Partial<ProjectSetup>) =>
+      planSetup(setup({ assistants: ["claude"], ...changes })).find(
+        (item) => item.id === "agents"
+      )?.detail
+    expect(
+      detail({
+        project: "monorepo",
+        mobile: true,
+        backend: "convex",
+        runner: "turborepo",
+      })
+    ).toContain("React, Expo, Convex and Turborepo")
+    expect(detail({ stackSkills: false })).not.toContain("official skills")
+    expect(detail({ project: "existing" })).toContain(
+      "the frameworks and backend it uses"
+    )
   })
 
   it.each<Partial<ProjectSetup>>([

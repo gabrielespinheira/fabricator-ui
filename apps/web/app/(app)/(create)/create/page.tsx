@@ -1,5 +1,5 @@
-import * as React from "react"
 import type { Metadata } from "next"
+import { connection } from "next/server"
 
 import { SetupWizard } from "./_components/setup-wizard"
 
@@ -31,16 +31,19 @@ export const metadata: Metadata = {
   },
 }
 
-export default function CreatePage() {
-  // The wizard reads its state from the URL.
+export default async function CreatePage() {
+  // The wizard reads its state from the URL. Rendering at request time puts
+  // the step in the HTML; prerendered, it would draw only after hydration
+  // and push the footer down as it appears.
+  // No Suspense boundary: at request time the URL never suspends, and a
+  // boundary would let the footer paint first and the step stream in above it.
+  await connection()
   return (
-    <React.Suspense fallback={null}>
-      <SetupWizard
-        enableTauriMobile={
-          process.env.NODE_ENV === "development" ||
-          process.env.FABRICATOR_TAURI_MOBILE_SETUP === "1"
-        }
-      />
-    </React.Suspense>
+    <SetupWizard
+      enableTauriMobile={
+        process.env.NODE_ENV === "development" ||
+        process.env.FABRICATOR_TAURI_MOBILE_SETUP === "1"
+      }
+    />
   )
 }

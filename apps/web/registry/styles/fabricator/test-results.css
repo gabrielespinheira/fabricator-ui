@@ -59,9 +59,9 @@
   @apply inline-flex items-center gap-(--density-6) @max-sm/test-results:hidden;
 }
 
-/* Under a hairline, inset 12px like the header's icon. */
+/* Inset 12px like the header's icon, straight under the header row. */
 .cn-test-results-body {
-  @apply gap-(--density-12) border-t border-border/60 px-(--density-12) pt-(--density-12) pb-(--density-4);
+  @apply gap-(--density-12) px-(--density-12) pt-(--density-12) pb-(--density-4);
 }
 
 /* A 6px track; passed, failed and skipped sit end to end in status colours

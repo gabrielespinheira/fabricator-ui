@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { ScanSearchIcon } from "@fabricator-ui/icons"
 import { FileTypeIcon } from "@fabricator-ui/icons/files"
 import { toast } from "sonner"
@@ -22,12 +21,6 @@ import {
   MessageText,
   type MessageMentionData,
 } from "@/styles/base-fabricator/ui/message"
-import {
-  MessageActionCopy,
-  MessageActionFeedback,
-  MessageActions,
-  type MessageFeedback,
-} from "@/styles/base-fabricator/ui/message-actions"
 import { MessageResponse } from "@/styles/base-fabricator/ui/message-response"
 
 const QUESTION =
@@ -88,7 +81,6 @@ function renderMention(mention: MessageMentionData) {
 }
 
 export function MessageDemo() {
-  const [rating, setRating] = React.useState<MessageFeedback | null>(null)
   return (
     <div className="flex w-full max-w-xl flex-col gap-(--density-24) py-10">
       <Message align="end">
@@ -114,9 +106,6 @@ export function MessageDemo() {
             </MessageBubbleContent>
           </MessageBubble>
           <MessageFooter reveal="hover">
-            <MessageActions>
-              <MessageActionCopy text={QUESTION} />
-            </MessageActions>
             <time dateTime="2026-12-17T09:41">9:41 AM</time>
           </MessageFooter>
         </MessageContent>
@@ -130,12 +119,6 @@ export function MessageDemo() {
           >
             {REPLY}
           </MessageResponse>
-          <MessageFooter>
-            <MessageActions>
-              <MessageActionCopy text={REPLY} />
-              <MessageActionFeedback value={rating} onValueChange={setRating} />
-            </MessageActions>
-          </MessageFooter>
         </MessageContent>
       </Message>
     </div>

@@ -159,7 +159,7 @@ Add these to the page URL:
 ## Look
 
 Give the page your look with `data-look` on `<html>`, in the same text form the
-CLI's `--look` takes: `<html data-look="primary=260_0.15,shape=pill,font=geist">`.
+CLI's `--look` takes: `<html data-look="primary=violet,shape=pill,font=geist">`.
 
 The runtime reads it with the functions a package app's `FabricatorRoot` uses, so colours, shape, density, motion, loader and fonts match the app you build from the wireframe, and it loads the fonts the look names. `?look=` in the URL overrides it for one review. A page without a look draws the default theme, as an app does. When you move to code, the same values go into `defineTheme` in `fabricator.theme.ts`; see [Theme](/docs/foundations/theme).
 

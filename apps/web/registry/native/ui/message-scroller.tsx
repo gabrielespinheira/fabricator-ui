@@ -781,7 +781,7 @@ function MessageScrollerButton({
       data-direction={direction}
       pointerEvents={isActive ? "box-none" : "none"}
       aria-hidden={!isActive}
-      className="absolute inset-x-0 items-center data-[direction=end]:bottom-4 data-[direction=start]:top-4"
+      className="absolute inset-x-0 items-center data-[direction=end]:bottom-(--density-8) data-[direction=start]:top-(--density-8)"
       style={style}
     >
       <View className="relative">

@@ -567,6 +567,14 @@ function ArtifactNotice({
       : approval === "requested" || waiting
         ? "waiting"
         : "muted"
+  // The run's own mark leads the words, so a notice reads like the line it
+  // came from: a red cross, a waiting clock, a denial's or a stop's mark.
+  const mark: AgentStatus | undefined =
+    tone === "waiting"
+      ? "pending"
+      : status && NOTICE_WORDS[status]
+        ? status
+        : undefined
   return (
     <View
       data-slot="artifact-notice"
@@ -579,6 +587,13 @@ function ArtifactNotice({
       )}
       {...props}
     >
+      {mark && !children ? (
+        <AgentStatusIcon
+          status={mark}
+          label=""
+          className="cn-artifact-notice-icon"
+        />
+      ) : null}
       <Text data-tone={tone} className="cn-artifact-notice-text min-w-0 flex-1">
         {children ?? words}
       </Text>

@@ -369,7 +369,7 @@ export async function init(
       rawOptions.monorepo
     ) {
       throw new Error(
-        "These init options require --distribution source. Use --look to customize the package theme."
+        "These init options require --distribution source. Use the theme flags (--primary, --shape, …) to customize the package theme."
       )
     }
   }

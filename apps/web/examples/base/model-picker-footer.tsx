@@ -46,7 +46,7 @@ const PROVIDERS = [
     label: "OpenAI",
     icon: OpenaiIcon,
     models: [
-      { id: "gpt-6.1-sol", label: "GPT-6.1 Sol", short: "GPT-6.1 Sol" },
+      { id: "gpt-6.2-sol", label: "GPT-6.2 Sol", short: "GPT-6.2 Sol" },
       { id: "gpt-6-luna", label: "GPT-6 Luna", short: "GPT-6 Luna" },
     ],
   },

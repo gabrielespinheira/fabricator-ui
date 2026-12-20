@@ -4322,6 +4322,14 @@ export const Components: Record<string, any> = {
       ) || "message-scroller-animation"
     return { default: mod.default || mod[exportName] }
   }),
+  "message-scroller-chat": React.lazy(async () => {
+    const mod = await import("@/examples/base/message-scroller-chat")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "message-scroller-chat"
+    return { default: mod.default || mod[exportName] }
+  }),
   "message-scroller-commands": React.lazy(async () => {
     const mod = await import("@/examples/base/message-scroller-commands")
     const exportName =
@@ -4386,6 +4394,14 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "message-sizes"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "message-time-hover": React.lazy(async () => {
+    const mod = await import("@/examples/base/message-time-hover")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "message-time-hover"
     return { default: mod.default || mod[exportName] }
   }),
   "model-picker-demo": React.lazy(async () => {

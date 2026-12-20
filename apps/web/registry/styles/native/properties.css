@@ -323,7 +323,7 @@
 
 /* A switch drawn as a value, the Switch's sm track. */
 .cn-properties-switch {
-  @apply h-[calc((var(--density-16)+var(--density-20))/2)] w-[calc((var(--density-16)+var(--density-20))/2+var(--density-12))] justify-start rounded-full bg-accent p-0.5 data-[checked=true]:justify-end data-[checked=true]:bg-primary;
+  @apply h-[calc((var(--density-16)+var(--density-20))/2)] w-[calc((var(--density-16)+var(--density-20))/2+var(--density-14))] justify-start rounded-full bg-accent p-0.5 data-[checked=true]:justify-end data-[checked=true]:bg-primary;
 }
 
 .cn-properties-switch-thumb {

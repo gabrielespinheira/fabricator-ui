@@ -76,6 +76,11 @@
   @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[tone=error]:text-destructive-text data-[tone=waiting]:text-foreground;
 }
 
+/* The run's mark before the words, the size of a row's icon. */
+.cn-artifact-notice-icon {
+  @apply shrink-0;
+}
+
 .cn-artifact-notice-action {
   @apply shrink-0;
 }

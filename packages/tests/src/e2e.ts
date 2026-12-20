@@ -268,15 +268,19 @@ function monorepoScenario(
           !fs.existsSync(path.join(root, ".npmrc")),
         "The scaffold kept packages/typescript-config or an empty .npmrc"
       )
+      // Each assistant gets the official skills for the stack it chose.
+      for (const skill of ["vercel-react-best-practices", "expo-router"]) {
+        for (const folder of [".claude/skills", ".agents/skills"]) {
+          assert(
+            fs.existsSync(path.join(root, folder, skill, "SKILL.md")),
+            `${folder} has no ${skill} skill`
+          )
+        }
+      }
       assert(
-        fs
-          .readFileSync(path.join(root, ".codex/config.toml"), "utf8")
-          .includes('"-c", "apps/web"'),
-        "Codex's MCP server doesn't point at the app"
-      )
-      assert(
-        readJson(path.join(root, ".mcp.json")).mcpServers.fabricator,
-        "Claude Code has no MCP server"
+        !fs.existsSync(path.join(root, ".mcp.json")) &&
+          !fs.existsSync(path.join(root, ".codex/config.toml")),
+        "Setting up assistants configured an MCP server"
       )
       assert(
         run("git", ["status", "--porcelain"], root).trim() === "",
@@ -1025,8 +1029,8 @@ const scenarios: Scenario[] = [
           "init",
           "--distribution",
           "package",
-          "--look",
-          "shape=pill",
+          "--shape",
+          "pill",
           "--yes",
           "--cwd",
           web,
@@ -1145,8 +1149,12 @@ const scenarios: Scenario[] = [
           "app",
           "--distribution",
           "source",
-          "--look",
-          "surface=260_0.02,primary=260_0.15,shape=pill",
+          "--surface",
+          "slate",
+          "--primary",
+          "#2559b0",
+          "--shape",
+          "pill",
           "--yes",
           "-c",
           dir,
@@ -1527,9 +1535,15 @@ const scenarios: Scenario[] = [
         fs.existsSync(path.join(appDir, ".claude/skills/fabricator/SKILL.md")),
         "Claude Code has no skill"
       )
+      // An existing project's stack skills come from its dependencies.
       assert(
-        fs.existsSync(path.join(appDir, ".codex/config.toml")),
-        "Codex has no MCP config"
+        fs.existsSync(
+          path.join(
+            appDir,
+            ".agents/skills/vercel-react-best-practices/SKILL.md"
+          )
+        ),
+        "Codex has no React skill"
       )
       run("bun", ["run", "build"], appDir)
     },

@@ -271,8 +271,14 @@ export const projectSetupSchema = z.object({
   sound: z.boolean(),
   components: z.enum(["starter", "all"]),
   assistants: z.array(z.enum(ASSISTANT_VALUES)),
+  /** Fabricator UI's agent skill, for each assistant. */
   skill: z.boolean(),
-  mcp: z.boolean(),
+  /** The official skills for the project's stack (agent-skills.ts). */
+  stackSkills: z.boolean().default(true),
+  /** Fabricator UI's design guide at the root of a new project. */
+  designMd: z.boolean().default(true),
+  /** Fabricator UI's section in a new project's AGENTS.md. */
+  agentsMd: z.boolean().default(true),
   iconLibrary: z.enum(ICON_LIBRARY_VALUES),
   spinner: z.enum(SPINNER_VALUES).default("orbit"),
   /** A new monorepo's linter and formatter. */
@@ -304,7 +310,9 @@ export const DEFAULT_PROJECT_SETUP: ProjectSetup = {
   components: "starter",
   assistants: [],
   skill: true,
-  mcp: true,
+  stackSkills: true,
+  designMd: true,
+  agentsMd: true,
   iconLibrary: "fabricator",
   spinner: "orbit",
   tooling: "vite-plus",
@@ -493,7 +501,52 @@ export function normalizeProjectSetup(setup: ProjectSetup): ProjectSetup {
   }
 }
 
-/** `{ primary: "260_0.2" }` → `primary=260_0.2`, the format of `--look`. */
+/**
+ * The look's params (registry/fabricator/look.ts LOOK_PARAM_NAMES, which a
+ * website test keeps equal), each its own flag: `--primary violet`,
+ * `--font-heading geist`.
+ */
+export const LOOK_KEYS = [
+  "surface",
+  "primary",
+  "secondary",
+  "info",
+  "success",
+  "warning",
+  "destructive",
+  "shape",
+  "motion",
+  "density",
+  "loader",
+  "font",
+  "fontHeading",
+] as const
+export type LookKey = (typeof LOOK_KEYS)[number]
+
+/** `fontHeading` → `--font-heading`. */
+export function lookFlag(key: LookKey) {
+  return `--${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`
+}
+
+/**
+ * A look as flags, in LOOK_KEYS order. A key the look doesn't own stays in
+ * `--look`, so nothing is lost.
+ */
+export function lookArgs(look: Record<string, string>) {
+  const known = LOOK_KEYS.flatMap((key) =>
+    look[key] === undefined ? [] : [lookFlag(key), look[key]]
+  )
+  const rest = Object.fromEntries(
+    Object.entries(look).filter(
+      ([key]) => !LOOK_KEYS.some((lookKey) => lookKey === key)
+    )
+  )
+  return Object.keys(rest).length > 0
+    ? [...known, "--look", writeKeyValues(rest)]
+    : known
+}
+
+/** `{ shape: "pill" }` → `shape=pill`, the format of `--look` and `--shell`. */
 export function writeKeyValues(values: Record<string, string>) {
   return Object.entries(values)
     .map(([key, value]) => `${key}=${value}`)

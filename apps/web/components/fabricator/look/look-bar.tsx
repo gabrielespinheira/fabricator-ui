@@ -162,9 +162,6 @@ const SETTINGS = [
 
 type Setting = (typeof SETTINGS)[number]
 
-// Pointers inside a popup the panel opened (the colour picker) stay inside.
-const POPUP = '[data-slot="popover-content"]'
-
 /**
  * Closes the panel on Escape or a pointer outside the bar, and gives focus
  * back to the open setting's button after Escape.
@@ -180,11 +177,10 @@ function useDismiss(
 
     function handlePointerDown(event: PointerEvent) {
       if (!(event.target instanceof Element)) return
-      if (bar?.contains(event.target) || event.target.closest(POPUP)) return
+      if (bar?.contains(event.target)) return
       close(false)
     }
-    // On the bar itself, so an Escape that closes the colour picker (in a
-    // portal) doesn't close the panel too.
+    // On the bar itself, so Escape elsewhere on the page leaves it open.
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape") return
       event.preventDefault()
@@ -200,10 +196,13 @@ function useDismiss(
   }, [barRef, isOpen, close])
 }
 
-// The look in one bar over the preview: a button per setting, and the
-// chosen setting's options opening under the row, over the preview. Every
-// setting is the site's, so the page and the preview follow.
-export function LookBar() {
+/**
+ * The site's look in one bar: a button per setting, and the chosen setting's
+ * options opening under the row, over whatever sits below. Every setting is
+ * the site's, so the whole site follows. Internal to the website and docs;
+ * not a registry item.
+ */
+export function LookBar({ className }: { className?: string }) {
   // The settings live in localStorage: draw placeholders until hydrated.
   const isHydrated = useHydrated()
   const [openValue, setOpenValue] = React.useState<Setting["value"]>()
@@ -228,8 +227,14 @@ export function LookBar() {
   useDismiss(barRef, isOpen, close)
 
   return (
-    // Holds the row's height; the bar grows over the preview when it opens.
-    <div className="relative z-20 h-11 w-full max-w-[31.5rem]">
+    // Holds the row's height; the bar grows over the content below when it
+    // opens. Its own alignment, wherever it sits.
+    <div
+      className={cn(
+        "relative z-20 h-11 w-full max-w-[31.5rem] text-start",
+        className
+      )}
+    >
       <div
         ref={barRef}
         className="absolute inset-x-0 top-0 grid grid-cols-[1fr_auto] rounded-[calc(var(--radius-control)+var(--density-4))] bg-surface-3 p-1 shadow-surface-3"

@@ -339,9 +339,13 @@ function AttachmentDrawn({
         {isBusy ? spinner : <AttachmentKindIcon kind={kind} />}
       </AttachmentMedia>
       <AttachmentContent>
-        <AttachmentTitle>{label}</AttachmentTitle>
+        <AttachmentTitle className="cn-attachment-drawn-title">
+          {label}
+        </AttachmentTitle>
         {description && orientation === "horizontal" ? (
-          <AttachmentDescription>{description}</AttachmentDescription>
+          <AttachmentDescription className="cn-attachment-drawn-description">
+            {description}
+          </AttachmentDescription>
         ) : null}
       </AttachmentContent>
     </>
@@ -1019,12 +1023,30 @@ function AttachmentPreviewBody({
           view,
           toCentre({ x: event.x, y: event.y }),
           content,
-          stage
+          stage,
+          kind === "svg" ? undefined : (natural ?? undefined)
         )
       )
     })
 
-  const gesture = Gesture.Simultaneous(pinch, Gesture.Race(pan, doubleTap))
+  // A tap on the empty stage around a picture closes the preview, as on
+  // the website; a tap on the picture waits for its double tap.
+  const backdropTap = Gesture.Tap()
+    .runOnJS(true)
+    .maxDistance(10)
+    .enabled(isZoomable)
+    .onEnd((event) => {
+      const point = toCentre({ x: event.x, y: event.y })
+      const isOutside =
+        Math.abs(point.x - view.x) > (content.width * view.scale) / 2 ||
+        Math.abs(point.y - view.y) > (content.height * view.scale) / 2
+      if (isOutside) onClose()
+    })
+
+  const gesture = Gesture.Simultaneous(
+    pinch,
+    Gesture.Race(pan, Gesture.Exclusive(doubleTap, backdropTap))
+  )
 
   const mediaStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: swipe.value }],

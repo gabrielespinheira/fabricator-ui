@@ -480,7 +480,7 @@ function ImageMedia({
           data-slot="image-generation-size"
           className="cn-image-generation-badge cn-image-generation-size absolute"
         >
-          <Text className="cn-image-generation-badge-text">
+          <Text className="cn-image-generation-badge-text cn-image-generation-size-text">
             {formatImageSize(width, height)}
           </Text>
         </View>

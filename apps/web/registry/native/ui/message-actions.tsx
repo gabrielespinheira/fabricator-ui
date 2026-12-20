@@ -4,6 +4,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   CopyIcon,
+  getAutoStrokeWidth,
   IconProvider,
   RotateCwIcon,
   ThumbsDownIcon,
@@ -14,7 +15,7 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import * as Clipboard from "expo-clipboard"
 import { AccessibilityInfo, View } from "react-native"
-import { useCSSVariable } from "uniwind"
+import { useCSSVariable, useResolveClassNames } from "uniwind"
 
 import {
   getMessageBranch,
@@ -24,7 +25,7 @@ import {
 } from "@/registry/fabricator/shared/lib/message-actions-model"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { Button } from "@/registry/native/ui/button"
-import { Text, TextStyle } from "@/registry/native/ui/text"
+import { Text, TextClassContext, TextStyle } from "@/registry/native/ui/text"
 
 // Message Actions, as the website's: a row of quiet icon buttons under a
 // finished reply. There is no hover on a phone, so the row always shows and
@@ -70,13 +71,34 @@ type MessageActionProps = {
   children: React.ReactNode
 }
 
-/**
- * The icons serve the reply, so they take the small step of the region around
- * the row, read here since `icon-sm` pins the button itself a size down.
- */
+/** The icons take the region's 16pt, as on the website. */
+function useActionIconSize() {
+  return parseNumber(useCSSVariable("--density-icon-16"), 16)
+}
+
 function ActionIcon({ children }: { children: React.ReactNode }) {
-  const size = parseNumber(useCSSVariable("--density-icon-14"), 14)
-  return <IconProvider size={size}>{children}</IconProvider>
+  return <IconProvider size={useActionIconSize()}>{children}</IconProvider>
+}
+
+/** A pressed rating's thumb, filled with the button's text colour. */
+function ActionFilledIcon({ icon: Icon }: { icon: typeof ThumbsUpIcon }) {
+  const inherited = React.use(TextClassContext)
+  const { color } = useResolveClassNames(inherited ?? "")
+  return <Icon fill={typeof color === "string" ? color : undefined} />
+}
+
+/**
+ * A chevron's glyph is half the height of the other icons, so it draws a
+ * quarter larger at the same drawn stroke and reads at their size.
+ */
+function ActionChevronIcon({ icon: Icon }: { icon: typeof ChevronLeftIcon }) {
+  const size = useActionIconSize()
+  return (
+    <Icon
+      size={size * 1.25}
+      strokeWidth={getAutoStrokeWidth(1.75, size) / 1.25}
+    />
+  )
 }
 
 /** Any other action: an icon button named for screen readers. */
@@ -202,7 +224,10 @@ function MessageActionRetry({
   )
 }
 
-/** Thumbs up and down. Pressing the rating the reply has clears it. */
+/**
+ * Thumbs up and down. The rating the reply has turns solid; pressing it
+ * again clears it.
+ */
 function MessageActionFeedback({
   value,
   onValueChange,
@@ -217,14 +242,22 @@ function MessageActionFeedback({
         isPressed={value === "good"}
         onClick={() => onValueChange(toggleMessageFeedback(value, "good"))}
       >
-        <ThumbsUpIcon />
+        {value === "good" ? (
+          <ActionFilledIcon icon={ThumbsUpIcon} />
+        ) : (
+          <ThumbsUpIcon />
+        )}
       </MessageAction>
       <MessageAction
         label="Bad response"
         isPressed={value === "bad"}
         onClick={() => onValueChange(toggleMessageFeedback(value, "bad"))}
       >
-        <ThumbsDownIcon />
+        {value === "bad" ? (
+          <ActionFilledIcon icon={ThumbsDownIcon} />
+        ) : (
+          <ThumbsDownIcon />
+        )}
       </MessageAction>
     </>
   )
@@ -332,7 +365,7 @@ function MessageBranch({
         disabled={!branch.hasPrevious}
         onClick={() => onIndexChange(index - 1)}
       >
-        <ChevronLeftIcon />
+        <ActionChevronIcon icon={ChevronLeftIcon} />
       </MessageAction>
       <Text
         aria-hidden
@@ -346,7 +379,7 @@ function MessageBranch({
         disabled={!branch.hasNext}
         onClick={() => onIndexChange(index + 1)}
       >
-        <ChevronRightIcon />
+        <ActionChevronIcon icon={ChevronRightIcon} />
       </MessageAction>
     </View>
   )

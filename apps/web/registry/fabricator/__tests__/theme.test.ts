@@ -21,7 +21,7 @@ describe("defineTheme", () => {
   })
 
   it("throws on a value the look doesn't know", () => {
-    expect(() => defineTheme({ primary: "blue" })).toThrow(/primary/)
+    expect(() => defineTheme({ primary: "purpel" })).toThrow(/primary/)
     expect(() => defineTheme({ shape: "square" as never })).toThrow(/shape/)
   })
 })
@@ -46,8 +46,8 @@ describe("parseTheme", () => {
 
   it("round-trips through its text", () => {
     const theme = defineTheme({
-      primary: "260_0.15",
-      surface: "80_0.01",
+      primary: "violet",
+      surface: "sand",
       shape: "pill",
       motion: "snappy",
       density: "spacious",
@@ -64,9 +64,10 @@ describe("mergeTheme", () => {
   it("keeps what the patch leaves out", () => {
     const theme = defineTheme({ primary: "260_0.15", shape: "pill" })
     const merged = mergeTheme(theme, { density: "compact" })
+    // Exact: a custom colour doesn't pass through its hex.
     expect(merged).toEqual({ ...theme, density: "compact" })
     expect(themeToInput(merged)).toEqual({
-      primary: "260_0.15",
+      primary: "#2559b0",
       shape: "pill",
       density: "compact",
     })

@@ -2161,6 +2161,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "message-scroller-animation",
       filePath: "examples/base/message-scroller-animation.tsx",
     },
+    "message-scroller-chat": {
+      name: "message-scroller-chat",
+      filePath: "examples/base/message-scroller-chat.tsx",
+    },
     "message-scroller-commands": {
       name: "message-scroller-commands",
       filePath: "examples/base/message-scroller-commands.tsx",
@@ -2192,6 +2196,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "message-sizes": {
       name: "message-sizes",
       filePath: "examples/base/message-sizes.tsx",
+    },
+    "message-time-hover": {
+      name: "message-time-hover",
+      filePath: "examples/base/message-time-hover.tsx",
     },
     "model-picker-demo": {
       name: "model-picker-demo",
@@ -5689,6 +5697,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/base-fabricator/message-scroller-animation.tsx",
     },
+    "message-scroller-chat": {
+      name: "message-scroller-chat",
+      filePath: "examples/__styles__/base-fabricator/message-scroller-chat.tsx",
+    },
     "message-scroller-commands": {
       name: "message-scroller-commands",
       filePath:
@@ -5726,6 +5738,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "message-sizes": {
       name: "message-sizes",
       filePath: "examples/__styles__/base-fabricator/message-sizes.tsx",
+    },
+    "message-time-hover": {
+      name: "message-time-hover",
+      filePath: "examples/__styles__/base-fabricator/message-time-hover.tsx",
     },
     "model-picker-demo": {
       name: "model-picker-demo",

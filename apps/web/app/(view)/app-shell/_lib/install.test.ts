@@ -137,9 +137,7 @@ describe("buildSettingsCommands", () => {
       "npm"
     )
     expect(init).toContain("--icons phosphor")
-    expect(init).toContain("shape=pill")
-    expect(init).toContain("density=compact")
-    expect(init).toContain("motion=snappy")
+    expect(init).toContain("--shape pill --motion snappy --density compact")
   })
 })
 

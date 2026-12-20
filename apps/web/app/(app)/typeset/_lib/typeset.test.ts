@@ -26,10 +26,10 @@ describe("getCreateCommand", () => {
 
   it("writes the text font and a different heading font", () => {
     expect(getCreateCommand({ heading: "noto-sans", body: "geist" })).toBe(
-      'npx fabricator-ui@latest create my-app --look "font=geist,fontHeading=noto-sans"'
+      "npx fabricator-ui@latest create my-app --font geist --font-heading noto-sans"
     )
     expect(getCreateCommand({ heading: "sf-pro", body: "inter" })).toBe(
-      'npx fabricator-ui@latest create my-app --look "fontHeading=sf-pro"'
+      "npx fabricator-ui@latest create my-app --font-heading sf-pro"
     )
   })
 })

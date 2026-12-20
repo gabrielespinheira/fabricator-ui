@@ -78,7 +78,7 @@ function formatImageQueuePosition(position: number) {
 }
 
 const LABELS: Record<Exclude<ImageGenerationStatus, "complete">, string> = {
-  queued: "Waiting to generate",
+  queued: "Queued",
   generating: "Generating",
   refining: "Refining details",
   error: "Couldn't generate this image",

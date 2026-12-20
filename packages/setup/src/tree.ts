@@ -1,6 +1,7 @@
 // The folders and key files a setup creates, for the page's preview.
 
-import { getSkillDirectories, MCP_CONFIG_PATHS } from "./agent-files"
+import { getSkillDirectories } from "./agent-files"
+import { getSkillSets, getStackSkills } from "./agent-skills"
 import { REACT_NATIVE_PACKAGE, REACT_PACKAGE } from "./react-package"
 import {
   EXPO_SDK,
@@ -98,24 +99,27 @@ function withIds(draft: Draft, parentId?: string): ProjectTreeNode {
 }
 
 function projectDocs(setup: ProjectSetup): Draft[] {
-  return [file("README.md"), file("DESIGN.md"), file("AGENTS.md")]
+  return [
+    file("README.md"),
+    ...(setup.designMd ? [file("DESIGN.md")] : []),
+    ...(setup.agentsMd ? [file("AGENTS.md")] : []),
+  ]
 }
 
-/** The optional skill and each assistant's MCP config. */
+/** Each skill, in the folders the chosen assistants read. */
 function agentFiles(setup: ProjectSetup): Draft[] {
   if (setup.assistants.length === 0) return []
-  return [
-    ...(setup.skill
-      ? getSkillDirectories(setup.assistants).flatMap((directory) =>
-          folderPath(directory, [file("SKILL.md")])
-        )
-      : []),
-    ...(setup.mcp
-      ? setup.assistants.map((assistant) =>
-          filePath(MCP_CONFIG_PATHS[assistant])
-        )
+  const names = [
+    ...(setup.skill ? ["fabricator"] : []),
+    ...(setup.stackSkills
+      ? getStackSkills(getSkillSets(setup)).map(({ name }) => name)
       : []),
   ]
+  return names.flatMap((name) =>
+    getSkillDirectories(setup.assistants, name).flatMap((directory) =>
+      folderPath(directory, [file("SKILL.md")])
+    )
+  )
 }
 
 const EVERY_OTHER_COMPONENT: Draft = {

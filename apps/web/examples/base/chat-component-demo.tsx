@@ -1,7 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { SunIcon } from "lucide-react"
+import {
+  CloudRainIcon,
+  CloudSunIcon,
+  RotateCcwIcon,
+  SunIcon,
+} from "lucide-react"
 
 import {
   applyChainEvent,
@@ -13,7 +18,6 @@ import {
 import { defineChatComponent } from "@/styles/base-fabricator/lib/chat-component-model"
 import {
   Artifact,
-  ArtifactContent,
   ArtifactDescription,
   ArtifactHeader,
   ArtifactIcon,
@@ -29,50 +33,103 @@ import {
   useChatComponentPinning,
   type ChatComponentPropsOf,
 } from "@/styles/base-fabricator/ui/chat-component"
+import {
+  Message,
+  MessageBubble,
+  MessageBubbleContent,
+  MessageContent,
+} from "@/styles/base-fabricator/ui/message"
+import { MessageResponse } from "@/styles/base-fabricator/ui/message-response"
 
 // One definition: the server exports it as a tool, and the chain draws its
-// renderer for every state of the call. Here a weather card, pinned under
-// the chain while the rail keeps its line.
-const weather = defineChatComponent({
-  name: "get_weather",
-  title: "Weather",
+// renderer for every state of the call. Here a forecast, pinned under the
+// chain while the rail keeps its line.
+const forecast = defineChatComponent({
+  name: "get_forecast",
+  title: "Forecast",
   input: {
     type: "object",
     properties: { city: { type: "string" } },
     required: ["city"],
   },
-  size: () => ({ aspectRatio: "5 / 2" }),
   text: ({ input, output }) =>
     output
-      ? `Checked the weather in ${String(input.city)}`
-      : `Checking the weather in ${String(input.city ?? "")}`,
+      ? `Checked the forecast for ${String(input.city)}`
+      : `Checking the forecast for ${String(input.city ?? "")}`,
 })
 
-type Weather = { temperature: number; summary: string }
+type Sky = "sun" | "cloud-sun" | "rain"
+type Forecast = {
+  now: number
+  summary: string
+  days: { day: string; sky: Sky; high: number; low: number }[]
+}
 
-function WeatherCard(props: ChatComponentPropsOf<typeof weather>) {
-  const output = props.output as Weather | undefined
+const SKY: Record<Sky, { icon: typeof SunIcon; label: string }> = {
+  sun: { icon: SunIcon, label: "Sunny" },
+  "cloud-sun": { icon: CloudSunIcon, label: "Some cloud" },
+  rain: { icon: CloudRainIcon, label: "Rain" },
+}
+
+function ForecastCard(props: ChatComponentPropsOf<typeof forecast>) {
+  const output = props.output as Forecast | undefined
   return (
-    <Artifact {...props} className="max-w-sm">
+    <Artifact {...props}>
       <ArtifactHeader>
         <ArtifactIcon>
-          <SunIcon />
+          <CloudSunIcon />
         </ArtifactIcon>
-        <ArtifactTitle>{String(props.input.city ?? "Weather")}</ArtifactTitle>
-        <ArtifactDescription>{output?.summary}</ArtifactDescription>
+        <ArtifactTitle>{String(props.input.city ?? "Forecast")}</ArtifactTitle>
+        <ArtifactDescription>
+          {output ? `${output.now}° · ${output.summary}` : null}
+        </ArtifactDescription>
       </ArtifactHeader>
-      <ArtifactContent>
-        {output ? (
-          <div className="flex size-full items-center justify-center bg-linear-to-br from-sky-200 to-sky-400 text-4xl font-semibold text-sky-950 tabular-nums dark:from-sky-800 dark:to-sky-950 dark:text-sky-50">
-            {output.temperature}°
-          </div>
-        ) : null}
-      </ArtifactContent>
+      {/* Four days in one row; each reserves its height, so nothing moves
+          when the numbers arrive. */}
+      <ul className="grid grid-cols-4 gap-(--density-6)">
+        {(output?.days ?? PLACEHOLDER_DAYS).map((entry) => {
+          const sky = SKY[entry.sky]
+          return (
+            <li
+              key={entry.day}
+              className="flex flex-col items-center gap-(--density-4) rounded-(--radius-control) bg-muted py-(--density-10) dark:bg-background"
+            >
+              <span className="text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground">
+                {entry.day}
+              </span>
+              <sky.icon
+                role="img"
+                aria-label={sky.label}
+                className="size-(--density-icon-20) text-muted-foreground"
+              />
+              <span className="text-(length:--type-sm-size) leading-(--type-sm-leading) tabular-nums">
+                {output ? (
+                  <>
+                    {entry.high}°
+                    <span className="text-muted-foreground"> {entry.low}°</span>
+                  </>
+                ) : (
+                  <span className="text-muted-foreground">–</span>
+                )}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
     </Artifact>
   )
 }
 
-const COMPONENTS = [weather.render(WeatherCard)]
+const PLACEHOLDER_DAYS: Forecast["days"] = [
+  { day: "Today", sky: "sun", high: 0, low: 0 },
+  { day: "Sat", sky: "sun", high: 0, low: 0 },
+  { day: "Sun", sky: "cloud-sun", high: 0, low: 0 },
+  { day: "Mon", sky: "rain", high: 0, low: 0 },
+]
+
+const COMPONENTS = [forecast.render(ForecastCard)]
+
+const QUESTION = "Will it stay sunny in Lisbon this weekend?"
 
 const EVENTS: ChainEvent[] = [
   {
@@ -81,7 +138,7 @@ const EVENTS: ChainEvent[] = [
       id: "think",
       type: "reasoning",
       visibility: "summary",
-      text: "They want today's weather in Lisbon.",
+      text: "They want the weekend's weather in Lisbon.",
     },
   },
   { type: "step-end", id: "think" },
@@ -90,7 +147,7 @@ const EVENTS: ChainEvent[] = [
     step: {
       id: "call",
       type: "tool",
-      name: "get_weather",
+      name: "get_forecast",
       kind: "custom",
       input: { city: "Lisbon" },
     },
@@ -98,7 +155,18 @@ const EVENTS: ChainEvent[] = [
   {
     type: "step-update",
     id: "call",
-    patch: { output: { temperature: 21, summary: "Sunny" } },
+    patch: {
+      output: {
+        now: 21,
+        summary: "Sunny",
+        days: [
+          { day: "Today", sky: "sun", high: 22, low: 15 },
+          { day: "Sat", sky: "sun", high: 24, low: 16 },
+          { day: "Sun", sky: "cloud-sun", high: 21, low: 15 },
+          { day: "Mon", sky: "rain", high: 18, low: 13 },
+        ],
+      } satisfies Forecast,
+    },
   },
   { type: "step-end", id: "call" },
   {
@@ -106,7 +174,7 @@ const EVENTS: ChainEvent[] = [
     step: {
       id: "answer",
       type: "message",
-      text: "It's 21° and sunny in Lisbon.",
+      text: "Yes: Saturday is the warmest at **24°**, and Sunday stays dry with some cloud. Rain arrives on Monday, so plan anything outdoors for the weekend.",
     },
   },
   { type: "step-end", id: "answer" },
@@ -130,15 +198,25 @@ export function ChatComponentDemo() {
   }, [round])
   return (
     <ChatComponents components={COMPONENTS}>
-      <ChainTurn run={run} />
-      <Button
-        variant="outline"
-        size="sm"
-        className="mt-4"
-        onClick={() => setRound((value) => value + 1)}
-      >
-        Replay
-      </Button>
+      <div className="flex w-full max-w-xl flex-col gap-(--density-24) py-(--density-16)">
+        <Message align="end">
+          <MessageContent>
+            <MessageBubble>
+              <MessageBubbleContent>{QUESTION}</MessageBubbleContent>
+            </MessageBubble>
+          </MessageContent>
+        </Message>
+        <ChainTurn run={run} />
+        <Button
+          variant="outline"
+          size="sm"
+          className="self-start"
+          onClick={() => setRound((value) => value + 1)}
+        >
+          <RotateCcwIcon />
+          Replay
+        </Button>
+      </div>
     </ChatComponents>
   )
 }
@@ -151,10 +229,16 @@ function ChainTurn({ run }: { run: ChainRun }) {
     [run, isPinned]
   )
   return (
-    <div className="flex w-full max-w-xl flex-col gap-2">
-      <ChainOfThought run={run} />
-      <ChainOfThoughtSteps steps={turn.pinned} />
-      {turn.answer ? <p>{turn.answer}</p> : null}
-    </div>
+    <Message>
+      <MessageContent className="gap-(--density-12)">
+        <ChainOfThought run={run} />
+        <ChainOfThoughtSteps steps={turn.pinned} />
+        {turn.answer ? (
+          <MessageResponse streaming={run.status === "running"}>
+            {turn.answer}
+          </MessageResponse>
+        ) : null}
+      </MessageContent>
+    </Message>
   )
 }

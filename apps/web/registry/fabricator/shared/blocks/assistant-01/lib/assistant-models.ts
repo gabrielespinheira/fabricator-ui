@@ -56,9 +56,9 @@ export const ASSISTANT_PROVIDERS: AssistantProvider[] = [
     icon: OpenaiIcon,
     models: [
       {
-        id: "gpt-6-astra",
-        label: "GPT-6 Astra",
-        short: "GPT-6 Astra",
+        id: "gpt-6.3-astra",
+        label: "GPT-6.3 Astra",
+        short: "GPT-6.3 Astra",
         context: "1.05M",
       },
       {

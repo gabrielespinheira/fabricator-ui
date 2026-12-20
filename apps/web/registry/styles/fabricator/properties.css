@@ -197,11 +197,11 @@
 
 /* A switch drawn at size sm and still, for a value that isn't edited here. */
 .cn-properties-switch {
-  @apply h-[calc((var(--density-16)+var(--density-20))/2)] w-[calc((var(--density-16)+var(--density-20))/2+var(--density-12))] rounded-full bg-[color-mix(in_oklab,var(--accent),rgb(var(--overlay))_5%)] p-0.5 shadow-[inset_0_0_0_1px_rgb(var(--overlay)/0.05)] data-checked:bg-primary data-checked:shadow-none;
+  @apply h-[calc((var(--density-16)+var(--density-20))/2)] w-[calc((var(--density-16)+var(--density-20))/2+var(--density-14))] rounded-full bg-[color-mix(in_oklab,var(--accent),rgb(var(--overlay))_5%)] p-0.5 shadow-[inset_0_0_0_1px_rgb(var(--overlay)/0.05)] data-checked:bg-primary data-checked:shadow-none;
 }
 
 .cn-properties-switch-thumb {
-  @apply size-[calc((var(--density-16)+var(--density-20))/2-4px)] rounded-full bg-white shadow-[0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.08),0_1px_3px_rgb(0_0_0/0.12)] in-data-checked:translate-x-(--density-12) in-data-checked:bg-primary-foreground;
+  @apply size-[calc((var(--density-16)+var(--density-20))/2-4px)] rounded-full bg-white shadow-[0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.08),0_1px_3px_rgb(0_0_0/0.12)] in-data-checked:translate-x-(--density-14) in-data-checked:bg-primary-foreground;
 }
 
 .cn-properties-bar {

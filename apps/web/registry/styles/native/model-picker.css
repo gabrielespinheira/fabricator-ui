@@ -174,7 +174,7 @@
      white knob at 24pt, 2pt proud of the rail; it steps between levels on the
      feedback timing and gives a little under a finger. */
 .cn-model-picker-effort {
-  @apply gap-(--density-4) px-(--density-8) pt-0.5 pb-(--density-10);
+  @apply gap-(--density-8) px-(--density-8) pt-0.5 pb-(--density-10);
 }
 
 .cn-model-picker-effort-label {

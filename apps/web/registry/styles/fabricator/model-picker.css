@@ -116,7 +116,7 @@
      loop from the reveal timing, so the motion speed retimes them; reduced
      motion keeps the glow still and drops the rest. */
 .cn-model-picker-effort {
-  @apply gap-(--density-4) px-(--density-8) pt-0.5 pb-(--density-10) [--model-picker-effort-thumb:var(--density-24)] in-data-[slot=model-picker-footer]:pt-0 in-data-[slot=model-picker-footer]:pb-(--density-4) data-[energy='1']:[--model-picker-effort-pace:4] data-[energy='2']:[--model-picker-effort-pace:2.6] data-[energy='3']:[--model-picker-effort-pace:1.7];
+  @apply gap-(--density-8) px-(--density-8) pt-0.5 pb-(--density-10) [--model-picker-effort-thumb:var(--density-24)] in-data-[slot=model-picker-footer]:pt-0 in-data-[slot=model-picker-footer]:pb-(--density-4) data-[energy='1']:[--model-picker-effort-pace:4] data-[energy='2']:[--model-picker-effort-pace:2.6] data-[energy='3']:[--model-picker-effort-pace:1.7];
 }
 
 .cn-model-picker-effort-label {

@@ -20,8 +20,8 @@ function app(withSrc: boolean) {
 
 describe("fabricator.theme.ts", () => {
   it("writes the look as defineTheme's input", () => {
-    expect(buildThemeFile({ primary: "260_0.2", shape: "pill" })).toContain(
-      'export const theme = defineTheme({\n  primary: "260_0.2",\n  shape: "pill",\n})'
+    expect(buildThemeFile({ primary: "#7c3aed", shape: "pill" })).toContain(
+      'export const theme = defineTheme({\n  primary: "#7c3aed",\n  shape: "pill",\n})'
     )
     expect(buildThemeFile({})).toContain("export const theme = defineTheme()")
   })

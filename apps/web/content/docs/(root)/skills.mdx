@@ -23,7 +23,7 @@ The skill is published on [skills.sh](https://skills.sh/gabrielespinheira/fabric
 
 ## Installation
 
-The CLI can do it for you, for as many assistants as you use. It writes the skill into your project and configures the [MCP server](/docs/mcp):
+The CLI can do it for you, for as many assistants as you use. It writes the skill into your project, with the [official skills for your stack](#skills-for-your-stack):
 
 ```bash
 npx fabricator-ui@latest agents add claude codex
@@ -144,6 +144,25 @@ Ask the assistant to switch presets. It asks how you want to apply the preset (o
 | Setup       | The CLI, presets, registries, theming and the [MCP server](/docs/mcp)                                                      |
 
 Each area is a separate file. The assistant reads one only when the task touches it, so the skill adds little to the context of each session.
+
+---
+
+## Skills for your stack
+
+When the CLI sets up an assistant, `create` and `agents add` also install the skills that the teams behind your frameworks, backend and tools publish, so the assistant writes their code the current way too. A new project gets the ones its choices call for; `init` and `agents add` pick them from the dependencies in your `package.json` files.
+
+| Your project uses | Skills                                                                                                    | From                                                                    |
+| ----------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| A React web app   | `vercel-react-best-practices`                                                                             | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) |
+| React Router      | `react-router-framework-mode`                                                                             | [remix-run/agent-skills](https://github.com/remix-run/agent-skills)     |
+| TanStack Start    | `react-start`, `start-core`, `router-core`, `react-router`                                                | The installed `@tanstack` packages                                      |
+| Expo              | `expo-overview`, `expo-router`, `expo-animation`, `expo-data-fetching`, `expo-dev-client`, `expo-upgrade` | [expo/skills](https://github.com/expo/skills)                           |
+| Convex            | `convex`, `convex-expert`, `convex-docs`, `convex-deploy-guard`, `convex-test`, `convex-reviewer`         | [convex/agent-skills](https://github.com/convex/agent-skills)           |
+| Supabase          | `supabase`, `supabase-postgres-best-practices`                                                            | [supabase/agent-skills](https://github.com/supabase/agent-skills)       |
+| Hono              | `hono`                                                                                                    | [honojs/skills](https://github.com/honojs/skills)                       |
+| Turborepo         | `turborepo`                                                                                               | [vercel/turborepo](https://github.com/vercel/turborepo)                 |
+
+Each GitHub skill comes from a commit the CLI pins, so every machine gets the same files. TanStack's come from the versions your project installed. Tauri and Electron publish no skills of their own, so they add none. `--no-stack-skills` leaves them all out.
 
 ---
 

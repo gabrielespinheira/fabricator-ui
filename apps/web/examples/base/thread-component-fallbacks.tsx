@@ -1,5 +1,6 @@
 "use client"
 
+import { ImageIcon } from "lucide-react"
 import { z } from "zod"
 
 import { useLocalThread } from "@/styles/base-fabricator/hooks/use-local-thread"
@@ -12,6 +13,7 @@ import {
   Artifact,
   ArtifactContent,
   ArtifactHeader,
+  ArtifactIcon,
   ArtifactNotice,
   ArtifactTitle,
 } from "@/styles/base-fabricator/ui/artifact"
@@ -44,8 +46,11 @@ const chart = defineChatComponent({
 
 function PosterCard(props: ChatComponentPropsOf<typeof poster>) {
   return (
-    <Artifact {...props} className="max-w-60">
+    <Artifact {...props} className="max-w-72">
       <ArtifactHeader>
+        <ArtifactIcon>
+          <ImageIcon />
+        </ArtifactIcon>
         <ArtifactTitle />
       </ArtifactHeader>
       <ArtifactContent />

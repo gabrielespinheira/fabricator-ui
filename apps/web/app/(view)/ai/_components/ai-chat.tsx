@@ -206,7 +206,7 @@ const MODELS = [
   {
     provider: "OpenAI",
     icon: OpenaiIcon,
-    models: [{ id: "gpt-6.1-sol", label: "GPT-6.1 Sol", short: "GPT-6.1" }],
+    models: [{ id: "gpt-6.2-sol", label: "GPT-6.2 Sol", short: "GPT-6.2" }],
   },
 ]
 

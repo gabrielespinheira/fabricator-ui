@@ -18,7 +18,6 @@ import { getDocsNavIcon } from "@/lib/explorer-icons"
 import { getReleaseBadgeFromLabel } from "@/lib/release-badges"
 import type { source } from "@/lib/source"
 import { CommandMenu } from "@/components/command-menu"
-import { SiteSettingsMenu } from "@/components/fabricator/site-settings"
 import { AppShellContent } from "@/styles/base-fabricator/ui/app-shell"
 import { OptionShell } from "@/app/(view)/app-shell/_components/option-shell"
 import {
@@ -132,9 +131,6 @@ export function DocsAppShell({
           <>
             <span>Website · Documentation</span>
             <span>{componentPageCount} component pages</span>
-            <div className="ms-auto">
-              <SiteSettingsMenu size="icon-sm" />
-            </div>
           </>
         }
       >

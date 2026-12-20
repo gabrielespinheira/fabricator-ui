@@ -10,6 +10,7 @@ import {
   shellPreviewParsers,
 } from "@/app/(app)/(create)/lib/shell-preview"
 import { ShellDemo } from "@/app/(view)/app-shell/_components/shell-demo"
+import { FrameReady } from "@/app/(view)/view/[style]/[name]/frame-ready"
 
 import {
   getPreviewNavGroups,
@@ -46,21 +47,25 @@ export function ShellPreviewApp() {
   }, [setOptions])
 
   return (
-    <ShellDemo
-      options={options}
-      parts={{ panel, status }}
-      desktopRuntime={desktop ?? undefined}
-      workspaces={PREVIEW_WORKSPACES}
-      user={PREVIEW_USER}
-      groups={groups}
-      documents={PREVIEW_DOCUMENTS}
-      initialTabs={PREVIEW_TABS}
-      // On /create the page is what this preview shows, so the panel opens on
-      // demand; a page about the panel asks for it open.
-      isPanelOpenByDefault={panelOpen}
-      renderPage={({ pathname, title }) => (
-        <PreviewPage pathname={pathname} title={title} />
-      )}
-    />
+    <>
+      {/* Lets a frame around this page fade its skeleton (FramePreview). */}
+      <FrameReady />
+      <ShellDemo
+        options={options}
+        parts={{ panel, status }}
+        desktopRuntime={desktop ?? undefined}
+        workspaces={PREVIEW_WORKSPACES}
+        user={PREVIEW_USER}
+        groups={groups}
+        documents={PREVIEW_DOCUMENTS}
+        initialTabs={PREVIEW_TABS}
+        // On /create the page is what this preview shows, so the panel opens on
+        // demand; a page about the panel asks for it open.
+        isPanelOpenByDefault={panelOpen}
+        renderPage={({ pathname, title }) => (
+          <PreviewPage pathname={pathname} title={title} />
+        )}
+      />
+    </>
   )
 }

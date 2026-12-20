@@ -1,6 +1,9 @@
+import { LOOK_KEYS } from "@fabricator-ui/setup"
 import { describe, expect, it } from "vitest"
 
-import { DEFAULT_LOOK } from "@/registry/fabricator/look"
+import { ROLE_DEFAULTS } from "@/registry/fabricator/color-roles"
+import { DEFAULT_LOOK, LOOK_PARAM_NAMES } from "@/registry/fabricator/look"
+import { ROLE_PRESETS } from "@/registry/fabricator/look-presets"
 import { DEFAULT_PLAYGROUND_OPTIONS } from "@/app/(view)/app-shell/_lib/options"
 
 import {
@@ -70,6 +73,27 @@ describe("buildSetupCommand", () => {
     )
   })
 
+  it("gives the look one flag per value: presets by name, others as hex", () => {
+    const look = {
+      ...DEFAULT_LOOK,
+      surface: { hue: 260, chroma: 0.02 },
+      colors: {
+        ...ROLE_DEFAULTS,
+        primary: ROLE_PRESETS.primary.find(({ value }) => value === "violet")!
+          .color,
+        warning: { hue: 45, chroma: 0.1341 },
+      },
+      loader: "blueprint" as const,
+    }
+    expect(buildSetupCommand(setup({ look }), "bun")).toBe(
+      'bunx --bun fabricator-ui@latest create fabricator-ui --surface slate --primary violet --warning "#983e06" --loader blueprint --yes'
+    )
+  })
+
+  it("has a CLI flag for every look param", () => {
+    expect([...LOOK_KEYS].sort()).toEqual([...LOOK_PARAM_NAMES].sort())
+  })
+
   it("carries the whole project", () => {
     expect(
       buildSetupCommand(
@@ -86,7 +110,7 @@ describe("buildSetupCommand", () => {
         "npm"
       )
     ).toBe(
-      'npx fabricator-ui@latest create acme -t vite --mobile --desktop tauri --look "shape=pill" --shell "switcher=command" --agents "claude,codex" --yes'
+      'npx fabricator-ui@latest create acme -t vite --mobile --desktop tauri --shape pill --shell "switcher=command" --agents "claude,codex" --yes'
     )
   })
 
@@ -346,7 +370,9 @@ describe("setup params", () => {
       components: "all",
       assistants: ["claude", "codex"],
       skill: false,
-      mcp: true,
+      stackSkills: false,
+      designMd: false,
+      agentsMd: true,
       appShell: false,
       shell: {
         ...DEFAULT_PLAYGROUND_OPTIONS,

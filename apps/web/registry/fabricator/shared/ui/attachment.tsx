@@ -680,6 +680,11 @@ function AttachmentPreview({
               index={current}
               origin={origin}
               onIndexChange={setIndex}
+              onClose={() => {
+                flyBack.current?.()
+                setOrigin(null)
+                setOpen(false)
+              }}
             />
           )}
         </DialogContent>
@@ -788,6 +793,7 @@ function AttachmentPreviewBody({
   index,
   origin,
   onIndexChange,
+  onClose,
 }: {
   ref: React.Ref<HTMLDivElement>
   popupRef: React.RefObject<HTMLDivElement | null>
@@ -797,6 +803,8 @@ function AttachmentPreviewBody({
   index: number
   origin: string | null
   onIndexChange: (index: number) => void
+  /** Closes the preview, as Escape does. */
+  onClose: () => void
 }) {
   const entry = entries[index]
   shownRef.current = entry
@@ -809,6 +817,7 @@ function AttachmentPreviewBody({
   const position = formatAttachmentPosition(index, count)
 
   const stageRef = React.useRef<HTMLDivElement | null>(null)
+  const mediaRef = React.useRef<HTMLDivElement | null>(null)
   const pictureRef = React.useRef<HTMLImageElement | null>(null)
 
   const [view, setView] = React.useState<AttachmentView>(ATTACHMENT_FIT)
@@ -1004,6 +1013,13 @@ function AttachmentPreviewBody({
   const lastTap = React.useRef<{ time: number; point: AttachmentPoint } | null>(
     null
   )
+  // What the press started on: the picture zooms, the empty stage around
+  // the file closes, anything else (a card, a player) keeps the click.
+  const pressed = React.useRef<"picture" | "backdrop" | null>(null)
+
+  /** Whether a target is the empty stage around the file. */
+  const isBackdrop = (target: EventTarget) =>
+    target === stageRef.current || target === mediaRef.current
 
   const toStagePoint = (event: { clientX: number; clientY: number }) => {
     const rect = stageRef.current?.getBoundingClientRect()
@@ -1040,6 +1056,14 @@ function AttachmentPreviewBody({
       (event.target as HTMLElement).closest("button, a")
     )
       return
+    if (pointers.current.size === 0) {
+      pressed.current =
+        event.target === pictureRef.current
+          ? "picture"
+          : isBackdrop(event.target)
+            ? "backdrop"
+            : null
+    }
     event.currentTarget.setPointerCapture(event.pointerId)
     pointers.current.set(event.pointerId, toStagePoint(event))
     startGesture()
@@ -1118,21 +1142,36 @@ function AttachmentPreviewBody({
             })
           : null
       setSwipeX(0)
+      // A cancelled press (a scroll or the system taking it) never clicks.
+      const isTap = event.type !== "pointercancel" && Math.hypot(dx, dy) < 6
       if (move) go(move)
-      else if (Math.hypot(dx, dy) < 6 && isZoomable) {
-        // Two taps or clicks in a row toggle the zoom at the point.
+      else if (isTap && pressed.current === "backdrop") onClose()
+      else if (isTap && pressed.current === "picture" && isZoomable) {
+        // A click zooms in at the point at once; a finger double-taps, so
+        // a single tap stays free for the controls.
+        const toggle = () =>
+          setView((value) =>
+            toggleAttachmentZoom(
+              value,
+              point,
+              content,
+              stage.outer,
+              natural ?? undefined
+            )
+          )
         const now = performance.now()
         const previous = lastTap.current
-        if (
+        if (event.pointerType === "mouse") {
+          lastTap.current = null
+          toggle()
+        } else if (
           previous &&
           now - previous.time < 320 &&
           Math.hypot(point.x - previous.point.x, point.y - previous.point.y) <
             24
         ) {
           lastTap.current = null
-          setView((value) =>
-            toggleAttachmentZoom(value, point, content, stage.outer)
-          )
+          toggle()
         } else lastTap.current = { time: now, point }
       }
     } else if (current?.type === "pan") {
@@ -1140,16 +1179,22 @@ function AttachmentPreviewBody({
         point.x - current.start.x,
         point.y - current.start.y
       )
-      if (moved < 6) {
+      if (moved < 6 && event.type !== "pointercancel") {
+        // Zoomed, a click anywhere fits the picture again; a finger
+        // double-taps.
         const now = performance.now()
         const previous = lastTap.current
-        if (previous && now - previous.time < 320) {
+        if (
+          event.pointerType === "mouse" ||
+          (previous && now - previous.time < 320)
+        ) {
           lastTap.current = null
           setView(ATTACHMENT_FIT)
         } else lastTap.current = { time: now, point }
       }
     }
     gesture.current = null
+    if (pointers.current.size === 0) pressed.current = null
     if (pointers.current.size > 0) startGesture()
     else setIsGesturing(false)
   }
@@ -1326,8 +1371,17 @@ function AttachmentPreviewBody({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
+        // Players keep their own presses; a click beside one closes.
+        onClick={
+          isZoomable || kind === "pdf" || kind === "file"
+            ? undefined
+            : (event) => {
+                if (isBackdrop(event.target)) onClose()
+              }
+        }
       >
         <div
+          ref={mediaRef}
           key={entry?.id}
           data-slot="attachment-preview-media"
           data-direction={entry?.id === origin ? undefined : direction}

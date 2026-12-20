@@ -258,4 +258,37 @@ describe("scaffold documentation", () => {
       expect(read(file)).toBe(`# Existing ${file}\n`)
     }
   })
+
+  it("skips DESIGN.md and its links when it's off", () => {
+    writeProjectDocs(
+      root,
+      { ...DEFAULT_PROJECT_SETUP, project: "monorepo", designMd: false },
+      "npm"
+    )
+    expect(existsSync(path.join(root, "DESIGN.md"))).toBe(false)
+    expect(read("README.md")).not.toContain("DESIGN.md")
+    expect(read("AGENTS.md")).not.toContain("DESIGN.md")
+  })
+
+  it("leaves AGENTS.md and CLAUDE.md alone when it's off", () => {
+    writeFileSync(path.join(root, "AGENTS.md"), "# Template's own\n")
+    writeFileSync(path.join(root, "CLAUDE.md"), "@AGENTS.md\n")
+    writeProjectDocs(
+      root,
+      { ...DEFAULT_PROJECT_SETUP, project: "monorepo", agentsMd: false },
+      "npm"
+    )
+    expect(read("AGENTS.md")).toBe("# Template's own\n")
+    expect(read("CLAUDE.md")).toBe("@AGENTS.md\n")
+    expect(read("README.md")).toContain("[DESIGN.md](DESIGN.md)")
+  })
+
+  it("points a Vite+ workspace's agents at its own guide", () => {
+    writeProjectDocs(
+      root,
+      { ...DEFAULT_PROJECT_SETUP, project: "monorepo", tooling: "vite-plus" },
+      "npm"
+    )
+    expect(read("AGENTS.md")).toContain("node_modules/vite-plus/AGENTS.md")
+  })
 })

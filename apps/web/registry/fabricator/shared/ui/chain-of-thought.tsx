@@ -47,7 +47,10 @@ import { markChatQuestions } from "@/registry/bases/__base__/lib/chat-component-
 import type { CitationSource } from "@/registry/bases/__base__/lib/citation-model"
 import { useStreamingText } from "@/registry/bases/__base__/lib/markdown-stream"
 import { resolveSpringTransition } from "@/registry/bases/__base__/lib/spring-model"
-import { useAgentDuration } from "@/registry/bases/__base__/ui/agent-status"
+import {
+  useAgentDisclosure,
+  useAgentDuration,
+} from "@/registry/bases/__base__/ui/agent-status"
 import { buttonVariants } from "@/registry/bases/__base__/ui/button"
 import {
   ChatComponents,
@@ -745,10 +748,10 @@ function useRailMotion(
     }
   }, [getBody, isLive, rows])
 
-  // The height, after every render: content height is the scroll height,
-  // which holds even while a glide clips it. A glide toward the same height
-  // keeps running, so streaming never restarts its curve.
-  React.useLayoutEffect(() => {
+  // The height: content height is the scroll height, which holds even while
+  // a glide clips it. A glide toward the same height keeps running, so
+  // streaming never restarts its curve.
+  const glideTo = React.useCallback(() => {
     const body = getBody()
     if (!body) return
     const next = body.scrollHeight
@@ -768,7 +771,22 @@ function useRailMotion(
       ],
       timing
     )
-  })
+  }, [getBody, isLive])
+
+  // After every render of the rail…
+  React.useLayoutEffect(glideTo)
+
+  // …and whenever a row changes size on its own: a step opening or folding,
+  // narration streaming in, a diff arriving. Those render inside the row,
+  // not the rail, so only an observer sees them. It reports before paint,
+  // so the glide starts on the frame the row grew.
+  React.useLayoutEffect(() => {
+    const body = getBody()
+    if (!body || !isLive || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(() => glideTo())
+    for (const row of Array.from(body.children)) observer.observe(row)
+    return () => observer.disconnect()
+  }, [getBody, glideTo, isLive, rows])
 }
 
 /**
@@ -782,20 +800,32 @@ function ChainOfThoughtContent({
   ...props
 }: React.ComponentProps<"div">) {
   const { work, isLive, liveEdge, keepMounted } = useChainOfThoughtContext()
+  const { isOpen } = useAgentDisclosure()
   const [isExpanded, setExpanded] = React.useState(false)
+  // The live window outlasts the run until the fold closes: lifting it as
+  // the run settles would stretch the rail to every earlier step just as
+  // the fold starts closing over them. Opened again, the rail shows them all.
+  const [isWindowed, setWindowed] = React.useState(isLive)
+  const [wasOpen, setWasOpen] = React.useState(isOpen)
+  if (isLive && !isWindowed) setWindowed(true)
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen)
+    if (isOpen && !isLive && isWindowed) setWindowed(false)
+  }
   const items = children
     ? React.Children.toArray(children)
     : work.map((step) => <ChainStepView key={step.id} step={step} />)
   const { hidden } = getChainWindow({
     total: items.length,
     liveEdge,
-    isRunning: isLive,
+    isRunning: isWindowed,
     isExpanded,
   })
   const contentRef = React.useRef<HTMLDivElement>(null)
+  // A folding rail is the panel's to move; gliding it too would fight the fold.
   useRailMotion(
     contentRef,
-    isLive,
+    isLive && isOpen,
     `${hidden}:${items.map((item) => (React.isValidElement(item) ? item.key : "")).join(",")}`
   )
 

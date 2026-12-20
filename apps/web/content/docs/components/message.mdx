@@ -6,7 +6,7 @@ component: true
 
 <ComponentPreview name="message-demo" previewClassName="h-auto theme-blue" />
 
-The `Message` component lays out one turn of a conversation. The person's text sits in a `MessageBubble` and is drawn by `MessageText`, which keeps its line breaks, turns files and skills into the same chips [Chat Input](/docs/components/chat-input) drew while they typed, and folds long pastes. The assistant's reply is a [Message Response](/docs/components/message-response): Markdown with no frame, streamed in behind a caret. Hover the person's message to see its time and actions: they keep their space while hidden, so nothing moves when they show.
+The `Message` component lays out one turn of a conversation. The person's text sits in a `MessageBubble` and is drawn by `MessageText`, which keeps its line breaks, turns files and skills into the same chips [Chat Input](/docs/components/chat-input) drew while they typed, and folds long pastes. The assistant's reply is a [Message Response](/docs/components/message-response): Markdown with no frame, streamed in behind a caret. Hover the person's message to see its time: it keeps its space while hidden, so nothing moves when it shows.
 
 Put reasoning and tool steps above the reply with [Tool Call](/docs/components/tool-call), and the reply's actions under it with [Message Actions](/docs/components/message-actions).
 
@@ -205,12 +205,6 @@ For a different preview, such as the first paragraph, compose [`Collapsible`](/d
   previewClassName="h-auto theme-blue"
 />
 
-## Edit a message
-
-Put an Edit action in the footer and swap the bubble for a [Chat Input](/docs/components/chat-input) holding the text. Escape or Cancel puts the message back. Sending asks again, and [Message Actions](/docs/components/message-actions)' `MessageBranch` steps between the versions.
-
-<ComponentPreview name="message-edit" previewClassName="h-auto theme-blue" />
-
 ## Bubble
 
 `MessageBubble` draws the message surface and `MessageBubbleContent` holds its text. Set `variant` on the bubble to change its treatment.
@@ -322,19 +316,19 @@ Use `MessageHeader` for a sender name and `MessageFooter` for metadata such as a
   previewClassName="h-auto theme-blue"
 />
 
-## Time and actions on hover
+## Time on hover
 
-Set `reveal="hover"` on `MessageFooter` and put the time and [Message Actions](/docs/components/message-actions) in it. The row keeps its space while it's hidden, so nothing moves when it shows.
+Set `reveal="hover"` on `MessageFooter` to show the time only while the message is hovered or focused. The row keeps its space while it's hidden, so nothing moves when it shows.
 
-- **Pointer:** hovering anywhere on the message shows the row at once. It stays a moment after the pointer leaves, so moving from the bubble down to a button, or across the gap to the next message, never makes it flicker.
-- **Keyboard:** focus on anything in the message shows it, so tabbing reaches every action.
-- **Touch:** a tap on the message shows it and a tap elsewhere hides it. Links and buttons in the bubble keep their own taps, and a long press is left for a context menu. A hidden row's buttons can't be pressed by accident.
-- **Menus:** a menu or popover opened from one of its buttons holds the row open.
+- **Pointer:** hovering anywhere on the message shows the row at once. It stays a moment after the pointer leaves, so moving across the gap to the next message never makes it flicker.
+- **Keyboard:** focus on anything in the message shows it.
+- **Touch:** a tap on the message shows it and a tap elsewhere hides it. Links and buttons in the bubble keep their own taps, and a long press is left for a context menu.
 - **Reduced motion:** the row only fades, so nothing moves.
 
-In a message at the end, put the actions before the time, so the time sits on the bubble's outer edge. Under an assistant reply, lead with the actions so the first icon lines up with the text.
-
-<ComponentPreview name="message-actions" previewClassName="h-auto theme-blue" />
+<ComponentPreview
+  name="message-time-hover"
+  previewClassName="h-auto theme-blue"
+/>
 
 ```tsx showLineNumbers
 <Message align="end">
@@ -343,14 +337,13 @@ In a message at the end, put the actions before the time, so the time sits on th
       <MessageBubbleContent>{text}</MessageBubbleContent>
     </MessageBubble>
     <MessageFooter reveal="hover">
-      <MessageActions>
-        <MessageActionCopy text={text} />
-      </MessageActions>
       <time dateTime={sentAt}>{time}</time>
     </MessageFooter>
   </MessageContent>
 </Message>
 ```
+
+The same footer holds a reply's [Message Actions](/docs/components/message-actions), which wait for the pointer with the time. Menus opened from them hold the row open.
 
 For a status that should always show, such as "Not delivered", use a plain `MessageFooter`.
 

@@ -56,7 +56,7 @@ Each app depends on `@fabricator-ui/react` or `@fabricator-ui/react-native` and 
 ```bash
 npx fabricator-ui@latest apps add mobile          # add an app to a monorepo
 npx fabricator-ui@latest apps add desktop tauri
-npx fabricator-ui@latest agents add claude codex  # the skill and MCP server
+npx fabricator-ui@latest agents add claude codex  # Fabricator UI's skill and your stack's
 npx fabricator-ui@latest update                   # packages, icons and components to latest
 ```
 

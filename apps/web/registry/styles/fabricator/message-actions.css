@@ -7,17 +7,16 @@
      way a `hover` Message Footer does: in at once, out after a feedback
      beat, held while a menu from one of its buttons is open. */
 .cn-message-actions {
-  @apply -ms-(--density-6) flex flex-wrap items-center gap-(--density-2) text-(length:--type-base-size) leading-(--type-base-leading) transition-opacity duration-feedback ease-feedback [--message-action-icon-stroke:var(--density-icon-stroke-14)] [--message-action-icon:var(--density-icon-14)] group-data-[align=end]/message:ms-0 group-data-[align=end]/message:-me-(--density-6) data-[reveal=hover]:opacity-0 data-[reveal=hover]:delay-feedback data-[reveal=hover]:group-focus-within/message:opacity-100 data-[reveal=hover]:group-focus-within/message:delay-0 data-[reveal=hover]:group-hover/message:opacity-100 data-[reveal=hover]:group-hover/message:delay-0 data-[reveal=hover]:group-data-revealed/message:opacity-100 data-[reveal=hover]:group-data-revealed/message:delay-0 data-[reveal=hover]:focus-within:opacity-100 data-[reveal=hover]:focus-within:delay-0 data-[reveal=hover]:has-aria-expanded:opacity-100 data-[reveal=hover]:has-aria-expanded:delay-0 pointer-coarse:-ms-(--density-8) group-data-[align=end]/message:pointer-coarse:ms-0 group-data-[align=end]/message:pointer-coarse:-me-(--density-8) data-[reveal=hover]:pointer-coarse:pointer-events-none data-[reveal=hover]:pointer-coarse:group-data-revealed/message:pointer-events-auto;
+  @apply -ms-(--density-8) flex flex-wrap items-center gap-(--density-2) text-(length:--type-base-size) leading-(--type-base-leading) transition-opacity duration-feedback ease-feedback [--message-action-icon-stroke:var(--density-icon-stroke-16)] [--message-action-icon:var(--density-icon-16)] [--message-action-size:var(--density-32)] group-data-[align=end]/message:ms-0 group-data-[align=end]/message:-me-(--density-8) data-[reveal=hover]:opacity-0 data-[reveal=hover]:delay-feedback data-[reveal=hover]:group-focus-within/message:opacity-100 data-[reveal=hover]:group-focus-within/message:delay-0 data-[reveal=hover]:group-hover/message:opacity-100 data-[reveal=hover]:group-hover/message:delay-0 data-[reveal=hover]:group-data-revealed/message:opacity-100 data-[reveal=hover]:group-data-revealed/message:delay-0 data-[reveal=hover]:focus-within:opacity-100 data-[reveal=hover]:focus-within:delay-0 data-[reveal=hover]:has-aria-expanded:opacity-100 data-[reveal=hover]:has-aria-expanded:delay-0 pointer-coarse:-ms-(--density-8) group-data-[align=end]/message:pointer-coarse:ms-0 group-data-[align=end]/message:pointer-coarse:-me-(--density-8) data-[reveal=hover]:pointer-coarse:pointer-events-none data-[reveal=hover]:pointer-coarse:group-data-revealed/message:pointer-events-auto;
 }
 
 /* Muted until hovered, so the reply stays the loudest thing. A pressed
-     rating keeps the hover fill and the text colour. The icons serve the
-     reply, so they take the small step of the region around the row (read
-     there, since `icon-sm` pins the button itself to compact, whose small
-     step is 12px). Touch gets the 48px target the other coarse-pointer
-     controls take. */
+     rating keeps the hover fill and the text colour, and its icon fills in.
+     The button and its icon take the region's 32px and 16px (read on the
+     row, since `icon-sm` pins the button itself to compact). Touch gets the
+     48px target the other coarse-pointer controls take. */
 .cn-message-action {
-  @apply text-muted-foreground hover:text-foreground aria-pressed:bg-hover aria-pressed:text-foreground pointer-coarse:size-(--density-48) [&_svg]:size-(--message-action-icon)! [&_svg]:[stroke-width:var(--message-action-icon-stroke)]! hover:[&_svg]:[stroke-width:calc(var(--message-action-icon-stroke)+0.25)]!;
+  @apply size-(--message-action-size) text-muted-foreground hover:text-foreground aria-pressed:bg-hover aria-pressed:text-foreground pointer-coarse:size-(--density-48) [&_svg]:size-(--message-action-icon)! [&_svg]:[stroke-width:var(--message-action-icon-stroke)]! hover:[&_svg]:[stroke-width:calc(var(--message-action-icon-stroke)+0.25)]! aria-pressed:[&_svg]:fill-current;
 }
 
 .cn-message-action-copy {
@@ -49,9 +48,11 @@
 /* MARK: Branch */
 
 /* "2 / 2" between its arrows, in tabular figures so it doesn't shift as
-     the count grows. */
+     the count grows. A chevron's glyph is half the height of the other
+     icons, so it draws a quarter larger at the same stroke and reads at
+     their size. */
 .cn-message-branch {
-  @apply flex items-center;
+  @apply flex items-center [&_[data-slot=message-action]_svg]:size-[calc(var(--message-action-icon)*1.25)]! [&_[data-slot=message-action]_svg]:[stroke-width:calc(var(--message-action-icon-stroke)/1.25)]! [&_[data-slot=message-action]:hover_svg]:[stroke-width:calc((var(--message-action-icon-stroke)+0.25)/1.25)]!;
 }
 
 .cn-message-branch-label {

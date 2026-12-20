@@ -1,13 +1,17 @@
 // A project's look: the Make it yours settings that install with it.
 //
-// The setup page (/create) writes them into the init URL, and /init turns
-// them into the payload's cssVars. Values are `<hue>_<chroma>` for colours
-// (no characters that need encoding, so the URL in a command stays readable),
-// `shape=rounded|pill`, `motion=<speed>`, `density=<compact|spacious>`,
-// `loader=blueprint`, `font=<geist|sf-pro|noto-sans>` and, for headings in
-// another face, `fontHeading=<typeface>`. Only values that differ from the
-// defaults are written. `font` and `fontHeading` are also the shadcn params
-// that install the fonts (withInstallFont).
+// The setup page (/create) writes them into the CLI's flags and the init URL,
+// and /init turns them into the payload's cssVars. A colour is a preset name
+// (`primary=violet`, `surface=slate`; each role has its own, LOOK_COLOR_NAMES),
+// a hex (`#7c3aed`, or `7c3aed` in a URL), `oklch(55% 0.2 300)`, or the exact
+// `<hue>_<chroma>`. The look keeps a colour's hue and strength and sets the
+// lightness itself, so text on it stays readable; a preset is written as its
+// name and any other colour as a hex. The rest: `shape=rounded|pill`,
+// `motion=<speed>`, `density=<compact|spacious>`, `loader=blueprint`,
+// `font=<geist|sf-pro|noto-sans>` and, for headings in another face,
+// `fontHeading=<typeface>`. Only values that differ from the defaults are
+// written. `font` and `fontHeading` are also the shadcn params that install
+// the fonts (withInstallFont).
 
 import {
   COLOR_ROLES,
@@ -33,6 +37,10 @@ import {
   type LoaderName,
 } from "@/registry/fabricator/loader"
 import {
+  ROLE_PRESETS,
+  SURFACE_PRESETS,
+} from "@/registry/fabricator/look-presets"
+import {
   DEFAULT_MOTION_SPEED,
   MOTION_SPEED_NAMES,
   MOTION_SPEEDS,
@@ -46,9 +54,11 @@ import {
   type RadiusShape,
 } from "@/registry/fabricator/radius"
 import {
+  hexToOklch,
   isNeutralTint,
   NEUTRAL_TINT,
   normalizeTint,
+  oklchToHex,
   sameTint,
   type SurfaceTint,
 } from "@/registry/fabricator/surface-tint"
@@ -108,16 +118,76 @@ export const LOOK_PARAM_NAMES = [
 // Fabricator palette writes as literals; changing one relinks them.
 const PALETTE_ROLES: ColorRole[] = ["primary", "secondary", "destructive"]
 
-const COLOR_PATTERN = /^(\d+(?:\.\d+)?)_(\d*\.?\d+)$/
+type ColorKey = ColorRole | "surface"
 
-function writeColor({ hue, chroma }: { hue: number; chroma: number }) {
-  return `${hue}_${chroma}`
+/** The names each colour takes, as the settings and the Colors page show them. */
+export const LOOK_COLOR_NAMES: Record<
+  ColorKey,
+  { name: string; color: RoleColor }[]
+> = {
+  surface: SURFACE_PRESETS.map(({ value, tint }) => ({
+    name: value,
+    color: tint,
+  })),
+  ...(Object.fromEntries(
+    COLOR_ROLES.map((role) => [
+      role,
+      ROLE_PRESETS[role].map(({ value, color }) => ({ name: value, color })),
+    ])
+  ) as Record<ColorRole, { name: string; color: RoleColor }[]>),
 }
 
-function readColor(value: string) {
-  const match = COLOR_PATTERN.exec(value)
-  if (!match) return undefined
-  return { hue: Number(match[1]), chroma: Number(match[2]) }
+/**
+ * The lightness a colour is written at: a role's light fill once it has
+ * colour, so `primary=#…` is the colour of the primary button.
+ */
+const HEX_LIGHTNESS = 0.48
+
+const EXACT_PATTERN = /^(\d+(?:\.\d+)?)_(\d*\.?\d+)$/
+const OKLCH_PATTERN =
+  /^oklch\(\s*[\d.]+%?\s+([\d.]+)(%?)\s+([\d.]+)(?:deg)?\s*(?:\/\s*[\d.]+%?\s*)?\)$/i
+
+function normalizeColor(key: ColorKey, color: RoleColor) {
+  const normalized =
+    key === "surface" ? normalizeTint(color) : normalizeRoleColor(key, color)
+  // A grey has no hue to keep.
+  return normalized.chroma === 0 ? { hue: 0, chroma: 0 } : normalized
+}
+
+function sameColor(key: ColorKey, a: RoleColor, b: RoleColor) {
+  return key === "surface" ? sameTint(a, b) : sameRoleColor(a, b)
+}
+
+function writeColor(key: ColorKey, color: RoleColor) {
+  const named = LOOK_COLOR_NAMES[key].find((option) =>
+    sameColor(key, option.color, color)
+  )
+  return named?.name ?? oklchToHex(HEX_LIGHTNESS, color.chroma, color.hue)
+}
+
+function readColor(key: ColorKey, rawValue: string): RoleColor | undefined {
+  const value = rawValue.trim().toLowerCase()
+  const named = LOOK_COLOR_NAMES[key].find((option) => option.name === value)
+  if (named) return named.color
+  const exact = EXACT_PATTERN.exec(value)
+  if (exact)
+    return normalizeColor(key, {
+      hue: Number(exact[1]),
+      chroma: Number(exact[2]),
+    })
+  const oklch = OKLCH_PATTERN.exec(value)
+  if (oklch) {
+    const chroma = Number(oklch[1]) * (oklch[2] ? 0.004 : 1)
+    return normalizeColor(key, { hue: Number(oklch[3]), chroma })
+  }
+  const hex = hexToOklch(value)
+  if (hex) return normalizeColor(key, { hue: hex.h, chroma: hex.c })
+  return undefined
+}
+
+function colorHint(key: ColorKey) {
+  const names = LOOK_COLOR_NAMES[key].map(({ name }) => name).join(", ")
+  return `Use ${names}, or a hex like #7c3aed.`
 }
 
 function isOneOf<T extends string>(
@@ -130,11 +200,11 @@ function isOneOf<T extends string>(
 export function lookToSearchParams(look: FabricatorLook) {
   const params = new URLSearchParams()
   if (!sameTint(look.surface, NEUTRAL_TINT)) {
-    params.set("surface", writeColor(look.surface))
+    params.set("surface", writeColor("surface", look.surface))
   }
   for (const role of COLOR_ROLES) {
     if (!sameRoleColor(look.colors[role], ROLE_DEFAULTS[role])) {
-      params.set(role, writeColor(look.colors[role]))
+      params.set(role, writeColor(role, look.colors[role]))
     }
   }
   if (look.radius !== DEFAULT_LOOK.radius) params.set("shape", look.radius)
@@ -154,37 +224,42 @@ type ParseResult =
   | { success: true; look: FabricatorLook }
   | { success: false; error: string }
 
-const COLOR_HINT = "Use <hue>_<chroma>, for example 260_0.2."
-
-export function parseLook(searchParams: URLSearchParams): ParseResult {
-  let surface = DEFAULT_LOOK.surface
+/**
+ * A look from its params. Params it leaves out keep `base`'s value, the
+ * defaults unless given, so a patch merges without a round trip through text.
+ */
+export function parseLook(
+  searchParams: URLSearchParams,
+  base: FabricatorLook = DEFAULT_LOOK
+): ParseResult {
+  let surface = base.surface
   const surfaceParam = searchParams.get("surface")
   if (surfaceParam !== null) {
-    const color = readColor(surfaceParam)
+    const color = readColor("surface", surfaceParam)
     if (!color) {
       return {
         success: false,
-        error: `Invalid "surface": ${surfaceParam}. ${COLOR_HINT}`,
+        error: `Invalid "surface": ${surfaceParam}. ${colorHint("surface")}`,
       }
     }
-    surface = normalizeTint(color)
+    surface = color
   }
 
-  const colors = { ...DEFAULT_LOOK.colors }
+  const colors = { ...base.colors }
   for (const role of COLOR_ROLES) {
     const roleParam = searchParams.get(role)
     if (roleParam === null) continue
-    const color = readColor(roleParam)
+    const color = readColor(role, roleParam)
     if (!color) {
       return {
         success: false,
-        error: `Invalid "${role}": ${roleParam}. ${COLOR_HINT}`,
+        error: `Invalid "${role}": ${roleParam}. ${colorHint(role)}`,
       }
     }
-    colors[role] = normalizeRoleColor(role, color)
+    colors[role] = color
   }
 
-  const shape = searchParams.get("shape") ?? DEFAULT_LOOK.radius
+  const shape = searchParams.get("shape") ?? base.radius
   if (!isOneOf(LOOK_SHAPES, shape)) {
     return {
       success: false,
@@ -192,7 +267,7 @@ export function parseLook(searchParams: URLSearchParams): ParseResult {
     }
   }
 
-  const motion = searchParams.get("motion") ?? DEFAULT_LOOK.motion
+  const motion = searchParams.get("motion") ?? base.motion
   if (!isOneOf(LOOK_MOTIONS, motion)) {
     return {
       success: false,
@@ -200,7 +275,7 @@ export function parseLook(searchParams: URLSearchParams): ParseResult {
     }
   }
 
-  const density = searchParams.get("density") ?? DEFAULT_LOOK.density
+  const density = searchParams.get("density") ?? base.density
   if (!isOneOf(DENSITY_NAMES, density)) {
     return {
       success: false,
@@ -208,7 +283,7 @@ export function parseLook(searchParams: URLSearchParams): ParseResult {
     }
   }
 
-  const loader = searchParams.get("loader") ?? DEFAULT_LOOK.loader
+  const loader = searchParams.get("loader") ?? base.loader
   if (!isOneOf(LOADER_NAMES, loader)) {
     return {
       success: false,
@@ -219,9 +294,14 @@ export function parseLook(searchParams: URLSearchParams): ParseResult {
   // Any other shadcn font (`font=figtree`) is shadcn's to install, and the
   // look keeps its default typeface.
   const fontParam = searchParams.get("font")
-  const font = isTypeface(fontParam) ? fontParam : DEFAULT_LOOK.font
+  const font =
+    fontParam === null
+      ? base.font
+      : isTypeface(fontParam)
+        ? fontParam
+        : DEFAULT_LOOK.font
   // shadcn validates the heading font; "inherit" is the body's face.
-  const headingParam = searchParams.get("fontHeading")
+  const headingParam = searchParams.get("fontHeading") ?? base.fontHeading
   const fontHeading =
     headingParam && headingParam !== "inherit" && headingParam !== font
       ? headingParam

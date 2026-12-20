@@ -1,5 +1,6 @@
 export * from "./agent-files"
 export * from "./agent-prompt"
+export * from "./agent-skills"
 export * from "./backend"
 export * from "./cli-args"
 export * from "./package-imports"

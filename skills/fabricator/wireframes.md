@@ -24,7 +24,7 @@ Or put this in any page's `<head>`:
 
 One page per screen of the flow, linked with plain `<a href="next.html">`.
 
-Give the page the project's look with the keys of `--look` and `fabricator.theme.ts`: `<html data-look="primary=260_0.15,shape=pill,density=compact">`, or `?look=` in the URL to try one. `data-density` and the other switches also work alone, on `<html>` or a region.
+Give the page the project's look with the keys of `fabricator.theme.ts`: `<html data-look="primary=violet,shape=pill,density=compact">`, or `?look=` in the URL to try one. `data-density` and the other switches also work alone, on `<html>` or a region.
 
 Done when the page opens and `<html>` has `data-fab-ready`.
 

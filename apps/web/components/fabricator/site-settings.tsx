@@ -5,7 +5,6 @@ import {
   CircleIcon,
   MonitorIcon,
   MoonIcon,
-  Settings2Icon,
   SquareIcon,
   SquircleIcon,
   SunIcon,
@@ -44,12 +43,6 @@ import {
   type SurfaceTint,
 } from "@/registry/fabricator/surface-tint"
 import { TYPEFACE_OPTIONS, type Typeface } from "@/registry/fabricator/typeface"
-import { Button } from "@/styles/base-fabricator/ui/button"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/styles/base-fabricator/ui/popover"
 import {
   Select,
   SelectContent,
@@ -520,28 +513,5 @@ export function SiteSettingsFields({ className }: { className?: string }) {
         <PrimarySelect />
       </SettingRow>
     </div>
-  )
-}
-
-/** The settings button and menu for the top bar and the docs sidebar. */
-export function SiteSettingsMenu({
-  align = "end",
-  size = "icon-lg",
-}: {
-  align?: "start" | "center" | "end"
-  size?: "icon-sm" | "icon" | "icon-lg"
-}) {
-  return (
-    <Popover>
-      <PopoverTrigger
-        aria-label="Settings"
-        render={<Button variant="ghost" size={size} />}
-      >
-        <Settings2Icon />
-      </PopoverTrigger>
-      <PopoverContent align={align} sideOffset={8} className="w-64 p-3 py-2">
-        <SiteSettingsFields />
-      </PopoverContent>
-    </Popover>
   )
 }

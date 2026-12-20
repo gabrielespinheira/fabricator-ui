@@ -39,13 +39,16 @@ Creates the app, installs the look and components, adds the App Shell and sounds
 | `--runner <runner>`                |       | `vite-plus` (default) or `turborepo`                                                                                   |
 | `--backend <backend>`              |       | Add `packages/backend`: `convex`, `supabase` (both local in Docker) or `hono`. Makes a monorepo                        |
 | `--distribution <mode>`            |       | `package` (default for Next.js and Vite monorepos and Expo) or `source` to copy every component in                     |
-| `--look <values>`                  |       | `key=value` pairs: `primary=260_0.2,shape=pill,loader=blueprint` (`shape`: `squircle` default, `rounded`, `pill`); a package app gets them in `fabricator.theme.ts` |
+| `--surface`, `--primary`, `--secondary`, `--info`, `--success`, `--warning`, `--destructive` `<colour>` | | A preset name (`--primary violet`, `--surface slate`, `--info sky`) or a quoted hex (`--primary "#7c3aed"`); hue and strength are kept, lightness is set for contrast |
+| `--shape`, `--motion`, `--density`, `--loader`, `--font`, `--font-heading` | | `--shape pill` (`squircle` default, `rounded`), `--motion snappy`, `--density compact`, `--loader blueprint`, `--font geist`; a package app gets the theme in `fabricator.theme.ts` |
+| `--look <values>`                  |       | The whole theme in one value: `primary=violet,shape=pill`; a theme flag wins over it                                   |
 | `--shell [options]` / `--no-shell` |       | The App Shell, with `key=value` options: `variant=floating,panel=true,status=true` (no panel or status bar by default) |
 | `--icons <library>`                |       | An icon library other than Fabricator's                                                                                |
 | `--no-sounds`                      |       | Skip the interface sounds                                                                                              |
 | `--all`                            |       | Add every component                                                                                                    |
 | `--agents <assistants>`            |       | `claude`, `cursor`, `vscode`, `codex`, `opencode`, comma-separated                                                     |
-| `--no-skill` / `--no-mcp`          |       | Narrow what `--agents` sets up                                                                                         |
+| `--no-skill` / `--no-stack-skills` |       | Narrow what `--agents` sets up: Fabricator UI's skill, or the official skills for the stack                            |
+| `--no-design-md` / `--no-agents-md` |      | Leave a new project's `DESIGN.md`, or its section of `AGENTS.md`, out                                                  |
 | `--yes`                            | `-y`  | Use the defaults for anything not given                                                                                |
 | `--dry-run` / `--json`             |       | Print the plan; machine-readable output                                                                                |
 
@@ -63,7 +66,7 @@ npx fabricator-ui@latest apps add desktop electron
 npx fabricator-ui@latest agents add claude codex
 ```
 
-Writes the skill and the MCP server for each. `--no-skill` and `--no-mcp` narrow it.
+Writes the Fabricator UI skill for each, and the official skills for the frameworks, backend and tools the project's `package.json` files name (Vercel's React best practices, Expo, Convex, Supabase, Hono, React Router, TanStack Start, Turborepo). `--no-skill` and `--no-stack-skills` narrow it. Run it again to refresh them.
 
 ### `update`: Update packages, icons and components to their latest versions
 
@@ -79,7 +82,7 @@ Lists every `@fabricator-ui/*` package in the project or monorepo with its insta
 npx fabricator-ui@latest init [components...] [options]
 ```
 
-Sets up Fabricator UI in an existing project, or creates a new project when `--template` is passed. A Next.js App Router, Vite React or Expo app without `components.json` gets the package (`@fabricator-ui/react` or `-react-native`), `fabricator.theme.ts` and `FabricatorRoot`; a project that already has `components.json`, names components or passes a copy-in option (`--preset`, `--rtl`, `--icons`, …) copies components in. `--distribution source` forces copy-in. In an existing project, `--shell`, `--sounds`, `--look`, `--all` and `--agents` do what `create` does, changing only what they name. Optionally installs components in the same step (bare names resolve to `@fabricator`). `create` is an alias for `init`.
+Sets up Fabricator UI in an existing project, or creates a new project when `--template` is passed. A Next.js App Router, Vite React or Expo app without `components.json` gets the package (`@fabricator-ui/react` or `-react-native`), `fabricator.theme.ts` and `FabricatorRoot`; a project that already has `components.json`, names components or passes a copy-in option (`--preset`, `--rtl`, `--icons`, …) copies components in. `--distribution source` forces copy-in. In an existing project, `--shell`, `--sounds`, the theme flags, `--all` and `--agents` do what `create` does, changing only what they name. Optionally installs components in the same step (bare names resolve to `@fabricator`). `create` is an alias for `init`.
 
 | Flag                                     | Short | Description                                                                       | Default                  |
 | ---------------------------------------- | ----- | --------------------------------------------------------------------------------- | ------------------------ |

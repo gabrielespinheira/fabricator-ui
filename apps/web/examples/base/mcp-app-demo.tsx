@@ -1,12 +1,21 @@
 "use client"
 
 import * as React from "react"
+import { AppWindowIcon } from "lucide-react"
 
 import type {
   McpAppCallToolResult,
   McpAppResource,
   McpAppTool,
 } from "@/styles/base-fabricator/lib/mcp-app-model"
+import {
+  Artifact,
+  ArtifactContent,
+  ArtifactDescription,
+  ArtifactHeader,
+  ArtifactIcon,
+  ArtifactTitle,
+} from "@/styles/base-fabricator/ui/artifact"
 import { McpApp } from "@/styles/base-fabricator/ui/mcp-app"
 
 // A deploys server's tools: the agent calls deploy_status, and its page may
@@ -60,34 +69,61 @@ const page: McpAppResource = {
 <meta charset="utf-8">
 <style>
   :root { color-scheme: light dark; }
-  html, body { margin: 0; background: transparent; }
-  body { font: var(--font-text-sm-size, 14px)/var(--font-text-sm-line-height, 1.45) var(--font-sans, system-ui, sans-serif); color: var(--color-text-primary, #171717); padding: 12px; }
-  header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
-  h1 { font-size: var(--font-text-md-size, 16px); font-weight: var(--font-weight-semibold, 600); margin: 0; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { background: var(--color-background-primary, #fff); color: var(--color-text-primary, #171717); font: var(--font-text-sm-size, 13px)/var(--font-text-sm-line-height, 1.45) var(--font-sans, system-ui, sans-serif); padding: 14px 16px 12px; -webkit-font-smoothing: antialiased; }
+  header { display: flex; align-items: center; gap: 8px; }
+  h1 { margin: 0; font-size: var(--font-text-md-size, 15px); font-weight: var(--font-weight-semibold, 600); }
   .muted { color: var(--color-text-secondary, #666); }
-  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--border-radius-md, 10px); background: var(--color-background-secondary, #f5f5f5); }
-  .dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--color-ring-success, #16a34a); }
-  [data-state=rolling] .dot { background: var(--color-ring-info, #2563eb); }
-  [data-state=slow] .dot { background: var(--color-ring-warning, #d97706); }
-  .name { flex: 1; font-weight: var(--font-weight-medium, 500); }
-  .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  button { font: inherit; color: inherit; cursor: pointer; border: var(--border-width-regular, 1px) solid var(--color-border-primary, #e5e5e5); background: var(--color-background-primary, #fff); border-radius: var(--border-radius-sm, 8px); padding: 4px 10px; }
+  .version { font-variant-numeric: tabular-nums; }
+  .pill { margin-inline-start: auto; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--border-radius-full, 9999px); font-size: var(--font-text-xs-size, 12px); font-weight: var(--font-weight-medium, 500); background: var(--color-background-info, #eef4ff); color: var(--color-text-info, #1d4ed8); }
+  .pill[data-state=live] { background: var(--color-background-success, #edfaf1); color: var(--color-text-success, #16723b); }
+  .meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin: 12px 0 6px; }
+  .meter i { height: 4px; border-radius: 9999px; background: var(--color-background-tertiary, #ebebeb); transition: background-color .3s; }
+  [data-state=live] > .dot, .meter i[data-state=live] { background: var(--color-ring-success, #16a34a); }
+  [data-state=rolling] > .dot, .meter i[data-state=rolling] { background: var(--color-ring-info, #2563eb); }
+  [data-state=slow] > .dot, .meter i[data-state=slow] { background: var(--color-ring-warning, #d97706); }
+  .caption { font-size: var(--font-text-xs-size, 12px); line-height: var(--font-text-xs-line-height, 1.4); }
+  ul { list-style: none; margin: 10px 0 0; padding: 0; }
+  li { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 10px; min-height: 36px; border-top: 1px solid var(--color-border-secondary, #e5e5e5); }
+  .dot { width: 7px; height: 7px; border-radius: 9999px; }
+  .name { font-weight: var(--font-weight-medium, 500); }
+  .state { font-size: var(--font-text-xs-size, 12px); }
+  [data-state=live] > .state { color: var(--color-text-success, #16723b); }
+  [data-state=rolling] > .state { color: var(--color-text-info, #1d4ed8); }
+  [data-state=slow] > .state { color: var(--color-text-warning, #8a5a00); }
+  .latency { min-width: 48px; text-align: end; font-size: var(--font-text-xs-size, 12px); font-variant-numeric: tabular-nums; color: var(--color-text-secondary, #666); }
+  .skeleton { height: 108px; margin-top: 10px; border-radius: var(--border-radius-sm, 8px); background: var(--color-background-secondary, #f5f5f5); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+  .spacer { flex: 1; }
+  button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; font: inherit; font-weight: var(--font-weight-medium, 500); color: inherit; cursor: pointer; border: 1px solid var(--color-border-primary, #e5e5e5); background: var(--color-background-primary, #fff); border-radius: var(--border-radius-sm, 8px); transition: background-color .15s, opacity .15s; }
+  button:hover { background: var(--color-background-secondary, #f5f5f5); }
   button:focus-visible { outline: 2px solid var(--color-ring-primary, #a3a3a3); outline-offset: 2px; }
-  .skeleton { height: 108px; border-radius: var(--border-radius-md, 10px); background: var(--color-background-secondary, #f5f5f5); }
+  button:disabled { cursor: default; opacity: .6; }
+  .primary { border-color: transparent; background: var(--color-background-inverse, #171717); color: var(--color-text-inverse, #fff); }
+  .primary:hover { background: var(--color-background-inverse, #171717); opacity: .88; }
+  .ghost { border-color: transparent; background: transparent; color: var(--color-text-secondary, #666); }
+  .icon { width: 28px; padding: 0; justify-content: center; }
+  svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  [aria-busy=true] svg { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { [aria-busy=true] svg { animation: none; } }
 </style>
 </head>
 <body>
-<header><h1>Deploys</h1><span class="muted" id="summary">Waiting for the call…</span></header>
+<header><h1 id="service">Deploys</h1><span class="muted version" id="summary">Waiting for the call…</span><span class="pill" id="pill" hidden></span></header>
 <div id="list"><div class="skeleton"></div></div>
 <div class="actions">
-  <button id="refresh">Refresh</button>
-  <button id="ask">Ask why eu-west was slow</button>
-  <button id="full">Full screen</button>
-  <button id="dash">Open dashboard</button>
+  <button id="refresh" class="primary"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>Refresh</button>
+  <button id="ask"><svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>Ask why eu-west was slow</button>
+  <span class="spacer"></span>
+  <button id="dash" class="ghost">Dashboard<svg viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></button>
+  <button id="full" class="ghost icon" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/></svg></button>
 </div>
 <script>
   var id = 0, pending = new Map(), mode = "inline";
+  var words = { live: "Live", rolling: "Rolling out", slow: "Slow" };
   function request(method, params) {
     var i = ++id;
     parent.postMessage({ jsonrpc: "2.0", id: i, method: method, params: params || {} }, "*");
@@ -99,15 +135,25 @@ const page: McpAppResource = {
     var vars = (context.styles && context.styles.variables) || {};
     for (var key in vars) document.documentElement.style.setProperty(key, vars[key]);
     if (context.theme) document.documentElement.style.colorScheme = context.theme;
-    if (context.displayMode) { mode = context.displayMode; full.textContent = mode === "fullscreen" ? "Exit full screen" : "Full screen"; }
+    if (context.displayMode) { mode = context.displayMode; full.setAttribute("aria-label", mode === "fullscreen" ? "Exit full screen" : "Full screen"); }
   }
   function render(result) {
     var data = result && result.structuredContent;
     if (!data) return;
-    summary.textContent = data.service + " " + data.version;
-    list.innerHTML = "<ul>" + data.regions.map(function (r) {
-      return '<li data-state="' + r.state + '"><span class="dot"></span><span class="name">' + r.name + '</span><span class="muted">' + r.state + " · " + r.latency + " ms</span></li>";
-    }).join("") + "</ul>";
+    var live = data.regions.filter(function (r) { return r.state === "live"; }).length;
+    var done = live === data.regions.length;
+    service.textContent = data.service;
+    summary.textContent = data.version;
+    pill.hidden = false;
+    pill.dataset.state = done ? "live" : "rolling";
+    pill.textContent = done ? "Live everywhere" : "Rolling out";
+    list.innerHTML =
+      '<div class="meter">' + data.regions.map(function (r) { return '<i data-state="' + r.state + '"></i>'; }).join("") + "</div>" +
+      '<div class="caption muted">' + live + " of " + data.regions.length + " regions live</div>" +
+      "<ul>" + data.regions.map(function (r) {
+        return '<li data-state="' + r.state + '"><span class="dot"></span><span class="name">' + r.name + '</span><span class="state">' + words[r.state] + '</span><span class="latency">' + r.latency + " ms</span></li>";
+      }).join("") + "</ul>";
+    ask.hidden = !data.regions.some(function (r) { return r.state === "slow"; });
   }
   addEventListener("message", function (event) {
     var m = event.data;
@@ -122,7 +168,10 @@ const page: McpAppResource = {
     if (m.method === "ui/notifications/host-context-changed") apply(m.params);
     if (m.method === "ui/resource-teardown") parent.postMessage({ jsonrpc: "2.0", id: m.id, result: {} }, "*");
   });
-  refresh.onclick = function () { request("tools/call", { name: "refresh_status", arguments: {} }).then(render); };
+  refresh.onclick = function () {
+    refresh.disabled = true; refresh.setAttribute("aria-busy", "true");
+    request("tools/call", { name: "refresh_status", arguments: {} }).then(render).finally(function () { refresh.disabled = false; refresh.removeAttribute("aria-busy"); });
+  };
   ask.onclick = function () { request("ui/message", { role: "user", content: { type: "text", text: "Why was eu-west slow during the v2.14.0 rollout?" } }).catch(function () {}); };
   full.onclick = function () { request("ui/request-display-mode", { mode: mode === "fullscreen" ? "inline" : "fullscreen" }).then(function (r) { apply({ displayMode: r.mode }); }); };
   dash.onclick = function () { request("ui/open-link", { url: "https://example.com/deploys/web" }).catch(function () {}); };
@@ -142,27 +191,40 @@ export default function McpAppDemo() {
   const [said, setSaid] = React.useState<string>()
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
-      <div className="overflow-hidden rounded-xl ring-1 ring-border">
-        <McpApp
-          title="Deploys"
-          resource={page}
-          tool={tools[0]}
-          tools={tools}
-          input={{ service: "web" }}
-          result={result}
-          status="success"
-          onCallTool={async () => {
-            const next = tick + 1
-            setTick(next)
-            return status(next)
-          }}
-          onMessage={({ text }) => setSaid(text)}
-        />
-      </div>
-      <p className="type-sm text-muted-foreground" aria-live="polite">
+      {/* The card Thread draws for an app's call. */}
+      <Artifact status="success" title="Deploy status">
+        <ArtifactHeader>
+          <ArtifactIcon>
+            <AppWindowIcon />
+          </ArtifactIcon>
+          <ArtifactTitle>Deploy status</ArtifactTitle>
+          <ArtifactDescription>deploys</ArtifactDescription>
+        </ArtifactHeader>
+        <ArtifactContent className="overflow-hidden">
+          <McpApp
+            title="Deploy status"
+            resource={page}
+            tool={tools[0]}
+            tools={tools}
+            input={{ service: "web" }}
+            result={result}
+            status="success"
+            onCallTool={async () => {
+              const next = tick + 1
+              setTick(next)
+              return status(next)
+            }}
+            onMessage={({ text }) => setSaid(text)}
+          />
+        </ArtifactContent>
+      </Artifact>
+      <p
+        className="px-(--density-8) type-sm text-muted-foreground"
+        aria-live="polite"
+      >
         {said
-          ? `The page asked to say: "${said}"`
-          : "The page's buttons call the host: refresh, ask, full screen and a link."}
+          ? `The page asked to send: "${said}"`
+          : "The page's buttons call the host: refresh, ask, open a link and go full screen."}
       </p>
     </div>
   )

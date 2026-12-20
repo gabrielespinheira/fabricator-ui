@@ -24,10 +24,10 @@ In a package app (`@fabricator-ui/react` or `-react-native`), the look lives in 
 
 ```ts
 import { defineTheme } from "@fabricator-ui/theme"
-export const theme = defineTheme({ primary: "260_0.15", shape: "pill", density: "compact", font: "geist" })
+export const theme = defineTheme({ primary: "violet", shape: "pill", density: "compact", font: "geist" })
 ```
 
-Change the look there, with the keys `--look` takes (`surface`, the colour roles as `<hue>_<chroma>`, `shape`, `motion`, `density`, `loader`, `font`, `fontHeading`). `useTheme().setTheme({ density: "compact" })` changes it at runtime and keeps the rest. The theme sets `data-shape`, `data-density`, `data-motion`, `data-loader`, `data-font` and the colour seeds (`--primary-hue`, `--primary-chroma`) on `<html>`; the palette follows the seeds. Never paste resolved tokens into a package app's CSS: an update can't reach them. Override a single variable after importing `styles.css` only when the theme has no key for it.
+Change the look there, with the keys the CLI's theme flags take (`surface` and the colour roles, `shape`, `motion`, `density`, `loader`, `font`, `fontHeading`). A colour is a preset name (`violet`; the surface has `slate`, `ocean`, `sage`, …; statuses have their own family, like `info: "sky"`) or the brand's hex (`"#7c3aed"`): the theme keeps hue and strength and sets lightness for contrast. `useTheme().setTheme({ density: "compact" })` changes it at runtime and keeps the rest. The theme sets `data-shape`, `data-density`, `data-motion`, `data-loader`, `data-font` and the colour seeds (`--primary-hue`, `--primary-chroma`) on `<html>`; the palette follows the seeds. Never paste resolved tokens into a package app's CSS: an update can't reach them. Override a single variable after importing `styles.css` only when the theme has no key for it.
 
 ## Colour variables
 
@@ -94,7 +94,7 @@ Check 4.5:1 for text and 3:1 for controls in both themes. `warning`, `success` a
 
 ## Radius, motion and density
 
-- **Radius:** the look's shape: Squircle (the default `create` and `init` install, or `add radius-squircle`; continuous corners where supported, round elsewhere), Rounded (`--look shape=rounded`, and what components draw with no look) or Pill (`add radius-pill`). Components take corners from roles, never `rounded-lg`: `rounded-(--radius-control)` for controls, `rounded-(--radius-surface)` for containers, `rounded-(--radius-panel)` for large frames, `rounded-(--radius-mark)` for small parts. A layer inside another is the outer corner minus the gap: `rounded-(--radius-nested)` for a row in a `p-1` popup. shadcn's `--radius` still drives `rounded-lg` in your own markup.
+- **Radius:** the look's shape: Squircle (the default `create` and `init` install, or `add radius-squircle`; continuous corners where supported, round elsewhere), Rounded (`--shape rounded`, and what components draw with no look) or Pill (`add radius-pill`). Components take corners from roles, never `rounded-lg`: `rounded-(--radius-control)` for controls, `rounded-(--radius-surface)` for containers, `rounded-(--radius-panel)` for large frames, `rounded-(--radius-mark)` for small parts. A layer inside another is the outer corner minus the gap: `rounded-(--radius-nested)` for a row in a `p-1` popup. shadcn's `--radius` still drives `rounded-lg` in your own markup.
 - **Motion:** `data-motion="smooth|snappy|instant|off"` on `<html>`, or any element for its subtree; portalled popups follow `<html>`. Retune one role with `:root { --motion-popup: 200ms; }`; `--motion-scale` multiplies all.
 - **Density:** `<html data-density="spacious">` or `DensityProvider` around a region. `density-*` utilities take breakpoints.
 

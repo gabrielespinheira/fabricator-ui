@@ -93,10 +93,10 @@
   @apply max-h-65 border-t border-border/60 pb-(--density-4);
 }
 
-/* Caption mono on a relaxed line height for every row; the syntax tokens
-     read it from the content, as in Syntax Highlight. */
+/* Syntax Highlight's 14pt mono for every row; the syntax tokens read it
+     from the content. */
 .cn-file-diff-content-text {
-  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
+  @apply font-mono text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* Added and removed lines take their status's soft fill; the sign and the

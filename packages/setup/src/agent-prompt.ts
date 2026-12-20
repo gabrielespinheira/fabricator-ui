@@ -81,7 +81,7 @@ function backendStep(setup: ProjectSetup, packageManager: PackageManager) {
 function assistantSteps(setup: ProjectSetup, cli: (args: string) => string) {
   if (setup.assistants.length === 0) {
     return [
-      `Run \`${cli("agents add <you>")}\` in the project, where <you> is one of ${ASSISTANT_VALUES.join(", ")} (vscode is GitHub Copilot). It gives you the component rules and the MCP server. Read those rules before you write any UI.`,
+      `Run \`${cli("agents add <you>")}\` in the project, where <you> is one of ${ASSISTANT_VALUES.join(", ")} (vscode is GitHub Copilot). It installs the Fabricator UI skill, with the component rules, and the official skills for the project's stack. Read the Fabricator UI skill before you write any UI.`,
     ]
   }
   return setup.skill

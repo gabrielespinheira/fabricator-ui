@@ -1,5 +1,6 @@
 // What a setup does, step by step: the page lists these and the CLI runs them.
 
+import { getSkillSets } from "./agent-skills"
 import { getBackendDashboardUrl } from "./backend"
 import { forPackageManager } from "./cli-args"
 import {
@@ -97,16 +98,24 @@ function mountStep(setup: ProjectSetup): PlanStep[] {
 }
 
 function agentSteps(setup: ProjectSetup): PlanStep[] {
-  if (setup.assistants.length === 0 || (!setup.skill && !setup.mcp)) return []
+  if (setup.assistants.length === 0) return []
+  const sets = setup.stackSkills ? getSkillSets(setup) : []
+  const stack =
+    setup.project === "existing"
+      ? "the official skills for the frameworks and backend it uses"
+      : `official skills for ${listLabels(sets.map(({ label }) => label))}`
   const parts = [
-    ...(setup.skill ? ["the agent skill"] : []),
-    ...(setup.mcp ? ["the MCP server"] : []),
+    ...(setup.skill ? ["the Fabricator UI skill"] : []),
+    ...(setup.stackSkills && (setup.project === "existing" || sets.length > 0)
+      ? [stack]
+      : []),
   ]
+  if (parts.length === 0) return []
   return [
     {
       id: "agents",
       title: `Set up ${listLabels(setup.assistants.map(getAssistantLabel))}`,
-      detail: `Adds ${listLabels(parts)}, so your assistant knows the components and can install them.`,
+      detail: `Adds ${listLabels(parts)}, from the teams that make them.`,
     },
   ]
 }
@@ -142,10 +151,17 @@ function wireBackendSteps(setup: ProjectSetup): PlanStep[] {
   ]
 }
 
-const WRITE_PROJECT_DOCS: PlanStep = {
-  id: "write-project-docs",
-  title: "Write the project docs",
-  detail: "Adds README.md, DESIGN.md and AGENTS.md at the project root.",
+function projectDocsStep(setup: ProjectSetup): PlanStep {
+  const files = [
+    "README.md",
+    ...(setup.designMd ? ["DESIGN.md"] : []),
+    ...(setup.agentsMd ? ["AGENTS.md"] : []),
+  ]
+  return {
+    id: "write-project-docs",
+    title: "Write the project docs",
+    detail: `Adds ${listLabels(files)} at the project root.`,
+  }
 }
 
 /** Biome and Vite+ format the entire scaffold after setup writes its files. */
@@ -276,7 +292,7 @@ function mobileMonorepoSteps(setup: ProjectSetup): PlanStep[] {
     ...mountStep(setup),
     ...wireBackendSteps(setup),
     ...agentSteps(setup),
-    WRITE_PROJECT_DOCS,
+    projectDocsStep(setup),
     ...formatSteps(setup),
     FIRST_COMMIT,
   ]
@@ -329,7 +345,7 @@ function monorepoSteps(setup: ProjectSetup): PlanStep[] {
     ...mountStep(setup),
     ...wireBackendSteps(setup),
     ...agentSteps(setup),
-    WRITE_PROJECT_DOCS,
+    projectDocsStep(setup),
     ...formatSteps(setup),
     FIRST_COMMIT,
   ]
@@ -349,7 +365,7 @@ function expoSteps(setup: ProjectSetup): PlanStep[] {
     },
     ...mountStep(setup),
     ...agentSteps(setup),
-    WRITE_PROJECT_DOCS,
+    projectDocsStep(setup),
     FIRST_COMMIT,
   ]
 }
@@ -379,7 +395,7 @@ function webSteps(setup: ProjectSetup): PlanStep[] {
     },
     ...mountStep(setup),
     ...agentSteps(setup),
-    WRITE_PROJECT_DOCS,
+    projectDocsStep(setup),
     FIRST_COMMIT,
   ]
 }
@@ -451,7 +467,7 @@ export function planSetup(rawSetup: ProjectSetup): PlanStep[] {
       },
       ...wireBackendSteps(setup),
       ...agentSteps(setup),
-      WRITE_PROJECT_DOCS,
+      projectDocsStep(setup),
       ...formatSteps(setup),
       FIRST_COMMIT,
     ]

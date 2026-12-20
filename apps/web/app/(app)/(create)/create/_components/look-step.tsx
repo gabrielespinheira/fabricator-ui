@@ -40,8 +40,8 @@ function LookSection({
 }
 
 /**
- * The Make it yours settings. They are the site's own, so the whole site,
- * the App Shell preview included, follows them.
+ * The Make it yours settings. They are the site's own, so the whole site
+ * follows them.
  */
 export function LookControls({
   isPackage,
@@ -58,22 +58,22 @@ export function LookControls({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-[13px] leading-relaxed text-muted-foreground">
-        {isPackage
-          ? "Your colours, surface, radius, density, font, motion and loader go into fabricator.theme.ts, and sound turns on the App Shell's sound effects."
-          : "Change anything and the app beside it follows. Your colours, surface, radius, density, font, motion, loader, icons, spinner and sound go into the install command."}
+        The whole site follows as you change it.
       </p>
       <LookSection title="Colour">
         {isHydrated ? <LookColourFields /> : <LookColourPlaceholder />}
       </LookSection>
-      <LookSection title="Shape">
-        <LookShapeFields isIconsHidden={isPackage} />
-      </LookSection>
       <LookSection title="Type">
         <FontField />
       </LookSection>
-      <LookSection title="Motion">
-        <LookMotionFields isSourceOnlyHidden={isPackage} />
-      </LookSection>
+      <div className="grid gap-4 md:grid-cols-2">
+        <LookSection title="Shape">
+          <LookShapeFields isIconsHidden={isPackage} />
+        </LookSection>
+        <LookSection title="Motion">
+          <LookMotionFields isSourceOnlyHidden={isPackage} />
+        </LookSection>
+      </div>
       <p className="text-[13px] leading-relaxed text-muted-foreground">
         Want more control? Set every colour role and the surface tint on{" "}
         <Link href="/docs/foundations/colors" className={LINK_CLASS}>

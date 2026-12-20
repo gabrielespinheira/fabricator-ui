@@ -32,7 +32,10 @@ export type Theme = FabricatorLook
 
 /**
  * What a project writes in `fabricator.theme.ts`: the params of `/create` and
- * the CLI's `--look`, each optional. Colours are `<hue>_<chroma>` (`260_0.2`).
+ * the CLI's flags, each optional. A colour is a preset name (`violet`, and
+ * `slate` for the surface), a hex (`#7c3aed`), `oklch(55% 0.2 300)` or the
+ * exact `<hue>_<chroma>`. The theme keeps its hue and strength and sets the
+ * lightness, so text on it stays readable.
  */
 export type ThemeInput = Partial<Record<ColorRole | "surface", string>> & {
   shape?: LookShape
@@ -87,8 +90,8 @@ export function defineTheme(input: ThemeInput = {}): Theme {
 }
 
 /**
- * A theme from text: the CLI's `primary=260_0.2,shape=pill`, or a query string
- * (`?primary=260_0.2&shape=pill`). HTML's `data-look` and `?look=` use the first.
+ * A theme from text: `primary=violet,shape=pill`, or a query string
+ * (`?primary=violet&shape=pill`). HTML's `data-look` and `?look=` use the first.
  */
 export function parseTheme(text: string | URLSearchParams): ThemeParseResult {
   const params =
@@ -120,7 +123,9 @@ export function themeToInput(theme: Theme): ThemeInput {
 
 /** `theme` with `patch` on top; a field the patch leaves out keeps its value. */
 export function mergeTheme(theme: Theme, patch: ThemeInput): Theme {
-  return defineTheme({ ...themeToInput(theme), ...patch })
+  const result = parseLook(toSearchParams(patch), theme)
+  if (!result.success) throw new Error(`Fabricator theme: ${result.error}`)
+  return result.look
 }
 
 /**

@@ -276,6 +276,24 @@ describe("toggleAttachmentZoom", () => {
       )
     ).toEqual(ATTACHMENT_FIT)
   })
+
+  it("opens a big photo at its own pixels, and never less than double", () => {
+    const big = { width: content.width * 3, height: content.height * 3 }
+    expect(
+      toggleAttachmentZoom(ATTACHMENT_FIT, { x: 0, y: 0 }, content, stage, big)
+        .scale
+    ).toBe(3)
+    const small = { width: content.width * 1.2, height: content.height * 1.2 }
+    expect(
+      toggleAttachmentZoom(
+        ATTACHMENT_FIT,
+        { x: 0, y: 0 },
+        content,
+        stage,
+        small
+      ).scale
+    ).toBe(2)
+  })
 })
 
 describe("getAttachmentWheelScale", () => {

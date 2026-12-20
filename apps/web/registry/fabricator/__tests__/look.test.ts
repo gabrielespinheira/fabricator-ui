@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  COLOR_ROLES,
   ROLE_DEFAULTS,
   ROLE_PALETTE_LINKS,
+  roleMaxChroma,
+  type ColorRole,
+  type RoleColor,
 } from "@/registry/fabricator/color-roles"
 import { DENSITIES, toDensityVars } from "@/registry/fabricator/density"
 import { SURFACE_PALETTE_LINKS } from "@/registry/fabricator/foundations"
@@ -14,6 +18,7 @@ import {
   parseLook,
   type FabricatorLook,
 } from "@/registry/fabricator/look"
+import { ROLE_PRESETS } from "@/registry/fabricator/look-presets"
 import { MOTION_SPEEDS, toMotionVars } from "@/registry/fabricator/motion"
 import { SQUIRCLE_CORNER_SCALE } from "@/registry/fabricator/radius"
 
@@ -35,6 +40,37 @@ const CUSTOM_LOOK: FabricatorLook = {
   fontHeading: "noto-sans",
 }
 
+/** CUSTOM_LOOK with only preset colours, which text holds exactly. */
+const PRESET_LOOK: FabricatorLook = {
+  ...CUSTOM_LOOK,
+  colors: {
+    ...ROLE_DEFAULTS,
+    primary: ROLE_PRESETS.primary.find(({ value }) => value === "violet")!
+      .color,
+    info: ROLE_PRESETS.info.find(({ value }) => value === "sky")!.color,
+  },
+}
+
+function readColor(query: string) {
+  const result = parseLook(new URLSearchParams(query))
+  if (!result.success) throw new Error(result.error)
+  const [key] = [...new URLSearchParams(query).keys()]
+  return key === "surface"
+    ? result.look.surface
+    : result.look.colors[key as ColorRole]
+}
+
+/** The OKLab distance between two colours at the hex lightness. */
+function distance(a: RoleColor, b: RoleColor) {
+  const toAb = ({ hue, chroma }: RoleColor) => [
+    chroma * Math.cos((hue * Math.PI) / 180),
+    chroma * Math.sin((hue * Math.PI) / 180),
+  ]
+  const [a1, b1] = toAb(a)
+  const [a2, b2] = toAb(b)
+  return Math.hypot(a1 - a2, b1 - b2)
+}
+
 describe("lookToSearchParams", () => {
   it("writes nothing for the default look", () => {
     expect(lookToSearchParams(DEFAULT_LOOK).toString()).toBe("")
@@ -47,11 +83,11 @@ describe("lookToSearchParams", () => {
     ).toBe("squircle")
   })
 
-  it("writes only what differs from the defaults", () => {
+  it("writes only what differs from the defaults: presets by name, other colours as hex", () => {
     expect(Object.fromEntries(lookToSearchParams(CUSTOM_LOOK))).toEqual({
-      surface: "145_0.022",
-      primary: "260_0.15",
-      success: "165_0.09",
+      surface: "sage",
+      primary: "#2559b0",
+      success: "#1c6d51",
       shape: "pill",
       motion: "snappy",
       density: "spacious",
@@ -61,8 +97,8 @@ describe("lookToSearchParams", () => {
     })
   })
 
-  it("keeps every value unencoded, so the URL stays readable", () => {
-    expect(lookToSearchParams(CUSTOM_LOOK).toString()).not.toMatch(/%/)
+  it("keeps a look of presets unencoded, so the URL stays readable", () => {
+    expect(lookToSearchParams(PRESET_LOOK).toString()).not.toMatch(/%/)
   })
 })
 
@@ -75,10 +111,57 @@ describe("parseLook", () => {
   })
 
   it("reads back what lookToSearchParams writes", () => {
-    expect(parseLook(lookToSearchParams(CUSTOM_LOOK))).toEqual({
+    expect(parseLook(lookToSearchParams(PRESET_LOOK))).toEqual({
       success: true,
-      look: CUSTOM_LOOK,
+      look: PRESET_LOOK,
     })
+  })
+
+  it("reads a written hex back within a step no one can see", () => {
+    for (const key of ["surface", ...COLOR_ROLES] as const) {
+      const max = key === "surface" ? 0.04 : roleMaxChroma(0)
+      for (let hue = 0; hue < 360; hue += 15) {
+        for (const share of [0.25, 0.6, 1]) {
+          const color = readColor(`${key}=${hue}_${(max * share).toFixed(4)}`)
+          const look = { ...DEFAULT_LOOK, colors: { ...DEFAULT_LOOK.colors } }
+          if (key === "surface") look.surface = color
+          else look.colors[key] = color
+          const text = lookToSearchParams(look).toString()
+          // OKLab's just noticeable difference is about 0.02.
+          expect(distance(readColor(text), color)).toBeLessThan(0.006)
+        }
+      }
+    }
+  })
+
+  it("reads names in any case, for the role they belong to", () => {
+    expect(readColor("primary=Violet")).toEqual(
+      ROLE_PRESETS.primary.find(({ value }) => value === "violet")!.color
+    )
+    expect(readColor("surface=slate")).toEqual({ hue: 260, chroma: 0.02 })
+    expect(readColor("info=sky")).toEqual(
+      ROLE_PRESETS.info.find(({ value }) => value === "sky")!.color
+    )
+  })
+
+  it("reads hex and oklch() for their hue and strength", () => {
+    const violet = readColor("primary=%237c3aed")
+    expect(violet.hue).toBeCloseTo(293, 0)
+    expect(readColor("primary=7c3aed")).toEqual(violet)
+    expect(readColor("primary=oklch(55%25 0.2 293)")).toEqual({
+      hue: 293,
+      chroma: 0.2,
+    })
+    expect(readColor("primary=oklch(0.7 50%25 120deg)")).toEqual({
+      hue: 120,
+      chroma: Math.min(0.2, roleMaxChroma(120)),
+    })
+    expect(readColor("primary=%23fff")).toEqual({ hue: 0, chroma: 0 })
+  })
+
+  it("leans the surface towards a vivid colour as far as it goes", () => {
+    expect(readColor("surface=%233b82f6").chroma).toBe(0.04)
+    expect(readColor("surface=%23e2e8f0").chroma).toBeLessThan(0.02)
   })
 
   it("ignores params it doesn't own", () => {
@@ -102,10 +185,29 @@ describe("parseLook", () => {
     })
   })
 
+  it("starts from a base look when given one", () => {
+    const result = parseLook(
+      new URLSearchParams("density=compact"),
+      CUSTOM_LOOK
+    )
+    expect(result).toEqual({
+      success: true,
+      look: { ...CUSTOM_LOOK, density: "compact" },
+    })
+  })
+
+  it("names the choices when a colour is unknown", () => {
+    const result = parseLook(new URLSearchParams("info=violet"))
+    expect(!result.success && result.error).toBe(
+      'Invalid "info": violet. Use sky, blue, indigo, or a hex like #7c3aed.'
+    )
+  })
+
   it.each([
-    ["surface=sage", "surface"],
+    ["surface=violet", "surface"],
     ["primary=260", "primary"],
     ["primary=blue_0.2", "primary"],
+    ["primary=fff", "primary"],
     ["shape=square", "shape"],
     ["motion=fast", "motion"],
     ["density=comfortable", "density"],

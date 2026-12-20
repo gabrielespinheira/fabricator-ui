@@ -31,7 +31,7 @@ npx fabricator-ui@latest create my-app --mobile --desktop tauri --agents claude,
 
 Every app gets your look. The web app and the desktop window share a codebase, and the mobile app has its own React Native components, written from the same App Shell options.
 
-Every new project gets a root `README.md` with run commands and component examples, a `DESIGN.md` guide for UI work and a short `AGENTS.md` with the project stack and UI guidance.
+Every new project gets a root `README.md` with run commands and component examples, a `DESIGN.md` guide for UI work and a short `AGENTS.md` with the project stack and UI guidance. `--no-design-md` and `--no-agents-md` leave the last two out.
 
 **No website?** `--no-web` leaves it out. A mobile app on its own still gets the monorepo, with the app in `apps/mobile` and no web packages; for a plain Expo project, use `-t expo`. A desktop app on its own keeps `apps/web`, because its window renders that app.
 
@@ -77,7 +77,6 @@ Options:
   --tooling <toolchain>       linting and formatting: vite-plus, eslint-prettier, biome (default: vite-plus)
   --runner <runner>           what runs the monorepo's tasks: vite-plus, turborepo (default: vite-plus)
   --backend <backend>         add packages/backend: convex, supabase or hono
-  --look <values>             your look, as key=value pairs: primary=260_0.2,shape=pill,loader=blueprint
   --shell [options]           the App Shell, with key=value options
   --no-shell                  skip the App Shell
   --icons <library>           an icon library other than Fabricator's
@@ -85,12 +84,38 @@ Options:
   --no-sounds                 skip the interface sounds
   --all                       add every component
   --agents <assistants>       claude, cursor, vscode, codex, opencode
-  --no-skill                  don't install the agent skill for --agents
-  --no-mcp                    don't configure the MCP server for --agents
+  --no-skill                  don't install the Fabricator UI skill for --agents
+  --no-stack-skills           don't install the official skills for the project's stack for --agents
+  --no-design-md              don't write DESIGN.md in a new project
+  --no-agents-md              don't write Fabricator UI's section of AGENTS.md in a new project
   -y, --yes                   use the defaults for anything not given
   --dry-run                   print the plan and write nothing
   --json                      machine-readable output, for agents
+
+Theme:
+  --surface <colour>          tint the surfaces: a name like slate, or a hex
+  --primary <colour>          buttons, links and focus: a name like violet, or a hex like "#7c3aed"
+  --secondary <colour>        soft buttons: a name like teal, or a hex
+  --info <colour>             a blue: sky, blue, indigo, or a hex
+  --success <colour>          a green: lime, green, emerald, or a hex
+  --warning <colour>          an orange to yellow: orange, amber, yellow, or a hex
+  --destructive <colour>      a red: rose, red, orange, or a hex
+  --shape <shape>             rounded, squircle (default) or pill
+  --motion <speed>            smooth, default, snappy, instant or off
+  --density <density>         compact, default or spacious
+  --loader <loader>           skeleton (default) or blueprint
+  --font <typeface>           inter (default), geist, sf-pro or noto-sans
+  --font-heading <typeface>   headings in another typeface
+  --look <values>             the whole theme in one value, as key=value pairs: primary=violet,shape=pill
 ```
+
+Each theme flag sets one value of your [theme](/docs/foundations/theme):
+
+```bash
+npx fabricator-ui@latest create my-app --surface slate --primary violet --shape pill
+```
+
+A colour is a name, the ones [Get started](/create) offers, or any hex: your brand colour works as it is. Fabricator UI keeps its hue and strength and sets the lightness itself, so text on it stays readable in light and dark. Quote a hex, since the shell reads `#` as the start of a comment.
 
 If a step fails, the CLI prints the end of its log. Run the same command again and it picks up where it stopped.
 
@@ -108,7 +133,7 @@ In a React or Expo app, it installs the package: `@fabricator-ui/react` or `@fab
 
 - `--shell` writes the App Shell and adds it to your root layout, when it recognises the file. When it doesn't, it leaves the file alone and tells you what to add.
 - `--spinner <variant>` installs [Spinner](/docs/components/spinner) and saves the default pattern for your project. `orbit` is the default. All twenty-two patterns on the Spinner page work with this flag.
-- `--look` applies a look. In a package app it writes `fabricator.theme.ts`; in a copy-in project it reinstalls your components, and stops on uncommitted work unless you pass `--force`.
+- The theme flags (`--primary violet`, `--shape pill`, …) apply a look. In a package app they write `fabricator.theme.ts`; in a copy-in project they reinstall your components, and stop on uncommitted work unless you pass `--force`.
 - In a monorepo, run it at the root: it sets up each app, with the React Native components in an Expo app.
 
 In a project that already has a `components.json`, `init` with no flags asks what you want to do:
@@ -170,11 +195,13 @@ npx fabricator-ui@latest apps add desktop tauri
 
 ## agents
 
-Use the `agents add` command to set up AI assistants: the [agent skill](/docs/skills) and the [MCP server](/docs/mcp). Pass as many as you use.
+Use the `agents add` command to set up AI assistants: the [Fabricator UI skill](/docs/skills), and the [official skills for your stack](/docs/skills#skills-for-your-stack) that it finds in your `package.json` files. Pass as many assistants as you use. Run it again to refresh the skills.
 
 ```bash
 npx fabricator-ui@latest agents add claude codex
 ```
+
+`--no-skill` and `--no-stack-skills` leave either set out.
 
 ---
 

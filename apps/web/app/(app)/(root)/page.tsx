@@ -3,6 +3,7 @@ import Link from "next/link"
 
 import { siteConfig } from "@/lib/config"
 import { Announcement } from "@/components/announcement"
+import { LookBar } from "@/components/fabricator/look/look-bar"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
@@ -185,7 +186,7 @@ export default function IndexPage() {
             Browse components
           </Button>
         </div>
-        <CopyCommand args="create my-app" className="mt-5" />
+        <LookBar className="mt-6" />
       </section>
       <div className="w-full px-3 sm:px-4">
         <ThemeStudio />

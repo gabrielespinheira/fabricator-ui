@@ -16,7 +16,10 @@ import {
 } from "node:fs"
 import path from "node:path"
 import {
+  detectSkillSets,
   EXPO_SDK,
+  getSkillSets,
+  getStackSkills,
   hasExpoApp,
   hasWebApp,
   projectName,
@@ -27,7 +30,6 @@ import {
 } from "@fabricator-ui/setup"
 import { z } from "zod"
 
-import { writeMcpConfigs, type McpClient } from "../commands/mcp"
 import { fetchCatalog } from "../commands/shared"
 import { removeUnusedFontImports } from "../mount/fonts"
 import { writeNativePages, writeWebPages } from "../mount/pages"
@@ -52,6 +54,7 @@ import {
   removeUnusedScaffoldLucide,
   syncWorkspaceAfterAdd,
 } from "../utils/workspace"
+import { installStackSkills, readProjectManifests } from "./agent-skills"
 import {
   getAppBackendDependencies,
   getBackendApps,
@@ -1084,22 +1087,27 @@ const mount: Step = async (context) => {
 }
 
 const agents: Step = async (context) => {
-  const { setup, root } = context
+  const { setup, root, webDir, mobileDir } = context
   if (setup.skill) writeSkill(root, setup.assistants)
-  if (setup.mcp) {
-    const clients: McpClient[] = setup.assistants
-    const appDir =
-      setup.project !== "monorepo"
-        ? undefined
-        : hasWebApp(setup)
-          ? "apps/web"
-          : "apps/mobile"
-    writeMcpConfigs(root, clients, appDir)
-    if (clients.includes("codex")) {
-      context.notes.push(
-        "Codex reads .codex/config.toml once you trust the project: it asks the next time it starts here."
-      )
-    }
+  if (!setup.stackSkills) return
+  // A new project's skills follow its choices, as the page lists them; an
+  // existing one's follow what it depends on.
+  const manifests = readProjectManifests(root)
+  const sets =
+    setup.project === "existing"
+      ? detectSkillSets(manifests.map(({ manifest }) => manifest))
+      : getSkillSets(setup)
+  const results = await installStackSkills(
+    root,
+    setup.assistants,
+    getStackSkills(sets),
+    { appDirs: [webDir, mobileDir, ...manifests.map(({ dir }) => dir)] }
+  )
+  const failed = results.filter(({ error }) => error)
+  if (failed.length > 0) {
+    context.notes.push(
+      `Couldn't install ${failed.map(({ name }) => name).join(", ")} (${failed[0]?.error}). Try again with \`npx fabricator-ui@latest agents add ${setup.assistants.join(" ")}\`.`
+    )
   }
 }
 

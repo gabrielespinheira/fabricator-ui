@@ -167,7 +167,9 @@ function renderComponentDocs(
   if (setup.distribution === "package") {
     return [
       "## Fabricator UI",
-      "Read [DESIGN.md](DESIGN.md) before changing a screen.",
+      ...(setup.designMd
+        ? ["Read [DESIGN.md](DESIGN.md) before changing a screen."]
+        : []),
       ...(hasWebApp(setup)
         ? [
             `The React renderer uses \`${REACT_PACKAGE}\` in \`apps/web\`. Each component loads its own CSS; the app stylesheet imports \`${REACT_PACKAGE_TAILWIND}\` after Tailwind so the app's own classes reach the theme. \`add\` lists what the installed package exports.`,
@@ -201,7 +203,11 @@ function renderComponentDocs(
 
   return [
     "## Fabricator UI",
-    "Read [DESIGN.md](DESIGN.md) for screen layouts, component choices and the UI review checklist.",
+    ...(setup.designMd
+      ? [
+          "Read [DESIGN.md](DESIGN.md) for screen layouts, component choices and the UI review checklist.",
+        ]
+      : []),
     ...(needsLaravelSetup
       ? [
           `The React starter comes with its own UI configuration. Run this once to configure the Fabricator theme and registry for ${getBaseLabel(setup.base)}. See the [Laravel guide](${DOCS_URL}/installation/laravel).`,
@@ -289,8 +295,9 @@ export function writeProjectDocs(
     setup.framework === "laravel" && !hasRegistry(config)
   const base = getBaseFromStyle(config?.style) ?? setup.base
   const stack = describeStack(setup, packageManager, base)
-  const hasSkill = setup.skill && setup.assistants.length > 0
-  if (!existsSync(path.join(root, "DESIGN.md"))) writeDesignGuide(root)
+  if (setup.designMd && !existsSync(path.join(root, "DESIGN.md"))) {
+    writeDesignGuide(root)
+  }
   writeFileSync(
     path.join(root, "README.md"),
     [
@@ -307,6 +314,27 @@ export function writeProjectDocs(
     ].join("\n\n") + "\n"
   )
 
+  if (setup.agentsMd) {
+    writeAgentInstructions(root, setup, packageManager, {
+      title,
+      stack,
+      needsLaravelSetup,
+    })
+  }
+}
+
+/** Fabricator UI's section of AGENTS.md, merged beside the template's. */
+function writeAgentInstructions(
+  root: string,
+  setup: ProjectSetup,
+  packageManager: PackageManager,
+  {
+    title,
+    stack,
+    needsLaravelSetup,
+  }: { title: string; stack: string; needsLaravelSetup: boolean }
+) {
+  const hasSkill = setup.skill && setup.assistants.length > 0
   const agents = path.join(root, "AGENTS.md")
   writeFileSync(
     agents,
@@ -317,8 +345,11 @@ export function writeProjectDocs(
         "",
         needsLaravelSetup ? stack : `${stack} · Fabricator UI`,
         "",
-        "- Read [DESIGN.md](DESIGN.md) before changing a screen.",
+        ...(setup.designMd
+          ? ["- Read [DESIGN.md](DESIGN.md) before changing a screen."]
+          : []),
         ...getBackendAgentLines(setup, packageManager),
+        ...getToolingAgentLines(setup),
         ...(hasSkill
           ? ["- Load the `fabricator` skill before writing UI code."]
           : []),
@@ -338,6 +369,14 @@ export function writeProjectDocs(
   if (claudeFile === undefined) return
   if (claudeFile.trim() === "@AGENTS.md") rmSync(claude)
   else writeFileSync(claude, mergeClaudeImport(claudeFile))
+}
+
+/** Vite+ ships its own agent guide, which matches the installed version. */
+function getToolingAgentLines(setup: ProjectSetup) {
+  if (setup.tooling !== "vite-plus" && setup.runner !== "vite-plus") return []
+  return [
+    "- Vite+ runs this workspace's tooling: read `node_modules/vite-plus/AGENTS.md` before changing scripts, lint or format config.",
+  ]
 }
 
 /** Where agents learn the backend: its README, and Convex's own docs. */

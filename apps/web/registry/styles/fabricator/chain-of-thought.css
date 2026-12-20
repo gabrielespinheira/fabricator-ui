@@ -50,9 +50,11 @@
 /* The rail; Trace's body draws it. Steps stack without gaps, as calls do
      in Tool Call Group, so a line's row is its spacing. A call with nothing
      to open keeps the chevron's room, so every duration shares one
-     column. */
+     column. The fold that closes a finished run is the tallest move in a
+     reply, so it takes the move timing and curve, easing in and out,
+     instead of a disclosure's quick exit, which drops it in a few frames. */
 .cn-chain-of-thought-content {
-  @apply min-w-0 [&_[data-slot=tool-call-header]:not([data-collapsible])>div]:pe-[calc(var(--density-icon-12)+var(--density-16))];
+  @apply min-w-0 not-data-open:duration-move not-data-open:ease-move [&_[data-slot=tool-call-header]:not([data-collapsible])>div]:pe-[calc(var(--density-icon-12)+var(--density-16))];
 }
 
 /* "3 earlier": Tool Call Group's quiet row with a hairline running out, for

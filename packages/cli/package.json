@@ -40,6 +40,7 @@
     "lint": "vp lint",
     "build": "bun ./scripts/build.ts",
     "start:dev": "bun ./src/index.ts",
+    "skills:sync": "bun ./scripts/sync-agent-skills.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "format:write": "vp fmt \"**/*.{ts,md}\"",

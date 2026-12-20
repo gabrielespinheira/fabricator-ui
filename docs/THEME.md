@@ -4,7 +4,7 @@ One theme contract for every surface: the React and React Native packages, copy-
 
 ## What a theme is
 
-A theme is the look (`registry/fabricator/look.ts`): surface tint, six colour roles, shape, motion, density, loader, font and heading font. It has one text form, the comma list `/create` writes and the CLI's `--look` takes: `primary=260_0.15,shape=pill,density=compact,font=geist`. Only values that differ from the default are written. The default is `DEFAULT_LOOK` (Squircle, default density and motion, skeleton loader, Inter).
+A theme is the look (`registry/fabricator/look.ts`): surface tint, six colour roles, shape, motion, density, loader, font and heading font. It has one text form, the comma list HTML's `data-look` and the CLI's `--look` take: `primary=violet,shape=pill,density=compact,font=geist`; `/create` writes the same values as one CLI flag each (`--primary violet --shape pill`, `lookArgs` in `packages/setup`). Only values that differ from the default are written. A colour reads as a preset name for its key (`LOOK_COLOR_NAMES`: the surface and each role have their own, from `look-presets.ts`), a hex (`#7c3aed`, or six digits without `#` in a URL), `oklch()` or the exact `<hue>_<chroma>`; the look keeps hue and chroma, clamped to the key's range, and sets lightness itself. It writes a preset as its name and anything else as the hex at lightness 0.48 (a role's light fill), which reads back within 0.006 in OKLab, below what anyone can see. Never round-trip a theme through text to change it: `mergeTheme` parses the patch over the theme (`parseLook`'s `base`). The default is `DEFAULT_LOOK` (Squircle, default density and motion, skeleton loader, Inter).
 
 On a page, a theme becomes attributes and colour seeds, never a list of resolved tokens. The stylesheet holds every token, so a package update reaches every app, and the theme only picks among them.
 
@@ -33,7 +33,7 @@ Generated, never hand-edited (contract 6). `bun run --cwd apps/web theme:build` 
 | `@fabricator-ui/theme/native` | The React Native theme: `getNativeTheme`, `getNativeCssVariables`, `getNativeRuntimeVariables`, `toNativeStylesheet`                                                         |
 | `@fabricator-ui/theme/fonts`  | `TYPEFACE_FAMILIES`, `TYPEFACE_FONTSOURCE`, `getFontsourceImport`, `getFontsourceUrl`                                                                                        |
 
-`defineTheme(input)` takes the comma form's keys as an object (`{ primary: "260_0.15", shape: "pill" }`), fills the rest from the default and throws on a bad value with the key's name. `parseTheme` reads the text or `URLSearchParams` form and returns `{ success, theme }` or `{ success: false, error }`. `mergeTheme(theme, patch)` changes only what the patch names.
+`defineTheme(input)` takes the comma form's keys as an object (`{ primary: "violet", shape: "pill" }`), fills the rest from the default and throws on a bad value with the key's name. `parseTheme` reads the text or `URLSearchParams` form and returns `{ success, theme }` or `{ success: false, error }`. `mergeTheme(theme, patch)` changes only what the patch names.
 
 ## Fonts
 
@@ -48,7 +48,7 @@ Each platform wraps the app once in `FabricatorRoot`, with the same props (contr
 ```tsx
 // src/fabricator.theme.ts, written by the CLI
 import { defineTheme } from "@fabricator-ui/theme"
-export const theme = defineTheme({ primary: "260_0.15", shape: "pill" })
+export const theme = defineTheme({ primary: "violet", shape: "pill" })
 
 // The app's root
 import { FabricatorRoot } from "@fabricator-ui/react/fabricator-root"
@@ -65,12 +65,12 @@ import { theme } from "./fabricator.theme"
 
 ## HTML
 
-`<html data-look="primary=260_0.15,shape=pill">`, or `?look=` in the URL, themes a wireframe with the same text form. The runtime loads the theme reader only for a page with a look (`scripts/html-package/read-theme.ts`, its own chunk), applies attributes and seeds before the first island renders, and reports a bad look in the corner panel. An attribute the HTML sets itself (`data-density`) wins over `data-look`; `?look=` wins over both. A page without a look gets the default theme's attributes (`data-shape="squircle"`, `defaultAttributes` in the runtime config, computed at build time), as an app's `FabricatorRoot` does, without loading the reader. `html:smoke` renders a sample of snippets with `?look=`.
+`<html data-look="primary=violet,shape=pill">`, or `?look=` in the URL, themes a wireframe with the same text form. The runtime loads the theme reader only for a page with a look (`scripts/html-package/read-theme.ts`, its own chunk), applies attributes and seeds before the first island renders, and reports a bad look in the corner panel. An attribute the HTML sets itself (`data-density`) wins over `data-look`; `?look=` wins over both. A page without a look gets the default theme's attributes (`data-shape="squircle"`, `defaultAttributes` in the runtime config, computed at build time), as an app's `FabricatorRoot` does, without loading the reader. `html:smoke` renders a sample of snippets with `?look=`.
 
 ## Setup
 
 - **Package by default.** `create` installs `@fabricator-ui/react` (and `@fabricator-ui/react-native` for Expo) where `getPackageSetupError` allows it: Next.js and Vite monorepos and Expo. Anything else, `--icons` and `--spinner` fall back to copy-in with a one-line note. `init` installs the package in a Next.js App Router, Vite React or Expo app without `components.json`, and copies in when the project already does, names components or passes a copy-in option (`getInitDistribution` in `packages/cli/src/commands/init.ts`). `--distribution source` always copies in. Get started selects **Install as a package** first and shows the same fallback.
-- **Theme file.** The CLI writes `fabricator.theme.ts` (`src/` when the app has one) from `--look`, with no network, installs `@fabricator-ui/theme` and the font at the CLI's version, and mounts `FabricatorRoot`. It never overwrites an existing theme file.
+- **Theme file.** The CLI writes `fabricator.theme.ts` (`src/` when the app has one) from the theme flags, with no network, installs `@fabricator-ui/theme` and the font at the CLI's version, and mounts `FabricatorRoot`. It never overwrites an existing theme file.
 - **Copy-in projects** keep getting the look as cssVars from `/init` (contracts 2 and 4). The foundations CSS has the `data-shape`, `data-density`, `data-motion` and `data-loader` switches, so `FabricatorRoot` changes those at runtime there too. Colour seeds and `data-font` take effect in package and HTML apps only: copy-in palettes are written at install, and copy-in fonts come from the framework's font loader.
 - **Eject.** `fabricator-ui eject <component>` copies one component's source from the registry into the app's `components/ui`, when it needs to change. It stops when the installed package isn't the CLI's version (`--force` to proceed), needs Tailwind on web, installs the file's undeclared dependencies, records it under `fabricator.ejected` in `package.json`, and prints every import to change (`src/app.tsx:3  @fabricator-ui/react/button → @/components/ui/button`) without editing them. `update` and `doctor` list ejected components.
 - **Blocks** stay copy-in. `add <block>` in a package app explains that and links the block's page.
@@ -110,4 +110,4 @@ The React Native package and the HTML runtime bundle the same source modules rat
 - [ ] `bun run --cwd apps/web theme:build` passes and `packages/theme/dist` imports nothing outside itself.
 - [ ] The web and native `FabricatorRoot` keep the same props; `bun run --cwd apps/web native:parity --strict` passes.
 - [ ] `html:smoke` passes, including the `?look=` pages.
-- [ ] A package app created with `--look` builds, and its components follow the theme in light and dark.
+- [ ] A package app created with theme flags builds, and its components follow the theme in light and dark.

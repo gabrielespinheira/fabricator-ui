@@ -1,5 +1,5 @@
 // A package app's theme: `fabricator.theme.ts`, which FabricatorRoot reads and
-// Next.js renders on <html>. Written from `--look`, with no network.
+// Next.js renders on <html>. Written from the theme flags, with no network.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
@@ -20,7 +20,7 @@ function toKey(name: string) {
   return /^[A-Za-z_$][\w$]*$/.test(name) ? name : JSON.stringify(name)
 }
 
-/** The file's text for a look, as `--look` parses it (`{ primary: "260_0.2" }`). */
+/** The file's text for a look, as the flags give it (`{ primary: "violet" }`). */
 export function buildThemeFile(look: Record<string, string>) {
   const entries = Object.entries(look)
   const input = entries.length
@@ -28,9 +28,10 @@ export function buildThemeFile(look: Record<string, string>) {
     : ""
   return `import { defineTheme } from "${THEME_PACKAGE}"
 
-// The app's look: shape, density, motion, loader, typeface and colours, with
-// the keys of fabricator.sharphaw.com/create and the CLI's --look. Change a
-// value and every component follows; useTheme().setTheme changes it at runtime.
+// The app's look: shape, density, motion, loader, typeface and colours, as
+// fabricator.sharphaw.com/create sets them. A colour is a name ("violet") or a
+// hex ("#7c3aed"). Change a value and every component follows;
+// useTheme().setTheme changes it at runtime.
 export const theme = defineTheme(${input})
 `
 }

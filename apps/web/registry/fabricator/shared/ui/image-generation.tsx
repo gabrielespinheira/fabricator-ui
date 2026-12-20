@@ -1,9 +1,9 @@
 "use client"
 
 // An image being made, and a set of them. Its box is held at the image's
-// aspect ratio from the first frame: a dot field breathes while it waits and
-// works, a partial image shows blurred and sharpens, and the finished one
-// fades in, so nothing around it moves. A set lays its slots out as one
+// aspect ratio from the first frame: a light drifts through a dot field while
+// it waits and works, a partial image shows blurred and sharpens, and the
+// finished one opens out of the field, so nothing around it moves. A set lays its slots out as one
 // object (one image wide, two side by side, three or four in a 2×2); arrows
 // move between them, ↵ opens one large with the rest as thumbs, Esc returns.
 import * as React from "react"
@@ -12,9 +12,6 @@ import { cn } from "cn"
 import {
   formatImageQueuePosition,
   formatImageSize,
-  getImageFieldDot,
-  getImageFieldPeriod,
-  getImageFieldRevealRadius,
   getImageFileName,
   getImageGenerationLabel,
   getImageGridColumns,
@@ -126,415 +123,66 @@ type ImageMediaProps = {
   children?: React.ReactNode
 }
 
-type FieldReveal = {
-  image: HTMLImageElement
-  /** "cut" once the field has drawn the whole image; "fade" when it can't animate. */
-  onDone: (mode: "cut" | "fade") => void
+// The field's light and the finished image's opening. Only transforms and
+// opacity loop; the style map sets the pace from the motion tokens and holds
+// them still for Reduce Motion or motion off.
+const IMAGE_GENERATION_STYLES = `
+@property --image-generation-open {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
 }
+@keyframes fabricator-image-generation-drift {
+  0%, 100% { transform: translate(-22%, -18%) scale(1); }
+  25% { transform: translate(20%, -24%) scale(0.85); }
+  50% { transform: translate(24%, 20%) scale(1.1); }
+  75% { transform: translate(-18%, 24%) scale(0.9); }
+}
+@keyframes fabricator-image-generation-open {
+  from { --image-generation-open: 0%; filter: blur(var(--density-12)); transform: scale(1.04); }
+  to { --image-generation-open: 100%; filter: blur(0); transform: none; }
+}
+@keyframes fabricator-image-generation-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+`
 
-function readPixels(value: string) {
-  // The density tokens are rem.
-  const amount = Number.parseFloat(value)
-  if (!value.trim().endsWith("rem")) return amount
+function ImageGenerationStyles() {
   return (
-    amount *
-    Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+    <style href="fabricator-image-generation" precedence="components">
+      {IMAGE_GENERATION_STYLES}
+    </style>
   )
 }
-
-/** Draws `image` cropped to cover a `width` by `height` box, grown by `scale` about its centre. */
-function drawCover(
-  context: CanvasRenderingContext2D,
-  image: HTMLImageElement,
-  width: number,
-  height: number,
-  scale: number
-) {
-  const naturalWidth = image.naturalWidth || width
-  const naturalHeight = image.naturalHeight || height
-  const cover = Math.max(width / naturalWidth, height / naturalHeight) * scale
-  const drawWidth = naturalWidth * cover
-  const drawHeight = naturalHeight * cover
-  context.drawImage(
-    image,
-    (width - drawWidth) / 2,
-    (height - drawHeight) / 2,
-    drawWidth,
-    drawHeight
-  )
-}
-
-// Dots are batched by how lit they are, one path per step, so a frame is a
-// few fills whatever the size.
-const ALPHA_STEPS = 16
 
 /**
- * The dot field a working image shows, on a canvas. Dots in the foreground
- * catch a slow drifting light; with progress, the rows the front has passed
- * stay lit and the front glows. The pointer bends the field: the dots under
- * it swell, light and part, easing after it and settling when it leaves.
- * A finished image opens out of the field in a soft circle from where the
- * pointer last was, its rim lit by the dots it passes.
+ * The dot field a working image shows: a quiet dot texture with a soft light
+ * drifting through it. All CSS: the light is a blurred blob that moves by
+ * transform under a still dot mask, so it runs off the main thread and costs
+ * nothing per frame however many images are working.
  *
- * Dimmer and slower while queued, quieter over a preview, still and grey
- * once stopped. Reduce Motion and motion off hold the light still and let
- * the pointer only light dots; the image then fades in. It draws nothing
- * off screen or in a hidden tab, and reads no layout while it plays.
+ * Dimmer and slower while queued, quieter over a preview, unlit once
+ * stopped. Reduce Motion and motion off hold the light still in the middle.
  */
 function ImageGenerationField({
   stage,
   hasPreview,
-  progress,
-  reveal,
 }: {
   stage: ImageGenerationStage
   hasPreview: boolean
-  progress?: number
-  reveal?: FieldReveal | null
 }) {
-  const canvasRef = React.useRef<HTMLCanvasElement>(null)
-  const isStopped = stage === "cancelled"
-  const strength =
-    stage === "queued"
-      ? 0.45
-      : isStopped
-        ? 0.2
-        : hasPreview || stage === "refining"
-          ? 0.7
-          : 1
-  // Read by the running loop, so a new value doesn't restart it.
-  const progressRef = React.useRef(progress)
-  const revealRef = React.useRef(reveal)
-  const wakeRef = React.useRef<(() => void) | null>(null)
-  // Kept across stages, so a new stage carries on where the last left off.
-  const stateRef = React.useRef({
-    elapsed: 0,
-    target: { x: 0, y: 0, presence: 0 },
-    pointer: { x: 0, y: 0, presence: 0 },
-  })
-
-  React.useLayoutEffect(() => {
-    progressRef.current = progress
-    revealRef.current = reveal
-    wakeRef.current?.()
-  }, [progress, reveal])
-
-  React.useEffect(() => {
-    const canvas = canvasRef.current
-    const host = canvas?.parentElement
-    const context = canvas?.getContext("2d")
-    if (!canvas || !host || !context) return
-    const style = getComputedStyle(canvas)
-    const gap = readPixels(style.getPropertyValue("--image-generation-dot-gap"))
-    const period = getImageFieldPeriod(
-      style.getPropertyValue("--motion-reveal"),
-      style.getPropertyValue("--motion-scale")
-    )
-    const isReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches
-    // Still: Reduce Motion, motion off, or a stopped image.
-    const isStill = isReduced || period === 0 || isStopped
-    // The light drifts a full loop every few pulses: slower while queued.
-    const loop = period * (stage === "queued" ? 6 : 4)
-    // The reveal runs a little longer than one reveal timing.
-    const revealMs = (period / 2.4) * 1.4
-    let color = style.color
-    let width = 0
-    let height = 0
-    let frame = 0
-    let isVisible = true
-    let isShown = document.visibilityState === "visible"
-    let last = performance.now()
-    const kept = stateRef.current
-    let shownProgress = progressRef.current
-    // Where the pointer is aiming, and the eased point the field follows.
-    let rect: DOMRect | null = null
-    const { target, pointer } = kept
-    let revealStart: number | null = null
-    // Once the image has taken over, the field draws no more.
-    let isHandedOff = false
-    let revealOrigin = { x: 0, y: 0 }
-    const layer = document.createElement("canvas")
-    const layerContext = layer.getContext("2d")
-
-    const paths = Array.from({ length: ALPHA_STEPS }, () => new Path2D())
-
-    const drawDots = (
-      hole: { x: number; y: number; radius: number; feather: number } | null
-    ) => {
-      if (!(gap > 0)) return
-      const columns = Math.max(1, Math.floor(width / gap))
-      const rows = Math.max(1, Math.floor(height / gap))
-      const offsetX = (width - (columns - 1) * gap) / 2
-      const offsetY = (height - (rows - 1) * gap) / 2
-      const reach = Math.min(
-        Math.max(Math.min(width, height) * 0.32, gap * 6),
-        gap * 14
-      )
-      const time = loop > 0 ? kept.elapsed / loop : 0
-      const lens = pointer.presence > 0.01 && !isStopped ? pointer : null
-      for (let index = 0; index < ALPHA_STEPS; index++)
-        paths[index] = new Path2D()
-      for (let row = 0; row < rows; row++) {
-        const y = offsetY + row * gap
-        for (let column = 0; column < columns; column++) {
-          const x = offsetX + column * gap
-          const dot = getImageFieldDot({
-            x,
-            y,
-            time,
-            strength,
-            pointer: lens,
-            reach,
-            gap,
-            height,
-            progress: shownProgress,
-            isStill: isReduced || period === 0,
-          })
-          let alpha = dot.alpha
-          let radius = dot.radius
-          if (hole) {
-            // Gone inside the opening, lit along its rim.
-            const distance = Math.hypot(x - hole.x, y - hole.y)
-            const inside = Math.min(
-              1,
-              Math.max(0, (hole.radius - distance) / hole.feather)
-            )
-            const rim = Math.exp(
-              -(((distance - hole.radius) / (hole.feather * 0.4)) ** 2)
-            )
-            alpha = Math.min(1, alpha + rim * 0.45) * (1 - inside)
-            radius += rim * 0.8
-          }
-          if (alpha < 0.02) continue
-          const step = Math.min(
-            ALPHA_STEPS - 1,
-            Math.round(alpha * (ALPHA_STEPS - 1))
-          )
-          const path = paths[step]!
-          path.moveTo(dot.x + radius, dot.y)
-          path.arc(dot.x, dot.y, radius, 0, Math.PI * 2)
-        }
-      }
-      context.fillStyle = color
-      for (let index = 1; index < ALPHA_STEPS; index++) {
-        context.globalAlpha = index / (ALPHA_STEPS - 1)
-        context.fill(paths[index]!)
-      }
-      context.globalAlpha = 1
-    }
-
-    const draw = (now: number) => {
-      if (width === 0) return
-      context.clearRect(0, 0, width, height)
-      const opening = revealRef.current
-      if (!opening || revealStart === null || !layerContext) {
-        drawDots(null)
-        return
-      }
-      const t = Math.min(1, (now - revealStart) / revealMs)
-      // Ease in and out: it gathers, opens and settles.
-      const eased = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2
-      const feather = Math.max(Math.min(width, height) * 0.3, gap * 4)
-      const radius =
-        eased *
-        getImageFieldRevealRadius(
-          revealOrigin.x,
-          revealOrigin.y,
-          width,
-          height,
-          feather
-        )
-      layerContext.setTransform(1, 0, 0, 1, 0, 0)
-      layerContext.clearRect(0, 0, layer.width, layer.height)
-      const ratio = canvas.width / width
-      layerContext.setTransform(ratio, 0, 0, ratio, 0, 0)
-      layerContext.globalCompositeOperation = "source-over"
-      drawCover(
-        layerContext,
-        opening.image,
-        width,
-        height,
-        1 + (1 - eased) * 0.04
-      )
-      layerContext.globalCompositeOperation = "destination-in"
-      const mask = layerContext.createRadialGradient(
-        revealOrigin.x,
-        revealOrigin.y,
-        Math.max(0, radius - feather),
-        revealOrigin.x,
-        revealOrigin.y,
-        Math.max(radius, 0.01)
-      )
-      mask.addColorStop(0, "#000")
-      mask.addColorStop(1, "rgba(0,0,0,0)")
-      layerContext.fillStyle = mask
-      layerContext.fillRect(0, 0, width, height)
-      layerContext.globalCompositeOperation = "source-over"
-      context.drawImage(layer, 0, 0, width, height)
-      drawDots({ ...revealOrigin, radius, feather })
-      if (t >= 1) {
-        revealStart = null
-        isHandedOff = true
-        opening.onDone("cut")
-      }
-    }
-
-    const isRunning = () => {
-      if (isHandedOff || !isVisible || !isShown || width === 0) return false
-      if (revealRef.current && revealStart !== null) return true
-      if (isStill) return false
-      return true
-    }
-
-    const tick = (now: number) => {
-      const dt = Math.min(64, now - last)
-      last = now
-      kept.elapsed += dt
-      // The pointer and the front ease after their targets.
-      const follow = 1 - Math.exp(-dt / 70)
-      pointer.x += (target.x - pointer.x) * follow
-      pointer.y += (target.y - pointer.y) * follow
-      pointer.presence +=
-        (target.presence - pointer.presence) * (1 - Math.exp(-dt / 160))
-      const goal = progressRef.current
-      shownProgress =
-        goal === undefined
-          ? undefined
-          : (shownProgress ?? 0) +
-            (goal - (shownProgress ?? 0)) * (1 - Math.exp(-dt / 220))
-      draw(now)
-      frame = isRunning() ? requestAnimationFrame(tick) : 0
-    }
-
-    const start = () => {
-      if (frame !== 0 || !isRunning()) return
-      last = performance.now()
-      frame = requestAnimationFrame(tick)
-    }
-
-    // A still field draws once per change, with the pointer where it is.
-    const drawStill = () => {
-      pointer.x = target.x
-      pointer.y = target.y
-      pointer.presence = target.presence
-      shownProgress = progressRef.current
-      if (frame === 0) draw(performance.now())
-    }
-
-    wakeRef.current = () => {
-      const opening = revealRef.current
-      if (opening && revealStart === null) {
-        if (isReduced || period === 0 || !isVisible || !isShown) {
-          isHandedOff = true
-          opening.onDone("fade")
-          return
-        }
-        revealOrigin =
-          pointer.presence > 0.2 && !isStopped
-            ? { x: pointer.x, y: pointer.y }
-            : { x: width / 2, y: height / 2 }
-        revealStart = performance.now()
-      }
-      if (isStill && revealStart === null) drawStill()
-      else start()
-    }
-
-    const readColor = () => {
-      color = getComputedStyle(canvas).color
-      if (frame === 0) draw(performance.now())
-    }
-
-    const handleMove = (event: PointerEvent) => {
-      if (isStopped) return
-      rect ??= host.getBoundingClientRect()
-      target.x = event.clientX - rect.left
-      target.y = event.clientY - rect.top
-      if (target.presence === 0) {
-        // Arriving: start where it entered rather than sliding in.
-        pointer.x = target.x
-        pointer.y = target.y
-      }
-      target.presence = 1
-      if (isStill) drawStill()
-      else start()
-    }
-    const handleLeave = () => {
-      target.presence = 0
-      if (isStill) drawStill()
-      else start()
-    }
-    // The box only moves under the pointer when the page scrolls or resizes.
-    const forgetRect = () => {
-      rect = null
-    }
-
-    const resizeObserver = new ResizeObserver(([entry]) => {
-      if (!entry) return
-      const ratio = window.devicePixelRatio
-      width = entry.contentRect.width
-      height = entry.contentRect.height
-      canvas.width = Math.round(width * ratio)
-      canvas.height = Math.round(height * ratio)
-      layer.width = canvas.width
-      layer.height = canvas.height
-      context.setTransform(ratio, 0, 0, ratio, 0, 0)
-      rect = null
-      draw(performance.now())
-      start()
-    })
-    const visibilityObserver = new IntersectionObserver(([entry]) => {
-      if (!entry) return
-      isVisible = entry.isIntersecting
-      if (isVisible) start()
-    })
-    const handleVisibility = () => {
-      isShown = document.visibilityState === "visible"
-      if (isShown) start()
-    }
-    const themeObserver = new MutationObserver(readColor)
-
-    resizeObserver.observe(canvas)
-    visibilityObserver.observe(canvas)
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class", "style", "data-theme"],
-    })
-    document.addEventListener("visibilitychange", handleVisibility)
-    host.addEventListener("pointermove", handleMove)
-    host.addEventListener("pointerdown", handleMove)
-    host.addEventListener("pointerleave", handleLeave)
-    host.addEventListener("pointercancel", handleLeave)
-    window.addEventListener("scroll", forgetRect, {
-      capture: true,
-      passive: true,
-    })
-    window.addEventListener("resize", forgetRect, { passive: true })
-    if (revealRef.current) wakeRef.current()
-    return () => {
-      cancelAnimationFrame(frame)
-      wakeRef.current = null
-      resizeObserver.disconnect()
-      visibilityObserver.disconnect()
-      themeObserver.disconnect()
-      document.removeEventListener("visibilitychange", handleVisibility)
-      host.removeEventListener("pointermove", handleMove)
-      host.removeEventListener("pointerdown", handleMove)
-      host.removeEventListener("pointerleave", handleLeave)
-      host.removeEventListener("pointercancel", handleLeave)
-      window.removeEventListener("scroll", forgetRect, { capture: true })
-      window.removeEventListener("resize", forgetRect)
-    }
-  }, [stage, strength, isStopped])
-
   return (
-    <canvas
-      ref={canvasRef}
+    <div
       aria-hidden
       data-slot="image-generation-field"
-      className="cn-image-generation-field absolute inset-0 size-full"
-    />
+      data-stage={stage}
+      data-preview={hasPreview || undefined}
+      className="cn-image-generation-field absolute inset-0"
+    >
+      <ImageGenerationStyles />
+      <div className="cn-image-generation-field-light absolute inset-0" />
+    </div>
   )
 }
 
@@ -560,64 +208,36 @@ function ImageMedia({
   const isComplete = status === "complete" && src !== undefined
   const isStopped = status === "cancelled"
   const percent = progress === undefined ? null : Math.round(progress * 100)
-  const [imageNode, setImageNode] = React.useState<HTMLImageElement | null>(
-    null
-  )
   // A finished image that arrived while this box watched opens out of the
   // field; one already done when it mounted (history) just fades in.
   const [wasWorking, setWasWorking] = React.useState(isWorking)
   if (isWorking && !wasWorking) setWasWorking(true)
   const [loadedSrc, setLoadedSrc] = React.useState<string>()
-  const [revealed, setRevealed] = React.useState<{
-    src: string
-    mode: "cut" | "fade"
-  }>()
   // The field and the preview stay under the image until it shows, so it
   // rises out of them rather than from an empty box.
   const [settledSrc, setSettledSrc] = React.useState<string>()
   // Working again (a regenerate, maybe to the same URL): the next image
   // opens out of the field anew.
-  if (isWorking && (revealed !== undefined || settledSrc !== undefined)) {
-    setRevealed(undefined)
-    setSettledSrc(undefined)
-  }
+  if (isWorking && settledSrc !== undefined) setSettledSrc(undefined)
   // The field keeps the stage it worked in while the image opens, so it
-  // doesn't restart under it.
+  // doesn't change under it.
   const [fieldStage, setFieldStage] = React.useState(status)
   if (status !== "complete" && status !== fieldStage) setFieldStage(status)
   const isLoaded = isComplete && loadedSrc === src
-  // From history there's no field to open out of: it fades in once loaded.
-  const revealMode =
-    revealed !== undefined && revealed.src === src
-      ? revealed.mode
-      : isLoaded && !wasWorking
-        ? "fade"
-        : undefined
-  const isRevealed = isComplete && revealMode !== undefined
+  const isRevealed = isLoaded
   const isSettled = isComplete && settledSrc === src
   const showsField = isWorking || isStopped || (isComplete && !isSettled)
 
   const handleImageRef = React.useCallback(
     (node: HTMLImageElement | null) => {
-      setImageNode(node)
       // A cached image has loaded before React could listen.
       if (node?.complete && node.naturalWidth > 0) setLoadedSrc(src)
     },
     [src]
   )
 
-  const reveal = React.useMemo<FieldReveal | null>(() => {
-    if (!isLoaded || isRevealed || !src || !imageNode || !wasWorking)
-      return null
-    return {
-      image: imageNode,
-      onDone: (mode) => {
-        setRevealed({ src, mode })
-        if (mode === "cut") setSettledSrc(src)
-      },
-    }
-  }, [isLoaded, isRevealed, src, wasWorking, imageNode])
-
+  // Both reveals are CSS animations, which end even at zero length (motion
+  // off), so the field always hands over.
   const image = isComplete ? (
     <img
       ref={handleImageRef}
@@ -625,10 +245,10 @@ function ImageMedia({
       alt={alt}
       draggable={false}
       data-slot="image-generation-image"
-      data-revealed={isRevealed ? revealMode : undefined}
+      data-revealed={isRevealed ? (wasWorking ? "open" : "fade") : undefined}
       className="cn-image-generation-image absolute inset-0 size-full object-cover"
       onLoad={() => setLoadedSrc(src)}
-      onTransitionEnd={(event) => {
+      onAnimationEnd={(event) => {
         if (event.target === event.currentTarget && isRevealed)
           setSettledSrc(src)
       }}
@@ -663,8 +283,6 @@ function ImageMedia({
         <ImageGenerationField
           stage={fieldStage}
           hasPreview={preview !== undefined}
-          progress={isWorking ? progress : undefined}
-          reveal={reveal}
         />
       )}
       {isPreviewable && image && src ? (

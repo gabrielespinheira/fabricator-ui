@@ -81,6 +81,8 @@ import {
   ClockIcon as FabricatorClockIcon,
   CloudIcon as FabricatorCloudIcon,
   CloudOffIcon as FabricatorCloudOffIcon,
+  CloudRainIcon as FabricatorCloudRainIcon,
+  CloudSunIcon as FabricatorCloudSunIcon,
   CodeIcon as FabricatorCodeIcon,
   CogIcon as FabricatorCogIcon,
   Columns3Icon as FabricatorColumns3Icon,
@@ -294,7 +296,6 @@ import {
   VolumeXIcon as FabricatorVolumeXIcon,
   WalletIcon as FabricatorWalletIcon,
   WandSparklesIcon as FabricatorWandSparklesIcon,
-  WaypointsIcon as FabricatorWaypointsIcon,
   WebhookIcon as FabricatorWebhookIcon,
   WorkflowIcon as FabricatorWorkflowIcon,
   WrenchIcon as FabricatorWrenchIcon,
@@ -863,6 +864,12 @@ export const CloudIcon = createSiteIcon(FabricatorCloudIcon, {
 })
 export const CloudOffIcon = createSiteIcon(FabricatorCloudOffIcon, {
   lucide: "CloudOffIcon",
+})
+export const CloudRainIcon = createSiteIcon(FabricatorCloudRainIcon, {
+  lucide: "CloudRainIcon",
+})
+export const CloudSunIcon = createSiteIcon(FabricatorCloudSunIcon, {
+  lucide: "CloudSunIcon",
 })
 export const CodeIcon = createSiteIcon(FabricatorCodeIcon, {
   lucide: "CodeIcon",
@@ -2302,9 +2309,6 @@ export const WandSparklesIcon = createSiteIcon(FabricatorWandSparklesIcon, {
   hugeicons: "MagicWand01Icon",
   phosphor: "MagicWandIcon",
   remixicon: "RiMagicLine",
-})
-export const WaypointsIcon = createSiteIcon(FabricatorWaypointsIcon, {
-  lucide: "WaypointsIcon",
 })
 export const WebhookIcon = createSiteIcon(FabricatorWebhookIcon, {
   lucide: "WebhookIcon",

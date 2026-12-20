@@ -6,12 +6,12 @@ import {
   formatCommand,
   getNextSteps,
   getTauriMobileSetupError,
-  parseKeyValues,
   type DesktopRuntime,
   type ProjectSetup,
 } from "@fabricator-ui/setup"
 import { Command } from "commander"
 
+import { addLookOptions, hasLookFlags, lookFromFlags } from "../setup/flags"
 import { addDesktopWindowToLayout } from "../setup/layout-window"
 import { getPackageOnlyDirectory } from "../setup/package-install"
 import { STEPS, type SetupContext } from "../setup/steps"
@@ -55,7 +55,9 @@ function requireMonorepo(cwd: string) {
   return root
 }
 
-function baseSetup(root: string, look: string | undefined): ProjectSetup {
+type LookOptions = Parameters<typeof lookFromFlags>[0]
+
+function baseSetup(root: string, look: Record<string, string>): ProjectSetup {
   const web = path.join(root, "apps/web")
   return {
     ...DEFAULT_PROJECT_SETUP,
@@ -63,19 +65,19 @@ function baseSetup(root: string, look: string | undefined): ProjectSetup {
     name: path.basename(root),
     framework: detectFramework(web) ?? "next",
     distribution: getPackageOnlyDirectory(web) ? "package" : "source",
-    look: look ? parseKeyValues(look) : {},
+    look,
   }
 }
 
 async function addMobile(
   root: string,
-  options: { look?: string; shell?: boolean; sounds?: boolean }
+  options: LookOptions & { shell?: boolean; sounds?: boolean }
 ) {
   if (existsSync(path.join(root, "apps/mobile/src-tauri"))) {
     throw new Error("apps/mobile already contains a Tauri host.")
   }
   const setup: ProjectSetup = {
-    ...baseSetup(root, options.look),
+    ...baseSetup(root, lookFromFlags(options)),
     mobile: true,
     appShell: options.shell !== false,
     sound: options.sounds !== false,
@@ -113,7 +115,7 @@ async function addMobile(
 
 async function addTauriMobile(root: string) {
   const setup: ProjectSetup = {
-    ...baseSetup(root, undefined),
+    ...baseSetup(root, {}),
     mobile: true,
     mobileRuntime: "tauri",
   }
@@ -146,7 +148,7 @@ async function addTauriMobile(root: string) {
 
 async function addDesktop(root: string, runtime: DesktopRuntime) {
   const setup: ProjectSetup = {
-    ...baseSetup(root, undefined),
+    ...baseSetup(root, {}),
     desktop: runtime,
   }
   const context = buildContext(root, setup)
@@ -193,7 +195,7 @@ export function createAppsCommand(): Command {
   const apps = new Command("apps").description(
     "add a mobile or desktop app to a monorepo"
   )
-  apps
+  const add = apps
     .command("add")
     .description("add a mobile or desktop app")
     .argument("<app>", "mobile or desktop")
@@ -201,73 +203,68 @@ export function createAppsCommand(): Command {
       "[runtime]",
       "mobile: expo (default) or tauri; desktop: electron or tauri"
     )
-    .option("--look <values>", "the look, as key=value pairs, for mobile")
     .option("--no-shell", "skip the App Shell, for mobile")
     .option("--no-sounds", "skip the sounds and haptics, for mobile")
     .option(
       "-c, --cwd <cwd>",
       "the working directory (default: current directory)"
     )
-    .action(
-      async (
-        app: string,
-        runtime: string | undefined,
-        options: {
-          look?: string
-          shell?: boolean
-          sounds?: boolean
-          cwd?: string
-        }
-      ) => {
-        try {
-          const root = requireMonorepo(resolveCwd(options.cwd))
-          let notes: string[]
-          if (app === "mobile" && runtime === "tauri") {
-            if (
-              options.look ||
-              options.shell === false ||
-              options.sounds === false
-            ) {
-              throw new Error(
-                `Configure UI in apps/web with ${formatCommand(["init", "--help"], detectPackageManager(root))}. The Tauri mobile host shares it.`
-              )
-            }
-            for (const note of await addTauriMobile(root))
-              logger.log(`  ${note}`)
-            return
-          }
-          if (
-            app === "mobile" &&
-            (runtime === undefined || runtime === "expo")
-          ) {
-            notes = await addMobile(root, options)
-          } else if (
-            app === "desktop" &&
-            (runtime === "electron" || runtime === "tauri")
-          ) {
-            notes = await addDesktop(root, runtime)
-          } else {
-            throw new Error(
-              "Use `apps add mobile [expo|tauri]` or `apps add desktop <electron|tauri>`."
-            )
-          }
-          logger.success(
-            `Added apps/${app}. Start it with ${highlight.info(`dev:${app}`)} from the root.`
-          )
-          for (const note of notes) logger.log(`  ${note}`)
-          // The desktop window renders apps/web, which already calls it.
-          if (
-            app === "mobile" &&
-            existsSync(path.join(root, "packages/backend/package.json"))
-          ) {
-            logger.log(
-              `  apps/mobile doesn't call packages/backend yet. Add "@workspace/backend" to its dependencies and call it the way apps/web's lib/backend.ts does.`
-            )
-          }
-        } catch (error) {
-          fail(error)
-        }
+  addLookOptions(add, ", for mobile")
+  add.action(
+    async (
+      app: string,
+      runtime: string | undefined,
+      options: LookOptions & {
+        shell?: boolean
+        sounds?: boolean
+        cwd?: string
       }
-    )
+    ) => {
+      try {
+        const root = requireMonorepo(resolveCwd(options.cwd))
+        let notes: string[]
+        if (app === "mobile" && runtime === "tauri") {
+          if (
+            hasLookFlags(options) ||
+            options.shell === false ||
+            options.sounds === false
+          ) {
+            throw new Error(
+              `Configure UI in apps/web with ${formatCommand(["init", "--help"], detectPackageManager(root))}. The Tauri mobile host shares it.`
+            )
+          }
+          for (const note of await addTauriMobile(root)) logger.log(`  ${note}`)
+          return
+        }
+        if (app === "mobile" && (runtime === undefined || runtime === "expo")) {
+          notes = await addMobile(root, options)
+        } else if (
+          app === "desktop" &&
+          (runtime === "electron" || runtime === "tauri")
+        ) {
+          notes = await addDesktop(root, runtime)
+        } else {
+          throw new Error(
+            "Use `apps add mobile [expo|tauri]` or `apps add desktop <electron|tauri>`."
+          )
+        }
+        logger.success(
+          `Added apps/${app}. Start it with ${highlight.info(`dev:${app}`)} from the root.`
+        )
+        for (const note of notes) logger.log(`  ${note}`)
+        // The desktop window renders apps/web, which already calls it.
+        if (
+          app === "mobile" &&
+          existsSync(path.join(root, "packages/backend/package.json"))
+        ) {
+          logger.log(
+            `  apps/mobile doesn't call packages/backend yet. Add "@workspace/backend" to its dependencies and call it the way apps/web's lib/backend.ts does.`
+          )
+        }
+      } catch (error) {
+        fail(error)
+      }
+    }
+  )
   return apps
 }
