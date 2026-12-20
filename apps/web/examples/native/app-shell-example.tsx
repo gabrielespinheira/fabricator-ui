@@ -130,22 +130,19 @@ function Frame({ children }: { children: React.ReactNode }) {
 }
 
 function Shell({
-  variant = "inset",
   collapsible = "icon",
-  mobileSidebar = "reveal",
   mobile = "drawer",
   contentSize = "md",
+  hasHeaderExtras = false,
   hasStatusBar = false,
-  hasTabBar = false,
   titlebar,
 }: {
-  variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
-  mobileSidebar?: "reveal" | "sheet"
   mobile?: PanelMobile
   contentSize?: AppShellContentSize
+  /** A breadcrumb and actions in the header, added the way a project would. */
+  hasHeaderExtras?: boolean
   hasStatusBar?: boolean
-  hasTabBar?: boolean
   titlebar?: React.ReactNode
 }) {
   const [pathname, setPathname] = React.useState("/projects/launch")
@@ -154,13 +151,8 @@ function Shell({
     if (item.href) setPathname(item.href)
   }
   return (
-    <AppShell
-      mobileSidebar={mobileSidebar}
-      minMainWidth={420}
-      titlebar={titlebar}
-      storage={null}
-    >
-      <Sidebar variant={variant} collapsible={collapsible}>
+    <AppShell minMainWidth={420} titlebar={titlebar} storage={null}>
+      <Sidebar collapsible={collapsible}>
         <SidebarHeader>
           <WorkspaceSwitcher
             workspaces={WORKSPACES}
@@ -180,59 +172,69 @@ function Shell({
       </Sidebar>
       <AppShellMain>
         <AppShellHeader trigger="auto">
-          <AppShellBreadcrumb
-            maxItems={3}
-            items={[
-              { label: "Acme Inc" },
-              { label: "Workspace", onSelect: () => setPathname("/") },
-              { label: "Projects", onSelect: () => setPathname("/projects") },
-              { label: "Q4 launch" },
-            ]}
-          />
-          <AppShellHeaderActions
-            actions={[
-              {
-                id: "search",
-                label: "Search",
-                icon: SearchIcon,
-                onSelect: () => {},
-              },
-              {
-                id: "share",
-                label: "Share",
-                icon: ShareIcon,
-                onSelect: () => {},
-              },
-              {
-                id: "alerts",
-                label: "Alerts",
-                icon: BellIcon,
-                disabled: true,
-                onSelect: () => {},
-              },
-            ]}
-            primaryAction={{
-              id: "new",
-              label: "New task",
-              icon: PlusIcon,
-              onSelect: () => {},
-            }}
-          />
+          {hasHeaderExtras ? (
+            <>
+              <AppShellBreadcrumb
+                maxItems={3}
+                items={[
+                  { label: "Acme Inc" },
+                  { label: "Workspace", onSelect: () => setPathname("/") },
+                  {
+                    label: "Projects",
+                    onSelect: () => setPathname("/projects"),
+                  },
+                  { label: "Q4 launch" },
+                ]}
+              />
+              <AppShellHeaderActions
+                actions={[
+                  {
+                    id: "search",
+                    label: "Search",
+                    icon: SearchIcon,
+                    onSelect: () => {},
+                  },
+                  {
+                    id: "share",
+                    label: "Share",
+                    icon: ShareIcon,
+                    onSelect: () => {},
+                  },
+                  {
+                    id: "alerts",
+                    label: "Alerts",
+                    icon: BellIcon,
+                    disabled: true,
+                    onSelect: () => {},
+                  },
+                ]}
+                primaryAction={{
+                  id: "new",
+                  label: "New task",
+                  icon: PlusIcon,
+                  onSelect: () => {},
+                }}
+              />
+            </>
+          ) : (
+            <Text className="flex-1 font-medium">Q4 launch</Text>
+          )}
           <AppShellPanelTrigger panel="details" />
         </AppShellHeader>
         <AppShellContent size={contentSize}>
-          <AppShellPageTitle>Q4 launch</AppShellPageTitle>
+          {/* The breadcrumb takes the heading's name once it scrolls away. */}
+          {hasHeaderExtras ? (
+            <AppShellPageTitle>Q4 launch</AppShellPageTitle>
+          ) : null}
           {Array.from({ length: 12 }, (_, index) => (
             <View key={index} className="my-3 h-24 rounded-xl bg-muted/50" />
           ))}
         </AppShellContent>
-        {hasTabBar ? (
-          <AppNavBottomBar
-            groups={GROUPS}
-            pathname={pathname}
-            onNavigate={navigate}
-          />
-        ) : null}
+        <AppNavBottomBar
+          groups={GROUPS}
+          pathname={pathname}
+          onNavigate={navigate}
+        />
       </AppShellMain>
       <AppShellPanel
         id="details"
@@ -291,31 +293,29 @@ function AppShellExample() {
         className="p-0"
       >
         <Frame>
-          <Shell hasTabBar />
+          <Shell />
         </Frame>
       </Example>
       <Example
-        title="A flush sidebar, a status bar, swap on phones"
+        title="A breadcrumb, header actions and a status bar, swap on phones"
         className="p-0"
       >
         <Frame>
           <Shell
-            variant="sidebar"
             collapsible="offcanvas"
             mobile="swap"
-            mobileSidebar="sheet"
             contentSize="lg"
+            hasHeaderExtras
             hasStatusBar
           />
         </Frame>
       </Example>
       <Example
-        title="A floating sidebar and a titlebar, no panel on phones"
+        title="A titlebar and a sidebar that stays, no panel on phones"
         className="p-0"
       >
         <Frame>
           <Shell
-            variant="floating"
             collapsible="none"
             mobile="none"
             contentSize="sm"

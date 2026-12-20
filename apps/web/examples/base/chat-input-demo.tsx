@@ -548,7 +548,7 @@ export function ChatInputDemo() {
                 ) : view === "context" ? (
                   <ModelPicker>
                     {header("Context")}
-                    <div className="grid gap-3 px-2 pb-2 text-sm">
+                    <div className="grid gap-3 px-2 pb-2 type-sm">
                       <p className="text-muted-foreground">
                         {formatTokenCount(CONTEXT.used)} of{" "}
                         {formatTokenCount(CONTEXT.window)} tokens used. Older

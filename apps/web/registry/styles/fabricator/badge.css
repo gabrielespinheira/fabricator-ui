@@ -1,10 +1,10 @@
 /* MARK: Badge */
 
-/* 24px, 12px medium text, the control corner like the other items. Focus is the
+/* 24px, sm medium text, the control corner like the other items. Focus is the
      1px blue edge: the inline focus border turns blue and the 3px halo is
      switched off. */
 .cn-badge {
-  @apply min-h-(--density-24) gap-(--density-6) rounded-(--radius-control) border border-transparent px-(--density-10) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium transition-colors duration-feedback ease-feedback focus-visible:ring-0! has-data-[icon=inline-end]:pe-(--density-8) has-data-[icon=inline-start]:ps-(--density-8) aria-invalid:border-destructive/50 [&>svg]:shrink-0 [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-14) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-14)];
+  @apply min-h-(--density-24) gap-(--density-6) rounded-(--radius-control) border border-transparent px-(--density-10) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium transition-colors duration-feedback ease-feedback focus-visible:ring-0! has-data-[icon=inline-end]:pe-(--density-8) has-data-[icon=inline-start]:ps-(--density-8) aria-invalid:border-destructive/50 [&>svg]:shrink-0 [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-14) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-14)];
 }
 
 .cn-badge-variant-default {

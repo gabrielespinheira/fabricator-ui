@@ -1142,7 +1142,8 @@ function ImageGenerationStatus({
           role="status"
           className={cn(
             "cn-image-generation-status-label min-w-0 truncate",
-            (status === "generating" || status === "refining") && "shimmer"
+            (status === "generating" || status === "refining") &&
+              "motion-shimmer"
           )}
         >
           {label}

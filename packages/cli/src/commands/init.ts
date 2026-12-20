@@ -268,6 +268,59 @@ export function resolvePlatform(
   return isReactNativeProject(pkg) ? "native" : "web"
 }
 
+/**
+ * The package unless the project already copies components in, `init` names
+ * components or a source-only option, or the app isn't one the package serves.
+ * A reason is the note to print when the package was possible to want.
+ */
+export function getInitDistribution(
+  cwd: string,
+  components: string[],
+  options: Partial<InitOptions>,
+  hasComponentsJson: boolean
+): { distribution: "package" | "source"; reason?: string } {
+  if (options.distribution === "package" || options.distribution === "source")
+    return { distribution: options.distribution }
+  // A copy-in project stays copy-in; a template creates one (`create` is the
+  // package's way to start a project).
+  if (hasComponentsJson || options.template) return { distribution: "source" }
+  if (components.length)
+    return {
+      distribution: "source",
+      reason: `${components.join(", ")} named, so their code is copied in.`,
+    }
+  const sourceOnly = (
+    [
+      [options.preset && options.preset !== "fabricator", "--preset"],
+      [options.rtl, "--rtl"],
+      [options.pointer, "--pointer"],
+      [options.cssVariables === false, "--no-css-variables"],
+      [options.reinstall, "--reinstall"],
+      [options.monorepo, "--monorepo"],
+      [options.icons, "--icons"],
+      [options.spinner, "--spinner"],
+    ] as const
+  ).find(([isSet]) => isSet)
+  if (sourceOnly)
+    return { distribution: "source", reason: `${sourceOnly[1]} needs it.` }
+  let target: ReturnType<typeof findPackageTarget>
+  try {
+    target = findPackageTarget(cwd)
+  } catch (error) {
+    return {
+      distribution: "source",
+      reason: error instanceof Error ? error.message : String(error),
+    }
+  }
+  const platform = target === "expo" ? "native" : "web"
+  if (options.platform && options.platform !== platform)
+    return {
+      distribution: "source",
+      reason: `--platform ${options.platform} in a ${platform} project.`,
+    }
+  return { distribution: "package" }
+}
+
 export async function init(
   components: string[],
   rawOptions: InitOptions
@@ -284,6 +337,15 @@ export async function init(
   if (!isBase(base))
     fail(`Invalid base: ${base}. Use one of: ${formatBases()}.`)
   if (rawOptions.distribution !== undefined) setupFromInitFlags(rawOptions)
+  const chosen = getInitDistribution(
+    cwd,
+    components,
+    rawOptions,
+    existing.exists
+  )
+  if (chosen.reason && !rawOptions.silent)
+    logger.info(`Copying components into the project: ${chosen.reason}`)
+  rawOptions = { ...rawOptions, distribution: chosen.distribution }
   if (rawOptions.distribution === "package") {
     if (rawOptions.template)
       throw new Error("Use create --distribution package to create a project.")

@@ -117,7 +117,7 @@ export function ModelPickerFooterDemo() {
               value={effort}
               onValueChange={setEffort}
             >
-              <span className="text-sm font-medium text-foreground">
+              <span className="type-sm font-medium text-foreground">
                 Effort
               </span>
             </ModelPickerEffort>

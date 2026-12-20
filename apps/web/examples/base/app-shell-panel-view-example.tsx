@@ -21,7 +21,7 @@ export function AppShellPanelViewExample() {
             Inspector
           </AppShellPanelTrigger>
         </AppShellHeader>
-        <AppShellContent className="px-3 text-sm text-muted-foreground">
+        <AppShellContent className="px-3 type-sm text-muted-foreground">
           Timeline and milestones
         </AppShellContent>
       </AppShellMain>

@@ -1,0 +1,199 @@
+---
+title: Trace
+description: Lines of work, each with a state mark, words that shimmer while it runs, a duration and an optional fold.
+component: true
+---
+
+<ComponentPreview name="trace-demo" previewClassName="h-auto" />
+
+A trace is a column of lines, each saying what some work is doing. A line is one row: a 16px icon slot, the work in words, a quieter description and a duration that ticks. While the work waits, runs, warns or fails, its mark (a ring, a spinner, a triangle, a cross) takes the icon's place, and the words shimmer while it runs. A line can open onto a body, and the lines in that body hang from a rail under its icon.
+
+Nothing in Trace is about AI. The demo deploys an app; the same lines fit CI jobs, an import, a migration or a checklist the system works through. [Reasoning](/docs/components/reasoning) and [Chain of Thought](/docs/components/chain-of-thought) are built on it, and its row matches [Tool Call](/docs/components/tool-call)'s, so the two sit in one list.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add trace
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Install Spinner, then copy and paste the following code into your project.
+</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/agent-status-model.ts"
+  title="lib/agent-status-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/agent-status.tsx"
+  title="components/ui/agent-status.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/trace.tsx"
+  title="components/ui/trace.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceDescription,
+  TraceDuration,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@/components/ui/trace"
+```
+
+```tsx
+<Trace aria-label="Deploy">
+  <TraceLine status="running">
+    <TraceIcon>
+      <RocketIcon />
+    </TraceIcon>
+    <TraceTitle>Deploying to production</TraceTitle>
+    <TraceDuration startedAt={startedAt} />
+  </TraceLine>
+</Trace>
+```
+
+Say the state in the words as well as through `status`: "Deploying", then "Deployed" or "Deploy failed". The mark is hidden from screen readers, so the words carry it.
+
+## Composition
+
+```text
+Trace                          role="group", data-slot="trace"
+├── TraceLine                  data-slot="trace-line", data-status, data-live
+│   ├── TraceIcon              the icon, or the state's mark while it matters
+│   ├── TraceTitle             truncates; shimmers while live
+│   ├── TraceDescription       gives way first on a narrow line
+│   └── TraceDuration          ticks from startedAt, stops at endedAt
+└── TraceCollapsible           data-slot="trace-collapsible"
+    ├── TraceCollapsibleTrigger    button, aria-expanded, ends in the chevron
+    │   └── TraceLine              takes the collapsible's status
+    └── TraceCollapsibleContent    role="region"; lines hang from a rail
+```
+
+## Examples
+
+### States
+
+Waiting, running, done, done with warnings, failed, cancelled and skipped, then a line with no status. Waiting, running, warnings and failures show their mark in the icon's place; done, cancelled and skipped keep the icon. Cancelled work is struck through.
+
+<ComponentPreview name="trace-states" previewClassName="h-auto" />
+
+### Collapsible
+
+A line that opens onto a body. `collapseOnComplete` folds it once every job passes, unless the person opened it by hand.
+
+<ComponentPreview name="trace-collapsible" previewClassName="h-auto" />
+
+### Links and buttons
+
+`render` makes a line a link or a button of its own, with the hover fill and the focus ring. A link that opens a new tab says so to screen readers.
+
+<ComponentPreview name="trace-link" previewClassName="h-auto" />
+
+## Motion
+
+- The words of live work shimmer: muted text with the foreground sweeping through it, so the light reads in both themes.
+- A new mark in the icon's place pops in on the move timing.
+- A body opens and folds on the disclosure timing by its height, and the chevron turns on the move timing. Folded, the body unmounts once the fold has played, unless `keepMounted` is set.
+
+Reduce Motion stills the shimmer and the pop, and opens and folds at once.
+
+## API Reference
+
+### Trace
+
+A `div` with `role="group"`. Name it with `aria-label` when it stands alone.
+
+### TraceLine
+
+| Prop     | Type                                                                                      | Default |
+| -------- | ----------------------------------------------------------------------------------------- | ------- |
+| `status` | `"pending" \| "running" \| "success" \| "warning" \| "error" \| "cancelled" \| "skipped"` |         |
+| `kind`   | `string`                                                                                  |         |
+| `render` | `ReactElement \| (props, state) => ReactElement`                                          |         |
+
+A `span`, so it can sit inside a button. Without `status` it is settled and neutral; inside `TraceCollapsibleTrigger` it takes the collapsible's. It sets `data-status`, `data-live` and `data-kind`.
+
+### TraceIcon
+
+| Prop         | Type      | Default |
+| ------------ | --------- | ------- |
+| `persistent` | `boolean` | `false` |
+
+The 16px slot. With no children it shows the state's mark for every status. `persistent` keeps the icon through every state.
+
+### TraceTitle, TraceDescription
+
+Spans. The title truncates and shimmers while the line is live. The description is caption size and gives way before the title on a narrow line.
+
+### TraceDuration
+
+| Prop        | Type        | Default |
+| ----------- | ----------- | ------- |
+| `startedAt` | `number`    |         |
+| `endedAt`   | `number`    |         |
+| `children`  | `ReactNode` |         |
+
+Ticks once a second from `startedAt` on a clock every duration on the page shares, and stops at `endedAt`. Children replace the clock's text. Nothing renders without either.
+
+### TraceCollapsible
+
+| Prop                 | Type                      | Default |
+| -------------------- | ------------------------- | ------- |
+| `status`             | `AgentStatus`             |         |
+| `open`               | `boolean`                 |         |
+| `defaultOpen`        | `boolean`                 | `false` |
+| `onOpenChange`       | `(open: boolean) => void` |         |
+| `collapseOnComplete` | `boolean`                 | `false` |
+
+`collapseOnComplete` folds the body when the work finishes cleanly. A failure or warning stays open, and a body the person opened stays open.
+
+### TraceCollapsibleTrigger
+
+| Prop      | Type        | Default |
+| --------- | ----------- | ------- |
+| `actions` | `ReactNode` |         |
+
+The fold's button, around a `TraceLine`, ending in the chevron. `actions` sit after it, outside the button.
+
+### TraceCollapsibleContent
+
+| Prop          | Type      | Default |
+| ------------- | --------- | ------- |
+| `keepMounted` | `boolean` | `false` |
+
+## Accessibility
+
+A bare line is text, not a tab stop, and its state is in its words. A line inside `TraceCollapsibleTrigger` is a button with `aria-expanded` that controls the body, a region named by the trigger. A line rendered as a link is a link, and one that opens a new tab adds "(opens in a new tab)" for screen readers. Marks are hidden from assistive technology because the words already say the state; colour never carries it alone. When a body folds with focus inside, focus moves to its trigger.

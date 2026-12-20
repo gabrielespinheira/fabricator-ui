@@ -3,7 +3,7 @@
 /* Compact holds a chat column's width; fluid fills its container up to the
      width a reading column gives an image. */
 .cn-image-generation {
-  @apply gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) data-[size=compact]:w-[calc(var(--density-48)*5)] data-[size=fluid]:w-full data-[size=fluid]:max-w-[calc(var(--density-48)*9)];
+  @apply gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) data-[size=compact]:w-[calc(var(--density-48)*5)] data-[size=fluid]:w-full data-[size=fluid]:max-w-[calc(var(--density-48)*9)];
 }
 
 /* The box is held at the image's aspect ratio (square until it's known),
@@ -51,13 +51,13 @@
 
 /* A grid slot is small: its words step down to the caption size. */
 .cn-image-generation-error-title {
-  @apply font-medium text-balance text-foreground in-data-[slot=image-generation-slot]:text-(length:--type-caption-size) in-data-[slot=image-generation-slot]:leading-(--type-caption-leading);
+  @apply font-medium text-balance text-foreground in-data-[slot=image-generation-slot]:text-(length:--type-sm-size) in-data-[slot=image-generation-slot]:leading-(--type-sm-leading);
 }
 
 /* The foreground at 75%, as Slide to Confirm: muted text doesn't hold
      4.5:1 on the muted fill. */
 .cn-image-generation-error-description {
-  @apply line-clamp-3 text-(length:--type-helper-size) leading-(--type-helper-leading) text-balance text-foreground/75 in-data-[slot=image-generation-slot]:line-clamp-2;
+  @apply line-clamp-3 text-(length:--type-sm-size) leading-(--type-sm-leading) text-balance text-foreground/75 in-data-[slot=image-generation-slot]:line-clamp-2;
 }
 
 .cn-image-generation-retry {
@@ -67,7 +67,7 @@
 /* White on a black scrim whatever the theme, as Video Player's chrome: it
      sits on the picture, not on the page. */
 .cn-image-generation-badge {
-  @apply z-20 flex h-(--density-20) items-center rounded-(--radius-mark) bg-black/45 px-(--density-6) text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-white tabular-nums backdrop-blur-sm;
+  @apply z-20 flex h-(--density-20) items-center rounded-(--radius-mark) bg-black/45 px-(--density-6) text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-white tabular-nums backdrop-blur-sm;
 }
 
 /* The size says what's coming while it works; on a finished image it joins
@@ -123,13 +123,13 @@
 }
 
 .cn-image-generation-prompt {
-  @apply line-clamp-2 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply line-clamp-2 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Image Generation Grid */
 
 .cn-image-generation-grid {
-  @apply w-full max-w-[calc(var(--density-48)*9)] gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply w-full max-w-[calc(var(--density-48)*9)] gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 /* One outer radius with square inner corners, so the set reads as one
@@ -160,7 +160,7 @@
 
 /* The one primary action: white on the picture. */
 .cn-image-generation-use {
-  @apply h-(--density-28) cursor-pointer rounded-(--radius-inner) bg-white px-(--density-10) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-black transition-colors duration-feedback ease-feedback outline-none hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/45;
+  @apply h-(--density-28) cursor-pointer rounded-(--radius-inner) bg-white px-(--density-10) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-black transition-colors duration-feedback ease-feedback outline-none hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/45;
 }
 
 .cn-image-generation-thumbs {
@@ -176,7 +176,7 @@
 }
 
 .cn-image-generation-grid-prompt {
-  @apply line-clamp-2 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply line-clamp-2 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-image-generation-grid-footer {
@@ -184,7 +184,7 @@
 }
 
 .cn-image-generation-grid-summary {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Image Generation Viewer */

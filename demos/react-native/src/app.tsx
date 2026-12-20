@@ -1,17 +1,14 @@
 import "./global.css"
 import * as React from "react"
 import {
-  EMPTY_NAV_PREFERENCES,
   getActiveNavItem,
   getNavPath,
   getShellSize,
-  type NavPreferences,
 } from "@fabricator-ui/app-shell-model"
 import {
   BellIcon,
   LogOutIcon,
   MoonIcon,
-  PlusIcon,
   SunIcon,
   UserIcon,
 } from "@fabricator-ui/icons-react-native"
@@ -30,15 +27,12 @@ import { SoundEffects } from "@/registry/native/components/sound-effects"
 import {
   AppNav,
   AppNavBottomBar,
-  AppNavCustomize,
   type AppNavGroup,
   type AppNavItem,
 } from "@/registry/native/ui/app-nav"
 import {
   AppShell,
-  AppShellBreadcrumb,
   AppShellHeader,
-  AppShellHeaderActions,
   AppShellMain,
   AppShellPanel,
   AppShellPanelTrigger,
@@ -63,6 +57,9 @@ import { Text } from "@/registry/native/ui/text"
 import { UserMenu } from "@/registry/native/ui/user-menu"
 import { WorkspaceSwitcher } from "@/registry/native/ui/workspace-switcher"
 
+import { BlockViewer } from "./blocks/block-viewer"
+import { BlocksPage } from "./blocks/blocks-page"
+import { BLOCKS_HREF, getBlockName } from "./blocks/catalog"
 import {
   COMPONENTS_HREF,
   getComponentTitle,
@@ -110,7 +107,12 @@ const PerformanceScreen = React.lazy(() =>
   }))
 )
 
-const showNewTask = () => toast("New task")
+// The explorer's pages sit in a medium column, as the website's do.
+const CONTENT_SIZE = "md"
+
+// Reordering, pinning and hiding are AppNav props a project opts into; the
+// explorer keeps its order.
+const NAV_GROUPS = getNavGroups({ reorderable: false })
 
 const PLATFORM_LABEL =
   Platform.OS === "ios" ? (Platform.isPad ? "iPadOS" : "iOS") : "Android"
@@ -213,6 +215,7 @@ function Page({
   onOptionsChange,
   onOpen,
   overviewScroll,
+  blocksScroll,
 }: {
   pathname: string
   isPhone: boolean
@@ -220,9 +223,24 @@ function Page({
   onOptionsChange: (options: ShellOptions) => void
   onOpen: (href: string) => void
   overviewScroll: React.RefObject<number>
+  blocksScroll: React.RefObject<number>
 }) {
   if (pathname === COMPONENTS_HREF) {
-    return <ComponentsPage contentSize={options.contentSize} onOpen={onOpen} />
+    return <ComponentsPage contentSize={CONTENT_SIZE} onOpen={onOpen} />
+  }
+  if (pathname === BLOCKS_HREF) {
+    return (
+      <BlocksPage
+        contentSize={CONTENT_SIZE}
+        isPhone={isPhone}
+        onOpen={onOpen}
+        // A block replaces the shell: coming back lands where the menu was.
+        scrollY={blocksScroll.current}
+        onScrollY={(y) => {
+          blocksScroll.current = y
+        }}
+      />
+    )
   }
   if (pathname === "/icons")
     return (
@@ -247,7 +265,7 @@ function Page({
   if (pathname === NEW_TAB_PATH) {
     return (
       <NewTabPage
-        contentSize={options.contentSize}
+        contentSize={CONTENT_SIZE}
         isPhone={isPhone}
         onOpen={onOpen}
       />
@@ -255,7 +273,7 @@ function Page({
   }
   return (
     <OverviewPage
-      contentSize={options.contentSize}
+      contentSize={CONTENT_SIZE}
       isPhone={isPhone}
       onOpen={onOpen}
       // A shell option that moves the page to another parent remounts it:
@@ -282,13 +300,22 @@ function Shell() {
   const pageTabs = usePageTabs()
   const { pathname } = pageTabs
   const [isSpikeOpen, setIsSpikeOpen] = React.useState(false)
+  const [openBlock, setOpenBlock] = React.useState<string | null>(null)
   // A page in a tab leaves whatever was full screen.
   const open = (href: string) => {
     if (href === EDITOR_NATIVE_SPIKE_PATH) {
       setIsSpikeOpen(true)
       return
     }
+    // A block runs as the app, in place of the shell.
+    const block = getBlockName(href)
+    if (block) {
+      setIsSpikeOpen(false)
+      setOpenBlock(block)
+      return
+    }
     setIsSpikeOpen(false)
+    setOpenBlock(null)
     pageTabs.open(href)
   }
   useScreenCheck(open)
@@ -303,55 +330,41 @@ function Shell() {
     )
     return () => subscription.remove()
   }, [])
-  const [preferences, setPreferences] = React.useState<NavPreferences>(
-    EMPTY_NAV_PREFERENCES
-  )
   const [workspaceId, setWorkspaceId] = React.useState("acme")
   const [options, setOptions] = React.useState(DEFAULT_SHELL_OPTIONS)
   const overviewScroll = React.useRef(0)
-  const groups = React.useMemo(
-    () => getNavGroups({ reorderable: options.reorder }),
-    [options.reorder]
-  )
+  const blocksScroll = React.useRef(0)
+  const groups = NAV_GROUPS
 
   if (isSpikeOpen) {
     return <EditorNativeSpike onBack={() => setIsSpikeOpen(false)} />
   }
-  const activeId = getActiveNavItem(groups, pathname)
-  const path = activeId ? getNavPath(groups, activeId) : []
+  if (openBlock) {
+    return (
+      <BlockViewer
+        key={openBlock}
+        name={openBlock}
+        onOpenBlock={setOpenBlock}
+        onBack={() => {
+          setOpenBlock(null)
+          if (pathname !== BLOCKS_HREF) pageTabs.open(BLOCKS_HREF)
+        }}
+      />
+    )
+  }
   const getTitle = (tabPath: string) => getPageTitle(tabPath, groups)
   const title = pathname === NEW_TAB_PATH ? NEW_TAB_TITLE : getTitle(pathname)
   // A reference page's Details are its component's.
   const activeComponent =
     getDemoName(pathname) ?? getReference(pathname)?.component ?? null
-  const workspace =
-    WORKSPACES.find((entry) => entry.id === workspaceId) ?? WORKSPACES[0]
   const navigate = (item: AppNavItem) => {
     if (item.href) open(item.href)
   }
-  // The trail to the page; the group a component is in has no page.
-  const crumbs = [
-    ...path.slice(0, -1).map((item) => ({
-      label: item.label,
-      onSelect: item.href ? () => navigate(item) : undefined,
-    })),
-    { label: title },
-  ]
   const hasSwitcher = options.switcher !== "none"
   const hasAccountOnTop = options.account === "header"
-  const panelTrigger = options.panel ? (
-    <AppShellPanelTrigger panel="details" />
-  ) : null
   const pageTabStrip = <PageTabs pageTabs={pageTabs} getTitle={getTitle} />
-  // On a phone the primary action joins the bottom bar.
-  const hasHeaderActions = options.actions
-  // Tabs in the page take their own row, unless the header would hold nothing else.
-  // On a phone the page scrolls under the header, so the strip is the header.
-  const hasRowOfTabs =
-    !isPhone &&
-    options.tabs === "main" &&
-    (options.breadcrumb || hasHeaderActions)
-  const hasTabsInHeader = options.tabs === "main" && !hasRowOfTabs
+  // Tabs in the page are the header: it holds nothing else.
+  const hasTabsInHeader = options.tabs === "main"
   const page = (
     <ScreenBoundary key={pathname}>
       <Page
@@ -361,19 +374,19 @@ function Shell() {
         onOptionsChange={setOptions}
         onOpen={open}
         overviewScroll={overviewScroll}
+        blocksScroll={blocksScroll}
       />
     </ScreenBoundary>
   )
 
   return (
+    // Phones get the bottom bar; the header's toggle reveals the sidebar from the left.
     <AppShell
       storage={null}
-      mobileNav={options.bottomNav ? "bottom" : "sidebar"}
-      mobileSidebar={options.mobileSidebar}
       // Returning from the spike keeps the shell in place.
       storageKey="example"
     >
-      <Sidebar variant={options.variant} collapsible={options.collapse}>
+      <Sidebar collapsible={options.collapse}>
         <SidebarHeader className="flex-row items-center">
           {hasAccountOnTop ? (
             <UserMenu variant="mark" align="start" user={USER}>
@@ -395,29 +408,13 @@ function Shell() {
           )}
         </SidebarHeader>
         <SidebarContent>
-          <AppNav
-            groups={groups}
-            pathname={pathname}
-            onNavigate={navigate}
-            preferences={preferences}
-            onPreferencesChange={setPreferences}
-            customizable={options.customize}
-          />
+          <AppNav groups={groups} pathname={pathname} onNavigate={navigate} />
         </SidebarContent>
-        {options.account === "footer" || options.customize ? (
+        {options.account === "footer" ? (
           <SidebarFooter>
-            {options.customize ? (
-              <AppNavCustomize
-                groups={groups}
-                preferences={preferences}
-                onPreferencesChange={setPreferences}
-              />
-            ) : null}
-            {options.account === "footer" ? (
-              <UserMenu user={USER}>
-                <AccountMenuItems />
-              </UserMenu>
-            ) : null}
+            <UserMenu user={USER}>
+              <AccountMenuItems />
+            </UserMenu>
           </SidebarFooter>
         ) : null}
         <SidebarRail />
@@ -426,20 +423,6 @@ function Shell() {
         <AppShellHeader>
           {hasTabsInHeader ? (
             pageTabStrip
-          ) : options.breadcrumb ? (
-            <AppShellBreadcrumb
-              items={
-                isPhone
-                  ? crumbs
-                  : [
-                      {
-                        label: hasSwitcher ? workspace.name : "Fabricator UI",
-                        onSelect: () => open(HOME_HREF),
-                      },
-                      ...crumbs,
-                    ]
-              }
-            />
           ) : isPhone ? (
             // The page's own heading names it, so the header only holds the row.
             <View className="flex-1" />
@@ -451,54 +434,34 @@ function Shell() {
               {title}
             </Text>
           )}
-          {hasHeaderActions ? (
-            <AppShellHeaderActions
-              primaryAction={{
-                id: "new-task",
-                label: "New task",
-                icon: PlusIcon,
-                onSelect: showNewTask,
-              }}
-            />
-          ) : null}
-          {panelTrigger}
+          <AppShellPanelTrigger panel="details" />
         </AppShellHeader>
-        {hasRowOfTabs ? (
-          <View className="flex-row items-center md:pl-(--density-24)">
-            {pageTabStrip}
-          </View>
-        ) : null}
         {page}
-        {options.bottomNav ? (
-          <AppNavBottomBar
-            groups={groups}
-            pathname={pathname}
-            activeId={getMobileActiveId(groups, pathname)}
-            onNavigate={navigate}
-          />
-        ) : null}
+        <AppNavBottomBar
+          groups={groups}
+          pathname={pathname}
+          activeId={getMobileActiveId(groups, pathname)}
+          onNavigate={navigate}
+        />
       </AppShellMain>
-      {options.panel ? (
-        <AppShellPanel
-          id="details"
-          label="Details"
-          side="right"
-          defaultOpen
-          defaultWidth={320}
-          minWidth={240}
-          maxWidth={480}
-          mobile={options.panelMobile}
-        >
-          <DetailsPanel slug={activeComponent} />
-        </AppShellPanel>
-      ) : null}
-      {options.status ? (
-        <AppShellStatusBar>
-          <Text>React Native · {PLATFORM_LABEL}</Text>
-          <Text>{EXPLORER_COMPONENTS.length} components</Text>
-          <ThemeToggle />
-        </AppShellStatusBar>
-      ) : null}
+      {/* The explorer's parts (EXPLORER_PARTS on the website): a component's
+        details and a status bar. */}
+      <AppShellPanel
+        id="details"
+        label="Details"
+        side="right"
+        defaultOpen
+        defaultWidth={320}
+        minWidth={240}
+        maxWidth={480}
+      >
+        <DetailsPanel slug={activeComponent} />
+      </AppShellPanel>
+      <AppShellStatusBar>
+        <Text>React Native · {PLATFORM_LABEL}</Text>
+        <Text>{EXPLORER_COMPONENTS.length} components</Text>
+        <ThemeToggle />
+      </AppShellStatusBar>
       {activeComponent ? null : <Toaster />}
     </AppShell>
   )

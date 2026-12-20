@@ -128,7 +128,7 @@ export function ChatInputMentionMenu() {
           }
         />
       </ChatInput>
-      <p role="status" className="min-h-5 text-sm text-muted-foreground">
+      <p role="status" className="min-h-5 type-sm text-muted-foreground">
         {sent ? `Sent with ${sent}` : note}
       </p>
     </div>

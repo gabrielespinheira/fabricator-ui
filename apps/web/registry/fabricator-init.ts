@@ -8,7 +8,11 @@
 
 import { isPresetCode } from "shadcn/preset"
 
-import { DEFAULT_CONFIG, type DesignSystemConfig } from "@/registry/config"
+import {
+  DEFAULT_CONFIG,
+  type DesignSystemConfig,
+  type RegistryBasePart,
+} from "@/registry/config"
 import {
   FABRICATOR_ICON_LIBRARY,
   FABRICATOR_ICONS_PACKAGE,
@@ -30,6 +34,12 @@ import {
   getSpinnerVariables,
   type SpinnerVariant,
 } from "@/registry/fabricator/shared/lib/spinner-model"
+import {
+  isTypeface,
+  getInstallHeadingFont,
+  TYPEFACE_INSTALL_FONT,
+  typefaceCssVars,
+} from "@/registry/fabricator/typeface"
 
 // Named presets accepted by `?preset=<name>`. Values fill any design-system
 // param the request leaves out; explicit params always win.
@@ -96,6 +106,24 @@ export function resolveFabricatorSearchParams(searchParams: URLSearchParams) {
 }
 
 /**
+ * The params shadcn reads, with a look's typefaces as the fonts it installs:
+ * SF Pro installs Inter, which other systems fall back to, and a heading in
+ * SF Pro or in the body's face installs nothing more. Any other shadcn font
+ * passes through.
+ */
+export function withInstallFont(searchParams: URLSearchParams) {
+  const params = new URLSearchParams(searchParams)
+  const font = params.get("font")
+  if (isTypeface(font)) params.set("font", TYPEFACE_INSTALL_FONT[font])
+  const heading = params.get("fontHeading")
+  if (heading) {
+    const installed = params.get("font") ?? TYPEFACE_INSTALL_FONT.inter
+    params.set("fontHeading", getInstallHeadingFont(installed, heading))
+  }
+  return params
+}
+
+/**
  * Fabricator's icons are the default. An explicit library or a shadcn preset
  * code, which carries its own, opts out.
  */
@@ -116,7 +144,41 @@ type RegistryBase = {
     dark?: Record<string, string>
   }
   docs?: string
+  css?: Record<string, unknown>
   [key: string]: unknown
+}
+
+type CssBlock = Record<string, unknown>
+
+/** Merges CSS objects one level into shared at-rules (`@layer base`). */
+function mergeCss(base: CssBlock | undefined, extra: CssBlock) {
+  const merged: CssBlock = { ...base }
+  for (const [key, value] of Object.entries(extra)) {
+    const current = merged[key]
+    merged[key] =
+      current && typeof current === "object" && typeof value === "object"
+        ? { ...current, ...value }
+        : value
+  }
+  return merged
+}
+
+/** A font-only payload's variables, with the typefaces' on top. */
+function withTypefaceVars(
+  cssVars: RegistryBase["cssVars"],
+  typeface: ReturnType<typeof typefaceCssVars>
+): RegistryBase["cssVars"] {
+  if (
+    Object.keys(typeface.theme).length === 0 &&
+    Object.keys(typeface.light).length === 0
+  ) {
+    return cssVars
+  }
+  return {
+    ...cssVars,
+    theme: { ...cssVars?.theme, ...typeface.theme },
+    light: { ...cssVars?.light, ...typeface.light },
+  }
 }
 
 /** True when the request asks for a Fabricator preset (or none), as opposed
@@ -135,6 +197,7 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
     icons = false,
     spinner = "orbit",
     isPartial = false,
+    parts,
     siteUrl = getFabricatorSiteUrl(),
   }: {
     config: Pick<DesignSystemConfig, "base" | "style">
@@ -147,6 +210,9 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
     spinner?: SpinnerVariant
     /** A partial payload (`only=theme`) leaves the project's registry entry alone. */
     isPartial?: boolean
+    /** The parts a partial payload carries: colours come with `theme`, the
+     *  typefaces' variables with `font`. */
+    parts?: readonly RegistryBasePart[]
     siteUrl?: string
   }
 ): T {
@@ -172,13 +238,17 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
   // The look's variables override the foundations' defaults: shadcn merges
   // an item's cssVars after its registryDependencies'.
   const lookVars = lookCssVars(look)
+  const typeface = typefaceCssVars(look.font, look.fontHeading)
+  const withTheme = !parts || parts.includes("theme")
+  const withFont = !parts || parts.includes("font")
   const cssVars =
-    palette && registryBase.cssVars
+    palette && withTheme && registryBase.cssVars
       ? {
           ...registryBase.cssVars,
           theme: {
             ...registryBase.cssVars.theme,
             ...FABRICATOR_PALETTE.theme,
+            ...lookVars.theme,
           },
           light: {
             ...registryBase.cssVars.light,
@@ -196,7 +266,9 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
             ...lookVars.dark,
           },
         }
-      : registryBase.cssVars
+      : palette && withFont
+        ? withTypefaceVars(registryBase.cssVars, typeface)
+        : registryBase.cssVars
 
   const dependencies =
     icons &&
@@ -223,6 +295,11 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
     ...(dependencies && { dependencies }),
     ...(registryDependencies && { registryDependencies }),
     ...(cssVars && { cssVars }),
+    ...(palette &&
+      withFont &&
+      Object.keys(typeface.css).length > 0 && {
+        css: mergeCss(registryBase.css, typeface.css),
+      }),
     ...(registryBase.docs && {
       docs: registryBase.docs.replaceAll(
         "https://ui.shadcn.com/docs",

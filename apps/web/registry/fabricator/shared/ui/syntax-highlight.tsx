@@ -458,6 +458,9 @@ function SyntaxHighlightContent({
                 : "\n"}
             {hasCaret ? (
               <span
+                // Keyed by the line's length: each character restarts the
+                // caret's stall delay.
+                key={`caret-${line.tokens.reduce((length, token) => length + token.content.length, 0)}`}
                 data-slot="syntax-highlight-caret"
                 aria-hidden="true"
                 className="cn-syntax-highlight-caret"

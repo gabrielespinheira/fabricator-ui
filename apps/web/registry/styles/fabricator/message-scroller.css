@@ -14,8 +14,11 @@
   @apply z-10 rounded-(--radius-control) ring-2 ring-focus-ring transition-opacity duration-feedback ease-feedback ring-inset;
 }
 
+/* 24px between turns: a reply reads at 16px, and the actions under it
+     need air before the next question. Messages from one sender keep
+     Message Group's 4px. */
 .cn-message-scroller-content {
-  @apply gap-(--density-20);
+  @apply gap-(--density-24);
 }
 
 /* The row above the first message: one control height, so the load

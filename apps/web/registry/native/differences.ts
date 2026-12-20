@@ -66,6 +66,31 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "touch",
     note: "Tap the disclosure to inspect arguments and results.",
   },
+  thread: {
+    tier: "engine",
+    note: "The transcript is an inverted list that sticks to the bottom. An edit happens in the composer under an “Editing message” line. A component never docks above the composer, and the side panel always opens as a sheet.",
+  },
+  trace: {
+    tier: "same",
+    note: "A live turn pulses instead of shimmering.",
+  },
+  reasoning: SAME,
+  "chain-of-thought": {
+    tier: "touch",
+    note: "Tap a step to open it. Sources open in the browser.",
+  },
+  artifact: {
+    tier: "same",
+    note: "A live artifact pulses instead of shimmering.",
+  },
+  "chat-component": {
+    tier: "touch",
+    note: "A component's full screen view opens as a sheet, and links open in the browser.",
+  },
+  "mcp-app": {
+    tier: "engine",
+    note: "The server's page runs in a WebView with the same bridge, CSP and theme variables. It stays inline (no full screen), a link asks in a system alert before it opens, and there is no `sandbox` prop because the WebView is its own origin.",
+  },
   "todo-list": {
     tier: "touch",
     note: "Use the disclosure to inspect the task list and its progress.",
@@ -160,7 +185,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   "app-shell": {
     tier: "touch",
-    note: "On tablets the sidebar's toggle stays in the header while the sidebar can collapse, the toggles have no tooltip, and the status bar is its row plus half the home indicator's space, with its ends the same distance inside the cards' edges. On phones panels open as sheets with centred tabs and a grab handle in place of a close button, and a panel's toggle draws a bottom panel. The bottom bar floats above the home indicator; its former `variant` and `capsule` props are accepted and ignored. `nativeTabs` swaps the bar for the system's tab view, which holds the page, and the shell's bar then carries only the primary action. With `mobileNav=\"sidebar\"` the sidebar reveals behind the page. The page scrolls under the header, which sits on a fade behind the status bar, instead of showing a hairline. The breadcrumb shows the way up, and the page's name only once its heading has scrolled away. `window`, `shortcut` and `shortcutScope` are accepted and do nothing, since React Native has no window controls or global key events. Panels don't drag to resize, and the layout is only saved if you pass `storage`.",
+    note: "On tablets the sidebar's toggle stays in the header while the sidebar can collapse, the toggles have no tooltip, and the status bar is its row plus half the home indicator's space, with its ends the same distance inside the cards' edges. On phones panels open as sheets with centred tabs and a grab handle in place of a close button, and a panel's toggle draws a bottom panel. The bottom bar floats above the home indicator. The page scrolls under the header, which sits on a fade behind the status bar, instead of showing a hairline. The breadcrumb shows the way up, and the page's name only once its heading has scrolled away. `window`, `shortcut` and `shortcutScope` are accepted and do nothing, since React Native has no window controls or global key events. Panels don't drag to resize, and the layout is only saved if you pass `storage`.",
   },
   "aspect-ratio": SAME,
   attachment: SAME,
@@ -292,7 +317,14 @@ export const NATIVE_DIFFERENCES: Record<
     note: "`components.a` receives `href`, `title` and `children` and renders inside a Text; the default opens the link with `Linking`. `components.img` receives `src`, `alt` and `title`; the default is React Native's `Image`. Tables scroll sideways with each cell on one line. Inline code takes the hover fill without the website's rounded, padded chip: React Native can't pad a run of text inside a paragraph.",
   },
   marker: SAME,
-  message: SAME,
+  message: {
+    tier: "same",
+    note: "Text reads at 14, 16 and 18pt at every density, Markdown's sizes, where the website grows past 16px with the base type. A mention is its tone's colour in medium weight with its icon inline, without the website's wash: React Native can't pad or round a run of text, and its background stops short of an inline icon. A folded message stops at its last line, with an ellipsis when that line runs on, instead of a fade.",
+  },
+  "message-response": {
+    tier: "same",
+    note: "Thinking pulses instead of shimmering, and a streaming reply shows the caret alone, as native Markdown does.",
+  },
   "message-scroller": {
     tier: "engine",
     note: "An inverted list that sticks to the bottom.",

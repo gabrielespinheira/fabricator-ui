@@ -2,7 +2,7 @@
 
 A product's frame: one layout, navigation as data, pages that bring their own header and panel. The rules and what breaks them: [app-shell.md](../app-shell.md).
 
-Verified at 390, 834 and 1440px with the sidebar open, collapsed to a rail and behind the page, with a panel docked, floating, full screen and absent, and as a queue. Next.js shown; another router changes `Link` and the pathname.
+Verified at 390, 834 and 1440px with the sidebar open, collapsed to a rail and open on a phone, with a panel docked, floating, full screen and absent, and as a queue. Next.js shown; another router changes `Link` and the pathname.
 
 ## Navigation
 
@@ -93,7 +93,7 @@ export function AppSidebar({ navigation, onNewProject }: AppSidebarProps) {
   const pathname = usePathname()
   const isSettings = pathname.startsWith("/settings")
   return (
-    <Sidebar variant="inset" collapsible="icon">
+    <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="flex items-center gap-(--density-4)">
           <WorkspaceSwitcher
@@ -238,6 +238,43 @@ export function PageFrame({ trail, actions, primaryAction, menu, menuLabel, size
 ```
 
 A page without a size (table, board, editor) renders its content without the wrapper.
+
+## Adding to the installed shell
+
+`/init/app-shell` writes `components/app-shell-layout.tsx` with the default: the page's title in the header and `AppNavBottomBar` on phones. Add each part where it goes, and nothing the product doesn't need.
+
+A breadcrumb takes the title's place, and each page names itself with `AppShellPageTitle` so the header can show it once it scrolls away:
+
+```tsx
+const path = activeId ? getNavPath(groups, activeId) : []
+<AppShellHeader>
+  <AppShellBreadcrumb
+    items={path.map((item) => ({ label: item.label, href: item.href }))}
+    renderLink={renderNavLink}
+  />
+</AppShellHeader>
+```
+
+Actions go after the title or breadcrumb, as data:
+
+```tsx
+<AppShellHeaderActions
+  actions={[{ id: "share", label: "Share", icon: ShareIcon, onSelect: share }]}
+  primaryAction={{ id: "new", label: "New project", icon: PlusIcon, onSelect: create }}
+/>
+```
+
+Once pages bring their own actions or a panel, move the header into a [page frame](#page-frame). A panel follows [A page with a panel](#a-page-with-a-panel); a status bar is the last child of `AppShell` ([Layout](#layout)).
+
+Phones keep the bar, with the header's toggle sliding the sidebar in from the left, unless the navigation says otherwise ([app-shell.md](../app-shell.md#phone-navigation)):
+
+```tsx
+// A More tab that opens the sidebar too; the header keeps its toggle
+<AppNavBottomBar groups={groups} pathname={pathname} renderLink={renderNavLink} more />
+
+// Sidebar only: no fixed top places; delete AppNavBottomBar
+<AppShell storageKey="northwind" mobileNav="sidebar">
+```
 
 ## A page with a panel
 

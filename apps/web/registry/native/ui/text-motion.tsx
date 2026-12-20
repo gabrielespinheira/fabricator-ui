@@ -515,7 +515,7 @@ function TextMotionPieces({
   const motion = useMotion("reveal")
   const inherited = React.use(TextClassContext)
   const { fontSize } = useResolveClassNames(cn(inherited, textClassName))
-  const bodySize = parseNumber(useCSSVariable("--type-body-size"), 14)
+  const bodySize = parseNumber(useCSSVariable("--type-base-size"), 14)
   const size = typeof fontSize === "number" ? fontSize : bodySize
   const { isTyping, layers, unit, loops, split, order, texts } = plan
   const isReduced = motion.isReduced

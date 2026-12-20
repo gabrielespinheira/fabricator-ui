@@ -187,7 +187,9 @@ function Transcript({
           {status === "submitted" && (
             <MessageScrollerItem>
               <Marker role="status">
-                <MarkerContent className="shimmer">Thinking…</MarkerContent>
+                <MarkerContent className="motion-shimmer">
+                  Thinking…
+                </MarkerContent>
               </Marker>
             </MessageScrollerItem>
           )}
@@ -260,7 +262,7 @@ export function MessageScrollerDemo() {
             </ChatInput>
           </CardFooter>
         </Card>
-        <p className="text-center text-(length:--type-caption-size) text-muted-foreground">
+        <p className="text-center text-(length:--type-sm-size) text-muted-foreground">
           Press send for the next message. Scroll up while it streams.
         </p>
       </div>

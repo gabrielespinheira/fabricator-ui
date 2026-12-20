@@ -282,3 +282,78 @@ export default [index("routes/home.tsx")] satisfies RouteConfig
     expect(addRoutesToConfig("export default []\n", [])).toBeNull()
   })
 })
+
+describe("package root with a theme", () => {
+  const root = {
+    module: "@fabricator-ui/react/fabricator-root",
+    themeImport: "./fabricator.theme",
+    fontImports: ["@fontsource-variable/inter/opsz.css"],
+  }
+
+  it("wraps a Vite app in FabricatorRoot with its theme and font", () => {
+    const result = mountWebRoot(VITE_MAIN, "vite", {
+      shell: false,
+      sounds: true,
+      root,
+    })
+    expect(result).toContain(
+      [
+        "      <FabricatorRoot theme={theme}>",
+        "        <App />",
+        "        <SoundEffects />",
+        "      </FabricatorRoot>",
+      ].join("\n")
+    )
+    expect(result).toContain('import "@fontsource-variable/inter/opsz.css"')
+    expect(result).toContain('import { theme } from "./fabricator.theme"')
+  })
+
+  it("imports both stylesheets when a pairing sets a heading font", () => {
+    const result = mountWebRoot(VITE_MAIN, "vite", {
+      shell: false,
+      sounds: false,
+      root: {
+        ...root,
+        fontImports: [
+          "@fontsource-variable/inter/opsz.css",
+          "@fontsource-variable/noto-sans/index.css",
+        ],
+      },
+    })
+    expect(result).toContain('import "@fontsource-variable/inter/opsz.css"')
+    expect(result).toContain(
+      'import "@fontsource-variable/noto-sans/index.css"'
+    )
+  })
+
+  it("renders the theme on Next.js's <html>", () => {
+    const result = mountWebRoot(NEXT_LAYOUT, "next", {
+      shell: false,
+      sounds: false,
+      root: { ...root, themeImport: "../fabricator.theme" },
+    })
+    expect(result).toContain(
+      '<html {...getThemeAttributes(theme)} lang="en" suppressHydrationWarning>'
+    )
+    expect(result).toContain(
+      'import { getThemeAttributes } from "@fabricator-ui/theme"'
+    )
+    expect(result).toContain("<FabricatorRoot theme={theme}>")
+  })
+
+  it("passes the theme to the Expo root", () => {
+    const result = mountNativeRoot(
+      "export default function RootLayout() {\n  return <Stack />\n}\n",
+      {
+        shell: false,
+        sounds: false,
+        cssImport: "../global.css",
+        rootImport:
+          'import { FabricatorRoot } from "@fabricator-ui/react-native/fabricator-root"',
+        themeImport: "../fabricator.theme",
+      }
+    )
+    expect(result).toContain("<FabricatorRoot theme={theme}>")
+    expect(result).toContain('import { theme } from "../fabricator.theme"')
+  })
+})

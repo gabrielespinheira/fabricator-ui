@@ -21,6 +21,31 @@ const NODES: FileTreeNode[] = [
   { id: "bun.lock", name: "bun.lock", muted: true },
   { id: "private", name: "private", disabled: true, children: [] },
 ]
+const CHANGES: FileTreeNode[] = [
+  {
+    id: "src",
+    name: "src",
+    children: [
+      { id: "src/app.tsx", name: "app.tsx", status: "modified" },
+      { id: "src/app.test.tsx", name: "app.test.tsx", status: "added" },
+      { id: "src/legacy.tsx", name: "legacy.tsx", status: "deleted" },
+      { id: "src/layout.tsx", name: "layout.tsx", status: "conflict" },
+      { id: "src/icons.ts", name: "icons.ts", status: "renamed" },
+    ],
+  },
+  { id: "bun.lock", name: "bun.lock", status: "modified" },
+  { id: "package.json", name: "package.json", status: "modified" },
+  {
+    id: "notes.md",
+    name: "notes.md",
+    description: "docs",
+    status: "untracked",
+  },
+]
+const NESTING = {
+  "package.json": ["bun.lock"],
+  "*.tsx": ["${capture}.test.tsx"],
+}
 function FileTreeExample() {
   const [opened, setOpened] = React.useState("Double tap a file to open it")
   return (
@@ -39,6 +64,13 @@ function FileTreeExample() {
           selectionMode="multiple"
           defaultExpandedIds={["src", "src/ui"]}
           defaultSelectedIds={["src/app.tsx", "package.json"]}
+        />
+      </Example>
+      <Example title="Source control and nesting">
+        <FileTree
+          nodes={CHANGES}
+          nesting={NESTING}
+          defaultExpandedIds={["src", "package.json"]}
         />
       </Example>
       <Example title="Disabled">

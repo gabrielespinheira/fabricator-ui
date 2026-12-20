@@ -28,10 +28,7 @@ describe("getComponentGroup", () => {
   })
 
   it.each([
-    [
-      "Basics",
-      ["dropdown-menu", "resizable", "scroll-area", "tabs", "typography"],
-    ],
+    ["Basics", ["dropdown-menu", "resizable", "scroll-area", "tabs", "text"]],
     [
       "App Shell",
       [

@@ -43,6 +43,7 @@ import {
   tintToHex,
   type SurfaceTint,
 } from "@/registry/fabricator/surface-tint"
+import { TYPEFACE_OPTIONS, type Typeface } from "@/registry/fabricator/typeface"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Popover,
@@ -397,8 +398,8 @@ function isThemeSetting(value: unknown): value is ThemeSetting {
 }
 
 /**
- * Theme, sound, icons, radius, density, motion, loader, surface and primary
- * colour: the settings menu rows.
+ * Theme, sound, icons, radius, density, font, motion, loader, surface and
+ * primary colour: the settings menu rows.
  */
 export function SiteSettingsFields({ className }: { className?: string }) {
   const hydrated = useHydrated()
@@ -410,6 +411,7 @@ export function SiteSettingsFields({ className }: { className?: string }) {
   const [motion, setMotion] = useSiteSetting("motion")
   const [density, setDensity] = useSiteSetting("density")
   const [loader, setLoader] = useSiteSetting("loader")
+  const [font, setFont] = useSiteSetting("font")
 
   return (
     <div className={cn("flex flex-col", className)}>
@@ -473,6 +475,14 @@ export function SiteSettingsFields({ className }: { className?: string }) {
           value={density}
           onValueChange={setDensity}
           options={DENSITY_OPTIONS}
+        />
+      </SettingRow>
+      <SettingRow label="Font">
+        <SettingSelect<Typeface>
+          label="Font"
+          value={font}
+          onValueChange={setFont}
+          options={TYPEFACE_OPTIONS}
         />
       </SettingRow>
       <SettingRow label="Motion">

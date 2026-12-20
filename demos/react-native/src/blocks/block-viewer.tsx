@@ -1,0 +1,72 @@
+// One block, run as the app: it takes the whole screen in place of the demo's
+// shell, with its own toasts, and the bubble as the way back.
+// First: the blocks' shared models need array methods Hermes doesn't have.
+import "./array-copy-methods"
+import * as React from "react"
+import { BackHandler, View } from "react-native"
+
+import { Toaster } from "@/registry/native/ui/sonner"
+
+import { ScreenBoundary } from "../screen-boundary"
+import { BlockBubble } from "./block-bubble"
+import { getBlockScreen, type BlockScreenProps } from "./block-screens"
+import { getBlockTitle } from "./catalog"
+
+/** Loads the screen inside the boundary, so a module that throws stays here. */
+function BlockScreenHost({
+  name,
+  ...props
+}: BlockScreenProps & { name: string }) {
+  const Screen = getBlockScreen(name)
+  return <Screen {...props} />
+}
+
+export function BlockViewer({
+  name,
+  onBack,
+  onOpenBlock,
+}: {
+  name: string
+  onBack: () => void
+  onOpenBlock: (name: string) => void
+}) {
+  const [restartKey, setRestartKey] = React.useState(0)
+  const [isListening, setIsListening] = React.useState(false)
+  const onBackRef = React.useRef(onBack)
+  onBackRef.current = onBack
+
+  // Android back runs the newest listener first, and a parent's effects run
+  // after its children's. Listening before the block mounts lets the block's
+  // own back (a thread to its list, a sheet closing) win, and this one leave.
+  React.useLayoutEffect(() => {
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        onBackRef.current()
+        return true
+      }
+    )
+    setIsListening(true)
+    return () => subscription.remove()
+  }, [])
+
+  return (
+    <View className="flex-1 bg-background">
+      {isListening ? (
+        <ScreenBoundary key={`${name}:${restartKey}`}>
+          <BlockScreenHost
+            name={name}
+            onExit={onBack}
+            onOpenBlock={onOpenBlock}
+          />
+        </ScreenBoundary>
+      ) : null}
+      <Toaster />
+      <BlockBubble
+        title={getBlockTitle(name)}
+        onBack={onBack}
+        onRestart={() => setRestartKey((key) => key + 1)}
+      />
+    </View>
+  )
+}

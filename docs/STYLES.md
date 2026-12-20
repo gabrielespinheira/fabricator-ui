@@ -95,19 +95,22 @@ How components use the roles is in [COMPONENTS.md](../COMPONENTS.md#shape).
 - The roles (`--radius-control`, `--radius-nested`, `--radius-inner`, `--radius-wrap`, …) are formulas declared on `:root` and again in every density switch and `density-*` utility, because a variable resolves where it is declared; a scope's corners follow its control height.
 - Squircle sets `--corner-shape` to a superellipse, which a base-layer rule hands to every element except `rounded-full` ones. Where `corner-shape` is supported (Chromium 139+, Electron) an `@supports` rule draws `superellipse(1.5)` and scales the roles by `SQUIRCLE_CORNER_SCALE` (1.35), because a superellipse reads tighter than a circle of the same radius; elsewhere the base radii draw round, a slightly softer Rounded. Insets are never scaled.
 - shadcn's `--radius` and its `--radius-sm` … `--radius-4xl` keep their names and meaning (contract 4) for a project's own classes: 0.5rem, 0.625rem and 0.75rem per shape.
+- `SHAPE_CSS` is the runtime switch: `[data-shape="rounded|squircle|pill"]` on `<html>` or any element sets that shape's vars, in the foundations, package and HTML stylesheets alike. The site writes `data-shape` from its settings (it was `data-radius`).
 - `__tests__/radius.test.ts` pins the values and the concentric rows; `__tests__/radius-usage.test.ts` fails on Tailwind's rungs and literal radii in the style maps.
 
 ## Typography
 
-Set both `--type-<role>-size` and `--type-<role>-leading` from the density's type rung. Web uses rem and unitless leading. Native serializes logical sizes and absolute line heights. The legacy `--density-text-*` tokens retain their values for installed code and specialized geometry. Update the foundations when copying updated components into an existing installation. Both web bases use the same style map.
+`type-scale.ts` is the scale: ten styles (`h1`–`h6`, `lg`, `base`, `sm`, `xs`) at five rungs, with tracking per style. A style map sizes text with the three variables of one style, `text-(length:--type-<style>-size) leading-(--type-<style>-leading) tracking-(--type-<style>-tracking)`, or the `type-<style>` utility on web; never a literal size, and never a second scale. Web uses rem, unitless leading and em tracking scaled by `--font-tracking`, or by `--font-heading-tracking` (falling back to `--font-tracking`) for `h1`–`h4`, the styles drawn in the heading face; native serializes points. The old role names (`--type-body-*`, `--type-caption-*`, …) and the `--density-text-*` tokens stay as aliases for installed code and specialized geometry (avatar initials, mono code, bottom-nav labels). Update the foundations when copying updated components into an existing installation. Both web bases use the same style map.
 
-Use the 400, 500 and 600 cuts for body, controls and headings. The `weight-*` utilities set CSS weight and Inter’s optical size separately, so a child can reset its weight and static families can select a real cut. Default tracking is neutral. Reserve tighter spacing for large type. Preserve the configured font family and system fallbacks.
+Use the 400, 500 and 600 cuts for body, controls and headings. The `weight-*` utilities set the weight alone; optical size follows the font size. Text keeps neutral tracking; only headings tighten. Preserve the configured font family and system fallbacks.
+
+A look's `font` (`typeface.ts`) is Inter, Geist, SF Pro or Noto Sans. Inter, Geist and Noto Sans install through the shadcn `font` param of the same name. SF Pro installs Inter, sets `--font-ui` to the Apple system font in front of it, points `--font-heading` and `body` at `--font-ui`, and sets `--font-tracking: 0` because Apple's renderer tracks the system font itself. A look's `fontHeading` gives `h1`–`h4` another of the four faces: it installs through the shadcn `fontHeading` param (`withInstallFont` maps it, and drops it when the heading needs no file of its own: SF Pro, or the text's font), and SF Pro headings point `--font-heading` at `--font-ui`. Each face keeps its own tracking, so a pairing that mixes SF Pro with another face sets `--font-heading-tracking` (`typefaceCssVars`). A partial payload carries the look's colours only with `only=theme` and its typeface variables only with `only=font`. The site previews the choice with `data-font` on `<html>` (`fabricator-site.css`); `/typeset` previews pairings. The React package and the HTML runtime carry their own `[data-font]` switch (`package-fonts.ts`), with the Fontsource files in [THEME.md](THEME.md#fonts).
 
 `TEXT_RENDERING` enables kerning, automatic optical sizing and grayscale smoothing where supported. The registry and HTML page inherit it from the document. The React package scopes it to its elements. Form controls explicitly follow the page’s text rendering. Native rasterization stays with the platform. Keep muted text above 4.5:1 on every surface, including high dark overlays.
 
 ## The look
 
-A project installs with a look (`look.ts`): the settings on `/create`, carried in the init URL and turned into cssVars by `/init` on top of the palette. Only values that differ from the defaults are written, and `config.style` stays an id the shadcn CLI engine accepts (contract 2).
+A project installs with a look (`look.ts`): the settings on `/create`, carried in the init URL and turned into cssVars by `/init` on top of the palette. A package app holds the same look as a theme in `fabricator.theme.ts` and applies it as attributes and seeds instead; that contract is in [THEME.md](THEME.md). Only values that differ from the defaults are written, and `config.style` stays an id the shadcn CLI engine accepts (contract 2).
 
 | Param                     | Values                                       | Writes                                                                       |
 | ------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -116,6 +119,8 @@ A project installs with a look (`look.ts`): the settings on `/create`, carried i
 | `shape`                   | `squircle`, `pill`                           | That shape's radius ratios and bases, `--corner-shape`, shadcn's `--radius`  |
 | `motion`                  | `smooth`, `snappy`, `instant`, `off`         | That speed's tokens in `:root` (`off`: `--motion-scale: 0`)                  |
 | `density`                 | `compact`, `spacious`                        | That density's tokens in `:root`                                             |
+| `font`                    | `geist`, `sf-pro`, `noto-sans`               | The shadcn font (SF Pro: Inter) and, for SF Pro, `--font-ui` and tracking    |
+| `fontHeading`             | `inter`, `geist`, `sf-pro`, `noto-sans`      | The shadcn heading font, or `--font-heading: var(--font-ui)` for SF Pro      |
 
 ## Excluded items
 

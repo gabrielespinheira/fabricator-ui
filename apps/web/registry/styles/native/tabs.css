@@ -34,7 +34,7 @@
      above the source's /60: on the translucent track, /60 and muted-foreground
      both miss 4.5:1 in light. The weight never changes. */
 .cn-tabs-trigger-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-normal text-foreground/65 dark:text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-foreground/65 dark:text-muted-foreground;
 }
 
 /* A lit tab previews the next selection: foreground. */
@@ -70,5 +70,5 @@
 }
 
 .cn-tabs-content-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }

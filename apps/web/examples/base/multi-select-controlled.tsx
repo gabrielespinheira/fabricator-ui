@@ -38,7 +38,7 @@ export function MultiSelectControlled() {
         </MultiSelectContent>
       </MultiSelect>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground" aria-live="polite">
+        <p className="type-sm text-muted-foreground" aria-live="polite">
           {value.length} selected
         </p>
         <Button

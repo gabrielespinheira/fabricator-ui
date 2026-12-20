@@ -15,6 +15,9 @@ import {
   type ProjectSetup,
 } from "./setup"
 
+/** A package app's theme, which the CLI always writes (`writeThemeFile`). */
+const THEME_FILE = "fabricator.theme.ts"
+
 export type TreeMark = Framework | "electron" | "tauri"
 
 export type ProjectTreeNode = {
@@ -218,13 +221,11 @@ function webApp(setup: ProjectSetup, note: string): Draft {
       : `${note}, ${hasTauriMobile(setup) ? "shared app renderer" : "the window's UI"}`,
     mark: setup.framework,
     children: [
+      // The theme file sits beside the app's code: in src/ when there is one.
       ...(isPackage
-        ? folderPath(setup.framework === "next" ? "app" : "src", [
-            file(setup.framework === "next" ? "globals.css" : "index.css"),
-            ...(Object.keys(setup.look).length
-              ? [file("fabricator-theme.css")]
-              : []),
-          ])
+        ? setup.framework === "next"
+          ? [...folderPath("app", [file("globals.css")]), file(THEME_FILE)]
+          : folderPath("src", [file("index.css"), file(THEME_FILE)])
         : [file("components.json")]),
       ...eslintFiles(setup),
       { name: "package.json", ...(isPackage && { note: REACT_PACKAGE }) },
@@ -264,6 +265,7 @@ function mobileApp(setup: ProjectSetup): Draft {
               name: "src",
               children: [
                 file("global.css"),
+                file(THEME_FILE),
                 {
                   name: "app",
                   children: [file("_layout.tsx"), file("index.tsx")],

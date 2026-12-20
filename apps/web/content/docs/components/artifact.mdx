@@ -1,0 +1,163 @@
+---
+title: Artifact
+description: The frame a chat component draws in, with its state, versions, moves and notices.
+component: true
+---
+
+<ComponentPreview name="artifact-demo" previewClassName="h-auto" />
+
+Artifact is the card a [chat component](/docs/components/chat-component) draws in: a poster's takes, a film, a proposed change. Its header reads the call's state ("Queued · 2nd in line", "Generating · 40%") with the state's mark in the icon's place, a "v2 / 3" pager moves between versions, and its actions open the card in a panel, the dock or full screen where the component and its host have them. The content box keeps the call's aspect ratio from the first moment, so nothing shifts when the result arrives, with a progress bar on its bottom edge. A notice says when it failed (with Retry), stopped, was denied or waits for you.
+
+Spread a chat component's props onto `Artifact` and every part wires itself. Outside a chat, pass the props by hand.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add artifact
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Install Agent Status, Button and Chat Component, then copy and paste the
+  following code into your project.
+</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/artifact.tsx"
+  title="components/ui/artifact.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Artifact,
+  ArtifactActions,
+  ArtifactContent,
+  ArtifactDescription,
+  ArtifactFooter,
+  ArtifactHeader,
+  ArtifactIcon,
+  ArtifactNotice,
+  ArtifactTitle,
+  ArtifactVersions,
+} from "@/components/ui/artifact"
+```
+
+```tsx
+function FilmCard(props: ChatComponentPropsOf<typeof film>) {
+  return (
+    <Artifact {...props}>
+      <ArtifactHeader>
+        <ArtifactIcon>
+          <VideoIcon />
+        </ArtifactIcon>
+        <ArtifactTitle />
+        <ArtifactDescription />
+        <ArtifactVersions />
+        <ArtifactActions />
+      </ArtifactHeader>
+      <ArtifactContent>
+        {props.output ? <Player src={props.output.url} /> : null}
+      </ArtifactContent>
+      <ArtifactFooter>
+        <Button onClick={() => props.send?.("Ship it")}>Ship it</Button>
+      </ArtifactFooter>
+      <ArtifactNotice />
+    </Artifact>
+  )
+}
+```
+
+## Composition
+
+```text
+Artifact
+├── ArtifactHeader
+│   ├── ArtifactIcon
+│   ├── ArtifactTitle
+│   ├── ArtifactDescription
+│   ├── ArtifactVersions
+│   └── ArtifactActions
+│       └── ArtifactAction
+├── ArtifactContent
+├── ArtifactFooter
+└── ArtifactNotice
+
+ArtifactReference
+```
+
+One card never sits inside another. A player such as [Video Player](/docs/components/video-player) sits edge to edge in `ArtifactContent`.
+
+## Examples
+
+### States
+
+Queued with its place in line, working with progress, failed, denied, and waiting for approval. The body keeps the call's aspect ratio while the work runs, and takes no room once there's nothing to show.
+
+<ComponentPreview name="artifact-states" previewClassName="h-auto" />
+
+## API Reference
+
+### Artifact
+
+| Prop                     | Type                                                 | Default          |
+| ------------------------ | ---------------------------------------------------- | ---------------- |
+| `status`                 | `AgentStatus`                                        |                  |
+| `size`                   | `"compact" \| "default"`, or a chat component's size | `"default"`      |
+| `aspectRatio`            | `string`                                             |                  |
+| `title`                  | `string`                                             | the definition's |
+| `progress`               | `{ value?, label?, position?, expectedMs? }`         |                  |
+| `error`                  | `{ message: string }`                                |                  |
+| `approval`               | `"requested" \| "approved" \| "denied"`              |                  |
+| `artifact`               | `{ key, version, versions, select }`                 |                  |
+| `display`                | `"inline" \| "panel" \| "fullscreen" \| "pip"`       | `"inline"`       |
+| `displays`               | the displays it can move to                          | `["inline"]`     |
+| `open`, `close`, `retry` | functions                                            |                  |
+
+Anything else a chat component's props carry stays off the DOM.
+
+### ArtifactDescription
+
+Without children, the progress in words: "Queued · 2nd in line", "Generating · 40%". `getArtifactProgressText` writes the same words.
+
+### ArtifactVersions
+
+The pager, drawn only with two versions or more.
+
+### ArtifactActions and ArtifactAction
+
+Without children: Open in panel, Dock the player and Full screen, each only where `displays` has it and `open` exists. `ArtifactAction` is an icon button named by `label`.
+
+### ArtifactNotice
+
+Failed with the error and Retry, Stopped, Denied, "Waiting for your approval" or "Waiting for you". Children replace the words, and `action` the button, such as "Files expired" with Restore.
+
+### ArtifactReference
+
+The folded form, one line with an action: an older version or a card shown elsewhere.
+
+## Accessibility
+
+The card is a group named by its title. The pager names its buttons and announces "v2 / 3". Progress is a labelled progressbar, failures are alerts, and waiting states are status lines, all in words.

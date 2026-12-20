@@ -10,6 +10,7 @@ import { createCreateCommand } from "./commands/create"
 import { createDiffCommand } from "./commands/diff"
 import { createDocsCommand } from "./commands/docs"
 import { createDoctorCommand } from "./commands/doctor"
+import { createEjectCommand } from "./commands/eject"
 import { createHtmlCommand } from "./commands/html"
 import { createInfoCommand } from "./commands/info"
 import { createInitCommand } from "./commands/init"
@@ -44,6 +45,7 @@ export function createProgram(): Command {
     .addCommand(createCreateCommand())
     .addCommand(createInitCommand())
     .addCommand(createAddCommand())
+    .addCommand(createEjectCommand())
     .addCommand(createAppsCommand())
     .addCommand(createAgentsCommand())
     .addCommand(createUpdateCommand())

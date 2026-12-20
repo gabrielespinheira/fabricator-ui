@@ -449,6 +449,11 @@ type ChatInputApi = {
   setValue: (value: string, caret?: number) => void
   /** Puts the caret in the field. */
   focus: () => void
+  /**
+   * Makes a label in the draft a chip, as picking it from a menu does. Put
+   * the label in the draft with `setValue`.
+   */
+  addMention: (mention: ChatInputMention, icon?: React.ReactNode) => void
 }
 
 class ChatInputContextError extends Error {
@@ -737,8 +742,9 @@ function ChatInput({
         else replaceValue(next, nextCaret)
       },
       focus: () => textarea?.focus(),
+      addMention: (mention, icon) => addMention({ mention, icon }),
     }),
-    [setValue, replaceValue, textarea]
+    [addMention, setValue, replaceValue, textarea]
   )
 
   const isStackedNow = layout === "default" && isStacked

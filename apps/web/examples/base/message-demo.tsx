@@ -1,128 +1,143 @@
 "use client"
 
-import { ReplyIcon, SmileIcon } from "lucide-react"
+import * as React from "react"
+import { ScanSearchIcon } from "@fabricator-ui/icons"
+import { FileTypeIcon } from "@fabricator-ui/icons/files"
+import { toast } from "sonner"
 
-import { Marker, MarkerContent } from "@/styles/base-fabricator/ui/marker"
+import {
+  Attachment,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+  AttachmentTitle,
+} from "@/styles/base-fabricator/ui/attachment"
 import {
   Message,
   MessageBubble,
   MessageBubbleContent,
-  MessageBubbleGroup,
   MessageContent,
   MessageFooter,
-  MessageReactions,
+  MessageMention,
+  MessageText,
+  type MessageMentionData,
 } from "@/styles/base-fabricator/ui/message"
 import {
-  MessageAction,
   MessageActionCopy,
+  MessageActionFeedback,
   MessageActions,
+  type MessageFeedback,
 } from "@/styles/base-fabricator/ui/message-actions"
+import { MessageResponse } from "@/styles/base-fabricator/ui/message-response"
 
-type Run = {
-  id: string
-  align: "start" | "end"
-  time: string
-  dateTime: string
-  receipt?: string
-  bubbles: string[]
-  reaction?: { emoji: string; label: string }
+const QUESTION =
+  "Totals on the cart page are off by the tax again. Can you fix @checkout.ts with /review before we ship?"
+
+const REPLY = `The tax is applied twice: \`applyTax\` runs in @checkout.ts and again in \`src/cart/totals.ts\`. I followed /review and made three changes:
+
+1. Removed the second call from \`src/cart/totals.ts\`.
+2. Added a regression test in \`src/checkout.test.ts\`.
+3. Rounded once, at the end, so cents never drift.
+
+\`\`\`ts title="src/checkout.ts"
+export function getTotal(cart: Cart) {
+  const subtotal = sum(cart.items)
+  return round(applyTax(subtotal, cart.region))
+}
+\`\`\`
+
+All 48 tests pass. Want me to open a pull request?`
+
+// What the app knows: its files and skills. Anything else stays text.
+const KNOWN = new Set([
+  "@checkout.ts",
+  "/review",
+  "src/cart/totals.ts",
+  "src/checkout.test.ts",
+])
+const MENTIONS = ["@", "/"]
+
+function isKnownMention(mention: string) {
+  return KNOWN.has(mention)
 }
 
-const RUNS: Run[] = [
-  {
-    id: "maya-1",
-    align: "start",
-    time: "9:41 AM",
-    dateTime: "2026-12-13T09:41",
-    bubbles: [
-      "Morning! Did the staging deploy go out?",
-      "The preview link still shows last week's build.",
-    ],
-  },
-  {
-    id: "me-1",
-    align: "end",
-    time: "9:43 AM",
-    dateTime: "2026-12-13T09:43",
-    receipt: "Read",
-    bubbles: [
-      "It went out ten minutes ago.",
-      "Try a hard refresh, the CDN holds the old bundle for a bit.",
-    ],
-  },
-  {
-    id: "maya-2",
-    align: "start",
-    time: "9:44 AM",
-    dateTime: "2026-12-13T09:44",
-    bubbles: ["There it is. The new checkout feels so much faster."],
-    reaction: { emoji: "🎉", label: "Reactions: party popper" },
-  },
-]
-
-function RunActions({ text }: { text: string }) {
+// A chip that opens what it names, with the file's or skill's icon.
+function renderMention(mention: MessageMentionData) {
+  const isSkill = mention.sigil === "/" || mention.kind === "skill"
   return (
-    <MessageActions>
-      <MessageAction label="Reply" onClick={() => {}}>
-        <ReplyIcon />
-      </MessageAction>
-      <MessageAction label="React" onClick={() => {}}>
-        <SmileIcon />
-      </MessageAction>
-      <MessageActionCopy text={text} />
-    </MessageActions>
+    <MessageMention
+      kind={isSkill ? "skill" : "file"}
+      sigil={mention.sigil}
+      icon={
+        isSkill ? (
+          <ScanSearchIcon />
+        ) : (
+          <FileTypeIcon name={mention.name} kind="file" />
+        )
+      }
+      render={
+        <button
+          type="button"
+          onClick={() => toast(`Opening ${mention.name}`)}
+        />
+      }
+    >
+      {mention.label}
+    </MessageMention>
   )
 }
 
 export function MessageDemo() {
+  const [rating, setRating] = React.useState<MessageFeedback | null>(null)
   return (
-    <div className="flex w-full max-w-md flex-col gap-(--density-4) py-12">
-      {RUNS.map((run) => {
-        const time = (
-          <time dateTime={run.dateTime}>
-            {run.time}
-            {run.receipt && ` · ${run.receipt}`}
-          </time>
-        )
-        const actions = <RunActions text={run.bubbles.join("\n")} />
-        return (
-          <Message key={run.id} align={run.align}>
-            <MessageContent>
-              <MessageBubbleGroup>
-                {run.bubbles.map((text, index) => (
-                  <MessageBubble
-                    key={text}
-                    variant={run.align === "end" ? "default" : "muted"}
-                  >
-                    <MessageBubbleContent>{text}</MessageBubbleContent>
-                    {run.reaction && index === run.bubbles.length - 1 && (
-                      <MessageReactions
-                        role="img"
-                        aria-label={run.reaction.label}
-                      >
-                        <span>{run.reaction.emoji}</span>
-                      </MessageReactions>
-                    )}
-                  </MessageBubble>
-                ))}
-              </MessageBubbleGroup>
-              {/* The time sits on the bubble's outer edge, the actions inside it. */}
-              <MessageFooter
-                reveal="hover"
-                className={run.reaction ? "mt-(--density-12)" : undefined}
+    <div className="flex w-full max-w-xl flex-col gap-(--density-24) py-10">
+      <Message align="end">
+        <MessageContent>
+          <Attachment size="sm">
+            <AttachmentMedia>
+              <FileTypeIcon name="cart-total.png" className="size-5" />
+            </AttachmentMedia>
+            <AttachmentContent>
+              <AttachmentTitle>cart-total.png</AttachmentTitle>
+              <AttachmentDescription>184 KB</AttachmentDescription>
+            </AttachmentContent>
+          </Attachment>
+          <MessageBubble>
+            <MessageBubbleContent>
+              <MessageText
+                mentions={MENTIONS}
+                isKnownMention={isKnownMention}
+                renderMention={renderMention}
               >
-                {run.align === "end" ? actions : time}
-                {run.align === "end" ? time : actions}
-              </MessageFooter>
-            </MessageContent>
-          </Message>
-        )
-      })}
-      <Marker role="status" className="mt-(--density-4)">
-        <MarkerContent className="shimmer">
-          <span className="font-medium">Maya</span> is typing…
-        </MarkerContent>
-      </Marker>
+                {QUESTION}
+              </MessageText>
+            </MessageBubbleContent>
+          </MessageBubble>
+          <MessageFooter reveal="hover">
+            <MessageActions>
+              <MessageActionCopy text={QUESTION} />
+            </MessageActions>
+            <time dateTime="2026-12-17T09:41">9:41 AM</time>
+          </MessageFooter>
+        </MessageContent>
+      </Message>
+      <Message>
+        <MessageContent>
+          <MessageResponse
+            mentions={MENTIONS}
+            isKnownMention={isKnownMention}
+            renderMention={renderMention}
+          >
+            {REPLY}
+          </MessageResponse>
+          <MessageFooter>
+            <MessageActions>
+              <MessageActionCopy text={REPLY} />
+              <MessageActionFeedback value={rating} onValueChange={setRating} />
+            </MessageActions>
+          </MessageFooter>
+        </MessageContent>
+      </Message>
     </div>
   )
 }

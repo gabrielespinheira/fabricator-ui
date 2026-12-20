@@ -4,6 +4,7 @@ import {
   type NavItem,
 } from "@/registry/fabricator/shared/lib/app-shell-model"
 
+import { BLOCKS_HREF } from "./blocks/catalog"
 import { COMPONENTS_HREF } from "./components/component-model"
 
 const COMPONENTS_NAV_ID = "component-directory"
@@ -20,6 +21,7 @@ export function getNativeTabIndex(
 
 export function getMobilePages<TIcon>(icons: {
   components: TIcon
+  blocks: TIcon
   icons: TIcon
 }): NavItem<TIcon>[] {
   return [
@@ -28,6 +30,13 @@ export function getMobilePages<TIcon>(icons: {
       label: "Components",
       href: COMPONENTS_HREF,
       icon: icons.components,
+      mobile: "tab",
+    },
+    {
+      id: "blocks",
+      label: "Blocks",
+      href: BLOCKS_HREF,
+      icon: icons.blocks,
       mobile: "tab",
     },
     {

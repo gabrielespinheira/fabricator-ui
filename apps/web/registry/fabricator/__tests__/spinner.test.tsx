@@ -287,3 +287,67 @@ describe("the pattern a spinner draws", () => {
     expect(getSpinnerPatterns(undefined, null)).toEqual(SPINNER_VALUES)
   })
 })
+
+it("spaces Orbit evenly around the centre and opens the gaps at badge sizes", () => {
+  for (const compact of [false, true]) {
+    const dots = getSpinnerDots("orbit", compact)
+    expect(dots.length).toBe(compact ? 8 : 12)
+    const radius = Math.hypot(dots[0].x - 12, dots[0].y - 12)
+    for (const [i, dot] of dots.entries()) {
+      const next = dots[(i + 1) % dots.length]
+      expect(Math.hypot(dot.x - 12, dot.y - 12)).toBeCloseTo(radius)
+      const spacing = Math.hypot(dot.x - next.x, dot.y - next.y)
+      expect(spacing).toBeCloseTo(2 * radius * Math.sin(Math.PI / dots.length))
+      expect(spacing - dot.width).toBeGreaterThanOrEqual(compact ? 2 : 1)
+    }
+  }
+})
+
+it.each(SPINNER_VALUES.filter((value) => value !== "ring"))(
+  "%s keeps a visible, centred silhouette at both levels of detail",
+  (variant) => {
+    for (const compact of [false, true]) {
+      const dots = getSpinnerDots(variant, compact)
+      const motion = getSpinnerMotion(variant)
+      for (let tick = 0; tick < 60; tick++) {
+        let left = 24,
+          right = 0,
+          top = 24,
+          bottom = 0
+        let ink = 0
+        for (const dot of dots) {
+          const state = getSpinnerFrame(motion, (tick / 60 + dot.phase) % 1)
+          const radians = (state.rotation * Math.PI) / 180
+          const c = Math.cos(radians)
+          const s = Math.sin(radians)
+          const w = dot.width * state.scaleX
+          const h = dot.height * state.scaleY
+          // Only Quad swap rotates around the canvas. Other marks turn in place.
+          const x =
+            variant === "quad-swap"
+              ? 12 + (dot.x - 12) * c - (dot.y - 12) * s
+              : dot.x + dot.travelX * state.translateX
+          const y =
+            variant === "quad-swap"
+              ? 12 + (dot.x - 12) * s + (dot.y - 12) * c
+              : dot.y + dot.travelY * state.translateY
+          const dx = (Math.abs(c * w) + Math.abs(s * h)) / 2
+          const dy = (Math.abs(s * w) + Math.abs(c * h)) / 2
+          left = Math.min(left, x - dx)
+          right = Math.max(right, x + dx)
+          top = Math.min(top, y - dy)
+          bottom = Math.max(bottom, y + dy)
+          ink += w * h * state.opacity * dot.opacity
+        }
+        expect(Math.min(left, top, 24 - right, 24 - bottom)).toBeGreaterThan(0)
+        expect(Math.abs((left + right) / 2 - 12)).toBeLessThan(1)
+        // Allow for the lifted triangle and the arc of the bouncing dots.
+        expect(Math.abs((top + bottom) / 2 - 12)).toBeLessThan(
+          variant === "triangle" || variant === "bounce" ? 2 : 1
+        )
+        // One 5-unit dot by itself used to be all that was left of Bloom.
+        expect(ink).toBeGreaterThan(25)
+      }
+    }
+  }
+)

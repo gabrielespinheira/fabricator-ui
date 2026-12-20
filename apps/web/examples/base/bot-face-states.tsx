@@ -95,7 +95,7 @@ export function BotFaceStates() {
           size="lg"
           color={color}
         />
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="type-sm text-muted-foreground">
           {label}
         </p>
       </div>
@@ -105,9 +105,9 @@ export function BotFaceStates() {
           data-testid="bot-face-appearance-controls"
           className="flex min-w-0 flex-col gap-5"
         >
-          <p className="text-sm font-medium">Appearance</p>
+          <p className="type-sm font-medium">Appearance</p>
           <div className="flex w-full flex-col gap-2">
-            <span className="text-xs font-medium text-muted-foreground">
+            <span className="type-xs font-medium text-muted-foreground">
               Shape
             </span>
             <div
@@ -138,7 +138,7 @@ export function BotFaceStates() {
             </div>
           </div>
           <div className="flex w-full flex-col gap-2">
-            <span className="text-xs font-medium text-muted-foreground">
+            <span className="type-xs font-medium text-muted-foreground">
               Color
             </span>
             <div
@@ -181,7 +181,7 @@ export function BotFaceStates() {
             />
           </div>
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium text-muted-foreground">
+            <span className="type-xs font-medium text-muted-foreground">
               Eyes
             </span>
             <div
@@ -211,7 +211,7 @@ export function BotFaceStates() {
           data-testid="bot-face-state-controls"
           className="flex min-w-0 flex-col gap-5 border-t pt-6 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6"
         >
-          <p className="text-sm font-medium">Agent state</p>
+          <p className="type-sm font-medium">Agent state</p>
           <div
             role="group"
             aria-label="Assistant state"

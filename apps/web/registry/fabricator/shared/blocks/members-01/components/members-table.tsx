@@ -132,13 +132,13 @@ function MembersTableRow({
                 </span>
               )}
             </span>
-            <span className="hidden max-w-full truncate text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground group-data-[state=selected]/row:text-foreground @lg/members:block">
+            <span className="hidden max-w-full truncate text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground group-data-[state=selected]/row:text-foreground @lg/members:block">
               {row.kind === "invitation" && !row.name
                 ? `Invited by ${row.invitedBy}`
                 : row.email}
             </span>
             {/* A phone has one column: what the others say, on a second line. */}
-            <span className="flex max-w-full items-center gap-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground group-data-[state=selected]/row:text-foreground @lg/members:hidden">
+            <span className="flex max-w-full items-center gap-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground group-data-[state=selected]/row:text-foreground @lg/members:hidden">
               {isProblem(row) && row.kind === "invitation" && (
                 <MembersInvitationBadge status={row.status} />
               )}
@@ -164,7 +164,7 @@ function MembersTableRow({
             variant: "ghost",
             // Pulled out by its padding, so the role sits on the column's line.
             className:
-              "-ms-3 text-(length:--type-body-size) leading-(--type-body-leading) font-normal text-foreground",
+              "-ms-3 text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-foreground",
             content: (
               <>
                 {getRoleLabel(row.role)}

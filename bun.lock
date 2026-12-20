@@ -36,6 +36,7 @@
         "@fabricator-ui/icons-react-native": "workspace:*",
         "@fabricator-ui/icons-static": "workspace:*",
         "@fabricator-ui/setup": "workspace:*",
+        "@fabricator-ui/theme": "workspace:*",
         "@faker-js/faker": "^10.6.0",
         "@formisch/react": "^1.2.0",
         "@fullcalendar/react": "7.1.5",
@@ -166,6 +167,27 @@
       "version": "0.12.0",
       "devDependencies": {
         "electron": "45.6.1",
+      },
+    },
+    "demos/pwa": {
+      "name": "@fabricator-ui/demo-pwa",
+      "version": "0.12.0",
+      "dependencies": {
+        "@fabricator-ui/icons": "workspace:*",
+        "next-themes": "0.4.6",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "zod": "4.6.7",
+      },
+      "devDependencies": {
+        "@tailwindcss/postcss": "4.3.5",
+        "@types/node": "22.20.7",
+        "@types/react": "19.3.3",
+        "@types/react-dom": "19.3.0",
+        "tailwindcss": "4.3.5",
+        "typescript": "7.0.2",
+        "vite": "8.4.1",
+        "vitest": "5.1.2",
       },
     },
     "demos/react": {
@@ -364,6 +386,7 @@
         "@dnd-kit/dom": "0.5.3",
         "@dnd-kit/react": "0.5.3",
         "@fabricator-ui/icons": "workspace:*",
+        "@fabricator-ui/theme": "workspace:*",
         "@fullcalendar/react": "7.1.5",
         "@shadcn/react": "0.3.1",
         "@tanstack/react-table": "9.3.1",
@@ -423,12 +446,14 @@
         "refractor": "5.0.0",
       },
       "devDependencies": {
+        "@expo-google-fonts/inter": "0.4.2",
         "@fabricator-ui/editor-native": "workspace:*",
         "expo": "58.1.1",
         "expo-audio": "58.0.12",
         "expo-blur": "58.0.6",
         "expo-clipboard": "58.0.4",
         "expo-file-system": "58.0.17",
+        "expo-font": "58.0.12",
         "expo-haptics": "58.0.8",
         "expo-linear-gradient": "58.0.4",
         "expo-video": "58.0.14",
@@ -444,12 +469,14 @@
         "uniwind": "1.14.1",
       },
       "peerDependencies": {
+        "@expo-google-fonts/inter": ">=0.4.2",
         "@fabricator-ui/editor-native": "workspace:*",
         "expo": ">=58.1.1",
         "expo-audio": ">=58.0.12",
         "expo-blur": ">=58.0.6",
         "expo-clipboard": ">=58.0.4",
         "expo-file-system": ">=58.0.17",
+        "expo-font": ">=58.0.12",
         "expo-haptics": ">=58.0.8",
         "expo-linear-gradient": ">=58.0.4",
         "expo-video": ">=58.0.14",
@@ -474,7 +501,6 @@
         "expo-haptics",
         "expo-linear-gradient",
         "expo-video",
-        "react-native-keyboard-controller",
       ],
     },
     "packages/setup": {
@@ -494,6 +520,10 @@
       "devDependencies": {
         "@types/node": "22.20.7",
       },
+    },
+    "packages/theme": {
+      "name": "@fabricator-ui/theme",
+      "version": "0.12.0",
     },
   },
   "overrides": {
@@ -809,6 +839,8 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.28.2", "", { "os": "win32", "cpu": "x64" }, "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="],
 
+    "@expo-google-fonts/inter": ["@expo-google-fonts/inter@0.4.2", "", {}, "sha512-syfiImMaDmq7cFi0of+waE2M4uSCyd16zgyWxdPOY7fN2VBmSLKEzkfbZgeOjJq61kSqPBNNtXjggiQiSD6gMQ=="],
+
     "@expo/cli": ["@expo/cli@59.0.0", "", { "dependencies": { "2g": "^1.0.1", "@expo/code-signing-certificates": "0.1.0-canary.2", "@expo/config": "~59.0.0", "@expo/config-plugins": "~59.0.0", "@expo/devcert": "^1.2.2", "@expo/env": "~2.7.0", "@expo/image-utils": "^0.13.0", "@expo/inline-modules": "^0.3.0", "@expo/json-file": "^11.3.0", "@expo/log-box": "^59.0.0", "@expo/log-box-utils": "^59.0.0", "@expo/metro": "~58.1.0", "@expo/metro-config": "59.0.0", "@expo/metro-file-map": "^59.0.0", "@expo/osascript": "^2.9.0", "@expo/package-manager": "^1.15.0", "@expo/platforms": "^59.0.0", "@expo/plist": "^0.11.0", "@expo/prebuild-config": "^59.0.0", "@expo/require-utils": "^59.0.0", "@expo/router-server": "^59.0.0", "@expo/schema-utils": "^59.0.0", "@expo/spawn-async": "^1.8.0", "@expo/ws-tunnel": "^2.0.1", "@expo/xcpretty": "^4.4.6", "@react-native/asset-utils": "0.89.0", "@react-native/dev-middleware": "0.89.0", "@react-native/js-polyfills": "0.89.0", "accepts": "^1.3.8", "agent-cli-detector": "^0.1.8", "arg": "^5.0.2", "bplist-creator": "0.1.0", "bplist-parser": "^0.3.1", "chalk": "^4.0.0", "ci-info": "^3.3.0", "compression": "^1.8.2", "connect": "^3.7.0", "dnssd-advertise": "^1.1.6", "expo-server": "^59.0.0", "fetch-nodeshim": "^0.4.10", "lan-network": "^0.2.1", "multitars": "^1.0.2", "npm-package-arg": "^11.0.0", "ora": "^3.4.0", "picomatch": "^4.0.4", "pretty-format": "^29.7.0", "progress": "^2.0.3", "prompts": "^2.3.2", "resolve-from": "^5.0.0", "sandbox-cli-detector": "^0.2.0", "semver": "^7.7.4", "send": "^0.19.0", "slugify": "^1.3.4", "stacktrace-parser": "^0.1.10", "structured-headers": "^0.4.1", "terminal-link": "^2.1.1", "tinyglobby": "^0.2.15", "toqr": "^0.1.1", "wrap-ansi": "^7.0.0", "ws": "^8.23.1" }, "peerDependencies": { "expo": "*", "expo-mcp": "*", "expo-router": "*", "react-native": "*" }, "optionalPeers": ["expo-mcp", "expo-router", "react-native"], "bin": { "expo-internal": "bin/cli.js" } }, "sha512-pX10ms993YVOt5rmzkvrsDWeTBg2vXXkFfE3ArF2uaDZzwmjaeyazIhymjMYenIohetEiHr3YFs6fWWWqTF3NA=="],
 
     "@expo/code-signing-certificates": ["@expo/code-signing-certificates@0.1.0-canary.2", "", { "dependencies": { "@peculiar/asn1-csr": "^2.11.1", "@peculiar/asn1-schema": "^2.11.1", "@peculiar/asn1-x509": "^2.11.1", "@peculiar/utils": "^2.0.3", "asn1js": "^3.1.0" } }, "sha512-0uQpRC2SSLc+7JYlYFiU06IoOvbmnR/M3g08+1HJmxRQcM0o9a2pmL7wUEBHLh+Jz+13frz/RBxtZ1u1FparXw=="],
@@ -883,6 +915,8 @@
 
     "@fabricator-ui/demo-electron": ["@fabricator-ui/demo-electron@workspace:demos/electron"],
 
+    "@fabricator-ui/demo-pwa": ["@fabricator-ui/demo-pwa@workspace:demos/pwa"],
+
     "@fabricator-ui/demo-react": ["@fabricator-ui/demo-react@workspace:demos/react"],
 
     "@fabricator-ui/demo-tauri": ["@fabricator-ui/demo-tauri@workspace:demos/tauri"],
@@ -906,6 +940,8 @@
     "@fabricator-ui/setup": ["@fabricator-ui/setup@workspace:packages/setup"],
 
     "@fabricator-ui/tests": ["@fabricator-ui/tests@workspace:packages/tests"],
+
+    "@fabricator-ui/theme": ["@fabricator-ui/theme@workspace:packages/theme"],
 
     "@faker-js/faker": ["@faker-js/faker@10.6.0", "", {}, "sha512-3RQHgEtvL1Frl/d1cSreo7qhJ3Gk1OdNUai/CtZ8G+wYeRQnJih3s9xJ9/kgYekPQRdwgh0HXRPqMlzWGwivIQ=="],
 
@@ -3365,6 +3401,8 @@
 
     "@fabricator-ui/react-native/expo-file-system": ["expo-file-system@58.0.17", "", { "peerDependencies": { "expo": "*", "react-native": "*" } }, "sha512-mNZxnkn/8EtzbjspqUU1zv8Vsdr7xWr2QBF+KkzGdzAk+G6vpaP34qKHluNG/fEqTCoW1duDMUgf16WhYUon8g=="],
 
+    "@fabricator-ui/react-native/expo-font": ["expo-font@58.0.12", "", { "peerDependencies": { "expo": "*", "react": "*", "react-native": "*" } }, "sha512-5m8TJrQ27DT1815P066HBtcHINgD8yuIqH4ca2ZyYwCsPa4QZ8UzOBDtrHnAMWMAlAgol+PGVj9aKeoYov70JA=="],
+
     "@fabricator-ui/react-native/expo-haptics": ["expo-haptics@58.0.8", "", { "peerDependencies": { "expo": "*" } }, "sha512-hxW9LoJQhAJ4hRlGx0DZ10ncs2NFqC/0nfKSnGy1PcpH6e8dJ4/oJO9eOcAG/vFg8k5oonbZkWL7RK9G3729Tg=="],
 
     "@fabricator-ui/react-native/expo-linear-gradient": ["expo-linear-gradient@58.0.4", "", { "peerDependencies": { "expo": "*", "react": "*", "react-native": "*" } }, "sha512-Zn6SilYGJPZ7jPZTksTS5i6Se7/rGjSurCEVFXLBAY+smdcLmbeiy8YV+svZDpAW0N2pFBi8LlgFzHTVshuRfg=="],
@@ -4076,8 +4114,6 @@
     "@fabricator-ui/react-native/expo/expo-asset": ["expo-asset@58.0.21", "", { "dependencies": { "@expo/image-utils": "^0.12.7", "expo-constants": "~58.0.16" }, "peerDependencies": { "expo": "*", "react": "*", "react-native": "*" } }, "sha512-qaJmuTtswggXdBQfiUdpxrVGM7l+tH8iEDHwVDMuxyCF/kAau8sUGVuWrDKYNW4yAx7Z8ncgsT8s27pXjRH5GA=="],
 
     "@fabricator-ui/react-native/expo/expo-constants": ["expo-constants@58.0.16", "", { "dependencies": { "@expo/env": "~2.6.0", "@expo/require-utils": "^58.0.6" }, "peerDependencies": { "expo": "*", "react-native": "*" } }, "sha512-sVETnE1ktBMclc2Ve3qNrHhOCCio75a9JdghnJYGbqblmKfrrfE+lO9K4g9kNtmslIBLTK9Dyty6PbubkXs3Yw=="],
-
-    "@fabricator-ui/react-native/expo/expo-font": ["expo-font@58.0.12", "", { "peerDependencies": { "expo": "*", "react": "*", "react-native": "*" } }, "sha512-5m8TJrQ27DT1815P066HBtcHINgD8yuIqH4ca2ZyYwCsPa4QZ8UzOBDtrHnAMWMAlAgol+PGVj9aKeoYov70JA=="],
 
     "@fabricator-ui/react-native/expo/expo-keep-awake": ["expo-keep-awake@58.0.4", "", { "peerDependencies": { "expo": "*", "react": "*" } }, "sha512-zXJJRBwMpWl2Q2Aj9rksMe1ncz6aphOPqYnG3rTkCFALZiM22xQCqpQqBloDcQ6g4RdGTy++lRnsDX7MWpK1qw=="],
 

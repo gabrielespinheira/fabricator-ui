@@ -262,6 +262,10 @@
       "types": "./dist/ui/event-calendar-event.d.ts",
       "default": "./dist/ui/event-calendar-event.js"
     },
+    "./fabricator-root": {
+      "types": "./dist/ui/fabricator-root.d.ts",
+      "default": "./dist/ui/fabricator-root.js"
+    },
     "./field": {
       "types": "./dist/ui/field.d.ts",
       "default": "./dist/ui/field.js"
@@ -818,6 +822,10 @@
       "types": "./dist/lib/media-progress.d.ts",
       "default": "./dist/lib/media-progress.js"
     },
+    "./lib/mention-model": {
+      "types": "./dist/lib/mention-model.d.ts",
+      "default": "./dist/lib/mention-model.js"
+    },
     "./lib/menu-stagger-model": {
       "types": "./dist/lib/menu-stagger-model.d.ts",
       "default": "./dist/lib/menu-stagger-model.js"
@@ -825,6 +833,10 @@
     "./lib/message-actions-model": {
       "types": "./dist/lib/message-actions-model.d.ts",
       "default": "./dist/lib/message-actions-model.js"
+    },
+    "./lib/message-model": {
+      "types": "./dist/lib/message-model.d.ts",
+      "default": "./dist/lib/message-model.js"
     },
     "./lib/message-scroller-controls-model": {
       "types": "./dist/lib/message-scroller-controls-model.d.ts",
@@ -885,6 +897,10 @@
     "./lib/rating-model": {
       "types": "./dist/lib/rating-model.d.ts",
       "default": "./dist/lib/rating-model.js"
+    },
+    "./lib/reasoning-model": {
+      "types": "./dist/lib/reasoning-model.d.ts",
+      "default": "./dist/lib/reasoning-model.js"
     },
     "./lib/record-view-model": {
       "types": "./dist/lib/record-view-model.d.ts",
@@ -1046,6 +1062,10 @@
       "types": "./dist/ui/message-actions-button.d.ts",
       "default": "./dist/ui/message-actions-button.js"
     },
+    "./message-response": {
+      "types": "./dist/ui/message-response.d.ts",
+      "default": "./dist/ui/message-response.js"
+    },
     "./message-scroller": {
       "types": "./dist/ui/message-scroller.d.ts",
       "default": "./dist/ui/message-scroller.js"
@@ -1145,6 +1165,10 @@
     "./rating": {
       "types": "./dist/ui/rating.d.ts",
       "default": "./dist/ui/rating.js"
+    },
+    "./reasoning": {
+      "types": "./dist/ui/reasoning.d.ts",
+      "default": "./dist/ui/reasoning.js"
     },
     "./record-view": {
       "types": "./dist/ui/record-view.d.ts",
@@ -1246,6 +1270,10 @@
       "types": "./dist/ui/test-results.d.ts",
       "default": "./dist/ui/test-results.js"
     },
+    "./text": {
+      "types": "./dist/ui/text.d.ts",
+      "default": "./dist/ui/text.js"
+    },
     "./text-motion": {
       "types": "./dist/ui/text-motion.d.ts",
       "default": "./dist/ui/text-motion.js"
@@ -1302,6 +1330,10 @@
       "types": "./dist/ui/tooltip.d.ts",
       "default": "./dist/ui/tooltip.js"
     },
+    "./trace": {
+      "types": "./dist/ui/trace.d.ts",
+      "default": "./dist/ui/trace.js"
+    },
     "./treemap": {
       "types": "./dist/ui/treemap.d.ts",
       "default": "./dist/ui/treemap.js"
@@ -1319,7 +1351,8 @@
       "default": "./dist/ui/workspace-switcher.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./tailwind.css": "./dist/tailwind.css"
+    "./tailwind.css": "./dist/tailwind.css",
+    "./base.css": "./dist/base.css"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
@@ -1329,6 +1362,7 @@
     "@dnd-kit/dom": "0.5.3",
     "@dnd-kit/react": "0.5.3",
     "@fabricator-ui/icons": "workspace:*",
+    "@fabricator-ui/theme": "workspace:*",
     "@fullcalendar/react": "7.1.5",
     "@shadcn/react": "0.3.1",
     "@tanstack/react-table": "9.3.1",

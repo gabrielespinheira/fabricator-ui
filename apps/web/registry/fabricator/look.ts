@@ -3,8 +3,11 @@
 // The setup page (/create) writes them into the init URL, and /init turns
 // them into the payload's cssVars. Values are `<hue>_<chroma>` for colours
 // (no characters that need encoding, so the URL in a command stays readable),
-// `shape=rounded|pill`, `motion=<speed>`, `density=<compact|spacious>` and
-// `loader=blueprint`. Only values that differ from the defaults are written.
+// `shape=rounded|pill`, `motion=<speed>`, `density=<compact|spacious>`,
+// `loader=blueprint`, `font=<geist|sf-pro|noto-sans>` and, for headings in
+// another face, `fontHeading=<typeface>`. Only values that differ from the
+// defaults are written. `font` and `fontHeading` are also the shadcn params
+// that install the fonts (withInstallFont).
 
 import {
   COLOR_ROLES,
@@ -49,6 +52,12 @@ import {
   sameTint,
   type SurfaceTint,
 } from "@/registry/fabricator/surface-tint"
+import {
+  DEFAULT_TYPEFACE,
+  isTypeface,
+  typefaceCssVars,
+  type Typeface,
+} from "@/registry/fabricator/typeface"
 
 export const LOOK_SHAPES = RADIUS_SHAPES
 export type LookShape = RadiusShape
@@ -63,6 +72,9 @@ export type FabricatorLook = {
   motion: LookMotion
   density: DensityName
   loader: LoaderName
+  font: Typeface
+  /** The headings' face, when it isn't `font`'s: a typeface or a shadcn font. */
+  fontHeading?: string
 }
 
 /**
@@ -77,6 +89,7 @@ export const DEFAULT_LOOK: FabricatorLook = {
   motion: DEFAULT_MOTION_SPEED,
   density: DEFAULT_DENSITY,
   loader: DEFAULT_LOADER,
+  font: DEFAULT_TYPEFACE,
 }
 
 /** Every param the look reads and writes. */
@@ -87,6 +100,8 @@ export const LOOK_PARAM_NAMES = [
   "motion",
   "density",
   "loader",
+  "font",
+  "fontHeading",
 ] as const
 
 // The roles whose shadcn tokens (primary, secondary, destructive) the
@@ -128,6 +143,10 @@ export function lookToSearchParams(look: FabricatorLook) {
     params.set("density", look.density)
   }
   if (look.loader !== DEFAULT_LOOK.loader) params.set("loader", look.loader)
+  if (look.font !== DEFAULT_LOOK.font) params.set("font", look.font)
+  if (look.fontHeading && look.fontHeading !== look.font) {
+    params.set("fontHeading", look.fontHeading)
+  }
   return params
 }
 
@@ -197,9 +216,29 @@ export function parseLook(searchParams: URLSearchParams): ParseResult {
     }
   }
 
+  // Any other shadcn font (`font=figtree`) is shadcn's to install, and the
+  // look keeps its default typeface.
+  const fontParam = searchParams.get("font")
+  const font = isTypeface(fontParam) ? fontParam : DEFAULT_LOOK.font
+  // shadcn validates the heading font; "inherit" is the body's face.
+  const headingParam = searchParams.get("fontHeading")
+  const fontHeading =
+    headingParam && headingParam !== "inherit" && headingParam !== font
+      ? headingParam
+      : undefined
+
   return {
     success: true,
-    look: { surface, colors, radius: shape, motion, density, loader },
+    look: {
+      surface,
+      colors,
+      radius: shape,
+      motion,
+      density,
+      loader,
+      font,
+      ...(fontHeading && { fontHeading }),
+    },
   }
 }
 
@@ -212,6 +251,7 @@ export function parseLook(searchParams: URLSearchParams): ParseResult {
 export function lookCssVars(look: FabricatorLook) {
   const light: Record<string, string> = {}
   const dark: Record<string, string> = {}
+  const typeface = typefaceCssVars(look.font, look.fontHeading)
 
   if (!isNeutralTint(look.surface)) {
     Object.assign(light, {
@@ -255,5 +295,9 @@ export function lookCssVars(look: FabricatorLook) {
   // Likewise the loader: data-loader still switches any part of the page.
   if (look.loader !== DEFAULT_LOADER) Object.assign(light, LOADERS[look.loader])
 
-  return { light, dark }
+  // The fonts install through the shadcn `font` and `fontHeading` params;
+  // SF Pro adds the system font in front of them.
+  Object.assign(light, typeface.light)
+
+  return { theme: typeface.theme, light, dark, css: typeface.css }
 }

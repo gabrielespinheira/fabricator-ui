@@ -83,7 +83,6 @@ import {
   getContentColumn,
   getContentViewport,
   getBottomBarFrame,
-  getNativeNavMetrics,
   getOtherPanelsWidth,
   getPanelFrame,
   getPanelHeaderEnd,
@@ -323,9 +322,6 @@ type AppShellScrollValue = {
   /** How far a phone's header reaches down: the page scrolls under it. */
   phoneHeaderHeight: number
   setPhoneHeaderHeight: (height: number) => void
-  /** How far a system tab bar (`nativeTabs`) reaches up. */
-  bottomNavOverlap: number
-  setBottomNavOverlap: (overlap: number) => void
   /** How far the shell's bottom bar reaches up over the page. */
   bottomBarClearance: number
   setBottomBarClearance: (clearance: number) => void
@@ -338,8 +334,6 @@ type AppShellScrollValue = {
 const AppShellScrollContext = React.createContext<AppShellScrollValue | null>(
   null
 )
-
-const NativeTabsSceneContext = React.createContext(false)
 
 function useAppShell() {
   const context = React.use(AppShellContext)
@@ -390,14 +384,12 @@ type BottomBarScene = {
 type BottomBarSnapshot = {
   scenes: { id: string; scene: BottomBarScene }[]
   primary: AppShellAction | null
-  hasMore: boolean
   isHostReady: boolean
 }
 
 const EMPTY_BOTTOM_BAR: BottomBarSnapshot = {
   scenes: [],
   primary: null,
-  hasMore: false,
   isHostReady: false,
 }
 
@@ -431,9 +423,6 @@ function createBottomBarStore() {
     removeScene: (id: string) =>
       update({ scenes: snapshot.scenes.filter((entry) => entry.id !== id) }),
     setPrimary: (primary: AppShellAction | null) => update({ primary }),
-    setHasMore: (hasMore: boolean) => {
-      if (snapshot.hasMore !== hasMore) update({ hasMore })
-    },
     setHostReady: (isHostReady: boolean) => update({ isHostReady }),
   }
 }
@@ -454,7 +443,6 @@ function useBottomBarSnapshot<T>(
 }
 
 const selectIsHostReady = (snapshot: BottomBarSnapshot) => snapshot.isHostReady
-const selectHasMore = (snapshot: BottomBarSnapshot) => snapshot.hasMore
 const selectSnapshot = (snapshot: BottomBarSnapshot) => snapshot
 
 /**
@@ -490,16 +478,15 @@ type AppShellProps = React.ComponentProps<typeof View> &
     | "widthMobile"
   > & {
     /**
-     * What phones navigate with. `bottom`: the bottom bar (AppShellBottomNav),
-     * whose More tab opens the sidebar. `sidebar`: the sidebar alone, from the
-     * header's toggle.
+     * What phones navigate with. `bottom`: the bottom bar (AppShellBottomNav)
+     * for the top places, beside the sidebar the header's toggle opens.
+     * `sidebar`: the sidebar alone.
      */
     mobileNav?: AppShellMobileNav
     /**
-     * The sidebar on phones. `drawer`: it rises from the bottom edge (the
-     * default with the bottom bar). `reveal`: the page moves aside and shrinks
-     * to show it behind (the default without). `sheet`: it slides over the
-     * page.
+     * The sidebar on phones, opened from the header's toggle, always from its
+     * side. `reveal` (default): the page moves aside and shrinks to show it
+     * behind. `sheet`: it slides over the page.
      */
     mobileSidebar?: React.ComponentProps<
       typeof SidebarProvider
@@ -541,7 +528,7 @@ function AppShell({
   peek,
   widthMobile,
   mobileNav = "bottom",
-  mobileSidebar = mobileNav === "bottom" ? "drawer" : "reveal",
+  mobileSidebar = "reveal",
   className,
   children,
   onLayout,
@@ -721,54 +708,51 @@ function AppShell({
     <AppShellContext value={contextValue}>
       <AppShellBottomBarContext value={bottomBar}>
         <AppShellScrollProvider>
-          {/* A shell is its own scene host: one nested in another app's native
-            tab, as in a demo, lays its page out under its own header. Only its
-            own bottom nav's native tabs make its pages scenes. */}
-          <NativeTabsSceneContext value={false}>
-            <SidebarFrameContext value={frameVariables}>
-              <View
-                data-slot="app-shell"
-                data-size={size}
-                data-titlebar={titlebar ? "true" : undefined}
-                className={cn(
-                  "cn-app-shell relative flex-1 flex-col overflow-hidden",
-                  className
-                )}
-                onLayout={(event) => {
-                  setMeasuredWidth(event.nativeEvent.layout.width)
-                  onLayout?.(event)
-                }}
-                {...props}
-              >
-                <AppShellSkipLink />
-                {titlebar}
-                <SafeAreaInsetsContext value={belowTitlebar}>
-                  <SidebarProvider
-                    defaultOpen={defaultOpen}
-                    open={open}
-                    onOpenChange={onOpenChange}
-                    persist={persist}
-                    shortcut={shortcut}
-                    peek={peek}
-                    width={layout.sidebarWidth ?? sidebarWidthProp}
-                    widthMobile={widthMobile}
-                    mobileSidebar={mobileSidebar}
-                    isMobile={size === "phone"}
-                    onGapWidthChange={setSidebarGap}
-                    className="cn-app-shell-body min-h-0 flex-1"
+          <SidebarFrameContext value={frameVariables}>
+            <View
+              data-slot="app-shell"
+              data-size={size}
+              data-titlebar={titlebar ? "true" : undefined}
+              className={cn(
+                "cn-app-shell relative flex-1 flex-col overflow-hidden",
+                className
+              )}
+              onLayout={(event) => {
+                setMeasuredWidth(event.nativeEvent.layout.width)
+                onLayout?.(event)
+              }}
+              {...props}
+            >
+              <AppShellSkipLink />
+              {titlebar}
+              <SafeAreaInsetsContext value={belowTitlebar}>
+                <SidebarProvider
+                  defaultOpen={defaultOpen}
+                  open={open}
+                  onOpenChange={onOpenChange}
+                  persist={persist}
+                  shortcut={shortcut}
+                  peek={peek}
+                  width={layout.sidebarWidth ?? sidebarWidthProp}
+                  widthMobile={widthMobile}
+                  mobileSidebar={mobileSidebar}
+                  // The shell lays out around an inset sidebar, whatever its variant.
+                  variant="inset"
+                  isMobile={size === "phone"}
+                  onGapWidthChange={setSidebarGap}
+                  className="cn-app-shell-body min-h-0 flex-1"
+                >
+                  {children}
+                  <View
+                    pointerEvents="box-none"
+                    className="absolute inset-0 z-30"
                   >
-                    {children}
-                    <View
-                      pointerEvents="box-none"
-                      className="absolute inset-0 z-30"
-                    >
-                      <PortalHost name={`${contentId}:pinned`} />
-                    </View>
-                  </SidebarProvider>
-                </SafeAreaInsetsContext>
-              </View>
-            </SidebarFrameContext>
-          </NativeTabsSceneContext>
+                    <PortalHost name={`${contentId}:pinned`} />
+                  </View>
+                </SidebarProvider>
+              </SafeAreaInsetsContext>
+            </View>
+          </SidebarFrameContext>
         </AppShellScrollProvider>
       </AppShellBottomBarContext>
     </AppShellContext>
@@ -781,7 +765,6 @@ function AppShellScrollProvider({ children }: { children: React.ReactNode }) {
   const [hasBottomNav, setHasBottomNav] = React.useState(false)
   const [hasPageTitle, setHasPageTitle] = React.useState(false)
   const [phoneHeaderHeight, setHeaderHeight] = React.useState(0)
-  const [bottomNavOverlap, setBottomNavOverlap] = React.useState(0)
   const [bottomBarClearance, setBottomBarClearance] = React.useState(0)
   const barScroll = React.useRef<
     ((event: NativeSyntheticEvent<NativeScrollEvent>) => void) | null
@@ -835,15 +818,12 @@ function AppShellScrollProvider({ children }: { children: React.ReactNode }) {
       setHasPageTitle,
       phoneHeaderHeight,
       setPhoneHeaderHeight,
-      bottomNavOverlap,
-      setBottomNavOverlap,
       bottomBarClearance,
       setBottomBarClearance,
       barScroll,
     }),
     [
       bottomBarClearance,
-      bottomNavOverlap,
       hasBottomNav,
       hasPageTitle,
       isScrolled,
@@ -1039,7 +1019,8 @@ function AppShellHeader({
 }: React.ComponentProps<typeof View> & {
   /**
    * The sidebar toggle at the start. `auto` keeps it there wherever it does
-   * something: on phones, and on tablets unless the sidebar never collapses.
+   * something: on tablets unless the sidebar never collapses, and always on
+   * phones, bottom bar or not.
    */
   trigger?: "auto" | "always" | "never"
 }) {
@@ -1047,10 +1028,6 @@ function AppShellHeader({
   const { collapsible } = useSidebarLayout()
   const { size } = useAppShell()
   const { isScrolled, setPhoneHeaderHeight } = useAppShellScroll()
-  const hasMore = useBottomBarSnapshot(
-    React.use(AppShellBottomBarContext),
-    selectHasMore
-  )
   const insets = useShellInsets()
   const isPhone = size === "phone"
   const row = parseNumber(useCSSVariable("--density-48"), 48)
@@ -1083,8 +1060,6 @@ function AppShellHeader({
         trigger,
         isMobile,
         canCollapse: collapsible !== null && collapsible !== "none",
-        // The bottom bar's More tab opens the sidebar instead.
-        hasBottomNavMore: hasMore,
       }) && (
         <SidebarTrigger
           className="cn-app-shell-header-trigger"
@@ -1617,10 +1592,8 @@ function AppShellContent({
 }) {
   const shell = useAppShell()
   const scroll = useAppShellScroll()
-  const isNativeScene = React.use(NativeTabsSceneContext)
   const viewport = getContentViewport({
     headerHeight: scroll.phoneHeaderHeight,
-    isNativeScene,
   })
   const insets = useShellInsets()
   const { variant } = useSidebarLayout()
@@ -1633,10 +1606,8 @@ function AppShellContent({
   }, [onContentScroll])
   const [phoneGutter, gutter] = useCSSVariable(["--density-16", "--density-24"])
   const isPhone = shell.size === "phone"
-  // What covers the page's end: a system tab bar, or the shell's bottom bar.
-  const bottomCover = isPhone
-    ? Math.max(scroll.bottomNavOverlap, scroll.bottomBarClearance)
-    : 0
+  // What covers the page's end: the shell's bottom bar.
+  const bottomCover = isPhone ? scroll.bottomBarClearance : 0
   const column = getContentColumn({
     size,
     isPhone,
@@ -1763,49 +1734,16 @@ type BarViewProps = Omit<React.ComponentProps<typeof View>, "children">
  * AppShellBottomNavMore for the rest and, optionally, a BottomNavSearch. It
  * hides itself from tablets up. Render it once, in the layout: the shell
  * draws one bar for the whole app, so it stays put between screens, and a
- * screen that brings its own AppShellBottomBar reshapes it. `nativeTabs`
- * swaps it for a system tab view, which holds the page.
+ * screen that brings its own AppShellBottomBar reshapes it.
  */
 function AppShellBottomNav({
-  variant: _variant,
   labels,
   minimize,
-  capsule: _capsule,
-  nativeTabs,
   className,
   children,
   "aria-label": label = "Main",
   ...props
-}: BottomBarProps &
-  BarViewProps & {
-    /**
-     * @deprecated The bar floats on every platform; a variant passed here is
-     * no longer used.
-     */
-    variant?: "floating" | "flat"
-    /**
-     * @deprecated The bar draws its own capsules on every platform; a
-     * surface passed here is no longer used.
-     */
-    capsule?: React.ReactElement<{
-      style?: React.ComponentProps<typeof View>["style"]
-      children?: React.ReactNode
-    }>
-    /** A system tab view, including its page. Reports its bar height, safe area included. */
-    nativeTabs?: React.ReactElement<{
-      onHeightChange?: (height: number) => void
-      isBarHidden?: boolean
-    }>
-  }) {
-  if (nativeTabs) {
-    return (
-      <AppShellNativeTabs
-        nativeTabs={nativeTabs}
-        className={className}
-        {...props}
-      />
-    )
-  }
+}: BottomBarProps & BarViewProps) {
   return (
     <BottomBarDeclaration
       scene={{
@@ -1867,69 +1805,6 @@ function BottomBarDeclaration({ scene }: { scene: BottomBarScene }) {
   return <BottomBarSurface scene={scene} primary={null} />
 }
 
-/** A system tab view in the bar's place: it holds the page and reports its height. */
-function AppShellNativeTabs({
-  nativeTabs,
-  className,
-  style,
-  ...props
-}: BarViewProps & {
-  className?: string
-  nativeTabs: React.ReactElement<{
-    onHeightChange?: (height: number) => void
-    isBarHidden?: boolean
-  }>
-}) {
-  const shell = React.use(AppShellContext)
-  const scroll = React.use(AppShellScrollContext)
-  const insets = useShellInsets()
-  const { width } = useWindowDimensions()
-  const isPhone = (shell?.size ?? getShellSize(width)) === "phone"
-  const [nativeHeight, setNativeHeight] = React.useState(0)
-  const [row, padding] = useCSSVariable(["--density-40", "--density-4"])
-  const nativeMetrics = getNativeNavMetrics({
-    measuredHeight: nativeHeight,
-    row: parseNumber(row, 40),
-    padding: parseNumber(padding, 4),
-    insetBottom: insets.bottom,
-  })
-  const setHasBottomNav = scroll?.setHasBottomNav
-  const setBottomNavOverlap = scroll?.setBottomNavOverlap
-  const overlap = isPhone ? nativeMetrics.height : 0
-  React.useLayoutEffect(() => {
-    if (!isPhone || !setHasBottomNav) return
-    setHasBottomNav(true)
-    return () => setHasBottomNav(false)
-  }, [isPhone, setHasBottomNav])
-  React.useLayoutEffect(() => {
-    if (!setBottomNavOverlap) return
-    setBottomNavOverlap(overlap)
-    return () => setBottomNavOverlap(0)
-  }, [overlap, setBottomNavOverlap])
-  // Something else holds the bottom of the screen (the Editor's formatting
-  // bar while it has focus): the system bar steps aside.
-  const isClaimed = useIsBottomBarClaimed()
-  if (!isPhone) return null
-  return (
-    <View
-      data-slot="app-shell-bottom-nav"
-      data-variant="native"
-      className={cn("min-h-0 flex-1", className)}
-      // The controller clips its scenes. Move it, rather than just its scroller,
-      // behind the header so the gradient has real content to fade over.
-      style={[{ marginTop: -(scroll?.phoneHeaderHeight ?? 0) }, style]}
-      {...props}
-    >
-      <NativeTabsSceneContext value={true}>
-        {React.cloneElement(nativeTabs, {
-          onHeightChange: setNativeHeight,
-          isBarHidden: isClaimed,
-        })}
-      </NativeTabsSceneContext>
-    </View>
-  )
-}
-
 /** The shell's one bar: the screen's scene if it has one, else the tabs. */
 function AppShellBottomBarHost() {
   const store = React.use(AppShellBottomBarContext)
@@ -1968,7 +1843,7 @@ function BottomBarSurface({
 }) {
   const shell = React.use(AppShellContext)
   const scroll = React.use(AppShellScrollContext)
-  const { openMobile, mobileSidebar } = useSidebar()
+  const { openMobile } = useSidebar()
   const insets = useShellInsets()
   const { width } = useWindowDimensions()
   const isPhone = (shell?.size ?? getShellSize(width)) === "phone"
@@ -1992,7 +1867,6 @@ function BottomBarSurface({
     insetBottom: insets.bottom,
     edge,
     barHeight,
-    nativeTabsHeight: scroll?.bottomNavOverlap ?? 0,
   })
   // Too many clusters for the phone's width: the tabs fold into the current one.
   const children = React.Children.toArray(content)
@@ -2004,14 +1878,9 @@ function BottomBarSurface({
     actionCount: primary ? 1 : 0,
     hasSearch: children.some((child) => getBottomNavPartOf(child) === "search"),
   })
-  // A sidebar that opens beside the page takes the bar with it; a drawer
-  // rises over it. A claim (the Editor's formatting bar) keeps the page's
+  // A sidebar that opens beside or over the page takes the bar with it. A claim (the Editor's formatting bar) keeps the page's
   // clearance, so nothing jumps.
-  const isShown =
-    isPhone &&
-    !isEmpty &&
-    !isClaimed &&
-    !(openMobile && mobileSidebar !== "drawer")
+  const isShown = isPhone && !isEmpty && !isClaimed && !openMobile
   const clearance = isPhone && !isEmpty ? frame.clearance : 0
   const setBottomBarClearance = scroll?.setBottomBarClearance
   const setHasBottomNav = scroll?.setHasBottomNav
@@ -2146,10 +2015,9 @@ function AppShellBottomNavItem({
 }
 
 /**
- * The bar's More tab: it opens the sidebar (a bottom drawer by default), so
- * everything the tabs leave out (the other places, the workspace, the
- * account) stays in reach. While it is in the bar the phone's header drops
- * its sidebar toggle. `active` lights it for a screen only More reaches.
+ * An opt-in More tab that opens the sidebar too (revealed from its side),
+ * for apps that want it under the thumb. The header's toggle stays either way.
+ * `active` lights it for a screen only the sidebar reaches.
  */
 function AppShellBottomNavMore({
   label = "More",
@@ -2162,12 +2030,6 @@ function AppShellBottomNavMore({
   icon?: IconLike
 }) {
   const { setOpenMobile, openMobile } = useSidebar()
-  const store = React.use(AppShellBottomBarContext)
-  React.useLayoutEffect(() => {
-    if (!store) return
-    store.setHasMore(true)
-    return () => store.setHasMore(false)
-  }, [store])
   return (
     <BottomNavItem
       label={label}

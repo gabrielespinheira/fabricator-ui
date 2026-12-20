@@ -1,0 +1,738 @@
+// Chat components on screen: the app's renderer for each call that matches a
+// definition, with every state of the call as props, a line of text wherever
+// it can't render, and the actions a host offers (respond, send, draft, open
+// in a panel or full screen). Chain of Thought and Thread both render
+// through it; on its own, `ChatComponents` supplies the list to any chain.
+//
+// React Native has no node to move, so a component opened in the panel or
+// full screen renders there instead of its card, and mounts again. A
+// renderer that must keep its place across the move (a film's time) keeps
+// it outside the component. The web keeps one instance and never remounts.
+import * as React from "react"
+import { LayoutIcon } from "@fabricator-ui/icons-react-native"
+import { cn } from "cn"
+import { Linking, View } from "react-native"
+
+import {
+  isAgentStatusSettled,
+  type AgentStatus,
+} from "@/registry/fabricator/shared/lib/agent-status-model"
+import {
+  getArtifactView,
+  getChatComponentFallback,
+  getChatComponentPlacement,
+  getChatComponentState,
+  matchChatComponent,
+  type AnyChatComponent,
+  type ChatArtifacts,
+  type ChatCallStep,
+  type ChatComponent,
+  type ChatComponentDisplay,
+  type ChatComponentEntry,
+  type ChatComponentState,
+  type ChatDataStep,
+  type ChatReference,
+  type ChatStep,
+} from "@/registry/fabricator/shared/lib/chat-component-model"
+import { SheetSurfaceScrollView } from "@/registry/native/lib/sheet-surface"
+import { Button } from "@/registry/native/ui/button"
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/registry/native/ui/sheet"
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceDescription,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@/registry/native/ui/trace"
+
+// ── Props ───────────────────────────────────────────────────────────────────
+
+type ChatComponentSendOptions = { references?: readonly ChatReference[] }
+
+type ChatComponentArtifact = {
+  key: string
+  version: number
+  versions: number
+  select: (version: number) => void
+}
+
+/** What a renderer gets: the call's state, plus what the host can do with it. */
+type ChatComponentProps<
+  Input = Record<string, unknown>,
+  Output = unknown,
+> = ChatComponentState<Input, Output> & {
+  definition: ChatComponent<Input, Output>
+  display: ChatComponentDisplay
+  /** The displays it can move to here: its own, where the host has them. */
+  displays: readonly ChatComponentDisplay[]
+  /** Versions of the same artifact across the thread, with a pager. */
+  artifact?: ChatComponentArtifact
+  // Each is undefined where the host can't do it, so its button isn't drawn.
+  /** Answers an `ask` component while the run waits on it. */
+  respond?: (output: Output) => void
+  /** Sends a message as the person: "Continue with take 2". */
+  send?: (text: string, options?: ChatComponentSendOptions) => void
+  /** Puts text and reference chips in the composer without sending. */
+  draft?: (text: string, options?: ChatComponentSendOptions) => void
+  open?: (display: Exclude<ChatComponentDisplay, "inline">) => void
+  /** Returns the component to its card. */
+  close?: () => void
+  /** Runs the call again with the same input. */
+  retry?: () => void
+  /** Media: whether it plays. React Native hosts have no dock to fill. */
+  setPlaying?: (playing: boolean) => void
+}
+
+/** A definition's props: `ChatComponentPropsOf<typeof poster>`. */
+type ChatComponentPropsOf<Definition> =
+  Definition extends ChatComponent<infer Input, infer Output>
+    ? ChatComponentProps<Input, Output>
+    : never
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ChatComponentRenderer = React.ComponentType<ChatComponentProps<any, any>>
+
+/** One entry of `components`: `poster.render(PosterCard)`. */
+type ChatComponentItem = ChatComponentEntry<
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  any,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  any,
+  ChatComponentRenderer | null | undefined
+>
+
+// ── Host ────────────────────────────────────────────────────────────────────
+
+type ChatComponentHostDisplay = "panel" | "pip"
+
+/** What a host does for its components. Thread fills all of it but the dock. */
+type ChatComponentHost = {
+  respond?: (step: ChatCallStep, output: unknown) => void
+  send?: (text: string, options?: ChatComponentSendOptions) => void
+  draft?: (text: string, options?: ChatComponentSendOptions) => void
+  retry?: (step: ChatCallStep | ChatDataStep) => void
+  /** Displays the host adds to inline and full screen. */
+  displays?: readonly ChatComponentHostDisplay[]
+  /** Where a component shows, by its artifact key or its step id. */
+  displayOf?: (id: string) => ChatComponentHostDisplay | undefined
+  open?: (id: string, display: ChatComponentHostDisplay) => void
+  close?: (id: string) => void
+  /** Each artifact key's versions across the branch shown. */
+  artifacts?: ChatArtifacts
+}
+
+/** What an outlet draws for a component away from its card, and its title. */
+type ChatComponentNode = { node: React.ReactNode; title: string }
+
+type OutletStore = {
+  get: (id: string) => ChatComponentNode | undefined
+  set: (id: string, entry: ChatComponentNode | undefined) => void
+  subscribe: (listener: () => void) => () => void
+}
+
+function createOutletStore(): OutletStore {
+  const nodes = new Map<string, ChatComponentNode>()
+  const listeners = new Set<() => void>()
+  return {
+    get: (id) => nodes.get(id),
+    set: (id, entry) => {
+      if (entry) nodes.set(id, entry)
+      else nodes.delete(id)
+      for (const listener of listeners) listener()
+    },
+    subscribe: (listener) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+  }
+}
+
+type ChatComponentsValue = ChatComponentHost & {
+  components: readonly ChatComponentItem[]
+  outlets: OutletStore
+}
+
+const ChatComponentsContext = React.createContext<ChatComponentsValue | null>(
+  null
+)
+
+/** The components and host around a chain; undefined outside one. */
+function useChatComponents() {
+  return React.use(ChatComponentsContext) ?? undefined
+}
+
+type ChatComponentsProps = ChatComponentHost & {
+  /** Each definition with its renderer: `[poster.render(PosterCard)]`. */
+  components?: readonly ChatComponentItem[]
+  children?: React.ReactNode
+}
+
+/**
+ * Supplies components and a host to the chains inside. A provider inside
+ * another adds to it: Thread binds `respond` and `retry` per reply.
+ */
+function ChatComponents({
+  components,
+  respond,
+  send,
+  draft,
+  retry,
+  displays,
+  displayOf,
+  open,
+  close,
+  artifacts,
+  children,
+}: ChatComponentsProps) {
+  const parent = React.use(ChatComponentsContext)
+  const [ownOutlets] = React.useState(createOutletStore)
+  const value = React.useMemo<ChatComponentsValue>(
+    () => ({
+      ...parent,
+      ...(respond ? { respond } : {}),
+      ...(send ? { send } : {}),
+      ...(draft ? { draft } : {}),
+      ...(retry ? { retry } : {}),
+      ...(displays ? { displays } : {}),
+      ...(displayOf ? { displayOf } : {}),
+      ...(open ? { open } : {}),
+      ...(close ? { close } : {}),
+      ...(artifacts ? { artifacts } : {}),
+      components: components ?? parent?.components ?? [],
+      outlets: parent?.outlets ?? ownOutlets,
+    }),
+    [
+      parent,
+      components,
+      respond,
+      send,
+      draft,
+      retry,
+      displays,
+      displayOf,
+      open,
+      close,
+      artifacts,
+      ownOutlets,
+    ]
+  )
+  return <ChatComponentsContext value={value}>{children}</ChatComponentsContext>
+}
+
+// ── The component's own context ─────────────────────────────────────────────
+
+const ChatComponentContext =
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  React.createContext<ChatComponentProps<any, any> | null>(null)
+
+/** The same props the renderer got, for parts deeper in its tree. */
+function useChatComponent<
+  Definition = AnyChatComponent,
+>(): ChatComponentPropsOf<Definition> {
+  const context = React.use(ChatComponentContext)
+  if (!context) {
+    throw new Error("useChatComponent must be used inside a chat component.")
+  }
+  return context as ChatComponentPropsOf<Definition>
+}
+
+// ── Matching ────────────────────────────────────────────────────────────────
+
+const isCall = (step: ChatStep): step is ChatCallStep => step.type === "tool"
+const isData = (step: ChatStep): step is ChatDataStep => step.type === "data"
+
+/** The entry that renders a step, from the nearest `ChatComponents`. */
+function useChatComponentEntry(step: ChatStep) {
+  const host = useChatComponents()
+  if (!host || (!isCall(step) && !isData(step))) return undefined
+  return matchChatComponent(step, host.components)
+}
+
+/**
+ * A chain's `isPinned`, plus every step whose component is `pinned`: those
+ * show under the chain, and their line stays on the rail.
+ */
+function useChatComponentPinning<Step extends ChatStep>(
+  isPinned?: (step: Step) => boolean,
+  components?: readonly ChatComponentItem[]
+) {
+  const host = useChatComponents()
+  const list = components ?? host?.components
+  return React.useMemo(() => {
+    if (!list?.length) return isPinned
+    return (step: Step) =>
+      (isPinned?.(step) ?? false) ||
+      getChatComponentPlacement(step, list) === "pinned"
+  }, [list, isPinned])
+}
+
+// ── Lines ───────────────────────────────────────────────────────────────────
+
+type ChatComponentLineProps = Omit<
+  React.ComponentProps<typeof View>,
+  "children"
+> & {
+  status?: AgentStatus
+  title: React.ReactNode
+  description?: React.ReactNode
+  /** A button after the line: Show, Return, Retry. */
+  action?: { label: string; onClick: () => void }
+  /** Opens the output's URL in the browser. */
+  href?: string
+}
+
+/**
+ * A component as one line of text: where there's no renderer, the input is
+ * invalid or the component threw, and where it shows elsewhere.
+ */
+function ChatComponentLine({
+  status,
+  title,
+  description,
+  action,
+  href,
+  className,
+  ...props
+}: ChatComponentLineProps) {
+  return (
+    <View
+      data-slot="chat-component-line"
+      className={cn(
+        "cn-chat-component-line min-w-0 flex-row items-center",
+        className
+      )}
+      {...props}
+    >
+      <TraceLine
+        status={status}
+        className="cn-chat-component-line-row min-w-0 flex-1"
+      >
+        <TraceIcon>
+          <LayoutIcon />
+        </TraceIcon>
+        <TraceTitle>{title}</TraceTitle>
+        {description ? (
+          <TraceDescription>{description}</TraceDescription>
+        ) : null}
+      </TraceLine>
+      {href ? (
+        <Button
+          variant="ghost"
+          size="xs"
+          accessibilityHint="Opens in the browser"
+          className="cn-chat-component-line-action"
+          onPress={() => void Linking.openURL(href)}
+        >
+          Open
+        </Button>
+      ) : null}
+      {action ? (
+        <Button
+          variant="ghost"
+          size="xs"
+          className="cn-chat-component-line-action"
+          onPress={action.onClick}
+        >
+          {action.label}
+        </Button>
+      ) : null}
+    </View>
+  )
+}
+
+type BoundaryProps = {
+  fallback: React.ReactNode
+  resetKey: unknown
+  children: React.ReactNode
+}
+
+/** A component that throws becomes its line; the thread never breaks. */
+class ChatComponentBoundary extends React.Component<
+  BoundaryProps,
+  { failed: boolean; key: unknown }
+> {
+  state = { failed: false, key: this.props.resetKey }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  static getDerivedStateFromProps(
+    props: BoundaryProps,
+    state: { failed: boolean; key: unknown }
+  ) {
+    // A new version or state of the call tries the component again.
+    return props.resetKey !== state.key
+      ? { failed: false, key: props.resetKey }
+      : null
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
+}
+
+// ── Outlets ─────────────────────────────────────────────────────────────────
+
+const subscribeNothing = () => () => {}
+
+/** A component's content and title by id, for a host's panel. */
+function useChatComponentNode(id: string | undefined) {
+  const outlets = useChatComponents()?.outlets
+  return React.useSyncExternalStore(
+    outlets?.subscribe ?? subscribeNothing,
+    () => (id === undefined ? undefined : outlets?.get(id))
+  )
+}
+
+type ChatComponentOutletProps = React.ComponentProps<typeof View> & {
+  /** The artifact key or step id the host opened. */
+  id: string
+}
+
+/**
+ * Where a host shows a component outside its card: the panel. It reads the
+ * nearest `ChatComponents`, which a portal (a Sheet's, a Dialog's) leaves
+ * behind: there, read `useChatComponentNode(id)` outside the portal and draw
+ * its `node` inside.
+ */
+function ChatComponentOutlet({
+  id,
+  className,
+  ...props
+}: ChatComponentOutletProps) {
+  const entry = useChatComponentNode(id)
+  return (
+    <View
+      data-slot="chat-component-outlet"
+      className={cn("cn-chat-component-outlet min-w-0", className)}
+      {...props}
+    >
+      {entry?.node}
+    </View>
+  )
+}
+
+// ── The view ────────────────────────────────────────────────────────────────
+
+type ChatComponentViewProps = {
+  step: ChatCallStep | ChatDataStep
+  entry: ChatComponentItem
+}
+
+/**
+ * A call as its component: the card with every state, the pager across its
+ * versions, and its place in the panel or full screen.
+ */
+function ChatComponentView({ step, entry }: ChatComponentViewProps) {
+  const host = useChatComponents()!
+  const definition = entry.definition as AnyChatComponent
+  const view = host.artifacts
+    ? getArtifactView(host.artifacts, step.id)
+    : undefined
+  const versions = view
+    ? host.artifacts!.byKey.get(view.key)!.versions
+    : undefined
+  const id = view?.key ?? step.id
+
+  const [selected, setSelected] = React.useState<number>()
+  const [shown, setShown] = React.useState(false)
+  const [fullscreen, setFullscreen] = React.useState(false)
+  const [height, setHeight] = React.useState(0)
+
+  // The version on screen: the one picked with the pager, else this call's.
+  const version =
+    view && view.state !== "merged"
+      ? Math.min(selected ?? view.version, versions!.length)
+      : undefined
+  const shownStep = (
+    version !== undefined ? versions![version - 1]!.step : step
+  ) as ChatCallStep | ChatDataStep
+  const state = React.useMemo(
+    () => getChatComponentState(shownStep, definition),
+    [shownStep, definition]
+  )
+  const hostDisplay = host.displayOf?.(id)
+  // React Native hosts have no dock: a pip request reads as inline.
+  const display: ChatComponentDisplay = fullscreen
+    ? "fullscreen"
+    : hostDisplay === "panel"
+      ? "panel"
+      : "inline"
+
+  const fallback = getChatComponentFallback(state, definition)
+  const title = definition.title ?? fallback.title
+  const Renderer = entry.renderer
+  const renders =
+    view?.state !== "merged" &&
+    !(view?.state === "replaced" && !shown) &&
+    Boolean(Renderer) &&
+    !state.invalid
+
+  const waiting =
+    definition.mode === "ask" &&
+    isCall(step) &&
+    !isAgentStatusSettled(step.status) &&
+    state.inputComplete
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const props: ChatComponentProps<any, any> = {
+    ...state,
+    definition,
+    display,
+    displays: definition.displays.filter(
+      (item) =>
+        item === "inline" ||
+        item === "fullscreen" ||
+        (item === "panel" && host.displays?.includes(item))
+    ),
+    ...(view && view.state !== "replaced"
+      ? {
+          artifact: {
+            key: view.key,
+            version: version!,
+            versions: versions!.length,
+            select: (next: number) =>
+              setSelected(Math.max(1, Math.min(next, versions!.length))),
+          },
+        }
+      : {}),
+    ...(waiting && host.respond
+      ? {
+          respond: (output: unknown) =>
+            host.respond!(step as ChatCallStep, output),
+        }
+      : {}),
+    ...(host.send ? { send: host.send } : {}),
+    ...(host.draft ? { draft: host.draft } : {}),
+    ...(host.retry && isAgentStatusSettled(state.status)
+      ? { retry: () => host.retry!(step) }
+      : {}),
+    ...(definition.displays.some(
+      (item) => item === "fullscreen" || item === "panel"
+    )
+      ? {
+          open: (next: Exclude<ChatComponentDisplay, "inline">) => {
+            if (!definition.displays.includes(next)) return
+            if (next === "fullscreen") setFullscreen(true)
+            else if (next === "panel" && host.displays?.includes("panel")) {
+              host.open?.(id, "panel")
+            }
+          },
+        }
+      : {}),
+    ...(display !== "inline"
+      ? {
+          close: () => {
+            if (display === "fullscreen") setFullscreen(false)
+            else host.close?.(id)
+          },
+        }
+      : {}),
+  }
+
+  const content = renders ? (
+    <ChatComponentContext value={props}>
+      <ChatComponentBoundary
+        resetKey={`${shownStep.id}:${state.status}`}
+        fallback={
+          <ChatComponentLine
+            status="warning"
+            title={`Couldn't show ${title}`}
+            href={fallback.url}
+          />
+        }
+      >
+        <React.Suspense
+          fallback={
+            <View
+              data-slot="chat-component-loading"
+              className="cn-chat-component-loading"
+              style={{
+                aspectRatio: state.size?.aspectRatio,
+                height: state.size?.height,
+              }}
+            />
+          }
+        >
+          {Renderer ? <Renderer {...props} /> : null}
+        </React.Suspense>
+      </ChatComponentBoundary>
+    </ChatComponentContext>
+  ) : null
+
+  // The panel draws the component while it's there; the card keeps a line.
+  const inPanel = display === "panel" && renders
+  React.useEffect(() => {
+    if (!inPanel) return
+    host.outlets.set(id, { node: content, title })
+  })
+  React.useEffect(() => {
+    if (!inPanel) return
+    return () => host.outlets.set(id, undefined)
+  }, [host.outlets, id, inPanel])
+
+  if (view?.state === "merged") return null
+
+  if (view?.state === "replaced" && !shown) {
+    return (
+      <ChatComponentLine
+        status={isAgentStatusSettled(state.status) ? undefined : state.status}
+        title={`${title} v${view.version}`}
+        description={`replaced by v${view.latest}`}
+        action={{ label: "Show", onClick: () => setShown(true) }}
+      />
+    )
+  }
+
+  if (!renders) {
+    return (
+      <ChatComponentLine
+        status={state.invalid ? "warning" : state.status}
+        title={fallback.title}
+        href={fallback.url}
+        action={
+          host.retry && state.status === "error"
+            ? { label: "Retry", onClick: () => host.retry!(step) }
+            : undefined
+        }
+      />
+    )
+  }
+
+  return (
+    <View
+      data-slot="chat-component"
+      data-display={display}
+      className="cn-chat-component min-w-0"
+      onLayout={
+        display === "inline"
+          ? (event) => setHeight(event.nativeEvent.layout.height)
+          : undefined
+      }
+    >
+      {display === "inline" ? (
+        content
+      ) : display === "panel" ? (
+        <ChatComponentLine
+          title={title}
+          description="Shown in the panel"
+          action={
+            host.close
+              ? { label: "Return", onClick: () => host.close!(id) }
+              : undefined
+          }
+        />
+      ) : (
+        <View
+          data-slot="chat-component-placeholder"
+          className="cn-chat-component-placeholder items-center justify-center"
+          style={{ minHeight: height || undefined }}
+        >
+          <ChatComponentLine title={title} description="Shown full screen" />
+        </View>
+      )}
+      {fullscreen ? (
+        <Sheet open onOpenChange={(open) => !open && setFullscreen(false)}>
+          <SheetContent side="bottom" className="cn-chat-component-fullscreen">
+            <SheetHeader>
+              <SheetTitle>{title}</SheetTitle>
+            </SheetHeader>
+            <SheetSurfaceScrollView>
+              <View className="cn-chat-component-fullscreen-body">
+                {content}
+              </View>
+            </SheetSurfaceScrollView>
+          </SheetContent>
+        </Sheet>
+      ) : null}
+    </View>
+  )
+}
+
+// ── A step, wherever the chain puts it ──────────────────────────────────────
+
+type ChatComponentStepProps = {
+  step: ChatStep
+  /**
+   * Where the chain draws the step. On the rail a `step` component is the
+   * body of its line, and a `pinned` or `composer` one leaves a line; pinned
+   * under the chain and in the composer it's the component itself.
+   */
+  where: "rail" | "pinned" | "composer"
+}
+
+/** A matched step as its component, or null when nothing matches it. */
+function ChatComponentStep({ step, where }: ChatComponentStepProps) {
+  const entry = useChatComponentEntry(step)
+  if (!entry || (!isCall(step) && !isData(step))) return null
+  const definition = entry.definition as AnyChatComponent
+  if (where !== "rail" || definition.placement === "step") {
+    if (where === "rail") {
+      return <ChatComponentRailStep step={step} entry={entry} />
+    }
+    return <ChatComponentView step={step} entry={entry} />
+  }
+  const state = getChatComponentState(step, definition)
+  return (
+    <ChatComponentLine
+      data-step={step.id}
+      status={state.status}
+      title={state.text}
+      description={
+        definition.placement === "pinned" && !state.invalid
+          ? "shown below"
+          : undefined
+      }
+    />
+  )
+}
+
+function ChatComponentRailStep({ step, entry }: ChatComponentViewProps) {
+  const state = getChatComponentState(
+    step,
+    entry.definition as AnyChatComponent
+  )
+  return (
+    <TraceCollapsible data-step={step.id} status={state.status} defaultOpen>
+      <TraceCollapsibleTrigger>
+        <TraceLine>
+          <TraceIcon>
+            <LayoutIcon />
+          </TraceIcon>
+          <TraceTitle>{state.text}</TraceTitle>
+        </TraceLine>
+      </TraceCollapsibleTrigger>
+      <TraceCollapsibleContent>
+        <Trace className="cn-chat-component-rail-body">
+          <ChatComponentView step={step} entry={entry} />
+        </Trace>
+      </TraceCollapsibleContent>
+    </TraceCollapsible>
+  )
+}
+
+export {
+  ChatComponentLine,
+  ChatComponentOutlet,
+  ChatComponents,
+  ChatComponentStep,
+  ChatComponentView,
+  useChatComponent,
+  useChatComponentEntry,
+  useChatComponentNode,
+  useChatComponentPinning,
+  useChatComponents,
+  type ChatComponentArtifact,
+  type ChatComponentHost,
+  type ChatComponentHostDisplay,
+  type ChatComponentItem,
+  type ChatComponentProps,
+  type ChatComponentPropsOf,
+  type ChatComponentRenderer,
+  type ChatComponentSendOptions,
+}

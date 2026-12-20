@@ -149,7 +149,7 @@ function ConversationRow({
             <time
               dateTime={new Date(last.sentAt).toISOString()}
               data-unread={hasUnread && !conversation.isMuted ? "" : undefined}
-              className="ms-auto shrink-0 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums data-unread:text-foreground"
+              className="ms-auto shrink-0 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums data-unread:text-foreground"
             >
               {formatListTime(last.sentAt, now, timeFormat)}
             </time>
@@ -161,7 +161,7 @@ function ConversationRow({
             className="line-clamp-1 min-w-0 flex-1 data-unread:text-foreground"
           >
             {typingName ? (
-              <span className="shimmer">{typingName} is typing…</span>
+              <span className="motion-shimmer">{typingName} is typing…</span>
             ) : isFailed ? (
               <span className="inline-flex items-center gap-(--density-4) text-destructive-text [&_svg]:size-(--density-icon-14)">
                 <WarningIcon />
@@ -295,7 +295,7 @@ export function MessengerConversationList({
         >
           <div
             id={`messenger-group-${group.id}`}
-            className="px-(--density-8) pb-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground"
+            className="px-(--density-8) pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground"
           >
             {group.label}
           </div>

@@ -182,7 +182,7 @@ function TranscriptRows({
           <Message align="start">
             <MessageContent className="justify-center">
               <Marker role="status">
-                <MarkerContent className="shimmer">
+                <MarkerContent className="motion-shimmer">
                   {typist.name.split(" ")[0]} is typing…
                 </MarkerContent>
               </Marker>

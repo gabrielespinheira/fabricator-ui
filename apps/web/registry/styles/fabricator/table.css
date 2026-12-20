@@ -18,7 +18,7 @@
      Figures line up in columns. Lined tables collapse their borders, so the
      rules sit on the rows. */
 .cn-table {
-  @apply w-full caption-bottom border-separate border-spacing-0 text-(length:--type-body-size) leading-(--type-body-leading) tabular-nums data-[variant=lined]:border-collapse;
+  @apply w-full caption-bottom border-separate border-spacing-0 text-(length:--type-base-size) leading-(--type-base-leading) tabular-nums data-[variant=lined]:border-collapse;
 }
 
 /* The header has no rule by default: the first row's stripe sets it off. */
@@ -67,7 +67,7 @@
 
 /* The caption sits under the table, aligned with the first column's text. */
 .cn-table-caption {
-  @apply mt-(--density-12) px-(--density-12) text-start text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply mt-(--density-12) px-(--density-12) text-start text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* The fluid row highlight takes the rows' corner: rounded by default, square

@@ -84,8 +84,30 @@ body {
   height: 100%;
   overflow: auto;
 }
+.block-viewer-host {
+  position: relative;
+  width: 100%;
+  height: var(--mobile-viewport-height, 100dvh);
+  background: var(--background);
+  overflow: hidden;
+}
+.block-viewer-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--background);
+}
 
 @media (max-width: 767px) {
+  /* On phones the page and the sidebar pad themselves under the status bar,
+     so the shell's frame shows around the page when the sidebar reveals. */
+  .explorer-host {
+    padding-top: 0;
+  }
+  .explorer-host [data-slot="sidebar-inset"] {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
   .explorer-host > [data-slot="sidebar-wrapper"] {
     min-height: 0;
   }

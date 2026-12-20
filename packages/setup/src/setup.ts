@@ -3,7 +3,12 @@
 
 import { z } from "zod"
 
-import { DISTRIBUTIONS } from "./react-package"
+// react-package imports this module, so read getPackageSetupError only inside
+// functions: at module load it may not be defined yet.
+import { getPackageSetupError } from "./react-package"
+
+/** How components install: copied into the project, or as a package. */
+export const DISTRIBUTIONS = ["source", "package"] as const
 
 export const FRAMEWORKS = [
   {
@@ -251,7 +256,7 @@ export const EXPO_SDK = 58
 
 export const projectSetupSchema = z.object({
   project: z.enum(PROJECT_KINDS),
-  distribution: z.enum(DISTRIBUTIONS).default("source"),
+  distribution: z.enum(DISTRIBUTIONS).default("package"),
   name: z.string(),
   framework: z.enum(FRAMEWORK_VALUES),
   base: z.enum(BASE_VALUES),
@@ -284,7 +289,8 @@ export type ProjectSetup = z.infer<typeof projectSetupSchema>
 
 export const DEFAULT_PROJECT_SETUP: ProjectSetup = {
   project: "monorepo",
-  distribution: "source",
+  // The package where getPackageSetupError allows it; copy-in otherwise.
+  distribution: "package",
   name: "",
   framework: "next",
   base: "base",
@@ -465,6 +471,13 @@ export function normalizeProjectSetup(setup: ProjectSetup): ProjectSetup {
   return {
     ...setup,
     ...apps,
+    // The package by default; copy-in where the project or framework can't
+    // take it (the name is checked where it's typed).
+    distribution:
+      setup.distribution === "package" &&
+      getPackageSetupError({ ...setup, ...apps, name: "" })
+        ? "source"
+        : setup.distribution,
     backend:
       apps.project === "monorepo" && canHaveBackend(apps)
         ? setup.backend

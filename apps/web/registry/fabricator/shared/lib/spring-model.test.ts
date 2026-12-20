@@ -247,6 +247,15 @@ describe("resolveSpringTransition", () => {
     ).toBe(600)
   })
 
+  it("reads a duration written in seconds as milliseconds", () => {
+    expect(
+      resolveSpringTransition(".275s", "linear(0, 1)", "1")?.duration
+    ).toBe(275)
+    expect(
+      resolveSpringTransition(" 0.2s ", "linear(0, 1)", "2")?.duration
+    ).toBe(400)
+  })
+
   it("is null when motion is off or the tokens are missing", () => {
     expect(resolveSpringTransition("400ms", "linear(0, 1)", "0")).toBeNull()
     expect(resolveSpringTransition("", "linear(0, 1)", "1")).toBeNull()

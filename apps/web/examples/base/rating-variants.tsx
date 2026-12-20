@@ -14,7 +14,7 @@ export function RatingVariants() {
     <div className="grid w-fit grid-cols-[auto_auto] items-center gap-x-6 gap-y-3">
       {variants.map(({ variant, label }) => (
         <div key={variant} className="contents">
-          <span className="text-sm text-muted-foreground">{label}</span>
+          <span className="type-sm text-muted-foreground">{label}</span>
           <Rating
             variant={variant}
             defaultValue={3.5}

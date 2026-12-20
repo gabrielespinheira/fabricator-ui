@@ -20,7 +20,7 @@
 /* 13pt medium, muted at rest and foreground when on. The icon's stroke follows:
      1.5, then 2. */
 .cn-toggle-text {
-  @apply text-(length:--type-action-size) leading-(--type-action-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-muted-foreground;
 }
 
 .cn-toggle-text-on {

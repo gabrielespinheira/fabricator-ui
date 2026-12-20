@@ -32,7 +32,7 @@
 /* subtitle medium in foreground/80 at rest; the lit and the open trigger turn
      foreground. */
 .cn-accordion-trigger-text {
-  @apply text-start text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground/80;
+  @apply text-start text-(length:--type-h4-size) leading-(--type-h4-leading) font-medium text-foreground/80;
 }
 
 .cn-accordion-trigger-text-lit {
@@ -51,7 +51,7 @@
 }
 
 .cn-accordion-content-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground/65;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground/65;
 }
 
 .cn-accordion-content {
@@ -120,7 +120,7 @@
 }
 
 .cn-alert-dialog-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 /* Centred, except a default dialog from sm up, which reads from the start. */
@@ -138,11 +138,11 @@
 }
 
 .cn-alert-dialog-title {
-  @apply text-center font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground data-[size=default]:sm:text-start;
+  @apply text-center font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground data-[size=default]:sm:text-start;
 }
 
 .cn-alert-dialog-description {
-  @apply text-center text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[size=default]:sm:text-start;
+  @apply text-center text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[size=default]:sm:text-start;
 }
 
 /* Stacked actions on phones; side by side from sm up. A small dialog always
@@ -168,7 +168,7 @@
 }
 
 .cn-alert-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-alert-media {
@@ -263,11 +263,11 @@
 }
 
 .cn-alert-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground;
 }
 
 .cn-alert-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground/70;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground/70;
 }
 
 .cn-alert-action {
@@ -331,7 +331,7 @@
 }
 
 .cn-app-nav-customize-label {
-  @apply px-(--density-8) pb-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Children indent 16pt a level under their parent, in a style. */
@@ -355,7 +355,7 @@
 }
 
 .cn-app-nav-customize-name-text {
-  @apply flex-1 text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply flex-1 text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* MARK: App Shell */
@@ -378,10 +378,11 @@
   @apply size-px opacity-[0.01];
 }
 
-/* The frame shows through the sidebar wrapper. A floating sidebar is the one card
-     on the main colour, so what's around it and the status bar take that colour. */
+/* The frame shows through the sidebar wrapper. The shell always draws its
+     sidebar inset (SidebarProvider's variant), so the standalone Sidebar's flush
+     and floating looks have no rules here. */
 .cn-app-shell-body {
-  @apply md:data-[variant=floating]:bg-app-shell-main data-[reveal=closed]:bg-transparent data-[reveal=open]:bg-transparent;
+  @apply data-[reveal=closed]:bg-transparent data-[reveal=open]:bg-transparent;
 }
 
 /* The full-width row above everything, under the status bar. */
@@ -434,7 +435,7 @@
 }
 
 .cn-app-shell-breadcrumb-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[phone=true]:text-(length:--type-title-size) data-[phone=true]:leading-(--type-title-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[phone=true]:text-(length:--type-h3-size) data-[phone=true]:leading-(--type-h3-leading);
 }
 
 .cn-app-shell-breadcrumb-fold {
@@ -454,20 +455,20 @@
 /* A phone's trail reads as its title bar: a size up from a tablet's, the way up
      muted and the page semibold. */
 .cn-app-shell-breadcrumb-phone-parent {
-  @apply text-(length:--type-title-size) leading-(--type-title-leading);
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading);
 }
 
 .cn-app-shell-breadcrumb-phone-page {
-  @apply text-(length:--type-title-size) leading-(--type-title-leading) font-semibold;
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold;
 }
 
 .cn-app-shell-breadcrumb-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-semibold;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-semibold;
 }
 
 /* A tablet's large title: the page's anchor on a screen this size. */
 .cn-app-shell-page-title {
-  @apply font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em];
+  @apply font-heading text-(length:--type-h1-size) leading-(--type-h1-leading) font-semibold tracking-(--type-h1-tracking);
 }
 
 .cn-app-shell-header-actions {
@@ -478,13 +479,12 @@
   @apply min-h-0;
 }
 
-/* The status bar sits on the frame under the main column and the panels, from
-     the sidebar's edge to the window's: a quiet band, 36pt at a tablet's density plus
-     half the home indicator's space, with 13pt muted text centred in it. Its ends keep
-     their place in every sidebar style, the 12-step inside a card's edges, in a style.
-     Phones hide it. */
+/* The status bar sits on the frame under the main column and the panels: a quiet
+     band, 36pt at a tablet's density plus half the home indicator's space, with 13pt
+     muted text centred in it. Its ends keep the 12-step inside the inset card's
+     edges. Phones hide it. */
 .cn-app-shell-status-bar {
-  @apply border-border bg-transparent data-[variant=floating]:border-t;
+  @apply border-border bg-transparent;
 }
 
 .cn-app-shell-status-bar-row {
@@ -492,7 +492,7 @@
 }
 
 .cn-app-shell-status-bar-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Panels. Inline, a column on the main column's surface that opens and closes
@@ -504,7 +504,7 @@
 }
 
 .cn-app-shell-panel-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-app-shell-panel-inner {
@@ -528,7 +528,7 @@
 }
 
 .cn-app-shell-panel-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-semibold;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-semibold;
 }
 
 .cn-app-shell-panel-tabs-root {
@@ -597,6 +597,105 @@
     @apply h-72 w-full gap-(--density-12);
   }
 
+/* MARK: Artifact */
+
+/* The frame a chat component draws in: a quiet surface card like Tool
+     Approval's, so the app's media reads as part of the reply. Compact cards
+     tighten for lists; in a sheet the card is only its content. */
+.cn-artifact {
+  @apply corner-curve w-full gap-(--density-8) rounded-(--radius-surface) border border-border/60 bg-surface-2 p-(--density-8) data-[display=fullscreen]:flex-1 data-[display=fullscreen]:border-0 data-[display=fullscreen]:bg-transparent data-[display=fullscreen]:p-0 data-[display=panel]:border-0 data-[display=panel]:bg-transparent data-[display=panel]:p-0 data-[size=compact]:gap-(--density-4) data-[size=compact]:p-(--density-4);
+}
+
+.cn-artifact-text {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
+}
+
+/* Title row: icon, words, then the pager and the moves. */
+.cn-artifact-header {
+  @apply min-h-(--density-32) gap-(--density-8) px-(--density-4);
+}
+
+.cn-artifact-icon {
+  @apply size-(--density-icon-16);
+}
+
+.cn-artifact-icon-text {
+  @apply text-muted-foreground;
+}
+
+.cn-artifact-title {
+  @apply font-medium text-foreground data-[live=true]:text-muted-foreground;
+}
+
+.cn-artifact-description {
+  @apply shrink-[10000] text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* The pager and actions sit at the end of the row. */
+.cn-artifact-versions {
+  @apply ms-auto gap-(--density-2);
+}
+
+.cn-artifact-versions-label {
+  @apply px-(--density-2) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-artifact-actions {
+  @apply ms-auto gap-(--density-2) data-[after-versions=true]:ms-0;
+}
+
+.cn-artifact-action {
+  @apply shrink-0;
+}
+
+/* The body keeps its size from the first moment: the call's aspect ratio,
+     with a quiet fill until the component has something to draw. */
+.cn-artifact-content {
+  @apply rounded-(--radius-card) data-[display=fullscreen]:min-h-0 data-[display=fullscreen]:flex-1 data-[pending=true]:bg-muted;
+}
+
+.cn-artifact-progress {
+  @apply h-(--density-2) bg-foreground/10;
+}
+
+.cn-artifact-progress-bar {
+  @apply bg-primary;
+}
+
+.cn-artifact-footer {
+  @apply gap-(--density-8) px-(--density-4);
+}
+
+/* Failed, stopped, denied, or waiting: a line under the body. */
+.cn-artifact-notice {
+  @apply min-h-(--density-32) gap-(--density-8) px-(--density-4);
+}
+
+.cn-artifact-notice-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[tone=error]:text-destructive-text data-[tone=waiting]:text-foreground;
+}
+
+.cn-artifact-notice-action {
+  @apply shrink-0;
+}
+
+/* The folded card: one line with Show or Return. */
+.cn-artifact-reference {
+  @apply min-h-(--density-32) gap-(--density-8);
+}
+
+.cn-artifact-reference-title {
+  @apply font-medium text-foreground;
+}
+
+.cn-artifact-reference-description {
+  @apply shrink-[10000] text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-artifact-reference-action {
+  @apply shrink-0;
+}
+
 /* MARK: Aspect Ratio */
 
   /* The website's rule is the move-timed glide to a new ratio. Here the
@@ -620,15 +719,15 @@
 }
 
 .cn-attachment-text-size-default {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-attachment-text-size-sm {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-attachment-text-size-xs {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-attachment-orientation-horizontal {
@@ -688,7 +787,7 @@
 }
 
 .cn-attachment-description {
-  @apply mt-0.5 text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground tabular-nums data-[state=error]:text-destructive/80;
+  @apply mt-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums data-[state=error]:text-destructive/80;
 }
 
 .cn-attachment-actions {
@@ -766,11 +865,11 @@
 }
 
 .cn-attachment-preview-title {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-attachment-preview-description {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-attachment-preview-actions {
@@ -827,11 +926,11 @@
 }
 
 .cn-attachment-preview-card-title {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-attachment-preview-card-description {
-  @apply mt-0.5 text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply mt-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-attachment-preview-card-actions {
@@ -897,11 +996,11 @@
 }
 
 .cn-audio-player-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground data-[variant=cover]:text-center data-[variant=cover]:text-(length:--type-title-size) data-[variant=cover]:leading-(--type-title-leading) data-[variant=cover]:font-semibold;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground data-[variant=cover]:text-center data-[variant=cover]:text-(length:--type-h3-size) data-[variant=cover]:leading-(--type-h3-leading) data-[variant=cover]:font-semibold;
 }
 
 .cn-audio-player-artist {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[variant=cover]:text-center;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[variant=cover]:text-center;
 }
 
 /* Three bars that bounce out of step while the audio plays, fading in on
@@ -954,7 +1053,7 @@
 }
 
 .cn-audio-player-seek-preview-text {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-background;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-background;
 }
 
 .cn-audio-player-time {
@@ -962,7 +1061,7 @@
 }
 
 .cn-audio-player-time-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 .cn-audio-player-bar {
@@ -1009,7 +1108,7 @@
 }
 
 .cn-audio-player-speed {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-semibold text-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-semibold text-foreground;
 }
 
 .cn-audio-player-volume {
@@ -1025,7 +1124,7 @@
 }
 
 .cn-audio-player-error-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* MARK: Avatar */
@@ -1053,15 +1152,15 @@
 }
 
 .cn-avatar-fallback-text-size-default {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-avatar-fallback-text-size-sm {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-avatar-fallback-text-size-lg {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading);
+  @apply text-(length:--type-h4-size) leading-(--type-h4-leading);
 }
 
 .cn-avatar-image {
@@ -1095,7 +1194,7 @@
 }
 
 .cn-avatar-group-count-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground/80;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground/80;
 }
 
 /* MARK: Badge */
@@ -1106,7 +1205,7 @@
 }
 
 .cn-badge-text {
-  @apply shrink text-center text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium;
+  @apply shrink text-center text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium;
 }
 
 .cn-badge-variant-default {
@@ -1289,7 +1388,7 @@
      copy): 0.85 of the 11pt step, and the small ones 0.85 of that, scaled in
      source since React Native has no calc(). */
 .cn-blueprint-label-text {
-  @apply font-mono text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground/48;
+  @apply font-mono text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground/48;
 }
 
 /* MARK: BotFace */
@@ -1487,7 +1586,7 @@
 
 /* The label type, medium, in the foreground: only the current tab shows it. */
 .cn-bottom-nav-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 /* A name under its icon, when every tab shows one: 11pt medium, centred. */
@@ -1503,7 +1602,7 @@
 
 /* The action type, medium, in the action's colour. */
 .cn-bottom-nav-action-label {
-  @apply text-(length:--type-action-size) leading-(--type-action-leading) font-medium;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
 }
 
 /* Room between clusters, with no width of its own. */
@@ -1561,7 +1660,7 @@
 }
 
 .cn-breadcrumb-list-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-breadcrumb-item {
@@ -1605,18 +1704,18 @@
 /* The rank inside a ring: in the text colour, never the series'. Read as
      the SVG text's fill, size and weight. */
 .cn-bump-chart-rank {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-foreground;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-foreground;
 }
 
 /* The series' name past its last point, in the text colour beside the
      ring that keys it, at the axis size the model measures it in. */
 .cn-bump-chart-name {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-foreground;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-foreground;
 }
 
 /* A series' latest rank and its change in its legend row. */
 .cn-bump-chart-standing {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground tabular-nums;
 }
 
 /* MARK: Button Group */
@@ -1647,7 +1746,7 @@
 }
 
 .cn-button-group-text-text {
-  @apply text-(length:--type-action-size) leading-(--type-action-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-muted-foreground;
 }
 
 .cn-button-group-separator {
@@ -1720,7 +1819,7 @@
 }
 
 .cn-button-text {
-  @apply min-w-0 shrink text-center text-(length:--type-action-size) leading-(--type-action-leading) font-medium;
+  @apply min-w-0 shrink text-center text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
 }
 
 /* Held, or with its popup open, a ghost button's label comes forward. */
@@ -1851,7 +1950,7 @@
 }
 
 .cn-calendar-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-calendar-nav-button {
@@ -1877,7 +1976,7 @@
 }
 
 .cn-calendar-caption-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-calendar-caption-icon {
@@ -1885,7 +1984,7 @@
 }
 
 .cn-calendar-caption {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-calendar-options {
@@ -1897,7 +1996,7 @@
 }
 
 .cn-calendar-weekday-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground;
 }
 
 .cn-calendar-week-number {
@@ -1943,7 +2042,7 @@
 /* Numerals: foreground, muted outside the month and when disabled, in the
      primary's foreground on its fill. */
 .cn-calendar-day-button-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-normal text-foreground tabular-nums data-[disabled=true]:text-muted-foreground data-[outside=true]:text-muted-foreground data-[range-end=true]:text-primary-foreground data-[range-start=true]:text-primary-foreground data-[selected-single=true]:text-primary-foreground data-[today=true]:font-medium;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-foreground tabular-nums data-[disabled=true]:text-muted-foreground data-[outside=true]:text-muted-foreground data-[range-end=true]:text-primary-foreground data-[range-start=true]:text-primary-foreground data-[selected-single=true]:text-primary-foreground data-[today=true]:font-medium;
 }
 
 /* Under the grid, inset to the days' edge. */
@@ -1983,7 +2082,7 @@
 }
 
 .cn-candlestick-chart-last-label {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-background;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-background;
 }
 
 /* The optional key for the up and down colours: a static row, since a
@@ -2001,7 +2100,7 @@
 }
 
 .cn-candlestick-chart-legend-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Canvas */
@@ -2050,11 +2149,11 @@
 
 /* Subtitle size: the node's name is what a person scans the graph for. */
 .cn-canvas-node-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground;
 }
 
 .cn-canvas-node-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-canvas-node-content {
@@ -2067,7 +2166,7 @@
 
 /* Caption size; an invalid node's message reads in the error text. */
 .cn-canvas-node-footer-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-destructive-text;
 }
 
 .cn-canvas-node-status {
@@ -2080,11 +2179,11 @@
 }
 
 .cn-canvas-note-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-canvas-group-label {
-  @apply start-(--density-12) top-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply start-(--density-12) top-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 .cn-canvas-placeholder-text {
@@ -2107,7 +2206,7 @@
 }
 
 .cn-canvas-handle-label {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground data-[side=bottom]:bottom-full data-[side=left]:left-full data-[side=right]:right-full data-[side=top]:top-full;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground data-[side=bottom]:bottom-full data-[side=left]:left-full data-[side=right]:right-full data-[side=top]:top-full;
 }
 
 /* MARK: Canvas node toolbar */
@@ -2147,7 +2246,7 @@
 }
 
 .cn-canvas-edge-label-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-canvas-edge-insert {
@@ -2223,7 +2322,7 @@
 }
 
 .cn-canvas-library-group {
-  @apply px-(--density-8) pt-(--density-8) pb-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) pt-(--density-8) pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-canvas-library-item {
@@ -2239,11 +2338,11 @@
 }
 
 .cn-canvas-library-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-canvas-library-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Canvas outline */
@@ -2261,7 +2360,7 @@
 }
 
 .cn-canvas-outline-status {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-canvas-outline-edges {
@@ -2269,7 +2368,7 @@
 }
 
 .cn-canvas-outline-edge {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Canvas issues */
@@ -2279,7 +2378,7 @@
 }
 
 .cn-canvas-issues-title {
-  @apply px-(--density-8) py-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) py-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-canvas-issue {
@@ -2291,7 +2390,7 @@
 }
 
 .cn-canvas-issue-message {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-destructive-text;
 }
 
 /* MARK: Canvas states */
@@ -2347,7 +2446,7 @@
 }
 
 .cn-card-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-card-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-card-foreground;
 }
 
 /* Media, title and action on one row; with no description the title
@@ -2379,11 +2478,11 @@
 }
 
 .cn-card-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground data-[size=sm]:text-(length:--type-label-size) data-[size=sm]:leading-(--type-label-leading);
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground data-[size=sm]:text-(length:--type-base-size) data-[size=sm]:leading-(--type-base-leading);
 }
 
 .cn-card-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[size=sm]:text-(length:--type-helper-size) data-[size=sm]:leading-(--type-helper-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[size=sm]:text-(length:--type-sm-size) data-[size=sm]:leading-(--type-sm-leading);
 }
 
 .cn-card-action {
@@ -2398,17 +2497,17 @@
   @apply data-[variant=tray]:corner-curve gap-(--density-8) px-(--density-16) data-[size=sm]:px-(--density-12) data-[variant=tray]:rounded-(--radius-card-inner) data-[variant=tray]:bg-card data-[variant=tray]:p-(--density-12) data-[variant=tray]:shadow-surface-2;
 }
 
-/* The metric role: the largest text on the card, semibold, tabular. */
+/* The h1 style: the largest text on the card, semibold, tabular. */
 .cn-card-value {
   @apply gap-x-(--density-8) gap-y-(--density-4);
 }
 
 .cn-card-value-figure {
-  @apply text-(length:--type-metric-size) leading-(--type-metric-leading) font-semibold tracking-tight text-foreground tabular-nums data-[size=sm]:text-(length:--density-text-24);
+  @apply text-(length:--type-h1-size) leading-(--type-h1-leading) font-semibold tracking-(--type-h1-tracking) text-foreground tabular-nums data-[size=sm]:text-(length:--type-h2-size) data-[size=sm]:leading-(--type-h2-leading) data-[size=sm]:tracking-(--type-h2-tracking);
 }
 
 .cn-card-value-caption {
-  @apply text-(length:--type-lead-size) leading-(--type-lead-leading) text-muted-foreground data-[size=sm]:text-(length:--type-body-size) data-[size=sm]:leading-(--type-body-leading);
+  @apply text-(length:--type-lg-size) leading-(--type-lg-leading) text-muted-foreground data-[size=sm]:text-(length:--type-base-size) data-[size=sm]:leading-(--type-base-leading);
 }
 
 /* Pinned to the bottom so the footers of a row line up; metadata in grey. */
@@ -2417,7 +2516,7 @@
 }
 
 .cn-card-footer-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* MARK: Carousel */
@@ -2473,12 +2572,176 @@
   @apply size-(--density-24);
 }
 
+/* MARK: Chain of Thought */
+
+/* A Trace collapsible in the reply: no surface of its own. */
+.cn-chain-of-thought {
+  @apply w-full min-w-0;
+}
+
+.cn-chain-of-thought-header {
+  @apply min-w-0;
+}
+
+/* The story's line fills its row. */
+.cn-chain-of-thought-line {
+  @apply min-w-0 flex-1;
+}
+
+/* A stopped run's title isn't struck through like a cancelled step's:
+     "Stopped after 42s" says it. */
+.cn-chain-of-thought-title {
+  @apply data-[status=cancelled]:no-underline;
+}
+
+/* Counts beside the title. A failure or a wait colours the words, never
+     alone: the title says it too. */
+.cn-chain-of-thought-description {
+  @apply data-[tone=destructive]:text-destructive-text data-[tone=warning]:text-warning-text;
+}
+
+/* The counts as figures after Tool Call's icons, a gap apart and in
+     tabular figures, in the caption's tone. A wait colours them as it does
+     the words; failures take the destructive text colour. */
+.cn-chain-of-thought-counts {
+  @apply shrink gap-(--density-10) overflow-hidden;
+}
+
+.cn-chain-of-thought-count {
+  @apply gap-(--density-4);
+}
+
+.cn-chain-of-thought-count-text {
+  @apply text-muted-foreground data-[tone=destructive]:text-destructive-text data-[tone=warning]:text-warning-text;
+}
+
+.cn-chain-of-thought-count-figure {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) tabular-nums;
+}
+
+/* Before the first step the line stands alone. It keeps the chevron's room,
+     so its clock doesn't jump when the rail arrives. */
+.cn-chain-of-thought-bare {
+  @apply pe-[calc(var(--density-icon-12)+var(--density-8))];
+}
+
+.cn-chain-of-thought-stop {
+  @apply shrink-0;
+}
+
+.cn-chain-of-thought-content {
+  @apply min-w-0;
+}
+
+/* "3 earlier": a quiet row with a hairline running out, for the steps a
+     running chain keeps behind its live edge. */
+.cn-chain-of-thought-earlier {
+  @apply min-h-(--density-28) gap-(--density-8);
+}
+
+/* The 16pt icon column, holding the 12pt chevrons centred. */
+.cn-chain-of-thought-earlier-icon {
+  @apply size-(--density-icon-16);
+}
+
+.cn-chain-of-thought-earlier-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
+}
+
+.cn-chain-of-thought-earlier-rule {
+  @apply h-px bg-border;
+}
+
+/* Pinned steps under the chain, a step apart. */
+.cn-chain-of-thought-steps {
+  @apply w-full min-w-0 gap-(--density-8);
+}
+
+.cn-chain-of-thought-plan {
+  @apply my-(--density-4);
+}
+
+/* Narration: a caption step quieter than the answer. */
+.cn-chain-of-thought-message {
+  @apply min-w-0 py-(--density-4);
+}
+
+.cn-chain-of-thought-markdown {
+  @apply opacity-80;
+}
+
+/* A sub-agent's steps on its own rail. */
+.cn-chain-of-thought-nested {
+  @apply min-w-0 gap-(--density-4);
+}
+
+.cn-chain-of-thought-error {
+  @apply text-destructive-text;
+}
+
+.cn-chain-of-thought-sources {
+  @apply min-w-0;
+}
+
+/* The chips sit under the search's title. */
+.cn-chain-of-thought-source-list {
+  @apply ms-[calc(var(--density-icon-16)+var(--density-8))] gap-(--density-6) pb-(--density-4);
+}
+
+/* A source: favicon and host in a quiet pill, like a citation chip. */
+.cn-chain-of-thought-source {
+  @apply h-(--density-24) max-w-64 gap-(--density-6) rounded-full bg-muted px-(--density-8) active:bg-active;
+}
+
+.cn-chain-of-thought-source-icon {
+  @apply size-(--density-icon-12);
+}
+
+.cn-chain-of-thought-source-text {
+  @apply shrink text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* An image on the rail, rounded like a card. */
+.cn-chain-of-thought-image {
+  @apply my-(--density-4) w-full max-w-80 gap-(--density-6);
+}
+
+.cn-chain-of-thought-image-link {
+  @apply overflow-hidden rounded-(--radius-card);
+}
+
+.cn-chain-of-thought-image-media {
+  @apply aspect-video w-full bg-muted;
+}
+
+.cn-chain-of-thought-image-caption {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* A notice: a line, with Retry after it once the run has failed. */
+.cn-chain-of-thought-notice {
+  @apply min-w-0 gap-(--density-8);
+}
+
+.cn-chain-of-thought-notice-line {
+  @apply min-w-0;
+}
+
+/* A notice reads as the line's words: muted unless it warns or fails. */
+.cn-chain-of-thought-notice-title {
+  @apply font-normal data-[severity=info]:text-muted-foreground;
+}
+
+.cn-chain-of-thought-retry {
+  @apply shrink-0;
+}
+
 /* MARK: Chart Kit */
 
 /* The plot: its font size is the axis labels', which the layout measures
      against. Dimmed while loading. */
 .cn-chart-plot {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) data-[loading=true]:opacity-50;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) data-[loading=true]:opacity-50;
 }
 
 /* The opacity a series or a bar takes while another is spotlit, or while
@@ -2505,7 +2768,7 @@
 
 /* Axis labels: small and grey, read as the SVG text's fill and size. */
 .cn-chart-axis {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground;
 }
 
 .cn-chart-crosshair {
@@ -2546,7 +2809,7 @@
 }
 
 .cn-chart-tooltip-title {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-chart-tooltip-row {
@@ -2558,18 +2821,18 @@
 }
 
 .cn-chart-tooltip-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Values lead: the reader has the series and wants the number. */
 .cn-chart-tooltip-value {
-  @apply ms-auto ps-(--density-12) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground tabular-nums;
+  @apply ms-auto ps-(--density-12) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground tabular-nums;
 }
 
 /* A note the mark carries (an incident's summary): quieter than the
      values, wrapping rather than widening the tooltip. */
 .cn-chart-tooltip-note {
-  @apply max-w-60 text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply max-w-60 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-chart-legend {
@@ -2587,7 +2850,7 @@
 }
 
 .cn-chart-legend-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground data-[hidden=true]:opacity-60;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[hidden=true]:opacity-60;
 }
 
 .cn-chart-inspector {
@@ -2600,7 +2863,7 @@
 }
 
 .cn-chart-ends-text {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-chart-empty {
@@ -2608,7 +2871,59 @@
 }
 
 .cn-chart-empty-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+}
+
+/* MARK: Chat Component */
+
+/* The card's place in the reply. The component draws its own frame (an
+     Artifact, an image grid); this only gives it room. */
+.cn-chat-component {
+  @apply w-full;
+}
+
+/* A component as one line: no renderer, invalid input, a crash, an older
+     version, or shown elsewhere. It reads as a Trace line, with its action
+     at the end. */
+.cn-chat-component-line {
+  @apply gap-(--density-8);
+}
+
+.cn-chat-component-line-row {
+  @apply mx-0 px-0;
+}
+
+.cn-chat-component-line-action {
+  @apply shrink-0;
+}
+
+/* While a lazy renderer loads: a quiet block at the size the call asked
+     for, so nothing moves when it arrives. */
+.cn-chat-component-loading {
+  @apply min-h-(--density-48) w-full rounded-(--radius-card) bg-muted;
+}
+
+/* Where a component moved, its card keeps its height and says where. */
+.cn-chat-component-placeholder {
+  @apply w-full rounded-(--radius-card) border border-dashed border-border px-(--density-12);
+}
+
+/* A step component's body on the rail. */
+.cn-chat-component-rail-body {
+  @apply py-(--density-4);
+}
+
+.cn-chat-component-outlet {
+  @apply w-full;
+}
+
+/* Full screen: a sheet that takes the screen, and the component fills it. */
+.cn-chat-component-fullscreen {
+  @apply h-[92%];
+}
+
+.cn-chat-component-fullscreen-body {
+  @apply px-(--density-16) pb-(--density-16);
 }
 
 /* MARK: Chat Input */
@@ -2713,7 +3028,7 @@
 }
 
 .cn-chat-input-attachment-name {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
 }
 
 /* A small round button on the tile's corner. The website shows it on hover
@@ -2738,19 +3053,19 @@
      the edge when no tools come first), 192pt at most; stacked, it takes the
      card's width. The rotating hint's fade is in the source. */
 .cn-chat-input-textarea {
-  @apply max-h-72 min-h-(--density-48) px-(--density-20) pt-(--density-16) pb-(--density-4) font-sans text-(length:--type-input-size) leading-(--type-input-leading) text-foreground data-[layout=default]:max-h-48 data-[layout=default]:min-h-0 data-[layout=default]:ps-(--density-6) data-[layout=default]:pe-(--density-6) data-[layout=default]:pt-(--density-14) data-[layout=default]:pb-(--density-14) data-[layout=default]:data-[stacked=true]:ps-(--density-16) data-[layout=default]:data-[stacked=true]:pe-(--density-16) data-[layout=default]:data-[stacked=true]:pb-(--density-4) data-[layout=default]:data-[tools=false]:ps-(--density-16);
+  @apply max-h-72 min-h-(--density-48) px-(--density-20) pt-(--density-16) pb-(--density-4) font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[layout=default]:max-h-48 data-[layout=default]:min-h-0 data-[layout=default]:ps-(--density-6) data-[layout=default]:pe-(--density-6) data-[layout=default]:pt-(--density-14) data-[layout=default]:pb-(--density-14) data-[layout=default]:data-[stacked=true]:ps-(--density-16) data-[layout=default]:data-[stacked=true]:pe-(--density-16) data-[layout=default]:data-[stacked=true]:pb-(--density-4) data-[layout=default]:data-[tools=false]:ps-(--density-16);
 }
 
 /* An unseen copy of the draft on one line, with the pill's inline field's
      type and insets: its width says when the draft no longer fits beside the
      controls, its height what one line is. */
 .cn-chat-input-measure {
-  @apply py-(--density-14) ps-(--density-6) pe-(--density-6) font-sans text-(length:--type-input-size) leading-(--type-input-leading) data-[tools=false]:ps-(--density-16);
+  @apply py-(--density-14) ps-(--density-6) pe-(--density-6) font-sans text-(length:--type-base-size) leading-(--type-base-leading) data-[tools=false]:ps-(--density-16);
 }
 
 /* The draft's plain runs, while its mentions are tinted. */
 .cn-chat-input-segment {
-  @apply text-(length:--type-input-size) leading-(--type-input-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* A mention keeps the field's metrics, only a colour and a tint: files (@)
@@ -2758,7 +3073,7 @@
      artifacts ($) warning, cards (#) success, any other sigil the primary
      role. */
 .cn-chat-input-mention {
-  @apply corner-curve rounded-(--radius-mark) text-(length:--type-input-size) leading-(--type-input-leading);
+  @apply corner-curve rounded-(--radius-mark) text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-chat-input-mention-file {
@@ -2832,7 +3147,7 @@
 }
 
 .cn-chat-input-button-text-tray {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* The microphone mutes rather than toggles a mode, so a muted mic stays
@@ -2940,11 +3255,11 @@
 }
 
 .cn-chat-input-option-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-chat-input-option-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-chat-input-option-check {
@@ -2965,7 +3280,7 @@
 }
 
 .cn-chat-input-commands-title {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium tracking-wide text-muted-foreground uppercase;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium tracking-wide text-muted-foreground uppercase;
 }
 
 .cn-chat-input-commands-hint {
@@ -2977,7 +3292,7 @@
 }
 
 .cn-chat-input-commands-empty {
-  @apply px-(--density-10) pt-1 pb-(--density-10) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply px-(--density-10) pt-1 pb-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-chat-input-commands-list {
@@ -3013,7 +3328,7 @@
 }
 
 .cn-chat-input-commands-filter-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-chat-input-commands-filter-text-on {
@@ -3021,7 +3336,7 @@
 }
 
 .cn-chat-input-command-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-chat-input-command-text-lit {
@@ -3043,7 +3358,7 @@
 }
 
 .cn-chat-input-command-name-skill {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-chat-input-command-description {
@@ -3068,7 +3383,7 @@
 }
 
 .cn-chat-input-commands-group-label-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-chat-input-commands-spinner {
@@ -3083,11 +3398,11 @@
 }
 
 .cn-chat-input-argument-command {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }
 
 .cn-chat-input-argument {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-chat-input-argument-current {
@@ -3099,7 +3414,7 @@
 }
 
 .cn-chat-input-command-badge-text {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-foreground;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-foreground;
 }
 
 /* Trays step back from the card: level 1 (queued messages) on surface 2,
@@ -3133,7 +3448,7 @@
 }
 
 .cn-chat-input-trays-less-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-chat-input-tray-entry {
@@ -3147,7 +3462,7 @@
 }
 
 .cn-chat-input-tray-item-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* The row's text as a button that opens its content: the hover fill while
@@ -3167,7 +3482,7 @@
 /* A row's reading gives way to its text: past 45% of the row it truncates
      (one line, in the source), so a narrow tray keeps the title readable. */
 .cn-chat-input-tray-meta {
-  @apply max-w-[45%] text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply max-w-[45%] text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-chat-input-tray-content {
@@ -3175,7 +3490,7 @@
 }
 
 .cn-chat-input-tray-content-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* MARK: Checkbox */
@@ -3247,7 +3562,7 @@
 }
 
 .cn-citation-preview-count {
-  @apply me-auto text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply me-auto text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-citation-preview-page {
@@ -3259,15 +3574,15 @@
 }
 
 .cn-citation-preview-site-name {
-  @apply shrink text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply shrink text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-citation-preview-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-citation-preview-snippet {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-citation-preview-open {
@@ -3329,7 +3644,7 @@
 }
 
 .cn-citations-label {
-  @apply ms-(--density-4) text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+  @apply ms-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* MARK: List */
@@ -3352,15 +3667,15 @@
 }
 
 .cn-citation-list-index {
-  @apply w-4 text-right text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply w-4 text-right text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-citation-list-title {
-  @apply shrink text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply shrink text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-citation-list-site {
-  @apply ms-auto shrink-[9999] text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply ms-auto shrink-[9999] text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* "Show N more" reaches out by its padding to line up with the rows. */
@@ -3479,7 +3794,7 @@
 }
 
 .cn-combobox-label {
-  @apply px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Rows: 36pt, 13pt, muted at rest. They paint nothing themselves: one highlight
@@ -3492,17 +3807,17 @@
 }
 
 .cn-combobox-item-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-combobox-item-text-selected {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-semibold text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-semibold text-foreground;
 }
 
 /* Under the highlight a row reads foreground, as a hovered one does on the
      website; only selecting it changes the weight. */
 .cn-combobox-item-text-lit {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-combobox-item-indicator {
@@ -3514,7 +3829,7 @@
 }
 
 .cn-combobox-empty {
-  @apply py-(--density-16) text-center text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply py-(--density-16) text-center text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* The list scrolls under the field. */
@@ -3554,11 +3869,11 @@
 }
 
 .cn-combobox-input-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground data-[empty=true]:text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[empty=true]:text-muted-foreground;
 }
 
 .cn-combobox-input-field {
-  @apply h-full py-0 font-sans text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply h-full py-0 font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* Chips field: the input recipe, growing with its chips. */
@@ -3571,7 +3886,7 @@
 }
 
 .cn-combobox-chip-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }
 
 .cn-combobox-chip-remove {
@@ -3583,7 +3898,7 @@
 }
 
 .cn-combobox-chip-input {
-  @apply py-0 font-sans text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply py-0 font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* MARK: Command */
@@ -3635,11 +3950,11 @@
 }
 
 .cn-command-input-page-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }
 
 .cn-command-input {
-  @apply h-full py-0 font-sans text-(length:--density-text-16) leading-(--type-input-leading) text-foreground;
+  @apply h-full py-0 font-sans text-(length:--type-lg-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-command-input-spinner {
@@ -3667,11 +3982,11 @@
 }
 
 .cn-command-empty-title {
-  @apply text-center text-(length:--density-text-14) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-center text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-command-empty-description {
-  @apply text-center text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-center text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* Waiting for results: rows shaped like the real ones. */
@@ -3700,7 +4015,7 @@
 }
 
 .cn-command-group-heading-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 .cn-command-separator {
@@ -3716,15 +4031,15 @@
 }
 
 .cn-command-item-text {
-  @apply text-(length:--density-text-14) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-command-item-text-checked {
-  @apply text-(length:--density-text-14) leading-(--type-label-leading) font-semibold text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-semibold text-foreground;
 }
 
 .cn-command-item-text-lit {
-  @apply text-(length:--density-text-14) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 /* The tile: 28pt, a faint wash with a hairline, its corner the row's less
@@ -3742,11 +4057,11 @@
 }
 
 .cn-command-item-title {
-  @apply text-(length:--density-text-14) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-command-item-description {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground;
 }
 
 .cn-command-item-indicator {
@@ -3760,7 +4075,7 @@
 /* Meta (a status, a time) is caption text, muted. Keycaps wait for a
      tablet: a phone has no keyboard to press them on. */
 .cn-command-shortcut {
-  @apply ms-auto text-(length:--type-caption-size) leading-(--type-caption-leading) tracking-normal text-muted-foreground;
+  @apply ms-auto text-(length:--type-sm-size) leading-(--type-sm-leading) tracking-normal text-muted-foreground;
 }
 
 .cn-command-shortcut-keys {
@@ -3774,7 +4089,7 @@
 }
 
 .cn-command-footer-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-command-footer-content {
@@ -3793,7 +4108,7 @@
      carries the identity, and in tabular figures with room for "100.0%",
      so the legend holds still while the shares change under a scrub. */
 .cn-composition-chart-share {
-  @apply min-w-(--density-40) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground tabular-nums;
+  @apply min-w-(--density-40) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground tabular-nums;
 }
 
 /* MARK: Context Menu */
@@ -3817,7 +4132,7 @@
 }
 
 .cn-context-menu-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 /* Rows: 36pt, 13pt, muted at rest. They paint nothing themselves: one highlight
@@ -3828,13 +4143,13 @@
 }
 
 .cn-context-menu-item-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* Under the highlight a row reads foreground, as a hovered one does on the
      website. */
 .cn-context-menu-item-text-lit {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* Destructive rows stay destructive when lit. */
@@ -3845,7 +4160,7 @@
 /* A checkbox or radio row: muted like the others until it's chosen, then
      foreground and semibold, with a foreground check. */
 .cn-context-menu-choice-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-context-menu-choice-text-checked {
@@ -3874,7 +4189,7 @@
 }
 
 .cn-context-menu-label {
-  @apply px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground data-[inset=true]:pl-[calc(var(--density-8)*2+var(--density-icon-16))];
+  @apply px-(--density-8) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground data-[inset=true]:pl-[calc(var(--density-8)*2+var(--density-icon-16))];
 }
 
 .cn-context-menu-separator {
@@ -3883,7 +4198,7 @@
 
 /* Keyboard shortcuts wait for a tablet: a phone has no keyboard to press them on. */
 .cn-context-menu-shortcut {
-  @apply ml-auto hidden text-(length:--type-caption-size) leading-(--type-caption-leading) tracking-normal text-muted-foreground sm:flex;
+  @apply ml-auto hidden text-(length:--type-sm-size) leading-(--type-sm-leading) tracking-normal text-muted-foreground sm:flex;
 }
 
 /* An open sub-trigger keeps a fill while its submenu shows below it, and gives
@@ -3911,11 +4226,11 @@
 }
 
 .cn-context-window-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-context-window-model {
-  @apply min-w-0 shrink font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply min-w-0 shrink font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Summary */
@@ -3927,11 +4242,11 @@
 }
 
 .cn-context-window-total {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-context-window-used {
-  @apply text-(length:--type-title-size) leading-(--type-title-leading) font-semibold text-foreground;
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold text-foreground;
 }
 
 .cn-context-window-used-high {
@@ -3947,11 +4262,11 @@
 }
 
 .cn-context-window-percent {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-context-window-note {
-  @apply w-full text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply w-full text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Bar */
@@ -3987,11 +4302,11 @@
 }
 
 .cn-context-window-category-label {
-  @apply min-w-0 flex-1 text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply min-w-0 flex-1 text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-context-window-category-value {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-context-window-chevron {
@@ -4007,11 +4322,11 @@
 }
 
 .cn-context-window-item-label {
-  @apply min-w-0 flex-1 font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply min-w-0 flex-1 font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-context-window-item-value {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-context-window-item-remove {
@@ -4039,7 +4354,7 @@
 }
 
 .cn-context-window-footer-label {
-  @apply me-auto shrink text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground tabular-nums;
+  @apply me-auto shrink text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-context-window-spinner {
@@ -4058,7 +4373,7 @@
      phone); cells sit 12 in, muted, with the record's name in the
      foreground. */
 .cn-data-table {
-  @apply gap-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply gap-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-data-table-toolbar {
@@ -4105,11 +4420,11 @@
 }
 
 .cn-data-table-sort-label {
-  @apply shrink text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply shrink text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-data-table-sort-index {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-muted-foreground tabular-nums;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-muted-foreground tabular-nums;
 }
 
 .cn-data-table-filter-dot {
@@ -4152,7 +4467,7 @@
 /* Numbered rows: the figure where the checkbox will be, until a long press
      or a tap on it starts a selection. */
 .cn-data-table-row-number {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-data-table-checkbox {
@@ -4173,11 +4488,11 @@
 }
 
 .cn-data-table-empty-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-data-table-empty-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-data-table-loading-more {
@@ -4215,11 +4530,11 @@
 }
 
 .cn-data-table-aggregate-label {
-  @apply shrink-0 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply shrink-0 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-data-table-aggregate-value {
-  @apply shrink text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground tabular-nums;
+  @apply shrink text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground tabular-nums;
 }
 
 /* MARK: Filters */
@@ -4239,15 +4554,15 @@
 }
 
 .cn-data-table-filter-chip-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }
 
 .cn-data-table-filter-chip-operator {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-data-table-filter-chip-value {
-  @apply max-w-40 shrink text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+  @apply max-w-40 shrink text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }
 
 .cn-data-table-filter-chip-remove {
@@ -4287,7 +4602,7 @@
 }
 
 .cn-data-table-selection-count {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-background tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-background tabular-nums;
 }
 
 .cn-data-table-selection-actions {
@@ -4305,21 +4620,21 @@
 }
 
 .cn-data-table-pagination-range {
-  @apply me-(--density-4) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply me-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 /* MARK: Values */
 
 .cn-data-table-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[primary=true]:font-medium data-[primary=true]:text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[primary=true]:font-medium data-[primary=true]:text-foreground;
 }
 
 .cn-data-table-number {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-data-table-date {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-data-table-empty-value {
@@ -4356,11 +4671,11 @@
 }
 
 .cn-data-table-person-name {
-  @apply shrink text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply shrink text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-data-table-link-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-primary-text;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-primary-text;
 }
 
 .cn-data-table-link {
@@ -4388,7 +4703,7 @@
 }
 
 .cn-data-table-progress-value {
-  @apply w-9 shrink-0 text-right text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply w-9 shrink-0 text-right text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 /* MARK: Date Picker */
@@ -4413,11 +4728,11 @@
 /* The date beside its time, the time a step quieter; muted while it asks for
      a date. */
 .cn-date-picker-field-text {
-  @apply text-start text-(length:--type-input-size) leading-(--type-input-leading) font-normal tabular-nums data-[placeholder=true]:text-muted-foreground;
+  @apply text-start text-(length:--type-base-size) leading-(--type-base-leading) font-normal tabular-nums data-[placeholder=true]:text-muted-foreground;
 }
 
 .cn-date-picker-field-time {
-  @apply text-(length:--type-input-size) leading-(--type-input-leading) font-normal text-muted-foreground tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-muted-foreground tabular-nums;
 }
 
 /* With a time: the calendar and the time over a footer. */
@@ -4437,7 +4752,7 @@
 
 /* "Time" on the calendar's caption row, in the caption's type. */
 .cn-date-picker-time-header {
-  @apply mb-(--density-8) h-(--density-36) text-center text-(length:--type-label-size) leading-(--density-36) font-medium text-foreground;
+  @apply mb-(--density-8) h-(--density-36) text-center text-(length:--type-base-size) leading-(--density-36) font-medium text-foreground;
 }
 
 /* The wheel's columns centre under the caption, as wide as the column. */
@@ -4467,7 +4782,7 @@
 }
 
 .cn-date-picker-grid-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground tabular-nums;
 }
 
 /* Twelve cells in four rows of three. The page's slide is drawn in the
@@ -4488,7 +4803,7 @@
 /* Muted at rest; this month or year in the foreground, the chosen one
      semibold. */
 .cn-date-picker-cell-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums data-[current=true]:font-medium data-[current=true]:text-foreground data-[selected=true]:font-semibold data-[selected=true]:text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums data-[current=true]:font-medium data-[current=true]:text-foreground data-[selected=true]:font-semibold data-[selected=true]:text-foreground;
 }
 
 /* MARK: Delta */
@@ -4500,7 +4815,7 @@
 
 /* No comparison: grey caption text, never a badge that reads as zero. */
 .cn-delta-empty {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Device */
@@ -4746,7 +5061,7 @@
 }
 
 .cn-dialog-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 /* The close button is a small ghost icon button in the corner. */
@@ -4764,11 +5079,11 @@
 }
 
 .cn-dialog-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground;
 }
 
 .cn-dialog-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* MARK: Donut Chart */
@@ -4796,7 +5111,7 @@
 }
 
 .cn-donut-chart-center-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* The value list: a row per slice, as wide as the room beside or under
@@ -4820,16 +5135,16 @@
 }
 
 .cn-donut-chart-list-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-donut-chart-list-share {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 /* Values line up at the end, tabular, a step heavier than the share. */
 .cn-donut-chart-list-value {
-  @apply min-w-(--density-48) text-right text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground tabular-nums;
+  @apply min-w-(--density-48) text-right text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground tabular-nums;
 }
 
 /* A thin share bar under each row: a faint track and the slice's colour,
@@ -4861,7 +5176,7 @@
 }
 
 .cn-drawer-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 /* Beside the handle of a side drawer, it takes the rest of the width. */
@@ -4886,11 +5201,11 @@
 /* Centred on a drawer that comes from the bottom or top, from the start from md
      up. */
 .cn-drawer-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground data-[swipe-axis=y]:text-center data-[swipe-axis=y]:md:text-start;
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground data-[swipe-axis=y]:text-center data-[swipe-axis=y]:md:text-start;
 }
 
 .cn-drawer-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[swipe-axis=y]:text-center data-[swipe-axis=y]:md:text-start;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[swipe-axis=y]:text-center data-[swipe-axis=y]:md:text-start;
 }
 
 .cn-drawer-footer-base {
@@ -4912,7 +5227,7 @@
 }
 
 .cn-dropdown-menu-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 /* Rows: 36pt, 13pt, muted at rest. They paint nothing themselves: one highlight
@@ -4923,13 +5238,13 @@
 }
 
 .cn-dropdown-menu-item-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* Under the highlight a row reads foreground, as a hovered one does on the
      website. */
 .cn-dropdown-menu-item-text-lit {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* Destructive rows stay destructive when lit. */
@@ -4940,7 +5255,7 @@
 /* A checkbox or radio row: muted like the others until it's chosen, then
      foreground and semibold, with a foreground check. */
 .cn-dropdown-menu-choice-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-dropdown-menu-choice-text-checked {
@@ -4969,7 +5284,7 @@
 }
 
 .cn-dropdown-menu-label {
-  @apply px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground data-[inset=true]:pl-[calc(var(--density-8)*2+var(--density-icon-16))];
+  @apply px-(--density-8) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground data-[inset=true]:pl-[calc(var(--density-8)*2+var(--density-icon-16))];
 }
 
 .cn-dropdown-menu-separator {
@@ -4978,7 +5293,7 @@
 
 /* Keyboard shortcuts wait for a tablet: a phone has no keyboard to press them on. */
 .cn-dropdown-menu-shortcut {
-  @apply ml-auto hidden text-(length:--type-caption-size) leading-(--type-caption-leading) tracking-normal text-muted-foreground sm:flex;
+  @apply ml-auto hidden text-(length:--type-sm-size) leading-(--type-sm-leading) tracking-normal text-muted-foreground sm:flex;
 }
 
 /* An open sub-trigger keeps a fill while its submenu shows below it, and gives
@@ -5076,11 +5391,11 @@
      the keyboard bar, so the icons read over the page. Full foreground when
      on or pressed; the icon's stroke follows, 1.5 then 2. */
 .cn-editor-toolbar-button-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-muted-foreground;
 }
 
 .cn-editor-keyboard-bar-button-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground/80;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground/80;
 }
 
 .cn-editor-toolbar-button-text-on {
@@ -5126,7 +5441,7 @@
 
 /* The shortcut sits at the row's end, after the label's own width. */
 .cn-editor-block-type-shortcut {
-  @apply ms-auto ps-(--density-16) font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply ms-auto ps-(--density-16) font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Code: the text view draws a code block on Syntax Highlight's panel
@@ -5147,7 +5462,7 @@
 }
 
 .cn-editor-code-language {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-editor-code-copy {
@@ -5163,7 +5478,7 @@
 }
 
 .cn-editor-code-language-id {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Tables edit in a sheet on phones and tablets: a tap on the drawn grid
@@ -5221,7 +5536,7 @@
 }
 
 .cn-editor-footer-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-editor-word-count {
@@ -5235,7 +5550,7 @@
 }
 
 .cn-empty-text {
-  @apply text-center text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply text-center text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-empty-header {
@@ -5261,11 +5576,11 @@
 }
 
 .cn-empty-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground;
 }
 
 .cn-empty-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-empty-content {
@@ -5312,7 +5627,7 @@
 }
 
 .cn-event-calendar-title-text {
-  @apply font-sans text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold text-foreground;
+  @apply font-sans text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold text-foreground;
 }
 
 .cn-event-calendar-title-icon {
@@ -5400,11 +5715,11 @@
 }
 
 .cn-event-calendar-day-header-weekday {
-  @apply text-center font-sans text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-muted-foreground uppercase;
+  @apply text-center font-sans text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-muted-foreground uppercase;
 }
 
 .cn-event-calendar-week-number-header {
-  @apply font-sans text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground;
+  @apply font-sans text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground;
 }
 
 .cn-event-calendar-all-day-divider {
@@ -5412,7 +5727,7 @@
 }
 
 .cn-event-calendar-all-day-header-inner {
-  @apply font-sans text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground;
+  @apply font-sans text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground;
 }
 
 .cn-event-calendar-slot-header-divider {
@@ -5420,7 +5735,7 @@
 }
 
 .cn-event-calendar-slot-header-inner {
-  @apply pe-(--density-6) text-right font-sans text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground;
+  @apply pe-(--density-6) text-right font-sans text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground;
 }
 
 .cn-event-calendar-slot-lane {
@@ -5444,7 +5759,7 @@
 }
 
 .cn-event-calendar-more-link-inner {
-  @apply px-(--density-4) font-sans text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-muted-foreground;
+  @apply px-(--density-4) font-sans text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-muted-foreground;
 }
 
 /* The engine's "+N more" day list. */
@@ -5473,15 +5788,15 @@
 
 /* Text a dot row leaves uncoloured is foreground, grey once past. */
 .cn-event-calendar-event-title {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground data-[past=true]:text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground data-[past=true]:text-muted-foreground;
 }
 
 .cn-event-calendar-event-time {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground data-[past=true]:text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground data-[past=true]:text-muted-foreground;
 }
 
 .cn-event-calendar-event-location {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) opacity-80;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) opacity-80;
 }
 
 .cn-event-calendar-event-dot {
@@ -5517,11 +5832,11 @@
 }
 
 .cn-event-calendar-event-details-title {
-  @apply text-(length:--type-title-size) leading-(--type-title-leading) font-semibold;
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold;
 }
 
 .cn-event-calendar-event-details-time {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-event-calendar-event-details-row {
@@ -5529,7 +5844,7 @@
 }
 
 .cn-event-calendar-event-details-row-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-event-calendar-event-details-icon {
@@ -5549,7 +5864,7 @@
 }
 
 .cn-event-calendar-event-form-summary {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* Two columns of date and time, as the website's grid. */
@@ -5588,11 +5903,11 @@
 }
 
 .cn-event-calendar-agenda-date-number {
-  @apply text-(length:--type-title-size) leading-(--type-title-leading) font-semibold data-[today=true]:text-primary-text;
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold data-[today=true]:text-primary-text;
 }
 
 .cn-event-calendar-agenda-date-label {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground uppercase;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground uppercase;
 }
 
 .cn-event-calendar-agenda-events {
@@ -5667,7 +5982,7 @@
 }
 
 .cn-field-legend {
-  @apply mb-1.5 font-medium text-foreground data-[variant=label]:text-(length:--type-label-size) data-[variant=label]:leading-(--type-label-leading) data-[variant=legend]:font-heading data-[variant=legend]:text-(length:--type-subtitle-size) data-[variant=legend]:leading-(--type-subtitle-leading) data-[variant=legend]:font-semibold data-[variant=legend]:tracking-[-0.01em];
+  @apply mb-1.5 font-medium text-foreground data-[variant=label]:text-(length:--type-base-size) data-[variant=label]:leading-(--type-base-leading) data-[variant=legend]:font-heading data-[variant=legend]:text-(length:--type-h4-size) data-[variant=legend]:leading-(--type-h4-leading) data-[variant=legend]:font-semibold data-[variant=legend]:tracking-(--type-h4-tracking);
 }
 
 .cn-field-group {
@@ -5705,9 +6020,9 @@
   @apply corner-curve gap-(--density-8) data-[card=true]:w-full data-[card=true]:flex-col data-[card=true]:items-stretch data-[card=true]:rounded-(--radius-control) data-[card=true]:border data-[card=true]:border-border data-[card=true]:active:bg-hover data-[checked=true]:border-foreground/20 data-[checked=true]:bg-active data-[orientation=horizontal]:flex-1 sm:data-[orientation=responsive]:self-center;
 }
 
-/* Field labels share the standalone label role. */
+/* Field labels share the standalone label's style. */
 .cn-field-label-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-field-label-text-disabled {
@@ -5719,12 +6034,12 @@
 }
 
 .cn-field-title {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground data-[disabled=true]:text-muted-foreground data-[invalid=true]:text-destructive-text;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground data-[disabled=true]:text-muted-foreground data-[invalid=true]:text-destructive-text;
 }
 
 /* Help and validation share their own line height. */
 .cn-field-description {
-  @apply text-left text-(length:--type-helper-size) leading-(--type-helper-leading) font-normal text-muted-foreground;
+  @apply text-left text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground;
 }
 
 .cn-field-separator {
@@ -5736,7 +6051,7 @@
 }
 
 .cn-field-separator-content {
-  @apply bg-background px-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply bg-background px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-field-error {
@@ -5744,7 +6059,7 @@
 }
 
 .cn-field-error-text {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) font-normal text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-destructive-text;
 }
 
 /* MARK: File Diff */
@@ -5780,7 +6095,7 @@
 /* Mono path in caption size; it truncates from its start, so the folder
      gives way before the name. */
 .cn-file-diff-path {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-file-diff-directory {
@@ -5801,11 +6116,11 @@
 }
 
 .cn-file-diff-status-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground data-[status=error]:text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[status=error]:text-destructive-text;
 }
 
 .cn-file-diff-note {
-  @apply min-w-0 shrink text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply min-w-0 shrink text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-file-diff-stats {
@@ -5813,11 +6128,11 @@
 }
 
 .cn-file-diff-added {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-success-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-success-text;
 }
 
 .cn-file-diff-removed {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-destructive-text;
 }
 
 .cn-file-diff-share {
@@ -5833,7 +6148,7 @@
 }
 
 .cn-file-diff-error {
-  @apply px-(--density-12) ps-[calc(var(--density-12)+var(--density-icon-16)+var(--density-8))] pt-(--density-2) pb-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply px-(--density-12) ps-[calc(var(--density-12)+var(--density-icon-16)+var(--density-8))] pt-(--density-2) pb-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* Capped at 260pt; it scrolls inside beyond that. The first row meets the
@@ -5845,7 +6160,7 @@
 /* Caption mono on a relaxed line height for every row; the syntax tokens
      read it from the content, as in Syntax Highlight. */
 .cn-file-diff-content-text {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
 }
 
 /* Added and removed lines take their status's soft fill; the sign and the
@@ -5882,7 +6197,7 @@
 }
 
 .cn-file-diff-fold-text {
-  @apply font-sans text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply font-sans text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-file-diff-group-icon {
@@ -5890,7 +6205,7 @@
 }
 
 .cn-file-diff-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-file-diff-group-body {
@@ -5898,14 +6213,46 @@
 }
 
 /* MARK: File Tree */
-.cn-file-tree { @apply p-(--density-4); }
-.cn-file-tree-item { @apply min-h-(--density-40) rounded-(--radius-inner) data-[disabled=true]:opacity-50 corner-curve; }
-.cn-file-tree-chevron { @apply text-muted-foreground; }
-.cn-file-tree-icon { @apply mx-(--density-4); }
-.cn-file-tree-name { @apply ps-(--density-6) text-(length:--density-text-13); }
-.cn-file-tree-guide { @apply border-border opacity-30; }
-.cn-file-tree-highlight { @apply rounded-(--radius-inner) corner-curve; }
-.cn-file-tree-selection { @apply rounded-(--radius-inner) bg-active corner-curve; }
+.cn-file-tree {
+  @apply p-(--density-4);
+}
+.cn-file-tree-item {
+  @apply corner-curve min-h-(--density-40) rounded-(--radius-inner) data-[disabled=true]:opacity-50;
+}
+.cn-file-tree-chevron {
+  @apply text-muted-foreground;
+}
+.cn-file-tree-icon {
+  @apply mx-(--density-4);
+}
+/* Names in the base style, as on web. A change tints the name; a deleted
+   file is struck through, a folder holding one is not. */
+.cn-file-tree-name {
+  @apply ps-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) data-[status=added]:text-success-text data-[status=conflict]:text-destructive-text data-[status=deleted]:text-destructive-text data-[status=deleted]:data-[rollup=false]:line-through data-[status=modified]:text-warning-text data-[status=renamed]:text-info-text data-[status=untracked]:text-success-text;
+}
+.cn-file-tree-description {
+  @apply ps-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+/* The source control letter in a fixed column at the row's end; a folder
+   shows a dot for its contents. */
+.cn-file-tree-status {
+  @apply ms-auto w-(--density-24) ps-(--density-8);
+}
+.cn-file-tree-status-letter {
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-semibold data-[status=added]:text-success-text data-[status=conflict]:text-destructive-text data-[status=deleted]:text-destructive-text data-[status=modified]:text-warning-text data-[status=renamed]:text-info-text data-[status=untracked]:text-success-text;
+}
+.cn-file-tree-status-dot {
+  @apply size-(--density-6) data-[status=added]:bg-success data-[status=conflict]:bg-destructive data-[status=deleted]:bg-destructive data-[status=modified]:bg-warning data-[status=renamed]:bg-info data-[status=untracked]:bg-success;
+}
+.cn-file-tree-guide {
+  @apply border-border opacity-30;
+}
+.cn-file-tree-highlight {
+  @apply corner-curve rounded-(--radius-inner);
+}
+.cn-file-tree-selection {
+  @apply corner-curve rounded-(--radius-inner) bg-active;
+}
 
 /* MARK: file-upload */
 /* A block, as the website's div is: it fills the width it's given even in a
@@ -5927,11 +6274,11 @@
 }
 
 .cn-file-upload-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground;
 }
 
 .cn-file-upload-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* The trigger sits at the start of its column, as on the website. */
@@ -5958,7 +6305,7 @@
 }
 
 .cn-file-upload-field-text {
-  @apply min-w-0 shrink text-(length:--type-input-size) leading-(--type-input-leading) text-muted-foreground;
+  @apply min-w-0 shrink text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* The chips: one row that scrolls sideways, so the field never grows. */
@@ -5987,7 +6334,7 @@
 }
 
 .cn-file-upload-chip-name {
-  @apply max-w-32 min-w-0 shrink text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground data-[status=error]:text-destructive-text data-[status=rejected]:text-destructive-text;
+  @apply max-w-32 min-w-0 shrink text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground data-[status=error]:text-destructive-text data-[status=rejected]:text-destructive-text;
 }
 
 .cn-file-upload-chip-remove {
@@ -6054,7 +6401,7 @@
 }
 
 .cn-file-upload-area-name {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-file-upload-area-meta {
@@ -6062,7 +6409,7 @@
 }
 
 .cn-file-upload-area-meta-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-file-upload-area-progress {
@@ -6102,7 +6449,7 @@
 }
 
 .cn-file-upload-area-summary {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground tabular-nums;
 }
 
 .cn-file-upload-area-add {
@@ -6239,17 +6586,17 @@
 /* The text colour: the tinted front is a light surface in light themes
      and a lifted one in dark, which the text colour reads on. */
 .cn-folder-cover-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }
 
 /* The name, one line. */
 .cn-folder-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 /* Details under the name: a count, a date. Muted. */
 .cn-folder-description {
-  @apply -mt-(--density-6) text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground tabular-nums;
+  @apply -mt-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 /* MARK: Funnel Chart */
@@ -6264,7 +6611,7 @@
      read a step larger than axis labels. Read as the SVG text's size, which
      the layout measures against. */
 .cn-funnel-chart-plot {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* The opacity a stage leaving the data takes as it shrinks into the
@@ -6346,7 +6693,7 @@
 }
 
 .cn-heat-calendar-footer-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-heat-calendar-key {
@@ -6354,7 +6701,7 @@
 }
 
 .cn-heat-calendar-key-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Hold Button */
@@ -6390,7 +6737,7 @@
 }
 
 .cn-hold-button-text {
-  @apply text-(length:--type-action-size) leading-(--type-action-leading) font-medium;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
 }
 
 .cn-hold-button-text-variant-default {
@@ -6424,7 +6771,7 @@
 }
 
 .cn-hold-button-fill-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
 }
 
 .cn-hold-button-fill-text-variant-default {
@@ -6460,7 +6807,7 @@
 }
 
 .cn-hover-card-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 /* MARK: Image Compare */
@@ -6480,7 +6827,7 @@
 }
 
 .cn-image-compare-label-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-white;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-white;
 }
 
 /* The line's colour, read by the SVG: 2pt white on a soft white band. */
@@ -6546,12 +6893,12 @@
 }
 
 .cn-image-generation-error-title {
-  @apply text-center text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-center text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 /* The foreground at 75%: muted text doesn't hold 4.5:1 on the muted fill. */
 .cn-image-generation-error-description {
-  @apply text-center text-(length:--type-helper-size) leading-(--type-helper-leading) text-foreground/75;
+  @apply text-center text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground/75;
 }
 
 .cn-image-generation-retry {
@@ -6564,7 +6911,7 @@
 }
 
 .cn-image-generation-badge-text {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-white;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-white;
 }
 
 .cn-image-generation-size {
@@ -6613,11 +6960,11 @@
 }
 
 .cn-image-generation-status-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-image-generation-status-meta {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* Stop's label lines up with the box's edge. */
@@ -6626,7 +6973,7 @@
 }
 
 .cn-image-generation-prompt {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Image Generation Grid */
@@ -6671,7 +7018,7 @@
 }
 
 .cn-image-generation-use-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-black;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-black;
 }
 
 .cn-image-generation-thumbs {
@@ -6687,7 +7034,7 @@
 }
 
 .cn-image-generation-grid-prompt {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-image-generation-grid-footer {
@@ -6695,7 +7042,7 @@
 }
 
 .cn-image-generation-grid-summary {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Input Group */
@@ -6716,13 +7063,13 @@
 /* Addons take their size from the density. They wake to foreground
      and gain a quarter unit of stroke while the group has focus. */
 .cn-input-group-addon-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-muted-foreground;
 }
 
 /* Inline addons take the input's text size, so a prefix such as https://
      reads as part of the value, as on the website. */
 .cn-input-group-addon-text-inline {
-  @apply text-(length:--type-input-size) leading-(--type-input-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-input-group-addon-text-focused {
@@ -6757,7 +7104,7 @@
 }
 
 .cn-input-group-button-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* The pressed wash follows the button's corner: --radius-addon for the 24pt
@@ -6856,7 +7203,7 @@
 }
 
 .cn-input-otp-slot-text {
-  @apply text-(length:--type-input-size) leading-(--type-input-leading) text-foreground tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground tabular-nums;
 }
 
 /* The character's rise is drawn in the source (InputOTPChar). */
@@ -6891,7 +7238,7 @@
      and never below its height. No line height: iOS draws a single-line field's
      text at the bottom of one, below centre. Without it the field centres. */
 .cn-input {
-  @apply corner-curve h-(--density-36) min-h-(--density-36) shrink rounded-(--radius-control) border border-border bg-transparent px-(--density-10) py-0 font-sans text-(length:--type-input-size) text-foreground data-[invalid=true]:border-destructive/50;
+  @apply corner-curve h-(--density-36) min-h-(--density-36) shrink rounded-(--radius-control) border border-border bg-transparent px-(--density-10) py-0 font-sans text-(length:--type-base-size) text-foreground data-[invalid=true]:border-destructive/50;
 }
 
 /* The frame's colours at rest and in focus: it eases between them on the feedback
@@ -7023,7 +7370,7 @@
 
 /* The dial's name under it, a caption. */
 .cn-instrument-dial-label {
-  @apply text-center text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-center text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* With nothing to show, the empty line takes a dial's height across the
@@ -7041,7 +7388,7 @@
 }
 
 .cn-item-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-item-variant-default {
@@ -7089,11 +7436,11 @@
 }
 
 .cn-item-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-item-description {
-  @apply text-start text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[size=xs]:text-(length:--type-helper-size) data-[size=xs]:leading-(--type-helper-leading);
+  @apply text-start text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[size=xs]:text-(length:--type-sm-size) data-[size=xs]:leading-(--type-sm-leading);
 }
 
 .cn-item-actions {
@@ -7133,7 +7480,7 @@
 }
 
 .cn-kanban-toolbar-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground;
 }
 
 .cn-kanban-toolbar-end {
@@ -7179,7 +7526,7 @@
 }
 
 .cn-kanban-filter-name {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-kanban-filter-value {
@@ -7211,7 +7558,7 @@
 }
 
 .cn-kanban-filter-title {
-  @apply text-(length:--type-title-size) leading-(--type-title-leading);
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading);
 }
 
 .cn-kanban-filter-reset {
@@ -7235,7 +7582,7 @@
 }
 
 .cn-kanban-view-label {
-  @apply pb-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-kanban-view-option {
@@ -7247,7 +7594,7 @@
 }
 
 .cn-kanban-view-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* MARK: Kanban board */
@@ -7269,7 +7616,7 @@
 }
 
 .cn-kanban-lane-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-kanban-track {
@@ -7290,15 +7637,15 @@
 }
 
 .cn-kanban-column-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-kanban-header-field {
-  @apply h-full min-w-0 flex-1 p-0 font-sans text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply h-full min-w-0 flex-1 p-0 font-sans text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-kanban-column-count {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[limit=at]:text-foreground data-[limit=over]:text-warning-text;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[limit=at]:text-foreground data-[limit=over]:text-warning-text;
 }
 
 /* Its box ends on the cards' edge, like the mark's starts on the other. */
@@ -7345,7 +7692,7 @@
 }
 
 .cn-kanban-card-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground;
+  @apply text-(length:--type-h4-size) leading-(--type-h4-leading) font-medium text-foreground;
 }
 
 .cn-kanban-card-more {
@@ -7368,7 +7715,7 @@
 }
 
 .cn-kanban-skeleton-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) opacity-0;
+  @apply text-(length:--type-h4-size) leading-(--type-h4-leading) opacity-0;
 }
 
 .cn-kanban-skeleton-line {
@@ -7393,7 +7740,7 @@
 }
 
 .cn-kanban-column-message {
-  @apply px-(--density-12) py-(--density-16) text-center text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply px-(--density-12) py-(--density-16) text-center text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-kanban-column-error {
@@ -7416,7 +7763,7 @@
 }
 
 .cn-kanban-drag-count-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-primary-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-primary-foreground;
 }
 
 /* One narrow column after the last. */
@@ -7429,7 +7776,7 @@
 }
 
 .cn-kanban-hidden-label {
-  @apply px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-kanban-hidden-item {
@@ -7446,7 +7793,7 @@
 }
 
 .cn-kanban-selection-count {
-  @apply px-(--density-10) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply px-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-kanban-notice {
@@ -7454,7 +7801,7 @@
 }
 
 .cn-kanban-notice-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 .cn-kanban-column-create {
@@ -7473,7 +7820,7 @@
 }
 
 .cn-kbd-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 .cn-kbd-group {
@@ -7484,7 +7831,7 @@
 
 /* Tight where the website has leading-none, so descenders keep their room. */
 .cn-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground data-[disabled=true]:text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground data-[disabled=true]:text-muted-foreground;
 }
 
 /* MARK: Line Chart */
@@ -7519,22 +7866,23 @@
   @apply gap-[13.5px];
 }
 
-/* The body text every part starts from, through TextStyle. The size comes
-     before the line height, which a later size would otherwise drop. */
+/* The body text every part starts from, through TextStyle: the type styles'
+     sizes (sm, base, lg), as on the web, so prose follows density. The size
+     comes before the line height, which a later size would otherwise drop. */
 .cn-markdown-text {
   @apply text-foreground;
 }
 
 .cn-markdown-text-size-sm {
-  @apply text-[14px] leading-[1.6];
+  @apply text-(length:--type-sm-size) leading-[1.6];
 }
 
 .cn-markdown-text-size-default {
-  @apply text-[16px] leading-[1.65];
+  @apply text-(length:--type-base-size) leading-[1.65];
 }
 
 .cn-markdown-text-size-lg {
-  @apply text-[18px] leading-[1.7];
+  @apply text-(length:--type-lg-size) leading-[1.7];
 }
 
 /* Code, raw Markdown and tables: 0.875em, on the body's line box so a code
@@ -7747,10 +8095,10 @@
 
 /* MARK: Streaming */
 
-/* The website's caret: a slim bar after the last word, as tall as the
-     body text at each size. It sits inline in the Text, on the baseline. */
+/* The website's stall dot: when a reply stops mid-stream, a small dot after
+     the last word, inline in the Text on the baseline. */
 .cn-markdown-caret {
-  @apply ms-0.5 h-4 w-1.5 rounded-[1px] bg-foreground/60 data-[size=lg]:h-[18px] data-[size=sm]:h-3.5;
+  @apply ms-1 size-1.5 rounded-full bg-foreground/55 data-[size=lg]:size-[7px] data-[size=sm]:size-[5px];
 }
 
 /* MARK: Marker */
@@ -7762,7 +8110,7 @@
 }
 
 .cn-marker-text {
-  @apply text-start text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-start text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-marker-variant-default {
@@ -7794,6 +8142,24 @@
   @apply data-[variant=separator]:shrink-0 data-[variant=separator]:text-center;
 }
 
+/* MARK: MCP App */
+
+/* An MCP server's page in a WebView. It grows with the page, up to a
+     limit, inside its card's content box. */
+.cn-mcp-app {
+  @apply relative w-full overflow-hidden rounded-(--radius-card);
+}
+
+/* Until the page says it's ready: a muted box that pulses. */
+.cn-mcp-app-loading {
+  @apply absolute inset-0 rounded-(--radius-card) bg-muted;
+}
+
+/* In an Artifact, the box grows with the page instead of holding a ratio. */
+.cn-mcp-app-content {
+  @apply overflow-hidden;
+}
+
 /* MARK: Menu Sheet */
 
 /* A menu on a phone: surface 3 from the bottom, on the sheet motion, with its
@@ -7803,7 +8169,7 @@
 }
 
 .cn-menu-sheet-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 .cn-menu-sheet-handle {
@@ -7859,7 +8225,7 @@
 }
 
 .cn-message-feedback-title {
-  @apply me-(--density-2) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply me-(--density-2) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-message-feedback-reason {
@@ -7873,7 +8239,7 @@
 }
 
 .cn-message-branch-label {
-  @apply min-w-6 text-center text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply min-w-6 text-center text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 /* MARK: Stopped */
@@ -7888,11 +8254,34 @@
 }
 
 .cn-message-stopped-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-message-stopped-continue {
   @apply ms-(--density-4);
+}
+
+/* MARK: Message Response */
+
+/* The reply: unframed, the row's full width. */
+.cn-message-response {
+  @apply self-stretch;
+}
+
+/* Thinking, before the first word: muted text at the reading size, under a
+     pulse (the website's shimmer). */
+.cn-message-response-placeholder {
+  @apply text-[16px] leading-[24px] text-muted-foreground;
+}
+
+/* A reply that finished with no text. */
+.cn-message-response-empty {
+  @apply text-[16px] leading-[24px] text-muted-foreground;
+}
+
+/* The reply's Markdown spans its row. */
+.cn-message-response-markdown {
+  @apply min-w-0 self-stretch;
 }
 
 /* MARK: Message Scroller */
@@ -7915,8 +8304,9 @@
   @apply text-background;
 }
 
+/* 24pt between turns, as on the website, for 16pt reading text. */
 .cn-message-scroller-content {
-  @apply gap-(--density-20);
+  @apply gap-(--density-24);
 }
 
 /* The row above the first message, one control height as on the website. */
@@ -7959,23 +8349,34 @@
 
 /* MARK: Message */
 
-/* A turn: 14pt chat body, avatar and content 8pt apart. */
+/* A turn: avatar and content 8pt apart. */
 .cn-message {
   @apply gap-(--density-8);
 }
 
-.cn-message-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+/* Reading text, 16pt at every density (14 and 18 for sm and lg): the sizes
+     of Markdown, so a bubble and a reply match. The website grows it with
+     the base type where that's larger. */
+.cn-message-text-size-sm {
+  @apply text-[14px] leading-[20px];
 }
 
-/* Lifts the avatar to the bubble when a footer row sits under it
-     (footer line 18pt + content gap 6pt). */
+.cn-message-text-size-default {
+  @apply text-[16px] leading-[24px];
+}
+
+.cn-message-text-size-lg {
+  @apply text-[18px] leading-[28px];
+}
+
+/* The avatar lifts to the bubble over a footer row by the footer's caption
+     line and the gap (set in the source, from the type and density). */
 .cn-message-avatar {
-  @apply min-w-(--density-32) rounded-full bg-muted data-[footer=true]:-translate-y-6;
+  @apply min-w-(--density-32) rounded-full bg-muted;
 }
 
 .cn-message-content {
-  @apply gap-(--density-6);
+  @apply gap-(--density-8);
 }
 
 /* Meta rows: 12pt muted captions, inset 4pt from the bubble edge (flush for
@@ -7985,7 +8386,7 @@
 }
 
 .cn-message-header-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground;
 }
 
 .cn-message-footer {
@@ -7993,7 +8394,7 @@
 }
 
 .cn-message-footer-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground tabular-nums;
 }
 
 /* Messages from one sender stack as closely as a bubble group, and their
@@ -8011,11 +8412,7 @@
      the corners shared with a neighbour from the same sender, on the side
      the bubble hangs from, tightened to a mark. */
 .cn-message-bubble-content {
-  @apply corner-curve rounded-(--radius-surface) border border-transparent px-(--density-14) py-(--density-8) data-[align=end]:self-end data-[joined-ee=true]:rounded-ee-(--radius-mark) data-[joined-es=true]:rounded-es-(--radius-mark) data-[joined-se=true]:rounded-se-(--radius-mark) data-[joined-ss=true]:rounded-ss-(--radius-mark);
-}
-
-.cn-message-bubble-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply corner-curve rounded-(--radius-surface) border border-transparent px-(--density-16) py-(--density-10) data-[align=end]:self-end data-[joined-ee=true]:rounded-ee-(--radius-mark) data-[joined-es=true]:rounded-es-(--radius-mark) data-[joined-se=true]:rounded-se-(--radius-mark) data-[joined-ss=true]:rounded-ss-(--radius-mark) data-[size=lg]:px-(--density-20) data-[size=lg]:py-(--density-12) data-[size=sm]:px-(--density-12) data-[size=sm]:py-(--density-8);
 }
 
 /* Bubbles leave a fifth of the row free; the ghost reply runs the full width. */
@@ -8100,7 +8497,7 @@
 
 /* Ghost: the assistant reply, plain foreground text without a frame. */
 .cn-message-bubble-content-variant-ghost {
-  @apply rounded-none border-0 bg-transparent p-0 active:bg-hover;
+  @apply rounded-none border-0 bg-transparent p-0 active:bg-hover data-[size=lg]:p-0 data-[size=sm]:p-0;
 }
 
 .cn-message-bubble-text-variant-ghost {
@@ -8121,7 +8518,7 @@
 }
 
 .cn-message-reactions-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-message-reactions-side-top {
@@ -8142,6 +8539,58 @@
 
 .cn-message-bubble-group {
   @apply gap-1;
+}
+
+/* The person's text: its lines, then Show more under a folded one. */
+.cn-message-text {
+  @apply gap-(--density-4);
+}
+
+.cn-message-text-body {
+  @apply min-w-0;
+}
+
+/* Show more: a quiet caption-sized button, its touch target widened in the
+     source. */
+.cn-message-text-toggle {
+  @apply self-start;
+}
+
+.cn-message-text-toggle-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground/75;
+}
+
+/* A mention: the composer's colour for its sigil or kind, in medium weight.
+     No wash: a nested Text's background takes no padding or corners and
+     stops short of an inline icon, so it read as a selection. Files are
+     info, skills the syntax keyword's violet (set in the source), artifacts
+     warning, cards success, anything else the primary role. */
+.cn-message-mention {
+  @apply font-medium;
+}
+
+.cn-message-mention-tone-info {
+  @apply text-info-text;
+}
+
+.cn-message-mention-tone-skill {
+  @apply text-info-text;
+}
+
+.cn-message-mention-tone-warning {
+  @apply text-warning-text;
+}
+
+.cn-message-mention-tone-success {
+  @apply text-success-text;
+}
+
+.cn-message-mention-tone-primary {
+  @apply text-primary-text;
+}
+
+.cn-message-mention-icon {
+  @apply pe-1;
 }
 
 /* MARK: Model Picker */
@@ -8168,7 +8617,7 @@
 }
 
 .cn-model-picker-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 /* A plain caption starts at the icon column; a ModelPickerBack fills the row
@@ -8178,7 +8627,7 @@
 }
 
 .cn-model-picker-header-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* The back row: a full-width target, the chevron in the icon column and the
@@ -8196,7 +8645,7 @@
 }
 
 .cn-model-picker-back-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 /* A button that opens another view: ghost, its leading icon pulled into the
@@ -8210,7 +8659,7 @@
 }
 
 .cn-model-picker-view-trigger-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-model-picker-view-trigger-icon {
@@ -8238,7 +8687,7 @@
 }
 
 .cn-model-picker-route-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-model-picker-route-text-lit {
@@ -8252,7 +8701,7 @@
 
 /* Under the label, in the text column. */
 .cn-model-picker-route-caption {
-  @apply ps-[calc(var(--density-8)+var(--density-icon-16))] text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply ps-[calc(var(--density-8)+var(--density-icon-16))] text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* A provider's models under its label. React Native can't pin a header
@@ -8267,7 +8716,7 @@
 }
 
 .cn-model-picker-group-label-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 /* Menu rows, their names lined up under the provider's: muted until lit, the
@@ -8309,7 +8758,7 @@
 }
 
 .cn-model-picker-item-meta-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 /* Effort: the model button and the level's name over a 20pt rail. The fill
@@ -8324,7 +8773,7 @@
 }
 
 .cn-model-picker-effort-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 .cn-model-picker-effort-label-tint {
@@ -8401,7 +8850,7 @@
 }
 
 .cn-model-picker-effort-meter-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* A setting under the panel, ruled off from what's above. */
@@ -8417,7 +8866,7 @@
 }
 
 .cn-model-picker-setting-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Morph Island */
@@ -8447,7 +8896,7 @@
 }
 
 .cn-morph-island-content-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* MARK: Multi Select */
@@ -8479,11 +8928,11 @@
 }
 
 .cn-multi-select-chip-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }
 
 .cn-multi-select-chip-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }
 
 .cn-multi-select-chip-remove {
@@ -8495,7 +8944,7 @@
 }
 
 .cn-multi-select-placeholder {
-  @apply pr-(--density-2) pl-(--density-6) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply pr-(--density-2) pl-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* The popup is a dialog on the popup's surface. Its search sits in its own
@@ -8509,7 +8958,7 @@
 }
 
 .cn-multi-select-input {
-  @apply h-full py-0 font-sans text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply h-full py-0 font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* The list scrolls under the search. */
@@ -8522,7 +8971,7 @@
 }
 
 .cn-multi-select-label {
-  @apply px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Rows: 36pt, 13pt, muted at rest. They paint nothing themselves: one
@@ -8533,17 +8982,17 @@
 }
 
 .cn-multi-select-item-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-multi-select-item-text-selected {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-semibold text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-semibold text-foreground;
 }
 
 /* Under the highlight a row reads foreground, as a hovered one does on the
      website; only picking it changes the weight. */
 .cn-multi-select-item-text-lit {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-multi-select-item-indicator {
@@ -8555,7 +9004,7 @@
 }
 
 .cn-multi-select-empty {
-  @apply py-(--density-16) text-center text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply py-(--density-16) text-center text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-multi-select-group {
@@ -8588,7 +9037,7 @@
 }
 
 .cn-navigation-menu-trigger-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-muted-foreground;
 }
 
 /* Open or under the highlight, a trigger reads foreground. */
@@ -8609,7 +9058,7 @@
 }
 
 .cn-navigation-menu-link-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* The current page, or under the highlight: a link reads foreground. */
@@ -8628,7 +9077,7 @@
 }
 
 .cn-navigation-menu-popup-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 .cn-navigation-menu-sheet-handle {
@@ -8697,11 +9146,11 @@
 /* The labels fold away on phones: the chevrons and their labels for a screen
      reader remain. */
 .cn-pagination-previous-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-pagination-next-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 /* MARK: Particle Chart */
@@ -8727,13 +9176,13 @@
      count. They're drawn in a read-only field the UI thread updates, so
      the rule brings its own face. */
 .cn-particle-chart-value {
-  @apply font-sans text-(length:--type-caption-size) leading-(--type-caption-leading) font-semibold text-foreground tabular-nums;
+  @apply font-sans text-(length:--type-sm-size) leading-(--type-sm-leading) font-semibold text-foreground tabular-nums;
 }
 
 /* Names under the piles, captions that turn to the text colour while
      their pile is inspected. */
 .cn-particle-chart-name {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground data-[active=true]:text-foreground;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground data-[active=true]:text-foreground;
 }
 
 /* MARK: Password Strength */
@@ -8766,7 +9215,7 @@
 
 /* The word under the bars, in the bars' role as text. */
 .cn-password-strength-label-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground data-[score=1]:text-destructive-text data-[score=2]:text-warning-text data-[score=3]:text-success-text data-[score=4]:text-success-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[score=1]:text-destructive-text data-[score=2]:text-warning-text data-[score=3]:text-success-text data-[score=4]:text-success-text;
 }
 
 /* A new word rises in on the fade spring (a Reanimated spring in source). */
@@ -8827,7 +9276,7 @@
 
 /* The share label's size, read by the plot to fit it inside the slice. */
 .cn-chart-slice-label {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading);
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading);
 }
 
 /* The label sits on a card-coloured pill, read as its fill, so its
@@ -8856,7 +9305,7 @@
 }
 
 .cn-popover-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 .cn-popover-header {
@@ -8864,11 +9313,11 @@
 }
 
 .cn-popover-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground;
 }
 
 .cn-popover-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* MARK: Preview Rail */
@@ -8921,11 +9370,11 @@
 }
 
 .cn-preview-rail-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground;
 }
 
 .cn-preview-rail-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* MARK: Progress */
@@ -8945,11 +9394,11 @@
 }
 
 .cn-progress-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
 }
 
 .cn-progress-value {
-  @apply ml-auto text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply ml-auto text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 /* MARK: Properties */
@@ -9007,7 +9456,7 @@
 }
 
 .cn-properties-label-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-properties-inset {
@@ -9023,7 +9472,7 @@
      the label. Without one, the field centres its text in its own height. Several
      lines keep the line height. */
 .cn-properties-input {
-  @apply corner-curve h-(--density-32) rounded-(--radius-control) px-(--density-8) py-0 font-sans text-(length:--type-body-size) text-foreground focus:bg-hover;
+  @apply corner-curve h-(--density-32) rounded-(--radius-control) px-(--density-8) py-0 font-sans text-(length:--type-base-size) text-foreground focus:bg-hover;
 }
 
 .cn-properties-option-input {
@@ -9042,11 +9491,11 @@
 }
 
 .cn-properties-value-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground data-[variant=card]:text-(length:--type-caption-size) data-[variant=card]:leading-(--type-caption-leading) data-[variant=card]:text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[variant=card]:text-(length:--type-sm-size) data-[variant=card]:leading-(--type-sm-leading) data-[variant=card]:text-muted-foreground;
 }
 
 .cn-properties-empty {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-properties-option {
@@ -9063,7 +9512,7 @@
 }
 
 .cn-properties-chip-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground/80;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground/80;
 }
 
 .cn-properties-mark {
@@ -9083,7 +9532,7 @@
 }
 
 .cn-properties-date-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground data-[overdue=true]:text-warning-text data-[variant=card]:text-(length:--type-caption-size) data-[variant=card]:leading-(--type-caption-leading) data-[variant=card]:text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[overdue=true]:text-warning-text data-[variant=card]:text-(length:--type-sm-size) data-[variant=card]:leading-(--type-sm-leading) data-[variant=card]:text-muted-foreground;
 }
 
 .cn-properties-bar {
@@ -9103,15 +9552,15 @@
 }
 
 .cn-properties-link {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground underline;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground underline;
 }
 
 .cn-properties-error {
-  @apply px-(--density-8) pt-(--density-4) text-(length:--type-helper-size) leading-(--type-helper-leading) text-destructive-text;
+  @apply px-(--density-8) pt-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-destructive-text;
 }
 
 .cn-properties-kind {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Property files */
@@ -9183,7 +9632,7 @@
 
 /* What it is for, up to three lines before it scrolls. */
 .cn-properties-description {
-  @apply max-h-[calc(3*var(--type-input-leading)+2*var(--density-8)+2px)] min-h-0;
+  @apply max-h-[calc(3*var(--type-base-leading)+2*var(--density-8)+2px)] min-h-0;
 }
 
 /* A row as tall as a touch target; a row with a switch toggles as a whole. */
@@ -9192,7 +9641,7 @@
 }
 
 .cn-properties-setting-value {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-muted-foreground;
 }
 
 .cn-properties-setting-input {
@@ -9208,7 +9657,7 @@
 }
 
 .cn-properties-type-heading {
-  @apply px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-properties-add {
@@ -9226,7 +9675,7 @@
 
 /* A Button centres its text; a list row's name starts at its icon. */
 .cn-properties-sheet-text {
-  @apply text-start text-(length:--type-body-size) leading-(--type-body-leading) font-normal text-foreground;
+  @apply text-start text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-foreground;
 }
 
 .cn-properties-types {
@@ -9254,7 +9703,7 @@
 }
 
 .cn-properties-form-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-properties-form-row {
@@ -9305,7 +9754,7 @@
 }
 
 .cn-properties-phone-dial {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-properties-phone-input {
@@ -9353,11 +9802,11 @@
 
 /* "Question 1 of 3" as a quiet 12pt caption, after one short bar per step. */
 .cn-questionnaire-progress {
-  @apply gap-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal;
+  @apply gap-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal;
 }
 
 .cn-questionnaire-progress-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground tabular-nums;
 }
 
 .cn-questionnaire-progress-steps {
@@ -9377,12 +9826,12 @@
 }
 
 .cn-questionnaire-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground;
 }
 
 /* Tucked under the title, as on the website. */
 .cn-questionnaire-description {
-  @apply -mt-(--density-4) text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply -mt-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 /* Choices bleed 8pt each side so the keycaps line up with the title. */
@@ -9398,7 +9847,7 @@
 
 /* 14pt medium, as the website's row. */
 .cn-questionnaire-choice-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 /* Pressed is a tint, easing in and out under the row's content. */
@@ -9423,7 +9872,7 @@
 /* The key in 11pt medium muted figures; a chosen row's takes the
      background's colour. */
 .cn-questionnaire-shortcut-text {
-  @apply text-(length:--type-mark-size) leading-none font-medium text-muted-foreground tabular-nums data-[checked=true]:text-background;
+  @apply text-(length:--type-xs-size) leading-none font-medium text-muted-foreground tabular-nums data-[checked=true]:text-background;
 }
 
 /* The mark at the end is the Radio Group's ring (a 1.5pt outline at 18pt)
@@ -9464,7 +9913,7 @@
 
 /* Captions: 12pt muted. */
 .cn-questionnaire-choice-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground;
 }
 
 /* Among the choices the free text is the next row: its keycap, the field
@@ -9475,11 +9924,11 @@
 }
 
 .cn-questionnaire-input {
-  @apply w-full data-[nested=true]:h-(--density-40) data-[nested=true]:min-h-0 data-[nested=true]:rounded-none data-[nested=true]:border-0 data-[nested=true]:bg-transparent data-[nested=true]:px-0 data-[nested=true]:py-0 data-[nested=true]:text-(length:--type-body-size) data-[nested=true]:font-medium;
+  @apply w-full data-[nested=true]:h-(--density-40) data-[nested=true]:min-h-0 data-[nested=true]:rounded-none data-[nested=true]:border-0 data-[nested=true]:bg-transparent data-[nested=true]:px-0 data-[nested=true]:py-0 data-[nested=true]:text-(length:--type-base-size) data-[nested=true]:font-medium;
 }
 
 .cn-questionnaire-error {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* Back and Skip are quiet ghosts; Next and Submit carry the primary fill. */
@@ -9525,7 +9974,7 @@
 
 /* Axis names: small and grey, read as the SVG text's fill and size. */
 .cn-radar-chart-label {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground;
 }
 
 /* The inspected axis' name, in the text colour. */
@@ -9686,6 +10135,27 @@
     @apply overflow-hidden;
   }
 
+/* MARK: Reasoning */
+
+/* A Trace line in the reply: no surface of its own. */
+.cn-reasoning {
+  @apply w-full;
+}
+
+.cn-reasoning-trigger {
+  @apply min-w-0;
+}
+
+/* The thinking reads a step quieter than the answer: caption Markdown under
+     the label, with the row's breathing room. */
+.cn-reasoning-content {
+  @apply pt-(--density-2) pb-(--density-8);
+}
+
+.cn-reasoning-markdown {
+  @apply opacity-80;
+}
+
 /* MARK: Record View */
 
 /* The phone drawer holds the record. Page mode fills the screen. */
@@ -9710,11 +10180,11 @@
 }
 
 .cn-record-view-context-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-record-view-badge {
-  @apply corner-curve rounded-(--radius-inner) bg-hover px-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply corner-curve rounded-(--radius-inner) bg-hover px-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Full-size icon buttons on a phone, a hair apart. */
@@ -9740,11 +10210,11 @@
 
 /* The focal point, at the start edge of the rows below. */
 .cn-record-view-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground;
 }
 
 .cn-record-view-title-field {
-  @apply p-0 font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
+  @apply p-0 font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground;
 }
 
 .cn-record-view-columns {
@@ -9764,7 +10234,7 @@
 }
 
 .cn-record-view-section-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-record-view-footer {
@@ -9796,11 +10266,11 @@
 }
 
 .cn-record-view-message-title {
-  @apply text-center font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
+  @apply text-center font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground;
 }
 
 .cn-record-view-message-text {
-  @apply text-center text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-center text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* MARK: Resizable */
@@ -9847,7 +10317,7 @@
 /* Node labels are the chart's reading, a step larger than axis labels.
      Read as the SVG text's size, which the layout measures against. */
 .cn-sankey-chart-plot {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* The opacity links, nodes and labels take while another mark is lit.
@@ -9906,11 +10376,11 @@
 }
 
 .cn-segmented-meter-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-segmented-meter-total {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* A rounded track of the faint foreground; parts sit end to end with a
@@ -9939,11 +10409,11 @@
 }
 
 .cn-segmented-meter-legend-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-segmented-meter-legend-value {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }
 
 /* MARK: Select */
@@ -9956,7 +10426,7 @@
 }
 
 .cn-select-trigger-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-select-value {
@@ -9985,7 +10455,7 @@
 }
 
 .cn-select-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 .cn-select-sheet-handle {
@@ -9997,7 +10467,7 @@
 }
 
 .cn-select-label {
-  @apply px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Rows: 36pt, 13pt, muted at rest. They paint nothing themselves: one highlight
@@ -10009,7 +10479,7 @@
 }
 
 .cn-select-item-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-select-item-label-selected {
@@ -10106,7 +10576,7 @@
 }
 
 .cn-sheet-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 /* A small ghost icon button in the corner, below the status bar where the panel
@@ -10124,11 +10594,11 @@
 }
 
 .cn-sheet-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground;
 }
 
 .cn-sheet-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* MARK: Sidebar */
@@ -10158,13 +10628,7 @@
 }
 
 .cn-sidebar-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-sidebar-foreground;
-}
-
-/* The phone sidebar as a bottom drawer: the sidebar's colours, rounded at
-     the top like every drawer, as tall as its rows up to 85% of the screen. */
-.cn-sidebar-drawer {
-  @apply corner-curve rounded-t-(--radius-panel) bg-sidebar shadow-surface-3;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-sidebar-foreground;
 }
 
 /* The phone's sidebar as a sheet: the panel's fill runs under the status bar. */
@@ -10228,7 +10692,7 @@
 
 /* The field ladder: transparent at rest, the card fill while focused. */
 .cn-sidebar-input {
-  @apply h-(--density-36) bg-transparent text-(length:--type-input-size) leading-(--type-input-leading) focus:bg-card;
+  @apply h-(--density-36) bg-transparent text-(length:--type-base-size) leading-(--type-base-leading) focus:bg-card;
 }
 
 /* As tall as a large row on a tablet, whatever it holds, so its centre stays on
@@ -10277,7 +10741,7 @@
 }
 
 .cn-sidebar-group-label-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 /* The 14pt chevron right after the label. Touch has no hover, so it stays. It
@@ -10334,11 +10798,11 @@
 }
 
 .cn-sidebar-menu-button-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-normal text-foreground/80;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-foreground/80;
 }
 
 .cn-sidebar-menu-button-text-size-sm {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* The active row and the lit one. */
@@ -10392,7 +10856,7 @@
 }
 
 .cn-sidebar-menu-badge-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground tabular-nums;
 }
 
 .cn-sidebar-menu-badge-text-active {
@@ -10426,11 +10890,11 @@
 }
 
 .cn-sidebar-menu-sub-button-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-muted-foreground;
 }
 
 .cn-sidebar-menu-sub-button-text-size-sm {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* The current row and the lit one. */
@@ -10477,7 +10941,7 @@
 /* Names beside the points when `labels="always"`: small captions in the
      text colour. */
 .cn-signal-map-label {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-foreground;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-foreground;
 }
 
 /* MARK: Skeleton */
@@ -10513,7 +10977,7 @@
 
 /* The foreground at 75%: muted text doesn't hold 4.5:1 on the muted wash. */
 .cn-slide-to-confirm-label-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground/75;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground/75;
 }
 
 /* The ink the thumb leaves: the inverted fill reaching past the thumb by the
@@ -10537,7 +11001,7 @@
 }
 
 .cn-slide-to-confirm-ink-label-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-background data-[state=confirmed]:text-success-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-background data-[state=confirmed]:text-success-foreground;
 }
 
 /* The thumb: a raised round knob, concentric with the track. It follows the
@@ -10670,12 +11134,12 @@
 
 /* The first and last day: small and grey, tabular. */
 .cn-status-bar-footer-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 /* The uptime share leads the line. */
 .cn-status-bar-uptime {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground tabular-nums;
 }
 
 /* Every status shown, by name: colour never names a status alone. */
@@ -10693,7 +11157,7 @@
 }
 
 .cn-status-bar-legend-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Stepper */
@@ -10766,7 +11230,7 @@
 
 /* The number, or an icon given as children, which takes its colour. */
 .cn-stepper-number {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground tabular-nums;
 }
 
 .cn-stepper-number-upcoming {
@@ -10812,12 +11276,12 @@
 /* Upcoming titles are muted; reached ones are the foreground; an error is
      destructive text. */
 .cn-stepper-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-muted-foreground data-[tone=complete]:text-foreground data-[tone=current]:text-foreground data-[tone=error]:text-destructive-text;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-muted-foreground data-[tone=complete]:text-foreground data-[tone=current]:text-foreground data-[tone=error]:text-destructive-text;
 }
 
 /* A step with an error says what went wrong in its description. */
 .cn-stepper-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground data-[invalid=true]:text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[invalid=true]:text-destructive-text;
 }
 
 /* Kept for older steppers: the marks carry the progress now. */
@@ -10888,7 +11352,7 @@
 
 /* Header text and icons: 12pt muted, as the website's bar. */
 .cn-syntax-highlight-header-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-syntax-highlight-icon {
@@ -10935,15 +11399,15 @@
 
 /* 14pt mono on a relaxed line height, the website's code text. */
 .cn-syntax-highlight-content-text {
-  @apply font-mono text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply font-mono text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-syntax-highlight-content-text-variant-well {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-syntax-highlight-content-text-variant-plain {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-syntax-highlight-code {
@@ -10972,7 +11436,7 @@
   @apply pe-(--density-40);
 }
 
-/* While the code streams, a block caret sits where the next character
+/* When streaming code stalls, a block caret sits where the next character
      lands. */
 .cn-syntax-highlight-caret {
   @apply text-foreground/50;
@@ -11097,7 +11561,7 @@
 
 /* 13pt, muted at rest; the active tab is foreground and semibold. */
 .cn-tab-strip-tab-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-tab-strip-tab-text-lit {
@@ -11145,7 +11609,7 @@
 }
 
 .cn-tab-strip-rename {
-  @apply corner-curve h-(--density-24) rounded-(--radius-inner) border border-ring bg-card px-(--density-6) font-sans text-(length:--type-input-size) leading-(--type-input-leading) text-foreground;
+  @apply corner-curve h-(--density-24) rounded-(--radius-inner) border border-ring bg-card px-(--density-6) font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-tab-strip-new {
@@ -11175,7 +11639,7 @@
 }
 
 .cn-tab-strip-compact-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* The count, a soft chip as wide as its digits. */
@@ -11184,7 +11648,7 @@
 }
 
 .cn-tab-strip-count-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-semibold text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-semibold text-muted-foreground tabular-nums;
 }
 
 /* The switcher: two columns of cards in a sheet, the sheet's inset around them.
@@ -11203,11 +11667,11 @@
 }
 
 .cn-tab-strip-card-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-tab-strip-card-text-active {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* Clear of the close button, two lines at most. */
@@ -11231,7 +11695,7 @@
 }
 
 .cn-table-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) tabular-nums;
 }
 
 /* The header has no rule by default: the first row's stripe sets it off. */
@@ -11288,7 +11752,7 @@
 }
 
 .cn-table-caption {
-  @apply mt-(--density-12) px-(--density-12) text-start text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply mt-(--density-12) px-(--density-12) text-start text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* The fluid row highlight takes the rows' corner; square in a lined table. */
@@ -11332,7 +11796,7 @@
      above the source's /60: on the translucent track, /60 and muted-foreground
      both miss 4.5:1 in light. The weight never changes. */
 .cn-tabs-trigger-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-normal text-foreground/65 dark:text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-foreground/65 dark:text-muted-foreground;
 }
 
 /* A lit tab previews the next selection: foreground. */
@@ -11368,7 +11832,7 @@
 }
 
 .cn-tabs-content-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 /* MARK: Test Results */
@@ -11390,7 +11854,7 @@
 }
 
 .cn-test-results-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 /* One line at every width: the counts never wrap under each other. */
@@ -11404,7 +11868,7 @@
 }
 
 .cn-test-results-count-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-test-results-count-value {
@@ -11430,7 +11894,7 @@
 }
 
 .cn-test-results-meta-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Under a hairline, inset 12pt like the header's icon. */
@@ -11452,7 +11916,7 @@
 }
 
 .cn-test-results-current-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-test-results-toolbar {
@@ -11469,7 +11933,7 @@
 }
 
 .cn-test-results-filter-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground data-[pressed=true]:text-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground data-[pressed=true]:text-foreground;
 }
 
 .cn-test-results-filter-count {
@@ -11491,11 +11955,11 @@
 }
 
 .cn-test-suite-name {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-test-suite-summary {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Tests sit under the suite's name: the icon and the gap after it. */
@@ -11514,15 +11978,15 @@
 }
 
 .cn-test-icon {
-  @apply h-(--type-body-leading);
+  @apply h-(--type-base-leading);
 }
 
 .cn-test-name {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground data-[test=skipped]:text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[test=skipped]:text-muted-foreground;
 }
 
 .cn-test-duration {
-  @apply text-(length:--type-caption-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-test-error {
@@ -11530,7 +11994,7 @@
 }
 
 .cn-test-error-message {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-destructive-text;
 }
 
 /* The stack and a crash's output sit in Syntax Highlight's well, capped at
@@ -11557,7 +12021,7 @@
 }
 
 .cn-test-results-crash-title-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-destructive-text;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-destructive-text;
 }
 
 .cn-test-results-empty {
@@ -11569,11 +12033,11 @@
 }
 
 .cn-test-results-empty-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-test-results-empty-message {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: TextMotion */
@@ -11611,12 +12075,99 @@
 
 /* MARK: Text */
 
-/* The body text: Inter in foreground at the default text size. React Native
+/* The body text: the base style in foreground. React Native
      doesn't inherit, so every Text carries it and controls override through
      TextStyle. font-medium and font-semibold pick the same 500 and 600 cuts
      as the website. */
 .cn-text {
-  @apply font-sans text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
+}
+
+/* The shared text styles, as on the website. h1–h4 take the heading family
+     and their style's tracking, in points at the style's size; h5 and h6 are
+     the body and small sizes, semibold. */
+.cn-text-h1 {
+  @apply font-heading text-(length:--type-h1-size) leading-(--type-h1-leading) font-semibold tracking-(--type-h1-tracking);
+}
+
+.cn-text-h2 {
+  @apply font-heading text-(length:--type-h2-size) leading-(--type-h2-leading) font-semibold tracking-(--type-h2-tracking);
+}
+
+.cn-text-h3 {
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking);
+}
+
+.cn-text-h4 {
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking);
+}
+
+.cn-text-h5 {
+  @apply text-(length:--type-h5-size) leading-(--type-h5-leading) font-semibold tracking-(--type-h5-tracking);
+}
+
+.cn-text-h6 {
+  @apply text-(length:--type-h6-size) leading-(--type-h6-leading) font-semibold tracking-(--type-h6-tracking);
+}
+
+.cn-text-lg {
+  @apply text-(length:--type-lg-size) leading-(--type-lg-leading) font-normal tracking-(--type-lg-tracking);
+}
+
+.cn-text-base {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal;
+}
+
+.cn-text-sm {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal;
+}
+
+.cn-text-xs {
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-normal;
+}
+
+.cn-text-tone-default {
+  @apply text-foreground;
+}
+
+.cn-text-tone-muted {
+  @apply text-muted-foreground;
+}
+
+.cn-text-tone-info {
+  @apply text-info-text;
+}
+
+.cn-text-tone-success {
+  @apply text-success-text;
+}
+
+.cn-text-tone-warning {
+  @apply text-warning-text;
+}
+
+.cn-text-tone-destructive {
+  @apply text-destructive-text;
+}
+
+.cn-text-weight-regular {
+  @apply font-normal;
+}
+
+.cn-text-weight-medium {
+  @apply font-medium;
+}
+
+.cn-text-weight-semibold {
+  @apply font-semibold;
+}
+
+.cn-text-weight-bold {
+  @apply font-bold;
+}
+
+.cn-text-tabular {
+  @apply tabular-nums;
 }
 
 /* MARK: Textarea */
@@ -11625,7 +12176,7 @@
      card surface on focus. Invalid turns the frame red. It grows with its text,
      from a 64pt floor. */
 .cn-textarea {
-  @apply corner-curve min-h-16 rounded-(--radius-control) border border-border bg-transparent px-(--density-10) py-(--density-8) font-sans text-(length:--type-input-size) leading-(--type-input-leading) text-foreground data-[invalid=true]:border-destructive/50;
+  @apply corner-curve min-h-16 rounded-(--radius-control) border border-border bg-transparent px-(--density-10) py-(--density-8) font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[invalid=true]:border-destructive/50;
 }
 
 /* The frame's colours at rest and in focus, as the input's. */
@@ -11648,6 +12199,195 @@
   @apply items-center justify-center;
 }
 
+/* MARK: Thread */
+
+/* The chat fills its container and paints its surface; set
+     `--thread-surface` to sit on a card. */
+.cn-thread {
+  @apply bg-(--thread-surface) [--thread-surface:var(--color-background)];
+}
+
+/* The transcript takes the room above the composer. */
+.cn-thread-viewport {
+  @apply flex-1;
+}
+
+/* Before the first message the greeting sits in that room, centred or at
+     its foot, as ThreadEmpty's placement says. */
+.cn-thread-viewport-empty {
+  @apply px-(--density-16);
+}
+
+/* One reading column with the website's gutters. The list is inverted, so
+     the padding is even at both ends. */
+.cn-thread-content {
+  @apply gap-(--density-8) px-(--density-16) py-(--density-16);
+}
+
+/* History sits above the first message. */
+.cn-thread-history {
+  @apply px-(--density-16);
+}
+
+.cn-thread-history-text {
+  @apply text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* The jump to the end floats just above the composer. */
+.cn-thread-scroll-button {
+  @apply shadow-surface-2;
+}
+
+/* MARK: Empty */
+
+/* A greeting above the composer: centred in the room until the first
+     message, or at its foot. */
+.cn-thread-empty {
+  @apply gap-(--density-16) py-(--density-32) data-[placement=bottom]:mt-auto data-[placement=center]:my-auto;
+}
+
+.cn-thread-empty-title {
+  @apply text-center font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground;
+}
+
+/* Starters wrap as a row of quiet buttons. */
+.cn-thread-suggestions {
+  @apply justify-center gap-(--density-8);
+}
+
+.cn-thread-suggestion-item {
+  @apply max-w-full;
+}
+
+.cn-thread-suggestion {
+  @apply max-w-full;
+}
+
+/* MARK: Messages */
+
+.cn-thread-user-message {
+  @apply min-w-0;
+}
+
+/* Files ride above the bubble as quiet chips. */
+.cn-thread-attachments {
+  @apply justify-end gap-(--density-6);
+}
+
+.cn-thread-attachment {
+  @apply max-w-60 min-w-0 gap-(--density-6) rounded-(--radius-control) bg-muted px-(--density-8) py-(--density-4);
+}
+
+.cn-thread-attachment-text {
+  @apply text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* "Not sent" names the failure in words, with Retry beside it. */
+.cn-thread-send-error {
+  @apply justify-end gap-(--density-6);
+}
+
+.cn-thread-send-error-text {
+  @apply text-(length:--type-sm-size) text-destructive-text;
+}
+
+/* Only after a second, so a quick send never flashes it. */
+.cn-thread-sending {
+  @apply text-right text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* A group chat names each agent once per run of their replies. */
+.cn-thread-author {
+  @apply gap-(--density-8);
+}
+
+.cn-thread-author-name {
+  @apply text-(length:--type-sm-size) font-medium text-foreground;
+}
+
+.cn-thread-assistant-message {
+  @apply min-w-0;
+}
+
+/* The live plan and media stay under the chain, outside its fold. */
+.cn-thread-pinned {
+  @apply mt-(--density-4);
+}
+
+/* The answer follows the chain with a step of space. */
+.cn-thread-answer {
+  @apply mt-(--density-8);
+}
+
+/* A system line reads as a quiet divider between turns. */
+.cn-thread-system-message {
+  @apply text-center text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* MARK: Composer */
+
+/* The composer sits under the list, so the list's end is always above it.
+     The app keeps it above the keyboard. */
+.cn-thread-composer {
+  @apply px-(--density-16) pt-(--density-8) pb-(--density-16);
+}
+
+.cn-thread-chat-input {
+  @apply w-full;
+}
+
+/* On a phone an edit happens in the composer: this line says so, with
+     Cancel. */
+.cn-thread-editing {
+  @apply mb-(--density-8) gap-(--density-8) px-(--density-4);
+}
+
+.cn-thread-editing-text {
+  @apply text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* Approvals and questions take the composer's place at its width. */
+.cn-thread-request {
+  @apply w-full;
+}
+
+.cn-thread-question {
+  @apply w-full rounded-(--radius-surface) border border-border/60 bg-surface-2 p-(--density-12);
+}
+
+/* Thread-wide state: one quiet line above the input. */
+.cn-thread-banner {
+  @apply mb-(--density-8) justify-center gap-(--density-8);
+}
+
+.cn-thread-banner-text {
+  @apply text-center text-(length:--type-sm-size) text-muted-foreground data-[state=offline]:text-warning-text data-[state=rate-limited]:text-warning-text;
+}
+
+.cn-thread-trays {
+  @apply min-w-0;
+}
+
+.cn-thread-queue {
+  @apply min-w-0;
+}
+
+.cn-thread-row {
+  @apply min-w-0;
+}
+
+/* MARK: Thread panel */
+
+/* The component opened in the panel: a sheet from the bottom, tall enough
+     for media, whose body scrolls. */
+.cn-thread-panel-sheet {
+  @apply h-[85%];
+}
+
+.cn-thread-panel-body {
+  @apply px-(--density-16) pb-(--density-16);
+}
+
 /* MARK: Time Input */
 /* An Input Group with the clock leading, as on the website: the frame,
    focus, invalid and disabled states are the group's. */
@@ -11666,7 +12406,7 @@
   @apply w-(--density-icon-16) items-center text-muted-foreground;
 }
 .cn-time-range-input-duration {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 /* MARK: Time Wheel */
@@ -11706,7 +12446,7 @@
 }
 
 .cn-toast-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 .cn-toast-clip {
@@ -11729,13 +12469,13 @@
 
 /* Two lines, and all of it once the stack is open. */
 .cn-toast-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-semibold;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-semibold;
 }
 
 /* Three lines, and all of it once open. On its own it is the message, so it
      takes the foreground. */
 .cn-toast-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[alone=true]:text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[alone=true]:text-popover-foreground;
 }
 
 /* A quiet fill rather than a second edge. */
@@ -11800,20 +12540,20 @@
 }
 
 .cn-todo-list-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-todo-list-separator {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* A failure reads in red. */
 .cn-todo-list-focus {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[task=failed]:text-destructive-text;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[task=failed]:text-destructive-text;
 }
 
 .cn-todo-list-summary {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* A 2pt track in the faint foreground. The ring form sits in an icon's
@@ -11852,7 +12592,7 @@
 
 /* The mark keeps to the first line's centre. */
 .cn-todo-list-mark {
-  @apply h-(--type-body-leading);
+  @apply h-(--type-base-leading);
 }
 
 .cn-todo-list-text {
@@ -11862,12 +12602,12 @@
 /* Done tasks step back to grey without a line through them; a line means
      cancelled. Names wrap, never truncate. */
 .cn-todo-list-content {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground data-[task=cancelled]:text-muted-foreground data-[task=cancelled]:line-through data-[task=completed]:text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[task=cancelled]:text-muted-foreground data-[task=cancelled]:line-through data-[task=completed]:text-muted-foreground;
 }
 
 /* The reason under the task's name, such as why it failed. */
 .cn-todo-list-detail {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground data-[task=failed]:text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[task=failed]:text-destructive-text;
 }
 
 .cn-todo-list-skeleton {
@@ -11927,7 +12667,7 @@
 /* 13pt medium, muted at rest and foreground when on. The icon's stroke follows:
      1.5, then 2. */
 .cn-toggle-text {
-  @apply text-(length:--type-action-size) leading-(--type-action-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-muted-foreground;
 }
 
 .cn-toggle-text-on {
@@ -11984,11 +12724,11 @@
 }
 
 .cn-tool-approval-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground;
 }
 
 .cn-tool-approval-tool {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-approval-badge {
@@ -11996,7 +12736,7 @@
 }
 
 .cn-tool-approval-queue {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 /* What it will do and its details sit under the header at full width:
@@ -12006,7 +12746,7 @@
 }
 
 .cn-tool-approval-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-tool-approval-details {
@@ -12018,7 +12758,7 @@
 }
 
 .cn-tool-approval-details-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 .cn-tool-approval-details-chevron {
@@ -12035,11 +12775,11 @@
 }
 
 .cn-tool-approval-parameter-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-approval-parameter-value {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
 }
 
 .cn-tool-approval-actions {
@@ -12074,11 +12814,11 @@
 }
 
 .cn-tool-approval-decided-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-tool-approval-decided-tool {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-approval-undo {
@@ -12120,13 +12860,13 @@
 }
 
 .cn-tool-call-monogram-text {
-  @apply font-mono text-(length:--type-mark-size) leading-(--type-mark-leading) font-semibold text-muted-foreground;
+  @apply font-mono text-(length:--type-xs-size) leading-(--type-xs-leading) font-semibold text-muted-foreground;
 }
 
 /* The work in words; while it runs it reads quieter and pulses. Struck
      through once cancelled, so the state reads without the icon. */
 .cn-tool-call-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground data-[live=true]:text-muted-foreground data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:line-through;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground data-[live=true]:text-muted-foreground data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:line-through;
 }
 
 .cn-tool-call-phrase {
@@ -12134,7 +12874,7 @@
 }
 
 .cn-tool-call-verb {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-tool-call-target {
@@ -12142,23 +12882,23 @@
 }
 
 .cn-tool-call-target-primary {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground data-[kind=code]:font-mono data-[kind=code]:text-(length:--type-caption-size) data-[kind=code]:leading-(--type-caption-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground data-[kind=code]:font-mono data-[kind=code]:text-(length:--type-sm-size) data-[kind=code]:leading-(--type-sm-leading);
 }
 
 .cn-tool-call-target-secondary {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[kind=code]:font-mono data-[kind=code]:text-(length:--type-caption-size) data-[kind=code]:leading-(--type-caption-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[kind=code]:font-mono data-[kind=code]:text-(length:--type-sm-size) data-[kind=code]:leading-(--type-sm-leading);
 }
 
 .cn-tool-call-suffix {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-tool-call-tool {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-call-server {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-call-meta {
@@ -12175,15 +12915,15 @@
 }
 
 .cn-tool-call-method-text {
-  @apply font-mono text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-foreground;
+  @apply font-mono text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-foreground;
 }
 
 .cn-tool-call-path {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-call-progress {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* The approval, result and duration at the end, in caption size; a failure
@@ -12193,7 +12933,7 @@
 }
 
 .cn-tool-call-status-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
 }
 
 .cn-tool-call-status-text-error {
@@ -12201,19 +12941,19 @@
 }
 
 .cn-tool-call-approval-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 .cn-tool-call-dot {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground opacity-60;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground opacity-60;
 }
 
 .cn-tool-call-result {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums data-[tone=error]:text-destructive-text data-[tone=success]:text-success-text data-[tone=warning]:text-warning-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums data-[tone=error]:text-destructive-text data-[tone=success]:text-success-text data-[tone=warning]:text-warning-text;
 }
 
 .cn-tool-call-duration {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
 }
 
 /* The row keeps Stop's width while it runs, so the chevron and the meta keep
@@ -12250,15 +12990,15 @@
 /* Before the first line arrives: the well at one line's height and its
      16pt inset, so the output takes its place without a jump. */
 .cn-tool-call-output-waiting {
-  @apply min-h-[calc(var(--type-caption-leading)+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16);
+  @apply min-h-[calc(var(--type-sm-leading)+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16);
 }
 
 .cn-tool-call-output-waiting-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-call-caret {
-  @apply h-(--type-caption-size) w-(--density-6) bg-foreground/50;
+  @apply h-(--type-sm-size) w-(--density-6) bg-foreground/50;
 }
 
 .cn-tool-call-show-all {
@@ -12266,7 +13006,7 @@
 }
 
 .cn-tool-call-note {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-call-actions {
@@ -12278,7 +13018,7 @@
 }
 
 .cn-tool-call-section-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 .cn-tool-call-switch {
@@ -12296,21 +13036,21 @@
 }
 
 .cn-tool-call-argument-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-call-argument-value {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
 }
 
 /* Prose in the body. While it streams only the last three lines show, the
      newest at the bottom. */
 .cn-tool-call-text {
-  @apply data-[streaming=true]:max-h-[calc(var(--type-body-leading)*3)] data-[streaming=true]:justify-end data-[streaming=true]:overflow-hidden;
+  @apply data-[streaming=true]:max-h-[calc(var(--type-base-leading)*3)] data-[streaming=true]:justify-end data-[streaming=true]:overflow-hidden;
 }
 
 .cn-tool-call-text-content {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* Nested calls hang from a rail under the parent's icon; the component
@@ -12333,7 +13073,7 @@
 }
 
 .cn-tool-call-approval-text-content {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-tool-call-approval-actions {
@@ -12345,7 +13085,7 @@
 }
 
 .cn-tool-call-summary {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Calls inside a group sit under its title, close together. */
@@ -12363,7 +13103,7 @@
 }
 
 .cn-tool-call-earlier-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-call-earlier-line {
@@ -12485,19 +13225,19 @@
      inverted fill, the background colour's two steps. The icon's stroke
      follows in the source. */
 .cn-toolbar-button-text-rest {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-muted-foreground;
 }
 
 .cn-toolbar-button-text-lit {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-toolbar-button-text-inverted-rest {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-background/70;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-background/70;
 }
 
 .cn-toolbar-button-text-inverted-lit {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-background;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-background;
 }
 
 /* A link looks like the commands beside it. */
@@ -12513,7 +13253,7 @@
 
 /* A borderless field for find or a short message. */
 .cn-toolbar-input {
-  @apply corner-curve h-(--density-36) rounded-(--radius-control) bg-transparent px-(--density-10) font-sans text-(length:--type-body-size) leading-(--type-body-leading) text-foreground data-[variant=inverted]:text-background;
+  @apply corner-curve h-(--density-36) rounded-(--radius-control) bg-transparent px-(--density-10) font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[variant=inverted]:text-background;
 }
 
 .cn-toolbar-toggle-group {
@@ -12547,13 +13287,84 @@
 }
 
 .cn-tooltip-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-background;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-background;
 }
 
 /* With `arrow`: a square turned 45° with a soft tip, half outside the chip. The
      component turns it and places it on the edge facing the trigger. */
 .cn-tooltip-arrow {
   @apply absolute size-2 rounded-[2px] bg-foreground;
+}
+
+/* MARK: Trace */
+
+/* A column of lines in the reply, with no surface: work reads as part of
+     what's said, the way Tool Call does. */
+.cn-trace {
+  @apply w-full;
+}
+
+/* Tool Call's 32pt row: a 16pt icon slot, an 8pt gap. The row reaches out by
+     its padding, so the icon lines up with the text around it while a press
+     wash has room. In a fold's trigger the button is the row, so the line
+     drops its padding and fills it. */
+.cn-trace-line {
+  @apply -mx-(--density-8) min-h-(--density-32) gap-(--density-8) px-(--density-8) data-[in-trigger=true]:mx-0 data-[in-trigger=true]:min-h-0 data-[in-trigger=true]:flex-1 data-[in-trigger=true]:px-0;
+}
+
+/* The leading slot, centred on the row. */
+.cn-trace-icon {
+  @apply size-(--density-icon-16) items-center justify-center;
+}
+
+.cn-trace-icon-text {
+  @apply text-muted-foreground;
+}
+
+/* The work in words. Live, it reads quieter and pulses; cancelled work is
+     struck through, so the state reads without the icon. */
+.cn-trace-title {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground data-[live=true]:text-muted-foreground data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:line-through data-[status=skipped]:text-muted-foreground;
+}
+
+/* Counts and results, a caption step quieter, giving way first. */
+.cn-trace-description {
+  @apply shrink-[10000] text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* The clock at the end, in tabular figures so a ticking duration keeps its
+     width. */
+.cn-trace-duration {
+  @apply ms-auto ps-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
+}
+
+.cn-trace-collapsible {
+  @apply w-full min-w-0;
+}
+
+/* The header row reaches out like a bare line. */
+.cn-trace-collapsible-header {
+  @apply -mx-(--density-8);
+}
+
+/* The fold's button is the row: the same 32pt and gap. */
+.cn-trace-collapsible-trigger {
+  @apply min-h-(--density-32) gap-(--density-8) px-(--density-8);
+}
+
+.cn-trace-collapsible-content {
+  @apply w-full;
+}
+
+/* The body sits under the title and ends where the chevron starts, so every
+     duration shares a column; its lines hang from the rail. */
+.cn-trace-collapsible-body {
+  @apply ps-[calc(var(--density-icon-16)+var(--density-8))] pe-[calc(var(--density-icon-12)+var(--density-8))] pb-(--density-4);
+}
+
+/* A hairline dropping from the trigger's icon centre. */
+.cn-trace-rail {
+  @apply top-(--density-2) bottom-(--density-2) w-px bg-border;
 }
 
 /* MARK: Treemap */
@@ -12568,7 +13379,7 @@
      larger than axis labels. Read as the SVG text's size, which the layout
      measures against. */
 .cn-treemap-plot {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* The opacity a cell takes while another is inspected or spotlit: a
@@ -12610,11 +13421,11 @@
 }
 
 .cn-user-menu-name {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-semibold text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-semibold text-foreground;
 }
 
 .cn-user-menu-email {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* On the axis of the rows' actions and badges. */
@@ -12646,7 +13457,7 @@
 
 /* Reads as a row that isn't pressed. */
 .cn-user-menu-theme-label-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-user-menu-theme-item {
@@ -12684,7 +13495,7 @@
 }
 
 .cn-video-player-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-white;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-white;
 }
 
 .cn-video-player-center {
@@ -12713,7 +13524,7 @@
 }
 
 .cn-video-player-error-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-white/80;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-white/80;
 }
 
 /* A double tap's play or pause answers in the centre and fades on the
@@ -12790,11 +13601,11 @@
 }
 
 .cn-video-player-seek-preview-chapter {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-white/70;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-white/70;
 }
 
 .cn-video-player-seek-preview-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-white;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-white;
 }
 
 .cn-video-player-volume {
@@ -12802,7 +13613,7 @@
 }
 
 .cn-video-player-time {
-  @apply px-(--density-6) text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-white data-[variant=compact]:text-(length:--type-caption-size) data-[variant=compact]:leading-(--type-caption-leading);
+  @apply px-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-white data-[variant=compact]:text-(length:--type-sm-size) data-[variant=compact]:leading-(--type-sm-leading);
 }
 
 .cn-video-player-time-separator {
@@ -12810,7 +13621,7 @@
 }
 
 .cn-video-player-chapter {
-  @apply ps-(--density-4) text-(length:--type-body-size) leading-(--type-body-leading) text-white/70;
+  @apply ps-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading) text-white/70;
 }
 
 /* Settings is a bottom sheet in the theme's colours: rows like a menu's,
@@ -12824,7 +13635,7 @@
 }
 
 .cn-video-player-menu-item-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-video-player-menu-value {
@@ -12868,11 +13679,11 @@
 }
 
 .cn-workspace-switcher-name {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-semibold text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-semibold text-foreground;
 }
 
 .cn-workspace-switcher-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground;
 }
 
 /* On the axis of the rows' actions and badges. */
@@ -12919,6 +13730,6 @@
 }
 
 .cn-workspace-switcher-overlay-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 }

@@ -50,7 +50,7 @@
 }
 
 .cn-heat-calendar-footer-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-heat-calendar-key {
@@ -58,5 +58,5 @@
 }
 
 .cn-heat-calendar-key-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }

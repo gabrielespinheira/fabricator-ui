@@ -41,7 +41,7 @@ describe("the React Native example's explorer", () => {
     const names = getExplorerDemoNames()
     expect(names).toContain("button")
     expect(names).toContain("stepper")
-    expect(names).not.toContain("text")
+    expect(names).toContain("text")
     expect(names).not.toContain("sonner")
     expect(new Set(names).size).toBe(names.length)
   })

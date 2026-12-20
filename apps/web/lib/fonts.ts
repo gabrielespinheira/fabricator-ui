@@ -1,5 +1,7 @@
 import {
+  Geist as FontGeist,
   Geist_Mono as FontMono,
+  Noto_Sans as FontNotoSans,
   Noto_Sans_Arabic as FontNotoSansArabic,
   Noto_Sans_Hebrew as FontNotoSansHebrew,
   Inter as FontSans,
@@ -18,6 +20,29 @@ const fontHeading = FontSans({
   subsets: ["latin"],
   variable: "--font-heading",
   axes: ["opsz"],
+})
+
+// The Look's other typefaces (data-font in app/fabricator-site.css). They
+// load only when picked. SF Pro is the Apple system font, with Inter behind it.
+const fontInter = FontSans({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  preload: false,
+})
+
+const fontGeist = FontGeist({
+  subsets: ["latin"],
+  variable: "--font-geist",
+  preload: false,
+})
+
+const fontNotoSans = FontNotoSans({
+  subsets: ["latin"],
+  variable: "--font-noto-sans",
+  style: ["normal", "italic"],
+  preload: false,
 })
 
 const fontMono = FontMono({
@@ -39,6 +64,9 @@ const fontNotoSansHebrew = FontNotoSansHebrew({
 export const fontVariables = cn(
   fontSans.variable,
   fontHeading.variable,
+  fontInter.variable,
+  fontGeist.variable,
+  fontNotoSans.variable,
   fontMono.variable,
   fontNotoSansArabic.variable,
   fontNotoSansHebrew.variable

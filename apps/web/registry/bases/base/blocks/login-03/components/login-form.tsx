@@ -25,7 +25,7 @@ export function LoginForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-(length:--type-title-size) leading-(--type-title-leading) tracking-[-0.015em]">
+          <CardTitle className="text-(length:--type-h3-size) leading-(--type-h3-leading) tracking-(--type-h3-tracking)">
             Welcome back
           </CardTitle>
           <CardDescription>
@@ -72,7 +72,7 @@ export function LoginForm({
                   <FieldLabel htmlFor="password">Password</FieldLabel>
                   <a
                     href="#"
-                    className="text-(length:--type-helper-size) leading-(--type-helper-leading) underline-offset-4 hover:underline"
+                    className="text-(length:--type-sm-size) leading-(--type-sm-leading) underline-offset-4 hover:underline"
                   >
                     Forgot password?
                   </a>

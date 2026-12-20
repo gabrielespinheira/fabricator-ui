@@ -461,7 +461,7 @@ function KanbanDemo() {
                 title={
                   <h1>
                     Storefront
-                    <span className="ms-2 text-xs font-normal text-muted-foreground @max-2xl/kanban-toolbar:hidden">
+                    <span className="ms-2 type-xs font-normal text-muted-foreground @max-2xl/kanban-toolbar:hidden">
                       {issues.length} cards
                     </span>
                   </h1>

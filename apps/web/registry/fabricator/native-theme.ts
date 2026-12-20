@@ -23,7 +23,11 @@ import {
   MOTION_SPEED_NAMES,
   MOTION_SPEEDS,
 } from "@/registry/fabricator/motion"
-import { getNativeRadii, SHAPE_ROOT_RADIUS } from "@/registry/fabricator/radius"
+import {
+  getNativeRadii,
+  getNativeRadiusVariables,
+  SHAPE_ROOT_RADIUS,
+} from "@/registry/fabricator/radius"
 import {
   MUTED_FOREGROUND_STEP,
   oklchToHex,
@@ -43,17 +47,6 @@ export type NativeMode = "light" | "dark"
 export const APP_SHELL_FRAME_BLACK = { light: 0.04, dark: 0.22 }
 export const APP_SHELL_FRAME_MUTED_BLACK = { light: 0.1, dark: 0 }
 export const APP_SHELL_CARD_SHADOW_DARK = "0 1px 2px oklch(0 0 0/0.24)"
-
-// getNativeRadii's camelCase keys as the web's variable names.
-const RADIUS_VAR_NAMES: Record<string, string> = {
-  cardSmall: "card-sm",
-  cardInner: "card-inner",
-  addonKey: "addon-key",
-}
-
-function toRadiusVarName(role: string) {
-  return RADIUS_VAR_NAMES[role] ?? role
-}
 
 /** Multiples of --radius, as in app/globals.css. */
 export const RADIUS_SCALE = { sm: 0.6, md: 0.8, lg: 1, xl: 1.4, "2xl": 1.8 }
@@ -420,11 +413,7 @@ export function getNativeCssVariables(
     "--radius-lg": radius.lg,
     "--radius-xl": radius.xl,
     "--radius-2xl": radius["2xl"],
-    ...Object.fromEntries(
-      Object.entries(getNativeRadii(look.radius, DENSITIES[look.density])).map(
-        ([role, value]) => [`--radius-${toRadiusVarName(role)}`, value]
-      )
-    ),
+    ...getNativeRadiusVariables(look.radius, DENSITIES[look.density]),
     // iOS draws continuous (squircle) corners; Android ignores it.
     "--corner-curve": look.radius === "squircle" ? "continuous" : "circular",
     // The website's fallback for a drawer's float. Drawer reads it at runtime.

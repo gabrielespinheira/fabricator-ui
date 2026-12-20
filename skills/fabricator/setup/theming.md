@@ -20,7 +20,14 @@ Changing what the tokens are. What they mean on a screen: [foundations.md](../fo
 
 CSS variables in the global stylesheet (`project.tailwindCss` in `info --json`) define the theme for `:root` and `.dark`; Tailwind v4 maps them to utilities; components use the utilities. Change a variable and everything follows. Keep the imports of `tailwindcss`, `tw-animate-css` and `shadcn/tailwind.css`. Colours are OKLCH.
 
-In package mode (`@fabricator-ui/react`), override the same variables after importing `styles.css`.
+In a package app (`@fabricator-ui/react` or `-react-native`), the look lives in `fabricator.theme.ts` instead, and `FabricatorRoot` applies it:
+
+```ts
+import { defineTheme } from "@fabricator-ui/theme"
+export const theme = defineTheme({ primary: "260_0.15", shape: "pill", density: "compact", font: "geist" })
+```
+
+Change the look there, with the keys `--look` takes (`surface`, the colour roles as `<hue>_<chroma>`, `shape`, `motion`, `density`, `loader`, `font`, `fontHeading`). `useTheme().setTheme({ density: "compact" })` changes it at runtime and keeps the rest. The theme sets `data-shape`, `data-density`, `data-motion`, `data-loader`, `data-font` and the colour seeds (`--primary-hue`, `--primary-chroma`) on `<html>`; the palette follows the seeds. Never paste resolved tokens into a package app's CSS: an update can't reach them. Override a single variable after importing `styles.css` only when the theme has no key for it.
 
 ## Colour variables
 

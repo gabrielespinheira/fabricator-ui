@@ -31,6 +31,8 @@ const CUSTOM_LOOK: FabricatorLook = {
   motion: "snappy",
   density: "spacious",
   loader: "blueprint",
+  font: "geist",
+  fontHeading: "noto-sans",
 }
 
 describe("lookToSearchParams", () => {
@@ -54,6 +56,8 @@ describe("lookToSearchParams", () => {
       motion: "snappy",
       density: "spacious",
       loader: "blueprint",
+      font: "geist",
+      fontHeading: "noto-sans",
     })
   })
 
@@ -115,7 +119,12 @@ describe("parseLook", () => {
 
 describe("lookCssVars", () => {
   it("adds nothing for the compiled styles' look", () => {
-    expect(lookCssVars(COMPILED_LOOK)).toEqual({ light: {}, dark: {} })
+    expect(lookCssVars(COMPILED_LOOK)).toEqual({
+      theme: {},
+      light: {},
+      dark: {},
+      css: {},
+    })
   })
 
   it("starts a project on Squircle", () => {
@@ -214,6 +223,72 @@ describe("lookCssVars", () => {
     expect(lookCssVars({ ...COMPILED_LOOK, motion: "snappy" }).light).toEqual(
       toMotionVars(MOTION_SPEEDS.snappy)
     )
+  })
+
+  it("installs Geist and Noto Sans as the font, with nothing extra", () => {
+    for (const font of ["geist", "noto-sans"] as const) {
+      expect(lookCssVars({ ...COMPILED_LOOK, font })).toEqual(
+        lookCssVars(COMPILED_LOOK)
+      )
+    }
+  })
+
+  it("puts the Apple system font in front for SF Pro, untracked", () => {
+    const vars = lookCssVars({ ...COMPILED_LOOK, font: "sf-pro" })
+    expect(vars.light).toEqual({
+      "font-ui": "-apple-system, BlinkMacSystemFont, var(--font-sans)",
+      "font-tracking": "0",
+    })
+    expect(vars.theme).toEqual({ "--font-heading": "var(--font-ui)" })
+    expect(vars.css).toEqual({
+      "@layer base": { body: { "font-family": "var(--font-ui)" } },
+    })
+  })
+
+  it("leaves another shadcn font to shadcn", () => {
+    expect(parseLook(new URLSearchParams("font=figtree"))).toEqual({
+      success: true,
+      look: DEFAULT_LOOK,
+    })
+  })
+
+  it("reads a heading face only when it differs from the text's", () => {
+    const heading = (query: string) => {
+      const result = parseLook(new URLSearchParams(query))
+      return result.success ? result.look.fontHeading : null
+    }
+    expect(heading("font=geist&fontHeading=sf-pro")).toBe("sf-pro")
+    expect(heading("font=geist&fontHeading=geist")).toBeUndefined()
+    expect(heading("fontHeading=inherit")).toBeUndefined()
+    expect(
+      lookToSearchParams({ ...DEFAULT_LOOK, fontHeading: "inter" })
+    ).toEqual(new URLSearchParams())
+  })
+
+  it("tracks each face of a pairing on its own", () => {
+    // SF Pro headings over Inter text: only the headings drop their tracking.
+    const headings = lookCssVars({ ...COMPILED_LOOK, fontHeading: "sf-pro" })
+    expect(headings.theme).toEqual({ "--font-heading": "var(--font-ui)" })
+    expect(headings.light).toEqual({
+      "font-ui": "-apple-system, BlinkMacSystemFont, var(--font-sans)",
+      "font-heading-tracking": "0",
+    })
+    expect(headings.css).toEqual({})
+    // SF Pro text under Noto Sans headings: the headings keep theirs.
+    const text = lookCssVars({
+      ...COMPILED_LOOK,
+      font: "sf-pro",
+      fontHeading: "noto-sans",
+    })
+    expect(text.theme).toEqual({})
+    expect(text.light).toMatchObject({
+      "font-tracking": "0",
+      "font-heading-tracking": "1",
+    })
+    // Two faces that need nothing add nothing.
+    expect(
+      lookCssVars({ ...COMPILED_LOOK, font: "geist", fontHeading: "noto-sans" })
+    ).toEqual(lookCssVars(COMPILED_LOOK))
   })
 
   it("stops motion", () => {

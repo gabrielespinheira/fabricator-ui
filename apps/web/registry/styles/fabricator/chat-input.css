@@ -28,7 +28,7 @@
 /* "Drop to attach": the card's surface over everything, with the focus
      ring as its edge, drawn inside so the card's clip keeps it. */
 .cn-chat-input-drop {
-  @apply animate-in gap-(--density-8) rounded-[inherit] bg-surface-3/95 text-(length:--type-body-size) leading-(--type-body-leading) text-foreground ring-1 ring-focus-ring duration-feedback ease-feedback fade-in-0 ring-inset in-data-[slot=card]:bg-surface-4/95 motion-reduce:animate-none [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+  @apply animate-in gap-(--density-8) rounded-[inherit] bg-surface-3/95 text-(length:--type-base-size) leading-(--type-base-leading) text-foreground ring-1 ring-focus-ring duration-feedback ease-feedback fade-in-0 ring-inset in-data-[slot=card]:bg-surface-4/95 motion-reduce:animate-none [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 /* Voice chat's glow is voice-glow's VoiceBeam with its own colours and
@@ -72,9 +72,11 @@
      most; stacked, it takes the card's width. The hint stays on one line
      fades at the field's end (a textarea's placeholder can't take an
      ellipsis), so a narrow pill never grows around it; the
-     rotating hint fades out quicker than the next one fades in. */
+     rotating hint fades out quicker than the next one fades in. The draft
+     reads at Message's size, 16px or the base type if larger, so what's
+     typed and what's sent match (and iOS never zooms the field). */
 .cn-chat-input-textarea {
-  @apply max-h-72 min-h-14 px-(--density-20) pt-(--density-16) pb-(--density-4) text-base leading-6 text-foreground group-data-[layout=default]/chat-input:max-h-48 group-data-[layout=default]/chat-input:min-h-0 group-data-[layout=default]/chat-input:py-(--density-14) group-data-[layout=default]/chat-input:ps-(--density-6) group-data-[layout=default]/chat-input:pe-(--density-6) group-data-[layout=default]/chat-input:group-data-stacked/chat-input:px-(--density-16) group-data-[layout=default]/chat-input:group-data-stacked/chat-input:pb-(--density-4) placeholder:truncate placeholder:text-muted-foreground placeholder:transition-colors placeholder:duration-move placeholder-shown:[mask-image:linear-gradient(to_left,transparent,#000_var(--density-24))] data-mentions:text-transparent data-mentions:selection:bg-foreground/25 data-mentions:focus:caret-foreground data-placeholder-fading:placeholder:text-transparent data-placeholder-fading:placeholder:duration-feedback-exit md:text-(length:--type-input-size) md:leading-(--type-input-leading) rtl:placeholder-shown:[mask-image:linear-gradient(to_right,transparent,#000_var(--density-24))] [[data-slot=chat-input][data-layout=default]:not(:has([data-slot=chat-input-tools]))_&]:ps-(--density-16);
+  @apply max-h-72 min-h-14 px-(--density-20) pt-(--density-16) pb-(--density-4) text-[length:max(1rem,var(--type-base-size))] leading-[1.5] text-foreground group-data-[layout=default]/chat-input:max-h-48 group-data-[layout=default]/chat-input:min-h-0 group-data-[layout=default]/chat-input:py-(--density-14) group-data-[layout=default]/chat-input:ps-(--density-6) group-data-[layout=default]/chat-input:pe-(--density-6) group-data-[layout=default]/chat-input:group-data-stacked/chat-input:px-(--density-16) group-data-[layout=default]/chat-input:group-data-stacked/chat-input:pb-(--density-4) placeholder:truncate placeholder:text-muted-foreground placeholder:transition-colors placeholder:duration-move placeholder-shown:[mask-image:linear-gradient(to_left,transparent,#000_var(--density-24))] data-mentions:text-transparent data-mentions:selection:bg-foreground/25 data-mentions:focus:caret-foreground data-placeholder-fading:placeholder:text-transparent data-placeholder-fading:placeholder:duration-feedback-exit rtl:placeholder-shown:[mask-image:linear-gradient(to_right,transparent,#000_var(--density-24))] [[data-slot=chat-input][data-layout=default]:not(:has([data-slot=chat-input-tools]))_&]:ps-(--density-16);
 }
 
 /* A mention keeps the field's metrics (it sits in the overlay drawn under
@@ -134,7 +136,7 @@
      on one line, a long one (a model's name) truncated at 10rem; hide
      labels with a container query on a narrow input. */
 .cn-chat-input-button {
-  @apply shrink-0 rounded-[var(--chat-input-control-radius,var(--radius-control))]! whitespace-nowrap! aria-pressed:bg-active! aria-pressed:text-foreground! data-[size=icon]:not-has-[>span]:size-(--density-32)! group-data-[layout=default]/chat-input:data-[size=icon]:not-has-[>span]:size-(--density-36)! data-[size=icon]:has-[>span]:h-(--density-32)! data-[size=icon]:has-[>span]:w-auto! data-[size=icon]:has-[>span]:gap-(--density-6)! data-[size=icon]:has-[>span]:px-(--density-8)! group-data-[layout=default]/chat-input:data-[size=icon]:has-[>span]:h-(--density-36)! group-data-[layout=default]/chat-input:data-[size=icon]:has-[>span]:px-(--density-10)! [&>span:not([data-slot])]:max-w-40 [&>span:not([data-slot])]:truncate [&>span~svg:last-child]:size-(--density-icon-14)! [&>span~svg:last-child]:[stroke-width:var(--density-icon-stroke-14)]! [[data-slot=chat-input-tray]_&]:rounded-(--radius-inner)! [[data-slot=chat-input-tray]_&]:text-(length:--type-caption-size)! [[data-slot=chat-input-tray]_&]:leading-(--type-caption-leading)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:not-has-[>span]:size-(--density-24)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:h-(--density-24)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:gap-(--density-4)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:px-(--density-6)! [[data-slot=chat-input-tray]_&]:[&_svg:not([class*='size-'])]:size-(--density-icon-14)! [[data-slot=chat-input-tray]_&]:[&_svg:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-14)]!;
+  @apply shrink-0 rounded-[var(--chat-input-control-radius,var(--radius-control))]! whitespace-nowrap! aria-pressed:bg-active! aria-pressed:text-foreground! data-[size=icon]:not-has-[>span]:size-(--density-32)! group-data-[layout=default]/chat-input:data-[size=icon]:not-has-[>span]:size-(--density-36)! data-[size=icon]:has-[>span]:h-(--density-32)! data-[size=icon]:has-[>span]:w-auto! data-[size=icon]:has-[>span]:gap-(--density-6)! data-[size=icon]:has-[>span]:px-(--density-8)! group-data-[layout=default]/chat-input:data-[size=icon]:has-[>span]:h-(--density-36)! group-data-[layout=default]/chat-input:data-[size=icon]:has-[>span]:px-(--density-10)! [&>span:not([data-slot])]:max-w-40 [&>span:not([data-slot])]:truncate [&>span~svg:last-child]:size-(--density-icon-14)! [&>span~svg:last-child]:[stroke-width:var(--density-icon-stroke-14)]! [[data-slot=chat-input-tray]_&]:rounded-(--radius-inner)! [[data-slot=chat-input-tray]_&]:text-(length:--type-sm-size)! [[data-slot=chat-input-tray]_&]:leading-(--type-sm-leading)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:not-has-[>span]:size-(--density-24)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:h-(--density-24)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:gap-(--density-4)! [[data-slot=chat-input-tray]_&]:data-[size=icon]:has-[>span]:px-(--density-6)! [[data-slot=chat-input-tray]_&]:[&_svg:not([class*='size-'])]:size-(--density-icon-14)! [[data-slot=chat-input-tray]_&]:[&_svg:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-14)]!;
 }
 
 /* The microphone mutes rather than toggles a mode, so a muted mic stays
@@ -219,11 +221,11 @@
 }
 
 .cn-chat-input-option-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-chat-input-option-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-pretty text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground;
 }
 
 .cn-chat-input-option-check {
@@ -234,11 +236,11 @@
      floating 8px above it, rising in on the popup timing. A caption row
      names it and the keys; rows are 36px menu rows, muted until active. */
 .cn-chat-input-commands {
-  @apply mb-(--density-8) animate-in rounded-(--radius-surface) bg-surface-5 text-(length:--type-body-size) leading-(--type-body-leading) text-foreground shadow-surface-5 duration-popup ease-enter fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none;
+  @apply mb-(--density-8) animate-in rounded-(--radius-surface) bg-surface-5 text-(length:--type-base-size) leading-(--type-base-leading) text-foreground shadow-surface-5 duration-popup ease-enter fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none;
 }
 
 .cn-chat-input-commands-header {
-  @apply gap-(--density-8) px-(--density-10) pt-(--density-8) pb-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply gap-(--density-8) px-(--density-10) pt-(--density-8) pb-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-chat-input-commands-title {
@@ -253,7 +255,7 @@
 /* Recent first, then each group under a quiet label; remote results
      spin beside theirs while they load. */
 .cn-chat-input-commands-group-label {
-  @apply gap-(--density-6) px-(--density-8) pt-(--density-8) pb-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply gap-(--density-6) px-(--density-8) pt-(--density-8) pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* All, then each group: quiet buttons under the caption, the shown one
@@ -263,7 +265,7 @@
 }
 
 .cn-chat-input-commands-filter-button {
-  @apply h-(--density-24) rounded-(--radius-inner) px-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground transition-colors duration-feedback ease-feedback hover:text-foreground aria-pressed:bg-active aria-pressed:text-foreground;
+  @apply h-(--density-24) rounded-(--radius-inner) px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground transition-colors duration-feedback ease-feedback hover:text-foreground aria-pressed:bg-active aria-pressed:text-foreground;
 }
 
 .cn-chat-input-commands-spinner {
@@ -292,7 +294,7 @@
 
 /* Commands read bold; skills mono in the skill tint, as their mentions. */
 .cn-chat-input-command-name {
-  @apply font-medium text-foreground in-data-[kind=skill]:font-mono in-data-[kind=skill]:text-(length:--type-caption-size) in-data-[kind=skill]:leading-(--type-caption-leading) in-data-[kind=skill]:text-[oklch(from_var(--info-text)_l_c_calc(h_+_50))];
+  @apply font-medium text-foreground in-data-[kind=skill]:font-mono in-data-[kind=skill]:text-(length:--type-sm-size) in-data-[kind=skill]:leading-(--type-sm-leading) in-data-[kind=skill]:text-[oklch(from_var(--info-text)_l_c_calc(h_+_50))];
 }
 
 /* The highlighted row's fill lowers the muted text's contrast below
@@ -322,7 +324,7 @@
 }
 
 .cn-chat-input-command-badge {
-  @apply rounded-(--radius-inner) bg-active px-(--density-6) text-(length:--type-mark-size) leading-(--type-mark-leading) text-foreground;
+  @apply rounded-(--radius-inner) bg-active px-(--density-6) text-(length:--type-xs-size) leading-(--type-xs-leading) text-foreground;
 }
 
 /* Trays step back from the card: level 1 (queued messages) on surface 2,
@@ -353,13 +355,13 @@
 
 /* Opened, Show less folds the stack again: quiet 12px text over its end. */
 .cn-chat-input-trays-less {
-  @apply mb-(--density-6) h-(--density-24) gap-(--density-4) rounded-(--radius-inner) px-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground transition-colors duration-feedback ease-feedback hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring [&_svg]:size-(--density-icon-14);
+  @apply mb-(--density-6) h-(--density-24) gap-(--density-4) rounded-(--radius-inner) px-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground transition-colors duration-feedback ease-feedback hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring [&_svg]:size-(--density-icon-14);
 }
 
 /* 30px rows of 13px text with a muted 16px icon and ghost actions at
      the end. */
 .cn-chat-input-tray-item {
-  @apply h-(--density-30) gap-(--density-8) rounded-(--radius-control) ps-(--density-8) pe-(--density-4) text-(length:--type-body-size) leading-(--type-body-leading) has-[[data-slot=chat-input-tray-trigger]]:ps-0 [&>svg]:shrink-0 [&>svg]:[stroke-width:var(--density-icon-stroke-16)] [&>svg]:text-muted-foreground [&>svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply h-(--density-30) gap-(--density-8) rounded-(--radius-control) ps-(--density-8) pe-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading) has-[[data-slot=chat-input-tray-trigger]]:ps-0 [&>svg]:shrink-0 [&>svg]:[stroke-width:var(--density-icon-stroke-16)] [&>svg]:text-muted-foreground [&>svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 /* The row's text as a button that opens its content: the hover fill, a
@@ -375,9 +377,9 @@
 /* A row's reading gives way to its text: past 45% of the row it truncates,
      so a narrow tray keeps the title readable. */
 .cn-chat-input-tray-meta {
-  @apply max-w-[45%] truncate text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply max-w-[45%] truncate text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-chat-input-tray-content {
-  @apply animate-in px-(--density-8) pt-0.5 pb-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) duration-disclosure ease-enter fade-in-0 motion-reduce:animate-none;
+  @apply animate-in px-(--density-8) pt-0.5 pb-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) duration-disclosure ease-enter fade-in-0 motion-reduce:animate-none;
 }

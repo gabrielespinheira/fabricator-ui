@@ -12,6 +12,8 @@ import {
 } from "@/lib/component-explorer"
 import { getComponentGroup } from "@/lib/component-groups"
 
+import { getBlockLinkPath } from "../blocks/catalog"
+
 export const COMPONENTS_HREF = "/components"
 
 const DEMO_PATH = new RegExp(`^${COMPONENTS_HREF}/([a-z0-9-]+)$`)
@@ -76,13 +78,12 @@ export const SITE_URL = "https://fabricator.sharphaw.com"
 
 /** What adds a component to a React Native project. */
 export function getComponentInstallCommand(slug: string) {
-  return `npx fabricator-ui@latest add ${getExplorerInstallNames(slug, true).join(" ")}`
+  return `npx fabricator-ui@latest add ${getExplorerInstallNames(slug).join(" ")}`
 }
 
 export function getComponentDocsUrl(slug: string) {
   // A component not on React Native yet opens its page on React.
   if (getDeferral(slug)) return `${SITE_URL}/docs/components/${slug}`
-  if (slug === "typography") return `${SITE_URL}/docs/foundations/typography`
   return `${SITE_URL}/docs/components/${slug}`
 }
 
@@ -90,9 +91,13 @@ export function getComponentDocsUrl(slug: string) {
 const DEEP_LINK =
   /^fabricator-ui:\/\/((?:components|blocks)(?:\/[a-z0-9-]+){0,2}|icons)\/?(?:\?.*)?$/
 
-/** The path a `fabricator-ui://components/<name>` link opens, if it is one. */
+/**
+ * The path a `fabricator-ui://components/<name>` or `fabricator-ui://blocks/<name>`
+ * link opens, if it is one.
+ */
 export function getPathFromUrl(url: string | null | undefined) {
   const match = url ? DEEP_LINK.exec(url) : null
   if (!match) return null
-  return match[1].split("/")[0] === "blocks" ? "/" : `/${match[1]}`
+  const [root, ...segments] = match[1].split("/")
+  return root === "blocks" ? getBlockLinkPath(segments) : `/${match[1]}`
 }

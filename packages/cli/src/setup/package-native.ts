@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { createRequire } from "node:module"
 import path from "node:path"
 import {
   EXPO_SDK,
@@ -14,6 +15,7 @@ import { mountNativeRoot } from "../mount/root"
 import {
   isExpoProject,
   readPackageJson,
+  NATIVE_FONT_NOTE,
   writeNativeEnvironment,
 } from "../utils/native"
 import {
@@ -21,16 +23,26 @@ import {
   packageComponentsDir,
   writePackageShell,
 } from "./package-shell"
+import {
+  getThemeDependencies,
+  themeImportFrom,
+  writeThemeFile,
+} from "./package-theme"
 import type { SetupContext } from "./steps"
 
 const ROOT_MODULE = `${REACT_NATIVE_PACKAGE}/fabricator-root`
-const THEME_FILE = "fabricator-theme.css"
-const nativeLook = z.object({
-  files: z.array(z.object({ target: z.string(), content: z.string() })),
-})
 const packageSchema = z
   .object({
     dependencies: z.record(z.string(), z.string()).optional(),
+    expo: z
+      .object({
+        install: z
+          .object({ exclude: z.array(z.string()).optional() })
+          .loose()
+          .optional(),
+      })
+      .loose()
+      .optional(),
   })
   .loose()
 
@@ -77,23 +89,47 @@ export function validateExpoPackageTarget(directory: string) {
   }
 }
 
-async function fetchNativeLook(context: SetupContext) {
-  const { setup, baseUrl } = context
-  if (Object.keys(setup.look).length === 0) return undefined
+/**
+ * The pinned peers Expo would move off the package's tested versions:
+ * `expo install --fix` aligns every module in its bundledNativeModules.json.
+ */
+export function getExpoInstallExcludes(
+  directory: string,
+  pinned: Record<string, string>
+) {
+  let bundled: Record<string, string>
+  try {
+    const require = createRequire(path.join(directory, "package.json"))
+    bundled = JSON.parse(
+      readFileSync(require.resolve("expo/bundledNativeModules.json"), "utf8")
+    )
+  } catch {
+    return []
+  }
+  return Object.entries(pinned)
+    .filter(([name, version]) => {
+      const expo = bundled[name]?.replace(/^[~^]/, "")
+      return expo !== undefined && expo !== version
+    })
+    .map(([name]) => name)
+    .sort()
+}
 
-  const url = new URL(`${baseUrl}/init`)
-  url.search = new URLSearchParams({
-    ...setup.look,
-    platform: "native",
-  }).toString()
-  const response = await fetch(url, { signal: AbortSignal.timeout(10_000) })
-  if (!response.ok)
-    throw new Error(`Could not load the Expo theme (${response.status}).`)
-  const payload = nativeLook.parse(await response.json())
-  const css = payload.files.find((file) => file.target === "fabricator.css")
-  if (!css)
-    throw new Error("The Expo theme response did not include fabricator.css.")
-  return css.content
+/**
+ * The Expo template's `:root` block of `--font-*` stacks (Spline Sans
+ * display, Georgia serif), which would shadow the package's typefaces. Only a
+ * block that holds nothing else goes.
+ */
+export function stripTemplateFonts(css: string) {
+  return css.replace(/\n?:root\s*\{([^{}]*)\}\n?/g, (block, body: string) =>
+    body
+      .split(";")
+      .map((declaration) => declaration.trim())
+      .filter(Boolean)
+      .every((declaration) => /^--font-[\w-]+\s*:/.test(declaration))
+      ? "\n"
+      : block
+  )
 }
 
 export async function configureNativePackage(
@@ -103,24 +139,17 @@ export async function configureNativePackage(
 ) {
   validateExpoPackageTarget(directory)
   const { setup } = context
-  const theme = await fetchNativeLook(context)
-  const { cssEntry, hasCustomMetro } = writeNativeEnvironment(directory)
+  const { cssEntry, hasCustomMetro, needsFontConfig } =
+    writeNativeEnvironment(directory)
+  if (needsFontConfig) context.notes.push(NATIVE_FONT_NOTE)
   const stylesheet = path.join(directory, cssEntry)
-  const css = readFileSync(stylesheet, "utf8")
+  const template = readFileSync(stylesheet, "utf8")
+  const css = isNew ? stripTemplateFonts(template) : template
   const imports = []
   if (!css.includes(REACT_NATIVE_PACKAGE_STYLES))
     imports.push(`@import "${REACT_NATIVE_PACKAGE_STYLES}";`)
-  if (theme) {
-    const themeFile = path.join(path.dirname(stylesheet), THEME_FILE)
-    if (!existsSync(themeFile)) writeFileSync(themeFile, theme, { flag: "wx" })
-    else if (readFileSync(themeFile, "utf8") !== theme) {
-      context.notes.push(
-        `Review the requested theme in ${path.relative(directory, themeFile)} before replacing your overrides.`
-      )
-    }
-    if (!css.includes(`./${THEME_FILE}`))
-      imports.push(`@import "./${THEME_FILE}";`)
-  }
+  const themeFile = writeThemeFile(directory, setup.look, context.notes)
+  if (!imports.length && css !== template) writeFileSync(stylesheet, css)
   if (imports.length) {
     const preamble =
       /^(?:\s*(?:\/\*[\s\S]*?\*\/|@(?:charset|import)[^;]+;))*/.exec(
@@ -159,6 +188,7 @@ export async function configureNativePackage(
         : mountNativeRoot(source, {
             cssImport: cssImport.startsWith(".") ? cssImport : `./${cssImport}`,
             rootImport: `import { FabricatorRoot } from "${ROOT_MODULE}"`,
+            themeImport: themeImportFrom(file, themeFile),
             replaceDemo: isNew,
             shell: hasShell,
             sounds: setup.sound,
@@ -179,13 +209,13 @@ export async function configureNativePackage(
       )
     if (!next)
       context.notes.push(
-        `Import "${cssEntry}" in your root layout and wrap the navigator in FabricatorRoot from "${ROOT_MODULE}".`
+        `Import "${cssEntry}" in your root layout and wrap the navigator in <FabricatorRoot theme={theme}> from "${ROOT_MODULE}", with theme from ${path.relative(directory, themeFile)}.`
       )
   } else {
     if (isNew)
       throw new Error("The Expo template did not create a router layout.")
     context.notes.push(
-      `Import "${cssEntry}" at the app entry and wrap your app in FabricatorRoot from "${ROOT_MODULE}".`
+      `Import "${cssEntry}" at the app entry and wrap your app in <FabricatorRoot theme={theme}> from "${ROOT_MODULE}", with theme from ${path.relative(directory, themeFile)}.`
     )
   }
 
@@ -193,20 +223,42 @@ export async function configureNativePackage(
   const project = packageSchema.parse(
     JSON.parse(readFileSync(filename, "utf8"))
   )
+  // The tested versions: the peers are open ranges, and an app pins exact versions.
+  const pinned = nativePackageDependencies([
+    "./fabricator-root",
+    "./button",
+    ...shellImports,
+    ...(setup.sound ? ["./sound-effects"] : []),
+  ])
+  const excludes = getExpoInstallExcludes(directory, pinned)
   const nextManifest = JSON.stringify(
     {
       ...project,
       dependencies: {
-        // The tested versions: the peers are open ranges, and an app pins exact versions.
-        ...nativePackageDependencies([
-          "./fabricator-root",
-          "./button",
-          ...shellImports,
-          ...(setup.sound ? ["./sound-effects"] : []),
-        ]),
+        ...pinned,
         [REACT_NATIVE_PACKAGE]: cliPackage.version,
+        // The theme package only: the device draws with installed fonts.
+        ...Object.fromEntries(
+          Object.entries(getThemeDependencies(setup.look).versions).filter(
+            ([name]) => name.startsWith("@fabricator-ui/")
+          )
+        ),
         ...project.dependencies,
       },
+      ...(excludes.length > 0 && {
+        expo: {
+          ...project.expo,
+          install: {
+            ...project.expo?.install,
+            exclude: [
+              ...new Set([
+                ...(project.expo?.install?.exclude ?? []),
+                ...excludes,
+              ]),
+            ].sort(),
+          },
+        },
+      }),
     },
     null,
     2

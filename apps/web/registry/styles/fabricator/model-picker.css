@@ -25,19 +25,19 @@
      popover's edge and a setting's or the footer's rule spans it. It takes
      the popover's corner: square, its surface poked out past the curve. */
 .cn-model-picker {
-  @apply -mx-(--model-picker-inset,4px) max-h-[min(32rem,60dvh)] rounded-[inherit] bg-inherit px-(--model-picker-inset,4px) text-(length:--type-body-size) leading-(--type-body-leading) [--model-picker-row-radius:max(var(--radius-mark),calc(var(--model-picker-radius,var(--radius-surface))-var(--model-picker-inset,4px)))];
+  @apply -mx-(--model-picker-inset,4px) max-h-[min(32rem,60dvh)] rounded-[inherit] bg-inherit px-(--model-picker-inset,4px) text-(length:--type-base-size) leading-(--type-base-leading) [--model-picker-row-radius:max(var(--radius-mark),calc(var(--model-picker-radius,var(--radius-surface))-var(--model-picker-inset,4px)))];
 }
 
 /* A caption row at the top. A plain caption starts at the icon column; with
      a ModelPickerBack the button is the whole row. */
 .cn-model-picker-header {
-  @apply h-(--density-36) gap-0.5 px-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground has-[>[data-slot=model-picker-back]]:px-0;
+  @apply h-(--density-36) gap-0.5 px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground has-[>[data-slot=model-picker-back]]:px-0;
 }
 
 /* The back row: a full-width target, the chevron in the icon column and the
      view's name in the text column, lighting like a menu row. */
 .cn-model-picker-back {
-  @apply cursor-pointer gap-(--density-8) rounded-(--model-picker-row-radius) px-(--density-8) text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground transition-colors duration-feedback ease-feedback hover:bg-hover focus-visible:bg-hover focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50;
+  @apply cursor-pointer gap-(--density-8) rounded-(--model-picker-row-radius) px-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground transition-colors duration-feedback ease-feedback hover:bg-hover focus-visible:bg-hover focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50;
 }
 
 .cn-model-picker-back-icon {
@@ -48,7 +48,7 @@
      icon column (it pads a row padding less and reaches back by the same),
      its name in the text column and a small chevron after it. */
 .cn-model-picker-view-trigger {
-  @apply h-(--density-28) cursor-pointer gap-(--density-8) rounded-(--radius-control) ps-(--density-6) pe-(--density-4) text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground transition-colors duration-feedback ease-feedback first:-ms-(--density-6) hover:bg-hover focus-visible:bg-hover focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50 aria-expanded:bg-active [&>span]:truncate [&>svg:not([data-slot=model-picker-view-trigger-icon])]:shrink-0 [&>svg:not([data-slot=model-picker-view-trigger-icon])]:[stroke-width:var(--density-icon-stroke-16)] [&>svg:not([data-slot=model-picker-view-trigger-icon],[class*='size-'])]:size-(--density-icon-16);
+  @apply h-(--density-28) cursor-pointer gap-(--density-8) rounded-(--radius-control) ps-(--density-6) pe-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground transition-colors duration-feedback ease-feedback first:-ms-(--density-6) hover:bg-hover focus-visible:bg-hover focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50 aria-expanded:bg-active [&>span]:truncate [&>svg:not([data-slot=model-picker-view-trigger-icon])]:shrink-0 [&>svg:not([data-slot=model-picker-view-trigger-icon])]:[stroke-width:var(--density-icon-stroke-16)] [&>svg:not([data-slot=model-picker-view-trigger-icon],[class*='size-'])]:size-(--density-icon-16);
 }
 
 .cn-model-picker-view-trigger-icon {
@@ -66,12 +66,12 @@
 }
 
 .cn-model-picker-route-label {
-  @apply gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 /* The caption sits under the label, in the text column. */
 .cn-model-picker-route-caption {
-  @apply ps-[calc(var(--density-8)+var(--density-icon-16))] text-(length:--type-caption-size) leading-(--type-caption-leading) text-pretty text-muted-foreground;
+  @apply ps-[calc(var(--density-8)+var(--density-icon-16))] text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground;
 }
 
 /* A provider's label stays pinned on the popover's surface while its
@@ -82,7 +82,7 @@
 }
 
 .cn-model-picker-group-label {
-  @apply h-(--density-28) gap-(--density-8) bg-inherit px-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply h-(--density-28) gap-(--density-8) bg-inherit px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 /* Menu rows at a menu item's height, their names in the text column under
@@ -97,7 +97,7 @@
 }
 
 .cn-model-picker-item-meta {
-  @apply gap-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums [&_svg:not([class*='size-'])]:size-(--density-icon-12);
+  @apply gap-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums [&_svg:not([class*='size-'])]:size-(--density-icon-12);
 }
 
 /* Effort: the model's view trigger and the level's name over a 20px rail,
@@ -120,7 +120,7 @@
 }
 
 .cn-model-picker-effort-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground tabular-nums transition-colors duration-feedback ease-feedback in-data-chosen:text-[oklch(from_var(--info-text)_l_c_calc(h_+_var(--model-picker-effort-shift,0)))];
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground tabular-nums transition-colors duration-feedback ease-feedback in-data-chosen:text-[oklch(from_var(--info-text)_l_c_calc(h_+_var(--model-picker-effort-shift,0)))];
 }
 
 .cn-model-picker-effort-track {
@@ -170,7 +170,7 @@
      At energy 2 and 3 the lit bars ripple from the first, faster at the top,
      over a soft glow of the same colour. */
 .cn-model-picker-effort-meter {
-  @apply gap-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground data-[energy='2']:[--model-picker-effort-pace:3] data-[energy='3']:[--model-picker-effort-pace:1.8];
+  @apply gap-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[energy='2']:[--model-picker-effort-pace:3] data-[energy='3']:[--model-picker-effort-pace:1.8];
 }
 
 .cn-model-picker-effort-meter-bars {
@@ -199,5 +199,5 @@
 }
 
 .cn-model-picker-setting-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }

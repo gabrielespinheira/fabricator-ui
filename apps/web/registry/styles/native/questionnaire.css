@@ -18,11 +18,11 @@
 
 /* "Question 1 of 3" as a quiet 12pt caption, after one short bar per step. */
 .cn-questionnaire-progress {
-  @apply gap-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal;
+  @apply gap-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal;
 }
 
 .cn-questionnaire-progress-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground tabular-nums;
 }
 
 .cn-questionnaire-progress-steps {
@@ -42,12 +42,12 @@
 }
 
 .cn-questionnaire-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground;
 }
 
 /* Tucked under the title, as on the website. */
 .cn-questionnaire-description {
-  @apply -mt-(--density-4) text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply -mt-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 /* Choices bleed 8pt each side so the keycaps line up with the title. */
@@ -63,7 +63,7 @@
 
 /* 14pt medium, as the website's row. */
 .cn-questionnaire-choice-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 /* Pressed is a tint, easing in and out under the row's content. */
@@ -88,7 +88,7 @@
 /* The key in 11pt medium muted figures; a chosen row's takes the
      background's colour. */
 .cn-questionnaire-shortcut-text {
-  @apply text-(length:--type-mark-size) leading-none font-medium text-muted-foreground tabular-nums data-[checked=true]:text-background;
+  @apply text-(length:--type-xs-size) leading-none font-medium text-muted-foreground tabular-nums data-[checked=true]:text-background;
 }
 
 /* The mark at the end is the Radio Group's ring (a 1.5pt outline at 18pt)
@@ -129,7 +129,7 @@
 
 /* Captions: 12pt muted. */
 .cn-questionnaire-choice-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground;
 }
 
 /* Among the choices the free text is the next row: its keycap, the field
@@ -140,11 +140,11 @@
 }
 
 .cn-questionnaire-input {
-  @apply w-full data-[nested=true]:h-(--density-40) data-[nested=true]:min-h-0 data-[nested=true]:rounded-none data-[nested=true]:border-0 data-[nested=true]:bg-transparent data-[nested=true]:px-0 data-[nested=true]:py-0 data-[nested=true]:text-(length:--type-body-size) data-[nested=true]:font-medium;
+  @apply w-full data-[nested=true]:h-(--density-40) data-[nested=true]:min-h-0 data-[nested=true]:rounded-none data-[nested=true]:border-0 data-[nested=true]:bg-transparent data-[nested=true]:px-0 data-[nested=true]:py-0 data-[nested=true]:text-(length:--type-base-size) data-[nested=true]:font-medium;
 }
 
 .cn-questionnaire-error {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* Back and Skip are quiet ghosts; Next and Submit carry the primary fill. */

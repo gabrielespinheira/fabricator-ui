@@ -9,7 +9,7 @@
 /* Node labels are the chart's reading, a step larger than axis labels.
      Read as the SVG text's size, which the layout measures against. */
 .cn-sankey-chart-plot {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* The opacity links, nodes and labels take while another mark is lit.

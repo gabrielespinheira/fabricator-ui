@@ -195,7 +195,7 @@ export default function IndexPage() {
         <SectionHeading
           id="inside"
           title="Everything your app needs, in one install"
-          lead="Fabricator UI copies its source into your project with one command, for the web, desktop and mobile. You own every file, so nothing is locked behind a package."
+          lead="Fabricator UI installs as one package, themed by one file, for the web, desktop and mobile. Eject a component, or copy in every one, when you want to own the code."
         />
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {INSIDE.map(({ value, label, note }) => (

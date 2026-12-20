@@ -83,7 +83,7 @@ export function ToolbarToggleGroups() {
       </Toolbar>
       <p
         className={cn(
-          "w-full text-sm text-pretty text-muted-foreground",
+          "w-full type-sm text-pretty text-muted-foreground",
           ALIGNMENT[alignment],
           styles.includes("bold") && "font-semibold",
           styles.includes("italic") && "italic",

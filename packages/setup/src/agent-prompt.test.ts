@@ -10,6 +10,8 @@ import {
 
 const setup = (changes: Partial<ProjectSetup> = {}): ProjectSetup => ({
   ...DEFAULT_PROJECT_SETUP,
+  // These describe copy-in; the package default has its own cases.
+  distribution: "source",
   ...changes,
 })
 const prompt = (

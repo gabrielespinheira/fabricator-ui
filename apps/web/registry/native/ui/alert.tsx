@@ -86,7 +86,7 @@ function Alert({
   const hasTitle = parts.some((part) => isPart(part, AlertTitle))
   // The icon grows a step beside a title, to balance its weight.
   const [lineHeight, mediaToken] = useCSSVariable([
-    hasTitle ? "--type-subtitle-leading" : "--type-body-leading",
+    hasTitle ? "--type-h4-leading" : "--type-base-leading",
     hasTitle ? "--density-icon-18" : "--density-icon-16",
   ])
   const firstLine = parseNumber(lineHeight, hasTitle ? 22 : 20) * fontScale

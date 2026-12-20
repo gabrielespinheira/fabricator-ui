@@ -24,15 +24,15 @@ import {
 import { LOADER_CSS } from "@/registry/fabricator/loader"
 import { MOTION_CSS } from "@/registry/fabricator/motion"
 import {
-  DEFAULT_RADIUS_SHAPE,
   RADIUS_BASE_CSS,
-  RADIUS_SHAPES,
   RADIUS_SUPPORTS_CSS,
-  SHAPE_ROOT_RADIUS,
-  toChangedShapeVars,
+  SHAPE_CSS,
 } from "@/registry/fabricator/radius"
 import { SCROLL_FADE_CSS } from "@/registry/fabricator/scroll-fade"
-import { TYPE_SCALE } from "@/registry/fabricator/type-scale"
+import {
+  LEGACY_TYPE_ROLES,
+  TYPE_STYLES,
+} from "@/registry/fabricator/type-scale"
 
 export type { CssObject }
 export { FABRICATOR_PALETTE, PALETTE_LINKS, SURFACE_PALETTE_LINKS }
@@ -175,18 +175,23 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
       // The look's corner shape for every element (radius.ts).
       ...RADIUS_BASE_CSS,
     },
-    // The squircle scale, where the browser draws `corner-shape`.
+    // Shapes (data-shape), then the squircle scale where the browser draws
+    // `corner-shape`.
+    ...SHAPE_CSS,
     ...RADIUS_SUPPORTS_CSS,
     // Speeds (data-motion) and the motion utilities (motion-popup, …).
     ...MOTION_CSS,
     // Densities (data-density) and the density-* utilities.
     ...DENSITY_CSS,
+    // The text styles as one utility each (type-h1 … type-xs), and the old
+    // role names for installed code.
     ...Object.fromEntries(
-      Object.keys(TYPE_SCALE).map((role) => [
-        `@utility type-${role}`,
+      [...TYPE_STYLES, ...Object.keys(LEGACY_TYPE_ROLES)].map((style) => [
+        `@utility type-${style}`,
         {
-          "font-size": `var(--type-${role}-size)`,
-          "line-height": `var(--type-${role}-leading)`,
+          "font-size": `var(--type-${style}-size)`,
+          "line-height": `var(--type-${style}-leading)`,
+          "letter-spacing": `var(--type-${style}-tracking)`,
         },
       ])
     ),
@@ -210,23 +215,19 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
     "@utility text-box-trim": {
       "text-box": "trim-both cap alphabetic",
     },
-    // Set weight on its own axis through CSS. An inherited 'wght' setting
-    // would override font-normal on a nested caption and skip static cuts.
+    // Weight on its own, so a child can reset it and a static family picks a
+    // real cut. The optical size follows the font size (`font-optical-sizing`).
     "@utility weight-normal": {
       "font-weight": "400",
-      "font-variation-settings": "'opsz' 14",
     },
     "@utility weight-medium": {
       "font-weight": FABRICATOR_PALETTE.theme["font-weight-medium"],
-      "font-variation-settings": "'opsz' 16",
     },
     "@utility weight-semibold": {
       "font-weight": FABRICATOR_PALETTE.theme["font-weight-semibold"],
-      "font-variation-settings": "'opsz' 18",
     },
     "@utility weight-bold": {
       "font-weight": "700",
-      "font-variation-settings": "'opsz' 25",
     },
   },
 }
@@ -264,11 +265,6 @@ export function toFabricatorStylesheet({
     `${light} {\n${vars({ ...FABRICATOR_FOUNDATIONS.cssVars.light, ...FABRICATOR_PALETTE.light, ...PALETTE_LINKS.light })}\n}`,
     `${dark} {\n${vars({ ...FABRICATOR_FOUNDATIONS.cssVars.dark, ...FABRICATOR_PALETTE.dark, ...PALETTE_LINKS.dark })}\n}`,
     `@theme inline {\n${vars({ ...FABRICATOR_FOUNDATIONS.cssVars.theme, ...FABRICATOR_PALETTE.theme })}\n}`,
-    // The site's shape setting (data-radius, lib/site-settings.ts).
-    ...RADIUS_SHAPES.filter((shape) => shape !== DEFAULT_RADIUS_SHAPE).map(
-      (shape) =>
-        `html[data-radius="${shape}"]:root {\n${vars({ ...toChangedShapeVars(shape), radius: SHAPE_ROOT_RADIUS[shape] })}\n}`
-    ),
     serializeCss(FABRICATOR_FOUNDATIONS.css),
     "",
   ].join("\n\n")

@@ -1,0 +1,312 @@
+---
+title: Chat Component
+description: Your app's own UI inside an AI chat, from one definition the agent and the client share.
+component: true
+---
+
+<ComponentPreview name="chat-component-demo" previewClassName="h-auto" />
+
+A chat component is a piece of your app that an agent can put in the conversation: a set of poster takes to choose from, a film with notes, a weather card, a form for the one detail the run needs. You describe it once with `defineChatComponent`. The server turns the definition into the agent's tool, and [Thread](/docs/components/thread) and [Chain of Thought](/docs/components/chain-of-thought) render your component for every state of the call: the input as the agent writes it, the queue, progress, approval, the person's answer, failure. Wherever the component can't render, the call becomes a line of text, so the thread never breaks.
+
+[Artifact](/docs/components/artifact) is the frame components draw in: spread the component's props onto it and its header, pager, actions and notices wire themselves.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add chat-component
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Install Agent Status, Button, Dialog and Trace, then copy and paste the
+  following code into your project.
+</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/chat-component-model.ts"
+  title="lib/chat-component-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/chat-component.tsx"
+  title="components/ui/chat-component.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+`lib/chat-component-model.ts` has no React, DOM or SDK imports, so the server imports the same file as the client.
+
+## Usage
+
+### 1. Define it once
+
+```ts title="chat/components.ts"
+import { defineChatComponent } from "@/lib/chat-component-model"
+import { z } from "zod"
+
+export const poster = defineChatComponent({
+  name: "generate_poster",
+  title: "Poster",
+  description:
+    "Make poster takes. The person chooses one; their choice comes back as a reference.",
+  input: z.object({
+    prompt: z.string(),
+    count: z.number().min(1).max(4).default(4),
+    aspect: z.enum(["1:1", "3:4", "16:9"]).default("3:4"),
+  }),
+  output: z.object({
+    takes: z.array(z.object({ id: z.string(), url: z.string() })),
+  }),
+  displays: ["inline", "panel", "fullscreen"],
+  artifact: ({ input }) => input.prompt && `poster:${input.prompt}`,
+  size: ({ input }) => ({ aspectRatio: input.aspect?.replace(":", " / ") }),
+  text: ({ input, output }) =>
+    output
+      ? `Made ${output.takes.length} posters`
+      : `Making posters: ${input.prompt ?? ""}`,
+  modelOutput: ({ output }) =>
+    `Made takes ${output.takes.map((take) => take.id).join(", ")}. Wait for the person to choose.`,
+})
+```
+
+Schemas are [Standard Schema](https://standardschema.dev): Zod 4.2+ and ArkType 2.1.28+ work as they are, Valibot through its adapter. A complete input is validated before the component renders; a partial one, still streaming, never is. A plain JSON Schema object works too, without validation.
+
+### 2. Give it to the agent
+
+```ts title="app/api/chat/route.ts"
+import { jsonSchema, streamText } from "ai"
+import { getChatComponentGuide, toAiSdkTools } from "@/lib/chat-component-model"
+import { film, poster } from "@/chat/components"
+
+const result = streamText({
+  model,
+  system: `${instructions}\n\n${getChatComponentGuide([poster, film])}`,
+  tools: toAiSdkTools([poster, film], {
+    execute: { generate_poster: makePosters, make_film: renderFilm },
+    jsonSchema,
+  }),
+  messages,
+})
+```
+
+- A `show` component (the default) becomes a tool with `execute`. An async generator's yields are preliminary outputs: each updates the card while it runs.
+- An `ask` component becomes a client tool with no `execute`: the person's answer, through `respond`, is its result.
+- `modelOutput` becomes the tool's `toModelOutput`, so the model reads a short text instead of the URLs and sizes the card needs.
+- `getChatComponentGuide` writes a section for the system prompt: what each component is for, that the turn ends after a component that waits for a choice, and how the person's references read.
+
+For the Claude Agent SDK, Codex, Gemini CLI or any ACP agent, serve the same definitions from an MCP server:
+
+```ts
+for (const tool of toMcpTools([poster, film])) {
+  server.registerTool(tool.name, tool.config, async (input) =>
+    tool.toResult(input, await handlers[tool.name](input))
+  )
+}
+```
+
+`toResult` puts `modelOutput` in the result's `content` and the output in `structuredContent`. MCP calls arrive as `mcp__<server>__<name>` and match the definition by its name.
+
+### 3. Render it
+
+```tsx
+import { Thread } from "@/components/ui/thread"
+import { askUser } from "@/lib/chat-component-model"
+
+;<Thread
+  controller={thread}
+  components={[
+    poster.render(PosterCard),
+    film.render(lazy(() => import("./film-card"))),
+    askUser.render(null),
+  ]}
+/>
+```
+
+```tsx title="chat/poster-card.tsx"
+import type { ChatComponentPropsOf } from "@/components/ui/chat-component"
+
+export function PosterCard(props: ChatComponentPropsOf<typeof poster>) {
+  const { output, artifact, draft } = props
+  return (
+    <Artifact {...props}>
+      <ArtifactHeader>
+        <ArtifactTitle />
+        <ArtifactDescription />
+        <ArtifactVersions />
+        <ArtifactActions />
+      </ArtifactHeader>
+      {output?.takes.map((take, index) => (
+        <ArtifactContent key={take.id}>
+          <img src={take.url} alt={`Take ${index + 1}`} />
+          <Button
+            onClick={() =>
+              draft?.("", {
+                references: [
+                  {
+                    kind: "artifact",
+                    id: take.id,
+                    label: "Poster",
+                    key: artifact!.key,
+                    version: artifact!.version,
+                    take: String(index + 1),
+                  },
+                ],
+              })
+            }
+          >
+            Choose
+          </Button>
+        </ArtifactContent>
+      ))}
+      <ArtifactNotice />
+    </Artifact>
+  )
+}
+```
+
+Outside a Thread, wrap any chain in `ChatComponents`, or pass `components` to [Chain of Thought](/docs/components/chain-of-thought) and its `ChainOfThoughtSteps`.
+
+## Where a component sits
+
+| `placement`        | Where                                                                                                                            | For                                                   |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `pinned` (default) | Under the chain and above the answer, from the moment the call starts. The rail keeps its line ("Made 4 posters · shown below"). | What the person came for: images, films, proposals    |
+| `step`             | On the chain's rail, as the body of its line. It folds with the chain.                                                           | What the story needs and the answer doesn't: a lookup |
+| `composer`         | In Chat Input's place while the run waits. Only for `mode: "ask"`.                                                               | Small answers: pick a date, choose a plan             |
+
+| `display`    | Where                                                                             |
+| ------------ | --------------------------------------------------------------------------------- |
+| `inline`     | In the reply. The default.                                                        |
+| `panel`      | Beside the transcript when the thread is at least 960px wide; a Sheet below that. |
+| `fullscreen` | A full-window Dialog. Escape returns.                                             |
+| `pip`        | Docked above the composer while it plays and its card is out of view.             |
+
+A definition lists the displays it supports, and its props offer only the ones the host has: outside a Thread, `inline` and `fullscreen`. The component renders once and moves between its card, the panel, the dock and full screen without remounting, so a playing film keeps playing.
+
+## Versions
+
+A definition with `artifact` groups its calls by key across the branch on screen, and each call is a version. Calls with one key in one turn merge into that turn's last call. The newest turn's card is whole, with a "v2 / 3" pager; older turns fold to one line, "Launch film v1 · replaced by v2", with Show. After an edit, only the versions on the new branch count.
+
+## Talking back
+
+| Prop                          | What it does                                                                              |
+| ----------------------------- | ----------------------------------------------------------------------------------------- |
+| `respond(output)`             | Answers an `ask` component. The output is the tool's result, and the run goes on.         |
+| `send(text, { references })`  | Sends a message as the person: "Continue with take 2".                                    |
+| `draft(text, { references })` | Puts text and reference chips in the composer without sending, with the caret after them. |
+| `open(display)`, `close()`    | Moves the component to the panel, the dock or full screen, and back.                      |
+| `retry()`                     | Runs the call's reply again.                                                              |
+| `setPlaying(playing)`         | Media: lets Thread dock the component when its card scrolls away while it plays.          |
+
+Each is undefined where the host can't do it, so its button isn't drawn. A reference is a [Chat Input](/docs/components/chat-input) mention with `kind: "artifact"`: a chip in the composer and in the sent message, and a link the model reads, `[Launch film v1 at 0:04](artifact:film%3Alaunch@1)`. `parseChatReferences` reads them back on the server. Anything else a component does (download, copy, a call to your API) stays between the person and your app.
+
+## Fallbacks
+
+| Case                                                            | What shows                                                                   |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| No renderer (another platform, an older client, `render(null)`) | A line with the definition's `text`, and Open when the output has a safe URL |
+| A complete input that fails the schema                          | "Couldn't show Poster: prompt is missing"                                    |
+| A component that throws                                         | An error boundary swaps it for "Couldn't show Chart"                         |
+| A lazy component loading                                        | A quiet block at the call's `size`                                           |
+| A reload                                                        | Cards rebuild from the stored input and output. Nothing else is stored.      |
+
+<ComponentPreview name="thread-component-fallbacks" previewClassName="h-auto" />
+
+## Examples
+
+### In a thread
+
+Posters that ask their shape in the composer, a brand lookup on the rail, takes with Choose and Continue, and a film with versions, notes at a time, the panel, the dock and full screen.
+
+<ComponentPreview name="thread-chat-components" previewClassName="h-auto" />
+
+## askUser
+
+A built-in `ask` component placed in the composer. The agent calls `askUser({ question, options })`, the composer becomes the question, and the person's choice is the result. Add `askUser` to the tools and `askUser.render(null)` to `components`; Thread's own question renders it.
+
+## API Reference
+
+### defineChatComponent
+
+| Option        | Type                                                         | Default      |
+| ------------- | ------------------------------------------------------------ | ------------ |
+| `name`        | `string`                                                     |              |
+| `title`       | `string`                                                     | from `name`  |
+| `description` | `string`                                                     |              |
+| `input`       | Standard Schema or JSON Schema                               |              |
+| `output`      | Standard Schema or JSON Schema                               |              |
+| `mode`        | `"show" \| "ask"`                                            | `"show"`     |
+| `placement`   | `"pinned" \| "step" \| "composer"`                           | `"pinned"`   |
+| `displays`    | `("inline" \| "panel" \| "fullscreen" \| "pip")[]`           | `["inline"]` |
+| `server`      | `string`: only calls through this MCP server match           |              |
+| `artifact`    | `(context) => string \| false \| undefined`: the version key |              |
+| `size`        | `(context) => { aspectRatio?, height? }`                     |              |
+| `text`        | `(context) => string`: the line wherever it can't render     |              |
+| `modelOutput` | `({ input, output }) => string`                              |              |
+
+`render(renderer)` pairs the definition with a component for `components`; `render(null)` keeps the line.
+
+### Renderer props
+
+`id`, `status`, `input` (partial while it streams), `inputComplete`, `output` (preliminary while it runs), `progress` (`value`, `label`, `position` in a queue, `expectedMs`), `error`, `approval`, `invalid`, `size`, `text`, `definition`, `display`, `displays`, `artifact` (`key`, `version`, `versions`, `select`), and the actions above. `useChatComponent()` returns the same object deeper in the component's tree.
+
+### ChatComponents
+
+Supplies `components` and a host (`respond`, `send`, `draft`, `retry`, `displays`, `open`, `close`, `artifacts`) to the chains inside. Thread fills the host; one inside another adds to it.
+
+### The model
+
+`lib/chat-component-model.ts` also exports `matchChatComponent`, `getChatComponentState`, `getChatComponentFallback`, `validateChatInput`, `getChatArtifacts`, `getArtifactView`, `toChatReferenceText`, `parseChatReferences`, `splitChatReferences`, `joinChatReferences`, `toJsonSchema`, `getSafeUrl` and `getMcpProgress`.
+
+### Progress
+
+The AI SDK adapter turns a tool's preliminary outputs into `output` while the call runs. A tool on an MCP server reports progress through `notifications/progress` instead; pass each one through `getMcpProgress` as a `step-update`:
+
+```ts
+await client.callTool({ name: "make_film", arguments: input }, undefined, {
+  onprogress: (progress) =>
+    update((run, now) =>
+      applyChainEvent(
+        run,
+        {
+          type: "step-update",
+          id: callId,
+          patch: { progress: getMcpProgress(progress) },
+        },
+        now
+      )
+    ),
+})
+```
+
+`progress` of `total` becomes `value`, and `message` becomes `label`. ACP and Codex have no progress field, so their calls show as running until they settle.
+
+## Safety
+
+- Agent input is untrusted data. Components never render it as HTML.
+- `getSafeUrl` allows only `https:`, `blob:` and `data:image/*`. Open links use `noopener` and say they open a new tab.
+- An error boundary and a Suspense boundary wrap each component.
+- Your components are your own code. Third-party UI from an MCP server belongs in a sandboxed frame, never here.
+
+## Accessibility
+
+Each card is a group named by its title, and Tab enters its controls in order. The panel is a complementary region that takes focus when it opens and gives it back to the button that opened it. Full screen is a Dialog with its own focus trap. The dock never takes focus by itself; Return scrolls back to the card and Close pauses it.

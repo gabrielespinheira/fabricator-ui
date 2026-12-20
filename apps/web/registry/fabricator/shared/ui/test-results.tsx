@@ -276,7 +276,9 @@ function TestResults({
                 className="cn-test-results-current flex items-center"
               >
                 <AgentStatusIcon status="running" label="" />
-                <span className="min-w-0 shimmer truncate">{currentTest}</span>
+                <span className="min-w-0 motion-shimmer truncate">
+                  {currentTest}
+                </span>
               </div>
             ) : null}
             {status === "running" ? null : (
@@ -557,7 +559,7 @@ function Test({
         <span
           className={cn(
             "cn-test-name line-clamp-2 min-w-0 flex-1 wrap-break-word",
-            test.status === "running" && "shimmer"
+            test.status === "running" && "motion-shimmer"
           )}
         >
           {test.name}

@@ -45,5 +45,5 @@
      copy): 0.85 of the 11pt step, and the small ones 0.85 of that, scaled in
      source since React Native has no calc(). */
 .cn-blueprint-label-text {
-  @apply font-mono text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground/48;
+  @apply font-mono text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground/48;
 }

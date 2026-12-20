@@ -178,7 +178,7 @@ export function QuestionnaireChat() {
             </Message>
           ) : (
             <Message key={line.id}>
-              <MessageContent className="text-sm">{line.text}</MessageContent>
+              <MessageContent className="type-sm">{line.text}</MessageContent>
             </Message>
           )
         )}

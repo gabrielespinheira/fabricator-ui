@@ -52,9 +52,18 @@ function getArg(name: string) {
 const LOCAL_NPM_PORT = 4873
 const LOCAL_NPM = `http://localhost:${LOCAL_NPM_PORT}`
 
+// Bun caches manifests and tarballs by name, version and registry, so a repack
+// of an unchanged version would install an earlier run's files, or fail its
+// integrity check. Each run gets its own cache.
+const BUN_CACHE = fs.mkdtempSync(path.join(os.tmpdir(), "fabricator-e2e-bun-"))
+process.on("exit", () => {
+  if (!keep) fs.rmSync(BUN_CACHE, { recursive: true, force: true })
+})
+
 const env = {
   ...process.env,
   FABRICATOR_REGISTRY_URL: REGISTRY_URL,
+  BUN_INSTALL_CACHE_DIR: BUN_CACHE,
   // Installs the icons and editor-native this checkout builds: see local-npm.ts.
   BUN_CONFIG_REGISTRY: LOCAL_NPM,
   npm_config_registry: LOCAL_NPM,
@@ -155,6 +164,8 @@ function monorepoScenario(
         [
           "create",
           "app",
+          "--distribution",
+          "source",
           "--mobile",
           "--desktop",
           desktop,
@@ -229,6 +240,12 @@ function monorepoScenario(
         expo.ios.bundleIdentifier === "app.app.mobile" &&
           expo.android.package === "app.app.mobile",
         "A first native build would have to ask for the app's ids"
+      )
+      assert(
+        JSON.stringify(expo.plugins).includes(
+          "@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf"
+        ),
+        "The app doesn't embed Inter's weights"
       )
 
       // Assistants and the first commit.
@@ -499,8 +516,7 @@ function scaffoldShadcnApp(dir: string) {
 // The command the App Shell card shows: the shell written out from its options.
 // The project's own build then typechecks the file against this base's parts.
 function installConfiguredShell(appDir: string) {
-  const query =
-    "variant=floating&collapse=offcanvas&peek=hover&tabs=main&contentSize=lg"
+  const query = "switcher=command&collapse=offcanvas&peek=hover&tabs=main"
   cli(
     [
       "add",
@@ -518,9 +534,9 @@ function installConfiguredShell(appDir: string) {
     "utf8"
   )
   for (const expected of [
-    'variant="floating"',
+    'variant="command"',
     'peek="hover"',
-    'size="lg"',
+    "<AppNavBottomBar",
     "<TabStripNew />",
     "@/components/ui/app-shell",
   ]) {
@@ -760,6 +776,8 @@ function backendScenario(
         [
           "create",
           "app",
+          "--distribution",
+          "source",
           "--backend",
           backend,
           ...createArgs,
@@ -836,6 +854,14 @@ const scenarios: Scenario[] = [
           .includes("@fabricator-ui/react-native/button"),
         "missing package import"
       )
+      // Inter's cuts are embedded at build time, from where the install put them.
+      const fonts = JSON.stringify(
+        readJson(path.join(mobile, "app.json")).expo.plugins
+      )
+      assert(fonts.includes('"fontFamily":"Inter"'), "Inter isn't registered")
+      createRequire(manifest).resolve(
+        "@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf"
+      )
       const stylesheet = createRequire(manifest).resolve(
         "@fabricator-ui/react-native/styles.css"
       )
@@ -886,10 +912,9 @@ const scenarios: Scenario[] = [
     run(dir: string) {
       cli(
         [
+          // The package is the default install: no --distribution.
           "create",
           "package-app",
-          "--distribution",
-          "package",
           "-t",
           framework,
           "--yes",
@@ -913,8 +938,23 @@ const scenarios: Scenario[] = [
         Object.keys(pkg.dependencies)
           .filter((name) => name.startsWith("@fabricator-ui/"))
           .sort()
-          .join() === "@fabricator-ui/icons,@fabricator-ui/react",
-        "expected the package and the icons the App Shell imports"
+          .join() ===
+          "@fabricator-ui/icons,@fabricator-ui/react,@fabricator-ui/theme",
+        "expected the package, its theme and the icons the App Shell imports"
+      )
+      assert(
+        fs
+          .readFileSync(
+            path.join(
+              web,
+              framework === "next"
+                ? "fabricator.theme.ts"
+                : "src/fabricator.theme.ts"
+            ),
+            "utf8"
+          )
+          .includes("defineTheme("),
+        "missing fabricator.theme.ts"
       )
       const components = path.join(
         web,
@@ -938,6 +978,12 @@ const scenarios: Scenario[] = [
         entry.includes("<AppShellRoot>") &&
           entry.includes('from "@fabricator-ui/react/sound-effects"'),
         "the App Shell or sounds weren't mounted"
+      )
+      assert(
+        entry.includes("<FabricatorRoot theme={theme}>") &&
+          (framework !== "next" ||
+            entry.includes("{...getThemeAttributes(theme)}")),
+        "FabricatorRoot or the theme attributes weren't mounted"
       )
       assert(
         !fs.existsSync(path.join(web, "components.json")),
@@ -965,19 +1011,8 @@ const scenarios: Scenario[] = [
       )
       delete pkg.dependencies["@fabricator-ui/react"]
       fs.writeFileSync(manifest, `${JSON.stringify(pkg, null, 2)}\n`)
-      cli(
-        [
-          "init",
-          "--distribution",
-          "package",
-          "--look",
-          "shape=pill",
-          "--yes",
-          "--cwd",
-          web,
-        ],
-        root
-      )
+      // An app without components.json gets the package by default.
+      cli(["init", "--look", "shape=pill", "--yes", "--cwd", web], root)
       const before = fs.readFileSync(stylesheet, "utf8")
       assert(
         before.includes(
@@ -1017,6 +1052,18 @@ const scenarios: Scenario[] = [
         ),
         "add did not list the installed package's exports"
       )
+      // Eject copies the source in and names the imports to change; the app
+      // still builds with both in place.
+      assert(
+        cli(["eject", "button", "--cwd", web], root).includes(
+          "@fabricator-ui/react/button →"
+        ),
+        "eject didn't list the imports to change"
+      )
+      assert(
+        fs.existsSync(path.join(components, "ui/button.tsx")),
+        "eject didn't copy the button"
+      )
       run("bun", ["run", "build"], web)
     },
   })),
@@ -1028,6 +1075,8 @@ const scenarios: Scenario[] = [
           [
             "create",
             "app",
+            "--distribution",
+            "source",
             "-t",
             framework,
             "--no-monorepo",
@@ -1050,7 +1099,20 @@ const scenarios: Scenario[] = [
   {
     name: "create-expo",
     run(dir: string) {
-      cli(["create", "app", "-t", "expo", "--yes", "-c", dir], dir)
+      cli(
+        [
+          "create",
+          "app",
+          "--distribution",
+          "source",
+          "-t",
+          "expo",
+          "--yes",
+          "-c",
+          dir,
+        ],
+        dir
+      )
       const appDir = path.join(dir, "app")
       assertScaffoldDocs(appDir)
       assert(
@@ -1081,6 +1143,8 @@ const scenarios: Scenario[] = [
         [
           "create",
           "app",
+          "--distribution",
+          "source",
           "--look",
           "surface=260_0.02,primary=260_0.15,shape=pill",
           "--yes",
@@ -1102,7 +1166,10 @@ const scenarios: Scenario[] = [
     name: "monorepo-web",
     run(dir: string) {
       // A monorepo is what `create` makes when nothing says otherwise.
-      cli(["create", "app", "--yes", "-c", dir], dir)
+      cli(
+        ["create", "app", "--distribution", "source", "--yes", "-c", dir],
+        dir
+      )
       const root = path.join(dir, "app")
       assertMonorepoIcons(root)
       assertScaffoldDocs(root)
@@ -1124,7 +1191,18 @@ const scenarios: Scenario[] = [
     name: "tooling-biome",
     run(dir: string) {
       cli(
-        ["create", "app", "--mobile", "--tooling", "biome", "--yes", "-c", dir],
+        [
+          "create",
+          "app",
+          "--distribution",
+          "source",
+          "--mobile",
+          "--tooling",
+          "biome",
+          "--yes",
+          "-c",
+          dir,
+        ],
         dir
       )
       const root = path.join(dir, "app")
@@ -1141,6 +1219,8 @@ const scenarios: Scenario[] = [
         [
           "create",
           "app",
+          "--distribution",
+          "source",
           "-t",
           "vite",
           "--tooling",
@@ -1176,6 +1256,8 @@ const scenarios: Scenario[] = [
         [
           "create",
           "app",
+          "--distribution",
+          "source",
           "-t",
           "react-router",
           "--tooling",
@@ -1201,6 +1283,8 @@ const scenarios: Scenario[] = [
         [
           "create",
           "app",
+          "--distribution",
+          "source",
           "--desktop",
           "electron",
           "--no-web",
@@ -1229,6 +1313,8 @@ const scenarios: Scenario[] = [
         [
           "create",
           "app",
+          "--distribution",
+          "source",
           "--mobile",
           "--no-web",
           "--tooling",
@@ -1274,7 +1360,19 @@ const scenarios: Scenario[] = [
   {
     name: "monorepo-grow",
     run(dir: string) {
-      cli(["create", "app", "--monorepo", "--yes", "-c", dir], dir)
+      cli(
+        [
+          "create",
+          "app",
+          "--distribution",
+          "source",
+          "--monorepo",
+          "--yes",
+          "-c",
+          dir,
+        ],
+        dir
+      )
       const root = path.join(dir, "app")
       const web = path.join(root, "apps/web")
       const mobile = path.join(root, "apps/mobile")
@@ -1347,6 +1445,8 @@ const scenarios: Scenario[] = [
         [
           "create",
           "app",
+          "--distribution",
+          "source",
           "--desktop",
           "tauri",
           "--shell",
@@ -1394,6 +1494,8 @@ const scenarios: Scenario[] = [
         [
           "create",
           "app",
+          "--distribution",
+          "source",
           "-t",
           "vite",
           "--no-monorepo",
@@ -1442,7 +1544,7 @@ const scenarios: Scenario[] = [
       )
       const appDir = path.join(dir, "app")
       run("bun", ["install"], appDir)
-      cli(["init", "-y", "-c", appDir], appDir)
+      cli(["init", "--distribution", "source", "-y", "-c", appDir], appDir)
 
       const config = readJson(path.join(appDir, "components.json"))
       const expected = `${REGISTRY_URL}/r/fabricator/native/{name}.json`
@@ -1683,7 +1785,7 @@ const packedPackages = [
   "packages/icons-react-native",
   "packages/editor-native",
   ...(selected.some(({ name }) => name.startsWith("package-"))
-    ? ["packages/react"]
+    ? ["packages/theme", "packages/react"]
     : []),
   ...(selected.some(
     ({ name }) => name === "package-mobile" || name === "package-mixed"

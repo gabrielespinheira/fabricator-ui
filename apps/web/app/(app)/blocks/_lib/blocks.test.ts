@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 
+import { BLOCKS as GALLERY_BLOCKS } from "./block-list"
+import { blockPreviews } from "./block-previews"
 import {
   ALL_BLOCKS,
   filterBlocks,
@@ -191,5 +193,16 @@ describe("getCliCommand", () => {
     expect(getCliCommand("bun", "create my-app")).toBe(
       "bunx --bun fabricator-ui@latest create my-app"
     )
+  })
+})
+
+describe("blockPreviews", () => {
+  // The gallery page throws on a block without pictures: capture them with
+  // `bun run blocks:capture <name>` and import them in block-previews.ts.
+  it("has a light and a dark picture for every block in the gallery", () => {
+    const missing = GALLERY_BLOCKS.filter(
+      ({ name }) => !blockPreviews[name]?.light || !blockPreviews[name]?.dark
+    ).map(({ name }) => name)
+    expect(missing).toEqual([])
   })
 })

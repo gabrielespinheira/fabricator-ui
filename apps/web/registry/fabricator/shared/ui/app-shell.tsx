@@ -616,14 +616,12 @@ type BottomBarScene = {
 type BottomBarSnapshot = {
   scenes: { id: string; scene: BottomBarScene }[]
   primary: AppShellAction | null
-  hasMore: boolean
   isHostReady: boolean
 }
 
 const EMPTY_BOTTOM_BAR: BottomBarSnapshot = {
   scenes: [],
   primary: null,
-  hasMore: false,
   isHostReady: false,
 }
 
@@ -657,9 +655,6 @@ function createBottomBarStore() {
     removeScene: (id: string) =>
       update({ scenes: snapshot.scenes.filter((entry) => entry.id !== id) }),
     setPrimary: (primary: AppShellAction | null) => update({ primary }),
-    setHasMore: (hasMore: boolean) => {
-      if (snapshot.hasMore !== hasMore) update({ hasMore })
-    },
     setHostReady: (isHostReady: boolean) => update({ isHostReady }),
   }
 }
@@ -682,7 +677,6 @@ function useBottomBarSnapshot<T>(
 }
 
 const selectIsHostReady = (snapshot: BottomBarSnapshot) => snapshot.isHostReady
-const selectHasMore = (snapshot: BottomBarSnapshot) => snapshot.hasMore
 
 /**
  * Publishes a scene to the shell's bar for as long as the part is mounted.
@@ -717,16 +711,16 @@ type AppShellProps = React.ComponentProps<"div"> &
     | "widthMobile"
   > & {
     /**
-     * What phones navigate with. `bottom`: the bottom bar (AppShellBottomNav),
-     * whose More tab opens the sidebar. `sidebar`: the sidebar alone, from the
-     * header's toggle.
+     * What phones navigate with. `bottom`: the bottom bar (AppShellBottomNav)
+     * for the top places, beside the sidebar the header's toggle opens.
+     * `sidebar`: the sidebar alone, for navigation with no fixed top places
+     * (a file tree, docs, threads).
      */
     mobileNav?: AppShellMobileNav
     /**
-     * The sidebar on phones. `drawer`: it rises from the bottom edge (the
-     * default with the bottom bar). `reveal`: the page moves aside and shrinks
-     * to show it behind (the default without). `sheet`: it slides over the
-     * page.
+     * The sidebar on phones, opened from the header's toggle, always from its
+     * side. `reveal` (default): the page moves aside and shrinks to show it
+     * behind. `sheet`: it slides over the page.
      */
     mobileSidebar?: React.ComponentProps<
       typeof SidebarProvider
@@ -774,7 +768,7 @@ function AppShell({
   peek,
   widthMobile,
   mobileNav = "bottom",
-  mobileSidebar = mobileNav === "bottom" ? "drawer" : "reveal",
+  mobileSidebar = "reveal",
   className,
   style,
   children,
@@ -1093,6 +1087,8 @@ function AppShell({
               width={layout.sidebarWidth ?? sidebarWidthProp}
               widthMobile={widthMobile}
               mobileSidebar={mobileSidebar}
+              // The shell lays out around an inset sidebar, whatever its variant.
+              variant="inset"
               onWidthChange={setSidebarWidth}
               style={getRailStyle(windowProp, Boolean(shellTitlebar))}
               className="cn-app-shell-body min-h-0 flex-1"
@@ -1374,27 +1370,22 @@ function AppShellHeader({
   ...props
 }: React.ComponentProps<"header"> & {
   /**
-   * The sidebar toggle at the start. `auto` shows it only while the sidebar
-   * is collapsed or on phones, where the sidebar can't show its own. In a
-   * desktop window the toggle in the window's top band covers the collapsed
-   * case.
+   * The sidebar toggle at the start. `auto` shows it while the sidebar is
+   * collapsed and always on phones, where the sidebar opens from its side from
+   * here, whether or not a bottom bar shows. In a desktop window the toggle in
+   * the window's top band covers the collapsed case.
    */
   trigger?: "auto" | "always" | "never"
 }) {
   const { state } = useSidebar()
-  const { window: shellWindow, mobileNav } = useAppShell()
+  const { window: shellWindow } = useAppShell()
   const { isScrolled } = useAppShellScroll()
-  const bottomBar = React.use(AppShellBottomBarContext)
-  const hasMoreTab = useBottomBarSnapshot(bottomBar, selectHasMore)
   const dragRegion = useDragRegionProps()
   const hasWindowToggle =
     shellWindow !== null && shellWindow.controls !== "none"
   // The sidebar uses the viewport, including when the shell is embedded.
   const isPhoneOnly =
     trigger === "auto" && (state === "expanded" || hasWindowToggle)
-  // Phones reach the sidebar from the bottom bar's More tab instead.
-  const isMoreOnPhones =
-    trigger === "auto" && mobileNav === "bottom" && hasMoreTab
 
   return (
     <header
@@ -1407,11 +1398,10 @@ function AppShellHeader({
       )}
       {...props}
     >
-      {trigger !== "never" && !(isPhoneOnly && isMoreOnPhones) && (
+      {trigger !== "never" && (
         <SidebarTrigger
           data-phone-only={isPhoneOnly ? "" : undefined}
-          data-bottom-nav={isMoreOnPhones ? "" : undefined}
-          className="cn-app-shell-header-trigger max-[767px]:data-bottom-nav:hidden min-[768px]:data-phone-only:hidden"
+          className="cn-app-shell-header-trigger min-[768px]:data-phone-only:hidden"
         />
       )}
       {children}
@@ -2037,7 +2027,7 @@ function BottomBarSurface({
 }) {
   const shell = useOptionalAppShell()
   const scroll = React.use(AppShellScrollContext)
-  const { openMobile, mobileSidebar } = useSidebar()
+  const { openMobile } = useSidebar()
   const barRef = React.useRef<HTMLDivElement>(null)
   const navRef = React.useRef<HTMLElement>(null)
   const [scrolledAway, setScrolledAway] = useBottomNavScroll(
@@ -2061,10 +2051,8 @@ function BottomBarSurface({
     isKeyboardOpen: false,
     mode: "expanded",
   })
-  // A sidebar that opens over or beside the page takes the bar with it; a
-  // drawer rises over it.
-  const isHidden =
-    presence !== "shown" || (openMobile && mobileSidebar !== "drawer")
+  // A sidebar that opens over or beside the page takes the bar with it.
+  const isHidden = presence !== "shown" || openMobile
 
   // How far the bar reaches up, for the page's end to scroll clear of it.
   const setBottomClearance = scroll?.setBottomClearance
@@ -2212,10 +2200,9 @@ function AppShellBottomNavItem({
 }
 
 /**
- * The bar's More tab: it opens the sidebar (a bottom drawer by default), so
- * everything the tabs leave out (the other places, the workspace, the
- * account) stays in reach. While it is in the bar the phone's header drops
- * its sidebar toggle. `active` lights it for a page only More reaches.
+ * An opt-in More tab that opens the sidebar too (revealed from its side),
+ * for apps that want it under the thumb. The header's toggle stays either way.
+ * `active` lights it for a page only the sidebar reaches.
  */
 function AppShellBottomNavMore({
   label = "More",
@@ -2228,12 +2215,6 @@ function AppShellBottomNavMore({
   icon?: IconLike
 }) {
   const { setOpenMobile, openMobile } = useSidebar()
-  const store = React.use(AppShellBottomBarContext)
-  React.useLayoutEffect(() => {
-    if (!store) return
-    store.setHasMore(true)
-    return () => store.setHasMore(false)
-  }, [store])
   return (
     <BottomNavItem
       label={label}

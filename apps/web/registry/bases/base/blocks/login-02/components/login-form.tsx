@@ -18,10 +18,10 @@ export function LoginForm({
     <form className={cn("flex flex-col gap-6", className)} {...props}>
       <FieldGroup>
         <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em] text-balance wrap-anywhere">
+          <h1 className="font-heading text-(length:--type-h1-size) leading-(--type-h1-leading) font-semibold tracking-(--type-h1-tracking) text-balance wrap-anywhere">
             Sign in
           </h1>
-          <p className="text-(length:--type-body-size) leading-(--type-body-leading) text-pretty text-muted-foreground">
+          <p className="text-(length:--type-base-size) leading-(--type-base-leading) text-pretty text-muted-foreground">
             Use your email and password.
           </p>
         </div>
@@ -34,7 +34,7 @@ export function LoginForm({
             <FieldLabel htmlFor="password">Password</FieldLabel>
             <a
               href="#"
-              className="text-(length:--type-helper-size) leading-(--type-helper-leading) underline-offset-4 hover:underline"
+              className="text-(length:--type-sm-size) leading-(--type-sm-leading) underline-offset-4 hover:underline"
             >
               Forgot password?
             </a>

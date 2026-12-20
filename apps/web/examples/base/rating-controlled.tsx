@@ -15,7 +15,7 @@ export function RatingControlled() {
         step={0.5}
         aria-label="Delivery"
       />
-      <span className="w-12 text-sm text-muted-foreground tabular-nums">
+      <span className="w-12 type-sm text-muted-foreground tabular-nums">
         {value} / 5
       </span>
       <Button

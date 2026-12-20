@@ -1,14 +1,14 @@
 ---
 title: Message
-description: Displays a message in a conversation, with a bubble, reactions, a header and a footer that can wait for hover, and an optional avatar.
+description: A turn in a conversation, for AI chat and messaging. Text reads at 16px, sent mentions become the composer's chips, long pastes fold, and the footer waits for hover.
 component: true
 ---
 
 <ComponentPreview name="message-demo" previewClassName="h-auto theme-blue" />
 
-The `Message` component lays out a single message in a conversation. It handles alignment, the header and the footer, and draws the message surface with `MessageBubble`. Hover a run of bubbles to see its time and actions: they keep their space while hidden, so nothing moves when they show.
+The `Message` component lays out one turn of a conversation. The person's text sits in a `MessageBubble` and is drawn by `MessageText`, which keeps its line breaks, turns files and skills into the same chips [Chat Input](/docs/components/chat-input) drew while they typed, and folds long pastes. The assistant's reply is a [Message Response](/docs/components/message-response): Markdown with no frame, streamed in behind a caret. Hover the person's message to see its time and actions: they keep their space while hidden, so nothing moves when they show.
 
-For AI apps, you can render reasoning steps, tool calls and assistant messages using the `Message` component.
+Put reasoning and tool steps above the reply with [Tool Call](/docs/components/tool-call), and the reply's actions under it with [Message Actions](/docs/components/message-actions).
 
 ## Installation
 
@@ -32,6 +32,16 @@ npx fabricator-ui@latest add message
 
 <Step>Copy and paste the following code into your project.</Step>
 
+<ComponentSource
+  src="styles/base-fabricator/lib/mention-model.ts"
+  title="lib/mention-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/message-model.ts"
+  title="lib/message-model.ts"
+/>
+
 <ComponentSource name="message" title="components/ui/message.tsx" />
 
 <Step>Update the import paths to match your project setup.</Step>
@@ -51,18 +61,29 @@ import {
   MessageBubbleContent,
   MessageContent,
   MessageFooter,
+  MessageText,
 } from "@/components/ui/message"
+import { MessageResponse } from "@/components/ui/message-response"
 ```
 
 ```tsx showLineNumbers
-<Message>
+<Message align="end">
   <MessageContent>
-    <MessageBubble variant="muted">
-      <MessageBubbleContent>How can I help you today?</MessageBubbleContent>
+    <MessageBubble>
+      <MessageBubbleContent>
+        <MessageText>How do I cancel a running tool call?</MessageText>
+      </MessageBubbleContent>
     </MessageBubble>
     <MessageFooter reveal="hover">
       <time dateTime="2026-12-13T09:41">9:41 AM</time>
     </MessageFooter>
+  </MessageContent>
+</Message>
+<Message>
+  <MessageContent>
+    <MessageResponse streaming={status === "streaming"}>
+      {reply}
+    </MessageResponse>
   </MessageContent>
 </Message>
 ```
@@ -81,7 +102,10 @@ Message
     ├── MessageHeader
     ├── MessageBubble
     │   ├── MessageBubbleContent
+    │   │   └── MessageText
+    │   │       └── MessageMention
     │   └── MessageReactions
+    ├── MessageResponse (the assistant's reply)
     └── MessageFooter
 ```
 
@@ -99,6 +123,10 @@ MessageGroup
 
 ## Features
 
+- Text at 16px in every density, the size of a document rather than an interface, with `sm` and `lg` for side panels and reading modes
+- Sent text with its line breaks, and files, skills, artifacts and cards as the composer's chips, from Chat Input's parts or from stored text
+- Long pastes fold past 12 lines, decided before paint, with Show more
+- Assistant replies through [Message Response](/docs/components/message-response): Markdown, streaming, Thinking, mentions and citations, unframed
 - Start and end alignment for sender and receiver rows via the `align` prop
 - Seven bubble variants, from the user's filled bubble to unframed ghost text
 - Bubble corners follow the look's radius and shape, Squircle included, and tighten where grouped bubbles meet
@@ -109,6 +137,79 @@ MessageGroup
 - An optional avatar slot that anchors to the bottom of the message
 - Header and footer slots for sender names, status, and message actions
 - Customizable styling through the `className` prop on every part
+
+## Text size
+
+Transcript text is reading text: 16px at every density, or the base type size where that's larger (phones and the spacious density). Set `size` on `Message` to `sm` (14px) for a side panel or an inspector, or `lg` (18px) for a reading mode. A [Message Response](/docs/components/message-response) inside follows the message's size.
+
+<ComponentPreview name="message-sizes" previewClassName="h-auto theme-blue" />
+
+## AI replies
+
+Draw the assistant's reply with [Message Response](/docs/components/message-response) inside `MessageContent`. It renders Markdown at the message's size with no frame, says it's thinking until the first token arrives, streams behind a caret, and chips the files and skills it mentions.
+
+<ComponentPreview
+  name="message-markdown"
+  previewClassName="h-auto theme-blue"
+/>
+
+```tsx showLineNumbers
+<Message>
+  <MessageContent>
+    <MessageResponse streaming={status === "streaming"}>
+      {reply}
+    </MessageResponse>
+  </MessageContent>
+</Message>
+```
+
+## Mentions and skills
+
+`MessageText` draws a mention as a chip with the tint Chat Input gave it: files (`@`) blue, skills (`/`) violet, artifacts (`$`) amber, cards (`#`) green, anything else the primary colour.
+
+- **From parts:** pass Chat Input's `onSubmit` parts, stored with the message, as `parts`.
+- **From stored text:** pass the same `mentions` sigils and `isKnownMention` you gave `ChatInputTextarea`. Only mentions it knows become chips, so `@nobody` and an email address stay text.
+
+`renderMention` draws each chip, for example as a `MessageMention` with the file's icon, rendered as a link or a button that opens it. With an icon, the sigil is kept for screen readers.
+
+<ComponentPreview
+  name="message-mentions"
+  previewClassName="h-auto theme-blue"
+/>
+
+```tsx showLineNumbers
+<MessageText
+  parts={message.parts}
+  renderMention={(mention) => (
+    <MessageMention
+      kind={mention.kind}
+      icon={<FileTypeIcon name={mention.name} kind="file" />}
+      render={<a href={`/files/${mention.id}`} />}
+    >
+      {mention.label}
+    </MessageMention>
+  )}
+/>
+```
+
+## Long messages
+
+A pasted log or spec folds past 12 lines: its last visible line fades and Show more sits under it. Show more expands it in place. The fold is measured before paint and again when the width changes. Set `maxLines` to change the limit, or `false` to never fold.
+
+<ComponentPreview name="message-long" previewClassName="h-auto theme-blue" />
+
+For a different preview, such as the first paragraph, compose [`Collapsible`](/docs/components/collapsible) yourself:
+
+<ComponentPreview
+  name="message-bubble-collapsible"
+  previewClassName="h-auto theme-blue"
+/>
+
+## Edit a message
+
+Put an Edit action in the footer and swap the bubble for a [Chat Input](/docs/components/chat-input) holding the text. Escape or Cancel puts the message back. Sending asks again, and [Message Actions](/docs/components/message-actions)' `MessageBranch` steps between the versions.
+
+<ComponentPreview name="message-edit" previewClassName="h-auto theme-blue" />
 
 ## Bubble
 
@@ -174,15 +275,6 @@ Use `MessageReactions` inside a bubble to show reactions or quick actions on its
 
 <ComponentPreview
   name="message-reactions"
-  previewClassName="h-auto theme-blue"
-/>
-
-## Show more
-
-Compose long bubble content with [`Collapsible`](/docs/components/collapsible) for a show more and show less toggle.
-
-<ComponentPreview
-  name="message-bubble-collapsible"
   previewClassName="h-auto theme-blue"
 />
 
@@ -269,6 +361,15 @@ For a status that should always show, such as "Not delivered", use a plain `Mess
   previewClassName="h-auto theme-blue"
 />
 
+## Messaging
+
+The same parts make a messenger: bubbles on both sides, a group of messages from one sender, and a typing marker.
+
+<ComponentPreview
+  name="message-messaging"
+  previewClassName="h-auto theme-blue"
+/>
+
 ## Accessibility
 
 `Message` is a presentational layout wrapper. Accessibility comes from the content you place inside it.
@@ -302,6 +403,14 @@ A screen reader reads each emoji with no context, and a counter like `+8` reads 
 
 When reactions are interactive, render buttons instead and give icon-only buttons an `aria-label`.
 
+### Mentions
+
+A chip's text is its label, so a screen reader reads `@checkout.ts` or `/review`. When `MessageMention` draws an icon in the sigil's place, the sigil stays in the text, visually hidden. A chip rendered as a link or button takes focus and is named by its label.
+
+### Long messages
+
+Show more is a button with `aria-expanded`, controlling the text it unfolds. The folded text is clipped, not removed, so a screen reader can still read the whole message.
+
 ### Interactive bubbles
 
 Render a clickable bubble as a real `<button>` or `<a>` with the `render` prop, so it takes focus and exposes the right role. Its text is its accessible name.
@@ -331,10 +440,11 @@ For in-progress messages, use a [`Marker`](/docs/components/marker) with `role="
 
 The message row wrapper.
 
-| Prop        | Type               | Default   | Description                                       |
-| ----------- | ------------------ | --------- | ------------------------------------------------- |
-| `align`     | `"start" \| "end"` | `"start"` | The alignment of the message in the conversation. |
-| `className` | `string`           | -         | Additional classes to apply to the row.           |
+| Prop        | Type                        | Default     | Description                                                       |
+| ----------- | --------------------------- | ----------- | ----------------------------------------------------------------- |
+| `align`     | `"start" \| "end"`          | `"start"`   | The alignment of the message in the conversation.                 |
+| `size`      | `"sm" \| "default" \| "lg"` | `"default"` | The reading size: 14px, 16px or 18px, or the base type if larger. |
+| `className` | `string`                    | -           | Additional classes to apply to the row.                           |
 
 A tap on a touch screen sets `data-revealed` on the message until a tap lands outside it, which shows its `reveal="hover"` rows.
 
@@ -388,6 +498,35 @@ Stacks consecutive bubbles from the same sender.
 | Prop        | Type     | Default | Description                               |
 | ----------- | -------- | ------- | ----------------------------------------- |
 | `className` | `string` | -       | Additional classes to apply to the group. |
+
+### MessageText
+
+The person's text: line breaks kept, mentions as chips, folded past `maxLines`.
+
+| Prop             | Type                                    | Default | Description                                                             |
+| ---------------- | --------------------------------------- | ------- | ----------------------------------------------------------------------- |
+| `children`       | `string`                                | -       | The text as sent.                                                       |
+| `parts`          | `MessageTextPart[]`                     | -       | Chat Input's `onSubmit` parts, drawn in place of `children`.            |
+| `mentions`       | `string[]`                              | -       | Sigils whose mentions become chips, as on Chat Input's textarea.        |
+| `isKnownMention` | `(mention: string) => boolean`          | -       | Whether a mention names something real. Unknown ones stay text.         |
+| `renderMention`  | `(mention: MessageMentionData) => node` | -       | Draws a chip, for example a `MessageMention` link with the file's icon. |
+| `maxLines`       | `number \| false`                       | `12`    | Lines shown before the text folds. `false` never folds.                 |
+| `className`      | `string`                                | -       | Additional classes to apply to the text.                                |
+
+`MessageMentionData` holds the mention's `label` (`@checkout.ts`), `sigil`, `name` (`checkout.ts`), the part's `kind` and `id` when it came from parts, and the `tone` its tint uses.
+
+### MessageMention
+
+A mention chip, tinted by its sigil or `kind`.
+
+| Prop        | Type                       | Default | Description                                                                        |
+| ----------- | -------------------------- | ------- | ---------------------------------------------------------------------------------- |
+| `children`  | `string`                   | -       | The label, with its sigil: `@checkout.ts`.                                         |
+| `kind`      | `string`                   | -       | What it names: `file`, `skill`, `artifact` or `card` tint a label without a sigil. |
+| `sigil`     | `string`                   | -       | The label's sigil, when it isn't one of `@`, `/`, `$` and `#`.                     |
+| `icon`      | `ReactNode`                | -       | Drawn in the sigil's place, such as a file-type icon.                              |
+| `render`    | `ReactElement \| function` | -       | Render the chip as another element, such as a link or a button.                    |
+| `className` | `string`                   | -       | Additional classes to apply to the chip.                                           |
 
 ### MessageReactions
 

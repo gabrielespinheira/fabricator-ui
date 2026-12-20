@@ -9,6 +9,11 @@ import {
   AppShellPanel,
   AppShellPanelTrigger,
 } from "@/registry/bases/base/ui/app-shell"
+import {
+  Sidebar,
+  SidebarProvider,
+  useSidebar,
+} from "@/registry/bases/base/ui/sidebar"
 
 vi.mock("@/app/(create)/components/icon-placeholder", () => ({
   IconPlaceholder: () => <svg />,
@@ -90,5 +95,40 @@ describe("the server-rendered App Shell", () => {
     )
     expect(html).toMatch(/<aside[^>]*data-state="open"/)
     expect(html).toContain("--app-shell-panel-width:360px")
+  })
+
+  it("lays out around an inset sidebar, whatever variant it's given", () => {
+    const html = renderToStaticMarkup(
+      <AppShell storage={null}>
+        <Sidebar variant="floating" />
+        <AppShellMain />
+      </AppShell>
+    )
+    expect(html).toMatch(/data-variant="inset"[^>]*data-slot="sidebar"/)
+    expect(html).not.toContain('data-variant="floating"')
+    const standalone = renderToStaticMarkup(
+      <SidebarProvider>
+        <Sidebar variant="floating" />
+      </SidebarProvider>
+    )
+    expect(standalone).toMatch(
+      /data-variant="floating"[^>]*data-slot="sidebar"/
+    )
+  })
+
+  it("reveals the phone's sidebar from its side, with or without the bottom bar", () => {
+    function MobileSidebar() {
+      return <output>{useSidebar().mobileSidebar}</output>
+    }
+    for (const mobileNav of ["bottom", "sidebar"] as const) {
+      const html = renderToStaticMarkup(
+        <AppShell storage={null} mobileNav={mobileNav}>
+          <AppShellMain>
+            <MobileSidebar />
+          </AppShellMain>
+        </AppShell>
+      )
+      expect(html).toContain("<output>reveal</output>")
+    }
   })
 })

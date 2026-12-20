@@ -1,12 +1,12 @@
 ---
 title: File Tree
-description: A compact file explorer with folder guides, file-type icons, keyboard navigation, and single or multiple selection.
+description: A compact file explorer with folder guides, file-type icons, source control status, file nesting, keyboard navigation, and single or multiple selection.
 component: true
 ---
 
 <ComponentPreview name="file-tree-demo" previewClassName="h-[36rem]" />
 
-File Tree is part of the Fabricator style. Rows follow the region's density: 28px rows, 13px labels, 16px icons and 16px indentation at the default density.
+File Tree is part of the Fabricator style. Rows follow the region's density: 30px rows, 15px labels, 16px icons and 16px indentation at the default density.
 
 ## Installation
 
@@ -39,7 +39,7 @@ const nodes: FileTreeNode[] = [
 />
 ```
 
-Every ID must be unique across the tree. Full relative paths work well. A node with `children`, including an empty array, is a folder. Omit `children` for a file. The component preserves the order supplied by the caller.
+Every ID must be unique across the tree. Full relative paths work well. A node with `children`, including an empty array, is a folder. Omit `children` for a file, or set `kind: "file"` to nest related files under it. The component preserves the order supplied by the caller.
 
 ## Examples
 
@@ -56,6 +56,56 @@ Use `selectionMode="multiple"` for independent selection with Command/Ctrl-click
 The first demo controls both selection and expansion and includes Delete, Collapse all and Undo. `onDelete` receives the selected nodes, with selected descendants suppressed when their ancestor is also selected. It includes selected files inside collapsed folders and skips disabled nodes and stale IDs. Deleting a folder requests its entire subtree.
 
 File Tree never writes to the filesystem or removes data itself. Persist the action in your app, confirm permanent deletion, or offer Undo. The installed `@/lib/file-tree-model` exports `getFileTreeDeleteNodes(nodes, ids)` for toolbar actions and `removeFileTreeNodes(nodes, ids)` for removing in-memory data without mutating the original tree.
+
+### Source control status
+
+Set `status` on a node to show a change the way VS Code's source control does: the row takes the status colour and a letter in a column at its end. A deleted file is also struck through. A folder with no status of its own shows a dot in the colour of its most urgent change, and a folder that is `added`, `untracked` or `deleted` passes that status to everything inside it, so `git status` output can be used as it is.
+
+| `status`      | Letter | Colour      |
+| ------------- | ------ | ----------- |
+| `"modified"`  | M      | Warning     |
+| `"added"`     | A      | Success     |
+| `"untracked"` | U      | Success     |
+| `"deleted"`   | D      | Destructive |
+| `"renamed"`   | R      | Info        |
+| `"conflict"`  | !      | Destructive |
+
+A folder's dot follows this order: conflict, modified, deleted, renamed, added, untracked. Add `description` for quieter text after the name, such as a file's folder in a flat changes list. It truncates before the name does.
+
+<ComponentPreview name="file-tree-changes" previewClassName="h-[32rem]" />
+
+```tsx
+const nodes: FileTreeNode[] = [
+  {
+    id: "src",
+    name: "src",
+    children: [
+      { id: "src/app.tsx", name: "app.tsx", status: "modified" },
+      { id: "src/new.tsx", name: "new.tsx", status: "untracked" },
+    ],
+  },
+  // A flat list: the folder as a description.
+  { id: "lib/old.ts", name: "old.ts", description: "lib", status: "deleted" },
+]
+```
+
+### File nesting
+
+Related files can fold under one file, as in VS Code's file nesting. Pass `nesting`, an object from a file name pattern to the sibling names it holds. `*` matches any text; in a key it is captured and reused as `${capture}`. Nesting applies in every folder, one level deep: only files hold others, and a file that holds others is never nested itself. Folders can be held too.
+
+<ComponentPreview name="file-tree-nesting" previewClassName="h-[32rem]" />
+
+```tsx
+<FileTree
+  nodes={nodes}
+  nesting={{
+    "package.json": ["bun.lock", ".nvmrc", "turbo.json", "node_modules"],
+    "*.tsx": ["${capture}.test.tsx", "${capture}.stories.tsx"],
+  }}
+/>
+```
+
+To nest by hand, give a file `kind: "file"` and `children`. A file that holds others still opens on click, double-click and Enter; its chevron, Right and Left expand and collapse it, and its ID goes in `expandedIds` like a folder's. `onDelete` requests a held file only when it is selected itself. The installed `@/lib/file-tree-model` exports `nestFileTreeNodes(nodes, nesting)` to nest data outside the component.
 
 ### Icons and muted files
 
@@ -92,6 +142,7 @@ Extends the props of a `<div>`, excluding `children` and `onSelect`.
 | -------------------- | ---------------------------------- | ------------ |
 | `viewportHeight`     | `number`                           | -            |
 | `nodes`              | `readonly FileTreeNode[]`          | Required     |
+| `nesting`            | `FileTreeNesting`                  | -            |
 | `selectionMode`      | `"single" \| "multiple" \| "none"` | `"single"`   |
 | `selectedIds`        | `readonly string[]`                | Uncontrolled |
 | `defaultSelectedIds` | `readonly string[]`                | `[]`         |
@@ -110,17 +161,20 @@ Set `aria-label` or `aria-labelledby` to name the tree. `onNodeContextMenu` sele
 
 ### FileTreeNode
 
-| Property   | Type                      | Meaning                         |
-| ---------- | ------------------------- | ------------------------------- |
-| `id`       | `string`                  | Unique, stable identifier       |
-| `name`     | `string`                  | Visible name and typeahead text |
-| `children` | `readonly FileTreeNode[]` | Present for folders             |
-| `disabled` | `boolean`                 | Disables this subtree           |
-| `muted`    | `boolean`                 | Quiets this row visually        |
+| Property      | Type                      | Meaning                                       |
+| ------------- | ------------------------- | --------------------------------------------- |
+| `id`          | `string`                  | Unique, stable identifier                     |
+| `name`        | `string`                  | Visible name and typeahead text               |
+| `kind`        | `"file" \| "folder"`      | Defaults to folder when `children` is present |
+| `children`    | `readonly FileTreeNode[]` | A folder's contents, or a file's nested files |
+| `disabled`    | `boolean`                 | Disables this subtree                         |
+| `muted`       | `boolean`                 | Quiets this row visually                      |
+| `status`      | `FileTreeStatus`          | A source control change and its letter        |
+| `description` | `string`                  | Quieter text after the name                   |
 
 ### Data attributes
 
-The parts expose `data-slot="file-tree"`, `file-tree-item`, `file-tree-guide`, `file-tree-chevron`, `file-tree-icon` and `file-tree-name`. Items expose `data-selected`, `data-disabled` and `data-muted`. Chevrons and icons expose `data-expanded`; icons also expose `data-kind` and `data-folder`.
+The parts expose `data-slot="file-tree"`, `file-tree-item`, `file-tree-guide`, `file-tree-chevron`, `file-tree-icon`, `file-tree-name`, `file-tree-description` and `file-tree-status`. Items expose `data-selected`, `data-disabled`, `data-muted` and `data-status`, with `data-rollup` when the status summarises a folder's contents; the status mark exposes the same two. Chevrons and icons expose `data-expanded`; icons also expose `data-kind` and `data-folder`.
 
 ## Icons
 
@@ -128,13 +182,13 @@ File Tree installs `@fabricator-ui/icons` and uses its Files pack for file-type 
 
 ## Accessibility
 
-The tree uses roving focus with explicit levels, positions and sibling counts. Disabled rows are skipped. Focus and selection are distinct in multiple-selection mode, so moving the focus preserves the selection.
+The tree uses roving focus with explicit levels, positions and sibling counts. Disabled rows are skipped. A row's accessible name adds its description and status, such as "package.json, Modified" or "src, Contains changes", so the letter and colour never carry the change alone. Focus and selection are distinct in multiple-selection mode, so moving the focus preserves the selection.
 
 | Key                          | Action                                                        |
 | ---------------------------- | ------------------------------------------------------------- |
 | Up / Down                    | Focus the previous / next visible enabled row                 |
-| Right                        | Expand a folder, then focus its first enabled child           |
-| Left                         | Collapse a folder, or focus its parent                        |
+| Right                        | Expand a folder or nesting file, then focus its first child   |
+| Left                         | Collapse a folder or nesting file, or focus its parent        |
 | Home / End                   | Focus the first / last enabled row                            |
 | Enter                        | Toggle a folder or open a file                                |
 | Space                        | Select; toggle in multiple-selection mode                     |

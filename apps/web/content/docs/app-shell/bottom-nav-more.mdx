@@ -1,6 +1,6 @@
 ---
 title: AppShellBottomNavMore
-description: The bottom bar's More tab, which opens the sidebar as a drawer for everything the tabs leave out.
+description: An opt-in More tab for the bottom bar that opens the sidebar too, beside the header's toggle.
 ---
 
 <ComponentPreview
@@ -9,7 +9,7 @@ description: The bottom bar's More tab, which opens the sidebar as a drawer for 
   previewClassName="h-72"
 />
 
-A phone's bar holds four or five places. `AppShellBottomNavMore` keeps the rest in reach: it opens the sidebar, a bottom drawer by default, with the other places, the workspace and the account. While it is in the bar, the phone's header drops its sidebar toggle, so there's one way in. `AppNavBottomBar` adds it for you.
+On phones the header's toggle opens the sidebar, so the bar doesn't need a way in. `AppShellBottomNavMore` adds one under the thumb for apps that want it: it reveals the same sidebar from the left, with the other places, the workspace and the account. The header keeps its toggle either way. `AppNavBottomBar` adds it when you pass `more`.
 
 ## Usage
 
@@ -25,5 +25,5 @@ Install `app-shell` and import `AppShellBottomNavMore` from `@/components/ui/app
 ## API reference
 
 - `label` defaults to `"More"`, and `icon` to an ellipsis.
-- `active` lights the tab for a page only More reaches, as `AppNavBottomBar` does for pages outside its tabs.
-- The sidebar opens as AppShell's `mobileSidebar` says: `drawer` (the default with the bottom bar), `reveal` or `sheet`.
+- `active` lights the tab for a page no other tab holds, as `AppNavBottomBar` does for pages outside its tabs.
+- The sidebar opens as AppShell's `mobileSidebar` says: `reveal` (the default) or `sheet`.

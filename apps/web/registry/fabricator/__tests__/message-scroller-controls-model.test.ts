@@ -4,6 +4,7 @@ import {
   countUnreadMessages,
   formatUnreadCount,
   getSeenMessageId,
+  getPlaceShift,
   getUnreadLabel,
   shouldLoadEarlier,
   shouldReleaseReplySpace,
@@ -143,5 +144,29 @@ describe("shouldReleaseReplySpace", () => {
     expect(shouldReleaseReplySpace({ ...settled, distanceFromEnd: 8 })).toBe(
       true
     )
+  })
+})
+
+describe("getPlaceShift", () => {
+  const place = {
+    nativeAnchoring: false,
+    wasAtEnd: false,
+    recordedTop: 40,
+  }
+
+  it("moves the view by how far the reader's row moved", () => {
+    expect(getPlaceShift({ ...place, top: -160 })).toBe(-200)
+    expect(getPlaceShift({ ...place, top: 140 })).toBe(100)
+  })
+
+  it("leaves sub-pixel moves alone", () => {
+    expect(getPlaceShift({ ...place, top: 40.3 })).toBe(0)
+  })
+
+  it("leaves the view to the browser and to following", () => {
+    expect(getPlaceShift({ ...place, top: -160, nativeAnchoring: true })).toBe(
+      0
+    )
+    expect(getPlaceShift({ ...place, top: -160, wasAtEnd: true })).toBe(0)
   })
 })

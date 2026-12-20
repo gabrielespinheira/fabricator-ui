@@ -8,10 +8,19 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
-import { DEFAULT_PROJECT_SETUP, FRAMEWORK_VALUES } from "@fabricator-ui/setup"
+import {
+  DEFAULT_PROJECT_SETUP as PACKAGE_DEFAULT,
+  FRAMEWORK_VALUES,
+} from "@fabricator-ui/setup"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import { writeProjectDocs } from "./project-docs"
+
+// These describe copy-in projects' docs.
+const DEFAULT_PROJECT_SETUP = {
+  ...PACKAGE_DEFAULT,
+  distribution: "source" as const,
+}
 
 describe("scaffold documentation", () => {
   let root: string

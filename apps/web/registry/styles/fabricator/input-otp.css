@@ -18,7 +18,7 @@
      glance. Invalid slots turn the ring red. Ring and fill ease on the
      feedback timing as the caret moves. */
 .cn-input-otp-slot {
-  @apply size-(--density-36) cursor-text rounded-(--radius-control) bg-transparent text-(length:--type-input-size) leading-(--type-input-leading) text-foreground tabular-nums ring-1 ring-border transition-[background-color,box-shadow] duration-feedback ease-feedback outline-none ring-inset aria-invalid:ring-destructive/50 data-[active=true]:bg-card data-[active=true]:ring-foreground/30 data-[active=true]:aria-invalid:ring-destructive data-[filled=true]:not-data-[active=true]:not-aria-invalid:ring-foreground/15;
+  @apply size-(--density-36) cursor-text rounded-(--radius-control) bg-transparent text-(length:--type-base-size) leading-(--type-base-leading) text-foreground tabular-nums ring-1 ring-border transition-[background-color,box-shadow] duration-feedback ease-feedback outline-none ring-inset aria-invalid:ring-destructive/50 data-[active=true]:bg-card data-[active=true]:ring-foreground/30 data-[active=true]:aria-invalid:ring-destructive data-[filled=true]:not-data-[active=true]:not-aria-invalid:ring-foreground/15;
 }
 
 /* A typed character drops into its slot and lands with a small bounce on

@@ -1,14 +1,14 @@
 import * as React from "react"
 import {
   ArrowDownIcon,
+  ArrowLeftRightIcon,
   BotIcon,
+  BrainIcon,
   ChevronsDownIcon,
   CircleStopIcon,
-  CompassIcon,
   FilePenLineIcon,
   FileTextIcon,
   GlobeIcon,
-  LightbulbIcon,
   PlugIcon,
   RotateCcwIcon,
   ShieldAlertIcon,
@@ -91,15 +91,27 @@ const KIND_ICONS: Record<
   React.ComponentType<{ size?: number }>
 > = {
   terminal: SquareTerminalIcon,
-  request: GlobeIcon,
+  request: ArrowLeftRightIcon,
   read: FileTextIcon,
   edit: FilePenLineIcon,
   search: TextSearchIcon,
-  web: CompassIcon,
+  web: GlobeIcon,
   agent: BotIcon,
   mcp: PlugIcon,
-  thinking: LightbulbIcon,
+  thinking: BrainIcon,
   custom: WrenchIcon,
+}
+
+/** A kind's icon alone, as calls draw it: for counts and lists of work. */
+function ToolCallKindIcon({
+  kind,
+  size,
+}: {
+  kind: ToolCallKind
+  size?: number
+}) {
+  const KindIcon = KIND_ICONS[kind]
+  return <KindIcon size={size} />
 }
 
 type ToolCallContextValue = {
@@ -744,7 +756,7 @@ function ToolCallStatus({
 
 type ToolCallResultProps = Omit<
   React.ComponentProps<typeof Text>,
-  "children"
+  "children" | "tone"
 > & {
   /** Colours the text, never the row: "3 failed", "destructive". */
   tone?: "default" | "success" | "warning" | "error"
@@ -1415,6 +1427,7 @@ export {
   ToolCallHeader,
   ToolCallIcon,
   ToolCallInput,
+  ToolCallKindIcon,
   ToolCallMethod,
   ToolCallOutput,
   ToolCallPhrase,

@@ -100,7 +100,7 @@ export function ImageGenerationGridExample() {
         onDownload={(index) => setNote(`Downloaded image ${index + 1}.`)}
         onRegenerate={regenerate}
       />
-      <p role="status" className="min-h-5 text-sm text-muted-foreground">
+      <p role="status" className="min-h-5 type-sm text-muted-foreground">
         {note}
       </p>
     </div>

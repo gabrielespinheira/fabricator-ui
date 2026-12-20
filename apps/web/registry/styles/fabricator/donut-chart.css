@@ -25,7 +25,7 @@
 }
 
 .cn-donut-chart-center-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* The value list: a row per slice, as wide as the room beside or under
@@ -37,7 +37,7 @@
 /* Rows light up with their slice, on the pointer, on focus or from the
      slice itself. */
 .cn-donut-chart-list-item {
-  @apply gap-(--density-6) rounded-(--radius-inner) px-(--density-8) py-(--density-6) text-(length:--type-body-size) leading-(--type-body-leading) transition-colors duration-feedback ease-feedback focus-visible:ring-1 focus-visible:ring-ring data-active:bg-hover;
+  @apply gap-(--density-6) rounded-(--radius-inner) px-(--density-8) py-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) transition-colors duration-feedback ease-feedback focus-visible:ring-1 focus-visible:ring-ring data-active:bg-hover;
 }
 
 .cn-donut-chart-list-row {

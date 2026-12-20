@@ -10,11 +10,11 @@ export function AppShellMainExample() {
   return (
     <AppShell storage={null} sidebarWidth="7rem">
       <Sidebar collapsible="none">
-        <SidebarContent className="p-3 text-sm">Projects</SidebarContent>
+        <SidebarContent className="p-3 type-sm">Projects</SidebarContent>
       </Sidebar>
       <AppShellMain>
         <AppShellHeader trigger="never">Launch plan</AppShellHeader>
-        <AppShellContent className="px-3 text-sm text-muted-foreground">
+        <AppShellContent className="px-3 type-sm text-muted-foreground">
           Timeline and milestones
         </AppShellContent>
       </AppShellMain>

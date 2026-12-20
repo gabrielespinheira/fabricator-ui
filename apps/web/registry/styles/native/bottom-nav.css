@@ -117,7 +117,7 @@
 
 /* The label type, medium, in the foreground: only the current tab shows it. */
 .cn-bottom-nav-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 /* A name under its icon, when every tab shows one: 11pt medium, centred. */
@@ -133,7 +133,7 @@
 
 /* The action type, medium, in the action's colour. */
 .cn-bottom-nav-action-label {
-  @apply text-(length:--type-action-size) leading-(--type-action-leading) font-medium;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
 }
 
 /* Room between clusters, with no width of its own. */

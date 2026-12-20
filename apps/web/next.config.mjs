@@ -3,7 +3,6 @@ import path from "path"
 import { createMDX } from "fumadocs-mdx/next"
 
 import screenshotAttachments from "../../docs/screenshot-attachments.json" with { type: "json" }
-import htmlPackage from "../../packages/html/package.json" with { type: "json" }
 import { changelogRedirects } from "./lib/changelog-redirects.mjs"
 import { getComponentDocsRedirects } from "./lib/component-docs-redirects.mjs"
 
@@ -115,18 +114,8 @@ const nextConfig = {
           permanent: true,
         },
       ]),
-      // Short script URLs for wireframes: the current @fabricator-ui/html on the npm CDN.
-      // Module imports resolve against the CDN URL the redirect lands on.
-      {
-        source: "/html.js",
-        destination: `https://cdn.jsdelivr.net/npm/@fabricator-ui/html@${htmlPackage.version}/dist/fabricator.js`,
-        permanent: false,
-      },
-      {
-        source: "/html.standalone.js",
-        destination: `https://cdn.jsdelivr.net/npm/@fabricator-ui/html@${htmlPackage.version}/dist/fabricator.standalone.js`,
-        permanent: false,
-      },
+      // `/html.js` and `/html.standalone.js` redirect in their own routes
+      // (`app/html.js`), which can send the CORS header a redirect here can't.
       {
         source: "/docs/components",
         destination: "/docs",

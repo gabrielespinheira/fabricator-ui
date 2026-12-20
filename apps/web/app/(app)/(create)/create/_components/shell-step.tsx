@@ -77,8 +77,10 @@ export function ShellControls({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-[13px] leading-relaxed text-muted-foreground">
-        The wrapper around your pages: sidebar, header, tabs, right panel and
-        status bar.{" "}
+        The wrapper around your pages: an inset sidebar, a header with the
+        page&apos;s title and, on phones, a bottom nav beside a toggle that
+        opens the sidebar. Add a breadcrumb, actions or panels when your pages
+        need them.{" "}
         {hasTauriMobile
           ? "Tauri mobile uses the same App Shell from apps/web."
           : describeTargets(project)}

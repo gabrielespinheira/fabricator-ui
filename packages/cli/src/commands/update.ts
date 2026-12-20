@@ -110,6 +110,14 @@ function describePackage(status: PackageStatus) {
   }
 }
 
+/** Components a package app ejected (`fabricator.ejected`), which an update leaves alone. */
+export function readEjected(directory: string) {
+  const manifest = readPackageJson(directory) as
+    | { fabricator?: { ejected?: Record<string, string> } }
+    | undefined
+  return Object.entries(manifest?.fabricator?.ejected ?? {})
+}
+
 function printPlan(
   root: string,
   statuses: PackageStatus[],
@@ -125,6 +133,13 @@ function printPlan(
       logger.log(
         `  ${status.name} ${describePackage(status)}${where(status.directory)}`
       )
+    for (const directory of new Set(statuses.map((status) => status.directory)))
+      for (const [name, version] of readEjected(directory))
+        logger.log(
+          highlight.dim(
+            `  ${name} stays as ejected from ${version}${where(directory)}: update its file yourself, or eject it again with --force.`
+          )
+        )
   }
   for (const { directory, items } of components) {
     logger.log(`${highlight.bold("Components")}${where(directory)}`)

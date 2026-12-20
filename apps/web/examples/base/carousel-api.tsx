@@ -47,7 +47,7 @@ export default function CarouselDApiDemo() {
         <CarouselPrevious />
         <CarouselNext />
       </Carousel>
-      <div className="py-2 text-center text-sm text-muted-foreground">
+      <div className="py-2 text-center type-sm text-muted-foreground">
         Slide {current} of {count}
       </div>
     </div>

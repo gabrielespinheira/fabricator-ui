@@ -1,0 +1,163 @@
+/* MARK: Chain of Thought */
+
+/* A Trace collapsible in the reply: no surface of its own. */
+.cn-chain-of-thought {
+  @apply w-full min-w-0;
+}
+
+.cn-chain-of-thought-header {
+  @apply min-w-0;
+}
+
+/* The story's line fills its row. */
+.cn-chain-of-thought-line {
+  @apply min-w-0 flex-1;
+}
+
+/* A stopped run's title isn't struck through like a cancelled step's:
+     "Stopped after 42s" says it. */
+.cn-chain-of-thought-title {
+  @apply data-[status=cancelled]:no-underline;
+}
+
+/* Counts beside the title. A failure or a wait colours the words, never
+     alone: the title says it too. */
+.cn-chain-of-thought-description {
+  @apply data-[tone=destructive]:text-destructive-text data-[tone=warning]:text-warning-text;
+}
+
+/* The counts as figures after Tool Call's icons, a gap apart and in
+     tabular figures, in the caption's tone. A wait colours them as it does
+     the words; failures take the destructive text colour. */
+.cn-chain-of-thought-counts {
+  @apply shrink gap-(--density-10) overflow-hidden;
+}
+
+.cn-chain-of-thought-count {
+  @apply gap-(--density-4);
+}
+
+.cn-chain-of-thought-count-text {
+  @apply text-muted-foreground data-[tone=destructive]:text-destructive-text data-[tone=warning]:text-warning-text;
+}
+
+.cn-chain-of-thought-count-figure {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) tabular-nums;
+}
+
+/* Before the first step the line stands alone. It keeps the chevron's room,
+     so its clock doesn't jump when the rail arrives. */
+.cn-chain-of-thought-bare {
+  @apply pe-[calc(var(--density-icon-12)+var(--density-8))];
+}
+
+.cn-chain-of-thought-stop {
+  @apply shrink-0;
+}
+
+.cn-chain-of-thought-content {
+  @apply min-w-0;
+}
+
+/* "3 earlier": a quiet row with a hairline running out, for the steps a
+     running chain keeps behind its live edge. */
+.cn-chain-of-thought-earlier {
+  @apply min-h-(--density-28) gap-(--density-8);
+}
+
+/* The 16pt icon column, holding the 12pt chevrons centred. */
+.cn-chain-of-thought-earlier-icon {
+  @apply size-(--density-icon-16);
+}
+
+.cn-chain-of-thought-earlier-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
+}
+
+.cn-chain-of-thought-earlier-rule {
+  @apply h-px bg-border;
+}
+
+/* Pinned steps under the chain, a step apart. */
+.cn-chain-of-thought-steps {
+  @apply w-full min-w-0 gap-(--density-8);
+}
+
+.cn-chain-of-thought-plan {
+  @apply my-(--density-4);
+}
+
+/* Narration: a caption step quieter than the answer. */
+.cn-chain-of-thought-message {
+  @apply min-w-0 py-(--density-4);
+}
+
+.cn-chain-of-thought-markdown {
+  @apply opacity-80;
+}
+
+/* A sub-agent's steps on its own rail. */
+.cn-chain-of-thought-nested {
+  @apply min-w-0 gap-(--density-4);
+}
+
+.cn-chain-of-thought-error {
+  @apply text-destructive-text;
+}
+
+.cn-chain-of-thought-sources {
+  @apply min-w-0;
+}
+
+/* The chips sit under the search's title. */
+.cn-chain-of-thought-source-list {
+  @apply ms-[calc(var(--density-icon-16)+var(--density-8))] gap-(--density-6) pb-(--density-4);
+}
+
+/* A source: favicon and host in a quiet pill, like a citation chip. */
+.cn-chain-of-thought-source {
+  @apply h-(--density-24) max-w-64 gap-(--density-6) rounded-full bg-muted px-(--density-8) active:bg-active;
+}
+
+.cn-chain-of-thought-source-icon {
+  @apply size-(--density-icon-12);
+}
+
+.cn-chain-of-thought-source-text {
+  @apply shrink text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* An image on the rail, rounded like a card. */
+.cn-chain-of-thought-image {
+  @apply my-(--density-4) w-full max-w-80 gap-(--density-6);
+}
+
+.cn-chain-of-thought-image-link {
+  @apply overflow-hidden rounded-(--radius-card);
+}
+
+.cn-chain-of-thought-image-media {
+  @apply aspect-video w-full bg-muted;
+}
+
+.cn-chain-of-thought-image-caption {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* A notice: a line, with Retry after it once the run has failed. */
+.cn-chain-of-thought-notice {
+  @apply min-w-0 gap-(--density-8);
+}
+
+.cn-chain-of-thought-notice-line {
+  @apply min-w-0;
+}
+
+/* A notice reads as the line's words: muted unless it warns or fails. */
+.cn-chain-of-thought-notice-title {
+  @apply font-normal data-[severity=info]:text-muted-foreground;
+}
+
+.cn-chain-of-thought-retry {
+  @apply shrink-0;
+}

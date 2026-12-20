@@ -22,6 +22,7 @@ import { SiteSettingsMenu } from "@/components/fabricator/site-settings"
 import { AppShellContent } from "@/styles/base-fabricator/ui/app-shell"
 import { OptionShell } from "@/app/(view)/app-shell/_components/option-shell"
 import {
+  DOCS_EXPLORER_PARTS,
   explorerParsers,
   getDocsExplorerOptions,
 } from "@/app/(view)/desktop/_lib/explorer-options"
@@ -80,6 +81,7 @@ export function DocsAppShell({
       </React.Suspense>
       <OptionShell
         options={options}
+        parts={DOCS_EXPLORER_PARTS}
         storageKey="docs-explorer"
         groups={groups}
         navLabel="Documentation"
@@ -121,8 +123,6 @@ export function DocsAppShell({
             Fabricator UI
           </Link>
         }
-        rootCrumb="Fabricator UI"
-        crumbs={[{ label: title }]}
         pageTitle={title}
         tabStrip={null}
         panelId="details"
@@ -138,9 +138,7 @@ export function DocsAppShell({
           </>
         }
       >
-        <AppShellContent
-          size={isWideDocsPage(pathname) ? "lg" : options.contentSize}
-        >
+        <AppShellContent size={isWideDocsPage(pathname) ? "lg" : "md"}>
           {children}
         </AppShellContent>
       </OptionShell>

@@ -77,7 +77,6 @@ describe("cross-platform explorer coverage", () => {
           .map((name) => name.replace(/\.mdx$/, ""))
           .filter((name) => !metadata.pages.includes(name))
     expect(missing).toEqual([])
-    expect(metadata.pages).toContain("../foundations/typography")
   })
   it("uses the same component groups in the docs and the demos", () => {
     const names = readdirSync(

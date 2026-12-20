@@ -73,7 +73,7 @@ export function OnboardingStepWorkspace({
             <OnboardingMark
               name={answers.name || "A"}
               color={answers.color}
-              className="size-(--density-24) rounded-(--radius-inner) text-(length:--type-caption-size) leading-(--type-caption-leading)"
+              className="size-(--density-24) rounded-(--radius-inner) text-(length:--type-sm-size) leading-(--type-sm-leading)"
             />
           </InputGroupAddon>
         </InputGroup>

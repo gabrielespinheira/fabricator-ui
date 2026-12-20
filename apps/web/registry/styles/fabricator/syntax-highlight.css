@@ -31,7 +31,7 @@
 /* The title bar: the file's icon and name, then its language and Copy at
      the end. A hairline separates it from the code. */
 .cn-syntax-highlight-header {
-  @apply h-(--density-36) gap-(--density-8) border-b border-border/60 ps-(--density-12) pe-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply h-(--density-36) gap-(--density-8) border-b border-border/60 ps-(--density-12) pe-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-syntax-highlight-icon {
@@ -65,7 +65,7 @@
      caption mono 10px in from a well's edges; wrapping breaks anywhere so a
      long URL can't push the panel wider. */
 .cn-syntax-highlight-content {
-  @apply scroll-fade-y py-(--density-12) font-mono text-(length:--density-text-14) leading-relaxed focus-visible:ring-ring focus-visible:ring-inset focus-visible:not-data-pointer-focus:ring-1 in-data-[variant=plain]:py-0 in-data-[variant=plain]:text-(length:--type-caption-size) in-data-[variant=plain]:leading-(--type-caption-leading) in-data-[variant=well]:py-(--density-10) in-data-[variant=well]:text-(length:--type-caption-size) in-data-[variant=well]:leading-(--type-caption-leading) data-wrap:whitespace-pre-wrap;
+  @apply scroll-fade-y py-(--density-12) font-mono text-(length:--density-text-14) leading-relaxed focus-visible:ring-ring focus-visible:ring-inset focus-visible:not-data-pointer-focus:ring-1 in-data-[variant=plain]:py-0 in-data-[variant=plain]:text-(length:--type-sm-size) in-data-[variant=plain]:leading-(--type-sm-leading) in-data-[variant=well]:py-(--density-10) in-data-[variant=well]:text-(length:--type-sm-size) in-data-[variant=well]:leading-(--type-sm-leading) data-wrap:whitespace-pre-wrap;
 }
 
 .cn-syntax-highlight-code {
@@ -92,11 +92,12 @@
   @apply in-data-wrap:wrap-anywhere;
 }
 
-/* While the code streams, a block caret sits where the next character
-     lands. It pulses instead of blinking hard, and holds still under reduced
-     motion. */
+/* While the code streams, the last line holds its height; when it stalls,
+     a block caret fades in where the next character lands, then breathes.
+     It remounts with each character, so its delay restarts. Under reduced
+     motion it appears without the fade or the breath. */
 .cn-syntax-highlight-caret {
-  @apply ms-px inline-block h-[1.1em] w-[0.55em] animate-pulse bg-foreground/50 align-text-bottom motion-reduce:animate-none;
+  @apply ms-px inline-block h-[1.1em] w-[0.55em] animate-pulse bg-foreground/50 align-text-bottom opacity-100 transition-opacity delay-reveal duration-[calc(var(--motion-reveal)*var(--motion-scale,1)/2)] ease-feedback [animation-delay:calc(var(--motion-reveal)*var(--motion-scale,1)*1.5)] motion-reduce:animate-none motion-reduce:duration-0 starting:opacity-0;
 }
 
 /* MARK: Syntax Highlight tokens */

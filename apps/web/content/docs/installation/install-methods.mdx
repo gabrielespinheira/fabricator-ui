@@ -3,14 +3,14 @@ title: Package or copy-in
 description: Choose how to install and update Fabricator UI components for web, desktop, and React Native.
 ---
 
-[Get started](/create) offers two ways to install components.
+[Get started](/create) offers two ways to install components. The package is the default.
 
-- **Install as a package** gives you imports from a dependency. Customize with props, classes, and theme tokens. Your package manager handles upgrades.
-- **Copy into project** puts editable component files in your repo. Use it to change component internals or install blocks and examples. Review updates with the CLI and merge them into your files.
+- **Install as a package** gives you imports from one dependency, themed by one [`fabricator.theme.ts`](/docs/foundations/theme). Customize with props, classes and the theme. Your package manager handles upgrades. To change one component's code, eject it.
+- **Copy into project** puts every component's editable file in your repo. Use it to change many components' internals, or for frameworks the package doesn't cover. Review updates with the CLI and merge them into your files. Blocks always install this way.
 
 ## Install as a package
 
-The package option supports Next.js App Router and Vite as web renderers, including inside Electron and Tauri, and the Expo SDK supported by the CLI. Package installs require a published package and a matching CLI release. In [Get started](/create), choose **Install as a package** on the Project step.
+The package supports Next.js App Router and Vite as web renderers, including inside Electron and Tauri, and the Expo SDK supported by the CLI. `create` and `init` use it there by default; anywhere else (React Router, TanStack Start, Astro, Laravel, a single-app project) they copy components in and say why. In [Get started](/create), **Install as a package** is selected on the Project step.
 
 **Web and desktop** share the React app in `apps/web`. Electron and Tauri load that app, so adding a desktop window uses the same dependency, styles, and imports.
 
@@ -33,18 +33,26 @@ Both packages expose every component, including the App Shell and its parts, plu
 For an existing supported app, run the command in the app workspace. From a monorepo root, add `--cwd apps/web` or `--cwd apps/mobile`.
 
 ```bash
-npx fabricator-ui@latest init --distribution package
+npx fabricator-ui@latest init
 ```
 
-For a new monorepo, one command can set up all selected apps. Each app receives the dependency for its renderer.
+`init` keeps a project that already has a `components.json` as copy-in. For a new monorepo, one command sets up all selected apps. Each app receives the dependency for its renderer, a `fabricator.theme.ts` and `FabricatorRoot`.
 
 ```bash
-npx fabricator-ui@latest create my-app --mobile --desktop electron --distribution package --yes
+npx fabricator-ui@latest create my-app --mobile --desktop electron --yes
 ```
+
+**Eject a component.** When one component needs a change its props and classes can't make, copy its source into your app:
+
+```bash
+npx fabricator-ui@latest eject button
+```
+
+The file lands in `components/ui/button.tsx`, keeps importing the rest from the package, and the CLI lists every import to point at it (`src/app.tsx:3  @fabricator-ui/react/button → @/components/ui/button`). It changes nothing else, and `update` leaves ejected files alone. Components that use Button inside, such as Dialog, keep the package's Button.
 
 ## Copy into project
 
-Copy-in is the default. Run `init` in the app workspace, then add components by name.
+Add `--distribution source` to `create` or `init`, then add components by name.
 
 ```bash
 npx fabricator-ui@latest init --distribution source
@@ -53,4 +61,4 @@ npx fabricator-ui@latest add button
 
 Import the generated file through the aliases in `components.json`. For example, a standalone app typically imports `@/components/ui/button`. A web monorepo scaffold keeps shared UI in `packages/ui`. An Expo scaffold keeps native source in its own app workspace.
 
-Use `add button --dry-run` or `diff button` to review registry changes before applying an update. If you started with a package and need to change a component's internals, initialize copy-in, add the component, and point your app's imports to the local file.
+Use `add button --dry-run` or `diff button` to review registry changes before applying an update. If you started with a package and need to change one component's internals, `eject` it instead.

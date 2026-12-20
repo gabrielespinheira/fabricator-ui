@@ -9,7 +9,7 @@
 /* Node labels are the chart's reading, a step larger than axis labels.
      The layout measures against this size. */
 .cn-sankey-chart-plot {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* Links dim on the feedback role while another mark is inspected, and

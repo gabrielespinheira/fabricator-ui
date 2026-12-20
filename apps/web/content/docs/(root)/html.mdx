@@ -148,12 +148,20 @@ Add these to the page URL:
 | Parameter          | Effect                                                       |
 | ------------------ | ------------------------------------------------------------ |
 | `?theme=dark`      | Dark mode (`light` forces light)                             |
+| `?look=shape=pill` | Tries a look without editing the page                        |
 | `?fidelity=low`    | Greyscale: colour drops out so the review stays on structure |
 | `?frames=390,1280` | Phone and desktop side by side                               |
 | `?notes=off`       | Hides `wf-note` elements                                     |
 | `?wf-strict`       | Shows warnings on the page as well as errors                 |
 
 `<html data-density="compact">` and `<html dir="rtl">` work as in an app.
+
+## Look
+
+Give the page your look with `data-look` on `<html>`, in the same text form the
+CLI's `--look` takes: `<html data-look="primary=260_0.15,shape=pill,font=geist">`.
+
+The runtime reads it with the functions a package app's `FabricatorRoot` uses, so colours, shape, density, motion, loader and fonts match the app you build from the wireframe, and it loads the fonts the look names. `?look=` in the URL overrides it for one review. A page without a look draws the default theme, as an app does. When you move to code, the same values go into `defineTheme` in `fabricator.theme.ts`; see [Theme](/docs/foundations/theme).
 
 ## Check a page
 

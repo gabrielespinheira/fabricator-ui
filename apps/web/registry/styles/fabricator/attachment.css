@@ -21,15 +21,15 @@
      horizontal tile with text gets a wider end, a text-only chip a wider
      inline inset. A tile drawn from its file sets its own box below. */
 .cn-attachment-size-default {
-  @apply gap-(--density-10) p-(--density-6) text-(length:--type-body-size) leading-(--type-body-leading) not-has-data-[slot=attachment-media]:px-(--density-10) not-has-data-[slot=attachment-media]:py-(--density-8) data-[orientation=horizontal]:has-data-[slot=attachment-content]:pe-(--density-10) data-[kind=file]:data-[orientation=horizontal]:p-[calc(var(--density-8)-1px)] data-[kind=file]:data-[orientation=horizontal]:pe-(--density-12);
+  @apply gap-(--density-10) p-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) not-has-data-[slot=attachment-media]:px-(--density-10) not-has-data-[slot=attachment-media]:py-(--density-8) data-[orientation=horizontal]:has-data-[slot=attachment-content]:pe-(--density-10) data-[kind=file]:data-[orientation=horizontal]:p-[calc(var(--density-8)-1px)] data-[kind=file]:data-[orientation=horizontal]:pe-(--density-12);
 }
 
 .cn-attachment-size-sm {
-  @apply gap-(--density-8) p-1 text-(length:--type-caption-size) leading-(--type-caption-leading) not-has-data-[slot=attachment-media]:px-(--density-8) not-has-data-[slot=attachment-media]:py-(--density-6) data-[orientation=horizontal]:has-data-[slot=attachment-content]:pe-(--density-8);
+  @apply gap-(--density-8) p-1 text-(length:--type-sm-size) leading-(--type-sm-leading) not-has-data-[slot=attachment-media]:px-(--density-8) not-has-data-[slot=attachment-media]:py-(--density-6) data-[orientation=horizontal]:has-data-[slot=attachment-content]:pe-(--density-8);
 }
 
 .cn-attachment-size-xs {
-  @apply gap-(--density-6) rounded-(--radius-control) p-1 text-(length:--type-caption-size) leading-(--type-caption-leading) not-has-data-[slot=attachment-media]:px-(--density-6) data-[orientation=horizontal]:has-data-[slot=attachment-content]:pe-(--density-6);
+  @apply gap-(--density-6) rounded-(--radius-control) p-1 text-(length:--type-sm-size) leading-(--type-sm-leading) not-has-data-[slot=attachment-media]:px-(--density-6) data-[orientation=horizontal]:has-data-[slot=attachment-content]:pe-(--density-6);
 }
 
 /* A picture drawn from its file is the tile itself, as in Chat Input: a
@@ -65,7 +65,7 @@
 
 /* Errors say why in the description, in the destructive text colour. */
 .cn-attachment-description {
-  @apply mt-0.5 text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground tabular-nums group-data-[state=error]/attachment:text-destructive-text;
+  @apply mt-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums group-data-[state=error]/attachment:text-destructive-text;
 }
 
 .cn-attachment-actions {
@@ -115,11 +115,11 @@
 }
 
 .cn-attachment-preview-title {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
 }
 
 .cn-attachment-preview-description {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-attachment-preview-actions {
@@ -182,11 +182,11 @@
 }
 
 .cn-attachment-preview-card-title {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
 }
 
 .cn-attachment-preview-card-description {
-  @apply mt-0.5 text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply mt-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-attachment-preview-card-actions {

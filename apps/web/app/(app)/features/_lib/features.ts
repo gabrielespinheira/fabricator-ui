@@ -38,14 +38,14 @@ export const FEATURES = [
     id: "app-shell",
     name: "App Shell",
     title: "A frame for the whole app",
-    lead: "App Shell puts an app's frame together: a sidebar, a main column with its header, breadcrumb and status bar, and a right panel beside the page. It adapts to the room it has, so the same shell works in a browser, on a phone and inside an Electron or Tauri window.",
+    lead: "App Shell puts an app's frame together: a sidebar, a main column with its header, and a bottom bar on phones, with a right panel and a status bar when the app needs them. It adapts to the room it has, so the same shell works in a browser, on a phone and inside an Electron or Tauri window.",
     reasons: [
-      "The sidebar sits inset, flush or floating, and collapses to icons, hides, or stays open, with its state remembered between visits.",
+      "The sidebar sits inset beside the page and collapses to icons, hides, or stays open, with its state remembered between visits. On a phone, the header's toggle slides it in from the left beside the bottom bar.",
       "The right panel resizes from its edge and holds tabbed views; on a phone it becomes a drawer or swaps in over the page.",
       "The layout follows the shell's own width, not the window's, and F6 moves focus between the sidebar, the page and the panel.",
     ],
     code: `<AppShell storageKey="acme">
-  <Sidebar variant="inset" collapsible="icon">…</Sidebar>
+  <Sidebar collapsible="icon">…</Sidebar>
   <AppShellMain>…</AppShellMain>
   <AppShellPanel id="inspector" label="Inspector">
     …

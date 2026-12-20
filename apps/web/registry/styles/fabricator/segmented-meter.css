@@ -5,7 +5,7 @@
 }
 
 .cn-segmented-meter-header {
-  @apply gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-segmented-meter-label {
@@ -29,7 +29,7 @@
 }
 
 .cn-segmented-meter-legend {
-  @apply gap-x-(--density-16) gap-y-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply gap-x-(--density-16) gap-y-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-segmented-meter-legend-item {

@@ -76,6 +76,19 @@ export const fabricatorItems = [
     files: [{ path: "lib/attachment-model.ts", type: "registry:lib" }],
   },
   {
+    name: "mention-model",
+    type: "registry:lib",
+    title: "Mention tokens and tones",
+    files: [{ path: "lib/mention-model.ts", type: "registry:lib" }],
+  },
+  {
+    name: "message-model",
+    type: "registry:lib",
+    title: "Message text segments and folding",
+    registryDependencies: ["mention-model"],
+    files: [{ path: "lib/message-model.ts", type: "registry:lib" }],
+  },
+  {
     name: "message-scroller-controls-model",
     type: "registry:lib",
     title: "Message Scroller controls",
@@ -103,6 +116,22 @@ export const fabricatorItems = [
       "Fabricator surfaces, colour roles, interaction tokens, focus colour, motion, densities and scrollbars.",
     cssVars: FABRICATOR_FOUNDATIONS.cssVars,
     css: FABRICATOR_FOUNDATIONS.css,
+  },
+  {
+    name: "fabricator-root",
+    type: "registry:ui",
+    title: "Fabricator Root",
+    description:
+      "Wraps the app once: the theme on the page (shape, density, motion, loader, typeface and colours), light and dark, and the providers the components share.",
+    dependencies: ["@fabricator-ui/theme"],
+    registryDependencies: ["@fabricator/tooltip"],
+    files: [{ path: "ui/fabricator-root.tsx", type: "registry:ui" }],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/foundations/theme",
+      },
+    },
   },
   {
     name: "density",
@@ -259,6 +288,7 @@ export const fabricatorItems = [
     files: [
       { path: "ui/chat-input.tsx", type: "registry:ui" },
       { path: "lib/chat-input-model.ts", type: "registry:lib" },
+      { path: "lib/mention-model.ts", type: "registry:lib" },
       { path: "lib/chat-input-commands-model.ts", type: "registry:lib" },
       { path: "lib/chat-input-mentions-model.ts", type: "registry:lib" },
     ],
@@ -305,6 +335,223 @@ export const fabricatorItems = [
     },
   },
   {
+    name: "trace",
+    type: "registry:ui",
+    title: "Trace",
+    description:
+      "Lines of work: each a 32px row with an icon slot whose state mark (waiting, running, failed) takes the icon's place while it matters, words that shimmer while the work runs, a quieter description and a ticking duration. A line can open onto a body whose lines hang from a rail. For deploy steps, CI jobs, imports and an agent's turn alike.",
+    registryDependencies: ["agent-status"],
+    files: [{ path: "ui/trace.tsx", type: "registry:ui" }],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/trace",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/trace#examples",
+      },
+    },
+  },
+  {
+    name: "reasoning",
+    type: "registry:ui",
+    title: "Reasoning",
+    description:
+      'A model\'s thinking as one Trace line: "Thinking", or the newest summary\'s title, shimmering and ticking while it streams through Markdown, then "Thought for 8s" folded away. Hidden thinking keeps its line and says so. The person\'s open or close choice wins.',
+    registryDependencies: ["agent-status", "trace", "markdown"],
+    files: [
+      { path: "ui/reasoning.tsx", type: "registry:ui" },
+      { path: "lib/reasoning-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/reasoning",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/reasoning#examples",
+      },
+    },
+  },
+  {
+    name: "artifact",
+    type: "registry:ui",
+    title: "Artifact",
+    description:
+      'The frame a chat component draws in: a card named by its title whose header reads the call\'s state ("Queued · 2nd in line", "Rendering · 40%"), a "v2 / 3" pager across versions, the moves its host offers (open in a panel, dock the player, full screen), a content box that keeps the call\'s aspect ratio while the work runs with a progress bar on its edge, follow-ups, and a notice for failure, denial, a stop or a wait. Spread useChatComponent() onto it and every part wires itself.',
+    registryDependencies: ["agent-status", "button", "chat-component"],
+    files: [{ path: "ui/artifact.tsx", type: "registry:ui" }],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/artifact",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/artifact#examples",
+      },
+    },
+  },
+  {
+    name: "chat-component",
+    type: "registry:ui",
+    title: "Chat Component",
+    description:
+      "The app's own UI inside an AI chat, from one definition the server and the client share: defineChatComponent gives the agent a tool (toAiSdkTools, toMcpTools) and gives Thread and Chain of Thought a renderer with every state of the call: the input as it streams, progress, approval, the person's answer, failure. Components pin under the chain, sit on its rail or ask in the composer, keep versions, open in a panel, full screen or a docked player without restarting, send and draft messages with reference chips, and fall back to a line of text wherever they can't render. Includes askUser.",
+    registryDependencies: ["agent-status", "button", "dialog", "trace"],
+    files: [
+      { path: "ui/chat-component.tsx", type: "registry:ui" },
+      { path: "lib/chat-component-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/chat-component",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/chat-component#examples",
+      },
+    },
+  },
+  {
+    name: "mcp-app",
+    type: "registry:ui",
+    title: "MCP App",
+    description:
+      "An MCP server's own UI in an AI chat, by the MCP Apps spec: the tool's ui:// page in a sandboxed frame under the CSP its resource declares, themed with the project's tokens in light and dark, sized as the page grows, full screen in place without reloading, with tool calls checked against their visibility, links confirmed by the person and messages drafted into the composer. mcpAppComponent renders every call whose tool has a page inside Thread; getMcpAppSandboxPage is the proxy page to serve from a second origin.",
+    registryDependencies: [
+      "agent-status",
+      "artifact",
+      "button",
+      "chat-component",
+    ],
+    files: [
+      { path: "ui/mcp-app.tsx", type: "registry:ui" },
+      { path: "lib/mcp-app-model.ts", type: "registry:lib" },
+      { path: "lib/mcp-app-sandbox.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/mcp-app",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/mcp-app#examples",
+      },
+    },
+  },
+  {
+    name: "chain-of-thought",
+    type: "registry:ui",
+    title: "Chain of Thought",
+    description:
+      'One reply\'s work as a Trace that opens onto a rail: the header narrates while the agent works ("Reading chat-input.tsx", "Waiting for your approval", "Retrying in 12s") and sums it up after ("Worked for 2m 14s" and an icon and count per kind of work). The rail holds Reasoning, Tool Calls, File Diffs, plans, sources, narration, notices, sub-agents and the app\'s own steps. It keeps the live edge in view, folds when the answer starts and stays open for an error. Pure adapters for the AI SDK, ACP, the Claude Agent SDK and the Codex SDK.',
+    registryDependencies: [
+      "agent-status",
+      "button",
+      "chat-component",
+      "trace",
+      "reasoning",
+      "tool-call",
+      "file-diff",
+      "todo-list",
+      "citation",
+      "markdown",
+      "spring-model",
+    ],
+    files: [
+      { path: "ui/chain-of-thought.tsx", type: "registry:ui" },
+      { path: "lib/chain-of-thought-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/chain-of-thought",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/chain-of-thought#examples",
+      },
+    },
+  },
+  {
+    name: "thread",
+    type: "registry:ui",
+    title: "Thread",
+    description:
+      "A whole AI chat: the transcript on Message Scroller, each reply's Chain of Thought and answer, and Chat Input docked under it. Edits and retries keep versions with a pager, messages typed while a reply runs queue, approvals and questions take the composer's place, and the reader's place holds while chains fold. Any controller: useLocalThread for the app's own model call, or the AI SDK binding.",
+    registryDependencies: [
+      "button",
+      "chain-of-thought",
+      "chat-component",
+      "chat-input",
+      "citation",
+      "message",
+      "message-actions",
+      "message-response",
+      "message-scroller",
+      "questionnaire",
+      "sheet",
+      "tool-approval",
+    ],
+    files: [
+      { path: "ui/thread.tsx", type: "registry:ui" },
+      { path: "lib/thread-model.ts", type: "registry:lib" },
+      { path: "lib/local-thread.ts", type: "registry:lib" },
+      { path: "hooks/use-local-thread.ts", type: "registry:hook" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/thread",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/thread#examples",
+      },
+    },
+  },
+  {
+    name: "thread-ai-sdk",
+    type: "registry:lib",
+    title: "Thread from the AI SDK",
+    description:
+      "useAiSdkThread: the AI SDK's useChat as a Thread controller, with versions for retry and edit, a queue, approvals and client tool answers.",
+    registryDependencies: ["thread", "chain-of-thought-ai-sdk"],
+    files: [
+      { path: "lib/thread-ai-sdk.ts", type: "registry:lib" },
+      { path: "hooks/use-ai-sdk-thread.ts", type: "registry:hook" },
+    ],
+  },
+  {
+    name: "chain-of-thought-ai-sdk",
+    type: "registry:lib",
+    title: "Chain of Thought from the AI SDK",
+    description:
+      "fromAiSdkMessage: an AI SDK UIMessage as a chain run, for Claude, GPT, Gemini and Grok through useChat.",
+    registryDependencies: ["chain-of-thought"],
+    files: [{ path: "lib/chain-of-thought-ai-sdk.ts", type: "registry:lib" }],
+  },
+  {
+    name: "chain-of-thought-acp",
+    type: "registry:lib",
+    title: "Chain of Thought from ACP",
+    description:
+      "applyAcpUpdate, applyAcpPermission and applyAcpStopReason: Agent Client Protocol updates as a chain run, for Claude, Codex, Gemini CLI, Grok Build and other ACP agents.",
+    registryDependencies: ["chain-of-thought"],
+    files: [{ path: "lib/chain-of-thought-acp.ts", type: "registry:lib" }],
+  },
+  {
+    name: "chain-of-thought-claude-agent",
+    type: "registry:lib",
+    title: "Chain of Thought from the Claude Agent SDK",
+    description:
+      "applyClaudeAgentMessage and applyClaudeAgentPermission: the Claude Agent SDK's messages as a chain run, sub-agents nested under their Task calls.",
+    registryDependencies: ["chain-of-thought"],
+    files: [
+      { path: "lib/chain-of-thought-claude-agent.ts", type: "registry:lib" },
+    ],
+  },
+  {
+    name: "chain-of-thought-codex",
+    type: "registry:lib",
+    title: "Chain of Thought from the Codex SDK",
+    description:
+      "applyCodexEvent: the Codex SDK's thread events (and codex exec --json lines) as a chain run.",
+    registryDependencies: ["chain-of-thought"],
+    files: [{ path: "lib/chain-of-thought-codex.ts", type: "registry:lib" }],
+  },
+  {
     name: "context-window",
     type: "registry:ui",
     title: "Context Window",
@@ -315,6 +562,7 @@ export const fabricatorItems = [
       { path: "ui/context-window.tsx", type: "registry:ui" },
       { path: "lib/context-window-model.ts", type: "registry:lib" },
       { path: "lib/chat-input-model.ts", type: "registry:lib" },
+      { path: "lib/mention-model.ts", type: "registry:lib" },
       { path: "lib/segmented-meter-model.ts", type: "registry:lib" },
     ],
     meta: {
@@ -345,6 +593,23 @@ export const fabricatorItems = [
         docs: "https://fabricator.sharphaw.com/docs/components/citation",
         examples:
           "https://fabricator.sharphaw.com/docs/components/citation#examples",
+      },
+    },
+  },
+  {
+    name: "message-response",
+    type: "registry:ui",
+    title: "Message Response",
+    description:
+      "An assistant's reply in a Message: Markdown with no frame, at the message's reading size, that streams in behind a caret, says it's thinking before the first word and that nothing came if nothing did. Files, skills and other mentions the app knows become Message's chips; citation markers go to Citation.",
+    registryDependencies: ["message", "markdown", "mention-model"],
+    files: [{ path: "ui/message-response.tsx", type: "registry:ui" }],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/message-response",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/message-response#examples",
       },
     },
   },
@@ -1726,6 +1991,7 @@ export const fabricatorItems = [
       { path: "lib/markdown-tree.ts", type: "registry:lib" },
       { path: "lib/markdown-stream.ts", type: "registry:lib" },
       { path: "lib/citation-model.ts", type: "registry:lib" },
+      { path: "lib/mention-model.ts", type: "registry:lib" },
     ],
     meta: {
       fabricator: true,

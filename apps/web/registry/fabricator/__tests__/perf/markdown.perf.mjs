@@ -26,6 +26,15 @@ export async function run({ page, measure, settle, results }) {
     "[data-slot=markdown]",
     (node) => node.outerHTML
   )
+  await page.evaluate(() => window.__perf.show("response"))
+  await settle()
+  await measure("stream a reply with mentions, first 2,000 characters", () =>
+    stream(page, CHUNK, 2000)
+  )
+  await stream(page, 2100, 18000)
+  await measure("stream a reply with mentions, last 2,000 characters", () =>
+    stream(page, 18100, 20000)
+  )
   await page.evaluate(() => window.__perf.show("thread"))
   await settle()
   await measure("render a thread of 5 replies again 10 times", async () => {
@@ -44,6 +53,18 @@ export function check(results, before) {
   if (last.scriptMs > first.scriptMs * 1.5)
     failures.push(
       `the end of a long reply costs ${last.scriptMs} ms of script, the start ${first.scriptMs}`
+    )
+  const responseFirst =
+    results["stream a reply with mentions, first 2,000 characters"]
+  const responseLast =
+    results["stream a reply with mentions, last 2,000 characters"]
+  if (responseLast.scriptMs > responseFirst.scriptMs * 1.5)
+    failures.push(
+      `the end of a reply with mentions costs ${responseLast.scriptMs} ms of script, the start ${responseFirst.scriptMs}`
+    )
+  if (responseLast.scriptMs > last.scriptMs * 1.5)
+    failures.push(
+      `a reply with mentions costs ${responseLast.scriptMs} ms of script, plain Markdown ${last.scriptMs}`
     )
   if (thread.scriptMs > 40)
     failures.push(

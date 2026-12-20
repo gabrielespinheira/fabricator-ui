@@ -462,7 +462,7 @@ export function ChatInputLarge() {
                 align="end"
                 className="w-60 bg-surface-5 shadow-surface-5"
               >
-                <div className="grid gap-1 text-sm">
+                <div className="grid gap-1 type-sm">
                   <span className="font-medium">Context</span>
                   <span className="text-muted-foreground">
                     84K of 200K tokens: 42% used. Older turns are summarised

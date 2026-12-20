@@ -38,14 +38,9 @@ import {
   validateExpoPackageTarget,
 } from "./package-native"
 import { mountPackageWeb } from "./package-shell"
+import { getThemeDependencies, writeThemeFile } from "./package-theme"
 import type { SetupContext } from "./steps"
 
-const THEME_FILE = "fabricator-theme.css"
-const cssVars = z.record(
-  z.string().regex(/^[a-z0-9-]+$/),
-  z.string().regex(/^[^;{}<>]+$/)
-)
-const lookResponse = z.object({ light: cssVars, dark: cssVars })
 const installedManifest = z.object({ version: z.string() })
 
 export function getPackageDeclaration(directory: string) {
@@ -185,11 +180,11 @@ export function usesTailwind(css: string) {
   return TAILWIND_IMPORT.test(css)
 }
 
-export function wirePackageStyles(
-  root: string,
-  framework: PackageFramework,
-  look: string
-) {
+/**
+ * Imports the package's stylesheet into the app's: after Tailwind, the theme
+ * for the app's own classes; without it, the compiled styles.
+ */
+export function wirePackageStyles(root: string, framework: PackageFramework) {
   const entry = entryText(root, framework)
   const isLoadedByEntry = hasPackageImport(entry?.source ?? "")
   const filename = findPackageStylesheet(root, framework)
@@ -200,9 +195,6 @@ export function wirePackageStyles(
         : [
             `Add import "${REACT_PACKAGE_STYLES}" to your app entry or root layout.`,
           ]),
-      ...(look
-        ? [`Place these theme overrides in your app stylesheet:\n${look}`]
-        : []),
     ]
   }
   const css = readFileSync(filename, "utf8")
@@ -217,16 +209,6 @@ export function wirePackageStyles(
         ]
   const imports: string[] = []
   const notes: string[] = []
-  if (look) {
-    const theme = path.join(path.dirname(filename), THEME_FILE)
-    if (!existsSync(theme)) writeFileSync(theme, look, { flag: "wx" })
-    else if (readFileSync(theme, "utf8") !== look)
-      notes.push(
-        `Update ${path.relative(root, theme)} with these theme overrides:\n${look}`
-      )
-    if (!/\bimport\s*["']\.\/fabricator-theme\.css["']/.test(css))
-      imports.push(`@import "./${THEME_FILE}";`)
-  }
   if (tailwind && (packageImport.length || imports.length)) {
     const at = tailwind.index + tailwind[0].length
     const line = tailwind[0].endsWith("\n") ? "" : "\n"
@@ -269,6 +251,7 @@ export function resolveVersion(directory: string, name: string) {
 const componentManifest = z.object({
   version: z.string(),
   exports: z.record(z.string(), z.unknown()),
+  dependencies: z.record(z.string(), z.string()).optional(),
   devDependencies: z.record(z.string(), z.string()).optional(),
   fabricator: z
     .object({ peers: z.record(z.string(), z.array(z.string())) })
@@ -391,33 +374,6 @@ export function hasSupportedNativeReact(
 
 export const REACT_PACKAGE_VERSION = cliPackage.version
 
-export async function fetchPackageLook({ setup, baseUrl }: SetupContext) {
-  if (Object.keys(setup.look).length === 0) return ""
-  const url = new URL(`${baseUrl}/init`)
-  url.search = new URLSearchParams({
-    ...setup.look,
-    distribution: "package",
-  }).toString()
-  const result = await fetch(url, { signal: AbortSignal.timeout(10_000) })
-  if (!result.ok) {
-    const error = z.object({ error: z.string() }).safeParse(await result.json())
-    throw new Error(
-      error.success
-        ? error.data.error
-        : `Could not load your theme (${result.status}).`
-    )
-  }
-  const look = lookResponse.parse(await result.json())
-  return Object.entries({ ":root": look.light, ".dark": look.dark })
-    .map(([selector, values]) => {
-      const lines = Object.entries(values).map(
-        ([key, value]) => `  --${key}: ${value};`
-      )
-      return lines.length ? `${selector} {\n${lines.join("\n")}\n}\n` : ""
-    })
-    .join("\n")
-}
-
 export async function setUpReactPackage(context: SetupContext) {
   const { cwd, logFile, stream } = context
   const framework = findPackageTarget(cwd)
@@ -432,31 +388,37 @@ export async function setUpReactPackage(context: SetupContext) {
     })
     return
   }
-  const look = await fetchPackageLook(context)
-  const isDeclared = Boolean(getPackageDeclaration(cwd))
-  if (!isDeclared || !resolveVersion(cwd, REACT_PACKAGE)) {
+  const themeDependencies = getThemeDependencies(context.setup.look)
+  const declared = readPackageJson(cwd)?.dependencies ?? {}
+  const missing = [
+    ...(declared[REACT_PACKAGE]
+      ? []
+      : [`${REACT_PACKAGE}@${REACT_PACKAGE_VERSION}`]),
+    ...themeDependencies.specs.filter(
+      (spec) => !declared[spec.slice(0, spec.lastIndexOf("@"))]
+    ),
+  ]
+  if (missing.length > 0 || !resolveVersion(cwd, REACT_PACKAGE)) {
     await runLogged(
       packageManager,
-      isDeclared
-        ? buildInstallArgs(packageManager)
-        : buildAddArgs(
-            packageManager,
-            [`${REACT_PACKAGE}@${REACT_PACKAGE_VERSION}`],
-            { isExact: true }
-          ),
+      missing.length > 0
+        ? buildAddArgs(packageManager, missing, { isExact: true })
+        : buildInstallArgs(packageManager),
       {
-        cwd: isDeclared ? root : cwd,
+        cwd: missing.length > 0 ? cwd : root,
         logFile,
         stream,
       }
     )
   }
-  context.notes.push(...wirePackageStyles(cwd, framework, look))
+  context.notes.push(...wirePackageStyles(cwd, framework))
+  const themeFile = writeThemeFile(cwd, context.setup.look, context.notes)
   const stylesheet = findPackageStylesheet(cwd, framework)
   await mountPackageWeb(
     context,
     cwd,
     framework,
-    Boolean(stylesheet && usesTailwind(readFileSync(stylesheet, "utf8")))
+    Boolean(stylesheet && usesTailwind(readFileSync(stylesheet, "utf8"))),
+    { file: themeFile, fontImports: themeDependencies.fontImports }
   )
 }

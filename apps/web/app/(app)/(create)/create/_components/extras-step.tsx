@@ -14,6 +14,7 @@ import { RadioGroup } from "@/styles/base-fabricator/ui/radio-group"
 import { Switch } from "@/styles/base-fabricator/ui/switch"
 import {
   ASSISTANTS,
+  isPackageSetup,
   resolveApps,
   type SetupChoices,
 } from "@/app/(app)/(create)/lib/setup"
@@ -78,7 +79,7 @@ export function ExtrasControls({
   const hasMobile = hasExpoApp(apps)
   const isNativeOnly = hasMobile && !hasRenderer
   const hasAssistants = choices.assistants.length > 0
-  const isPackage = choices.distribution === "package"
+  const isPackage = isPackageSetup(choices)
 
   return (
     <FieldGroup className="gap-8">

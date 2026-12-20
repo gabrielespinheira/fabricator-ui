@@ -10,13 +10,13 @@ export function AppShellTitlebarExample() {
     <AppShell
       storage={null}
       titlebar={
-        <AppShellTitlebar className="px-4 text-sm">
+        <AppShellTitlebar className="px-4 type-sm">
           Launch notes
         </AppShellTitlebar>
       }
     >
       <AppShellMain>
-        <AppShellContent className="p-4 text-sm text-muted-foreground">
+        <AppShellContent className="p-4 type-sm text-muted-foreground">
           Design review on May 12.
         </AppShellContent>
       </AppShellMain>

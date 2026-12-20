@@ -1,12 +1,13 @@
 // The example's navigation: the docs sidebar's components (lib/component-explorer)
-// with the same groups and reference pages, and the library's icons. The app
-// adds what only it has: its native Icons screen.
+// with the same groups and reference pages, the screen blocks, and the
+// library's icons. The app adds what only it has: its native Icons screen.
 import {
   BoxesIcon,
   AppWindowIcon,
   BoxIcon,
   ChartColumnIcon,
   HomeIcon,
+  LayoutTemplateIcon,
   PanelLeftIcon,
   SparklesIcon,
   TextCursorInputIcon,
@@ -51,6 +52,7 @@ const REFERENCES = getExplorerReferences<AppNavIcon>()
 
 const APP_PAGES = getMobilePages<AppNavIcon>({
   components: BoxesIcon,
+  blocks: LayoutTemplateIcon,
   icons: SparklesIcon,
 })
 

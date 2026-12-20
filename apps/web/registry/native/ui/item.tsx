@@ -194,7 +194,7 @@ function ItemMedia({
   const isCardList = React.use(CardListContext) === "group"
   const { fontScale } = useWindowDimensions()
   const [leading, icon] = useCSSVariable([
-    "--type-body-leading",
+    "--type-base-leading",
     isCardList ? "--density-icon-18" : "--density-icon-16",
   ])
   const iconSize = parseNumber(icon, isCardList ? 18 : 16)

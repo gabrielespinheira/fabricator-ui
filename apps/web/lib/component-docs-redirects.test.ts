@@ -94,8 +94,7 @@ describe("component docs redirects", () => {
     ["sonner", "/docs/components/toast"],
     ["direction", "/docs"],
     ["time-wheel", "/docs/components/time-input"],
-    ["fabricator-root", "/docs/installation/react-native"],
-    ["text", "/docs/foundations/typography"],
+    ["fabricator-root", "/docs/foundations/theme"],
     ["typography", "/docs/foundations/typography"],
   ])("moves %s and its Markdown to the owning guide", (name, destination) => {
     expect(pages.has(name)).toBe(false)

@@ -1,0 +1,186 @@
+---
+title: MCP App
+description: An MCP server's own UI inside an AI chat, sandboxed and themed with your tokens.
+component: true
+---
+
+<ComponentPreview name="mcp-app-demo" previewClassName="h-auto" />
+
+MCP App hosts [MCP Apps](https://github.com/modelcontextprotocol/ext-apps): a tool that declares a `ui://` page in its `_meta.ui.resourceUri` renders that page in the chat instead of a line of text. The page runs in a sandboxed frame under the Content Security Policy its resource declares, and gets your project's colours, type, corners and shadows as the spec's CSS variables, again whenever the theme changes. It grows with its content, goes full screen in place, and talks back to the chat through the host: it calls the tools the server lets it call, asks before a link opens and drafts messages into the composer.
+
+`McpApp` is the frame. `mcpAppComponent` makes it a [chat component](/docs/components/chat-component), so [Thread](/docs/components/thread) renders every call whose tool has a page.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add mcp-app
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Install Agent Status, Artifact, Button and Chat Component, then copy and paste
+  the following code into your project.
+</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/mcp-app.tsx"
+  title="components/ui/mcp-app.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/mcp-app-model.ts"
+  title="lib/mcp-app-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/mcp-app-sandbox.ts"
+  title="lib/mcp-app-sandbox.ts"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { McpApp, mcpAppComponent } from "@/components/ui/mcp-app"
+import { getMcpModelTools, toMcpAppResource } from "@/lib/mcp-app-model"
+```
+
+Your app is the MCP client: it lists the server's tools, hands the agent the ones it may call, and reads pages when a call needs one.
+
+```tsx
+const { tools } = await client.listTools()
+
+// The agent never sees a tool only the page may call.
+const agentTools = getMcpModelTools(tools)
+
+const apps = mcpAppComponent({
+  tools,
+  server: "deploys",
+  resolve: async (uri) => toMcpAppResource(await client.readResource({ uri })),
+  callTool: (call) => client.callTool(call),
+  sandbox: "https://sandbox.example.com/mcp-app",
+})
+
+<Thread controller={controller} components={[apps]} />
+```
+
+The call's input streams into the page as the agent writes it, then its result, or a cancel when the call stops or is denied. The card around it is an [Artifact](/docs/components/artifact), with the call's state in its header.
+
+## The sandbox
+
+The spec asks web hosts to load a page through a proxy on a second origin, so the page can never reach your app's cookies, storage or DOM. `getMcpAppSandboxPage` is that proxy: serve it from another host name and pass its URL as `sandbox`.
+
+```ts title="app/mcp-app/route.ts (served on sandbox.example.com)"
+import { getMcpAppSandboxPage } from "@/lib/mcp-app-sandbox"
+
+export function GET() {
+  return new Response(getMcpAppSandboxPage(), {
+    headers: { "content-type": "text/html; charset=utf-8" },
+  })
+}
+```
+
+The proxy loads the page with its policy first in the document. Without `ui.csp` that's the spec's restrictive default: no network, no outside scripts, images or fonts, no frames. Declared origins are added one by one, and anything that isn't an origin (a keyword, a `;`) is dropped. Permissions a page asks for (camera, microphone, geolocation, clipboard) become the frame's `allow`.
+
+Without `sandbox`, McpApp runs the same proxy in an opaque origin from `srcdoc`. Pages stay isolated, but get no cookies or storage of their own, and your app's own CSP applies to them too. Use it to try things out; serve the proxy for real pages.
+
+## Examples
+
+### In a Thread
+
+The agent calls the deploys server's `deploy_status`, and its page streams in where the call is. Refresh calls an app-only tool; Ask what's left drafts a message in the composer.
+
+<ComponentPreview name="mcp-app-thread" previewClassName="h-auto" />
+
+```tsx
+const deploys = mcpAppComponent({
+  tools,
+  server: "deploys",
+  resolve: (uri) => readPage(uri),
+  callTool: (call) => client.callTool(call),
+  onModelContext: (context) => setAppContext(context),
+})
+
+<Thread controller={controller} components={[deploys, poster.render(PosterCard)]} />
+```
+
+A message from the page lands in the composer as a draft, for the person to send. `onModelContext` gets the page's `ui/update-model-context`; send the latest one with the next message.
+
+### Over ACP
+
+Over the [Agent Client Protocol](https://agentclientprotocol.com) the agent holds the MCP connections, so your app never sees `ui://` pages and can't show them. Agents run through the AI SDK's MCP client or in your own server with the Claude Agent SDK can, because your app is the client.
+
+## API Reference
+
+### McpApp
+
+| Prop              | Type                                          | Default |
+| ----------------- | --------------------------------------------- | ------- |
+| `resource`        | `McpAppResource`: `{ uri, html, meta }`       |         |
+| `tool`            | `McpAppTool`, for the page's `toolInfo`       |         |
+| `tools`           | the server's tools                            |         |
+| `partialInput`    | `Record<string, unknown>`                     |         |
+| `input`           | `Record<string, unknown>`                     |         |
+| `result`          | `CallToolResult`                              |         |
+| `status`          | `AgentStatus`                                 |         |
+| `error`           | `string`                                      |         |
+| `sandbox`         | the proxy page's URL                          | opaque  |
+| `title`           | the frame's name                              | `"App"` |
+| `onCallTool`      | `(call) => Promise<CallToolResult>`           |         |
+| `onReadResource`  | `({ uri }) => Promise<unknown>`               |         |
+| `onMessage`       | `({ role, text }) => void`                    |         |
+| `onOpenLink`      | `(url) => void`, after the person confirms    | new tab |
+| `onModelContext`  | `({ content, structuredContent }) => void`    |         |
+| `onDisplayChange` | `(display: "inline" \| "fullscreen") => void` |         |
+
+A `tools/call` from the page reaches `onCallTool` only for a tool whose `visibility` includes `"app"`. Anything else is refused.
+
+### mcpAppComponent
+
+| Option           | Type                                            |
+| ---------------- | ----------------------------------------------- |
+| `tools`          | the server's tools, from `tools/list`           |
+| `server`         | the server's name in `mcp__<server>__<tool>`    |
+| `resolve`        | `(uri) => Promise<McpAppResource \| undefined>` |
+| `callTool`       | the page's own tool calls                       |
+| `readResource`   | the page's own resource reads                   |
+| `onModelContext` | the page's context for the model                |
+| `sandbox`        | the proxy page's URL                            |
+
+It matches any call whose tool has a page, in either `_meta` form: `ui.resourceUri`, or the deprecated `ui/resourceUri`. Each page is read once.
+
+### Helpers
+
+| Function                  | Does                                                          |
+| ------------------------- | ------------------------------------------------------------- |
+| `getMcpAppResourceUri`    | A tool's `ui://` page, in either `_meta` form.                |
+| `getMcpModelTools`        | The tools the agent may see: never one only the app may call. |
+| `toMcpAppResource`        | The page from a `resources/read` result, text or base64.      |
+| `getMcpAppCsp`            | The page's policy from `ui.csp`, or the restrictive default.  |
+| `getMcpAppStyleVariables` | The spec's 76 theme variables from your tokens.               |
+| `createMcpAppBridge`      | The protocol without a frame, for a host of your own.         |
+| `getMcpAppSandboxPage`    | The proxy page, for a route on a second origin.               |
+
+## Accessibility
+
+The frame is named by `title`. While the page loads, the box shows your project's loader. Full screen moves focus to Exit full screen, Escape leaves it, and focus returns where it was. A link the page wants to open waits in a confirmation with the site's host name, its Open link button focused.

@@ -15,7 +15,6 @@ import {
   isNewTab,
   type ExplorerComponent,
 } from "@/lib/component-explorer"
-import { TYPOGRAPHY_URL } from "@/lib/component-groups"
 import { EXPLORER_ICONS } from "@/lib/explorer-icons"
 import {
   ExternalLinkIcon,
@@ -25,10 +24,6 @@ import {
 } from "@/lib/site-icons"
 import { usePackageManager } from "@/hooks/use-package-manager"
 import { useDesktopWindow } from "@/registry/fabricator/shared/hooks/use-desktop-window"
-import {
-  getActiveNavItem,
-  getNavPath,
-} from "@/styles/base-fabricator/lib/app-shell-model"
 import {
   AppShellContent,
   AppShellPageTitle,
@@ -62,6 +57,7 @@ import { getTabsPlacement } from "../../app-shell/_lib/options"
 import { withGlass, type DesktopHost } from "../_lib/desktop"
 import {
   DEFAULT_EXPLORER_OPTIONS,
+  DESKTOP_EXPLORER_PARTS,
   explorerParsers,
   getHiddenExplorerOptions,
 } from "../_lib/explorer-options"
@@ -172,7 +168,7 @@ function Overview({
 
 function InstallCommand({ slug }: { slug: string }) {
   const { packageManager } = usePackageManager()
-  const names = getExplorerInstallNames(slug, false)
+  const names = getExplorerInstallNames(slug)
   if (!names.length)
     return (
       <p className="text-muted-foreground">
@@ -247,7 +243,6 @@ export function DesktopExplorer({
   const groups = React.useMemo(
     () =>
       getExplorerNavGroups(components, EXPLORER_ICONS, {
-        reorderable: options.reorder,
         pages: [
           {
             id: "icons",
@@ -258,10 +253,8 @@ export function DesktopExplorer({
           },
         ],
       }),
-    [options.reorder, components]
+    [components]
   )
-  const activeId = getActiveNavItem(groups, pathname)
-  const path = activeId ? getNavPath(groups, activeId) : []
   const pageTitle = getTabTitle(tabs.activeId, items)
   const hidden = React.useMemo(
     () =>
@@ -274,6 +267,7 @@ export function DesktopExplorer({
   return (
     <OptionShell
       options={options}
+      parts={DESKTOP_EXPLORER_PARTS}
       storageKey="desktop-example"
       shellWindow={withGlass(shellWindow, options.glass)}
       groups={groups}
@@ -307,13 +301,6 @@ export function DesktopExplorer({
           Fabricator UI
         </button>
       }
-      rootCrumb={options.switcher === "none" ? "Fabricator UI" : undefined}
-      crumbs={[
-        ...path
-          .slice(0, -1)
-          .map((item) => ({ label: item.label, href: item.href })),
-        { label: pageTitle },
-      ]}
       pageTitle={pageTitle}
       tabStrip={
         <TabStrip
@@ -379,11 +366,7 @@ export function DesktopExplorer({
                   </nav>
                 )}
                 <a
-                  href={
-                    activeItem.slug === "typography"
-                      ? TYPOGRAPHY_URL
-                      : `/docs/components/${activeItem.slug}`
-                  }
+                  href={`/docs/components/${activeItem.slug}`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline"
@@ -410,7 +393,7 @@ export function DesktopExplorer({
         </>
       }
     >
-      <AppShellContent key={tabs.activeId} size={options.contentSize}>
+      <AppShellContent key={tabs.activeId} size="md">
         {tabs.activeId !== "overview" &&
         tabs.activeId !== "icons" &&
         !isBlankTab ? (

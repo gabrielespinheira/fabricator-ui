@@ -18,10 +18,12 @@ const TOKEN_MODULES: Record<string, string> = {
   "density-variables": "density-variables",
   motion: "motion-speeds",
   loader: "loaders",
+  typeface: "typeface",
   radius: "radius",
   "foundation-tokens": "foundation-tokens",
   look: "look",
   "native-theme": "native-theme",
+  theme: "theme",
 }
 
 /** The installed path of a token module. */
@@ -54,6 +56,8 @@ const SHARED_LIB_FILES = [
   "time-wheel-model",
   "app-shell-model",
   "chat-input-model",
+  "mention-model",
+  "message-model",
   "questionnaire-model",
   "message-scroller-controls-model",
   "chat-input-commands-model",
@@ -75,6 +79,17 @@ const SHARED_LIB_FILES = [
   "device-model",
   "agent-status-model",
   "tool-call-model",
+  "reasoning-model",
+  "chat-component-model",
+  "mcp-app-model",
+  "chain-of-thought-model",
+  "chain-of-thought-ai-sdk",
+  "chain-of-thought-acp",
+  "chain-of-thought-claude-agent",
+  "chain-of-thought-codex",
+  "thread-model",
+  "local-thread",
+  "thread-ai-sdk",
   "todo-list-model",
   "file-diff-model",
   "test-results-model",
@@ -159,6 +174,8 @@ const SHARED_HOOK_FILES = [
   "use-kanban-pages",
   "use-property-types",
   "use-delayed-save",
+  "use-local-thread",
+  "use-ai-sdk-thread",
 ] as const
 
 const SHARED_LIB_NAMES: ReadonlySet<string> = new Set(SHARED_LIB_FILES)

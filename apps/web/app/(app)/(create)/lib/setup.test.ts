@@ -9,6 +9,7 @@ import {
   getCommandParts,
   getSetupPlan,
   getShellProject,
+  isPackageSetup,
   parseSetupParams,
   setupToParams,
   toProjectSetup,
@@ -35,6 +36,8 @@ describe("the defaults", () => {
 
 describe("buildSetupCommand", () => {
   it("shares package mode, keeps the App Shell and sounds, and omits settings that require copied source", () => {
+    // In an existing project `init` picks the package itself, and keeps a
+    // project that already copies components in as it is.
     const selected = setup({
       distribution: "package",
       project: "existing",
@@ -46,7 +49,7 @@ describe("buildSetupCommand", () => {
       "package"
     )
     expect(buildSetupCommand(selected, "npm")).toBe(
-      "npx fabricator-ui@latest init --distribution package --shell --sounds --yes"
+      "npx fabricator-ui@latest init --shell --sounds --yes"
     )
     expect(toProjectSetup(selected)).toMatchObject({
       base: "base",
@@ -78,12 +81,12 @@ describe("buildSetupCommand", () => {
           desktop: "tauri",
           assistants: ["claude", "codex"],
           look: { ...DEFAULT_LOOK, radius: "pill" },
-          shell: { ...DEFAULT_PLAYGROUND_OPTIONS, variant: "floating" },
+          shell: { ...DEFAULT_PLAYGROUND_OPTIONS, switcher: "command" },
         }),
         "npm"
       )
     ).toBe(
-      'npx fabricator-ui@latest create acme -t vite --mobile --desktop tauri --look "shape=pill" --shell "variant=floating" --agents "claude,codex" --yes'
+      'npx fabricator-ui@latest create acme -t vite --mobile --desktop tauri --look "shape=pill" --shell "switcher=command" --agents "claude,codex" --yes'
     )
   })
 
@@ -201,6 +204,20 @@ describe("getCommandParts", () => {
 describe("getSetupPlan", () => {
   it("says what the command does", () => {
     expect(getSetupPlan(DEFAULT_SETUP).map((step) => step.id)).toEqual([
+      "scaffold-package-web",
+      "configure-workspace",
+      "configure-tooling",
+      "install",
+      "write-project-docs",
+      "format-code",
+      "first-commit",
+    ])
+  })
+
+  it("says what copying components in does", () => {
+    expect(
+      getSetupPlan(setup({ distribution: "source" })).map((step) => step.id)
+    ).toEqual([
       "scaffold-web",
       "configure-monorepo",
       "add-web-items",
@@ -216,6 +233,14 @@ describe("getSetupPlan", () => {
 })
 
 describe("toProjectSetup", () => {
+  it("installs the package by default, and copies in where it can't go", () => {
+    expect(toProjectSetup(DEFAULT_SETUP).distribution).toBe("package")
+    expect(toProjectSetup(setup({ framework: "astro" })).distribution).toBe(
+      "source"
+    )
+    expect(isPackageSetup(setup({ framework: "astro" }))).toBe(false)
+  })
+
   it("writes only what differs from the defaults", () => {
     expect(toProjectSetup(DEFAULT_SETUP)).toMatchObject({
       look: {},
@@ -325,7 +350,7 @@ describe("setup params", () => {
       appShell: false,
       shell: {
         ...DEFAULT_PLAYGROUND_OPTIONS,
-        variant: "floating",
+        switcher: "command",
         tabs: "main",
       },
     }
@@ -391,13 +416,16 @@ describe("the default icon pack", () => {
 
   it("asks for another library by name", () => {
     expect(
-      buildSetupCommand(setup({ iconLibrary: "lucide" }), "npm")
+      buildSetupCommand(
+        setup({ distribution: "source", iconLibrary: "lucide" }),
+        "npm"
+      )
     ).toContain("--icons lucide")
   })
 })
 
 it("shares a spinner and installs the same selection", () => {
-  const selected = setup({ spinner: "braid" })
+  const selected = setup({ distribution: "source", spinner: "braid" })
   expect(parseSetupParams(setupToParams(selected)).spinner).toBe("braid")
   expect(buildSetupCommand(selected, "bun")).toContain("--spinner braid")
 })

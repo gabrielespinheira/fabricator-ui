@@ -488,6 +488,30 @@ function travel(token: string) {
 // without that model. The motion test keeps the two equal.
 const STAGGER_SPREAD = 4
 
+// The shimmer's tile: the text's own colour, then the light rising and
+// falling on an eased curve around the middle, then the colour again.
+const SHIMMER_GRADIENT = `linear-gradient(90deg in oklab, ${[
+  ["0", 0],
+  ["28%", 0],
+  ["36%", 12],
+  ["43%", 50],
+  ["48%", 88],
+  ["50%", 100],
+  ["52%", 88],
+  ["57%", 50],
+  ["64%", 12],
+  ["72%", 0],
+  ["100%", 0],
+]
+  .map(([at, light]) =>
+    light === 0
+      ? `currentColor ${at}`
+      : light === 100
+        ? `var(--motion-shimmer-light) ${at}`
+        : `color-mix(in oklab, var(--motion-shimmer-light) ${light}%, currentColor) ${at}`
+  )
+  .join(", ")})`
+
 const STILL = {
   "--motion-scale": "0",
   "--motion-press-scale": "1",
@@ -557,6 +581,37 @@ export const MOTION_CSS: CssObject = {
       "animation-delay": `calc((var(--motion-stagger-index, sibling-index() - 1)) * min(var(--motion-stagger), var(--motion-stagger) * ${STAGGER_SPREAD} / max(var(--motion-stagger-count, sibling-count()) - 1, 1)) * var(--motion-scale, 1))`,
       "--tw-enter-opacity": "0",
       "--tw-enter-translate-y": "calc(var(--spacing) * -1)",
+    },
+  },
+  // Live words: a glint of the foreground travelling through muted text at
+  // one pace, whatever the line's width. A tile of light repeats along the
+  // text and slides one tile per loop, so a short label sees one pass and a
+  // rest, and a long line the same glint, never a faster one. Its edges
+  // ease out in oklab, so the light never greys or bands. --shimmer-color,
+  // --shimmer-duration and --shimmer-period tune it; the speed switches
+  // retime it, and Reduce Motion or motion off leave the words still.
+  "@keyframes fabricator-shimmer": {
+    to: { "background-position-x": "var(--shimmer-period, 15em)" },
+  },
+  "@utility motion-shimmer": {
+    "@media (prefers-reduced-motion: no-preference)": {
+      "--motion-shimmer-light": "var(--shimmer-color, var(--foreground))",
+      "background-image": SHIMMER_GRADIENT,
+      "background-size": "var(--shimmer-period, 15em) 100%",
+      "background-repeat": "repeat-x",
+      "background-clip": "text",
+      "-webkit-background-clip": "text",
+      "-webkit-text-fill-color": "transparent",
+      animation:
+        "fabricator-shimmer calc(var(--shimmer-duration, 2.2s) * var(--motion-scale, 1)) linear infinite",
+      '&:where([dir="rtl"], [dir="rtl"] *)': {
+        "animation-direction": "reverse",
+      },
+      '&:where([data-motion="off"], [data-motion="off"] *)': {
+        animation: "none",
+        "background-image": "none",
+        "-webkit-text-fill-color": "currentColor",
+      },
     },
   },
   // Buttons and toggles give a little while held. They already transition

@@ -72,8 +72,6 @@ type StepProps = {
   enableTauriMobile: boolean
   packageError: string | null
   onChange: (patch: Partial<SetupChoices>) => void
-  /** The phone tab bar follows Mobile: on with it, off without it. */
-  onMobileChange: (hasMobile: boolean) => void
   /** Leaving Desktop clears what only a window can use. */
   onDesktopRemoved: () => void
   onNext: () => void
@@ -336,11 +334,7 @@ function AppRow<T extends string>({
 
 type AppsProps = Pick<
   StepProps,
-  | "choices"
-  | "onChange"
-  | "onMobileChange"
-  | "onDesktopRemoved"
-  | "enableTauriMobile"
+  "choices" | "onChange" | "onDesktopRemoved" | "enableTauriMobile"
 >
 
 /** Any mix of web, mobile and desktop, as long as there's one. */
@@ -348,7 +342,6 @@ function ProjectApps({
   choices,
   enableTauriMobile,
   onChange,
-  onMobileChange,
   onDesktopRemoved,
 }: AppsProps) {
   const { hasWeb, hasMobile, hasDesktop } = getShellProject(choices)
@@ -387,7 +380,6 @@ function ProjectApps({
         onValueChange={(next) => {
           if (wantsTauri && next === "vite") {
             setWantsTauri(false)
-            onMobileChange(false)
             setApps({ framework: next, mobileRuntime: "tauri" })
             return
           }
@@ -401,7 +393,6 @@ function ProjectApps({
         isLocked={hasMobile && isOnlyApp}
         onToggle={(mobile) => {
           setWantsTauri(false)
-          onMobileChange(mobile && choices.mobileRuntime === "expo")
           setApps({ mobile })
         }}
         options={
@@ -418,7 +409,6 @@ function ProjectApps({
             return
           }
           setWantsTauri(false)
-          onMobileChange(mobileRuntime === "expo")
           setApps({ mobileRuntime })
         }}
       />
@@ -433,7 +423,6 @@ function ProjectApps({
               size="sm"
               onClick={() => {
                 setWantsTauri(false)
-                onMobileChange(false)
                 setApps({ mobileRuntime: "tauri", framework: "vite" })
               }}
             >
@@ -486,16 +475,24 @@ export function ProjectControls({
   enableTauriMobile,
   packageError,
   onChange,
-  onMobileChange,
   onDesktopRemoved,
   onNext,
 }: StepProps) {
   const isExisting = choices.project === "existing"
-  const { hasMobile, hasDesktop } = getShellProject(choices)
+  const { hasDesktop } = getShellProject(choices)
   const distribution = (
-    <StepSection title="Install components" description={packageError}>
+    <StepSection
+      title="Install components"
+      description={
+        packageError ? `${packageError} Components are copied in.` : undefined
+      }
+    >
       <RadioGroup
-        value={choices.distribution}
+        value={
+          choices.distribution === "package" && !packageError
+            ? "package"
+            : "source"
+        }
         onValueChange={(value) => {
           if (value === "source" || (value === "package" && !packageError))
             onChange({ distribution: value })
@@ -503,15 +500,15 @@ export function ProjectControls({
         className="grid gap-3"
       >
         <ChoiceCard
-          value="source"
-          title="Copy into project"
-          description="Add editable component files to your project."
-        />
-        <ChoiceCard
           value="package"
           title="Install as a package"
-          description="Import components and update them with your package manager."
+          description="One dependency to import and update. Eject a component when you need to change its code."
           disabled={Boolean(packageError)}
+        />
+        <ChoiceCard
+          value="source"
+          title="Copy into project"
+          description="Every component's code in your project, to edit."
         />
       </RadioGroup>
       <Link
@@ -535,7 +532,6 @@ export function ProjectControls({
     }
     // The CLI finds an existing project's apps, so the page drops its own.
     if (hasDesktop) onDesktopRemoved()
-    if (hasMobile) onMobileChange(false)
     onChange({ project, web: true, mobile: false, desktop: "none" })
   }
 
@@ -570,7 +566,7 @@ export function ProjectControls({
         <div className="flex flex-col gap-2 text-[13px] leading-relaxed text-muted-foreground">
           <p>
             {choices.distribution === "package"
-              ? "The CLI detects Next.js App Router and Vite React apps. In a monorepo, run it from the web app’s folder."
+              ? "The CLI installs the package in Next.js App Router, Vite React and Expo apps, and keeps a project that already copies components in as it is. In a monorepo, run it from the app’s folder."
               : "The CLI finds your framework on its own, and each app in a monorepo. It works with Next.js, Vite, TanStack Start, React Router, Astro and Laravel apps that use React 19 and Tailwind CSS v4, and with Expo apps."}
           </p>
           {enableTauriMobile ? (
@@ -609,7 +605,6 @@ export function ProjectControls({
               choices={choices}
               enableTauriMobile={enableTauriMobile}
               onChange={onChange}
-              onMobileChange={onMobileChange}
               onDesktopRemoved={onDesktopRemoved}
             />
           </StepSection>

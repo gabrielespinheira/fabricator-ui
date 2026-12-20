@@ -42,6 +42,7 @@ import {
   listWorkspaceApps,
 } from "../utils/workspace"
 import { fail, resolveCwd } from "./shared"
+import { readEjected } from "./update"
 
 export type CheckStatus = "pass" | "warn" | "fail"
 
@@ -528,6 +529,14 @@ export async function doctor(options: { cwd?: string }): Promise<void> {
         ? "Package stylesheet is imported."
         : `Check that ${status.package}/styles.css is loaded at the app entry.`
     )
+    const ejected = readEjected(packageDirectory)
+    if (ejected.length > 0) {
+      logger.log(
+        `Ejected, so the package no longer updates them: ${ejected
+          .map(([name, version]) => `${name} (${version})`)
+          .join(", ")}.`
+      )
+    }
     if (!status.version || !status.hasCompatibleReact) process.exitCode = 1
     if (packageOnly) return
   }

@@ -11,6 +11,8 @@ import { DEFAULT_PROJECT_SETUP, type ProjectSetup } from "./setup"
 
 const setup = (changes: Partial<ProjectSetup> = {}): ProjectSetup => ({
   ...DEFAULT_PROJECT_SETUP,
+  // These describe copy-in; the package default has its own cases.
+  distribution: "source",
   ...changes,
 })
 const ids = (changes: Partial<ProjectSetup> = {}): StepId[] =>
@@ -427,5 +429,26 @@ describe("a setup without a website", () => {
 
   it("plans the Expo template as one Expo project", () => {
     expect(ids({ framework: "expo" })[0]).toBe("scaffold-mobile")
+  })
+})
+
+describe("getNextSteps in an existing app with the package", () => {
+  const existing = {
+    ...DEFAULT_PROJECT_SETUP,
+    project: "existing" as const,
+    distribution: "package" as const,
+  }
+
+  it("names the package the CLI installed", () => {
+    const expo = getNextSteps(existing, "npm", "expo").map(({ code }) => code)
+    expect(expo.join("\n")).toContain("@fabricator-ui/react-native/button")
+    expect(expo.join("\n")).not.toContain('"@fabricator-ui/react/button"')
+    expect(expo).toContain("fabricator.theme.ts")
+  })
+
+  it("lists both when it doesn't know", () => {
+    const steps = getNextSteps(existing, "npm").map(({ code }) => code)
+    expect(steps.join("\n")).toContain("@fabricator-ui/react/button")
+    expect(steps.join("\n")).toContain("@fabricator-ui/react-native/button")
   })
 })

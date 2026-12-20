@@ -195,7 +195,9 @@
     "./lib/fabricator/radius": "./dist/lib/fabricator/radius.ts",
     "./lib/fabricator/surface-tint": "./dist/lib/fabricator/surface-tint.ts",
     "./lib/fabricator/syntax-colors": "./dist/lib/fabricator/syntax-colors.ts",
+    "./lib/fabricator/theme": "./dist/lib/fabricator/theme.ts",
     "./lib/fabricator/type-scale": "./dist/lib/fabricator/type-scale.ts",
+    "./lib/fabricator/typeface": "./dist/lib/fabricator/typeface.ts",
     "./lib/feedback": "./dist/lib/feedback.ts",
     "./lib/field-frame": "./dist/lib/field-frame.ts",
     "./lib/field-model": "./dist/lib/field-model.ts",
@@ -221,10 +223,12 @@
     "./lib/markdown-serialize": "./dist/lib/markdown-serialize.ts",
     "./lib/markdown-stream": "./dist/lib/markdown-stream.ts",
     "./lib/markdown-tree": "./dist/lib/markdown-tree.ts",
+    "./lib/mention-model": "./dist/lib/mention-model.ts",
     "./lib/menu-sheet": "./dist/lib/menu-sheet.tsx",
     "./lib/menu-stagger": "./dist/lib/menu-stagger.tsx",
     "./lib/menu-stagger-model": "./dist/lib/menu-stagger-model.ts",
     "./lib/message-actions-model": "./dist/lib/message-actions-model.ts",
+    "./lib/message-model": "./dist/lib/message-model.ts",
     "./lib/message-scroller-controls-model": "./dist/lib/message-scroller-controls-model.ts",
     "./lib/message-scroller-model": "./dist/lib/message-scroller-model.ts",
     "./lib/model-picker-color": "./dist/lib/model-picker-color.ts",
@@ -247,6 +251,7 @@
     "./lib/questionnaire-model": "./dist/lib/questionnaire-model.ts",
     "./lib/radio-glide-model": "./dist/lib/radio-glide-model.ts",
     "./lib/rating-model": "./dist/lib/rating-model.ts",
+    "./lib/reasoning-model": "./dist/lib/reasoning-model.ts",
     "./lib/record-view-model": "./dist/lib/record-view-model.ts",
     "./lib/render": "./dist/lib/render.tsx",
     "./lib/resizable-model": "./dist/lib/resizable-model.ts",
@@ -296,6 +301,7 @@
     "./marker": "./dist/ui/marker.tsx",
     "./message": "./dist/ui/message.tsx",
     "./message-actions": "./dist/ui/message-actions.tsx",
+    "./message-response": "./dist/ui/message-response.tsx",
     "./message-scroller": "./dist/ui/message-scroller.tsx",
     "./model-picker": "./dist/ui/model-picker.tsx",
     "./morph-island": "./dist/ui/morph-island.tsx",
@@ -314,6 +320,7 @@
     "./radial-chart": "./dist/ui/radial-chart.tsx",
     "./radio-group": "./dist/ui/radio-group.tsx",
     "./rating": "./dist/ui/rating.tsx",
+    "./reasoning": "./dist/ui/reasoning.tsx",
     "./record-view": "./dist/ui/record-view.tsx",
     "./resizable": "./dist/ui/resizable.tsx",
     "./sankey-chart": "./dist/ui/sankey-chart.tsx",
@@ -352,6 +359,7 @@
     "./tool-call": "./dist/ui/tool-call.tsx",
     "./toolbar": "./dist/ui/toolbar.tsx",
     "./tooltip": "./dist/ui/tooltip.tsx",
+    "./trace": "./dist/ui/trace.tsx",
     "./treemap": "./dist/ui/treemap.tsx",
     "./user-menu": "./dist/ui/user-menu.tsx",
     "./video-player": "./dist/ui/video-player.tsx",
@@ -397,6 +405,9 @@
     "react-native-worklets": ">=0.13.0",
     "tailwindcss": ">=4.0.0",
     "uniwind": ">=1.14.1",
+    "react-native-keyboard-controller": ">=1.25.0",
+    "expo-font": ">=58.0.12",
+    "@expo-google-fonts/inter": ">=0.4.2",
     "@fabricator-ui/editor-native": "workspace:*",
     "expo": ">=58.1.1",
     "expo-audio": ">=58.0.12",
@@ -405,8 +416,7 @@
     "expo-file-system": ">=58.0.17",
     "expo-haptics": ">=58.0.8",
     "expo-linear-gradient": ">=58.0.4",
-    "expo-video": ">=58.0.14",
-    "react-native-keyboard-controller": ">=1.25.0"
+    "expo-video": ">=58.0.14"
   },
   "devDependencies": {
     "react": "19.3.1",
@@ -418,6 +428,9 @@
     "react-native-worklets": "0.14.1",
     "tailwindcss": "4.3.5",
     "uniwind": "1.14.1",
+    "react-native-keyboard-controller": "1.25.0",
+    "expo-font": "58.0.12",
+    "@expo-google-fonts/inter": "0.4.2",
     "@fabricator-ui/editor-native": "workspace:*",
     "expo": "58.1.1",
     "expo-audio": "58.0.12",
@@ -426,8 +439,7 @@
     "expo-file-system": "58.0.17",
     "expo-haptics": "58.0.8",
     "expo-linear-gradient": "58.0.4",
-    "expo-video": "58.0.14",
-    "react-native-keyboard-controller": "1.25.0"
+    "expo-video": "58.0.14"
   },
   "peerDependenciesMeta": {
     "@fabricator-ui/editor-native": {
@@ -456,9 +468,6 @@
     },
     "expo-video": {
       "optional": true
-    },
-    "react-native-keyboard-controller": {
-      "optional": true
     }
   },
   "fabricator": {
@@ -483,12 +492,10 @@
         "expo-haptics"
       ],
       "./app-nav": [
-        "expo-linear-gradient",
-        "react-native-keyboard-controller"
+        "expo-linear-gradient"
       ],
       "./app-shell": [
-        "expo-linear-gradient",
-        "react-native-keyboard-controller"
+        "expo-linear-gradient"
       ],
       "./attachment": [
         "expo",
@@ -498,9 +505,6 @@
       ],
       "./audio-player": [
         "expo-audio"
-      ],
-      "./bottom-nav": [
-        "react-native-keyboard-controller"
       ],
       "./canvas": [
         "expo-clipboard"
@@ -512,16 +516,14 @@
         "expo",
         "expo-audio",
         "expo-linear-gradient",
-        "expo-video",
-        "react-native-keyboard-controller"
+        "expo-video"
       ],
       "./color-picker": [
         "expo-linear-gradient"
       ],
       "./editor": [
         "@fabricator-ui/editor-native",
-        "expo-clipboard",
-        "react-native-keyboard-controller"
+        "expo-clipboard"
       ],
       "./file-diff": [
         "expo-clipboard"
@@ -551,6 +553,9 @@
       "./message-actions": [
         "expo-clipboard"
       ],
+      "./message-response": [
+        "expo-clipboard"
+      ],
       "./message-scroller": [
         "expo-linear-gradient"
       ],
@@ -562,6 +567,9 @@
         "expo-audio",
         "expo-linear-gradient",
         "expo-video"
+      ],
+      "./reasoning": [
+        "expo-clipboard"
       ],
       "./scroll-area": [
         "expo-linear-gradient"
@@ -596,8 +604,7 @@
         "expo-video"
       ],
       "./workspace-switcher": [
-        "expo-linear-gradient",
-        "react-native-keyboard-controller"
+        "expo-linear-gradient"
       ]
     }
   }

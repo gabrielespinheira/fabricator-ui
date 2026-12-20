@@ -92,7 +92,7 @@ export function EventCalendarApp() {
         <EventCalendarCreateButton calendar={calendar} className="self-start" />
         <EventCalendarMiniMonth calendar={calendar} />
         <div className="flex flex-col gap-2">
-          <h3 className="text-xs font-medium text-muted-foreground">
+          <h3 className="type-xs font-medium text-muted-foreground">
             My calendars
           </h3>
           <EventCalendarSources calendar={calendar} />

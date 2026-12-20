@@ -5,7 +5,7 @@
      is the agent card's, which never changes as the body folds. Inside a
      group it drops the card and sits as a row. */
 .cn-file-diff {
-  @apply overflow-hidden rounded-(--agent-card-radius) bg-card text-(length:--type-body-size) leading-(--type-body-leading) text-card-foreground shadow-surface-2 data-in-group:rounded-none data-in-group:bg-transparent data-in-group:shadow-none;
+  @apply overflow-hidden rounded-(--agent-card-radius) bg-card text-(length:--type-base-size) leading-(--type-base-leading) text-card-foreground shadow-surface-2 data-in-group:rounded-none data-in-group:bg-transparent data-in-group:shadow-none;
 }
 
 /* The 40px header: a 32px row 4px inside the card, so its hover fill and
@@ -32,7 +32,7 @@
      ellipsis: the folder in grey goes first, then the name in the text
      colour, so the extension stays. */
 .cn-file-diff-path {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-file-diff-directory {
@@ -51,7 +51,7 @@
 /* Counts, status and notes at the end, in caption size. A failure colours
      its text, never the card. */
 .cn-file-diff-status {
-  @apply gap-(--density-6) ps-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground data-[status=error]:text-destructive-text;
+  @apply gap-(--density-6) ps-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[status=error]:text-destructive-text;
 }
 
 /* On a phone the note keeps to "Too large to show" without the count. */

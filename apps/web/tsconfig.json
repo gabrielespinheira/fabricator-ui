@@ -37,6 +37,9 @@
         "./registry/fabricator/shared/*",
         "./registry/bases/base/*"
       ],
+      "@fabricator-ui/theme": ["./registry/fabricator/theme.ts"],
+      "@fabricator-ui/theme/native": ["./registry/fabricator/native-theme.ts"],
+      "@fabricator-ui/theme/fonts": ["./registry/fabricator/package-fonts.ts"],
       "@/*": ["./*"],
       "react": ["./node_modules/@types/react"]
     }

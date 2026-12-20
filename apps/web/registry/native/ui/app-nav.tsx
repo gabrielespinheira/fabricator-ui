@@ -1094,8 +1094,9 @@ function AppNavCustomize({
 /**
  * The phone's bottom bar, built from the navigation: the items marked
  * `mobile: "tab"` (at any depth), or the first four top-level items with
- * icons when none are, then a More tab that opens the sidebar for the rest.
- * `search` adds a BottomNavSearch after the tabs.
+ * icons when none are. It stands apart from the sidebar, which the header's
+ * toggle opens; past five tabs the rest stay in the sidebar. `search` adds a
+ * BottomNavSearch after the tabs.
  */
 function AppNavBottomBar({
   groups,
@@ -1103,7 +1104,7 @@ function AppNavBottomBar({
   activeId: activeIdProp,
   renderLink,
   onNavigate,
-  more = true,
+  more = false,
   search,
   ...props
 }: React.ComponentProps<typeof AppShellBottomNav> & {
@@ -1113,7 +1114,7 @@ function AppNavBottomBar({
   renderLink?: AppNavRenderLink
   /** Called when a tab is pressed. */
   onNavigate?: (item: AppNavItem) => void
-  /** The More tab. Shown anyway when there are more tabs than fit. */
+  /** Adds a More tab that opens the sidebar too. */
   more?: boolean
   search?: React.ReactElement
 }) {
@@ -1121,8 +1122,8 @@ function AppNavBottomBar({
     activeIdProp === undefined
       ? getActiveNavItem(groups, pathname)
       : activeIdProp
-  const { tabs, overflow } = getBottomNavTabs(groups)
-  const hasMore = more || overflow.length > 0
+  const { tabs } = getBottomNavTabs(groups, { more })
+  const hasMore = more
   // A screen outside the navigation keeps the tab it was reached from.
   const [lastTab, setLastTab] = React.useState<string | null>(null)
   const activeTab = getActiveBottomNavTab({

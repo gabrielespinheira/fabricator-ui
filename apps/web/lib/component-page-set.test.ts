@@ -36,7 +36,6 @@ describe("component catalog", () => {
               "direction",
               "fabricator-root",
               "time-wheel",
-              "text",
               "blueprint",
               "scroll-area",
             ].includes(item.name)
@@ -55,7 +54,6 @@ describe("component catalog", () => {
       "direction",
       "fabricator-root",
       "time-wheel",
-      "text",
     ]) {
       expect(pages).not.toContain(name)
       expect(native.some((item) => item.name === name)).toBe(true)

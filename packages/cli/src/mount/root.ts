@@ -12,6 +12,11 @@ export type MountOptions = {
   componentsAlias?: string
   /** Where `SoundEffects` comes from, when not the components folder: a package install. */
   soundsModule?: string
+  /**
+   * FabricatorRoot from `module` around the app, with the theme from
+   * `themeImport` (`./fabricator.theme`) and the typefaces' stylesheets.
+   */
+  root?: { module: string; themeImport: string; fontImports?: string[] }
 }
 
 const DEFAULT_COMPONENTS_ALIAS = "@/components"
@@ -47,20 +52,31 @@ function isImportEnd(line: string) {
 }
 
 function wrapElement(element: string, indent: string, options: MountOptions) {
+  const pad = options.root ? `${indent}  ` : indent
   const inner = options.shell
     ? element === "{children}"
-      ? [`${indent}<AppShellRoot>{children}</AppShellRoot>`]
-      : [
-          `${indent}<AppShellRoot>`,
-          `${indent}  ${element}`,
-          `${indent}</AppShellRoot>`,
-        ]
-    : [`${indent}${element}`]
-  return [...inner, ...(options.sounds ? [`${indent}<SoundEffects />`] : [])]
+      ? [`${pad}<AppShellRoot>{children}</AppShellRoot>`]
+      : [`${pad}<AppShellRoot>`, `${pad}  ${element}`, `${pad}</AppShellRoot>`]
+    : [`${pad}${element}`]
+  const body = [...inner, ...(options.sounds ? [`${pad}<SoundEffects />`] : [])]
+  return options.root
+    ? [
+        `${indent}<FabricatorRoot theme={theme}>`,
+        ...body,
+        `${indent}</FabricatorRoot>`,
+      ]
+    : body
 }
 
 function neededImports(options: MountOptions) {
   return [
+    ...(options.root
+      ? [
+          ...(options.root.fontImports ?? []).map((spec) => `import "${spec}"`),
+          `import { FabricatorRoot } from "${options.root.module}"`,
+          `import { theme } from "${options.root.themeImport}"`,
+        ]
+      : []),
     ...(options.shell ? [shellImport(options.componentsAlias)] : []),
     ...(options.sounds
       ? [soundsImport(options.componentsAlias, options.soundsModule)]
@@ -70,6 +86,7 @@ function neededImports(options: MountOptions) {
 
 function isMounted(source: string, options: MountOptions) {
   return (
+    (!options.root || source.includes("<FabricatorRoot")) &&
     (!options.shell || source.includes("<AppShellRoot")) &&
     (!options.sounds || source.includes("<SoundEffects"))
   )
@@ -117,7 +134,7 @@ function mountOutlet(source: string, options: MountOptions) {
   )
   if (index === -1) return null
   const indent = /^\s*/.exec(lines[index] ?? "")?.[0] ?? ""
-  const needsFragment = options.shell && options.sounds
+  const needsFragment = !options.root && options.shell && options.sounds
   const body = wrapElement(
     "<Outlet />",
     `${indent}${needsFragment ? "    " : "  "}`,
@@ -142,6 +159,20 @@ const WEB_MOUNTS: Partial<
   "react-router": mountOutlet,
 }
 
+const THEME_ATTRIBUTES_IMPORT =
+  'import { getThemeAttributes } from "@fabricator-ui/theme"'
+
+/** Next.js renders the theme on <html>, so the first paint has it. */
+function withThemeAttributes(source: string) {
+  if (source.includes("getThemeAttributes(")) return source
+  const html = /<html(?=[\s>])/.exec(source)
+  if (!html) return source
+  return addImports(
+    source.replace(html[0], "<html {...getThemeAttributes(theme)}"),
+    [THEME_ATTRIBUTES_IMPORT]
+  )
+}
+
 export function mountWebRoot(
   source: string,
   framework: Framework,
@@ -149,8 +180,10 @@ export function mountWebRoot(
 ) {
   const mount = WEB_MOUNTS[framework]
   if (!mount) return null
-  if (isMounted(source, options)) return source
-  return mount(source, options)
+  const mounted = isMounted(source, options) ? source : mount(source, options)
+  return mounted && options.root && framework === "next"
+    ? withThemeAttributes(mounted)
+    : mounted
 }
 
 /** Astro renders the sounds as an island, just before the body ends. */
@@ -194,9 +227,14 @@ function nativeBody(
     : shell
 }
 
-function nativeTree(navigator: string, options: MountOptions) {
+function nativeTree(
+  navigator: string,
+  options: MountOptions & { themeImport?: string }
+) {
   return [
-    "    <FabricatorRoot>",
+    options.themeImport
+      ? "    <FabricatorRoot theme={theme}>"
+      : "    <FabricatorRoot>",
     ...nativeBody(navigator, options, "      "),
     "    </FabricatorRoot>",
   ]
@@ -211,6 +249,8 @@ export function mountNativeRoot(
     cssImport: string
     rootImport?: string
     replaceDemo?: boolean
+    /** `./fabricator.theme`, for `<FabricatorRoot theme={theme}>`. */
+    themeImport?: string
   }
 ) {
   if (source.includes("<FabricatorRoot")) return source
@@ -220,6 +260,9 @@ export function mountNativeRoot(
     ...(options.shell ? [shellImport()] : []),
     ...(options.sounds ? [soundsImport(undefined, options.soundsModule)] : []),
     options.rootImport ?? ROOT_IMPORT,
+    ...(options.themeImport
+      ? [`import { theme } from "${options.themeImport}"`]
+      : []),
   ]
   if (NATIVE_DEMO.test(source) && options.replaceDemo !== false) {
     return [

@@ -101,7 +101,7 @@ export function InputToggles() {
       </div>
       <output
         data-testid="input-toggles-output"
-        className="text-xs text-muted-foreground"
+        className="type-xs text-muted-foreground"
       >
         {submitted ? `Sent: ${submitted}` : null}
       </output>

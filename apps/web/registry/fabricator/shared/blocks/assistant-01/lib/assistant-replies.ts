@@ -1,22 +1,50 @@
 import { type AssistantArtifact } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-artifact-model"
 import {
-  type AssistantAttachment,
-  type AssistantPart,
-  type AssistantStep,
+  ARTIFACT_STEP,
+  SIGN_IN_STEP,
+  splitIntoChunks,
+  type AssistantSignIn,
 } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-chat-model"
+import { type LocalThreadRun } from "@/registry/bases/__base__/hooks/use-local-thread"
+import {
+  applyChainEvents,
+  type ChainEvent,
+  type ChainRun,
+  type ChainStep,
+  type ChainStepInput,
+} from "@/registry/bases/__base__/lib/chain-of-thought-model"
+import { type CitationSource } from "@/registry/bases/__base__/lib/citation-model"
+import { type ThreadAttachment } from "@/registry/bases/__base__/lib/thread-model"
+import { type ToolCallKind } from "@/registry/bases/__base__/lib/tool-call-model"
 
-// The demo's replies. Each one answers only the questions its patterns
-// describe; anything else gets a reply that says it can't. Replace
-// pickReplyScript with your model's stream (the AI SDK's useChat, your API).
+// The demo's replies, played as a model's stream would arrive: tool calls,
+// the pages they found, the answer word by word, and the chart and table.
+// Each one answers only the questions its patterns describe; anything else
+// gets a reply that says it can't. Replace runAssistantReply with your
+// model's stream (the AI SDK, your API), sending the same chain events.
 
 export type AssistantScriptStep = {
-  step: Omit<AssistantStep, "id" | "status" | "detail" | "seconds">
-  result: { status: "done" | "blocked"; detail: string; seconds?: number }
+  /** The tool call as the chain shows it. */
+  tool: {
+    name: string
+    kind: ToolCallKind
+    input?: unknown
+    output?: string
+  }
+  /** What it is doing, shimmering while it runs: "Reading q3-revenue.csv". */
+  running: string
+  /** What it did: "Read q3-revenue.csv". */
+  done: string
+  seconds: number
+  /** The pages it found. */
+  sources?: CitationSource[]
 }
 
 export type AssistantReplyScript = {
   id: string
   steps: AssistantScriptStep[]
+  /** Something it couldn't open until the person connects a service. */
+  signIn?: AssistantSignIn
   text: string
   artifact?: AssistantArtifact
 }
@@ -30,9 +58,10 @@ type AssistantReplyRule = {
 }
 
 /** The file the sample chat starts from. */
-export const SAMPLE_FILE: AssistantAttachment = {
+export const SAMPLE_FILE: ThreadAttachment = {
   name: "q3-revenue.csv",
-  size: "298 KB",
+  size: 305_152,
+  mediaType: "text/csv",
 }
 
 const growthByRegion: AssistantArtifact = {
@@ -85,19 +114,17 @@ const churnByMonth: AssistantArtifact = {
 }
 
 const readExport: AssistantScriptStep = {
-  step: {
+  tool: {
+    name: "read_file",
     kind: "read",
-    label: `Read ${SAMPLE_FILE.name}`,
-    runningLabel: `Reading ${SAMPLE_FILE.name}`,
-    output: {
-      language: "text",
-      code: `date,region,plan,account,mrr,churned
+    output: `date,region,plan,account,mrr,churned
 2026-07-01,EMEA,Growth,acc_0192,1240,false
 2026-07-01,APAC,Starter,acc_0417,290,true
 2026-07-02,NA,Scale,acc_0031,8900,false`,
-    },
   },
-  result: { status: "done", detail: "6,612 rows", seconds: 1.6 },
+  running: `Reading ${SAMPLE_FILE.name}`,
+  done: `Read ${SAMPLE_FILE.name}`,
+  seconds: 1.6,
 }
 
 const growth: AssistantReplyScript = {
@@ -105,13 +132,11 @@ const growth: AssistantReplyScript = {
   steps: [
     readExport,
     {
-      step: {
-        kind: "code",
-        label: "Ran Python",
-        runningLabel: "Running Python",
+      tool: {
+        name: "run_python",
+        kind: "terminal",
         input: {
-          language: "python",
-          code: `import pandas as pd
+          command: `import pandas as pd
 
 df = pd.read_csv("q3-revenue.csv", parse_dates=["date"])
 by_region = df.pivot_table(
@@ -119,16 +144,15 @@ by_region = df.pivot_table(
 )
 print(by_region.pct_change(axis=1).iloc[:, -1].sort_values(ascending=False))`,
         },
-        output: {
-          language: "text",
-          code: `region
+        output: `region
 EMEA     0.184
 NA       0.061
 LATAM    0.048
 APAC    -0.032`,
-        },
       },
-      result: { status: "done", detail: "4 regions", seconds: 2.3 },
+      running: "Running Python",
+      done: "Ran Python",
+      seconds: 2.3,
     },
   ],
   text: `EMEA grew fastest, and APAC is the one to watch: it's the only region that shrank.
@@ -144,72 +168,60 @@ const benchmarks: AssistantReplyScript = {
   id: "benchmarks",
   steps: [
     {
-      step: {
-        kind: "search",
-        label: "Searched the web",
-        runningLabel: "Searching the web",
-        sources: [
-          {
-            title: "SaaS benchmarks 2026: retention and expansion",
-            domain: "stripe.com",
-            url: "https://stripe.com",
-          },
-          {
-            title: "The state of B2B churn",
-            domain: "hubspot.com",
-            url: "https://hubspot.com",
-          },
-          {
-            title: "Product analytics benchmarks",
-            domain: "mixpanel.com",
-            url: "https://mixpanel.com",
-          },
-          {
-            title: "How usage pricing changes expansion",
-            domain: "posthog.com",
-            url: "https://posthog.com",
-          },
-          {
-            title: "Payback periods by stage",
-            domain: "substack.com",
-            url: "https://substack.com",
-          },
-        ],
+      tool: {
+        name: "web_search",
+        kind: "web",
       },
-      result: { status: "done", detail: "5 results", seconds: 2.4 },
+      running: "Searching the web",
+      done: "Searched the web",
+      seconds: 2.4,
+      sources: [
+        {
+          id: "stripe.com",
+          title: "SaaS benchmarks 2026: retention and expansion",
+          url: "https://stripe.com",
+        },
+        {
+          id: "hubspot.com",
+          title: "The state of B2B churn",
+          url: "https://hubspot.com",
+        },
+        {
+          id: "mixpanel.com",
+          title: "Product analytics benchmarks",
+          url: "https://mixpanel.com",
+        },
+        {
+          id: "posthog.com",
+          title: "How usage pricing changes expansion",
+          url: "https://posthog.com",
+        },
+        {
+          id: "substack.com",
+          title: "Payback periods by stage",
+          url: "https://substack.com",
+        },
+      ],
     },
     {
-      step: {
-        kind: "code",
-        label: `Compared with ${SAMPLE_FILE.name}`,
-        runningLabel: `Comparing with ${SAMPLE_FILE.name}`,
-        output: {
-          language: "text",
-          code: `            acme   median   top quartile
+      tool: {
+        name: "run_python",
+        kind: "terminal",
+        output: `            acme   median   top quartile
 total        8.0%     5.5%           9.0%
 EMEA        18.4%     7.1%          14.2%
 APAC        -3.2%     4.9%           8.8%`,
-        },
       },
-      result: { status: "done", detail: "3 measures", seconds: 1.4 },
-    },
-    {
-      step: {
-        kind: "read",
-        label: "Gartner's SaaS growth report",
-        runningLabel: "Reading Gartner's SaaS growth report",
-        connection: "Gartner",
-        sources: [
-          {
-            title: "SaaS growth report 2026",
-            domain: "gartner.com",
-            url: "https://gartner.com",
-          },
-        ],
-      },
-      result: { status: "blocked", detail: "Needs a sign-in" },
+      running: `Comparing with ${SAMPLE_FILE.name}`,
+      done: `Compared with ${SAMPLE_FILE.name}`,
+      seconds: 1.4,
     },
   ],
+  signIn: {
+    service: "Gartner",
+    title: "Gartner's SaaS growth report",
+    detail: "Needs a sign-in",
+  },
   text: `You're ahead of the market overall, with one region behind it.
 
 - **Total MRR grew 8.0%** this quarter. The median at your size is **5 to 6%**.
@@ -223,27 +235,24 @@ const churn: AssistantReplyScript = {
   steps: [
     readExport,
     {
-      step: {
-        kind: "code",
-        label: "Ran Python",
-        runningLabel: "Running Python",
+      tool: {
+        name: "run_python",
+        kind: "terminal",
         input: {
-          language: "python",
-          code: `import pandas as pd
+          command: `import pandas as pd
 
 df = pd.read_csv("q3-revenue.csv", parse_dates=["date"])
 lost = df[df.churned].groupby(df.date.dt.month_name())
 print(lost.agg(accounts=("account", "nunique")))`,
         },
-        output: {
-          language: "text",
-          code: `           accounts
+        output: `           accounts
 July             41
 August           36
 September        29`,
-        },
       },
-      result: { status: "done", detail: "3 months", seconds: 1.8 },
+      running: "Running Python",
+      done: "Ran Python",
+      seconds: 1.8,
     },
   ],
   text: `Churn fell every month of Q3, mostly because fewer annual plans cancelled.
@@ -258,19 +267,17 @@ const launchEmail: AssistantReplyScript = {
   id: "launch-email",
   steps: [
     {
-      step: {
+      tool: {
+        name: "read_file",
         kind: "read",
-        label: "Read launch-brief.md",
-        runningLabel: "Reading launch-brief.md",
-        output: {
-          language: "markdown",
-          code: `# Weekly reports
+        output: `# Weekly reports
 - Ships Monday, November 30
 - Audience: finance and ops leads
 - Voice: plain, specific, no hype`,
-        },
       },
-      result: { status: "done", detail: "4 lines", seconds: 1.2 },
+      running: "Reading launch-brief.md",
+      done: "Read launch-brief.md",
+      seconds: 1.2,
     },
   ],
   text: `**Subject:** Your numbers, in your inbox every Monday
@@ -290,12 +297,13 @@ const pricingCopy: AssistantReplyScript = {
   id: "pricing-copy",
   steps: [
     {
-      step: {
-        kind: "read",
-        label: "Read acme.com/pricing",
-        runningLabel: "Reading acme.com/pricing",
+      tool: {
+        name: "fetch_page",
+        kind: "request",
       },
-      result: { status: "done", detail: "1 page", seconds: 1.3 },
+      running: "Reading acme.com/pricing",
+      done: "Read acme.com/pricing",
+      seconds: 1.3,
     },
   ],
   text: `Three changes would help most:
@@ -410,7 +418,7 @@ ${promptList}
 }
 
 function createUnreadFileScript(
-  attachments: AssistantAttachment[]
+  attachments: readonly ThreadAttachment[]
 ): AssistantReplyScript {
   const names = attachments.map(({ name }) => `**${name}**`).join(", ")
   return {
@@ -499,7 +507,7 @@ function matchesRule(message: string, { needs, rejects }: AssistantReplyRule) {
 /** The reply to a message. A question that isn't clearly one of them gets the fallback. */
 export function pickReplyScript(
   text: string,
-  attachments: AssistantAttachment[]
+  attachments: readonly ThreadAttachment[] = []
 ): AssistantReplyScript {
   const unread = attachments.filter(({ name }) => name !== SAMPLE_FILE.name)
   if (unread.length > 0) return createUnreadFileScript(unread)
@@ -510,14 +518,28 @@ export function pickReplyScript(
   return matches.length === 1 && matches[0] ? matches[0].script : fallback
 }
 
-/** What a blocked step brings once its service is connected. */
+/** What a reply that needed a sign-in reads once its service is connected. */
 export const ASSISTANT_CONNECTIONS: Record<
   string,
-  { detail: string; seconds: number; text: string }
+  { step: AssistantScriptStep; text: string }
 > = {
   Gartner: {
-    detail: "14 pages",
-    seconds: 1.8,
+    step: {
+      tool: {
+        name: "read_file",
+        kind: "read",
+      },
+      running: "Reading Gartner's SaaS growth report",
+      done: "Read Gartner's SaaS growth report",
+      seconds: 1.8,
+      sources: [
+        {
+          id: "gartner.com",
+          title: "SaaS growth report 2026",
+          url: "https://gartner.com",
+        },
+      ],
+    },
     text: `
 
 **Gartner's report agrees.** Its median for companies with $10M to $50M of ARR is 5.4% a quarter, and its top quartile starts at 9.1%, so your 8.0% sits between the two.
@@ -525,19 +547,255 @@ export const ASSISTANT_CONNECTIONS: Record<
   },
 }
 
-/** A script's parts once it has played, for the sample chats. */
-export function createFinishedParts(
-  script: AssistantReplyScript,
-  idPrefix: string
-): AssistantPart[] {
+const THINKING_MS = 700
+const CONNECT_MS = 600
+const CHUNK_MS = 40
+
+/** The ids a reply's steps get, so Continue finds what already ran. */
+function stepIds(replyId: string) {
+  return {
+    tool: (index: number) => `${replyId}-step-${index + 1}`,
+    sources: (index: number) => `${replyId}-step-${index + 1}-sources`,
+    signIn: `${replyId}-sign-in`,
+    answer: `${replyId}-answer`,
+    artifact: `${replyId}-artifact`,
+    connection: `${replyId}-connection`,
+    connectionSources: `${replyId}-connection-sources`,
+  }
+}
+
+function startTool(
+  id: string,
+  { tool, running }: AssistantScriptStep
+): ChainStepInput {
+  return {
+    id,
+    type: "tool",
+    name: tool.name,
+    kind: tool.kind,
+    input: tool.input,
+    phrase: running,
+    status: "running",
+  }
+}
+
+/** What a step that ran leaves: its past tense, its output, its pages. */
+function endTool(
+  id: string,
+  sourcesId: string,
+  step: AssistantScriptStep
+): ChainEvent[] {
   return [
-    ...script.steps.map(({ step, result }, index): AssistantPart => ({
-      type: "step",
-      step: { ...step, ...result, id: `${idPrefix}-step-${index + 1}` },
-    })),
-    { type: "text", text: script.text },
-    ...(script.artifact
-      ? [{ type: "artifact" as const, artifact: script.artifact }]
+    {
+      type: "step-update",
+      id,
+      patch: { phrase: step.done, output: step.tool.output },
+    },
+    { type: "step-end", id, status: "success" },
+    ...(step.sources
+      ? [
+          {
+            type: "step-start" as const,
+            step: {
+              id: sourcesId,
+              type: "sources" as const,
+              sources: step.sources,
+              status: "success" as const,
+            },
+          },
+        ]
       : []),
   ]
+}
+
+function signInStep(id: string, signIn: AssistantSignIn): ChainStepInput {
+  return {
+    id,
+    type: "data",
+    name: SIGN_IN_STEP,
+    data: signIn,
+    status: "warning",
+  }
+}
+
+function artifactStep(id: string, artifact: AssistantArtifact): ChainStepInput {
+  return {
+    id,
+    type: "data",
+    name: ARTIFACT_STEP,
+    data: artifact,
+    status: "success",
+  }
+}
+
+function wait(ms: number, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const stop = () => {
+      clearTimeout(timer)
+      reject(new DOMException("Stopped", "AbortError"))
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", stop)
+      resolve()
+    }, ms)
+    if (signal.aborted) stop()
+    else signal.addEventListener("abort", stop, { once: true })
+  })
+}
+
+function flattenSteps(steps: readonly ChainStep[]): ChainStep[] {
+  return steps.flatMap((step) =>
+    step.type === "tool" && step.steps
+      ? [step, ...flattenSteps(step.steps)]
+      : [step]
+  )
+}
+
+/**
+ * Plays the reply to the last question as chain events: each tool call, the
+ * pages it found, the answer word by word, then the artifact. Continue picks
+ * up what a stopped reply hadn't done, or reads what a sign-in unlocked.
+ */
+export async function runAssistantReply({
+  messages,
+  reply,
+  signal,
+  update,
+  continuing,
+}: LocalThreadRun) {
+  const question = messages.findLast((message) => message.role === "user")
+  const script = pickReplyScript(
+    question?.role === "user" ? question.text : "",
+    question?.role === "user" ? question.attachments : []
+  )
+  const ids = stepIds(reply.id)
+  const done = new Map(
+    flattenSteps(reply.run.steps).map((step) => [step.id, step])
+  )
+  const emit = (...events: ChainEvent[]) =>
+    update((run, now) => applyChainEvents(run, events, now))
+  const pause = (ms: number) => wait(ms, signal)
+
+  const streamAnswer = async (text: string) => {
+    const answer = done.get(ids.answer)
+    emit(
+      answer
+        ? { type: "step-update", id: ids.answer, patch: { status: "running" } }
+        : {
+            type: "step-start",
+            step: {
+              id: ids.answer,
+              type: "message",
+              phase: "answer",
+              text: "",
+            },
+          }
+    )
+    for (const chunk of splitIntoChunks(text)) {
+      emit({ type: "step-delta", id: ids.answer, text: chunk })
+      await pause(CHUNK_MS)
+    }
+    emit({ type: "step-end", id: ids.answer, status: "success" })
+  }
+
+  // A finished answer waiting on a sign-in: Connect continues it.
+  const signIn = done.get(ids.signIn)
+  const connection =
+    signIn?.type === "data" && signIn.status === "warning"
+      ? ASSISTANT_CONNECTIONS[(signIn.data as AssistantSignIn).service]
+      : undefined
+  if (continuing && connection && done.get(ids.answer)?.status === "success") {
+    emit({ type: "step-update", id: ids.signIn, patch: { status: "running" } })
+    await pause(CONNECT_MS)
+    emit(
+      { type: "step-end", id: ids.signIn, status: "success" },
+      { type: "step-start", step: startTool(ids.connection, connection.step) }
+    )
+    await pause(connection.step.seconds * 1000)
+    emit(...endTool(ids.connection, ids.connectionSources, connection.step))
+    await pause(THINKING_MS)
+    await streamAnswer(connection.text)
+    return
+  }
+
+  if (!continuing) await pause(THINKING_MS)
+  for (const [index, step] of script.steps.entries()) {
+    if (done.get(ids.tool(index))?.status === "success") continue
+    emit({ type: "step-start", step: startTool(ids.tool(index), step) })
+    await pause(step.seconds * 1000)
+    emit(...endTool(ids.tool(index), ids.sources(index), step))
+  }
+  if (script.signIn && !done.has(ids.signIn)) {
+    emit({ type: "step-start", step: signInStep(ids.signIn, script.signIn) })
+  }
+  const written = done.get(ids.answer)
+  const text = written?.type === "message" ? written.text : ""
+  if (script.steps.length > 0 && !text) await pause(THINKING_MS)
+  await streamAnswer(script.text.slice(text.length))
+  if (script.artifact && !done.has(ids.artifact)) {
+    emit({
+      type: "step-start",
+      step: artifactStep(ids.artifact, script.artifact),
+    })
+  }
+}
+
+/**
+ * A script's run once it has played, with the time each step took, for the
+ * sample chats. A failure cuts the answer after a few words.
+ */
+export function createFinishedRun(
+  script: AssistantReplyScript,
+  replyId: string,
+  startedAt: number,
+  failure?: { error: string; words: number }
+): ChainRun {
+  const ids = stepIds(replyId)
+  let at = startedAt
+  const events: ChainEvent[] = [{ type: "run-start", at }]
+  at += THINKING_MS
+  script.steps.forEach((step, index) => {
+    events.push({
+      type: "step-start",
+      step: startTool(ids.tool(index), step),
+      at,
+    })
+    at += step.seconds * 1000
+    events.push(
+      ...endTool(ids.tool(index), ids.sources(index), step).map((event) => ({
+        ...event,
+        at,
+      }))
+    )
+  })
+  if (script.signIn) {
+    events.push({
+      type: "step-start",
+      step: signInStep(ids.signIn, script.signIn),
+      at,
+    })
+  }
+  const text = failure
+    ? script.text.split(" ").slice(0, failure.words).join(" ")
+    : script.text
+  events.push({
+    type: "step-start",
+    step: { id: ids.answer, type: "message", phase: "answer", text },
+    at,
+  })
+  at += splitIntoChunks(text).length * CHUNK_MS
+  events.push({ type: "step-end", id: ids.answer, status: "success", at })
+  if (failure) {
+    events.push({ type: "run-error", error: { message: failure.error }, at })
+  } else {
+    if (script.artifact) {
+      events.push({
+        type: "step-start",
+        step: artifactStep(ids.artifact, script.artifact),
+        at,
+      })
+    }
+    events.push({ type: "run-end", at })
+  }
+  return applyChainEvents({ status: "pending", steps: [] }, events, at)
 }

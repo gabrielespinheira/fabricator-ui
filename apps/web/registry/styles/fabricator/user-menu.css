@@ -18,11 +18,11 @@
 }
 
 .cn-user-menu-name {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) weight-semibold text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) weight-semibold text-foreground;
 }
 
 .cn-user-menu-email {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* On the axis of the rows' actions and badges. */
@@ -51,7 +51,7 @@
 /* Reads as a row that isn't pressed: its icon and text keep the rows' resting
      colour and edge. */
 .cn-user-menu-theme-label {
-  @apply gap-(--density-8) pe-(--density-8) text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply gap-(--density-8) pe-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 /* A tab: the whole cell takes the press. Muted at rest; lit and picked turn

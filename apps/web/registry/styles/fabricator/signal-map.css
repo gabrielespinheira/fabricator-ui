@@ -51,5 +51,5 @@
 /* Names beside the points when `labels="always"`: captions in the text
      colour, ringed by the surface so they read over land. */
 .cn-signal-map-label {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-foreground select-none [text-shadow:0_0_2px_var(--card),0_0_4px_var(--card)];
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-foreground select-none [text-shadow:0_0_2px_var(--card),0_0_4px_var(--card)];
 }

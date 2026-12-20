@@ -1,0 +1,157 @@
+---
+title: Reasoning
+description: A model's thinking as one line that streams, ticks and folds to "Thought for 8s".
+component: true
+---
+
+<ComponentPreview name="reasoning-demo" previewClassName="h-auto" />
+
+Reasoning shows one block of a model's thinking as a [Trace](/docs/components/trace) line. While the model thinks, the line reads "Thinking", shimmers and ticks, and its body streams the thinking through [Markdown](/docs/components/markdown). When the provider sends summaries, the line shows the newest summary's title ("Planning the fix"). Once it settles, the line reads "Thought for 8s" and folds. A person's open or close choice wins over every automatic open and fold.
+
+On its own it serves a reasoning model with no tools: one line above the answer. Inside [Chain of Thought](/docs/components/chain-of-thought), each block of thinking is one Reasoning step on the rail.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add reasoning
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Install Trace and Markdown, then copy and paste the following code into your
+  project.
+</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/reasoning-model.ts"
+  title="lib/reasoning-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/reasoning.tsx"
+  title="components/ui/reasoning.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Reasoning,
+  ReasoningContent,
+  ReasoningTrigger,
+} from "@/components/ui/reasoning"
+```
+
+```tsx
+<Reasoning streaming={isThinking} startedAt={startedAt} endedAt={endedAt}>
+  <ReasoningTrigger />
+  <ReasoningContent>{text}</ReasoningContent>
+</Reasoning>
+```
+
+With the AI SDK, render each `reasoning` part of a message as one Reasoning. Its `state` is `"streaming"` until the block ends.
+
+```tsx
+{
+  message.parts.map((part, index) =>
+    part.type === "reasoning" ? (
+      <Reasoning key={index} streaming={part.state === "streaming"}>
+        <ReasoningTrigger />
+        <ReasoningContent>{part.text}</ReasoningContent>
+      </Reasoning>
+    ) : null
+  )
+}
+```
+
+Providers that hide their thinking (Claude's `redacted_thinking`, OpenAI and Grok's `encrypted_content`) send a block with no text. Pass `visibility="hidden"`: the line still ticks while the model thinks, then reads "Reasoning hidden by the provider", with no empty body and no chevron.
+
+## Composition
+
+With no children, Reasoning draws its line alone. With a body, compose the trigger and the content.
+
+```text
+Reasoning                   data-slot="reasoning", data-visibility
+├── ReasoningTrigger        the line as the fold's button
+└── ReasoningContent        Markdown, streaming while the model thinks
+```
+
+## Examples
+
+### States
+
+Streaming, settled with times, settled with a stored duration, hidden with and without times, settled with no time kept, and stopped.
+
+<ComponentPreview name="reasoning-states" previewClassName="h-auto" />
+
+### Hidden
+
+A provider that hides its thinking still gets a ticking line while the model thinks, then one quiet sentence with no body to open.
+
+<ComponentPreview name="reasoning-hidden" previewClassName="h-auto" />
+
+## Motion
+
+- The line shimmers while the model thinks, and the words flow out at a steady pace, the newest fading in.
+- The body opens as thinking starts and folds on the disclosure timing once it ends.
+
+Reduce Motion stills the shimmer and the fade, and opens and folds at once.
+
+## API Reference
+
+### Reasoning
+
+| Prop           | Type                              | Default     |
+| -------------- | --------------------------------- | ----------- |
+| `streaming`    | `boolean`                         | `false`     |
+| `status`       | `AgentStatus`                     | `"success"` |
+| `startedAt`    | `number`                          |             |
+| `endedAt`      | `number`                          |             |
+| `duration`     | `number`                          |             |
+| `visibility`   | `"full" \| "summary" \| "hidden"` | `"full"`    |
+| `open`         | `boolean`                         |             |
+| `defaultOpen`  | `boolean`                         |             |
+| `onOpenChange` | `(open: boolean) => void`         |             |
+
+`duration` is stored milliseconds, for a thread loaded without its times; it wins over `startedAt` and `endedAt`. Without either, a settled block reads "Thought". `status` ends a block other than cleanly: `"cancelled"` reads "Stopped thinking" and `"error"` keeps the body open.
+
+### ReasoningTrigger
+
+The line. Children replace its words.
+
+### ReasoningContent
+
+| Prop       | Type     | Default |
+| ---------- | -------- | ------- |
+| `children` | `string` |         |
+
+The thinking as Markdown. Summary sections render their bold titles as written.
+
+### useReasoning
+
+Returns `status`, `streaming`, `visibility`, `label`, `text`, `isOpen` and `setOpen`, for a custom trigger.
+
+## Accessibility
+
+The line is a button with `aria-expanded` that controls the thinking, a region named by the line. The line's words say the state ("Thinking", "Thought for 8s"), so it never relies on the shimmer. The thinking is marked busy while it streams, so screen readers read it once it's done rather than word by word.

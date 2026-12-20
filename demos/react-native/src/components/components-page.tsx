@@ -2,6 +2,7 @@ import * as React from "react"
 import { ChevronRightIcon } from "@fabricator-ui/icons-react-native"
 import { Pressable, SectionList, View } from "react-native"
 
+import type { AppShellContentSize } from "@/registry/fabricator/shared/lib/app-shell-model"
 import {
   AppShellContent,
   AppShellPageTitle,
@@ -10,7 +11,6 @@ import { Item, ItemContent, ItemTitle } from "@/registry/native/ui/item"
 import { Text } from "@/registry/native/ui/text"
 
 import { EXPLORER_COMPONENTS } from "../nav"
-import type { ShellOptions } from "../shell-options"
 import { COMPONENTS_HREF, getComponentSections } from "./component-model"
 import { ReleaseBadge } from "./release-badge"
 
@@ -20,7 +20,7 @@ export function ComponentsPage({
   contentSize,
   onOpen,
 }: {
-  contentSize: ShellOptions["contentSize"]
+  contentSize: AppShellContentSize
   onOpen: (href: string) => void
 }) {
   return (

@@ -2,7 +2,7 @@ import { Separator } from "@/styles/base-fabricator/ui/separator"
 
 export default function SeparatorDemo() {
   return (
-    <div className="flex max-w-sm flex-col gap-4 text-sm">
+    <div className="flex max-w-sm flex-col gap-4 type-sm">
       <div className="flex flex-col gap-1.5">
         <div className="leading-none font-medium">Fabricator UI</div>
         <div className="text-muted-foreground">

@@ -66,6 +66,7 @@ import {
 import { ThemeToggle } from "@/styles/base-fabricator/ui/theme-toggle"
 import { Toaster } from "@/styles/base-fabricator/ui/toast"
 
+import { FullScreenBlockViewer } from "./block-viewer"
 import type { ExplorerHost } from "./explorer-host"
 import {
   filterCatalog,
@@ -240,7 +241,7 @@ function ComponentPage({
     ([name]) => name === item.name
   )?.[1]
   const SurfaceDemo = surfaceDemo
-  const installNames = getExplorerInstallNames(item.name, false)
+  const installNames = getExplorerInstallNames(item.name)
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col items-start gap-3">
@@ -369,9 +370,12 @@ function App({ host }: { host: ExplorerHost }) {
               ? [
                   {
                     id: "services",
-                    label: "Native services",
+                    label: host.servicesLabel ?? "Native services",
                     href: "/services",
                     icon: SmartphoneIcon,
+                    ...(host.servicesMobileTab
+                      ? { mobile: "tab" as const }
+                      : {}),
                   },
                 ]
               : []),
@@ -385,7 +389,7 @@ function App({ host }: { host: ExplorerHost }) {
           ],
         }
       ),
-    [query, hasServices]
+    [query, hasServices, host.servicesLabel, host.servicesMobileTab]
   )
   const item =
     route.page === "component"
@@ -402,7 +406,7 @@ function App({ host }: { host: ExplorerHost }) {
     (route.page === "overview"
       ? "Overview"
       : route.page === "services"
-        ? "Native services"
+        ? (host.servicesLabel ?? "Native services")
         : route.page.charAt(0).toUpperCase() + route.page.slice(1))
   const pathname = writeExplorerRoute(route).slice(1).split("?")[0] ?? "/"
   useEffect(() => {
@@ -411,6 +415,24 @@ function App({ host }: { host: ExplorerHost }) {
   const renderLink = (link: { href?: string }) => (
     <a href={`#${link.href ?? "/"}`} />
   )
+
+  if (host.fullScreenBlocks && route.page === "block" && blockDemo) {
+    return (
+      <DensityProvider density={density}>
+        <Toaster>
+          <SoundEffects enabled={settings.sounds} />
+          <FullScreenBlockViewer
+            id={blockDemo.id}
+            title={blockDemo.title}
+            onBack={() => {
+              window.location.hash = writeExplorerRoute({ page: "blocks" })
+            }}
+          />
+          <SonnerToaster />
+        </Toaster>
+      </DensityProvider>
+    )
+  }
 
   return (
     <DensityProvider density={density}>
@@ -422,7 +444,6 @@ function App({ host }: { host: ExplorerHost }) {
           storage={storage}
           storageKey="fabricator-demo"
           persist
-          mobileSidebar="reveal"
           sidebarWidth="17rem"
         >
           <Sidebar collapsible="icon" variant="inset">

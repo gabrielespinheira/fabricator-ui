@@ -11,21 +11,20 @@ import { ShellPreviewFrame } from "@/app/(app)/(create)/create/_components/shell
 import {
   DEFAULT_PLAYGROUND_OPTIONS,
   SIDEBAR_COLLAPSE_CHOICES,
-  SIDEBAR_VARIANT_CHOICES,
   type PlaygroundOptions,
+  type ShellPreviewParts,
 } from "@/app/(view)/app-shell/_lib/options"
 
 import { PreviewStage } from "./preview-stage"
 
-// One shell, with the sidebar and the right panel to play with. Everything
-// else stays at the playground's defaults.
+// One shell, with the sidebar's collapse, a right panel and a status bar to
+// play with. Everything else stays at the playground's defaults.
 const INITIAL_OPTIONS: PlaygroundOptions = {
   ...DEFAULT_PLAYGROUND_OPTIONS,
-  variant: "inset",
   collapse: "icon",
-  panel: true,
-  status: true,
 }
+
+const INITIAL_PARTS: ShellPreviewParts = { panel: true, status: true }
 
 function Control({
   label,
@@ -68,12 +67,10 @@ function SwitchControl({
 
 export function AppShellPreview() {
   const [options, setOptions] = React.useState(INITIAL_OPTIONS)
+  const [parts, setParts] = React.useState(INITIAL_PARTS)
 
-  function setOption<K extends keyof PlaygroundOptions>(
-    key: K,
-    value: PlaygroundOptions[K]
-  ) {
-    setOptions((current) => ({ ...current, [key]: value }))
+  function setPart(key: keyof ShellPreviewParts, value: boolean) {
+    setParts((current) => ({ ...current, [key]: value }))
   }
 
   return (
@@ -83,19 +80,13 @@ export function AppShellPreview() {
         caption="Collapse the sidebar with its button or ⌘B, drag the panel's edge to resize it, and press F6 to move between the sidebar, the page and the panel."
       >
         <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
-          <Control label="Sidebar">
-            <Segmented
-              label="Sidebar style"
-              value={options.variant}
-              onValueChange={(value) => setOption("variant", value)}
-              options={SIDEBAR_VARIANT_CHOICES}
-            />
-          </Control>
           <Control label="Collapse">
             <Segmented
               label="Sidebar collapse"
               value={options.collapse}
-              onValueChange={(value) => setOption("collapse", value)}
+              onValueChange={(collapse) =>
+                setOptions((current) => ({ ...current, collapse }))
+              }
               options={SIDEBAR_COLLAPSE_CHOICES}
             />
           </Control>
@@ -103,14 +94,14 @@ export function AppShellPreview() {
             <SwitchControl
               id="feature-app-shell-panel"
               label="Right panel"
-              checked={options.panel}
-              onCheckedChange={(checked) => setOption("panel", checked)}
+              checked={parts.panel}
+              onCheckedChange={(checked) => setPart("panel", checked)}
             />
             <SwitchControl
               id="feature-app-shell-status"
               label="Status bar"
-              checked={options.status}
-              onCheckedChange={(checked) => setOption("status", checked)}
+              checked={parts.status}
+              onCheckedChange={(checked) => setPart("status", checked)}
             />
           </div>
         </div>
@@ -118,6 +109,7 @@ export function AppShellPreview() {
             the column, so its shortcuts and menus stay inside it. */}
         <ShellPreviewFrame
           options={options}
+          parts={parts}
           isPanelOpen
           className="h-[34rem] min-h-0 lg:h-[40rem]"
         />

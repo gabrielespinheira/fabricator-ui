@@ -30,6 +30,7 @@ import { CopyButton, copyToClipboardWithMeta } from "@/components/copy-button"
 import { PackageManagerTabs } from "@/components/package-manager-tabs"
 import { roleToHex } from "@/registry/fabricator/color-roles"
 import { sameTint, tintToHex } from "@/registry/fabricator/surface-tint"
+import { TYPEFACE_OPTIONS } from "@/registry/fabricator/typeface"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   ASSISTANTS,
@@ -38,6 +39,7 @@ import {
   getSetupPlan,
   getShellProject,
   hasWebApp,
+  isPackageSetup,
   resolveApps,
   RUNNERS,
   SETUP_BASES,
@@ -49,7 +51,7 @@ import {
 } from "@/app/(app)/(create)/lib/setup"
 import {
   SIDEBAR_COLLAPSE_CHOICES,
-  SIDEBAR_VARIANT_CHOICES,
+  SWITCHER_CHOICES,
   TAB_PLACEMENT_CHOICES,
 } from "@/app/(view)/app-shell/_lib/options"
 
@@ -135,7 +137,7 @@ export function InstallStep({
   const prerequisites = getPrerequisites(projectSetup)
   const nextSteps = getNextSteps(projectSetup, packageManager)
   const isExisting = setup.project === "existing"
-  const isPackage = setup.distribution === "package"
+  const isPackage = isPackageSetup(setup)
   const agentNames =
     setup.assistants.length > 0
       ? AGENT_NAMES.format(setup.assistants.map(getAssistantLabel))
@@ -404,7 +406,7 @@ export function SetupSummary({
   onEdit: (step: StepName) => void
 }) {
   const { look } = setup
-  const isPackage = setup.distribution === "package"
+  const isPackage = isPackageSetup(setup)
   const surface =
     SURFACE_PRESETS.find(({ tint }) => sameTint(tint, look.surface))?.label ??
     "Custom"
@@ -477,6 +479,9 @@ export function SetupSummary({
           <SummaryRow label="Density">
             {DENSITY_OPTIONS.find(({ value }) => value === look.density)?.label}
           </SummaryRow>
+          <SummaryRow label="Font">
+            {TYPEFACE_OPTIONS.find(({ value }) => value === look.font)?.label}
+          </SummaryRow>
           <SummaryRow label="Motion">
             {MOTION_SPEEDS.find(({ value }) => value === look.motion)?.label}
           </SummaryRow>
@@ -493,10 +498,10 @@ export function SetupSummary({
         <SummaryCard title="App Shell" onEdit={() => onEdit("shell")}>
           {setup.appShell ? (
             <>
-              <SummaryRow label="Sidebar">
+              <SummaryRow label="Workspaces">
                 {
-                  SIDEBAR_VARIANT_CHOICES.find(
-                    ({ value }) => value === setup.shell.variant
+                  SWITCHER_CHOICES.find(
+                    ({ value }) => value === setup.shell.switcher
                   )?.label
                 }
               </SummaryRow>
@@ -514,12 +519,7 @@ export function SetupSummary({
                   )?.label
                 }
               </SummaryRow>
-              <SummaryRow label="Right panel">
-                {setup.shell.panel ? "On" : "Off"}
-              </SummaryRow>
-              <SummaryRow label="Status bar">
-                {setup.shell.status ? "On" : "Off"}
-              </SummaryRow>
+              <SummaryRow label="Phones">Bottom nav</SummaryRow>
             </>
           ) : (
             <SummaryRow label="In your project">No</SummaryRow>

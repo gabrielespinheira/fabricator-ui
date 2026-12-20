@@ -411,7 +411,7 @@ function StepperIndicator({
   const status = getStepStatusLabel({ state, invalid })
   const tone = getStepTone(state, invalid)
   const [leading, size, iconStep] = useCSSVariable([
-    "--type-body-leading",
+    "--type-base-leading",
     "--density-24",
     "--density-icon-12",
   ])

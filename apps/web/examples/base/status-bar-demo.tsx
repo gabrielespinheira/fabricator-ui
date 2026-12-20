@@ -61,7 +61,7 @@ export function StatusBarDemo() {
           const current = STATUS[service.data[service.data.length - 1].status]
           return (
             <div key={service.name} className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-3 text-sm">
+              <div className="flex items-center justify-between gap-3 type-sm">
                 <span className="font-medium">{service.name}</span>
                 <span className="flex items-center gap-1.5 text-muted-foreground">
                   <span className={`size-2 rounded-full ${current.dot}`} />

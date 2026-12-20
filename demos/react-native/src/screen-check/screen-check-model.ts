@@ -1,8 +1,8 @@
 // The screen check (`bun run demo react-native:check`): a link asks the example to open
-// every component demo in turn and report what each logged to the runner on
-// this machine. Pure, so the runner's tests can read it.
+// every component demo and screen block in turn and report what each logged to
+// the runner on this machine. Pure, so the runner's tests can read it.
 
-export type ScreenCheckScope = "all" | "components"
+export type ScreenCheckScope = "all" | "components" | "blocks"
 
 export type ScreenCheckRequest = {
   reportUrl: string
@@ -27,7 +27,7 @@ const DEFAULT_SETTLE_MS = 1500
 const LINK = /^fabricator-ui:\/\/screen-check\?(.+)$/
 // The runner listens on this machine; reports never leave it.
 const LOCAL_URL = /^http:\/\/(?:localhost|127\.0\.0\.1):\d+$/
-const SCOPES: readonly ScreenCheckScope[] = ["all", "components"]
+const SCOPES: readonly ScreenCheckScope[] = ["all", "components", "blocks"]
 
 function isScope(value: string | undefined): value is ScreenCheckScope {
   return SCOPES.some((scope) => scope === value)
@@ -64,9 +64,20 @@ export function parseScreenCheckUrl(
   }
 }
 
-/** Every component demo, A to Z. */
-export function getScreenCheckPaths(components: string[]) {
-  return [...components].sort().map((name) => `/components/${name}`)
+/** Every component demo, A to Z, then the Blocks menu and every block the demo runs, A to Z. */
+export function getScreenCheckPaths(
+  { components, blocks }: { components: string[]; blocks: string[] },
+  scope: ScreenCheckScope = "all"
+) {
+  const demos =
+    scope === "blocks"
+      ? []
+      : [...components].sort().map((name) => `/components/${name}`)
+  const screens =
+    scope === "components"
+      ? []
+      : ["/blocks", ...[...blocks].sort().map((name) => `/blocks/${name}`)]
+  return [...demos, ...screens]
 }
 
 // Expo's native logger sends a message line by line, each marked with its

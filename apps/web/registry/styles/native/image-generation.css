@@ -45,12 +45,12 @@
 }
 
 .cn-image-generation-error-title {
-  @apply text-center text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-center text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 /* The foreground at 75%: muted text doesn't hold 4.5:1 on the muted fill. */
 .cn-image-generation-error-description {
-  @apply text-center text-(length:--type-helper-size) leading-(--type-helper-leading) text-foreground/75;
+  @apply text-center text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground/75;
 }
 
 .cn-image-generation-retry {
@@ -63,7 +63,7 @@
 }
 
 .cn-image-generation-badge-text {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-white;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-white;
 }
 
 .cn-image-generation-size {
@@ -112,11 +112,11 @@
 }
 
 .cn-image-generation-status-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-image-generation-status-meta {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* Stop's label lines up with the box's edge. */
@@ -125,7 +125,7 @@
 }
 
 .cn-image-generation-prompt {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Image Generation Grid */
@@ -170,7 +170,7 @@
 }
 
 .cn-image-generation-use-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-black;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-black;
 }
 
 .cn-image-generation-thumbs {
@@ -186,7 +186,7 @@
 }
 
 .cn-image-generation-grid-prompt {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-image-generation-grid-footer {
@@ -194,5 +194,5 @@
 }
 
 .cn-image-generation-grid-summary {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }

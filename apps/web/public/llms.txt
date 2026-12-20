@@ -1,12 +1,12 @@
 # Fabricator UI
 
-> Fabricator UI is the foundation for your design system: a component registry with accessible components, extra components and its own design language. Components are copied into your project as source code with the `fabricator-ui` CLI (`npx fabricator-ui@latest add <name>`). Every web component is available for Base UI, Radix UI and React Aria in the Fabricator style, and most have a React Native version. Built with TypeScript, React 19 and Tailwind CSS v4. Built on shadcn/ui (MIT).
+> Fabricator UI is the foundation for your design system: a component registry with accessible components, extra components and its own design language. The `fabricator-ui` CLI installs the components as one package, `@fabricator-ui/react` or `@fabricator-ui/react-native`, themed by one `fabricator.theme.ts`; `--distribution source` copies their source into your project instead, and `eject <name>` copies one component into a package app. Every web component is built on Base UI in the Fabricator style, and most have a React Native version. Built with TypeScript, React 19 and Tailwind CSS v4. Built on shadcn/ui (MIT).
 
 The full documentation is also available as a single file: [llms-full.txt](https://fabricator.sharphaw.com/llms-full.txt). Every docs page is available as Markdown by appending `.md` to its URL. Each component has one page, `/docs/components/<name>`; its Markdown has the React half, then the React Native half.
 
 ## Overview
 
-- [Introduction](https://fabricator.sharphaw.com/docs.md): Fabricator UI is an open-source library of accessible components for React, React Native and desktop. The CLI copies their source into your project, so you own every file.
+- [Introduction](https://fabricator.sharphaw.com/docs.md): Fabricator UI is an open-source library of accessible components for React, React Native and desktop. Install it as one package themed by one file, or copy the source into your project.
 - [components.json](https://fabricator.sharphaw.com/docs/components-json.md): Configuration for your project.
 - [Package Imports](https://fabricator.sharphaw.com/docs/package-imports.md): Configure Fabricator UI with package.json imports.
 - [Monorepo](https://fabricator.sharphaw.com/docs/monorepo.md): Using Fabricator UI components and the CLI in a monorepo.
@@ -14,9 +14,11 @@ The full documentation is also available as a single file: [llms-full.txt](https
 
 ## Foundations
 
-The Fabricator design language rests on these systems, shipped in the `foundations`, `density`, `fluid-hover` and `sounds` registry items. https://fabricator.sharphaw.com/features presents the signature ones with live previews: branding (primary colour, surfaces, density and motion), the App Shell (sidebar and right panel), fluid hover, squircle corners, surfaces, sounds, scroll fade, Blueprint, Text Motion, Fabricator Icons in Outline, Fill, Duotone and Animated, and safe submenus.
+The Fabricator design language rests on these systems, shipped in the `foundations`, `density`, `fluid-hover` and `sounds` registry items. https://fabricator.sharphaw.com/features presents the signature ones with live previews: branding (primary colour, surfaces, density and motion), the App Shell (inset sidebar, bottom bar on phones and right panel), fluid hover, squircle corners, surfaces, sounds, scroll fade, Blueprint, Text Motion, Fabricator Icons in Outline, Fill, Duotone and Animated, and safe submenus.
 
+- [Theme](https://fabricator.sharphaw.com/docs/foundations/theme.md): Define your look once in `fabricator.theme.ts`. `FabricatorRoot` applies it, and every component on the web, React Native and HTML wireframes follows it.
 - [Colors](https://fabricator.sharphaw.com/docs/foundations/colors.md): Eight surface levels and six colour roles, each set by a hue and a strength, with every state AA in light and dark.
+- [Typography](https://fabricator.sharphaw.com/docs/foundations/typography.md): One type scale of six headings and four text sizes, 15px body on desktop and iOS's 17pt on phones, in Inter, Geist, SF Pro or Noto Sans. Try a heading font with a text font at https://fabricator.sharphaw.com/typeset, then install the pairing.
 - [Motion](https://fabricator.sharphaw.com/docs/foundations/motion.md): Four speeds, from smooth for websites to instant for dashboards. Components move by role, so one setting retimes all of them.
 - [Fluid Hover](https://fabricator.sharphaw.com/docs/foundations/fluid-hover.md): One highlight that glides to the item nearest the pointer, so a list never blinks between rows.
 - [Density](https://fabricator.sharphaw.com/docs/foundations/density.md): Choose Compact, Default or Spacious in theme settings. Override the density for a region when needed.
@@ -77,11 +79,11 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Progress](https://fabricator.sharphaw.com/docs/components/progress.md): Displays an indicator showing the completion progress of a task, typically displayed as a progress bar.
 - [Resizable](https://fabricator.sharphaw.com/docs/components/resizable.md): Accessible resizable panel groups and layouts with keyboard support.
 - [Separator](https://fabricator.sharphaw.com/docs/components/separator.md): Visually or semantically separates content.
-- [Spinner](https://fabricator.sharphaw.com/docs/components/spinner.md): Twenty-two loading animations, from dot matrices to bouncing dots and turning tiles.
+- [Spinner](https://fabricator.sharphaw.com/docs/components/spinner.md): 22 loading patterns with compact drawings below 20px and examples for thinking, reasoning, working and writing.
 - [Table](https://fabricator.sharphaw.com/docs/components/table.md): A responsive table component.
 - [Tabs](https://fabricator.sharphaw.com/docs/components/tabs.md): A set of layered sections of content—known as tab panels—that are displayed one at a time.
+- [Text](https://fabricator.sharphaw.com/docs/components/text.md): Headings h1 to h6 and four text sizes, in the styles every component shares, on web and React Native.
 - [Toggle](https://fabricator.sharphaw.com/docs/components/toggle.md): A two-state button that can be either on or off.
-- [Typography](https://fabricator.sharphaw.com/docs/foundations/typography.md): Inter at five sizes, with weights paired to optical size.
 
 ### App Shell
 
@@ -120,6 +122,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Toast](https://fabricator.sharphaw.com/docs/components/toast.md): A succinct message that is displayed temporarily.
 - [Toolbar](https://fabricator.sharphaw.com/docs/components/toolbar.md): A row or column of commands, icon-only or with labels, in groups split by hairlines.
 - [Tooltip](https://fabricator.sharphaw.com/docs/components/tooltip.md): A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.
+- [Trace](https://fabricator.sharphaw.com/docs/components/trace.md): Lines of work, each with a state mark, words that shimmer while it runs, a duration and an optional fold.
 
 ### Forms
 
@@ -173,20 +176,27 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 
 ### AI
 
+- [Artifact](https://fabricator.sharphaw.com/docs/components/artifact.md): The frame a chat component draws in, with its state, versions, moves and notices.
 - [Attachment](https://fabricator.sharphaw.com/docs/components/attachment.md): Displays a file or image attachment with media, metadata, upload state, and actions.
 - [BotFace](https://fabricator.sharphaw.com/docs/components/bot-face.md): A calm assistant face with ten fluid expressions and agent session states.
+- [Chain of Thought](https://fabricator.sharphaw.com/docs/components/chain-of-thought.md): One reply's work on a rail that narrates while the agent works and sums it up after.
+- [Chat Component](https://fabricator.sharphaw.com/docs/components/chat-component.md): Your app's own UI inside an AI chat, from one definition the agent and the client share.
 - [Chat Input](https://fabricator.sharphaw.com/docs/components/chat-input.md): The message box of a chat. A pill that stacks once the draft wraps, or a large card, with attachments, voice chat, a context meter, a model switcher and one send slot that starts voice, sends, queues and stops.
 - [Citation](https://fabricator.sharphaw.com/docs/components/citation.md): Numbered marks that preview a reply's sources and open the list.
 - [Context Window](https://fabricator.sharphaw.com/docs/components/context-window.md): What fills the model's context window, how much is left, and Compact.
 - [File Diff](https://fabricator.sharphaw.com/docs/components/file-diff.md): An edit an agent made to one file, streaming in as unified rows.
 - [Image Generation](https://fabricator.sharphaw.com/docs/components/image-generation.md): An image a model is making, from queue to result, alone or as a grid of options.
 - [Marker](https://fabricator.sharphaw.com/docs/components/marker.md): Displays an inline status, system note, bordered row, or labeled separator in a conversation.
-- [Message](https://fabricator.sharphaw.com/docs/components/message.md): Displays a message in a conversation, with a bubble, reactions, optional avatar, header, footer, and alignment.
+- [MCP App](https://fabricator.sharphaw.com/docs/components/mcp-app.md): An MCP server's own UI inside an AI chat, sandboxed and themed with your tokens.
+- [Message](https://fabricator.sharphaw.com/docs/components/message.md): A turn in a conversation, for AI chat and messaging: 16px reading text, sent mentions as the composer's chips, long pastes folded, bubbles, reactions, and a footer that waits for hover.
 - [Message Actions](https://fabricator.sharphaw.com/docs/components/message-actions.md): Copy, retry, rate and page through a finished reply.
+- [Message Response](https://fabricator.sharphaw.com/docs/components/message-response.md): An assistant's reply in a Message: Markdown with no frame, streamed in behind a caret, Thinking and empty states, mention chips and citations.
 - [Message Scroller](https://fabricator.sharphaw.com/docs/components/message-scroller.md): A chat scroll container that anchors turns, opens saved transcripts, follows streamed responses, loads history without jumping, and jumps to any message.
 - [Model Picker](https://fabricator.sharphaw.com/docs/components/model-picker.md): The model switcher's panel. A reasoning effort slider that warms from blue to violet, routing tiles such as Auto, and the models grouped by provider.
 - [Questionnaire](https://fabricator.sharphaw.com/docs/components/questionnaire.md): A multi-step questionnaire with single-choice, multiple-choice, freeform, and skippable questions.
+- [Reasoning](https://fabricator.sharphaw.com/docs/components/reasoning.md): A model's thinking as one line that streams, ticks and folds to "Thought for 8s".
 - [Test Results](https://fabricator.sharphaw.com/docs/components/test-results.md): A test run an agent started, with failures ready to hand back.
+- [Thread](https://fabricator.sharphaw.com/docs/components/thread.md): A whole AI chat, from the transcript and each reply's work to the composer, run by any controller.
 - [Todo List](https://fabricator.sharphaw.com/docs/components/todo-list.md): An agent's plan for the run, with live status and progress.
 - [Tool Approval](https://fabricator.sharphaw.com/docs/components/tool-approval.md): An agent asks before it runs a tool; allow once, always, or deny.
 - [Tool Call](https://fabricator.sharphaw.com/docs/components/tool-call.md): A tool an agent ran, with its status, live duration and streaming output.
@@ -215,7 +225,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 
 - [AppShellBottomBar](https://fabricator.sharphaw.com/docs/app-shell/bottom-bar.md): A page's own bottom bar on phones, which takes the tabs' place while the page is open.
 - [AppShellBottomNavItem](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav-item.md): A tab of the phone's bottom bar, a place in the app, with an optional badge.
-- [AppShellBottomNavMore](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav-more.md): The bottom bar's More tab, which opens the sidebar as a drawer for everything the tabs leave out.
+- [AppShellBottomNavMore](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav-more.md): An opt-in More tab for the bottom bar that opens the sidebar too, beside the header's toggle.
 - [AppShellBottomNav](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav.md): The phone's bottom bar of app destinations, drawn once by the shell for the whole app.
 - [AppShellBreadcrumb](https://fabricator.sharphaw.com/docs/app-shell/breadcrumb.md): A responsive navigation trail that can take over the page title as the content scrolls.
 - [AppShellContent](https://fabricator.sharphaw.com/docs/app-shell/content.md): The main page scroller, with optional reading widths and scroll state shared with the header.
@@ -242,6 +252,9 @@ Whole screens built from the components, installed as a page with its parts: `np
 - `sign-in-01`, `sign-up-01`, `forgot-password-01`: sign in, sign up with a check-your-email screen, and a three-step password reset with a six-digit code.
 - `finance-01`: a business banking dashboard: cash and runway, a balance trend, approvals, accounts, spending and transactions.
 - `assistant-01`: an AI chat with past chats, streamed replies, tool calls and a model picker.
+- `agent-01`: a coding agent with sessions, each reply's plan, diffs, terminal output, test results and a sub-agent's review, approvals in the composer, and the goal and background tasks above it.
+- `copilot-01`: a copilot in a side panel beside a project's tasks, with suggestions from the page and a proposed change to apply or discard.
+- `studio-01`: a creative assistant built on chat components: poster takes to choose from, and a launch film with versions, notes, a side panel and a docked player.
 - `messenger-01`: a messaging app with conversations, a transcript with reactions and attachments, and a contact panel.
 - `mail-01`: an email app with folders, labels, a searchable inbox with bulk actions, a thread view with replies and a compose form.
 - `calendar-app-01`: a calendar app on Event Calendar with calendars to show or hide and event details.

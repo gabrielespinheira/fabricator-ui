@@ -4,6 +4,8 @@
 // field stacks above its controls. No React and no DOM, so the website and
 // React Native share it.
 
+import { splitMentions, type MentionSegment } from "./mention-model"
+
 /** The reply's progress, named as the AI SDK's `useChat` names it. */
 type ChatInputStatus = "ready" | "submitted" | "streaming" | "error"
 
@@ -276,7 +278,7 @@ function formatTokenCount(count: number) {
   return `${millions}M`
 }
 
-type ChatInputMentionSegment = { text: string; sigil?: string }
+type ChatInputMentionSegment = MentionSegment
 
 function escapeForPattern(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")
@@ -284,32 +286,17 @@ function escapeForPattern(text: string) {
 
 /**
  * Splits a draft into plain text and mentions: a sigil (such as @ or /) at
- * the start or after whitespace, followed by a name. The segments join back
+ * the start, after whitespace or after an opening bracket, followed by a
+ * name, less the punctuation that ends a sentence. Message and Markdown
+ * split sent text the same way (`splitMentions`). The segments join back
  * into the draft exactly, so an overlay drawn from them lines up with it.
  */
 function splitChatInputMentions(
   text: string,
   sigils: readonly string[],
-  isKnown: (mention: string) => boolean = () => true
+  isKnown?: (mention: string) => boolean
 ): ChatInputMentionSegment[] {
-  if (sigils.length === 0 || text === "") return [{ text }]
-  const pattern = new RegExp(
-    `(^|\\s)((?:${sigils.map(escapeForPattern).join("|")})[^\\s]+)`,
-    "g"
-  )
-  const segments: ChatInputMentionSegment[] = []
-  let cursor = 0
-  for (const match of text.matchAll(pattern)) {
-    const start = (match.index ?? 0) + (match[1]?.length ?? 0)
-    const mention = match[2] ?? ""
-    if (!isKnown(mention)) continue
-    const sigil = sigils.find((candidate) => mention.startsWith(candidate))
-    if (start > cursor) segments.push({ text: text.slice(cursor, start) })
-    segments.push({ text: mention, sigil })
-    cursor = start + mention.length
-  }
-  if (cursor < text.length) segments.push({ text: text.slice(cursor) })
-  return segments.length > 0 ? segments : [{ text }]
+  return splitMentions(text, sigils, isKnown)
 }
 
 /** A sigil being typed at the caret, and the range a pick replaces. */

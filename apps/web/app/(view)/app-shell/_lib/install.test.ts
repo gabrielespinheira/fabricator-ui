@@ -53,10 +53,10 @@ describe("buildAppShellInstallUrl", () => {
 
   it("carries only what differs", () => {
     const url = new URL(
-      buildAppShellInstallUrl(pick({ variant: "floating", tabs: "main" }), SITE)
+      buildAppShellInstallUrl(pick({ switcher: "command", tabs: "main" }), SITE)
     )
     expect([...url.searchParams]).toEqual([
-      ["variant", "floating"],
+      ["switcher", "command"],
       ["tabs", "main"],
     ])
   })
@@ -68,8 +68,6 @@ describe("buildAppShellInstallUrl", () => {
         fullscreen: true,
         glass: false,
         peek: "hover",
-        panel: false,
-        panelMobile: "swap",
       }),
       SITE
     )
@@ -78,11 +76,9 @@ describe("buildAppShellInstallUrl", () => {
 
   it("round-trips through the endpoint's parser", () => {
     const options = pick({
-      variant: "sidebar",
       collapse: "offcanvas",
       peek: "click",
       tabs: "titlebar",
-      contentSize: "lg",
       window: "macos",
       glass: false,
     })
@@ -169,32 +165,49 @@ describe("normalizeInstallOptions", () => {
 })
 
 describe("toProjectSetup", () => {
-  it("carries a phone menu without the bottom bar into the setup command", () => {
+  it("carries the shell's choices into the setup command", () => {
     const { shell } = toProjectSetup({
       ...DEFAULT_SETUP,
       mobile: true,
-      shell: { ...DEFAULT_SETUP.shell, bottomNav: false },
+      shell: { ...DEFAULT_SETUP.shell, switcher: "command" },
     })
-    expect(shell).toMatchObject({ bottomNav: "false" })
+    expect(shell).toMatchObject({ switcher: "command" })
   })
 })
 
 describe("buildAppShellSource", () => {
-  it("writes the sidebar's style and collapse", () => {
-    expect(source({ variant: "floating", collapse: "offcanvas" })).toContain(
-      '<Sidebar variant="floating" collapsible="offcanvas">'
+  it("writes the sidebar's collapse, and no variant: the shell draws it inset", () => {
+    expect(source({ collapse: "icon" })).toContain(
+      '<Sidebar collapsible="icon">'
     )
+    expect(source()).not.toMatch(/<Sidebar[^>]*variant=/)
   })
 
-  it("writes the peek and the phone sidebar only when they aren't the default", () => {
+  it("writes the peek only when it isn't the default", () => {
     expect(source()).not.toContain("peek=")
-    expect(source()).not.toContain("mobileSidebar=")
     expect(source({ collapse: "offcanvas", peek: "click" })).toContain(
       'peek="click"'
     )
-    expect(source({ mobileSidebar: "sheet" })).toContain(
-      'mobileSidebar="sheet"'
-    )
+  })
+
+  it("writes the default shell and nothing a project adds later", () => {
+    const code = source()
+    for (const part of [
+      "mobileNav",
+      "mobileSidebar",
+      "reorderable",
+      "customizable",
+      "AppNavCustomize",
+      "EMPTY_NAV_PREFERENCES",
+      "AppShellBreadcrumb",
+      "AppShellHeaderActions",
+      "AppShellPanel",
+      "AppShellStatusBar",
+    ]) {
+      expect(code, part).not.toContain(part)
+    }
+    expect(code).toContain("<AppNavBottomBar")
+    expect(code).toContain("{pageTitle}")
   })
 
   it("adds the rail only when the sidebar collapses", () => {
@@ -216,28 +229,8 @@ describe("buildAppShellSource", () => {
     expect(source({ account: "none" })).not.toContain("UserMenu")
   })
 
-  it("follows drag to reorder and customize", () => {
-    expect(source()).toContain("reorderable: true")
-    expect(source({ reorder: false })).not.toContain("reorderable")
-    expect(source()).not.toContain("AppNavCustomize")
-    expect(source({ customize: true })).toContain("<AppNavCustomize")
-    expect(source({ customize: true })).toContain("customizable")
-  })
-
-  it("gives the content the chosen width", () => {
+  it("gives the content the default width, for each page to change", () => {
     expect(source()).toContain('<AppShellContent size="md">')
-    expect(source({ contentSize: "lg" })).toContain(
-      '<AppShellContent size="lg">'
-    )
-  })
-
-  it("follows the breadcrumb, the actions and the status bar", () => {
-    expect(source()).toContain("<AppShellBreadcrumb")
-    expect(source({ breadcrumb: false })).not.toContain("AppShellBreadcrumb")
-    expect(source()).toContain("<AppShellHeaderActions")
-    expect(source({ actions: false })).not.toContain("AppShellHeaderActions")
-    expect(source()).not.toContain("AppShellStatusBar")
-    expect(source({ status: true })).toContain("<AppShellStatusBar>")
   })
 
   it("has no tabs by default", () => {
@@ -245,19 +238,11 @@ describe("buildAppShellSource", () => {
     expect(source()).not.toContain("AppShellTitlebar")
   })
 
-  it("gives page tabs their own row, with the panel's toggle", () => {
+  it("makes page tabs the header", () => {
     const code = source({ tabs: "main" })
-    expect(code).toContain("<TabRow>")
-    expect(code.indexOf("<AppShellPanelTrigger")).toBeLessThan(
-      code.indexOf("<AppShellHeader")
-    )
-    expect(code).toContain("<TabStripNew />")
-  })
-
-  it("makes page tabs the header when it would hold nothing else", () => {
-    const code = source({ tabs: "main", breadcrumb: false, actions: false })
-    expect(code).not.toContain("<TabRow>")
     expect(code).toMatch(/<AppShellHeader>\s*<DocumentTabs \/>/)
+    expect(code).toContain("<TabStripNew />")
+    expect(code).not.toContain("pageTitle")
   })
 
   it("puts titlebar tabs above everything", () => {
@@ -266,21 +251,16 @@ describe("buildAppShellSource", () => {
     )
   })
 
-  it("follows the panel and how it opens on phones", () => {
-    expect(source()).not.toContain("AppShellPanel")
-    const on = source({ panel: true })
-    expect(on).toContain("<AppShellPanel")
-    expect(on).not.toContain("mobile=")
-    expect(source({ panel: true, panelMobile: "swap" })).toContain(
-      'mobile="swap"'
-    )
-  })
-
-  it("adds the phone's bottom bar unless the sidebar is the only menu", () => {
-    expect(source()).toContain("<AppNavBottomBar")
-    const sidebarOnly = source({ bottomNav: false })
-    expect(sidebarOnly).not.toContain("AppNavBottomBar")
-    expect(sidebarOnly).toContain('mobileNav="sidebar"')
+  it("gives phones the bottom nav beside the sidebar", () => {
+    for (const options of [
+      pick({}),
+      pick({ tabs: "main" }),
+      pick({ window: "macos", switcher: "none", account: "none" }),
+    ]) {
+      const code = buildAppShellSource(options)
+      expect(code).toContain("<AppNavBottomBar")
+      expect(code).not.toContain("mobileNav")
+    }
   })
 
   it("lays out around a macOS window, with lights that fit its titlebar", () => {
@@ -324,13 +304,7 @@ describe("buildAppShellSource", () => {
                   window,
                   account,
                   switcher,
-                  breadcrumb: flags,
-                  actions: flags,
-                  status: flags,
-                  panel: flags,
-                  reorder: flags,
-                  customize: !flags,
-                  bottomNav: !flags,
+                  glass: flags,
                   collapse: flags ? "icon" : "offcanvas",
                   peek: flags ? "none" : "hover",
                 })
@@ -383,7 +357,7 @@ describe("buildAppShellSource", () => {
         const used = [...code.matchAll(/<([A-Z][A-Za-z]+)[\s/>]/g)].map(
           (match) => match[1] ?? ""
         )
-        const local = new Set(["TabRow", "DocumentTabs", "UserMenuItems"])
+        const local = new Set(["DocumentTabs", "UserMenuItems"])
         for (const name of used) {
           if (local.has(name)) continue
           expect(
@@ -396,17 +370,12 @@ describe("buildAppShellSource", () => {
   )
 })
 
-describe("the tab bar", () => {
-  it("has items to show when it's on", () => {
-    const code = source({ bottomNav: true })
-    expect(code.match(/mobile: "tab"/g)?.length).toBe(3)
-    expect(source({ bottomNav: false })).not.toContain('mobile: "tab"')
-  })
-})
-
-describe("the panel", () => {
-  it("starts closed, as the preview does", () => {
-    expect(source()).not.toContain("defaultOpen")
+describe("the bottom nav", () => {
+  it("has three places to show as tabs", () => {
+    expect(source().match(/mobile: "tab"/g)?.length).toBe(3)
+    expect(
+      buildNativeAppShellSource(pick({})).match(/mobile: "tab"/g)?.length
+    ).toBe(3)
   })
 })
 
@@ -587,19 +556,28 @@ describe("GET /init/app-shell", () => {
     }) as Parameters<typeof GET>[0]
 
   it("returns a valid registry item for the choices", async () => {
-    const response = await GET(request("?variant=floating&contentSize=lg"))
+    const response = await GET(request("?collapse=icon&switcher=command"))
     expect(response.status).toBe(200)
     const item = await response.json()
     expect(item.type).toBe("registry:block")
-    expect(item.files[0].content).toContain('variant="floating"')
-    expect(item.files[0].content).toContain('size="lg"')
+    expect(item.files[0].content).toContain('collapsible="icon"')
+    expect(item.files[0].content).toContain('variant="command"')
   })
 
   it("falls back to the defaults for values it doesn't know", async () => {
-    const response = await GET(request("?variant=nope"))
+    const response = await GET(request("?collapse=nope"))
     expect(response.status).toBe(200)
     const item = await response.json()
-    expect(item.files[0].content).toContain('variant="inset"')
+    expect(item.files[0].content).toContain('collapsible="offcanvas"')
+  })
+
+  it("installs the default shell for an older link's choices", async () => {
+    const read = async (search: string) =>
+      (await (await GET(request(search))).json()).files[0].content as string
+    const legacy = await read(
+      "?variant=floating&mobileSidebar=reveal&reorder=true&customize=true&breadcrumb=true&actions=true&contentSize=lg&panel=true&panelMobile=swap&status=true&bottomNav=false"
+    )
+    expect(legacy).toBe(await read(""))
   })
 })
 
@@ -646,8 +624,8 @@ describe("the icons in the written file", () => {
       `npx fabricator-ui@latest add app-shell "${SITE}/init/app-shell?iconLibrary=lucide"`
     )
     expect(
-      buildAppShellInstallUrl(pick({ variant: "floating" }), SITE, "tabler")
-    ).toBe(`${SITE}/init/app-shell?variant=floating&iconLibrary=tabler`)
+      buildAppShellInstallUrl(pick({ switcher: "command" }), SITE, "tabler")
+    ).toBe(`${SITE}/init/app-shell?switcher=command&iconLibrary=tabler`)
   })
 })
 

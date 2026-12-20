@@ -25,6 +25,10 @@ import {
   type MarkdownTreeNode,
 } from "@/registry/bases/__base__/lib/markdown-tree"
 import {
+  getMentionName,
+  splitMentions,
+} from "@/registry/bases/__base__/lib/mention-model"
+import {
   SyntaxHighlight,
   SyntaxHighlightContent,
   SyntaxHighlightCopy,
@@ -40,9 +44,11 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 // Components as well as on the client.
 //
 // While `streaming`, the unfinished end is repaired so blocks never reflow,
-// the last ~40 words fade in as they arrive (each keeps its key, so a word
-// fades once), and a caret marks the end. Blocks are keyed by position, so
-// the text before the end keeps its nodes as the reply grows.
+// and the newest words fade in as they arrive (each keeps its key, so a word
+// fades once; only the last 32 are wrapped, so the rest stay plain text). The
+// caret is a dot that shows only once the text stalls: it remounts with each
+// word, and its own delay hides it while words keep coming. Blocks are keyed
+// by position, so the text before the end keeps its nodes as the reply grows.
 
 type MarkdownComponents = {
   /** Links, for example through the app's router. */
@@ -54,6 +60,39 @@ type MarkdownComponents = {
    * `CitationGroup`. Without it, markers stay text.
    */
   cite?: React.ComponentType<{ indexes: number[] }>
+  /**
+   * Mentions (`@checkout.ts`, `/review`, or inline code the app knows), for
+   * example Message's `MessageMention`. Without it, they stay text.
+   */
+  mention?: React.ComponentType<MarkdownMentionProps>
+}
+
+type MarkdownMentionProps = {
+  /** As written: "@checkout.ts", or inline code's text. */
+  label: string
+  sigil?: string
+  /** It was inline code. */
+  code: boolean
+  /** How it reads without a mention: its text, or its code. */
+  children: React.ReactNode
+}
+
+// How Markdown finds mentions, carried inside `components` so every part that
+// passes those along (and the memo that compares them) carries it too.
+const MENTIONS = Symbol("mentions")
+
+type MentionOptions = {
+  sigils: readonly string[]
+  isKnown?: (mention: string, token: { code: boolean }) => boolean
+  Mention: React.ComponentType<MarkdownMentionProps>
+}
+
+type ResolvedComponents = MarkdownComponents & {
+  [MENTIONS]?: MentionOptions
+}
+
+function getMentionOptions(components: MarkdownComponents | undefined) {
+  return (components as ResolvedComponents | undefined)?.[MENTIONS]
 }
 
 const markdownVariants = cva("cn-markdown", {
@@ -155,35 +194,81 @@ const countWords = (text: string) =>
   text.split(/\s+/).filter((part) => part !== "").length
 
 /**
- * A run's text: citation markers through `cite`, the rest as words that
- * fade (`fade`, at the end of a streaming reply) or plain line breaks.
+ * A run's text: citation markers through `cite`, mentions through `mention`,
+ * the rest as words that fade (`fade`, at the end of a streaming reply) or
+ * plain line breaks. `holdEnd` leaves a mention still being written at the
+ * end of a stream as text until the next character ends its name.
  */
 function renderRunText(
   text: string,
   cite: MarkdownComponents["cite"],
-  fade: { firstWord: number; fadeFrom: number } | null
+  fade: { firstWord: number; fadeFrom: number } | null,
+  mentions?: MentionOptions,
+  holdEnd = false
 ) {
-  if (!cite) {
+  if (!cite && !mentions) {
     return fade
       ? renderFadingText(text, fade.firstWord, fade.fadeFrom)
       : renderLineBreaks(text)
   }
-  const Cite = cite
   let word = fade?.firstWord ?? 0
-  return splitCitations(text).map((segment, index) => {
+  const renderPlain = (value: string, key: string) => {
+    const content = fade
+      ? renderFadingText(value, word, fade.fadeFrom)
+      : renderLineBreaks(value)
+    word += countWords(value)
+    return <React.Fragment key={key}>{content}</React.Fragment>
+  }
+  const renderText = (value: string, key: string, isEnd: boolean) => {
+    if (!mentions || mentions.sigils.length === 0)
+      return renderPlain(value, key)
+    const isKnown = mentions.isKnown
+    const segments = splitMentions(
+      value,
+      mentions.sigils,
+      isKnown && ((mention) => isKnown(mention, { code: false })),
+      holdEnd && isEnd
+    )
+    const Mention = mentions.Mention
+    return segments.map((segment, index) => {
+      if (segment.sigil === undefined)
+        return renderPlain(segment.text, `${key}t${index}`)
+      const place = word++
+      const mention = (
+        <Mention label={segment.text} sigil={segment.sigil} code={false}>
+          {segment.text}
+        </Mention>
+      )
+      return fade && place >= fade.fadeFrom ? (
+        <span
+          key={`${key}m${index}`}
+          data-slot="markdown-word"
+          className="cn-markdown-word"
+        >
+          {mention}
+        </span>
+      ) : (
+        <React.Fragment key={`${key}m${index}`}>{mention}</React.Fragment>
+      )
+    })
+  }
+  if (!cite) return renderText(text, "r", true)
+  const Cite = cite
+  const segments = splitCitations(text)
+  return segments.map((segment, index) => {
     if (segment.kind === "cite") {
       return <Cite key={`c${index}`} indexes={segment.indexes} />
     }
-    const content = fade
-      ? renderFadingText(segment.text, word, fade.fadeFrom)
-      : renderLineBreaks(segment.text)
-    word += countWords(segment.text)
-    return <React.Fragment key={`t${index}`}>{content}</React.Fragment>
+    return (
+      <React.Fragment key={`t${index}`}>
+        {renderText(segment.text, `t${index}`, index === segments.length - 1)}
+      </React.Fragment>
+    )
   })
 }
 
 /** How many words at the end of a streaming reply fade in. */
-const FADING_WORDS = 40
+const FADING_WORDS = 32
 
 /** Where each run's first word falls among all of them, and the total. */
 function getRunWordStarts(runs: readonly EditorInline[]) {
@@ -208,6 +293,7 @@ function MarkdownInline({
   isStreamingEnd?: boolean
 }) {
   const words = isStreamingEnd ? getRunWordStarts(runs) : null
+  const mentions = getMentionOptions(components)
   const rendered = runs.map((run, index) => {
     if (run.raw) {
       return (
@@ -219,7 +305,29 @@ function MarkdownInline({
     const marks = run.marks ?? []
     // A marker inside link text stays text: a mark is a link of its own.
     const isLink = marks.some((mark) => mark.type === "link")
+    const isCode = marks.some((mark) => mark.type === "code")
     const firstWord = words?.starts[index]
+    // Inline code the app knows is a mention, drawn in the code's place.
+    const codeMention =
+      mentions?.isKnown && isCode && !isLink
+        ? mentions.isKnown(run.text, { code: true })
+        : false
+    if (mentions && codeMention) {
+      const Mention = mentions.Mention
+      const content = marks
+        .filter((mark) => mark.type !== "code")
+        .reduceRight<React.ReactNode>(
+          (inner, mark) => wrapInMark(inner, mark, components),
+          <Mention
+            label={run.text}
+            sigil={getMentionName(run.text, mentions.sigils).sigil}
+            code
+          >
+            {wrapInMark(run.text, { type: "code" }, components)}
+          </Mention>
+        )
+      return <React.Fragment key={index}>{content}</React.Fragment>
+    }
     const content = marks.reduceRight<React.ReactNode>(
       (inner, mark) => wrapInMark(inner, mark, components),
       renderRunText(
@@ -227,7 +335,9 @@ function MarkdownInline({
         isLink ? undefined : components?.cite,
         words && firstWord !== undefined
           ? { firstWord, fadeFrom: words.total - FADING_WORDS }
-          : null
+          : null,
+        isLink || isCode ? undefined : mentions,
+        isStreamingEnd && index === runs.length - 1
       )
     )
     return <React.Fragment key={index}>{content}</React.Fragment>
@@ -236,7 +346,9 @@ function MarkdownInline({
   return (
     <>
       {rendered}
+      {/* Keyed by the word count: each word restarts its stall delay. */}
       <span
+        key={`caret-${words?.total ?? 0}`}
         aria-hidden
         data-slot="markdown-caret"
         className="cn-markdown-caret"
@@ -548,6 +660,8 @@ function Markdown({
   children,
   size = "default",
   components,
+  mentions,
+  isKnownMention,
   syntax,
   streaming = false,
   className,
@@ -556,8 +670,16 @@ function Markdown({
   /** The Markdown to show. */
   children: string
   size?: MarkdownSize
-  /** Replace how links or images render. */
+  /** Replace how links, images, citation markers or mentions render. */
   components?: MarkdownComponents
+  /** Sigils whose mentions `components.mention` draws, such as `@` and `/`. */
+  mentions?: readonly string[]
+  /**
+   * Whether a mention names something real; unknown ones stay text. Inline
+   * code is offered too (`code: true`), only when this is set. Keep it
+   * stable (`useCallback`): a new one redraws the whole reply.
+   */
+  isKnownMention?: (mention: string, token: { code: boolean }) => boolean
   /** Extra block syntax, the same kits the Editor takes. */
   syntax?: readonly MarkdownSyntax[]
   /** The text is still arriving: new words fade in behind a caret. */
@@ -566,6 +688,18 @@ function Markdown({
   // `useMemo`, not state: Markdown also renders in Server Components, where
   // it parses once and neither memo holds anything.
   const cache = React.useMemo(createMarkdownBlockCache, [])
+  // Sigils by value, so a literal array doesn't redraw every block per token.
+  const sigilKey = mentions?.join(" ") ?? ""
+  const resolved = React.useMemo<MarkdownComponents | undefined>(() => {
+    const Mention = components?.mention
+    if (!Mention || (sigilKey === "" && !isKnownMention)) return components
+    const options: MentionOptions = {
+      sigils: sigilKey === "" ? [] : sigilKey.split(" "),
+      isKnown: isKnownMention,
+      Mention,
+    }
+    return { ...components, [MENTIONS]: options } as ResolvedComponents
+  }, [components, sigilKey, isKnownMention])
   const nodes = React.useMemo(
     () =>
       getMarkdownTree(
@@ -586,7 +720,7 @@ function Markdown({
     >
       <MarkdownNodes
         nodes={nodes}
-        components={components}
+        components={resolved}
         isStreaming={streaming}
       />
     </div>
@@ -600,4 +734,4 @@ export {
   MarkdownTaskCheck,
   markdownVariants,
 }
-export type { MarkdownComponents, MarkdownSize }
+export type { MarkdownComponents, MarkdownMentionProps, MarkdownSize }

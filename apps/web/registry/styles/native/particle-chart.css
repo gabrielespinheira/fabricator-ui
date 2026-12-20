@@ -21,11 +21,11 @@
      count. They're drawn in a read-only field the UI thread updates, so
      the rule brings its own face. */
 .cn-particle-chart-value {
-  @apply font-sans text-(length:--type-caption-size) leading-(--type-caption-leading) font-semibold text-foreground tabular-nums;
+  @apply font-sans text-(length:--type-sm-size) leading-(--type-sm-leading) font-semibold text-foreground tabular-nums;
 }
 
 /* Names under the piles, captions that turn to the text colour while
      their pile is inspected. */
 .cn-particle-chart-name {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground data-[active=true]:text-foreground;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground data-[active=true]:text-foreground;
 }

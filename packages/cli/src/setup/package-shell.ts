@@ -13,6 +13,7 @@ import { z } from "zod"
 import cliPackage from "../../package.json" with { type: "json" }
 import { mountWebRoot } from "../mount/root"
 import { buildShellUrl } from "./items"
+import { themeImportFrom } from "./package-theme"
 import type { SetupContext } from "./steps"
 
 const shellItem = z.object({
@@ -101,14 +102,16 @@ function relativeImport(from: string, to: string) {
 }
 
 /**
- * The App Shell and sounds in an existing Next.js or Vite app on the package.
- * The shell's files use Tailwind classes, so an app without Tailwind gets a note.
+ * FabricatorRoot with the app's theme, the App Shell and sounds in an existing
+ * Next.js or Vite app on the package. The shell's files use Tailwind classes,
+ * so an app without Tailwind gets a note.
  */
 export async function mountPackageWeb(
   context: SetupContext,
   appDir: string,
   framework: "next" | "vite",
-  hasTailwind: boolean
+  hasTailwind: boolean,
+  theme: { file: string; fontImports: string[] }
 ) {
   const { setup, notes } = context
   const shell = setup.appShell && hasTailwind
@@ -116,7 +119,6 @@ export async function mountPackageWeb(
     notes.push(
       "The App Shell's files style themselves with Tailwind CSS. Add Tailwind CSS 4 to this app, then run init again for the shell."
     )
-  if (!shell && !setup.sound) return
   const relative = ROOT_FILES[framework].find((candidate) =>
     existsSync(path.join(appDir, candidate))
   )
@@ -134,12 +136,21 @@ export async function mountPackageWeb(
             path.join(appDir, componentsDir)
           ),
           soundsModule: PACKAGE_SOUNDS.web,
+          root: {
+            module: `${REACT_PACKAGE}/fabricator-root`,
+            themeImport: themeImportFrom(file, theme.file),
+            fontImports: theme.fontImports,
+          },
         })
       : null
   if (file && next) {
     if (next !== source) writeFileSync(file, next)
     return
   }
+  const fonts = theme.fontImports.map((spec) => `"${spec}"`).join(" and ")
+  notes.push(
+    `Wrap your app in <FabricatorRoot theme={theme}> from "${REACT_PACKAGE}/fabricator-root", with theme from ${path.relative(appDir, theme.file)}, and import ${fonts} once.`
+  )
   if (shell)
     notes.push(
       `To finish the App Shell, wrap your app in <AppShellRoot> from "${componentsDir}/app-shell-root".`

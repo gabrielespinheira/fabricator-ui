@@ -59,25 +59,25 @@ Neutral until it has a reason. Until a project picks a brand hue, primary is the
 
 ## Type
 
-Use Inter for interface text and monospace for code, keys and IDs. Components set their own type. Use these pairs for surrounding text.
+Use the project's sans family (Inter by default; Geist, SF Pro or Noto Sans) for interface text and monospace for code, keys and IDs. Components set their own type. For surrounding text, use `Text` (the `text` item) with one of ten styles, or the `type-<style>` utility in your own markup. Never a literal size.
 
-| Role | Classes |
-| --- | --- |
-| Page title | `AppShellPageTitle` or `type-page font-heading font-semibold tracking-[-0.02em]` |
-| Title | `type-title font-heading font-semibold tracking-[-0.015em]` |
-| Subtitle | `type-subtitle font-heading font-semibold tracking-[-0.01em]` |
-| Lead | `type-lead text-pretty text-muted-foreground` |
-| Body | `type-body` |
-| Action or field label | `type-action font-medium` or `type-label font-medium` |
-| Value | `type-input` |
-| Instructions | `type-helper text-muted-foreground` |
-| Metadata | `type-caption text-muted-foreground` |
-| Short mark | `type-mark font-medium` |
-| Metric | `CardValue` or `type-metric font-semibold tabular-nums` |
-| Display | `text-[1.875rem] tracking-[-0.025em] font-semibold text-balance` |
-| Hero | `text-5xl md:text-6xl tracking-tight font-medium text-balance` |
+| Text | `Text` | Classes |
+| --- | --- | --- |
+| Page title, headline number | `variant="h1"` | `AppShellPageTitle`, `CardValue`, or `type-h1 font-heading font-semibold` |
+| Section title | `variant="h2"` | `type-h2 font-heading font-semibold` |
+| Dialog or sheet title | `variant="h3"` | `type-h3 font-heading font-semibold` |
+| Card or group title | `variant="h4"` | `type-h4 font-heading font-semibold` |
+| List or form heading | `variant="h5"` | `type-h5 font-semibold` |
+| Introduction | `variant="lg"` | `type-lg text-pretty` |
+| Body, label, value | default (`base`) | `type-base` |
+| Description, caption, timestamp | `variant="sm" tone="muted"` | `type-sm text-muted-foreground` |
+| Badge-size mark, fine print | `variant="xs"` | `type-xs` |
+| Hero | | `text-5xl md:text-6xl tracking-tight font-medium text-balance` |
+
+Each `type-<style>` sets size, line height and tracking, and follows density: body text is 13px compact, 15px default and 17px spacious and on phones.
 
 - Use regular for reading, medium for actions and labels, semibold for titles. Hover changes colour.
+- Text is foreground. Muted is for what supports it (a description, a timestamp), never a whole block of copy.
 - One step at a time: a heading is larger or heavier than its neighbour, never both plus coloured.
 - Sentence case everywhere. No all-caps labels, no wide tracking.
 - Figures that sit in a column or change take `tabular-nums`; in a column they end-align.

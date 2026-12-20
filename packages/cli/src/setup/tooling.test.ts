@@ -137,6 +137,13 @@ describe("the toolchain configs", () => {
     expect(config.linter).toEqual({ enabled: true })
   })
 
+  it("lets Fabricator's native components take a string in Biome", () => {
+    const config = JSON.parse(
+      buildBiomeConfig({ registryPaths: [], hasExpoApp: true })
+    )
+    expect(config.linter.rules.correctness.noReactNativeRawText).toBe("off")
+  })
+
   it("sorts Tailwind classes against packages/ui's stylesheet in Vite+", () => {
     const config = buildViteConfig({ hasWebApp: true, registryPaths: [] })
     expect(config).toContain('from "vite-plus"')

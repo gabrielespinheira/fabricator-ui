@@ -19,7 +19,7 @@ export function AudioPlayerControlled() {
         onEnded={() => setPlays((count) => count + 1)}
         className="w-full"
       />
-      <p className="text-sm text-muted-foreground">
+      <p className="type-sm text-muted-foreground">
         {isPlaying ? "Playing" : "Paused"} · listened to the end {plays}{" "}
         {plays === 1 ? "time" : "times"}
       </p>

@@ -183,7 +183,7 @@ export function AssistantArtifactPanel({
             <ArtifactChart artifact={artifact} />
           </div>
           <ArtifactTable artifact={artifact} />
-          <p className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
+          <p className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground">
             From {artifact.source}
           </p>
         </div>

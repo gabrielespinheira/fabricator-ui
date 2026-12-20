@@ -31,10 +31,10 @@ export function ModelPickerEffortDemo() {
           value={effort}
           onValueChange={setEffort}
         >
-          <span className="text-sm text-foreground">Reasoning</span>
+          <span className="type-sm text-foreground">Reasoning</span>
         </ModelPickerEffort>
       </div>
-      <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+      <p className="flex items-center justify-center gap-2 type-sm text-muted-foreground">
         In the trigger
         <ModelPickerEffortMeter levels={LEVELS} value={effort} showLabel />
       </p>

@@ -3,5 +3,5 @@
 /* Popup recipe at tooltip scale: surface 3 with its shadow ring, no
      border. */
 .cn-chart-tooltip {
-  @apply gap-(--density-6) rounded-(--radius-control) bg-surface-3 px-(--density-10) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-popover-foreground shadow-surface-3;
+  @apply gap-(--density-6) rounded-(--radius-control) bg-surface-3 px-(--density-10) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-popover-foreground shadow-surface-3;
 }

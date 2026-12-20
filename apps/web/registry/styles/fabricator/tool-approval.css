@@ -4,7 +4,7 @@
      edge, no border. In the composer's place it takes the composer's large
      corner so it reads as the box it replaces. */
 .cn-tool-approval {
-  @apply gap-(--density-12) rounded-(--radius-card) bg-card p-(--density-16) text-(length:--type-body-size) leading-(--type-body-leading) text-card-foreground shadow-surface-2 data-[placement=composer]:rounded-(--radius-panel);
+  @apply gap-(--density-12) rounded-(--radius-card) bg-card p-(--density-16) text-(length:--type-base-size) leading-(--type-base-leading) text-card-foreground shadow-surface-2 data-[placement=composer]:rounded-(--radius-panel);
 }
 
 .cn-tool-approval-header {
@@ -22,11 +22,11 @@
 }
 
 .cn-tool-approval-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-pretty wrap-anywhere text-foreground;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-pretty wrap-anywhere text-foreground;
 }
 
 .cn-tool-approval-tool {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-approval-badge {
@@ -34,7 +34,7 @@
 }
 
 .cn-tool-approval-queue {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* What it will do and its details line up under the title: the icon tile
@@ -73,11 +73,11 @@
 }
 
 .cn-tool-approval-parameter-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-approval-parameter-value {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) break-all text-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) break-all text-foreground;
 }
 
 /* One primary, the split Always allow, then Deny pushed to the end. In a
@@ -107,7 +107,7 @@
 
 /* Once answered it folds into one muted line in the transcript. */
 .cn-tool-approval-decided {
-  @apply min-h-(--density-28) gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply min-h-(--density-28) gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-tool-approval-decided-icon {

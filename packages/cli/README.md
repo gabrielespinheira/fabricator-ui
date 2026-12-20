@@ -1,6 +1,6 @@
 # fabricator-ui
 
-The command-line tool for [Fabricator UI](https://fabricator.sharphaw.com), an open-source React component library. Components are copied into your project as source code, so you own them.
+The command-line tool for [Fabricator UI](https://fabricator.sharphaw.com), an open-source React component library. It installs the components as one package, themed by one `fabricator.theme.ts`, or copies their source into your project.
 
 ## Usage
 
@@ -49,6 +49,8 @@ npx fabricator-ui@latest create my-app --mobile --dry-run
 
 The setup page at https://fabricator.sharphaw.com/create writes this command for you. If a step fails, run the same command again to pick up where it stopped.
 
+Each app depends on `@fabricator-ui/react` or `@fabricator-ui/react-native` and reads your look from `fabricator.theme.ts`. `--distribution source` copies the components' code into the project instead. The package serves a monorepo whose web app is Next.js or Vite. Any other setup, and `--icons` or `--spinner`, copies the components in and says why.
+
 ### `apps add`, `agents add`, `update`
 
 ```bash
@@ -67,7 +69,9 @@ npx fabricator-ui@latest init --shell --sounds --agents claude --yes
 npx fabricator-ui@latest init
 ```
 
-`init` configures your theme and adds the `@fabricator` registry to `components.json`. With `--template`, it creates the project in `<cwd>/<name>` (default name `<template>-app`, or `apps/web` for monorepos) with a starter button.
+In a React or Expo app, `init` installs the package, writes `fabricator.theme.ts` and wraps the app in `FabricatorRoot`. It copies the components in instead when the project has a `components.json`, when you name components, with `--distribution source`, or when an option needs their code (`--spinner`, `--icons`, `--rtl`, …), and says which applied.
+
+Copying in, `init` configures your theme and adds the `@fabricator` registry to `components.json`. With `--template`, it creates the project in `<cwd>/<name>` (default name `<template>-app`, or `apps/web` for monorepos) with a starter button.
 
 If the directory already has a `components.json`, you are asked whether to:
 
@@ -78,6 +82,7 @@ If the directory already has a `components.json`, you are asked whether to:
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `-t, --template <template>`                                   | Create a new project: `next`, `start`, `vite`, `react-router`, `laravel`, `astro` |
 | `-b, --base <base>`                                           | Component library: `base` (Base UI, default)                                      |
+| `--distribution <mode>`                                       | `package` (default where it fits) or `source`, to copy components in              |
 | `-p, --preset <preset>`                                       | Preset name (default `fabricator`), preset code, or a full init URL               |
 | `--monorepo`, `--no-monorepo`                                 | Scaffold a monorepo, or skip the prompt                                           |
 | `--rtl`, `--no-rtl`                                           | Enable or disable RTL support                                                     |
@@ -101,6 +106,16 @@ Bare names resolve to the Fabricator registry (`button` becomes `@fabricator/but
 - `--upstream` installs bare names from the upstream registry instead.
 - `-y`, `-o/--overwrite`, `-p/--path`, `-s`, `-c`, `--dry-run`, `--diff [path]` and `--view [path]` work as you'd expect. Read-only runs (`--dry-run`, `--diff`, `--view`) leave `components.json` unchanged.
 
+In a package app, `add` prints the import to use and installs any native modules a React Native component needs. Blocks aren't in the package; `add <block>` points to the block's page to copy its code.
+
+### `eject <components…>`
+
+```bash
+npx fabricator-ui@latest eject button
+```
+
+Copies a component's source into a package app, for the package version installed, installs the packages it imports that the app doesn't declare, and records it under `fabricator.ejected` in `package.json`. It stops when the registry serves another version (`update` first, or `--force`), and when a web app lacks Tailwind CSS 4. It prints each import to point at the new file and edits none. `update` and `doctor` list ejected components. `--force` replaces an earlier eject; `--dry-run` writes nothing.
+
 ### `apply [preset]`
 
 Apply a Fabricator preset to an existing project. Use `--only theme,font` to apply parts of it.
@@ -121,7 +136,7 @@ Compare your copy of an item with the registry version.
 
 ### `doctor`
 
-Checks that your project is ready for Fabricator UI and prints a fix for each problem: `components.json` is valid, `style` is a valid style id, the `@fabricator` registry is configured, Tailwind CSS v4, React 19, your CSS imports `shadcn/tailwind.css`, and `cn` is installed. Exits with code 1 when a check fails.
+In a package app, checks that the package resolves, React matches it and its stylesheet is loaded, and lists ejected components. In a copy-in project, checks that your project is ready for Fabricator UI and prints a fix for each problem: `components.json` is valid, `style` is a valid style id, the `@fabricator` registry is configured, Tailwind CSS v4, React 19, your CSS imports `shadcn/tailwind.css`, and `cn` is installed. Exits with code 1 when a check fails.
 
 ### `mcp`
 

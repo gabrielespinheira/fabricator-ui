@@ -1197,6 +1197,20 @@ describe("getBottomNavTabs", () => {
     expect(tabIds(overflow)).toEqual(["e", "f"])
   })
 
+  it("fills the fifth slot when the bar has no More", () => {
+    const groups: NavGroup<string>[] = [
+      {
+        id: "main",
+        items: ["a", "b", "c", "d", "e", "f"].map((id) =>
+          tabItem(id, { mobile: "tab" })
+        ),
+      },
+    ]
+    const { tabs, overflow } = getBottomNavTabs(groups, { more: false })
+    expect(tabIds(tabs)).toEqual(["a", "b", "c", "d", "e"])
+    expect(tabIds(overflow)).toEqual(["f"])
+  })
+
   it("keeps exactly five marked tabs without a More", () => {
     const groups: NavGroup<string>[] = [
       {

@@ -4,7 +4,7 @@ The [seven groups](plans/component-groups-2026-12.md) order the docs, gallery an
 
 | Group | Use for | Examples |
 | --- | --- | --- |
-| **Basics** | Reusable controls and building blocks | Button, Dropdown Menu, Tabs, Table, Scroll Area, Typography |
+| **Basics** | Reusable controls and building blocks | Button, Dropdown Menu, Tabs, Table, Scroll Area, Text |
 | **App Shell** | The app frame and its navigation, account and appearance controls | App Shell, App Nav, Sidebar, Tab Strip, Theme Toggle, User Menu, Workspace Switcher |
 | **Layout** | Containers, page navigation, overlays and feedback | Card, Breadcrumb, Dialog, Empty, Skeleton, Toast |
 | **Forms** | Inputs, labels, pickers and specialized actions | Input, Label, Radio Group, Slider, Switch, Textarea, Date Picker |
@@ -20,7 +20,7 @@ The docs and demo sidebars use `apps/web/lib/component-explorer.ts`. App Shell l
 
 Blueprint is an item without a component page: it is documented with the loader on `/docs/foundations/loader#blueprint`, and `/docs/components/blueprint` redirects there. It keeps its Advanced group in `GROUP_BY_SLUG` (in the compatibility block) so the demo explorers still list it.
 
-Typography appears under Basics in the docs and desktop explorer. It keeps its guide URL at `/docs/foundations/typography`. The components folder's `meta.json` links to the guide so mobile navigation and search find it in the same place. Keep other foundations in their owning guides.
+Typography is a foundation, on `/docs/foundations/typography`, and no component group lists it. The `text` item, which sets the type scale on any text, is a Basics component on `/docs/components/text`. Keep foundations in their owning guides.
 
 The React explorer and Tauri mobile use the same generated catalog. Compatibility `form` maps to Forms and native `sounds` to Layout. Neither adds a component page. Blocks have a separate gallery.
 

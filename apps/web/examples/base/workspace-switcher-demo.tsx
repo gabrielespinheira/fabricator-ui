@@ -90,11 +90,11 @@ export function WorkspaceSwitcherDemo() {
               </CommandItem>
             </CommandGroup>
           </WorkspaceSwitcher>
-          <span className="text-sm text-muted-foreground">
+          <span className="type-sm text-muted-foreground">
             The mark opens the searchable variant (⌘O).
           </span>
         </AppShellHeader>
-        <AppShellContent className="p-6 text-sm text-muted-foreground">
+        <AppShellContent className="p-6 type-sm text-muted-foreground">
           Showing{" "}
           {workspaces.find((workspace) => workspace.id === active)?.name}.
         </AppShellContent>

@@ -92,4 +92,43 @@ describe("FileTree", () => {
     expect(html).not.toContain("aria-selected")
     expect(html).not.toContain('tabindex="0"')
   })
+
+  it("shows a change as a letter, and a folder's changes as a dot", () => {
+    const html = renderTree({
+      nodes: [
+        {
+          id: "src",
+          name: "src",
+          children: [
+            { id: "src/a.ts", name: "a.ts", status: "modified" },
+            { id: "src/b.ts", name: "b.ts", status: "deleted" },
+          ],
+        },
+        { id: "c.ts", name: "c.ts", description: "lib", status: "untracked" },
+      ],
+      defaultExpandedIds: ["src"],
+    })
+    expect(html).toMatch(
+      /aria-label="src, Contains changes"[^>]*data-status="modified" data-rollup=""/
+    )
+    expect(html).toMatch(/aria-label="a.ts, Modified"/)
+    expect(html).toMatch(
+      /data-slot="file-tree-status" data-status="deleted"[^>]*>D</
+    )
+    expect(html).toContain('aria-label="c.ts, lib, Untracked"')
+    expect(html).toContain('data-slot="file-tree-description"')
+  })
+
+  it("nests files by pattern, and a holding file keeps its file icon", () => {
+    const html = renderTree({
+      nodes: [
+        { id: "bun.lock", name: "bun.lock" },
+        { id: "package.json", name: "package.json" },
+      ],
+      nesting: { "package.json": ["bun.lock"] },
+    })
+    expect(html).toMatch(/aria-label="package.json"[^>]*aria-expanded="false"/)
+    expect(html).not.toContain('aria-label="bun.lock"')
+    expect(html).not.toMatch(/data-slot="file-tree-icon"[^>]*data-folder=""/)
+  })
 })

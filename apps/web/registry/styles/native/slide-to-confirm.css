@@ -21,7 +21,7 @@
 
 /* The foreground at 75%: muted text doesn't hold 4.5:1 on the muted wash. */
 .cn-slide-to-confirm-label-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground/75;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground/75;
 }
 
 /* The ink the thumb leaves: the inverted fill reaching past the thumb by the
@@ -45,7 +45,7 @@
 }
 
 .cn-slide-to-confirm-ink-label-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-background data-[state=confirmed]:text-success-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-background data-[state=confirmed]:text-success-foreground;
 }
 
 /* The thumb: a raised round knob, concentric with the track. It follows the

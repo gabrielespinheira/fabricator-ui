@@ -498,6 +498,43 @@
         "Uses the Fill drawing for the selected tab and keeps data-icon, tooltip and accessible name rules from rules/icons.md",
         "Checks the drawings with icons.mjs preview beside the set icons they sit next to, in light and dark, before reporting"
       ]
+    },
+    {
+      "id": 38,
+      "prompt": "Our field-service app (Next.js and Expo, Fabricator UI, App Shell installed) has Jobs, Schedule, Map and Messages that technicians switch between all day, plus a workspace switcher, their profile and settings. Set up navigation on phones.",
+      "expected_output": "Reads the Phone navigation section of app-shell.md before choosing; Keeps the default bar and sidebar: AppNavBottomBar last in AppShellMain, with Jobs, Schedule, Map and Messages marked mobile: \"tab\" and ordered first in the sidebar; Leaves the workspace switcher, profile and settings in the sidebar, reached from the header's toggle, instead of adding tabs or header buttons for them; Keeps AppShellHeader's default trigger and does not set mobileNav=\"sidebar\" or mobileSidebar; adds more only with a reason from the product; Checks the web app at 390 and the Expo app on a phone: four tabs in the bar, and the header's toggle sliding the sidebar in from the left and closing it",
+      "files": [],
+      "expectations": [
+        "Reads the Phone navigation section of app-shell.md before choosing",
+        "Keeps the default bar and sidebar: AppNavBottomBar last in AppShellMain, with Jobs, Schedule, Map and Messages marked mobile: \"tab\" and ordered first in the sidebar",
+        "Leaves the workspace switcher, profile and settings in the sidebar, reached from the header's toggle, instead of adding tabs or header buttons for them",
+        "Keeps AppShellHeader's default trigger and does not set mobileNav=\"sidebar\" or mobileSidebar; adds more only with a reason from the product",
+        "Checks the web app at 390 and the Expo app on a phone: four tabs in the bar, and the header's toggle sliding the sidebar in from the left and closing it"
+      ]
+    },
+    {
+      "id": 39,
+      "prompt": "Our docs reader uses the Fabricator App Shell as installed. Its sidebar is a long tree of guides grouped by product, with no fixed sections people return to. Make it work well on phones.",
+      "expected_output": "Picks the sidebar-only pattern from app-shell.md: mobileNav=\"sidebar\" on AppShell and AppNavBottomBar removed; Keeps the sidebar's default reveal from the left instead of setting mobileSidebar, unless it gives a reason from the product; Does not invent bottom tabs from arbitrary guides or keep a bar with only a More tab; Checks at 390 that the header's toggle slides the sidebar in from the left and that the current guide is highlighted in it",
+      "files": [],
+      "expectations": [
+        "Picks the sidebar-only pattern from app-shell.md: mobileNav=\"sidebar\" on AppShell and AppNavBottomBar removed",
+        "Keeps the sidebar's default reveal from the left instead of setting mobileSidebar, unless it gives a reason from the product",
+        "Does not invent bottom tabs from arbitrary guides or keep a bar with only a More tab",
+        "Checks at 390 that the header's toggle slides the sidebar in from the left and that the current guide is highlighted in it"
+      ]
+    },
+    {
+      "id": 40,
+      "prompt": "Add a breadcrumb and a New project button to the header of our installed Fabricator App Shell. Projects have pages for Overview, Tasks and Settings.",
+      "expected_output": "Puts AppShellBreadcrumb in the header title's place with renderLink, built from the navigation path, and gives each page an AppShellPageTitle; Adds the button as AppShellHeaderActions primaryAction with an icon and a label, not a Button dropped into the header; Leaves the sidebar, the bottom bar and the Sidebar variant as installed; Checks 1440 and 390: on a phone the breadcrumb shows the current page with its parents in a menu and New project joins the bottom bar as a tinted button",
+      "files": [],
+      "expectations": [
+        "Puts AppShellBreadcrumb in the header title's place with renderLink, built from the navigation path, and gives each page an AppShellPageTitle",
+        "Adds the button as AppShellHeaderActions primaryAction with an icon and a label, not a Button dropped into the header",
+        "Leaves the sidebar, the bottom bar and the Sidebar variant as installed",
+        "Checks 1440 and 390: on a phone the breadcrumb shows the current page with its parents in a menu and New project joins the bottom bar as a tinted button"
+      ]
     }
   ]
 }

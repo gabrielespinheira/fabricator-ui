@@ -53,10 +53,10 @@ describe("normalizeProjectSetup", () => {
     expect(
       normalizeProjectSetup(
         setup({
-          shell: { window: "macos", fullscreen: "true", variant: "floating" },
+          shell: { window: "macos", fullscreen: "true", switcher: "command" },
         })
       ).shell
-    ).toEqual({ variant: "floating" })
+    ).toEqual({ switcher: "command" })
   })
 
   it("moves titlebar tabs to the page and drops glass without a window", () => {

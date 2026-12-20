@@ -17,6 +17,8 @@ import {
 } from "@fabricator-ui/setup"
 import type { Command } from "commander"
 
+import { logger } from "../utils/logger"
+
 export type SetupFlags = {
   distribution?: string
   template?: string
@@ -44,7 +46,7 @@ export function addSetupOptions(command: Command) {
   return command
     .option(
       "--distribution <mode>",
-      "install by copying source (default) or as a package"
+      "package (default where it fits) or source, to copy components in"
     )
     .option(
       "--look <values>",
@@ -91,15 +93,26 @@ function commonFields(flags: SetupFlags) {
   }
 }
 
+/**
+ * The package unless asked for copy-in. Without --distribution, a project the
+ * package can't serve (a framework, a lone app, --icons or --spinner) falls back
+ * to copy-in and says why; with `--distribution package` that's an error.
+ */
 function validatePackageFlags(setup: ProjectSetup, flags: SetupFlags) {
   if (setup.distribution === "source") return setup
   const issue = getPackageSetupError(setup)
-  if (issue) throw new Error(issue)
   // --all is a no-op here: the package already has every component.
   const unsupported = [
     [setup.iconLibrary !== "fabricator", "--icons"],
     [setup.spinner !== DEFAULT_PROJECT_SETUP.spinner, "--spinner"],
   ].find(([isSet]) => isSet)
+  if (flags.distribution === undefined && (issue || unsupported)) {
+    logger.info(
+      `Copying components into the project: ${issue ?? `${unsupported?.[1]} needs it`}`
+    )
+    return { ...setup, distribution: "source" as const }
+  }
+  if (issue) throw new Error(issue)
   if (unsupported)
     throw new Error(`${unsupported[1]} requires --distribution source.`)
   return setup

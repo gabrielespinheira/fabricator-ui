@@ -1,0 +1,29 @@
+{
+  "agent": "gemini --acp",
+  "events": [
+    { "kind": "update", "update": { "sessionUpdate": "agent_thought_chunk", "content": { "type": "text", "text": "**Finding the retry logic**\n\nThe upload" } } },
+    { "kind": "update", "update": { "sessionUpdate": "agent_thought_chunk", "content": { "type": "text", "text": " retries live in the client." } } },
+    { "kind": "update", "update": { "sessionUpdate": "plan", "entries": [
+      { "content": "Find the retry logic", "priority": "high", "status": "in_progress" },
+      { "content": "Add backoff", "priority": "high", "status": "pending" }
+    ] } },
+    { "kind": "update", "update": { "sessionUpdate": "tool_call", "toolCallId": "call_1", "title": "Searching for retry", "kind": "search", "status": "pending", "rawInput": { "pattern": "retry" } } },
+    { "kind": "update", "update": { "sessionUpdate": "tool_call_update", "toolCallId": "call_1", "status": "in_progress" } },
+    { "kind": "update", "update": { "sessionUpdate": "tool_call_update", "toolCallId": "call_1", "status": "completed", "content": [{ "type": "content", "content": { "type": "text", "text": "src/upload.ts:42" } }], "locations": [{ "path": "src/upload.ts", "line": 42 }] } },
+    { "kind": "update", "update": { "sessionUpdate": "tool_call", "toolCallId": "call_2", "title": "Edit src/upload.ts", "kind": "edit", "status": "pending", "locations": [{ "path": "src/upload.ts" }] } },
+    { "kind": "permission", "request": { "toolCall": { "toolCallId": "call_2" }, "options": [
+      { "optionId": "allow", "name": "Allow", "kind": "allow_once" },
+      { "optionId": "reject", "name": "Reject", "kind": "reject_once" }
+    ] } },
+    { "kind": "update", "update": { "sessionUpdate": "tool_call_update", "toolCallId": "call_2", "status": "in_progress" } },
+    { "kind": "update", "update": { "sessionUpdate": "tool_call_update", "toolCallId": "call_2", "status": "completed", "content": [{ "type": "diff", "path": "src/upload.ts", "oldText": "retry(3)", "newText": "retry(3, { backoff: true })" }] } },
+    { "kind": "update", "update": { "sessionUpdate": "plan", "entries": [
+      { "content": "Find the retry logic", "priority": "high", "status": "completed" },
+      { "content": "Add backoff", "priority": "high", "status": "completed" }
+    ] } },
+    { "kind": "update", "update": { "sessionUpdate": "usage_update", "used": 41000, "size": 1000000 } },
+    { "kind": "update", "update": { "sessionUpdate": "agent_message_chunk", "content": { "type": "text", "text": "Uploads now retry " } } },
+    { "kind": "update", "update": { "sessionUpdate": "agent_message_chunk", "content": { "type": "text", "text": "with backoff." } } },
+    { "kind": "stop", "stopReason": "end_turn" }
+  ]
+}

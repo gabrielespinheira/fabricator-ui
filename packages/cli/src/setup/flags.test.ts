@@ -63,10 +63,10 @@ const CREATE_SETUPS: Partial<ProjectSetup>[] = [
   { web: false, mobile: true },
   { web: false, desktop: "tauri" },
   { web: false, mobile: true, desktop: "electron" },
-  { iconLibrary: "lucide" },
-  { spinner: "ripple" },
+  { distribution: "source", iconLibrary: "lucide" },
+  { distribution: "source", spinner: "ripple" },
   { look: { primary: "260_0.2", shape: "pill" } },
-  { shell: { variant: "floating", tabs: "main" } },
+  { shell: { switcher: "command", tabs: "main" } },
   { appShell: false },
   { sound: false },
   { components: "all" },
@@ -103,11 +103,11 @@ describe("the command the site writes", () => {
     { appShell: false },
     { sound: false },
     { appShell: false, sound: false, look: { shape: "pill" } },
-    { shell: { variant: "floating" } },
+    { shell: { switcher: "command" } },
     { assistants: ["codex"] },
     { components: "all" },
-    { iconLibrary: "lucide" },
-    { spinner: "ripple" },
+    { distribution: "source", iconLibrary: "lucide" },
+    { distribution: "source", spinner: "ripple" },
   ]
 
   it.each(INIT_SETUPS)("parses back for an existing project: %j", (changes) => {

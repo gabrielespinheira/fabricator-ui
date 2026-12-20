@@ -1,0 +1,197 @@
+---
+title: Message Response
+description: An assistant's reply in a Message. Markdown with no frame at the message's reading size, streamed in at a steady pace, with mention chips and citations.
+component: true
+---
+
+<ComponentPreview name="message-response-demo" previewClassName="h-auto" />
+
+`MessageResponse` is the text of an assistant's reply. It sits in a [Message](/docs/components/message) with no bubble and spans the row, and draws its Markdown string with [Markdown](/docs/components/markdown)'s headings, lists, tasks, quotes, code, tables, images and links, at the message's reading size. While a reply streams it says it's thinking until the first token arrives, then reveals the words at a steady pace and fades in the newest ones. Files, skills and other mentions the app knows become Message's chips, and citation markers become [Citation](/docs/components/citation)'s marks.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabricator-ui@latest add message-response
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Install the [Message](/docs/components/message) and
+  [Markdown](/docs/components/markdown) components.
+</Step>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/message-response.tsx"
+  title="components/ui/message-response.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Message, MessageContent } from "@/components/ui/message"
+import { MessageResponse } from "@/components/ui/message-response"
+```
+
+```tsx
+<Message>
+  <MessageContent>
+    <MessageResponse streaming={status === "streaming"}>
+      {reply}
+    </MessageResponse>
+  </MessageContent>
+</Message>
+```
+
+## Composition
+
+```text
+Message
+└── MessageContent
+    ├── ToolCallGroup (optional)  reasoning and tools, above the reply
+    ├── MessageResponse           the reply's text
+    └── MessageFooter (optional)  Message Actions under it
+```
+
+One part. Put the reply's work above it with [Chain of Thought](/docs/components/chain-of-thought), or a lone thought with [Reasoning](/docs/components/reasoning), and copy, retry and rating under it with [Message Actions](/docs/components/message-actions). [Thread](/docs/components/thread) puts all of them together.
+
+## Examples
+
+### Streaming
+
+Pass `streaming` while the reply arrives. Until the first token it shows "Thinking…" with a shimmer; then the words flow out at a steady pace whatever bursts they arrive in, about a quarter second behind, a whole word at a time. Half-written syntax stays out of view until it closes, and the newest words fade in. Nothing marks the end while words keep coming; if the reply stalls, a small dot fades in after the last word. When the stream ends, the rest catches up. Give the message a minimum height while it streams if the transcript shouldn't grow under the reader.
+
+<ComponentPreview name="message-response-streaming" previewClassName="h-auto" />
+
+### Thinking and empty
+
+`placeholder` changes what shows while streaming with no text yet, such as the step the agent is on. A reply that finished with no text shows `empty`, "No response" by default, so the turn never looks broken.
+
+<ComponentPreview name="message-response-states" previewClassName="h-auto" />
+
+### Mentions
+
+Give `mentions` the sigils your Chat Input uses and `isKnownMention` the app's files, skills, artifacts and cards. Known mentions in the reply's text become [Message](/docs/components/message#mentions-and-skills)'s chips, and so does inline code the resolver knows, because models write paths as code: `isKnownMention` is asked with `{ code: true }` for those. Code blocks, link text and email addresses are never scanned. While streaming, a mention at the very end waits for the next character, so a chip appears once, whole.
+
+`renderMention` draws each chip, for example with its icon and as a button that opens the file.
+
+Keep `isKnownMention` stable, outside the component or in `useCallback`. A new function on every token redraws the whole reply each time, so a long reply slows down as it grows. A new function when the known names change is what redraws past replies with them.
+
+<ComponentPreview name="message-response-mentions" previewClassName="h-auto" />
+
+```tsx
+const isKnownMention = React.useCallback(
+  (label: string) => files.has(label) || skills.has(label),
+  [files, skills]
+)
+
+<MessageResponse
+  mentions={["@", "/"]}
+  isKnownMention={isKnownMention}
+  renderMention={(mention) => (
+    <MessageMention
+      kind={mention.kind}
+      sigil={mention.sigil}
+      icon={<FileTypeIcon name={mention.name} kind="file" />}
+      render={<button type="button" onClick={() => open(mention.name)} />}
+    >
+      {mention.label}
+    </MessageMention>
+  )}
+>
+  {reply}
+</MessageResponse>
+```
+
+### Citations
+
+`components` passes through to Markdown, so `cite` takes [Citation](/docs/components/citation)'s `CitationGroup`, and `a` and `img` your router's link and image. Keep the object stable, outside the component, so the reply doesn't redraw its marks on every token.
+
+<ComponentPreview name="message-response-citations" previewClassName="h-auto" />
+
+### Size
+
+The reply reads at its message's size: 16px, or the base type where that's larger. `size="sm"` on the `Message` gives 14px for a side panel and `lg` 18px for a reading mode; set `size` on `MessageResponse` to change only the reply. See [Message](/docs/components/message#text-size).
+
+## With the AI SDK
+
+For a whole chat, [Thread](/docs/components/thread)'s `useAiSdkThread` takes `useChat` as it is. For one reply, [Chain of Thought](/docs/components/chain-of-thought#ai-sdk)'s `fromAiSdkMessage` turns a `UIMessage` into its work and its answer. To draw the parts yourself, take each in order inside the assistant's `MessageContent`:
+
+| Part                            | Draw it with                                                                                 |
+| ------------------------------- | -------------------------------------------------------------------------------------------- |
+| `text`                          | `MessageResponse`, `streaming` while the part's `state` is `"streaming"`                     |
+| `reasoning`                     | [Reasoning](/docs/components/reasoning)                                                      |
+| `tool-*`, `dynamic-tool`        | [Tool Call](/docs/components/tool-call), in a `ToolCallGroup` for a run of them              |
+| `file`                          | [Attachment](/docs/components/attachment)                                                    |
+| `source-url`, `source-document` | [Citation](/docs/components/citation)'s sources, with `components={{ cite: CitationGroup }}` |
+
+```tsx
+{
+  message.parts.map((part, index) =>
+    part.type === "text" ? (
+      <MessageResponse key={index} streaming={part.state === "streaming"}>
+        {part.text}
+      </MessageResponse>
+    ) : part.type === "reasoning" ? (
+      <Reasoning key={index} streaming={part.state === "streaming"}>
+        <ReasoningTrigger />
+        <ReasoningContent>{part.text}</ReasoningContent>
+      </Reasoning>
+    ) : null
+  )
+}
+```
+
+The person's message is the user `UIMessage`: put its text in Message's `MessageText`, with the mention parts Chat Input's `onSubmit` gave you.
+
+## API Reference
+
+### MessageResponse
+
+All other props go to the root `<div>`.
+
+| Prop             | Type                                             | Default         | Description                                              |
+| ---------------- | ------------------------------------------------ | --------------- | -------------------------------------------------------- |
+| `children`       | `string`                                         | required        | The reply's Markdown, as far as it has arrived.          |
+| `streaming`      | `boolean`                                        | `false`         | The reply is still arriving: thinking, then the words.   |
+| `size`           | `"sm" \| "default" \| "lg"`                      | the message's   | The reading size.                                        |
+| `placeholder`    | `ReactNode`                                      | `"Thinking…"`   | Shown with a shimmer while streaming with no text yet.   |
+| `empty`          | `ReactNode`                                      | `"No response"` | Shown when the reply finished with no text.              |
+| `mentions`       | `string[]`                                       | -               | Sigils whose mentions become chips.                      |
+| `isKnownMention` | `(label: string, { code: boolean }) => boolean`  | -               | Whether a mention, or inline code, names something real. |
+| `renderMention`  | `(mention: MessageResponseMention) => ReactNode` | Message's chip  | Draws a chip, for example as a link with its icon.       |
+| `components`     | `{ a?, img?, cite?, mention?: ComponentType }`   | -               | Passed to Markdown.                                      |
+| `syntax`         | `MarkdownSyntax[]`                               | -               | Languages for code blocks, passed to Markdown.           |
+
+`MessageResponseMention` is Message's `MessageMentionData` (`label`, `sigil`, `name`, `kind`, `tone`) plus `code`, true for a mention found in inline code. Inline code without a sigil comes with `kind: "file"`.
+
+The root carries `data-state`: `thinking`, `text` or `empty`.
+
+## Accessibility
+
+- "Thinking…" is a `role="status"` line, so screen readers announce that a reply is on its way. While text streams, the Markdown carries `aria-busy`, so they read the finished reply rather than every token.
+- The reply is semantic HTML: headings, lists, tables and code, navigable as a document.
+- Mention chips read as their label; drawn as links or buttons, they take focus and are named by it.
+- Under reduced motion the shimmer and the word fade stop; the stall dot still shows, without fading or breathing.

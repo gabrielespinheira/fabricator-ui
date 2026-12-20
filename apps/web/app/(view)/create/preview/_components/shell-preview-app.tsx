@@ -25,12 +25,9 @@ import { PreviewPage } from "./preview-pages"
  * and follows the options the page sends, so a change never reloads it.
  */
 export function ShellPreviewApp() {
-  const [{ desktop, panelOpen, ...options }, setOptions] =
+  const [{ desktop, panelOpen, panel, status, ...options }, setOptions] =
     useQueryStates(shellPreviewParsers)
-  const groups = React.useMemo(
-    () => getPreviewNavGroups({ reorderable: options.reorder }),
-    [options.reorder]
-  )
+  const groups = React.useMemo(() => getPreviewNavGroups(), [])
 
   React.useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -51,6 +48,7 @@ export function ShellPreviewApp() {
   return (
     <ShellDemo
       options={options}
+      parts={{ panel, status }}
       desktopRuntime={desktop ?? undefined}
       workspaces={PREVIEW_WORKSPACES}
       user={PREVIEW_USER}

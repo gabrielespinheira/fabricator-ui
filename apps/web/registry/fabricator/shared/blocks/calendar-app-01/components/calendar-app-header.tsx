@@ -64,7 +64,7 @@ export function CalendarAppHeader({
       <div className="@container flex min-w-0 flex-1 items-center gap-(--density-8)">
         <h1
           aria-live="polite"
-          className="flex min-w-0 items-center text-(length:--type-title-size) leading-(--type-title-leading) weight-semibold"
+          className="flex min-w-0 items-center text-(length:--type-h3-size) leading-(--type-h3-leading) weight-semibold"
         >
           {hasDateButton ? (
             <CalendarAppDateButton title={title}>

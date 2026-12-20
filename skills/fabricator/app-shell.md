@@ -1,10 +1,10 @@
 # App Shell
 
-The frame an app lives in, and the one part of a product every screen depends on. Adapt it by composing its primitives: they already handle phones, tablets, focus, shortcuts, resizing, saved layout and desktop windows, and each of those depends on the parts being where the shell expects them. Code for everything here is in [recipes/app-shell.md](recipes/app-shell.md); props are in the docs pages (`/docs/components/<base>/app-shell.md` and `/docs/app-shell/<part>.md`).
+The frame an app lives in, and the one part of a product every screen depends on. It starts small on purpose: an inset sidebar, the page's title in the header, and on phones a bottom bar for the main places beside a header toggle that slides the sidebar in from the left. Everything else (a breadcrumb, header actions, panels, a status bar, a reorderable sidebar) is a part you add when the product needs it. Adapt it by composing its primitives: they already handle phones, tablets, focus, shortcuts, resizing, saved layout and desktop windows, and each of those depends on the parts being where the shell expects them. Code for everything here is in [recipes/app-shell.md](recipes/app-shell.md); props are in the docs pages (`/docs/components/<base>/app-shell.md` and `/docs/app-shell/<part>.md`).
 
 ## Contents
 
-[The structure](#the-structure) · [What breaks it](#what-breaks-it) · [Design the frame from the product](#design-the-frame-from-the-product) · [The sidebar](#the-sidebar) · [The header](#the-header) · [Panels](#panels) · [Pages and routes](#pages-and-routes) · [Responsive and desktop](#responsive-and-desktop) · [Look](#look) · [Changing a shell that exists](#changing-a-shell-that-exists)
+[The structure](#the-structure) · [What breaks it](#what-breaks-it) · [Design the frame from the product](#design-the-frame-from-the-product) · [The sidebar](#the-sidebar) · [The header](#the-header) · [Panels](#panels) · [Phone navigation](#phone-navigation) · [Pages and routes](#pages-and-routes) · [Responsive and desktop](#responsive-and-desktop) · [Look](#look) · [Changing a shell that exists](#changing-a-shell-that-exists)
 
 ## The structure
 
@@ -14,10 +14,10 @@ AppShell                       one per app, in the root layout, never remounted
 ├── AppShellPanel side="left"  optional: a list that belongs beside the page
 ├── AppShellMain               exactly one on screen
 │   ├── TabStrip               optional, above or below the header
-│   ├── AppShellHeader         breadcrumb, actions, panel trigger last
+│   ├── AppShellHeader         the page's title; breadcrumb, actions, panel trigger when added
 │   ├── AppShellContent        exactly one: the only page scroller
 │   │   └── AppShellPageTitle  the h1
-│   ├── AppNavBottomBar        phones: tabs, More, search; last in AppShellMain
+│   ├── AppNavBottomBar        phones: tabs, search; last in AppShellMain
 │   └── AppShellBottomBar      optional: a page's own actions in the phone bar
 ├── AppShellPanel              optional, right by default
 └── AppShellStatusBar          optional, last
@@ -66,18 +66,19 @@ Decide from what people do, in this order.
 3. **What stays open beside the work?** Details, comments, an inspector: a right panel. A list they pick from while reading: two panes of the main column, so the panel is free for context.
 4. **What is true of the whole workspace all the time?** Sync, branch, environment, connection: the status bar. Nothing: no status bar.
 5. **How many hours a day?** All day: resizable, peek, shortcuts, customizable order. Now and then: a fixed sidebar with labels.
+6. **How do they get around on a phone?** Pick the pattern in [Phone navigation](#phone-navigation) before ordering the sidebar: the tabs are the places people reach for first.
 
-| Product | Sidebar | Top | Beside | Extras |
-| --- | --- | --- | --- | --- |
-| SaaS admin, dashboard | `inset`, `icon` rail; switcher, search, 5 to 7 items, settings last | Breadcrumb, actions | Details panel where a page needs one | Bottom nav |
-| Queue: inbox, support, approvals | `inset`, `icon` rail; queues with counts | Breadcrumb, filters in the page | List and open item as two panes of the page; the customer or the rules in a panel | Shortcuts to act and advance |
-| Editor, IDE, design tool | `offcanvas` with `peek="hover"`, or a `FileTree` in it | `TabStrip` above the header | Inspector with `views`, triggers in the tab row | Status bar, compact, snappy |
-| Chat, assistant | Conversations as a data group, newest first, create in the header | Conversation title, model | Sources or artifacts panel | `AppShellContent` without a size |
-| Operations, monitoring | `icon` rail, closed | Environment in the header | Incident panel | Status bar with "Live" |
-| Settings, admin area | The same sidebar, its groups swapped, with a way back | Breadcrumb | None | `size="sm"` |
-| Onboarding, checkout, a focused flow | None; `AppShellHeader trigger="never"`, or outside the shell | A way out | None | |
-| Desktop app | `offcanvas`, translucent frame | Tabs in the main column or titlebar | Panels | `window`, `createLocalStorage()` |
-| Mobile-first | Behind the page; three to five tabs | Current page only | Swap | `app-shell-05` |
+| Product | Sidebar | Top | Beside | Phones | Extras |
+| --- | --- | --- | --- | --- | --- |
+| SaaS admin, dashboard | `icon` rail; switcher, search, 5 to 7 items, settings last | Breadcrumb, actions | Details panel where a page needs one | Bar and sidebar | |
+| Queue: inbox, support, approvals | `icon` rail; queues with counts | Breadcrumb, filters in the page | List and open item as two panes of the page; the customer or the rules in a panel | Bar and sidebar, the busiest queues as tabs | Shortcuts to act and advance |
+| Editor, IDE, design tool | `offcanvas` with `peek="hover"`, or a `FileTree` in it | `TabStrip` above the header | Inspector with `views`, triggers in the tab row | Sidebar only | Status bar, compact, snappy |
+| Chat, assistant | Conversations as a data group, newest first, create in the header | Conversation title, model | Sources or artifacts panel | Sidebar only | `AppShellContent` without a size |
+| Operations, monitoring | `icon` rail, closed | Environment in the header | Incident panel | Bar and sidebar | Status bar with "Live" |
+| Settings, admin area | The same sidebar, its groups swapped, with a way back | Breadcrumb | None | The app's | `size="sm"` |
+| Onboarding, checkout, a focused flow | None; `AppShellHeader trigger="never"`, or outside the shell | A way out | None | None | |
+| Desktop app | `offcanvas`, translucent frame | Tabs in the main column or titlebar | Panels | The app's | `window`, `createLocalStorage()` |
+| Mobile-first | In the sidebar | Current page only | Swap | Bar and sidebar | `app-shell-05` |
 
 Start from the closest `app-shell-01` to `-05`, or the options at `/app-shell`, which install `components/app-shell-layout.tsx` with the choices made. That file is yours to edit.
 
@@ -93,7 +94,7 @@ From top to bottom: identity (`WorkspaceSwitcher`, or a product mark), the toggl
 - **Rows:** an icon and one or two words, sentence case. A count only when it asks for something. Give every row of a group an icon or none, never a mix.
 - **`status` replaces the icon.** `unread`, `active` and `idle` draw a dot in the icon column and show only on rows without an icon. Use it for a whole group (`idle` for the quiet ones): a row with neither starts at the edge, out of line with the rest. With icons, use `badge`.
 - **Row actions** go in `actions` (rename, archive, then `destructive` with `separatorBefore`); a group's create button goes in the group's `actions`.
-- **Their own arrangement:** `reorderable` groups, `customizable` with `AppNavCustomize`, one `preferences` value stored per person and read back with `parseNavPreferences`.
+- **Their own arrangement** is opt-in, for products people shape over months of daily use: `reorderable` groups, `customizable` with `AppNavCustomize`, one `preferences` value stored per person and read back with `parseNavPreferences`. Leave it off otherwise; the shell never turns it on.
 - **A section with its own navigation** (settings, a project's admin) swaps the groups by path, with a row back as the first group and a `key` per set. The frame, the switcher and the account stay.
 - **Two levels** are `children`. A third means a page with `Tabs`, or a panel.
 - **Anything custom** composes the same parts: `SidebarGroup` > `SidebarGroupLabel` + `SidebarGroupContent` > `SidebarMenu` > `SidebarMenuItem` > `SidebarMenuButton icon tooltip`. Search, a usage meter, a checklist, a promotion go in the header or the footer, not between groups. Hide what a rail can't hold with `group-data-[collapsible=icon]:hidden`.
@@ -106,17 +107,24 @@ From top to bottom: identity (`WorkspaceSwitcher`, or a product mark), the toggl
 | `icon` | Products people hop around in; tablets | A 48px rail with tooltips. Every top-level row needs its own icon: a group of identical ones is unreadable there |
 | `none` | A short, constant list | Doesn't collapse |
 
-`variant="inset"` (the main column is a card on the frame) suits most products, `"floating"` makes the sidebar the card, `"sidebar"` is flush with a hairline.
+Inside the shell the sidebar is always inset: the main column and the panels are cards on the frame, whatever `variant` the Sidebar is given. `variant` changes only a Sidebar used without a shell.
 
 ## The header
 
-`AppShellHeader`: `AppShellBreadcrumb`, then `AppShellHeaderActions`, then the panel trigger. It is one row of fixed height.
+`AppShellHeader` is one row of fixed height that starts with the sidebar's toggle and the page's title. Add the rest only when the pages need it, each in its place:
+
+| Add | When | Where |
+| --- | --- | --- |
+| `AppShellBreadcrumb` | Pages nest: a record inside a list, a setting inside a section | In the title's place, with `AppShellPageTitle` in the page |
+| `AppShellHeaderActions` | The page has actions of its own: create, share, export | After the title or breadcrumb |
+| `AppShellPanelTrigger` | The page has a panel | Last |
+| `TabStrip` | People keep several documents open | In the title's place, or a row above or below the header |
 
 - **The breadcrumb** is the page's place, current page last, real links, `renderLink` always. On phones it is the current page with a menu of its parents.
-- **Actions are data,** not buttons dropped in the row: `actions` (icons with tooltips), one `primaryAction` with an icon, `menu` for the page. That is what lets phones fold them and float the primary. `shortcut` registers the key and shows it.
+- **Actions are data,** not buttons dropped in the row: `actions` (icons with tooltips), one `primaryAction` with an icon, `menu` for the page. That is what lets phones fold them and put the primary in the bottom bar. `shortcut` registers the key and shows it.
 - **What doesn't belong:** search and filters (the toolbar), tabs of the page (the page), status (the title or the status bar).
 - **Tabs of documents** are a `TabStrip`: inside `AppShellHeader` in place of the breadcrumb, as a row above or below it in `AppShellMain`, or in `AppShellTitlebar` across the whole frame. Keep the tab state above them, so moving the row keeps the selection.
-- `AppShellPageTitle` is the h1 in the content; the header shows it once it scrolls away. Its text is what both say, so a page shows exactly one at every width. In a split page it belongs to the open item, and to the list while nothing is open.
+- `AppShellPageTitle` is the h1 in the content; the header shows it in the breadcrumb's place once it scrolls away. Its text is what both say, so a page shows exactly one at every width. In a split page it belongs to the open item, and to the list while nothing is open. Without a breadcrumb, the header's title says the page's name and the page needs no `AppShellPageTitle`.
 
 ## Panels
 
@@ -131,6 +139,23 @@ Something secondary that a person keeps open while working. A task with an end i
 - **Widths:** 320 for details, 280 for a list, 420 to 560 for something read, with `minWidth` and `maxWidth`. Floating, it is 384px at most. A panel docks while the page keeps 520px, else it floats; `minMainWidth` on `AppShell` moves that line for the whole product.
 - **One panel a side.** What two would hold is one panel with `views`. When two must exist, one is `defaultOpen`, the top row has that one's trigger only, the other opens from what it belongs to and closes from inside, and 1280 is looked at with both open.
 - **One shortcut each.** The right panel owns ⌘\; another gets its own or `null`.
+
+## Phone navigation
+
+The bottom bar is the phone's main navigation, and the sidebar slides in from the left beside it. The two are independent: the header's toggle opens and closes the sidebar on phones whether or not the bar shows, and the bar only switches between its tabs. Pick one pattern from what people switch between:
+
+| Pattern | When | Write |
+| --- | --- | --- |
+| Bar and sidebar (default) | Three to five places people move between all day, and more that they visit now and then: a workspace, the account, the rest of the sidebar | `AppNavBottomBar` last in `AppShellMain`; three to five items `mobile: "tab"` |
+| Sidebar only | No fixed top places: a file tree, docs, conversations, a long list that is the navigation | `mobileNav="sidebar"` on `AppShell`, and no bar |
+
+- **The tabs come from the sidebar.** Mark items `mobile: "tab"` at any depth, or the bar takes the first four top-level items with icons. Past five, the rest stay in the sidebar. Order the sidebar so the tabs are its first items.
+- **The header's toggle is the way into the sidebar.** Keep `AppShellHeader`'s default `trigger`: on phones it always shows, so the switcher, the user menu and every other place stay one tap away. Don't hide it because the bar is there.
+- **More is opt-in.** `<AppNavBottomBar more />` adds a More tab that opens the same sidebar, for apps whose people live one-handed in the bar. It is a second way in, never a replacement for the toggle.
+- **Sidebar only** has no bar; the toggle opens the sidebar as in every pattern.
+- **The sidebar always comes in from its side.** By default (`mobileSidebar="reveal"`) the page moves aside and shrinks to show it, with the page still in view at the edge; `"sheet"` slides it over the page. Never raise the sidebar from the bottom as a drawer: drawers are for panels and pickers.
+- **What people act on there** (availability, an incident, offline) needs a second home in the bar or drawer patterns: a small control in the header, or the user menu.
+- **Build the bar yourself** with `AppShellBottomNav` and `AppShellBottomNavItem`s (and `AppShellBottomNavMore` if wanted) when the tabs aren't sidebar destinations.
 
 ## Pages and routes
 
@@ -148,7 +173,7 @@ A layout generated with the header inside it works while every page has the same
 
 ## Responsive and desktop
 
-- **Phones:** the bottom bar is the way around (`mobileNav="bottom"`, the default): panels are drawers or the screen, actions fold, the primary action joins the bar as a tinted button, the status bar hides. Render `AppNavBottomBar` last in `AppShellMain`; mark three to five items `mobile: "tab"`, or it takes the first four top-level items with icons. Its More tab (`AppShellBottomNavMore` when you build the bar yourself) opens the whole sidebar as a bottom drawer, so the switcher, user menu and every other place stay one tap away, and the header drops its toggle. What people act on there (availability, an incident, offline) needs a second home: a small control in the header, or the user menu. Tab `badge`s show on the bar. Pass `search={<BottomNavSearch />}` when the app's search is a main place. A page with its own actions (a selection, a cart, a checkout) renders `AppShellBottomBar` with `BottomNavAction`s while it shows, and the tabs come back when it leaves; never stack a second bar or a floating button. The shell pads the page's end clear of the bar, so add no `pb-20`. Use `AppShellBottomNav` with `AppShellBottomNavItem`s when the tabs aren't sidebar destinations, and `mobileNav="sidebar"` only when a phone needs the sidebar behind a header toggle.
+- **Phones:** navigation follows [Phone navigation](#phone-navigation). Panels are drawers or the screen, actions fold, the primary action joins the bar as a tinted button, the status bar hides. Tab `badge`s show on the bar. Pass `search={<BottomNavSearch />}` when the app's search is a main place. A page with its own actions (a selection, a cart, a checkout) renders `AppShellBottomBar` with `BottomNavAction`s while it shows, and the tabs come back when it leaves; never stack a second bar or a floating button. The shell pads the page's end clear of the bar, so add no `pb-20`.
 - **Tablets:** 834px minus an open sidebar is a phone's column. Use `collapsible="icon"` and collapse it on entering that size ([recipes/app-shell.md](recipes/app-shell.md#tablets)).
 - **Don't branch on `window.innerWidth`.** Use `useAppShell().size` for behaviour and container queries for layout.
 - **Desktop windows:** pass `window` from `useDesktopWindow()` and let the same tree render. The shell owns traffic lights, insets, drag regions and the toggle; mark custom interactive parts in a top row `data-no-drag`.
@@ -160,9 +185,8 @@ A layout generated with the header inside it works while every page has the same
 The planes are the depth: frame and sidebar a step darker, main column and panels as cards on it. Change the look in this order:
 
 1. The project's surface tint and brand ([setup/theming.md](setup/theming.md)).
-2. The sidebar `variant`.
-3. The shell's tokens, in its `style`: `--app-shell-frame`, `--app-shell-main`, `--app-shell-panel`, `--app-shell-card-shadow`, with a surface or a shadow.
-4. The density of a region.
+2. The shell's tokens, in its `style`: `--app-shell-frame`, `--app-shell-main`, `--app-shell-panel`, `--app-shell-card-shadow`, with a surface or a shadow.
+3. The density of a region.
 
 Parts keep their own heights, borders, corners, hover and z-index. Custom rows use the sidebar's parts rather than styled links, so the gliding highlight, the rail and the keyboard keep working.
 

@@ -5,9 +5,12 @@ import {
   formatElement,
   formatExample,
   formatNumberValue,
+  getControlProps,
   getDefaultValues,
-  getPropRows,
+  getExampleFunctionName,
+  resolveModule,
   roundToStep,
+  sortImports,
   type NumberControl,
   type PlaygroundControl,
 } from "./playground"
@@ -16,7 +19,6 @@ const size: NumberControl = {
   type: "number",
   name: "duration",
   label: "Duration",
-  description: "How long to hold, in milliseconds.",
   min: 200,
   max: 3000,
   step: 100,
@@ -28,7 +30,6 @@ const CONTROLS: PlaygroundControl[] = [
     type: "select",
     name: "variant",
     label: "Variant",
-    description: "The look.",
     options: ["default", "outline"],
     defaultValue: "default",
   },
@@ -36,14 +37,12 @@ const CONTROLS: PlaygroundControl[] = [
     type: "boolean",
     name: "disabled",
     label: "Disabled",
-    description: "Turns it off.",
     defaultValue: false,
   },
   {
     type: "boolean",
     name: "animated",
     label: "Animated",
-    description: "Moves.",
     defaultValue: true,
   },
   size,
@@ -51,7 +50,6 @@ const CONTROLS: PlaygroundControl[] = [
     type: "text",
     name: "placeholder",
     label: "Placeholder",
-    description: "The hint.",
     defaultValue: "Email",
   },
 ]
@@ -146,12 +144,12 @@ describe("formatExample", () => {
   it("writes one exported function with its imports", () => {
     expect(
       formatExample({
-        imports: { "@/components/ui/badge": ["Badge"] },
+        imports: { badge: ["Badge"] },
         name: "BadgeExample",
         body: "<Badge>New</Badge>",
       })
     ).toBe(
-      'import { Badge } from "@/components/ui/badge"\n\nexport function BadgeExample() {\n  return <Badge>New</Badge>\n}\n'
+      'import { Badge } from "@fabricator-ui/react/badge"\n\nexport function BadgeExample() {\n  return <Badge>New</Badge>\n}\n'
     )
   })
 
@@ -185,43 +183,6 @@ describe("formatExample", () => {
   })
 })
 
-describe("getPropRows", () => {
-  it("describes each control as a prop", () => {
-    expect(getPropRows(CONTROLS)).toEqual([
-      {
-        name: "variant",
-        type: '"default" | "outline"',
-        defaultValue: '"default"',
-        description: "The look.",
-      },
-      {
-        name: "disabled",
-        type: "boolean",
-        defaultValue: "false",
-        description: "Turns it off.",
-      },
-      {
-        name: "animated",
-        type: "boolean",
-        defaultValue: "true",
-        description: "Moves.",
-      },
-      {
-        name: "duration",
-        type: "number",
-        defaultValue: "1000",
-        description: "How long to hold, in milliseconds.",
-      },
-      {
-        name: "placeholder",
-        type: "string",
-        defaultValue: '"Email"',
-        description: "The hint.",
-      },
-    ])
-  })
-})
-
 describe("formatNumberValue", () => {
   it("shows the step's decimals and the unit", () => {
     expect(formatNumberValue({ ...size, step: 0.5, unit: "s" }, 2)).toBe("2.0s")
@@ -235,5 +196,48 @@ describe("roundToStep", () => {
     expect(roundToStep(tenths, 12.399999999)).toBe(12.4)
     expect(roundToStep(tenths, -0.30000000004)).toBe(-0.3)
     expect(roundToStep(size, 1249)).toBe(1200)
+  })
+})
+
+describe("resolveModule", () => {
+  it("points a component at the package, or at the file the CLI writes", () => {
+    expect(resolveModule("tabs", "package")).toBe("@fabricator-ui/react/tabs")
+    expect(resolveModule("tabs", "source")).toBe("@/components/ui/tabs")
+  })
+
+  it("keeps full specifiers", () => {
+    expect(resolveModule("@fabricator-ui/icons", "source")).toBe(
+      "@fabricator-ui/icons"
+    )
+    expect(resolveModule("react", "package")).toBe("react")
+  })
+})
+
+describe("getControlProps", () => {
+  it("leaves defaults out unless the control is always written", () => {
+    const [variant, disabled] = CONTROLS
+    if (!variant || !disabled) throw new Error("No controls")
+    expect(
+      getControlProps([{ ...variant, isAlwaysWritten: true }, disabled], {
+        variant: "default",
+        disabled: false,
+      })
+    ).toEqual({ variant: "default", disabled: undefined })
+  })
+})
+
+describe("getExampleFunctionName", () => {
+  it("names the example after the component", () => {
+    expect(getExampleFunctionName("text-motion")).toBe("TextMotionExample")
+  })
+})
+
+describe("sortImports", () => {
+  it("puts icons first, then components by name", () => {
+    expect(
+      Object.keys(
+        sortImports({ tabs: [], "@fabricator-ui/icons": [], button: [] })
+      )
+    ).toEqual(["@fabricator-ui/icons", "button", "tabs"])
   })
 })

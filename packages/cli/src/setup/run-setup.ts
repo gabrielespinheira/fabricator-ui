@@ -70,7 +70,10 @@ function printFailure(step: PlanStep, error: unknown, logFile: string) {
   logger.log("Run the same command again to pick up where it stopped.")
 }
 
-function printSummary(context: SetupContext) {
+function printSummary(
+  context: SetupContext,
+  packageTarget: "web" | "expo" | undefined
+) {
   const { setup, packageManager, notes } = context
   logger.break()
   logger.success(`${projectName(setup)} is ready.`)
@@ -87,7 +90,7 @@ function printSummary(context: SetupContext) {
     logger.log("One thing left for you:")
     for (const note of notes) logger.log(`  ${note}`)
   }
-  const next = getNextSteps(setup, packageManager)
+  const next = getNextSteps(setup, packageManager, packageTarget)
   if (next.length > 0) {
     logger.break()
     logger.log("Next:")
@@ -104,8 +107,10 @@ export async function runSetup(rawSetup: ProjectSetup, options: RunOptions) {
   const setup = normalizeProjectSetup(rawSetup)
   const steps = planSetup(setup)
   const { cwd, packageManager, json } = options
+  let packageTarget: "web" | "expo" | undefined
   if (setup.distribution === "package") {
-    if (setup.project === "existing") findPackageTarget(cwd)
+    if (setup.project === "existing")
+      packageTarget = findPackageTarget(cwd) === "expo" ? "expo" : "web"
     else checkPackageScaffold(getPaths(setup, cwd).root, projectName(setup))
   }
 
@@ -184,7 +189,7 @@ export async function runSetup(rawSetup: ProjectSetup, options: RunOptions) {
           steps: results,
           notes: context.notes,
           prerequisites: getPrerequisites(setup),
-          nextSteps: getNextSteps(setup, packageManager),
+          nextSteps: getNextSteps(setup, packageManager, packageTarget),
           logFile,
         },
         null,
@@ -193,5 +198,5 @@ export async function runSetup(rawSetup: ProjectSetup, options: RunOptions) {
     )
     return
   }
-  printSummary(context)
+  printSummary(context, packageTarget)
 }

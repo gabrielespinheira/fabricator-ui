@@ -118,9 +118,9 @@ describe("docs explorer", () => {
     })
   })
 
-  it("lists Typography once in Basics and paginates App Shell and its children", () => {
+  it("lists Text in Basics and paginates App Shell and its children", () => {
     const pages = [
-      { url: "/docs/foundations/typography", title: "Typography" },
+      { url: "/docs/components/text", title: "Text" },
       { url: "/docs/components/app-shell", title: "App Shell" },
       { url: "/docs/components/sidebar", title: "Sidebar" },
       { url: "/docs/app-shell/main", title: "AppShellMain" },

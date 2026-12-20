@@ -194,9 +194,9 @@ export function AppNavDemo() {
       </Sidebar>
       <AppShellMain>
         <AppShellHeader>
-          <span className="text-sm font-medium">{path}</span>
+          <span className="type-sm font-medium">{path}</span>
         </AppShellHeader>
-        <AppShellContent className="flex flex-col gap-3 p-6 text-sm text-muted-foreground">
+        <AppShellContent className="flex flex-col gap-3 p-6 type-sm text-muted-foreground">
           <p>
             Rows nest to any depth. Hover a row with children for its chevron,
             or focus it and press → to open it and ← to close it or go back to
@@ -211,7 +211,7 @@ export function AppNavDemo() {
             Right-click a row, or use its ⋯ button, for its actions: move, pin
             to top, hide, and the project&apos;s own.
           </p>
-          <pre className="overflow-auto rounded-lg bg-muted p-3 text-xs text-foreground">
+          <pre className="overflow-auto rounded-lg bg-muted p-3 type-xs text-foreground">
             {JSON.stringify(preferences, null, 2)}
           </pre>
         </AppShellContent>

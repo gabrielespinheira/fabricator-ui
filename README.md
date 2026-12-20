@@ -32,7 +32,7 @@ Open-code components for web, mobile and desktop, with built-in motion and one s
 
 ## Why Fabricator UI
 
-- **You own the code.** The CLI copies each component into your project as source. Change anything, and upgrade when you choose to.
+- **One dependency, one theme.** Install the components as a package and set colours, shape, density, motion and fonts in one `fabricator.theme.ts`. Need to change a component? `eject` copies its source into your app. Prefer every component as source? Copy-in installs them all into your project.
 - **One design, every platform.** The same components, names, variants and look on the web, in Electron and Tauri desktop apps, and on iOS, iPadOS and Android with React Native.
 - **A design language of its own.** Fluid hover, sliding selection, layered surfaces, optional sounds and haptics. Colour, motion speed, density and corner shape are tokens you switch at runtime. See the [design guide](DESIGN.md).
 - **Built for real apps.** 100+ components and 46 blocks: forms, overlays, navigation, data tables, charts, an event calendar, a kanban board, a node canvas, chat and AI, a Markdown editor, video, code, file trees and an App Shell that handles phones, panels, shortcuts and desktop windows.
@@ -59,19 +59,24 @@ Or set up an existing React or Expo project (run it in the project root):
 npx fabricator-ui@latest init
 ```
 
-Then add components:
-
-```bash
-npx fabricator-ui@latest add button dialog
-```
+Next.js, Vite and Expo apps get the package and a theme file; import components by name:
 
 ```tsx
-import { Button } from "@/components/ui/button"
+import { Button } from "@fabricator-ui/react/button"
 
 export function Example() {
   return <Button variant="outline">Click me</Button>
 }
 ```
+
+```ts
+// fabricator.theme.ts, written by the CLI
+import { defineTheme } from "@fabricator-ui/theme"
+
+export const theme = defineTheme({ primary: "260_0.15", shape: "pill" })
+```
+
+To change one component's code, `npx fabricator-ui@latest eject button` copies it into your app. To own every component's source, add `--distribution source` to `create` or `init`, then copy components in with `npx fabricator-ui@latest add button dialog`. Other frameworks (React Router, TanStack Start, Astro, Laravel) copy components in.
 
 Works the same with `pnpm dlx`, `yarn dlx` and `bunx --bun`. Guides per framework are in the [installation docs](https://fabricator.sharphaw.com/docs/installation).
 
@@ -82,6 +87,7 @@ Works the same with `pnpm dlx`, `yarn dlx` and `bunx --bun`. Guides per framewor
 | `create [name]`      | Create a project or a monorepo with web, mobile and desktop apps, in one command |
 | `init`               | Set up an existing project: web or React Native                                  |
 | `add <items…>`       | Add components, blocks or hooks (`--all` for every component)                    |
+| `eject <component>`  | Copy one component's source into a package app, to change it                     |
 | `update [items…]`    | Update Fabricator UI packages, icons and components to their latest versions     |
 | `apply [preset]`     | Apply a Fabricator look to an existing project (`--only theme,font`)             |
 | `apps add`           | Add a mobile app, or a desktop app with Electron or Tauri                        |
@@ -136,6 +142,8 @@ This monorepo holds the component registry, the CLI, Fabricator Icons, the websi
 | [`demos/tauri`](demos/tauri)                       | The web components in Tauri desktop and mobile apps                                         |
 | [`demos/react-native`](demos/react-native)         | React Native with Expo                                                                      |
 | [`packages/cli`](packages/cli)                     | The [`fabricator-ui`](https://www.npmjs.com/package/fabricator-ui) CLI                      |
+| [`packages/react`](packages/react)                 | `@fabricator-ui/react`, the web components as one package; `react-native` beside it         |
+| [`packages/theme`](packages/theme)                 | `@fabricator-ui/theme`, the theme every package and wireframe applies                       |
 | [`packages/setup`](packages/setup)                 | Project setup shared by the CLI and the website: commands, plans, agent prompts             |
 | [`packages/icons`](packages/icons)                 | Fabricator Icons for React; `icons-core`, `icons-react-native` and `icons-static` beside it |
 | [`packages/editor-native`](packages/editor-native) | The native text view behind the React Native editor                                         |

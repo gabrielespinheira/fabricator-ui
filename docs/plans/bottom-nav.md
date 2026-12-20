@@ -1,6 +1,6 @@
 # Bottom Nav: plan
 
-Status: built (2026-12-14), on web and React Native, with the picks in §12. What differs from this plan is in [As built](#as-built).
+Status: built (2026-12-14), on web and React Native, with the picks in §12. What differs from this plan is in [As built](#as-built). Since 2026-12-18 the bar is always on in the App Shell's setup and React Native's `variant`, `capsule` and `nativeTabs` are gone: see [`app-shell-revamp.md`](app-shell-revamp.md).
 
 Phones get one bottom bar, drawn by Fabricator UI, the same on iOS, Android and mobile web. It replaces the phone sidebar menu as the App Shell's default navigation, and it grows from a row of tabs into a bar that adapts to the page: tabs, a search that splits off, page actions that take the tabs' place, an accessory above it, all morphing on one floating plane.
 

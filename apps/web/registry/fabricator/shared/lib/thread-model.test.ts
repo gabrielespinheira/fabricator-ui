@@ -1,0 +1,790 @@
+import { describe, expect, it } from "vitest"
+
+import { applyChainEvent, type ChainRun } from "./chain-of-thought-model"
+import {
+  defineChatComponent,
+  getArtifactView,
+  getChatArtifacts,
+} from "./chat-component-model"
+import {
+  createThreadState,
+  getReplySources,
+  getThreadMessageText,
+  getThreadPath,
+  getThreadPresence,
+  getThreadStatus,
+  getThreadUsage,
+  isThreadBusy,
+  reduceThread,
+  type ThreadAction,
+  type ThreadState,
+} from "./thread-model"
+
+const NOW = 1_000_000
+
+function run(state: ThreadState, ...actions: ThreadAction[]) {
+  return actions.reduce(
+    (next, action, index) => reduceThread(next, action, NOW + index * 1000),
+    state
+  )
+}
+
+const send = (text: string, n: number, extra: Partial<ThreadAction> = {}) =>
+  ({
+    type: "send",
+    input: { text },
+    userId: `u${n}`,
+    replyId: `a${n}`,
+    ...extra,
+  }) as ThreadAction
+
+const update = (
+  replyId: string,
+  fn: (run: ChainRun, now: number) => ChainRun
+) => ({ type: "run-update", replyId, update: fn }) as ThreadAction
+
+const answer = (replyId: string, text: string, id = "answer") =>
+  update(replyId, (current, now) =>
+    applyChainEvent(
+      current,
+      { type: "step-start", step: { id, type: "message", text } },
+      now
+    )
+  )
+
+const end = (replyId: string): ThreadAction => ({ type: "run-end", replyId })
+
+const path = (state: ThreadState) =>
+  getThreadPath(state.tree).map((message) => message.id)
+
+/** A finished first turn. */
+function firstTurn() {
+  return run(
+    createThreadState(),
+    send("Hi", 1),
+    answer("a1", "Hello"),
+    end("a1")
+  )
+}
+
+describe("send", () => {
+  it("adds the person's message and a pending reply, then confirms it", () => {
+    const sent = run(createThreadState(), send("Why does the draft vanish?", 1))
+    const [question, reply] = getThreadPath(sent.tree)
+    expect(question).toMatchObject({
+      role: "user",
+      text: "Why does the draft vanish?",
+      status: "sending",
+      branch: { index: 0, count: 1 },
+    })
+    expect(reply).toMatchObject({
+      role: "assistant",
+      run: { status: "pending" },
+    })
+    expect(getThreadStatus(sent)).toBe("submitted")
+
+    const started = run(sent, answer("a1", "Because"))
+    expect(getThreadPath(started.tree)[0]).toMatchObject({ status: "sent" })
+    expect(getThreadStatus(started)).toBe("streaming")
+  })
+
+  it("queues while a reply runs, and ignores a send when it can't queue", () => {
+    const busy = run(createThreadState(), send("One", 1))
+    expect(isThreadBusy(busy)).toBe(true)
+    const queued = run(busy, send("Two", 2, { queue: true }))
+    expect(queued.queue).toEqual([{ id: "u2", input: { text: "Two" } }])
+    expect(path(queued)).toEqual(["u1", "a1"])
+    expect(run(busy, send("Two", 2))).toBe(busy)
+  })
+
+  it("marks a message that never reached the server, and resends it", () => {
+    const failed = run(createThreadState(), send("Hi", 1), {
+      type: "send-failed",
+      messageId: "u1",
+      error: { message: "Network error" },
+    })
+    expect(path(failed)).toEqual(["u1"])
+    expect(getThreadPath(failed.tree)[0]).toMatchObject({
+      status: "failed",
+      error: { message: "Network error" },
+    })
+    expect(getThreadStatus(failed)).toBe("error")
+
+    const resent = run(failed, {
+      type: "retry",
+      messageId: "u1",
+      replyId: "a2",
+    })
+    expect(path(resent)).toEqual(["u1", "a2"])
+    expect(getThreadPath(resent.tree)[0]).toMatchObject({ status: "sending" })
+    expect(getThreadPath(resent.tree)[0]).not.toHaveProperty("error")
+  })
+})
+
+describe("runs", () => {
+  it("streams work, then the answer, then ends", () => {
+    const state = run(
+      createThreadState(),
+      send("Fix it", 1),
+      update("a1", (current, now) =>
+        applyChainEvent(
+          current,
+          {
+            type: "step-start",
+            step: { id: "t1", type: "tool", name: "Read", kind: "read" },
+          },
+          now
+        )
+      ),
+      answer("a1", "Done."),
+      end("a1")
+    )
+    const reply = getThreadPath(state.tree)[1]
+    expect(reply).toMatchObject({ run: { status: "success" } })
+    expect(getThreadMessageText(reply!)).toBe("Done.")
+    expect(getThreadStatus(state)).toBe("ready")
+  })
+
+  it("stops the running reply and its running steps, keeping what it wrote", () => {
+    const state = run(createThreadState(), send("Hi", 1), answer("a1", "Hel"), {
+      type: "stop",
+    })
+    const reply = getThreadPath(state.tree)[1]
+    expect(reply).toMatchObject({ run: { status: "cancelled" } })
+    expect(reply?.role === "assistant" && reply.run.steps[0]?.status).toBe(
+      "cancelled"
+    )
+    expect(getThreadMessageText(reply!)).toBe("Hel")
+    expect(getThreadStatus(state)).toBe("ready")
+  })
+
+  it("fails a reply with its reason and keeps what it wrote", () => {
+    const state = run(createThreadState(), send("Hi", 1), answer("a1", "Hel"), {
+      type: "run-error",
+      replyId: "a1",
+      error: { message: "Rate limited" },
+    })
+    expect(getThreadPath(state.tree)[1]).toMatchObject({
+      run: { status: "error", error: { message: "Rate limited" } },
+    })
+    expect(getThreadStatus(state)).toBe("error")
+  })
+
+  it("continues a stopped reply in place", () => {
+    const stopped = run(
+      createThreadState(),
+      send("Hi", 1),
+      answer("a1", "Hel"),
+      {
+        type: "stop",
+      }
+    )
+    const continued = run(stopped, { type: "continue", replyId: "a1" })
+    expect(path(continued)).toEqual(["u1", "a1"])
+    expect(getThreadPath(continued.tree)[1]).toMatchObject({
+      run: { status: "running" },
+    })
+    expect(isThreadBusy(continued)).toBe(true)
+  })
+
+  it("continues a finished reply in place, clearing its end and error", () => {
+    const failed = run(
+      createThreadState(),
+      send("Hi", 1),
+      answer("a1", "Hel"),
+      {
+        type: "run-error",
+        replyId: "a1",
+        error: { message: "Needs a sign-in" },
+      }
+    )
+    const continued = run(failed, { type: "continue", replyId: "a1" })
+    const reply = getThreadPath(continued.tree)[1]
+    expect(reply).toMatchObject({ run: { status: "running" } })
+    expect(reply?.role === "assistant" && reply.run).not.toHaveProperty(
+      "endedAt"
+    )
+    expect(reply?.role === "assistant" && reply.run).not.toHaveProperty("error")
+    expect(getThreadMessageText(reply!)).toBe("Hel")
+    expect(getThreadStatus(continued)).toBe("streaming")
+  })
+
+  it("resumes the clock from the time it worked, not the time it sat idle", () => {
+    // Sent at NOW, answered at +1s, ended at +2s: it worked for 2s.
+    const finished = firstTurn()
+    const later = NOW + 3_600_000
+    const continued = reduceThread(
+      finished,
+      { type: "continue", replyId: "a1" },
+      later
+    )
+    const reply = getThreadPath(continued.tree)[1]
+    expect(reply?.role === "assistant" && reply.run.startedAt).toBe(
+      later - 2_000
+    )
+  })
+
+  it("follows the reply that runs, after an earlier one started over", () => {
+    const retried = run(
+      firstTurn(),
+      send("More", 2),
+      answer("a2", "Sure"),
+      end("a2"),
+      {
+        type: "retry",
+        messageId: "a1",
+        replyId: "a1b",
+      }
+    )
+    expect(path(retried)).toEqual(["u1", "a1b"])
+    expect(getThreadStatus(retried)).toBe("submitted")
+    expect(isThreadBusy(retried)).toBe(true)
+  })
+
+  it("copies only the answer, without the work or narration before it", () => {
+    const state = run(
+      createThreadState(),
+      send("Fix it", 1),
+      update("a1", (current, now) =>
+        [
+          {
+            id: "m1",
+            type: "message",
+            text: "Let me look.",
+            phase: "commentary",
+          },
+          { id: "t1", type: "tool", name: "Read", kind: "read" },
+          { id: "m2", type: "message", text: "Done.", phase: "answer" },
+          { id: "d1", type: "data", name: "artifact", data: {} },
+        ].reduce(
+          (next, step) =>
+            applyChainEvent(next, { type: "step-start", step } as never, now),
+          current
+        )
+      ),
+      end("a1")
+    )
+    expect(getThreadMessageText(getThreadPath(state.tree)[1]!)).toBe("Done.")
+  })
+
+  it("changes only the reply it names", () => {
+    const state = run(firstTurn(), send("More", 2), answer("a2", "Sure"))
+    const [, first, , second] = getThreadPath(state.tree)
+    expect(getThreadMessageText(first!)).toBe("Hello")
+    expect(getThreadMessageText(second!)).toBe("Sure")
+  })
+
+  it("takes feedback, and takes it back when chosen again", () => {
+    const rated = run(firstTurn(), {
+      type: "feedback",
+      replyId: "a1",
+      value: "good",
+    })
+    expect(getThreadPath(rated.tree)[1]).toMatchObject({ feedback: "good" })
+    const unrated = run(rated, {
+      type: "feedback",
+      replyId: "a1",
+      value: "good",
+    })
+    expect(getThreadPath(unrated.tree)[1]).not.toHaveProperty("feedback")
+  })
+})
+
+describe("requests", () => {
+  const asking = () =>
+    run(
+      createThreadState(),
+      send("Deploy", 1),
+      update("a1", (current, now) =>
+        applyChainEvent(
+          applyChainEvent(
+            current,
+            {
+              type: "step-start",
+              step: {
+                id: "push",
+                type: "tool",
+                name: "Bash",
+                kind: "terminal",
+                input: { command: "git push" },
+                approval: "requested",
+              },
+            },
+            now
+          ),
+          {
+            type: "step-start",
+            step: {
+              id: "pick",
+              type: "tool",
+              name: "AskUserQuestion",
+              kind: "custom",
+              question: { prompt: "Which region?" },
+              awaiting: true,
+            },
+          },
+          now
+        )
+      )
+    )
+
+  it("waits for the person while an approval or question is open", () => {
+    expect(getThreadStatus(asking())).toBe("awaiting")
+  })
+
+  it("resumes a step the person allowed, and cancels one they denied", () => {
+    const allowed = run(asking(), {
+      type: "respond",
+      replyId: "a1",
+      stepId: "push",
+      response: { type: "approval", approved: true },
+    })
+    const reply = getThreadPath(allowed.tree)[1]
+    const push =
+      reply?.role === "assistant"
+        ? reply.run.steps.find((s) => s.id === "push")
+        : undefined
+    expect(push).toMatchObject({ approval: "approved", status: "running" })
+
+    const denied = run(asking(), {
+      type: "respond",
+      replyId: "a1",
+      stepId: "push",
+      response: { type: "approval", approved: false },
+    })
+    const deniedReply = getThreadPath(denied.tree)[1]
+    expect(
+      deniedReply?.role === "assistant"
+        ? deniedReply.run.steps.find((s) => s.id === "push")
+        : undefined
+    ).toMatchObject({ approval: "denied", status: "cancelled" })
+  })
+
+  it("settles an answered question with the answer as its output", () => {
+    const answered = run(
+      asking(),
+      {
+        type: "respond",
+        replyId: "a1",
+        stepId: "push",
+        response: { type: "approval", approved: true },
+      },
+      {
+        type: "respond",
+        replyId: "a1",
+        stepId: "pick",
+        response: { type: "answer", value: "eu-west" },
+      }
+    )
+    const reply = getThreadPath(answered.tree)[1]
+    expect(
+      reply?.role === "assistant"
+        ? reply.run.steps.find((s) => s.id === "pick")
+        : undefined
+    ).toMatchObject({ status: "success", output: "eu-west", awaiting: false })
+    expect(getThreadStatus(answered)).toBe("streaming")
+  })
+})
+
+describe("branches", () => {
+  it("retries a reply as a new version under the same message", () => {
+    const retried = run(firstTurn(), {
+      type: "retry",
+      messageId: "a1",
+      replyId: "a1b",
+    })
+    expect(path(retried)).toEqual(["u1", "a1b"])
+    expect(getThreadPath(retried.tree)[1]).toMatchObject({
+      branch: { index: 1, count: 2 },
+    })
+  })
+
+  it("replaces a failed reply that wrote nothing instead of keeping it", () => {
+    const failed = run(createThreadState(), send("Hi", 1), {
+      type: "run-error",
+      replyId: "a1",
+      error: { message: "Model unavailable" },
+    })
+    const retried = run(failed, {
+      type: "retry",
+      messageId: "a1",
+      replyId: "a1b",
+    })
+    expect(path(retried)).toEqual(["u1", "a1b"])
+    expect(getThreadPath(retried.tree)[1]).toMatchObject({
+      branch: { index: 0, count: 1 },
+    })
+    expect(retried.tree.nodes.a1).toBeUndefined()
+  })
+
+  it("edits a message into a new version, keeping the old branch", () => {
+    const state = run(
+      firstTurn(),
+      send("Two", 2),
+      answer("a2", "Second"),
+      end("a2")
+    )
+    const edited = run(state, {
+      type: "edit",
+      messageId: "u2",
+      input: { text: "Two, edited" },
+      userId: "u2b",
+      replyId: "a2b",
+    })
+    expect(path(edited)).toEqual(["u1", "a1", "u2b", "a2b"])
+    expect(getThreadPath(edited.tree)[2]).toMatchObject({
+      text: "Two, edited",
+      branch: { index: 1, count: 2 },
+    })
+  })
+
+  it("switches everything below and returns to the branch last viewed", () => {
+    const state = run(
+      firstTurn(),
+      send("Two", 2),
+      answer("a2", "Second"),
+      end("a2"),
+      send("Three", 3),
+      answer("a3", "Third"),
+      end("a3"),
+      // A version of the second reply, then back to the first version.
+      { type: "retry", messageId: "a2", replyId: "a2b" },
+      end("a2b")
+    )
+    expect(path(state)).toEqual(["u1", "a1", "u2", "a2b"])
+
+    const back = run(state, {
+      type: "select-branch",
+      messageId: "a2b",
+      index: 0,
+    })
+    expect(path(back)).toEqual(["u1", "a1", "u2", "a2", "u3", "a3"])
+
+    const forward = run(back, {
+      type: "select-branch",
+      messageId: "a2",
+      index: 1,
+    })
+    expect(path(forward)).toEqual(["u1", "a1", "u2", "a2b"])
+  })
+
+  it("stops a running reply before an edit or a retry", () => {
+    const running = run(firstTurn(), send("Two", 2), answer("a2", "Sec"))
+    const retried = run(running, {
+      type: "retry",
+      messageId: "a2",
+      replyId: "a2b",
+    })
+    expect(retried.tree.nodes.a2).toMatchObject({
+      run: { status: "cancelled" },
+    })
+  })
+
+  it("clears the queue on an edit or retry and returns its text as the draft", () => {
+    const state = run(
+      createThreadState(),
+      send("One", 1),
+      send("Two", 2, { queue: true }),
+      send("Three", 3, { queue: true })
+    )
+    const retried = run(state, {
+      type: "retry",
+      messageId: "a1",
+      replyId: "a1b",
+    })
+    expect(retried.queue).toEqual([])
+    expect(retried.draft).toBe("Two\n\nThree")
+    expect(run(retried, { type: "draft-taken" }).draft).toBeUndefined()
+  })
+})
+
+describe("queue", () => {
+  const queued = () =>
+    run(
+      createThreadState(),
+      send("One", 1),
+      send("Two", 2, { queue: true }),
+      send("Three", 3, { queue: true })
+    )
+
+  it("removes a queued message", () => {
+    expect(
+      run(queued(), { type: "queue-remove", id: "u2" }).queue.map((q) => q.id)
+    ).toEqual(["u3"])
+  })
+
+  it("takes the last one back to edit", () => {
+    const recalled = run(queued(), { type: "queue-recall" })
+    expect(recalled.queue.map((q) => q.id)).toEqual(["u2"])
+    expect(recalled.draft).toBe("Three")
+  })
+
+  it("sends one now, stopping the running reply", () => {
+    const now = run(queued(), {
+      type: "queue-send-now",
+      id: "u3",
+      replyId: "a3",
+    })
+    expect(now.tree.nodes.a1).toMatchObject({ run: { status: "cancelled" } })
+    expect(path(now)).toEqual(["u1", "a1", "u3", "a3"])
+    expect(now.queue.map((q) => q.id)).toEqual(["u2"])
+  })
+})
+
+describe("history and connection", () => {
+  it("loads earlier messages above the first one", () => {
+    const state = run(firstTurn(), {
+      type: "load-earlier",
+      messages: [
+        { id: "old-u", role: "user", text: "Earlier", status: "sent" },
+        {
+          id: "old-a",
+          role: "assistant",
+          run: { status: "success", steps: [] },
+        },
+      ],
+      hasEarlier: false,
+    })
+    expect(path(state)).toEqual(["old-u", "old-a", "u1", "a1"])
+    expect(state.history).toEqual({ hasEarlier: false, loading: false })
+  })
+
+  it("starts from saved messages", () => {
+    const state = createThreadState({
+      messages: [
+        { id: "u", role: "user", text: "Saved", status: "sent" },
+        { id: "a", role: "assistant", run: { status: "success", steps: [] } },
+      ],
+    })
+    expect(path(state)).toEqual(["u", "a"])
+  })
+
+  it("keeps the connection and a thread-wide rate limit", () => {
+    const state = run(firstTurn(), {
+      type: "connection",
+      connection: "offline",
+      retryAt: NOW + 40_000,
+    })
+    expect(state).toMatchObject({
+      connection: "offline",
+      retryAt: NOW + 40_000,
+    })
+  })
+})
+
+describe("getThreadPresence", () => {
+  it("says what each agent is doing", () => {
+    const scout = { id: "scout", name: "Scout" }
+    const state = run(
+      createThreadState(),
+      send("Find it", 1, { author: scout }),
+      update("a1", (current, now) =>
+        applyChainEvent(
+          current,
+          {
+            type: "step-start",
+            step: { id: "w", type: "tool", name: "WebSearch", kind: "web" },
+          },
+          now
+        )
+      )
+    )
+    expect(getThreadPresence(getThreadPath(state.tree))).toEqual({
+      agents: [{ author: scout, state: "working", words: "Scout is working" }],
+      words: "Scout is working",
+    })
+    expect(getThreadPresence(getThreadPath(firstTurn().tree)).agents).toEqual(
+      []
+    )
+  })
+})
+
+describe("getThreadUsage", () => {
+  it("fills the context meter and its categories from the latest usage", () => {
+    const state = run(firstTurn(), {
+      type: "run-end",
+      replyId: "a1",
+      usage: {
+        inputTokens: 12_000,
+        cachedInputTokens: 8_000,
+        outputTokens: 900,
+        reasoningTokens: 400,
+        contextWindow: 200_000,
+        contextUsed: 12_900,
+      },
+    })
+    expect(getThreadUsage(getThreadPath(state.tree))).toEqual({
+      used: 12_900,
+      limit: 200_000,
+      categories: [
+        { id: "input", label: "Input", tokens: 4_000 },
+        { id: "cached", label: "Cached input", tokens: 8_000 },
+        { id: "output", label: "Output", tokens: 500 },
+        { id: "reasoning", label: "Reasoning", tokens: 400 },
+      ],
+    })
+    expect(getThreadUsage(getThreadPath(firstTurn().tree))).toBeUndefined()
+  })
+})
+
+describe("getReplySources", () => {
+  it("lists each source once, in the order the steps found them", () => {
+    const docs = { id: "1", title: "MDN", url: "https://developer.mozilla.org" }
+    const aws = { id: "2", title: "AWS", url: "https://aws.amazon.com" }
+    expect(
+      getReplySources({
+        status: "success",
+        steps: [
+          {
+            id: "s1",
+            type: "sources",
+            status: "success",
+            sources: [docs, aws],
+          },
+          {
+            id: "s2",
+            type: "sources",
+            status: "success",
+            sources: [{ ...docs, id: "3" }],
+          },
+        ],
+      })
+    ).toEqual([docs, aws])
+  })
+
+  it("leaves out sources from a step that failed", () => {
+    const docs = { id: "1", title: "MDN", url: "https://developer.mozilla.org" }
+    const paywall = { id: "2", title: "Gartner", url: "https://gartner.com" }
+    expect(
+      getReplySources({
+        status: "success",
+        steps: [
+          { id: "s1", type: "sources", status: "success", sources: [docs] },
+          { id: "s2", type: "sources", status: "error", sources: [paywall] },
+        ],
+      })
+    ).toEqual([docs])
+  })
+})
+
+describe("artifacts", () => {
+  const film = defineChatComponent({
+    name: "make_film",
+    artifact: ({ input }) =>
+      input.title ? `film:${String(input.title)}` : false,
+  })
+  const components = [film.render(null)]
+  const call = (replyId: string, id: string, title: string) =>
+    update(replyId, (current, now) =>
+      applyChainEvent(
+        current,
+        {
+          type: "step-start",
+          step: {
+            id,
+            type: "tool",
+            name: "make_film",
+            kind: "custom",
+            input: { title },
+          },
+        },
+        now
+      )
+    )
+  const turns = () =>
+    run(
+      createThreadState(),
+      send("Film", 1),
+      call("a1", "f1", "Launch"),
+      end("a1"),
+      send("Again", 2),
+      call("a2", "f2", "Launch"),
+      call("a2", "f3", "Launch"),
+      call("a2", "other", "Teaser"),
+      end("a2")
+    )
+
+  it("groups calls by key across the path, each call a version", () => {
+    const artifacts = getChatArtifacts(getThreadPath(turns().tree), components)
+    expect(
+      artifacts.byKey
+        .get("film:Launch")!
+        .versions.map((item) => [item.version, item.step.id])
+    ).toEqual([
+      [1, "f1"],
+      [2, "f2"],
+      [3, "f3"],
+    ])
+    expect(artifacts.byStep.get("other")).toEqual({
+      key: "film:Teaser",
+      version: 1,
+    })
+  })
+
+  it("merges a turn's calls into its last, folds older turns", () => {
+    const artifacts = getChatArtifacts(getThreadPath(turns().tree), components)
+    expect(getArtifactView(artifacts, "f1")).toEqual({
+      state: "replaced",
+      key: "film:Launch",
+      version: 1,
+      latest: 3,
+    })
+    expect(getArtifactView(artifacts, "f2")).toEqual({
+      state: "merged",
+      key: "film:Launch",
+    })
+    expect(getArtifactView(artifacts, "f3")).toEqual({
+      state: "current",
+      key: "film:Launch",
+      version: 3,
+      versions: 3,
+    })
+    expect(getArtifactView(artifacts, "answer")).toBeUndefined()
+  })
+
+  it("leaves a line where the panel's key would be", () => {
+    const artifacts = getChatArtifacts(getThreadPath(turns().tree), components)
+    expect(
+      getArtifactView(artifacts, "f3", {
+        panel: { key: "film:Launch", version: 1 },
+      })
+    ).toEqual({
+      state: "elsewhere",
+      key: "film:Launch",
+      version: 3,
+      where: "panel",
+    })
+    expect(
+      getArtifactView(artifacts, "other", { panel: { key: "film:Launch" } })
+    ).toMatchObject({
+      state: "current",
+    })
+  })
+
+  it("follows the branch after an edit", () => {
+    const edited = run(turns(), {
+      type: "edit",
+      messageId: "u2",
+      input: { text: "Something else" },
+      userId: "u2b",
+      replyId: "a2b",
+    })
+    const artifacts = getChatArtifacts(getThreadPath(edited.tree), components)
+    expect(artifacts.byKey.get("film:Launch")!.versions).toHaveLength(1)
+    expect(getArtifactView(artifacts, "f1")).toMatchObject({
+      state: "current",
+      versions: 1,
+    })
+  })
+
+  it("skips calls with no key yet, and components without artifact", () => {
+    const plain = defineChatComponent({ name: "make_film" })
+    const artifacts = getChatArtifacts(getThreadPath(turns().tree), [
+      plain.render(null),
+    ])
+    expect(artifacts.byStep.size).toBe(0)
+    expect(
+      getChatArtifacts(getThreadPath(turns().tree), undefined).byKey.size
+    ).toBe(0)
+  })
+})

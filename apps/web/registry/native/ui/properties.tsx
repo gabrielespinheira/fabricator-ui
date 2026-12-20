@@ -1394,7 +1394,7 @@ function PropertyTextEditor({
         className={cn(
           "cn-properties-input flex-1",
           isMultiline &&
-            "h-auto min-h-(--density-36) -translate-y-px py-(--density-8) leading-(--type-body-leading)"
+            "h-auto min-h-(--density-36) -translate-y-px py-(--density-8) leading-(--type-base-leading)"
         )}
         onChangeText={setText}
         onEndEditing={(event) => commit(event.nativeEvent.text)}

@@ -11,6 +11,7 @@ import {
   SquareRoundCornerIcon,
   SunIcon,
   SunMoonIcon,
+  TypeIcon,
   Volume2Icon,
   VolumeXIcon,
 } from "@fabricator-ui/icons"
@@ -34,6 +35,7 @@ import {
   IconsField,
   RadiusField,
 } from "@/components/fabricator/look/look-shape"
+import { FontField } from "@/components/fabricator/look/look-type"
 import { useHydrated } from "@/components/fabricator/site-settings"
 import { roleToHex } from "@/registry/fabricator/color-roles"
 import { tintToHex } from "@/registry/fabricator/surface-tint"
@@ -136,6 +138,13 @@ const SETTINGS = [
     Fields: IconsField,
   },
   {
+    value: "font",
+    label: "Font",
+    Icon: TypeIcon,
+    Placeholder: TypeIcon,
+    Fields: FontField,
+  },
+  {
     value: "motion",
     label: "Motion",
     Icon: GaugeIcon,
@@ -220,7 +229,7 @@ export function LookBar() {
 
   return (
     // Holds the row's height; the bar grows over the preview when it opens.
-    <div className="relative z-20 h-11 w-full max-w-[29rem]">
+    <div className="relative z-20 h-11 w-full max-w-[31.5rem]">
       <div
         ref={barRef}
         className="absolute inset-x-0 top-0 grid grid-cols-[1fr_auto] rounded-[calc(var(--radius-control)+var(--density-4))] bg-surface-3 p-1 shadow-surface-3"

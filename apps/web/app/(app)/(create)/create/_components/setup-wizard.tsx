@@ -27,6 +27,8 @@ import {
   getShellProject,
   parseSetupParams,
   setupParsers,
+  getPackageAppsError,
+  isPackageSetup,
   toProjectSetup,
   type Setup,
 } from "@/app/(app)/(create)/lib/setup"
@@ -86,6 +88,7 @@ function useSettingsFromShareLink() {
       motion: look.motion,
       density: look.density,
       loader: look.loader,
+      font: look.font,
     })
     for (const name of SETTINGS_PARAMS) url.searchParams.delete(name)
     window.history.replaceState(window.history.state, "", url)
@@ -162,6 +165,7 @@ export function SetupWizard({
       motion: settings.motion,
       density: settings.density,
       loader: settings.loader,
+      font: settings.font,
     },
   }
 
@@ -194,13 +198,14 @@ export function SetupWizard({
     })
   }
 
-  const isPackage = choices.distribution === "package"
-  const packageError = getPackageSetupError(choices)
+  const isPackage = isPackageSetup(choices)
+  const packageError = getPackageAppsError(choices)
   const mobileError =
     isTauriMobile && !enableTauriMobile
       ? "Tauri mobile setup is currently unavailable."
       : getTauriMobileSetupError(choices)
-  const installError = mobileError ?? (isPackage ? packageError : null)
+  const installError =
+    mobileError ?? (isPackage ? getPackageSetupError(choices) : null)
   const isInvalid = Boolean(installError)
   const hasLookPreview = step === "look"
   const hasShellPreview = step === "shell"
@@ -252,7 +257,6 @@ export function SetupWizard({
               enableTauriMobile={enableTauriMobile}
               packageError={packageError}
               onChange={setChoices}
-              onMobileChange={(bottomNav) => void setShell({ bottomNav })}
               onDesktopRemoved={onDesktopRemoved}
               onNext={() => setStep("look")}
             />

@@ -13,7 +13,9 @@ import {
   GRID_ROW,
   type CardPlacement,
 } from "../_lib/gallery"
+import { prefetchExampleSource } from "./component-code"
 import { ComponentDemo } from "./component-demo"
+import { PLAYGROUNDS } from "./playgrounds"
 
 // A guess at each card's height for the first paint, before it measures its
 // demo; the card then takes exactly what the demo needs.
@@ -107,6 +109,10 @@ export const ComponentCard = React.memo(function ComponentCard({
     <article
       data-component-card=""
       onClick={openFromCard}
+      // About to open: its code starts loading, so the Code tab is ready.
+      onPointerEnter={() => {
+        if (!PLAYGROUNDS[item.slug]) prefetchExampleSource(item.slug)
+      }}
       style={style}
       className="group/card relative flex cursor-pointer items-center justify-center self-start overflow-hidden rounded-[28px] bg-surface-3 px-6 pt-16 pb-10 shadow-surface-1 dark:bg-surface-2 dark:shadow-surface-2"
     >

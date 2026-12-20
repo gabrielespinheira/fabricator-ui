@@ -77,9 +77,18 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true })
 })
 
+const theme = {
+  file: "",
+  fontImports: ["@fontsource-variable/inter/opsz.css"],
+}
+
 describe("mountPackageWeb", () => {
+  beforeEach(() => {
+    theme.file = path.join(root, "fabricator.theme.ts")
+  })
+
   it("writes the shell beside the app and mounts it with the package's sounds", async () => {
-    await mountPackageWeb(context, root, "next", true)
+    await mountPackageWeb(context, root, "next", true, theme)
     const [request] = vi.mocked(fetch).mock.calls[0] ?? []
     const url = request instanceof URL ? request.href : ""
     expect(url).toContain("framework=next")
@@ -95,6 +104,9 @@ describe("mountPackageWeb", () => {
       `import { SoundEffects } from "${REACT_PACKAGE}/sound-effects"`
     )
     expect(layout).toContain("<AppShellRoot>{children}</AppShellRoot>")
+    expect(layout).toContain("<FabricatorRoot theme={theme}>")
+    expect(layout).toContain('import { theme } from "../fabricator.theme"')
+    expect(layout).toContain("{...getThemeAttributes(theme)}")
     expect(
       JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"))
         .dependencies
@@ -102,12 +114,12 @@ describe("mountPackageWeb", () => {
     expect(context.notes).toEqual([])
 
     // Running again changes nothing.
-    await mountPackageWeb(context, root, "next", true)
+    await mountPackageWeb(context, root, "next", true, theme)
     expect(readFileSync(path.join(root, "app/layout.tsx"), "utf8")).toBe(layout)
   })
 
   it("skips the shell without Tailwind, says why, and still mounts sounds", async () => {
-    await mountPackageWeb(context, root, "next", false)
+    await mountPackageWeb(context, root, "next", false, theme)
     expect(fetch).not.toHaveBeenCalled()
     const layout = readFileSync(path.join(root, "app/layout.tsx"), "utf8")
     expect(layout).not.toContain("AppShellRoot")

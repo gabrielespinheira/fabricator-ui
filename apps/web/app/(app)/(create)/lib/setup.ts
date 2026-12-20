@@ -13,6 +13,7 @@ import {
   DISTRIBUTIONS,
   formatCommand,
   FRAMEWORK_VALUES,
+  getPackageSetupError,
   ICON_LIBRARY_VALUES,
   MOBILE_RUNTIME_VALUES,
   planSetup,
@@ -98,7 +99,8 @@ export const CLI = "npx fabricator-ui@latest"
 export const setupParsers = {
   /** Old links' `new`, a single project, falls back to a new monorepo. */
   project: parseAsStringLiteral(STARTING_POINTS).withDefault("monorepo"),
-  distribution: parseAsStringLiteral(DISTRIBUTIONS).withDefault("source"),
+  /** The package by default; copy-in where it can't go (isPackageSetup). */
+  distribution: parseAsStringLiteral(DISTRIBUTIONS).withDefault("package"),
   framework: parseAsStringLiteral(FRAMEWORK_VALUES).withDefault("next"),
   /** The new project's folder; blank means the default. */
   name: parseAsString.withDefault(""),
@@ -182,9 +184,24 @@ function paramsToRecord(params: URLSearchParams) {
   return Object.fromEntries(params)
 }
 
+/**
+ * Why the package can't serve these apps, whatever the name: then the setup
+ * copies components in, as the CLI does (normalizeProjectSetup).
+ */
+export function getPackageAppsError(choices: AppChoices) {
+  return getPackageSetupError({ ...choices, name: "" })
+}
+
+/** Whether the setup installs the package: chosen, and the apps allow it. */
+export function isPackageSetup(
+  choices: AppChoices & Pick<Setup, "distribution">
+) {
+  return choices.distribution === "package" && !getPackageAppsError(choices)
+}
+
 /** The setup the command and the plan are written from. */
 export function toProjectSetup(setup: Setup): ProjectSetup {
-  const isPackage = setup.distribution === "package"
+  const isPackage = isPackageSetup(setup)
   const target =
     setup.project === "monorepo" && setup.desktop !== "none"
       ? { desktop: setup.desktop }
@@ -192,7 +209,7 @@ export function toProjectSetup(setup: Setup): ProjectSetup {
   return {
     ...DEFAULT_PROJECT_SETUP,
     project: setup.project,
-    distribution: setup.distribution,
+    distribution: isPackage ? "package" : "source",
     name: setup.name,
     framework: setup.framework,
     base: isPackage ? DEFAULT_PROJECT_SETUP.base : setup.base,

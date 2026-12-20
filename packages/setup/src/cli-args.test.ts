@@ -22,10 +22,11 @@ describe("toCliArgs", () => {
       toCliArgs(
         setup({
           name: "acme",
+          distribution: "source",
           framework: "vite",
           iconLibrary: "lucide",
           look: { primary: "260_0.2", shape: "pill" },
-          shell: { variant: "floating" },
+          shell: { switcher: "command" },
           sound: false,
           components: "all",
           assistants: ["claude", "codex"],
@@ -36,18 +37,35 @@ describe("toCliArgs", () => {
       "acme",
       "-t",
       "vite",
+      "--distribution",
+      "source",
       "--icons",
       "lucide",
       "--look",
       "primary=260_0.2,shape=pill",
       "--shell",
-      "variant=floating",
+      "switcher=command",
       "--no-sounds",
       "--all",
       "--agents",
       "claude,codex",
       "--yes",
     ])
+  })
+
+  it("installs the package by default, and names copy-in where it's a choice", () => {
+    expect(toCliArgs(setup({ look: { shape: "pill" } }))).toEqual([
+      "create",
+      "fabricator-ui",
+      "--look",
+      "shape=pill",
+      "--yes",
+    ])
+    expect(toCliArgs(setup({ distribution: "source" }))).toContain("source")
+    // Astro can't take the package, so copy-in needs no flag there.
+    expect(
+      toCliArgs(setup({ framework: "astro", project: "new" }))
+    ).not.toContain("--distribution")
   })
 
   it("names a monorepo's apps", () => {
@@ -88,13 +106,13 @@ describe("toCliArgs", () => {
           appShell: false,
           sound: false,
           look: { shape: "pill" },
-          shell: { variant: "floating" },
+          shell: { switcher: "command" },
         })
       )
     ).toEqual(["init", "--look", "shape=pill", "--yes"])
     expect(
-      toCliArgs(setup({ project: "existing", shell: { variant: "floating" } }))
-    ).toEqual(["init", "--shell", "variant=floating", "--sounds", "--yes"])
+      toCliArgs(setup({ project: "existing", shell: { switcher: "command" } }))
+    ).toEqual(["init", "--shell", "switcher=command", "--sounds", "--yes"])
   })
 
   it("normalizes first, so the preview's choices never reach the command", () => {

@@ -202,13 +202,20 @@ function toGlob(registryPath: string) {
   return path.extname(registryPath) ? registryPath : `${registryPath}/**`
 }
 
-/** The template's Prettier style, in Biome, with Tailwind's CSS understood. */
+/**
+ * The template's Prettier style, in Biome, with Tailwind's CSS understood.
+ * With an Expo app, raw text in JSX is allowed: Fabricator's native components
+ * draw a string child in <Text> themselves (`<Button>Save</Button>`), and
+ * Expo's own ESLint config has no such rule.
+ */
 export function buildBiomeConfig({
   registryPaths,
   generatedPaths = [],
+  hasExpoApp = false,
 }: {
   registryPaths: readonly string[]
   generatedPaths?: readonly string[]
+  hasExpoApp?: boolean
 }) {
   const config = {
     $schema: `https://biomejs.dev/schemas/${TOOLING_VERSIONS.biome}/schema.json`,
@@ -236,7 +243,12 @@ export function buildBiomeConfig({
       },
     },
     css: { parser: { tailwindDirectives: true } },
-    linter: { enabled: true },
+    linter: hasExpoApp
+      ? {
+          enabled: true,
+          rules: { correctness: { noReactNativeRawText: "off" } },
+        }
+      : { enabled: true },
     assist: { actions: { source: { organizeImports: "on" } } },
   }
   return `${JSON.stringify(config, null, 2)}\n`

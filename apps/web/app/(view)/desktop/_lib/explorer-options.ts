@@ -1,9 +1,9 @@
 // The desktop example's shell options: the playground's, starting from the
 // window the explorer has always been, read from and written to the URL.
 
-import { createLoader, parseAsBoolean, parseAsStringLiteral } from "nuqs"
+import { createLoader, parseAsStringLiteral } from "nuqs"
 
-import { EXPLORER_DEFAULTS } from "@/lib/component-explorer"
+import { EXPLORER_DEFAULTS, EXPLORER_PARTS } from "@/lib/component-explorer"
 
 import {
   ACCOUNT_PLACEMENTS,
@@ -11,6 +11,7 @@ import {
   SWITCHER_VARIANTS,
   TAB_PLACEMENTS,
   type PlaygroundOptions,
+  type ShellPreviewParts,
 } from "../../app-shell/_lib/options"
 
 export const explorerParsers = {
@@ -21,15 +22,9 @@ export const explorerParsers = {
   account: parseAsStringLiteral(ACCOUNT_PLACEMENTS).withDefault(
     EXPLORER_DEFAULTS.account
   ),
-  reorder: parseAsBoolean.withDefault(EXPLORER_DEFAULTS.reorder),
-  breadcrumb: parseAsBoolean.withDefault(EXPLORER_DEFAULTS.breadcrumb),
-  actions: parseAsBoolean.withDefault(EXPLORER_DEFAULTS.actions),
   tabs: parseAsStringLiteral(TAB_PLACEMENTS).withDefault(
     EXPLORER_DEFAULTS.tabs
   ),
-  panel: parseAsBoolean.withDefault(EXPLORER_DEFAULTS.panel),
-  status: parseAsBoolean.withDefault(EXPLORER_DEFAULTS.status),
-  bottomNav: parseAsBoolean.withDefault(EXPLORER_DEFAULTS.bottomNav),
 }
 
 export const DEFAULT_EXPLORER_OPTIONS: PlaygroundOptions = createLoader(
@@ -52,9 +47,17 @@ export function getHiddenExplorerOptions({
   ])
 }
 
-/** Documentation has one routed page and no auxiliary panel. */
+/** The explorer keeps a details panel beside each component and a status bar. */
+export const DESKTOP_EXPLORER_PARTS: ShellPreviewParts = EXPLORER_PARTS
+
+/** Documentation has one routed page: no tabs and no panel, the status bar stays. */
 export function getDocsExplorerOptions(
   options: PlaygroundOptions
 ): PlaygroundOptions {
-  return { ...options, tabs: "none", panel: false }
+  return { ...options, tabs: "none" }
+}
+
+export const DOCS_EXPLORER_PARTS: ShellPreviewParts = {
+  panel: false,
+  status: true,
 }

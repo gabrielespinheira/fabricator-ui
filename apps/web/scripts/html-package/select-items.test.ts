@@ -22,6 +22,21 @@ describe("selectItems", () => {
     })
   })
 
+  it("bundles the providers the runtime loads, whatever their type", () => {
+    const withProviders = [
+      ...entries,
+      { name: "density", type: "registry:lib" },
+      { name: "direction", type: "registry:ui" },
+    ]
+    expect(selectItems(withProviders, none, today).components).toEqual([
+      "button",
+      "canvas",
+      "chat",
+      "density",
+      "direction",
+    ])
+  })
+
   it("leaves excluded items out", () => {
     const exceptions: Exceptions = {
       excluded: [

@@ -1,6 +1,6 @@
 import * as React from "react"
 import { IconProvider } from "@fabricator-ui/icons-react-native"
-import { cva } from "class-variance-authority"
+import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Text as TextPrimitive } from "react-native"
 import Animated from "react-native-reanimated"
@@ -21,7 +21,50 @@ const TextEaseContext = React.createContext<number | null>(null)
 
 const AnimatedTextPrimitive = Animated.createAnimatedComponent(TextPrimitive)
 
-const textVariants = cva("cn-text")
+const textBaseVariants = cva("cn-text")
+
+// The shared text styles, as on the website. Set here, they win over the
+// control's text a TextStyle passes down; left unset, the control's applies.
+const textVariants = cva("", {
+  variants: {
+    variant: {
+      h1: "cn-text-h1",
+      h2: "cn-text-h2",
+      h3: "cn-text-h3",
+      h4: "cn-text-h4",
+      h5: "cn-text-h5",
+      h6: "cn-text-h6",
+      lg: "cn-text-lg",
+      base: "cn-text-base",
+      sm: "cn-text-sm",
+      xs: "cn-text-xs",
+    },
+    tone: {
+      default: "cn-text-tone-default",
+      muted: "cn-text-tone-muted",
+      inherit: "",
+      info: "cn-text-tone-info",
+      success: "cn-text-tone-success",
+      warning: "cn-text-tone-warning",
+      destructive: "cn-text-tone-destructive",
+    },
+    weight: {
+      regular: "cn-text-weight-regular",
+      medium: "cn-text-weight-medium",
+      semibold: "cn-text-weight-semibold",
+      bold: "cn-text-weight-bold",
+    },
+    tabular: {
+      true: "cn-text-tabular",
+    },
+  },
+})
+
+type TextProps = React.ComponentProps<typeof TextPrimitive> &
+  VariantProps<typeof textVariants> & {
+    /** Clamp to this many lines with an ellipsis (`numberOfLines`). */
+    lines?: number
+  }
 
 // Named sizes bring their own line height; `leading-*` chooses one.
 const SETS_LINE_HEIGHT = /(^|\s)(leading-|text-(xs|sm|base|lg|xl|\dxl)(\s|$))/
@@ -71,15 +114,37 @@ function EasedText({
 
 function Text({
   className,
+  variant,
+  tone,
+  weight,
+  tabular,
+  lines,
   ...props
-}: React.ComponentProps<typeof TextPrimitive>) {
+}: TextProps) {
   const inherited = React.use(TextClassContext)
   const duration = React.use(TextEaseContext)
-  const merged = withLineHeight(cn(textVariants(), inherited, className))
-  if (duration !== null) {
-    return <EasedText className={merged} duration={duration} {...props} />
+  const merged = withLineHeight(
+    cn(
+      textBaseVariants(),
+      inherited,
+      textVariants({ variant, tone, weight, tabular }),
+      className
+    )
+  )
+  const extra = {
+    ...(lines !== undefined ? { numberOfLines: lines } : {}),
+    ...(variant?.startsWith("h")
+      ? { role: "heading" as const, "aria-level": Number(variant.slice(1)) }
+      : {}),
   }
-  return <TextPrimitive data-slot="text" className={merged} {...props} />
+  if (duration !== null) {
+    return (
+      <EasedText className={merged} duration={duration} {...extra} {...props} />
+    )
+  }
+  return (
+    <TextPrimitive data-slot="text" className={merged} {...extra} {...props} />
+  )
 }
 
 function TextEase({ children }: { children?: React.ReactNode }) {
@@ -129,4 +194,11 @@ function renderTextChildren(children: React.ReactNode) {
   ))
 }
 
-export { renderTextChildren, Text, TextClassContext, TextStyle }
+export {
+  renderTextChildren,
+  Text,
+  TextClassContext,
+  TextStyle,
+  textVariants,
+  type TextProps,
+}

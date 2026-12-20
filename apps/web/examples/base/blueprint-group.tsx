@@ -44,8 +44,8 @@ export function BlueprintGroupExample() {
                 <Icon className="size-4" />
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-sm font-medium">{title}</p>
-                <p className="text-sm text-muted-foreground">{text}</p>
+                <p className="type-sm font-medium">{title}</p>
+                <p className="type-sm text-muted-foreground">{text}</p>
               </div>
             </div>
           </Blueprint>

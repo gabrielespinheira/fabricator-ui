@@ -37,6 +37,7 @@ import { detectFramework } from "../utils/frameworks"
 import {
   findCssEntry,
   isReactNativeProject,
+  NATIVE_FONT_NOTE,
   readPackageJson,
   writeNativeSetup,
 } from "../utils/native"
@@ -750,7 +751,11 @@ function switchToolchain(
   if (tooling === "biome") {
     writeFileSync(
       path.join(root, "biome.json"),
-      buildBiomeConfig({ registryPaths, generatedPaths })
+      buildBiomeConfig({
+        registryPaths,
+        generatedPaths,
+        hasExpoApp: hasExpoApp(setup),
+      })
     )
     return
   }
@@ -873,7 +878,8 @@ function pinNativePeers(context: SetupContext) {
 }
 
 async function setUpNativeApp(context: SetupContext, appDir: string) {
-  writeNativeSetup(appDir, context.baseUrl)
+  if (writeNativeSetup(appDir, context.baseUrl).needsFontConfig)
+    context.notes.push(NATIVE_FONT_NOTE)
   const peerPins = pinNativePeers(context)
   await shadcn(context, [
     "add",

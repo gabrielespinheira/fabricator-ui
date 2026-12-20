@@ -20,7 +20,7 @@ export default function AlertStatus() {
     <div className="grid w-full max-w-xl gap-x-4 gap-y-2 sm:grid-cols-2">
       {(["low", "high"] as const).map((contrast) => (
         <div key={contrast} className="flex flex-col gap-2">
-          <p className="px-1 text-xs text-muted-foreground capitalize">
+          <p className="px-1 type-xs text-muted-foreground capitalize">
             {contrast} contrast
           </p>
           {STATUSES.map(({ variant, title, Icon }) => (

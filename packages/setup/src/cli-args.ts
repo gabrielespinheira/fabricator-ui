@@ -1,5 +1,6 @@
 // The one command a setup turns into.
 
+import { getPackageSetupError } from "./react-package"
 import {
   DEFAULT_PROJECT_SETUP,
   hasRunnerChoice,
@@ -16,16 +17,19 @@ import {
 export const CLI_PACKAGE = "fabricator-ui@latest"
 
 function sharedFlags(setup: ProjectSetup) {
+  // The package is the CLI's default, so it needs no flag.
   if (setup.distribution === "package") {
     return [
-      "--distribution",
-      "package",
       ...(Object.keys(setup.look).length > 0
         ? ["--look", writeKeyValues(setup.look)]
         : []),
     ]
   }
   return [
+    // Copy-in is a choice only where the package would be the default.
+    ...(getPackageSetupError(setup) === null
+      ? ["--distribution", "source"]
+      : []),
     ...(setup.spinner === DEFAULT_PROJECT_SETUP.spinner
       ? []
       : ["--spinner", setup.spinner]),

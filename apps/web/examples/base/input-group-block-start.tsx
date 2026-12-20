@@ -37,7 +37,7 @@ export function InputGroupBlockStart() {
           <InputGroupTextarea
             id="block-start-textarea"
             placeholder="console.log('Hello, world!');"
-            className="font-mono text-sm"
+            className="font-mono type-sm"
           />
           <InputGroupAddon align="block-start">
             <FileCodeIcon className="text-muted-foreground" />

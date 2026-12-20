@@ -68,7 +68,7 @@ function ProfilePhoto() {
         </div>
         <p
           data-invalid={rejection ? "" : undefined}
-          className="truncate text-xs text-muted-foreground data-[invalid]:text-destructive-text"
+          className="truncate type-xs text-muted-foreground data-[invalid]:text-destructive-text"
         >
           {status}
         </p>

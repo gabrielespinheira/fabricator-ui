@@ -1,6 +1,6 @@
 ---
 title: Spinner
-description: Twenty-two loading animations, from dot matrices to bouncing dots and turning tiles.
+description: Show that an action is in progress, from saving a file to writing a reply.
 component: true
 ---
 
@@ -43,6 +43,8 @@ npx fabricator-ui@latest add spinner
 
 ## Usage
 
+If you installed the package, import `Spinner` from `@fabricator-ui/react/spinner`. For a copy-in installation, use the local path.
+
 ```tsx
 import { Spinner } from "@/components/ui/spinner"
 ```
@@ -51,66 +53,32 @@ import { Spinner } from "@/components/ui/spinner"
 <Spinner />
 ```
 
-## Patterns
+## Composition
 
-`Orbit` is the default. Set `variant` on a single spinner to choose another pattern.
+Use `orbit` for general loading or `ring` for a single rotating arc. Both fit in the icon space of a button or badge. For an AI response, pair the motion with a short label that says what the assistant is doing. Keep the label visible when motion is off.
 
 ```tsx
-<Spinner variant="orbit" />
-<Spinner variant="ripple" />
-<Spinner variant="cascade" />
-<Spinner variant="wave" />
-<Spinner variant="pulse" />
-<Spinner variant="braid" />
-<Spinner variant="comet" />
-<Spinner variant="bounce" />
-<Spinner variant="equalizer" />
-<Spinner variant="flip" />
-<Spinner variant="scan" />
-<Spinner variant="quad-swap" />
-<Spinner variant="quad-fold" />
-<Spinner variant="tic-tac" />
-<Spinner variant="bloom" />
-<Spinner variant="checker" />
-<Spinner variant="diagonal" />
-<Spinner variant="triangle" />
-<Spinner variant="square" />
-<Spinner variant="rings" />
-<Spinner variant="hex" />
-<Spinner variant="ring" />
+<span role="status" className="inline-flex items-center gap-2">
+  <Spinner variant="bounce" aria-hidden="true" />
+  Writing
+</span>
 ```
 
-| Variant     | Motion                                           |
-| ----------- | ------------------------------------------------ |
-| `orbit`     | A bright trail circles twelve dots.              |
-| `ripple`    | An expanding wave pushes the matrix outward.     |
-| `cascade`   | Short columns rain down in staggered bursts.     |
-| `wave`      | Five dots ride a travelling sine wave.           |
-| `pulse`     | A diamond of tiles expands and contracts as one. |
-| `braid`     | Two strands cross over and under each other.     |
-| `comet`     | A sharp tail chases the square perimeter.        |
-| `bounce`    | Three dots jump and squash on landing.           |
-| `equalizer` | Five bars stretch in syncopated beats.           |
-| `flip`      | Four tiles turn edge-on, then open again.        |
-| `scan`      | A three-dot beam sweeps from side to side.       |
-| `ring`      | The classic rotating arc.                        |
+| State     | Variant     | Motion                                |
+| --------- | ----------- | ------------------------------------- |
+| Thinking  | `bloom`     | Dots open out from the centre.        |
+| Reasoning | `braid`     | Two strands weave past one another.   |
+| Working   | `quad-swap` | Four tiles take turns at each corner. |
+| Writing   | `bounce`    | Three dots lift in sequence.          |
 
-### Grid sizes and geometry
+## Patterns and sizes
 
-Choose a compact matrix or a shaped layout. Triangle and Hex use polygon tiles as well as matching arrangements.
+Compare all 22 patterns at the size you plan to use. Below 20px, dense patterns use fewer, larger marks and the ring gets a thicker stroke. Use `className="size-3"` for a 12px indicator or `className="size-8"` for a 32px indicator.
 
-| Variant     | Layout             | Motion                                                    |
-| ----------- | ------------------ | --------------------------------------------------------- |
-| `quad-swap` | 2×2                | Four tiles trade corners.                                 |
-| `quad-fold` | 2×2                | Four tiles fold into the centre and open.                 |
-| `tic-tac`   | 3×3                | Three rows light up in sequence.                          |
-| `bloom`     | 3×3                | Nine dots burst outward.                                  |
-| `checker`   | 4×4                | Alternating tiles shrink and turn.                        |
-| `diagonal`  | 4×4                | A diagonal wave zips across sixteen tiles.                |
-| `triangle`  | Triangle           | Ten triangular tiles follow a three-sided trail.          |
-| `square`    | Square outline     | Twelve tiles expand and contract as one frame.            |
-| `rings`     | Concentric circles | Six inner dots and twelve outer dots run opposite trails. |
-| `hex`       | Hexagonal lattice  | Nineteen hexagonal cells swell in a honeycomb wave.       |
+<ComponentPreview
+  name="spinner-size"
+  previewClassName="h-auto px-3 py-6 sm:p-8"
+/>
 
 ## Project default
 
@@ -121,7 +89,7 @@ npx fabricator-ui@latest create my-app --spinner ripple
 npx fabricator-ui@latest init --spinner braid --yes
 ```
 
-The CLI also asks for a default spinner during interactive setup. These are copy-in components; no spinner package is required. An explicit `variant` always overrides the project default.
+The CLI also asks for a default spinner during interactive setup. Choosing a project spinner with `--spinner` selects copy-in installation. An explicit `variant` always overrides the project default.
 
 ## Speed and motion
 
@@ -145,28 +113,34 @@ The SVG has `role="status"` and `aria-label="Loading"`. Give it a label that des
 
 [Dot Matrix by Shawn](https://dotmatrix.zzzzshawn.cloud/) prompted this collection. Fabricator's patterns and animation code are original implementations; no Dot Matrix source is included.
 
-## Size
+## API reference
 
-Use the `size-*` utility class to change the size of the spinner.
+`Spinner` accepts SVG props, including `className`, `ref` and `aria-label`. It inherits the text colour.
 
-<ComponentPreview name="spinner-size" />
+| Prop       | Default                    | Description                                              |
+| ---------- | -------------------------- | -------------------------------------------------------- |
+| `variant`  | Project default or `orbit` | Select a pattern by name, such as `ring` or `quad-swap`. |
+| `speed`    | `1`                        | Multiply the animation speed by a positive number.       |
+| `animated` | `true`                     | Set to `false` for a still indicator.                    |
 
-## Button
+## Examples
+
+### Button
 
 Add a spinner to a button to indicate a loading state. Place the `<Spinner />` before the label with `data-icon="inline-start"` for a start position, or after the label with `data-icon="inline-end"` for an end position.
 
 <ComponentPreview name="spinner-button" />
 
-## Badge
+### Badge
 
 Add a spinner to a badge to indicate a loading state. Place the `<Spinner />` before the label with `data-icon="inline-start"` for a start position, or after the label with `data-icon="inline-end"` for an end position.
 
 <ComponentPreview name="spinner-badge" />
 
-## Input Group
+### Input Group
 
 <ComponentPreview name="spinner-input-group" />
 
-## Empty
+### Empty
 
 <ComponentPreview name="spinner-empty" />

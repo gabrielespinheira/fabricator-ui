@@ -47,11 +47,11 @@
 /* Where you are: the open page as a quiet chip before the search. A press
      goes back, as Escape and Backspace do. */
 .cn-command-input-page {
-  @apply h-(--density-24) cursor-pointer rounded-(--radius-mark) bg-active px-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground transition-colors duration-feedback ease-feedback outline-none hover:bg-foreground/12 focus-visible:ring-1 focus-visible:ring-ring motion-safe:animate-in motion-safe:duration-popup motion-safe:fade-in-0 motion-safe:slide-in-from-left-1;
+  @apply h-(--density-24) cursor-pointer rounded-(--radius-mark) bg-active px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground transition-colors duration-feedback ease-feedback outline-none hover:bg-foreground/12 focus-visible:ring-1 focus-visible:ring-ring motion-safe:animate-in motion-safe:duration-popup motion-safe:fade-in-0 motion-safe:slide-in-from-left-1;
 }
 
 .cn-command-input {
-  @apply h-full w-full bg-transparent text-base leading-normal text-foreground placeholder:text-muted-foreground md:text-(length:--density-text-16);
+  @apply h-full w-full bg-transparent text-base leading-normal text-foreground placeholder:text-muted-foreground md:text-(length:--type-lg-size);
 }
 
 .cn-command-input-spinner {
@@ -80,11 +80,11 @@
 }
 
 .cn-command-empty-title {
-  @apply text-(length:--density-text-14) leading-(--type-label-leading) font-medium text-pretty text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-pretty text-foreground;
 }
 
 .cn-command-empty-description {
-  @apply max-w-80 text-(length:--type-body-size) leading-(--type-body-leading) text-pretty text-muted-foreground;
+  @apply max-w-80 text-(length:--type-base-size) leading-(--type-base-leading) text-pretty text-muted-foreground;
 }
 
 /* Waiting for results: rows shaped like the real ones (a tile and a line),
@@ -108,7 +108,7 @@
 /* Headings: 12px medium captions, a step in from the rows' edge and 4px
      above them; groups after the first take their room above. */
 .cn-command-group {
-  @apply overflow-hidden text-foreground not-first:mt-(--density-4) **:[[cmdk-group-heading]]:flex **:[[cmdk-group-heading]]:h-(--density-32) **:[[cmdk-group-heading]]:items-center **:[[cmdk-group-heading]]:px-(--density-8) **:[[cmdk-group-heading]]:text-(length:--type-caption-size) **:[[cmdk-group-heading]]:leading-(--type-caption-leading) **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground;
+  @apply overflow-hidden text-foreground not-first:mt-(--density-4) **:[[cmdk-group-heading]]:flex **:[[cmdk-group-heading]]:h-(--density-32) **:[[cmdk-group-heading]]:items-center **:[[cmdk-group-heading]]:px-(--density-8) **:[[cmdk-group-heading]]:text-(length:--type-sm-size) **:[[cmdk-group-heading]]:leading-(--type-sm-leading) **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground;
 }
 
 .cn-command-separator {
@@ -123,7 +123,7 @@
      fluid list the glide highlight paints it, and its icon wakes to
      foreground with a heavier stroke. Checked rows are semibold. */
 .cn-command-item {
-  @apply relative flex min-h-[calc(var(--density-40)+var(--density-4))] cursor-pointer items-center gap-(--density-12) rounded-(--radius-nested) px-(--density-8) py-(--density-6) text-(length:--density-text-14) leading-(--type-label-leading) font-medium text-foreground outline-hidden transition-colors duration-feedback select-none data-[checked=true]:font-semibold data-selected:bg-hover in-data-[fluid-hover]:data-selected:bg-transparent [&_svg]:transition-[stroke-width,color] group-not-data-[size=sm]/command:[&>svg:first-child]:box-content group-not-data-[size=sm]/command:[&>svg:first-child]:rounded-[max(var(--radius-mark),calc(var(--radius-nested)-var(--density-8)))] group-not-data-[size=sm]/command:[&>svg:first-child]:bg-hover group-not-data-[size=sm]/command:[&>svg:first-child]:p-[calc((var(--density-28)-var(--density-icon-16))/2)] group-not-data-[size=sm]/command:[&>svg:first-child]:text-muted-foreground group-not-data-[size=sm]/command:[&>svg:first-child]:ring-1 group-not-data-[size=sm]/command:[&>svg:first-child]:ring-border/50 group-not-data-[size=sm]/command:[&>svg:first-child]:ring-inset data-fluid-hover-active:[&>svg:first-child]:text-foreground data-selected:[&>svg:first-child]:text-foreground [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-selected:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+  @apply relative flex min-h-[calc(var(--density-40)+var(--density-4))] cursor-pointer items-center gap-(--density-12) rounded-(--radius-nested) px-(--density-8) py-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground outline-hidden transition-colors duration-feedback select-none data-[checked=true]:font-semibold data-selected:bg-hover in-data-[fluid-hover]:data-selected:bg-transparent [&_svg]:transition-[stroke-width,color] group-not-data-[size=sm]/command:[&>svg:first-child]:box-content group-not-data-[size=sm]/command:[&>svg:first-child]:rounded-[max(var(--radius-mark),calc(var(--radius-nested)-var(--density-8)))] group-not-data-[size=sm]/command:[&>svg:first-child]:bg-hover group-not-data-[size=sm]/command:[&>svg:first-child]:p-[calc((var(--density-28)-var(--density-icon-16))/2)] group-not-data-[size=sm]/command:[&>svg:first-child]:text-muted-foreground group-not-data-[size=sm]/command:[&>svg:first-child]:ring-1 group-not-data-[size=sm]/command:[&>svg:first-child]:ring-border/50 group-not-data-[size=sm]/command:[&>svg:first-child]:ring-inset data-fluid-hover-active:[&>svg:first-child]:text-foreground data-selected:[&>svg:first-child]:text-foreground [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-selected:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
 }
 
 /* The tile: 28px, a faint wash with a hairline, its corner the row's less
@@ -137,11 +137,11 @@
 }
 
 .cn-command-item-title {
-  @apply text-(length:--density-text-14) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-command-item-description {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground;
 }
 
 .cn-command-item-indicator {
@@ -156,7 +156,7 @@
 
 /* Shortcuts and meta: caption text, muted; keys as keycaps 4px apart. */
 .cn-command-shortcut {
-  @apply ms-auto shrink-0 gap-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal tracking-normal text-muted-foreground;
+  @apply ms-auto shrink-0 gap-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal tracking-normal text-muted-foreground;
 }
 
 /* The footer: a 40px bar under a hairline with a faint wash, your content at
@@ -164,7 +164,7 @@
      keycaps. In a dialog it unrolls and rolls up with the list. On a phone
      the hints give way to your content. */
 .cn-command-footer {
-  @apply h-(--density-40) shrink-0 gap-(--density-16) overflow-hidden border-t border-border/60 bg-hover/50 px-(--density-16) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground transition-[height,opacity] duration-disclosure ease-move group-data-ending-style/command-dialog:opacity-0 group-data-ending-style/command-dialog:duration-disclosure-exit group-data-starting-style/command-dialog:opacity-0 motion-safe:group-data-ending-style/command-dialog:h-0 motion-safe:group-data-ending-style/command-dialog:border-t-0 motion-safe:group-data-starting-style/command-dialog:h-0 motion-safe:group-data-starting-style/command-dialog:border-t-0 motion-reduce:transition-[opacity];
+  @apply h-(--density-40) shrink-0 gap-(--density-16) overflow-hidden border-t border-border/60 bg-hover/50 px-(--density-16) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground transition-[height,opacity] duration-disclosure ease-move group-data-ending-style/command-dialog:opacity-0 group-data-ending-style/command-dialog:duration-disclosure-exit group-data-starting-style/command-dialog:opacity-0 motion-safe:group-data-ending-style/command-dialog:h-0 motion-safe:group-data-ending-style/command-dialog:border-t-0 motion-safe:group-data-starting-style/command-dialog:h-0 motion-safe:group-data-starting-style/command-dialog:border-t-0 motion-reduce:transition-[opacity];
 }
 
 .cn-command-footer-content {

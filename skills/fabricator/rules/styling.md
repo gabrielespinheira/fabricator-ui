@@ -58,7 +58,7 @@ Overlays stack themselves. No `z-*` on `Dialog`, `Sheet`, `Drawer`, `DropdownMen
 
 ## Text and scroll effects
 
-Live text is `<span className="shimmer">Thinking…</span>`.
+Live text is `<span className="motion-shimmer">Thinking…</span>`.
 
 ### Scroll fades
 

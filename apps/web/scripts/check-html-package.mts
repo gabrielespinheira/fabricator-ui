@@ -44,6 +44,15 @@ const STRESS_TIMEOUT = 120_000
 // Each island's commit makes Base UI's lists re-read computed styles, so cost grows with the page.
 const STRESS_EVERY = 3
 const WORKERS = 4
+// Page settings on <html>, each over every Nth snippet: providers wrap every island, so a
+// sample catches a provider that fails to load.
+const PAGE_SETTINGS = [
+  { density: "compact" },
+  { density: "spacious", dir: "rtl" },
+  // The runtime reads ?look= itself (the theme contract's text form).
+  { look: "primary=260_0.15,shape=pill,motion=snappy" },
+] as const
+const SETTINGS_EVERY = 25
 
 const SITE_URL = "https://fabricator.sharphaw.com"
 const repo = path.resolve(import.meta.dirname, "../../..")
@@ -56,9 +65,14 @@ type Snippet = { name: string; html: string }
 type Problem = { page: string; message: string }
 type PageResult = { problems: Problem[]; violations: string[] }
 
-function renderPage(body: string) {
+function renderPage(body: string, settings: URLSearchParams) {
+  const density = settings.get("density")
+  const attributes = [
+    density && /^[a-z]+$/.test(density) ? ` data-density="${density}"` : "",
+    settings.get("dir") === "rtl" ? ` dir="rtl"` : "",
+  ].join("")
   return `<!doctype html>
-<html lang="en">
+<html lang="en"${attributes}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -105,15 +119,18 @@ function serve(snippets: readonly Snippet[]) {
       if (url.pathname === "/favicon.ico")
         return new Response(null, { status: 204 })
       if (url.pathname === "/stress")
-        return new Response(renderPage(getStressSnippets(pages).join("\n")), {
-          headers: { "content-type": "text/html" },
-        })
+        return new Response(
+          renderPage(getStressSnippets(pages).join("\n"), url.searchParams),
+          {
+            headers: { "content-type": "text/html" },
+          }
+        )
       const page = url.pathname.match(/^\/page\/(.+)$/)?.[1]
       if (page) {
         const html = pages.get(page)
         if (html === undefined)
           return new Response("Not found", { status: 404 })
-        return new Response(renderPage(html), {
+        return new Response(renderPage(html, url.searchParams), {
           headers: { "content-type": "text/html" },
         })
       }
@@ -199,8 +216,11 @@ async function checkPage(
     ),
     slots: document.querySelectorAll("[data-slot]").length,
     rendered: document.querySelectorAll("[data-fab-island]").length,
+    shape: document.documentElement.dataset.shape,
   }))
   for (const box of state.errorBoxes) add(`error box: ${box}`)
+  // No smoke page asks for Rounded: without a look it gets the default theme.
+  if (!state.shape) add("<html> has no data-shape: the theme wasn't applied")
   if (state.rendered > 0 && state.slots === 0)
     add("rendered islands, but no element has a data-slot")
   // Images (avatars) swap their fallback out when they arrive.
@@ -309,9 +329,20 @@ async function main() {
   const problems: Problem[] = []
   const found = new Map<string, Map<string, string>>()
   try {
-    const jobs = snippets.flatMap((snippet) =>
-      THEMES.map((theme) => ({ snippet, theme }))
-    )
+    const jobs = [
+      ...snippets.flatMap((snippet) =>
+        THEMES.map((theme) => ({ snippet, theme, settings: "" }))
+      ),
+      ...snippets
+        .filter((_, index) => index % SETTINGS_EVERY === 0)
+        .flatMap((snippet) =>
+          PAGE_SETTINGS.map((settings) => ({
+            snippet,
+            theme: "light" as const,
+            settings: `&${new URLSearchParams(settings)}`,
+          }))
+        ),
+    ]
     let next = 0
     await Promise.all(
       browsers.map(async (browser) => {
@@ -320,13 +351,17 @@ async function main() {
           if (!job) break
           const result = await checkPage(
             browser,
-            new URL(`/page/${job.snippet.name}?theme=${job.theme}`, server.url)
-              .href,
-            `${job.snippet.name} (${job.theme})`,
+            new URL(
+              `/page/${job.snippet.name}?theme=${job.theme}${job.settings}`,
+              server.url
+            ).href,
+            `${job.snippet.name} (${job.theme}${job.settings.replaceAll("&", " ")})`,
             axeSource,
             READY_TIMEOUT
           )
           problems.push(...result.problems)
+          // Settings pages only look for crashes; the axe baseline is per snippet.
+          if (job.settings) continue
           const rules = found.get(job.snippet.name) ?? new Map<string, string>()
           for (const violation of result.violations) {
             const [rule = violation, detail = ""] = violation.split("\t")

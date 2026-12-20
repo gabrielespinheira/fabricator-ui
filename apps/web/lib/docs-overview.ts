@@ -8,7 +8,7 @@ import { getDocsExplorerGroups, type ExplorerPage } from "./docs-explorer"
 const CHANGELOG_PREFIX = "/docs/changelog/"
 
 const GROUP_SUMMARIES: Record<ComponentGroup, string> = {
-  Basics: "Buttons, badges, tabs, tables and typography.",
+  Basics: "Buttons, badges, tabs, tables and text.",
   "App Shell": "App navigation, sidebars, tab strips and workspace switching.",
   Layout: "Cards, navigation, dialogs and notifications.",
   Forms: "Inputs, labels, field groups, pickers and uploads.",

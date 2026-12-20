@@ -5,6 +5,8 @@ import { getProjectTree, type ProjectTreeNode } from "./tree"
 
 const setup = (changes: Partial<ProjectSetup> = {}): ProjectSetup => ({
   ...DEFAULT_PROJECT_SETUP,
+  // These describe copy-in; the package default has its own cases.
+  distribution: "source",
   ...changes,
 })
 
@@ -296,5 +298,22 @@ describe("the tree's components", () => {
       "README.md",
     ])
     expect(find(tree, "src/components/ui/button.tsx")).toBeDefined()
+  })
+
+  it("gives a package app its theme file and no components.json", () => {
+    const next = getProjectTree(
+      setup({ distribution: "package", mobile: true, name: "acme" })
+    )
+    expect(find(next, "apps/web/fabricator.theme.ts")).toBeDefined()
+    expect(find(next, "apps/web/components.json")).toBeUndefined()
+    expect(find(next, "apps/web/package.json")?.note).toBe(
+      "@fabricator-ui/react"
+    )
+    expect(find(next, "apps/mobile/src/fabricator.theme.ts")).toBeDefined()
+    const vite = getProjectTree(
+      setup({ distribution: "package", framework: "vite", name: "acme" })
+    )
+    expect(find(vite, "apps/web/src/fabricator.theme.ts")).toBeDefined()
+    expect(find(vite, "apps/web/fabricator.theme.ts")).toBeUndefined()
   })
 })

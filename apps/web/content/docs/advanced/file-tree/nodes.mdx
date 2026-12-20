@@ -5,7 +5,7 @@ description: "Describe files, folders, and disabled subtrees with stable IDs."
 
 <ComponentPreview name="file-tree-single" />
 
-Use a full path or an immutable record ID for `id`, and the visible filename for `name`. Omit `children` for a file. Pass an empty array for an empty folder. A disabled folder disables its descendants, and `muted` is a visual distinction for entries such as generated files.
+Use a full path or an immutable record ID for `id`, and the visible filename for `name`. Omit `children` for a file. Pass an empty array for an empty folder. Give a file `kind: "file"` and `children` to nest related files under it. A disabled folder disables its descendants, and `muted` is a visual distinction for entries such as generated files. `status` shows a source control change and `description` adds quieter text after the name.
 
 ```tsx
 import { FileTree, type FileTreeNode } from "@/components/ui/file-tree"

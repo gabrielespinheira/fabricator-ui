@@ -38,7 +38,8 @@ Creates the app, installs the look and components, adds the App Shell and sounds
 | `--tooling <toolchain>`            |       | `vite-plus` (default), `biome` or `eslint-prettier`                                                                    |
 | `--runner <runner>`                |       | `vite-plus` (default) or `turborepo`                                                                                   |
 | `--backend <backend>`              |       | Add `packages/backend`: `convex`, `supabase` (both local in Docker) or `hono`. Makes a monorepo                        |
-| `--look <values>`                  |       | `key=value` pairs: `primary=260_0.2,shape=pill,loader=blueprint` (`shape`: `squircle` default, `rounded`, `pill`)      |
+| `--distribution <mode>`            |       | `package` (default for Next.js and Vite monorepos and Expo) or `source` to copy every component in                     |
+| `--look <values>`                  |       | `key=value` pairs: `primary=260_0.2,shape=pill,loader=blueprint` (`shape`: `squircle` default, `rounded`, `pill`); a package app gets them in `fabricator.theme.ts` |
 | `--shell [options]` / `--no-shell` |       | The App Shell, with `key=value` options: `variant=floating,panel=true,status=true` (no panel or status bar by default) |
 | `--icons <library>`                |       | An icon library other than Fabricator's                                                                                |
 | `--no-sounds`                      |       | Skip the interface sounds                                                                                              |
@@ -78,7 +79,7 @@ Lists every `@fabricator-ui/*` package in the project or monorepo with its insta
 npx fabricator-ui@latest init [components...] [options]
 ```
 
-Sets up Fabricator UI in an existing project, or creates a new project when `--template` is passed. In an existing project, `--shell`, `--sounds`, `--look`, `--all` and `--agents` do what `create` does, changing only what they name. Optionally installs components in the same step (bare names resolve to `@fabricator`). `create` is an alias for `init`.
+Sets up Fabricator UI in an existing project, or creates a new project when `--template` is passed. A Next.js App Router, Vite React or Expo app without `components.json` gets the package (`@fabricator-ui/react` or `-react-native`), `fabricator.theme.ts` and `FabricatorRoot`; a project that already has `components.json`, names components or passes a copy-in option (`--preset`, `--rtl`, `--icons`, …) copies components in. `--distribution source` forces copy-in. In an existing project, `--shell`, `--sounds`, `--look`, `--all` and `--agents` do what `create` does, changing only what they name. Optionally installs components in the same step (bare names resolve to `@fabricator`). `create` is an alias for `init`.
 
 | Flag                                     | Short | Description                                                                       | Default                  |
 | ---------------------------------------- | ----- | --------------------------------------------------------------------------------- | ------------------------ |
@@ -192,6 +193,14 @@ Components belong to the user and may be customized, so an update is a merge:
 1. `add <name> --dry-run` lists the files; `add <name> --diff <file>` shows each difference.
 2. A file with no local edits can be overwritten once the user approves. A file with edits keeps them: apply the registry's changes by hand.
 3. Re-read the result, fix aliases and icon imports, and run the project's checks. `--overwrite` is used only with explicit approval.
+
+### `eject`: Copy one component out of the package
+
+```bash
+npx fabricator-ui@latest eject <components...> [--force] [--dry-run]
+```
+
+In a package app, copies a component's source from the registry into `components/ui` (`src/components/ui` with a `src` folder), so it can change. Its imports of other parts stay on the package, so only that component is copied. It stops when the installed package isn't the CLI's version (`--force` proceeds), needs Tailwind on the web, installs the file's undeclared dependencies and records the component under `fabricator.ejected` in `package.json`. It prints each import to change (`src/app.tsx:3  @fabricator-ui/react/button → @/components/ui/button`) and edits none: change them, then check the screen. Components and blocks only: `registry:ui` and `registry:component`. Package components that use it inside (Dialog uses Button) keep the package's version. In a package app, `add <block>` explains that blocks are copy-in only.
 
 ### `search`: Search the @fabricator registry
 

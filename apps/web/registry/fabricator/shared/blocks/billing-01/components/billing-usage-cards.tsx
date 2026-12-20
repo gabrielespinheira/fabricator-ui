@@ -93,7 +93,7 @@ function UsageCard({
               <CardValueCaption>of {limit}</CardValueCaption>
             </CardValue>
             <Progress value={percent} aria-label={label} />
-            <div className="text-(length:--type-helper-size) leading-(--type-helper-leading) text-pretty text-muted-foreground">
+            <div className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground">
               {children}
             </div>
           </>

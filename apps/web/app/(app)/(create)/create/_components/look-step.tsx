@@ -9,6 +9,7 @@ import {
 } from "@/components/fabricator/look/look-colour"
 import { LookMotionFields } from "@/components/fabricator/look/look-motion"
 import { LookShapeFields } from "@/components/fabricator/look/look-shape"
+import { FontField } from "@/components/fabricator/look/look-type"
 import { useHydrated } from "@/components/fabricator/site-settings"
 
 import { StepFooter } from "./step-parts"
@@ -58,14 +59,17 @@ export function LookControls({
     <div className="flex flex-col gap-4">
       <p className="text-[13px] leading-relaxed text-muted-foreground">
         {isPackage
-          ? "Your colours, surface, radius, density, motion and loader become CSS variable overrides in your app, and sound turns on the App Shell's sound effects."
-          : "Change anything and the app beside it follows. Your colours, surface, radius, density, motion, loader, icons, spinner and sound go into the install command."}
+          ? "Your colours, surface, radius, density, font, motion and loader go into fabricator.theme.ts, and sound turns on the App Shell's sound effects."
+          : "Change anything and the app beside it follows. Your colours, surface, radius, density, font, motion, loader, icons, spinner and sound go into the install command."}
       </p>
       <LookSection title="Colour">
         {isHydrated ? <LookColourFields /> : <LookColourPlaceholder />}
       </LookSection>
       <LookSection title="Shape">
         <LookShapeFields isIconsHidden={isPackage} />
+      </LookSection>
+      <LookSection title="Type">
+        <FontField />
       </LookSection>
       <LookSection title="Motion">
         <LookMotionFields isSourceOnlyHidden={isPackage} />
@@ -75,7 +79,11 @@ export function LookControls({
         <Link href="/docs/foundations/colors" className={LINK_CLASS}>
           Colors
         </Link>
-        . They carry over here.
+        . They carry over here. Pair a heading font with your text font on{" "}
+        <Link href="/typeset" className={LINK_CLASS}>
+          Typeset
+        </Link>
+        .
       </p>
       <StepFooter onBack={onBack} onNext={onNext} nextLabel="Next: App Shell" />
     </div>

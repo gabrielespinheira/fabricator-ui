@@ -1,6 +1,6 @@
 // `create` on a terminal asks for what its flags leave open, in the page's order.
 
-import { confirm, text } from "@clack/prompts"
+import { confirm, log, text } from "@clack/prompts"
 import {
   ASSISTANTS,
   BACKENDS,
@@ -10,6 +10,7 @@ import {
   DEFAULT_PROJECT_SETUP,
   DESKTOP_RUNTIMES,
   FRAMEWORKS,
+  getPackageSetupError,
   hasTauriMobile,
   hasWebApp,
   isWebFramework,
@@ -91,6 +92,45 @@ async function askForApps(next: ProjectSetup) {
   next.desktop = apps.includes("desktop")
     ? await promptSelect("Desktop runtime", toChoices(DESKTOP_RUNTIMES))
     : "none"
+}
+
+/**
+ * The package, unless the answers so far rule it out (contract: docs/plans/
+ * theme-contract.md). Asked only when both are possible and no flag chose.
+ */
+export async function askForDistribution(
+  next: ProjectSetup,
+  flags: SetupFlags
+): Promise<ProjectSetup["distribution"]> {
+  if (flags.distribution === "source") return "source"
+  const issue = getPackageSetupError({ ...next, name: "" })
+  if (issue) {
+    if (flags.distribution === "package") throw new Error(issue)
+    // A flag that ruled the package out has already said so.
+    if (next.distribution === "package") {
+      log.info(`Copying components into the project: ${issue}`)
+    }
+    return "source"
+  }
+  if (flags.distribution === "package" || flags.icons || flags.spinner) {
+    return next.distribution
+  }
+  return promptSelect(
+    "How should components install?",
+    [
+      {
+        title: "As a package (recommended)",
+        value: "package" as const,
+        description: "one dependency; eject a component to change its code",
+      },
+      {
+        title: "Copied into the project",
+        value: "source" as const,
+        description: "every component's code in your repo",
+      },
+    ],
+    { initial: "package" }
+  )
 }
 
 /** Fills in what the flags didn't say. */
@@ -190,7 +230,10 @@ export async function askForSetup(
     )
   }
 
-  if (!flags.spinner) {
+  next.distribution = await askForDistribution(next, flags)
+
+  // The package draws the default spinner; another one is copy-in only.
+  if (!flags.spinner && next.distribution === "source") {
     next.spinner = await promptSelect(
       "Default spinner",
       SPINNER_VALUES.map((value) => ({

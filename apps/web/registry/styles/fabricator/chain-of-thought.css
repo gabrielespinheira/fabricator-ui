@@ -1,0 +1,143 @@
+/* MARK: Chain of Thought */
+
+/* A Trace collapsible in the reply: no surface of its own, so the work
+     reads as part of what's said. */
+.cn-chain-of-thought {
+  @apply min-w-0 text-(length:--type-base-size) leading-(--type-base-leading);
+}
+
+/* The header is the fold's line; Trace sizes it. */
+.cn-chain-of-thought-header {
+  @apply min-w-0;
+}
+
+/* The story's line. A stopped run's title isn't struck through like a
+     cancelled step's: "Stopped after 42s" says it, and the line still names
+     work that happened. */
+.cn-chain-of-thought-line {
+  @apply min-w-0 flex-1 [&_[data-slot=trace-title][data-status=cancelled]]:no-underline;
+}
+
+/* Before the first step there's nothing to open, so the line stands alone.
+     It keeps the chevron's room, so its clock doesn't jump when the rail
+     arrives. */
+.cn-chain-of-thought-bare {
+  @apply *:data-[slot=trace-line]:pe-[calc(var(--density-icon-12)+var(--density-16))];
+}
+
+/* Counts beside the title. A failure or a wait colours the words, never
+     alone: the title says it too. */
+.cn-chain-of-thought-description {
+  @apply data-[tone=destructive]:text-destructive-text data-[tone=warning]:text-warning-text;
+}
+
+/* The counts as figures after Tool Call's icons, a gap apart and in tabular
+     figures, so "4" becoming "5" keeps its width. Failures take the
+     destructive text colour; a kind that arrives fades in. */
+.cn-chain-of-thought-counts {
+  @apply gap-(--density-10) tabular-nums;
+}
+
+.cn-chain-of-thought-count {
+  @apply gap-(--density-4) transition-opacity duration-move ease-move data-[kind=failed]:text-destructive-text starting:opacity-0 [&_svg]:size-(--density-icon-14) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+}
+
+/* Stop sits after the row like Tool Call's, quiet until hovered. */
+.cn-chain-of-thought-stop {
+  @apply shrink-0 text-muted-foreground hover:text-foreground;
+}
+
+/* The rail; Trace's body draws it. Steps stack without gaps, as calls do
+     in Tool Call Group, so a line's row is its spacing. A call with nothing
+     to open keeps the chevron's room, so every duration shares one
+     column. */
+.cn-chain-of-thought-content {
+  @apply min-w-0 [&_[data-slot=tool-call-header]:not([data-collapsible])>div]:pe-[calc(var(--density-icon-12)+var(--density-16))];
+}
+
+/* "3 earlier": Tool Call Group's quiet row with a hairline running out, for
+     the steps a running chain keeps behind its live edge. */
+.cn-chain-of-thought-earlier {
+  @apply -mx-(--density-8) min-h-(--density-28) gap-(--density-8) rounded-(--agent-card-row-radius) px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums transition-colors duration-feedback ease-feedback outline-none [--agent-card-radius:min(var(--radius-card),calc(var(--density-40)/2))] [--agent-card-row-radius:calc(var(--agent-card-radius)-var(--density-4))] after:h-px after:flex-1 after:bg-border hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring [&_svg]:mx-[calc((var(--density-icon-16)-var(--density-icon-12))/2)] [&_svg]:size-(--density-icon-12) [&_svg]:[stroke-width:var(--density-icon-stroke-12)];
+}
+
+/* Pinned steps under the chain, a step apart like the rail's. */
+.cn-chain-of-thought-steps {
+  @apply min-w-0 gap-(--density-8);
+}
+
+/* A plan on the rail is Todo List's card. */
+.cn-chain-of-thought-plan {
+  @apply my-(--density-4);
+}
+
+/* Narration: what the agent says between steps, a caption step quieter than
+     the answer, so the reply's own words stand out below. */
+.cn-chain-of-thought-message {
+  @apply min-w-0 py-(--density-4) text-muted-foreground [&_[data-slot=markdown]]:text-muted-foreground;
+}
+
+/* A sub-agent's steps on its own rail, inside its call. */
+.cn-chain-of-thought-nested {
+  @apply min-w-0 gap-(--density-4);
+}
+
+/* A failed call's message, in the destructive text colour. */
+.cn-chain-of-thought-error {
+  @apply text-destructive-text;
+}
+
+.cn-chain-of-thought-sources {
+  @apply min-w-0;
+}
+
+/* The chips sit under the search's title. */
+.cn-chain-of-thought-source-list {
+  @apply ms-[calc(var(--density-icon-16)+var(--density-8))] gap-(--density-6) pb-(--density-4);
+}
+
+/* A source: favicon and host in a quiet pill that fills on hover, like a
+     citation chip. */
+.cn-chain-of-thought-source {
+  @apply h-(--density-24) max-w-64 gap-(--density-6) rounded-full bg-muted px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground transition-colors duration-feedback ease-feedback outline-none hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring;
+}
+
+.cn-chain-of-thought-source-icon {
+  @apply size-(--density-icon-12);
+}
+
+/* An image on the rail, at most half a reply wide, rounded like a card. */
+.cn-chain-of-thought-image {
+  @apply my-(--density-4) max-w-80 gap-(--density-6);
+}
+
+.cn-chain-of-thought-image-link {
+  @apply block overflow-hidden rounded-(--radius-card) outline-none focus-visible:ring-2 focus-visible:ring-ring;
+}
+
+.cn-chain-of-thought-image-media {
+  @apply block h-auto w-full bg-muted object-cover;
+}
+
+.cn-chain-of-thought-image-caption {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* A notice: a line, with Retry after it once the run has failed. */
+.cn-chain-of-thought-notice {
+  @apply min-w-0 gap-(--density-8);
+}
+
+.cn-chain-of-thought-notice-line {
+  @apply min-w-0;
+}
+
+/* A notice reads as the line's words, not a title: muted unless it's an
+     error, which keeps the foreground its mark asks for. */
+.cn-chain-of-thought-notice-title {
+  @apply font-normal in-data-[severity=info]:text-muted-foreground in-data-[severity=warning]:text-foreground;
+}
+
+.cn-chain-of-thought-retry {
+  @apply shrink-0;
+}

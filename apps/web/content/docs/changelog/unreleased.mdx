@@ -1,13 +1,158 @@
 ---
 title: Unreleased
-description: Faster sorting in Data Table and faster timestamp formatting in Properties on web and React Native. New projects can start with a Convex, Supabase or Hono backend.
+description: A new type scale with 15px body text and iOS sizes on phones, a cross-platform Text component, four fonts with heading pairings, and the Typeset page to try them. Thread is a whole AI chat in one component, with Chain of Thought for an agent's work, Reasoning, Trace, and your own components in the chat through Chat Component and Artifact, and MCP servers' own UI through MCP App. A new block, `agent-01`, is a coding agent built on Thread. Message is ready for AI chat, with 16px reading text, sent mentions as chips, folded long pastes and the new Message Response for replies. Faster sorting in Data Table and faster timestamp formatting in Properties on web and React Native. File Tree shows source control changes as VS Code does and nests related files under one file. New projects can start with a Convex, Supabase or Hono backend. App Shell starts from fewer choices, with an inset sidebar and a bottom bar and drawer on phones. Components install as one package by default, themed by one `fabricator.theme.ts`, and `eject` copies out the one you need to change.
+new:
+  - artifact
+  - chain-of-thought
+  - chat-component
+  - mcp-app
+  - message-response
+  - reasoning
+  - text
+  - thread
+  - trace
+  - /docs/foundations/theme
 updated:
+  - /docs/foundations/motion
+  - /docs/installation/install-methods
+  - app-shell
+  - attachment
+  - bottom-nav
+  - chat-input
   - data-table
+  - file-tree
+  - hold-button
+  - image-generation
   - input
+  - markdown
+  - message
+  - message-scroller
   - properties
+  - spinner
+  - syntax-highlight
+  - test-results
+  - todo-list
+  - tool-call
+  - tooltip
 ---
 
+## Spinner
+
+[Spinner](/docs/components/spinner) keeps a clearer silhouette in buttons and badges on web and React Native. Orbit follows a circle, the ring has a heavier stroke at small sizes, and dense patterns use fewer marks below 20px. Compare all 22 patterns at five sizes and see examples for thinking, reasoning, working and writing. On web it now displays as a block, like icons, so it centres in a [Marker](/docs/components/marker) icon and other wrappers instead of sitting about 4px low. Add `inline-block` to run it inside a line of text.
+
+## Typography
+
+**One type scale with ten styles.** Every component now sets its text from six headings, `h1` to `h6`, and four text sizes, `lg`, `base`, `sm` and `xs`. They replace the twelve interface roles. Each style sets size, line height and tracking together, and headings tighten as they grow. See [Typography](/docs/foundations/typography).
+
+**Larger, more comfortable text.** Body text is 15px at the default density, up from 14px, with 13px compact and 17px spacious. Phones and tablets start at iOS's 17pt body on both iOS and Android, with `h1` at 34pt. Captions and descriptions are 13px. Every component on web and React Native follows.
+
+**Text.** The new [Text](/docs/components/text) component sets any heading or text outside a component, on web and React Native. Choose a style with `variant`, a colour with `tone`, and use `weight`, `tabular` and `lines` for emphasis, aligned figures and truncation. Headings get the matching tag on the web and the heading role on React Native.
+
+**Four fonts.** The homepage look bar and Make it yours on [Get started](/create) now have a Font choice: Inter, Geist, SF Pro or Noto Sans. Geist and Noto Sans install in place of Inter. SF Pro uses the Apple system font with Inter on other systems, and leaves tracking to the system. The setting applies on the web; React Native projects keep Inter.
+
+**Heading fonts and Typeset.** Headings `h1` to `h4` can take a face of their own with the `fontHeading` look value, such as `--look "font=inter,fontHeading=noto-sans"`. Each face keeps its own tracking, so SF Pro headings over Inter text track as each font needs, in Markdown and the Editor too. The new [Typeset](/typeset) page previews a pairing across the type scale, two documents and four screens, then gives the command that applies it to your project or a new one, and a prompt for coding agents.
+
+**Existing class names keep working.** The old `type-body`, `type-caption`, `type-title` and other role utilities and their `--type-*` variables remain as aliases of the new styles. Update the foundations along with the components you copy.
+
+**Docs read in the foreground colour.** Docs prose is 15px in the foreground colour, a step toward the page, and previews no longer inherit a muted colour. The Typography page moved from Basics to Foundations.
+
+## Message for AI chat
+
+**Reading text.** [Message](/docs/components/message) text is 16px at every density, or the base type where that's larger (phones, spacious), up from 14px. Set `size` on `Message` to `sm` (14px) for side panels or `lg` (18px) for a reading mode. Bubbles are 46px tall on one line, and Message Scroller leaves 24px between turns, up from 20px. On React Native the sizes are 14, 16 and 18pt.
+
+**Message Response.** The new [Message Response](/docs/components/message-response) is the assistant's reply: Markdown with no frame at the message's size, "Thinking…" before the first token, words revealed at a steady pace while it streams and "No response" when nothing came. It passes `components` to Markdown, so citations work as they do there. The [docs](/docs/components/message-response#with-the-ai-sdk) map the AI SDK's message parts to components.
+
+**Sent text and mentions.** `MessageText` draws the person's text with its line breaks and turns files, skills, artifacts and cards into the chips Chat Input drew while they typed, from Chat Input's `onSubmit` parts or from stored text. `MessageMention` draws one chip, with an icon and as a link or button through `render`. Replies chip the mentions and inline-code paths your app knows. On React Native a mention is its colour in medium weight with its icon, since a run of text can't be padded or rounded.
+
+**Long messages fold.** Past 12 lines, sent text fades out under Show more (on React Native it stops at the line), measured before paint. Show more is three-quarter foreground, so it passes 4.5:1 on a tinted bubble. Set `maxLines` to change the limit or `false` to turn it off.
+
+The Message page now leads with an AI conversation and adds Text size, AI replies, Mentions and skills, Long messages and Edit a message. The messenger demo moved to Messaging.
+
+## AI chat
+
+**Thread.** [Thread](/docs/components/thread) is a whole AI chat in one component: the transcript, each reply's work and answer, and Chat Input under it. Edits and retries keep versions with a pager, messages typed while a reply runs wait in a queue, Stop keeps what streamed, and approvals and questions take the composer's place. A banner says when the connection drops or the model is rate-limited, and a message that didn't send says so under its bubble with Retry. It runs from a controller: `useLocalThread` for your own backend, `useAiSdkThread` for the AI SDK, or your own. On React Native an edit happens in the composer.
+
+**Chain of Thought.** [Chain of Thought](/docs/components/chain-of-thought) shows one reply's work above its answer. The header narrates while the agent works ("Reading chat-input.tsx", "Waiting for your approval"), shows the newest steps, and sums up after: "Worked for 2m 14s", then an icon and a count for each kind of work, with questions it asked you counted as questions rather than tools. Running steps stay one line, opening by themselves only to ask or to show a failure, and the rail eases to each new height instead of jumping. Its rail holds reasoning, tool calls, file diffs, plans, sources, sub-agents, notices and your own steps. Adapters turn the AI SDK, the Agent Client Protocol (Claude Code, Codex, Gemini CLI and others), the Claude Agent SDK and the Codex SDK into its steps.
+
+**Reasoning and Trace.** [Reasoning](/docs/components/reasoning) is a model's thinking as one line that streams, ticks and folds to "Thought for 8s"; hidden thinking keeps its line and says so. [Trace](/docs/components/trace) is the line both are built on: a state mark, words that pulse while the work runs, a duration and an optional fold. Use it for work with status outside a chat, such as a deploy.
+
+**Your components in the chat.** [Chat Component](/docs/components/chat-component) puts your app's own UI in the conversation. One `defineChatComponent` gives the agent a tool (`toAiSdkTools`, `toMcpTools`) and gives Thread a renderer for every state of the call: the input as it streams, the queue, progress, approval, the person's answer and failure. Components pin under the chain, sit on its rail or ask in the composer; they keep versions, open in a panel or full screen, dock above the composer while they play, and send or draft messages with reference chips. Wherever one can't render, it becomes a line of text. `askUser` asks the person a question in the composer. [Artifact](/docs/components/artifact) is the frame they draw in, with the call's state, a pager across versions and a notice for failure, denial or a stop. On React Native the panel and full screen are sheets, and there's no dock.
+
+**MCP servers' own UI.** [MCP App](/docs/components/mcp-app) hosts MCP Apps: a tool whose `_meta.ui.resourceUri` names a `ui://` page shows that page in the chat. It runs sandboxed under the policy its resource declares, gets your colours, type, corners and shadows in light and dark, grows with its content and goes full screen without reloading. It can call only the tools the server lets it, asks before opening a link and drafts messages into the composer. `mcpAppComponent` renders every such call inside Thread, and `getMcpAppSandboxPage` is the proxy page to serve from a second origin. On React Native the page runs in a WebView.
+
+**Steady streaming.** Message Response, Reasoning and Chain of Thought's narration reveal a reply at a steady pace, whatever bursts the model sends: about a quarter second behind what arrived, faster when more is waiting, a whole word at a time, so a chunk of ten words flows out instead of landing at once. Nothing marks the end while words keep coming; a dot shows after the last word only when the reply stalls. Thread's Chat Input no longer renders with every token of a reply: `useThreadComposer` reads only the status, draft, stop and queue, and returns the same object until one of them changes, so a composer of your own wrapped in `memo` skips those renders too.
+
+**One shimmer and one set of icons for AI work.** Live words in Trace, Tool Call, Chain of Thought, Reasoning, Todo List, Artifact, Test Results, Image Generation, Attachment and Message Response use the new `motion-shimmer` utility: one soft glint at the same pace on a short label or a long command, timed by the motion speed and still under Reduce Motion or `data-motion="off"`. Before, the sweep lit a short word all at once and raced across long lines. Every component that names a kind of work draws Tool Call's icon for it. See [Motion](/docs/foundations/motion#roles).
+
+**AI chat, part by part.** The new [AI](/ai) page is a whole AI app built from Fabricator UI, in App Shell: chats in the sidebar, a Thread in the content and an inspector in the side panel. Its twelve chats cover a plain answer, a long markdown guide, a pasted itinerary that folds, a six-message history, thinking and sources, an agent's work, a failed tool with Retry, an approval or a question, and your own UI: a route, hotel cards whose Choose sends a message, and a forecast. Inspect names every part as you point at it; clicking one shows where it sits, its props and its code, and changing a prop replays the chat and marks the lines it changed. The composer shows files, a search tool, dictation, the model picker and the context meter.
+
+**A coding agent block.** The new [`agent-01`](/blocks/agent-01) block is a coding agent in App Shell, with sessions in the sidebar. One turn plays as it opens: a plan, reads and a search, an edit with its diff, a dev server left running, the tests after you approve them in the composer, their output and results, a sub-agent's review, then the answer, while your follow-up waits in the queue. The goal set with `/goal` and the background tasks sit in trays above the composer, beside the context meter and the model picker. `ThreadComposer` takes `trays`, your own Chat Input trays, which fold into one stack with the queue, on web and React Native.
+
+**A copilot block.** The new [`copilot-01`](/blocks/copilot-01) block puts a Thread in App Shell's side panel beside a project's tasks, a drawer on phones. The composer carries the page as context, suggestions come from what's on it, and one reply proposes a change with a `proposeChange` chat component: Apply changes the table, Discard leaves it.
+
+**A creative studio block.** The new [`studio-01`](/blocks/studio-01) block is the showcase for chat components. It asks the format, makes poster takes in Image Generation that go back to the composer as chips, and renders a launch film in Video Player with notes at the player's time. A second render folds v1, the film opens beside the transcript on wide screens and docks above the composer while it plays, and one call without a renderer shows as its text line.
+
+## One package, one theme
+
+**The package is the default install.** `npx fabricator-ui@latest create` gives Next.js and Vite monorepos `@fabricator-ui/react`, and Expo apps `@fabricator-ui/react-native`, instead of copying every component in. `init` does the same in a Next.js, Vite or Expo app that doesn't have a `components.json` yet. Other frameworks, single-app projects, `--icons` and `--spinner` still copy components in, and the CLI says why. Add `--distribution source` for copy-in anywhere. [Get started](/create) selects **Install as a package** first. See [Package or copy-in](/docs/installation/install-methods).
+
+**One theme file.** New package apps get `fabricator.theme.ts`, a `defineTheme({ ... })` with the keys of Get started and `--look`, and the CLI writes it with no network. The new `@fabricator-ui/theme` package reads it, and `FabricatorRoot` applies it as a few attributes and colour seeds, so a package update reaches your look too. See [Theme](/docs/foundations/theme).
+
+**`FabricatorRoot` on the web.** Wrap the app once with `theme` and `colorScheme`. `useTheme()` returns the theme and `setTheme`, which changes only what you pass, so a settings screen can switch density or colour at runtime. Next.js renders `getThemeAttributes(theme)` on `<html>` for the first paint. On React Native, `FabricatorRoot` takes the same `theme`, `setTheme` merges instead of replacing the look, the root mounts `KeyboardProvider`, and Pill controls are capsules at a phone's 44pt height.
+
+**Eject one component.** `npx fabricator-ui@latest eject button` copies Button's source into a package app's `components/ui`, keeps its other imports on the package, installs what it needs, and lists every import to point at it, with file and line. It stops when your package isn't the CLI's version. `update` and `doctor` list ejected components.
+
+**Package components take the theme's font.** Components render in Inter, or the theme's font, with or without Tailwind, instead of the browser's default. `@fabricator-ui/react/base.css` adds Fabricator's page base for apps that want it. Setting `--primary-hue` and `--primary-chroma` now recolours Button, Switch, Checkbox and Progress along with the text and borders. `data-shape` switches the corner shape anywhere, as `data-density` does.
+
+**HTML wireframes take a look.** `<html data-look="primary=260_0.15,shape=pill">`, or `?look=` in the URL, themes a page with the same keys. A page without a look draws the default Squircle corners, as an app does. A page with `data-density` no longer fails to load its components.
+
+**Text in examples follows density.** Examples size their own text with the type styles (`type-sm`) instead of Tailwind's fixed `text-sm`, so copied code and wireframes follow density. Markdown's `sm`, default and `lg` sizes are the `sm`, `base` and `lg` type styles: 13, 15 and 17px at the default density, down from 14, 16 and 18px, and they follow density.
+
+**Blocks in package apps.** `add login-01` in a package app explains that blocks install as source and links the block, instead of failing on a missing export.
+
+**Expo apps draw Inter at every weight.** `create` and `init` register Inter's 400, 500, 600 and 700 cuts with expo-font in `app.json`, so they're built into the app under one family. Before, React Native fell back to the system font, or drew medium and semibold text at regular weight when the fonts loaded at runtime. Rebuild the app after updating. Copy-in Expo projects get the same entry.
+
+**Generated projects pass their own lint.** Biome no longer flags `<Button>Save</Button>` in Expo apps, the Vite App Shell's links pass its anchor rule, new Expo apps drop the template's font variables, and `init` in an Expo app names the React Native package. The desktop next step says Electron downloads itself on first start.
+
 ## Updated components
+
+### File Tree
+
+[File Tree](/docs/components/file-tree) can show a Git working tree, on web and React Native.
+
+**Source control status.** Set `status` on a node to `"modified"`, `"added"`, `"untracked"`, `"deleted"`, `"renamed"` or `"conflict"`. The row takes the status colour and VS Code's letter (M, A, U, D, R, !) in a column at its end, and a deleted file is struck through. A folder shows a dot in the colour of its most urgent change, and an untracked, added or deleted folder passes its status to everything inside it. Screen readers hear the change in the row's name. `description` adds quieter text after the name, such as the folder in a flat list of changes. See [Source control status](/docs/components/file-tree#source-control-status).
+
+**File nesting.** Pass `nesting`, patterns like VS Code's `explorer.fileNesting.patterns`, to fold `bun.lock` under `package.json` or `button.test.tsx` under `button.tsx`. To nest by hand, give a file `kind: "file"` and `children`. A file that holds others still opens on click and Enter; its chevron expands it. See [File nesting](/docs/components/file-tree#file-nesting).
+
+**Larger names and rows.** Names use the base text style, 15px at the default density instead of 13px, like the sidebar's menu, in 30px rows instead of 28px, and sit level with their icons.
+
+### App Shell
+
+[App Shell](/docs/components/app-shell) starts from less. A project adds the parts its pages need instead of switching off the ones they don't.
+
+**Inset only.** The shell always draws its Sidebar inset, whatever `variant` the Sidebar is given. The flush and floating looks remain for a Sidebar used without a shell. `SidebarProvider` takes `variant` to set every Sidebar inside it, which is how the shell does this.
+
+**A bottom bar and a sidebar from the left on phones.** `mobileSidebar` now defaults to `"reveal"` whether or not there is a bottom bar: the page moves aside and shrinks to show the sidebar behind it. `"sheet"` remains. The bar and the sidebar are now independent: the header keeps its sidebar toggle on phones, with or without a bar or a More tab, and `AppNavBottomBar` adds More only when you pass `more`. Places past the fifth tab stay in the sidebar instead of folding into More. [Phone navigation](/docs/components/app-shell#phone-navigation) shows when to use the bar, the sidebar alone or both.
+
+**Fewer setup options.** [Get started](/create), the [App Shell page](/app-shell) and `--shell` now offer workspaces, the account, tabs, collapse, peek and the desktop window. The installed shell shows the page's title in the header. It has no breadcrumb, header actions, right panel or status bar, and sidebar items can't be reordered, pinned or hidden. [Add to the header](/docs/components/app-shell#add-to-the-header) shows where each part goes. Links and `--shell` values that set a removed option still work and install the default shell.
+
+### Message Scroller
+
+[Message Scroller](/docs/components/message-scroller) keeps the reader's place when content above them changes height, such as a step folding, in browsers without scroll anchoring, and stops following the end while text in the transcript is selected.
+
+### Tool Call
+
+[Tool Call](/docs/components/tool-call)'s demo is now one call. A whole agent turn is [Chain of Thought](/docs/components/chain-of-thought), and a model's reasoning is [Reasoning](/docs/components/reasoning).
+
+**Clearer kind icons.** A web search is a globe instead of a compass, a request two arrows instead of the globe it shared with the web, and `thinking` Reasoning's brain instead of a light bulb, on web and React Native. `ToolCallKindIcon` draws a kind's icon on its own, as Chain of Thought's counts do.
+
+### Chat Input
+
+The API from `apiRef` adds `addMention`, which turns a label in the draft into a chip as picking it from a menu does. The field is 16px at every width, or the base type where that's larger, to match the messages it sends. Mentions stop before closing brackets and trailing punctuation, so `(@checkout.ts)` and `@checkout.ts,` tint only the mention.
+
+### Markdown
+
+[Markdown](/docs/components/markdown#mentions) takes `mentions`, `isKnownMention` and `components.mention` to draw mentions and the inline code your app knows as chips. Code blocks, link text and email addresses are never scanned, and a mention still being streamed stays text until it's complete. While `streaming`, nothing marks the end as words arrive; a small dot fades in after the last word only when the reply stalls, on web and React Native, and code blocks show their block caret the same way. The caret's pulsing bar is gone. New words fade on an opacity transition, half the reveal role, instead of keyframes that also ran a transform and a filter on every word: in a 180-word test it takes 62% less style work and 30% less main-thread time.
 
 ### Data Table
 
@@ -18,6 +163,10 @@ On the web, Shift selection skips rows excluded by `enableRowSelection`. Their c
 ### Input
 
 Use [Input](/docs/components/input#number) or InputGroupInput with `type="number"` and `data-native-number` to edit a string draft and decide when to commit it. The default number field keeps its steppers and formatting.
+
+### Bottom Nav, Hold Button and Tooltip
+
+Bottom Nav's indicator, Hold Button's release and a tooltip's travel between triggers now run for their spring's full length. When the page wrote a spring's duration in seconds (`.275s`), as minified CSS does, they read it as milliseconds and jumped.
 
 ### Fluid Hover
 
@@ -33,4 +182,22 @@ Clicking an item on the web no longer activates a nearby highlighted item when t
 
 **New Next.js monorepos have fewer config files.** One root `tsconfig.json` replaces `packages/typescript-config`, and `apps/web` and `packages/ui` extend it. New projects get no `CLAUDE.md`, since Claude Code 2.1.277 and later reads `AGENTS.md` when there is none, and no empty `.npmrc`. Existing projects keep their files, and `add` works with both layouts.
 
+**`apply --only font` changes only the fonts.** It also wrote the Fabricator colour palette, replacing colours you had changed. With SF Pro, it now writes the system font's variables as well as its body rule.
+
 **Package installs type-check their Vite+ config.** A `create --distribution package` project wrote an untyped empty ignore list to `vite.config.ts`, which failed `vp check`.
+
+## Breaking changes
+
+**`create` and `init` install the package by default.** Scripts that relied on copy-in add `--distribution source`.
+
+**Package apps start Squircle, and `--look` writes `fabricator.theme.ts`.** Package apps used the compiled Rounded corners; they now start from the same default look as the site and copy-in projects. `--look` no longer writes `fabricator-theme.css`: an existing one keeps working, and moving its values into `fabricator.theme.ts` lets a package update reach them.
+
+**`react-native-keyboard-controller` is a required peer of `@fabricator-ui/react-native`.** `FabricatorRoot` mounts its provider. The CLI's Expo setup already installs it and keeps `expo install --fix` from changing its version.
+
+**`expo-font` and `@expo-google-fonts/inter` are required peers of `@fabricator-ui/react-native`.** The components draw in Inter, which the app embeds with expo-font. The CLI installs both and adds the fonts to `app.json`.
+
+**React Native's `AppShellBottomNav` drops `variant`, `capsule` and `nativeTabs`.** `variant` and `capsule` have done nothing since 0.12.0, so delete them. `nativeTabs` put the system's tab view in place of the bar. Move those tabs into `AppShellBottomNav` or `AppNavBottomBar` instead.
+
+**`AppNavBottomBar` no longer adds a More tab by default.** The header's toggle opens the sidebar on phones now, so the bar doesn't need one. Pass `more` to keep it.
+
+**The Sidebar no longer opens as a bottom drawer.** `mobileSidebar="drawer"` is gone on web and React Native; on phones the sidebar always comes in from its side. Use `"reveal"`, App Shell's default, or `"sheet"`.

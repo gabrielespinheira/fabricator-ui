@@ -436,7 +436,7 @@ function AttachmentTitle({
     <span
       data-slot="attachment-title"
       className={cn(
-        "cn-attachment-title block max-w-full min-w-0 truncate group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer",
+        "cn-attachment-title block max-w-full min-w-0 truncate group-data-[state=processing]/attachment:motion-shimmer group-data-[state=uploading]/attachment:motion-shimmer",
         className
       )}
       {...props}

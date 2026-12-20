@@ -1,0 +1,125 @@
+---
+title: Theme
+description: Define your look once in fabricator.theme.ts. Every component, on the web, React Native and HTML wireframes, follows it.
+---
+
+A theme is your look: colours, shape, density, motion, loader and fonts. You write it once, and `FabricatorRoot` applies it to the whole app. The keys are the ones [Get started](/create) and the CLI's `--look` use, so a look you pick there drops straight into the file.
+
+```ts title="fabricator.theme.ts"
+import { defineTheme } from "@fabricator-ui/theme"
+
+export const theme = defineTheme({
+  primary: "260_0.15",
+  shape: "pill",
+  density: "compact",
+  font: "geist",
+})
+```
+
+`npx fabricator-ui@latest create` and `init` write this file for you, from the look you chose. Anything you leave out keeps the default: Squircle corners, the default density and motion, the skeleton loader and Inter.
+
+| Key                       | Values                                          |
+| ------------------------- | ----------------------------------------------- |
+| `surface`                 | `<hue>_<chroma>`: a light tint for the surfaces |
+| `primary` … `destructive` | `<hue>_<chroma>` for each colour role           |
+| `shape`                   | `rounded`, `squircle`, `pill`                   |
+| `density`                 | `compact`, `default`, `spacious`                |
+| `motion`                  | `smooth`, `default`, `snappy`, `instant`, `off` |
+| `loader`                  | `skeleton`, `blueprint`                         |
+| `font`, `fontHeading`     | `inter`, `geist`, `sf-pro`, `noto-sans`         |
+
+## Apply it
+
+Wrap your app once. On the web:
+
+```tsx title="app/layout.tsx"
+import "@fontsource-variable/inter/opsz.css"
+import { FabricatorRoot } from "@fabricator-ui/react/fabricator-root"
+import { getThemeAttributes } from "@fabricator-ui/theme"
+
+import { theme } from "../fabricator.theme"
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="en" {...getThemeAttributes(theme)}>
+      <body>
+        <FabricatorRoot theme={theme} colorScheme="system">
+          {children}
+        </FabricatorRoot>
+      </body>
+    </html>
+  )
+}
+```
+
+`getThemeAttributes` puts the theme on `<html>` while the server renders, so the first paint already has it. In a Vite app, `FabricatorRoot` alone is enough. Leave `colorScheme` out if another library, such as `next-themes`, sets the `dark` class.
+
+React Native takes the same theme:
+
+```tsx title="src/app/_layout.tsx"
+import { FabricatorRoot } from "@fabricator-ui/react-native/fabricator-root"
+
+import { theme } from "../fabricator.theme"
+
+export default function Layout() {
+  return (
+    <FabricatorRoot theme={theme}>
+      <Stack />
+    </FabricatorRoot>
+  )
+}
+```
+
+## Change it at runtime
+
+`useTheme()` returns the theme and `setTheme`, which changes only the keys you pass. A settings screen can switch density or colour and keep everything else.
+
+```tsx
+import { Button } from "@fabricator-ui/react/button"
+import { useTheme } from "@fabricator-ui/react/fabricator-root"
+
+function CompactToggle() {
+  const { theme, setTheme } = useTheme()
+  const isCompact = theme.density === "compact"
+  return (
+    <Button
+      variant="outline"
+      aria-pressed={isCompact}
+      onClick={() => setTheme({ density: isCompact ? "default" : "compact" })}
+    >
+      Compact
+    </Button>
+  )
+}
+```
+
+## How it works
+
+The theme never copies tokens into your app. The package's stylesheet holds every token, and the theme picks among them with a few attributes and colour seeds on `<html>`:
+
+| Theme                   | On the page                                             |
+| ----------------------- | ------------------------------------------------------- |
+| `shape`                 | `data-shape`                                            |
+| `density`               | `data-density`                                          |
+| `motion`                | `data-motion`                                           |
+| `loader`                | `data-loader`                                           |
+| `font`, `fontHeading`   | `data-font`, `data-font-heading`                        |
+| `surface`, colour roles | `--surface-hue`, `--primary-hue`, `--primary-chroma`, … |
+
+Because every token comes from the package, an update reaches your app's look too. The attributes also work on any element, so `<section data-density="compact">` makes one region compact. The palette is linked to the seeds, so changing `--primary-hue` recolours buttons, switches, checkboxes, progress bars and text together.
+
+## In HTML wireframes
+
+[HTML wireframes](/docs/html) take the same look on `<html>`, or in the page's URL as `?look=`:
+
+```html
+<html data-look="primary=260_0.15,shape=pill,density=compact,font=geist"></html>
+```
+
+## Copy-in projects
+
+With [copy-in](/docs/installation/install-methods), the look is written into your stylesheet as CSS variables when you install, and the [shape](/docs/foundations/radius), [density](/docs/foundations/density), [motion](/docs/foundations/motion) and [loader](/docs/foundations/loader) attributes switch them at runtime. Install `fabricator-root` to use `FabricatorRoot` and `useTheme` there too.

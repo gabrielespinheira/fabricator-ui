@@ -20,7 +20,7 @@ export function TextMotionOrder() {
       >
         {ORIGINS.map((from) => (
           <React.Fragment key={from}>
-            <dt className="font-mono text-xs text-muted-foreground">{from}</dt>
+            <dt className="font-mono type-xs text-muted-foreground">{from}</dt>
             <dd className="text-xl font-semibold tracking-tight text-foreground">
               <TextMotion
                 by="character"

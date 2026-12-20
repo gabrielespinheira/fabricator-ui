@@ -261,7 +261,7 @@ const PlaygroundModelPicker = React.memo(function PlaygroundModelPicker() {
               value={effort}
               onValueChange={setEffort}
             >
-              <span className="text-sm font-medium text-foreground">
+              <span className="type-sm font-medium text-foreground">
                 Effort
               </span>
             </ModelPickerEffort>
@@ -427,7 +427,7 @@ const PlaygroundReply = React.memo(function PlaygroundReply({
   return (
     <p
       role="status"
-      className="min-h-12 px-(--density-4) text-sm text-pretty text-muted-foreground"
+      className="min-h-12 px-(--density-4) type-sm text-pretty text-muted-foreground"
     >
       {status === "submitted"
         ? "Thinking…"

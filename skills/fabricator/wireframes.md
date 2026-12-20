@@ -24,6 +24,8 @@ Or put this in any page's `<head>`:
 
 One page per screen of the flow, linked with plain `<a href="next.html">`.
 
+Give the page the project's look with the keys of `--look` and `fabricator.theme.ts`: `<html data-look="primary=260_0.15,shape=pill,density=compact">`, or `?look=` in the URL to try one. `data-density` and the other switches also work alone, on `<html>` or a region.
+
 Done when the page opens and `<html>` has `data-fab-ready`.
 
 ## 2. Write the screen
@@ -83,7 +85,7 @@ Done when diagnostics hold no errors on any page, every action does what the flo
 
 ## Moving to code
 
-The markup maps one to one: `<fab-button variant="outline">` → `<Button variant="outline">`, `class` → `className`, JSON → JavaScript values, `wf-*` → state and handlers. Install the components with the CLI and keep the structure.
+The markup maps one to one: `<fab-button variant="outline">` → `<Button variant="outline">`, `class` → `className`, JSON → JavaScript values, `wf-*` → state and handlers, `data-look` → `defineTheme` in `fabricator.theme.ts`. Install the components with the CLI and keep the structure.
 
 ## Limits
 

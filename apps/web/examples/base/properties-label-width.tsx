@@ -37,7 +37,7 @@ export function PropertiesLabelWidth() {
           setValues((previous) => ({ ...previous, [id]: value }))
         }
       />
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      <div className="flex items-center gap-2 type-sm text-muted-foreground">
         <span className="tabular-nums">Labels {labelWidth}px wide</span>
         <Button
           variant="ghost"

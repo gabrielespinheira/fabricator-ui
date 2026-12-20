@@ -8,6 +8,7 @@
   "workspaces": [
     "apps/web",
     "demos/electron",
+    "demos/pwa",
     "demos/react",
     "demos/tauri",
     "packages/*"

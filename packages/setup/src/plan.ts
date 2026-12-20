@@ -394,7 +394,7 @@ export function planSetup(rawSetup: ProjectSetup): PlanStep[] {
     const wired = extras.length
       ? ` Writes ${listLabels(extras)} into the app, importing from the package.`
       : ""
-    const detail = `Adds ${REACT_PACKAGE} with Tailwind CSS${Object.keys(setup.look).length ? " and your theme overrides" : ""}.${wired}`
+    const detail = `Adds ${REACT_PACKAGE} with Tailwind CSS, and fabricator.theme.ts${Object.keys(setup.look).length ? " with your look" : ""}.${wired}`
     if (setup.project === "existing") {
       return [
         {
@@ -478,25 +478,38 @@ export function getExpoBuildCommand(
   return `${LOCAL_RUNNERS[packageManager]} expo run:${platform}`
 }
 
+/**
+ * What to do once the setup has run. In an existing app the CLI knows the
+ * package it installed (`target`); without it, both are listed.
+ */
 export function getNextSteps(
   rawSetup: ProjectSetup,
-  packageManager: PackageManager
+  packageManager: PackageManager,
+  target?: "web" | "expo"
 ): NextStep[] {
   const setup = normalizeProjectSetup(rawSetup)
   if (setup.project === "existing" && setup.distribution === "package") {
+    const web = {
+      label: "Web and desktop component",
+      code: `import { Button } from "${REACT_PACKAGE}/button"`,
+    }
+    const expo = {
+      label: "Expo component",
+      code: `import { Button } from "${REACT_NATIVE_PACKAGE}/button"`,
+    }
+    const theme = {
+      label: "Colours, shape, density, motion and fonts",
+      code: "fabricator.theme.ts",
+    }
+    if (target === "web") return [web, theme]
+    if (target === "expo") return [expo, theme]
     return [
       {
         label: "Fabricator utilities in your Tailwind CSS",
         code: `@import "${REACT_PACKAGE_TAILWIND}";`,
       },
-      {
-        label: "Web and desktop component",
-        code: `import { Button } from "${REACT_PACKAGE}/button"`,
-      },
-      {
-        label: "Expo component",
-        code: `import { Button } from "${REACT_NATIVE_PACKAGE}/button"`,
-      },
+      web,
+      expo,
     ]
   }
   if (setup.project === "existing") return []
@@ -554,7 +567,15 @@ export function getNextSteps(
       ...(setup.desktop === "none"
         ? []
         : [
-            { label: "Open the desktop app", code: run("npm run dev:desktop") },
+            {
+              // Electron has no install script: its first start downloads
+              // the binary, about 110 MB.
+              label:
+                setup.desktop === "electron"
+                  ? "Open the desktop app (the first start downloads Electron)"
+                  : "Open the desktop app",
+              code: run("npm run dev:desktop"),
+            },
           ]),
     ]
   }
