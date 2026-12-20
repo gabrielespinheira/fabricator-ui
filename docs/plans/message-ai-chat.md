@@ -12,12 +12,12 @@ In scope: Message on web and React Native, a new `message-response` item, a ment
 
 Chosen by the user on 2026-12-17.
 
-| #   | Decision              | Choice                                                                                                   | Not chosen                                                           |
-| --- | --------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| 1   | Reading size          | 16px on every density, with `size`: `sm` 14, `default` 16, `lg` 18                                      | 15px fixed; follow density at 15/16/17                               |
-| 2   | Where the reply lives | `MessageResponse` in a new `message-response` item (Message + Markdown), so `add message` stays lean     | Inside `message` (every install pulls the parser); composition only |
-| 3   | Where mentions render | Sent text and replies: replies chip `@file`, `/skill` and inline-code paths the app's resolver knows     | Sent text only                                                       |
-| 4   | Extras                | Chat Input at 16px on desktop, long message fold, edit-in-place example                                 | Queued-message example                                               |
+| #   | Decision              | Choice                                                                                               | Not chosen                                                          |
+| --- | --------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 1   | Reading size          | 16px on every density, with `size`: `sm` 14, `default` 16, `lg` 18                                   | 15px fixed; follow density at 15/16/17                              |
+| 2   | Where the reply lives | `MessageResponse` in a new `message-response` item (Message + Markdown), so `add message` stays lean | Inside `message` (every install pulls the parser); composition only |
+| 3   | Where mentions render | Sent text and replies: replies chip `@file`, `/skill` and inline-code paths the app's resolver knows | Sent text only                                                      |
+| 4   | Extras                | Chat Input at 16px on desktop, long message fold, edit-in-place example                              | Queued-message example                                              |
 
 ## Today
 
@@ -167,25 +167,25 @@ Same parts and props. A mention is nested Text: its colour in medium weight with
 
 ## Acceptance Criteria
 
-| Observable outcome                         | Verification                                                                                                                                                                                                 |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Reading size                               | On the Message page at default density, a bubble's and a reply's computed `font-size` is 16px. Set `data-density="compact"` on the preview: still 16px. `size="sm"` gives 14px, `lg` 18px.                    |
-| One-line bubble shape                      | Measure a one-line bubble: 46px tall at default size, in Rounded, Squircle and Pill. Screenshot each.                                                                                                        |
-| Reply is unframed and aligned              | In `assistant-01`, the reply's first glyph, the steps' icon column and the first action icon share one left edge (measured within 0.5px); no `border-0` in the block.                                        |
-| Sent mentions from parts                   | Submit "Fix @checkout.ts with /review" from the Chat Input demo into the transcript example: two chips, blue file with its icon, violet skill. Unit test covers the same parts.                              |
-| Sent mentions from plain text              | `MessageText mentions={["@","/"]} isKnownMention` on stored text renders the same chips; `@unknown` and `a@b.com` stay text (unit test).                                                                      |
-| Chip opens                                 | With `renderMention` returning a link, Tab reaches the chip, Enter follows it, and its name reads as the link's name (keyboard pass + axe).                                                                     |
-| Reply mentions                             | A reply containing `` `src/checkout.ts` `` and `/review` with a resolver renders chips; the same text in a fenced code block or a link stays as code and link (Markdown unit test).                           |
-| Streaming tail                             | Stream "Open @checkout.ts now" token by token: the chip appears once, after the space, and never flashes as text-then-chip-then-text (unit test on the split + manual replay).                                 |
-| Thinking and empty                         | `MessageResponse streaming` with "" shows "Thinking…" with `role="status"`; `streaming={false}` with "" shows "No response" (unit tests); reduced motion stops the shimmer (manual, emulated).               |
-| Long message fold                          | Paste a 40-line log as a user message: it shows 12 lines with a fading last line and Show more, with no layout shift on load (Performance panel CLS 0); Show more expands, Show less folds; a 5-line message has no button. |
-| Edit in place                              | In the edit example, Edit opens Chat Input with the text and chips, Esc restores the bubble, Send adds the reply and the "2 / 2" pager steps between versions (manual, keyboard only).                        |
-| Composer matches transcript                | At 1280px, Chat Input's field and a sent bubble both compute 16px; the pill still stacks only when the draft wraps (Chat Input tests + manual).                                                               |
-| Tint parity                                | The style test compares `.cn-message-mention` and `.cn-chat-input-mention` tints and fails if they differ.                                                                                                    |
-| Streaming cost                             | `bun run perf`: the `MessageResponse` pass has no long task over 16ms and its last 2,000 characters within 10% of plain Markdown; `page.perf` restyle counts don't grow.                                     |
-| Contract and registry                      | `bun run registry:build` passes; `component-page-set.test.ts` finds the `message-response` page; `explorer-coverage.test.ts` finds its group and native demo; existing exports and `data-slot` values unchanged. |
-| React Native parity                        | `native:parity --strict` passes; the simulator shows chips on the text baseline (wrapping mid-sentence), the fold and a streamed reply at 16pt in light and dark.                                             |
-| Visual quality                             | Before and after screenshots at matching viewports, light and dark, phone and desktop, attached to the PR; axe clean on the touched pages.                                                                   |
+| Observable outcome            | Verification                                                                                                                                                                                                                |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reading size                  | On the Message page at default density, a bubble's and a reply's computed `font-size` is 16px. Set `data-density="compact"` on the preview: still 16px. `size="sm"` gives 14px, `lg` 18px.                                  |
+| One-line bubble shape         | Measure a one-line bubble: 46px tall at default size, in Rounded, Squircle and Pill. Screenshot each.                                                                                                                       |
+| Reply is unframed and aligned | In `assistant-01`, the reply's first glyph, the steps' icon column and the first action icon share one left edge (measured within 0.5px); no `border-0` in the block.                                                       |
+| Sent mentions from parts      | Submit "Fix @checkout.ts with /review" from the Chat Input demo into the transcript example: two chips, blue file with its icon, violet skill. Unit test covers the same parts.                                             |
+| Sent mentions from plain text | `MessageText mentions={["@","/"]} isKnownMention` on stored text renders the same chips; `@unknown` and `a@b.com` stay text (unit test).                                                                                    |
+| Chip opens                    | With `renderMention` returning a link, Tab reaches the chip, Enter follows it, and its name reads as the link's name (keyboard pass + axe).                                                                                 |
+| Reply mentions                | A reply containing `` `src/checkout.ts` `` and `/review` with a resolver renders chips; the same text in a fenced code block or a link stays as code and link (Markdown unit test).                                         |
+| Streaming tail                | Stream "Open @checkout.ts now" token by token: the chip appears once, after the space, and never flashes as text-then-chip-then-text (unit test on the split + manual replay).                                              |
+| Thinking and empty            | `MessageResponse streaming` with "" shows "Thinking…" with `role="status"`; `streaming={false}` with "" shows "No response" (unit tests); reduced motion stops the shimmer (manual, emulated).                              |
+| Long message fold             | Paste a 40-line log as a user message: it shows 12 lines with a fading last line and Show more, with no layout shift on load (Performance panel CLS 0); Show more expands, Show less folds; a 5-line message has no button. |
+| Edit in place                 | In the edit example, Edit opens Chat Input with the text and chips, Esc restores the bubble, Send adds the reply and the "2 / 2" pager steps between versions (manual, keyboard only).                                      |
+| Composer matches transcript   | At 1280px, Chat Input's field and a sent bubble both compute 16px; the pill still stacks only when the draft wraps (Chat Input tests + manual).                                                                             |
+| Tint parity                   | The style test compares `.cn-message-mention` and `.cn-chat-input-mention` tints and fails if they differ.                                                                                                                  |
+| Streaming cost                | `bun run perf`: the `MessageResponse` pass has no long task over 16ms and its last 2,000 characters within 10% of plain Markdown; `page.perf` restyle counts don't grow.                                                    |
+| Contract and registry         | `bun run registry:build` passes; `component-page-set.test.ts` finds the `message-response` page; `explorer-coverage.test.ts` finds its group and native demo; existing exports and `data-slot` values unchanged.            |
+| React Native parity           | `native:parity --strict` passes; the simulator shows chips on the text baseline (wrapping mid-sentence), the fold and a streamed reply at 16pt in light and dark.                                                           |
+| Visual quality                | Before and after screenshots at matching viewports, light and dark, phone and desktop, attached to the PR; axe clean on the touched pages.                                                                                  |
 
 ## Definition of Done
 

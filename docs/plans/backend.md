@@ -24,22 +24,22 @@ Out of scope, each a later plan:
 
 ## Decisions
 
-| Decision | Choice |
-| --- | --- |
-| Project shape | A backend always makes a monorepo. A web-only or Expo-only choice becomes a monorepo with `apps/web` or `apps/mobile` beside `packages/backend`. |
-| Backends | Convex, Supabase, Hono. One per project. |
-| Package | `packages/backend`, named `@workspace/backend`, whatever the backend. |
-| Convex runtime | Self-hosted Convex in Docker (backend + dashboard containers), with `convex dev` pushing functions to it. |
-| Supabase runtime | The Supabase CLI's local stack in Docker (`supabase start`). |
-| Hono runtime | Follows the package manager: Bun (`bun --hot`) with bun, Node (`@hono/node-server` + `tsx watch`) otherwise. No data layer. |
-| Starter | One health function returning `true`. Each app's home page shows the result. |
-| Auth | None, and no auth plan. |
-| `create` side effects | Writes files and installs packages only. It never starts containers, logs in or calls a vendor's cloud. |
-| Containers | Stay running after `dev` exits (Supabase's own convention). `backend:stop` stops them. |
-| Ports | Derived from the project name, so two projects run side by side. Printed in the summary and README. |
-| Scaffold files | New projects get no `CLAUDE.md`, no empty `.npmrc` and no `packages/typescript-config`: one root `tsconfig.json` that every workspace extends by relative path, as Vite+'s own monorepo template does. |
-| Lint rules | Vite+ projects take `@cloudflare/oxlint-config/vite-plus` through `lint.extends` in the root `vite.config.ts`. It is the preset `vp create`'s monorepo template uses, built on `@nkzw/oxlint-config` (React, React Compiler, jsx-a11y, import, promise, unicorn; errors only, type-aware) with stricter TypeScript safety. Pending your choice against `@nkzw/oxlint-config/vite-plus` alone. |
-| Format style | Keep the registry's style (`semi: false`, double quotes, `es5` commas, width 80) so app code matches the components `add` installs. Pending your choice against Vite+'s defaults. |
+| Decision              | Choice                                                                                                                                                                                                                                                                                                                                                                                        |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project shape         | A backend always makes a monorepo. A web-only or Expo-only choice becomes a monorepo with `apps/web` or `apps/mobile` beside `packages/backend`.                                                                                                                                                                                                                                              |
+| Backends              | Convex, Supabase, Hono. One per project.                                                                                                                                                                                                                                                                                                                                                      |
+| Package               | `packages/backend`, named `@workspace/backend`, whatever the backend.                                                                                                                                                                                                                                                                                                                         |
+| Convex runtime        | Self-hosted Convex in Docker (backend + dashboard containers), with `convex dev` pushing functions to it.                                                                                                                                                                                                                                                                                     |
+| Supabase runtime      | The Supabase CLI's local stack in Docker (`supabase start`).                                                                                                                                                                                                                                                                                                                                  |
+| Hono runtime          | Follows the package manager: Bun (`bun --hot`) with bun, Node (`@hono/node-server` + `tsx watch`) otherwise. No data layer.                                                                                                                                                                                                                                                                   |
+| Starter               | One health function returning `true`. Each app's home page shows the result.                                                                                                                                                                                                                                                                                                                  |
+| Auth                  | None, and no auth plan.                                                                                                                                                                                                                                                                                                                                                                       |
+| `create` side effects | Writes files and installs packages only. It never starts containers, logs in or calls a vendor's cloud.                                                                                                                                                                                                                                                                                       |
+| Containers            | Stay running after `dev` exits (Supabase's own convention). `backend:stop` stops them.                                                                                                                                                                                                                                                                                                        |
+| Ports                 | Derived from the project name, so two projects run side by side. Printed in the summary and README.                                                                                                                                                                                                                                                                                           |
+| Scaffold files        | New projects get no `CLAUDE.md`, no empty `.npmrc` and no `packages/typescript-config`: one root `tsconfig.json` that every workspace extends by relative path, as Vite+'s own monorepo template does.                                                                                                                                                                                        |
+| Lint rules            | Vite+ projects take `@cloudflare/oxlint-config/vite-plus` through `lint.extends` in the root `vite.config.ts`. It is the preset `vp create`'s monorepo template uses, built on `@nkzw/oxlint-config` (React, React Compiler, jsx-a11y, import, promise, unicorn; errors only, type-aware) with stricter TypeScript safety. Pending your choice against `@nkzw/oxlint-config/vite-plus` alone. |
+| Format style          | Keep the registry's style (`semi: false`, double quotes, `es5` commas, width 80) so app code matches the components `add` installs. Pending your choice against Vite+'s defaults.                                                                                                                                                                                                             |
 
 ## Expected behavior
 
@@ -56,12 +56,12 @@ Out of scope, each a later plan:
 
 The summary and README list the run commands:
 
-| Command | What it does |
-| --- | --- |
-| `<pm> run dev` | Starts the backend and the web app. With a mobile-only project, the backend alone. |
-| `<pm> run dev:backend` | The backend alone. |
-| `<pm> run dev:mobile`, `dev:desktop` | As today. They reach the backend that `dev` or `dev:backend` started. |
-| `<pm> run backend:stop` | Stops the Convex or Supabase containers. Absent for Hono. |
+| Command                              | What it does                                                                       |
+| ------------------------------------ | ---------------------------------------------------------------------------------- |
+| `<pm> run dev`                       | Starts the backend and the web app. With a mobile-only project, the backend alone. |
+| `<pm> run dev:backend`               | The backend alone.                                                                 |
+| `<pm> run dev:mobile`, `dev:desktop` | As today. They reach the backend that `dev` or `dev:backend` started.              |
+| `<pm> run backend:stop`              | Stops the Convex or Supabase containers. Absent for Hono.                          |
 
 Per backend, `dev:backend` does:
 
@@ -75,10 +75,10 @@ Docker missing or not running: the backend task exits non-zero with one line say
 
 Every app's home page gets a **Backend** status row under its existing content, using Fabricator components. The starter installs the button and spinner; a backend adds `badge` to the items `create` installs (package mode already ships it):
 
-| State | Shown |
-| --- | --- |
-| Checking | "Checking Convex…" with the spinner. |
-| Reachable | "Convex is running", success badge. |
+| State                              | Shown                                             |
+| ---------------------------------- | ------------------------------------------------- |
+| Checking                           | "Checking Convex…" with the spinner.              |
+| Reachable                          | "Convex is running", success badge.               |
 | Unreachable after 5 s, or an error | "Can't reach Convex. Run `<pm> run dev:backend`." |
 
 The same component serves the website, Electron and Tauri windows (they render `apps/web`) and Tauri mobile. Expo gets the native equivalent.
@@ -115,11 +115,11 @@ packages/backend/
 
 Scripts are plain `.mjs` so they run under Node or Bun without a TypeScript loader.
 
-| | Health function | Client in apps |
-| --- | --- | --- |
-| Convex | `health.check` query returning `true` | `ConvexReactClient` + `ConvexProvider` in the root, `useQuery(api.health.check)` |
+|          | Health function                                                   | Client in apps                                                                   |
+| -------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Convex   | `health.check` query returning `true`                             | `ConvexReactClient` + `ConvexProvider` in the root, `useQuery(api.health.check)` |
 | Supabase | Postgres `public.health()` returning `true`, executable by `anon` | `createClient<Database>(url, key)` from `@supabase/supabase-js`, `rpc("health")` |
-| Hono | `GET /health` → `c.json(true)` | `createClient(url).health.$get()` from `@workspace/backend/client` |
+| Hono     | `GET /health` → `c.json(true)`                                    | `createClient(url).health.$get()` from `@workspace/backend/client`               |
 
 Supabase's check calls the database through PostgREST, so it proves the whole stack, not just the gateway. The web client uses `@supabase/supabase-js` directly: with no auth there is no need for `@supabase/ssr`.
 
@@ -127,12 +127,12 @@ Supabase's check calls the database through PostgREST, so it proves the whole st
 
 Each app gets `src/lib/backend.ts` (or the framework's equivalent) exporting the backend URL (and the Supabase key), reading its own prefix:
 
-| App | Prefix |
-| --- | --- |
-| Next.js | `NEXT_PUBLIC_` |
-| Vite, TanStack Start, React Router, Tauri renderers | `VITE_` |
-| Astro | `PUBLIC_` |
-| Expo | `EXPO_PUBLIC_` |
+| App                                                 | Prefix         |
+| --------------------------------------------------- | -------------- |
+| Next.js                                             | `NEXT_PUBLIC_` |
+| Vite, TanStack Start, React Router, Tauri renderers | `VITE_`        |
+| Astro                                               | `PUBLIC_`      |
+| Expo                                                | `EXPO_PUBLIC_` |
 
 Built differently (2026-12-17): apps get no `.env` files. Each `lib/backend.ts` reads its public variable and falls back to the local URL (and, for Supabase, the local publishable key), so apps start without waiting on the backend and the templates' `.env*` ignore never hides a committed example.
 
@@ -166,10 +166,10 @@ Convex's backend and dashboard image tags, the `convex`, `supabase` (CLI), `@sup
 
 A Vite+ monorepo's root holds `.gitignore`, `AGENTS.md`, `DESIGN.md`, `README.md`, `package.json`, `tsconfig.json`, `vite.config.ts` and the lockfile, plus `bunfig.toml` only for Expo on Bun (its hoisted linker). The reference is Vite+'s own `templates/monorepo` (vite-plus 1.10.0): a root `tsconfig.json`, no config package, lint rules from a preset package. What goes, and from where:
 
-| File | Comes from | Change | Why it's safe |
-| --- | --- | --- | --- |
-| `CLAUDE.md` (`@AGENTS.md`) | `mergeClaudeImport` in `packages/setup/src/agent-files.ts`, via `project-docs.ts`, when Claude Code is an assistant | Not written for new projects. A project that already has a `CLAUDE.md` keeps getting the import, since Claude Code reads `AGENTS.md` only when no `CLAUDE.md` exists. `.claude/skills/fabricator` stays. | Claude Code 2.1.277 reads `AGENTS.md` as project instructions when there is no `CLAUDE.md` (fact 6). Relay's own repo has no `CLAUDE.md` and Claude Code loads its `AGENTS.md`. |
-| `.npmrc` | shadcn's `--monorepo` template, 0 bytes | Deleted after `shadcn init` when empty; kept if it has content. | An empty file configures nothing for any package manager. |
+| File                                                                                                                                                                               | Comes from                                                                                                                                           | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Why it's safe                                                                                                                                                                                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CLAUDE.md` (`@AGENTS.md`)                                                                                                                                                         | `mergeClaudeImport` in `packages/setup/src/agent-files.ts`, via `project-docs.ts`, when Claude Code is an assistant                                  | Not written for new projects. A project that already has a `CLAUDE.md` keeps getting the import, since Claude Code reads `AGENTS.md` only when no `CLAUDE.md` exists. `.claude/skills/fabricator` stays.                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Claude Code 2.1.277 reads `AGENTS.md` as project instructions when there is no `CLAUDE.md` (fact 6). Relay's own repo has no `CLAUDE.md` and Claude Code loads its `AGENTS.md`.                                                           |
+| `.npmrc`                                                                                                                                                                           | shadcn's `--monorepo` template, 0 bytes                                                                                                              | Deleted after `shadcn init` when empty; kept if it has content.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | An empty file configures nothing for any package manager.                                                                                                                                                                                 |
 | `packages/typescript-config/` (`base.json`, `nextjs.json`, `react-library.json`, `package.json`, `README.md`) and `@workspace/typescript-config` in the root, web and UI manifests | shadcn's `--monorepo` template; `create` already rewrites two of its files (`buildReactLibraryTsconfig`, `buildNextWorkspaceTsconfig` in `steps.ts`) | Folded into the root `tsconfig.json`: `strict`, `noUncheckedIndexedAccess`, `isolatedModules`, `moduleDetection`, `skipLibCheck`, `resolveJsonModule`, `esModuleInterop`, ES2022 target, ESNext + Bundler resolution, `noEmit`, DOM libs, with `include` limited to root files (`vite.config.ts`, `scripts`). `apps/web` extends `../../tsconfig.json` and keeps Next's plugin, `jsx: preserve`, `allowJs`, `paths` and `include`; `packages/ui` adds `jsx: react-jsx` and `noUncheckedSideEffectImports: false`; `packages/backend` extends it as is; Expo keeps `expo/tsconfig.base`. `declaration` and `declarationMap` go: nothing in the workspace emits. | Every workspace is bundled (Next, Vite, Expo, Tauri), so one Bundler-resolution base fits all, and a relative `extends` needs no package. `workspace-config.ts` and `add` accept both layouts, so projects made before this keep working. |
 
 `vite.config.ts` (`buildViteConfig` in `tooling.ts`):
@@ -234,26 +234,26 @@ Found and fixed on the way: the generated Convex client used an API `ConvexReact
 
 ## Acceptance Criteria
 
-| Observable outcome | Verification |
-| --- | --- |
-| Backend choice forces a monorepo | `setup.test.ts`: `project: "new"` + Convex resolves to a monorepo; Expo-only + Hono resolves to a monorepo with `apps/mobile` and `web: false`. |
-| Invalid combinations rejected | `setup.test.ts`: Laravel and existing drop the backend. CLI: `create x --backend supabase --no-monorepo` and `-t laravel --backend convex` exit 1 with the reason; `--backend firebase` lists the valid values. |
-| Page and CLI agree | `flags.test.ts` parses the command `/create` writes for each backend. On `/create`, choosing Supabase shows `--backend supabase`, `packages/backend` in the tree and the plan step naming Docker. |
-| `create` has no side effects beyond files and installs | Run `create` with Docker stopped and no network to Convex/Supabase cloud (registry and npm reachable): it completes, no containers exist afterwards, no login prompt. |
-| Each backend scaffolds and builds | E2E `backend-*`: every app and `packages/backend` typecheck, lint, format-check and build with Vite+ and with Turborepo + ESLint. |
-| Convex end to end | With Docker running: `dev` starts, admin key is written once (second run doesn't regenerate), dashboard URL printed, web home shows "Convex is running"; editing `health.ts` to return `false` updates the page live. |
-| Supabase end to end | With Docker running: `dev` applies the migration, Studio URL printed, `rpc("health")` returns `true`, home shows "Supabase is running". Ctrl-C leaves containers up; `backend:stop` stops them. |
-| Hono on both runtimes | bun project runs `bun --hot`; npm project runs `tsx watch`; both answer `GET /health` with `true`, and the home page shows it. Editing the route reloads without restarting the app. |
-| Docker missing | Stop Docker, run `dev` in a Convex project: the backend task exits with the one-line message; the web app starts and shows the unreachable state after 5 s. |
-| Every app reaches the backend | Manual: Next web in the browser, Electron window, Tauri desktop window, Expo on iOS simulator and Android emulator, Tauri mobile on iOS simulator all show the running state. |
-| Two projects side by side | Create two Supabase projects with different names and run both `dev`s: no port conflict, each page shows its own backend. |
-| Package distribution | E2E `package-next` variant with `--backend hono`: the package STARTER shows the status row and builds. |
-| Home page UI | In the running site's scaffolded app: checking, running and unreachable states in light and dark, at phone and desktop widths, keyboard reachable, axe clean. Screenshots attached. |
-| `/create` UI | Backend section in light and dark, phone and desktop widths, keyboard only, axe clean; before/after screenshots at matching viewports. |
-| A new project holds only the files it needs | E2E, every scenario: no `CLAUDE.md`, `.npmrc` or `packages/typescript-config`, and no `@workspace/typescript-config` in any manifest; the root lists only the files in [Leaner scaffold](#leaner-scaffold). |
-| Lint and format are clean from the start | E2E, every scenario with Vite+: `vp check` passes with zero findings right after `create`, with the preset in `vite.config.ts`. |
-| Claude Code still reads the project's instructions | Manual: open a generated project in Claude Code at the version from fact 6; `/memory` lists `AGENTS.md`. |
-| Older projects keep working | `add` on a project made by the current release (with `packages/typescript-config`) still types the UI package; unit tests cover both layouts. |
+| Observable outcome                                     | Verification                                                                                                                                                                                                          |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend choice forces a monorepo                       | `setup.test.ts`: `project: "new"` + Convex resolves to a monorepo; Expo-only + Hono resolves to a monorepo with `apps/mobile` and `web: false`.                                                                       |
+| Invalid combinations rejected                          | `setup.test.ts`: Laravel and existing drop the backend. CLI: `create x --backend supabase --no-monorepo` and `-t laravel --backend convex` exit 1 with the reason; `--backend firebase` lists the valid values.       |
+| Page and CLI agree                                     | `flags.test.ts` parses the command `/create` writes for each backend. On `/create`, choosing Supabase shows `--backend supabase`, `packages/backend` in the tree and the plan step naming Docker.                     |
+| `create` has no side effects beyond files and installs | Run `create` with Docker stopped and no network to Convex/Supabase cloud (registry and npm reachable): it completes, no containers exist afterwards, no login prompt.                                                 |
+| Each backend scaffolds and builds                      | E2E `backend-*`: every app and `packages/backend` typecheck, lint, format-check and build with Vite+ and with Turborepo + ESLint.                                                                                     |
+| Convex end to end                                      | With Docker running: `dev` starts, admin key is written once (second run doesn't regenerate), dashboard URL printed, web home shows "Convex is running"; editing `health.ts` to return `false` updates the page live. |
+| Supabase end to end                                    | With Docker running: `dev` applies the migration, Studio URL printed, `rpc("health")` returns `true`, home shows "Supabase is running". Ctrl-C leaves containers up; `backend:stop` stops them.                       |
+| Hono on both runtimes                                  | bun project runs `bun --hot`; npm project runs `tsx watch`; both answer `GET /health` with `true`, and the home page shows it. Editing the route reloads without restarting the app.                                  |
+| Docker missing                                         | Stop Docker, run `dev` in a Convex project: the backend task exits with the one-line message; the web app starts and shows the unreachable state after 5 s.                                                           |
+| Every app reaches the backend                          | Manual: Next web in the browser, Electron window, Tauri desktop window, Expo on iOS simulator and Android emulator, Tauri mobile on iOS simulator all show the running state.                                         |
+| Two projects side by side                              | Create two Supabase projects with different names and run both `dev`s: no port conflict, each page shows its own backend.                                                                                             |
+| Package distribution                                   | E2E `package-next` variant with `--backend hono`: the package STARTER shows the status row and builds.                                                                                                                |
+| Home page UI                                           | In the running site's scaffolded app: checking, running and unreachable states in light and dark, at phone and desktop widths, keyboard reachable, axe clean. Screenshots attached.                                   |
+| `/create` UI                                           | Backend section in light and dark, phone and desktop widths, keyboard only, axe clean; before/after screenshots at matching viewports.                                                                                |
+| A new project holds only the files it needs            | E2E, every scenario: no `CLAUDE.md`, `.npmrc` or `packages/typescript-config`, and no `@workspace/typescript-config` in any manifest; the root lists only the files in [Leaner scaffold](#leaner-scaffold).           |
+| Lint and format are clean from the start               | E2E, every scenario with Vite+: `vp check` passes with zero findings right after `create`, with the preset in `vite.config.ts`.                                                                                       |
+| Claude Code still reads the project's instructions     | Manual: open a generated project in Claude Code at the version from fact 6; `/memory` lists `AGENTS.md`.                                                                                                              |
+| Older projects keep working                            | `add` on a project made by the current release (with `packages/typescript-config`) still types the UI package; unit tests cover both layouts.                                                                         |
 
 ## Definition of Done
 

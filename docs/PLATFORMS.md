@@ -83,14 +83,14 @@ The iOS editor reads the heading family separately from the body family. Its bol
 
 ### Commands
 
-| Task                                         | Command                                                                          |
-| -------------------------------------------- | -------------------------------------------------------------------------------- |
-| iPhone                                       | `bun run demo react-native:ios`                                                  |
-| iPad, Android                                | `bun run demo react-native:ipad`, `bun run demo react-native:android`            |
-| Every demo and screen block, for errors      | `bun run demo react-native:check` (`--platform ios\|android`, `--device`, `--scope components\|blocks`, `--strict`) |
-| Compile items without writing                | `bun run registry:native --check <names>` (in `apps/web`)                        |
-| Types (local Expo project)   | `bun run typecheck` (in `demos/react-native`)                                    |
-| React Native differences guide               | `bun run native:differences` (in `apps/web`)                                     |
+| Task                                    | Command                                                                                                             |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| iPhone                                  | `bun run demo react-native:ios`                                                                                     |
+| iPad, Android                           | `bun run demo react-native:ipad`, `bun run demo react-native:android`                                               |
+| Every demo and screen block, for errors | `bun run demo react-native:check` (`--platform ios\|android`, `--device`, `--scope components\|blocks`, `--strict`) |
+| Compile items without writing           | `bun run registry:native --check <names>` (in `apps/web`)                                                           |
+| Types (local Expo project)              | `bun run typecheck` (in `demos/react-native`)                                                                       |
+| React Native differences guide          | `bun run native:differences` (in `apps/web`)                                                                        |
 
 ## Fabricator Icons
 

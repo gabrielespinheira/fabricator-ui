@@ -26,31 +26,31 @@ npx fabjs@latest create [name] [options]
 
 Creates the app, installs the look and components, adds the App Shell and sounds to the root layout, and sets up AI assistants. Prefer it for a new project: it needs no follow-up commands or file edits. Pass `--yes` when running without a person, and use `--dry-run --json` to read the plan first.
 
-| Flag                               | Short | Description                                                                                                            |
-| ---------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------- |
-| `--template <framework>`           | `-t`  | `next` (default), `vite`, `start`, `react-router`, `astro`, `laravel`, `expo`                                          |
-| `--base <base>`                    | `-b`  | `base` (Base UI, default)                                                                   |
-| `--no-monorepo`                    |       | One app in one folder. The default is a monorepo: `apps/web` and `packages/ui`                                         |
-| `--no-web`                         |       | No website. `--mobile` alone is a plain Expo project; `--desktop` alone keeps `apps/web` as the window's UI            |
-| `--mobile-runtime <runtime>`       |       | Enable mobile with `expo` or `tauri`. Tauri uses a Vite monorepo.                                                      |
-| `--mobile`                         |       | Add `apps/mobile`: React Native with Expo                                                                              |
-| `--desktop <runtime>`              |       | Add `apps/desktop`: `electron` or `tauri`                                                                              |
-| `--tooling <toolchain>`            |       | `bun` (default), `vite-plus`, `biome` or `eslint-prettier`. Bun's tooling or runner installs with Bun 1.5+             |
-| `--runner <runner>`                |       | `bun` (default), `vite-plus` or `turborepo`                                                                            |
-| `--backend <backend>`              |       | Add `packages/backend`: `convex`, `supabase` (both local in Docker) or `hono`. Makes a monorepo                        |
-| `--distribution <mode>`            |       | `package` (default for Next.js and Vite monorepos and Expo) or `source` to copy every component in                     |
-| `--surface`, `--primary`, `--secondary`, `--info`, `--success`, `--warning`, `--destructive` `<colour>` | | A preset name (`--primary violet`, `--surface slate`, `--info sky`) or a quoted hex (`--primary "#7c3aed"`); hue and strength are kept, lightness is set for contrast |
-| `--shape`, `--motion`, `--density`, `--loader`, `--font`, `--font-heading` | | `--shape pill` (`squircle` default, `rounded`), `--motion snappy`, `--density compact`, `--loader blueprint`, `--font geist`; a package app gets the theme in `fabricator.theme.ts` |
-| `--look <values>`                  |       | The whole theme in one value: `primary=violet,shape=pill`; a theme flag wins over it                                   |
-| `--shell [options]` / `--no-shell` |       | The App Shell, with `key=value` options: `variant=floating,panel=true,status=true` (no panel or status bar by default) |
-| `--icons <library>`                |       | An icon library other than Fabricator's                                                                                |
-| `--no-sounds`                      |       | Skip the interface sounds                                                                                              |
-| `--all`                            |       | Add every component                                                                                                    |
-| `--agents <assistants>`            |       | `claude`, `cursor`, `vscode`, `codex`, `opencode`, comma-separated                                                     |
-| `--no-skill` / `--no-stack-skills` |       | Narrow what `--agents` sets up: Fabricator UI's skill, or the official skills for the stack                            |
-| `--no-design-md` / `--no-agents-md` |      | Leave a new project's `DESIGN.md`, or its section of `AGENTS.md`, out                                                  |
-| `--yes`                            | `-y`  | Use the defaults for anything not given                                                                                |
-| `--dry-run` / `--json`             |       | Print the plan; machine-readable output                                                                                |
+| Flag                                                                                                    | Short | Description                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--template <framework>`                                                                                | `-t`  | `next` (default), `vite`, `start`, `react-router`, `astro`, `laravel`, `expo`                                                                                                       |
+| `--base <base>`                                                                                         | `-b`  | `base` (Base UI, default)                                                                                                                                                           |
+| `--no-monorepo`                                                                                         |       | One app in one folder. The default is a monorepo: `apps/web` and `packages/ui`                                                                                                      |
+| `--no-web`                                                                                              |       | No website. `--mobile` alone is a plain Expo project; `--desktop` alone keeps `apps/web` as the window's UI                                                                         |
+| `--mobile-runtime <runtime>`                                                                            |       | Enable mobile with `expo` or `tauri`. Tauri uses a Vite monorepo.                                                                                                                   |
+| `--mobile`                                                                                              |       | Add `apps/mobile`: React Native with Expo                                                                                                                                           |
+| `--desktop <runtime>`                                                                                   |       | Add `apps/desktop`: `electron` or `tauri`                                                                                                                                           |
+| `--tooling <toolchain>`                                                                                 |       | `bun` (default), `vite-plus`, `biome` or `eslint-prettier`. Bun's tooling or runner installs with Bun 1.5+                                                                          |
+| `--runner <runner>`                                                                                     |       | `bun` (default), `vite-plus` or `turborepo`                                                                                                                                         |
+| `--backend <backend>`                                                                                   |       | Add `packages/backend`: `convex`, `supabase` (both local in Docker) or `hono`. Makes a monorepo                                                                                     |
+| `--distribution <mode>`                                                                                 |       | `package` (default for Next.js and Vite monorepos and Expo) or `source` to copy every component in                                                                                  |
+| `--surface`, `--primary`, `--secondary`, `--info`, `--success`, `--warning`, `--destructive` `<colour>` |       | A preset name (`--primary violet`, `--surface slate`, `--info sky`) or a quoted hex (`--primary "#7c3aed"`); hue and strength are kept, lightness is set for contrast               |
+| `--shape`, `--motion`, `--density`, `--loader`, `--font`, `--font-heading`                              |       | `--shape pill` (`squircle` default, `rounded`), `--motion snappy`, `--density compact`, `--loader blueprint`, `--font geist`; a package app gets the theme in `fabricator.theme.ts` |
+| `--look <values>`                                                                                       |       | The whole theme in one value: `primary=violet,shape=pill`; a theme flag wins over it                                                                                                |
+| `--shell [options]` / `--no-shell`                                                                      |       | The App Shell, with `key=value` options: `variant=floating,panel=true,status=true` (no panel or status bar by default)                                                              |
+| `--icons <library>`                                                                                     |       | An icon library other than Fabricator's                                                                                                                                             |
+| `--no-sounds`                                                                                           |       | Skip the interface sounds                                                                                                                                                           |
+| `--all`                                                                                                 |       | Add every component                                                                                                                                                                 |
+| `--agents <assistants>`                                                                                 |       | `claude`, `cursor`, `vscode`, `codex`, `opencode`, comma-separated                                                                                                                  |
+| `--no-skill` / `--no-stack-skills`                                                                      |       | Narrow what `--agents` sets up: Fabricator UI's skill, or the official skills for the stack                                                                                         |
+| `--no-design-md` / `--no-agents-md`                                                                     |       | Leave a new project's `DESIGN.md`, or its section of `AGENTS.md`, out                                                                                                               |
+| `--yes`                                                                                                 | `-y`  | Use the defaults for anything not given                                                                                                                                             |
+| `--dry-run` / `--json`                                                                                  |       | Print the plan; machine-readable output                                                                                                                                             |
 
 ### `apps add`: Add an app to a monorepo
 
@@ -87,7 +87,7 @@ Sets up Fabricator UI in an existing project, or creates a new project when `--t
 | Flag                                     | Short | Description                                                                       | Default                  |
 | ---------------------------------------- | ----- | --------------------------------------------------------------------------------- | ------------------------ |
 | `--template <template>`                  | `-t`  | Create a new project: `next`, `start`, `vite`, `react-router`, `laravel`, `astro` | none                     |
-| `--base <base>`                          | `-b`  | Component library: `base`                                      | `base`, or the project's |
+| `--base <base>`                          | `-b`  | Component library: `base`                                                         | `base`, or the project's |
 | `--preset <preset>`                      | `-p`  | Preset name, preset code, or init URL                                             | `fabricator`             |
 | `--monorepo` / `--no-monorepo`           |       | Scaffold a monorepo project / skip the monorepo prompt                            | prompt                   |
 | `--rtl` / `--no-rtl`                     |       | Enable / disable RTL support                                                      | none                     |
@@ -119,7 +119,7 @@ Applies a preset (default `fabricator`) to an existing project: theme, fonts, an
 | Flag             | Short | Description                                                                               | Default       |
 | ---------------- | ----- | ----------------------------------------------------------------------------------------- | ------------- |
 | `--only <parts>` |       | Apply only parts of the preset: `theme`, `font` (comma-separated); no component reinstall | none          |
-| `--base <base>`  | `-b`  | Component library: `base`                                              | the project's |
+| `--base <base>`  | `-b`  | Component library: `base`                                                                 | the project's |
 | `--yes`          | `-y`  | Skip confirmation prompt                                                                  | `false`       |
 | `--cwd <cwd>`    | `-c`  | Working directory                                                                         | current       |
 | `--silent`       | `-s`  | Mute output                                                                               | `false`       |
@@ -248,7 +248,7 @@ Outputs the documentation, example, and API reference URLs for one or more compo
 
 | Flag            | Short | Description                                                        | Default       |
 | --------------- | ----- | ------------------------------------------------------------------ | ------------- |
-| `--base <base>` | `-b`  | The base to use: `base`                                | the project's |
+| `--base <base>` | `-b`  | The base to use: `base`                                            | the project's |
 | `--json`        |       | Output as JSON (`{ base, results: [{ component, base, links }] }`) | `false`       |
 | `--cwd <cwd>`   | `-c`  | Working directory                                                  | current       |
 | `--upstream`    |       | Show the upstream docs instead                                     | `false`       |
@@ -298,7 +298,7 @@ Displays project info, `components.json` configuration, and installed components
 | Field                | Type      | Meaning                                                                                                                                                                                                 |
 | -------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `style`              | `string`  | `<base>-<style>`, e.g. `base-nova`                                                                                                                                                                      |
-| `base`               | `string`  | Primitive library: `base` (Base UI)                                                                                                              |
+| `base`               | `string`  | Primitive library: `base` (Base UI)                                                                                                                                                                     |
 | `rsc`                | `boolean` | RSC flag from config                                                                                                                                                                                    |
 | `typescript`         | `boolean` | TypeScript flag                                                                                                                                                                                         |
 | `iconLibrary`        | `string`  | Icon library: determines icon import package (e.g. `lucide-react`, `@tabler/icons-react`), unless the `@fabricator` registry entry has `params.icons: "fabricator"`, which means `@fabricator-ui/icons` |

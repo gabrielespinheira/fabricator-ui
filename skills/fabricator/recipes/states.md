@@ -29,16 +29,27 @@ function CardState<T>({
 }) {
   switch (load.status) {
     case "loading":
-      return <Skeleton role="status" aria-busy aria-label={`Loading ${label}`} className={className} />
+      return (
+        <Skeleton
+          role="status"
+          aria-busy
+          aria-label={`Loading ${label}`}
+          className={className}
+        />
+      )
     case "error":
       return (
         <div className={className}>
           <Alert variant="error">
             <TriangleAlertIcon />
             <AlertTitle>Couldn't load {label}</AlertTitle>
-            <AlertDescription>The rest of this page is up to date.</AlertDescription>
+            <AlertDescription>
+              The rest of this page is up to date.
+            </AlertDescription>
             <AlertAction>
-              <Button variant="outline" size="sm" onClick={load.retry}>Retry</Button>
+              <Button variant="outline" size="sm" onClick={load.retry}>
+                Retry
+              </Button>
             </AlertAction>
           </Alert>
         </div>
@@ -47,11 +58,17 @@ function CardState<T>({
       return (
         <Empty className={className}>
           <EmptyHeader>
-            <EmptyMedia variant="icon"><LockIcon /></EmptyMedia>
+            <EmptyMedia variant="icon">
+              <LockIcon />
+            </EmptyMedia>
             <EmptyTitle>Billing is restricted</EmptyTitle>
-            <EmptyDescription>{load.owner} can give you access.</EmptyDescription>
+            <EmptyDescription>
+              {load.owner} can give you access.
+            </EmptyDescription>
           </EmptyHeader>
-          <EmptyContent><Button variant="outline">Request access</Button></EmptyContent>
+          <EmptyContent>
+            <Button variant="outline">Request access</Button>
+          </EmptyContent>
         </Empty>
       )
     case "ready":
@@ -108,7 +125,9 @@ Worth knowing, not wrong: no `data-invalid`, no red, nothing disabled.
     <CardTitle>Importing contacts</CardTitle>
     <CardDescription>You can leave this page.</CardDescription>
     <CardAction>
-      <Button variant="ghost" size="sm" className="-me-3">Cancel</Button>
+      <Button variant="ghost" size="sm" className="-me-3">
+        Cancel
+      </Button>
     </CardAction>
   </CardHeader>
   <CardContent>
@@ -134,15 +153,25 @@ The split is the title; each failure is a row with its reason and its fix; the r
   <CardContent className="px-[calc(var(--card-spacing)-var(--density-12))]">
     <ItemGroup>
       <Item role="listitem" size="sm">
-        <ItemMedia variant="icon"><CircleXIcon className="text-destructive" /></ItemMedia>
+        <ItemMedia variant="icon">
+          <CircleXIcon className="text-destructive" />
+        </ItemMedia>
         <ItemContent>
           <ItemTitle>jonas@northwnd.com</ItemTitle>
-          <ItemDescription>That domain doesn't exist. Did you mean northwind.com?</ItemDescription>
+          <ItemDescription>
+            That domain doesn't exist. Did you mean northwind.com?
+          </ItemDescription>
         </ItemContent>
-        <ItemActions><Button variant="outline" size="sm">Fix</Button></ItemActions>
+        <ItemActions>
+          <Button variant="outline" size="sm">
+            Fix
+          </Button>
+        </ItemActions>
       </Item>
       <Item role="listitem" size="sm">
-        <ItemMedia variant="icon"><CircleCheckIcon className="text-success" /></ItemMedia>
+        <ItemMedia variant="icon">
+          <CircleCheckIcon className="text-success" />
+        </ItemMedia>
         <ItemContent>
           <ItemTitle>18 people</ItemTitle>
           <ItemDescription>Invitations expire on Dec 1.</ItemDescription>

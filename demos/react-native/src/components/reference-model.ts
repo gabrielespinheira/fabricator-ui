@@ -21,14 +21,12 @@ export function getExplorerReferences<TIcon>() {
   return new Map(
     Object.entries(NATIVE_REFERENCES).map(([component, references]) => [
       component,
-      references.map(
-        ({ slug, title, release }): NavItem<TIcon> => ({
-          id: getReferencePath(component, slug),
-          label: title,
-          href: getReferencePath(component, slug),
-          ...(release && { badge: RELEASE_BADGE_LABELS[release] }),
-        })
-      ),
+      references.map(({ slug, title, release }): NavItem<TIcon> => ({
+        id: getReferencePath(component, slug),
+        label: title,
+        href: getReferencePath(component, slug),
+        ...(release && { badge: RELEASE_BADGE_LABELS[release] }),
+      })),
     ])
   )
 }

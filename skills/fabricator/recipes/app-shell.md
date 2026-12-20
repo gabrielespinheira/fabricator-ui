@@ -25,16 +25,43 @@ export function getNavigation(
     {
       id: "work",
       items: [
-        { id: "home", label: "Home", href: "/", icon: HomeIcon, match: { exact: true }, mobile: "tab" },
-        { id: "inbox", label: "Inbox", href: "/inbox", icon: InboxIcon, badge: counts.inbox || undefined, mobile: "tab" },
-        { id: "customers", label: "Customers", href: "/customers", icon: BuildingIcon, mobile: "tab" },
+        {
+          id: "home",
+          label: "Home",
+          href: "/",
+          icon: HomeIcon,
+          match: { exact: true },
+          mobile: "tab",
+        },
+        {
+          id: "inbox",
+          label: "Inbox",
+          href: "/inbox",
+          icon: InboxIcon,
+          badge: counts.inbox || undefined,
+          mobile: "tab",
+        },
+        {
+          id: "customers",
+          label: "Customers",
+          href: "/customers",
+          icon: BuildingIcon,
+          mobile: "tab",
+        },
       ],
     },
     {
       id: "projects",
       label: "Projects",
       collapsible: true,
-      actions: onNewProject && [{ id: "new-project", label: "New project", icon: PlusIcon, onSelect: onNewProject }],
+      actions: onNewProject && [
+        {
+          id: "new-project",
+          label: "New project",
+          icon: PlusIcon,
+          onSelect: onNewProject,
+        },
+      ],
       items: projects.map((project) => ({
         id: `project-${project.id}`,
         label: project.name,
@@ -47,7 +74,14 @@ export function getNavigation(
       label: "Manage",
       items: [
         ...(role === "admin"
-          ? [{ id: "billing", label: "Billing", href: "/billing", icon: CreditCardIcon }]
+          ? [
+              {
+                id: "billing",
+                label: "Billing",
+                href: "/billing",
+                icon: CreditCardIcon,
+              },
+            ]
           : []),
         {
           id: "settings",
@@ -65,14 +99,32 @@ export function getNavigation(
 export const SETTINGS_NAVIGATION: AppNavGroup[] = [
   {
     id: "settings-back",
-    items: [{ id: "back", label: "Back to app", href: "/", icon: ArrowLeftIcon, match: { exact: true } }],
+    items: [
+      {
+        id: "back",
+        label: "Back to app",
+        href: "/",
+        icon: ArrowLeftIcon,
+        match: { exact: true },
+      },
+    ],
   },
   {
     id: "settings-workspace",
     label: "Workspace",
     items: [
-      { id: "general", label: "General", href: "/settings/general", icon: SettingsIcon },
-      { id: "members", label: "Members", href: "/settings/members", icon: UsersIcon },
+      {
+        id: "general",
+        label: "General",
+        href: "/settings/general",
+        icon: SettingsIcon,
+      },
+      {
+        id: "members",
+        label: "Members",
+        href: "/settings/members",
+        icon: UsersIcon,
+      },
       { id: "keys", label: "API keys", href: "/settings/keys", icon: KeyIcon },
     ],
   },
@@ -109,7 +161,11 @@ export function AppSidebar({ navigation, onNewProject }: AppSidebarProps) {
       <SidebarContent>
         <AppNav
           key={isSettings ? "settings" : "app"}
-          groups={isSettings ? SETTINGS_NAVIGATION : getNavigation(navigation, { onNewProject })}
+          groups={
+            isSettings
+              ? SETTINGS_NAVIGATION
+              : getNavigation(navigation, { onNewProject })
+          }
           pathname={pathname}
           renderLink={renderNavLink}
         />
@@ -118,8 +174,14 @@ export function AppSidebar({ navigation, onNewProject }: AppSidebarProps) {
         <SeatsMeter />
         <UserMenu user={user}>
           <DropdownMenuGroup>
-            <DropdownMenuItem><UserIcon />Profile</DropdownMenuItem>
-            <DropdownMenuItem><LogOutIcon />Sign out</DropdownMenuItem>
+            <DropdownMenuItem>
+              <UserIcon />
+              Profile
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+              <LogOutIcon />
+              Sign out
+            </DropdownMenuItem>
           </DropdownMenuGroup>
         </UserMenu>
       </SidebarFooter>
@@ -142,9 +204,15 @@ function SearchRow() {
     <>
       <SidebarMenu>
         <SidebarMenuItem>
-          <SidebarMenuButton icon={SearchIcon} tooltip="Search" onClick={() => setOpen(true)}>
+          <SidebarMenuButton
+            icon={SearchIcon}
+            tooltip="Search"
+            onClick={() => setOpen(true)}
+          >
             <span>Search</span>
-            <Kbd className="ms-auto group-data-[collapsible=icon]:hidden max-md:hidden">⌘K</Kbd>
+            <Kbd className="ms-auto group-data-[collapsible=icon]:hidden max-md:hidden">
+              ⌘K
+            </Kbd>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>
@@ -155,7 +223,10 @@ function SearchRow() {
 
 function SeatsMeter() {
   return (
-    <section aria-label="Plan usage" className="flex flex-col gap-(--density-6) px-(--density-8) py-(--density-4) text-(length:--density-text-12) group-data-[collapsible=icon]:hidden">
+    <section
+      aria-label="Plan usage"
+      className="flex flex-col gap-(--density-6) px-(--density-8) py-(--density-4) text-(length:--density-text-12) group-data-[collapsible=icon]:hidden"
+    >
       <span className="flex justify-between text-foreground/70">
         <span>Seats</span>
         <span className="tabular-nums">18 of 20</span>
@@ -173,7 +244,9 @@ While the rows load, the rest is real:
   <SidebarGroupContent>
     <SidebarMenu>
       {Array.from({ length: 4 }, (_, index) => (
-        <SidebarMenuItem key={index}><SidebarMenuSkeleton showIcon /></SidebarMenuItem>
+        <SidebarMenuItem key={index}>
+          <SidebarMenuSkeleton showIcon />
+        </SidebarMenuItem>
       ))}
     </SidebarMenu>
   </SidebarGroupContent>
@@ -186,17 +259,24 @@ Rendered once. It ends at the sidebar, so each page can bring its column and its
 
 ```tsx
 // app/(app)/layout.tsx, a server component
-export default async function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
   const cookieStore = await cookies()
   return (
     <AppShell
       storageKey="northwind"
-      defaultLayout={readShellLayoutCookie(cookieStore.get("app-shell.northwind.layout")?.value)}
+      defaultLayout={readShellLayoutCookie(
+        cookieStore.get("app-shell.northwind.layout")?.value
+      )}
       defaultOpen={cookieStore.get("sidebar_state")?.value !== "false"}
     >
       <AppSidebar navigation={await getNavigationInput()} />
       {children}
-      <WorkspaceStatus /> {/* renders AppShellStatusBar; leave it out when nothing is true of the whole workspace */}
+      <WorkspaceStatus />{" "}
+      {/* renders AppShellStatusBar; leave it out when nothing is true of the whole workspace */}
     </AppShell>
   )
 }
@@ -207,7 +287,16 @@ export default async function Layout({ children }: { children: React.ReactNode }
 A fragment, so its parts stay direct children of the shell.
 
 ```tsx
-export function PageFrame({ trail, actions, primaryAction, menu, menuLabel, size, panel, children }: PageFrameProps) {
+export function PageFrame({
+  trail,
+  actions,
+  primaryAction,
+  menu,
+  menuLabel,
+  size,
+  panel,
+  children,
+}: PageFrameProps) {
   const pathname = usePathname()
   const navigation = useNavigationInput()
   return (
@@ -215,21 +304,39 @@ export function PageFrame({ trail, actions, primaryAction, menu, menuLabel, size
       <AppShellMain>
         <AppShellHeader>
           <AppShellBreadcrumb items={trail} renderLink={renderNavLink} />
-          <AppShellHeaderActions actions={actions} primaryAction={primaryAction} menu={menu} menuLabel={menuLabel} />
+          <AppShellHeaderActions
+            actions={actions}
+            primaryAction={primaryAction}
+            menu={menu}
+            menuLabel={menuLabel}
+          />
           {panel && <AppShellPanelTrigger panel={panel.id} />}
         </AppShellHeader>
         <AppShellContent size={size}>
-          <div className="@container flex flex-col gap-(--density-24)">{children}</div>
+          <div className="@container flex flex-col gap-(--density-24)">
+            {children}
+          </div>
         </AppShellContent>
-        <AppNavBottomBar groups={getNavigation(navigation)} pathname={pathname} renderLink={renderNavLink} />
+        <AppNavBottomBar
+          groups={getNavigation(navigation)}
+          pathname={pathname}
+          renderLink={renderNavLink}
+        />
       </AppShellMain>
       {panel && (
-        <AppShellPanel id={panel.id} label={panel.label} mobile={panel.mobile} defaultOpen={panel.defaultOpen}>
+        <AppShellPanel
+          id={panel.id}
+          label={panel.label}
+          mobile={panel.mobile}
+          defaultOpen={panel.defaultOpen}
+        >
           <AppShellPanelHeader>
             <AppShellPanelTitle>{panel.label}</AppShellPanelTitle>
             <AppShellPanelClose />
           </AppShellPanelHeader>
-          <AppShellPanelContent className="p-(--density-16)">{panel.content}</AppShellPanelContent>
+          <AppShellPanelContent className="p-(--density-16)">
+            {panel.content}
+          </AppShellPanelContent>
         </AppShellPanel>
       )}
     </>
@@ -260,7 +367,12 @@ Actions go after the title or breadcrumb, as data:
 ```tsx
 <AppShellHeaderActions
   actions={[{ id: "share", label: "Share", icon: ShareIcon, onSelect: share }]}
-  primaryAction={{ id: "new", label: "New project", icon: PlusIcon, onSelect: create }}
+  primaryAction={{
+    id: "new",
+    label: "New project",
+    icon: PlusIcon,
+    onSelect: create,
+  }}
 />
 ```
 
@@ -287,17 +399,34 @@ function ProjectPage({ project }: { project: Project }) {
   return (
     <PageFrame
       size="lg"
-      trail={[{ label: "Projects", href: "/projects" }, { label: project.name }]}
-      primaryAction={{ id: "new-task", label: "New task", icon: PlusIcon, shortcut: "c", onSelect: createTask }}
+      trail={[
+        { label: "Projects", href: "/projects" },
+        { label: project.name },
+      ]}
+      primaryAction={{
+        id: "new-task",
+        label: "New task",
+        icon: PlusIcon,
+        shortcut: "c",
+        onSelect: createTask,
+      }}
       panel={{
         id: "details",
         label: "Details",
         defaultOpen: true,
-        content: <Textarea aria-label="Note" value={note} onChange={(event) => setNote(event.target.value)} />,
+        content: (
+          <Textarea
+            aria-label="Note"
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+          />
+        ),
       }}
     >
       <AppShellPageTitle>{project.name}</AppShellPageTitle>
-      <Button variant="outline" onClick={() => details.setOpen(true)}>Show details</Button>
+      <Button variant="outline" onClick={() => details.setOpen(true)}>
+        Show details
+      </Button>
     </PageFrame>
   )
 }
@@ -310,10 +439,14 @@ A table whose rows open in the panel: the record's id is in the URL, `mobile: "s
 Reading and answering are the job, so the list and the open item are panes of the main column: side by side from 672px of column, one at a time below. The panel carries context and stays optional at every width.
 
 ```tsx
-<AppShellMain>
+;<AppShellMain>
   <AppShellHeader>
     <AppShellBreadcrumb
-      items={open ? [{ label: "Queue", href: "/queue" }, { label: open.subject }] : [{ label: "Queue" }]}
+      items={
+        open
+          ? [{ label: "Queue", href: "/queue" }, { label: open.subject }]
+          : [{ label: "Queue" }]
+      }
       renderLink={renderNavLink}
     />
     <AppShellHeaderActions />
@@ -324,28 +457,46 @@ Reading and answering are the job, so the list and the open item are panes of th
       <div className="grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)] @2xl:grid-cols-[18rem_minmax(0,1fr)]">
         <section
           aria-label="Conversations"
-          className={cn("overflow-y-auto px-(--density-8) pb-(--density-16)", open && "hidden @2xl:block")}
+          className={cn(
+            "overflow-y-auto px-(--density-8) pb-(--density-16)",
+            open && "hidden @2xl:block"
+          )}
         >
           {open ? (
-            <h2 className="px-(--density-12) py-(--density-8) font-medium">Queue</h2>
+            <h2 className="px-(--density-12) py-(--density-8) font-medium">
+              Queue
+            </h2>
           ) : (
-            <AppShellPageTitle className="px-(--density-12) py-(--density-8)">Queue</AppShellPageTitle>
+            <AppShellPageTitle className="px-(--density-12) py-(--density-8)">
+              Queue
+            </AppShellPageTitle>
           )}
           <ConversationList openId={open?.id} />
         </section>
-        <section aria-label="Conversation" className={cn("flex flex-col", !open && "hidden @2xl:flex")}>
+        <section
+          aria-label="Conversation"
+          className={cn("flex flex-col", !open && "hidden @2xl:flex")}
+        >
           {open ? <Conversation conversation={open} /> : <QueueRest />}
         </section>
       </div>
     </div>
   </AppShellContent>
-  {!open && <AppNavBottomBar groups={getNavigation(navigation)} pathname={pathname} renderLink={renderNavLink} />}
+  {!open && (
+    <AppNavBottomBar
+      groups={getNavigation(navigation)}
+      pathname={pathname}
+      renderLink={renderNavLink}
+    />
+  )}
 </AppShellMain>
-{open && (
-  <AppShellPanel id="customer" label="Customer" defaultOpen>
-    …
-  </AppShellPanel>
-)}
+{
+  open && (
+    <AppShellPanel id="customer" label="Customer" defaultOpen>
+      …
+    </AppShellPanel>
+  )
+}
 ```
 
 `Conversation` is three rows: a title bar with a `Button` back to `/queue` (`className="@2xl:hidden"`) and the page's `AppShellPageTitle`, the messages (`min-h-0 flex-1 overflow-y-auto`), and the composer with `pb-[max(var(--density-12),env(safe-area-inset-bottom))]`. `QueueRest` is the `Empty` beside the list. Which item is open is the URL, so back, reload and a shared link work at every width; the bottom tabs give way to the composer.
@@ -357,7 +508,12 @@ Reading and answering are the job, so the list and the open item are panes of th
   id="inspector"
   label="Inspector"
   views={[
-    { value: "details", label: "Details", icon: InfoIcon, shortcut: "mod+shift+d" },
+    {
+      value: "details",
+      label: "Details",
+      icon: InfoIcon,
+      shortcut: "mod+shift+d",
+    },
     { value: "activity", label: "Activity", icon: ActivityIcon },
   ]}
 >
@@ -365,8 +521,12 @@ Reading and answering are the job, so the list and the open item are panes of th
     <AppShellPanelTabs />
     <AppShellPanelClose />
   </AppShellPanelHeader>
-  <AppShellPanelView value="details" className="p-(--density-16)">…</AppShellPanelView>
-  <AppShellPanelView value="activity" className="p-(--density-16)">…</AppShellPanelView>
+  <AppShellPanelView value="details" className="p-(--density-16)">
+    …
+  </AppShellPanelView>
+  <AppShellPanelView value="activity" className="p-(--density-16)">
+    …
+  </AppShellPanelView>
 </AppShellPanel>
 ```
 

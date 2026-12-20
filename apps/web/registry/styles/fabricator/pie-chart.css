@@ -1,49 +1,49 @@
 /* MARK: Pie Chart */
 
-  /* The chart fills its container's width, its pie centred above the
+/* The chart fills its container's width, its pie centred above the
      legend. */
-  .cn-pie-chart {
-    @apply w-full gap-(--density-12);
-  }
+.cn-pie-chart {
+  @apply w-full gap-(--density-12);
+}
 
-  /* Pie and donut share the plot: square, as wide as the container up to
+/* Pie and donut share the plot: square, as wide as the container up to
      18rem. Beside a donut's list it keeps a fixed width so the list gets the
      rest. */
-  .cn-chart-pie-plot {
-    @apply aspect-square w-full max-w-72 shrink-0 data-list:@md:w-56;
-  }
+.cn-chart-pie-plot {
+  @apply aspect-square w-full max-w-72 shrink-0 data-list:@md:w-56;
+}
 
-  /* A donut's ring and list stack on a narrow container and sit side by
+/* A donut's ring and list stack on a narrow container and sit side by
      side on a wide one. */
-  .cn-chart-pie-body {
-    @apply gap-(--density-16) data-list:@md:flex-row data-list:@md:gap-(--density-24);
-  }
+.cn-chart-pie-body {
+  @apply gap-(--density-16) data-list:@md:flex-row data-list:@md:gap-(--density-24);
+}
 
-  /* The slice under the pointer lifts out on the glide timing while the
+/* The slice under the pointer lifts out on the glide timing while the
      others fade back on the feedback role. A slice leaving the data fades
      out on the move role as it closes. Reduced motion keeps the fade and
      drops the lift's travel. */
-  .cn-chart-slice {
-    @apply transition-[transform,opacity] [transition-duration:calc(var(--motion-glide)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] [transition-timing-function:var(--motion-ease-enter),var(--motion-ease-feedback)] data-dimmed:opacity-40 motion-reduce:[transition:opacity_calc(var(--motion-feedback)*var(--motion-scale,1))_var(--motion-ease-feedback)] data-leaving:opacity-0 data-leaving:duration-move data-leaving:ease-move;
-  }
+.cn-chart-slice {
+  @apply transition-[transform,opacity] [transition-duration:calc(var(--motion-glide)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] [transition-timing-function:var(--motion-ease-enter),var(--motion-ease-feedback)] data-dimmed:opacity-40 data-leaving:opacity-0 data-leaving:duration-move data-leaving:ease-move motion-reduce:[transition:opacity_calc(var(--motion-feedback)*var(--motion-scale,1))_var(--motion-ease-feedback)];
+}
 
-  /* The outline that closes a pie's seams fades with the dim: translucent
+/* The outline that closes a pie's seams fades with the dim: translucent
      outlines would show as lines where they overlap. */
-  .cn-chart-slice-mark {
-    @apply transition-[stroke-opacity] duration-feedback ease-feedback in-data-dimmed:[stroke-opacity:0];
-  }
+.cn-chart-slice-mark {
+  @apply transition-[stroke-opacity] duration-feedback ease-feedback in-data-dimmed:[stroke-opacity:0];
+}
 
-  /* Share labels fade in once the slices have settled. */
-  .cn-chart-slice-label {
-    @apply animate-in fade-in-0 duration-feedback ease-enter pointer-events-none select-none;
-  }
+/* Share labels fade in once the slices have settled. */
+.cn-chart-slice-label {
+  @apply pointer-events-none animate-in duration-feedback ease-enter fade-in-0 select-none;
+}
 
-  /* The label sits on a card-coloured pill, so its contrast never depends
+/* The label sits on a card-coloured pill, so its contrast never depends
      on the slice's colour. */
-  .cn-chart-slice-label-pill {
-    @apply fill-card;
-  }
+.cn-chart-slice-label-pill {
+  @apply fill-card;
+}
 
-  .cn-chart-slice-label-text {
-    @apply fill-foreground font-medium tabular-nums;
-  }
+.cn-chart-slice-label-text {
+  @apply fill-foreground font-medium tabular-nums;
+}

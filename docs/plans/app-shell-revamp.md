@@ -16,13 +16,13 @@ Work lands on `release/v0.13.0`, which holds a lot of uncommitted work from othe
 
 "Build it" (2026-12-18) approved the plan with the recommended pick for every row.
 
-| # | Decision | Draft pick | Status |
-| --- | --- | --- | --- |
-| 1 | How far Flush and Floating go | **The shell is inset-only.** Inside `AppShell` the sidebar is always inset, whatever `variant` says; the shell drops its flush and floating CSS and native branches. The standalone `Sidebar` keeps all three for `sidebar-04` and its docs, so its API doesn't break. | chosen |
-| 2 | The Bottom nav switch in Get started | **Removed: always on.** Every installed shell renders `AppNavBottomBar`, and the phone section disappears. Agents switch layout from the skill. | chosen |
-| 3 | Further cuts (scope expansion) | **Status bar and Content width** go as setup choices; the parts stay. Tabs and Peek stay: titlebar tabs need window wiring the generator writes. | chosen |
-| 4 | Which demos change | **Every phone-facing demo** uses the bar with the drawer: the Expo app, the React and Tauri explorer, the docs' App Shell demo, and the `/app-shell` and Get started previews. The Workbench example stays drawer-only, as the documented example of a phone without a bar. | chosen |
-| 5 | Header toggle with a bar but no More | **Hidden on phones whenever a bottom bar shows.** Today `more={false}` still puts a sidebar toggle in the phone header, so "bar only" needs `trigger="never"`, which also hides it on desktop. | chosen |
+| #   | Decision                             | Draft pick                                                                                                                                                                                                                                                                  | Status |
+| --- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | How far Flush and Floating go        | **The shell is inset-only.** Inside `AppShell` the sidebar is always inset, whatever `variant` says; the shell drops its flush and floating CSS and native branches. The standalone `Sidebar` keeps all three for `sidebar-04` and its docs, so its API doesn't break.      | chosen |
+| 2   | The Bottom nav switch in Get started | **Removed: always on.** Every installed shell renders `AppNavBottomBar`, and the phone section disappears. Agents switch layout from the skill.                                                                                                                             | chosen |
+| 3   | Further cuts (scope expansion)       | **Status bar and Content width** go as setup choices; the parts stay. Tabs and Peek stay: titlebar tabs need window wiring the generator writes.                                                                                                                            | chosen |
+| 4   | Which demos change                   | **Every phone-facing demo** uses the bar with the drawer: the Expo app, the React and Tauri explorer, the docs' App Shell demo, and the `/app-shell` and Get started previews. The Workbench example stays drawer-only, as the documented example of a phone without a bar. | chosen |
+| 5   | Header toggle with a bar but no More | **Hidden on phones whenever a bottom bar shows.** Today `more={false}` still puts a sidebar toggle in the phone header, so "bar only" needs `trigger="never"`, which also hides it on desktop.                                                                              | chosen |
 
 Settled by the request:
 
@@ -55,20 +55,20 @@ Observed in the code and on `/create?step=shell` (2026-12-18):
 
 **An agent building a product** chooses one of three phone patterns from the skill, and adds parts on request:
 
-| Pattern | Choose it when | What the agent writes |
-| --- | --- | --- |
-| Bar and More (default) | Five or more places, a workspace switcher, or groups from data (projects, channels) | `AppNavBottomBar` last in `AppShellMain`; the 3 to 5 most-used items get `mobile: "tab"` |
-| Bar only | Every place fits in 3 to 5 tabs, one workspace, the account reachable as a tab or a header control | `AppNavBottomBar more={false}` with every top-level item a tab; with decision 5 the header drops its toggle on phones |
-| Drawer only | Navigation is a tree or a long list with no fixed top places (docs, files, threads), or a tool where a bar would cover the work (editor, canvas) | `mobileNav="sidebar"` and no bar; the header's toggle opens the drawer |
+| Pattern                | Choose it when                                                                                                                                   | What the agent writes                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Bar and More (default) | Five or more places, a workspace switcher, or groups from data (projects, channels)                                                              | `AppNavBottomBar` last in `AppShellMain`; the 3 to 5 most-used items get `mobile: "tab"`                              |
+| Bar only               | Every place fits in 3 to 5 tabs, one workspace, the account reachable as a tab or a header control                                               | `AppNavBottomBar more={false}` with every top-level item a tab; with decision 5 the header drops its toggle on phones |
+| Drawer only            | Navigation is a tree or a long list with no fixed top places (docs, files, threads), or a tool where a bar would cover the work (editor, canvas) | `mobileNav="sidebar"` and no bar; the header's toggle opens the drawer                                                |
 
-| Asked for | Added with |
-| --- | --- |
-| A breadcrumb | `AppShellBreadcrumb` first in `AppShellHeader`, items from `getNavPath`, `renderLink` |
-| Header actions | `AppShellHeaderActions` with `actions`, one `primaryAction`, `menu`; the primary joins the bar on phones |
-| A right panel | `AppShellPanel` after `AppShellMain`, its trigger last in the header, `mobile` per role |
-| Drag to reorder, pin and hide | `reorderable` groups, `customizable`, `AppNavCustomize` in the footer, `preferences` stored per person |
-| A status bar | `AppShellStatusBar` last in `AppShell` |
-| Another phone sidebar | `mobileSidebar="reveal"` or `"sheet"` on `AppShell` |
+| Asked for                     | Added with                                                                                               |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------- |
+| A breadcrumb                  | `AppShellBreadcrumb` first in `AppShellHeader`, items from `getNavPath`, `renderLink`                    |
+| Header actions                | `AppShellHeaderActions` with `actions`, one `primaryAction`, `menu`; the primary joins the bar on phones |
+| A right panel                 | `AppShellPanel` after `AppShellMain`, its trigger last in the header, `mobile` per role                  |
+| Drag to reorder, pin and hide | `reorderable` groups, `customizable`, `AppNavCustomize` in the footer, `preferences` stored per person   |
+| A status bar                  | `AppShellStatusBar` last in `AppShell`                                                                   |
+| Another phone sidebar         | `mobileSidebar="reveal"` or `"sheet"` on `AppShell`                                                      |
 
 **Someone who passes `variant="floating"` to a Sidebar inside `AppShell`** gets the inset shell (decision 1). A standalone Sidebar still draws floating.
 
@@ -113,21 +113,21 @@ Observed in the code and on `/create?step=shell` (2026-12-18):
 
 ## Acceptance Criteria
 
-| Observable outcome | Verification |
-| --- | --- |
-| Get started offers only the kept options | Open `/create?step=shell` for a web, a web plus desktop, and a React Native project. Rows are Workspaces, Account, Tabs, Collapse, Peek and (desktop) Glass sidebar; no phone section. Compare with the before shots at 1280. `app-shell-options.test.ts` passes. |
-| The default install is the default shell | `install.test.ts` and `app-shell-source-native.test.ts` pass. `curl localhost:4000/init/app-shell` and read the file: inset sidebar without a `variant`, title header, `AppNavBottomBar`, no panel. |
-| Old links and commands still install | `curl` `/init/app-shell?variant=floating&breadcrumb=true&panel=true&mobileSidebar=reveal&bottomNav=false&reorder=true` returns 200 and the same file as the defaults. `packages/setup` and CLI tests pass. |
-| Phones get the bar and the drawer | The installed shell at 390: the bar shows, More opens a bottom drawer with the switcher, every place and the account, Escape closes it, focus returns to More, and the header has no toggle. |
-| Drawer is the default without the bar | First-paint test passes. In the React explorer with `mobileNav="sidebar"` temporarily set, the header toggle opens a drawer, not a reveal. |
-| Bar only has no stray toggle (decision 5) | First-paint test passes. A shell with `more={false}` at 390 shows no header toggle; at 1440 with the sidebar collapsed the toggle still shows. |
-| The shell is inset-only (decision 1) | First-paint test passes. `/docs/components/sidebar`'s floating example still floats; `/app-shell` at 1440 in light and dark looks as before the change. |
-| Native bottom bar takes no style | `bun run demo check` typechecks the Expo app; `grep -r nativeTabs apps/web/registry` is empty; the differences guide no longer lists them. |
-| The Expo demo uses the bar | On an iPhone simulator: the bar on launch, More opens the drawer, the options card has no phone section, and the details panel and status bar still work on an iPad. Screenshot each. |
-| Every demo on phones | The React explorer, the docs hero and the `/app-shell` preview at 390 show the bar; the Workbench at 390 shows the header toggle and drawer. |
-| `/features` lost the style control | Open `/features` at 1280: Collapse, Right panel and Status bar controls only; resizing the panel and F6 still work. |
-| Agents pick a phone pattern | `packages/cli/src/setup/skill.test.ts`, `apps/web/lib/skill-catalog.test.ts` and `apps/web/lib/skill-app-shell.test.ts` pass. Run the three new evals with a fresh agent: a habit tracker with four sections gets bar only, a CRM with workspaces gets bar and More, a docs reader with a page tree gets drawer only. |
-| Accessible and themed | `/create?step=shell`, `/app-shell` and `/docs/components/app-shell` in light and dark, keyboard only, at 390 and 1440, axe clean. |
+| Observable outcome                        | Verification                                                                                                                                                                                                                                                                                                          |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Get started offers only the kept options  | Open `/create?step=shell` for a web, a web plus desktop, and a React Native project. Rows are Workspaces, Account, Tabs, Collapse, Peek and (desktop) Glass sidebar; no phone section. Compare with the before shots at 1280. `app-shell-options.test.ts` passes.                                                     |
+| The default install is the default shell  | `install.test.ts` and `app-shell-source-native.test.ts` pass. `curl localhost:4000/init/app-shell` and read the file: inset sidebar without a `variant`, title header, `AppNavBottomBar`, no panel.                                                                                                                   |
+| Old links and commands still install      | `curl` `/init/app-shell?variant=floating&breadcrumb=true&panel=true&mobileSidebar=reveal&bottomNav=false&reorder=true` returns 200 and the same file as the defaults. `packages/setup` and CLI tests pass.                                                                                                            |
+| Phones get the bar and the drawer         | The installed shell at 390: the bar shows, More opens a bottom drawer with the switcher, every place and the account, Escape closes it, focus returns to More, and the header has no toggle.                                                                                                                          |
+| Drawer is the default without the bar     | First-paint test passes. In the React explorer with `mobileNav="sidebar"` temporarily set, the header toggle opens a drawer, not a reveal.                                                                                                                                                                            |
+| Bar only has no stray toggle (decision 5) | First-paint test passes. A shell with `more={false}` at 390 shows no header toggle; at 1440 with the sidebar collapsed the toggle still shows.                                                                                                                                                                        |
+| The shell is inset-only (decision 1)      | First-paint test passes. `/docs/components/sidebar`'s floating example still floats; `/app-shell` at 1440 in light and dark looks as before the change.                                                                                                                                                               |
+| Native bottom bar takes no style          | `bun run demo check` typechecks the Expo app; `grep -r nativeTabs apps/web/registry` is empty; the differences guide no longer lists them.                                                                                                                                                                            |
+| The Expo demo uses the bar                | On an iPhone simulator: the bar on launch, More opens the drawer, the options card has no phone section, and the details panel and status bar still work on an iPad. Screenshot each.                                                                                                                                 |
+| Every demo on phones                      | The React explorer, the docs hero and the `/app-shell` preview at 390 show the bar; the Workbench at 390 shows the header toggle and drawer.                                                                                                                                                                          |
+| `/features` lost the style control        | Open `/features` at 1280: Collapse, Right panel and Status bar controls only; resizing the panel and F6 still work.                                                                                                                                                                                                   |
+| Agents pick a phone pattern               | `packages/cli/src/setup/skill.test.ts`, `apps/web/lib/skill-catalog.test.ts` and `apps/web/lib/skill-app-shell.test.ts` pass. Run the three new evals with a fresh agent: a habit tracker with four sections gets bar only, a CRM with workspaces gets bar and More, a docs reader with a page tree gets drawer only. |
+| Accessible and themed                     | `/create?step=shell`, `/app-shell` and `/docs/components/app-shell` in light and dark, keyboard only, at 390 and 1440, axe clean.                                                                                                                                                                                     |
 
 ## As built
 

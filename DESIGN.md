@@ -146,18 +146,18 @@ Inter is the default sans family; a project can pick Geist, SF Pro or Noto Sans 
 
 Every text in the library takes one of ten styles. Pick by the job the text does; `Text` sets any of them outside a component.
 
-| Style | Default size / line | Use |
-| --- | --- | --- |
-| `h1` | 30/36 | Page titles and headline numbers |
-| `h2` | 24/30 | Section titles |
-| `h3` | 20/26 | Dialog and sheet titles |
-| `h4` | 17/24 | Card and group titles |
-| `h5` | 15/22 | List and form headings |
-| `h6` | 13/18 | Small headings |
-| `lg` | 17/26 | Introductions and long-form paragraphs |
-| `base` | 15/22 | Body, labels, field values, buttons and table cells |
-| `sm` | 13/18 | Descriptions, helper text, captions and timestamps |
-| `xs` | 12/16 | Badges, counters and fine print |
+| Style  | Default size / line | Use                                                 |
+| ------ | ------------------- | --------------------------------------------------- |
+| `h1`   | 30/36               | Page titles and headline numbers                    |
+| `h2`   | 24/30               | Section titles                                      |
+| `h3`   | 20/26               | Dialog and sheet titles                             |
+| `h4`   | 17/24               | Card and group titles                               |
+| `h5`   | 15/22               | List and form headings                              |
+| `h6`   | 13/18               | Small headings                                      |
+| `lg`   | 17/26               | Introductions and long-form paragraphs              |
+| `base` | 15/22               | Body, labels, field values, buttons and table cells |
+| `sm`   | 13/18               | Descriptions, helper text, captions and timestamps  |
+| `xs`   | 12/16               | Badges, counters and fine print                     |
 
 Size, line height and tracking follow the regional density together: body text is 13px compact, 15px default and 17px spacious, and phones start at 17pt. Headings are semibold and tighten as they grow, from −0.02em at `h1` to none at `h6`; text keeps the font's own spacing. Use the same label metrics in a standalone label and a composed field. Validation needs enough leading for a second line.
 
@@ -217,7 +217,7 @@ Content that scrolls never stops at a hard line. Where it leaves view it dissolv
 
 | Where content scrolls                                                                               | Use                                                                                                            |
 | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| A region that scrolls on its own: a list, a panel, a sidebar, code, a strip of chips or tabs        | `<Scroll fade>`, or `scroll-fade` (`scroll-fade-x` sideways) on the scroller                                      |
+| A region that scrolls on its own: a list, a panel, a sidebar, code, a strip of chips or tabs        | `<Scroll fade>`, or `scroll-fade` (`scroll-fade-x` sideways) on the scroller                                   |
 | Under a sticky header, footer, composer or pinned column inside that scroller                       | `scroll-fade` plus `scroll-fade-inset-{t,b,s,e}-<n>`, the sticky part's size, so it stays solid                |
 | Under a fixed header, bottom bar or floating composer on the page itself, or an unmaskable scroller | `sticky-fade-b` on a header, `sticky-fade-t` on a footer or composer, `sticky-fade-e` on a pinned start column |
 | One edge only ever has more: a log from the top, a chat from the bottom                             | `scroll-fade-t` or `scroll-fade-b`                                                                             |
@@ -277,7 +277,7 @@ Every part of a screen has a component made to hold it. Reach for it before a pl
 | Nothing to show yet                              | `Empty`, with an icon, a title, a sentence and an action          |
 | Media at a fixed shape                           | `AspectRatio`                                                     |
 | A product shot on a website                      | A `Device`: Safari, Chrome, Windows, iPhone, iPad or Android      |
-| A region that scrolls on its own                 | `<Scroll fade>`                                                    |
+| A region that scrolls on its own                 | `<Scroll fade>`                                                   |
 | Panes the person sizes                           | `Resizable`                                                       |
 
 ### The app frame
@@ -488,27 +488,27 @@ A person often sits between two types (an on-call engineer reading a week of ana
 
 Every text field is a question the person must answer from memory. Replace it whenever the answer comes from a set, a range, a date or a picture. Pick by the shape of the answer:
 
-| The answer is                            | Use                                                                  |
-| ---------------------------------------- | -------------------------------------------------------------------- |
-| On or off, applied at once               | `Switch`; `sm` in menus and table rows, `lg` when it leads a card    |
-| Yes or no, sent with a form              | `Checkbox`, or `Input type="checkbox"` in a form that posts          |
-| One of two to four settings on one line  | Single-select `ToggleGroup` with a shared track                      |
-| One of a few that need a sentence each   | Choice cards: a `RadioGroup` of horizontal `Field`s                  |
-| Five or more, or labels that do not fit  | `Select`                                                             |
-| One of many, or found by typing          | `Combobox`; past 100 `items` it renders only what's in view          |
-| Several of many (tags, people, regions)  | `MultiSelect`, chips in the field                                    |
-| Several independent options              | `Checkbox`es in a `FieldSet`, or switch choice cards                 |
-| A level, an amount or a share in a range | `Slider`, value shown; `showSteps` for stops; two thumbs for a range |
+| The answer is                            | Use                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------ |
+| On or off, applied at once               | `Switch`; `sm` in menus and table rows, `lg` when it leads a card        |
+| Yes or no, sent with a form              | `Checkbox`, or `Input type="checkbox"` in a form that posts              |
+| One of two to four settings on one line  | Single-select `ToggleGroup` with a shared track                          |
+| One of a few that need a sentence each   | Choice cards: a `RadioGroup` of horizontal `Field`s                      |
+| Five or more, or labels that do not fit  | `Select`                                                                 |
+| One of many, or found by typing          | `Combobox`; past 100 `items` it renders only what's in view              |
+| Several of many (tags, people, regions)  | `MultiSelect`, chips in the field                                        |
+| Several independent options              | `Checkbox`es in a `FieldSet`, or switch choice cards                     |
+| A level, an amount or a share in a range | `Slider`, value shown; `showSteps` for stops; two thumbs for a range     |
 | An exact number                          | `Input type="number"`; `steppers`, `format` for currency, percent, units |
-| A score                                  | `Rating`                                                             |
-| A date, a month or a year                | `DatePicker` (`granularity`; `editable` reads "tomorrow at 9pm")     |
-| A time or a span on one day              | `TimeInput`, `TimeRangeInput`                                        |
-| A date range                             | A range `Calendar` in a `Popover`, with presets beside it            |
-| A colour                                 | `ColorPicker`, with the brand's `swatches` first                     |
-| A file or an image                       | `FileUploadDropzone`; `FileUploadField` in a form, with previews     |
-| A one-time code                          | `InputOTP`                                                           |
-| A URL, a price, a handle, a size         | `InputGroup`, the fixed part in `InputGroupText`: "https://", "$"    |
-| Something only the person can write      | `Input`, `Textarea`, or `Editor` for formatted text                  |
+| A score                                  | `Rating`                                                                 |
+| A date, a month or a year                | `DatePicker` (`granularity`; `editable` reads "tomorrow at 9pm")         |
+| A time or a span on one day              | `TimeInput`, `TimeRangeInput`                                            |
+| A date range                             | A range `Calendar` in a `Popover`, with presets beside it                |
+| A colour                                 | `ColorPicker`, with the brand's `swatches` first                         |
+| A file or an image                       | `FileUploadDropzone`; `FileUploadField` in a form, with previews         |
+| A one-time code                          | `InputOTP`                                                               |
+| A URL, a price, a handle, a size         | `InputGroup`, the fixed part in `InputGroupText`: "https://", "$"        |
+| Something only the person can write      | `Input`, `Textarea`, or `Editor` for formatted text                      |
 
 **Views and settings.** Choose by what changes when someone selects a label.
 

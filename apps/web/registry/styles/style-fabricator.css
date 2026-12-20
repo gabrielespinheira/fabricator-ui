@@ -3659,7 +3659,7 @@
      carries the identity, and in tabular figures with room for "100.0%",
      so the legend holds still while the shares change under a scrub. */
 	.cn-composition-chart-share {
-		@apply text-foreground min-w-[6ch] text-start font-medium tabular-nums;
+		@apply min-w-[6ch] text-start font-medium text-foreground tabular-nums;
 	}
 
 	/* MARK: Context Menu */
@@ -6348,13 +6348,13 @@
      which lib/fluid-hover steps; only the fade is CSS. Reduced motion keeps
      the fade and drops the travel. */
 	.cn-fluid-hover-highlight {
-		@apply bg-hover rounded-[var(--fluid-hover-radius,var(--radius-control))] transition-opacity duration-glide ease-linear starting:opacity-0;
+		@apply rounded-[var(--fluid-hover-radius,var(--radius-control))] bg-hover transition-opacity duration-glide ease-linear starting:opacity-0;
 	}
 
 	/* The selected item's background, stretching from one selection to the
      next on the same springs. */
 	.cn-fluid-hover-selection {
-		@apply bg-active rounded-[var(--fluid-hover-radius,var(--radius-control))] transition-opacity duration-glide ease-linear;
+		@apply rounded-[var(--fluid-hover-radius,var(--radius-control))] bg-active transition-opacity duration-glide ease-linear;
 	}
 
 	/* MARK: Folder */
@@ -8680,12 +8680,12 @@
 	/* Same frame as the input (ring-border, hover tint, card on focus, no blue
      halo, red ring when invalid). sm is the compact step: h-7, 12px. */
 	.cn-native-select {
-		@apply cursor-pointer text-foreground ring-border placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground hover:bg-muted/50 focus-visible:bg-card focus-visible:ring-foreground/25 aria-invalid:ring-destructive/50 aria-invalid:hover:bg-destructive/5 aria-invalid:focus-visible:bg-card h-9 w-full min-w-0 appearance-none rounded-lg border-0 bg-transparent py-1 pr-8 pl-2.5 text-[13px] ring-1 ring-inset transition-[color,background-color,box-shadow] duration-feedback ease-feedback select-none data-[size=sm]:h-7 data-[size=sm]:rounded-lg data-[size=sm]:py-0.5 data-[size=sm]:pr-7 data-[size=sm]:pl-2 data-[size=sm]:text-[12px];
+		@apply h-9 w-full min-w-0 cursor-pointer appearance-none rounded-lg border-0 bg-transparent py-1 pr-8 pl-2.5 text-[13px] text-foreground ring-1 ring-border transition-[color,background-color,box-shadow] duration-feedback ease-feedback select-none ring-inset selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground hover:bg-muted/50 focus-visible:bg-card focus-visible:ring-foreground/25 aria-invalid:ring-destructive/50 aria-invalid:hover:bg-destructive/5 aria-invalid:focus-visible:bg-card data-[size=sm]:h-7 data-[size=sm]:rounded-lg data-[size=sm]:py-0.5 data-[size=sm]:pr-7 data-[size=sm]:pl-2 data-[size=sm]:text-[12px];
 	}
 
 	/* Muted chevron that wakes to foreground on hover; no rotation. */
 	.cn-native-select-icon {
-		@apply text-muted-foreground group-hover/native-select:text-foreground top-1/2 right-2.5 size-(--density-icon-14) -translate-y-1/2 [stroke-width:var(--density-icon-stroke-14)] transition-colors duration-feedback group-data-[size=sm]/native-select:right-2;
+		@apply top-1/2 right-2.5 size-(--density-icon-14) -translate-y-1/2 [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground transition-colors duration-feedback group-hover/native-select:text-foreground group-data-[size=sm]/native-select:right-2;
 	}
 
 	/* MARK: Navigation Menu */
@@ -8881,7 +8881,7 @@
      out on the move role as it closes. Reduced motion keeps the fade and
      drops the lift's travel. */
 	.cn-chart-slice {
-		@apply transition-[transform,opacity] [transition-duration:calc(var(--motion-glide)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] [transition-timing-function:var(--motion-ease-enter),var(--motion-ease-feedback)] data-dimmed:opacity-40 motion-reduce:[transition:opacity_calc(var(--motion-feedback)*var(--motion-scale,1))_var(--motion-ease-feedback)] data-leaving:opacity-0 data-leaving:duration-move data-leaving:ease-move;
+		@apply transition-[transform,opacity] [transition-duration:calc(var(--motion-glide)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] [transition-timing-function:var(--motion-ease-enter),var(--motion-ease-feedback)] data-dimmed:opacity-40 data-leaving:opacity-0 data-leaving:duration-move data-leaving:ease-move motion-reduce:[transition:opacity_calc(var(--motion-feedback)*var(--motion-scale,1))_var(--motion-ease-feedback)];
 	}
 
 	/* The outline that closes a pie's seams fades with the dim: translucent
@@ -8892,7 +8892,7 @@
 
 	/* Share labels fade in once the slices have settled. */
 	.cn-chart-slice-label {
-		@apply animate-in fade-in-0 duration-feedback ease-enter pointer-events-none select-none;
+		@apply pointer-events-none animate-in duration-feedback ease-enter fade-in-0 select-none;
 	}
 
 	/* The label sits on a card-coloured pill, so its contrast never depends
@@ -9749,7 +9749,7 @@
      colour, one step off the surface. The data is the loud part. It fades
      in once with the chart, as the other charts' grids do. */
 	.cn-radar-chart-grid {
-		@apply stroke-border motion-safe:animate-in fade-in-0 duration-tooltip ease-enter;
+		@apply stroke-border duration-tooltip ease-enter fade-in-0 motion-safe:animate-in;
 	}
 
 	/* The inspected axis' spoke steps forward, as the crosshair does. */
@@ -9801,7 +9801,7 @@
 	/* The centre figure leads, large and tabular; its size comes from the
      innermost ring. */
 	.cn-radial-chart-center {
-		@apply text-foreground leading-tight font-semibold tracking-tight tabular-nums select-none;
+		@apply leading-tight font-semibold tracking-tight text-foreground tabular-nums select-none;
 	}
 
 	/* MARK: Radio Group */
@@ -9842,7 +9842,7 @@
      takes input. Focus shows the 1px ring around the row. Disabled dims it;
      read-only keeps the plain arrow. */
 	.cn-rating {
-		@apply cursor-pointer rounded-(--radius-mark) focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-disabled:cursor-not-allowed data-disabled:opacity-50 data-readonly:cursor-default;
+		@apply cursor-pointer rounded-(--radius-mark) focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-readonly:cursor-default data-disabled:cursor-not-allowed data-disabled:opacity-50;
 	}
 
 	/* The default stars are the yellow everyone reads as a score, fixed
@@ -9896,7 +9896,7 @@
 
 	/* An empty star is a faint foreground fill; invalid tints it red. */
 	.cn-rating-star-empty {
-		@apply text-foreground/12 dark:text-foreground/16 group-aria-invalid/rating:text-destructive/35;
+		@apply text-foreground/12 group-aria-invalid/rating:text-destructive/35 dark:text-foreground/16;
 	}
 
 	/* The fill is cut at the score's share of the star. A star it reaches pops
@@ -10711,24 +10711,24 @@
      while a drag follows the pointer; the thumb and range glide on its curve,
      which lands without a visible overshoot. Radix positions each thumb on a wrapper span. */
 	.cn-slider {
-		@apply cursor-pointer data-disabled:cursor-not-allowed data-vertical:min-h-40 data-[size=sm]:density-compact data-[size=lg]:density-spacious [--slider-track-size:calc(var(--density-icon-14)+2px)] [--slider-thumb-size:min(var(--density-20),calc(var(--density-icon-14)+var(--density-36)-1.75rem))] [--slider-glide:calc(var(--motion-spring-fade-duration)*var(--motion-scale,1))] data-following:[--slider-glide:calc(var(--motion-move)*0)] [&>span:has(>[data-slot=slider-thumb])]:transition-[left,bottom] [&>span:has(>[data-slot=slider-thumb])]:duration-(--slider-glide) [&>span:has(>[data-slot=slider-thumb])]:ease-fade-spring;
+		@apply cursor-pointer [--slider-glide:calc(var(--motion-spring-fade-duration)*var(--motion-scale,1))] [--slider-thumb-size:min(var(--density-20),calc(var(--density-icon-14)+var(--density-36)-1.75rem))] [--slider-track-size:calc(var(--density-icon-14)+2px)] data-following:[--slider-glide:calc(var(--motion-move)*0)] data-[size=lg]:density-spacious data-[size=sm]:density-compact data-disabled:cursor-not-allowed data-vertical:min-h-40 [&>span:has(>[data-slot=slider-thumb])]:transition-[left,bottom] [&>span:has(>[data-slot=slider-thumb])]:duration-(--slider-glide) [&>span:has(>[data-slot=slider-thumb])]:ease-fade-spring;
 	}
 
 	/* A 16px pill framed by the border colour, transparent inside. */
 	.cn-slider-track {
-		@apply border-border rounded-full border bg-transparent data-horizontal:h-(--slider-track-size) data-horizontal:w-full data-vertical:h-full data-vertical:w-(--slider-track-size);
+		@apply rounded-full border border-border bg-transparent data-horizontal:h-(--slider-track-size) data-horizontal:w-full data-vertical:h-full data-vertical:w-(--slider-track-size);
 	}
 
 	/* The filled range is a soft wash of the primary role: a neutral grey
      while primary is neutral. It glides with the thumb. */
 	.cn-slider-range {
-		@apply bg-primary/10 dark:bg-primary/15 transition-[inset-inline-start,left,right,top,bottom,width,height] duration-(--slider-glide) ease-fade-spring;
+		@apply bg-primary/10 transition-[inset-inline-start,left,right,top,bottom,width,height] duration-(--slider-glide) ease-fade-spring dark:bg-primary/15;
 	}
 
 	/* One 4px dot per step, the foreground at 25%. Under the range it shrinks
      away, so the fill reads as one piece and the dots count what's left. */
 	.cn-slider-step {
-		@apply bg-foreground/25 size-1 rounded-full transition-[opacity,scale] duration-feedback ease-enter data-filled:scale-0 data-filled:opacity-0;
+		@apply size-1 rounded-full bg-foreground/25 transition-[opacity,scale] duration-feedback ease-enter data-filled:scale-0 data-filled:opacity-0;
 	}
 
 	/* A white knob with a soft drop shadow and hairline. It glides to a click or
@@ -10738,7 +10738,7 @@
      shadow. Focus shows a 1px blue ring 4px outside the knob (::before);
      ::after widens the hit area. */
 	.cn-slider-thumb {
-		@apply cursor-grab active:cursor-grabbing data-dragging:cursor-grabbing data-disabled:cursor-not-allowed relative size-(--slider-thumb-size) rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.12)] ring-1 ring-black/5 ring-offset-white transition-[box-shadow,inset-inline-start,left,top,bottom] [transition-duration:calc(var(--motion-feedback)*var(--motion-scale,1)),var(--slider-glide),var(--slider-glide),var(--slider-glide),var(--slider-glide)] ease-fade-spring before:absolute before:-inset-1 before:rounded-full before:border before:border-ring before:opacity-0 before:transition-opacity before:duration-feedback after:absolute after:-inset-2 hover:shadow-[0_1px_4px_rgb(0_0_0/0.18)] [[data-slot=slider]:active_&:focus-within]:ring-offset-2 [[data-slot=slider]:active_&:focus-within]:shadow-[0_4px_12px_rgb(0_0_0/0.18)] focus-visible:outline-hidden focus-visible:before:opacity-100 has-focus-visible:before:opacity-100 data-focus-visible:before:opacity-100;
+		@apply relative size-(--slider-thumb-size) cursor-grab rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.12)] ring-1 ring-black/5 ring-offset-white transition-[box-shadow,inset-inline-start,left,top,bottom] [transition-duration:calc(var(--motion-feedback)*var(--motion-scale,1)),var(--slider-glide),var(--slider-glide),var(--slider-glide),var(--slider-glide)] ease-fade-spring before:absolute before:-inset-1 before:rounded-full before:border before:border-ring before:opacity-0 before:transition-opacity before:duration-feedback after:absolute after:-inset-2 hover:shadow-[0_1px_4px_rgb(0_0_0/0.18)] focus-visible:outline-hidden focus-visible:before:opacity-100 active:cursor-grabbing has-focus-visible:before:opacity-100 data-dragging:cursor-grabbing data-focus-visible:before:opacity-100 data-disabled:cursor-not-allowed [[data-slot=slider]:active_&:focus-within]:shadow-[0_4px_12px_rgb(0_0_0/0.18)] [[data-slot=slider]:active_&:focus-within]:ring-offset-2;
 	}
 
 	/* MARK: Spinner */

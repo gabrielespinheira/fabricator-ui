@@ -2,15 +2,15 @@
 
 The [seven groups](plans/component-groups-2026-12.md) order the docs, gallery and demo explorers. The source of truth is `apps/web/lib/component-groups.ts`. Each page belongs to one group. Surfaces only show entries they can open.
 
-| Group | Use for | Examples |
-| --- | --- | --- |
-| **Basics** | Reusable controls and building blocks | Button, Dropdown Menu, Tabs, Table, Scroll Area, Text |
+| Group         | Use for                                                           | Examples                                                                            |
+| ------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| **Basics**    | Reusable controls and building blocks                             | Button, Dropdown Menu, Tabs, Table, Scroll Area, Text                               |
 | **App Shell** | The app frame and its navigation, account and appearance controls | App Shell, App Nav, Sidebar, Tab Strip, Theme Toggle, User Menu, Workspace Switcher |
-| **Layout** | Containers, page navigation, overlays and feedback | Card, Breadcrumb, Dialog, Empty, Skeleton, Toast |
-| **Forms** | Inputs, labels, pickers and specialized actions | Input, Label, Radio Group, Slider, Switch, Textarea, Date Picker |
-| **Charts** | Visual comparisons and measurements | Area Chart, Delta, Segmented Meter, Treemap |
-| **AI** | Conversations and agent workflows | Message, Chat Input, Model Picker, Tool Call |
-| **Advanced** | Specialized tools, media and rendering | Data Table, Folder, Device, Kanban, Record View, Video Player |
+| **Layout**    | Containers, page navigation, overlays and feedback                | Card, Breadcrumb, Dialog, Empty, Skeleton, Toast                                    |
+| **Forms**     | Inputs, labels, pickers and specialized actions                   | Input, Label, Radio Group, Slider, Switch, Textarea, Date Picker                    |
+| **Charts**    | Visual comparisons and measurements                               | Area Chart, Delta, Segmented Meter, Treemap                                         |
+| **AI**        | Conversations and agent workflows                                 | Message, Chat Input, Model Picker, Tool Call                                        |
+| **Advanced**  | Specialized tools, media and rendering                            | Data Table, Folder, Device, Kanban, Record View, Video Player                       |
 
 ## Choosing a group
 

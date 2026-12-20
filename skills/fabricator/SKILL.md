@@ -131,16 +131,16 @@ Recipes are working code, checked in a running app at phone and desktop widths i
 
 API rules settle how code is written. Installed source and the docs page (`docs <name>`, or the page's `.md` URL) settle any difference.
 
-| Touching                                                  | Read                                           |
-| --------------------------------------------------------- | ---------------------------------------------- |
-| Triggers, controlled values, collections | [rules/bases.md](rules/bases.md)               |
-| Groups, overlays, cards, menus, tabs, avatars             | [rules/composition.md](rules/composition.md)   |
-| Fields, validation, input groups                          | [rules/forms.md](rules/forms.md)               |
-| Classes, variants, cursors, hover, scroll fades           | [rules/styling.md](rules/styling.md)           |
-| Icons                                                     | [rules/icons.md](rules/icons.md)               |
-| Skeletons, refreshes, pending actions                     | [rules/loading.md](rules/loading.md)           |
-| Conversations                                             | [rules/chat.md](rules/chat.md)                 |
-| Expo and React Native                                     | [rules/react-native.md](rules/react-native.md) |
+| Touching                                        | Read                                           |
+| ----------------------------------------------- | ---------------------------------------------- |
+| Triggers, controlled values, collections        | [rules/bases.md](rules/bases.md)               |
+| Groups, overlays, cards, menus, tabs, avatars   | [rules/composition.md](rules/composition.md)   |
+| Fields, validation, input groups                | [rules/forms.md](rules/forms.md)               |
+| Classes, variants, cursors, hover, scroll fades | [rules/styling.md](rules/styling.md)           |
+| Icons                                           | [rules/icons.md](rules/icons.md)               |
+| Skeletons, refreshes, pending actions           | [rules/loading.md](rules/loading.md)           |
+| Conversations                                   | [rules/chat.md](rules/chat.md)                 |
+| Expo and React Native                           | [rules/react-native.md](rules/react-native.md) |
 
 Setup is a separate concern, read only for that work:
 

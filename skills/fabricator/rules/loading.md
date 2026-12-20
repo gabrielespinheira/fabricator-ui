@@ -16,15 +16,15 @@ The rule behind all of it: the layout is settled before the data arrives, everyt
 
 ## Choosing the indicator
 
-| Waiting for | Show |
-| --- | --- |
-| The first data of a page or region | One `Skeleton` filling each card's content area, or one per row |
-| New data for what is on screen | The current content, dimmed |
-| The result of an action | The result at once when it can be undone; else a `Spinner` in the button |
-| Work of known length | `Progress` with words: "Importing 240 of 1,200 rows" |
-| Text being written | `motion-shimmer` text, then the text streaming in |
-| An image, a map, a video | Its `AspectRatio` box until it loads |
-| Under about 300ms | Nothing |
+| Waiting for                        | Show                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------ |
+| The first data of a page or region | One `Skeleton` filling each card's content area, or one per row          |
+| New data for what is on screen     | The current content, dimmed                                              |
+| The result of an action            | The result at once when it can be undone; else a `Spinner` in the button |
+| Work of known length               | `Progress` with words: "Importing 240 of 1,200 rows"                     |
+| Text being written                 | `motion-shimmer` text, then the text streaming in                        |
+| An image, a map, a video           | Its `AspectRatio` box until it loads                                     |
+| Under about 300ms                  | Nothing                                                                  |
 
 ## What the components already do
 

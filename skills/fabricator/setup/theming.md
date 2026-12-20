@@ -24,7 +24,12 @@ In a package app (`@fabjs/react` or `-react-native`, or their `@fabricator-ui` n
 
 ```ts
 import { defineTheme } from "@fabjs/theme"
-export const theme = defineTheme({ primary: "violet", shape: "pill", density: "compact", font: "geist" })
+export const theme = defineTheme({
+  primary: "violet",
+  shape: "pill",
+  density: "compact",
+  font: "geist",
+})
 ```
 
 Change the look there, with the keys the CLI's theme flags take (`surface` and the colour roles, `shape`, `motion`, `density`, `loader`, `font`, `fontHeading`). A colour is a preset name (`violet`; the surface has `slate`, `ocean`, `sage`, …; statuses have their own family, like `info: "sky"`) or the brand's hex (`"#7c3aed"`): the theme keeps hue and strength and sets lightness for contrast. `useTheme().setTheme({ density: "compact" })` changes it at runtime and keeps the rest. The theme sets `data-shape`, `data-density`, `data-motion`, `data-loader`, `data-font` and the colour seeds (`--primary-hue`, `--primary-chroma`) on `<html>`; the palette follows the seeds. Never paste resolved tokens into a package app's CSS: an update can't reach them. Override a single variable after importing `styles.css` only when the theme has no key for it.

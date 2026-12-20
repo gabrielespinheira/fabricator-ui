@@ -79,12 +79,12 @@ git -C <scratch>/shadcn sparse-checkout set apps/v4/registry apps/v4/examples pa
 ## Source
 
 ```tsx
-"use client";
+"use client"
 
 // only for state, effects, context, events or an interactive primitive
-import * as React from "react";
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { cn } from "cn";
+import * as React from "react"
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
+import { cn } from "cn"
 
 function DialogContent({ className, ...props }: DialogPrimitive.Popup.Props) {
   return (
@@ -92,14 +92,14 @@ function DialogContent({ className, ...props }: DialogPrimitive.Popup.Props) {
       data-slot="dialog-content"
       className={cn(
         "cn-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full",
-        className,
+        className
       )}
       {...props}
     />
-  );
+  )
 }
 
-export { DialogContent };
+export { DialogContent }
 ```
 
 - Plain function components, `ref` as a regular prop, one `export { … }` block at the bottom, `className` merged last through `cn()` (from the `cn` package; `lib/utils.ts` re-exports it).

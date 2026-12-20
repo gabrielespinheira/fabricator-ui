@@ -36,7 +36,7 @@ Scripts live in the root `package.json`; the demos' live in `demos/package.json`
 | `demos/react-native`     | Private Expo app; its own install, outside the bun workspace                          |
 | `packages/cli`           | The `fabricator-ui` CLI                                                               |
 | `packages/html`          | `@fabricator-ui/html`: components as HTML elements, for wireframes                    |
-| `packages/react*`        | `@fabricator-ui/react` and `@fabricator-ui/react-native`, generated from the registry  |
+| `packages/react*`        | `@fabricator-ui/react` and `@fabricator-ui/react-native`, generated from the registry |
 | `packages/theme`         | `@fabricator-ui/theme`, the theme contract, generated from `registry/fabricator`      |
 | `packages/setup`         | Private, pure: one project setup, its command, plan and agent prompt                  |
 | `packages/icons*`        | Fabricator Icons: `icons-core` sources, `icons`, `icons-react-native`, `icons-static` |

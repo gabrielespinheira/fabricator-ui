@@ -43,10 +43,10 @@ Translate each component you chose into its element:
 
 Behaviour comes from the components (menus open, tabs switch) and from `wf-*` attributes for what code would do:
 
-| Attribute | On click |
-| --- | --- |
+| Attribute                                           | On click                                                                     |
+| --------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `wf-open="id"` / `wf-close="id"` / `wf-toggle="id"` | Opens, closes or toggles the dialog, sheet, popover or drawer with that `id` |
-| `wf-toast="Saved"` | Shows a toast; `wf-toast-type` is `success`, `error`, `warning` or `info` |
+| `wf-toast="Saved"`                                  | Shows a toast; `wf-toast-type` is `success`, `error`, `warning` or `info`    |
 
 Function props (handlers, formatters, render functions) have no HTML form: show the result as content or a `wf-note`.
 

@@ -19,16 +19,16 @@ A page at `/ai`, "AI chat, part by part": a whole AI app built from Fabricator U
 
 A part's lesson decides its props and code.
 
-| Lesson | Parts | Options | Chat |
-| ------ | ----- | ------- | ---- |
-| App Shell | AppShell, Sidebar, AppNav, panels | none | all |
-| Thread | Thread, ThreadViewport, ThreadEmpty, ThreadSuggestions, Message Text | Greeting placement, starters, size | New chat, Do I need cash?, Check my itinerary (long message folds), Planning the trip (six-message history) |
-| Replies | Message, Message Response, Reasoning, Citation, Message Actions | Assistant author, thinking, sources | Where to stay, Three-day guide (long markdown: headings, list, table, quote) |
-| Composer | Thread Composer, Chat Input, Attachment, Model Picker | Default or your own, files, search, dictation, model picker, context meter | all |
-| Work | Chain of Thought, Tool Call, File Diff, Todo List, Trace | Steps, narration | Fix the museum day, Is my flight on time? (failed tool, Retry, branch 2/2) |
-| Requests | Tool Approval, Questionnaire (`askUser`) | Approval or question, where it waits | Book dinner |
-| Your UI | Chat Component, Artifact | Inline or panel | Walk through Alfama, Pick a hotel (Choose sends a message), Weather this week |
-| Your model | `useAiSdkThread`, `useLocalThread`, adapters | Backend | Best day trip |
+| Lesson     | Parts                                                                | Options                                                                    | Chat                                                                                                        |
+| ---------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| App Shell  | AppShell, Sidebar, AppNav, panels                                    | none                                                                       | all                                                                                                         |
+| Thread     | Thread, ThreadViewport, ThreadEmpty, ThreadSuggestions, Message Text | Greeting placement, starters, size                                         | New chat, Do I need cash?, Check my itinerary (long message folds), Planning the trip (six-message history) |
+| Replies    | Message, Message Response, Reasoning, Citation, Message Actions      | Assistant author, thinking, sources                                        | Where to stay, Three-day guide (long markdown: headings, list, table, quote)                                |
+| Composer   | Thread Composer, Chat Input, Attachment, Model Picker                | Default or your own, files, search, dictation, model picker, context meter | all                                                                                                         |
+| Work       | Chain of Thought, Tool Call, File Diff, Todo List, Trace             | Steps, narration                                                           | Fix the museum day, Is my flight on time? (failed tool, Retry, branch 2/2)                                  |
+| Requests   | Tool Approval, Questionnaire (`askUser`)                             | Approval or question, where it waits                                       | Book dinner                                                                                                 |
+| Your UI    | Chat Component, Artifact                                             | Inline or panel                                                            | Walk through Alfama, Pick a hotel (Choose sends a message), Weather this week                               |
+| Your model | `useAiSdkThread`, `useLocalThread`, adapters                         | Backend                                                                    | Best day trip                                                                                               |
 
 ## Decisions
 

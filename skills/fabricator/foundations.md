@@ -61,18 +61,18 @@ Neutral until it has a reason. Until a project picks a brand hue, primary is the
 
 Use the project's sans family (Inter by default; Geist, SF Pro or Noto Sans) for interface text and monospace for code, keys and IDs. Components set their own type. For surrounding text, use `Text` (the `text` item) with one of ten styles, or the `type-<style>` utility in your own markup. Never a literal size.
 
-| Text | `Text` | Classes |
-| --- | --- | --- |
-| Page title, headline number | `variant="h1"` | `AppShellPageTitle`, `CardValue`, or `type-h1 font-heading font-semibold` |
-| Section title | `variant="h2"` | `type-h2 font-heading font-semibold` |
-| Dialog or sheet title | `variant="h3"` | `type-h3 font-heading font-semibold` |
-| Card or group title | `variant="h4"` | `type-h4 font-heading font-semibold` |
-| List or form heading | `variant="h5"` | `type-h5 font-semibold` |
-| Introduction | `variant="lg"` | `type-lg text-pretty` |
-| Body, label, value | default (`base`) | `type-base` |
-| Description, caption, timestamp | `variant="sm" tone="muted"` | `type-sm text-muted-foreground` |
-| Badge-size mark, fine print | `variant="xs"` | `type-xs` |
-| Hero | | `text-5xl md:text-6xl tracking-tight font-medium text-balance` |
+| Text                            | `Text`                      | Classes                                                                   |
+| ------------------------------- | --------------------------- | ------------------------------------------------------------------------- |
+| Page title, headline number     | `variant="h1"`              | `AppShellPageTitle`, `CardValue`, or `type-h1 font-heading font-semibold` |
+| Section title                   | `variant="h2"`              | `type-h2 font-heading font-semibold`                                      |
+| Dialog or sheet title           | `variant="h3"`              | `type-h3 font-heading font-semibold`                                      |
+| Card or group title             | `variant="h4"`              | `type-h4 font-heading font-semibold`                                      |
+| List or form heading            | `variant="h5"`              | `type-h5 font-semibold`                                                   |
+| Introduction                    | `variant="lg"`              | `type-lg text-pretty`                                                     |
+| Body, label, value              | default (`base`)            | `type-base`                                                               |
+| Description, caption, timestamp | `variant="sm" tone="muted"` | `type-sm text-muted-foreground`                                           |
+| Badge-size mark, fine print     | `variant="xs"`              | `type-xs`                                                                 |
+| Hero                            |                             | `text-5xl md:text-6xl tracking-tight font-medium text-balance`            |
 
 Each `type-<style>` sets size, line height and tracking, and follows density: body text is 13px compact, 15px default and 17px spacious and on phones.
 

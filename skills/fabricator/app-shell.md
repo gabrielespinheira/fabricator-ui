@@ -34,26 +34,26 @@ Three facts explain the rules:
 
 None of these throws or logs. Most look right at one width and wrong at another.
 
-| Mistake | What happens | Instead |
-| --- | --- | --- |
-| A `div` around `Sidebar`, `AppShellMain` or a panel | The inset card, its corners and its margins disappear; the status bar runs under the sidebar | Make them siblings; put the wrapper inside |
-| `SidebarProvider` or `SidebarInset` added inside | The sidebar and the shell keep two states; the status bar loses its start | `AppShell` takes the provider's props |
-| `AppShellMain` before `Sidebar` | The page starts under the sidebar | Sidebar first |
-| A panel inside `AppShellMain` or `AppShellContent` | It stacks under the page; its trigger lands off screen | A sibling after `AppShellMain` |
-| A right panel placed before `AppShellMain`, or a left one after | The toggle lands off screen | Order follows `side` |
-| `AppShellStatusBar` inside `AppShellMain` | It covers the page, shifted by the sidebar's width | Last in `AppShell` |
-| A wrapper between `AppShellMain` and `AppShellContent` | Nothing scrolls, the page's end and the bottom nav are cut off | Direct child; wrap inside the content |
-| `AppShellHeader` inside `AppShellContent` | It scrolls away and loses its edge | Above it |
-| A second `AppShellContent`, or `h-screen` and `overflow-auto` around a page | Two scrollbars, a header that never learns the page scrolled | One scroller. Only a page split in panes takes it over: `className="overflow-hidden"` on the content, and panes that scroll |
-| A shell inside a shell for a section | Two sidebars, two sets of shortcuts | Swap the groups ([The sidebar](#the-sidebar)) |
-| `AppShell` rendered by each page | The sidebar remounts and flashes, panels forget | One in the root layout |
-| `renderLink` missing on App Nav | Every click reloads the page; in older copies rows also lose their icon and badge, as with a link that has children | `renderLink={(item) => <Link href={item.href ?? "/"} />}` |
-| An `AppShellPageTitle` that a width hides, or two of them | The header takes it for scrolled away and shows the wrong page's name | One, always displayed; move it to the pane that shows |
-| A trigger for a panel the page doesn't render | A button that does nothing | Render them together |
-| A right panel's trigger anywhere but last in its row | It jumps when the panel opens | Last, in the top row |
-| Two panels open on one side | They dock without counting each other and leave the page about 160px at 1280; the pinned trigger of one sits on the other's header and takes the close button from both | One panel a side ([Panels](#panels)) |
-| State kept inside a panel | Lost when the panel changes from docked to sheet to drawer | State above the panel |
-| `--background` set on the shell, or a background on a part | Parts read different planes | `--app-shell-frame`, `--app-shell-main`, `--app-shell-panel` |
+| Mistake                                                                     | What happens                                                                                                                                                            | Instead                                                                                                                     |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| A `div` around `Sidebar`, `AppShellMain` or a panel                         | The inset card, its corners and its margins disappear; the status bar runs under the sidebar                                                                            | Make them siblings; put the wrapper inside                                                                                  |
+| `SidebarProvider` or `SidebarInset` added inside                            | The sidebar and the shell keep two states; the status bar loses its start                                                                                               | `AppShell` takes the provider's props                                                                                       |
+| `AppShellMain` before `Sidebar`                                             | The page starts under the sidebar                                                                                                                                       | Sidebar first                                                                                                               |
+| A panel inside `AppShellMain` or `AppShellContent`                          | It stacks under the page; its trigger lands off screen                                                                                                                  | A sibling after `AppShellMain`                                                                                              |
+| A right panel placed before `AppShellMain`, or a left one after             | The toggle lands off screen                                                                                                                                             | Order follows `side`                                                                                                        |
+| `AppShellStatusBar` inside `AppShellMain`                                   | It covers the page, shifted by the sidebar's width                                                                                                                      | Last in `AppShell`                                                                                                          |
+| A wrapper between `AppShellMain` and `AppShellContent`                      | Nothing scrolls, the page's end and the bottom nav are cut off                                                                                                          | Direct child; wrap inside the content                                                                                       |
+| `AppShellHeader` inside `AppShellContent`                                   | It scrolls away and loses its edge                                                                                                                                      | Above it                                                                                                                    |
+| A second `AppShellContent`, or `h-screen` and `overflow-auto` around a page | Two scrollbars, a header that never learns the page scrolled                                                                                                            | One scroller. Only a page split in panes takes it over: `className="overflow-hidden"` on the content, and panes that scroll |
+| A shell inside a shell for a section                                        | Two sidebars, two sets of shortcuts                                                                                                                                     | Swap the groups ([The sidebar](#the-sidebar))                                                                               |
+| `AppShell` rendered by each page                                            | The sidebar remounts and flashes, panels forget                                                                                                                         | One in the root layout                                                                                                      |
+| `renderLink` missing on App Nav                                             | Every click reloads the page; in older copies rows also lose their icon and badge, as with a link that has children                                                     | `renderLink={(item) => <Link href={item.href ?? "/"} />}`                                                                   |
+| An `AppShellPageTitle` that a width hides, or two of them                   | The header takes it for scrolled away and shows the wrong page's name                                                                                                   | One, always displayed; move it to the pane that shows                                                                       |
+| A trigger for a panel the page doesn't render                               | A button that does nothing                                                                                                                                              | Render them together                                                                                                        |
+| A right panel's trigger anywhere but last in its row                        | It jumps when the panel opens                                                                                                                                           | Last, in the top row                                                                                                        |
+| Two panels open on one side                                                 | They dock without counting each other and leave the page about 160px at 1280; the pinned trigger of one sits on the other's header and takes the close button from both | One panel a side ([Panels](#panels))                                                                                        |
+| State kept inside a panel                                                   | Lost when the panel changes from docked to sheet to drawer                                                                                                              | State above the panel                                                                                                       |
+| `--background` set on the shell, or a background on a part                  | Parts read different planes                                                                                                                                             | `--app-shell-frame`, `--app-shell-main`, `--app-shell-panel`                                                                |
 
 [probe.js](probe.js) reports those a page can show as `shellProblems`. Run it at 1440 and 390 after any change to the frame: an empty list is the check, because the eye misses them.
 
@@ -68,17 +68,17 @@ Decide from what people do, in this order.
 5. **How many hours a day?** All day: resizable, peek, shortcuts, customizable order. Now and then: a fixed sidebar with labels.
 6. **How do they get around on a phone?** Pick the pattern in [Phone navigation](#phone-navigation) before ordering the sidebar: the tabs are the places people reach for first.
 
-| Product | Sidebar | Top | Beside | Phones | Extras |
-| --- | --- | --- | --- | --- | --- |
-| SaaS admin, dashboard | `icon` rail; switcher, search, 5 to 7 items, settings last | Breadcrumb, actions | Details panel where a page needs one | Bar and sidebar | |
-| Queue: inbox, support, approvals | `icon` rail; queues with counts | Breadcrumb, filters in the page | List and open item as two panes of the page; the customer or the rules in a panel | Bar and sidebar, the busiest queues as tabs | Shortcuts to act and advance |
-| Editor, IDE, design tool | `offcanvas` with `peek="hover"`, or a `FileTree` in it | `TabStrip` above the header | Inspector with `views`, triggers in the tab row | Sidebar only | Status bar, compact, snappy |
-| Chat, assistant | Conversations as a data group, newest first, create in the header | Conversation title, model | Sources or artifacts panel | Sidebar only | `AppShellContent` without a size |
-| Operations, monitoring | `icon` rail, closed | Environment in the header | Incident panel | Bar and sidebar | Status bar with "Live" |
-| Settings, admin area | The same sidebar, its groups swapped, with a way back | Breadcrumb | None | The app's | `size="sm"` |
-| Onboarding, checkout, a focused flow | None; `AppShellHeader trigger="never"`, or outside the shell | A way out | None | None | |
-| Desktop app | `offcanvas`, translucent frame | Tabs in the main column or titlebar | Panels | The app's | `window`, `createLocalStorage()` |
-| Mobile-first | In the sidebar | Current page only | Swap | Bar and sidebar | `app-shell-05` |
+| Product                              | Sidebar                                                           | Top                                 | Beside                                                                            | Phones                                      | Extras                           |
+| ------------------------------------ | ----------------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------- | -------------------------------- |
+| SaaS admin, dashboard                | `icon` rail; switcher, search, 5 to 7 items, settings last        | Breadcrumb, actions                 | Details panel where a page needs one                                              | Bar and sidebar                             |                                  |
+| Queue: inbox, support, approvals     | `icon` rail; queues with counts                                   | Breadcrumb, filters in the page     | List and open item as two panes of the page; the customer or the rules in a panel | Bar and sidebar, the busiest queues as tabs | Shortcuts to act and advance     |
+| Editor, IDE, design tool             | `offcanvas` with `peek="hover"`, or a `FileTree` in it            | `TabStrip` above the header         | Inspector with `views`, triggers in the tab row                                   | Sidebar only                                | Status bar, compact, snappy      |
+| Chat, assistant                      | Conversations as a data group, newest first, create in the header | Conversation title, model           | Sources or artifacts panel                                                        | Sidebar only                                | `AppShellContent` without a size |
+| Operations, monitoring               | `icon` rail, closed                                               | Environment in the header           | Incident panel                                                                    | Bar and sidebar                             | Status bar with "Live"           |
+| Settings, admin area                 | The same sidebar, its groups swapped, with a way back             | Breadcrumb                          | None                                                                              | The app's                                   | `size="sm"`                      |
+| Onboarding, checkout, a focused flow | None; `AppShellHeader trigger="never"`, or outside the shell      | A way out                           | None                                                                              | None                                        |                                  |
+| Desktop app                          | `offcanvas`, translucent frame                                    | Tabs in the main column or titlebar | Panels                                                                            | The app's                                   | `window`, `createLocalStorage()` |
+| Mobile-first                         | In the sidebar                                                    | Current page only                   | Swap                                                                              | Bar and sidebar                             | `app-shell-05`                   |
 
 Start from the closest `app-shell-01` to `-05`, or the options at `/app-shell`, which install `components/app-shell-layout.tsx` with the choices made. That file is yours to edit.
 
@@ -101,11 +101,11 @@ From top to bottom: identity (`WorkspaceSwitcher`, or a product mark), the toggl
 - **Loading:** the frame, the switcher and the search are real at once; only rows that come from data are `SidebarMenuSkeleton showIcon`, as many as usual.
 - **Empty:** a data group with nothing keeps its label and its create action.
 
-| `collapsible` | For | Collapsed |
-| --- | --- | --- |
-| `offcanvas` | Content first, desktop apps, editors | Gone; `peek="hover"` brings it back as a card |
-| `icon` | Products people hop around in; tablets | A 48px rail with tooltips. Every top-level row needs its own icon: a group of identical ones is unreadable there |
-| `none` | A short, constant list | Doesn't collapse |
+| `collapsible` | For                                    | Collapsed                                                                                                        |
+| ------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `offcanvas`   | Content first, desktop apps, editors   | Gone; `peek="hover"` brings it back as a card                                                                    |
+| `icon`        | Products people hop around in; tablets | A 48px rail with tooltips. Every top-level row needs its own icon: a group of identical ones is unreadable there |
+| `none`        | A short, constant list                 | Doesn't collapse                                                                                                 |
 
 Inside the shell the sidebar is always inset: the main column and the panels are cards on the frame, whatever `variant` the Sidebar is given. `variant` changes only a Sidebar used without a shell.
 
@@ -113,12 +113,12 @@ Inside the shell the sidebar is always inset: the main column and the panels are
 
 `AppShellHeader` is one row of fixed height that starts with the sidebar's toggle and the page's title. Add the rest only when the pages need it, each in its place:
 
-| Add | When | Where |
-| --- | --- | --- |
-| `AppShellBreadcrumb` | Pages nest: a record inside a list, a setting inside a section | In the title's place, with `AppShellPageTitle` in the page |
-| `AppShellHeaderActions` | The page has actions of its own: create, share, export | After the title or breadcrumb |
-| `AppShellPanelTrigger` | The page has a panel | Last |
-| `TabStrip` | People keep several documents open | In the title's place, or a row above or below the header |
+| Add                     | When                                                           | Where                                                      |
+| ----------------------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
+| `AppShellBreadcrumb`    | Pages nest: a record inside a list, a setting inside a section | In the title's place, with `AppShellPageTitle` in the page |
+| `AppShellHeaderActions` | The page has actions of its own: create, share, export         | After the title or breadcrumb                              |
+| `AppShellPanelTrigger`  | The page has a panel                                           | Last                                                       |
+| `TabStrip`              | People keep several documents open                             | In the title's place, or a row above or below the header   |
 
 - **The breadcrumb** is the page's place, current page last, real links, `renderLink` always. On phones it is the current page with a menu of its parents.
 - **Actions are data,** not buttons dropped in the row: `actions` (icons with tooltips), one `primaryAction` with an icon, `menu` for the page. That is what lets phones fold them and put the primary in the bottom bar. `shortcut` registers the key and shows it.
@@ -144,10 +144,10 @@ Something secondary that a person keeps open while working. A task with an end i
 
 The bottom bar is the phone's main navigation, and the sidebar slides in from the left beside it. The two are independent: the header's toggle opens and closes the sidebar on phones whether or not the bar shows, and the bar only switches between its tabs. Pick one pattern from what people switch between:
 
-| Pattern | When | Write |
-| --- | --- | --- |
+| Pattern                   | When                                                                                                                                       | Write                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
 | Bar and sidebar (default) | Three to five places people move between all day, and more that they visit now and then: a workspace, the account, the rest of the sidebar | `AppNavBottomBar` last in `AppShellMain`; three to five items `mobile: "tab"` |
-| Sidebar only | No fixed top places: a file tree, docs, conversations, a long list that is the navigation | `mobileNav="sidebar"` on `AppShell`, and no bar |
+| Sidebar only              | No fixed top places: a file tree, docs, conversations, a long list that is the navigation                                                  | `mobileNav="sidebar"` on `AppShell`, and no bar                               |
 
 - **The tabs come from the sidebar.** Mark items `mobile: "tab"` at any depth, or the bar takes the first four top-level items with icons. Past five, the rest stay in the sidebar. Order the sidebar so the tabs are its first items.
 - **The header's toggle is the way into the sidebar.** Keep `AppShellHeader`'s default `trigger`: on phones it always shows, so the switcher, the user menu and every other place stay one tap away. Don't hide it because the bar is there.

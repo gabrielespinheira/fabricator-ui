@@ -69,7 +69,9 @@ The icon is a direct child; the action sits at the end. `variant` is `default`, 
   <AlertTitle>Your trial ends on Friday</AlertTitle>
   <AlertDescription>Add a card to keep sending.</AlertDescription>
   <AlertAction>
-    <Button variant="outline" size="sm">Add card</Button>
+    <Button variant="outline" size="sm">
+      Add card
+    </Button>
   </AlertAction>
 </Alert>
 ```
@@ -103,7 +105,11 @@ Use the `toast` component on web:
 import { toast } from "@/components/ui/toast"
 
 toast.add({ title: "Changes saved" })
-toast.add({ type: "error", title: "Changes weren't saved", description: "The server didn't answer." })
+toast.add({
+  type: "error",
+  title: "Changes weren't saved",
+  description: "The server didn't answer.",
+})
 
 const id = toast.add({
   title: "File deleted",

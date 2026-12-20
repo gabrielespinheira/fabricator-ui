@@ -52,20 +52,20 @@ Every change is additive: no existing export, prop, variant or `data-slot` chang
 
 All chosen by the user on 2026-12-17 and 2026-12-18.
 
-| # | Decision | Choice |
-| --- | --- | --- |
-| 1 | Registry items | Three chain items, like shadcn: `trace`, `reasoning` and `chain-of-thought`. See [How the pieces fit](#how-the-pieces-fit). |
-| 2 | Live state while working | Live edge: open, with the newest 3 steps under "8 earlier steps", then fold when the answer starts. |
-| 3 | Provider adapters | AI SDK, ACP, Claude Agent SDK and Codex SDK. |
-| 4 | Text between steps | Narration goes inside the chain, and the reply shows the final answer. `narration="interleaved"` is available. |
-| 5 | Existing components | No registration: existing components don't change to join a chain. A chain's header reads its `run`; a chain composed by hand is given its header. Tool Call Group keeps counting its children. assistant-01 moves onto Thread. Changed on 2026-12-18 from registering through `agent-status`. See [Summaries without registration](#summaries-without-registration). |
-| 6 | Tool Call and Trace | Tool Call stays focused on the tool call. It keeps its own implementation and API and isn't rebuilt on Trace. Its docs demo shows one call; the whole agent turn moves to Chain of Thought. |
-| 7 | Thread state | One `ThreadController` interface: state plus actions, where a feature appears only when its action is passed. Ships with `useLocalThread` and `useAiSdkThread(chat)`. |
-| 8 | Edit and retry | Both create a branch, with "2 / 3" on the message. The queue clears on edit or retry. |
-| 9 | Blocks | assistant-01 moves onto Thread. New `agent-01` (a coding agent) and `copilot-01` (an assistant in an App Shell side panel). |
-| 10 | Custom components | Apps can make components their agents use in the chat, like an image generator or a film player. The design is in [Custom chat components](#custom-chat-components). |
-| 11 | MCP Apps | Thread hosts third-party UI from MCP servers (sandboxed `ui://` pages) in this plan, as phase 6: the `mcp-app` item, on web and native. |
-| 12 | Showcase block | A `studio-01` block: a creative assistant with poster takes and a film with versions, notes, the panel and the dock. |
+| #   | Decision                 | Choice                                                                                                                                                                                                                                                                                                                                                                |
+| --- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Registry items           | Three chain items, like shadcn: `trace`, `reasoning` and `chain-of-thought`. See [How the pieces fit](#how-the-pieces-fit).                                                                                                                                                                                                                                           |
+| 2   | Live state while working | Live edge: open, with the newest 3 steps under "8 earlier steps", then fold when the answer starts.                                                                                                                                                                                                                                                                   |
+| 3   | Provider adapters        | AI SDK, ACP, Claude Agent SDK and Codex SDK.                                                                                                                                                                                                                                                                                                                          |
+| 4   | Text between steps       | Narration goes inside the chain, and the reply shows the final answer. `narration="interleaved"` is available.                                                                                                                                                                                                                                                        |
+| 5   | Existing components      | No registration: existing components don't change to join a chain. A chain's header reads its `run`; a chain composed by hand is given its header. Tool Call Group keeps counting its children. assistant-01 moves onto Thread. Changed on 2026-12-18 from registering through `agent-status`. See [Summaries without registration](#summaries-without-registration). |
+| 6   | Tool Call and Trace      | Tool Call stays focused on the tool call. It keeps its own implementation and API and isn't rebuilt on Trace. Its docs demo shows one call; the whole agent turn moves to Chain of Thought.                                                                                                                                                                           |
+| 7   | Thread state             | One `ThreadController` interface: state plus actions, where a feature appears only when its action is passed. Ships with `useLocalThread` and `useAiSdkThread(chat)`.                                                                                                                                                                                                 |
+| 8   | Edit and retry           | Both create a branch, with "2 / 3" on the message. The queue clears on edit or retry.                                                                                                                                                                                                                                                                                 |
+| 9   | Blocks                   | assistant-01 moves onto Thread. New `agent-01` (a coding agent) and `copilot-01` (an assistant in an App Shell side panel).                                                                                                                                                                                                                                           |
+| 10  | Custom components        | Apps can make components their agents use in the chat, like an image generator or a film player. The design is in [Custom chat components](#custom-chat-components).                                                                                                                                                                                                  |
+| 11  | MCP Apps                 | Thread hosts third-party UI from MCP servers (sandboxed `ui://` pages) in this plan, as phase 6: the `mcp-app` item, on web and native.                                                                                                                                                                                                                               |
+| 12  | Showcase block           | A `studio-01` block: a creative assistant with poster takes and a film with versions, notes, the panel and the dock.                                                                                                                                                                                                                                                  |
 
 **Settled by evidence or the contract**
 
@@ -202,19 +202,19 @@ A person asks the agent to fix a draft that is lost when an upload fails.
 
 Each is a docs example, and the mock-up has a screen for each.
 
-| Scenario | What the person sees | What renders it |
-| --- | --- | --- |
-| Empty | A greeting and four suggestions, with the composer centred in the view; after the first message the composer moves to the bottom | `ThreadEmpty`, `ThreadSuggestions` |
-| Simple chat | Bubbles and streamed replies with Copy, Retry and feedback; no chain row at all | `MessageResponse`; the chain renders nothing for an empty run |
-| Reasoning model | "Thought for 8s" above the answer, folded; hidden reasoning reads the same with no body | A chain whose only step is reasoning renders as that one Reasoning line |
-| Research | "Searched 3 times · 12 sources" with favicon chips; the answer's marks light the matching chip | `sources` steps, one `CitationProvider` per reply |
-| Agent with tools | Live edge, the approval in the composer, the plan pinned, then the folded chain and the answer | The full chain |
-| Coding agent (`agent-01`) | File Diffs, terminal output, Test Results, a sub-agent on its own rail, background tasks and the goal in Chat Input's trays, queued messages | Chain plus Chat Input trays at levels 1 to 3 |
-| Group chat | Several named agents, each reply with its own avatar and chain; `@Scout` sends to one; "Scout is searching · Builder is waiting" above the composer | `author` on replies, Bot Face, mentions, `getThreadPresence` |
-| Copilot (`copilot-01`) | A narrow panel beside the page, a "This page" context chip, 14px text, a proposal with Apply and Discard that changes the page | `size="sm"`, a `proposeChange` chat component |
-| Custom components (`studio-01`) | Poster takes to choose from, then a launch film with render progress, notes as chips, v1 folding when v2 arrives, the film in the panel and docked above the composer while it plays | Chat components in `artifact` cards, `ThreadPanel`, `ThreadPip` |
-| Voice | Voice mode in the composer, spoken turns transcribed as bubbles, replies read aloud, Bot Face listening and speaking | Chat Input's voice chat, `getThreadPresence` |
-| Phone and native | Full screen, the composer above the keyboard, approvals in the dock, edit in the composer | The native Thread |
+| Scenario                        | What the person sees                                                                                                                                                                 | What renders it                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Empty                           | A greeting and four suggestions, with the composer centred in the view; after the first message the composer moves to the bottom                                                     | `ThreadEmpty`, `ThreadSuggestions`                                      |
+| Simple chat                     | Bubbles and streamed replies with Copy, Retry and feedback; no chain row at all                                                                                                      | `MessageResponse`; the chain renders nothing for an empty run           |
+| Reasoning model                 | "Thought for 8s" above the answer, folded; hidden reasoning reads the same with no body                                                                                              | A chain whose only step is reasoning renders as that one Reasoning line |
+| Research                        | "Searched 3 times · 12 sources" with favicon chips; the answer's marks light the matching chip                                                                                       | `sources` steps, one `CitationProvider` per reply                       |
+| Agent with tools                | Live edge, the approval in the composer, the plan pinned, then the folded chain and the answer                                                                                       | The full chain                                                          |
+| Coding agent (`agent-01`)       | File Diffs, terminal output, Test Results, a sub-agent on its own rail, background tasks and the goal in Chat Input's trays, queued messages                                         | Chain plus Chat Input trays at levels 1 to 3                            |
+| Group chat                      | Several named agents, each reply with its own avatar and chain; `@Scout` sends to one; "Scout is searching · Builder is waiting" above the composer                                  | `author` on replies, Bot Face, mentions, `getThreadPresence`            |
+| Copilot (`copilot-01`)          | A narrow panel beside the page, a "This page" context chip, 14px text, a proposal with Apply and Discard that changes the page                                                       | `size="sm"`, a `proposeChange` chat component                           |
+| Custom components (`studio-01`) | Poster takes to choose from, then a launch film with render progress, notes as chips, v1 folding when v2 arrives, the film in the panel and docked above the composer while it plays | Chat components in `artifact` cards, `ThreadPanel`, `ThreadPip`         |
+| Voice                           | Voice mode in the composer, spoken turns transcribed as bubbles, replies read aloud, Bot Face listening and speaking                                                                 | Chat Input's voice chat, `getThreadPresence`                            |
+| Phone and native                | Full screen, the composer above the keyboard, approvals in the dock, edit in the composer                                                                                            | The native Thread                                                       |
 
 ### Sending, queueing and stopping
 
@@ -252,41 +252,41 @@ Each is a docs example, and the mock-up has a screen for each.
 
 ### Every error path
 
-| What failed | What the person sees | Recovery |
-| --- | --- | --- |
-| Sending (the request never reached the server) | Their bubble with "Not sent" in destructive text | Retry resends; Edit changes it first |
-| The reply, before any output (server error, auth, bad model) | A reply holding one Notice line: "Couldn't reply: the model is unavailable" | Retry replaces the reply |
-| The reply, mid-stream | The partial answer stays; the chain's header reads "Failed after 42s" and ends in a Notice | Retry adds a version; Continue with `continue` |
-| The stream dropped | The banner reads "Reconnecting…"; with `resume` the reply continues where it stopped | After 3 tries, "Connection lost" with Retry |
-| A provider retry or rate limit inside the run | The chain's header counts "Retrying in 12s" down, then returns to the live phrase | Automatic |
-| A rate limit on the thread | The banner reads "Rate limited · try again in 40s"; send queues instead of failing | Sends the queue when the time is up |
-| Offline | The banner reads "You're offline"; messages queue | Sends the queue on reconnect |
-| A tool step failed, the run went on | The step stays open with its error and Retry; the header adds "1 failed" | The chain still folds at the answer |
-| An approval was denied | The step reads "Denied" and is struck through; the agent goes on or stops | None needed |
-| The model refused | The header reads "Declined"; any answer text shows | Retry, or Edit the message |
-| The context is full | The context meter turns destructive; the banner offers the app's Compact or New chat | The app's action |
-| An attachment failed to upload | Chat Input's attachment error, with send held | Remove or retry the file (existing) |
-| Loading earlier messages failed | The history row reads "Couldn't load earlier messages" | Retry |
+| What failed                                                  | What the person sees                                                                       | Recovery                                       |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| Sending (the request never reached the server)               | Their bubble with "Not sent" in destructive text                                           | Retry resends; Edit changes it first           |
+| The reply, before any output (server error, auth, bad model) | A reply holding one Notice line: "Couldn't reply: the model is unavailable"                | Retry replaces the reply                       |
+| The reply, mid-stream                                        | The partial answer stays; the chain's header reads "Failed after 42s" and ends in a Notice | Retry adds a version; Continue with `continue` |
+| The stream dropped                                           | The banner reads "Reconnecting…"; with `resume` the reply continues where it stopped       | After 3 tries, "Connection lost" with Retry    |
+| A provider retry or rate limit inside the run                | The chain's header counts "Retrying in 12s" down, then returns to the live phrase          | Automatic                                      |
+| A rate limit on the thread                                   | The banner reads "Rate limited · try again in 40s"; send queues instead of failing         | Sends the queue when the time is up            |
+| Offline                                                      | The banner reads "You're offline"; messages queue                                          | Sends the queue on reconnect                   |
+| A tool step failed, the run went on                          | The step stays open with its error and Retry; the header adds "1 failed"                   | The chain still folds at the answer            |
+| An approval was denied                                       | The step reads "Denied" and is struck through; the agent goes on or stops                  | None needed                                    |
+| The model refused                                            | The header reads "Declined"; any answer text shows                                         | Retry, or Edit the message                     |
+| The context is full                                          | The context meter turns destructive; the banner offers the app's Compact or New chat       | The app's action                               |
+| An attachment failed to upload                               | Chat Input's attachment error, with send held                                              | Remove or retry the file (existing)            |
+| Loading earlier messages failed                              | The history row reads "Couldn't load earlier messages"                                     | Retry                                          |
 
 ### Every state of a chain
 
-| State | Header | Body |
-| --- | --- | --- |
-| Before the first event | Spinner, "Thinking" shimmering, ticking | Nothing, and no chevron |
-| Reasoning streams | "Thinking", or the latest summary title | A Reasoning line streams through Markdown `streaming` |
-| Reasoning hidden or encrypted | "Thinking", then "Thought for 8s" | "Reasoning hidden by the provider"; no chevron when it's the only step |
-| A tool runs | The tool's phrase: "Running bun test chat-input" | A Tool Call row with its spinner, output and Stop |
-| Approval pending | "Waiting for your approval", warning text, held open | In a Thread, the approval is in the composer; alone, it's pinned under the chain |
-| A step fails, the run goes on | The description adds "1 failed" in destructive text | The failed step stays open with Retry |
-| The run fails | Destructive mark, "Failed after 42s" | Held open, ending in a Notice with the message and Retry |
-| Rate limit or API retry | "Retrying in 12s", counting down | A Notice with the countdown |
-| Stopped by the person | "Stopped after 42s" | Running steps turn cancelled (struck through) |
-| Refusal | "Declined" | A Notice with the stop reason |
-| Context compaction | "Compacting context" | A Notice that settles to "Compacted context" |
-| Done, reasoning only | "Thought for 8s" | Folded |
-| Done, with tools | "Worked for 2m 14s" plus counts in words | Folded |
-| Reloaded without timing | "Worked" or "Thought" plus counts | Folded |
-| Empty run | Not rendered | — |
+| State                         | Header                                               | Body                                                                             |
+| ----------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Before the first event        | Spinner, "Thinking" shimmering, ticking              | Nothing, and no chevron                                                          |
+| Reasoning streams             | "Thinking", or the latest summary title              | A Reasoning line streams through Markdown `streaming`                            |
+| Reasoning hidden or encrypted | "Thinking", then "Thought for 8s"                    | "Reasoning hidden by the provider"; no chevron when it's the only step           |
+| A tool runs                   | The tool's phrase: "Running bun test chat-input"     | A Tool Call row with its spinner, output and Stop                                |
+| Approval pending              | "Waiting for your approval", warning text, held open | In a Thread, the approval is in the composer; alone, it's pinned under the chain |
+| A step fails, the run goes on | The description adds "1 failed" in destructive text  | The failed step stays open with Retry                                            |
+| The run fails                 | Destructive mark, "Failed after 42s"                 | Held open, ending in a Notice with the message and Retry                         |
+| Rate limit or API retry       | "Retrying in 12s", counting down                     | A Notice with the countdown                                                      |
+| Stopped by the person         | "Stopped after 42s"                                  | Running steps turn cancelled (struck through)                                    |
+| Refusal                       | "Declined"                                           | A Notice with the stop reason                                                    |
+| Context compaction            | "Compacting context"                                 | A Notice that settles to "Compacted context"                                     |
+| Done, reasoning only          | "Thought for 8s"                                     | Folded                                                                           |
+| Done, with tools              | "Worked for 2m 14s" plus counts in words             | Folded                                                                           |
+| Reloaded without timing       | "Worked" or "Thought" plus counts                    | Folded                                                                           |
+| Empty run                     | Not rendered                                         | —                                                                                |
 
 ### Trace and Reasoning on their own
 
@@ -325,22 +325,22 @@ The model is Relay's session: an image request turns into takes the person picks
 
 **Placement: where a card sits in a reply.**
 
-| `placement` | Where | For |
-| --- | --- | --- |
-| `pinned` (default) | Below the chain and above the answer, from the moment the call starts. The rail keeps a line where the call happened ("Generated 4 posters · shown below"). | What the person came for: images, films, proposals, charts |
-| `step` | Inside the chain, as the body of a Trace line. It folds with the chain. | Results the story needs but the answer doesn't: a lookup's table, a quick preview |
-| `composer` | In place of Chat Input, like an approval. Only for `mode: "ask"`. | Small answers the run waits for: pick a date, choose a plan |
+| `placement`        | Where                                                                                                                                                       | For                                                                               |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `pinned` (default) | Below the chain and above the answer, from the moment the call starts. The rail keeps a line where the call happened ("Generated 4 posters · shown below"). | What the person came for: images, films, proposals, charts                        |
+| `step`             | Inside the chain, as the body of a Trace line. It folds with the chain.                                                                                     | Results the story needs but the answer doesn't: a lookup's table, a quick preview |
+| `composer`         | In place of Chat Input, like an approval. Only for `mode: "ask"`.                                                                                           | Small answers the run waits for: pick a date, choose a plan                       |
 
 Pinned cards never move. In Relay they sit in the activity log at their position and stack under the header once it folds. Here that would be a jump, and with the live edge a generating card would also drop under "earlier steps". With `narration="interleaved"`, pinned cards stay in order with the text.
 
 **Display: how big a card gets.**
 
-| `display` | Where |
-| --- | --- |
-| `inline` | In the reply. This is the default. |
-| `panel` | Beside the transcript when the thread is at least 960px wide, and in a Sheet below that. One component at a time. |
-| `fullscreen` | A full-window Dialog. Escape returns. |
-| `pip` | Docked above the composer while it plays and its card is out of view. One at a time. |
+| `display`    | Where                                                                                                             |
+| ------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `inline`     | In the reply. This is the default.                                                                                |
+| `panel`      | Beside the transcript when the thread is at least 960px wide, and in a Sheet below that. One component at a time. |
+| `fullscreen` | A full-window Dialog. Escape returns.                                                                             |
+| `pip`        | Docked above the composer while it plays and its card is out of view. One at a time.                              |
 
 These are MCP Apps' three display modes plus Thread's panel. A definition lists the displays its component supports, and the card's header offers only the ones the host has. Outside a Thread, only `inline` and `fullscreen` exist.
 
@@ -353,12 +353,12 @@ These are MCP Apps' three display modes plus Thread's panel. A definition lists 
 
 **Talking back.** Every way a component reaches the agent is explicit:
 
-| Action | What it does |
-| --- | --- |
-| `respond(output)` | Answers an `ask` component. The output is the tool's result, and the run continues. |
-| `send(text, { references })` | Sends a message as the person, such as "Continue with take 2". |
-| `draft(text, { references })` | Puts text and chips in the composer without sending. |
-| References | Chat Input mention parts with `kind: "artifact"`. They draw as chips in the composer and in Message Text, and the agent receives them as text ("Launch film v1 at 0:04"). |
+| Action                        | What it does                                                                                                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `respond(output)`             | Answers an `ask` component. The output is the tool's result, and the run continues.                                                                                       |
+| `send(text, { references })`  | Sends a message as the person, such as "Continue with take 2".                                                                                                            |
+| `draft(text, { references })` | Puts text and chips in the composer without sending.                                                                                                                      |
+| References                    | Chat Input mention parts with `kind: "artifact"`. They draw as chips in the composer and in Message Text, and the agent receives them as text ("Launch film v1 at 0:04"). |
 
 Anything else a component does (download, copy, a call to the app's own API) stays between the person and the app. If the agent needs to know about it, the component sends or drafts a message.
 
@@ -375,12 +375,12 @@ Anything else a component does (download, copy, a call to the app's own API) sta
 
 **Fallbacks.** The thread never breaks because of a component.
 
-| Case | What shows |
-| --- | --- |
+| Case                                                                        | What shows                                                                   |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | No renderer for a call (another platform, an older client, an unknown name) | A Trace line with the definition's text, plus Open when the output has a URL |
-| Input that fails the schema | "Couldn't show Poster: prompt is missing", with the input in the line's fold |
-| A component that throws | An error boundary swaps it for the same line |
-| A reload | Cards rebuild from the stored input and output. Nothing else is stored. |
+| Input that fails the schema                                                 | "Couldn't show Poster: prompt is missing", with the input in the line's fold |
+| A component that throws                                                     | An error boundary swaps it for the same line                                 |
+| A reload                                                                    | Cards rebuild from the stored input and output. Nothing else is stored.      |
 
 **Third-party UI (decision 11).** An MCP server's own UI (an MCP App, a `ui://` page) renders in a sandboxed frame. It gets the app's tokens as its theme, plus the same placements and displays.
 
@@ -500,9 +500,26 @@ const { work, pinned, answer } = splitChainTurn(run)
 ```tsx
 // Trace outside AI: a deploy's steps.
 <Trace>
-  <TraceLine status="success"><TraceIcon><BoxIcon /></TraceIcon><TraceTitle>Built the image</TraceTitle><TraceDuration startedAt={a} endedAt={b} /></TraceLine>
-  <TraceLine status="running"><TraceIcon><RocketIcon /></TraceIcon><TraceTitle>Deploying to production</TraceTitle><TraceDuration startedAt={c} /></TraceLine>
-  <TraceLine status="pending"><TraceIcon><CheckIcon /></TraceIcon><TraceTitle>Run smoke tests</TraceTitle></TraceLine>
+  <TraceLine status="success">
+    <TraceIcon>
+      <BoxIcon />
+    </TraceIcon>
+    <TraceTitle>Built the image</TraceTitle>
+    <TraceDuration startedAt={a} endedAt={b} />
+  </TraceLine>
+  <TraceLine status="running">
+    <TraceIcon>
+      <RocketIcon />
+    </TraceIcon>
+    <TraceTitle>Deploying to production</TraceTitle>
+    <TraceDuration startedAt={c} />
+  </TraceLine>
+  <TraceLine status="pending">
+    <TraceIcon>
+      <CheckIcon />
+    </TraceIcon>
+    <TraceTitle>Run smoke tests</TraceTitle>
+  </TraceLine>
 </Trace>
 ```
 
@@ -576,25 +593,25 @@ The models, adapters and controllers' reducers are pure, with no React, DOM or R
 
 ```ts
 interface ThreadController {
-  messages: readonly ThreadMessage[]      // the visible branch, oldest first
-  status: ThreadStatus                    // "ready" | "submitted" | "streaming" | "awaiting" | "error"
+  messages: readonly ThreadMessage[] // the visible branch, oldest first
+  status: ThreadStatus // "ready" | "submitted" | "streaming" | "awaiting" | "error"
   error?: ThreadError
   queue?: readonly ThreadQueuedMessage[]
-  draft?: string                          // returned queue text after an edit or retry
+  draft?: string // returned queue text after an edit or retry
   history?: { hasEarlier: boolean; loading: boolean; error?: ThreadError }
   connection?: "online" | "reconnecting" | "offline"
-  retryAt?: number                        // a thread-wide rate limit
+  retryAt?: number // a thread-wide rate limit
   usage?: ThreadUsage
 
-  send(input: ThreadInput): void          // the only required action
-  stop?(): void                           // Stop and Escape
-  retry?(messageId: string): void         // Retry, and versions of replies
+  send(input: ThreadInput): void // the only required action
+  stop?(): void // Stop and Escape
+  retry?(messageId: string): void // Retry, and versions of replies
   edit?(messageId: string, input: ThreadInput): void
   selectBranch?(messageId: string, index: number): void
-  continue?(messageId: string): void      // Continue on a stopped or failed reply
+  continue?(messageId: string): void // Continue on a stopped or failed reply
   respond?(messageId: string, stepId: string, response: ThreadResponse): void
   loadEarlier?(): Promise<void>
-  resume?(): void                         // reconnect a dropped stream
+  resume?(): void // reconnect a dropped stream
   removeQueued?(id: string): void
   sendQueuedNow?(id: string): void
   feedback?(messageId: string, value: MessageFeedback): void
@@ -607,18 +624,18 @@ A feature without its action isn't drawn: no Edit without `edit`, no pager witho
 
 **`useAiSdkThread(chat, options)`** (in `thread-ai-sdk`, a `registry:lib` item depending on `@fabricator/thread` and `@fabricator/chain-of-thought-ai-sdk`) maps `useChat`:
 
-| Thread | AI SDK `useChat` |
-| --- | --- |
-| `messages` | `messages`, through `fromAiSdkMessage` and `withChainTiming` |
-| `status` | `status`, plus `awaiting` while a tool part is `approval-requested` or a client tool waits for output |
-| `error` | `error`, cleared with `clearError` on retry |
-| `send` | `sendMessage({ text, files })` |
-| `stop` | `stop()` |
-| `retry` | `regenerate({ messageId })`, after saving the old reply as a version |
-| `edit` | `sendMessage({ text, messageId })`, after saving the old branch |
-| `selectBranch` | `setMessages(path)` from the saved versions |
-| `respond` | `addToolApprovalResponse({ id, approved })` or `addToolOutput` |
-| `resume` | `resumeStream()` |
+| Thread                                   | AI SDK `useChat`                                                                                      |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `messages`                               | `messages`, through `fromAiSdkMessage` and `withChainTiming`                                          |
+| `status`                                 | `status`, plus `awaiting` while a tool part is `approval-requested` or a client tool waits for output |
+| `error`                                  | `error`, cleared with `clearError` on retry                                                           |
+| `send`                                   | `sendMessage({ text, files })`                                                                        |
+| `stop`                                   | `stop()`                                                                                              |
+| `retry`                                  | `regenerate({ messageId })`, after saving the old reply as a version                                  |
+| `edit`                                   | `sendMessage({ text, messageId })`, after saving the old branch                                       |
+| `selectBranch`                           | `setMessages(path)` from the saved versions                                                           |
+| `respond`                                | `addToolApprovalResponse({ id, approved })` or `addToolOutput`                                        |
+| `resume`                                 | `resumeStream()`                                                                                      |
 | `queue`, `removeQueued`, `sendQueuedNow` | `experimental_queue` and its queued-message functions when present; the binding's own queue otherwise |
 
 The AI SDK keeps one list, not a tree, so the binding keeps versions itself. They live for the session unless the app passes `tree` and `onTreeChange` to store them.
@@ -627,27 +644,27 @@ The AI SDK keeps one list, not a tree, so the binding keeps versions itself. The
 
 Each chain adapter is its own `registry:lib` item that depends on `@fabricator/chain-of-thought`. It takes provider shapes structurally, with no SDK import and no new dependency. Fixtures live in `shared/lib/__fixtures__/chain-of-thought/<provider>/`.
 
-| Item | Entry point | Covers |
-| --- | --- | --- |
-| `chain-of-thought-ai-sdk` | `fromAiSdkMessage(message, { kinds })` | Model APIs through the AI SDK: Claude, GPT, Gemini and Grok |
-| `chain-of-thought-acp` | `applyAcpUpdate(run, update, now)`, `applyAcpPermission(run, request)` | Claude (`claude-agent-acp`), Codex (`codex-acp`), Gemini CLI (`gemini --acp`), Grok Build (`grok agent stdio`), Copilot CLI, Cursor, OpenCode, Goose and others |
-| `chain-of-thought-claude-agent` | `applyClaudeAgentMessage(run, message, now)` | Apps that embed the Claude Agent SDK |
-| `chain-of-thought-codex` | `applyCodexEvent(run, event, now)` | Apps that embed the Codex SDK |
+| Item                            | Entry point                                                            | Covers                                                                                                                                                          |
+| ------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `chain-of-thought-ai-sdk`       | `fromAiSdkMessage(message, { kinds })`                                 | Model APIs through the AI SDK: Claude, GPT, Gemini and Grok                                                                                                     |
+| `chain-of-thought-acp`          | `applyAcpUpdate(run, update, now)`, `applyAcpPermission(run, request)` | Claude (`claude-agent-acp`), Codex (`codex-acp`), Gemini CLI (`gemini --acp`), Grok Build (`grok agent stdio`), Copilot CLI, Cursor, OpenCode, Goose and others |
+| `chain-of-thought-claude-agent` | `applyClaudeAgentMessage(run, message, now)`                           | Apps that embed the Claude Agent SDK                                                                                                                            |
+| `chain-of-thought-codex`        | `applyCodexEvent(run, event, now)`                                     | Apps that embed the Codex SDK                                                                                                                                   |
 
-| Concept | Step | AI SDK | ACP | Claude Agent SDK | Codex SDK |
-| --- | --- | --- | --- | --- | --- |
-| Reasoning | `reasoning` | `reasoning` part | `agent_thought_chunk` | `thinking`, `redacted_thinking` | `reasoning` item (text only) |
-| Narration or answer | `message` | `text` part, by position | `agent_message_chunk` by `messageId` | `text` blocks, by position | `agent_message.phase` |
-| Tool | `tool` | `tool-*`, `dynamic-tool` | `tool_call`, `tool_call_update` | `tool_use` and its `tool_result` | `command_execution`, `mcp_tool_call`, `tool_call`, `web_search` |
-| File edit | `tool` (edit) with `diffs` | The app's tool output | `content` of `type: "diff"` | Edit and Write inputs | `file_change` (paths, no patch) |
-| Sources | `sources` | `source-url`, `source-document` | Resource-link content | Web search results | none |
-| Plan | `plan` | A `data-*` part | `plan`, `plan_update` (items or markdown) | TodoWrite input | `todo_list` |
-| Approval | `tool.approval` | `approval-requested`, `approval-responded` | `session/request_permission` (`allow_once`, `allow_always`, `reject_once`, `reject_always`) | The app's `canUseTool`; `SDKPermissionDeniedMessage` | none in the stream |
-| Sub-agent | `tool` (agent) with `steps` | none | `subagent_update`, `session` content | `parent_tool_use_id`, `agent_id` | `collab_tool_call`, `sub_agent_activity` |
-| Notice or error | `notice`, run status | `output-error`, a stream error | `notice`, `compaction_update`, `stopReason` | `SDKAPIRetryMessage`, `SDKRateLimitEvent`, result subtypes | `error` item, `turn.failed`, `error` |
-| Usage | `run.usage` | Message metadata | `usage_update` | The result message | `turn.completed.usage` |
-| Media | `media` | `file` part | Image content | Image blocks | none |
-| Custom | `data` | `data-*` | `_meta`, read by the app | none | none |
+| Concept             | Step                        | AI SDK                                     | ACP                                                                                         | Claude Agent SDK                                           | Codex SDK                                                       |
+| ------------------- | --------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------- |
+| Reasoning           | `reasoning`                 | `reasoning` part                           | `agent_thought_chunk`                                                                       | `thinking`, `redacted_thinking`                            | `reasoning` item (text only)                                    |
+| Narration or answer | `message`                   | `text` part, by position                   | `agent_message_chunk` by `messageId`                                                        | `text` blocks, by position                                 | `agent_message.phase`                                           |
+| Tool                | `tool`                      | `tool-*`, `dynamic-tool`                   | `tool_call`, `tool_call_update`                                                             | `tool_use` and its `tool_result`                           | `command_execution`, `mcp_tool_call`, `tool_call`, `web_search` |
+| File edit           | `tool` (edit) with `diffs`  | The app's tool output                      | `content` of `type: "diff"`                                                                 | Edit and Write inputs                                      | `file_change` (paths, no patch)                                 |
+| Sources             | `sources`                   | `source-url`, `source-document`            | Resource-link content                                                                       | Web search results                                         | none                                                            |
+| Plan                | `plan`                      | A `data-*` part                            | `plan`, `plan_update` (items or markdown)                                                   | TodoWrite input                                            | `todo_list`                                                     |
+| Approval            | `tool.approval`             | `approval-requested`, `approval-responded` | `session/request_permission` (`allow_once`, `allow_always`, `reject_once`, `reject_always`) | The app's `canUseTool`; `SDKPermissionDeniedMessage`       | none in the stream                                              |
+| Sub-agent           | `tool` (agent) with `steps` | none                                       | `subagent_update`, `session` content                                                        | `parent_tool_use_id`, `agent_id`                           | `collab_tool_call`, `sub_agent_activity`                        |
+| Notice or error     | `notice`, run status        | `output-error`, a stream error             | `notice`, `compaction_update`, `stopReason`                                                 | `SDKAPIRetryMessage`, `SDKRateLimitEvent`, result subtypes | `error` item, `turn.failed`, `error`                            |
+| Usage               | `run.usage`                 | Message metadata                           | `usage_update`                                                                              | The result message                                         | `turn.completed.usage`                                          |
+| Media               | `media`                     | `file` part                                | Image content                                                                               | Image blocks                                               | none                                                            |
+| Custom              | `data`                      | `data-*`                                   | `_meta`, read by the app                                                                    | none                                                       | none                                                            |
 
 Gemini and Grok reach the chain through the AI SDK (model APIs) or ACP (their CLIs). The Antigravity recipe maps its artifacts onto steps: an implementation plan becomes a Markdown plan step with the app's Proceed action, a walkthrough becomes the answer, code diffs become File Diffs, and screenshots and recordings become media steps.
 
@@ -655,65 +672,65 @@ Gemini and Grok reach the chain through the AI SDK (model APIs) or ACP (their CL
 
 **`trace`: `shared/ui/trace.tsx`, `styles/fabricator/trace.css`**
 
-| Part | `data-slot` | What it is |
-| --- | --- | --- |
-| `Trace` | `trace` | A column of lines (`role="group"`, optional `aria-label`). |
-| `TraceLine` | `trace-line` | The row. Props: `status?: AgentStatus` (omitted means settled and neutral), `kind?`, `id?`, `render?` (a link or button through `useRender`). It renders a `span`, so it can sit inside a button. It sets `data-status` and `data-live`. |
-| `TraceIcon` | `trace-icon` | The 16px slot, hidden from assistive tech. The state mark replaces its children while the state matters and pops in on the move timing. |
-| `TraceTitle` | `trace-title` | Truncates and shimmers while live. Cancelled work is struck through. |
-| `TraceDescription` | `trace-description` | Quieter text that never truncates, for counts and results. |
-| `TraceDuration` | `trace-duration` | Ticks from `startedAt` on the shared clock (`useAgentDuration`) and stops at `endedAt`, in `tabular-nums`. |
-| `TraceCollapsible` | `trace-collapsible` | The fold (`AgentDisclosure`). Props: `status?`, `open`, `defaultOpen` (default `false`), `onOpenChange`, `collapseOnComplete` (default `false`). |
-| `TraceCollapsibleTrigger` | `trace-collapsible-trigger` | A button with the chevron, around a `TraceLine`. `actions` sits outside the button. |
-| `TraceCollapsibleContent` | `trace-collapsible-content` | The body. Its lines hang on a rail from the trigger's icon. `keepMounted` defaults to `false`. |
+| Part                      | `data-slot`                 | What it is                                                                                                                                                                                                                               |
+| ------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Trace`                   | `trace`                     | A column of lines (`role="group"`, optional `aria-label`).                                                                                                                                                                               |
+| `TraceLine`               | `trace-line`                | The row. Props: `status?: AgentStatus` (omitted means settled and neutral), `kind?`, `id?`, `render?` (a link or button through `useRender`). It renders a `span`, so it can sit inside a button. It sets `data-status` and `data-live`. |
+| `TraceIcon`               | `trace-icon`                | The 16px slot, hidden from assistive tech. The state mark replaces its children while the state matters and pops in on the move timing.                                                                                                  |
+| `TraceTitle`              | `trace-title`               | Truncates and shimmers while live. Cancelled work is struck through.                                                                                                                                                                     |
+| `TraceDescription`        | `trace-description`         | Quieter text that never truncates, for counts and results.                                                                                                                                                                               |
+| `TraceDuration`           | `trace-duration`            | Ticks from `startedAt` on the shared clock (`useAgentDuration`) and stops at `endedAt`, in `tabular-nums`.                                                                                                                               |
+| `TraceCollapsible`        | `trace-collapsible`         | The fold (`AgentDisclosure`). Props: `status?`, `open`, `defaultOpen` (default `false`), `onOpenChange`, `collapseOnComplete` (default `false`).                                                                                         |
+| `TraceCollapsibleTrigger` | `trace-collapsible-trigger` | A button with the chevron, around a `TraceLine`. `actions` sits outside the button.                                                                                                                                                      |
+| `TraceCollapsibleContent` | `trace-collapsible-content` | The body. Its lines hang on a rail from the trigger's icon. `keepMounted` defaults to `false`.                                                                                                                                           |
 
 The rail's hairline sits on each direct child of a body (`[&>*]` with `before:`), so it works for any child and needs no ancestor `:has()` (COMPONENTS.md, rule 6). The row matches Tool Call's: a 32px row, a 16px icon slot, an 8px gap, reaching out by the row padding so the icon lines up with the reply's text. Trace is new code on the `agent-status` pieces Tool Call already uses (`AgentDisclosure`, `AgentStatusIcon`, `useAgentDuration`), so the two behave alike without sharing a row (decision 6).
 
 **`reasoning`: `shared/ui/reasoning.tsx`, `styles/fabricator/reasoning.css`**
 
-| Part | `data-slot` | What it is |
-| --- | --- | --- |
-| `Reasoning` | `reasoning` | A `TraceCollapsible`. Props: `streaming?`, `startedAt?`, `endedAt?`, `duration?` (stored milliseconds), `visibility?: "full" \| "summary" \| "hidden"`, `open`, `defaultOpen`, `onOpenChange`. It opens while streaming and folds after; a person's choice wins. |
-| `ReasoningTrigger` | `reasoning-trigger` | The line, with words from `getReasoningLabel`. Children replace the words. |
-| `ReasoningContent` | `reasoning-content` | Text through `Markdown` with `streaming`. It isn't rendered for hidden reasoning, which shows the hidden sentence. |
-| `useReasoning()` | | Status, label and open state, for a custom trigger. |
+| Part               | `data-slot`         | What it is                                                                                                                                                                                                                                                       |
+| ------------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Reasoning`        | `reasoning`         | A `TraceCollapsible`. Props: `streaming?`, `startedAt?`, `endedAt?`, `duration?` (stored milliseconds), `visibility?: "full" \| "summary" \| "hidden"`, `open`, `defaultOpen`, `onOpenChange`. It opens while streaming and folds after; a person's choice wins. |
+| `ReasoningTrigger` | `reasoning-trigger` | The line, with words from `getReasoningLabel`. Children replace the words.                                                                                                                                                                                       |
+| `ReasoningContent` | `reasoning-content` | Text through `Markdown` with `streaming`. It isn't rendered for hidden reasoning, which shows the hidden sentence.                                                                                                                                               |
+| `useReasoning()`   |                     | Status, label and open state, for a custom trigger.                                                                                                                                                                                                              |
 
 **`chain-of-thought`: `shared/ui/chain-of-thought.tsx`, `styles/fabricator/chain-of-thought.css`**
 
-| Part | `data-slot` | What it is |
-| --- | --- | --- |
-| `ChainOfThought` | `chain-of-thought` | A `TraceCollapsible`. Props: `run?`, `status?`, `startedAt?`, `endedAt?`, `answering?`, `open`, `defaultOpen`, `onOpenChange`, `collapseOnComplete` (default `true`), `liveEdge` (default `3`), `keepMounted` (default `false`), `narration?`, `components?` (bound chat components), `renderStep?`. With `run` and no children, it renders the header and steps. A run whose only step is reasoning renders as that Reasoning line. |
-| `ChainOfThoughtHeader` | `chain-of-thought-header` | A `TraceCollapsibleTrigger` whose line comes from `getChainHeader` when the chain has a `run`. Without one, it reads the chain's status and times ("Working", "Worked for 2m 14s") and takes `description` for the counts. Trace parts as children replace it. `actions` holds Stop. |
-| `ChainOfThoughtContent` | `chain-of-thought-content` | A `TraceCollapsibleContent` with the live-edge window and its "N earlier steps" button. With `run` it windows the steps; composed by hand it windows its direct children, as Tool Call Group does. |
-| `ChainOfThoughtSteps` | `chain-of-thought-steps` | The data renderer. It maps `ChainStep[]` onto Reasoning, Tool Call, File Diff, Todo List, the parts below and Trace lines. A step that matches a chat component renders that component, and `renderStep(step, render)` takes over completely. |
-| `ChainOfThoughtMessage` | `chain-of-thought-message` | Narration on the rail, through Markdown. |
-| `ChainOfThoughtSources`, `ChainOfThoughtSource` | `chain-of-thought-sources`, `-source` | Favicon chips (Citation's favicon), numbered by a `CitationProvider` above when there is one. |
-| `ChainOfThoughtImage` | `chain-of-thought-image` | An image with a caption that opens its URL. An app shows media in Image Generation through a chat component. |
-| `ChainOfThoughtNotice` | `chain-of-thought-notice` | A Trace line for provider notices. Props: `severity`, `onRetry?`, `retryAt?` (a countdown). |
-| `useChainOfThought()` | | Status, open state and header text. |
-| `useChainTiming(run)` | | Holds the previous snapshot and applies `withChainTiming`. |
+| Part                                            | `data-slot`                           | What it is                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ChainOfThought`                                | `chain-of-thought`                    | A `TraceCollapsible`. Props: `run?`, `status?`, `startedAt?`, `endedAt?`, `answering?`, `open`, `defaultOpen`, `onOpenChange`, `collapseOnComplete` (default `true`), `liveEdge` (default `3`), `keepMounted` (default `false`), `narration?`, `components?` (bound chat components), `renderStep?`. With `run` and no children, it renders the header and steps. A run whose only step is reasoning renders as that Reasoning line. |
+| `ChainOfThoughtHeader`                          | `chain-of-thought-header`             | A `TraceCollapsibleTrigger` whose line comes from `getChainHeader` when the chain has a `run`. Without one, it reads the chain's status and times ("Working", "Worked for 2m 14s") and takes `description` for the counts. Trace parts as children replace it. `actions` holds Stop.                                                                                                                                                 |
+| `ChainOfThoughtContent`                         | `chain-of-thought-content`            | A `TraceCollapsibleContent` with the live-edge window and its "N earlier steps" button. With `run` it windows the steps; composed by hand it windows its direct children, as Tool Call Group does.                                                                                                                                                                                                                                   |
+| `ChainOfThoughtSteps`                           | `chain-of-thought-steps`              | The data renderer. It maps `ChainStep[]` onto Reasoning, Tool Call, File Diff, Todo List, the parts below and Trace lines. A step that matches a chat component renders that component, and `renderStep(step, render)` takes over completely.                                                                                                                                                                                        |
+| `ChainOfThoughtMessage`                         | `chain-of-thought-message`            | Narration on the rail, through Markdown.                                                                                                                                                                                                                                                                                                                                                                                             |
+| `ChainOfThoughtSources`, `ChainOfThoughtSource` | `chain-of-thought-sources`, `-source` | Favicon chips (Citation's favicon), numbered by a `CitationProvider` above when there is one.                                                                                                                                                                                                                                                                                                                                        |
+| `ChainOfThoughtImage`                           | `chain-of-thought-image`              | An image with a caption that opens its URL. An app shows media in Image Generation through a chat component.                                                                                                                                                                                                                                                                                                                         |
+| `ChainOfThoughtNotice`                          | `chain-of-thought-notice`             | A Trace line for provider notices. Props: `severity`, `onRetry?`, `retryAt?` (a countdown).                                                                                                                                                                                                                                                                                                                                          |
+| `useChainOfThought()`                           |                                       | Status, open state and header text.                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `useChainTiming(run)`                           |                                       | Holds the previous snapshot and applies `withChainTiming`.                                                                                                                                                                                                                                                                                                                                                                           |
 
 **`thread`: `shared/ui/thread.tsx`, `styles/fabricator/thread.css`**
 
-| Part | `data-slot` | What it is |
-| --- | --- | --- |
-| `Thread` | `thread` | The root. Props: `controller` (required), `assistant?` (the default author: name, avatar or Bot Face colour), `components?` (bound chat components, for every chain and the pinned steps), `chain?` (props for every chain: `narration`, `liveEdge`, `renderStep`), `approvals?: "composer" \| "inline"` (default `"composer"`), `size?` (Message's `sm`, `default` or `lg`). Without children it renders the tree in [How the pieces fit](#how-the-pieces-fit). |
-| `ThreadViewport` | `thread-viewport` | Message Scroller's provider, frame, viewport and content, with `autoScroll`, `scrollAnchor` on the person's messages, `defaultScrollPosition="last-anchor"`, `aria-busy` while a reply streams, and the composer's height as bottom padding. |
-| `ThreadHistory` | `thread-history` | `MessageScrollerHistory` wired to `loadEarlier`, with its error and Retry. |
-| `ThreadEmpty` | `thread-empty` | Shown with no messages. `placement="center"` (default) centres the composer with the greeting above it; `"bottom"` keeps it docked. Children replace the greeting. |
-| `ThreadSuggestions`, `ThreadSuggestion` | `thread-suggestions`, `thread-suggestion` | Starter prompts as buttons. A suggestion sends, or with `fill` puts its text in the draft. |
-| `ThreadMessages` | `thread-messages` | Renders the visible branch, grouping consecutive messages by author. `children` as a function of the message, or `components={{ user, assistant, system }}`. |
-| `ThreadUserMessage` | `thread-user-message` | Message on the end side: attachments, Message Text with mention chips, the 12-line fold, and a footer with Edit, Copy and the pager. Edits in place. Shows "Sending" and "Not sent". |
-| `ThreadAssistantMessage` | `thread-assistant-message` | Message with the author's header in group chats, the chain, the pinned steps, Message Response with one `CitationProvider`, the reply's error Notice, and Message Actions (Copy, Retry, feedback, pager, Stopped and Continue). Children replace the body. |
-| `ThreadPanel`, `ThreadPip` | `thread-panel`, `thread-pip` | A chat component in the panel or docked above the composer. See [Chat components](#chat-components). |
-| `ThreadScrollButton` | `thread-scroll-button` | `MessageScrollerButton` above the composer, counting replies that arrived while the reader was away. |
-| `ThreadComposer` | `thread-composer` | The dock. It floats over the transcript's end with a fade and sets `--thread-composer-height`. It holds the banner, the trays and Chat Input wired by `useThreadComposer()`, or `ThreadRequest` while the run waits. Children replace the Chat Input. |
-| `ThreadRequest` | `thread-request` | The pending approval (Tool Approval, `placement="composer"`) or question (Questionnaire), with "1 of 3" when several wait. |
-| `ThreadBanner` | `thread-banner` | Thread-wide state above the input: offline, reconnecting, rate limited, context nearly full. |
-| `ThreadQueue` | `thread-queue` | A level 1 `ChatInputTray` of queued messages with Edit, Remove and Send now. |
-| `useThread()` | | The controller's state and actions, plus `presence`. |
-| `useThreadComposer()` | | Chat Input props: `status`, `onSubmit`, `onStop`, `queue`, `onRecall`, `defaultValue` from a returned draft. |
-| `useThreadMessage()` | | Inside a message: the message, its branch, its split run and its actions. |
+| Part                                    | `data-slot`                               | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| --------------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Thread`                                | `thread`                                  | The root. Props: `controller` (required), `assistant?` (the default author: name, avatar or Bot Face colour), `components?` (bound chat components, for every chain and the pinned steps), `chain?` (props for every chain: `narration`, `liveEdge`, `renderStep`), `approvals?: "composer" \| "inline"` (default `"composer"`), `size?` (Message's `sm`, `default` or `lg`). Without children it renders the tree in [How the pieces fit](#how-the-pieces-fit). |
+| `ThreadViewport`                        | `thread-viewport`                         | Message Scroller's provider, frame, viewport and content, with `autoScroll`, `scrollAnchor` on the person's messages, `defaultScrollPosition="last-anchor"`, `aria-busy` while a reply streams, and the composer's height as bottom padding.                                                                                                                                                                                                                     |
+| `ThreadHistory`                         | `thread-history`                          | `MessageScrollerHistory` wired to `loadEarlier`, with its error and Retry.                                                                                                                                                                                                                                                                                                                                                                                       |
+| `ThreadEmpty`                           | `thread-empty`                            | Shown with no messages. `placement="center"` (default) centres the composer with the greeting above it; `"bottom"` keeps it docked. Children replace the greeting.                                                                                                                                                                                                                                                                                               |
+| `ThreadSuggestions`, `ThreadSuggestion` | `thread-suggestions`, `thread-suggestion` | Starter prompts as buttons. A suggestion sends, or with `fill` puts its text in the draft.                                                                                                                                                                                                                                                                                                                                                                       |
+| `ThreadMessages`                        | `thread-messages`                         | Renders the visible branch, grouping consecutive messages by author. `children` as a function of the message, or `components={{ user, assistant, system }}`.                                                                                                                                                                                                                                                                                                     |
+| `ThreadUserMessage`                     | `thread-user-message`                     | Message on the end side: attachments, Message Text with mention chips, the 12-line fold, and a footer with Edit, Copy and the pager. Edits in place. Shows "Sending" and "Not sent".                                                                                                                                                                                                                                                                             |
+| `ThreadAssistantMessage`                | `thread-assistant-message`                | Message with the author's header in group chats, the chain, the pinned steps, Message Response with one `CitationProvider`, the reply's error Notice, and Message Actions (Copy, Retry, feedback, pager, Stopped and Continue). Children replace the body.                                                                                                                                                                                                       |
+| `ThreadPanel`, `ThreadPip`              | `thread-panel`, `thread-pip`              | A chat component in the panel or docked above the composer. See [Chat components](#chat-components).                                                                                                                                                                                                                                                                                                                                                             |
+| `ThreadScrollButton`                    | `thread-scroll-button`                    | `MessageScrollerButton` above the composer, counting replies that arrived while the reader was away.                                                                                                                                                                                                                                                                                                                                                             |
+| `ThreadComposer`                        | `thread-composer`                         | The dock. It floats over the transcript's end with a fade and sets `--thread-composer-height`. It holds the banner, the trays and Chat Input wired by `useThreadComposer()`, or `ThreadRequest` while the run waits. Children replace the Chat Input.                                                                                                                                                                                                            |
+| `ThreadRequest`                         | `thread-request`                          | The pending approval (Tool Approval, `placement="composer"`) or question (Questionnaire), with "1 of 3" when several wait.                                                                                                                                                                                                                                                                                                                                       |
+| `ThreadBanner`                          | `thread-banner`                           | Thread-wide state above the input: offline, reconnecting, rate limited, context nearly full.                                                                                                                                                                                                                                                                                                                                                                     |
+| `ThreadQueue`                           | `thread-queue`                            | A level 1 `ChatInputTray` of queued messages with Edit, Remove and Send now.                                                                                                                                                                                                                                                                                                                                                                                     |
+| `useThread()`                           |                                           | The controller's state and actions, plus `presence`.                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `useThreadComposer()`                   |                                           | Chat Input props: `status`, `onSubmit`, `onStop`, `queue`, `onRecall`, `defaultValue` from a returned draft.                                                                                                                                                                                                                                                                                                                                                     |
+| `useThreadMessage()`                    |                                           | Inside a message: the message, its branch, its split run and its actions.                                                                                                                                                                                                                                                                                                                                                                                        |
 
 **Dependencies (contract 3)**
 
@@ -759,26 +776,32 @@ stateDiagram-v2
 **One definition, shared by the server and the client.** `defineChatComponent` lives in `chat-component`, a pure `registry:lib`: no React, DOM or SDK imports, so a server imports it without React.
 
 ```ts
+import { z } from "zod"
+
 // chat/components.ts: imported by the server and the client
 import { defineChatComponent } from "@/lib/chat-component-model"
-import { z } from "zod"
 
 export const poster = defineChatComponent({
   name: "generate_poster",
-  description: "Make poster takes. The person chooses one; their choice comes back as a reference.",
+  description:
+    "Make poster takes. The person chooses one; their choice comes back as a reference.",
   input: z.object({
     prompt: z.string(),
     count: z.number().min(1).max(4).default(4),
     aspect: z.enum(["1:1", "3:4", "16:9"]).default("3:4"),
   }),
-  output: z.object({ takes: z.array(z.object({ id: z.string(), url: z.string() })) }),
-  mode: "show",                        // "show": the tool runs and returns; "ask": the person's respond is the result
-  placement: "pinned",                 // "pinned" | "step" | "composer" (ask only)
-  displays: ["inline", "fullscreen"],  // the first is the default
+  output: z.object({
+    takes: z.array(z.object({ id: z.string(), url: z.string() })),
+  }),
+  mode: "show", // "show": the tool runs and returns; "ask": the person's respond is the result
+  placement: "pinned", // "pinned" | "step" | "composer" (ask only)
+  displays: ["inline", "fullscreen"], // the first is the default
   artifact: ({ input }) => input.prompt && `poster:${input.prompt}`,
   size: ({ input }) => ({ aspectRatio: input.aspect?.replace(":", " / ") }),
   text: ({ input, output }) =>
-    output ? `${output.takes.length} posters for "${input.prompt}"` : `Poster: ${input.prompt ?? ""}`,
+    output
+      ? `${output.takes.length} posters for "${input.prompt}"`
+      : `Poster: ${input.prompt ?? ""}`,
   modelOutput: ({ output }) =>
     `Made takes ${output.takes.map((take) => take.id).join(", ")}. Wait for the person to choose.`,
 })
@@ -786,15 +809,27 @@ export const poster = defineChatComponent({
 
 ```ts
 // The server: the same definitions become the agent's tools.
-streamText({ model, tools: toAiSdkTools([poster, film], { execute: { generate_poster: makePosters, make_film: renderFilm } }) })
+streamText({
+  model,
+  tools: toAiSdkTools([poster, film], {
+    execute: { generate_poster: makePosters, make_film: renderFilm },
+  }),
+})
 
 // The Claude Agent SDK, Codex, Gemini CLI or any ACP agent: an MCP server the agent connects to.
-for (const tool of toMcpTools([poster, film])) server.registerTool(tool.name, tool.config, handlers[tool.name])
+for (const tool of toMcpTools([poster, film]))
+  server.registerTool(tool.name, tool.config, handlers[tool.name])
 ```
 
 ```tsx
 // The client: a renderer for each definition.
-<Thread controller={thread} components={[poster.render(PosterCard), film.render(lazy(() => import("./film-card")))]} />
+<Thread
+  controller={thread}
+  components={[
+    poster.render(PosterCard),
+    film.render(lazy(() => import("./film-card"))),
+  ]}
+/>
 ```
 
 - **Schemas.** They use Standard Schema: Zod 4.2+ and ArkType 2.1.28+ natively, Valibot 1.2+ through its adapter.
@@ -815,29 +850,47 @@ for (const tool of toMcpTools([poster, film])) server.registerTool(tool.name, to
 
 ```ts
 interface ChatComponentProps<Input, Output> {
-  id: string                              // the call's id
-  status: AgentStatus                     // pending while the input streams, then running, success, error, cancelled, skipped (denied)
-  input: DeepPartial<Input>               // grows while the agent writes it
+  id: string // the call's id
+  status: AgentStatus // pending while the input streams, then running, success, error, cancelled, skipped (denied)
+  input: DeepPartial<Input> // grows while the agent writes it
   inputComplete: boolean
-  output?: Output                         // preliminary while running, final once settled
-  progress?: { value?: number; label?: string; position?: number; expectedMs?: number }
+  output?: Output // preliminary while running, final once settled
+  progress?: {
+    value?: number
+    label?: string
+    position?: number
+    expectedMs?: number
+  }
   error?: { message: string; code?: string }
   approval?: "requested" | "approved" | "denied"
-  artifact?: { key: string; version: number; versions: number; select(version: number): void }
+  artifact?: {
+    key: string
+    version: number
+    versions: number
+    select(version: number): void
+  }
   display: "inline" | "panel" | "fullscreen" | "pip"
   size?: { aspectRatio?: string; height?: number }
 
   // Each is undefined where the host can't do it, so its button isn't drawn.
-  respond?(output: Output): void          // only while an ask component waits
+  respond?(output: Output): void // only while an ask component waits
   send?(text: string, options?: { references?: ChatReference[] }): void
   draft?(text: string, options?: { references?: ChatReference[] }): void
   open?(display: "panel" | "fullscreen" | "pip"): void
   close?(): void
-  retry?(): void                          // calls the tool again with the same input
-  setPlaying?(playing: boolean): void     // media: lets Thread dock it when it scrolls away
+  retry?(): void // calls the tool again with the same input
+  setPlaying?(playing: boolean): void // media: lets Thread dock it when it scrolls away
 }
 
-type ChatReference = { kind: "artifact"; id: string; label: string; key: string; version: number; at?: number; take?: string }
+type ChatReference = {
+  kind: "artifact"
+  id: string
+  label: string
+  key: string
+  version: number
+  at?: number
+  take?: string
+}
 ```
 
 `ChatReference` is a Chat Input mention part, so it travels through the composer and Message Text with no new chip. `toChatReferenceText` writes its text for the model. `useChatComponent()` returns the same object for parts of the component deeper in its tree.
@@ -856,27 +909,27 @@ type ChatReference = { kind: "artifact"; id: string; label: string; key: string;
 
 **`artifact`: `shared/ui/artifact.tsx`, `styles/fabricator/artifact.css` (AI group)**
 
-| Part | `data-slot` | What it is |
-| --- | --- | --- |
-| `Artifact` | `artifact` | The card, a group named by its title. Props: `status?`, `size?: "compact" \| "default"`, `aspectRatio?` (reserves the content box while pending, so nothing shifts), `display?`. Spread `useChatComponent()` onto it and everything below wires itself. |
-| `ArtifactHeader` | `artifact-header` | The top row. |
-| `ArtifactIcon` | `artifact-icon` | The 16px slot. The state mark replaces it while the state matters, as in Trace. |
-| `ArtifactTitle`, `ArtifactDescription` | `artifact-title`, `artifact-description` | The name, then quieter text: "Queued · 2nd in line", "Rendering · 40%", the generator, the duration. |
-| `ArtifactVersions` | `artifact-versions` | "v2 / 3" with previous and next, the same pager as Message Actions. |
-| `ArtifactActions`, `ArtifactAction` | `artifact-actions`, `artifact-action` | Open in panel, Full screen, Download, More. Each appears only when its handler exists. |
-| `ArtifactContent` | `artifact-content` | The body. While pending, it's a skeleton at `aspectRatio`; with `progress`, a bar runs along its bottom edge. |
-| `ArtifactFooter` | `artifact-footer` | Follow-ups: "Continue with take 2", "Ask for changes", Note. |
-| `ArtifactNotice` | `artifact-notice` | Failed, stopped, denied or unavailable, with Retry or Restore. |
-| `ArtifactReference` | `artifact-reference` | The folded form: one Trace line for an older version ("Launch film v1 · replaced by v2") or a component shown elsewhere ("Shown in the panel"), with Show or Return. |
+| Part                                   | `data-slot`                              | What it is                                                                                                                                                                                                                                              |
+| -------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Artifact`                             | `artifact`                               | The card, a group named by its title. Props: `status?`, `size?: "compact" \| "default"`, `aspectRatio?` (reserves the content box while pending, so nothing shifts), `display?`. Spread `useChatComponent()` onto it and everything below wires itself. |
+| `ArtifactHeader`                       | `artifact-header`                        | The top row.                                                                                                                                                                                                                                            |
+| `ArtifactIcon`                         | `artifact-icon`                          | The 16px slot. The state mark replaces it while the state matters, as in Trace.                                                                                                                                                                         |
+| `ArtifactTitle`, `ArtifactDescription` | `artifact-title`, `artifact-description` | The name, then quieter text: "Queued · 2nd in line", "Rendering · 40%", the generator, the duration.                                                                                                                                                    |
+| `ArtifactVersions`                     | `artifact-versions`                      | "v2 / 3" with previous and next, the same pager as Message Actions.                                                                                                                                                                                     |
+| `ArtifactActions`, `ArtifactAction`    | `artifact-actions`, `artifact-action`    | Open in panel, Full screen, Download, More. Each appears only when its handler exists.                                                                                                                                                                  |
+| `ArtifactContent`                      | `artifact-content`                       | The body. While pending, it's a skeleton at `aspectRatio`; with `progress`, a bar runs along its bottom edge.                                                                                                                                           |
+| `ArtifactFooter`                       | `artifact-footer`                        | Follow-ups: "Continue with take 2", "Ask for changes", Note.                                                                                                                                                                                            |
+| `ArtifactNotice`                       | `artifact-notice`                        | Failed, stopped, denied or unavailable, with Retry or Restore.                                                                                                                                                                                          |
+| `ArtifactReference`                    | `artifact-reference`                     | The folded form: one Trace line for an older version ("Launch film v1 · replaced by v2") or a component shown elsewhere ("Shown in the panel"), with Show or Return.                                                                                    |
 
 Image Generation keeps its own frame. A player (Video Player, Audio Player) sits edge to edge in `ArtifactContent` when it needs versions or follow-ups, with no title of its own. One card never sits inside another.
 
 **Thread additions.**
 
-| Part | `data-slot` | What it is |
-| --- | --- | --- |
+| Part          | `data-slot`    | What it is                                                                                                                                                                                                         |
+| ------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `ThreadPanel` | `thread-panel` | Beside the viewport when the thread is at least 960px wide (a container query), and a Sheet below that. It renders the open component with `display="panel"`. Close gives focus back to the button that opened it. |
-| `ThreadPip` | `thread-pip` | Above the composer's trays. It renders the playing component with `display="pip"`, plus Return (which scrolls to the card) and Close (which pauses). |
+| `ThreadPip`   | `thread-pip`   | Above the composer's trays. It renders the playing component with `display="pip"`, plus Return (which scrolls to the card) and Close (which pauses).                                                               |
 
 **Moving without restarting.** A component renders once into a detached node, and Thread moves that node between the card, the panel and the dock, so a playing film never restarts (the reverse-portal technique). React Native can't move a native view between parents without remounting it. There, the panel and the dock start from the time the component saved (`currentTime` passed back as `start`). That's a dated `parity-exceptions.json` entry for behaviour, not API.
 
@@ -927,22 +980,22 @@ Thread needs two behaviours the engine (`@shadcn/react` 0.3.1, read from its bui
 
 ### Existing components
 
-| Component | Change |
-| --- | --- |
-| Agent Status | No change. Trace uses `AgentDisclosure`, `AgentStatusIcon` and `useAgentDuration` as they are. |
-| Tool Call, Tool Call Group | No source change. The Tool Call demo becomes one call (decision 6). |
-| File Diff, Test Results | No source change. They pass the geometry test. |
-| Todo List, Tool Approval, Image Generation | No source change. Inside a chain they render in a step's body; lifted cards stay cards. Image Generation is the poster recipe's renderer. |
-| Message, Message Response | No API change. Message Response's AI SDK table points `reasoning` to Reasoning and whole chats to Thread. |
-| Message Actions | No API change. Thread drives its pager, Retry, Stopped and Continue. |
-| Message Scroller | Additive: keeping the reader's place and pausing during a selection. |
-| Chat Input | Thread passes status, queue, recall and the returned draft, and fills its trays. No API change. A chat component's `draft` reaches the field through `useChatInput()`, which already returns `replaceValue` and `addMention` (the same calls the mention menu makes), so references arrive as chips. |
-| Message Text | No API change. It draws `artifact` mentions as chips, as it does for every other kind. |
-| Video Player, Audio Player | No API change. Their `onPlayingChange` feeds `setPlaying`, so Thread can dock a playing component. |
-| Tool Approval, Questionnaire | No API change. Thread shows them in the composer. |
-| Citation | No API change. Thread wraps each reply in one `CitationProvider`. |
-| Bot Face, Context Window | No change. `getThreadPresence` and `getThreadUsage` feed them. |
-| Markdown | No change. Reasoning and narration use `streaming`. |
+| Component                                  | Change                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent Status                               | No change. Trace uses `AgentDisclosure`, `AgentStatusIcon` and `useAgentDuration` as they are.                                                                                                                                                                                                       |
+| Tool Call, Tool Call Group                 | No source change. The Tool Call demo becomes one call (decision 6).                                                                                                                                                                                                                                  |
+| File Diff, Test Results                    | No source change. They pass the geometry test.                                                                                                                                                                                                                                                       |
+| Todo List, Tool Approval, Image Generation | No source change. Inside a chain they render in a step's body; lifted cards stay cards. Image Generation is the poster recipe's renderer.                                                                                                                                                            |
+| Message, Message Response                  | No API change. Message Response's AI SDK table points `reasoning` to Reasoning and whole chats to Thread.                                                                                                                                                                                            |
+| Message Actions                            | No API change. Thread drives its pager, Retry, Stopped and Continue.                                                                                                                                                                                                                                 |
+| Message Scroller                           | Additive: keeping the reader's place and pausing during a selection.                                                                                                                                                                                                                                 |
+| Chat Input                                 | Thread passes status, queue, recall and the returned draft, and fills its trays. No API change. A chat component's `draft` reaches the field through `useChatInput()`, which already returns `replaceValue` and `addMention` (the same calls the mention menu makes), so references arrive as chips. |
+| Message Text                               | No API change. It draws `artifact` mentions as chips, as it does for every other kind.                                                                                                                                                                                                               |
+| Video Player, Audio Player                 | No API change. Their `onPlayingChange` feeds `setPlaying`, so Thread can dock a playing component.                                                                                                                                                                                                   |
+| Tool Approval, Questionnaire               | No API change. Thread shows them in the composer.                                                                                                                                                                                                                                                    |
+| Citation                                   | No API change. Thread wraps each reply in one `CitationProvider`.                                                                                                                                                                                                                                    |
+| Bot Face, Context Window                   | No change. `getThreadPresence` and `getThreadUsage` feed them.                                                                                                                                                                                                                                       |
+| Markdown                                   | No change. Reasoning and narration use `streaming`.                                                                                                                                                                                                                                                  |
 
 ### Blocks
 
@@ -955,7 +1008,7 @@ Thread needs two behaviours the engine (`@shadcn/react` 0.3.1, read from its bui
   - a film in an Artifact, with render progress and notes at the player's time;
   - v2 replacing v1, the panel at desktop widths and the dock while it plays;
   - one fallback line.
-  Media comes from the site's `/media` and the photos Image Generation's examples use.
+    Media comes from the site's `/media` and the photos Image Generation's examples use.
 - All four use the Fabricator identity (`bun run rebrand --check`) and get `blocks.ts` entries, previews and screenshots.
 
 ### React Native
@@ -1069,56 +1122,56 @@ Thread needs two behaviours the engine (`@shadcn/react` 0.3.1, read from its bui
 
 ## Acceptance Criteria
 
-| Observable outcome | Verification |
-| --- | --- |
-| Trace states read in words | Component tests: each `status` sets `data-status`, swaps the icon slot's mark, and shimmers only while live. Cancelled is struck through. The `trace-states` example shows every status in light and dark. |
-| Trace semantics | Component tests: a bare `TraceLine` isn't focusable. Inside `TraceCollapsibleTrigger` it's a button with `aria-expanded`. With `render={<a href target="_blank" />}` it's a link with "(opens in a new tab)" in screen-reader text. |
-| Trace outside AI | The `trace-demo` deploy renders with no AI component installed (`shadcn add --dry-run trace` lists only `trace`, `agent-status` and their own dependencies). |
-| Reasoning opens and folds | Component test: setting `streaming` opens it. Clearing it folds it and the line reads "Thought for 8s". A manual open before the end keeps it open. |
-| Hidden reasoning never renders empty | Model and component tests: a Claude `thinking` block with empty text, a `redacted_thinking` block, and OpenAI and Grok `encrypted_content` each read "Reasoning hidden by the provider", with no empty body and no chevron when alone. |
-| Summary titles | A Codex reasoning fixture with `**Planning the fix**` shows that title live, and the chain's header follows it. |
-| Header tells the turn's story | Model test: from one fixture run, `getChainHeader` returns "Thinking", then "Reading chat-input.tsx", then "Waiting for your approval", then "Worked for 2m 14s" with "read 4 files, edited 1, ran tests, 6 sources". |
-| Live edge holds the height | In `chain-of-thought-states`, stream 12 steps. Exactly 3 steps plus "9 earlier steps" are mounted, and the content's height stays constant within one row. |
-| Folds at the answer, not before | Component test: `answering` folds the chain. An error or a pending request holds it open. After a manual toggle, no status change opens or folds it. |
-| Run failure and recovery | Replay a Codex fixture ending in `turn.failed`. The header reads "Failed after …" with the destructive mark, the last step is a Notice with Retry, and Retry resets the run. |
-| Retry countdown | Replay a Claude Agent SDK fixture with `SDKAPIRetryMessage`. The header counts "Retrying in 12s" down on the shared clock, then returns to the live phrase. |
-| Sub-agents nest | Fixtures with a Claude Task sub-agent and a Codex `collab_tool_call`: each nested chain sits under its tool on its own rail, counts its own steps, and folds when it settles while the parent runs. |
-| Composed chains summarise | Component test: a hand-composed chain with `status`, times and `description` reads "Working", then "Worked for 2m 14s · read 4 files". `summarizeChainSteps` tests cover every kind. Its live edge windows direct children, including wrapped ones. |
-| Existing components untouched | `git diff` shows no change to the sources of Agent Status, Tool Call, Tool Call Group, File Diff, Test Results, Todo List, Tool Approval and Image Generation, web or native. |
-| Narration placement | `splitChainTurn` tests: `inside` puts commentary on the rail and the final text in `answer`. `interleaved` alternates segments. Codex `phase` overrides position. |
-| Adapters are faithful | Each adapter's fixture tests compare full `ChainRun` snapshots for streaming and settled runs, including unknown event types (ignored, not thrown) and out-of-order tool updates. |
-| Timing | `withChainTiming` keeps `startedAt` across snapshots and sets `endedAt` on settle. A reload without stored timing shows no duration. |
-| Tool Call unchanged (decision 6) | All Tool Call tests pass unchanged. Its examples other than the demo match before-and-after screenshots at matching viewports, light and dark, on web and the iOS Simulator. |
-| Rows line up | The geometry test: Trace, Tool Call, File Diff and Test Results rows share height, icon centre and title start at all three densities. |
-| Features follow actions | Component test: a controller with only `send` shows no Edit, Retry, pager, Continue or queue tray. Adding each action adds exactly its control. |
-| One row grows into the chain | In `thread-agent`, the "Thinking" row before the first event is the same element as the chain's header afterwards (no remount, no height jump beyond the new row). |
-| Approval in the composer | In `thread-agent`, a pending approval replaces Chat Input with Tool Approval; with focus in the composer, its first option takes focus; Allow resumes the run and the composer returns with the draft intact. |
-| Branches | In `thread-branches`: Edit, change the text, Send. The message shows "2 / 2" and a new reply streams. "1 / 2" brings back the old message and its reply; inside each version, the last viewed reply version is restored. Retry on a reply shows "2 / 2" on the reply. |
-| Queue | In `thread-queue`, queue two messages during a reply. They show in the level 1 tray, send in order, ↑ recalls the last, Send now stops the reply and sends. Editing an earlier message clears the tray and puts both texts in the draft. |
-| Stop and continue | Stop mid-answer: the partial answer stays with "Stopped", Continue appends to the same reply, Retry adds a version. |
-| Every error path | `thread-errors` has a switch for each row of [Every error path](#every-error-path); each shows its text and recovery, and the model tests cover each transition. |
-| Scrolling | In WebKit and Chromium: sending anchors the message with the previous turn peeking; a short reply glides onto the composer; folding a chain above the reader moves the reader 0px; selecting text pauses following; the last line clears the composer at every composer height. |
-| Group chat presence | In `thread-group`, two agents run at once; the presence line names both, each Bot Face shows its state, and `@Scout` sends only to Scout. |
-| Typing stays fast | `bun run perf thread --compare` meets its budgets while a reply streams in a 200-turn thread. |
-| Long runs stay fast | `bun run perf chain-of-thought --compare` meets its budgets, and `bun run perf page` stays under its restyle threshold. |
-| Keyboard only | On each docs page and block, Tab reaches every control in order, Enter and Space toggle, and folding with focus inside moves focus to the button. |
-| Screen reader | VoiceOver on macOS and iOS, and TalkBack: status is spoken in words, a streamed reply is read once when done, and the demo turn makes at most 4 chain announcements. |
-| Reduced motion | With Reduce Motion on, there is no shimmer, rise, fold animation or smooth scroll, and every state stays readable. |
-| Themes, densities, widths | Screenshots at 390px and 1280px, light and dark, compact, default and spacious, show no overflow. At 390px every chain header shows its whole title ("Waiting for your approval") before any count; durations never truncate. |
-| Axe clean | axe reports nothing on the five docs pages, the chat components guide and the blocks. |
-| Native parity | `bun run --cwd apps/web native:parity --strict` passes. The native demos show every scenario on the iOS Simulator and Android Emulator, with the composer above the keyboard. |
-| One definition, three uses | Exporter tests: for one definition, `toAiSdkTools` and `toMcpTools` carry the same JSON Schema and description. The renderer's props typecheck against the definition (a wrong field fails `tsc`). Copy on that reply copies the definition's `text`. |
-| The card is there before the result | In `thread-chat-components`, the poster card appears with the first input delta, at the requested aspect ratio. The prompt fills in as it streams, and the layout shift score from the card's first frame to its four takes is 0. |
-| Progress while running | An AI SDK tool whose `execute` yields three times updates the card three times and settles on the last value. An MCP progress fixture and an ACP update fixture move the card's bar. |
-| Ask components wait | `askUser` and `proposeChange` hold the run. `askUser` replaces Chat Input; Apply in `proposeChange` calls `addToolOutput` once, and the run continues. With no `respond` (the call already answered), the buttons are gone. |
-| References round-trip | Choose on take 2 puts a "Poster · take 2" chip in the composer. Sent, the chip shows in Message Text, and the model message holds the reference's text. Three notes make three chips in one message, in order. |
-| Versions | v2 arriving folds v1's card in the earlier turn into one line, with no jump for a reader looking at v2. Two calls with one key in a turn merge into one card. "1 / 2" shows v1 in place. After an edit that branches before v2, v1 is the newest again. |
-| Panel and dock | At 1280px, Open in panel puts the film beside the transcript and the card becomes "Shown in the panel"; at 390px, the film opens in a Sheet. A playing film scrolled out of view docks above the composer, and its `currentTime` keeps rising through the move (no restart) on web. Close gives focus back. |
-| Nothing breaks the thread | A call with no renderer shows its text line; input that fails the schema shows "Couldn't show …" with the input in the fold; a component that throws shows the same line. In each case the rest of the reply and the composer keep working. |
-| Reload | Reloading `thread-chat-components` rebuilds every card from the stored input and output. A film whose file is gone shows Unavailable with Restore. |
-| MCP Apps (decision 11) | The frame's origin differs from the app's. With no `ui.csp`, the restrictive default applies. The View receives the theme variables in light and dark, and again after a theme change. A `tools/call` to a model-only tool is refused, and `size-changed` animates the frame without moving the reader. |
-| studio-01 plays the whole story | In the block, every step in [Custom chat components](#custom-chat-components) works with mouse, keyboard only and at 390px: choose a take, Continue, note at the player's time, v2 folding v1, the pager, the panel and the Sheet, the dock, and the fallback line. axe reports nothing. |
-| assistant-01 behaves the same | Its ported tests pass in `thread-model.test.ts`, and its screenshots match before and after apart from the chain line. |
+| Observable outcome                   | Verification                                                                                                                                                                                                                                                                                                |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trace states read in words           | Component tests: each `status` sets `data-status`, swaps the icon slot's mark, and shimmers only while live. Cancelled is struck through. The `trace-states` example shows every status in light and dark.                                                                                                  |
+| Trace semantics                      | Component tests: a bare `TraceLine` isn't focusable. Inside `TraceCollapsibleTrigger` it's a button with `aria-expanded`. With `render={<a href target="_blank" />}` it's a link with "(opens in a new tab)" in screen-reader text.                                                                         |
+| Trace outside AI                     | The `trace-demo` deploy renders with no AI component installed (`shadcn add --dry-run trace` lists only `trace`, `agent-status` and their own dependencies).                                                                                                                                                |
+| Reasoning opens and folds            | Component test: setting `streaming` opens it. Clearing it folds it and the line reads "Thought for 8s". A manual open before the end keeps it open.                                                                                                                                                         |
+| Hidden reasoning never renders empty | Model and component tests: a Claude `thinking` block with empty text, a `redacted_thinking` block, and OpenAI and Grok `encrypted_content` each read "Reasoning hidden by the provider", with no empty body and no chevron when alone.                                                                      |
+| Summary titles                       | A Codex reasoning fixture with `**Planning the fix**` shows that title live, and the chain's header follows it.                                                                                                                                                                                             |
+| Header tells the turn's story        | Model test: from one fixture run, `getChainHeader` returns "Thinking", then "Reading chat-input.tsx", then "Waiting for your approval", then "Worked for 2m 14s" with "read 4 files, edited 1, ran tests, 6 sources".                                                                                       |
+| Live edge holds the height           | In `chain-of-thought-states`, stream 12 steps. Exactly 3 steps plus "9 earlier steps" are mounted, and the content's height stays constant within one row.                                                                                                                                                  |
+| Folds at the answer, not before      | Component test: `answering` folds the chain. An error or a pending request holds it open. After a manual toggle, no status change opens or folds it.                                                                                                                                                        |
+| Run failure and recovery             | Replay a Codex fixture ending in `turn.failed`. The header reads "Failed after …" with the destructive mark, the last step is a Notice with Retry, and Retry resets the run.                                                                                                                                |
+| Retry countdown                      | Replay a Claude Agent SDK fixture with `SDKAPIRetryMessage`. The header counts "Retrying in 12s" down on the shared clock, then returns to the live phrase.                                                                                                                                                 |
+| Sub-agents nest                      | Fixtures with a Claude Task sub-agent and a Codex `collab_tool_call`: each nested chain sits under its tool on its own rail, counts its own steps, and folds when it settles while the parent runs.                                                                                                         |
+| Composed chains summarise            | Component test: a hand-composed chain with `status`, times and `description` reads "Working", then "Worked for 2m 14s · read 4 files". `summarizeChainSteps` tests cover every kind. Its live edge windows direct children, including wrapped ones.                                                         |
+| Existing components untouched        | `git diff` shows no change to the sources of Agent Status, Tool Call, Tool Call Group, File Diff, Test Results, Todo List, Tool Approval and Image Generation, web or native.                                                                                                                               |
+| Narration placement                  | `splitChainTurn` tests: `inside` puts commentary on the rail and the final text in `answer`. `interleaved` alternates segments. Codex `phase` overrides position.                                                                                                                                           |
+| Adapters are faithful                | Each adapter's fixture tests compare full `ChainRun` snapshots for streaming and settled runs, including unknown event types (ignored, not thrown) and out-of-order tool updates.                                                                                                                           |
+| Timing                               | `withChainTiming` keeps `startedAt` across snapshots and sets `endedAt` on settle. A reload without stored timing shows no duration.                                                                                                                                                                        |
+| Tool Call unchanged (decision 6)     | All Tool Call tests pass unchanged. Its examples other than the demo match before-and-after screenshots at matching viewports, light and dark, on web and the iOS Simulator.                                                                                                                                |
+| Rows line up                         | The geometry test: Trace, Tool Call, File Diff and Test Results rows share height, icon centre and title start at all three densities.                                                                                                                                                                      |
+| Features follow actions              | Component test: a controller with only `send` shows no Edit, Retry, pager, Continue or queue tray. Adding each action adds exactly its control.                                                                                                                                                             |
+| One row grows into the chain         | In `thread-agent`, the "Thinking" row before the first event is the same element as the chain's header afterwards (no remount, no height jump beyond the new row).                                                                                                                                          |
+| Approval in the composer             | In `thread-agent`, a pending approval replaces Chat Input with Tool Approval; with focus in the composer, its first option takes focus; Allow resumes the run and the composer returns with the draft intact.                                                                                               |
+| Branches                             | In `thread-branches`: Edit, change the text, Send. The message shows "2 / 2" and a new reply streams. "1 / 2" brings back the old message and its reply; inside each version, the last viewed reply version is restored. Retry on a reply shows "2 / 2" on the reply.                                       |
+| Queue                                | In `thread-queue`, queue two messages during a reply. They show in the level 1 tray, send in order, ↑ recalls the last, Send now stops the reply and sends. Editing an earlier message clears the tray and puts both texts in the draft.                                                                    |
+| Stop and continue                    | Stop mid-answer: the partial answer stays with "Stopped", Continue appends to the same reply, Retry adds a version.                                                                                                                                                                                         |
+| Every error path                     | `thread-errors` has a switch for each row of [Every error path](#every-error-path); each shows its text and recovery, and the model tests cover each transition.                                                                                                                                            |
+| Scrolling                            | In WebKit and Chromium: sending anchors the message with the previous turn peeking; a short reply glides onto the composer; folding a chain above the reader moves the reader 0px; selecting text pauses following; the last line clears the composer at every composer height.                             |
+| Group chat presence                  | In `thread-group`, two agents run at once; the presence line names both, each Bot Face shows its state, and `@Scout` sends only to Scout.                                                                                                                                                                   |
+| Typing stays fast                    | `bun run perf thread --compare` meets its budgets while a reply streams in a 200-turn thread.                                                                                                                                                                                                               |
+| Long runs stay fast                  | `bun run perf chain-of-thought --compare` meets its budgets, and `bun run perf page` stays under its restyle threshold.                                                                                                                                                                                     |
+| Keyboard only                        | On each docs page and block, Tab reaches every control in order, Enter and Space toggle, and folding with focus inside moves focus to the button.                                                                                                                                                           |
+| Screen reader                        | VoiceOver on macOS and iOS, and TalkBack: status is spoken in words, a streamed reply is read once when done, and the demo turn makes at most 4 chain announcements.                                                                                                                                        |
+| Reduced motion                       | With Reduce Motion on, there is no shimmer, rise, fold animation or smooth scroll, and every state stays readable.                                                                                                                                                                                          |
+| Themes, densities, widths            | Screenshots at 390px and 1280px, light and dark, compact, default and spacious, show no overflow. At 390px every chain header shows its whole title ("Waiting for your approval") before any count; durations never truncate.                                                                               |
+| Axe clean                            | axe reports nothing on the five docs pages, the chat components guide and the blocks.                                                                                                                                                                                                                       |
+| Native parity                        | `bun run --cwd apps/web native:parity --strict` passes. The native demos show every scenario on the iOS Simulator and Android Emulator, with the composer above the keyboard.                                                                                                                               |
+| One definition, three uses           | Exporter tests: for one definition, `toAiSdkTools` and `toMcpTools` carry the same JSON Schema and description. The renderer's props typecheck against the definition (a wrong field fails `tsc`). Copy on that reply copies the definition's `text`.                                                       |
+| The card is there before the result  | In `thread-chat-components`, the poster card appears with the first input delta, at the requested aspect ratio. The prompt fills in as it streams, and the layout shift score from the card's first frame to its four takes is 0.                                                                           |
+| Progress while running               | An AI SDK tool whose `execute` yields three times updates the card three times and settles on the last value. An MCP progress fixture and an ACP update fixture move the card's bar.                                                                                                                        |
+| Ask components wait                  | `askUser` and `proposeChange` hold the run. `askUser` replaces Chat Input; Apply in `proposeChange` calls `addToolOutput` once, and the run continues. With no `respond` (the call already answered), the buttons are gone.                                                                                 |
+| References round-trip                | Choose on take 2 puts a "Poster · take 2" chip in the composer. Sent, the chip shows in Message Text, and the model message holds the reference's text. Three notes make three chips in one message, in order.                                                                                              |
+| Versions                             | v2 arriving folds v1's card in the earlier turn into one line, with no jump for a reader looking at v2. Two calls with one key in a turn merge into one card. "1 / 2" shows v1 in place. After an edit that branches before v2, v1 is the newest again.                                                     |
+| Panel and dock                       | At 1280px, Open in panel puts the film beside the transcript and the card becomes "Shown in the panel"; at 390px, the film opens in a Sheet. A playing film scrolled out of view docks above the composer, and its `currentTime` keeps rising through the move (no restart) on web. Close gives focus back. |
+| Nothing breaks the thread            | A call with no renderer shows its text line; input that fails the schema shows "Couldn't show …" with the input in the fold; a component that throws shows the same line. In each case the rest of the reply and the composer keep working.                                                                 |
+| Reload                               | Reloading `thread-chat-components` rebuilds every card from the stored input and output. A film whose file is gone shows Unavailable with Restore.                                                                                                                                                          |
+| MCP Apps (decision 11)               | The frame's origin differs from the app's. With no `ui.csp`, the restrictive default applies. The View receives the theme variables in light and dark, and again after a theme change. A `tools/call` to a model-only tool is refused, and `size-changed` animates the frame without moving the reader.     |
+| studio-01 plays the whole story      | In the block, every step in [Custom chat components](#custom-chat-components) works with mouse, keyboard only and at 390px: choose a take, Continue, note at the player's time, v2 folding v1, the pager, the panel and the Sheet, the dock, and the fallback line. axe reports nothing.                    |
+| assistant-01 behaves the same        | Its ported tests pass in `thread-model.test.ts`, and its screenshots match before and after apart from the chain line.                                                                                                                                                                                      |
 
 ## Definition of Done
 

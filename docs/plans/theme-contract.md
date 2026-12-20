@@ -16,17 +16,17 @@ Out of scope, each a follow-up: HTML-friendly APIs for the 40 items without wire
 
 ## Decisions
 
-| # | Decision | Choice | Status |
-| --- | --- | --- | --- |
-| 1 | When to start | Now, in parallel with the typography pass, on the shared tree | settled |
-| 2 | Where the theme source lives | Stays in `apps/web/registry/fabricator/*`; `packages/theme/dist` is generated from it, as `packages/react` is | settled |
-| 3 | Package as the default install | In this plan, with `eject` | settled |
-| 4 | Author text in examples and wireframes | Examples move to the type styles (`type-sm`, `Text`) under a usage check; Tailwind's `text-*` sizes stay Tailwind's | settled |
-| 5 | How a package app declares its theme | A typed `fabricator.theme.ts` (`defineTheme({...})`) passed to `<FabricatorRoot theme>`, with `getThemeAttributes(theme)` on `<html>` for server rendering | settled |
-| 6 | When `AGENTS.md` changes | At approval, a pointer to this plan; contract 11, the docs row, layout and vocabulary when the theme package lands | settled |
-| 7 | Where `eject` gets source | From the registry, which serves the latest release; `eject` stops when the installed package is a different version | settled |
-| 8 | Call sites after `eject` | The CLI prints each import to change, with file and line; it edits nothing outside the ejected file | settled |
-| 9 | Blocks in package apps | Blocks stay copy-in only; `add <block>` in a package app explains that instead of failing on a missing export | settled |
+| #   | Decision                               | Choice                                                                                                                                                     | Status  |
+| --- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 1   | When to start                          | Now, in parallel with the typography pass, on the shared tree                                                                                              | settled |
+| 2   | Where the theme source lives           | Stays in `apps/web/registry/fabricator/*`; `packages/theme/dist` is generated from it, as `packages/react` is                                              | settled |
+| 3   | Package as the default install         | In this plan, with `eject`                                                                                                                                 | settled |
+| 4   | Author text in examples and wireframes | Examples move to the type styles (`type-sm`, `Text`) under a usage check; Tailwind's `text-*` sizes stay Tailwind's                                        | settled |
+| 5   | How a package app declares its theme   | A typed `fabricator.theme.ts` (`defineTheme({...})`) passed to `<FabricatorRoot theme>`, with `getThemeAttributes(theme)` on `<html>` for server rendering | settled |
+| 6   | When `AGENTS.md` changes               | At approval, a pointer to this plan; contract 11, the docs row, layout and vocabulary when the theme package lands                                         | settled |
+| 7   | Where `eject` gets source              | From the registry, which serves the latest release; `eject` stops when the installed package is a different version                                        | settled |
+| 8   | Call sites after `eject`               | The CLI prints each import to change, with file and line; it edits nothing outside the ejected file                                                        | settled |
+| 9   | Blocks in package apps                 | Blocks stay copy-in only; `add <block>` in a package app explains that instead of failing on a missing export                                              | settled |
 
 Settled by the code and the contract, not asked:
 
@@ -46,12 +46,18 @@ Settled by the code and the contract, not asked:
 ```tsx
 // src/fabricator.theme.ts
 import { defineTheme } from "@fabricator-ui/theme"
-export const theme = defineTheme({ primary: "260_0.2", shape: "pill", font: "geist" })
+export const theme = defineTheme({
+  primary: "260_0.2",
+  shape: "pill",
+  font: "geist",
+})
 
 // root
 import "@fabricator-ui/react/styles.css"
 import { FabricatorRoot } from "@fabricator-ui/react/fabricator-root"
-<FabricatorRoot theme={theme} colorScheme="system">{app}</FabricatorRoot>
+;<FabricatorRoot theme={theme} colorScheme="system">
+  {app}
+</FabricatorRoot>
 ```
 
 - Components render in the theme's typeface with or without Tailwind (facts 1, 2). An app that wants Fabricator's page base also imports `@fabricator-ui/react/base.css`.
@@ -223,33 +229,33 @@ Built 2026-12-18 in one run, beside the typography session's uncommitted work.
 
 ## Acceptance Criteria
 
-| Observable outcome | Verification |
-| --- | --- |
-| Density on a wireframe page | `html:smoke` page-settings case: `<html data-density="compact">` renders every snippet with no "couldn't load" diagnostic; buttons measure 28px |
-| Missing provider doesn't kill a page | Unit test: `wrapInProviders` with no density chunk renders the island and records one diagnostic |
-| Package font without Tailwind | Fresh Vite app with only `styles.css`: Button's computed `font-family` starts with the theme's typeface, never a serif; repeated with Tailwind and with `font: "geist"` |
-| Seeds recolour everything | Set `--primary-hue: 260; --primary-chroma: .2` on `:root` in the probe: Button, Switch, Checkbox and Progress backgrounds all change; at default seeds every token equals 0.12.0's literal (theme test) |
-| Default look matches the site | Package and HTML Button corners equal the site's at default (`superellipse(1.5)` where supported); changelog entry present |
-| Runtime theme change | Web probe: `setTheme({ density: "compact" })` turns controls to 28px without a reload and keeps the colour seeds; `setTheme({ primary })` keeps shape and density; the same on React Native |
-| No flash with server rendering | Next.js fixture renders `<html data-shape="pill">` from `getThemeAttributes`; with JavaScript disabled the page still shows the pill look |
-| HTML look param | `probe.html?look=primary=260_0.2,shape=pill` and `<html data-look="…">` give the same computed button colour and radius as the React probe with that theme |
-| Package by default | `create my-app --yes` (Vite and Next.js, with `--mobile`): web and mobile depend on the packages, no `components/ui` copies, `fabricator.theme.ts` present, the app builds |
-| Fallback to copy-in | `create my-app -t astro --yes` prints the fallback note and produces today's copy-in project; `--distribution source` does the same for Vite |
-| Theme file without network | `create --look primary=260_0.2` with the registry host unreachable succeeds and writes `fabricator.theme.ts`; no `fabricator-theme.css` |
-| Old CLI still works | `/init?distribution=package&primary=260_0.2` returns the 0.12 `light`/`dark` shape (route test) |
-| Eject | In a package app on the registry's version: `eject button` writes `components/ui/button.tsx` with only package and npm imports, prints each `@fabricator-ui/react/button` import with file and line, changes no other file; after switching those imports by hand, the ejected Button's computed styles equal the package Button's in light and dark |
-| Eject guards | `eject button --dry-run` writes nothing; with the installed package on another version it exits non-zero naming both versions, and `--force` proceeds; in an app without Tailwind it exits non-zero with the lines to add; `eject login-01` refuses a block |
-| Ejected files survive update | After `eject button`, `update` bumps the package, leaves `button.tsx` unchanged and lists it |
-| Blocks in a package app | `add login-01` in a package app exits with the copy-in message, not a missing-export error |
-| React Native launches clean | Fresh package Expo app on the iOS simulator: no yellow box and no `KeyboardProvider` warning in 60 seconds of use |
-| Inter weights on device | Probe text at 400, 500 and 600 measures three different widths, matching the embedded-Inter widths from the lab |
-| Pill on phones | Phone at default density: default and large Buttons have a corner radius of half their height, by test and screenshot |
-| `expo install --fix` is safe | In a fresh package Expo app, keyboard-controller stays at the package's version |
-| Clean scaffold | `create` for web, Expo and Electron, then the project's own `check`: zero errors; Vite build prints no `MODULE_LEVEL_DIRECTIVE` warnings |
-| Examples follow density | The extended usage test fails on `text-sm` in `examples/base`; the snippet audit reports no author text fixed across densities |
-| Parity | `bun run --cwd apps/web native:parity --strict` passes with the web `FabricatorRoot` |
-| Get started | The Project step selects **Install as a package** by default; choosing Astro shows the fallback note; every emitted command parses in `flags.test.ts`; checked at phone and desktop widths, light and dark, keyboard only, axe clean |
-| Docs agree | `docs/THEME.md`, CLI.md and `AGENTS.md` name the same API, commands and files as the code; every relative link resolves |
+| Observable outcome                   | Verification                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Density on a wireframe page          | `html:smoke` page-settings case: `<html data-density="compact">` renders every snippet with no "couldn't load" diagnostic; buttons measure 28px                                                                                                                                                                                                      |
+| Missing provider doesn't kill a page | Unit test: `wrapInProviders` with no density chunk renders the island and records one diagnostic                                                                                                                                                                                                                                                     |
+| Package font without Tailwind        | Fresh Vite app with only `styles.css`: Button's computed `font-family` starts with the theme's typeface, never a serif; repeated with Tailwind and with `font: "geist"`                                                                                                                                                                              |
+| Seeds recolour everything            | Set `--primary-hue: 260; --primary-chroma: .2` on `:root` in the probe: Button, Switch, Checkbox and Progress backgrounds all change; at default seeds every token equals 0.12.0's literal (theme test)                                                                                                                                              |
+| Default look matches the site        | Package and HTML Button corners equal the site's at default (`superellipse(1.5)` where supported); changelog entry present                                                                                                                                                                                                                           |
+| Runtime theme change                 | Web probe: `setTheme({ density: "compact" })` turns controls to 28px without a reload and keeps the colour seeds; `setTheme({ primary })` keeps shape and density; the same on React Native                                                                                                                                                          |
+| No flash with server rendering       | Next.js fixture renders `<html data-shape="pill">` from `getThemeAttributes`; with JavaScript disabled the page still shows the pill look                                                                                                                                                                                                            |
+| HTML look param                      | `probe.html?look=primary=260_0.2,shape=pill` and `<html data-look="…">` give the same computed button colour and radius as the React probe with that theme                                                                                                                                                                                           |
+| Package by default                   | `create my-app --yes` (Vite and Next.js, with `--mobile`): web and mobile depend on the packages, no `components/ui` copies, `fabricator.theme.ts` present, the app builds                                                                                                                                                                           |
+| Fallback to copy-in                  | `create my-app -t astro --yes` prints the fallback note and produces today's copy-in project; `--distribution source` does the same for Vite                                                                                                                                                                                                         |
+| Theme file without network           | `create --look primary=260_0.2` with the registry host unreachable succeeds and writes `fabricator.theme.ts`; no `fabricator-theme.css`                                                                                                                                                                                                              |
+| Old CLI still works                  | `/init?distribution=package&primary=260_0.2` returns the 0.12 `light`/`dark` shape (route test)                                                                                                                                                                                                                                                      |
+| Eject                                | In a package app on the registry's version: `eject button` writes `components/ui/button.tsx` with only package and npm imports, prints each `@fabricator-ui/react/button` import with file and line, changes no other file; after switching those imports by hand, the ejected Button's computed styles equal the package Button's in light and dark |
+| Eject guards                         | `eject button --dry-run` writes nothing; with the installed package on another version it exits non-zero naming both versions, and `--force` proceeds; in an app without Tailwind it exits non-zero with the lines to add; `eject login-01` refuses a block                                                                                          |
+| Ejected files survive update         | After `eject button`, `update` bumps the package, leaves `button.tsx` unchanged and lists it                                                                                                                                                                                                                                                         |
+| Blocks in a package app              | `add login-01` in a package app exits with the copy-in message, not a missing-export error                                                                                                                                                                                                                                                           |
+| React Native launches clean          | Fresh package Expo app on the iOS simulator: no yellow box and no `KeyboardProvider` warning in 60 seconds of use                                                                                                                                                                                                                                    |
+| Inter weights on device              | Probe text at 400, 500 and 600 measures three different widths, matching the embedded-Inter widths from the lab                                                                                                                                                                                                                                      |
+| Pill on phones                       | Phone at default density: default and large Buttons have a corner radius of half their height, by test and screenshot                                                                                                                                                                                                                                |
+| `expo install --fix` is safe         | In a fresh package Expo app, keyboard-controller stays at the package's version                                                                                                                                                                                                                                                                      |
+| Clean scaffold                       | `create` for web, Expo and Electron, then the project's own `check`: zero errors; Vite build prints no `MODULE_LEVEL_DIRECTIVE` warnings                                                                                                                                                                                                             |
+| Examples follow density              | The extended usage test fails on `text-sm` in `examples/base`; the snippet audit reports no author text fixed across densities                                                                                                                                                                                                                       |
+| Parity                               | `bun run --cwd apps/web native:parity --strict` passes with the web `FabricatorRoot`                                                                                                                                                                                                                                                                 |
+| Get started                          | The Project step selects **Install as a package** by default; choosing Astro shows the fallback note; every emitted command parses in `flags.test.ts`; checked at phone and desktop widths, light and dark, keyboard only, axe clean                                                                                                                 |
+| Docs agree                           | `docs/THEME.md`, CLI.md and `AGENTS.md` name the same API, commands and files as the code; every relative link resolves                                                                                                                                                                                                                              |
 
 ## Definition of Done
 
