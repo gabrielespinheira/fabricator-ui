@@ -1,15 +1,15 @@
 ---
 title: CLI
-description: Use the fabjs CLI to create projects, add components and check your setup.
+description: Use the fabcli CLI to create projects, add components and check your setup.
 ---
 
-Use the `fabjs` CLI to create projects, add components to them and check that they are set up correctly. It is built on the shadcn CLI, so the `@fabricator` registry also works with that CLI directly. See [Registry](/docs/registry).
+Use the `fabcli` CLI to create projects, add components to them and check that they are set up correctly. It is built on the shadcn CLI, so the `@fabricator` registry also works with that CLI directly. See [Registry](/docs/registry).
 
 ```bash
-npx fabjs@latest --help
+npx fabcli@latest --help
 ```
 
-`fabjs` is the CLI's short npm name. `fabricator-ui` is the same release under its full name, so `npx fabricator-ui@latest` runs the same commands.
+`fabcli` is the CLI's short npm name. `fabricator-ui` is the same release under its full name, so `npx fabricator-ui@latest` runs the same commands.
 
 ---
 
@@ -18,7 +18,7 @@ npx fabjs@latest --help
 Use the `create` command to start a project or a monorepo. One command does the whole job: it creates the app, installs your look and components, wires the App Shell and sounds into your root layout, and sets up your AI assistants. The [setup page](/create) writes this command for you.
 
 ```bash
-npx fabjs@latest create my-app
+npx fabcli@latest create my-app
 ```
 
 On a terminal it asks for what your flags leave open. With `--yes`, or in CI, it uses the defaults instead: Next.js, Base UI, Bun, the Squircle shape, the App Shell without its right panel and status bar, and interface sounds.
@@ -28,7 +28,7 @@ It starts a **monorepo** unless you say otherwise, with a web app in `apps/web`.
 **Package or copied in.** Components install as a package: each app depends on `@fab-js/react` or `@fab-js/react-native`, imports from it, and reads your look from one `fabricator.theme.ts`. `--distribution source` copies their code into the project instead, with the web components in `packages/ui`. The package serves a monorepo whose web app is Next.js or Vite. Any other setup, and `--icons` or `--spinner`, copies the components in and says why; with `--distribution package` it stops instead. See [Install methods](/docs/installation/install-methods).
 
 ```bash
-npx fabjs@latest create my-app --mobile --desktop tauri --agents claude,codex --yes
+npx fabcli@latest create my-app --mobile --desktop tauri --agents claude,codex --yes
 ```
 
 Every app gets your look. The web app and the desktop window share a codebase, and the mobile app has its own React Native components, written from the same App Shell options.
@@ -38,8 +38,8 @@ Every new project gets a root `README.md` with run commands and component exampl
 **No website?** `--no-web` leaves it out. A mobile app on its own still gets the monorepo, with the app in `apps/mobile` and no web packages; for a plain Expo project, use `-t expo`. A desktop app on its own keeps `apps/web`, because its window renders that app.
 
 ```bash
-npx fabjs@latest create my-app --mobile --no-web --yes
-npx fabjs@latest create my-app --desktop electron --no-web --yes
+npx fabcli@latest create my-app --mobile --no-web --yes
+npx fabcli@latest create my-app --desktop electron --no-web --yes
 ```
 
 **Backend.** `--backend convex`, `--backend supabase` or `--backend hono` adds a backend in `packages/backend` that every app calls, and makes the project a monorepo. Each app's home page shows whether the backend answers. `dev` starts it beside the web app, on ports picked from the project's name so two projects can run side by side.
@@ -49,7 +49,7 @@ npx fabjs@latest create my-app --desktop electron --no-web --yes
 - **Hono** runs on Bun when you install with Bun, otherwise on Node, and needs no Docker. The apps call it through its typed client.
 
 ```bash
-npx fabjs@latest create my-app --mobile --backend convex --yes
+npx fabcli@latest create my-app --mobile --backend convex --yes
 ```
 
 `create` only writes the files and installs them: it starts no containers and signs in nowhere. Each backend's README in `packages/backend` explains how to deploy it.
@@ -61,13 +61,13 @@ Bun also runs the monorepo's tasks, with `bun run --filter`, dependencies first,
 Bun's tooling and runner need Bun 1.5 or later, so a project with either installs with Bun, whichever package manager ran the CLI. Pick `--tooling biome --runner turborepo`, or another pair without Bun, to keep npm, pnpm or Yarn.
 
 ```bash
-npx fabjs@latest create my-app --tooling eslint-prettier --runner turborepo --yes
+npx fabcli@latest create my-app --tooling eslint-prettier --runner turborepo --yes
 ```
 
 **Options**
 
 ```bash
-Usage: fabjs create [options] [name]
+Usage: fabcli create [options] [name]
 
 Options:
   -t, --template <framework>  next, vite, start, react-router, astro, laravel, expo
@@ -116,7 +116,7 @@ Theme:
 Each theme flag sets one value of your [theme](/docs/foundations/theme):
 
 ```bash
-npx fabjs@latest create my-app --surface slate --primary violet --shape pill
+npx fabcli@latest create my-app --surface slate --primary violet --shape pill
 ```
 
 A colour is a name, the ones [Get started](/create) offers, or any hex: your brand colour works as it is. Fabricator UI keeps its hue and strength and sets the lightness itself, so text on it stays readable in light and dark. Quote a hex, since the shell reads `#` as the start of a comment.
@@ -130,7 +130,7 @@ If a step fails, the CLI prints the end of its log. Run the same command again a
 Use the `init` command to set up Fabricator UI in an existing project. It changes only what its flags name:
 
 ```bash
-npx fabjs@latest init --shell --sounds --agents claude,codex --yes
+npx fabcli@latest init --shell --sounds --agents claude,codex --yes
 ```
 
 In a React or Expo app, it installs the package: `@fab-js/react` or `@fab-js/react-native`, a `fabricator.theme.ts` and the `FabricatorRoot` around your app. It copies the components in instead when the project already has a `components.json`, when you name components, when you pass `--distribution source`, or when an option needs their code, such as `--spinner`, `--icons` or `--rtl`. It says which one applied.
@@ -152,7 +152,7 @@ In a project that already has a `components.json`, `init` with no flags asks wha
 Use the `add` command to add components and their dependencies to your project.
 
 ```bash
-npx fabjs@latest add button
+npx fabcli@latest add button
 ```
 
 At a monorepo's root, it finds your apps: one is used, and several ask. `--app web,mobile` or `--app all` chooses without asking, and each app gets its own version of the component.
@@ -160,7 +160,7 @@ At a monorepo's root, it finds your apps: one is used, and several ask. `--app w
 Bare names resolve to the `@fabricator` registry, so `add button` installs `@fabricator/button`. Namespaced names are passed through as they are:
 
 ```bash
-npx fabjs@latest add button card @acme/auth
+npx fabcli@latest add button card @acme/auth
 ```
 
 `add` also accepts `--overwrite`, `--all`, `--path`, `--dry-run`, `--diff` and `--view`.
@@ -174,8 +174,8 @@ In a package app, the package already has every component, so `add` prints the i
 Use the `eject` command in a package app to change a component's code. It copies the component's source into your app, at the path a copy-in project would use, such as `components/ui/button.tsx`:
 
 ```bash
-npx fabjs@latest eject button
-npx fabjs@latest eject button --dry-run
+npx fabcli@latest eject button
+npx fabcli@latest eject button --dry-run
 ```
 
 It fetches the source for the package version you have installed, and stops when the registry serves another version: run `update` first, or pass `--force`. It installs the packages the source imports that your app doesn't list, such as `@base-ui/react`, at the versions the package uses. It records each ejected component and its version under `fabricator.ejected` in the app's `package.json`.
@@ -191,8 +191,8 @@ It fetches the source for the package version you have installed, and stops when
 Use the `apps add` command to add an app to a monorepo later, with the same steps `create` uses.
 
 ```bash
-npx fabjs@latest apps add mobile
-npx fabjs@latest apps add desktop tauri
+npx fabcli@latest apps add mobile
+npx fabcli@latest apps add desktop tauri
 ```
 
 ---
@@ -202,7 +202,7 @@ npx fabjs@latest apps add desktop tauri
 Use the `agents add` command to set up AI assistants: the [Fabricator UI skill](/docs/skills), and the [official skills for your stack](/docs/skills#skills-for-your-stack) that it finds in your `package.json` files. Pass as many assistants as you use. Run it again to refresh the skills.
 
 ```bash
-npx fabjs@latest agents add claude codex
+npx fabcli@latest agents add claude codex
 ```
 
 `--no-skill` and `--no-stack-skills` leave either set out.
@@ -214,9 +214,9 @@ npx fabjs@latest agents add claude codex
 Use the `update` command to bring Fabricator UI up to date. It checks each Fabricator UI package in your project, including Fabricator Icons, against its latest version, updates the outdated ones with your package manager, then reinstalls your components. In a monorepo, run it from the root to update every app at once.
 
 ```bash
-npx fabjs@latest update
-npx fabjs@latest update --dry-run
-npx fabjs@latest update button dialog
+npx fabcli@latest update
+npx fabcli@latest update --dry-run
+npx fabcli@latest update button dialog
 ```
 
 `--dry-run` lists each package's installed and latest version and what would change in your components, without touching anything. Naming components updates only those. Your edits show up as a git diff, so it stops on uncommitted work unless you pass `--force`. `upgrade` still works as an alias.
@@ -230,13 +230,13 @@ In a package app, updating the package updates every component, apart from the o
 Use the `apply` command to apply a preset to an existing project.
 
 ```bash
-npx fabjs@latest apply [preset]
+npx fabcli@latest apply [preset]
 ```
 
 To apply only the theme or the fonts from a preset, without reinstalling UI components, use `--only`:
 
 ```bash
-npx fabjs@latest apply [preset] --only theme,font
+npx fabcli@latest apply [preset] --only theme,font
 ```
 
 Supported values for `--only` are `theme` and `font`.
@@ -248,11 +248,11 @@ Supported values for `--only` are `theme` and `font`.
 Use the `search` command to search the `@fabricator` registry. `list` is an alias.
 
 ```bash
-npx fabjs@latest search [query]
+npx fabcli@latest search [query]
 ```
 
 ```bash
-npx fabjs@latest list date
+npx fabcli@latest list date
 ```
 
 ---
@@ -262,7 +262,7 @@ npx fabjs@latest list date
 Use the `view` command to inspect items from the registry before installing them.
 
 ```bash
-npx fabjs@latest view button
+npx fabcli@latest view button
 ```
 
 ---
@@ -272,7 +272,7 @@ npx fabjs@latest view button
 Use the `docs` command to fetch documentation and API references for a component.
 
 ```bash
-npx fabjs@latest docs button
+npx fabcli@latest docs button
 ```
 
 ---
@@ -282,7 +282,7 @@ npx fabjs@latest docs button
 Use the `diff` command to compare a component in your project with the latest version in the registry.
 
 ```bash
-npx fabjs@latest diff button
+npx fabcli@latest diff button
 ```
 
 ---
@@ -292,7 +292,7 @@ npx fabjs@latest diff button
 Use the `info` command to print information about your project: framework, Tailwind and React versions, `components.json` and installed components.
 
 ```bash
-npx fabjs@latest info
+npx fabcli@latest info
 ```
 
 ---
@@ -302,7 +302,7 @@ npx fabjs@latest info
 Use the `doctor` command to check that your project is set up for Fabricator UI.
 
 ```bash
-npx fabjs@latest doctor
+npx fabcli@latest doctor
 ```
 
 In a package app, it checks that the package resolves, that React matches it, and that the package's stylesheet is loaded. It also lists the components you ejected, which the package no longer updates.
@@ -323,13 +323,13 @@ For every failed check, it prints the fix.
 Use the `mcp` command to run the Fabricator MCP server. It gives your AI assistant access to the `@fabricator` registry.
 
 ```bash
-npx fabjs@latest mcp
+npx fabcli@latest mcp
 ```
 
 To write the MCP configuration for your editor or agent, use `mcp init`:
 
 ```bash
-npx fabjs@latest mcp init --client claude,codex
+npx fabcli@latest mcp init --client claude,codex
 ```
 
 Pass one client or several. Supported clients are `claude`, `cursor`, `vscode`, `codex` and `opencode`. See [MCP Server](/docs/mcp).

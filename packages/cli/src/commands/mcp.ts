@@ -9,7 +9,7 @@ import { fabricatorRegistryTemplate, getBaseUrl } from "../utils/urls"
 import { fail, promptSelect, resolveCwd } from "./shared"
 
 export const MCP_SERVER_NAME = "fabricator"
-const MCP_COMMAND = ["npx", "fabjs@latest", "mcp"] as const
+const MCP_COMMAND = ["npx", "fabcli@latest", "mcp"] as const
 
 /** A monorepo's root has no components.json: the server reads the app's. */
 function mcpCommand(appDir?: string) {
@@ -228,7 +228,7 @@ export function createMcpCommand(): Command {
           !readComponentsJson(cwd).exists
         ) {
           logger.warn(
-            `No components.json in ${highlight.info(cwd)}. Run ${highlight.info("fabjs init")} so the MCP server can see @fabricator.`
+            `No components.json in ${highlight.info(cwd)}. Run ${highlight.info("fabcli init")} so the MCP server can see @fabricator.`
           )
         }
       } catch (error) {

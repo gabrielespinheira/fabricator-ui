@@ -235,7 +235,7 @@ async function initExistingProject(
     const result = await runShadcn(registryArgs)
     if (result.code === 0 && !result.signal && !options.silent) {
       logger.break()
-      logger.log(`Add components with ${highlight.info("fabjs add <name>")}.`)
+      logger.log(`Add components with ${highlight.info("fabcli add <name>")}.`)
     }
     return exitLike(result)
   }
@@ -456,7 +456,7 @@ export async function init(
       "Could not find the new project's components.json to install the Fabricator button."
     )
     logger.log(
-      `  Run ${highlight.info("fabjs add button --overwrite -c <project-dir>")} inside the new project.`
+      `  Run ${highlight.info("fabcli add button --overwrite -c <project-dir>")} inside the new project.`
     )
     return
   }
@@ -479,7 +479,7 @@ export async function init(
       `The project was created, but installing ${highlight.info("@fabricator/button")} failed.`
     )
     logger.log(
-      `  Retry with ${highlight.info(`fabjs add button --overwrite -c ${projectDir}`)}.`
+      `  Retry with ${highlight.info(`fabcli add button --overwrite -c ${projectDir}`)}.`
     )
   }
   syncWorkspaceAfterAdd(projectDir)

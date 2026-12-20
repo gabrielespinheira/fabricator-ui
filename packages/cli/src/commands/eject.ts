@@ -1,4 +1,4 @@
-// `fabjs eject <component>`: one component's editable source in a
+// `fabcli eject <component>`: one component's editable source in a
 // package app, for when it needs to change. The registry serves the latest
 // release, so the app's package must be that version. The source imports
 // every other Fabricator part from the package, so only these files are local.
@@ -195,7 +195,7 @@ export async function eject(components: string[], options: EjectOptions) {
   const installed = readComponentPackage(appDir, packageName)
   if (installed.version !== cliPackage.version && !options.force)
     throw new Error(
-      `The registry serves Fabricator UI ${cliPackage.version}, and this app has ${packageName}@${installed.version}. Run fabjs update first so the source matches, or pass --force.`
+      `The registry serves Fabricator UI ${cliPackage.version}, and this app has ${packageName}@${installed.version}. Run fabcli update first so the source matches, or pass --force.`
     )
 
   if (!isNative) {

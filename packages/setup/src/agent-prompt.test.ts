@@ -38,13 +38,13 @@ describe("getAgentPrompt", () => {
     // Bun's tooling and runner install with Bun, whatever the page's tab says.
     const withoutBun = { tooling: "biome", runner: "turborepo" } as const
     const npm = prompt(withoutBun, "npm")
-    expect(npm).toContain("`npx fabjs@latest doctor`")
+    expect(npm).toContain("`npx fabcli@latest doctor`")
     expect(npm).toContain("`npm run build`")
     expect(npm).toContain("`npm run dev`")
     expect(npm).not.toContain("bun")
 
     const pnpm = prompt(withoutBun, "pnpm")
-    expect(pnpm).toContain("`pnpm dlx fabjs@latest doctor`")
+    expect(pnpm).toContain("`pnpm dlx fabcli@latest doctor`")
     expect(pnpm).toContain("`pnpm run build`")
     expect(pnpm).toContain("`pnpm dev`")
 
@@ -109,7 +109,7 @@ describe("getAgentPrompt", () => {
 
   it("has an agent the setup doesn't name add itself", () => {
     const unnamed = prompt({ assistants: [] })
-    expect(unnamed).toContain("`bunx --bun fabjs@latest agents add <you>`")
+    expect(unnamed).toContain("`bunx --bun fabcli@latest agents add <you>`")
     for (const assistant of [
       "claude",
       "cursor",

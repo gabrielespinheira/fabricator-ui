@@ -1676,10 +1676,10 @@ function ThreadQuestion({
       }}
     >
       <QuestionnaireItem name={name} required>
-        <QuestionnaireTitle>{items[0].title}</QuestionnaireTitle>
-        {items[0].choices.length > 0 ? (
+        <QuestionnaireTitle>{items[0]!.title}</QuestionnaireTitle>
+        {items[0]!.choices.length > 0 ? (
           <QuestionnaireChoices>
-            {items[0].choices.map((choice) => (
+            {items[0]!.choices.map((choice) => (
               <QuestionnaireChoice key={choice.value} value={choice.value}>
                 {choice.label}
               </QuestionnaireChoice>

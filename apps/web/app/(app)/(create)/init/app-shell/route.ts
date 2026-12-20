@@ -17,7 +17,7 @@ import { toPackageItem } from "@/app/(view)/app-shell/_lib/package-item"
 
 /**
  * An App Shell written out from the option cards' choices, as a registry item:
- * `fabjs add app-shell "<this URL>"`. A package install's `scope` names the
+ * `fabcli add app-shell "<this URL>"`. A package install's `scope` names the
  * app's npm scope (`@fab-js`, the default, or `@fabricator-ui`).
  */
 export async function GET(request: NextRequest) {

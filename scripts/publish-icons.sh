@@ -43,14 +43,19 @@ for dir in packages/icons packages/icons-react-native packages/icons-static pack
 
   (
     cd "$dir"
+    # The component packages are generated from the compiled registry, which a
+    # clean checkout doesn't have (it's gitignored), so build that first.
     if [ "$dir" = packages/theme ]; then
       bun run --cwd ../../apps/web theme:build
     elif [ "$dir" = packages/react ]; then
-      bun run --cwd ../.. react:build
+      bun run --cwd ../../apps/web registry:build --registry base-fabricator
+      bun run --cwd ../../apps/web react:build
     elif [ "$dir" = packages/react-native ]; then
-      bun run --cwd ../.. react-native:build
+      bun run --cwd ../../apps/web registry:native
+      bun run --cwd ../../apps/web react-native:build
     elif [ "$dir" = packages/html ]; then
-      bun run --cwd ../.. html:build
+      bun run --cwd ../../apps/web registry:build --registry base-fabricator
+      bun run --cwd ../../apps/web html:build
     else
       bun run --if-present build
     fi

@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.12.0: 794 elements from 135 components, and 49 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.12.0: 795 elements from 135 components, and 49 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -2464,7 +2464,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
     <fab-marker-icon>
       <fab-spinner></fab-spinner>
     </fab-marker-icon>
-    <fab-marker-content class="shimmer">Thinking...</fab-marker-content>
+    <fab-marker-content class="motion-shimmer">Thinking...</fab-marker-content>
   </fab-marker>
   <fab-marker variant="separator">
     <fab-marker-content>Conversation compacted</fab-marker-content>
@@ -2717,6 +2717,7 @@ const total = round(applyTax(sum(cart.items), cart.region))
 - `<fab-tool-call-header>` `actions` slot.
 - `<fab-tool-call-icon>`
 - `<fab-tool-call-input>` `input` json (required), `label` slot, `streaming` boolean.
+- `<fab-tool-call-kind-icon>` `kind` "agent" | "custom" | "edit" | "mcp" | "read" | "request" | "search" | "terminal" | "thinking" | "web" (required).
 - `<fab-tool-call-method>` `method` string (required), `path` string. No children.
 - `<fab-tool-call-output>` `output` string (required), `language` string, `max-lines` number, `streaming` boolean, `truncated` slot.
 - `<fab-tool-call-phrase>` `verb` slot (required), `target` slot, `suffix` slot. No children.

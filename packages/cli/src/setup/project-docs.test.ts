@@ -53,7 +53,7 @@ describe("scaffold documentation", () => {
       const readme = read("README.md")
       expect(readme).toMatch(/^# atlas-app\n/)
       expect(readme).toContain("[DESIGN.md](DESIGN.md)")
-      expect(readme).toContain("npx fabjs@latest docs button")
+      expect(readme).toContain("npx fabcli@latest docs button")
       expect(readme).toContain(
         'import { Button } from "@/components/ui/button"'
       )
@@ -102,9 +102,9 @@ describe("scaffold documentation", () => {
     expect(readme).toContain("pnpm dev:mobile")
     expect(readme).toContain("pnpm dev:desktop")
     expect(readme).toContain("pnpm exec expo run:ios")
-    expect(readme).toContain("pnpm dlx fabjs@latest add card --cwd apps/web")
+    expect(readme).toContain("pnpm dlx fabcli@latest add card --cwd apps/web")
     expect(readme).toContain(
-      "pnpm dlx fabjs@latest docs button --cwd apps/mobile"
+      "pnpm dlx fabcli@latest docs button --cwd apps/mobile"
     )
     expect(readme).toContain(
       'import { Button } from "@workspace/ui/components/button"'
@@ -167,7 +167,7 @@ describe("scaffold documentation", () => {
     const readme = read("README.md")
     expect(readme).toContain("bun dev:mobile")
     expect(readme).toContain(
-      "bunx --bun fabjs@latest docs button --cwd apps/mobile"
+      "bunx --bun fabcli@latest docs button --cwd apps/mobile"
     )
     expect(readme).not.toContain("apps/web")
     expect(readme).not.toContain("packages/ui")
@@ -207,7 +207,9 @@ describe("scaffold documentation", () => {
     )
     const readme = read("README.md")
     expect(readme).toContain("yarn dev:desktop")
-    expect(readme).toContain("yarn dlx fabjs@latest docs button --cwd apps/web")
+    expect(readme).toContain(
+      "yarn dlx fabcli@latest docs button --cwd apps/web"
+    )
     expect(readme).toContain("Electron window")
     expect(readme).not.toMatch(/^yarn dev$/m)
   })

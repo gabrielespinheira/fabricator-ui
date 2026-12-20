@@ -16,7 +16,7 @@ you.
 To create a new monorepo project, run the `init` command with the `--monorepo` flag.
 
 ```bash
-npx fabjs@latest init --monorepo
+npx fabcli@latest init --monorepo
 ```
 
 Then select the template you want to use.
@@ -44,15 +44,15 @@ cd apps/web
 ```
 
 ```bash
-npx fabjs@latest add [COMPONENT]
+npx fabcli@latest add [COMPONENT]
 ```
 
 The CLI will figure out what type of component you are adding and install the
 correct files to the correct path.
 
-For example, if you run `npx fabjs@latest add button`, the CLI will install the button component under `packages/ui` and update the import path for components in `apps/web`.
+For example, if you run `npx fabcli@latest add button`, the CLI will install the button component under `packages/ui` and update the import path for components in `apps/web`.
 
-If you run `npx fabjs@latest add login-01`, the CLI will install the `button`, `label`, `input` and `card` components under `packages/ui` and the `login-form` component under `apps/web/components`.
+If you run `npx fabcli@latest add login-01`, the CLI will install the `button`, `label`, `input` and `card` components under `packages/ui` and the `login-form` component under `apps/web/components`.
 
 ### Importing components
 

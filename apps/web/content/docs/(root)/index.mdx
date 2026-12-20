@@ -7,11 +7,11 @@ Fabricator UI is a design system of components, blocks and themes for React, Rea
 
 ## One package, one theme
 
-`npx fabjs@latest create` and `init` install `@fab-js/react`, or `@fab-js/react-native` in an Expo app, and write a `fabricator.theme.ts`. `FabricatorRoot` applies it around your app, so colours, shape, density, motion, loader and fonts change in one place, and `npx fabjs@latest update` brings every component up to date. See [Theme](/docs/foundations/theme).
+`npx fabcli@latest create` and `init` install `@fab-js/react`, or `@fab-js/react-native` in an Expo app, and write a `fabricator.theme.ts`. `FabricatorRoot` applies it around your app, so colours, shape, density, motion, loader and fonts change in one place, and `npx fabcli@latest update` brings every component up to date. See [Theme](/docs/foundations/theme).
 
 ## Open code when you need it
 
-To change a component itself, `npx fabjs@latest eject button` copies Button's source into your app and lists the imports to point at it. To own every component, install with `--distribution source`: each one arrives as a plain TypeScript file styled with Tailwind, and to change a button you edit the button. Blocks always install as code. See [install methods](/docs/installation/install-methods).
+To change a component itself, `npx fabcli@latest eject button` copies Button's source into your app and lists the imports to point at it. To own every component, install with `--distribution source`: each one arrives as a plain TypeScript file styled with Tailwind, and to change a button you edit the button. Blocks always install as code. See [install methods](/docs/installation/install-methods).
 
 <Accordion>
   <AccordionItem value="faq-1" className="border-none">
@@ -21,7 +21,7 @@ To change a component itself, `npx fabjs@latest eject button` copies Button's so
 Behaviour lives in the primitives your components are built on,
 @base-ui/react. You get their fixes by updating your dependencies.
 
-For the component layer itself, run `npx fabjs@latest diff` to compare your files with the latest version in the registry.
+For the component layer itself, run `npx fabcli@latest diff` to compare your files with the latest version in the registry.
 
     </AccordionContent>
 
@@ -46,7 +46,7 @@ Fabricator UI keeps the shadcn/ui API, so it drops into an existing project:
 
 - A component that replaces a shadcn/ui component keeps its name, file path, exports, props, variants and `data-slot` attributes, and only adds to them.
 - Components read the same CSS variables (`--background`, `--primary`, `--radius`, …), so your theme carries over.
-- `npx fabjs@latest init` adds the `@fabricator` [registry](/docs/registry) next to the components you already have.
+- `npx fabcli@latest init` adds the `@fabricator` [registry](/docs/registry) next to the components you already have.
 
 ## One style
 

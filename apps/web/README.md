@@ -19,7 +19,7 @@ Set `NEXT_PUBLIC_APP_URL` (see `.env.example`) to the origin the site runs on. A
 - `content/docs/**`: MDX documentation (Fumadocs).
 - `registry/**`: component, block and style sources, compiled by `scripts/build-registry.mts`.
 - `examples/**`: demos rendered in the docs.
-- `app/**`: routes, including `/init` (the `registry:base` payload used by `fabjs init`).
+- `app/**`: routes, including `/init` (the `registry:base` payload used by `fabcli init`).
 
 ## Credits
 

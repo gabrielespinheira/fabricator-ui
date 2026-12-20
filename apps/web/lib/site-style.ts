@@ -1,7 +1,7 @@
 import { FABRICATOR_STYLES } from "@/registry/fabricator"
 
 // The style the website renders, so previews and code match what
-// `fabjs add` installs. Docs previews, the blocks gallery and block
+// `fabcli add` installs. Docs previews, the blocks gallery and block
 // screenshots all use it.
 export const SITE_STYLE = FABRICATOR_STYLES[0].name
 

@@ -62,7 +62,7 @@ const COMMANDS: ChatInputCommand[] = [
     ["simplify", "Clean up the code that changed"],
     ["write-tests", "Write tests for what changed"],
   ].map(([value, description]): ChatInputCommand => ({
-    value: value,
+    value: value!,
     kind: "skill",
     description,
     icon: (

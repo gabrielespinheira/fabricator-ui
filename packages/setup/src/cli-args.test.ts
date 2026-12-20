@@ -184,11 +184,11 @@ describe("formatCommand", () => {
 
   it("writes it for each package manager, quoting what needs it", () => {
     expect(formatCommand(args, "npm")).toBe(
-      'npx fabjs@latest create my-app --primary "#7c3aed" --shape pill'
+      'npx fabcli@latest create my-app --primary "#7c3aed" --shape pill'
     )
-    expect(formatCommand(args, "pnpm")).toContain("pnpm dlx fabjs@latest")
-    expect(formatCommand(args, "yarn")).toContain("yarn dlx fabjs@latest")
-    expect(formatCommand(args, "bun")).toContain("bunx --bun fabjs@latest")
+    expect(formatCommand(args, "pnpm")).toContain("pnpm dlx fabcli@latest")
+    expect(formatCommand(args, "yarn")).toContain("yarn dlx fabcli@latest")
+    expect(formatCommand(args, "bun")).toContain("bunx --bun fabcli@latest")
   })
 })
 

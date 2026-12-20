@@ -94,7 +94,7 @@ describe("buildAppShellCommand", () => {
         siteUrl: SITE,
         packageManager: "npm",
       })
-    ).toBe(`npx fabjs@latest add app-shell "${SITE}/init/app-shell?tabs=main"`)
+    ).toBe(`npx fabcli@latest add app-shell "${SITE}/init/app-shell?tabs=main"`)
   })
 
   it("follows the package manager", () => {
@@ -103,21 +103,21 @@ describe("buildAppShellCommand", () => {
         siteUrl: SITE,
         packageManager: "bun",
       })
-    ).toBe(`bunx --bun fabjs@latest add app-shell "${SITE}/init/app-shell"`)
+    ).toBe(`bunx --bun fabcli@latest add app-shell "${SITE}/init/app-shell"`)
   })
 })
 
 describe("buildSettingsCommands", () => {
   it("is one init with the sounds at the defaults", () => {
     expect(buildSettingsCommands(DEFAULT_SITE_SETTINGS, "npm")).toEqual([
-      "npx fabjs@latest init --sounds --yes",
+      "npx fabcli@latest init --sounds --yes",
     ])
   })
 
   it("leaves the sounds out when they're off", () => {
     expect(
       buildSettingsCommands({ ...DEFAULT_SITE_SETTINGS, sound: false }, "npm")
-    ).toEqual(["npx fabjs@latest init --yes"])
+    ).toEqual(["npx fabcli@latest init --yes"])
   })
 
   it("carries the look and the icons", () => {
@@ -607,7 +607,7 @@ describe("the icons in the written file", () => {
   it("are named in the command when the site's setting isn't the default", () => {
     const context = { siteUrl: SITE, packageManager: "npm" as const }
     expect(buildAppShellCommand(DEFAULT_PLAYGROUND_OPTIONS, context)).toBe(
-      `npx fabjs@latest add app-shell "${SITE}/init/app-shell"`
+      `npx fabcli@latest add app-shell "${SITE}/init/app-shell"`
     )
     expect(
       buildAppShellCommand(DEFAULT_PLAYGROUND_OPTIONS, {
@@ -615,7 +615,7 @@ describe("the icons in the written file", () => {
         iconLibrary: "lucide",
       })
     ).toBe(
-      `npx fabjs@latest add app-shell "${SITE}/init/app-shell?iconLibrary=lucide"`
+      `npx fabcli@latest add app-shell "${SITE}/init/app-shell?iconLibrary=lucide"`
     )
     expect(
       buildAppShellInstallUrl(pick({ switcher: "command" }), SITE, "tabler")

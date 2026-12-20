@@ -268,7 +268,7 @@ function createAiSdkThread(initial: AiSdkThreadOptions = {}): AiSdkThread {
         index: Math.max(0, siblings.indexOf(message.id)),
         count: Math.max(1, siblings.length),
       }
-      const parentId = index > 0 ? messages[index - 1].id : null
+      const parentId = index > 0 ? messages[index - 1]!.id : null
       const isLast = index === messages.length - 1
       if (message.role === "assistant") {
         seen.add(message.id)
@@ -376,7 +376,7 @@ function createAiSdkThread(initial: AiSdkThreadOptions = {}): AiSdkThread {
         interrupt(chat)
         setState({ versions: saveAiSdkVersion(state.versions, chat.messages) })
         void chat.clearError?.()
-        const message = chat.messages[index]
+        const message = chat.messages[index]!
         if (message.role === "user") {
           // A message that never got a reply sends again.
           void chat.regenerate()

@@ -39,7 +39,7 @@ npm install @base-ui/react
 List the files in your `ui` folder (`components/ui` unless `components.json` says otherwise) and add them again by name, overwriting the old ones:
 
 ```bash
-npx fabjs@latest add button dialog dropdown-menu --overwrite
+npx fabcli@latest add button dialog dropdown-menu --overwrite
 ```
 
 If you edited a component, compare the new file with your old one in the diff and carry your change over.
@@ -84,7 +84,7 @@ From React Aria, rename its props to the web ones:
 Radix and React Aria projects used Sonner. Base UI projects use [Toast](/docs/components/toast). Add it, swap the `Toaster` import and call `toast.add`:
 
 ```bash
-npx fabjs@latest add toast
+npx fabcli@latest add toast
 ```
 
 ```diff
@@ -110,7 +110,7 @@ Search the project for `@radix-ui/`, `radix-ui`, `react-aria` and `vaul`. Nothin
 <Step>Check the project.</Step>
 
 ```bash
-npx fabjs@latest doctor
+npx fabcli@latest doctor
 ```
 
 Run your type check and click through the screens that open dialogs, menus and popovers.

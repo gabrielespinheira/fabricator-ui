@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Release the CLI from this machine: publish the version in
-# packages/cli/package.json to npm as fabricator-ui and as fabjs, then tag it and create its GitHub release
+# packages/cli/package.json to npm as fabricator-ui and as fabcli, then tag it and create its GitHub release
 # with that version's section of the root CHANGELOG.md, which `/release` writes.
 # Each step is skipped when already done, so reruns are safe. `scripts/deploy.sh`
 # runs this after a production deploy.
@@ -26,8 +26,8 @@ notes=$(awk -v heading="## [$version]" '
 [ -n "$notes" ] || { echo "CHANGELOG.md has no section for $version. Cut the release with /release first." >&2; exit 1; }
 bun scripts/check-versions.ts
 
-# The same build goes out as `fabjs`, the short name the docs use (mirror-package.ts).
-mirror_tag="fabjs@${version}"
+# The same build goes out as `fabcli`, the short name the docs use (mirror-package.ts).
+mirror_tag="fabcli@${version}"
 needs_package=true
 needs_mirror=true
 if npm view "$tag" version > /dev/null 2>&1; then

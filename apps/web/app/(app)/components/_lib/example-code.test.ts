@@ -96,7 +96,7 @@ describe("getInstallCommand", () => {
       "bun add @fab-js/react"
     )
     expect(getInstallCommand("npm", "source", "tabs")).toBe(
-      "npx fabjs@latest add tabs"
+      "npx fabcli@latest add tabs"
     )
   })
 })

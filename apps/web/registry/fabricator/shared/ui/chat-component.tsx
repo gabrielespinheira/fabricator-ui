@@ -487,7 +487,7 @@ function ChatComponentView({ step, entry }: ChatComponentViewProps) {
     view && view.state !== "merged"
       ? Math.min(selected ?? view.version, versions!.length)
       : undefined
-  const shownStep = version !== undefined ? versions![version - 1].step : step
+  const shownStep = version !== undefined ? versions![version - 1]!.step : step
   const state = React.useMemo(
     () => getChatComponentState(shownStep, definition),
     [shownStep, definition]

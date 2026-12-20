@@ -20,7 +20,8 @@
     "registry:build": "bun run --cwd apps/web registry:build",
     "check": "bun fmt --check && bun lint && bun run typecheck",
     "typecheck": "bun run --filter '@fabricator-ui/icons*' build && bun run --parallel --filter '*' --filter '!./demos/*' typecheck && bun check --no-script",
-    "test": "bun run --filter '@fabricator-ui/icons*' build && bun run --parallel --filter '*' --filter '!./demos/*' test && bun test --isolate ./scripts"
+    "test": "bun run --filter '@fabricator-ui/icons*' build && bun run --parallel --filter '*' --filter '!./demos/*' test && bun test --isolate ./scripts",
+    "deploy": "./scripts/deploy.sh"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",

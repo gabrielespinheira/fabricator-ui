@@ -2,512 +2,542 @@
   "tolerance": 0.05,
   "exports": {
     "./accordion": {
-      "minifiedBytes": 71444,
-      "gzipBytes": 26870,
-      "cssBytes": 123560,
-      "cssGzipBytes": 22801
+      "minifiedBytes": 71493,
+      "gzipBytes": 26559,
+      "cssBytes": 113442,
+      "cssGzipBytes": 20696
     },
     "./agent-status": {
-      "minifiedBytes": 48881,
-      "gzipBytes": 18839,
-      "cssBytes": 106053,
-      "cssGzipBytes": 20961
+      "minifiedBytes": 47247,
+      "gzipBytes": 18875,
+      "cssBytes": 103307,
+      "cssGzipBytes": 19167
     },
     "./alert": {
-      "minifiedBytes": 32204,
-      "gzipBytes": 12604,
-      "cssBytes": 112115,
-      "cssGzipBytes": 21700
+      "minifiedBytes": 32203,
+      "gzipBytes": 12481,
+      "cssBytes": 106140,
+      "cssGzipBytes": 19704
     },
     "./alert-dialog": {
-      "minifiedBytes": 103113,
-      "gzipBytes": 35938,
-      "cssBytes": 137774,
-      "cssGzipBytes": 23633
+      "minifiedBytes": 103060,
+      "gzipBytes": 35466,
+      "cssBytes": 125508,
+      "cssGzipBytes": 21482
     },
     "./app-nav": {
-      "minifiedBytes": 463453,
-      "gzipBytes": 147250,
-      "cssBytes": 628619,
-      "cssGzipBytes": 73313
+      "minifiedBytes": 461643,
+      "gzipBytes": 146120,
+      "cssBytes": 447160,
+      "cssGzipBytes": 63135
     },
     "./app-shell": {
-      "minifiedBytes": 401348,
-      "gzipBytes": 126958,
-      "cssBytes": 558223,
-      "cssGzipBytes": 66220
+      "minifiedBytes": 399312,
+      "gzipBytes": 126186,
+      "cssBytes": 401877,
+      "cssGzipBytes": 57802
     },
     "./area-chart": {
-      "minifiedBytes": 100134,
-      "gzipBytes": 35161,
-      "cssBytes": 115093,
-      "cssGzipBytes": 22555
+      "minifiedBytes": 99969,
+      "gzipBytes": 34711,
+      "cssBytes": 112228,
+      "cssGzipBytes": 20725
+    },
+    "./artifact": {
+      "minifiedBytes": 67163,
+      "gzipBytes": 24486,
+      "cssBytes": 130771,
+      "cssGzipBytes": 22016
     },
     "./aspect-ratio": {
-      "minifiedBytes": 26722,
-      "gzipBytes": 11203,
-      "cssBytes": 101125,
-      "cssGzipBytes": 19893
+      "minifiedBytes": 26721,
+      "gzipBytes": 11100,
+      "cssBytes": 98261,
+      "cssGzipBytes": 18134
     },
     "./attachment": {
-      "minifiedBytes": 217367,
-      "gzipBytes": 67694,
-      "cssBytes": 262593,
-      "cssGzipBytes": 39007
+      "minifiedBytes": 216840,
+      "gzipBytes": 67353,
+      "cssBytes": 232983,
+      "cssGzipBytes": 35387
     },
     "./audio-player": {
-      "minifiedBytes": 77484,
-      "gzipBytes": 25532,
-      "cssBytes": 132165,
-      "cssGzipBytes": 24306
+      "minifiedBytes": 75682,
+      "gzipBytes": 25464,
+      "cssBytes": 126865,
+      "cssGzipBytes": 22322
     },
     "./avatar": {
-      "minifiedBytes": 134753,
-      "gzipBytes": 48997,
-      "cssBytes": 128015,
-      "cssGzipBytes": 23525
+      "minifiedBytes": 134740,
+      "gzipBytes": 48396,
+      "cssBytes": 119080,
+      "cssGzipBytes": 21498
     },
     "./badge": {
-      "minifiedBytes": 34891,
-      "gzipBytes": 14003,
-      "cssBytes": 111713,
-      "cssGzipBytes": 21443
+      "minifiedBytes": 34890,
+      "gzipBytes": 13828,
+      "cssBytes": 104778,
+      "cssGzipBytes": 19457
     },
     "./bar-chart": {
-      "minifiedBytes": 80288,
-      "gzipBytes": 31348,
-      "cssBytes": 115093,
-      "cssGzipBytes": 22555
+      "minifiedBytes": 80168,
+      "gzipBytes": 31023,
+      "cssBytes": 112228,
+      "cssGzipBytes": 20725
     },
     "./blueprint": {
-      "minifiedBytes": 48207,
-      "gzipBytes": 20309,
-      "cssBytes": 102276,
-      "cssGzipBytes": 20232
+      "minifiedBytes": 48338,
+      "gzipBytes": 20037,
+      "cssBytes": 99412,
+      "cssGzipBytes": 18461
     },
     "./bot-face": {
-      "minifiedBytes": 50781,
-      "gzipBytes": 20674,
-      "cssBytes": 104131,
-      "cssGzipBytes": 20912
+      "minifiedBytes": 50763,
+      "gzipBytes": 20319,
+      "cssBytes": 99824,
+      "cssGzipBytes": 18453
     },
     "./bottom-nav": {
-      "minifiedBytes": 85881,
-      "gzipBytes": 27931,
-      "cssBytes": 148773,
-      "cssGzipBytes": 25200
+      "minifiedBytes": 84149,
+      "gzipBytes": 27890,
+      "cssBytes": 129762,
+      "cssGzipBytes": 22607
     },
     "./breadcrumb": {
-      "minifiedBytes": 36188,
-      "gzipBytes": 14803,
-      "cssBytes": 104021,
-      "cssGzipBytes": 20658
+      "minifiedBytes": 36187,
+      "gzipBytes": 14613,
+      "cssBytes": 100486,
+      "cssGzipBytes": 18767
     },
     "./bump-chart": {
-      "minifiedBytes": 70637,
-      "gzipBytes": 24109,
-      "cssBytes": 118721,
-      "cssGzipBytes": 22639
+      "minifiedBytes": 70565,
+      "gzipBytes": 23840,
+      "cssBytes": 115855,
+      "cssGzipBytes": 20845
     },
     "./button": {
-      "minifiedBytes": 40441,
-      "gzipBytes": 15652,
-      "cssBytes": 128198,
-      "cssGzipBytes": 21999
+      "minifiedBytes": 40440,
+      "gzipBytes": 15453,
+      "cssBytes": 117365,
+      "cssGzipBytes": 19963
     },
     "./button-group": {
-      "minifiedBytes": 34846,
-      "gzipBytes": 14027,
-      "cssBytes": 106352,
-      "cssGzipBytes": 20922
+      "minifiedBytes": 34849,
+      "gzipBytes": 13880,
+      "cssBytes": 102446,
+      "cssGzipBytes": 19051
     },
     "./calendar": {
-      "minifiedBytes": 258632,
-      "gzipBytes": 86501,
-      "cssBytes": 175328,
-      "cssGzipBytes": 27854
+      "minifiedBytes": 258559,
+      "gzipBytes": 85574,
+      "cssBytes": 147587,
+      "cssGzipBytes": 23821
     },
     "./candlestick-chart": {
-      "minifiedBytes": 79501,
-      "gzipBytes": 31187,
-      "cssBytes": 116532,
-      "cssGzipBytes": 22605
+      "minifiedBytes": 79377,
+      "gzipBytes": 30826,
+      "cssBytes": 113666,
+      "cssGzipBytes": 20814
     },
     "./canvas": {
-      "minifiedBytes": 680746,
-      "gzipBytes": 228486,
-      "cssBytes": 471463,
-      "cssGzipBytes": 61999
+      "minifiedBytes": 679046,
+      "gzipBytes": 226133,
+      "cssBytes": 382017,
+      "cssGzipBytes": 53839
     },
     "./canvas-commands": {
-      "minifiedBytes": 200369,
-      "gzipBytes": 66936,
-      "cssBytes": 203837,
-      "cssGzipBytes": 32703
+      "minifiedBytes": 198546,
+      "gzipBytes": 66228,
+      "cssBytes": 184097,
+      "cssGzipBytes": 29000
     },
     "./canvas-context": {
-      "minifiedBytes": 3300,
-      "gzipBytes": 1543,
+      "minifiedBytes": 3313,
+      "gzipBytes": 1549,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./canvas-edge": {
-      "minifiedBytes": 287871,
-      "gzipBytes": 103219,
-      "cssBytes": 105618,
-      "cssGzipBytes": 21100
+      "minifiedBytes": 287957,
+      "gzipBytes": 101970,
+      "cssBytes": 102755,
+      "cssGzipBytes": 19258
     },
     "./canvas-engine": {
-      "minifiedBytes": 328291,
-      "gzipBytes": 115837,
-      "cssBytes": 130855,
-      "cssGzipBytes": 24069
+      "minifiedBytes": 326617,
+      "gzipBytes": 114686,
+      "cssBytes": 123324,
+      "cssGzipBytes": 22012
     },
     "./canvas-node": {
-      "minifiedBytes": 311404,
-      "gzipBytes": 109945,
-      "cssBytes": 123359,
-      "cssGzipBytes": 23077
+      "minifiedBytes": 309558,
+      "gzipBytes": 108751,
+      "cssBytes": 115826,
+      "cssGzipBytes": 21040
     },
     "./card": {
-      "minifiedBytes": 40944,
-      "gzipBytes": 15057,
-      "cssBytes": 122489,
-      "cssGzipBytes": 23071
+      "minifiedBytes": 40943,
+      "gzipBytes": 14886,
+      "cssBytes": 115388,
+      "cssGzipBytes": 21098
     },
     "./carousel": {
-      "minifiedBytes": 77138,
-      "gzipBytes": 28765,
-      "cssBytes": 256027,
-      "cssGzipBytes": 29099
+      "minifiedBytes": 77130,
+      "gzipBytes": 28378,
+      "cssBytes": 169402,
+      "cssGzipBytes": 24863
+    },
+    "./chain-of-thought": {
+      "minifiedBytes": 952572,
+      "gzipBytes": 260237,
+      "cssBytes": 251022,
+      "cssGzipBytes": 36665
     },
     "./chart-bar-plot": {
-      "minifiedBytes": 80088,
-      "gzipBytes": 31288,
-      "cssBytes": 114882,
-      "cssGzipBytes": 22511
+      "minifiedBytes": 79968,
+      "gzipBytes": 30957,
+      "cssBytes": 112017,
+      "cssGzipBytes": 20689
     },
     "./chart-kit": {
-      "minifiedBytes": 41686,
-      "gzipBytes": 16015,
-      "cssBytes": 112455,
-      "cssGzipBytes": 22253
+      "minifiedBytes": 41672,
+      "gzipBytes": 15801,
+      "cssBytes": 109590,
+      "cssGzipBytes": 20418
     },
     "./chart-line-plot": {
-      "minifiedBytes": 99918,
-      "gzipBytes": 35098,
-      "cssBytes": 114882,
-      "cssGzipBytes": 22511
+      "minifiedBytes": 99753,
+      "gzipBytes": 34654,
+      "cssBytes": 112017,
+      "cssGzipBytes": 20689
     },
     "./chart-pie-plot": {
-      "minifiedBytes": 74507,
-      "gzipBytes": 25329,
-      "cssBytes": 123119,
-      "cssGzipBytes": 23305
+      "minifiedBytes": 74438,
+      "gzipBytes": 25031,
+      "cssBytes": 120014,
+      "cssGzipBytes": 21485
+    },
+    "./chat-component": {
+      "minifiedBytes": 134254,
+      "gzipBytes": 46727,
+      "cssBytes": 141013,
+      "cssGzipBytes": 23433
     },
     "./chat-input": {
-      "minifiedBytes": 355394,
-      "gzipBytes": 108188,
-      "cssBytes": 317978,
-      "cssGzipBytes": 45973
+      "minifiedBytes": 354511,
+      "gzipBytes": 107513,
+      "cssBytes": 285130,
+      "cssGzipBytes": 42129
     },
     "./checkbox": {
-      "minifiedBytes": 51360,
-      "gzipBytes": 19968,
-      "cssBytes": 125150,
-      "cssGzipBytes": 22099
+      "minifiedBytes": 51380,
+      "gzipBytes": 19667,
+      "cssBytes": 115510,
+      "cssGzipBytes": 20147
     },
     "./citation": {
-      "minifiedBytes": 683047,
-      "gzipBytes": 186703,
-      "cssBytes": 146524,
-      "cssGzipBytes": 24921
+      "minifiedBytes": 682818,
+      "gzipBytes": 175365,
+      "cssBytes": 134095,
+      "cssGzipBytes": 22534
     },
     "./citation-hover-card": {
-      "minifiedBytes": 112762,
-      "gzipBytes": 41794,
-      "cssBytes": 104097,
-      "cssGzipBytes": 20506
+      "minifiedBytes": 112705,
+      "gzipBytes": 41221,
+      "cssBytes": 100741,
+      "cssGzipBytes": 18694
     },
     "./collapsible": {
-      "minifiedBytes": 46071,
-      "gzipBytes": 18431,
-      "cssBytes": 102707,
-      "cssGzipBytes": 20089
+      "minifiedBytes": 46087,
+      "gzipBytes": 18144,
+      "cssBytes": 99346,
+      "cssGzipBytes": 18314
     },
     "./color-picker": {
-      "minifiedBytes": 333984,
-      "gzipBytes": 109346,
-      "cssBytes": 315149,
-      "cssGzipBytes": 42755
+      "minifiedBytes": 333874,
+      "gzipBytes": 108566,
+      "cssBytes": 276830,
+      "cssGzipBytes": 38849
     },
     "./combobox": {
-      "minifiedBytes": 300206,
-      "gzipBytes": 96981,
-      "cssBytes": 237534,
-      "cssGzipBytes": 34868
+      "minifiedBytes": 300200,
+      "gzipBytes": 95961,
+      "cssBytes": 209769,
+      "cssGzipBytes": 31476
     },
     "./command": {
-      "minifiedBytes": 206637,
-      "gzipBytes": 67796,
-      "cssBytes": 186390,
-      "cssGzipBytes": 29834
+      "minifiedBytes": 204814,
+      "gzipBytes": 67104,
+      "cssBytes": 166742,
+      "cssGzipBytes": 26284
     },
     "./composition-chart": {
-      "minifiedBytes": 82899,
-      "gzipBytes": 31768,
-      "cssBytes": 119136,
-      "cssGzipBytes": 22669
+      "minifiedBytes": 82778,
+      "gzipBytes": 31324,
+      "cssBytes": 116270,
+      "cssGzipBytes": 20864
     },
     "./context-menu": {
-      "minifiedBytes": 199080,
-      "gzipBytes": 68582,
-      "cssBytes": 122231,
-      "cssGzipBytes": 22653
+      "minifiedBytes": 199070,
+      "gzipBytes": 67931,
+      "cssBytes": 111538,
+      "cssGzipBytes": 20499
     },
     "./context-window": {
-      "minifiedBytes": 58165,
-      "gzipBytes": 20131,
-      "cssBytes": 141524,
-      "cssGzipBytes": 24023
+      "minifiedBytes": 56367,
+      "gzipBytes": 20136,
+      "cssBytes": 130675,
+      "cssGzipBytes": 21854
     },
     "./data-table": {
-      "minifiedBytes": 783330,
-      "gzipBytes": 235933,
-      "cssBytes": 587129,
-      "cssGzipBytes": 67267
+      "minifiedBytes": 783255,
+      "gzipBytes": 233847,
+      "cssBytes": 445371,
+      "cssGzipBytes": 58137
     },
     "./data-table-cells": {
-      "minifiedBytes": 153100,
-      "gzipBytes": 53862,
-      "cssBytes": 177329,
-      "cssGzipBytes": 28432
+      "minifiedBytes": 153077,
+      "gzipBytes": 53356,
+      "cssBytes": 156737,
+      "cssGzipBytes": 25862
     },
     "./date-picker": {
-      "minifiedBytes": 396006,
-      "gzipBytes": 124036,
-      "cssBytes": 283847,
-      "cssGzipBytes": 40441
+      "minifiedBytes": 395978,
+      "gzipBytes": 122878,
+      "cssBytes": 243163,
+      "cssGzipBytes": 35999
     },
     "./delta": {
-      "minifiedBytes": 39541,
-      "gzipBytes": 15936,
-      "cssBytes": 112558,
-      "cssGzipBytes": 21586
+      "minifiedBytes": 39540,
+      "gzipBytes": 15724,
+      "cssBytes": 105623,
+      "cssGzipBytes": 19605
     },
     "./density": {
-      "minifiedBytes": 26731,
-      "gzipBytes": 11216,
-      "cssBytes": 100430,
-      "cssGzipBytes": 19710
+      "minifiedBytes": 26743,
+      "gzipBytes": 11121,
+      "cssBytes": 97558,
+      "cssGzipBytes": 17970
     },
     "./device": {
-      "minifiedBytes": 66499,
-      "gzipBytes": 19686,
-      "cssBytes": 167015,
-      "cssGzipBytes": 26333
+      "minifiedBytes": 66440,
+      "gzipBytes": 19481,
+      "cssBytes": 136386,
+      "cssGzipBytes": 23430
     },
     "./dialog": {
-      "minifiedBytes": 105370,
-      "gzipBytes": 37425,
-      "cssBytes": 137570,
-      "cssGzipBytes": 23523
+      "minifiedBytes": 105317,
+      "gzipBytes": 36945,
+      "cssBytes": 124190,
+      "cssGzipBytes": 21199
     },
     "./direction": {
-      "minifiedBytes": 354,
-      "gzipBytes": 231,
+      "minifiedBytes": 367,
+      "gzipBytes": 237,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./donut-chart": {
-      "minifiedBytes": 74750,
-      "gzipBytes": 25372,
-      "cssBytes": 123329,
-      "cssGzipBytes": 23333
+      "minifiedBytes": 74681,
+      "gzipBytes": 25061,
+      "cssBytes": 120224,
+      "cssGzipBytes": 21520
     },
     "./drawer": {
-      "minifiedBytes": 134580,
-      "gzipBytes": 46969,
-      "cssBytes": 123546,
-      "cssGzipBytes": 23656
+      "minifiedBytes": 134524,
+      "gzipBytes": 46426,
+      "cssBytes": 120629,
+      "cssGzipBytes": 21814
     },
     "./dropdown-menu": {
-      "minifiedBytes": 205364,
-      "gzipBytes": 70518,
-      "cssBytes": 122625,
-      "cssGzipBytes": 22733
+      "minifiedBytes": 205350,
+      "gzipBytes": 69768,
+      "cssBytes": 111916,
+      "cssGzipBytes": 20586
     },
     "./editor": {
-      "minifiedBytes": 323720,
-      "gzipBytes": 107864,
-      "cssBytes": 221440,
-      "cssGzipBytes": 31647
+      "minifiedBytes": 324604,
+      "gzipBytes": 106436,
+      "cssBytes": 197993,
+      "cssGzipBytes": 28980
     },
     "./empty": {
-      "minifiedBytes": 29816,
-      "gzipBytes": 12188,
-      "cssBytes": 103052,
-      "cssGzipBytes": 20566
+      "minifiedBytes": 29815,
+      "gzipBytes": 12070,
+      "cssBytes": 100187,
+      "cssGzipBytes": 18760
     },
     "./event-calendar": {
-      "minifiedBytes": 950264,
-      "gzipBytes": 287346,
-      "cssBytes": 490148,
-      "cssGzipBytes": 63802
+      "minifiedBytes": 949982,
+      "gzipBytes": 285198,
+      "cssBytes": 399152,
+      "cssGzipBytes": 55884
     },
     "./event-calendar-agenda": {
-      "minifiedBytes": 104581,
-      "gzipBytes": 34044,
-      "cssBytes": 113357,
-      "cssGzipBytes": 22011
+      "minifiedBytes": 104549,
+      "gzipBytes": 33509,
+      "cssBytes": 110411,
+      "cssGzipBytes": 20179
     },
     "./event-calendar-engine": {
-      "minifiedBytes": 374445,
-      "gzipBytes": 111201,
-      "cssBytes": 132963,
-      "cssGzipBytes": 24445
+      "minifiedBytes": 374226,
+      "gzipBytes": 110104,
+      "cssBytes": 120080,
+      "cssGzipBytes": 22221
     },
     "./event-calendar-event": {
-      "minifiedBytes": 37686,
-      "gzipBytes": 14533,
-      "cssBytes": 109123,
-      "cssGzipBytes": 21507
+      "minifiedBytes": 37661,
+      "gzipBytes": 14371,
+      "cssBytes": 106177,
+      "cssGzipBytes": 19669
     },
     "./fabricator-root": {
-      "minifiedBytes": 27260,
-      "gzipBytes": 9303,
-      "cssBytes": 110596,
-      "cssGzipBytes": 21342
+      "minifiedBytes": 31901,
+      "gzipBytes": 11117,
+      "cssBytes": 103737,
+      "cssGzipBytes": 19333
     },
     "./field": {
-      "minifiedBytes": 41655,
-      "gzipBytes": 15457,
-      "cssBytes": 124777,
-      "cssGzipBytes": 22576
+      "minifiedBytes": 41671,
+      "gzipBytes": 15297,
+      "cssBytes": 112950,
+      "cssGzipBytes": 20497
     },
     "./file-diff": {
-      "minifiedBytes": 751170,
-      "gzipBytes": 207811,
-      "cssBytes": 178479,
-      "cssGzipBytes": 29447
+      "minifiedBytes": 749307,
+      "gzipBytes": 195612,
+      "cssBytes": 162967,
+      "cssGzipBytes": 27107
     },
     "./file-tree": {
-      "minifiedBytes": 643614,
-      "gzipBytes": 171539,
-      "cssBytes": 109896,
-      "cssGzipBytes": 21605
+      "minifiedBytes": 646995,
+      "gzipBytes": 161649,
+      "cssBytes": 108160,
+      "cssGzipBytes": 20169
     },
     "./file-upload": {
-      "minifiedBytes": 105652,
-      "gzipBytes": 32372,
-      "cssBytes": 300628,
-      "cssGzipBytes": 43503
+      "minifiedBytes": 104507,
+      "gzipBytes": 32434,
+      "cssBytes": 268320,
+      "cssGzipBytes": 39160
     },
     "./folder": {
-      "minifiedBytes": 40099,
-      "gzipBytes": 15193,
-      "cssBytes": 130172,
-      "cssGzipBytes": 23729
+      "minifiedBytes": 40071,
+      "gzipBytes": 14994,
+      "cssBytes": 125072,
+      "cssGzipBytes": 21844
     },
     "./funnel-chart": {
-      "minifiedBytes": 48789,
-      "gzipBytes": 19358,
-      "cssBytes": 116156,
-      "cssGzipBytes": 22594
+      "minifiedBytes": 48761,
+      "gzipBytes": 19055,
+      "cssBytes": 113291,
+      "cssGzipBytes": 20774
     },
     "./heat-calendar": {
-      "minifiedBytes": 59041,
-      "gzipBytes": 22785,
-      "cssBytes": 125615,
-      "cssGzipBytes": 23454
+      "minifiedBytes": 58994,
+      "gzipBytes": 22477,
+      "cssBytes": 122748,
+      "cssGzipBytes": 21653
     },
     "./hold-button": {
-      "minifiedBytes": 36550,
-      "gzipBytes": 14806,
-      "cssBytes": 118852,
-      "cssGzipBytes": 21780
+      "minifiedBytes": 36596,
+      "gzipBytes": 14657,
+      "cssBytes": 115120,
+      "cssGzipBytes": 19813
     },
     "./hooks/use-accordion-shape": {
-      "minifiedBytes": 1053,
-      "gzipBytes": 579,
+      "minifiedBytes": 1066,
+      "gzipBytes": 587,
+      "cssBytes": 0,
+      "cssGzipBytes": 20
+    },
+    "./hooks/use-ai-sdk-thread": {
+      "minifiedBytes": 11784,
+      "gzipBytes": 4482,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-bot-face-state": {
-      "minifiedBytes": 1757,
-      "gzipBytes": 702,
+      "minifiedBytes": 1770,
+      "gzipBytes": 708,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-canvas": {
-      "minifiedBytes": 20050,
-      "gzipBytes": 6940,
+      "minifiedBytes": 20062,
+      "gzipBytes": 6931,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-chip-presence": {
-      "minifiedBytes": 3455,
-      "gzipBytes": 1544,
+      "minifiedBytes": 3465,
+      "gzipBytes": 1551,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-data-table": {
-      "minifiedBytes": 235160,
-      "gzipBytes": 77022,
-      "cssBytes": 177329,
-      "cssGzipBytes": 28432
+      "minifiedBytes": 235156,
+      "gzipBytes": 76212,
+      "cssBytes": 156737,
+      "cssGzipBytes": 25862
     },
     "./hooks/use-delayed-save": {
-      "minifiedBytes": 416,
-      "gzipBytes": 251,
+      "minifiedBytes": 429,
+      "gzipBytes": 258,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-desktop-window": {
-      "minifiedBytes": 3022,
-      "gzipBytes": 1240,
+      "minifiedBytes": 3035,
+      "gzipBytes": 1247,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-editor-floating": {
-      "minifiedBytes": 3601,
-      "gzipBytes": 1634,
+      "minifiedBytes": 3614,
+      "gzipBytes": 1644,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-editor-toolbar": {
-      "minifiedBytes": 2699,
-      "gzipBytes": 1231,
+      "minifiedBytes": 2712,
+      "gzipBytes": 1237,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-event-calendar": {
-      "minifiedBytes": 51957,
-      "gzipBytes": 16857,
+      "minifiedBytes": 51951,
+      "gzipBytes": 16731,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-kanban": {
       "minifiedBytes": 44347,
-      "gzipBytes": 14763,
+      "gzipBytes": 14670,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-kanban-keys": {
-      "minifiedBytes": 3212,
-      "gzipBytes": 1308,
+      "minifiedBytes": 3225,
+      "gzipBytes": 1316,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-kanban-pages": {
-      "minifiedBytes": 2337,
-      "gzipBytes": 1116,
+      "minifiedBytes": 2350,
+      "gzipBytes": 1129,
+      "cssBytes": 0,
+      "cssGzipBytes": 20
+    },
+    "./hooks/use-local-thread": {
+      "minifiedBytes": 13632,
+      "gzipBytes": 4685,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-menu-stagger": {
-      "minifiedBytes": 952,
-      "gzipBytes": 505,
+      "minifiedBytes": 965,
+      "gzipBytes": 515,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
@@ -518,272 +548,272 @@
       "cssGzipBytes": 20
     },
     "./hooks/use-number-roll": {
-      "minifiedBytes": 1446,
-      "gzipBytes": 811,
+      "minifiedBytes": 1493,
+      "gzipBytes": 839,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-pointer-focus": {
-      "minifiedBytes": 1153,
-      "gzipBytes": 504,
+      "minifiedBytes": 1166,
+      "gzipBytes": 512,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-property-types": {
-      "minifiedBytes": 13499,
-      "gzipBytes": 3664,
+      "minifiedBytes": 13512,
+      "gzipBytes": 3661,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-radio-glide": {
-      "minifiedBytes": 1564,
-      "gzipBytes": 796,
-      "cssBytes": 101475,
-      "cssGzipBytes": 20042
+      "minifiedBytes": 1577,
+      "gzipBytes": 801,
+      "cssBytes": 98612,
+      "cssGzipBytes": 18280
     },
     "./hooks/use-scroll-region": {
-      "minifiedBytes": 2249,
-      "gzipBytes": 963,
+      "minifiedBytes": 2262,
+      "gzipBytes": 969,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-slider-drag": {
-      "minifiedBytes": 707,
-      "gzipBytes": 356,
+      "minifiedBytes": 720,
+      "gzipBytes": 365,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-submenu-aim": {
-      "minifiedBytes": 3180,
-      "gzipBytes": 1437,
+      "minifiedBytes": 3193,
+      "gzipBytes": 1451,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-theme-preference": {
-      "minifiedBytes": 12189,
-      "gzipBytes": 4776,
+      "minifiedBytes": 12232,
+      "gzipBytes": 4801,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-toast-stack": {
-      "minifiedBytes": 2757,
-      "gzipBytes": 1246,
+      "minifiedBytes": 2770,
+      "gzipBytes": 1253,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hooks/use-tooltip-travel": {
-      "minifiedBytes": 1414,
-      "gzipBytes": 717,
+      "minifiedBytes": 1461,
+      "gzipBytes": 749,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./hover-card": {
-      "minifiedBytes": 112396,
-      "gzipBytes": 41629,
-      "cssBytes": 104097,
-      "cssGzipBytes": 20506
+      "minifiedBytes": 112339,
+      "gzipBytes": 41059,
+      "cssBytes": 100741,
+      "cssGzipBytes": 18694
     },
     "./image-compare": {
-      "minifiedBytes": 39076,
-      "gzipBytes": 16028,
-      "cssBytes": 107839,
-      "cssGzipBytes": 21423
+      "minifiedBytes": 39189,
+      "gzipBytes": 15877,
+      "cssBytes": 104284,
+      "cssGzipBytes": 19560
     },
     "./image-generation": {
-      "minifiedBytes": 245787,
-      "gzipBytes": 76374,
-      "cssBytes": 287983,
-      "cssGzipBytes": 42169
+      "minifiedBytes": 242219,
+      "gzipBytes": 74044,
+      "cssBytes": 262609,
+      "cssGzipBytes": 39269
     },
     "./image-generation-viewer": {
-      "minifiedBytes": 100588,
-      "gzipBytes": 36147,
-      "cssBytes": 138414,
-      "cssGzipBytes": 23640
+      "minifiedBytes": 100535,
+      "gzipBytes": 35521,
+      "cssBytes": 125008,
+      "cssGzipBytes": 21319
     },
     "./input": {
-      "minifiedBytes": 101848,
-      "gzipBytes": 33723,
-      "cssBytes": 191237,
-      "cssGzipBytes": 30345
+      "minifiedBytes": 101794,
+      "gzipBytes": 33312,
+      "cssBytes": 171402,
+      "cssGzipBytes": 27812
     },
     "./input-group": {
-      "minifiedBytes": 114222,
-      "gzipBytes": 35283,
-      "cssBytes": 217335,
-      "cssGzipBytes": 33057
+      "minifiedBytes": 114167,
+      "gzipBytes": 35010,
+      "cssBytes": 194715,
+      "cssGzipBytes": 30022
     },
     "./input-otp": {
-      "minifiedBytes": 42245,
-      "gzipBytes": 17320,
-      "cssBytes": 104892,
-      "cssGzipBytes": 20992
+      "minifiedBytes": 42251,
+      "gzipBytes": 17093,
+      "cssBytes": 102027,
+      "cssGzipBytes": 19181
     },
     "./instrument-dial": {
-      "minifiedBytes": 39771,
-      "gzipBytes": 16499,
-      "cssBytes": 117169,
-      "cssGzipBytes": 22868
+      "minifiedBytes": 39733,
+      "gzipBytes": 16302,
+      "cssBytes": 114303,
+      "cssGzipBytes": 21077
     },
     "./item": {
-      "minifiedBytes": 36877,
-      "gzipBytes": 14512,
-      "cssBytes": 109920,
-      "cssGzipBytes": 21703
+      "minifiedBytes": 36880,
+      "gzipBytes": 14342,
+      "cssBytes": 105476,
+      "cssGzipBytes": 19808
     },
     "./kanban": {
-      "minifiedBytes": 750743,
-      "gzipBytes": 236626,
-      "cssBytes": 788300,
-      "cssGzipBytes": 99721
+      "minifiedBytes": 748795,
+      "gzipBytes": 234786,
+      "cssBytes": 683295,
+      "cssGzipBytes": 90979
     },
     "./kanban-actions": {
-      "minifiedBytes": 61622,
-      "gzipBytes": 23163,
-      "cssBytes": 102136,
-      "cssGzipBytes": 20274
+      "minifiedBytes": 61582,
+      "gzipBytes": 22690,
+      "cssBytes": 99273,
+      "cssGzipBytes": 18498
     },
     "./kanban-card": {
-      "minifiedBytes": 203862,
-      "gzipBytes": 68218,
-      "cssBytes": 593118,
-      "cssGzipBytes": 75789
+      "minifiedBytes": 203811,
+      "gzipBytes": 67170,
+      "cssBytes": 499361,
+      "cssGzipBytes": 68295
     },
     "./kanban-column": {
-      "minifiedBytes": 500231,
-      "gzipBytes": 160957,
-      "cssBytes": 619419,
-      "cssGzipBytes": 79171
+      "minifiedBytes": 500138,
+      "gzipBytes": 159234,
+      "cssBytes": 525311,
+      "cssGzipBytes": 70732
     },
     "./kanban-composer": {
-      "minifiedBytes": 29781,
-      "gzipBytes": 12297,
-      "cssBytes": 106955,
-      "cssGzipBytes": 20968
+      "minifiedBytes": 29793,
+      "gzipBytes": 12193,
+      "cssBytes": 104088,
+      "cssGzipBytes": 19151
     },
     "./kanban-drag": {
-      "minifiedBytes": 111717,
-      "gzipBytes": 37556,
+      "minifiedBytes": 111728,
+      "gzipBytes": 37124,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./kanban-toolbar": {
-      "minifiedBytes": 499176,
-      "gzipBytes": 156846,
-      "cssBytes": 737533,
-      "cssGzipBytes": 93497
+      "minifiedBytes": 497263,
+      "gzipBytes": 155540,
+      "cssBytes": 636221,
+      "cssGzipBytes": 84270
     },
     "./kbd": {
-      "minifiedBytes": 27220,
-      "gzipBytes": 11372,
-      "cssBytes": 102134,
-      "cssGzipBytes": 20250
+      "minifiedBytes": 27219,
+      "gzipBytes": 11264,
+      "cssBytes": 99247,
+      "cssGzipBytes": 18460
     },
     "./label": {
-      "minifiedBytes": 27671,
-      "gzipBytes": 11390,
-      "cssBytes": 105564,
-      "cssGzipBytes": 20370
+      "minifiedBytes": 27683,
+      "gzipBytes": 11286,
+      "cssBytes": 100316,
+      "cssGzipBytes": 18498
     },
     "./lib/accordion-model": {
       "minifiedBytes": 442,
-      "gzipBytes": 285,
+      "gzipBytes": 281,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/agent-status-model": {
-      "minifiedBytes": 1260,
-      "gzipBytes": 641,
+      "minifiedBytes": 1259,
+      "gzipBytes": 645,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/app-shell-model": {
-      "minifiedBytes": 13576,
-      "gzipBytes": 5331,
+      "minifiedBytes": 13596,
+      "gzipBytes": 5332,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/attachment-model": {
-      "minifiedBytes": 3962,
-      "gzipBytes": 1695,
+      "minifiedBytes": 4046,
+      "gzipBytes": 1715,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/audio-player-model": {
-      "minifiedBytes": 2379,
-      "gzipBytes": 1083,
+      "minifiedBytes": 2375,
+      "gzipBytes": 1078,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/avatar-group-parting": {
-      "minifiedBytes": 31026,
-      "gzipBytes": 12964,
-      "cssBytes": 104414,
-      "cssGzipBytes": 20542
+      "minifiedBytes": 31038,
+      "gzipBytes": 12825,
+      "cssBytes": 101542,
+      "cssGzipBytes": 18753
     },
     "./lib/avatar-model": {
       "minifiedBytes": 601,
-      "gzipBytes": 386,
+      "gzipBytes": 385,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/blueprint-model": {
-      "minifiedBytes": 10273,
-      "gzipBytes": 4407,
+      "minifiedBytes": 10441,
+      "gzipBytes": 4411,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/bot-face-eye-morph": {
-      "minifiedBytes": 6031,
-      "gzipBytes": 2652,
+      "minifiedBytes": 6145,
+      "gzipBytes": 2658,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/bot-face-model": {
-      "minifiedBytes": 3271,
-      "gzipBytes": 1828,
+      "minifiedBytes": 3284,
+      "gzipBytes": 1836,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/bot-face-motion": {
-      "minifiedBytes": 12012,
-      "gzipBytes": 4371,
+      "minifiedBytes": 11926,
+      "gzipBytes": 4334,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/bot-face-session": {
       "minifiedBytes": 1275,
-      "gzipBytes": 527,
+      "gzipBytes": 523,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/bottom-nav-model": {
-      "minifiedBytes": 2389,
-      "gzipBytes": 1127,
+      "minifiedBytes": 2388,
+      "gzipBytes": 1123,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/canvas-clipboard": {
       "minifiedBytes": 2699,
-      "gzipBytes": 1219,
+      "gzipBytes": 1218,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/canvas-geometry": {
-      "minifiedBytes": 3310,
-      "gzipBytes": 1576,
+      "minifiedBytes": 3418,
+      "gzipBytes": 1577,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/canvas-guides": {
-      "minifiedBytes": 1564,
-      "gzipBytes": 791,
+      "minifiedBytes": 1614,
+      "gzipBytes": 803,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/canvas-history": {
-      "minifiedBytes": 2142,
-      "gzipBytes": 928,
+      "minifiedBytes": 2141,
+      "gzipBytes": 925,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
@@ -795,13 +825,13 @@
     },
     "./lib/canvas-layout": {
       "minifiedBytes": 942,
-      "gzipBytes": 550,
+      "gzipBytes": 548,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/canvas-layout-dagre": {
-      "minifiedBytes": 49619,
-      "gzipBytes": 17429,
+      "minifiedBytes": 49615,
+      "gzipBytes": 17352,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
@@ -813,13 +843,13 @@
     },
     "./lib/canvas-validation": {
       "minifiedBytes": 2519,
-      "gzipBytes": 1089,
+      "gzipBytes": 1088,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/canvas-viewport": {
-      "minifiedBytes": 3149,
-      "gzipBytes": 1490,
+      "minifiedBytes": 3228,
+      "gzipBytes": 1510,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
@@ -830,116 +860,152 @@
       "cssGzipBytes": 20
     },
     "./lib/carousel-nav-model": {
-      "minifiedBytes": 1325,
-      "gzipBytes": 691,
+      "minifiedBytes": 1321,
+      "gzipBytes": 689,
+      "cssBytes": 0,
+      "cssGzipBytes": 20
+    },
+    "./lib/chain-of-thought-acp": {
+      "minifiedBytes": 7547,
+      "gzipBytes": 2691,
+      "cssBytes": 0,
+      "cssGzipBytes": 20
+    },
+    "./lib/chain-of-thought-ai-sdk": {
+      "minifiedBytes": 5111,
+      "gzipBytes": 2072,
+      "cssBytes": 0,
+      "cssGzipBytes": 20
+    },
+    "./lib/chain-of-thought-claude-agent": {
+      "minifiedBytes": 13593,
+      "gzipBytes": 4727,
+      "cssBytes": 0,
+      "cssGzipBytes": 20
+    },
+    "./lib/chain-of-thought-codex": {
+      "minifiedBytes": 7082,
+      "gzipBytes": 2534,
+      "cssBytes": 0,
+      "cssGzipBytes": 20
+    },
+    "./lib/chain-of-thought-model": {
+      "minifiedBytes": 14952,
+      "gzipBytes": 5563,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-bar-model": {
-      "minifiedBytes": 35778,
-      "gzipBytes": 14417,
+      "minifiedBytes": 35672,
+      "gzipBytes": 14203,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-bump-model": {
-      "minifiedBytes": 25812,
-      "gzipBytes": 6961,
+      "minifiedBytes": 25756,
+      "gzipBytes": 6943,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-candlestick-model": {
-      "minifiedBytes": 36622,
-      "gzipBytes": 14731,
+      "minifiedBytes": 36515,
+      "gzipBytes": 14497,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-cartesian-model": {
-      "minifiedBytes": 30661,
-      "gzipBytes": 12299,
+      "minifiedBytes": 30556,
+      "gzipBytes": 12112,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-composition-model": {
-      "minifiedBytes": 1263,
-      "gzipBytes": 766,
+      "minifiedBytes": 1262,
+      "gzipBytes": 764,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-dial-model": {
-      "minifiedBytes": 5527,
-      "gzipBytes": 2570,
+      "minifiedBytes": 5485,
+      "gzipBytes": 2561,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-funnel-model": {
-      "minifiedBytes": 6047,
-      "gzipBytes": 2811,
+      "minifiedBytes": 6029,
+      "gzipBytes": 2813,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-heat-calendar-model": {
-      "minifiedBytes": 15476,
-      "gzipBytes": 6110,
+      "minifiedBytes": 15441,
+      "gzipBytes": 6088,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-line-model": {
-      "minifiedBytes": 54400,
-      "gzipBytes": 17947,
+      "minifiedBytes": 54252,
+      "gzipBytes": 17618,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-model": {
-      "minifiedBytes": 33169,
-      "gzipBytes": 13423,
+      "minifiedBytes": 33046,
+      "gzipBytes": 13213,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-particle-model": {
-      "minifiedBytes": 9677,
-      "gzipBytes": 4329,
+      "minifiedBytes": 9710,
+      "gzipBytes": 4331,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-pie-model": {
-      "minifiedBytes": 29320,
-      "gzipBytes": 8221,
+      "minifiedBytes": 29260,
+      "gzipBytes": 8180,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-radar-model": {
-      "minifiedBytes": 33295,
-      "gzipBytes": 13509,
+      "minifiedBytes": 33184,
+      "gzipBytes": 13290,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-radial-model": {
-      "minifiedBytes": 26605,
-      "gzipBytes": 7226,
+      "minifiedBytes": 26545,
+      "gzipBytes": 7198,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-sankey-model": {
-      "minifiedBytes": 9793,
-      "gzipBytes": 4340,
+      "minifiedBytes": 9776,
+      "gzipBytes": 4317,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-signal-map-model": {
-      "minifiedBytes": 10191,
-      "gzipBytes": 4969,
+      "minifiedBytes": 10147,
+      "gzipBytes": 4922,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-status-bar-model": {
-      "minifiedBytes": 12569,
-      "gzipBytes": 4843,
+      "minifiedBytes": 12555,
+      "gzipBytes": 4839,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/chart-treemap-model": {
-      "minifiedBytes": 10878,
-      "gzipBytes": 4432,
+      "minifiedBytes": 10861,
+      "gzipBytes": 4410,
+      "cssBytes": 0,
+      "cssGzipBytes": 20
+    },
+    "./lib/chat-component-model": {
+      "minifiedBytes": 8643,
+      "gzipBytes": 3663,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
@@ -956,8 +1022,8 @@
       "cssGzipBytes": 20
     },
     "./lib/chat-input-model": {
-      "minifiedBytes": 5364,
-      "gzipBytes": 2430,
+      "minifiedBytes": 5355,
+      "gzipBytes": 2415,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
@@ -968,38 +1034,38 @@
       "cssGzipBytes": 20
     },
     "./lib/color-model": {
-      "minifiedBytes": 8286,
-      "gzipBytes": 3559,
+      "minifiedBytes": 8251,
+      "gzipBytes": 3537,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/combobox-window": {
-      "minifiedBytes": 42672,
-      "gzipBytes": 12671,
-      "cssBytes": 100541,
-      "cssGzipBytes": 19766
+      "minifiedBytes": 42685,
+      "gzipBytes": 12595,
+      "cssBytes": 97677,
+      "cssGzipBytes": 18015
     },
     "./lib/command-model": {
       "minifiedBytes": 832,
-      "gzipBytes": 428,
+      "gzipBytes": 426,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/context-window-model": {
-      "minifiedBytes": 739,
-      "gzipBytes": 413,
+      "minifiedBytes": 735,
+      "gzipBytes": 414,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/data-table-model": {
-      "minifiedBytes": 17383,
-      "gzipBytes": 6087,
+      "minifiedBytes": 17374,
+      "gzipBytes": 6076,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/date-picker-model": {
-      "minifiedBytes": 44651,
-      "gzipBytes": 10904,
+      "minifiedBytes": 44643,
+      "gzipBytes": 10861,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
@@ -1011,127 +1077,127 @@
     },
     "./lib/desktop-window": {
       "minifiedBytes": 1755,
-      "gzipBytes": 745,
+      "gzipBytes": 748,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/device-model": {
-      "minifiedBytes": 7406,
-      "gzipBytes": 2775,
+      "minifiedBytes": 7336,
+      "gzipBytes": 2768,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/editor-commands": {
       "minifiedBytes": 54267,
-      "gzipBytes": 18651,
+      "gzipBytes": 18494,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/editor-dom": {
       "minifiedBytes": 5124,
-      "gzipBytes": 2044,
+      "gzipBytes": 2046,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/editor-input": {
       "minifiedBytes": 26501,
-      "gzipBytes": 8988,
+      "gzipBytes": 8905,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/editor-kit": {
       "minifiedBytes": 53568,
-      "gzipBytes": 18428,
+      "gzipBytes": 18254,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/editor-model": {
       "minifiedBytes": 5229,
-      "gzipBytes": 2361,
+      "gzipBytes": 2354,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/editor-store": {
       "minifiedBytes": 69770,
-      "gzipBytes": 23624,
+      "gzipBytes": 23392,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/editor-surface-model": {
       "minifiedBytes": 2408,
-      "gzipBytes": 1164,
+      "gzipBytes": 1166,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/editor-table": {
       "minifiedBytes": 48571,
-      "gzipBytes": 16968,
+      "gzipBytes": 16846,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/editor-transaction": {
       "minifiedBytes": 10830,
-      "gzipBytes": 3874,
+      "gzipBytes": 3856,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/event-calendar-loader": {
-      "minifiedBytes": 28400,
-      "gzipBytes": 8628,
+      "minifiedBytes": 28388,
+      "gzipBytes": 8575,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/event-calendar-model": {
-      "minifiedBytes": 37969,
-      "gzipBytes": 11908,
+      "minifiedBytes": 37917,
+      "gzipBytes": 11837,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/event-calendar-recurrence": {
-      "minifiedBytes": 40010,
-      "gzipBytes": 12606,
+      "minifiedBytes": 39991,
+      "gzipBytes": 12525,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/field-control": {
-      "minifiedBytes": 1280,
-      "gzipBytes": 602,
+      "minifiedBytes": 1293,
+      "gzipBytes": 609,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/field-control-model": {
       "minifiedBytes": 346,
-      "gzipBytes": 207,
+      "gzipBytes": 206,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/file-diff-model": {
-      "minifiedBytes": 119825,
-      "gzipBytes": 41771,
+      "minifiedBytes": 119738,
+      "gzipBytes": 40929,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/file-tree-model": {
-      "minifiedBytes": 3005,
-      "gzipBytes": 1317,
+      "minifiedBytes": 5177,
+      "gzipBytes": 2232,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/file-upload-model": {
       "minifiedBytes": 5571,
-      "gzipBytes": 2387,
+      "gzipBytes": 2378,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/fluid-hover": {
-      "minifiedBytes": 36718,
-      "gzipBytes": 14876,
-      "cssBytes": 101475,
-      "cssGzipBytes": 20042
+      "minifiedBytes": 36755,
+      "gzipBytes": 14711,
+      "cssBytes": 98612,
+      "cssGzipBytes": 18280
     },
     "./lib/folder-model": {
-      "minifiedBytes": 2547,
-      "gzipBytes": 1184,
+      "minifiedBytes": 2507,
+      "gzipBytes": 1173,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
@@ -1142,38 +1208,38 @@
       "cssGzipBytes": 20
     },
     "./lib/image-compare-model": {
-      "minifiedBytes": 2191,
-      "gzipBytes": 1041,
+      "minifiedBytes": 2291,
+      "gzipBytes": 1051,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/image-generation-model": {
-      "minifiedBytes": 4187,
-      "gzipBytes": 1934,
+      "minifiedBytes": 4176,
+      "gzipBytes": 1938,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/input-number-model": {
       "minifiedBytes": 4693,
-      "gzipBytes": 1966,
+      "gzipBytes": 1960,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/input-search-model": {
       "minifiedBytes": 184,
-      "gzipBytes": 167,
+      "gzipBytes": 166,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/input-type-model": {
       "minifiedBytes": 903,
-      "gzipBytes": 463,
+      "gzipBytes": 460,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/kanban-model": {
       "minifiedBytes": 4791,
-      "gzipBytes": 2109,
+      "gzipBytes": 2104,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
@@ -1183,39 +1249,57 @@
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
+    "./lib/local-thread": {
+      "minifiedBytes": 12632,
+      "gzipBytes": 4351,
+      "cssBytes": 0,
+      "cssGzipBytes": 20
+    },
     "./lib/markdown-parse": {
       "minifiedBytes": 31035,
-      "gzipBytes": 11109,
+      "gzipBytes": 11051,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/markdown-serialize": {
       "minifiedBytes": 17440,
-      "gzipBytes": 7005,
+      "gzipBytes": 7003,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/markdown-stream": {
-      "minifiedBytes": 33130,
-      "gzipBytes": 11826,
+      "minifiedBytes": 34682,
+      "gzipBytes": 12331,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/markdown-tree": {
       "minifiedBytes": 3358,
-      "gzipBytes": 1437,
+      "gzipBytes": 1433,
+      "cssBytes": 0,
+      "cssGzipBytes": 20
+    },
+    "./lib/mcp-app-model": {
+      "minifiedBytes": 11537,
+      "gzipBytes": 4116,
+      "cssBytes": 0,
+      "cssGzipBytes": 20
+    },
+    "./lib/mcp-app-sandbox": {
+      "minifiedBytes": 4327,
+      "gzipBytes": 1762,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/media-progress": {
       "minifiedBytes": 1548,
-      "gzipBytes": 777,
+      "gzipBytes": 774,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/mention-model": {
       "minifiedBytes": 1262,
-      "gzipBytes": 733,
+      "gzipBytes": 734,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
@@ -1227,7 +1311,7 @@
     },
     "./lib/message-actions-model": {
       "minifiedBytes": 278,
-      "gzipBytes": 232,
+      "gzipBytes": 231,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
@@ -1238,38 +1322,38 @@
       "cssGzipBytes": 20
     },
     "./lib/message-scroller-controls-model": {
-      "minifiedBytes": 720,
-      "gzipBytes": 443,
+      "minifiedBytes": 856,
+      "gzipBytes": 517,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/model-picker-model": {
-      "minifiedBytes": 1503,
-      "gzipBytes": 740,
+      "minifiedBytes": 1502,
+      "gzipBytes": 742,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/morph-island-model": {
-      "minifiedBytes": 713,
-      "gzipBytes": 422,
+      "minifiedBytes": 739,
+      "gzipBytes": 429,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/multi-select-model": {
-      "minifiedBytes": 1784,
-      "gzipBytes": 826,
+      "minifiedBytes": 1781,
+      "gzipBytes": 823,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/number-roll-model": {
       "minifiedBytes": 480,
-      "gzipBytes": 335,
+      "gzipBytes": 336,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/palette-model": {
-      "minifiedBytes": 1556,
-      "gzipBytes": 762,
+      "minifiedBytes": 1525,
+      "gzipBytes": 754,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
@@ -1281,49 +1365,55 @@
     },
     "./lib/phone-model": {
       "minifiedBytes": 8629,
-      "gzipBytes": 2590,
+      "gzipBytes": 2609,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/pointer-focus-model": {
       "minifiedBytes": 436,
-      "gzipBytes": 280,
+      "gzipBytes": 278,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/preview-rail-model": {
-      "minifiedBytes": 1154,
-      "gzipBytes": 631,
+      "minifiedBytes": 1147,
+      "gzipBytes": 628,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/property-model": {
-      "minifiedBytes": 42627,
-      "gzipBytes": 13624,
+      "minifiedBytes": 42609,
+      "gzipBytes": 13563,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/property-types": {
       "minifiedBytes": 15581,
-      "gzipBytes": 4462,
+      "gzipBytes": 4442,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/questionnaire-model": {
       "minifiedBytes": 3421,
-      "gzipBytes": 1501,
+      "gzipBytes": 1504,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/radio-glide-model": {
       "minifiedBytes": 225,
-      "gzipBytes": 185,
+      "gzipBytes": 186,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/rating-model": {
-      "minifiedBytes": 851,
-      "gzipBytes": 457,
+      "minifiedBytes": 849,
+      "gzipBytes": 456,
+      "cssBytes": 0,
+      "cssGzipBytes": 20
+    },
+    "./lib/reasoning-model": {
+      "minifiedBytes": 1209,
+      "gzipBytes": 633,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
@@ -1334,14 +1424,14 @@
       "cssGzipBytes": 20
     },
     "./lib/scroll-model": {
-      "minifiedBytes": 371,
-      "gzipBytes": 257,
+      "minifiedBytes": 369,
+      "gzipBytes": 256,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/scroll-region-model": {
       "minifiedBytes": 498,
-      "gzipBytes": 282,
+      "gzipBytes": 281,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
@@ -1353,67 +1443,67 @@
     },
     "./lib/segmented-meter-model": {
       "minifiedBytes": 287,
-      "gzipBytes": 205,
+      "gzipBytes": 206,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/sidebar-model": {
-      "minifiedBytes": 1498,
+      "minifiedBytes": 1493,
       "gzipBytes": 822,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/signal-map-land": {
       "minifiedBytes": 4234,
-      "gzipBytes": 1966,
+      "gzipBytes": 1942,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/slide-to-confirm-model": {
-      "minifiedBytes": 240,
-      "gzipBytes": 194,
+      "minifiedBytes": 255,
+      "gzipBytes": 205,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/slider-model": {
-      "minifiedBytes": 486,
-      "gzipBytes": 354,
+      "minifiedBytes": 479,
+      "gzipBytes": 356,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/smooth-scroll": {
-      "minifiedBytes": 2257,
-      "gzipBytes": 1168,
+      "minifiedBytes": 2255,
+      "gzipBytes": 1170,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/sortable": {
-      "minifiedBytes": 126330,
-      "gzipBytes": 41081,
+      "minifiedBytes": 126334,
+      "gzipBytes": 40693,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/sound-recipes": {
-      "minifiedBytes": 9453,
-      "gzipBytes": 3271,
+      "minifiedBytes": 9303,
+      "gzipBytes": 3228,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/sounds": {
-      "minifiedBytes": 11895,
-      "gzipBytes": 4437,
+      "minifiedBytes": 11732,
+      "gzipBytes": 4360,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/spinner-model": {
-      "minifiedBytes": 13078,
-      "gzipBytes": 4010,
+      "minifiedBytes": 10959,
+      "gzipBytes": 4130,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/spring-model": {
-      "minifiedBytes": 2199,
-      "gzipBytes": 968,
+      "minifiedBytes": 2254,
+      "gzipBytes": 1001,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
@@ -1425,567 +1515,603 @@
     },
     "./lib/submenu-aim-model": {
       "minifiedBytes": 751,
-      "gzipBytes": 429,
+      "gzipBytes": 427,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/syntax-highlight-model": {
-      "minifiedBytes": 117388,
-      "gzipBytes": 40815,
+      "minifiedBytes": 117303,
+      "gzipBytes": 40024,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/test-results-model": {
-      "minifiedBytes": 4653,
+      "minifiedBytes": 4652,
       "gzipBytes": 2059,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/text-motion-model": {
-      "minifiedBytes": 3284,
-      "gzipBytes": 1645,
+      "minifiedBytes": 3276,
+      "gzipBytes": 1638,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/theme-toggle-model": {
-      "minifiedBytes": 8596,
-      "gzipBytes": 3288,
+      "minifiedBytes": 8625,
+      "gzipBytes": 3303,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/theme-transition": {
-      "minifiedBytes": 10741,
-      "gzipBytes": 4172,
+      "minifiedBytes": 10771,
+      "gzipBytes": 4188,
+      "cssBytes": 0,
+      "cssGzipBytes": 20
+    },
+    "./lib/thread-ai-sdk": {
+      "minifiedBytes": 11495,
+      "gzipBytes": 4350,
+      "cssBytes": 0,
+      "cssGzipBytes": 20
+    },
+    "./lib/thread-model": {
+      "minifiedBytes": 12528,
+      "gzipBytes": 4281,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/time-input-model": {
       "minifiedBytes": 3347,
-      "gzipBytes": 1485,
+      "gzipBytes": 1478,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/time-wheel-model": {
-      "minifiedBytes": 2736,
-      "gzipBytes": 1167,
+      "minifiedBytes": 2830,
+      "gzipBytes": 1182,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/toast-stack-model": {
       "minifiedBytes": 451,
-      "gzipBytes": 315,
+      "gzipBytes": 314,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/todo-list-model": {
-      "minifiedBytes": 1823,
-      "gzipBytes": 808,
+      "minifiedBytes": 1822,
+      "gzipBytes": 809,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/tool-approval-model": {
       "minifiedBytes": 427,
-      "gzipBytes": 287,
+      "gzipBytes": 286,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/tool-call-model": {
-      "minifiedBytes": 3997,
-      "gzipBytes": 1635,
+      "minifiedBytes": 3996,
+      "gzipBytes": 1629,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/toolbar-model": {
-      "minifiedBytes": 805,
-      "gzipBytes": 429,
+      "minifiedBytes": 814,
+      "gzipBytes": 434,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/tooltip-travel-model": {
       "minifiedBytes": 321,
-      "gzipBytes": 204,
+      "gzipBytes": 206,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/tracked-store": {
-      "minifiedBytes": 950,
-      "gzipBytes": 509,
+      "minifiedBytes": 963,
+      "gzipBytes": 522,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/use-render": {
       "minifiedBytes": 4295,
-      "gzipBytes": 1733,
+      "gzipBytes": 1730,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/utils": {
-      "minifiedBytes": 26400,
-      "gzipBytes": 11031,
+      "minifiedBytes": 26399,
+      "gzipBytes": 10913,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./lib/video-player-model": {
-      "minifiedBytes": 4825,
-      "gzipBytes": 2037,
+      "minifiedBytes": 4813,
+      "gzipBytes": 2034,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./line-chart": {
-      "minifiedBytes": 100134,
-      "gzipBytes": 35160,
-      "cssBytes": 115093,
-      "cssGzipBytes": 22555
+      "minifiedBytes": 99969,
+      "gzipBytes": 34710,
+      "cssBytes": 112228,
+      "cssGzipBytes": 20725
     },
     "./markdown": {
-      "minifiedBytes": 210826,
-      "gzipBytes": 73943,
-      "cssBytes": 163763,
-      "cssGzipBytes": 27371
+      "minifiedBytes": 211733,
+      "gzipBytes": 72831,
+      "cssBytes": 148901,
+      "cssGzipBytes": 25235
     },
     "./marker": {
-      "minifiedBytes": 34104,
-      "gzipBytes": 13875,
-      "cssBytes": 113128,
-      "cssGzipBytes": 21322
+      "minifiedBytes": 34103,
+      "gzipBytes": 13719,
+      "cssBytes": 103966,
+      "cssGzipBytes": 19219
+    },
+    "./mcp-app": {
+      "minifiedBytes": 87085,
+      "gzipBytes": 31497,
+      "cssBytes": 135529,
+      "cssGzipBytes": 22803
     },
     "./message": {
-      "minifiedBytes": 48653,
-      "gzipBytes": 17391,
-      "cssBytes": 146697,
-      "cssGzipBytes": 24416
+      "minifiedBytes": 48662,
+      "gzipBytes": 17211,
+      "cssBytes": 122627,
+      "cssGzipBytes": 21872
     },
     "./message-actions": {
-      "minifiedBytes": 138562,
-      "gzipBytes": 49523,
-      "cssBytes": 147130,
-      "cssGzipBytes": 24698
+      "minifiedBytes": 138992,
+      "gzipBytes": 49083,
+      "cssBytes": 132505,
+      "cssGzipBytes": 22412
     },
     "./message-actions-button": {
-      "minifiedBytes": 127446,
-      "gzipBytes": 45803,
-      "cssBytes": 139483,
-      "cssGzipBytes": 23507
+      "minifiedBytes": 127496,
+      "gzipBytes": 45223,
+      "cssBytes": 124882,
+      "cssGzipBytes": 21231
     },
     "./message-response": {
-      "minifiedBytes": 223531,
-      "gzipBytes": 77060,
-      "cssBytes": 212501,
-      "cssGzipBytes": 32104
+      "minifiedBytes": 225964,
+      "gzipBytes": 76566,
+      "cssBytes": 176461,
+      "cssGzipBytes": 28805
     },
     "./message-scroller": {
-      "minifiedBytes": 87945,
-      "gzipBytes": 30291,
-      "cssBytes": 158621,
-      "cssGzipBytes": 26333
+      "minifiedBytes": 88370,
+      "gzipBytes": 30878,
+      "cssBytes": 139745,
+      "cssGzipBytes": 23942
     },
     "./model-picker": {
-      "minifiedBytes": 55221,
-      "gzipBytes": 18837,
-      "cssBytes": 139774,
-      "cssGzipBytes": 24877
+      "minifiedBytes": 55233,
+      "gzipBytes": 18669,
+      "cssBytes": 126708,
+      "cssGzipBytes": 22652
     },
     "./morph-island": {
-      "minifiedBytes": 32533,
-      "gzipBytes": 13310,
-      "cssBytes": 107374,
-      "cssGzipBytes": 20976
+      "minifiedBytes": 32584,
+      "gzipBytes": 13187,
+      "cssBytes": 103552,
+      "cssGzipBytes": 19131
     },
     "./multi-select": {
-      "minifiedBytes": 233878,
-      "gzipBytes": 80525,
-      "cssBytes": 125357,
-      "cssGzipBytes": 23604
+      "minifiedBytes": 233865,
+      "gzipBytes": 79635,
+      "cssBytes": 117766,
+      "cssGzipBytes": 21577
     },
     "./navigation-menu": {
-      "minifiedBytes": 156336,
-      "gzipBytes": 56760,
-      "cssBytes": 120935,
-      "cssGzipBytes": 22822
+      "minifiedBytes": 156308,
+      "gzipBytes": 55980,
+      "cssBytes": 116649,
+      "cssGzipBytes": 20928
     },
     "./pagination": {
-      "minifiedBytes": 46473,
-      "gzipBytes": 17659,
-      "cssBytes": 131343,
-      "cssGzipBytes": 22466
+      "minifiedBytes": 46472,
+      "gzipBytes": 17442,
+      "cssBytes": 119755,
+      "cssGzipBytes": 20265
     },
     "./particle-chart": {
-      "minifiedBytes": 44737,
-      "gzipBytes": 18549,
-      "cssBytes": 116482,
-      "cssGzipBytes": 22695
+      "minifiedBytes": 44728,
+      "gzipBytes": 18296,
+      "cssBytes": 113593,
+      "cssGzipBytes": 20890
     },
     "./password-strength": {
-      "minifiedBytes": 30115,
-      "gzipBytes": 12369,
-      "cssBytes": 108420,
-      "cssGzipBytes": 21439
+      "minifiedBytes": 30127,
+      "gzipBytes": 12285,
+      "cssBytes": 105555,
+      "cssGzipBytes": 19603
     },
     "./pie-chart": {
-      "minifiedBytes": 74712,
-      "gzipBytes": 25363,
-      "cssBytes": 123273,
-      "cssGzipBytes": 23321
+      "minifiedBytes": 74643,
+      "gzipBytes": 25049,
+      "cssBytes": 120168,
+      "cssGzipBytes": 21503
     },
     "./popover": {
-      "minifiedBytes": 137620,
-      "gzipBytes": 49834,
-      "cssBytes": 104832,
-      "cssGzipBytes": 20704
+      "minifiedBytes": 137575,
+      "gzipBytes": 49107,
+      "cssBytes": 101476,
+      "cssGzipBytes": 18870
     },
     "./preview-rail": {
-      "minifiedBytes": 35033,
-      "gzipBytes": 13863,
-      "cssBytes": 112833,
-      "cssGzipBytes": 22005
+      "minifiedBytes": 35040,
+      "gzipBytes": 13745,
+      "cssBytes": 109421,
+      "cssGzipBytes": 20152
     },
     "./progress": {
-      "minifiedBytes": 36438,
-      "gzipBytes": 14837,
-      "cssBytes": 104215,
-      "cssGzipBytes": 20612
+      "minifiedBytes": 36466,
+      "gzipBytes": 14623,
+      "cssBytes": 100567,
+      "cssGzipBytes": 18727
     },
     "./properties": {
-      "minifiedBytes": 980175,
-      "gzipBytes": 295407,
-      "cssBytes": 722302,
-      "cssGzipBytes": 92981
+      "minifiedBytes": 978212,
+      "gzipBytes": 293319,
+      "cssBytes": 619439,
+      "cssGzipBytes": 83755
     },
     "./property-controls": {
-      "minifiedBytes": 513751,
-      "gzipBytes": 161912,
-      "cssBytes": 382230,
-      "cssGzipBytes": 50974
+      "minifiedBytes": 511868,
+      "gzipBytes": 160717,
+      "cssBytes": 311239,
+      "cssGzipBytes": 44853
     },
     "./property-editor": {
-      "minifiedBytes": 765626,
-      "gzipBytes": 229699,
-      "cssBytes": 689581,
-      "cssGzipBytes": 87426
+      "minifiedBytes": 763636,
+      "gzipBytes": 228054,
+      "cssBytes": 588685,
+      "cssGzipBytes": 77689
     },
     "./property-files": {
-      "minifiedBytes": 366421,
-      "gzipBytes": 112281,
-      "cssBytes": 559968,
-      "cssGzipBytes": 72270
+      "minifiedBytes": 364566,
+      "gzipBytes": 111411,
+      "cssBytes": 470049,
+      "cssGzipBytes": 65000
     },
     "./property-icons": {
-      "minifiedBytes": 57789,
-      "gzipBytes": 21585,
-      "cssBytes": 102136,
-      "cssGzipBytes": 20274
+      "minifiedBytes": 57750,
+      "gzipBytes": 21214,
+      "cssBytes": 99273,
+      "cssGzipBytes": 18498
     },
     "./property-manager": {
-      "minifiedBytes": 494100,
-      "gzipBytes": 158618,
-      "cssBytes": 408043,
-      "cssGzipBytes": 54513
+      "minifiedBytes": 493998,
+      "gzipBytes": 156990,
+      "cssBytes": 336993,
+      "cssGzipBytes": 48573
     },
     "./property-settings": {
-      "minifiedBytes": 459086,
-      "gzipBytes": 149059,
-      "cssBytes": 403410,
-      "cssGzipBytes": 53830
+      "minifiedBytes": 458970,
+      "gzipBytes": 147436,
+      "cssBytes": 332384,
+      "cssGzipBytes": 48013
     },
     "./property-value": {
-      "minifiedBytes": 91388,
-      "gzipBytes": 31692,
-      "cssBytes": 576693,
-      "cssGzipBytes": 74230
+      "minifiedBytes": 91331,
+      "gzipBytes": 31132,
+      "cssBytes": 486255,
+      "cssGzipBytes": 67006
     },
     "./questionnaire": {
-      "minifiedBytes": 78943,
-      "gzipBytes": 26672,
-      "cssBytes": 190269,
-      "cssGzipBytes": 28478
+      "minifiedBytes": 78980,
+      "gzipBytes": 26394,
+      "cssBytes": 154659,
+      "cssGzipBytes": 25488
     },
     "./radar-chart": {
-      "minifiedBytes": 75716,
-      "gzipBytes": 29674,
-      "cssBytes": 116644,
-      "cssGzipBytes": 22662
+      "minifiedBytes": 75596,
+      "gzipBytes": 29309,
+      "cssBytes": 113888,
+      "cssGzipBytes": 20825
     },
     "./radial-chart": {
-      "minifiedBytes": 68487,
-      "gzipBytes": 23680,
-      "cssBytes": 116060,
-      "cssGzipBytes": 22668
+      "minifiedBytes": 68417,
+      "gzipBytes": 23360,
+      "cssBytes": 113194,
+      "cssGzipBytes": 20851
     },
     "./radio-group": {
-      "minifiedBytes": 62197,
-      "gzipBytes": 24275,
-      "cssBytes": 109916,
-      "cssGzipBytes": 21572
+      "minifiedBytes": 62217,
+      "gzipBytes": 23930,
+      "cssBytes": 106259,
+      "cssGzipBytes": 19716
     },
     "./rating": {
-      "minifiedBytes": 36547,
-      "gzipBytes": 15172,
-      "cssBytes": 106713,
-      "cssGzipBytes": 21065
+      "minifiedBytes": 36556,
+      "gzipBytes": 15030,
+      "cssBytes": 103514,
+      "cssGzipBytes": 19215
+    },
+    "./reasoning": {
+      "minifiedBytes": 244807,
+      "gzipBytes": 83820,
+      "cssBytes": 164497,
+      "cssGzipBytes": 27398
     },
     "./record-view": {
-      "minifiedBytes": 218946,
-      "gzipBytes": 75828,
-      "cssBytes": 185762,
-      "cssGzipBytes": 28636
+      "minifiedBytes": 218915,
+      "gzipBytes": 74902,
+      "cssBytes": 158931,
+      "cssGzipBytes": 25198
     },
     "./record-view-parts": {
-      "minifiedBytes": 55247,
-      "gzipBytes": 19898,
-      "cssBytes": 143888,
-      "cssGzipBytes": 24243
+      "minifiedBytes": 55256,
+      "gzipBytes": 19699,
+      "cssBytes": 131332,
+      "cssGzipBytes": 22048
     },
     "./resizable": {
-      "minifiedBytes": 84718,
-      "gzipBytes": 30104,
-      "cssBytes": 108006,
-      "cssGzipBytes": 21070
+      "minifiedBytes": 84728,
+      "gzipBytes": 29735,
+      "cssBytes": 105140,
+      "cssGzipBytes": 19247
     },
     "./sankey-chart": {
-      "minifiedBytes": 52501,
-      "gzipBytes": 20927,
-      "cssBytes": 116753,
-      "cssGzipBytes": 22666
+      "minifiedBytes": 52474,
+      "gzipBytes": 20597,
+      "cssBytes": 113888,
+      "cssGzipBytes": 20842
     },
     "./scroll-area": {
-      "minifiedBytes": 54908,
-      "gzipBytes": 21577,
-      "cssBytes": 225085,
-      "cssGzipBytes": 25302
+      "minifiedBytes": 54858,
+      "gzipBytes": 21181,
+      "cssBytes": 146124,
+      "cssGzipBytes": 21373
     },
     "./segmented-meter": {
-      "minifiedBytes": 28608,
-      "gzipBytes": 11858,
-      "cssBytes": 102935,
-      "cssGzipBytes": 20430
+      "minifiedBytes": 28620,
+      "gzipBytes": 11772,
+      "cssBytes": 100070,
+      "cssGzipBytes": 18645
     },
     "./select": {
-      "minifiedBytes": 173673,
-      "gzipBytes": 62759,
-      "cssBytes": 125726,
-      "cssGzipBytes": 23380
+      "minifiedBytes": 173590,
+      "gzipBytes": 62054,
+      "cssBytes": 116745,
+      "cssGzipBytes": 21068
     },
     "./separator": {
-      "minifiedBytes": 31260,
-      "gzipBytes": 12941,
-      "cssBytes": 100838,
-      "cssGzipBytes": 19850
+      "minifiedBytes": 31276,
+      "gzipBytes": 12746,
+      "cssBytes": 97974,
+      "cssGzipBytes": 18099
     },
     "./sheet": {
-      "minifiedBytes": 105720,
-      "gzipBytes": 37340,
-      "cssBytes": 137684,
-      "cssGzipBytes": 23395
+      "minifiedBytes": 105667,
+      "gzipBytes": 36884,
+      "cssBytes": 125141,
+      "cssGzipBytes": 21301
     },
     "./sidebar": {
-      "minifiedBytes": 321159,
-      "gzipBytes": 101561,
-      "cssBytes": 351807,
-      "cssGzipBytes": 46995
+      "minifiedBytes": 277783,
+      "gzipBytes": 87426,
+      "cssBytes": 254530,
+      "cssGzipBytes": 38846
     },
     "./signal-map": {
-      "minifiedBytes": 50157,
-      "gzipBytes": 21160,
-      "cssBytes": 116412,
-      "cssGzipBytes": 22798
+      "minifiedBytes": 50096,
+      "gzipBytes": 20824,
+      "cssBytes": 113452,
+      "cssGzipBytes": 20960
     },
     "./skeleton": {
-      "minifiedBytes": 28501,
-      "gzipBytes": 11536,
-      "cssBytes": 106691,
-      "cssGzipBytes": 20609
+      "minifiedBytes": 28500,
+      "gzipBytes": 11435,
+      "cssBytes": 103827,
+      "cssGzipBytes": 18817
     },
     "./slide-to-confirm": {
-      "minifiedBytes": 36362,
-      "gzipBytes": 14486,
-      "cssBytes": 113024,
-      "cssGzipBytes": 22025
+      "minifiedBytes": 36390,
+      "gzipBytes": 14345,
+      "cssBytes": 110159,
+      "cssGzipBytes": 20202
     },
     "./slider": {
-      "minifiedBytes": 65047,
-      "gzipBytes": 25658,
-      "cssBytes": 123184,
-      "cssGzipBytes": 22487
+      "minifiedBytes": 64989,
+      "gzipBytes": 25282,
+      "cssBytes": 116320,
+      "cssGzipBytes": 20057
     },
     "./sonner": {
-      "minifiedBytes": 79879,
-      "gzipBytes": 26284,
-      "cssBytes": 121898,
-      "cssGzipBytes": 23645
+      "minifiedBytes": 79883,
+      "gzipBytes": 25923,
+      "cssBytes": 118632,
+      "cssGzipBytes": 21779
     },
     "./sound-effects": {
-      "minifiedBytes": 22105,
-      "gzipBytes": 7898,
+      "minifiedBytes": 21952,
+      "gzipBytes": 7772,
       "cssBytes": 0,
       "cssGzipBytes": 20
     },
     "./spinner": {
-      "minifiedBytes": 39415,
-      "gzipBytes": 15123,
-      "cssBytes": 100570,
-      "cssGzipBytes": 19766
+      "minifiedBytes": 37632,
+      "gzipBytes": 15180,
+      "cssBytes": 97692,
+      "cssGzipBytes": 18017
     },
     "./status-bar": {
-      "minifiedBytes": 53829,
-      "gzipBytes": 20967,
-      "cssBytes": 118309,
-      "cssGzipBytes": 22684
+      "minifiedBytes": 53803,
+      "gzipBytes": 20660,
+      "cssBytes": 115444,
+      "cssGzipBytes": 20877
     },
     "./stepper": {
-      "minifiedBytes": 35737,
-      "gzipBytes": 13302,
-      "cssBytes": 122680,
-      "cssGzipBytes": 22747
+      "minifiedBytes": 35749,
+      "gzipBytes": 13172,
+      "cssBytes": 116389,
+      "cssGzipBytes": 20756
     },
     "./switch": {
-      "minifiedBytes": 43796,
-      "gzipBytes": 17645,
-      "cssBytes": 118708,
-      "cssGzipBytes": 21971
+      "minifiedBytes": 43780,
+      "gzipBytes": 17398,
+      "cssBytes": 110175,
+      "cssGzipBytes": 19974
     },
     "./syntax-highlight": {
-      "minifiedBytes": 163149,
-      "gzipBytes": 58027,
-      "cssBytes": 145019,
-      "cssGzipBytes": 24895
+      "minifiedBytes": 163397,
+      "gzipBytes": 57148,
+      "cssBytes": 133451,
+      "cssGzipBytes": 22638
     },
     "./tab-strip": {
-      "minifiedBytes": 395516,
-      "gzipBytes": 130079,
-      "cssBytes": 615443,
-      "cssGzipBytes": 71676
+      "minifiedBytes": 393764,
+      "gzipBytes": 129157,
+      "cssBytes": 440553,
+      "cssGzipBytes": 61296
     },
     "./table": {
-      "minifiedBytes": 43593,
-      "gzipBytes": 16696,
-      "cssBytes": 126086,
-      "cssGzipBytes": 22675
+      "minifiedBytes": 43630,
+      "gzipBytes": 16487,
+      "cssBytes": 114410,
+      "cssGzipBytes": 20585
     },
     "./tabs": {
-      "minifiedBytes": 74283,
-      "gzipBytes": 27515,
-      "cssBytes": 130874,
-      "cssGzipBytes": 23091
+      "minifiedBytes": 74330,
+      "gzipBytes": 27211,
+      "cssBytes": 121954,
+      "cssGzipBytes": 21107
     },
     "./test-results": {
-      "minifiedBytes": 193315,
-      "gzipBytes": 66567,
-      "cssBytes": 161221,
-      "cssGzipBytes": 27494
+      "minifiedBytes": 191911,
+      "gzipBytes": 65775,
+      "cssBytes": 149623,
+      "cssGzipBytes": 24847
     },
     "./text": {
-      "minifiedBytes": 34365,
-      "gzipBytes": 13798,
-      "cssBytes": 104340,
-      "cssGzipBytes": 20359
+      "minifiedBytes": 34364,
+      "gzipBytes": 13635,
+      "cssBytes": 101476,
+      "cssGzipBytes": 18557
     },
     "./text-motion": {
-      "minifiedBytes": 42503,
-      "gzipBytes": 16288,
-      "cssBytes": 101542,
-      "cssGzipBytes": 20139
+      "minifiedBytes": 42507,
+      "gzipBytes": 16101,
+      "cssBytes": 98678,
+      "cssGzipBytes": 18361
     },
     "./textarea": {
-      "minifiedBytes": 28382,
-      "gzipBytes": 11745,
-      "cssBytes": 104857,
-      "cssGzipBytes": 20665
+      "minifiedBytes": 28394,
+      "gzipBytes": 11641,
+      "cssBytes": 101990,
+      "cssGzipBytes": 18883
     },
     "./theme-toggle": {
-      "minifiedBytes": 57002,
-      "gzipBytes": 21748,
-      "cssBytes": 132767,
-      "cssGzipBytes": 22566
+      "minifiedBytes": 57044,
+      "gzipBytes": 21425,
+      "cssBytes": 121933,
+      "cssGzipBytes": 20594
+    },
+    "./thread": {
+      "minifiedBytes": 1310601,
+      "gzipBytes": 371962,
+      "cssBytes": 561324,
+      "cssGzipBytes": 74787
     },
     "./time-input": {
-      "minifiedBytes": 215378,
-      "gzipBytes": 71294,
-      "cssBytes": 228006,
-      "cssGzipBytes": 35055
+      "minifiedBytes": 215391,
+      "gzipBytes": 70596,
+      "cssBytes": 204262,
+      "cssGzipBytes": 32164
     },
     "./time-wheel": {
-      "minifiedBytes": 38034,
-      "gzipBytes": 15475,
-      "cssBytes": 103597,
-      "cssGzipBytes": 20814
+      "minifiedBytes": 38114,
+      "gzipBytes": 15310,
+      "cssBytes": 100732,
+      "cssGzipBytes": 18988
     },
     "./toast": {
-      "minifiedBytes": 87375,
-      "gzipBytes": 31572,
-      "cssBytes": 146528,
-      "cssGzipBytes": 25520
+      "minifiedBytes": 87327,
+      "gzipBytes": 31118,
+      "cssBytes": 135604,
+      "cssGzipBytes": 23420
     },
     "./todo-list": {
-      "minifiedBytes": 59602,
-      "gzipBytes": 21649,
-      "cssBytes": 125718,
-      "cssGzipBytes": 23891
+      "minifiedBytes": 58022,
+      "gzipBytes": 21630,
+      "cssBytes": 122997,
+      "cssGzipBytes": 22002
     },
     "./toggle": {
-      "minifiedBytes": 41530,
-      "gzipBytes": 16579,
-      "cssBytes": 121246,
-      "cssGzipBytes": 21496
+      "minifiedBytes": 41542,
+      "gzipBytes": 16292,
+      "cssBytes": 113381,
+      "cssGzipBytes": 19423
     },
     "./toggle-group": {
-      "minifiedBytes": 66348,
-      "gzipBytes": 24542,
-      "cssBytes": 143857,
-      "cssGzipBytes": 23383
+      "minifiedBytes": 66385,
+      "gzipBytes": 24304,
+      "cssBytes": 130325,
+      "cssGzipBytes": 20897
     },
     "./tool-approval": {
-      "minifiedBytes": 351433,
-      "gzipBytes": 120383,
-      "cssBytes": 215136,
-      "cssGzipBytes": 31621
+      "minifiedBytes": 350053,
+      "gzipBytes": 119403,
+      "cssBytes": 187392,
+      "cssGzipBytes": 28793
     },
     "./tool-approval-menu": {
-      "minifiedBytes": 192570,
-      "gzipBytes": 67792,
-      "cssBytes": 150494,
-      "cssGzipBytes": 24378
+      "minifiedBytes": 192538,
+      "gzipBytes": 67127,
+      "cssBytes": 131816,
+      "cssGzipBytes": 22022
     },
     "./tool-call": {
-      "minifiedBytes": 208806,
-      "gzipBytes": 70933,
-      "cssBytes": 173308,
-      "cssGzipBytes": 29257
+      "minifiedBytes": 207999,
+      "gzipBytes": 70323,
+      "cssBytes": 155551,
+      "cssGzipBytes": 26628
     },
     "./toolbar": {
-      "minifiedBytes": 76653,
-      "gzipBytes": 26273,
-      "cssBytes": 177294,
-      "cssGzipBytes": 26045
+      "minifiedBytes": 76694,
+      "gzipBytes": 25961,
+      "cssBytes": 151313,
+      "cssGzipBytes": 23530
     },
     "./tooltip": {
-      "minifiedBytes": 118811,
-      "gzipBytes": 43720,
-      "cssBytes": 110596,
-      "cssGzipBytes": 21342
+      "minifiedBytes": 118790,
+      "gzipBytes": 43203,
+      "cssBytes": 103737,
+      "cssGzipBytes": 19333
+    },
+    "./trace": {
+      "minifiedBytes": 57540,
+      "gzipBytes": 21734,
+      "cssBytes": 112553,
+      "cssGzipBytes": 20706
     },
     "./treemap": {
-      "minifiedBytes": 52261,
-      "gzipBytes": 20735,
-      "cssBytes": 116083,
-      "cssGzipBytes": 22628
+      "minifiedBytes": 52232,
+      "gzipBytes": 20406,
+      "cssBytes": 113218,
+      "cssGzipBytes": 20814
     },
     "./user-menu": {
-      "minifiedBytes": 240630,
-      "gzipBytes": 83762,
-      "cssBytes": 408554,
-      "cssGzipBytes": 52921
+      "minifiedBytes": 240686,
+      "gzipBytes": 83040,
+      "cssBytes": 295600,
+      "cssGzipBytes": 44036
     },
     "./video-player": {
-      "minifiedBytes": 82848,
-      "gzipBytes": 28175,
-      "cssBytes": 138045,
-      "cssGzipBytes": 25341
+      "minifiedBytes": 81040,
+      "gzipBytes": 28060,
+      "cssBytes": 133297,
+      "cssGzipBytes": 23303
     },
     "./workspace-switcher": {
-      "minifiedBytes": 342378,
-      "gzipBytes": 111805,
-      "cssBytes": 615111,
-      "cssGzipBytes": 73579
+      "minifiedBytes": 340608,
+      "gzipBytes": 110998,
+      "cssBytes": 449940,
+      "cssGzipBytes": 63993
     }
   }
 }

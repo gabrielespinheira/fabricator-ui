@@ -89,11 +89,6 @@
       "reviewed": "2026-12-08"
     },
     {
-      "name": "file-tree",
-      "reason": "Every example needs React state, hooks or event handlers.",
-      "reviewed": "2026-12-08"
-    },
-    {
       "name": "heat-calendar",
       "reason": "Every example needs React state, hooks or event handlers.",
       "reviewed": "2026-12-08"

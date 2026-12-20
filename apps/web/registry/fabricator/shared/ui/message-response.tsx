@@ -61,7 +61,7 @@ function ResponseMention({ label, sigil, code }: MarkdownMentionProps) {
 }
 
 function MessageResponse({
-  children,
+  children = "",
   size: givenSize,
   streaming = false,
   placeholder = "Thinking…",
@@ -73,7 +73,9 @@ function MessageResponse({
   syntax,
   className,
   ...props
-}: Omit<React.ComponentProps<typeof Markdown>, "size"> & {
+}: Omit<React.ComponentProps<typeof Markdown>, "size" | "children"> & {
+  /** The reply's Markdown; none yet while it streams in. */
+  children?: string
   /** The reading size; the message's when it sits in one. */
   size?: MarkdownSize
   /** Shown with a shimmer while `streaming` and nothing has arrived yet. */

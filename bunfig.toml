@@ -151,3 +151,11 @@ correctness = "warn"
 [[lint.overrides]]
 files = ["apps/web/**"]
 rules = { "nextjs/no-html-link-for-pages" = "off", "nextjs/no-img-element" = "off" }
+
+# Installed sources compile in apps with noUncheckedIndexedAccess (the monorepo
+# template turns it on), which this repo leaves off. The rule judges `!` and
+# `as` by this repo's tsconfig, so its fixes break consumers
+# (registry/fabricator/__tests__/strict-consumer.test.ts).
+[[lint.overrides]]
+files = ["apps/web/registry/**", "apps/web/examples/**"]
+rules = { "typescript/no-unnecessary-type-assertion" = "off" }

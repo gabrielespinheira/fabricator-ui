@@ -34,9 +34,11 @@ describe("native explorer routes", () => {
   })
   it("gives composed examples valid installation and documentation targets", () => {
     expect(getComponentInstallCommand("data-table")).toBe(
-      "npx fabjs@latest add data-table"
+      "npx fabcli@latest add data-table"
     )
-    expect(getComponentInstallCommand("text")).toBe("npx fabjs@latest add text")
+    expect(getComponentInstallCommand("text")).toBe(
+      "npx fabcli@latest add text"
+    )
     expect(getComponentDocsUrl("data-table")).toBe(
       "https://fabricator.sharphaw.com/docs/components/data-table"
     )

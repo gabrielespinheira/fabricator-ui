@@ -239,7 +239,7 @@ export function getBottomNavFit({
       areTabsCollapsed: true,
     })
   }
-  return steps.find((fit) => measure(fit) <= width) ?? steps[steps.length - 1]
+  return steps.find((fit) => measure(fit) <= width) ?? steps[steps.length - 1]!
 }
 
 // MARK: Presence

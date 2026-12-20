@@ -313,7 +313,7 @@ function ComponentPage({
           >
             <code>
               {installNames.length > 0
-                ? `bunx --bun fabjs@latest add ${installNames.join(" ")}`
+                ? `bunx --bun fabcli@latest add ${installNames.join(" ")}`
                 : "Use semantic HTML with the installed Fabricator typography tokens."}
             </code>
           </pre>

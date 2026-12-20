@@ -10,7 +10,7 @@ Here are a few things you can do to get started building with Fabricator UI.
 Use the CLI to add components to your project.
 
 ```bash
-npx fabjs@latest add button
+npx fabcli@latest add button
 ```
 
 Bare names resolve to the `@fabricator` registry, so `add button` installs `@fabricator/button`.
@@ -30,11 +30,11 @@ Fabricator UI adds the component source code directly to your project under `com
 You can add multiple components at once or add all available components.
 
 ```bash
-npx fabjs@latest add button card input label
+npx fabcli@latest add button card input label
 ```
 
 ```bash
-npx fabjs@latest add --all
+npx fabcli@latest add --all
 ```
 
 Browse the component groups in the [documentation](/docs).
@@ -46,7 +46,7 @@ You can edit your theme directly in your CSS file.
 To try a different preset, apply it to your project with its preset code.
 
 ```bash
-npx fabjs@latest apply [CODE]
+npx fabcli@latest apply [CODE]
 ```
 
 ## Other Registries
@@ -54,7 +54,7 @@ npx fabjs@latest apply [CODE]
 You can also install items from other namespaced registries configured in your `components.json`. Namespaced names are passed through unchanged.
 
 ```bash
-npx fabjs@latest add @[registry]/[name]
+npx fabcli@latest add @[registry]/[name]
 ```
 
 Learn more about [registries and namespaces](/docs/registry).
@@ -74,7 +74,7 @@ Here are some example prompts to try:
 The Fabricator MCP server gives your AI assistant access to the `@fabricator` registry: browsing, search and installs. Connect it in your editor.
 
 ```bash
-npx fabjs@latest mcp init --client claude
+npx fabcli@latest mcp init --client claude
 ```
 
 Learn more on the [MCP Server](/docs/mcp) page.

@@ -1,6 +1,6 @@
 # Fabricator UI
 
-> Fabricator UI is the foundation for your design system: a component registry with accessible components, extra components and its own design language. The `fabjs` CLI installs the components as one package, `@fab-js/react` or `@fab-js/react-native`, themed by one `fabricator.theme.ts`; `--distribution source` copies their source into your project instead, and `eject <name>` copies one component into a package app. Every web component is built on Base UI in the Fabricator style, and most have a React Native version. Built with TypeScript, React 19 and Tailwind CSS v4. Built on shadcn/ui (MIT).
+> Fabricator UI is the foundation for your design system: a component registry with accessible components, extra components and its own design language. The `fabcli` CLI installs the components as one package, `@fab-js/react` or `@fab-js/react-native`, themed by one `fabricator.theme.ts`; `--distribution source` copies their source into your project instead, and `eject <name>` copies one component into a package app. Every web component is built on Base UI in the Fabricator style, and most have a React Native version. Built with TypeScript, React 19 and Tailwind CSS v4. Built on shadcn/ui (MIT).
 
 The full documentation is also available as a single file: [llms-full.txt](https://fabricator.sharphaw.com/llms-full.txt). Every docs page is available as Markdown by appending `.md` to its URL. Each component has one page, `/docs/components/<name>`; its Markdown has the React half, then the React Native half.
 
@@ -57,7 +57,7 @@ Fabricator Icons is Fabricator UI's independently maintained icon catalog. UI ic
 
 ## Tooling
 
-- [CLI](https://fabricator.sharphaw.com/docs/cli.md): Use the fabjs CLI to create projects, add components and check your setup.
+- [CLI](https://fabricator.sharphaw.com/docs/cli.md): Use the fabcli CLI to create projects, add components and check your setup.
 - [Registry](https://fabricator.sharphaw.com/docs/registry.md): How the @fabricator registry works, and how to use it from an existing project.
 - [MCP Server](https://fabricator.sharphaw.com/docs/mcp.md): Use the Fabricator MCP server to browse, search, and install Fabricator UI components with your AI assistant.
 - [Agent Skill](https://fabricator.sharphaw.com/docs/skills.md): Install the Fabricator agent skill so Claude Code, Codex, Cursor and other AI assistants build with Fabricator UI the right way.
@@ -247,7 +247,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 
 ## Blocks
 
-Whole screens built from the components, installed as a page with its parts: `npx fabjs@latest add <name>`. Browse them at https://fabricator.sharphaw.com/blocks; each has a live preview and its code at https://fabricator.sharphaw.com/blocks/<name>.
+Whole screens built from the components, installed as a page with its parts: `npx fabcli@latest add <name>`. Browse them at https://fabricator.sharphaw.com/blocks; each has a live preview and its code at https://fabricator.sharphaw.com/blocks/<name>.
 
 - `sign-in-01`, `sign-up-01`, `forgot-password-01`: sign in, sign up with a check-your-email screen, and a three-step password reset with a six-digit code.
 - `finance-01`: a business banking dashboard: cash and runway, a balance trend, approvals, accounts, spending and transactions.

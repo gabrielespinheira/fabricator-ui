@@ -35,19 +35,19 @@ Both packages expose every component, including the App Shell and its parts, plu
 For an existing supported app, run the command in the app workspace. From a monorepo root, add `--cwd apps/web` or `--cwd apps/mobile`.
 
 ```bash
-npx fabjs@latest init
+npx fabcli@latest init
 ```
 
 `init` keeps a project that already has a `components.json` as copy-in. For a new monorepo, one command sets up all selected apps. Each app receives the dependency for its renderer, a `fabricator.theme.ts` and `FabricatorRoot`.
 
 ```bash
-npx fabjs@latest create my-app --mobile --desktop electron --yes
+npx fabcli@latest create my-app --mobile --desktop electron --yes
 ```
 
 **Eject a component.** When one component needs a change its props and classes can't make, copy its source into your app:
 
 ```bash
-npx fabjs@latest eject button
+npx fabcli@latest eject button
 ```
 
 The file lands in `components/ui/button.tsx`, keeps importing the rest from the package, and the CLI lists every import to point at it (`src/app.tsx:3  @fab-js/react/button → @/components/ui/button`). It changes nothing else, and `update` leaves ejected files alone. Components that use Button inside, such as Dialog, keep the package's Button.
@@ -57,8 +57,8 @@ The file lands in `components/ui/button.tsx`, keeps importing the rest from the 
 Add `--distribution source` to `create` or `init`, then add components by name.
 
 ```bash
-npx fabjs@latest init --distribution source
-npx fabjs@latest add button
+npx fabcli@latest init --distribution source
+npx fabcli@latest add button
 ```
 
 Import the generated file through the aliases in `components.json`. For example, a standalone app typically imports `@/components/ui/button`. A web monorepo scaffold keeps shared UI in `packages/ui`. An Expo scaffold keeps native source in its own app workspace.

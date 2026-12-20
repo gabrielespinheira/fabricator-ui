@@ -49,7 +49,7 @@ function requireMonorepo(cwd: string) {
   const root = findWorkspaceRoot(cwd)
   if (!root || !existsSync(path.join(root, "apps/web"))) {
     throw new Error(
-      "`apps add` works in a monorepo with an apps/web. Create one with `fabjs create --monorepo`."
+      "`apps add` works in a monorepo with an apps/web. Create one with `fabcli create --monorepo`."
     )
   }
   return root

@@ -171,16 +171,16 @@ describe("getBlockSummary", () => {
 describe("getAddCommand", () => {
   it("runs the CLI with the reader's package manager", () => {
     expect(getAddCommand("npm", "sign-in-01")).toBe(
-      "npx fabjs@latest add sign-in-01"
+      "npx fabcli@latest add sign-in-01"
     )
     expect(getAddCommand("bun", "sign-in-01")).toBe(
-      "bunx --bun fabjs@latest add sign-in-01"
+      "bunx --bun fabcli@latest add sign-in-01"
     )
     expect(getAddCommand("pnpm", "sign-in-01")).toBe(
-      "pnpm dlx fabjs@latest add sign-in-01"
+      "pnpm dlx fabcli@latest add sign-in-01"
     )
     expect(getAddCommand("yarn", "sign-in-01")).toBe(
-      "yarn dlx fabjs@latest add sign-in-01"
+      "yarn dlx fabcli@latest add sign-in-01"
     )
   })
 })
@@ -188,10 +188,10 @@ describe("getAddCommand", () => {
 describe("getCliCommand", () => {
   it("runs any CLI command with the reader's package manager", () => {
     expect(getCliCommand("npm", "create my-app")).toBe(
-      "npx fabjs@latest create my-app"
+      "npx fabcli@latest create my-app"
     )
     expect(getCliCommand("bun", "create my-app")).toBe(
-      "bunx --bun fabjs@latest create my-app"
+      "bunx --bun fabcli@latest create my-app"
     )
   })
 })

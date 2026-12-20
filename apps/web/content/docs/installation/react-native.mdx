@@ -17,7 +17,7 @@ Fabricator UI needs React Native 0.86 or newer, with the New Architecture. It's 
 ## Run the CLI
 
 ```bash
-npx fabjs@latest init
+npx fabcli@latest init
 ```
 
 The CLI sees that this is an Expo project and does the following:
@@ -30,7 +30,7 @@ The CLI sees that this is an Expo project and does the following:
 To carry a look over from the [setup page](/create), pass its colours, surface, radius, motion and density in the init URL:
 
 ```bash
-npx fabjs@latest init --preset "https://fabricator.sharphaw.com/init?platform=native&primary=262_0.18&shape=pill"
+npx fabcli@latest init --preset "https://fabricator.sharphaw.com/init?platform=native&primary=262_0.18&shape=pill"
 ```
 
 ## Wrap your app
@@ -111,13 +111,13 @@ npx expo start --clear
 Mount `<SoundEffects />` once, as on the web. Controls then play the same sounds, with optional haptics for presses, selections and outcomes. The ring switch silences the sounds, and other apps' audio keeps playing under them.
 
 ```bash
-npx fabjs@latest add sounds
+npx fabcli@latest add sounds
 ```
 
 ## Add components
 
 ```bash
-npx fabjs@latest add button
+npx fabcli@latest add button
 ```
 
 Expo's default template has its own `components/ui/collapsible.tsx`. Adding `accordion`, `collapsible` or `--all` asks whether to overwrite it. Say yes, and update the template's `explore` screen if you kept it, since its `Collapsible` took a `title` prop.
@@ -137,7 +137,7 @@ export function Save({ onSave }: { onSave: () => void }) {
 ## Change the look at runtime
 
 ```bash
-npx fabjs@latest add native-theme
+npx fabcli@latest add native-theme
 ```
 
 ```tsx
@@ -152,7 +152,7 @@ Light and dark follow the device, or set them with `Uniwind.setTheme` from `uniw
 ## Check your setup
 
 ```bash
-npx fabjs@latest doctor
+npx fabcli@latest doctor
 ```
 
 It checks the registry URL, Uniwind in Metro and the stylesheet, and your React Native version, and prints a fix for each problem.

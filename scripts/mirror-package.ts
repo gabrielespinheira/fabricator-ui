@@ -1,5 +1,5 @@
 // The short npm names: `@fab-js/<name>` for each mirrored `@fabricator-ui/<name>`
-// and `fabjs` for the `fabricator-ui` CLI. A mirror is the same build at the
+// and `fabcli` for the `fabricator-ui` CLI. A mirror is the same build at the
 // same version, so the two names never drift. A component package's mirror
 // points its imports and dependencies at `@fab-js`, so an app on `@fab-js` gets one
 // copy of each package and one React context. The CLI's mirror changes only its
@@ -31,7 +31,8 @@ export const MIRRORED = [
   "icons-react-native",
   "icons",
 ] as const
-export const CLI = { name: "fabricator-ui", mirror: "fabjs" } as const
+// Not `fabjs`: npm refuses it as too close to the existing `fab.js`.
+export const CLI = { name: "fabricator-ui", mirror: "fabcli" } as const
 
 const SPECIFIER = new RegExp(
   `@fabricator-ui/(${MIRRORED.join("|")})(?![\\w-])`,

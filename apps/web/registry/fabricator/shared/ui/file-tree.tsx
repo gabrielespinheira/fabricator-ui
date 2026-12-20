@@ -730,16 +730,17 @@ function FileTreeStatusMark({
 }) {
   const { letter, label } = FILE_TREE_STATUSES[status]
   return (
+    // CSS draws the letter, so the row's visible text stays its name: the
+    // row's label says the status in full ("button.tsx, Modified").
     <span
       aria-hidden
       title={rollup ? undefined : label}
       data-slot="file-tree-status"
       data-status={status}
       data-rollup={rollup ? "" : undefined}
-      className="cn-file-tree-status flex shrink-0 items-center justify-center"
-    >
-      {rollup ? null : letter}
-    </span>
+      data-letter={rollup ? undefined : letter}
+      className="cn-file-tree-status flex shrink-0 items-center justify-center before:content-[attr(data-letter)]"
+    />
   )
 }
 

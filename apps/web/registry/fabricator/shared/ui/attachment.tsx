@@ -1042,7 +1042,7 @@ function AttachmentPreviewBody({
       }
       setSwipeX(0)
     } else if (points.length === 1) {
-      const start = points[0]
+      const start = points[0]!
       gesture.current =
         view.scale > 1
           ? { type: "pan", start, view }

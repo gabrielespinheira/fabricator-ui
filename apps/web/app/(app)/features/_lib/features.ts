@@ -86,7 +86,7 @@ export const FEATURES = [
       "Sizes and spacing are the same in Rounded, Squircle and Pill, so switching never moves a layout.",
       "Chrome, Edge and Electron draw it with CSS corner-shape, iOS with a continuous border curve. Other browsers fall back to round corners.",
     ],
-    code: `npx fabjs@latest add radius-squircle`,
+    code: `npx fabcli@latest add radius-squircle`,
     language: "bash",
     docs: { href: "/docs/foundations/radius#squircle", label: "Radius" },
   },

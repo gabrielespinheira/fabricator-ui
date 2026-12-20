@@ -77,5 +77,5 @@ export function buildInstallCommand(options: ShellOptions) {
     }
   }
   params.set("platform", "native")
-  return `npx fabjs@latest add app-shell "${SITE_URL}/init/app-shell?${params}"`
+  return `npx fabcli@latest add app-shell "${SITE_URL}/init/app-shell?${params}"`
 }

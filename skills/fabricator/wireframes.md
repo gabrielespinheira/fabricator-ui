@@ -2,13 +2,13 @@
 
 A wireframe is a static HTML page built from the real components through `@fabricator-ui/html`: `<fab-button>` renders the actual Button, with the Fabricator look, keyboard and accessibility. Use it when the person asks for a wireframe, mockup or clickable prototype, or wants to see a flow before it is built. Design it with the same process as a screen in an app (brief, pattern, components, states, platforms); only the build step changes.
 
-Every element, its attributes and an example are in [wireframes/elements.md](wireframes/elements.md), generated from the registry. Search it for the tag before you write one; `npx fabjs@latest docs <component> --html` prints a component's examples too.
+Every element, its attributes and an example are in [wireframes/elements.md](wireframes/elements.md), generated from the registry. Search it for the tag before you write one; `npx fabcli@latest docs <component> --html` prints a component's examples too.
 
 ## 1. Start the page
 
 ```bash
-npx fabjs@latest html new members.html               # sidebar, header, dialog, load check
-npx fabjs@latest html new login.html --block login-01  # a block as the start
+npx fabcli@latest html new members.html               # sidebar, header, dialog, load check
+npx fabcli@latest html new login.html --block login-01  # a block as the start
 ```
 
 Or put this in any page's `<head>`:

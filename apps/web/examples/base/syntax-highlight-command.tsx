@@ -4,7 +4,7 @@ import {
   SyntaxHighlightCopy,
 } from "@/styles/base-fabricator/ui/syntax-highlight"
 
-const command = "npx fabjs@latest add syntax-highlight"
+const command = "npx fabcli@latest add syntax-highlight"
 
 export function SyntaxHighlightCommand() {
   return (

@@ -113,8 +113,10 @@ describe("FileTree", () => {
     )
     expect(html).toMatch(/aria-label="a.ts, Modified"/)
     expect(html).toMatch(
-      /data-slot="file-tree-status" data-status="deleted"[^>]*>D</
+      /data-slot="file-tree-status" data-status="deleted"[^>]*data-letter="D"/
     )
+    // CSS draws the letter, so the row's visible text matches its label.
+    expect(html).not.toMatch(/data-slot="file-tree-status"[^>]*>[A-Z]</)
     expect(html).toContain('aria-label="c.ts, lib, Untracked"')
     expect(html).toContain('data-slot="file-tree-description"')
   })

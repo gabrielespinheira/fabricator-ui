@@ -1,4 +1,4 @@
-// What `fabjs init` installs in a React Native project, for a look. The
+// What `fabcli init` installs in a React Native project, for a look. The
 // CLI writes components.json first, because `shadcn add` needs it to resolve the
 // `@fabricator` dependency below.
 

@@ -48,7 +48,7 @@ Open-code components for web, mobile and desktop, with built-in motion and one s
 Create a project with the Fabricator look, or pick your colours, shell and framework on the [Get started page](https://fabricator.sharphaw.com/create) and copy the command it writes:
 
 ```bash
-npx fabjs@latest create my-app -t next
+npx fabcli@latest create my-app -t next
 ```
 
 Add `--mobile` for a React Native app and `--desktop electron` or `--desktop tauri` for a desktop app in the same monorepo. `--tooling biome` or `--tooling vite-plus` picks the linter and formatter.
@@ -56,7 +56,7 @@ Add `--mobile` for a React Native app and `--desktop electron` or `--desktop tau
 Or set up an existing React or Expo project (run it in the project root):
 
 ```bash
-npx fabjs@latest init
+npx fabcli@latest init
 ```
 
 Next.js, Vite and Expo apps get the package and a theme file; import components by name:
@@ -76,9 +76,9 @@ import { defineTheme } from "@fab-js/theme"
 export const theme = defineTheme({ primary: "260_0.15", shape: "pill" })
 ```
 
-`fabjs` and `@fab-js/*` are the short npm names; the same releases are also published as `fabricator-ui` and `@fabricator-ui/*`.
+`fabcli` and `@fab-js/*` are the short npm names; the same releases are also published as `fabricator-ui` and `@fabricator-ui/*`.
 
-To change one component's code, `npx fabjs@latest eject button` copies it into your app. To own every component's source, add `--distribution source` to `create` or `init`, then copy components in with `npx fabjs@latest add button dialog`. Other frameworks (React Router, TanStack Start, Astro, Laravel) copy components in.
+To change one component's code, `npx fabcli@latest eject button` copies it into your app. To own every component's source, add `--distribution source` to `create` or `init`, then copy components in with `npx fabcli@latest add button dialog`. Other frameworks (React Router, TanStack Start, Astro, Laravel) copy components in.
 
 Works the same with `pnpm dlx`, `yarn dlx` and `bunx --bun`. Guides per framework are in the [installation docs](https://fabricator.sharphaw.com/docs/installation).
 
@@ -115,7 +115,7 @@ The registry also works with the shadcn CLI directly. See [Registry](https://fab
 
 ## AI assistants
 
-- **MCP:** `npx fabjs@latest mcp init --client <claude|cursor|vscode|codex|opencode>` lets your assistant browse, search and install components. See [MCP](https://fabricator.sharphaw.com/docs/mcp).
+- **MCP:** `npx fabcli@latest mcp init --client <claude|cursor|vscode|codex|opencode>` lets your assistant browse, search and install components. See [MCP](https://fabricator.sharphaw.com/docs/mcp).
 - **Agent skill:** `npx skills add gabrielespinheira/fabricator-ui` teaches your assistant to design product screens and to add, compose and style Fabricator components. See [Agent Skill](https://fabricator.sharphaw.com/docs/skills) and its [skills.sh page](https://www.skills.sh/gabrielespinheira/fabricator-ui/fabricator).
 - **Design guide:** copy [`DESIGN.md`](DESIGN.md) into your project, and your agent designs screens the Fabricator way: which component fits, layout, states and patterns.
 - **Docs for models:** [`llms.txt`](https://fabricator.sharphaw.com/llms.txt), [`llms-full.txt`](https://fabricator.sharphaw.com/llms-full.txt), and `.md` on any docs URL.
@@ -143,7 +143,7 @@ This monorepo holds the component registry, the CLI, Fabricator Icons, the websi
 | [`demos/electron`](demos/electron)                 | The web components in an Electron window                                                    |
 | [`demos/tauri`](demos/tauri)                       | The web components in Tauri desktop and mobile apps                                         |
 | [`demos/react-native`](demos/react-native)         | React Native with Expo                                                                      |
-| [`packages/cli`](packages/cli)                     | The CLI, published as [`fabjs`](https://www.npmjs.com/package/fabjs) and `fabricator-ui`    |
+| [`packages/cli`](packages/cli)                     | The CLI, published as [`fabcli`](https://www.npmjs.com/package/fabcli) and `fabricator-ui`  |
 | [`packages/react`](packages/react)                 | `@fabricator-ui/react`, the web components as one package; `react-native` beside it         |
 | [`packages/theme`](packages/theme)                 | `@fabricator-ui/theme`, the theme every package and wireframe applies                       |
 | [`packages/setup`](packages/setup)                 | Project setup shared by the CLI and the website: commands, plans, agent prompts             |

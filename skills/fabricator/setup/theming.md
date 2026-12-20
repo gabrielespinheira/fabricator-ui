@@ -70,8 +70,8 @@ Primary and secondary take any hue; statuses are clamped to their family. The pr
 ## Changing the theme
 
 ```bash
-npx fabjs@latest apply <preset> --only theme,font   # colours and fonts, no component reinstall
-npx fabjs@latest apply <preset>                      # also reinstalls components: ask first
+npx fabcli@latest apply <preset> --only theme,font   # colours and fonts, no component reinstall
+npx fabcli@latest apply <preset>                      # also reinstalls components: ask first
 ```
 
 Preset codes are opaque; pass them through. See [cli.md](cli.md#switching-presets).
@@ -143,9 +143,9 @@ export function ConfirmDialog({
 ## Checking for updates
 
 ```bash
-npx fabjs@latest diff button
-npx fabjs@latest add button --dry-run
-npx fabjs@latest add button --diff button.tsx
+npx fabcli@latest diff button
+npx fabcli@latest add button --dry-run
+npx fabcli@latest add button --diff button.tsx
 ```
 
 Merge by hand around local edits: [cli.md](cli.md#updating-components).

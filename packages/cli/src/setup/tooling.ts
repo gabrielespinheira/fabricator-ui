@@ -322,7 +322,7 @@ export function buildBunConfig({
 }) {
   const ignorePatterns = toTomlArray([
     ...IGNORED_FOLDERS.map((folder) => `${folder}/`),
-    // Fabricator UI's code, as `fabjs add` and `update` write it. Kept
+    // Fabricator UI's code, as `fabcli add` and `update` write it. Kept
     // out so an update replaces exactly what it installed.
     ...[...registryPaths, ...generatedPaths].map((ignored) =>
       path.extname(ignored) ? `/${ignored}` : `/${ignored}/`
@@ -375,7 +375,7 @@ export function buildViteConfig({
 
 const ignorePatterns = ${ignorePatterns}
 
-// Fabricator UI's code, as \`fabjs add\` and \`update\` write it. Kept out
+// Fabricator UI's code, as \`fabcli add\` and \`update\` write it. Kept out
 // of formatting and linting so an update replaces exactly what it installed.
 const registryPatterns${registryPaths.length === 0 ? ": string[]" : ""} = ${registryPatterns}
 

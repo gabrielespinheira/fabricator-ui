@@ -67,8 +67,8 @@ describe("mirror-package", () => {
         })
       )
     )
-    expect(manifest.name).toBe("fabjs")
-    expect(manifest.bin).toEqual({ fabjs: "./dist/index.js" })
+    expect(manifest.name).toBe("fabcli")
+    expect(manifest.bin).toEqual({ fabcli: "./dist/index.js" })
     expect(manifest.dependencies).toEqual({
       "@fabricator-ui/setup": "workspace:*",
     })

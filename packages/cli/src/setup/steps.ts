@@ -1124,7 +1124,7 @@ const agents: Step = async (context) => {
   const failed = results.filter(({ error }) => error)
   if (failed.length > 0) {
     context.notes.push(
-      `Couldn't install ${failed.map(({ name }) => name).join(", ")} (${failed[0]?.error}). Try again with \`npx fabjs@latest agents add ${setup.assistants.join(" ")}\`.`
+      `Couldn't install ${failed.map(({ name }) => name).join(", ")} (${failed[0]?.error}). Try again with \`npx fabcli@latest agents add ${setup.assistants.join(" ")}\`.`
     )
   }
 }

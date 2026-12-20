@@ -52,7 +52,7 @@ describe("buildSetupCommand", () => {
       "package"
     )
     expect(buildSetupCommand(selected, "npm")).toBe(
-      "npx fabjs@latest init --shell --sounds --yes"
+      "npx fabcli@latest init --shell --sounds --yes"
     )
     expect(toProjectSetup(selected)).toMatchObject({
       base: "base",
@@ -63,13 +63,13 @@ describe("buildSetupCommand", () => {
   })
   it("is one command for the default project", () => {
     expect(buildSetupCommand(DEFAULT_SETUP, "npm")).toBe(
-      "bunx --bun fabjs@latest create fabricator-ui --yes"
+      "bunx --bun fabcli@latest create fabricator-ui --yes"
     )
   })
 
   it("follows the package manager", () => {
     expect(buildSetupCommand(DEFAULT_SETUP, "bun")).toBe(
-      "bunx --bun fabjs@latest create fabricator-ui --yes"
+      "bunx --bun fabcli@latest create fabricator-ui --yes"
     )
   })
 
@@ -86,7 +86,7 @@ describe("buildSetupCommand", () => {
       loader: "blueprint" as const,
     }
     expect(buildSetupCommand(setup({ look }), "bun")).toBe(
-      'bunx --bun fabjs@latest create fabricator-ui --surface slate --primary violet --warning "#983e06" --loader blueprint --yes'
+      'bunx --bun fabcli@latest create fabricator-ui --surface slate --primary violet --warning "#983e06" --loader blueprint --yes'
     )
   })
 
@@ -110,13 +110,13 @@ describe("buildSetupCommand", () => {
         "npm"
       )
     ).toBe(
-      'bunx --bun fabjs@latest create acme -t vite --mobile --desktop tauri --shape pill --shell "switcher=command" --agents "claude,codex" --yes'
+      'bunx --bun fabcli@latest create acme -t vite --mobile --desktop tauri --shape pill --shell "switcher=command" --agents "claude,codex" --yes'
     )
   })
 
   it("names what an existing project should change", () => {
     expect(buildSetupCommand(setup({ project: "existing" }), "npm")).toBe(
-      "npx fabjs@latest init --shell --sounds --yes"
+      "npx fabcli@latest init --shell --sounds --yes"
     )
   })
 
@@ -132,7 +132,7 @@ describe("buildSetupCommand", () => {
         }),
         "npm"
       )
-    ).toBe("bunx --bun fabjs@latest create fabricator-ui --yes")
+    ).toBe("bunx --bun fabcli@latest create fabricator-ui --yes")
   })
 
   it("keeps glass only with a desktop app", () => {
@@ -150,19 +150,19 @@ describe("buildSetupCommand", () => {
 describe("the apps in the command", () => {
   it("is a monorepo with no flags by default", () => {
     expect(buildSetupCommand(DEFAULT_SETUP, "npm")).toBe(
-      "bunx --bun fabjs@latest create fabricator-ui --yes"
+      "bunx --bun fabcli@latest create fabricator-ui --yes"
     )
   })
 
   it("names the toolchain, and drops it for an existing project", () => {
     expect(buildSetupCommand(setup({ tooling: "biome" }), "npm")).toBe(
-      "bunx --bun fabjs@latest create fabricator-ui --tooling biome --yes"
+      "bunx --bun fabcli@latest create fabricator-ui --tooling biome --yes"
     )
     // Neither Bun tool: the person's own package manager runs it.
     expect(
       buildSetupCommand(setup({ tooling: "biome", runner: "turborepo" }), "npm")
     ).toBe(
-      "npx fabjs@latest create fabricator-ui --tooling biome --runner turborepo --yes"
+      "npx fabcli@latest create fabricator-ui --tooling biome --runner turborepo --yes"
     )
     expect(
       buildSetupCommand(setup({ project: "existing", tooling: "biome" }), "npm")
@@ -171,7 +171,7 @@ describe("the apps in the command", () => {
 
   it("writes a lone mobile app as a monorepo without a website", () => {
     expect(buildSetupCommand(setup({ web: false, mobile: true }), "npm")).toBe(
-      "bunx --bun fabjs@latest create fabricator-ui --no-web --mobile --yes"
+      "bunx --bun fabcli@latest create fabricator-ui --no-web --mobile --yes"
     )
   })
 
@@ -189,7 +189,7 @@ describe("the apps in the command", () => {
       mobileRuntime: "tauri",
     })
     expect(buildSetupCommand(mobile, "npm")).toBe(
-      "bunx --bun fabjs@latest create fabricator-ui -t vite --no-web --mobile-runtime tauri --yes"
+      "bunx --bun fabcli@latest create fabricator-ui -t vite --no-web --mobile-runtime tauri --yes"
     )
     expect(
       parseSetupParams(new URLSearchParams("mobile=true")).mobileRuntime
@@ -200,18 +200,18 @@ describe("the apps in the command", () => {
     expect(
       buildSetupCommand(setup({ web: false, desktop: "tauri" }), "npm")
     ).toBe(
-      "bunx --bun fabjs@latest create fabricator-ui --no-web --desktop tauri --yes"
+      "bunx --bun fabcli@latest create fabricator-ui --no-web --desktop tauri --yes"
     )
   })
 })
 
 describe("getCommandParts", () => {
   const command =
-    'bunx --bun fabjs@latest create fabricator-ui -t vite --mobile --desktop tauri --look "surface=260_0.02,primary=260_0.2" --yes'
+    'bunx --bun fabcli@latest create fabricator-ui -t vite --mobile --desktop tauri --look "surface=260_0.02,primary=260_0.2" --yes'
 
   it("keeps the command whole, and each flag with its value", () => {
     expect(getCommandParts(command)).toEqual([
-      "bunx --bun fabjs@latest create fabricator-ui",
+      "bunx --bun fabcli@latest create fabricator-ui",
       "-t vite",
       "--mobile",
       "--desktop tauri",
@@ -225,8 +225,8 @@ describe("getCommandParts", () => {
   })
 
   it("has no flags to split when there are none", () => {
-    expect(getCommandParts("npx fabjs@latest init")).toEqual([
-      "npx fabjs@latest init",
+    expect(getCommandParts("npx fabcli@latest init")).toEqual([
+      "npx fabcli@latest init",
     ])
   })
 })

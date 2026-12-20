@@ -720,7 +720,7 @@ function reduceThread(
       }
       const firstViewed = state.tree.lastViewed[ROOT]
       if (firstViewed) lastViewed[lastLoaded] = firstViewed
-      lastViewed[ROOT] = loaded.children[ROOT][0]!
+      lastViewed[ROOT] = loaded.children[ROOT]![0]!
       return {
         ...state,
         tree: {

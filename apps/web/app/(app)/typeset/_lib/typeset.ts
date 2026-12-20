@@ -85,7 +85,7 @@ export function getPairingLook({ heading, body }: Pairing) {
   return values
 }
 
-/** `npx fabjs@latest create my-app --font … --font-heading …` */
+/** `npx fabcli@latest create my-app --font … --font-heading …` */
 export function getCreateCommand(pairing: Pairing) {
   return formatCommand(
     ["create", "my-app", ...lookArgs(getPairingLook(pairing))],

@@ -108,7 +108,7 @@ function endOpenText(run: ChainRun, now: number) {
 /** When the step before this one ended: a whole block's start. */
 function getLastEnd(run: ChainRun) {
   for (let index = run.steps.length - 1; index >= 0; index--) {
-    const end = run.steps[index].endedAt
+    const end = run.steps[index]!.endedAt
     if (end !== undefined) return end
   }
   return run.startedAt
@@ -605,7 +605,7 @@ function applyClaudeAgentMessage(
       return inScope(current, parentId, now, (scope) =>
         blocks.reduce<ChainRun>(
           (next, block) =>
-            applyBlock(next, messageId, block, now, options, parentId ?? ""),
+            applyBlock(next, messageId, block!, now, options, parentId ?? ""),
           scope
         )
       )
