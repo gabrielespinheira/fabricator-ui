@@ -1,17 +1,17 @@
 {
-  "name": "@fabricator-ui/demo-electron",
-  "version": "0.12.0",
-  "private": true,
-  "description": "The Electron demo: the website's /desktop route in an Electron window.",
-  "license": "MIT",
-  "type": "module",
-  "main": "main.mjs",
-  "scripts": {
-    "dev": "bun ./scripts/dev.ts",
-    "typecheck": "tsc --noEmit",
-    "format:check": "vp fmt --check \"**/*.{ts,mjs,cjs,json}\""
-  },
-  "devDependencies": {
-    "electron": "45.6.1"
-  }
+	"name": "@fabricator-ui/demo-electron",
+	"version": "0.12.0",
+	"private": true,
+	"description": "The Electron demo: the website's /desktop route in an Electron window.",
+	"license": "MIT",
+	"type": "module",
+	"main": "main.mjs",
+	"scripts": {
+		"dev": "bun ./scripts/dev.ts",
+		"typecheck": "bun check",
+		"format:check": "bun fmt --check \"**/*.{ts,mjs,cjs,json}\""
+	},
+	"devDependencies": {
+		"electron": "45.6.1"
+	}
 }

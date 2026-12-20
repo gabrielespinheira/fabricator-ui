@@ -11,7 +11,7 @@ import {
  * Spread `style` on the element, add `className`, and paint it with
  * `var(--swatch)`: CSS picks the theme, so nothing waits for hydration.
  */
-type ThemedSwatch = {
+export type ThemedSwatch = {
   style: React.CSSProperties
   className: string
   color: string
@@ -29,6 +29,11 @@ function themedSwatch(light: string, dark: string): ThemedSwatch {
     className: SWATCH_CLASS_NAME,
     color: "var(--swatch)",
   }
+}
+
+/** One colour in both themes, such as a tint's mid-tone dot. */
+export function solidSwatch(color: string) {
+  return themedSwatch(color, color)
 }
 
 /** The primary role's fill: what a primary button is painted. */

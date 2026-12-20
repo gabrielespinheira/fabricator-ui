@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import {
   BiomeIcon,
+  BunIcon,
   ConvexIcon,
   ElectronIcon,
   HonoIcon,
@@ -110,6 +111,7 @@ const TOOLING_VALUES = TOOLINGS.map(({ value }) => value)
 
 // Fabricator Icons has no ESLint or Prettier logo.
 const TOOLING_ICONS: Record<Tooling, React.ReactNode> = {
+  bun: <BunIcon />,
   "eslint-prettier": <CodeIcon />,
   biome: <BiomeIcon />,
   "vite-plus": <ViteIcon />,
@@ -118,6 +120,7 @@ const TOOLING_ICONS: Record<Tooling, React.ReactNode> = {
 const RUNNER_VALUES = RUNNERS.map(({ value }) => value)
 
 const RUNNER_ICONS: Record<Runner, React.ReactNode> = {
+  bun: <BunIcon />,
   turborepo: <TurborepoIcon />,
   "vite-plus": <ViteIcon />,
 }
@@ -196,7 +199,7 @@ function ProjectTooling({
             const runner = pick(RUNNER_VALUES, value)
             if (runner) onChange({ runner })
           }}
-          className="grid grid-cols-2 gap-3"
+          className="grid gap-3 sm:grid-cols-3"
         >
           {RUNNERS.map((runner) => (
             <ChoiceTile
@@ -221,7 +224,7 @@ function ProjectTooling({
             const tooling = pick(TOOLING_VALUES, value)
             if (tooling) onChange({ tooling })
           }}
-          className="grid gap-3 sm:grid-cols-3"
+          className="grid gap-3 sm:grid-cols-2"
         >
           {TOOLINGS.map((tooling) => (
             <ChoiceTile

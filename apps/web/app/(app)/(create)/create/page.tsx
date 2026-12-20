@@ -1,49 +1,20 @@
-import type { Metadata } from "next"
-import { connection } from "next/server"
+import { setupMetadata, SetupPage } from "./_components/setup-page"
 
-import { SetupWizard } from "./_components/setup-wizard"
+export const metadata = setupMetadata
 
-const title = "Get started"
-const description =
-  "Make Fabricator UI yours, pick your framework and extras, and get the command that installs it."
+type SearchParams = Record<string, string | string[] | undefined>
 
-export const metadata: Metadata = {
-  title,
-  description,
-  openGraph: {
-    images: [
-      {
-        url: `/og?title=${encodeURIComponent(
-          title
-        )}&description=${encodeURIComponent(description)}`,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    images: [
-      {
-        url: `/og?title=${encodeURIComponent(
-          title
-        )}&description=${encodeURIComponent(description)}`,
-      },
-    ],
-  },
-}
-
-export default async function CreatePage() {
-  // The wizard reads its state from the URL. Rendering at request time puts
-  // the step in the HTML; prerendered, it would draw only after hydration
-  // and push the footer down as it appears.
-  // No Suspense boundary: at request time the URL never suspends, and a
-  // boundary would let the footer paint first and the step stream in above it.
-  await connection()
-  return (
-    <SetupWizard
-      enableTauriMobile={
-        process.env.NODE_ENV === "development" ||
-        process.env.FABRICATOR_TAURI_MOBILE_SETUP === "1"
-      }
-    />
-  )
+// A link's choices render at request time, so its step is in the HTML. The
+// plain /create, with none of them, is served prerendered from /create/start
+// (lib/create-static-rewrite.mjs).
+export default async function CreatePage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>
+}) {
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(await searchParams)) {
+    for (const item of [value ?? []].flat()) search.append(key, item)
+  }
+  return <SetupPage search={search.toString()} />
 }

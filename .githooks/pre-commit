@@ -1,0 +1,13 @@
+#!/bin/sh
+# Lint and format the staged files, then stage the fixes again. The globs keep
+# root Markdown (formatted by hand) and generated output out.
+set -e
+bun lint --no-script --staged --fix \
+  "{apps/web,scripts,packages/{cli,editor-native,html,icons,icons-core,icons-react-native,icons-static,setup}}/**/*.{ts,tsx,mts,js,mjs,cjs}" \
+  oxfmt.config.ts oxlint.config.ts
+bun fmt --no-script --staged \
+  "{apps/web,scripts,packages,demos}/**/*.{ts,tsx,mts,js,mjs,cjs}" \
+  "apps/web/registry/styles/{fabricator,native}/*.css" \
+  "{apps/web,packages,demos}/**/*.{md,mdx,json,jsonc}" \
+  "{package.json,turbo.json,.commitlintrc.json,oxfmt.config.ts,oxlint.config.ts}" \
+  ".github/workflows/*.{yml,yaml}"

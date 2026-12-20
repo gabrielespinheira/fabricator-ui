@@ -5,6 +5,7 @@ import { createMDX } from "fumadocs-mdx/next"
 import screenshotAttachments from "../../docs/screenshot-attachments.json" with { type: "json" }
 import { changelogRedirects } from "./lib/changelog-redirects.mjs"
 import { getComponentDocsRedirects } from "./lib/component-docs-redirects.mjs"
+import { createStaticRewrite } from "./lib/create-static-rewrite.mjs"
 
 const GITHUB_RAW_URL =
   "https://raw.githubusercontent.com/gabrielespinheira/fabricator-ui/refs/heads/main"
@@ -295,49 +296,52 @@ const nextConfig = {
     ]
   },
   rewrites() {
-    return [
-      // Keep published preview URLs stable while GitHub owns the binary files.
-      ...Object.entries(screenshotAttachments)
-        .filter(([file]) => file.startsWith("apps/web/public/"))
-        .map(([file]) => ({
-          source: file.slice("apps/web/public".length),
-          destination: `/api/screenshots/${file.slice("apps/web/public/".length)}`,
-        })),
-      {
-        source: "/docs/:path*.md",
-        destination: "/llm/:path*",
-      },
-      {
-        source: "/init.md",
-        destination: "/init/md",
-      },
-      // The React Native registry: one source, whatever the project's style id.
-      {
-        source: "/r/fabricator/native/:name",
-        destination: "/r/native/:name",
-      },
-      // Bases a release removed answer 410 with the way out, for CLIs from
-      // before the removal (lib/removed-bases.ts).
-      {
-        source: "/r/fabricator/:base(radix|aria)-:style/:name",
-        destination: "/api/removed-base/:base",
-      },
-      {
-        source: "/r/fabricator/:style(new-york|new-york-v4|default)/:name",
-        destination: "/api/removed-base/radix",
-      },
-      // Fabricator's icons, the default: `/init` writes this param into the
-      // project's registry entry. See registry/fabricator/fabricator-icons.ts.
-      {
-        source: "/r/fabricator/:base(base)-:style/:name",
-        has: [{ type: "query", key: "icons", value: "fabricator" }],
-        destination: "/r/styles/icons-fabricator/:base/:name",
-      },
-      {
-        source: "/r/fabricator/:base(base)-:style/:name",
-        destination: "/r/styles/:base-fabricator/:name",
-      },
-    ]
+    return {
+      beforeFiles: [createStaticRewrite],
+      afterFiles: [
+        // Keep published preview URLs stable while GitHub owns the binary files.
+        ...Object.entries(screenshotAttachments)
+          .filter(([file]) => file.startsWith("apps/web/public/"))
+          .map(([file]) => ({
+            source: file.slice("apps/web/public".length),
+            destination: `/api/screenshots/${file.slice("apps/web/public/".length)}`,
+          })),
+        {
+          source: "/docs/:path*.md",
+          destination: "/llm/:path*",
+        },
+        {
+          source: "/init.md",
+          destination: "/init/md",
+        },
+        // The React Native registry: one source, whatever the project's style id.
+        {
+          source: "/r/fabricator/native/:name",
+          destination: "/r/native/:name",
+        },
+        // Bases a release removed answer 410 with the way out, for CLIs from
+        // before the removal (lib/removed-bases.ts).
+        {
+          source: "/r/fabricator/:base(radix|aria)-:style/:name",
+          destination: "/api/removed-base/:base",
+        },
+        {
+          source: "/r/fabricator/:style(new-york|new-york-v4|default)/:name",
+          destination: "/api/removed-base/radix",
+        },
+        // Fabricator's icons, the default: `/init` writes this param into the
+        // project's registry entry. See registry/fabricator/fabricator-icons.ts.
+        {
+          source: "/r/fabricator/:base(base)-:style/:name",
+          has: [{ type: "query", key: "icons", value: "fabricator" }],
+          destination: "/r/styles/icons-fabricator/:base/:name",
+        },
+        {
+          source: "/r/fabricator/:base(base)-:style/:name",
+          destination: "/r/styles/:base-fabricator/:name",
+        },
+      ],
+    }
   },
 }
 

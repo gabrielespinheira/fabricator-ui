@@ -28,7 +28,7 @@ npx fabricator-ui@latest create my-app --yes
 # Web, mobile and desktop, one look, two assistants
 npx fabricator-ui@latest create my-app -t vite --mobile --desktop tauri --agents claude,codex --yes
 
-# Vite+ by default; Biome or ESLint and Prettier, and Turborepo, on request
+# Bun by default; Vite+, Biome or ESLint and Prettier, and Turborepo, on request
 npx fabricator-ui@latest create my-app --tooling biome --runner turborepo --yes
 
 # A backend in packages/backend that every app calls: convex, supabase or hono

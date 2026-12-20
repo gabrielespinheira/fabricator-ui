@@ -19,7 +19,7 @@ Use the `create` command to start a project or a monorepo. One command does the 
 npx fabricator-ui@latest create my-app
 ```
 
-On a terminal it asks for what your flags leave open. With `--yes`, or in CI, it uses the defaults instead: Next.js, Base UI, Vite+, the Squircle shape, the App Shell without its right panel and status bar, and interface sounds.
+On a terminal it asks for what your flags leave open. With `--yes`, or in CI, it uses the defaults instead: Next.js, Base UI, Bun, the Squircle shape, the App Shell without its right panel and status bar, and interface sounds.
 
 It starts a **monorepo** unless you say otherwise, with a web app in `apps/web`. `--mobile` adds a React Native app with Expo, and `--desktop` adds an Electron or Tauri window around the web app. `--no-monorepo` makes one app in one folder instead.
 
@@ -52,9 +52,11 @@ npx fabricator-ui@latest create my-app --mobile --backend convex --yes
 
 `create` only writes the files and installs them: it starts no containers and signs in nowhere. Each backend's README in `packages/backend` explains how to deploy it.
 
-**Tooling.** A monorepo lints, formats and type-checks with Vite+, configured once at the root in `vite.config.ts`, with `lint`, `format` and `check` scripts there. `--tooling biome` uses Biome instead (`biome.json`), and `--tooling eslint-prettier` keeps the ESLint and Prettier the framework templates ship; React Router and the mobile app then get the ESLint config their templates leave out.
+**Tooling.** A monorepo lints, formats and type-checks with Bun's built-in `bun lint` and `bun fmt`, configured once in the root `bunfig.toml`, with `lint`, `format` and `check` scripts there and nothing to install. `--tooling vite-plus` uses Vite+ (`vite.config.ts`), `--tooling biome` uses Biome (`biome.json`), and `--tooling eslint-prettier` keeps the ESLint and Prettier the framework templates ship; React Router and the mobile app then get the ESLint config their templates leave out.
 
-Vite+ also runs the monorepo's tasks, with `vp run`, so there is no `turbo.json`. `--runner turborepo` keeps Turborepo, as in the templates. A lone mobile app has no tasks to run across packages, so it gets neither.
+Bun also runs the monorepo's tasks, with `bun run --filter`, dependencies first, so there is no `turbo.json`. `--runner vite-plus` uses `vp run`, and `--runner turborepo` keeps Turborepo, as in the templates; both cache task results. A lone mobile app has no tasks to run across packages, so it gets neither.
+
+Bun's tooling and runner need Bun 1.5 or later, so a project with either installs with Bun, whichever package manager ran the CLI. Pick `--tooling biome --runner turborepo`, or another pair without Bun, to keep npm, pnpm or Yarn.
 
 ```bash
 npx fabricator-ui@latest create my-app --tooling eslint-prettier --runner turborepo --yes
@@ -74,8 +76,8 @@ Options:
   --no-web                    no website: a mobile app alone stays in apps/mobile
   --mobile                    add apps/mobile: React Native with Expo
   --desktop <runtime>         add apps/desktop: electron or tauri
-  --tooling <toolchain>       linting and formatting: vite-plus, eslint-prettier, biome (default: vite-plus)
-  --runner <runner>           what runs the monorepo's tasks: vite-plus, turborepo (default: vite-plus)
+  --tooling <toolchain>       linting and formatting: bun, vite-plus, eslint-prettier, biome (default: bun)
+  --runner <runner>           what runs the monorepo's tasks: bun, vite-plus, turborepo (default: bun)
   --backend <backend>         add packages/backend: convex, supabase or hono
   --shell [options]           the App Shell, with key=value options
   --no-shell                  skip the App Shell

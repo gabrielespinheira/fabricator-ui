@@ -18,5 +18,5 @@ while IFS= read -r -d '' file; do
   files+=("$file")
 done < "$changed"
 if (( ${#files[@]} )); then
-  bun run vp fmt --check "${files[@]}"
+  bun fmt --no-script --check "${files[@]}"
 fi

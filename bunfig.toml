@@ -1,6 +1,9 @@
 [install]
 # Supply-chain safety: only install versions published at least 48h ago.
 minimumReleaseAge = 172800
+# Bun's own types track the runtime that `packageManager` pins, so they can land
+# with it. Drop an entry once its version is older than the window.
+minimumReleaseAgeExcludes = ["@types/bun@1.5.0", "bun-types@1.5.0"]
 
 # One flat node_modules (npm-style). Isolated installs duplicate packages per
 # peer set (e.g. fumadocs-core with zod 3 and zod 4), which breaks type identity.

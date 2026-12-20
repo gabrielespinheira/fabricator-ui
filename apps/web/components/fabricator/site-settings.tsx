@@ -27,7 +27,11 @@ import {
 } from "@/lib/site-settings"
 import { useHydrated } from "@/hooks/use-hydrated"
 import {
-  roleToHex,
+  primarySwatch,
+  solidSwatch,
+  type ThemedSwatch,
+} from "@/components/fabricator/look/swatch-colors"
+import {
   sameRoleColor,
   type RoleColor,
 } from "@/registry/fabricator/color-roles"
@@ -217,16 +221,23 @@ const RADII: { value: SiteRadius; label: string; icon: React.ReactNode }[] = [
   },
 ]
 
-/** A dot in one colour, for the surface and primary options. */
-function Swatch({ hex, className }: { hex: string; className?: string }) {
+/** A dot in the colour the site paints, for the surface and primary options. */
+function Swatch({
+  swatch,
+  className,
+}: {
+  swatch: ThemedSwatch
+  className?: string
+}) {
   return (
     <span
       aria-hidden
       className={cn(
-        "size-3 shrink-0 self-center rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]",
+        "size-3 shrink-0 self-center rounded-full bg-(--swatch) shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]",
+        swatch.className,
         className
       )}
-      style={{ backgroundColor: hex }}
+      style={swatch.style}
     />
   )
 }
@@ -239,7 +250,7 @@ export function TintSwatch({
   tint: SurfaceTint
   className?: string
 }) {
-  return <Swatch hex={tintToHex(tint)} className={className} />
+  return <Swatch swatch={solidSwatch(tintToHex(tint))} className={className} />
 }
 
 /** A dot in the role's fill colour, for the colour role options. */
@@ -250,10 +261,10 @@ export function RoleSwatch({
   color: RoleColor
   className?: string
 }) {
-  return <Swatch hex={roleToHex(color)} className={className} />
+  return <Swatch swatch={primarySwatch(color)} className={className} />
 }
 
-type SwatchOption = { value: string; label: string; hex: string }
+type SwatchOption = { value: string; label: string; swatch: ThemedSwatch }
 
 /**
  * Presets with a colour dot, plus "Custom" while a colour set on a
@@ -264,13 +275,13 @@ function SwatchSelect({
   label,
   options,
   selected,
-  currentHex,
+  current: currentSwatch,
   onSelect,
 }: {
   label: string
   options: SwatchOption[]
   selected: string | undefined
-  currentHex: string
+  current: ThemedSwatch
   onSelect: (value: string) => void
 }) {
   const current = options.find((option) => option.value === selected)
@@ -294,7 +305,7 @@ function SwatchSelect({
         <SelectValue>
           {() => (
             <>
-              <Swatch hex={currentHex} />
+              <Swatch swatch={currentSwatch} />
               {current?.label ?? "Custom"}
             </>
           )}
@@ -308,7 +319,7 @@ function SwatchSelect({
         <SelectGroup>
           {options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
-              <Swatch hex={option.hex} />
+              <Swatch swatch={option.swatch} />
               {option.label}
             </SelectItem>
           ))}
@@ -318,7 +329,7 @@ function SwatchSelect({
             <SelectSeparator />
             <SelectGroup>
               <SelectItem value="custom">
-                <Swatch hex={currentHex} />
+                <Swatch swatch={currentSwatch} />
                 Custom
               </SelectItem>
             </SelectGroup>
@@ -332,7 +343,7 @@ function SwatchSelect({
 const SURFACE_OPTIONS = SURFACE_PRESETS.map(({ value, label, tint }) => ({
   value,
   label,
-  hex: tintToHex(tint),
+  swatch: solidSwatch(tintToHex(tint)),
 }))
 
 function SurfaceSelect() {
@@ -345,7 +356,7 @@ function SurfaceSelect() {
       selected={
         SURFACE_PRESETS.find(({ tint }) => sameTint(tint, surface))?.value
       }
-      currentHex={tintToHex(surface)}
+      current={solidSwatch(tintToHex(surface))}
       onSelect={(next) => {
         const preset = SURFACE_PRESETS.find(({ value }) => value === next)
         if (preset) setSurface(preset.tint)
@@ -359,7 +370,7 @@ const PRIMARY_PRESETS = ROLE_PRESETS.primary
 const PRIMARY_OPTIONS = PRIMARY_PRESETS.map(({ value, label, color }) => ({
   value,
   label,
-  hex: roleToHex(color),
+  swatch: primarySwatch(color),
 }))
 
 function PrimarySelect() {
@@ -374,7 +385,7 @@ function PrimarySelect() {
           sameRoleColor(color, colors.primary)
         )?.value
       }
-      currentHex={roleToHex(colors.primary)}
+      current={primarySwatch(colors.primary)}
       onSelect={(next) => {
         const preset = PRIMARY_PRESETS.find(({ value }) => value === next)
         if (preset) setColors({ ...colors, primary: preset.color })

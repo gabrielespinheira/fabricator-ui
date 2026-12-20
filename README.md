@@ -40,7 +40,7 @@ Open-code components for web, mobile and desktop, with built-in motion and one s
 - **Built on Base UI.** Every web component is built on [Base UI](https://base-ui.com) primitives.
 - **Fabricator Icons included.** Fabricator UI's rounded Outline, Fill and Duotone icons for React, React Native and SVG, with web animations, brand marks, and file and folder icons.
 - **Accessible by default.** Keyboard and ARIA behaviour come from the primitives, every colour pair meets WCAG 2.2 AA in light and dark, and motion honours reduced-motion settings.
-- **Works where you work.** Next.js, Vite, React Router, TanStack Start, Astro, Laravel and Expo, on React 19 and Tailwind CSS v4, in a single app or a monorepo, with ESLint and Prettier, Biome or Vite+.
+- **Works where you work.** Next.js, Vite, React Router, TanStack Start, Astro, Laravel and Expo, on React 19 and Tailwind CSS v4, in a single app or a monorepo, with Bun, ESLint and Prettier, Biome or Vite+.
 - **Built for AI tools.** An MCP server, an agent skill, a `DESIGN.md` your agent can follow, `llms.txt` and a Markdown export of every docs page.
 
 ## Quick start

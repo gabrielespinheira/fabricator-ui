@@ -30,9 +30,10 @@ The demos and their commands are in [`demos/`](demos/README.md). CI and the root
 scripts skip them; check one you changed with `bun run demo check`.
 Prerequisites and verification are in [`docs/PLATFORMS.md`](docs/PLATFORMS.md).
 
-Each Vitest config puts its filesystem module cache under that package's own
-`node_modules`. Separate Turbo test processes must not clear a shared cache when
-the root lockfile changes.
+Bun runs the tests (`bun test`), type checks (`bun check`), linting
+(`bun lint`) and formatting (`bun fmt`). Test files import from `"vitest"`, which
+`bun test` provides; each package's tsconfig loads its types from
+`bun-types/vitest`.
 
 ## Where to start
 

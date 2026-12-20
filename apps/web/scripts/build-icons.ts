@@ -11,238 +11,238 @@ type IconUsage = Record<IconLibraryName, Set<string>>
 type IconMapping = Record<string, Record<string, string>>
 
 function findTsxFiles(dir: string) {
-  const files: string[] = []
-  // Sort for a deterministic scan order: mapping conflicts resolve to the
-  // first occurrence, which must not depend on filesystem enumeration order.
-  const entries = fs
-    .readdirSync(dir, { withFileTypes: true })
-    .sort((a, b) => a.name.localeCompare(b.name))
+	const files: string[] = []
+	// Sort for a deterministic scan order: mapping conflicts resolve to the
+	// first occurrence, which must not depend on filesystem enumeration order.
+	const entries = fs
+		.readdirSync(dir, { withFileTypes: true })
+		.sort((a, b) => a.name.localeCompare(b.name))
 
-  for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name)
-    if (entry.isDirectory()) {
-      files.push(...findTsxFiles(fullPath))
-    } else if (entry.isFile() && entry.name.endsWith(".tsx")) {
-      files.push(fullPath)
-    }
-  }
+	for (const entry of entries) {
+		const fullPath = path.join(dir, entry.name)
+		if (entry.isDirectory()) {
+			files.push(...findTsxFiles(fullPath))
+		} else if (entry.isFile() && entry.name.endsWith(".tsx")) {
+			files.push(fullPath)
+		}
+	}
 
-  return files
+	return files
 }
 
 function scanIconUsage() {
-  const iconUsage: IconUsage = Object.keys(iconLibraries).reduce((acc, key) => {
-    acc[key as IconLibraryName] = new Set()
-    return acc
-  }, {} as IconUsage)
-  const iconMapping: IconMapping = {}
-  // Keyed to dedupe: the same conflict shows up once per placeholder
-  // occurrence across bases, but only the first file is worth reporting.
-  const warnings = new Map<string, string>()
+	const iconUsage: IconUsage = Object.keys(iconLibraries).reduce((acc, key) => {
+		acc[key as IconLibraryName] = new Set()
+		return acc
+	}, {} as IconUsage)
+	const iconMapping: IconMapping = {}
+	// Keyed to dedupe: the same conflict shows up once per placeholder
+	// occurrence across bases, but only the first file is worth reporting.
+	const warnings = new Map<string, string>()
 
-  // The Fabricator overlay (blocks, Chat Input…) renders its placeholders on
-  // the site too, so its icons belong in the same maps.
-  const files = ["registry/bases", "registry/fabricator"].flatMap((dir) =>
-    findTsxFiles(path.join(process.cwd(), dir))
-  )
-  const libraryNames = Object.values(iconLibraries)
-    .map((lib) => lib.name)
-    .join("|")
-  const iconPlaceholderRegex = new RegExp(
-    `<IconPlaceholder\\s+([^>]*?)(?:${libraryNames})=["']([^"']+)["']([^>]*?)\\/?>`,
-    "g"
-  )
+	// The Fabricator overlay (blocks, Chat Input…) renders its placeholders on
+	// the site too, so its icons belong in the same maps.
+	const files = ["registry/bases", "registry/fabricator"].flatMap((dir) =>
+		findTsxFiles(path.join(process.cwd(), dir)),
+	)
+	const libraryNames = Object.values(iconLibraries)
+		.map((lib) => lib.name)
+		.join("|")
+	const iconPlaceholderRegex = new RegExp(
+		`<IconPlaceholder\\s+([^>]*?)(?:${libraryNames})=["']([^"']+)["']([^>]*?)\\/?>`,
+		"g",
+	)
 
-  for (const file of files) {
-    const content = fs.readFileSync(file, "utf-8")
+	for (const file of files) {
+		const content = fs.readFileSync(file, "utf-8")
 
-    let match
-    while ((match = iconPlaceholderRegex.exec(content)) !== null) {
-      const fullMatch = match[0]
-      const placeholderIcons: Partial<Record<IconLibraryName, string>> = {}
+		let match
+		while ((match = iconPlaceholderRegex.exec(content)) !== null) {
+			const fullMatch = match[0]
+			const placeholderIcons: Partial<Record<IconLibraryName, string>> = {}
 
-      for (const [libraryName, config] of Object.entries(iconLibraries)) {
-        const attrMatch = fullMatch.match(
-          new RegExp(`${config.name}=["']([^"']+)["']`)
-        )
-        if (attrMatch) {
-          iconUsage[libraryName as IconLibraryName].add(attrMatch[1])
-          placeholderIcons[libraryName as IconLibraryName] = attrMatch[1]
-        }
-      }
+			for (const [libraryName, config] of Object.entries(iconLibraries)) {
+				const attrMatch = fullMatch.match(
+					new RegExp(`${config.name}=["']([^"']+)["']`),
+				)
+				if (attrMatch) {
+					iconUsage[libraryName as IconLibraryName].add(attrMatch[1])
+					placeholderIcons[libraryName as IconLibraryName] = attrMatch[1]
+				}
+			}
 
-      // Every placeholder carries its compatibility name in the lucide prop.
-      const canonical = placeholderIcons.lucide
-      if (!canonical) {
-        const relativeFile = path.relative(process.cwd(), file)
-        warnings.set(
-          `missing-lucide|${relativeFile}`,
-          `IconPlaceholder without a lucide prop in ${relativeFile}`
-        )
-        continue
-      }
+			// Every placeholder carries its compatibility name in the lucide prop.
+			const canonical = placeholderIcons.lucide
+			if (!canonical) {
+				const relativeFile = path.relative(process.cwd(), file)
+				warnings.set(
+					`missing-lucide|${relativeFile}`,
+					`IconPlaceholder without a lucide prop in ${relativeFile}`,
+				)
+				continue
+			}
 
-      const entry = (iconMapping[canonical] ??= {})
-      for (const [libraryName, iconName] of Object.entries(placeholderIcons)) {
-        if (entry[libraryName] && entry[libraryName] !== iconName) {
-          const key = `conflict|${libraryName}|${canonical}|${iconName}`
-          if (!warnings.has(key)) {
-            warnings.set(
-              key,
-              `Conflicting ${libraryName} mapping for ${canonical}: keeping ${entry[libraryName]}, ignoring ${iconName} (first seen in ${path.relative(process.cwd(), file)})`
-            )
-          }
-          continue
-        }
-        entry[libraryName] = iconName
-      }
-    }
-  }
+			const entry = (iconMapping[canonical] ??= {})
+			for (const [libraryName, iconName] of Object.entries(placeholderIcons)) {
+				if (entry[libraryName] && entry[libraryName] !== iconName) {
+					const key = `conflict|${libraryName}|${canonical}|${iconName}`
+					if (!warnings.has(key)) {
+						warnings.set(
+							key,
+							`Conflicting ${libraryName} mapping for ${canonical}: keeping ${entry[libraryName]}, ignoring ${iconName} (first seen in ${path.relative(process.cwd(), file)})`,
+						)
+					}
+					continue
+				}
+				entry[libraryName] = iconName
+			}
+		}
+	}
 
-  return {
-    iconUsage,
-    iconMapping,
-    warnings: Array.from(warnings.values()),
-  }
+	return {
+		iconUsage,
+		iconMapping,
+		warnings: Array.from(warnings.values()),
+	}
 }
 
 function generateIconFiles(iconUsage: IconUsage) {
-  const outputDir = path.join(process.cwd(), "registry/icons")
+	const outputDir = path.join(process.cwd(), "registry/icons")
 
-  const written: string[] = []
-  const libraries = [
-    {
-      name: "fabricator",
-      title: "Fabricator",
-      moduleName: "@fabricator-ui/icons",
-      names: iconUsage.lucide,
-    },
-    ...Object.values(iconLibraries).map((config) => ({
-      name: config.name,
-      title: config.title,
-      moduleName: config.export,
-      names: iconUsage[config.name],
-    })),
-  ]
+	const written: string[] = []
+	const libraries = [
+		{
+			name: "fabricator",
+			title: "Fabricator",
+			moduleName: "@fabricator-ui/icons",
+			names: iconUsage.lucide,
+		},
+		...Object.values(iconLibraries).map((config) => ({
+			name: config.name,
+			title: config.title,
+			moduleName: config.export,
+			names: iconUsage[config.name],
+		})),
+	]
 
-  for (const { name, title, moduleName, names } of libraries) {
-    const icons = Array.from(names).sort()
+	for (const { name, title, moduleName, names } of libraries) {
+		const icons = Array.from(names).sort()
 
-    if (icons.length === 0) {
-      continue
-    }
+		if (icons.length === 0) {
+			continue
+		}
 
-    const content = `// Auto-generated by scripts/build-icons.ts
+		const content = `// Auto-generated by scripts/build-icons.ts
 ${icons.map((icon) => `export { ${icon} } from "${moduleName}"`).join("\n")}
 `
 
-    const filename = `__${name}__.ts`
-    const filepath = path.join(outputDir, filename)
+		const filename = `__${name}__.ts`
+		const filepath = path.join(outputDir, filename)
 
-    // Skip unchanged files to avoid mtime bumps that trigger
-    // unnecessary Turbopack invalidations in watch mode.
-    if (
-      fs.existsSync(filepath) &&
-      fs.readFileSync(filepath, "utf-8") === content
-    ) {
-      continue
-    }
+		// Skip unchanged files to avoid mtime bumps that trigger
+		// unnecessary Turbopack invalidations in watch mode.
+		if (
+			fs.existsSync(filepath) &&
+			fs.readFileSync(filepath, "utf-8") === content
+		) {
+			continue
+		}
 
-    fs.writeFileSync(filepath, content)
-    written.push(`  - ${title}: ${icons.length} icons`)
-  }
+		fs.writeFileSync(filepath, content)
+		written.push(`  - ${title}: ${icons.length} icons`)
+	}
 
-  if (written.length > 0) {
-    console.log("✓ Generated icon files:")
-    written.forEach((line) => console.log(line))
-  }
+	if (written.length > 0) {
+		console.log("✓ Generated icon files:")
+		written.forEach((line) => console.log(line))
+	}
 }
 
 function generateIconMapping(iconMapping: IconMapping, warnings: string[]) {
-  const legacyPath = path.join(
-    process.cwd(),
-    "registry/icons/legacy-mapping.json"
-  )
-  const legacy: IconMapping = JSON.parse(fs.readFileSync(legacyPath, "utf-8"))
+	const legacyPath = path.join(
+		process.cwd(),
+		"registry/icons/legacy-mapping.json",
+	)
+	const legacy: IconMapping = JSON.parse(fs.readFileSync(legacyPath, "utf-8"))
 
-  const output: IconMapping = {}
-  const scanned: IconMapping = { ...iconMapping }
-  const libraryOrder = Object.keys(iconLibraries)
+	const output: IconMapping = {}
+	const scanned: IconMapping = { ...iconMapping }
+	const libraryOrder = Object.keys(iconLibraries)
 
-  // Legacy entries come first with their lucide/radix values untouched:
-  // published CLI versions reverse-lookup this file by first match, so
-  // entry order and legacy values are a compatibility contract.
-  for (const [canonical, legacyEntry] of Object.entries(legacy)) {
-    const entry: Record<string, string> = { ...legacyEntry }
+	// Legacy entries come first with their lucide/radix values untouched:
+	// published CLI versions reverse-lookup this file by first match, so
+	// entry order and legacy values are a compatibility contract.
+	for (const [canonical, legacyEntry] of Object.entries(legacy)) {
+		const entry: Record<string, string> = { ...legacyEntry }
 
-    // Registry code uses lucide's suffixed aliases (e.g. CheckIcon for Check).
-    const scannedKey =
-      canonical in scanned
-        ? canonical
-        : `${canonical}Icon` in scanned
-          ? `${canonical}Icon`
-          : undefined
+		// Registry code uses lucide's suffixed aliases (e.g. CheckIcon for Check).
+		const scannedKey =
+			canonical in scanned
+				? canonical
+				: `${canonical}Icon` in scanned
+					? `${canonical}Icon`
+					: undefined
 
-    if (scannedKey) {
-      for (const library of libraryOrder) {
-        if (!entry[library] && scanned[scannedKey][library]) {
-          entry[library] = scanned[scannedKey][library]
-        }
-      }
-      delete scanned[scannedKey]
-    }
+		if (scannedKey) {
+			for (const library of libraryOrder) {
+				if (!entry[library] && scanned[scannedKey][library]) {
+					entry[library] = scanned[scannedKey][library]
+				}
+			}
+			delete scanned[scannedKey]
+		}
 
-    output[canonical] = entry
-  }
+		output[canonical] = entry
+	}
 
-  for (const canonical of Object.keys(scanned).sort()) {
-    const entry: Record<string, string> = {}
-    for (const library of libraryOrder) {
-      if (scanned[canonical][library]) {
-        entry[library] = scanned[canonical][library]
-      }
-    }
-    output[canonical] = entry
-  }
+	for (const canonical of Object.keys(scanned).sort()) {
+		const entry: Record<string, string> = {}
+		for (const library of libraryOrder) {
+			if (scanned[canonical][library]) {
+				entry[library] = scanned[canonical][library]
+			}
+		}
+		output[canonical] = entry
+	}
 
-  const outputPath = path.join(process.cwd(), "public/r/icons/index.json")
-  const content = JSON.stringify(output, null, 2)
+	const outputPath = path.join(process.cwd(), "public/r/icons/index.json")
+	const content = JSON.stringify(output, null, 2)
 
-  if (
-    fs.existsSync(outputPath) &&
-    fs.readFileSync(outputPath, "utf-8") === content
-  ) {
-    return output
-  }
+	if (
+		fs.existsSync(outputPath) &&
+		fs.readFileSync(outputPath, "utf-8") === content
+	) {
+		return output
+	}
 
-  fs.writeFileSync(outputPath, content)
-  console.log(
-    `✓ Generated icon mapping: ${Object.keys(output).length} icons (${
-      Object.keys(legacy).length
-    } legacy)`
-  )
+	fs.writeFileSync(outputPath, content)
+	console.log(
+		`✓ Generated icon mapping: ${Object.keys(output).length} icons (${
+			Object.keys(legacy).length
+		} legacy)`,
+	)
 
-  // Only surface scan warnings when the mapping actually changed: they are
-  // informational (first occurrence wins) and would otherwise repeat on
-  // every rebuild in watch mode.
-  if (warnings.length > 0) {
-    if (isVerbose) {
-      warnings.forEach((warning) => console.warn(`⚠ ${warning}`))
-    } else {
-      console.warn(
-        `⚠ ${warnings.length} icon mapping conflicts (first occurrence wins). Run with --verbose for details.`
-      )
-    }
-  }
+	// Only surface scan warnings when the mapping actually changed: they are
+	// informational (first occurrence wins) and would otherwise repeat on
+	// every rebuild in watch mode.
+	if (warnings.length > 0) {
+		if (isVerbose) {
+			warnings.forEach((warning) => console.warn(`⚠ ${warning}`))
+		} else {
+			console.warn(
+				`⚠ ${warnings.length} icon mapping conflicts (first occurrence wins). Run with --verbose for details.`,
+			)
+		}
+	}
 
-  return output
+	return output
 }
 
 async function main() {
-  const { iconUsage, iconMapping, warnings } = scanIconUsage()
-  generateIconFiles(iconUsage)
-  const mapping = generateIconMapping(iconMapping, warnings)
-  await generateSiteIcons(mapping)
+	const { iconUsage, iconMapping, warnings } = scanIconUsage()
+	generateIconFiles(iconUsage)
+	const mapping = generateIconMapping(iconMapping, warnings)
+	await generateSiteIcons(mapping)
 }
 
 // --- Site icons ---------------------------------------------------------------
@@ -255,96 +255,96 @@ async function main() {
 // docs show "@fabricator-ui/icons".
 
 const SITE_ICON_LIBRARIES = [
-  "lucide",
-  "tabler",
-  "hugeicons",
-  "phosphor",
-  "remixicon",
+	"lucide",
+	"tabler",
+	"hugeicons",
+	"phosphor",
+	"remixicon",
 ]
 
 // Sources whose Lucide icons end up in the site's Fabricator previews.
 const SITE_ICON_SOURCES = [
-  "examples/base",
-  "registry/bases/base/ui",
-  "registry/fabricator",
-  "app/(app)/(root)/_components",
-  "app/(app)/blocks",
-  "app/(view)/app-shell",
-  "app/(view)/create",
-  "app/(view)/desktop",
-  "components/fabricator",
-  "components/foundations",
-  "lib",
+	"examples/base",
+	"registry/bases/base/ui",
+	"registry/fabricator",
+	"app/(app)/(root)/_components",
+	"app/(app)/blocks",
+	"app/(view)/app-shell",
+	"app/(view)/create",
+	"app/(view)/desktop",
+	"components/fabricator",
+	"components/foundations",
+	"lib",
 ]
 
 function exportedNames(file: string) {
-  if (!fs.existsSync(file)) return new Set<string>()
-  return new Set(
-    Array.from(
-      fs.readFileSync(file, "utf-8").matchAll(/export \{ (\w+) \}/g),
-      (match) => match[1]
-    )
-  )
+	if (!fs.existsSync(file)) return new Set<string>()
+	return new Set(
+		Array.from(
+			fs.readFileSync(file, "utf-8").matchAll(/export \{ (\w+) \}/g),
+			(match) => match[1],
+		),
+	)
 }
 
 async function generateSiteIcons(mapping: IconMapping) {
-  const siteMapping: IconMapping = JSON.parse(
-    fs.readFileSync(
-      path.join(process.cwd(), "registry/icons/site-mapping.json"),
-      "utf-8"
-    )
-  )
-  delete siteMapping.$comment
+	const siteMapping: IconMapping = JSON.parse(
+		fs.readFileSync(
+			path.join(process.cwd(), "registry/icons/site-mapping.json"),
+			"utf-8",
+		),
+	)
+	delete siteMapping.$comment
 
-  const lookup = (name: string) => {
-    const candidates = [
-      name,
-      name.replace(/Icon$/, ""),
-      name.endsWith("Icon") ? name : `${name}Icon`,
-    ]
-    // Fabricator exports aliases for the original placeholder names.
-    const entry: Record<string, string> = { lucide: name }
-    for (const source of [siteMapping, mapping]) {
-      for (const candidate of candidates) {
-        for (const library of SITE_ICON_LIBRARIES) {
-          const value = source[candidate]?.[library]
-          if (value && !entry[library]) entry[library] = value
-        }
-      }
-    }
-    return entry
-  }
+	const lookup = (name: string) => {
+		const candidates = [
+			name,
+			name.replace(/Icon$/, ""),
+			name.endsWith("Icon") ? name : `${name}Icon`,
+		]
+		// Fabricator exports aliases for the original placeholder names.
+		const entry: Record<string, string> = { lucide: name }
+		for (const source of [siteMapping, mapping]) {
+			for (const candidate of candidates) {
+				for (const library of SITE_ICON_LIBRARIES) {
+					const value = source[candidate]?.[library]
+					if (value && !entry[library]) entry[library] = value
+				}
+			}
+		}
+		return entry
+	}
 
-  const names = scanSiteIconNames(process.cwd(), SITE_ICON_SOURCES)
-  const entries = names.map((name) => ({ name, mapping: lookup(name) }))
-  const libDir = path.join(process.cwd(), "lib")
+	const names = scanSiteIconNames(process.cwd(), SITE_ICON_SOURCES)
+	const entries = names.map((name) => ({ name, mapping: lookup(name) }))
+	const libDir = path.join(process.cwd(), "lib")
 
-  // Names must exist in the installed packs. Names already in a generated
-  // module were checked when it was written; only new ones load the package.
-  for (const library of SITE_ICON_LIBRARIES) {
-    const file = path.join(libDir, `site-icons.${library}.ts`)
-    const known = exportedNames(file)
-    const unknown = entries
-      .map((entry) => entry.mapping[library])
-      .filter((value): value is string => !!value && !known.has(value))
-    if (unknown.length === 0) continue
-    const config = iconLibraries[library as IconLibraryName]
-    const available = new Set(Object.keys(await import(config.export)))
-    for (const entry of entries) {
-      const value = entry.mapping[library]
-      if (value && !known.has(value) && !available.has(value)) {
-        console.warn(
-          `⚠ Site icons: ${config.export} has no ${value} (for ${entry.name}); it falls back to Fabricator.`
-        )
-        delete entry.mapping[library]
-      }
-    }
-  }
+	// Names must exist in the installed packs. Names already in a generated
+	// module were checked when it was written; only new ones load the package.
+	for (const library of SITE_ICON_LIBRARIES) {
+		const file = path.join(libDir, `site-icons.${library}.ts`)
+		const known = exportedNames(file)
+		const unknown = entries
+			.map((entry) => entry.mapping[library])
+			.filter((value): value is string => !!value && !known.has(value))
+		if (unknown.length === 0) continue
+		const config = iconLibraries[library as IconLibraryName]
+		const available = new Set(Object.keys(await import(config.export)))
+		for (const entry of entries) {
+			const value = entry.mapping[library]
+			if (value && !known.has(value) && !available.has(value)) {
+				console.warn(
+					`⚠ Site icons: ${config.export} has no ${value} (for ${entry.name}); it falls back to Fabricator.`,
+				)
+				delete entry.mapping[library]
+			}
+		}
+	}
 
-  const header = "// Auto-generated by scripts/build-icons.ts. Do not edit.\n"
-  const files: Record<string, string> = {}
+	const header = "// Auto-generated by scripts/build-icons.ts. Do not edit.\n"
+	const files: Record<string, string> = {}
 
-  files["site-icons.tsx"] = `${header}"use client"
+	files["site-icons.tsx"] = `${header}"use client"
 
 import {
 ${names.map((name) => `  ${name} as Fabricator${name},`).join("\n")}
@@ -355,98 +355,100 @@ import { createSiteIcon } from "@/lib/site-icons-runtime"
 export type { LucideIcon, LucideProps } from "lucide-react"
 
 ${entries
-  .map(
-    ({ name, mapping }) =>
-      `export const ${name} = createSiteIcon(Fabricator${name}, ${JSON.stringify(
-        mapping
-      )})`
-  )
-  .join("\n")}
+	.map(
+		({ name, mapping }) =>
+			`export const ${name} = createSiteIcon(Fabricator${name}, ${JSON.stringify(
+				mapping,
+			)})`,
+	)
+	.join("\n")}
 `
 
-  for (const library of SITE_ICON_LIBRARIES) {
-    const config = iconLibraries[library as IconLibraryName]
-    const icons = Array.from(
-      new Set(
-        entries
-          .map((entry) => entry.mapping[library])
-          .filter((value): value is string => !!value)
-      )
-    ).sort()
-    files[`site-icons.${library}.ts`] = `${header}${icons
-      .map((icon) => `export { ${icon} } from "${config.export}"`)
-      .join("\n")}
+	for (const library of SITE_ICON_LIBRARIES) {
+		const config = iconLibraries[library as IconLibraryName]
+		const icons = Array.from(
+			new Set(
+				entries
+					.map((entry) => entry.mapping[library])
+					.filter((value): value is string => !!value),
+			),
+		).sort()
+		files[`site-icons.${library}.ts`] = `${header}${icons
+			.map((icon) => `export { ${icon} } from "${config.export}"`)
+			.join("\n")}
 `
-  }
+	}
 
-  const { format, resolveConfig } = await import("prettier")
-  const written: string[] = []
-  for (const [filename, raw] of Object.entries(files)) {
-    const filepath = path.join(libDir, filename)
-    const content = await format(raw, {
-      ...(await resolveConfig(filepath)),
-      filepath,
-    })
-    if (
-      fs.existsSync(filepath) &&
-      fs.readFileSync(filepath, "utf-8") === content
-    ) {
-      continue
-    }
-    fs.writeFileSync(filepath, content)
-    written.push(filename)
-  }
+	const { format, resolveConfig } = await import("prettier")
+	const written: string[] = []
+	for (const [filename, raw] of Object.entries(files)) {
+		const filepath = path.join(libDir, filename)
+		const content = await format(raw, {
+			...(await resolveConfig(filepath, {
+				config: path.join(process.cwd(), "prettier.generated.json"),
+			})),
+			filepath,
+		})
+		if (
+			fs.existsSync(filepath) &&
+			fs.readFileSync(filepath, "utf-8") === content
+		) {
+			continue
+		}
+		fs.writeFileSync(filepath, content)
+		written.push(filename)
+	}
 
-  if (written.length > 0) {
-    const mapped = entries.filter(
-      (entry) =>
-        Object.keys(entry.mapping).length === SITE_ICON_LIBRARIES.length
-    ).length
-    console.log(
-      `✓ Generated site icons: ${names.length} icons, ${mapped} in every pack (${written.join(", ")})`
-    )
-  }
+	if (written.length > 0) {
+		const mapped = entries.filter(
+			(entry) =>
+				Object.keys(entry.mapping).length === SITE_ICON_LIBRARIES.length,
+		).length
+		console.log(
+			`✓ Generated site icons: ${names.length} icons, ${mapped} in every pack (${written.join(", ")})`,
+		)
+	}
 }
 
 const isWatchMode = process.argv.includes("--watch")
 const isVerbose = process.argv.includes("--verbose")
 
 if (isWatchMode) {
-  const REGISTRY_DIR = path.join(process.cwd(), "registry/bases")
+	const REGISTRY_DIR = path.join(process.cwd(), "registry/bases")
 
-  async function startWatcher() {
-    const { default: chokidar } = await import("chokidar")
+	async function startWatcher() {
+		const { default: chokidar } = await import("chokidar")
 
-    await main()
+		await main()
 
-    const watcher = chokidar.watch(REGISTRY_DIR, {
-      ignored: /(^|[/\\])\../,
-      persistent: true,
-      ignoreInitial: true,
-    })
+		const watcher = chokidar.watch(REGISTRY_DIR, {
+			ignored: /(^|[/\\])\../,
+			persistent: true,
+			ignoreInitial: true,
+		})
 
-    const rebuild = (filename: string) => {
-      if (!filename.endsWith(".tsx")) return
+		const rebuild = (filename: string) => {
+			if (!filename.endsWith(".tsx")) return
 
-      main().catch((error) => {
-        console.error("❌ Icons build failed:", error)
-      })
-    }
+			main().catch((error) => {
+				console.error("❌ Icons build failed:", error)
+			})
+		}
 
-    watcher.on("error", (error) => {
-      console.error("❌ Watcher error:", error)
-    })
+		watcher.on("error", (error) => {
+			console.error("❌ Watcher error:", error)
+		})
 
-    watcher.on("change", rebuild)
-    watcher.on("add", rebuild)
+		watcher.on("change", rebuild)
+		watcher.on("add", rebuild)
 
-    process.on("SIGINT", async () => {
-      await watcher.close()
-      process.exit(0)
-    })
-  }
+		process.on("SIGINT", async () => {
+			await watcher.close()
+			process.exit(0)
+		})
+	}
 
-  startWatcher()
+	startWatcher()
 } else {
-  await main()
+	await main()
 }

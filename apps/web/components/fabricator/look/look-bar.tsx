@@ -36,8 +36,8 @@ import {
   RadiusField,
 } from "@/components/fabricator/look/look-shape"
 import { FontField } from "@/components/fabricator/look/look-type"
+import { primarySwatch } from "@/components/fabricator/look/swatch-colors"
 import { useHydrated } from "@/components/fabricator/site-settings"
-import { roleToHex } from "@/registry/fabricator/color-roles"
 import { tintToHex } from "@/registry/fabricator/surface-tint"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
@@ -53,10 +53,14 @@ import {
 // The colour and surface buttons show the current choice.
 function PrimaryIcon() {
   const [colors] = useSiteSetting("colors")
+  const swatch = primarySwatch(colors.primary)
   return (
     <span
-      className="size-4 rounded-full ring-1 ring-foreground/30 ring-inset"
-      style={{ backgroundColor: roleToHex(colors.primary) }}
+      className={cn(
+        "size-4 rounded-full bg-(--swatch) ring-1 ring-foreground/30 ring-inset",
+        swatch.className
+      )}
+      style={swatch.style}
     />
   )
 }
@@ -286,7 +290,8 @@ export function LookBar({ className }: { className?: string }) {
         </div>
         <Button
           variant="ghost"
-          size="sm"
+          // The items' size, so the row reads as one height.
+          size="default"
           nativeButton={false}
           render={<Link href="/create" />}
           className="col-start-2 row-start-1 hidden self-center whitespace-nowrap sm:inline-flex"

@@ -19,6 +19,7 @@ import {
 import {
   buildSetupCommand,
   isPackageSetup,
+  setupNeedsBun,
   setupToParams,
   toProjectSetup,
   type Setup,
@@ -73,6 +74,39 @@ function ShareButton({ setup }: { setup: Setup }) {
   )
 }
 
+/**
+ * Package manager tabs around a command, or a plain heading when the setup
+ * installs with Bun whichever tab is picked.
+ */
+function CommandFrame({
+  needsBun,
+  heading,
+  children,
+}: {
+  needsBun: boolean
+  heading: React.ReactNode
+  children: React.ReactNode
+}) {
+  if (!needsBun) {
+    return (
+      <PackageManagerTabs className="gap-3" heading={heading}>
+        {children}
+      </PackageManagerTabs>
+    )
+  }
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        {heading}
+        <p className="text-[13px] text-muted-foreground">
+          Bun runs this project’s tooling
+        </p>
+      </div>
+      {children}
+    </div>
+  )
+}
+
 /** The last step: one command to run, or one prompt to paste. */
 export function InstallStep({
   setup,
@@ -106,6 +140,7 @@ export function InstallStep({
     )
   }
 
+  const needsBun = setupNeedsBun(setup)
   const command = buildSetupCommand(setup, packageManager)
   const prompt = getAgentPrompt(toProjectSetup(setup), packageManager)
   const where =
@@ -116,8 +151,8 @@ export function InstallStep({
       : "Run it in the folder you keep your projects in."
 
   const terminal = (
-    <PackageManagerTabs
-      className="gap-3"
+    <CommandFrame
+      needsBun={needsBun}
       heading={<p className="text-[13px] text-muted-foreground">{where}</p>}
     >
       <figure className="relative overflow-hidden rounded-xl bg-code">
@@ -131,11 +166,11 @@ export function InstallStep({
           className="top-2.5"
         />
       </figure>
-    </PackageManagerTabs>
+    </CommandFrame>
   )
   const agent = (
-    <PackageManagerTabs
-      className="gap-3"
+    <CommandFrame
+      needsBun={needsBun}
       heading={
         <p className="text-[13px] text-muted-foreground">
           Paste it into your agent. It runs the setup for you.
@@ -157,7 +192,7 @@ export function InstallStep({
           className="top-2.5"
         />
       </figure>
-    </PackageManagerTabs>
+    </CommandFrame>
   )
 
   return (

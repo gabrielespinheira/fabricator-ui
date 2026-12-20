@@ -57,5 +57,3 @@ __screenshots__
 # reanimate captures and evidence
 .reanimate/
 
-# Vite+ hook dispatcher, recreated by `vp config`
-.vite-hooks/_

@@ -35,8 +35,8 @@ Creates the app, installs the look and components, adds the App Shell and sounds
 | `--mobile-runtime <runtime>`       |       | Enable mobile with `expo` or `tauri`. Tauri uses a Vite monorepo.                                                      |
 | `--mobile`                         |       | Add `apps/mobile`: React Native with Expo                                                                              |
 | `--desktop <runtime>`              |       | Add `apps/desktop`: `electron` or `tauri`                                                                              |
-| `--tooling <toolchain>`            |       | `vite-plus` (default), `biome` or `eslint-prettier`                                                                    |
-| `--runner <runner>`                |       | `vite-plus` (default) or `turborepo`                                                                                   |
+| `--tooling <toolchain>`            |       | `bun` (default), `vite-plus`, `biome` or `eslint-prettier`. Bun's tooling or runner installs with Bun 1.5+             |
+| `--runner <runner>`                |       | `bun` (default), `vite-plus` or `turborepo`                                                                            |
 | `--backend <backend>`              |       | Add `packages/backend`: `convex`, `supabase` (both local in Docker) or `hono`. Makes a monorepo                        |
 | `--distribution <mode>`            |       | `package` (default for Next.js and Vite monorepos and Expo) or `source` to copy every component in                     |
 | `--surface`, `--primary`, `--secondary`, `--info`, `--success`, `--warning`, `--destructive` `<colour>` | | A preset name (`--primary violet`, `--surface slate`, `--info sky`) or a quoted hex (`--primary "#7c3aed"`); hue and strength are kept, lightness is set for contrast |
