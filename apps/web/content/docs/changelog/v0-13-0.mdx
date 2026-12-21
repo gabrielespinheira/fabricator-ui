@@ -1,6 +1,7 @@
 ---
-title: Unreleased
+title: Version 0.13.0
 description: A new type scale with 15px body text and iOS sizes on phones, a cross-platform Text component, four fonts with heading pairings, and the Typeset page to try them. Thread is a whole AI chat in one component, with Chain of Thought for an agent's work, Reasoning, Trace, and your own components in the chat through Chat Component and Artifact, and MCP servers' own UI through MCP App. A new block, `agent-01`, is a coding agent built on Thread. Message is ready for AI chat, with 16px reading text, sent mentions as chips, folded long pastes and the new Message Response for replies. Faster sorting in Data Table and faster timestamp formatting in Properties on web and React Native. File Tree shows source control changes as VS Code does and nests related files under one file. New monorepos lint, format and run tasks with Bun, can start with a Convex, Supabase or Hono backend, and their assistants get the official skills for the whole stack. App Shell starts from fewer choices, with an inset sidebar and a bottom bar and drawer on phones. Components install as one package by default, themed by one `fabricator.theme.ts`, and `eject` copies out the one you need to change.
+date: 2026-12-21
 new:
   - artifact
   - chain-of-thought
@@ -265,3 +266,5 @@ A component page's first example is now its playground where the component has o
 **`AppNavBottomBar` no longer adds a More tab by default.** The header's toggle opens the sidebar on phones now, so the bar doesn't need one. Pass `more` to keep it.
 
 **The Sidebar no longer opens as a bottom drawer.** `mobileSidebar="drawer"` is gone on web and React Native; on phones the sidebar always comes in from its side. Use `"reveal"`, App Shell's default, or `"sheet"`.
+
+[Release on GitHub](https://github.com/gabrielespinheira/fabricator-ui/releases/tag/fabricator-ui%400.13.0)
