@@ -1866,8 +1866,11 @@ const packedPackages = [
   "packages/icons",
   "packages/icons-react-native",
   "packages/editor-native",
+  // Copy-in fabricator-root imports the theme package too, so every scenario
+  // needs it until it is on npm.
+  "packages/theme",
   ...(selected.some(({ name }) => name.startsWith("package-"))
-    ? ["packages/theme", "packages/react"]
+    ? ["packages/react"]
     : []),
   ...(selected.some(
     ({ name }) => name === "package-mobile" || name === "package-mixed"
