@@ -1,6 +1,10 @@
 import { existsSync } from "node:fs"
 import path from "node:path"
-import { PACKAGE_MANAGERS, type PackageManager } from "@fabricator-ui/setup"
+import {
+  MIN_BUN_VERSION,
+  PACKAGE_MANAGERS,
+  type PackageManager,
+} from "@fabricator-ui/setup"
 
 const LOCKFILES: Record<string, PackageManager> = {
   "bun.lock": "bun",
@@ -16,6 +20,21 @@ export function getRunningPackageManager(
 ): PackageManager {
   const name = env.npm_config_user_agent?.split("/")[0]
   return PACKAGE_MANAGERS.find((manager) => manager === name) ?? "npm"
+}
+
+/**
+ * The user agent for tools the CLI runs, when the project installs with another
+ * package manager than the one that ran it. The shadcn engine reads it to pick
+ * its installer, so a Bun project run from npx would otherwise get npm.
+ */
+export function getUserAgentEnv(
+  packageManager: PackageManager,
+  env: NodeJS.ProcessEnv = process.env
+): NodeJS.ProcessEnv {
+  if (getRunningPackageManager(env) === packageManager) return {}
+  // A real version: tools read old Bun as the one that writes bun.lockb.
+  const version = packageManager === "bun" ? MIN_BUN_VERSION : "0.0.0"
+  return { npm_config_user_agent: `${packageManager}/${version}` }
 }
 
 /** A project's own package manager: its lockfile, or whatever ran this. */

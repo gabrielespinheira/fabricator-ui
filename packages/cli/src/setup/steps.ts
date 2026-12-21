@@ -43,7 +43,11 @@ import {
   readPackageJson,
   writeNativeSetup,
 } from "../utils/native"
-import { buildDlxCommand, buildInstallArgs } from "../utils/package-manager"
+import {
+  buildDlxCommand,
+  buildInstallArgs,
+  getUserAgentEnv,
+} from "../utils/package-manager"
 import { hasCommand, runLogged } from "../utils/process"
 import { resolveShadcnBin } from "../utils/shadcn"
 import { fabricatorRegistryTemplate } from "../utils/urls"
@@ -153,14 +157,17 @@ function shadcn(context: SetupContext, args: string[], cwd = context.cwd) {
     cwd,
     logFile: context.logFile,
     stream: context.stream,
-    // Bun's default fan-out can reset connections while loading an entire registry.
-    env:
-      context.setup.components === "all" && process.versions.bun
+    env: {
+      // The engine installs with the user agent's package manager.
+      ...getUserAgentEnv(context.packageManager),
+      // Bun's default fan-out can reset connections while loading an entire registry.
+      ...(context.setup.components === "all" && process.versions.bun
         ? {
             BUN_CONFIG_MAX_HTTP_REQUESTS:
               process.env.BUN_CONFIG_MAX_HTTP_REQUESTS ?? "32",
           }
-        : undefined,
+        : {}),
+    },
   })
 }
 
