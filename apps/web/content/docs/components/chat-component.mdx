@@ -229,6 +229,7 @@ Each is undefined where the host can't do it, so its button isn't drawn. A refer
 | A complete input that fails the schema                          | "Couldn't show Poster: prompt is missing"                                    |
 | A component that throws                                         | An error boundary swaps it for "Couldn't show Chart"                         |
 | A lazy component loading                                        | A quiet block at the call's `size`                                           |
+| Server rendering and hydration                                  | The same block. Components render in the browser, so none can fail a build   |
 | A reload                                                        | Cards rebuild from the stored input and output. Nothing else is stored.      |
 
 <ComponentPreview name="thread-component-fallbacks" previewClassName="h-auto" />

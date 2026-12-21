@@ -652,6 +652,32 @@ function ChatComponentView({ step, entry }: ChatComponentViewProps) {
       : {}),
   }
 
+  const loading = (
+    <div
+      data-slot="chat-component-loading"
+      className="cn-chat-component-loading"
+      style={{
+        aspectRatio: state.size?.aspectRatio,
+        height: state.size?.height,
+      }}
+    />
+  )
+
+  // The server and hydration draw the loading block, never the app's
+  // component: error boundaries don't run on the server, so a component that
+  // throws there would fail a static build (Next.js prerender, any SSG).
+  if (!hydrated || !node) {
+    return (
+      <div
+        data-slot="chat-component"
+        data-display="inline"
+        className="cn-chat-component min-w-0"
+      >
+        {loading}
+      </div>
+    )
+  }
+
   const content = (
     <ChatComponentContext.Provider value={props}>
       <ChatComponentBoundary
@@ -664,36 +690,12 @@ function ChatComponentView({ step, entry }: ChatComponentViewProps) {
           />
         }
       >
-        <React.Suspense
-          fallback={
-            <div
-              data-slot="chat-component-loading"
-              className="cn-chat-component-loading"
-              style={{
-                aspectRatio: state.size?.aspectRatio,
-                height: state.size?.height,
-              }}
-            />
-          }
-        >
+        <React.Suspense fallback={loading}>
           <Renderer {...props} />
         </React.Suspense>
       </ChatComponentBoundary>
     </ChatComponentContext.Provider>
   )
-
-  // Until hydration, the component renders in place, as the server drew it.
-  if (!hydrated || !node) {
-    return (
-      <div
-        data-slot="chat-component"
-        data-display="inline"
-        className="cn-chat-component min-w-0"
-      >
-        {content}
-      </div>
-    )
-  }
 
   return (
     <>
