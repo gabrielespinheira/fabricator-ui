@@ -604,14 +604,18 @@ export const MOTION_CSS: CssObject = {
       "-webkit-text-fill-color": "transparent",
       animation:
         "fabricator-shimmer calc(var(--shimmer-duration, 2.2s) * var(--motion-scale, 1)) linear infinite",
-      '&:where([dir="rtl"], [dir="rtl"] *)': {
-        "animation-direction": "reverse",
-      },
-      '&:where([data-motion="off"], [data-motion="off"] *)': {
-        animation: "none",
-        "background-image": "none",
-        "-webkit-text-fill-color": "currentColor",
-      },
+    },
+    // Beside the media query, not inside it: the copy-in CSS writer reads an
+    // `&` under an at-rule as part of the query and writes an invalid
+    // `@media (prefers-reduced-motion:where(...))`. Both only undo the glint,
+    // so they hold without the query, and come later at the same specificity.
+    '&:where([dir="rtl"], [dir="rtl"] *)': {
+      "animation-direction": "reverse",
+    },
+    '&:where([data-motion="off"], [data-motion="off"] *)': {
+      animation: "none",
+      "background-image": "none",
+      "-webkit-text-fill-color": "currentColor",
     },
   },
   // Buttons and toggles give a little while held. They already transition

@@ -1293,14 +1293,14 @@ html.dark {
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     animation: fabricator-shimmer calc(var(--shimmer-duration, 2.2s) * var(--motion-scale, 1)) linear infinite;
-    &:where([dir="rtl"], [dir="rtl"] *) {
-      animation-direction: reverse;
-    }
-    &:where([data-motion="off"], [data-motion="off"] *) {
-      animation: none;
-      background-image: none;
-      -webkit-text-fill-color: currentColor;
-    }
+  }
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    animation-direction: reverse;
+  }
+  &:where([data-motion="off"], [data-motion="off"] *) {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
   }
 }
 @utility motion-press {
