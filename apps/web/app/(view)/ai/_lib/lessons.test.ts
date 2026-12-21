@@ -76,7 +76,7 @@ describe("component map", () => {
   it("places every component the sidebar files under AI", () => {
     const placed = new Set(
       COMPONENT_LAYERS.flatMap((layer) =>
-        layer.parts.map((part) => part.href.split("#")[0]!.split("/").at(-1))
+        layer.parts.map((part) => part.href.split("#")[0].split("/").at(-1))
       )
     )
     const source = readFileSync(
@@ -86,7 +86,7 @@ describe("component map", () => {
       "utf8"
     )
     const ai = [...source.matchAll(/^\s*"?([a-z-]+)"?: "AI",$/gm)].map(
-      (match) => match[1]!
+      (match) => match[1]
     )
     expect(ai.length).toBeGreaterThan(20)
     for (const name of ai) {
@@ -171,7 +171,7 @@ describe("readAnatomy", () => {
         ],
       ],
     ])
-    expect(tree[0]!.children[0]!.children[0]!.hint).toBe("Fix the museum day")
+    expect(tree[0].children[0].children[0].hint).toBe("Fix the museum day")
   })
 })
 

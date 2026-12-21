@@ -466,7 +466,7 @@ export function readAnatomy(root: Element, skip?: Element | null) {
     // Parts hidden at this width (a phone-only header) aren't on screen.
     if (isHidden(element)) continue
     const slot = element.getAttribute("data-slot")!
-    const part = ANATOMY[slot]!
+    const part = ANATOMY[slot]
     const index = counts.get(slot) ?? 0
     counts.set(slot, index + 1)
     const node: AnatomyNode = {

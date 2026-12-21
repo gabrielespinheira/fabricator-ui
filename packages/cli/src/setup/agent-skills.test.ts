@@ -43,8 +43,7 @@ function fakeFetch(files: Record<string, string>) {
     return {
       ok: body !== undefined,
       status: body === undefined ? 404 : 200,
-      arrayBuffer: async () =>
-        new TextEncoder().encode(body ?? "").buffer as ArrayBuffer,
+      arrayBuffer: async () => new TextEncoder().encode(body ?? "").buffer,
     }
   }
   return { fetch, requested }

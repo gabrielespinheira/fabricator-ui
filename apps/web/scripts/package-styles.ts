@@ -184,9 +184,9 @@ export async function buildPackageStyles(
   const optimized = await compileStyles(
     [
       CSS_LAYER_ORDER,
-      theme!,
+      theme,
       ...(pageBase ? ['@import "tailwindcss/preflight.css" layer(base);'] : []),
-      utilities!,
+      utilities,
       ...rest,
       css,
       getUtilitiesCss(),

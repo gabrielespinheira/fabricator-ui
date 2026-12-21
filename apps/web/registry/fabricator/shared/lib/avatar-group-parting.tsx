@@ -265,7 +265,7 @@ export function AvatarGroupLabel({
     } else {
       // Placed while closed, so it appears where it is rather than gliding in.
       place()
-      void node.offsetWidth
+      node.offsetWidth
       node.setAttribute("data-open", "")
     }
     // Scrolling under a resting pointer moves the avatar: the chip follows at

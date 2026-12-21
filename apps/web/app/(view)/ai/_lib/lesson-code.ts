@@ -597,10 +597,10 @@ export function getChangedLines(
   )
   for (let i = before.length - 1; i >= 0; i--) {
     for (let j = after.length - 1; j >= 0; j--) {
-      table[i]![j] =
+      table[i][j] =
         before[i] === after[j]
-          ? table[i + 1]![j + 1]! + 1
-          : Math.max(table[i + 1]![j]!, table[i]![j + 1]!)
+          ? table[i + 1][j + 1] + 1
+          : Math.max(table[i + 1][j], table[i][j + 1])
     }
   }
   const changed: number[] = []
@@ -610,7 +610,7 @@ export function getChangedLines(
     if (i < before.length && before[i] === after[j]) {
       i++
       j++
-    } else if (i < before.length && table[i + 1]![j]! >= table[i]![j + 1]!) {
+    } else if (i < before.length && table[i + 1][j] >= table[i][j + 1]) {
       i++
     } else {
       changed.push(j + 1)

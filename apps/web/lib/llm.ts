@@ -48,7 +48,7 @@ function getComponentsList(variant: "all" | "new") {
     return ""
   }
 
-  return getPagesFromFolder(componentsFolder as PageTreeFolder)
+  return getPagesFromFolder(componentsFolder)
     .filter(
       (component) => variant === "all" || PAGES_NEW.includes(component.url)
     )
