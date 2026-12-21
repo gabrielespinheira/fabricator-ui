@@ -70,9 +70,18 @@ export function GradientSlider({
   style,
   ...props
 }: React.ComponentProps<typeof Slider> & { track: string }) {
+  const mergedStyle =
+    typeof style === "function"
+      ? (state: Parameters<typeof style>[0]) =>
+          ({
+            ...style(state),
+            "--slider-gradient": track,
+          }) as React.CSSProperties
+      : ({ ...style, "--slider-gradient": track } as React.CSSProperties)
+
   return (
     <Slider
-      style={{ ...style, "--slider-gradient": track } as React.CSSProperties}
+      style={mergedStyle}
       className={cn(
         "[&_[data-slot=slider-range]]:bg-transparent [&_[data-slot=slider-track]]:border-transparent [&_[data-slot=slider-track]]:bg-(image:--slider-gradient) [&_[data-slot=slider-track]]:bg-origin-border [&_[data-slot=slider-track]]:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] dark:[&_[data-slot=slider-track]]:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1)]",
         className

@@ -61,7 +61,9 @@ describe("getShellOptionSections", () => {
     })
     const keys = sections.flatMap(getKeys)
     expect(keys).toHaveLength(new Set(keys).size)
-    expect([...keys].sort()).toEqual(Object.keys(OPTIONS).sort())
+    expect([...keys].sort((a, b) => (a ?? "").localeCompare(b ?? ""))).toEqual(
+      Object.keys(OPTIONS).sort((a, b) => a.localeCompare(b))
+    )
   })
 
   it("starts with what applies everywhere, then wide screens", () => {

@@ -59,6 +59,7 @@ export function ComponentPreview({
         <div className="absolute inset-0 hidden w-[1600px] bg-background md:block">
           <iframe
             src={`/view/${SITE_STYLE_NAME}/${name}`}
+            title={name}
             className="size-full"
           />
         </div>

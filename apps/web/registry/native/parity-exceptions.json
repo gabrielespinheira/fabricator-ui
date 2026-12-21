@@ -2616,5 +2616,26 @@
     "name": "cn-mcp-app-link-url",
     "reason": "A link the page asks to open waits in the system's alert on a phone, not in a strip over the frame.",
     "date": "2026-12-19"
+  },
+  {
+    "item": "text",
+    "kind": "placeholder",
+    "name": "cn-text-truncate",
+    "reason": "The website truncates one line with CSS. Native passes `lines` to React Native's `numberOfLines`, which ends the line with an ellipsis, so there is no style to apply.",
+    "date": "2026-12-21"
+  },
+  {
+    "item": "text",
+    "kind": "placeholder",
+    "name": "cn-text-clamp",
+    "reason": "The website clamps several lines with -webkit-line-clamp. Native passes `lines` to React Native's `numberOfLines`, so there is no style to apply.",
+    "date": "2026-12-21"
+  },
+  {
+    "item": "text",
+    "kind": "placeholder",
+    "name": "cn-text-tone-inherit",
+    "reason": "The website sets `color: inherit`. React Native has no cascade: `tone=\"inherit\"` adds no colour class, so the text keeps the colour its control passes down through TextStyle.",
+    "date": "2026-12-21"
   }
 ]

@@ -31,7 +31,10 @@ export function InputToggles() {
         const data = new FormData(event.currentTarget)
         setSubmitted(
           [...data.entries()]
-            .map(([name, value]) => `${name}=${String(value)}`)
+            .map(
+              ([name, value]) =>
+                `${name}=${typeof value === "string" ? value : value.name}`
+            )
             .join(", ")
         )
       }}

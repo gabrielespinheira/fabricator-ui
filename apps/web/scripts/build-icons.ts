@@ -447,7 +447,7 @@ if (isWatchMode) {
     })
   }
 
-  startWatcher()
+  await startWatcher()
 } else {
   await main()
 }

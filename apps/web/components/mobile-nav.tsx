@@ -145,7 +145,12 @@ export function MobileNav({
                     pages: entry.pages,
                   }))
                 }
-                return [{ name: String(folder.name), pages }]
+                return [
+                  {
+                    name: typeof folder.name === "string" ? folder.name : "",
+                    pages,
+                  },
+                ]
               })
               .map((section) => (
                 <div key={section.name} className="flex flex-col gap-4">
@@ -201,7 +206,7 @@ function MobileLink({
     <Link
       href={href}
       onClick={() => {
-        router.push(href.toString())
+        router.push(typeof href === "string" ? href : (href.pathname ?? ""))
         onOpenChange?.(false)
       }}
       className={cn("flex items-center gap-2 text-2xl font-medium", className)}

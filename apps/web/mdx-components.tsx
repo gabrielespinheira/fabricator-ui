@@ -231,7 +231,9 @@ export const mdxComponents = {
       </>
     )
   },
-  Step: (props: React.ComponentProps<"h3">) => <h3 {...props} />,
+  Step: ({ children, ...props }: React.ComponentProps<"h3">) => (
+    <h3 {...props}>{children}</h3>
+  ),
   Steps: ({ className, ...props }: React.ComponentProps<"div">) => (
     <div
       className={cn(

@@ -874,10 +874,18 @@ const askUser = defineChatComponent({
   },
   mode: "ask",
   placement: "composer",
-  text: ({ input, output }) =>
-    output !== undefined
-      ? `Asked: ${String((input as AskUserInput).question ?? "")} · ${String(output)}`
-      : `Asked: ${String((input as AskUserInput).question ?? "")}`,
+  text: ({ input, output }) => {
+    const question = String((input as AskUserInput).question ?? "")
+    const answer =
+      typeof output === "string" || typeof output === "number"
+        ? String(output)
+        : output !== undefined
+          ? JSON.stringify(output)
+          : undefined
+    return answer !== undefined
+      ? `Asked: ${question} · ${answer}`
+      : `Asked: ${question}`
+  },
 })
 
 /** The question an `askUser` call (or a step with its own) puts in the composer. */

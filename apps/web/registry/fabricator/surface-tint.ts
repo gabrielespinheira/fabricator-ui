@@ -173,7 +173,11 @@ function toLinear(channel: number) {
 export function hexToOklch(hex: string) {
   const match = /^(?:#([0-9a-f]{3})|#?([0-9a-f]{6}))$/i.exec(hex.trim())
   const short = match?.[1]
-  const digits = short ? [...short].map((d) => d + d).join("") : match?.[2]
+  const digits = short
+    ? Array.from(short)
+        .map((d) => d + d)
+        .join("")
+    : match?.[2]
   if (!digits) return undefined
   const [r, g, b] = [0, 2, 4].map((at) =>
     toLinear(parseInt(digits.slice(at, at + 2), 16) / 255)

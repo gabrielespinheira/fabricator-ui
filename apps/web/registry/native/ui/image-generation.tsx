@@ -24,23 +24,28 @@ import Animated, {
   cancelAnimation,
   Easing,
   runOnJS,
-  type SharedValue,
   useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
   withTiming,
 } from "react-native-reanimated"
-import Svg, { Circle, Defs, G, Pattern, Rect } from "react-native-svg"
+import Svg, {
+  Circle,
+  Defs,
+  Ellipse,
+  G,
+  Mask,
+  Pattern,
+  RadialGradient,
+  Rect,
+  Stop,
+} from "react-native-svg"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
 
 import {
   formatImageQueuePosition,
   formatImageSize,
-  getImageFieldLight,
-  getImageFieldPulse,
-  getImageFieldReach,
-  getImageFieldRing,
   getImageGenerationLabel,
   getImageGridColumns,
   type ImageGenerationStatus as ImageGenerationStage,
@@ -131,19 +136,48 @@ function ImageGeneration({
   )
 }
 
-// The dots' colour lives in the style map, so it follows the theme.
+// The dots' and the light's colour and strength live in the style map, so
+// they follow the theme.
 const fieldVariants = cva("cn-image-generation-field")
+const fieldLightVariants = cva("cn-image-generation-field-light")
 
-const AnimatedG = Animated.createAnimatedComponent(G)
+const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse)
 
-type FieldDot = { x: number; y: number }
+/** A dot's radius: the website's mask draws it solid to 0.8px, gone by 1.3px. */
+const DOT_RADIUS = 1
 
 /**
- * The dot field a working image shows: a grid of dots in the foreground with
- * a pulse travelling out from the centre along diamond rings, lighting the
- * dots it passes. Each ring is one group whose opacity the UI thread drives.
- * Dimmer and slower while queued, quieter over a preview, and still under
- * Reduce Motion, with motion off and once the image is done.
+ * The website's drift: where the light sits, as a share of its own box (the
+ * field and 15% past each edge), and its scale, at each quarter of a loop.
+ */
+const LIGHT_DRIFT = [
+  { x: -0.22, y: -0.18, scale: 1 },
+  { x: 0.2, y: -0.24, scale: 0.85 },
+  { x: 0.24, y: 0.2, scale: 1.1 },
+  { x: -0.18, y: 0.24, scale: 0.9 },
+  { x: -0.22, y: -0.18, scale: 1 },
+]
+// CSS's ease-in-out, which eases each quarter on the website.
+const easeInOut = Easing.bezierFn(0.42, 0, 0.58, 1)
+
+/** How strongly the field shows: dimmer while queued, quieter over a preview. */
+function getFieldStrength(stage: ImageGenerationStage, hasPreview: boolean) {
+  if (stage === "queued") return 0.6
+  if (stage === "cancelled") return 0.5
+  return hasPreview || stage === "refining" ? 0.7 : 1
+}
+
+const readNumber = (value: unknown, fallback: number) =>
+  typeof value === "number" ? value : fallback
+
+/**
+ * The dot field a working image shows, as on the website: a quiet dot texture
+ * with a soft light drifting through it. The light is a radial gradient that
+ * moves on the UI thread under a still dot mask.
+ *
+ * Dimmer and slower while queued, quieter over a preview, unlit once
+ * stopped. Reduce Motion and motion off hold the light still in the middle;
+ * a finished image holds it where it was while it fades in.
  */
 function DotField({
   stage,
@@ -153,60 +187,87 @@ function DotField({
   hasPreview: boolean
 }) {
   const dotStyle = useResolveClassNames(fieldVariants())
+  const lightStyle = useResolveClassNames(fieldLightVariants())
   const color = typeof dotStyle.color === "string" ? dotStyle.color : "#a3a3a3"
+  const lightColor =
+    typeof lightStyle.color === "string" ? lightStyle.color : color
   const gap = parseNumber(useCSSVariable("--density-10"), 10)
   const motion = useMotion("reveal")
   const [size, setSize] = React.useState({ width: 0, height: 0 })
-  const phase = useSharedValue(0.5)
-  const isPlaying = isImageGenerationWorking(stage)
-  const strength =
-    stage === "queued"
-      ? 0.45
-      : stage === "cancelled"
-        ? 0.2
-        : hasPreview || stage === "refining"
-          ? 0.7
-          : 1
+  const phase = useSharedValue(0)
+  const strength = getFieldStrength(stage, hasPreview)
+  const isStill = motion.isOff || motion.isReduced
+  // A loop takes five reveals, eight while queued, as on the website.
   const period =
-    isPlaying && !motion.isOff && !motion.isReduced
-      ? getImageFieldPulse(motion.enterMs) * (stage === "queued" ? 1.4 : 1)
+    isImageGenerationWorking(stage) && !isStill
+      ? motion.enterMs * (stage === "queued" ? 8 : 5)
       : 0
 
   React.useEffect(() => {
     if (period === 0) {
-      phase.value = 0.5
+      cancelAnimation(phase)
       return
     }
-    phase.value = 0
+    // Carry on from where the light is, so a new pace doesn't jump it.
+    const from = phase.value % 1
+    phase.value = from
     phase.value = withRepeat(
-      withTiming(1, { duration: period, easing: Easing.linear }),
+      withTiming(from + 1, { duration: period, easing: Easing.linear }),
       -1,
       false
     )
     return () => cancelAnimation(phase)
   }, [period, phase])
 
-  const columns = Math.max(1, Math.floor(size.width / gap))
-  const rows = Math.max(1, Math.floor(size.height / gap))
-  const offsetX = (size.width - (columns - 1) * gap) / 2
-  const offsetY = (size.height - (rows - 1) * gap) / 2
-  const reach = getImageFieldReach(columns, rows)
-  const rings = React.useMemo(() => {
-    const byRing = new Map<number, FieldDot[]>()
-    if (size.width === 0) return byRing
-    // Past the reach plus a band the glow is too faint to draw.
-    const limit = reach * 1.4
+  const { width, height } = size
+  const lightProps = useAnimatedProps(() => {
+    let x = 0
+    let y = 0
+    let scale = 1
+    if (!isStill) {
+      const quarter = (phase.value % 1) * 4
+      const index = Math.min(3, Math.floor(quarter))
+      const from = LIGHT_DRIFT[index]
+      const to = LIGHT_DRIFT[index + 1]
+      const eased = easeInOut(quarter - index)
+      x = from.x + (to.x - from.x) * eased
+      y = from.y + (to.y - from.y) * eased
+      scale = from.scale + (to.scale - from.scale) * eased
+    }
+    const boxWidth = width * 1.3
+    const boxHeight = height * 1.3
+    return {
+      cx: width / 2 + x * boxWidth,
+      cy: height / 2 + y * boxHeight,
+      rx: (boxWidth / 2) * scale,
+      ry: (boxHeight / 2) * scale,
+    }
+  })
+
+  const columns = Math.max(1, Math.floor(width / gap))
+  const rows = Math.max(1, Math.floor(height / gap))
+  const offsetX = (width - (columns - 1) * gap) / 2
+  const offsetY = (height - (rows - 1) * gap) / 2
+  // The light's mask, one circle per dot: iOS draws a pattern inside a mask
+  // in device pixels, too fine by the screen's scale.
+  const maskDots = React.useMemo(() => {
+    const circles: React.ReactNode[] = []
+    if (width === 0) return circles
     for (let row = 0; row < rows; row++) {
       for (let column = 0; column < columns; column++) {
-        const ring = getImageFieldRing(column, row, columns, rows)
-        if (ring > limit) continue
-        const dots = byRing.get(ring) ?? []
-        dots.push({ x: offsetX + column * gap, y: offsetY + row * gap })
-        byRing.set(ring, dots)
+        circles.push(
+          <Circle
+            key={`${column}-${row}`}
+            cx={offsetX + column * gap}
+            cy={offsetY + row * gap}
+            r={DOT_RADIUS}
+            fill="#ffffff"
+          />
+        )
       }
     }
-    return byRing
-  }, [size.width, columns, rows, offsetX, offsetY, gap, reach])
+    return circles
+  }, [width, columns, rows, offsetX, offsetY, gap])
 
   return (
     <View
@@ -218,8 +279,8 @@ function DotField({
         setSize({ width, height })
       }}
     >
-      {size.width > 0 ? (
-        <Svg width={size.width} height={size.height}>
+      {width > 0 ? (
+        <Svg width={width} height={height}>
           <Defs>
             <Pattern
               id="image-generation-dots"
@@ -229,64 +290,43 @@ function DotField({
               height={gap}
               patternUnits="userSpaceOnUse"
             >
-              <Circle
-                cx={gap / 2}
-                cy={gap / 2}
-                r={0.75}
-                fill={color}
-                fillOpacity={0.16}
-              />
+              <Circle cx={gap / 2} cy={gap / 2} r={DOT_RADIUS} fill={color} />
             </Pattern>
+            <Mask
+              id="image-generation-light-mask"
+              maskUnits="userSpaceOnUse"
+              x={0}
+              y={0}
+              width={width}
+              height={height}
+            >
+              {maskDots}
+            </Mask>
+            <RadialGradient id="image-generation-light">
+              <Stop offset="0" stopColor={lightColor} stopOpacity={1} />
+              <Stop offset="1" stopColor={lightColor} stopOpacity={0} />
+            </RadialGradient>
           </Defs>
-          <Rect width="100%" height="100%" fill="url(#image-generation-dots)" />
-          {[...rings].map(([ring, dots]) => (
-            <FieldRing
-              key={ring}
-              ring={ring}
-              reach={reach}
-              strength={strength}
-              phase={phase}
-              dots={dots}
-              color={color}
-            />
-          ))}
+          <Rect
+            width="100%"
+            height="100%"
+            fill="url(#image-generation-dots)"
+            opacity={readNumber(dotStyle.opacity, 0.14) * strength}
+          />
+          {stage === "cancelled" ? null : (
+            <G
+              mask="url(#image-generation-light-mask)"
+              opacity={readNumber(lightStyle.opacity, 0.8) * strength}
+            >
+              <AnimatedEllipse
+                animatedProps={lightProps}
+                fill="url(#image-generation-light)"
+              />
+            </G>
+          )}
         </Svg>
       ) : null}
     </View>
-  )
-}
-
-/** One diamond ring of lit dots, as bright as the pulse makes it. */
-function FieldRing({
-  ring,
-  reach,
-  strength,
-  phase,
-  dots,
-  color,
-}: {
-  ring: number
-  reach: number
-  strength: number
-  phase: SharedValue<number>
-  dots: readonly FieldDot[]
-  color: string
-}) {
-  const animatedProps = useAnimatedProps(() => ({
-    opacity: getImageFieldLight(ring, reach, phase.value) * strength * 0.9,
-  }))
-  return (
-    <AnimatedG animatedProps={animatedProps}>
-      {dots.map((dot) => (
-        <Circle
-          key={`${dot.x}-${dot.y}`}
-          cx={dot.x}
-          cy={dot.y}
-          r={1.5}
-          fill={color}
-        />
-      ))}
-    </AnimatedG>
   )
 }
 

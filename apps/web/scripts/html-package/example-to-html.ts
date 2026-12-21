@@ -560,7 +560,9 @@ function toCssText(style: Record<string, Value>) {
       const text =
         typeof value === "number" && !UNITLESS.has(key) && !key.startsWith("--")
           ? `${value}px`
-          : String(value)
+          : typeof value === "string" || typeof value === "number"
+            ? String(value)
+            : ""
       return `${property}: ${text}`
     })
     .join("; ")

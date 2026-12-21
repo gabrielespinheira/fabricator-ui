@@ -61,23 +61,32 @@ export function IconProvider({
   // A prop passed as undefined resets the parent's default, so which props
   // were passed counts as much as their values.
   const passed = Object.keys(defaults).join(" ")
+  const { color, size, strokeWidth, absoluteStrokeWidth, colorScheme } =
+    defaults
   // One value until a default changes: a new object here re-renders every icon
   // below, each time the control around them renders.
-  const value = useMemo(
+  const value = useMemo(() => {
+    const patch: IconDefaults = {}
+    const keys = passed ? passed.split(" ") : []
+    if (keys.includes("color")) patch.color = color
+    if (keys.includes("size")) patch.size = size
+    if (keys.includes("strokeWidth")) patch.strokeWidth = strokeWidth
+    if (keys.includes("absoluteStrokeWidth"))
+      patch.absoluteStrokeWidth = absoluteStrokeWidth
+    if (keys.includes("colorScheme")) patch.colorScheme = colorScheme
     // The parent's scheme is already the device's when it set none, and its
     // foreground is worked out again here.
-    () => resolveIconDefaults({ ...parent, ...defaults }, deviceScheme),
-    [
-      parent,
-      deviceScheme,
-      passed,
-      defaults.color,
-      defaults.size,
-      defaults.strokeWidth,
-      defaults.absoluteStrokeWidth,
-      defaults.colorScheme,
-    ]
-  )
+    return resolveIconDefaults({ ...parent, ...patch }, deviceScheme)
+  }, [
+    parent,
+    deviceScheme,
+    passed,
+    color,
+    size,
+    strokeWidth,
+    absoluteStrokeWidth,
+    colorScheme,
+  ])
   return createElement(IconContext.Provider, { value }, children)
 }
 

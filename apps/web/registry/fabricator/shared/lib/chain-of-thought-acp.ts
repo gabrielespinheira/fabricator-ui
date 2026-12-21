@@ -387,7 +387,7 @@ function applyAcpPermission(
 /** The prompt's response: how the turn ended. */
 function applyAcpStopReason(
   run: ChainRun,
-  stopReason: AcpStopReason | string,
+  stopReason: AcpStopReason | (string & {}),
   now: number
 ): ChainRun {
   const event: ChainEvent =

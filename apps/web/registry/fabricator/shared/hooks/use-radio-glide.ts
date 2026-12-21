@@ -31,7 +31,7 @@ function glide(group: HTMLElement, from: HTMLElement, to: HTMLElement) {
   if (offset) arriving.style.translate = `${offset.x}px ${offset.y}px`
   // Commit the start with transitions off: the old dot vanishes and the new
   // one stands where it was. Then the style map's transition carries it home.
-  arriving.offsetWidth
+  arriving.getBoundingClientRect()
   leaving.removeAttribute(GLIDING)
   arriving.removeAttribute(GLIDING)
   arriving.style.translate = ""

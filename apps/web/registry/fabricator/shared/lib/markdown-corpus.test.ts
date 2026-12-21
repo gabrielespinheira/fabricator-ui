@@ -179,7 +179,7 @@ function createRandom(seed: number) {
 }
 
 const FUZZ_TOKENS = [
-  ..."*_`~[]()<>!#-+=|\\&;:$^{}\"' \t\n\r\nabcXYZ019",
+  ...Array.from("*_`~[]()<>!#-+=|\\&;:$^{}\"' \t\n\r\nabcXYZ019"),
   "```",
   "~~~",
   "- ",

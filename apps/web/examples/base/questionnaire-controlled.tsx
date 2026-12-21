@@ -37,9 +37,13 @@ export function QuestionnaireControlled() {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
+    const get = (key: string) => {
+      const value = formData.get(key)
+      return typeof value === "string" && value ? value : "None"
+    }
 
     toast("Agent workflow configured", {
-      description: `Scope: ${formData.get("scope") ?? "None"} · Verification: ${formData.get("checks") ?? "None"} · Output: ${formData.get("output") ?? "None"}`,
+      description: `Scope: ${get("scope")} · Verification: ${get("checks")} · Output: ${get("output")}`,
     })
   }
 

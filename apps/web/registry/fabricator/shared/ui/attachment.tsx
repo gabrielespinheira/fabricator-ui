@@ -1217,7 +1217,7 @@ function AttachmentPreviewBody({
       duration: motion.duration,
       easing: motion.easing,
     })
-  }, [natural, content.width, entry, origin])
+  }, [natural, content.width, entry, origin, popupRef])
 
   const flyBack = () => {
     const picture = pictureRef.current

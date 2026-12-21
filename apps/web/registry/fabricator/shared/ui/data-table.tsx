@@ -2334,7 +2334,7 @@ function DataTableOptionEditor<TData extends RowData>({
     : isOptionValue(value) && value !== ""
       ? [String(value)]
       : []
-  const options = meta?.options ?? []
+  const options = React.useMemo(() => meta?.options ?? [], [meta?.options])
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState("")
   const needle = query.trim().toLowerCase()

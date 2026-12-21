@@ -223,7 +223,7 @@ export function start(config: RuntimeConfig) {
     }
 
     async function wrapInProviders(tag: string, children: ReactNode[]) {
-      let tree: ReactNode = createElement(IslandBoundary, { tag, children })
+      let tree: ReactNode = createElement(IslandBoundary, { tag }, ...children)
       const density = root.dataset.density
       if (density) {
         const DensityProvider = await loadProvider(

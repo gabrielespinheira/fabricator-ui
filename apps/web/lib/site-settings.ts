@@ -163,7 +163,9 @@ function read(): SiteSettings {
     stored = JSON.parse(
       localStorage.getItem(SITE_SETTINGS_STORAGE_KEY) ?? "{}"
     ) as Partial<SiteSettings>
-  } catch {}
+  } catch {
+    // Storage unavailable or malformed; fall back to defaults.
+  }
   current = {
     sound:
       typeof stored.sound === "boolean"
@@ -218,7 +220,9 @@ export function setSiteSettings(patch: Partial<SiteSettings>) {
         shapeVersion: SHAPE_VERSION,
       })
     )
-  } catch {}
+  } catch {
+    // Ignore storage quota or privacy-mode errors.
+  }
   for (const listener of listeners) listener()
 }
 

@@ -80,7 +80,7 @@ function createAudioAnalyser(
 
   const cleanup = () => {
     source.disconnect()
-    audioContext.close()
+    void audioContext.close()
   }
 
   return { analyser, audioContext, cleanup }

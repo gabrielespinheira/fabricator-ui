@@ -60,6 +60,8 @@ const textVariants = cva("", {
   },
 })
 
+type TextVariant = NonNullable<VariantProps<typeof textVariants>["variant"]>
+
 type TextProps = React.ComponentProps<typeof TextPrimitive> &
   VariantProps<typeof textVariants> & {
     /** Clamp to this many lines with an ellipsis (`numberOfLines`). */
@@ -201,4 +203,5 @@ export {
   TextStyle,
   textVariants,
   type TextProps,
+  type TextVariant,
 }

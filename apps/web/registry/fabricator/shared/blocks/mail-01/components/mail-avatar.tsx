@@ -37,7 +37,10 @@ function getInitials(name: string) {
 
 /** One hue per person, with text that reads on it in both themes. */
 function getInitialsStyle(id: string) {
-  const hue = [...id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0)
+  const hue = Array.from(id).reduce(
+    (sum, letter) => sum + letter.charCodeAt(0),
+    0
+  )
   return {
     background: `oklch(0.88 0.06 ${(hue * 47) % 360})`,
     color: `oklch(0.36 0.09 ${(hue * 47) % 360})`,

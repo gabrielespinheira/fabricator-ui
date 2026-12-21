@@ -52,10 +52,12 @@ const forecast = defineChatComponent({
     properties: { city: { type: "string" } },
     required: ["city"],
   },
-  text: ({ input, output }) =>
-    output
-      ? `Checked the forecast for ${String(input.city)}`
-      : `Checking the forecast for ${String(input.city ?? "")}`,
+  text: ({ input, output }) => {
+    const city = typeof input.city === "string" ? input.city : ""
+    return output
+      ? `Checked the forecast for ${city}`
+      : `Checking the forecast for ${city}`
+  },
 })
 
 type Sky = "sun" | "cloud-sun" | "rain"
@@ -79,7 +81,9 @@ function ForecastCard(props: ChatComponentPropsOf<typeof forecast>) {
         <ArtifactIcon>
           <CloudSunIcon />
         </ArtifactIcon>
-        <ArtifactTitle>{String(props.input.city ?? "Forecast")}</ArtifactTitle>
+        <ArtifactTitle>
+          {typeof props.input.city === "string" ? props.input.city : "Forecast"}
+        </ArtifactTitle>
         <ArtifactDescription>
           {output ? `${output.now}° · ${output.summary}` : null}
         </ArtifactDescription>

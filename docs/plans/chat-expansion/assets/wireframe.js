@@ -31,7 +31,9 @@ function readTheme() {
 function saveTheme(theme) {
   try {
     localStorage.setItem(THEME_KEY, theme)
-  } catch {}
+  } catch {
+    // Ignore storage errors in sandboxed frames.
+  }
 }
 const requested = new URLSearchParams(location.search).get("theme")
 if ((requested ?? readTheme()) === "dark")

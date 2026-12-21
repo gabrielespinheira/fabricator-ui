@@ -2856,6 +2856,7 @@ function AppShellPanelHeader({
 
 function AppShellPanelTitle({
   className,
+  children,
   ...props
 }: React.ComponentProps<"h2">) {
   return (
@@ -2866,7 +2867,9 @@ function AppShellPanelTitle({
         className
       )}
       {...props}
-    />
+    >
+      {children}
+    </h2>
   )
 }
 

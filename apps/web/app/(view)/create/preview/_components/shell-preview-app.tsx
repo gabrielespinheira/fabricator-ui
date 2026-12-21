@@ -39,7 +39,7 @@ export function ShellPreviewApp() {
         return
       }
       const query = readShellOptionsMessage(event.data)
-      if (query !== null) setOptions(loadShellPreviewOptions(query))
+      if (query !== null) void setOptions(loadShellPreviewOptions(query))
     }
     window.addEventListener("message", onMessage)
     window.parent.postMessage(SHELL_PREVIEW_READY, window.location.origin)

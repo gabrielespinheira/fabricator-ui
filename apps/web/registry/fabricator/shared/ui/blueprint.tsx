@@ -172,7 +172,7 @@ function sampleIcon(
       const e = (screen.e - origin.left) / scale
       const f = (screen.f - origin.top) / scale
       const shapeScale = Math.sqrt(Math.abs(a * d - b * c)) || 1
-      let length = 0
+      let length: number
       try {
         length = shape.getTotalLength()
       } catch {

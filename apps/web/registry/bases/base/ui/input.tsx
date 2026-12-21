@@ -609,6 +609,7 @@ function InputToggle({
     return (
       <input
         type="checkbox"
+        // eslint-disable-next-line jsx-a11y/role-has-required-aria-props -- native checkbox provides checked state
         role="switch"
         data-slot="switch"
         className={cn(

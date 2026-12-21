@@ -6,7 +6,7 @@ import { availableParallelism } from "os"
 import path from "path"
 import { fileURLToPath } from "url"
 import { parseArgs } from "util"
-import prettier from "prettier"
+import * as prettier from "prettier"
 import { rimraf } from "rimraf"
 import {
   type RegistryItem,
@@ -201,8 +201,8 @@ function getStyleCombination(styleName: string) {
 type BuildOptions = {
   examples: boolean
   indexes: boolean
-  style: "all" | string | null
-  registry: "all" | string | null
+  style: "all" | (string & {}) | null
+  registry: "all" | (string & {}) | null
 }
 
 const USAGE = `Usage: registry:build [options]
@@ -256,7 +256,9 @@ function parseBuildOptions(argv: string[]): BuildOptions {
       strict: true,
     }))
   } catch (error) {
-    throw new Error(`${(error as Error).message}\n\n${USAGE}`)
+    throw new Error(`${(error as Error).message}\n\n${USAGE}`, {
+      cause: error,
+    })
   }
 
   if (values.style !== undefined) {
@@ -283,7 +285,7 @@ function isFullBuild(options: BuildOptions) {
   )
 }
 
-function getTargetStyles(target: "all" | string | null) {
+function getTargetStyles(target: "all" | (string & {}) | null) {
   const stylesToBuild = getStylesToBuild()
 
   if (target === "all") {
@@ -898,7 +900,7 @@ async function runExamplesBuild() {
   await buildExamplesIndex()
 }
 
-async function runTargetedStyleBuild(target: "all" | string) {
+async function runTargetedStyleBuild(target: "all" | (string & {})) {
   const targetStyleNames = new Set(
     getTargetStyles(target).map((style) => style.name)
   )
@@ -913,7 +915,7 @@ async function runTargetedStyleBuild(target: "all" | string) {
   await cleanUpTemporaryFiles(Array.from(targetStyleNames))
 }
 
-async function runTargetedRegistryBuild(target: "all" | string) {
+async function runTargetedRegistryBuild(target: "all" | (string & {})) {
   const targetStyles = getTargetStyles(target)
 
   console.log("🏗️ Building bases...")
@@ -996,14 +998,16 @@ export const Index: Record<string, Record<string, any>> = {`
       description: "${item.description ?? ""}",
       type: "${item.type}",
       registryDependencies: ${JSON.stringify(item.registryDependencies)},
-      files: [${files.map((file) => {
-        const filePath = `registry/bases/${base.name}/${file.path}`
-        return `{
+      files: [${files
+        .map((file) => {
+          const filePath = `registry/bases/${base.name}/${file.path}`
+          return `{
         path: "${filePath}",
         type: "${file.type}",
         target: "${file.target ?? ""}"
       }`
-      })}],
+        })
+        .join(",")}],
       categories: ${JSON.stringify(item.categories)},
       meta: ${JSON.stringify(item.meta)},
     },`
@@ -1561,13 +1565,15 @@ export const Index: Record<string, Record<string, any>> = {`
       description: "${item.description ?? ""}",
       type: "${item.type}",
       registryDependencies: ${JSON.stringify(item.registryDependencies)},
-      files: [${resolvedFiles.map((file) => {
-        return `{
+      files: [${resolvedFiles
+        .map((file) => {
+          return `{
         path: "${file.path}",
         type: "${file.type}",
         target: "${file.target ?? ""}"
       }`
-      })}],
+        })
+        .join(",")}],
       categories: ${JSON.stringify(item.categories)},
       meta: ${JSON.stringify(item.meta)},
     },`

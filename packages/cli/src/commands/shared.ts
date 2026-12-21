@@ -74,7 +74,9 @@ export async function fetchCatalog(
   try {
     response = await fetch(url, { headers: { accept: "application/json" } })
   } catch (error) {
-    throw new Error(`Could not reach ${url}: ${(error as Error).message}`)
+    throw new Error(`Could not reach ${url}: ${(error as Error).message}`, {
+      cause: error,
+    })
   }
   if (!response.ok) {
     throw new Error(

@@ -129,7 +129,7 @@ function createLocalThread(initialOptions: LocalThreadOptions) {
       replyId,
       author: authorFor(queued.input),
     })
-    startRun(replyId)
+    void startRun(replyId)
   }
 
   function startRun(replyId: string, continuing = false) {

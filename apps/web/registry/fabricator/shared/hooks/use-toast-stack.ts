@@ -88,7 +88,7 @@ function layOutStack(stack: Element, toasts: HTMLElement[]) {
     const size = currentSizes[index]
     if (size) setBox(toast, size)
   })
-  front.offsetHeight
+  front.getBoundingClientRect()
   const gap = parseFloat(getComputedStyle(stack).getPropertyValue("--gap"))
   const placements = getToastStack(sizes, {
     isExpanded: front.matches(EXPANDED),
@@ -109,7 +109,7 @@ function layOutStack(stack: Element, toasts: HTMLElement[]) {
 /** Restarts the content's entrance: the toast now says something else. */
 function markSettled(toast: HTMLElement) {
   toast.removeAttribute(SETTLED)
-  toast.offsetWidth
+  toast.getBoundingClientRect()
   toast.setAttribute(SETTLED, "")
 }
 

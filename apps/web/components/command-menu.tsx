@@ -548,8 +548,15 @@ function navValue(label: string) {
   return `Navigation ${label}`
 }
 
+function nodeText(node: React.ReactNode) {
+  return typeof node === "string" || typeof node === "number"
+    ? String(node)
+    : ""
+}
+
 function pageValue(group: React.ReactNode, name: React.ReactNode) {
-  return name?.toString() ? `${group} ${name}` : ""
+  const label = nodeText(name)
+  return label ? `${nodeText(group)} ${label}` : ""
 }
 
 function isComponentPage(url: string) {

@@ -1672,7 +1672,7 @@ function ThreadQuestion({
         event.preventDefault()
         const value = new FormData(event.currentTarget).get(name)
         const option = question?.options?.find((entry) => entry.id === value)
-        onAnswer(option?.label ?? String(value ?? ""))
+        onAnswer(option?.label ?? (typeof value === "string" ? value : ""))
       }}
     >
       <QuestionnaireItem name={name} required>

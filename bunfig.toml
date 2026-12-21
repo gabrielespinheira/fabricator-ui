@@ -138,10 +138,38 @@ correctness = "warn"
 "typescript/no-unsafe-call" = "off"
 "typescript/no-unsafe-member-access" = "off"
 "typescript/no-unsafe-return" = "off"
+# Next.js route handlers, interface stubs and test mocks often omit `await`.
+"typescript/require-await" = "off"
+# False positives on hook return objects, Intl formatters and Vitest assertions.
+"typescript/unbound-method" = "off"
+# Flags any variable named `next` inside `.then()`.
+"promise/no-callback-in-promise" = "off"
 "react/rules-of-hooks" = "error"
 "react/exhaustive-deps" = "warn"
+# React Compiler rules; this repo does not use React Compiler.
 "react/incompatible-library" = "off"
 "react/purity" = "off"
+"react/refs" = "off"
+"react/set-state-in-effect" = "off"
+"react/preserve-manual-memoization" = "off"
+"react/immutability" = "off"
+"react/static-components" = "off"
+"react/use-memo" = "off"
+"react/globals" = "off"
+# Static a11y rules that conflict with Base UI `render` props, custom form
+# controls, roving tabindex, or WCAG scrollable regions (`tabIndex={0}`);
+# real a11y is verified with axe.
+"jsx-a11y/prefer-tag-over-role" = "off"
+"jsx-a11y/control-has-associated-label" = "off"
+"jsx-a11y/anchor-has-content" = "off"
+"jsx-a11y/no-autofocus" = "off"
+"jsx-a11y/no-noninteractive-tabindex" = "off"
+"jsx-a11y/no-noninteractive-element-interactions" = "off"
+"jsx-a11y/no-static-element-interactions" = "off"
+"jsx-a11y/interactive-supports-focus" = "off"
+"jsx-a11y/click-events-have-key-events" = "off"
+"jsx-a11y/label-has-associated-control" = "off"
+"jsx-a11y/media-has-caption" = "off"
 "no-unused-vars" = "off"
 "typescript/consistent-type-imports" = [
   "error",
@@ -156,6 +184,13 @@ rules = { "nextjs/no-html-link-for-pages" = "off", "nextjs/no-img-element" = "of
 # template turns it on), which this repo leaves off. The rule judges `!` and
 # `as` by this repo's tsconfig, so its fixes break consumers
 # (registry/fabricator/__tests__/strict-consumer.test.ts).
+# Examples and blocks also use placeholder `href="#"` links.
 [[lint.overrides]]
 files = ["apps/web/registry/**", "apps/web/examples/**"]
-rules = { "typescript/no-unnecessary-type-assertion" = "off" }
+rules = { "typescript/no-unnecessary-type-assertion" = "off", "jsx-a11y/anchor-is-valid" = "off" }
+
+# Tests execute generated inline scripts in sandboxed `new Function(...)` calls,
+# and `@types/bun` types hoisted `vi.mock(...)` calls as returning a Promise.
+[[lint.overrides]]
+files = ["**/*.test.ts", "**/*.test.tsx"]
+rules = { "typescript/no-implied-eval" = "off", "typescript/no-floating-promises" = "off" }

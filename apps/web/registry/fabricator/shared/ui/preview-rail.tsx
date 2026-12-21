@@ -105,7 +105,7 @@ function PreviewRail({
     const layer = layerRef.current
     if (isOpen && !wasOpenRef.current && layer) {
       layer.dataset.instant = ""
-      layer.offsetWidth
+      layer.getBoundingClientRect()
       delete layer.dataset.instant
     }
     wasOpenRef.current = isOpen

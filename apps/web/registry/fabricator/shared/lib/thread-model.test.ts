@@ -671,7 +671,9 @@ describe("artifacts", () => {
   const film = defineChatComponent({
     name: "make_film",
     artifact: ({ input }) =>
-      input.title ? `film:${String(input.title)}` : false,
+      typeof input.title === "string" && input.title
+        ? `film:${input.title}`
+        : false,
   })
   const components = [film.render(null)]
   const call = (replyId: string, id: string, title: string) =>

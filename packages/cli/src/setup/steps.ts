@@ -1193,12 +1193,11 @@ export function getExistingTargets(cwd: string) {
 }
 
 async function isGitDirty(context: SetupContext, cwd: string) {
+  const { execFile } = await import("node:child_process")
   const result = await new Promise<string>((resolve) => {
-    import("node:child_process").then(({ execFile }) => {
-      execFile("git", ["status", "--porcelain"], { cwd }, (error, stdout) =>
-        resolve(error ? "" : stdout)
-      )
-    })
+    execFile("git", ["status", "--porcelain"], { cwd }, (error, stdout) =>
+      resolve(error ? "" : stdout)
+    )
   })
   return result.trim() !== "" && !context.force
 }

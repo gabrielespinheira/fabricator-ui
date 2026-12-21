@@ -35,19 +35,15 @@ export function QuestionnaireSkipExample() {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
-    const answers = {
-      task: formData.get("task"),
-      constraints: formData.get("constraints"),
-      constraintStatus,
-      review: formData.get("review"),
+    const getText = (key: string) => {
+      const value = formData.get(key)
+      return typeof value === "string" && value ? value : "None"
     }
 
     toast("Agent brief submitted", {
-      description: `Task: ${answers.task ?? "None"} · Constraints: ${
-        answers.constraintStatus === "skipped"
-          ? "Skipped"
-          : (answers.constraints ?? "None")
-      } · Review: ${answers.review ?? "None"}`,
+      description: `Task: ${getText("task")} · Constraints: ${
+        constraintStatus === "skipped" ? "Skipped" : getText("constraints")
+      } · Review: ${getText("review")}`,
     })
   }
 

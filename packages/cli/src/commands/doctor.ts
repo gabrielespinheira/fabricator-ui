@@ -203,7 +203,7 @@ export function collectChecks(input: DoctorInput): Check[] {
     } else {
       checks.push({
         status: "fail",
-        label: `style ${style === undefined ? "is missing" : `"${String(style)}" is not a valid style id`}`,
+        label: `style ${style === undefined ? "is missing" : `${JSON.stringify(style)} is not a valid style id`}`,
         fix: `Set "style" to ${STYLE_IDS}. Never use a Fabricator name there; the look comes from the registry URL.`,
       })
     }

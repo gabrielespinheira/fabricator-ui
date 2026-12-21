@@ -20,7 +20,8 @@ export function DatePickerForm() {
       onSubmit={(event) => {
         event.preventDefault()
         const data = new FormData(event.currentTarget)
-        setSubmitted(String(data.get("check-in") ?? ""))
+        const checkIn = data.get("check-in")
+        setSubmitted(typeof checkIn === "string" ? checkIn : "")
       }}
     >
       <FieldGroup>

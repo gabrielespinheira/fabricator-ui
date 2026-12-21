@@ -90,7 +90,11 @@ function fetchMonth(start: Date, signal: AbortSignal) {
     )
     signal.addEventListener("abort", () => {
       clearTimeout(timer)
-      reject(signal.reason)
+      reject(
+        signal.reason instanceof Error
+          ? signal.reason
+          : new DOMException("Aborted", "AbortError")
+      )
     })
   })
 }

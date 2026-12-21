@@ -103,7 +103,11 @@ function wait(milliseconds: number, signal: AbortSignal) {
     const timer = setTimeout(resolve, milliseconds)
     signal.addEventListener("abort", () => {
       clearTimeout(timer)
-      reject(signal.reason)
+      reject(
+        signal.reason instanceof Error
+          ? signal.reason
+          : new DOMException("Aborted", "AbortError")
+      )
     })
   })
 }

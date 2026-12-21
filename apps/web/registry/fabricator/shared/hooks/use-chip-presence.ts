@@ -118,7 +118,7 @@ export function useChipPresence<TItem>(
       chip.style.translate = `${shift.x}px ${shift.y}px`
     }
     // Commit the starting transforms before enabling all their transitions.
-    if (moves.length > 0) container.offsetWidth
+    if (moves.length > 0) container.getBoundingClientRect()
     for (const { chip } of moves) {
       chip.style.transition = ""
       chip.style.translate = ""

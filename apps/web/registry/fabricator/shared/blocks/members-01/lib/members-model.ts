@@ -465,7 +465,7 @@ function isNearly(a: string, b: string) {
   return (
     restA.length === 2 &&
     restB.length === 2 &&
-    restA === [...restB].toReversed().join("")
+    restA === Array.from(restB).toReversed().join("")
   )
 }
 

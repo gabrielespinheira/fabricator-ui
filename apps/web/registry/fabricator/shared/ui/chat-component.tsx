@@ -101,7 +101,9 @@ type ChatComponentRenderer = React.ComponentType<ChatComponentProps<any, any>>
 
 /** One entry of `components`: `poster.render(PosterCard)`. */
 type ChatComponentItem = ChatComponentEntry<
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   any,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   any,
   ChatComponentRenderer | null | undefined
 >
@@ -231,7 +233,9 @@ function ChatComponents({
 // ── The component's own context ─────────────────────────────────────────────
 
 const ChatComponentContext = React.createContext<ChatComponentProps<
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   any,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   any
 > | null>(null)
 

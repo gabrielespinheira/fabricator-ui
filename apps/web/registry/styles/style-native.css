@@ -6875,10 +6875,15 @@
 		@apply corner-curve aspect-square rounded-(--radius-card) bg-muted;
 	}
 
-	/* The dots' colour, the foreground with no hue; the field sets each dot's
-     alpha as the pulse passes. */
+	/* The still dot texture: the foreground with no hue, at the website's
+     strength; the field scales it by stage. */
 	.cn-image-generation-field {
-		@apply text-foreground;
+		@apply text-foreground opacity-14 dark:opacity-18;
+	}
+
+	/* The light drifting through the dots, softer in dark, as on the website. */
+	.cn-image-generation-field-light {
+		@apply text-foreground opacity-80 dark:opacity-60;
 	}
 
 	.cn-image-generation-preview {

@@ -829,7 +829,7 @@ type ToolCallOutputProps = Omit<React.ComponentProps<"div">, "children"> & {
   /** Draws a caret where the next output lands. While the call runs by default. */
   streaming?: boolean
   /** Says the output was cut before it reached you: true, or your own words. */
-  truncated?: boolean | React.ReactNode
+  truncated?: React.ReactNode
 }
 
 /** The output as it streams: follows the end unless the person scrolled up. */

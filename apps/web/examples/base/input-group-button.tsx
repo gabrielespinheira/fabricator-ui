@@ -35,7 +35,7 @@ export default function InputGroupButtonExample() {
             title="Copy"
             size="icon-xs"
             onClick={() => {
-              copyToClipboard("https://github.com/gabrielespinheira")
+              void copyToClipboard("https://github.com/gabrielespinheira")
             }}
           >
             {isCopied ? <CheckIcon /> : <CopyIcon />}

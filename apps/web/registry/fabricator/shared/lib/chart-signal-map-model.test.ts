@@ -184,7 +184,9 @@ describe("signals", () => {
       ["lis", "nyc"],
       ["tyo", "lis"],
     ])
-    expect(getBurstTargets(0, routes, points.length).sort()).toEqual([1, 2])
+    expect(
+      getBurstTargets(0, routes, points.length).sort((a, b) => a - b)
+    ).toEqual([1, 2])
     expect(getBurstTargets(3, routes, points.length)).toHaveLength(3)
   })
 

@@ -27,8 +27,8 @@ export async function GET(request: NextRequest) {
         : getPresetCode(result.data)
 
     // Defer analytics to after response is sent.
-    after(() => {
-      track("create_open_in_v0", {
+    after(async () => {
+      await track("create_open_in_v0", {
         ...result.data,
         preset: presetCode,
       })

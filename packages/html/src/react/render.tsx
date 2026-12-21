@@ -134,7 +134,7 @@ export function ErrorBox({ message }: { message: string }) {
   )
 }
 
-type BoundaryProps = { tag: string; children: ReactNode }
+type BoundaryProps = { tag: string; children?: ReactNode }
 
 /** One failing component shows its error; the rest of the page renders. */
 export class IslandBoundary extends Component<
