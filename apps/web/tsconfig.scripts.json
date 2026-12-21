@@ -1,10 +1,10 @@
 {
-	"$schema": "https://json.schemastore.org/tsconfig",
-	"extends": "./tsconfig.json",
-	"compilerOptions": {
-		"types": ["node", "bun", "bun-types/vitest"],
-		"allowImportingTsExtensions": true,
-		"tsBuildInfoFile": "./node_modules/.cache/tsconfig.scripts.tsbuildinfo"
-	},
-	"include": ["scripts/**/*.ts", "scripts/**/*.mts"]
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "bun", "bun-types/vitest"],
+    "allowImportingTsExtensions": true,
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.scripts.tsbuildinfo"
+  },
+  "include": ["scripts/**/*.ts", "scripts/**/*.mts"]
 }
