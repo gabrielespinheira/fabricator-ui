@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.13.0](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.12.0...fabricator-ui@0.13.0) (2026-12-21)
+
+### Highlights
+
+Components now install as one package by default, `@fab-js/react` or `@fab-js/react-native`, themed by one `fabricator.theme.ts`, and `eject` copies out the one component you need to change. Thread is a whole AI chat in one component, with Chain of Thought, Reasoning, Trace, your own components in the chat and MCP servers' own UI. New monorepos run on Bun's own tooling, can start with a Convex, Supabase or Hono backend, and the CLI ships under the short name `fabcli`.
+
+### ⚠ BREAKING CHANGES
+
+- `create` and `init` install the package by default. Scripts that relied on copy-in add `--distribution source`.
+- `--agents` and `agents add` drop `--no-mcp` and no longer write MCP config. Run `mcp init --client <client>` to add the server yourself.
+- Package apps start with Squircle corners, and `--look` writes `fabricator.theme.ts` instead of `fabricator-theme.css`. An existing `fabricator-theme.css` keeps working.
+- `@fab-js/react-native` requires `react-native-keyboard-controller`, `expo-font` and `@expo-google-fonts/inter` as peers. The CLI's Expo setup installs them.
+- React Native's `AppShellBottomNav` drops `variant`, `capsule` and `nativeTabs`. Move system tabs into `AppShellBottomNav` or `AppNavBottomBar`.
+- `AppNavBottomBar` no longer adds a More tab by default. Pass `more` to keep it.
+- `mobileSidebar="drawer"` is gone on web and React Native. Use `"reveal"` (App Shell's default) or `"sheet"`.
+
+### Upgrade notes
+
+- New monorepos default to Bun's lint, format and task runner and need Bun 1.5 or later. Pass `--tooling vite-plus --runner vite-plus` for the previous default, or `--tooling biome --runner turborepo` to stay on npm, pnpm or Yarn.
+- The `@fab-js/*` packages and `fabcli` are the same releases as `@fabricator-ui/*` and `fabricator-ui`. Apps on `@fabricator-ui` keep working as they are.
+
+### Features
+
+- One package and one theme: `FabricatorRoot` applies `fabricator.theme.ts` on web and React Native, `useTheme()` changes it at runtime, and `eject <component>` copies one component's source into a package app.
+- Thread, Chain of Thought, Reasoning, Trace, Chat Component, Artifact, MCP App and Message Response for AI chat, with adapters for the AI SDK, the Agent Client Protocol, the Claude Agent SDK and the Codex SDK. New `agent-01`, `copilot-01` and `studio-01` blocks.
+- One type scale with ten styles, 15px body text, iOS sizes on phones, a cross-platform Text component, four fonts with heading pairings and the Typeset page.
+- `create --backend convex`, `supabase` or `hono` adds a backend the apps call, and `--agents` installs the official skills for the chosen stack.
+- File Tree shows source control status and nests related files. App Shell starts from fewer options, with an inset sidebar and a bottom bar and sidebar on phones.
+- Get started shows package installation first.
+
+### Bug Fixes
+
+- Faster Data Table sorting and Properties timestamp formatting on web and React Native.
+- `apply --only font` changes only the fonts instead of rewriting the colour palette.
+- Package installs type-check their Vite+ config, and generated projects pass their own lint.
+
+See the [full release notes](https://fabricator.sharphaw.com/docs/changelog/v0-13-0) for component changes and upgrade examples.
+
 ## [0.12.0](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.11.0...fabricator-ui@0.12.0) (2026-12-14)
 
 ### Highlights

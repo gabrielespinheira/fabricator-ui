@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/theme",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "The Fabricator UI theme contract: define a theme once, apply it on web, React Native and HTML.",
   "license": "MIT",
   "homepage": "https://fabricator.sharphaw.com/docs/foundations/theme",
