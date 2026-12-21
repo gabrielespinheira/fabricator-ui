@@ -14,11 +14,11 @@ import {
   getImageCompareValueAtPoint,
   getImageCompareValueText,
   getImageCompareVelocity,
-  isImageCompareSettled,
-  stepImageCompareMotion,
   type ImageCompareMotion,
   type ImageCompareMotionMode,
   type ImageComparePointerSample,
+  isImageCompareSettled,
+  stepImageCompareMotion,
 } from "@/registry/bases/__base__/lib/image-compare-model"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 

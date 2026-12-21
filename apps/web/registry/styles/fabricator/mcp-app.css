@@ -1,0 +1,53 @@
+/* MARK: MCP App */
+
+/* An MCP server's page in a sandboxed frame. Inline it sits in its card's
+     content box and grows with the page; full screen lifts the same element
+     into the top layer, so the frame never reloads. */
+.cn-mcp-app {
+  @apply relative flex w-full flex-col overflow-hidden rounded-[inherit] bg-transparent text-foreground data-[display=fullscreen]:fixed data-[display=fullscreen]:inset-0 data-[display=fullscreen]:m-0 data-[display=fullscreen]:size-full data-[display=fullscreen]:max-h-none data-[display=fullscreen]:max-w-none data-[display=fullscreen]:rounded-none data-[display=fullscreen]:border-0 data-[display=fullscreen]:bg-background data-[display=fullscreen]:p-0;
+}
+
+/* Full screen's bar: the app's name and the way back. */
+.cn-mcp-app-bar {
+  @apply flex min-h-(--density-48) shrink-0 items-center gap-(--density-8) border-b border-border px-(--density-12);
+}
+
+.cn-mcp-app-bar-title {
+  @apply min-w-0 flex-1 truncate text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
+}
+
+.cn-mcp-app-exit {
+  @apply shrink-0;
+}
+
+/* The page's height follows its size-changed notices, eased. */
+.cn-mcp-app-viewport {
+  @apply relative w-full transition-[height] duration-follow-spring ease-follow-spring group-data-[display=fullscreen]/mcp-app:min-h-0 group-data-[display=fullscreen]/mcp-app:flex-1 group-data-[display=fullscreen]/mcp-app:transition-none motion-reduce:transition-none;
+}
+
+.cn-mcp-app-frame {
+  @apply block size-full border-0 bg-transparent;
+}
+
+/* Until the page says it's ready: the project's loader over the box. */
+.cn-mcp-app-loading {
+  @apply pointer-events-none absolute inset-0 animate-(--loader-animation) rounded-[inherit] bg-(--loader-fill) motion-reduce:animate-none;
+}
+
+/* A link the page asked to open waits here for the person. */
+.cn-mcp-app-link {
+  @apply absolute inset-x-(--density-8) bottom-(--density-8) flex flex-wrap items-center gap-(--density-8) rounded-(--radius-surface) bg-popover p-(--density-8) pl-(--density-12) text-popover-foreground shadow-surface-4;
+}
+
+.cn-mcp-app-link-text {
+  @apply min-w-0 flex-1 text-(length:--type-sm-size) leading-(--type-sm-leading);
+}
+
+.cn-mcp-app-link-url {
+  @apply font-medium break-all;
+}
+
+/* In an Artifact, the box grows with the page instead of holding a ratio. */
+.cn-mcp-app-content {
+  @apply overflow-hidden;
+}

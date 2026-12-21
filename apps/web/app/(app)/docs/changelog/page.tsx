@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { RssIcon } from "@fabricator-ui/icons"
 
-import { getChangelogPages, type ChangelogPageData } from "@/lib/changelog"
+import { type ChangelogPageData, getChangelogPages } from "@/lib/changelog"
 import { formatChangelogDate } from "@/lib/changelog-order"
 import { absoluteUrl } from "@/lib/utils"
 import { Button } from "@/styles/base-fabricator/ui/button"

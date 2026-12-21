@@ -84,6 +84,42 @@ async function waitUntilStill(page: Page) {
   return false
 }
 
+/** Clicks the first element of `selector` whose text contains `text`. */
+async function clickText(page: Page, selector: string, text: string) {
+  const clicked = await page.evaluate(
+    (selector, text) => {
+      const element = [
+        ...document.querySelectorAll<HTMLElement>(selector),
+      ].find((item) => item.textContent?.includes(text))
+      element?.click()
+      return Boolean(element)
+    },
+    selector,
+    text
+  )
+  if (!clicked) throw new CaptureError(`Nothing to click: ${text}`)
+}
+
+/** The thread has finished its turn and waits for the person. */
+async function waitForThreadReady(page: Page) {
+  await page.waitForSelector("[data-slot='thread'][data-status='ready']", {
+    timeout: NAVIGATION_TIMEOUT_MS,
+  })
+}
+
+// A block that opens empty plays its first turn, so its picture shows the
+// work rather than a prompt.
+const PLAYS: Partial<Record<string, (page: Page) => Promise<void>>> = {
+  "studio-01": async (page) => {
+    await clickText(page, "button", "A launch poster, 4 options")
+    const choice = "[data-slot='questionnaire-choice']"
+    await page.waitForSelector(choice, { timeout: NAVIGATION_TIMEOUT_MS })
+    await clickText(page, choice, "Portrait")
+    await page.waitForSelector(choice, { hidden: true })
+    await waitForThreadReady(page)
+  },
+}
+
 /** The best quality that stays under the size limit. */
 async function takeScreenshot(page: Page) {
   for (const quality of QUALITIES) {
@@ -118,6 +154,7 @@ async function captureBlock(page: Page, name: string) {
       content:
         "[data-tailwind-indicator], nextjs-portal { display: none !important } * { caret-color: transparent !important }",
     })
+    await PLAYS[name]?.(page)
     await waitForAssets(page)
     const isStill = await waitUntilStill(page)
 

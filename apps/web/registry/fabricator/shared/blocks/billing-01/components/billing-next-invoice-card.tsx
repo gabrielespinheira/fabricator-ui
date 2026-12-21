@@ -10,6 +10,8 @@ import {
 import { BillingInvoiceLines } from "@/registry/bases/__base__/blocks/billing-01/components/billing-invoice-lines"
 import { SAMPLE_NOW } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import {
+  type BillingAccount,
+  type BillingEstimate,
   formatCount,
   formatDay,
   formatMoney,
@@ -19,8 +21,6 @@ import {
   getPlan,
   getProration,
   toEstimateDiff,
-  type BillingAccount,
-  type BillingEstimate,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
@@ -180,7 +180,7 @@ export function BillingNextInvoiceCard({
         <CardFooter className="min-h-(--density-36) flex-wrap justify-between gap-y-(--density-12)">
           <span
             aria-live="polite"
-            className="min-w-0 flex-1 basis-60 text-(length:--type-helper-size) leading-(--type-helper-leading) text-pretty text-muted-foreground tabular-nums"
+            className="min-w-0 flex-1 basis-60 text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground tabular-nums"
           >
             {!diff.hasChanged &&
               "Try a change to see its price. Nothing is charged until you apply it."}

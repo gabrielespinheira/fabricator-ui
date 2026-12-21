@@ -1,0 +1,70 @@
+/* MARK: Trace */
+
+/* A column of lines in the reply, with no surface: work reads as part of
+     what's said, the way Tool Call does. */
+.cn-trace {
+  @apply w-full;
+}
+
+/* Tool Call's 32pt row: a 16pt icon slot, an 8pt gap. The row reaches out by
+     its padding, so the icon lines up with the text around it while a press
+     wash has room. In a fold's trigger the button is the row, so the line
+     drops its padding and fills it. */
+.cn-trace-line {
+  @apply -mx-(--density-8) min-h-(--density-32) gap-(--density-8) px-(--density-8) data-[in-trigger=true]:mx-0 data-[in-trigger=true]:min-h-0 data-[in-trigger=true]:flex-1 data-[in-trigger=true]:px-0;
+}
+
+/* The leading slot, centred on the row. */
+.cn-trace-icon {
+  @apply size-(--density-icon-16) items-center justify-center;
+}
+
+.cn-trace-icon-text {
+  @apply text-muted-foreground;
+}
+
+/* The work in words. Live, it reads quieter and pulses; cancelled work is
+     struck through, so the state reads without the icon. */
+.cn-trace-title {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground data-[live=true]:text-muted-foreground data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:line-through data-[status=skipped]:text-muted-foreground;
+}
+
+/* Counts and results, a caption step quieter, giving way first. */
+.cn-trace-description {
+  @apply shrink-[10000] text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* The clock at the end, in tabular figures so a ticking duration keeps its
+     width. */
+.cn-trace-duration {
+  @apply ms-auto ps-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
+}
+
+.cn-trace-collapsible {
+  @apply w-full min-w-0;
+}
+
+/* The header row reaches out like a bare line. */
+.cn-trace-collapsible-header {
+  @apply -mx-(--density-8);
+}
+
+/* The fold's button is the row: the same 32pt and gap. */
+.cn-trace-collapsible-trigger {
+  @apply min-h-(--density-32) gap-(--density-8) px-(--density-8);
+}
+
+.cn-trace-collapsible-content {
+  @apply w-full;
+}
+
+/* The body sits under the title and ends where the chevron starts, so every
+     duration shares a column; its lines hang from the rail. */
+.cn-trace-collapsible-body {
+  @apply ps-[calc(var(--density-icon-16)+var(--density-8))] pe-[calc(var(--density-icon-12)+var(--density-8))] pb-(--density-4);
+}
+
+/* A hairline dropping from the trigger's icon centre. */
+.cn-trace-rail {
+  @apply top-(--density-2) bottom-(--density-2) w-px bg-border;
+}

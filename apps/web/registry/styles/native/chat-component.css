@@ -1,0 +1,51 @@
+/* MARK: Chat Component */
+
+/* The card's place in the reply. The component draws its own frame (an
+     Artifact, an image grid); this only gives it room. */
+.cn-chat-component {
+  @apply w-full;
+}
+
+/* A component as one line: no renderer, invalid input, a crash, an older
+     version, or shown elsewhere. It reads as a Trace line, with its action
+     at the end. */
+.cn-chat-component-line {
+  @apply gap-(--density-8);
+}
+
+.cn-chat-component-line-row {
+  @apply mx-0 px-0;
+}
+
+.cn-chat-component-line-action {
+  @apply shrink-0;
+}
+
+/* While a lazy renderer loads: a quiet block at the size the call asked
+     for, so nothing moves when it arrives. */
+.cn-chat-component-loading {
+  @apply min-h-(--density-48) w-full rounded-(--radius-card) bg-muted;
+}
+
+/* Where a component moved, its card keeps its height and says where. */
+.cn-chat-component-placeholder {
+  @apply w-full rounded-(--radius-card) border border-dashed border-border px-(--density-12);
+}
+
+/* A step component's body on the rail. */
+.cn-chat-component-rail-body {
+  @apply py-(--density-4);
+}
+
+.cn-chat-component-outlet {
+  @apply w-full;
+}
+
+/* Full screen: a sheet that takes the screen, and the component fills it. */
+.cn-chat-component-fullscreen {
+  @apply h-[92%];
+}
+
+.cn-chat-component-fullscreen-body {
+  @apply px-(--density-16) pb-(--density-16);
+}

@@ -1,7 +1,7 @@
 import {
   BILLING_OWNER,
-  SAMPLE_NOW,
   type BillingState,
+  SAMPLE_NOW,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import {
   formatCount,

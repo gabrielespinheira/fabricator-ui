@@ -22,6 +22,10 @@ import {
   SAMPLE_NOW,
 } from "@/registry/bases/__base__/blocks/finance-01/lib/finance-data"
 import {
+  type FinanceAccountId,
+  type FinanceApproval,
+  type FinancePeriod,
+  type FinanceTransaction,
   formatMoney,
   getApprovalsLead,
   getCardSpent,
@@ -31,10 +35,6 @@ import {
   getTotalCash,
   getWaitingApprovals,
   toPayment,
-  type FinanceAccountId,
-  type FinanceApproval,
-  type FinancePeriod,
-  type FinanceTransaction,
 } from "@/registry/bases/__base__/blocks/finance-01/lib/finance-model"
 import {
   Alert,
@@ -153,7 +153,7 @@ export function FinanceOverview({ isComparing }: { isComparing: boolean }) {
         onValueChange={setPeriod}
         toolbar={
           // Wraps under the tabs as one row.
-          <div className="flex flex-1 basis-72 items-center gap-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
+          <div className="flex flex-1 basis-72 items-center gap-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground">
             {isComparing && <span>{getComparisonLabel(period)}</span>}
             <span aria-live="polite" className="ms-auto">
               {isRefreshing ? "Updating…" : updatedLabel}

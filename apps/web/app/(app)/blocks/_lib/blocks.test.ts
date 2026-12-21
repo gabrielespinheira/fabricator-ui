@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 
+import { BLOCKS as GALLERY_BLOCKS } from "./block-list"
+import { blockPreviews } from "./block-previews"
 import {
   ALL_BLOCKS,
   filterBlocks,
@@ -169,16 +171,16 @@ describe("getBlockSummary", () => {
 describe("getAddCommand", () => {
   it("runs the CLI with the reader's package manager", () => {
     expect(getAddCommand("npm", "sign-in-01")).toBe(
-      "npx fabricator-ui@latest add sign-in-01"
+      "npx fabcli@latest add sign-in-01"
     )
     expect(getAddCommand("bun", "sign-in-01")).toBe(
-      "bunx --bun fabricator-ui@latest add sign-in-01"
+      "bunx --bun fabcli@latest add sign-in-01"
     )
     expect(getAddCommand("pnpm", "sign-in-01")).toBe(
-      "pnpm dlx fabricator-ui@latest add sign-in-01"
+      "pnpm dlx fabcli@latest add sign-in-01"
     )
     expect(getAddCommand("yarn", "sign-in-01")).toBe(
-      "yarn dlx fabricator-ui@latest add sign-in-01"
+      "yarn dlx fabcli@latest add sign-in-01"
     )
   })
 })
@@ -186,10 +188,21 @@ describe("getAddCommand", () => {
 describe("getCliCommand", () => {
   it("runs any CLI command with the reader's package manager", () => {
     expect(getCliCommand("npm", "create my-app")).toBe(
-      "npx fabricator-ui@latest create my-app"
+      "npx fabcli@latest create my-app"
     )
     expect(getCliCommand("bun", "create my-app")).toBe(
-      "bunx --bun fabricator-ui@latest create my-app"
+      "bunx --bun fabcli@latest create my-app"
     )
+  })
+})
+
+describe("blockPreviews", () => {
+  // The gallery page throws on a block without pictures: capture them with
+  // `bun run blocks:capture <name>` and import them in block-previews.ts.
+  it("has a light and a dark picture for every block in the gallery", () => {
+    const missing = GALLERY_BLOCKS.filter(
+      ({ name }) => !blockPreviews[name]?.light || !blockPreviews[name]?.dark
+    ).map(({ name }) => name)
+    expect(missing).toEqual([])
   })
 })

@@ -6,7 +6,9 @@ import { getRegistryComponent } from "@/lib/registry"
 import { SITE_STYLE_NAME } from "@/lib/site-style"
 import { ComponentPreviewTabs } from "@/components/component-preview-tabs"
 import { ComponentSource } from "@/components/component-source"
+import { DocsPlayground } from "@/components/docs-playground"
 import { FramePreview } from "@/components/fabricator/frame-preview"
+import { PLAYGROUND_SLUGS } from "@/app/(app)/components/_lib/playground-slugs"
 
 export function ComponentPreview({
   name,
@@ -57,6 +59,7 @@ export function ComponentPreview({
         <div className="absolute inset-0 hidden w-[1600px] bg-background md:block">
           <iframe
             src={`/view/${SITE_STYLE_NAME}/${name}`}
+            title={name}
             className="size-full"
           />
         </div>
@@ -133,6 +136,13 @@ export function ComponentPreview({
       {...props}
     />
   )
+
+  // A page's first example, `<item>-demo`, opens on the item's playground
+  // when it has one: the component with its props to change.
+  const slug = name.endsWith("-demo") ? name.slice(0, -"-demo".length) : null
+  if (slug && !hideCode && !caption && PLAYGROUND_SLUGS.has(slug)) {
+    return <DocsPlayground slug={slug} fallback={content} />
+  }
 
   if (caption) {
     return (

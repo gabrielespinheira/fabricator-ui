@@ -50,6 +50,10 @@ beforeEach(() => {
     path.join(root, "package.json"),
     JSON.stringify({ dependencies: { expo: `~${EXPO_SDK}.0.0` } })
   )
+  writeFileSync(
+    path.join(root, "app.json"),
+    JSON.stringify({ expo: { name: "mobile", plugins: ["expo-router"] } })
+  )
 })
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -71,8 +75,15 @@ describe("Expo package setup", () => {
       'import AppTabs from "@/components/app-tabs"\nexport default function Layout() { return <AppTabs /> }\n'
     )
     await configureNativePackage(context, root, true)
-    const files = [layout, stylesheet, path.join(root, "package.json")]
+    const appJson = path.join(root, "app.json")
+    const files = [layout, stylesheet, path.join(root, "package.json"), appJson]
     const firstPass = files.map((file) => readFileSync(file, "utf8"))
+    // Inter's cuts are embedded at build time, with the packages that hold them.
+    expect(firstPass[3]).toContain('"expo-font"')
+    expect(firstPass[3]).toContain("@expo-google-fonts/inter/500Medium")
+    const dependencies = JSON.parse(firstPass[2] ?? "{}").dependencies
+    expect(dependencies).toHaveProperty("expo-font")
+    expect(dependencies).toHaveProperty("@expo-google-fonts/inter")
     const page = path.join(root, "src/app/index.tsx")
     expect(readFileSync(page, "utf8")).toContain(
       `${REACT_NATIVE_PACKAGE}/button`

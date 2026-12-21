@@ -3,7 +3,7 @@
 /* A lifted card at the second surface level with the agent card's corner,
      like File Diff and Test Results: one radius open, folding and closed. */
 .cn-todo-list {
-  @apply rounded-(--agent-card-radius) bg-card text-(length:--type-body-size) leading-(--type-body-leading) text-card-foreground shadow-surface-2;
+  @apply rounded-(--agent-card-radius) bg-card text-(length:--type-base-size) leading-(--type-base-leading) text-card-foreground shadow-surface-2;
 }
 
 /* The 40px header: a 32px row 4px inside the card, so the folded card is
@@ -38,7 +38,7 @@
 }
 
 .cn-todo-list-summary {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* A 2px track in the faint foreground; the fill grows on the move timing.
@@ -96,7 +96,7 @@
 
 /* The reason under the task's name, such as why it failed. */
 .cn-todo-list-detail {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-pretty text-muted-foreground in-data-[task=failed]:text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground in-data-[task=failed]:text-destructive-text;
 }
 
 .cn-todo-list-skeleton {

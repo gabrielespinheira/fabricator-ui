@@ -20,8 +20,8 @@ import {
 } from "@/registry/bases/__base__/ui/field"
 import { Input } from "@/registry/bases/__base__/ui/input"
 import {
-  PropertyList,
   type PropertyDefinition,
+  PropertyList,
 } from "@/registry/bases/__base__/ui/properties"
 import { Textarea } from "@/registry/bases/__base__/ui/textarea"
 
@@ -156,7 +156,7 @@ function BoardTicketForm({
       <div className="flex shrink-0 items-center gap-(--density-8)">
         <label
           htmlFor={`${id}-another`}
-          className="me-auto flex items-center gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground"
+          className="me-auto flex items-center gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground"
         >
           <BoardSwitch
             id={`${id}-another`}

@@ -122,10 +122,10 @@
 /* The name, one line, truncated. A link or button in it stretches over
      the whole tile, above the drawing; the tile shows its focus. */
 .cn-folder-title {
-  @apply truncate text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground [&_:is(a,button)]:outline-none [&_:is(a,button)]:after:absolute [&_:is(a,button)]:after:inset-0 [&_:is(a,button)]:after:z-30 [&_:is(a,button)]:after:rounded-(--radius-surface);
+  @apply truncate text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground [&_:is(a,button)]:outline-none [&_:is(a,button)]:after:absolute [&_:is(a,button)]:after:inset-0 [&_:is(a,button)]:after:z-30 [&_:is(a,button)]:after:rounded-(--radius-surface);
 }
 
 /* Details under the name: a count, a date. Muted, one line. */
 .cn-folder-description {
-  @apply -mt-(--density-6) truncate text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground tabular-nums;
+  @apply -mt-(--density-6) truncate text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }

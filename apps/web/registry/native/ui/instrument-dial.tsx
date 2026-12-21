@@ -1,11 +1,13 @@
 import * as React from "react"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import { View, type LayoutChangeEvent, type ViewProps } from "react-native"
+import { type LayoutChangeEvent, View, type ViewProps } from "react-native"
 import Svg, { Circle, G, Line, Path, Text as SvgText } from "react-native-svg"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
 
 import {
+  type DialPart,
+  type DialShape,
   getDialColumnWidth,
   getDialFraction,
   getDialLayout,
@@ -18,8 +20,6 @@ import {
   getDialValueText,
   getLiveDialValue,
   getSteppedDialFraction,
-  type DialPart,
-  type DialShape,
 } from "@/registry/fabricator/shared/lib/chart-dial-model"
 import {
   type ChartConfig,

@@ -48,9 +48,13 @@ export function QuestionnaireCard() {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
+    const get = (key: string) => {
+      const value = formData.get(key)
+      return typeof value === "string" && value ? value : "None"
+    }
 
     toast("Agent task created", {
-      description: `Task: ${formData.get("task") ?? "None"} · Handoff: ${formData.get("output") ?? "None"}`,
+      description: `Task: ${get("task")} · Handoff: ${get("output")}`,
     })
   }
 

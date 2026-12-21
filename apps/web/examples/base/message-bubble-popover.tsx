@@ -39,10 +39,10 @@ export function MessageBubblePopoverDemo() {
             </PopoverTrigger>
             <PopoverContent>
               <PopoverHeader>
-                <PopoverTitle className="text-sm">
+                <PopoverTitle className="type-sm">
                   Command failed with exit code 1
                 </PopoverTitle>
-                <PopoverDescription className="text-sm">
+                <PopoverDescription className="type-sm">
                   ENOENT: no such file or directory, open pnpm-lock.yaml
                 </PopoverDescription>
               </PopoverHeader>

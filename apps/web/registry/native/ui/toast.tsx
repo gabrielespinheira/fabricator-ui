@@ -39,7 +39,7 @@ import {
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { useMotion, useSurfaceAnimation } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import {
   getStackSizes,
   getToastFeedback,

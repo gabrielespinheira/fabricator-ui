@@ -6,29 +6,18 @@ import {
   getShellPlatform,
   getTabChoices,
   isPeekAvailable,
-  splitShellOptionGroups,
   type ShellOptionSection,
   type ShellOptionValues,
   type ShellProject,
+  splitShellOptionGroups,
 } from "./app-shell-options"
 
 const OPTIONS: ShellOptionValues = {
-  variant: "inset",
   collapse: "icon",
   peek: "none",
-  mobileSidebar: "reveal",
   switcher: "menu",
   account: "footer",
-  customize: false,
-  reorder: true,
-  breadcrumb: true,
-  actions: true,
   tabs: "none",
-  contentSize: "md",
-  panel: true,
-  panelMobile: "drawer",
-  status: true,
-  bottomNav: false,
   window: "web",
   fullscreen: false,
   glass: true,
@@ -72,16 +61,24 @@ describe("getShellOptionSections", () => {
     })
     const keys = sections.flatMap(getKeys)
     expect(keys).toHaveLength(new Set(keys).size)
-    expect([...keys].sort()).toEqual(Object.keys(OPTIONS).sort())
+    expect([...keys].sort((a, b) => (a ?? "").localeCompare(b ?? ""))).toEqual(
+      Object.keys(OPTIONS).sort((a, b) => a.localeCompare(b))
+    )
   })
 
-  it("starts with what applies everywhere, then each kind of screen", () => {
+  it("starts with what applies everywhere, then wide screens", () => {
     const ids = (project: ShellProject) =>
       getShellOptionSections({ options: OPTIONS, project }).map(({ id }) => id)
-    expect(ids(desktop)).toEqual(["all", "desktop", "mobile"])
-    expect(ids(everything)).toEqual(["all", "desktop", "mobile"])
-    // A React Native project is mostly phones, so they come before tablets.
-    expect(ids(expo)).toEqual(["all", "mobile", "desktop"])
+    expect(ids(desktop)).toEqual(["all", "desktop"])
+    expect(ids(everything)).toEqual(["all", "desktop"])
+    expect(ids(expo)).toEqual(["all", "desktop"])
+  })
+
+  it("asks nothing about phones: the bottom nav is their navigation", () => {
+    for (const project of [web, desktop, everything, expo]) {
+      const sections = getShellOptionSections({ options: OPTIONS, project })
+      expect(getSection(sections, "mobile")).toBeUndefined()
+    }
   })
 
   it("keeps what every screen shows out of the platform sections", () => {
@@ -90,29 +87,16 @@ describe("getShellOptionSections", () => {
       project: everything,
     })
     expect(getKeys(getSection(sections, "all"))).toEqual([
-      "variant",
       "switcher",
       "account",
-      "reorder",
-      "customize",
       "tabs",
-      "contentSize",
-      "breadcrumb",
-      "actions",
-      "panel",
     ])
     expect(getKeys(getSection(sections, "desktop"))).toEqual([
       "collapse",
       "peek",
-      "status",
       "window",
       "fullscreen",
       "glass",
-    ])
-    expect(getKeys(getSection(sections, "mobile"))).toEqual([
-      "mobileSidebar",
-      "panelMobile",
-      "bottomNav",
     ])
   })
 
@@ -121,8 +105,8 @@ describe("getShellOptionSections", () => {
       getShellOptionSections({ options: OPTIONS, project }).map(
         ({ title }) => title
       )
-    expect(titles(desktop)).toEqual(["All platforms", "Desktop", "Mobile"])
-    expect(titles(expo)).toEqual(["All platforms", "Phones", "Tablets"])
+    expect(titles(desktop)).toEqual(["All platforms", "Desktop"])
+    expect(titles(expo)).toEqual(["All platforms", "Tablets"])
 
     const describeDesktop = (project: ShellProject) =>
       getSection(
@@ -138,37 +122,22 @@ describe("getShellOptionSections", () => {
     )
   })
 
-  it("names the phone's bar after its part, AppShellBottomNav", () => {
-    const sections = getShellOptionSections({
-      options: OPTIONS,
-      project: desktop,
-    })
-    const titles = getSection(sections, "mobile")?.groups.map(
-      ({ title }) => title
-    )
-    expect(titles).toEqual(["Opens as", "Bottom nav"])
-  })
-
   it("drops what's hidden, and a group or section left empty", () => {
     const sections = getShellOptionSections({
       options: OPTIONS,
       project: desktop,
-      hidden: new Set(["window", "fullscreen", "glass", "bottomNav"]),
+      hidden: new Set(["window", "fullscreen", "glass"]),
     })
     const titles = (id: ShellOptionSection["id"]) =>
       getSection(sections, id)?.groups.map(({ title }) => title)
-    expect(titles("desktop")).toEqual(["Sidebar", "Main"])
-    expect(getKeys(getSection(sections, "mobile"))).toEqual([
-      "mobileSidebar",
-      "panelMobile",
-    ])
+    expect(titles("desktop")).toEqual(["Sidebar"])
     expect(
       getShellOptionSections({
         options: OPTIONS,
         project: desktop,
-        hidden: new Set(["mobileSidebar", "panelMobile", "bottomNav"]),
+        hidden: new Set(["collapse", "peek", "window", "fullscreen", "glass"]),
       }).map(({ id }) => id)
-    ).toEqual(["all", "desktop"])
+    ).toEqual(["all"])
   })
 
   it("gives a switch a label, and a choice its choices", () => {
@@ -176,17 +145,17 @@ describe("getShellOptionSections", () => {
       options: OPTIONS,
       project: desktop,
     })
-    expect(getRow(sections, "reorder")).toMatchObject({
+    expect(getRow(sections, "glass")).toMatchObject({
       kind: "switch",
-      label: "Drag to reorder",
+      label: "Glass sidebar",
     })
-    expect(getRow(sections, "variant")).toMatchObject({
+    expect(getRow(sections, "collapse")).toMatchObject({
       kind: "choice",
-      label: "Style",
+      label: "Collapse",
       choices: [
-        { value: "inset", label: "Inset" },
-        { value: "sidebar", label: "Flush" },
-        { value: "floating", label: "Floating" },
+        { value: "icon", label: "Icons" },
+        { value: "offcanvas", label: "Hide" },
+        { value: "none", label: "Never" },
       ],
     })
   })
@@ -208,32 +177,20 @@ describe("getShellOptionSections", () => {
 
   it("says what a disabled row is waiting for", () => {
     const off = getShellOptionSections({
-      options: {
-        ...OPTIONS,
-        panel: false,
-        bottomNav: false,
-        collapse: "icon",
-        window: "web",
-      },
+      options: { ...OPTIONS, collapse: "icon", window: "web" },
       project: desktop,
     })
-    for (const key of ["peek", "panelMobile", "fullscreen", "glass"] as const) {
+    for (const key of ["peek", "fullscreen", "glass"] as const) {
       const row = getRow(off, key)
       expect(row?.isDisabled, key).toBe(true)
       expect(row?.note, key).toMatch(/^Needs /)
     }
 
     const on = getShellOptionSections({
-      options: {
-        ...OPTIONS,
-        panel: true,
-        bottomNav: true,
-        collapse: "offcanvas",
-        window: "macos",
-      },
+      options: { ...OPTIONS, collapse: "offcanvas", window: "macos" },
       project: desktop,
     })
-    for (const key of ["peek", "panelMobile", "fullscreen", "glass"] as const) {
+    for (const key of ["peek", "fullscreen", "glass"] as const) {
       expect(getRow(on, key)?.isDisabled, key).toBe(false)
       expect(getRow(on, key)?.note, key).toBeUndefined()
     }
@@ -249,13 +206,13 @@ describe("getShellOptionSections", () => {
   })
 
   it("shows a project's note until a requirement replaces it", () => {
-    const notes = { glass: "macOS only.", status: "Somewhere." }
+    const notes = { glass: "macOS only.", tabs: "Somewhere." }
     const free = getShellOptionSections({
       options: { ...OPTIONS, window: "macos" },
       project: desktop,
       notes,
     })
-    expect(getRow(free, "status")?.note).toBe("Somewhere.")
+    expect(getRow(free, "tabs")?.note).toBe("Somewhere.")
     expect(getRow(free, "glass")?.note).toBe("macOS only.")
 
     const waiting = getShellOptionSections({
@@ -281,8 +238,8 @@ describe("a card that previews one platform", () => {
     expect(titles(expo, "desktop")).toEqual(["All platforms", "Tablets"])
   })
 
-  it("shows a phone what applies everywhere and its own section", () => {
-    expect(titles(expo, "mobile")).toEqual(["All platforms", "Phones"])
+  it("shows a phone only what applies everywhere", () => {
+    expect(titles(expo, "mobile")).toEqual(["All platforms"])
   })
 
   it("shows a desktop app or a wide browser the desktop section", () => {
@@ -290,18 +247,13 @@ describe("a card that previews one platform", () => {
     expect(titles(desktop, "desktop")).toEqual(["All platforms", "Desktop"])
   })
 
-  it("shows a narrow browser window the mobile section", () => {
-    expect(titles(everything, "mobile")).toEqual(["All platforms", "Mobile"])
+  it("shows a narrow browser window only what applies everywhere", () => {
+    expect(titles(everything, "mobile")).toEqual(["All platforms"])
   })
 
-  it("leaves out what a phone's layout can't show", () => {
-    expect(keys(expo, "mobile")).not.toContain("variant")
-    expect(keys(expo, "mobile")).not.toContain("contentSize")
-  })
-
-  it("keeps those for a tablet", () => {
-    expect(keys(expo, "desktop")).toContain("variant")
-    expect(keys(expo, "desktop")).toContain("contentSize")
+  it("keeps the sidebar's collapse for a tablet", () => {
+    expect(keys(expo, "desktop")).toContain("collapse")
+    expect(keys(expo, "mobile")).not.toContain("collapse")
   })
 
   it("keeps every section for a page with no platform of its own", () => {
@@ -309,12 +261,7 @@ describe("a card that previews one platform", () => {
       getShellOptionSections({ options: OPTIONS, project: expo }).map(
         ({ title }) => title
       )
-    ).toEqual(["All platforms", "Phones", "Tablets"])
-    expect(
-      getShellOptionSections({ options: OPTIONS, project: expo }).flatMap(
-        ({ groups }) => groups.flatMap(({ rows }) => rows.map(({ key }) => key))
-      )
-    ).toContain("variant")
+    ).toEqual(["All platforms", "Tablets"])
   })
 
   it("reads the platform from the window's size class", () => {
@@ -328,7 +275,7 @@ describe("splitShellOptionGroups", () => {
     title,
     rows: Array.from({ length: rowCount }, () => ({
       kind: "switch" as const,
-      key: "status" as const,
+      key: "glass" as const,
       label: title,
       note: undefined,
       isDisabled: false,

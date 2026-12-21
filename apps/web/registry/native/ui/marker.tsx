@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { View } from "react-native"
 import Animated from "react-native-reanimated"
 
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { usePulse } from "@/registry/native/ui/skeleton"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 

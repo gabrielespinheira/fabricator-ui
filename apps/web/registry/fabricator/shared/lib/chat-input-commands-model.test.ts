@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest"
 
 import {
   applyChatInputChoice,
+  type ChatInputCommandShape,
   getChatInputArgumentHint,
   getChatInputMissingArgument,
   groupChatInputCommands,
   mergeChatInputCommands,
   parseChatInputCommandDraft,
   splitChatInputMatch,
-  type ChatInputCommandShape,
 } from "./chat-input-commands-model"
 
 const deploy: ChatInputCommandShape = {

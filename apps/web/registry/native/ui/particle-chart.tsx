@@ -3,20 +3,20 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
   TextInput,
-  View,
   type TextInputProps,
   type TextStyle,
+  View,
   type ViewProps,
 } from "react-native"
 import Animated, {
+  type FrameInfo,
   makeMutable,
   runOnJS,
+  type SharedValue,
   useAnimatedProps,
   useAnimatedStyle,
   useFrameCallback,
   useSharedValue,
-  type FrameInfo,
-  type SharedValue,
 } from "react-native-reanimated"
 import Svg, { G, Path } from "react-native-svg"
 import { useResolveClassNames } from "uniwind"
@@ -42,17 +42,17 @@ import {
   getParticleTable,
   getParticleTransition,
   getParticleValueAt,
-  isGrainMotionAtRest,
-  packParticleFlights,
-  readPackedParticleFrame,
-  stepGrainMotion,
   type GrainMotion,
   type GrainShape,
+  isGrainMotionAtRest,
+  packParticleFlights,
   type ParticleBar,
   type ParticleFrameBuffer,
   type ParticleGrain,
   type ParticleLayout,
   type ParticlePour,
+  readPackedParticleFrame,
+  stepGrainMotion,
 } from "@/registry/fabricator/shared/lib/chart-particle-model"
 import { useMotion } from "@/registry/native/lib/motion"
 import {

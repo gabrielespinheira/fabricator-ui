@@ -1,9 +1,8 @@
-import type { PackageManager } from "@fabricator-ui/setup"
+import { PACKAGE_SCOPES, type PackageManager } from "@fabricator-ui/setup"
 
 import type { ProjectPackageJson } from "../utils/native"
 import { buildAddArgs } from "../utils/package-manager"
 
-const SCOPE = "@fabricator-ui/"
 const DEPENDENCY_FIELDS = ["dependencies", "devDependencies"] as const
 // A plain version, optionally behind ^ or ~. Anything else (workspace:,
 // catalog:, file:, tags, compound ranges) is owned by someone else.
@@ -36,7 +35,9 @@ export function findDeclaredPackages(
 ): DeclaredPackage[] {
   return DEPENDENCY_FIELDS.flatMap((field) =>
     Object.entries(packageJson[field] ?? {})
-      .filter(([name]) => name.startsWith(SCOPE))
+      .filter(([name]) =>
+        PACKAGE_SCOPES.some((scope) => name.startsWith(`${scope}/`))
+      )
       .map(([name, range]) => ({ name, range, field }))
   )
 }

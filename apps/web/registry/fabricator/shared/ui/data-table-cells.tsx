@@ -12,9 +12,9 @@ import {
 } from "@/registry/bases/__base__/hooks/use-data-table"
 import {
   DATA_TABLE_LOCALE,
+  type DataTableColumnType,
   formatDataTableValue,
   toTimestamp,
-  type DataTableColumnType,
 } from "@/registry/bases/__base__/lib/data-table-model"
 import { Avatar, AvatarFallback } from "@/registry/bases/__base__/ui/avatar"
 import { Badge } from "@/registry/bases/__base__/ui/badge"

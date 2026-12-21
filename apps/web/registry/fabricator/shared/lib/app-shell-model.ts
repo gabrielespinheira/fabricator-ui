@@ -208,20 +208,25 @@ export const BOTTOM_NAV_MAX_TABS = 5
 const AUTOMATIC_TABS = 4
 
 /**
- * The tabs a phone shows and the items only More reaches. Items marked
- * `mobile: "tab"` (at any depth) are the tabs. With none marked, the first
- * four top-level items that have an icon and aren't kept off phones are, so
- * a navigation nobody prepared for phones still gets a useful bar.
+ * The tabs a phone shows and the items the bar leaves to the sidebar. Items
+ * marked `mobile: "tab"` (at any depth) are the tabs. With none marked, the
+ * first four top-level items that have an icon and aren't kept off phones
+ * are, so a navigation nobody prepared for phones still gets a useful bar.
+ * `more` saves the last slot for a More tab when the marked items don't fit.
  */
 export function getBottomNavTabs<TIcon>(
   groups: NavGroup<TIcon>[],
-  { max = BOTTOM_NAV_MAX_TABS }: { max?: number } = {}
+  {
+    max = BOTTOM_NAV_MAX_TABS,
+    more = true,
+  }: { max?: number; more?: boolean } = {}
 ): { tabs: NavItem<TIcon>[]; overflow: NavItem<TIcon>[] } {
   const topLevel = groups.flatMap((group) => group.items)
   const marked = flattenItems(topLevel).filter((item) => item.mobile === "tab")
   if (marked.length > 0) {
     if (marked.length <= max) return { tabs: marked, overflow: [] }
-    return { tabs: marked.slice(0, max - 1), overflow: marked.slice(max - 1) }
+    const fit = more ? max - 1 : max
+    return { tabs: marked.slice(0, fit), overflow: marked.slice(fit) }
   }
   const eligible = topLevel.filter(
     (item) =>
@@ -237,8 +242,8 @@ export function getBottomNavTabs<TIcon>(
 }
 
 /**
- * The tab to light: the one holding the page, else More for a page only More
- * reaches, else the last lit tab (a page outside the navigation, such as a
+ * The tab to light: the one holding the page, else More (when the bar has
+ * one) for a page no tab holds, else the last lit tab (a page outside the navigation, such as a
  * record opened from a list, keeps where it came from).
  */
 export function getActiveBottomNavTab<TIcon>({

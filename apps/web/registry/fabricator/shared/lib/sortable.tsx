@@ -11,9 +11,9 @@
 // wrappers focusable and relabel tabs and links as "draggable".
 import * as React from "react"
 import {
+  type CollisionDetector,
   CollisionPriority,
   CollisionType,
-  type CollisionDetector,
 } from "@dnd-kit/abstract"
 import {
   RestrictToHorizontalAxis,

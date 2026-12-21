@@ -2,11 +2,9 @@ import { describe, expect, it } from "vitest"
 
 import {
   activateTab,
-  BOTTOM_NAV_MORE_ID,
-  getActiveBottomNavTab,
-  getBottomNavTabs,
   APP_SHELL_CONTENT_WIDTHS,
   applyNavPreferences,
+  BOTTOM_NAV_MORE_ID,
   closeOtherTabs,
   closeTabs,
   closeTabsToRight,
@@ -15,8 +13,10 @@ import {
   findNavItem,
   foldBreadcrumbs,
   formatShortcut,
+  getActiveBottomNavTab,
   getActiveNavItem,
   getActiveTab,
+  getBottomNavTabs,
   getBreadcrumbsFromPath,
   getCustomizableNavGroups,
   getDefaultPanelShortcut,
@@ -41,6 +41,8 @@ import {
   moveCustomizableNavItem,
   moveNavItem,
   moveTab,
+  type NavGroup,
+  type NavItem,
   openTab,
   parseNavPreferences,
   parseShellLayout,
@@ -54,10 +56,8 @@ import {
   setNavItemPinned,
   setNavOpen,
   stepSize,
-  togglePinnedTab,
-  type NavGroup,
-  type NavItem,
   type TabStripState,
+  togglePinnedTab,
 } from "@/registry/fabricator/shared/lib/app-shell-model"
 
 const groups: NavGroup[] = [
@@ -1195,6 +1195,20 @@ describe("getBottomNavTabs", () => {
     const { tabs, overflow } = getBottomNavTabs(groups)
     expect(tabIds(tabs)).toEqual(["a", "b", "c", "d"])
     expect(tabIds(overflow)).toEqual(["e", "f"])
+  })
+
+  it("fills the fifth slot when the bar has no More", () => {
+    const groups: NavGroup<string>[] = [
+      {
+        id: "main",
+        items: ["a", "b", "c", "d", "e", "f"].map((id) =>
+          tabItem(id, { mobile: "tab" })
+        ),
+      },
+    ]
+    const { tabs, overflow } = getBottomNavTabs(groups, { more: false })
+    expect(tabIds(tabs)).toEqual(["a", "b", "c", "d", "e"])
+    expect(tabIds(overflow)).toEqual(["f"])
   })
 
   it("keeps exactly five marked tabs without a More", () => {

@@ -8,11 +8,11 @@ import {
 import { useControllableState } from "@rn-primitives/hooks"
 import { cn } from "cn"
 import {
+  type GestureResponderEvent,
   Pressable,
   ScrollView,
   TextInput,
   View,
-  type GestureResponderEvent,
 } from "react-native"
 import { useCSSVariable } from "uniwind"
 
@@ -23,9 +23,9 @@ import {
   getChildrenText,
   getItemLabel,
   isItemSelected,
+  type ItemFilter,
   removeItem,
   selectItem,
-  type ItemFilter,
 } from "@/registry/native/lib/filter-model"
 import {
   FluidHoverArea,
@@ -41,7 +41,7 @@ import {
   useMarkIcon,
 } from "@/registry/native/lib/icon-stroke"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { Button } from "@/registry/native/ui/button"
 import { Dialog, DialogContent } from "@/registry/native/ui/dialog"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"

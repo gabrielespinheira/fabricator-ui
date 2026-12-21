@@ -3,7 +3,7 @@ import { Example, ExampleWrapper } from "@/examples/native/example"
 import { View } from "react-native"
 
 import { Button } from "@/registry/native/ui/button"
-import { TodoList, type TodoItem } from "@/registry/native/ui/todo-list"
+import { type TodoItem, TodoList } from "@/registry/native/ui/todo-list"
 
 const PLAN: TodoItem[] = [
   {

@@ -5,6 +5,9 @@ import * as React from "react"
 import { BillingCardBrandMark } from "@/registry/bases/__base__/blocks/billing-01/components/billing-card-brand"
 import { BillingDialog } from "@/registry/bases/__base__/blocks/billing-01/components/billing-controls"
 import {
+  type BillingCard,
+  type BillingCardErrors,
+  type BillingCardValues,
   formatCardNumber,
   formatExpiry,
   getCardBrand,
@@ -13,9 +16,6 @@ import {
   getCardOutcome,
   getCodeLength,
   toCard,
-  type BillingCard,
-  type BillingCardErrors,
-  type BillingCardValues,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-card-model"
 import { SAMPLE_NOW } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import {

@@ -17,14 +17,15 @@ import {
 import {
   ALL_COMPONENTS,
   filterGalleryItems,
+  type GalleryFilter,
   getGalleryFilters,
   isGalleryFilter,
   placeCards,
   resolveGalleryFilter,
-  type GalleryFilter,
 } from "../_lib/gallery"
 import { ComponentCard, ESTIMATED_HEIGHTS } from "./component-card"
 import { ComponentDialog } from "./component-dialog"
+import { loadPlaygrounds } from "./playgrounds-loader"
 
 const FILTERS = getGalleryFilters(GALLERY_ITEMS)
 
@@ -50,6 +51,17 @@ export function ComponentsGallery({
     (slug: string) => void setQuery({ component: slug }, { history: "push" }),
     [setQuery]
   )
+
+  // The playgrounds load once the page is idle, so a dialog opens at once.
+  React.useEffect(() => {
+    const preload = () => void loadPlaygrounds().catch(() => {})
+    if (typeof requestIdleCallback !== "function") {
+      const timeout = setTimeout(preload, 2000)
+      return () => clearTimeout(timeout)
+    }
+    const handle = requestIdleCallback(preload, { timeout: 4000 })
+    return () => cancelIdleCallback(handle)
+  }, [])
 
   const filter = resolveGalleryFilter(category)
   return (

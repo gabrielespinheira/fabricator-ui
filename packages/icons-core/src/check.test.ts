@@ -27,7 +27,7 @@ afterEach(() => {
 })
 
 describe("checkSources", () => {
-  // Reads the whole catalog: about 3s alone, past 30s on a CI runner while turbo
+  // Reads the whole catalog: about 3s alone, past 30s on a CI runner while `bun run test`
   // runs every package's tests in parallel.
   it("passes for the committed sources", { timeout: 120_000 }, () => {
     expect(checkSources()).toEqual([])

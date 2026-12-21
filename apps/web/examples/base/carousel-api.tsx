@@ -5,11 +5,11 @@ import * as React from "react"
 import { Card, CardContent } from "@/styles/base-fabricator/ui/card"
 import {
   Carousel,
+  type CarouselApi,
   CarouselContent,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-  type CarouselApi,
 } from "@/styles/base-fabricator/ui/carousel"
 
 export default function CarouselDApiDemo() {
@@ -47,7 +47,7 @@ export default function CarouselDApiDemo() {
         <CarouselPrevious />
         <CarouselNext />
       </Carousel>
-      <div className="py-2 text-center text-sm text-muted-foreground">
+      <div className="py-2 text-center type-sm text-muted-foreground">
         Slide {current} of {count}
       </div>
     </div>

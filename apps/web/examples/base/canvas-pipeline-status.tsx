@@ -11,9 +11,9 @@ import {
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Canvas,
+  type CanvasEdgeRecord,
   CanvasPanel,
   useCanvasState,
-  type CanvasEdgeRecord,
 } from "@/styles/base-fabricator/ui/canvas"
 
 type Status = "idle" | "running" | "success" | "error" | "skipped"

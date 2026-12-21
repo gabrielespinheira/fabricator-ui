@@ -1,7 +1,7 @@
 /* MARK: File Upload */
 
 .cn-file-upload {
-  @apply gap-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply gap-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 /* A dashed hairline over whatever surface it sits on, the surface corner like
@@ -19,11 +19,11 @@
 }
 
 .cn-file-upload-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-balance wrap-anywhere;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-balance wrap-anywhere;
 }
 
 .cn-file-upload-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* The field: Input's frame (inset ring-border, hover tint, card while
@@ -33,7 +33,7 @@
      firms, it grows a hair on the move timing, and the drop message fades in
      over its contents. */
 .cn-file-upload-field {
-  @apply h-(--density-36) gap-(--density-4) rounded-(--radius-control) bg-transparent p-[calc((var(--density-36)-var(--density-24))/2)] text-(length:--type-body-size) leading-(--type-body-leading) text-foreground ring-1 ring-border transition-[background-color,box-shadow,scale] duration-feedback ease-feedback ring-inset hover:not-focus-within:bg-muted/50 has-focus-visible:bg-card has-focus-visible:ring-foreground/25 data-dragging:scale-[1.01] data-dragging:bg-card data-dragging:ring-foreground/40 data-dragging:duration-move data-dragging:ease-move data-invalid:ring-destructive/50 data-invalid:hover:not-focus-within:bg-destructive/5 motion-reduce:data-dragging:scale-100 data-disabled:pointer-events-none data-disabled:opacity-50;
+  @apply h-(--density-36) gap-(--density-4) rounded-(--radius-control) bg-transparent p-[calc((var(--density-36)-var(--density-24))/2)] text-(length:--type-base-size) leading-(--type-base-leading) text-foreground ring-1 ring-border transition-[background-color,box-shadow,scale] duration-feedback ease-feedback ring-inset hover:not-focus-within:bg-muted/50 has-focus-visible:bg-card has-focus-visible:ring-foreground/25 data-dragging:scale-[1.01] data-dragging:bg-card data-dragging:ring-foreground/40 data-dragging:duration-move data-dragging:ease-move data-invalid:ring-destructive/50 data-invalid:hover:not-focus-within:bg-destructive/5 motion-reduce:data-dragging:scale-100 data-disabled:pointer-events-none data-disabled:opacity-50;
 }
 
 /* Empty, the browse button is the whole field: icon and placeholder where
@@ -54,7 +54,7 @@
 /* The drop message: over the contents, inside the ring, hidden until files
      are dragged over; its arrow drops into place as it appears. */
 .cn-file-upload-field-drop {
-  @apply inset-px gap-(--density-8) rounded-[calc(var(--radius-control)-1px)] bg-card text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground opacity-0 transition-opacity duration-feedback ease-feedback group-data-dragging/file-upload-field:opacity-100 [&_svg]:-translate-y-1 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg]:transition-transform [&_svg]:duration-move [&_svg]:ease-move group-data-dragging/file-upload-field:[&_svg]:translate-y-0 motion-reduce:[&_svg]:translate-y-0 [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply inset-px gap-(--density-8) rounded-[calc(var(--radius-control)-1px)] bg-card text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground opacity-0 transition-opacity duration-feedback ease-feedback group-data-dragging/file-upload-field:opacity-100 [&_svg]:-translate-y-1 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg]:transition-transform [&_svg]:duration-move [&_svg]:ease-move group-data-dragging/file-upload-field:[&_svg]:translate-y-0 motion-reduce:[&_svg]:translate-y-0 [&_svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 /* The chips: one row that scrolls sideways under faded edges, so the field
@@ -70,7 +70,7 @@
      as it's added. A failed or turned-away file takes the soft destructive
      fill, its reason in the tooltip. */
 .cn-file-upload-chip {
-  @apply h-(--density-24) max-w-full animate-in gap-(--density-6) rounded-(--radius-inner) bg-active ps-(--density-4) pe-(--density-2) text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground duration-feedback ease-enter fade-in-0 slide-in-from-bottom-1 data-[status=error]:bg-destructive/12 data-[status=error]:text-destructive-text data-[status=rejected]:bg-destructive/12 data-[status=rejected]:text-destructive-text motion-reduce:animate-none;
+  @apply h-(--density-24) max-w-full animate-in gap-(--density-6) rounded-(--radius-inner) bg-active ps-(--density-4) pe-(--density-2) text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground duration-feedback ease-enter fade-in-0 slide-in-from-bottom-1 data-[status=error]:bg-destructive/12 data-[status=error]:text-destructive-text data-[status=rejected]:bg-destructive/12 data-[status=rejected]:text-destructive-text motion-reduce:animate-none;
 }
 
 .cn-file-upload-chip-preview {
@@ -118,7 +118,7 @@
      field's frame. A drag firms the edge and the drop message covers the
      contents. A turned-away or failed file turns the edge destructive. */
 .cn-file-upload-area {
-  @apply h-(--file-upload-area-height) w-full rounded-(--radius-surface) border border-dashed border-border text-(length:--type-body-size) leading-(--type-body-leading) text-foreground transition-[background-color,border-color] duration-feedback ease-feedback [--file-upload-area-height:calc(var(--density-24)*8)] data-dragging:border-solid data-dragging:border-foreground/30 data-invalid:border-destructive/50 data-[view=empty]:hover:bg-hover data-[view=list]:border-solid data-[view=single]:border-solid data-disabled:pointer-events-none data-disabled:opacity-50;
+  @apply h-(--file-upload-area-height) w-full rounded-(--radius-surface) border border-dashed border-border text-(length:--type-base-size) leading-(--type-base-leading) text-foreground transition-[background-color,border-color] duration-feedback ease-feedback [--file-upload-area-height:calc(var(--density-24)*8)] data-dragging:border-solid data-dragging:border-foreground/30 data-invalid:border-destructive/50 data-[view=empty]:hover:bg-hover data-[view=list]:border-solid data-[view=single]:border-solid data-disabled:pointer-events-none data-disabled:opacity-50;
 }
 
 /* Empty, the whole box is the button that opens the picker: Empty's tile,
@@ -131,7 +131,7 @@
 /* The drop message: over everything inside the edge, hidden until files are
      dragged over; its arrow drops into place as it appears. */
 .cn-file-upload-area-drop {
-  @apply gap-(--density-8) rounded-[calc(var(--radius-surface)-1px)] bg-card text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground opacity-0 transition-opacity duration-feedback ease-feedback group-data-dragging/file-upload-area:opacity-100 [&_svg]:-translate-y-1 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg]:transition-transform [&_svg]:duration-move [&_svg]:ease-move group-data-dragging/file-upload-area:[&_svg]:translate-y-0 motion-reduce:[&_svg]:translate-y-0 [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply gap-(--density-8) rounded-[calc(var(--radius-surface)-1px)] bg-card text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground opacity-0 transition-opacity duration-feedback ease-feedback group-data-dragging/file-upload-area:opacity-100 [&_svg]:-translate-y-1 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg]:transition-transform [&_svg]:duration-move [&_svg]:ease-move group-data-dragging/file-upload-area:[&_svg]:translate-y-0 motion-reduce:[&_svg]:translate-y-0 [&_svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 /* One file (no `multiple`), centred: its tile, name, status and actions.
@@ -168,7 +168,7 @@
 /* The status line: the size, a check and "Uploaded", the progress bar and
      its percentage, or the reason in the destructive text colour. */
 .cn-file-upload-area-meta {
-  @apply gap-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground group-data-[preview=file]/file-upload-area-single:justify-center data-[status=error]:text-destructive-text data-[status=rejected]:text-destructive-text;
+  @apply gap-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground group-data-[preview=file]/file-upload-area-single:justify-center data-[status=error]:text-destructive-text data-[status=rejected]:text-destructive-text;
 }
 
 /* Progress's track and indicator, at 96px. */
@@ -207,7 +207,7 @@
 }
 
 .cn-file-upload-area-summary {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground tabular-nums;
 }
 
 .cn-file-upload-area-add {

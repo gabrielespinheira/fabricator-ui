@@ -6,7 +6,7 @@ describe("readPageSettings", () => {
   it("reads every setting", () => {
     expect(
       readPageSettings(
-        "?theme=dark&fidelity=low&notes=off&wf-strict&frames=390,1280&wf-frame=390"
+        "?theme=dark&fidelity=low&notes=off&wf-strict&frames=390,1280&wf-frame=390&look=shape=pill,density=compact"
       )
     ).toEqual({
       theme: "dark",
@@ -15,6 +15,7 @@ describe("readPageSettings", () => {
       strict: true,
       frames: [390, 1280],
       frame: 390,
+      look: "shape=pill,density=compact",
     })
   })
 

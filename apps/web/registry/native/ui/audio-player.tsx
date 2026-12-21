@@ -14,11 +14,11 @@ import {
 import { cn } from "cn"
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio"
 import {
+  type AccessibilityActionEvent,
   Image,
+  type LayoutChangeEvent,
   Pressable,
   View,
-  type AccessibilityActionEvent,
-  type LayoutChangeEvent,
 } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
@@ -35,12 +35,12 @@ import { useCSSVariable, useResolveClassNames } from "uniwind"
 
 import {
   AUDIO_PLAYER_RATES,
+  type AudioPlayerVariant,
   formatAudioRate,
   getAudioTimeLabels,
   getAudioWaveformBarCount,
   getAudioWaveformBars,
   getNextAudioRate,
-  type AudioPlayerVariant,
 } from "@/registry/fabricator/shared/lib/audio-player-model"
 import {
   clampVideoTime,

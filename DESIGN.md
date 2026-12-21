@@ -1,6 +1,6 @@
 ---
 version: alpha # the DESIGN.md format's version
-fabricatorVersion: 0.12.0 # the Fabricator UI release
+fabricatorVersion: 0.13.0 # the Fabricator UI release
 name: Fabricator UI
 description: >-
   Calm, precise interfaces for SaaS apps, dashboards and websites: neutral
@@ -12,7 +12,7 @@ omitted: [colors, typography, rounded, spacing, motion, components]
 
 # Fabricator UI
 
-The design guide for products built with Fabricator UI. Read it as a designer would: it decides what a screen is for, how it is laid out, and which component each part calls for. How to write a component (props, parts, base differences) is in its docs page (`npx fabricator-ui@latest docs <name>`); working layout code is in the fabricator skill's recipes. Read the docs of every component you use before writing with it.
+The design guide for products built with Fabricator UI. Read it as a designer would: it decides what a screen is for, how it is laid out, and which component each part calls for. How to write a component (props, parts, base differences) is in its docs page (`npx fabcli@latest docs <name>`); working layout code is in the fabricator skill's recipes. Read the docs of every component you use before writing with it.
 
 - **Any screen:** follow [Designing a screen](#designing-a-screen) and check the result against [the review checklist](#review-checklist).
 - **A dashboard or any page of cards:** [The grid](#the-grid), [Cards](#cards) and [Dashboards](#dashboards).
@@ -29,7 +29,7 @@ Fabricator interfaces are calm and exact, and they feel alive under the hand. Ne
 
 - **Neutral first.** A product starts black, white and grey. The main action is the darkest thing on the screen; the only hues are statuses, charts, avatars and logos, until the brand adds one of its own.
 - **Lifted surfaces.** Cards, menus and dialogs sit above the page on a soft shadow with a hairline edge. That shadow is the edge, so surfaces carry no border.
-- **Small and precise.** Default interface text is 14px and controls start at 36px tall. Nothing is oversized to look friendly.
+- **Comfortable and precise.** Default interface text is 15px and controls start at 36px tall; phones read at iOS's 17pt. Nothing is oversized to look friendly.
 - **Aligned to the pixel.** A page has one start edge and one grid; a card has one inset. The title, the toolbar, the cards and the first word in every card sit on those lines.
 - **Soft geometry.** Controls have 8px corners, menus and popovers slightly rounder ones so a row sits evenly inside them, and cards the roundest of all.
 - **Quiet chrome.** Navigation, labels and metadata rest in grey and come forward only when pointed at or selected.
@@ -142,31 +142,32 @@ Series take the chart palette (blue, orange, aqua, amber, magenta, green, violet
 
 ## Typography
 
-Inter is the default sans family. Use the configured heading family for hierarchy and the monospace family for code, keys and IDs. Keep normal tracking on interface labels. Use −0.01em for group titles, −0.015em for dialog headings and −0.02em for app page titles. Reserve larger display type for editorial and marketing surfaces.
+Inter is the default sans family; a project can pick Geist, SF Pro or Noto Sans instead, all drawn at the same scale. Use the configured heading family for hierarchy and the monospace family for code, keys and IDs. Reserve larger display type for editorial and marketing surfaces.
 
-| Role | Default size / line | Use |
-| --- | --- | --- |
-| `type-action` | 14/18 | Button labels and commands |
-| `type-label` | 14/20 | Form labels and menu choices |
-| `type-input` | 14/20 | Entered values and placeholders |
-| `type-body` | 14/20 | Interface sentences and table cells |
-| `type-helper` | 13/19 | Instructions, validation and descriptions |
-| `type-caption` | 12/16 | Metadata and timestamps |
-| `type-mark` | 12/16 | Short, supplementary marks |
-| `type-subtitle` | 16/22 | Card and group titles |
-| `type-title` | 20/26 | Dialog and section headings |
-| `type-page` | 26/32 | App page headings |
-| `type-lead` | 15/22 | Supporting introductions |
-| `type-metric` | 32/36 | Headline numbers |
+Every text in the library takes one of ten styles. Pick by the job the text does; `Text` sets any of them outside a component.
 
-Size and leading follow the regional density together. Compact actions use 13/16, default actions 14/18 and spacious actions 15/20. Use the same label metrics in a standalone label and a composed field. Validation needs enough leading for a second line.
+| Style  | Default size / line | Use                                                 |
+| ------ | ------------------- | --------------------------------------------------- |
+| `h1`   | 30/36               | Page titles and headline numbers                    |
+| `h2`   | 24/30               | Section titles                                      |
+| `h3`   | 20/26               | Dialog and sheet titles                             |
+| `h4`   | 17/24               | Card and group titles                               |
+| `h5`   | 15/22               | List and form headings                              |
+| `h6`   | 13/18               | Small headings                                      |
+| `lg`   | 17/26               | Introductions and long-form paragraphs              |
+| `base` | 15/22               | Body, labels, field values, buttons and table cells |
+| `sm`   | 13/18               | Descriptions, helper text, captions and timestamps  |
+| `xs`   | 12/16               | Badges, counters and fine print                     |
+
+Size, line height and tracking follow the regional density together: body text is 13px compact, 15px default and 17px spacious, and phones start at 17pt. Headings are semibold and tighten as they grow, from −0.02em at `h1` to none at `h6`; text keeps the font's own spacing. Use the same label metrics in a standalone label and a composed field. Validation needs enough leading for a second line.
 
 - **Weight follows the task.** Use 400 for reading, 500 for controls and 600 for hierarchy. Reserve 700 for occasional display emphasis.
 - **Weight is state.** Hover changes colour; weight changes only for state that lasts (checked, selected, open).
+- **Foreground first.** Text is `foreground`; `muted-foreground` is for what supports it (a description, a timestamp), never for a whole screen of copy.
 - **Sentence case everywhere,** with no all-caps labels or wide letter-spacing.
 - **Numbers line up:** figures that update or sit in a column use tabular figures, and in a column they align to the end.
-- **Long text** is capped near 65 characters, with balanced headings. Document headings step from 30/38 to 24/30, 20/25, 18/23, 16/21 and 14/19 over a 16px body. Reduce tightening at each step and keep the last two levels at normal tracking.
-- **Documents are their own role:** `Markdown` or `Editor` at 14, 16 or 18px, unaffected by density.
+- **Long text** is capped near 65 characters, in `lg` paragraphs with balanced headings.
+- **Documents and transcripts are their own role:** `Markdown`, `Editor` and `Message` at 14, 16 or 18px (16 by default), unaffected by density. A chat never reads at interface size.
 
 ## Layout
 
@@ -178,7 +179,7 @@ Density sizes every component at once. It is the main way a Fabricator product c
 | -------------------------------- | ------------------------ | ------- | ----------------------------- |
 | For                              | Dense dashboards, tables | Apps    | Websites, touch-first screens |
 | Controls, menu rows, table heads | 28px                     | 36px    | 44px                          |
-| Body text                        | 13px                     | 14px    | 15px                          |
+| Body text                        | 13px                     | 15px    | 17px                          |
 | Icons                            | 16px                     | 16px    | 18px                          |
 | A card's inset                   | 12px                     | 16px    | 20px                          |
 
@@ -216,7 +217,7 @@ Content that scrolls never stops at a hard line. Where it leaves view it dissolv
 
 | Where content scrolls                                                                               | Use                                                                                                            |
 | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| A region that scrolls on its own: a list, a panel, a sidebar, code, a strip of chips or tabs        | `<Scroll fade>`, or `scroll-fade` (`scroll-fade-x` sideways) on the scroller                                      |
+| A region that scrolls on its own: a list, a panel, a sidebar, code, a strip of chips or tabs        | `<Scroll fade>`, or `scroll-fade` (`scroll-fade-x` sideways) on the scroller                                   |
 | Under a sticky header, footer, composer or pinned column inside that scroller                       | `scroll-fade` plus `scroll-fade-inset-{t,b,s,e}-<n>`, the sticky part's size, so it stays solid                |
 | Under a fixed header, bottom bar or floating composer on the page itself, or an unmaskable scroller | `sticky-fade-b` on a header, `sticky-fade-t` on a footer or composer, `sticky-fade-e` on a pinned start column |
 | One edge only ever has more: a log from the top, a chat from the bottom                             | `scroll-fade-t` or `scroll-fade-b`                                                                             |
@@ -276,18 +277,18 @@ Every part of a screen has a component made to hold it. Reach for it before a pl
 | Nothing to show yet                              | `Empty`, with an icon, a title, a sentence and an action          |
 | Media at a fixed shape                           | `AspectRatio`                                                     |
 | A product shot on a website                      | A `Device`: Safari, Chrome, Windows, iPhone, iPad or Android      |
-| A region that scrolls on its own                 | `<Scroll fade>`                                                    |
+| A region that scrolls on its own                 | `<Scroll fade>`                                                   |
 | Panes the person sizes                           | `Resizable`                                                       |
 
 ### The app frame
 
-Apps live in the `AppShell`. It replaces a hand-built sidebar, header and panel layout and handles what those get wrong: phones, focus, remembering the layout, desktop windows.
+Apps live in the `AppShell`. It replaces a hand-built sidebar, header and panel layout and handles what those get wrong: phones, focus, remembering the layout, desktop windows. It starts small: an inset sidebar, the page's title in the header, and a bottom bar on phones. Add the other parts when the product needs them.
 
-- **Sidebar:** `WorkspaceSwitcher` at the top, `AppNav` in the middle, `UserMenu` at the bottom. It sits on the frame, a step darker than the page, so the main column and panels read as cards in front.
-- **Header:** the breadcrumb, the page's actions (`AppShellHeaderActions`) with the primary action when the page has one, [the page menu](#the-page-menu), and the panel trigger. Once the `AppShellPageTitle` scrolls away, the header shows it.
+- **Sidebar:** `WorkspaceSwitcher` at the top, `AppNav` in the middle, `UserMenu` at the bottom. It sits on the frame, a step darker than the page, so the main column and panels read as cards in front. The shell always draws it inset. Reordering, pinning and hiding rows are opt-in, for products people shape over months of daily use.
+- **Header:** the page's title. When pages need more, a breadcrumb takes the title's place, the page's actions (`AppShellHeaderActions`) and the primary action follow it, then [the page menu](#the-page-menu) and the panel trigger. Once the `AppShellPageTitle` scrolls away, the breadcrumb shows it.
 - **Content:** the page, the one thing that scrolls.
-- **Side panels:** details, activity, an inspector, which the person opens, resizes and closes. They dock while there is room, float when there isn't, and become a bottom drawer on phones.
-- **Bottom bar on phones:** the app's main places as tabs, a More tab that opens the whole sidebar as a drawer, search when it is a main place, and the primary action at the end. A page with its own actions (a selection, a checkout) swaps them in while it shows, so a phone never has a second bar or a floating button.
+- **Side panels, when a page has them:** details, activity, an inspector, which the person opens, resizes and closes. They dock while there is room, float when there isn't, and become a bottom drawer on phones.
+- **Bottom bar on phones:** the app's main places as tabs, search when it is a main place, and the primary action at the end. The sidebar stays independent of it: the header's toggle slides it in from the left, never up from the bottom. A page with its own actions (a selection, a checkout) swaps them in while it shows, so a phone never has a second bar or a floating button. Drop the bar for navigation with no fixed top places (a file tree, docs, conversations), and leave the sidebar to the toggle.
 - **Optional rows:** a `TabStrip` of open documents above the header, and a status bar for what is true of the whole workspace.
 
 ### Page anatomy
@@ -318,7 +319,7 @@ The ellipsis at the end of the header (`menu` on `AppShellHeaderActions`) holds 
 
 ### Responsive
 
-Design the phone first and widen it. Components adapt to their room: the App Shell rearranges itself by its own width (on phones a bottom bar holds the main places and the primary action, the sidebar opens from its More tab, and actions fold into one menu), and responsive fields stack. Some changes are yours: a `Dialog` becomes a bottom `Drawer`, and a table folds its columns under the name.
+Design the phone first and widen it. Components adapt to their room: the App Shell rearranges itself by its own width (on phones a bottom bar holds the main places and the primary action, the sidebar slides in from the left from the header's toggle, and actions fold into one menu), and responsive fields stack. Some changes are yours: a `Dialog` becomes a bottom `Drawer`, and a table folds its columns under the name.
 
 ## Elevation & Depth
 
@@ -361,7 +362,7 @@ A card has one inset (12, 16 or 20px by density). The title, the description, a 
 
 ### Kinds of card
 
-Each kind has a docs example (`npx fabricator-ui@latest docs card`) built from the same parts in the same order.
+Each kind has a docs example (`npx fabcli@latest docs card`) built from the same parts in the same order.
 
 - **KPI row:** three to six stat cards side by side on the grid, parted by the gutter alone. On phones they go two by two.
 - **Stat:** the title names the number with its `Delta` beside it in `CardAction`, then `CardValue` and the previous value on a line under it ("from $879.5K"). In a KPI row it keeps the default size; `size="sm"` when six go across. **Goal:** a stat with a `Progress` and "62% of $80K".
@@ -487,27 +488,27 @@ A person often sits between two types (an on-call engineer reading a week of ana
 
 Every text field is a question the person must answer from memory. Replace it whenever the answer comes from a set, a range, a date or a picture. Pick by the shape of the answer:
 
-| The answer is                            | Use                                                                  |
-| ---------------------------------------- | -------------------------------------------------------------------- |
-| On or off, applied at once               | `Switch`; `sm` in menus and table rows, `lg` when it leads a card    |
-| Yes or no, sent with a form              | `Checkbox`, or `Input type="checkbox"` in a form that posts          |
-| One of two to four settings on one line  | Single-select `ToggleGroup` with a shared track                      |
-| One of a few that need a sentence each   | Choice cards: a `RadioGroup` of horizontal `Field`s                  |
-| Five or more, or labels that do not fit  | `Select`                                                             |
-| One of many, or found by typing          | `Combobox`; past 100 `items` it renders only what's in view          |
-| Several of many (tags, people, regions)  | `MultiSelect`, chips in the field                                    |
-| Several independent options              | `Checkbox`es in a `FieldSet`, or switch choice cards                 |
-| A level, an amount or a share in a range | `Slider`, value shown; `showSteps` for stops; two thumbs for a range |
+| The answer is                            | Use                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------ |
+| On or off, applied at once               | `Switch`; `sm` in menus and table rows, `lg` when it leads a card        |
+| Yes or no, sent with a form              | `Checkbox`, or `Input type="checkbox"` in a form that posts              |
+| One of two to four settings on one line  | Single-select `ToggleGroup` with a shared track                          |
+| One of a few that need a sentence each   | Choice cards: a `RadioGroup` of horizontal `Field`s                      |
+| Five or more, or labels that do not fit  | `Select`                                                                 |
+| One of many, or found by typing          | `Combobox`; past 100 `items` it renders only what's in view              |
+| Several of many (tags, people, regions)  | `MultiSelect`, chips in the field                                        |
+| Several independent options              | `Checkbox`es in a `FieldSet`, or switch choice cards                     |
+| A level, an amount or a share in a range | `Slider`, value shown; `showSteps` for stops; two thumbs for a range     |
 | An exact number                          | `Input type="number"`; `steppers`, `format` for currency, percent, units |
-| A score                                  | `Rating`                                                             |
-| A date, a month or a year                | `DatePicker` (`granularity`; `editable` reads "tomorrow at 9pm")     |
-| A time or a span on one day              | `TimeInput`, `TimeRangeInput`                                        |
-| A date range                             | A range `Calendar` in a `Popover`, with presets beside it            |
-| A colour                                 | `ColorPicker`, with the brand's `swatches` first                     |
-| A file or an image                       | `FileUploadDropzone`; `FileUploadField` in a form, with previews     |
-| A one-time code                          | `InputOTP`                                                           |
-| A URL, a price, a handle, a size         | `InputGroup`, the fixed part in `InputGroupText`: "https://", "$"    |
-| Something only the person can write      | `Input`, `Textarea`, or `Editor` for formatted text                  |
+| A score                                  | `Rating`                                                                 |
+| A date, a month or a year                | `DatePicker` (`granularity`; `editable` reads "tomorrow at 9pm")         |
+| A time or a span on one day              | `TimeInput`, `TimeRangeInput`                                            |
+| A date range                             | A range `Calendar` in a `Popover`, with presets beside it                |
+| A colour                                 | `ColorPicker`, with the brand's `swatches` first                         |
+| A file or an image                       | `FileUploadDropzone`; `FileUploadField` in a form, with previews         |
+| A one-time code                          | `InputOTP`                                                               |
+| A URL, a price, a handle, a size         | `InputGroup`, the fixed part in `InputGroupText`: "https://", "$"        |
+| Something only the person can write      | `Input`, `Textarea`, or `Editor` for formatted text                      |
 
 **Views and settings.** Choose by what changes when someone selects a label.
 
@@ -583,8 +584,8 @@ The library covers most of what a product needs, so a screen is mostly a matter 
 - **Records:** `Card`, `ItemGroup`, `Table`, `DataTable`, `EventCalendar`, `FileTree`, `Folder`, `Badge`, `Avatar`, `AvatarGroup`, `Kbd`, `SyntaxHighlight`.
 - **Graphs:** `Canvas` for things people connect and arrange: workflow editors, flowcharts, schemas, maps of a system; `mode="view"` to explore one, `mode="static"` for a diagram in a page.
 - **Charts:** [Choosing a widget](#choosing-a-widget), plus `PieChart`, `RadarChart`, `Treemap`, `CandlestickChart`, `BumpChart`, `SankeyChart`.
-- **Feedback and structure:** `Alert`, toasts, `Progress`, `SegmentedMeter` for one limit split into parts, `MorphIsland` for one live activity, `PasswordStrength` under a new password, `Spinner`, `Skeleton`, `Empty`, `Accordion`, `Collapsible`, `Resizable`, `Scroll`.
-- **Media and chat:** `AudioPlayer`, `VideoPlayer`, `ImageCompare`, `Device` for a screenshot, video or live demo shown in a browser, window or phone, `AspectRatio`, `Carousel`; `MessageScroller`, `Message` (with `MessageBubble`), `Attachment`, `Marker`, `ChatInput`, `ModelPicker`, `Questionnaire`, `BotFace`.
+- **Feedback and structure:** `Alert`, toasts, `Progress`, `SegmentedMeter` for one limit split into parts, `MorphIsland` for one live activity, `PasswordStrength` under a new password, `Trace` for lines of work with status outside a chat (a deploy, a sync), `Spinner`, `Skeleton`, `Empty`, `Accordion`, `Collapsible`, `Resizable`, `Scroll`.
+- **Media and chat:** `AudioPlayer`, `VideoPlayer`, `ImageCompare`, `Device` for a screenshot, video or live demo shown in a browser, window or phone, `AspectRatio`, `Carousel`; `Thread`, `ChainOfThought`, `Reasoning`, `Artifact` and chat components, `McpApp`, `MessageScroller`, `Message` (with `MessageBubble`, `MessageText`), `MessageResponse`, `Attachment`, `Marker`, `ChatInput`, `ModelPicker`, `Questionnaire`, `BotFace`.
 - **Words in motion:** `TextMotion` for a website headline that plays in, `TextMotionGroup` for a headline and lead in sequence, `TextMotionRotate` for a word that cycles.
 - **Components in motion:** `Blueprint` sketches a component into place on a website (a hero's product, a feature grid in a `BlueprintGroup`), or holds its sketch with `loading` on the first load of a showcase panel. Product screens keep their skeletons.
 
@@ -623,10 +624,14 @@ The library covers most of what a product needs, so a screen is mostly a matter 
 
 ### AI and chat
 
-- **The transcript** is a `MessageScroller`: the person's messages in bubbles at the end edge, the assistant's replies as plain formatted text, files as `Attachment`s, day markers as `Marker`s.
+- **A chat is a `Thread`.** It holds the transcript, each reply's work and answer, and the composer, with edits, versions, the queue and stopping. Compose its parts, or the pieces below, only where the screen needs something Thread doesn't do.
+- **An agent's work sits in a `ChainOfThought` above the answer.** It narrates while the agent works ("Reading chat-input.tsx") and sums up after ("Worked for 2m 14s · read 4 files"). A reasoning model's thinking alone is one `Reasoning` line. Approvals and questions wait in the composer's place.
+- **What the agent makes for the person to use is a chat component**: poster takes, a film, a proposal, pinned above the answer in its own frame or an `Artifact`. It keeps its versions, opens in a panel or full screen, and talks back with reference chips. Third-party UI belongs in a sandboxed frame, never in the app's own components: an MCP server's UI is an `McpApp`.
+- **The transcript** is a `MessageScroller`: the person's messages as `MessageText` in bubbles at the end edge, the assistant's replies as `MessageResponse` (Markdown, no bubble, the row's width), files as `Attachment`s, day markers as `Marker`s.
 - **The composer is a `ChatInput`** docked under the transcript, with the `ModelPicker` and send at its end. Clarifying questions are a `Questionnaire` in its place; an assistant's identity is a `BotFace`.
-- **A reply streams as `Markdown` with `streaming`**, and its `MessageActions` (copy, retry, rating, "2 / 2") appear once it's done: always on the last reply, on hover or focus above it.
-- **An agent's work sits in the reply as a line** until it needs an answer: `ToolCall` for what it ran, `FileDiff` and `TestResults` for what it changed and checked, a lifted `TodoList` for its plan, and a `ToolApproval` in the composer's place when it needs a yes.
+- **Mentions are chips on both sides.** Files, skills, artifacts and cards the person picked in the composer, and the ones the reply names, draw as the composer's tinted chips; pass the composer's `mentions` and `isKnownMention` to both. A long paste folds past 12 lines behind Show more.
+- **A reply streams as `MessageResponse` with `streaming`**: "Thinking…" until the first token, a caret after it. Its `MessageActions` (copy, retry, rating, "2 / 2") appear once it's done: always on the last reply, on hover or focus above it.
+- **Inside the chain, each piece of work is a line** until it needs an answer: `ToolCall` for what it ran, `FileDiff` and `TestResults` for what it changed and checked, a lifted `TodoList` for its plan, and a `ToolApproval` in the composer's place when it needs a yes.
 - **Sources are `Citation` marks**: small grey numbered pills in the line, never blue link text, with the numbered list behind a "4 sources" button under the reply.
 
 ### Cursors

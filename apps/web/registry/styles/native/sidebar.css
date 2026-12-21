@@ -25,13 +25,7 @@
 }
 
 .cn-sidebar-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-sidebar-foreground;
-}
-
-/* The phone sidebar as a bottom drawer: the sidebar's colours, rounded at
-     the top like every drawer, as tall as its rows up to 85% of the screen. */
-.cn-sidebar-drawer {
-  @apply corner-curve rounded-t-(--radius-panel) bg-sidebar shadow-surface-3;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-sidebar-foreground;
 }
 
 /* The phone's sidebar as a sheet: the panel's fill runs under the status bar. */
@@ -95,7 +89,7 @@
 
 /* The field ladder: transparent at rest, the card fill while focused. */
 .cn-sidebar-input {
-  @apply h-(--density-36) bg-transparent text-(length:--type-input-size) leading-(--type-input-leading) focus:bg-card;
+  @apply h-(--density-36) bg-transparent text-(length:--type-base-size) leading-(--type-base-leading) focus:bg-card;
 }
 
 /* As tall as a large row on a tablet, whatever it holds, so its centre stays on
@@ -144,7 +138,7 @@
 }
 
 .cn-sidebar-group-label-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 /* The 14pt chevron right after the label. Touch has no hover, so it stays. It
@@ -201,11 +195,11 @@
 }
 
 .cn-sidebar-menu-button-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-normal text-foreground/80;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-foreground/80;
 }
 
 .cn-sidebar-menu-button-text-size-sm {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* The active row and the lit one. */
@@ -259,7 +253,7 @@
 }
 
 .cn-sidebar-menu-badge-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground tabular-nums;
 }
 
 .cn-sidebar-menu-badge-text-active {
@@ -293,11 +287,11 @@
 }
 
 .cn-sidebar-menu-sub-button-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-muted-foreground;
 }
 
 .cn-sidebar-menu-sub-button-text-size-sm {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* The current row and the lit one. */

@@ -4,9 +4,9 @@
 // components.json resolves the `@fabricator` dependencies to its own.
 
 import {
-  FRAMEWORK_VALUES,
   type DesktopRuntime,
   type Framework,
+  FRAMEWORK_VALUES,
 } from "@fabricator-ui/setup"
 import { createLoader, createSerializer } from "nuqs/server"
 
@@ -18,8 +18,8 @@ import {
   getTabsPlacement,
   getTrafficLights,
   isPeekAvailable,
-  playgroundParsers,
   type PlaygroundOptions,
+  playgroundParsers,
 } from "./options"
 
 const REGISTRY = "@/registry/base-fabricator"
@@ -47,8 +47,6 @@ const ICONS = {
     "GearIcon",
     "RiSettingsLine",
   ],
-  share: ["ShareIcon", "IconShare", "Share01Icon", "ShareIcon", "RiShareLine"],
-  plus: ["PlusIcon", "IconPlus", "PlusSignIcon", "PlusIcon", "RiAddLine"],
 } as const
 
 const blank = (line: string) => line.trim() === ""
@@ -115,16 +113,6 @@ function importLines(names: string[], from: string) {
 }
 
 /**
- * The sidebar a phone gets when the layout doesn't name one: a drawer under
- * the bottom bar's More tab, or the reveal when the sidebar is the only menu.
- */
-export function getShellMobileSidebar({
-  bottomNav,
-}: Pick<PlaygroundOptions, "bottomNav">) {
-  return bottomNav ? "drawer" : "reveal"
-}
-
-/**
  * The choices that shape the install: the preview's fullscreen is left out, and
  * so is whatever the other choices rule out, so the URL and the code say only
  * what takes effect.
@@ -133,12 +121,11 @@ export function normalizeInstallOptions(
   options: PlaygroundOptions,
   target: AppShellTarget = {}
 ): PlaygroundOptions {
-  const { fullscreen, glass, panelMobile, peek } = DEFAULT_PLAYGROUND_OPTIONS
+  const { fullscreen, glass, peek } = DEFAULT_PLAYGROUND_OPTIONS
   return {
     ...options,
     fullscreen,
     peek: isPeekAvailable(options) ? options.peek : peek,
-    panelMobile: options.panel ? options.panelMobile : panelMobile,
     glass: options.window === "web" && !target.desktop ? glass : options.glass,
   }
 }
@@ -222,44 +209,20 @@ function buildImports(options: PlaygroundOptions, target: AppShellTarget) {
   const hasTitle = placement !== "header"
   const hasWindow = hasFixedWindow(options, target)
 
-  const model = [
-    ...(options.customize ? ["EMPTY_NAV_PREFERENCES"] : []),
-    ...(hasTitle ? ["getActiveNavItem", "getNavPath"] : []),
-  ]
-  const nav = [
-    "AppNav",
-    ...(options.bottomNav ? ["AppNavBottomBar"] : []),
-    ...(options.customize ? ["AppNavCustomize"] : []),
-    "type AppNavGroup",
-  ]
+  const model = hasTitle ? ["getActiveNavItem", "getNavPath"] : []
+  const nav = ["AppNav", "AppNavBottomBar", "type AppNavGroup"]
   const shell = [
     "AppShell",
-    ...(hasTitle && options.breadcrumb ? ["AppShellBreadcrumb"] : []),
     "AppShellContent",
     "AppShellHeader",
-    ...(options.actions ? ["AppShellHeaderActions"] : []),
     "AppShellMain",
-    ...(options.panel
-      ? [
-          "AppShellPanel",
-          "AppShellPanelClose",
-          "AppShellPanelContent",
-          "AppShellPanelHeader",
-          "AppShellPanelTitle",
-          "AppShellPanelTrigger",
-        ]
-      : []),
-    ...(options.status ? ["AppShellStatusBar"] : []),
     ...(placement === "titlebar" ? ["AppShellTitlebar"] : []),
     ...(usesLocalStorage(options, target) ? ["createLocalStorage"] : []),
-    ...(placement === "row" ? ["useDragRegionProps"] : []),
   ]
   const sidebar = [
     "Sidebar",
     "SidebarContent",
-    ...(options.account === "footer" || options.customize
-      ? ["SidebarFooter"]
-      : []),
+    ...(options.account === "footer" ? ["SidebarFooter"] : []),
     "SidebarHeader",
     ...(options.collapse === "none" ? [] : ["SidebarRail"]),
     ...(!hasWindow && options.collapse !== "none" ? ["SidebarTrigger"] : []),
@@ -310,9 +273,9 @@ function buildImports(options: PlaygroundOptions, target: AppShellTarget) {
   ]
 }
 
-function buildGroups(options: PlaygroundOptions) {
-  // The phone's tab bar shows the items marked for it.
-  const tab = options.bottomNav ? ['mobile: "tab",'] : []
+function buildGroups() {
+  // The phone's bottom nav shows the items marked for it; More opens the rest.
+  const tab = ['mobile: "tab",']
   const projectChildren = [
     "children: [",
     '  { id: "launch", label: "Q4 launch", href: "/projects/launch" },',
@@ -347,7 +310,6 @@ function buildGroups(options: PlaygroundOptions) {
     '    id: "workspace",',
     '    label: "Workspace",',
     "    collapsible: true,",
-    ...(options.reorder ? ["    reorderable: true,"] : []),
     "    items: [",
     ...indent(
       navItem(
@@ -395,7 +357,6 @@ function buildData(options: PlaygroundOptions) {
 }
 
 function buildHelpers(options: PlaygroundOptions) {
-  const placement = getTabsPlacement(options)
   return [
     ...(options.account === "none"
       ? []
@@ -416,23 +377,6 @@ function buildHelpers(options: PlaygroundOptions) {
           "}",
           "",
         ]),
-    ...(placement === "row"
-      ? [
-          "/** The tab strip as the main column's top row, which moves a desktop window. */",
-          "function TabRow({ children }: { children: React.ReactNode }) {",
-          "  const dragRegion = useDragRegionProps()",
-          "  return (",
-          "    <div",
-          "      {...dragRegion}",
-          '      className="flex h-(--density-48) shrink-0 items-center gap-(--density-8) pe-(--app-shell-control-inset) [&>[data-slot=tab-strip]]:-me-(--density-6)"',
-          "    >",
-          "      {children}",
-          "    </div>",
-          "  )",
-          "}",
-          "",
-        ]
-      : []),
     ...(options.tabs === "none"
       ? []
       : [
@@ -533,10 +477,9 @@ function buildSidebar(options: PlaygroundOptions, target: AppShellTarget) {
         ]),
     ...buildSidebarToggle(options, target),
   ]
-  const hasFooter = account === "footer" || options.customize
-
   return [
-    `<Sidebar variant="${options.variant}" collapsible="${options.collapse}">`,
+    // The App Shell draws its sidebar inset, so it takes no variant.
+    `<Sidebar collapsible="${options.collapse}">`,
     '  <SidebarHeader className="flex-row items-center">',
     ...indent(headerChildren, 4),
     "  </SidebarHeader>",
@@ -548,13 +491,6 @@ function buildSidebar(options: PlaygroundOptions, target: AppShellTarget) {
           ["groups={groups}"],
           ["pathname={pathname}"],
           ["renderLink={renderLink}"],
-          ...(options.customize
-            ? [
-                ["preferences={preferences}"],
-                ["onPreferencesChange={setPreferences}"],
-                ["customizable"],
-              ]
-            : []),
         ],
         10,
         true
@@ -562,25 +498,12 @@ function buildSidebar(options: PlaygroundOptions, target: AppShellTarget) {
       4
     ),
     "  </SidebarContent>",
-    ...(hasFooter
+    ...(account === "footer"
       ? [
           "  <SidebarFooter>",
-          ...(options.customize
-            ? [
-                "    <AppNavCustomize",
-                "      groups={groups}",
-                "      preferences={preferences}",
-                "      onPreferencesChange={setPreferences}",
-                "    />",
-              ]
-            : []),
-          ...(account === "footer"
-            ? [
-                "    <UserMenu user={user}>",
-                "      <UserMenuItems />",
-                "    </UserMenu>",
-              ]
-            : []),
+          "    <UserMenu user={user}>",
+          "      <UserMenuItems />",
+          "    </UserMenu>",
           "  </SidebarFooter>",
         ]
       : []),
@@ -589,102 +512,31 @@ function buildSidebar(options: PlaygroundOptions, target: AppShellTarget) {
   ]
 }
 
-function buildActions() {
-  return [
-    "<AppShellHeaderActions",
-    "  actions={[",
-    "    {",
-    '      id: "share",',
-    '      label: "Share",',
-    "      onSelect: () => {},",
-    ...indent(iconProperty("share"), 6),
-    "    },",
-    "  ]}",
-    "  primaryAction={{",
-    '    id: "new",',
-    '    label: "New task",',
-    '    shortcut: "c",',
-    "    onSelect: () => {},",
-    ...indent(iconProperty("plus"), 4),
-    "  }}",
-    "/>",
-  ]
-}
-
 function buildMain(options: PlaygroundOptions) {
   const placement = getTabsPlacement(options)
-  const trigger = options.panel
-    ? ['<AppShellPanelTrigger panel="details" />']
-    : []
+  // A breadcrumb (AppShellBreadcrumb) or actions (AppShellHeaderActions) join
+  // the title here when a page needs them.
   const title =
     placement === "header"
-      ? []
-      : options.breadcrumb
-        ? [
-            "<AppShellBreadcrumb",
-            "  renderLink={renderLink}",
-            "  items={[",
-            "    ...path.slice(0, -1).map(({ label, href }) => ({ label, href })),",
-            "    { label: pageTitle },",
-            "  ]}",
-            "/>",
-          ]
-        : [
-            '<span className="min-w-0 flex-1 truncate text-sm font-medium">',
-            "  {pageTitle}",
-            "</span>",
-          ]
+      ? ["<DocumentTabs />"]
+      : [
+          '<span className="min-w-0 flex-1 truncate text-sm font-medium">',
+          "  {pageTitle}",
+          "</span>",
+        ]
 
   return [
     "<AppShellMain>",
-    ...(placement === "row"
-      ? [
-          "  <TabRow>",
-          "    <DocumentTabs />",
-          ...indent(trigger, 4),
-          "  </TabRow>",
-        ]
-      : []),
     "  <AppShellHeader>",
-    ...(placement === "header" ? ["    <DocumentTabs />"] : []),
     ...indent(title, 4),
-    ...(options.actions ? indent(buildActions(), 4) : []),
-    ...(placement === "row" ? [] : indent(trigger, 4)),
     "  </AppShellHeader>",
-    `  <AppShellContent size="${options.contentSize}">{children}</AppShellContent>`,
-    ...(options.bottomNav
-      ? [
-          "  <AppNavBottomBar",
-          "    groups={groups}",
-          "    pathname={pathname}",
-          "    renderLink={renderLink}",
-          "  />",
-        ]
-      : []),
+    '  <AppShellContent size="md">{children}</AppShellContent>',
+    "  <AppNavBottomBar",
+    "    groups={groups}",
+    "    pathname={pathname}",
+    "    renderLink={renderLink}",
+    "  />",
     "</AppShellMain>",
-  ]
-}
-
-function buildPanel(options: PlaygroundOptions) {
-  if (!options.panel) return []
-  const { panelMobile } = DEFAULT_PLAYGROUND_OPTIONS
-  const attributes = [
-    'id="details"',
-    'label="Details"',
-    ...(options.panelMobile === panelMobile
-      ? []
-      : [`mobile="${options.panelMobile}"`]),
-  ]
-  return [
-    `<AppShellPanel ${attributes.join(" ")}>`,
-    "  <AppShellPanelHeader>",
-    "    <AppShellPanelTitle>Details</AppShellPanelTitle>",
-    "    <AppShellPanelClose />",
-    "  </AppShellPanelHeader>",
-    '  <AppShellPanelContent className="p-4">',
-    "    Owner, status, dates and links.",
-    "  </AppShellPanelContent>",
-    "</AppShellPanel>",
   ]
 }
 
@@ -697,10 +549,6 @@ function buildLayout(options: PlaygroundOptions, target: AppShellTarget) {
       ? [["storage={createLocalStorage()}"]]
       : []),
     ...(options.peek === defaults.peek ? [] : [[`peek="${options.peek}"`]]),
-    ...(options.bottomNav ? [] : [['mobileNav="sidebar"']]),
-    ...(options.mobileSidebar === getShellMobileSidebar(options)
-      ? []
-      : [[`mobileSidebar="${options.mobileSidebar}"`]]),
     ...buildWindowAttribute(options, target),
     ...(placement === "titlebar"
       ? [
@@ -739,11 +587,6 @@ function buildLayout(options: PlaygroundOptions, target: AppShellTarget) {
     ...(options.switcher === "none"
       ? []
       : ['  const [workspace, setWorkspace] = React.useState("acme")']),
-    ...(options.customize
-      ? [
-          "  const [preferences, setPreferences] = React.useState(EMPTY_NAV_PREFERENCES)",
-        ]
-      : []),
     ...(hasTitle
       ? [
           "  const activeId = getActiveNavItem(groups, pathname)",
@@ -751,24 +594,13 @@ function buildLayout(options: PlaygroundOptions, target: AppShellTarget) {
           '  const pageTitle = path.at(-1)?.label ?? "Home"',
         ]
       : []),
-    ...(options.switcher === "none" &&
-    !options.customize &&
-    !hasTitle &&
-    !target.desktop
+    ...(options.switcher === "none" && !hasTitle && !target.desktop
       ? []
       : [""]),
     "  return (",
     ...indent(openTag("AppShell", attributes, 4), 4),
     ...indent(buildSidebar(options, target), 6),
     ...indent(buildMain(options), 6),
-    ...indent(buildPanel(options), 6),
-    ...(options.status
-      ? [
-          "      <AppShellStatusBar>",
-          "        <span>Ready</span>",
-          "      </AppShellStatusBar>",
-        ]
-      : []),
     "    </AppShell>",
     "  )",
     "}",
@@ -789,9 +621,10 @@ export function buildAppShellSource(
     ...buildImports(options, target),
     "",
     "// Written from your App Shell settings, and yours to edit: swap in your own",
-    "// navigation, workspaces and account, and fill the panel and the status bar.",
+    "// navigation, workspaces and account. Add a breadcrumb, header actions, a",
+    "// panel or a status bar when your pages need them.",
     "",
-    ...buildGroups(options),
+    ...buildGroups(),
     "",
     ...buildData(options),
     ...buildHelpers(options),

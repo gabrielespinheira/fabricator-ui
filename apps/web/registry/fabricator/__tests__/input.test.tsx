@@ -159,6 +159,24 @@ const tagOf = (markup: string, slot: string) =>
   markup.match(new RegExp(`<[^>]*data-slot="${slot}"[^>]*>`))?.[0] ?? ""
 
 describe("Input type number", () => {
+  it("keeps a native number draft empty and forwards browser constraints", () => {
+    const markup = render(
+      <Input
+        type="number"
+        data-native-number
+        value={null}
+        onChange={() => {}}
+        min={0}
+        step="any"
+      />
+    )
+    expect(markup.match(/<input /g)).toHaveLength(1)
+    const input = getInput(markup)
+    for (const attr of ['type="number"', 'value=""', 'min="0"', 'step="any"'])
+      expect(input).toContain(attr)
+    expect(markup).not.toContain("input-increment")
+  })
+
   it("is a spinbutton field with minus and plus at the ends", () => {
     const markup = render(
       <Input type="number" aria-label="Quantity" defaultValue={2} min={0} />

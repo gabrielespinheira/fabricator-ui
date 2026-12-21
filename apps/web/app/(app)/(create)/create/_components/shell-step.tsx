@@ -1,49 +1,37 @@
 "use client"
 
+import * as React from "react"
 import Link from "next/link"
+import { cn } from "cn"
 
+import { Switch } from "@/styles/base-fabricator/ui/switch"
 import { getShellPreviewQuery } from "@/app/(app)/(create)/lib/shell-preview"
-import {
-  AppShellOptionFields,
-  OptionSwitch,
-  ResetOptionsButton,
-} from "@/app/(view)/app-shell/_components/options-card"
-import {
-  countChangedOptions,
-  DEFAULT_PLAYGROUND_OPTIONS,
-  getHiddenShellOptions,
-  getShellOptionNotes,
-  type PlaygroundOptions,
-  type ShellProject,
+import type {
+  PlaygroundOptions,
+  ShellProject,
 } from "@/app/(view)/app-shell/_lib/options"
 
+import { ShellIllustration } from "./shell-illustration"
 import { StepFooter } from "./step-parts"
 
 const LINK_CLASS =
   "rounded-sm text-foreground underline underline-offset-4 outline-none hover:text-foreground/80 focus-visible:ring-1 focus-visible:ring-focus-ring"
 
-const CARD_CLASS =
-  "rounded-2xl bg-surface-3 px-3 shadow-surface-1 dark:bg-surface-2 dark:shadow-surface-2"
-
-/** What the step says it writes, for the apps a project has. */
+/** Where the shell's one file goes, for the apps a project has. */
 function describeTargets({ hasWeb, hasDesktop, hasMobile }: ShellProject) {
-  if (!hasWeb) return "Your choices write one file, in React Native."
-  if (hasMobile && hasDesktop) {
-    return "Your choices write one file for web and desktop, and one for mobile in React Native."
-  }
+  if (!hasWeb) return "It's one file in your app, yours to change."
   if (hasMobile) {
-    return "Your choices write one file for web, and one for mobile in React Native."
+    return "It's one file for web and desktop and one for React Native, yours to change."
   }
   if (hasDesktop) {
-    return "Your choices write one file: it runs in a browser and in your desktop window."
+    return "It's one file, yours to change, in the browser and in your desktop window."
   }
-  return "Your choices write one file, yours to edit."
+  return "It's one file in your project, yours to change."
 }
 
-/** The options that follow the project. The preview follows them, and so does the command. */
+/** What the App Shell is, drawn in the chosen look, and whether to add it. */
 export function ShellControls({
   options,
-  onOptionsChange,
   isIncluded,
   onIncludedChange,
   project,
@@ -52,7 +40,6 @@ export function ShellControls({
   onNext,
 }: {
   options: PlaygroundOptions
-  onOptionsChange: (options: Partial<PlaygroundOptions> | null) => void
   isIncluded: boolean
   onIncludedChange: (isIncluded: boolean) => void
   project: ShellProject
@@ -60,63 +47,42 @@ export function ShellControls({
   onBack: () => void
   onNext: () => void
 }) {
-  const hidden = getHiddenShellOptions(project)
-  // What Reset counts: an option the step doesn't show isn't a change to undo.
-  const hiddenNames: ReadonlySet<string> = hidden
-  const visibleOptions = Object.fromEntries(
-    Object.entries(options).filter(
-      ([key]) =>
-        Object.hasOwn(DEFAULT_PLAYGROUND_OPTIONS, key) && !hiddenNames.has(key)
-    )
-  )
-  const changed = countChangedOptions({
-    ...DEFAULT_PLAYGROUND_OPTIONS,
-    ...visibleOptions,
-  })
+  const id = React.useId()
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-[13px] leading-relaxed text-muted-foreground">
-        The wrapper around your pages: sidebar, header, tabs, right panel and
-        status bar.{" "}
+    <div className="flex flex-col gap-6">
+      <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+        Every page sits in the App Shell: a sidebar and a header on wide
+        screens, a bottom bar on phones.{" "}
         {hasTauriMobile
           ? "Tauri mobile uses the same App Shell from apps/web."
-          : describeTargets(project)}
+          : describeTargets(project)}{" "}
+        <Link
+          href={`/app-shell${getShellPreviewQuery(options)}`}
+          target="_blank"
+          className={LINK_CLASS}
+        >
+          Try it live
+        </Link>
       </p>
-      <div className={`${CARD_CLASS} py-1`}>
-        <OptionSwitch
-          label="Add to my project"
+      <ShellIllustration
+        options={options}
+        className={cn(
+          "transition-[opacity,filter] duration-move ease-move",
+          !isIncluded && "opacity-40 grayscale"
+        )}
+      />
+      <div className="flex items-center justify-between gap-4 rounded-2xl bg-surface-3 px-4 py-3 shadow-surface-1 dark:bg-surface-2 dark:shadow-surface-2">
+        <label htmlFor={id} className="flex cursor-pointer flex-col gap-0.5">
+          <span className="text-sm font-medium">Add the App Shell</span>
+          <span className="text-[13px] text-muted-foreground">
+            Turn it off to start from a blank page.
+          </span>
+        </label>
+        <Switch
+          id={id}
           checked={isIncluded}
-          onChange={onIncludedChange}
-        />
-      </div>
-      {/* A shell that won't install has nothing to set, only a look to judge. */}
-      <fieldset
-        disabled={!isIncluded}
-        className={`${CARD_CLASS} @container border-0 py-3 disabled:opacity-50`}
-      >
-        <AppShellOptionFields
-          options={options}
-          setOptions={onOptionsChange}
-          project={project}
-          hidden={hidden}
-          notes={getShellOptionNotes(project)}
-        />
-      </fieldset>
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[13px] leading-relaxed text-muted-foreground">
-          Or{" "}
-          <Link
-            href={`/app-shell${getShellPreviewQuery(options)}`}
-            className={LINK_CLASS}
-          >
-            try it full screen
-          </Link>
-          .
-        </p>
-        <ResetOptionsButton
-          changed={changed}
-          onReset={() => onOptionsChange(null)}
+          onCheckedChange={onIncludedChange}
         />
       </div>
       <StepFooter onBack={onBack} onNext={onNext} nextLabel="Next: extras" />

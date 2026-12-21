@@ -10,6 +10,11 @@
       "name": "example",
       "reason": "Docs scaffolding that frames examples on the website, not a component for screens.",
       "reviewed": "2026-12-08"
+    },
+    {
+      "name": "fabricator-root",
+      "reason": "The app-wide theme wrapper. A page sets its theme with <html data-look> or ?look=, which the runtime applies itself.",
+      "reviewed": "2026-12-18"
     }
   ],
   "withoutExamples": [
@@ -37,6 +42,11 @@
       "name": "carousel",
       "reason": "Examples build their slides with code, and carousel-api needs state.",
       "reviewed": "2026-12-08"
+    },
+    {
+      "name": "chat-component",
+      "reason": "A chat component is a definition paired with a React renderer, both functions. In a wireframe, draw the component itself, such as fab-artifact.",
+      "reviewed": "2026-12-19"
     },
     {
       "name": "citation",
@@ -79,11 +89,6 @@
       "reviewed": "2026-12-08"
     },
     {
-      "name": "file-tree",
-      "reason": "Every example needs React state, hooks or event handlers.",
-      "reviewed": "2026-12-08"
-    },
-    {
       "name": "heat-calendar",
       "reason": "Every example needs React state, hooks or event handlers.",
       "reviewed": "2026-12-08"
@@ -102,6 +107,11 @@
       "name": "line-chart",
       "reason": "Every example passes functions (formatters or renderers), which HTML attributes can't hold.",
       "reviewed": "2026-12-08"
+    },
+    {
+      "name": "mcp-app",
+      "reason": "An MCP App is a third-party page running in a sandboxed frame, talking to its host in script. In a wireframe, draw an Artifact around a placeholder.",
+      "reviewed": "2026-12-19"
     },
     {
       "name": "message-actions",
@@ -187,6 +197,11 @@
       "name": "theme-toggle",
       "reason": "Every example needs React state, hooks or event handlers.",
       "reviewed": "2026-12-08"
+    },
+    {
+      "name": "thread",
+      "reason": "Thread runs from a controller (messages plus send, stop, retry and respond functions), which HTML attributes can't hold. Wireframe a chat with fab-message, fab-message-response and fab-chat-input.",
+      "reviewed": "2026-12-19"
     },
     {
       "name": "toast",

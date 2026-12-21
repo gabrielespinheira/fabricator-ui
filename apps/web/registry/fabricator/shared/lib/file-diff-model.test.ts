@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest"
 
 import {
   diffWords,
+  type FileDiffLine,
   foldUnchangedLines,
-  getFileDiffWordChanges,
   getFileDiffCounts,
   getFileDiffShare,
+  getFileDiffWordChanges,
   highlightFileDiff,
   InvalidPatchError,
   isFileDiffTooLarge,
@@ -13,7 +14,6 @@ import {
   splitFilePath,
   splitTokensAtRanges,
   toSplitRows,
-  type FileDiffLine,
 } from "./file-diff-model"
 import { type SyntaxToken } from "./syntax-highlight-model"
 
@@ -412,11 +412,11 @@ describe("getFileDiffWordChanges", () => {
       line("added", "  // more", 4),
     ]
     const changes = getFileDiffWordChanges(lines)
-    expect(changes.get(lines[1]!)).toHaveLength(1)
-    expect(changes.get(lines[3]!)).toHaveLength(1)
-    expect(changes.get(lines[4]!)).toHaveLength(1)
-    expect(changes.has(lines[5]!)).toBe(false)
-    expect(changes.has(lines[0]!)).toBe(false)
+    expect(changes.get(lines[1])).toHaveLength(1)
+    expect(changes.get(lines[3])).toHaveLength(1)
+    expect(changes.get(lines[4])).toHaveLength(1)
+    expect(changes.has(lines[5])).toBe(false)
+    expect(changes.has(lines[0])).toBe(false)
   })
 
   it("leaves additions with no removed line before them unmarked", () => {

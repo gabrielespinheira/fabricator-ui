@@ -21,32 +21,32 @@
      horizontal tile with text gets a wider end, a text-only chip a wider
      inline inset. A tile drawn from its file sets its own box below. */
 .cn-attachment-size-default {
-  @apply gap-(--density-10) p-(--density-6) text-(length:--type-body-size) leading-(--type-body-leading) not-has-data-[slot=attachment-media]:px-(--density-10) not-has-data-[slot=attachment-media]:py-(--density-8) data-[orientation=horizontal]:has-data-[slot=attachment-content]:pe-(--density-10) data-[kind=file]:data-[orientation=horizontal]:p-[calc(var(--density-8)-1px)] data-[kind=file]:data-[orientation=horizontal]:pe-(--density-12);
+  @apply gap-(--density-10) p-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) not-has-data-[slot=attachment-media]:px-(--density-10) not-has-data-[slot=attachment-media]:py-(--density-8) data-[orientation=horizontal]:has-data-[slot=attachment-content]:pe-(--density-10) data-[kind=file]:data-[orientation=horizontal]:h-[calc(var(--density-40)+var(--density-16))] data-[kind=file]:data-[orientation=horizontal]:py-0 data-[kind=file]:data-[orientation=horizontal]:ps-(--density-12) data-[kind=file]:data-[orientation=horizontal]:pe-(--density-14);
 }
 
 .cn-attachment-size-sm {
-  @apply gap-(--density-8) p-1 text-(length:--type-caption-size) leading-(--type-caption-leading) not-has-data-[slot=attachment-media]:px-(--density-8) not-has-data-[slot=attachment-media]:py-(--density-6) data-[orientation=horizontal]:has-data-[slot=attachment-content]:pe-(--density-8);
+  @apply gap-(--density-8) p-1 text-(length:--type-sm-size) leading-(--type-sm-leading) not-has-data-[slot=attachment-media]:px-(--density-8) not-has-data-[slot=attachment-media]:py-(--density-6) data-[orientation=horizontal]:has-data-[slot=attachment-content]:pe-(--density-8);
 }
 
 .cn-attachment-size-xs {
-  @apply gap-(--density-6) rounded-(--radius-control) p-1 text-(length:--type-caption-size) leading-(--type-caption-leading) not-has-data-[slot=attachment-media]:px-(--density-6) data-[orientation=horizontal]:has-data-[slot=attachment-content]:pe-(--density-6);
+  @apply gap-(--density-6) rounded-(--radius-control) p-1 text-(length:--type-sm-size) leading-(--type-sm-leading) not-has-data-[slot=attachment-media]:px-(--density-6) data-[orientation=horizontal]:has-data-[slot=attachment-content]:pe-(--density-6);
 }
 
 /* A picture drawn from its file is the tile itself, as in Chat Input: a
      square with no inset, edged by the picture's own inset hairline, 56px by default (40 small, 32 extra small),
      following the density. Vertical, it's a message's picture: 240px wide
-     at its own proportions, up to 288px tall. A drawn file chip is 56px
-     high (its border inside that) with its icon in a 40px well, and stops at
-     256px wide. */
+     at its own proportions, up to 288px tall. A drawn file chip is a
+     quieter 56px row beside them: its icon in a 32px well, the name in
+     small text over its type and size, stopping at 208px wide. */
 .cn-attachment-drawn {
-  @apply data-[kind=image]:min-w-0 data-[kind=image]:border-0 data-[kind=image]:p-0 data-[kind=image]:ring-0 data-[kind=image]:has-focus-visible:ring-1 data-[kind=file]:data-[orientation=horizontal]:w-auto data-[kind=file]:data-[orientation=horizontal]:max-w-64 data-[kind=file]:data-[orientation=horizontal]:min-w-0 data-[kind=image]:data-[orientation=horizontal]:size-[calc(var(--density-40)+var(--density-16))] data-[kind=image]:data-[orientation=vertical]:w-[calc(var(--density-48)*5)] data-[kind=image]:data-[orientation=vertical]:rounded-(--radius-surface) data-[kind=image]:data-[size=sm]:size-(--density-40) data-[kind=image]:data-[size=xs]:size-(--density-32);
+  @apply data-[kind=image]:min-w-0 data-[kind=image]:border-0 data-[kind=image]:p-0 data-[kind=image]:ring-0 data-[kind=image]:has-focus-visible:ring-1 data-[kind=file]:data-[orientation=horizontal]:w-auto data-[kind=file]:data-[orientation=horizontal]:max-w-52 data-[kind=file]:data-[orientation=horizontal]:min-w-0 data-[kind=image]:data-[orientation=horizontal]:size-[calc(var(--density-40)+var(--density-16))] data-[kind=image]:data-[orientation=vertical]:w-[calc(var(--density-48)*5)] data-[kind=image]:data-[orientation=vertical]:rounded-(--radius-surface) data-[kind=image]:data-[size=sm]:size-(--density-40) data-[kind=image]:data-[size=xs]:size-(--density-32);
 }
 
 /* Media well: the hover fill with an inset hairline painted over the
      preview, darkening under the pointer when the tile opens a preview. A drawn picture fills its tile and takes its corner, and a
-     drawn chip's well is 40px. */
+     drawn chip's well is 32px. */
 .cn-attachment-media {
-  @apply w-9 rounded-[max(var(--radius-mark),calc(var(--radius-control)-var(--density-6)-1px))] bg-hover text-muted-foreground outline-1 -outline-offset-1 outline-black/10 group-data-preview/attachment:group-hover/attachment:outline-foreground/25 group-data-[kind=image]/attachment:size-full group-data-[kind=image]/attachment:rounded-[inherit] group-data-[orientation=vertical]/attachment:w-full group-data-[orientation=vertical]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-surface)-var(--density-6)-1px))] group-data-[kind=image]/attachment:group-data-[orientation=vertical]/attachment:aspect-auto group-data-[kind=image]/attachment:group-data-[orientation=vertical]/attachment:rounded-[inherit] group-data-[kind=file]/attachment:group-data-[size=default]/attachment:w-(--density-40) group-data-[kind=file]/attachment:group-data-[size=default]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-control)-var(--density-8)-1px))] group-data-[size=sm]/attachment:w-7 group-data-[size=sm]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-control)-5px))] group-data-[size=xs]/attachment:w-6 group-data-[size=xs]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-control)-5px))] group-data-[state=error]/attachment:bg-destructive/10 group-data-[state=error]/attachment:text-destructive group-data-[orientation=vertical]/attachment:*:data-[slot=spinner]:size-(--density-24)! dark:outline-white/10 [&_svg:not([class*='size-'])]:size-(--density-icon-16) group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-(--density-24) group-[[data-size=xs][data-orientation=horizontal]]/attachment:[&_svg:not([class*='size-'])]:size-(--density-icon-14) [&_svg:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] group-[[data-size=xs][data-orientation=horizontal]]/attachment:[&_svg:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-14)];
+  @apply w-9 rounded-[max(var(--radius-mark),calc(var(--radius-control)-var(--density-6)-1px))] bg-hover text-muted-foreground outline-1 -outline-offset-1 outline-black/10 group-data-preview/attachment:group-hover/attachment:outline-foreground/25 group-data-[kind=image]/attachment:size-full group-data-[kind=image]/attachment:rounded-[inherit] group-data-[orientation=vertical]/attachment:w-full group-data-[orientation=vertical]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-surface)-var(--density-6)-1px))] group-data-[kind=image]/attachment:group-data-[orientation=vertical]/attachment:aspect-auto group-data-[kind=image]/attachment:group-data-[orientation=vertical]/attachment:rounded-[inherit] group-data-[kind=file]/attachment:group-data-[size=default]/attachment:w-(--density-32) group-data-[kind=file]/attachment:group-data-[size=default]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-control)-var(--density-12)-1px))] group-data-[size=sm]/attachment:w-7 group-data-[size=sm]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-control)-5px))] group-data-[size=xs]/attachment:w-6 group-data-[size=xs]/attachment:rounded-[max(var(--radius-mark),calc(var(--radius-control)-5px))] group-data-[state=error]/attachment:bg-destructive/10 group-data-[state=error]/attachment:text-destructive group-data-[orientation=vertical]/attachment:*:data-[slot=spinner]:size-(--density-24)! dark:outline-white/10 [&_svg:not([class*='size-'])]:size-(--density-icon-16) group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-(--density-24) group-[[data-size=xs][data-orientation=horizontal]]/attachment:[&_svg:not([class*='size-'])]:size-(--density-icon-14) [&_svg:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] group-[[data-size=xs][data-orientation=horizontal]]/attachment:[&_svg:not([class*='size-'],[class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-14)];
 }
 
 /* A picture dims while it uploads and clears on the move timing; a drawn
@@ -60,12 +60,12 @@
 }
 
 .cn-attachment-title {
-  @apply font-medium text-foreground;
+  @apply font-medium text-foreground group-data-[kind=file]/attachment:group-data-[size=default]/attachment:text-(length:--type-sm-size) group-data-[kind=file]/attachment:group-data-[size=default]/attachment:leading-(--type-sm-leading);
 }
 
 /* Errors say why in the description, in the destructive text colour. */
 .cn-attachment-description {
-  @apply mt-0.5 text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground tabular-nums group-data-[state=error]/attachment:text-destructive-text;
+  @apply mt-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums group-data-[kind=file]/attachment:group-data-[size=default]/attachment:mt-0 group-data-[kind=file]/attachment:group-data-[size=default]/attachment:text-(length:--type-xs-size) group-data-[kind=file]/attachment:group-data-[size=default]/attachment:leading-(--type-xs-leading) group-data-[state=error]/attachment:text-destructive-text;
 }
 
 .cn-attachment-actions {
@@ -115,11 +115,11 @@
 }
 
 .cn-attachment-preview-title {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
 }
 
 .cn-attachment-preview-description {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-attachment-preview-actions {
@@ -137,10 +137,10 @@
 }
 
 /* The stage centres the file with a gutter, wider on desktop for the
-     arrows. Pictures take every touch (pinch, pan, swipe); the cursor
-     says a click zooms in, or grabs once zoomed. */
+     arrows. Pictures take every touch (pinch, pan, swipe). A click on the
+     empty stage closes the preview; once zoomed, the whole stage grabs. */
 .cn-attachment-preview-stage {
-  @apply touch-none p-(--density-16) data-zoomable:cursor-zoom-in data-zoomed:cursor-grab data-zoomed:data-gesturing:cursor-grabbing data-[kind=audio]:touch-auto data-[kind=video]:touch-auto md:px-[calc(var(--density-48)+var(--density-24))];
+  @apply touch-none p-(--density-16) data-zoomed:cursor-grab data-zoomed:data-gesturing:cursor-grabbing data-[kind=audio]:touch-auto data-[kind=video]:touch-auto md:px-[calc(var(--density-48)+var(--density-24))];
 }
 
 /* A new file eases in from the side it came from; a swiped picture eases
@@ -152,10 +152,11 @@
 }
 
 /* The picture at its fitted size, scaled and moved by the view. Zoom steps
-     glide on the move timing; a pan or pinch follows the hand exactly. A
-     drawing sits on a faint checkerboard so its transparent parts read. */
+     glide on the move timing; a pan or pinch follows the hand exactly. Its
+     cursor says a click zooms in at the point. A drawing sits on a faint
+     checkerboard so its transparent parts read. */
 .cn-attachment-preview-image {
-  @apply rounded-(--radius-surface) opacity-0 transition-[transform,opacity] duration-move ease-move will-change-transform in-data-gesturing:transition-[opacity] data-loaded:opacity-100 data-[kind=svg]:bg-[repeating-conic-gradient(var(--color-hover)_0_25%,transparent_0_50%)] data-[kind=svg]:bg-size-[var(--density-16)_var(--density-16)] motion-reduce:transition-[opacity];
+  @apply cursor-zoom-in rounded-(--radius-surface) opacity-0 transition-[transform,opacity] duration-move ease-move will-change-transform in-data-gesturing:transition-[opacity] in-data-zoomed:cursor-grab in-data-zoomed:in-data-gesturing:cursor-grabbing data-loaded:opacity-100 data-[kind=svg]:bg-[repeating-conic-gradient(var(--color-hover)_0_25%,transparent_0_50%)] data-[kind=svg]:bg-size-[var(--density-16)_var(--density-16)] motion-reduce:transition-[opacity];
 }
 
 .cn-attachment-preview-spinner {
@@ -182,11 +183,11 @@
 }
 
 .cn-attachment-preview-card-title {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
 }
 
 .cn-attachment-preview-card-description {
-  @apply mt-0.5 text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply mt-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-attachment-preview-card-actions {

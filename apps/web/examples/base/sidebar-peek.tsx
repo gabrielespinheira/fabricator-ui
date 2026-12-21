@@ -30,7 +30,7 @@ export default function SidebarPeek() {
       <Sidebar>
         <SidebarHeader className="flex-row items-center">
           <SidebarTrigger />
-          <span className="text-sm font-medium">Acme Inc</span>
+          <span className="type-sm font-medium">Acme Inc</span>
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
@@ -50,7 +50,7 @@ export default function SidebarPeek() {
       </Sidebar>
       <SidebarInset>
         <InsetHeader />
-        <p className="px-4 text-sm text-muted-foreground">
+        <p className="px-4 type-sm text-muted-foreground">
           Rest on the trigger or the left edge to peek. Click a trigger to pin
           the sidebar open.
         </p>

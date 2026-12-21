@@ -1,6 +1,5 @@
 import * as React from "react"
 import {
-  EditorNativeTextView,
   type EditorNativeBlockPressEvent,
   type EditorNativeContent,
   type EditorNativeInputEvent,
@@ -8,6 +7,7 @@ import {
   type EditorNativeParagraphKind,
   type EditorNativeSelection,
   type EditorNativeTextReplaceEvent,
+  EditorNativeTextView,
   type EditorNativeTextViewRef,
 } from "@fabricator-ui/editor-native"
 import {
@@ -49,13 +49,13 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import * as Clipboard from "expo-clipboard"
 import {
+  type GestureResponderEvent,
   Platform,
-  useWindowDimensions,
   Pressable,
   ScrollView,
   TextInput,
+  useWindowDimensions,
   View,
-  type GestureResponderEvent,
 } from "react-native"
 import {
   KeyboardStickyView,
@@ -66,31 +66,31 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useResolveClassNames } from "uniwind"
 
 import {
-  getEditorSnapshot,
   type EditorCommand,
   type EditorCommandArgs,
   type EditorSnapshot,
+  getEditorSnapshot,
 } from "@/registry/fabricator/shared/lib/editor-commands"
 import {
-  resolveKits,
-  starterKit,
   type EditorKit,
   type EditorKitRuntime,
+  resolveKits,
+  starterKit,
 } from "@/registry/fabricator/shared/lib/editor-kit"
 import {
+  type EditorDocument,
   fromFlatOffset,
   getBlockIndex,
   getBlockText,
   toFlatOffset,
-  type EditorDocument,
 } from "@/registry/fabricator/shared/lib/editor-model"
 import { getNativeEditorContent } from "@/registry/fabricator/shared/lib/editor-native-content"
 import {
   createEditorStore,
+  type EditorStore,
   selectEditorWordCount,
   useEditorSelector,
   useEditorSnapshot,
-  type EditorStore,
 } from "@/registry/fabricator/shared/lib/editor-store"
 import {
   getTableDraft,
@@ -101,19 +101,19 @@ import {
   removeTableRow,
   setTableAlign,
   setTableCell,
-  updateTableBlock,
   type TableCellPosition,
   type TableDraft,
+  updateTableBlock,
 } from "@/registry/fabricator/shared/lib/editor-table"
 import {
   applyTransaction,
   createEditorState,
-  setBlock,
   type EditorState,
+  setBlock,
 } from "@/registry/fabricator/shared/lib/editor-transaction"
 import {
-  parseMarkdown,
   type MarkdownSyntax,
+  parseMarkdown,
 } from "@/registry/fabricator/shared/lib/markdown-parse"
 import { serializeMarkdown } from "@/registry/fabricator/shared/lib/markdown-serialize"
 import {
@@ -128,6 +128,7 @@ import { useBottomBarClaim } from "@/registry/native/lib/bottom-bar"
 import { applyDataVariants } from "@/registry/native/lib/data-variants"
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import {
+  type FlatRange,
   getDeleteInput,
   getEditorFonts,
   getEditorTheme,
@@ -138,7 +139,6 @@ import {
   isSameRange,
   toNativeHexColor,
   withAlphaShare,
-  type FlatRange,
 } from "@/registry/native/lib/editor-native-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { getEmphasisStroke } from "@/registry/native/lib/icon-stroke"

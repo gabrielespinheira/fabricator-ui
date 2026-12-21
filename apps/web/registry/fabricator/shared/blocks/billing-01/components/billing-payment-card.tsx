@@ -2,10 +2,10 @@ import { cn } from "cn"
 
 import { BillingCardBrandMark } from "@/registry/bases/__base__/blocks/billing-01/components/billing-card-brand"
 import {
+  type BillingCard,
   formatCardExpiry,
   getCardBrandName,
   getExpiryState,
-  type BillingCard,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-card-model"
 import { SAMPLE_NOW } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import { Badge } from "@/registry/bases/__base__/ui/badge"
@@ -48,7 +48,7 @@ function CardExpiry({
     )
   }
   return (
-    <span className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums">
+    <span className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums">
       Expires {date}
     </span>
   )

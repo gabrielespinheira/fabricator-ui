@@ -1,7 +1,196 @@
 [install]
 # Supply-chain safety: only install versions published at least 48h ago.
 minimumReleaseAge = 172800
+# Bun's own types track the runtime that `packageManager` pins, so they can land
+# with it. Drop an entry once its version is older than the window.
+minimumReleaseAgeExcludes = ["@types/bun@1.5.0", "bun-types@1.5.0"]
 
 # One flat node_modules (npm-style). Isolated installs duplicate packages per
 # peer set (e.g. fumadocs-core with zod 3 and zod 4), which breaks type identity.
 linker = "hoisted"
+
+# `bun fmt` and `bun lint` from any folder read these, and skip what .gitignore
+# does. The ignore lists use .gitignore syntax and must match: generator-owned
+# bytes stay as their generators wrote them (scripts/package-scripts.test.ts).
+[fmt]
+semi = false
+trailingComma = "es5"
+ignorePatterns = [
+  "/apps/web/public/r/",
+  "/apps/web/app/fabricator.css",
+  "/apps/web/app/og/*-otf.json",
+  "/apps/web/content/docs/components/text.mdx",
+  "/apps/web/content/docs/installation/react-native-differences.mdx",
+  "/apps/web/examples/__index__.tsx",
+  "/apps/web/examples/native/__index__.ts",
+  "/apps/web/lib/site-icons.*",
+  "/apps/web/registry/**/__index__.tsx",
+  "/apps/web/registry/__blocks__.json",
+  "/apps/web/registry/fabricator/shared/lib/signal-map-land.ts",
+  "/apps/web/registry/icons/__*__.ts",
+  "/apps/web/registry/styles/style-*.css",
+  "/generated/",
+  "/packages/cli/templates/",
+  "/packages/icons-core/sources/",
+  "/packages/icons*/BRANDS.md",
+  "/skills/fabricator/wireframes/elements.md",
+  "__components__/",
+  "__fixtures__/",
+  # Links to skills/, for agents that look in their own folder.
+  "/.agents/",
+  "/.claude/",
+]
+
+# The order @ianvs/prettier-plugin-sort-imports wrote: React, Next.js and
+# packages; the app's aliases; relative imports last.
+[fmt.sortImports]
+newlinesBetween = false
+internalPattern = ["~/", "#"]
+customGroups = [
+  { groupName = "react", elementNamePattern = ["react", "react/**"] },
+  { groupName = "next", elementNamePattern = ["next", "next/**"] },
+  { groupName = "types", elementNamePattern = ["types", "@/types/**"] },
+  { groupName = "config", elementNamePattern = ["@/config/**"] },
+  { groupName = "lib", elementNamePattern = ["@/lib/**"] },
+  { groupName = "hooks", elementNamePattern = ["@/hooks/**"] },
+  { groupName = "ui", elementNamePattern = ["@/components/ui/**"] },
+  { groupName = "components", elementNamePattern = ["@/components/**"] },
+  { groupName = "registry", elementNamePattern = ["@/registry/**"] },
+  { groupName = "styles", elementNamePattern = ["@/styles/**"] },
+  { groupName = "app", elementNamePattern = ["@/app/**"] },
+]
+groups = [
+  "builtin",
+  "react",
+  "next",
+  ["external", "unknown"],
+  { newlinesBetween = true },
+  "types",
+  "config",
+  "lib",
+  "hooks",
+  "ui",
+  "components",
+  "registry",
+  "styles",
+  "app",
+  { newlinesBetween = true },
+  ["parent", "sibling", "index"],
+]
+
+[fmt.sortTailwindcss]
+stylesheet = "apps/web/app/globals.css"
+functions = ["cn", "cva"]
+
+# Bun's default rules (ESLint, typescript-eslint, React, Next.js, Bun's test
+# rules) with types. Type errors come from each package's `bun check`.
+[lint]
+typeAware = true
+ignorePatterns = [
+  "/apps/web/public/r/",
+  "/apps/web/app/fabricator.css",
+  "/apps/web/app/og/*-otf.json",
+  "/apps/web/content/docs/components/text.mdx",
+  "/apps/web/content/docs/installation/react-native-differences.mdx",
+  "/apps/web/examples/__index__.tsx",
+  "/apps/web/examples/native/__index__.ts",
+  "/apps/web/lib/site-icons.*",
+  "/apps/web/registry/**/__index__.tsx",
+  "/apps/web/registry/__blocks__.json",
+  "/apps/web/registry/fabricator/shared/lib/signal-map-land.ts",
+  "/apps/web/registry/icons/__*__.ts",
+  "/apps/web/registry/styles/style-*.css",
+  "/generated/",
+  "/packages/cli/templates/",
+  "/packages/icons-core/sources/",
+  "/packages/icons*/BRANDS.md",
+  "/skills/fabricator/wireframes/elements.md",
+  "__components__/",
+  "__fixtures__/",
+  # React Native source, typechecked by `bun run demo check`.
+  "/apps/web/registry/native/hooks/",
+  "/apps/web/registry/native/lib/*.tsx",
+  "/apps/web/registry/native/lib/apply-look.ts",
+  "/apps/web/registry/native/lib/field-frame.ts",
+  "/apps/web/registry/native/lib/field-model.ts",
+  "/apps/web/registry/native/lib/motion.ts",
+  "/apps/web/registry/native/lib/sounds.ts",
+  "/apps/web/registry/native/ui/",
+  "/apps/web/registry/native/components/",
+  "/apps/web/registry/native/blocks/",
+  "/apps/web/examples/native/",
+  "/.agents/",
+  "/.claude/",
+  "/demos/",
+  # Scripts with no tsconfig, run directly.
+  "/packages/tests/",
+  "/skills/",
+]
+
+[lint.categories]
+correctness = "warn"
+
+[lint.rules]
+"unicorn/*" = "off"
+# `any` from JSON and untyped packages flows through the build scripts.
+"typescript/no-unsafe-argument" = "off"
+"typescript/no-unsafe-assignment" = "off"
+"typescript/no-unsafe-call" = "off"
+"typescript/no-unsafe-member-access" = "off"
+"typescript/no-unsafe-return" = "off"
+# Next.js route handlers, interface stubs and test mocks often omit `await`.
+"typescript/require-await" = "off"
+# False positives on hook return objects, Intl formatters and Vitest assertions.
+"typescript/unbound-method" = "off"
+# Flags any variable named `next` inside `.then()`.
+"promise/no-callback-in-promise" = "off"
+"react/rules-of-hooks" = "error"
+"react/exhaustive-deps" = "warn"
+# React Compiler rules; this repo does not use React Compiler.
+"react/incompatible-library" = "off"
+"react/purity" = "off"
+"react/refs" = "off"
+"react/set-state-in-effect" = "off"
+"react/preserve-manual-memoization" = "off"
+"react/immutability" = "off"
+"react/static-components" = "off"
+"react/use-memo" = "off"
+"react/globals" = "off"
+# Static a11y rules that conflict with Base UI `render` props, custom form
+# controls, roving tabindex, or WCAG scrollable regions (`tabIndex={0}`);
+# real a11y is verified with axe.
+"jsx-a11y/prefer-tag-over-role" = "off"
+"jsx-a11y/control-has-associated-label" = "off"
+"jsx-a11y/anchor-has-content" = "off"
+"jsx-a11y/no-autofocus" = "off"
+"jsx-a11y/no-noninteractive-tabindex" = "off"
+"jsx-a11y/no-noninteractive-element-interactions" = "off"
+"jsx-a11y/no-static-element-interactions" = "off"
+"jsx-a11y/interactive-supports-focus" = "off"
+"jsx-a11y/click-events-have-key-events" = "off"
+"jsx-a11y/label-has-associated-control" = "off"
+"jsx-a11y/media-has-caption" = "off"
+"no-unused-vars" = "off"
+"typescript/consistent-type-imports" = [
+  "error",
+  { prefer = "type-imports", fixStyle = "inline-type-imports" },
+]
+
+[[lint.overrides]]
+files = ["apps/web/**"]
+rules = { "nextjs/no-html-link-for-pages" = "off", "nextjs/no-img-element" = "off" }
+
+# Installed sources compile in apps with noUncheckedIndexedAccess (the monorepo
+# template turns it on), which this repo leaves off. The rule judges `!` and
+# `as` by this repo's tsconfig, so its fixes break consumers
+# (registry/fabricator/__tests__/strict-consumer.test.ts).
+# Examples and blocks also use placeholder `href="#"` links.
+[[lint.overrides]]
+files = ["apps/web/registry/**", "apps/web/examples/**"]
+rules = { "typescript/no-unnecessary-type-assertion" = "off", "jsx-a11y/anchor-is-valid" = "off" }
+
+# Tests execute generated inline scripts in sandboxed `new Function(...)` calls,
+# and `@types/bun` types hoisted `vi.mock(...)` calls as returning a Promise.
+[[lint.overrides]]
+files = ["**/*.test.ts", "**/*.test.tsx"]
+rules = { "typescript/no-implied-eval" = "off", "typescript/no-floating-promises" = "off" }

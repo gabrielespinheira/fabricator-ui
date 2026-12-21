@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cn } from "cn"
-import { View, type LayoutChangeEvent } from "react-native"
+import { type LayoutChangeEvent, View } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 
 import { useFeedback } from "@/registry/native/lib/feedback"
@@ -8,11 +8,11 @@ import { StateFill } from "@/registry/native/lib/press-wash"
 import {
   getHandleValue,
   getInitialLayout,
+  type Layout,
   layoutFromMap,
   layoutToMap,
-  resizeLayout,
-  type Layout,
   type PanelConstraints,
+  resizeLayout,
 } from "@/registry/native/lib/resizable-model"
 import { renderTextChildren } from "@/registry/native/ui/text"
 

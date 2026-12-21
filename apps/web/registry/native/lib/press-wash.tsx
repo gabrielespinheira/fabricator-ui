@@ -2,10 +2,10 @@ import * as React from "react"
 import { cn } from "cn"
 import Animated, {
   ReduceMotion,
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 
 import { useMotion } from "@/registry/native/lib/motion"

@@ -53,7 +53,7 @@
      exclamation mark, so the colour never carries it alone. Colours change
      on the feedback timing. */
 .cn-stepper-indicator {
-  @apply my-[calc((var(--type-body-leading)-var(--density-24))/2)] size-(--density-24) rounded-full text-(length:--type-caption-size) leading-none font-medium text-muted-foreground tabular-nums ring-1 ring-border transition-[background-color,color,box-shadow] duration-feedback ease-feedback ring-inset group-data-[state=complete]/stepper-item:bg-primary/12 group-data-[state=complete]/stepper-item:text-primary group-data-[state=complete]/stepper-item:ring-0 group-data-[state=current]/stepper-item:bg-primary group-data-[state=current]/stepper-item:text-primary-foreground group-data-[state=current]/stepper-item:ring-0 data-[mark=error]:bg-destructive! data-[mark=error]:text-destructive-foreground! data-[mark=error]:ring-0!;
+  @apply my-[calc((var(--type-base-leading)-var(--density-24))/2)] size-(--density-24) rounded-full text-(length:--type-sm-size) leading-none font-medium text-muted-foreground tabular-nums ring-1 ring-border transition-[background-color,color,box-shadow] duration-feedback ease-feedback ring-inset group-data-[state=complete]/stepper-item:bg-primary/12 group-data-[state=complete]/stepper-item:text-primary group-data-[state=complete]/stepper-item:ring-0 group-data-[state=current]/stepper-item:bg-primary group-data-[state=current]/stepper-item:text-primary-foreground group-data-[state=current]/stepper-item:ring-0 data-[mark=error]:bg-destructive! data-[mark=error]:text-destructive-foreground! data-[mark=error]:ring-0!;
 }
 
 /* The number, or an icon given as children at the auxiliary size. It gives
@@ -92,12 +92,12 @@
      destructive text. A trigger's hover lifts a muted title, as a ghost
      control's label does. */
 .cn-stepper-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium wrap-break-word text-muted-foreground transition-colors duration-feedback ease-feedback group-hover/stepper-trigger:text-foreground group-data-invalid/stepper-item:text-destructive-text! group-data-[orientation=horizontal]/stepper:line-clamp-2 group-data-[state=complete]/stepper-item:group-not-data-disabled/stepper-item:text-foreground group-data-[state=current]/stepper-item:group-not-data-disabled/stepper-item:text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium wrap-break-word text-muted-foreground transition-colors duration-feedback ease-feedback group-hover/stepper-trigger:text-foreground group-data-invalid/stepper-item:text-destructive-text! group-data-[orientation=horizontal]/stepper:line-clamp-2 group-data-[state=complete]/stepper-item:group-not-data-disabled/stepper-item:text-foreground group-data-[state=current]/stepper-item:group-not-data-disabled/stepper-item:text-foreground;
 }
 
 /* A step with an error says what went wrong in its description. */
 .cn-stepper-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) wrap-break-word text-muted-foreground group-data-invalid/stepper-item:text-destructive-text group-data-[orientation=horizontal]/stepper:line-clamp-2;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) wrap-break-word text-muted-foreground group-data-invalid/stepper-item:text-destructive-text group-data-[orientation=horizontal]/stepper:line-clamp-2;
 }
 
 /* Kept for older steppers: the marks carry the progress now. */

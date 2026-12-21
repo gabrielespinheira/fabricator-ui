@@ -1,63 +1,87 @@
 {
   "name": "fabricator-ui-monorepo",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "private": true,
   "license": "MIT",
-  "type": "module",
-  "packageManager": "bun@1.4.4",
   "workspaces": [
     "apps/web",
     "demos/electron",
+    "demos/pwa",
     "demos/react",
     "demos/tauri",
     "packages/*"
   ],
+  "type": "module",
   "scripts": {
-    "prepare": "vp config --no-agent",
-    "dev": "turbo run dev --filter=web",
+    "prepare": "git config core.hooksPath scripts/git-hooks || true",
+    "dev": "bun run --cwd apps/web dev",
+    "build": "bun run --filter '*' --filter '!./demos/*' build",
     "demo": "bun run --cwd demos",
-    "build": "turbo run build --filter=\"!./demos/*\"",
-    "registry:build": "bun run --filter web registry:build",
-    "react:build": "bun run --cwd apps/web registry:build --registry base-fabricator && bun run --cwd apps/web react:build",
-    "react-native:build": "bun run --cwd apps/web registry:native && bun run --cwd apps/web react-native:build",
-    "html:build": "bun run --cwd apps/web registry:build --registry base-fabricator && bun run --cwd apps/web html:build",
-    "cli": "bun ./packages/cli/src/index.ts",
-    "cli:build": "bun run --filter fabricator-ui build",
-    "lint": "bun run lint:root && turbo run lint --filter=\"!./demos/*\"",
-    "typecheck": "turbo run typecheck --filter=\"!./demos/*\"",
-    "format:write": "turbo run format:write --filter=\"!./demos/*\"",
-    "format:check": "bun run format:root && turbo run format:check --filter=\"!./demos/*\"",
-    "check": "bun run lint:root && bun run format:root && turbo run lint typecheck format:check --filter=\"!./demos/*\"",
-    "test": "turbo run test --filter=\"!./demos/*\"",
-    "perf": "bun run --cwd apps/web perf",
-    "test:scripts": "vitest run --dir scripts",
-    "test:e2e": "bun run --filter @fabricator-ui/tests test:e2e",
-    "release:check": "bun ./scripts/check-versions.ts",
-    "release:publish": "./scripts/publish.sh",
-    "deploy": "./scripts/deploy.sh",
-    "rebrand": "bun ./scripts/rebrand.ts",
-    "icons:compare": "bun ./packages/icons-core/scripts/compare-lucide.ts",
-    "icons:animated": "bun ./packages/icons-core/scripts/sync-animated.ts",
-    "icons:audit": "bun run --cwd packages/icons audit:animated",
-    "release:icons": "./scripts/publish-icons.sh",
-    "icons:brands": "bun ./packages/icons-core/scripts/import-brands.ts",
-    "icons:check": "bun ./packages/icons-core/scripts/check.ts",
-    "icons:sheet": "bun ./packages/icons-core/scripts/sheet.ts",
-    "icons:files": "bun ./packages/icons-core/scripts/sync-files.ts",
-    "lint:root": "vp lint scripts vite.config.ts",
-    "format:root": "vp fmt --check scripts vite.config.ts package.json turbo.json .commitlintrc.json .github/workflows && bash scripts/check-style-format.sh"
+    "registry:build": "bun run --cwd apps/web registry:build",
+    "check": "bun fmt --check && bun lint && bun run typecheck",
+    "typecheck": "bun run --filter '@fabricator-ui/icons*' build && bun run --parallel --filter '*' --filter '!./demos/*' typecheck && bun check --no-script",
+    "test": "bun run --filter '@fabricator-ui/icons*' build && bun run --parallel --filter '*' --filter '!./demos/*' test && bun test --isolate ./scripts",
+    "deploy": "./scripts/deploy.sh"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
+    "@types/bun": "1.5.0",
     "@types/node": "22.20.7",
     "prettier": "3.6.2",
-    "turbo": "2.11.14",
-    "typescript": "7.0.2",
-    "vite-plus": "1.9.0"
+    "typescript": "7.0.2"
   },
   "overrides": {
-    "prettier": "3.6.2",
-    "mdast-util-to-markdown": "2.1.2"
-  }
+    "mdast-util-to-markdown": "2.1.2",
+    "prettier": "3.6.2"
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ],
+    "rules": {
+      "scope-empty": [
+        2,
+        "never"
+      ],
+      "scope-enum": [
+        2,
+        "always",
+        [
+          "registry",
+          "styles",
+          "tokens",
+          "native",
+          "icons",
+          "web",
+          "docs",
+          "cli",
+          "setup",
+          "desktop",
+          "mobile",
+          "tests",
+          "release",
+          "deps"
+        ]
+      ],
+      "type-enum": [
+        2,
+        "always",
+        [
+          "feat",
+          "fix",
+          "refactor",
+          "docs",
+          "build",
+          "test",
+          "ci",
+          "chore"
+        ]
+      ]
+    }
+  },
+  "engines": {
+    "node": "22.24.0"
+  },
+  "packageManager": "bun@1.5.0"
 }

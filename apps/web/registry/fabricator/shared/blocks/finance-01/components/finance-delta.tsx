@@ -1,7 +1,7 @@
 import {
+  type DeltaUnit,
   formatDelta,
   getDeltaTone,
-  type DeltaUnit,
 } from "@/registry/bases/__base__/blocks/finance-01/lib/finance-model"
 import { Badge } from "@/registry/bases/__base__/ui/badge"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"

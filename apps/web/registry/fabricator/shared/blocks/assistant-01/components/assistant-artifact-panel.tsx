@@ -7,15 +7,15 @@ import { AssistantArtifactTableHeader } from "@/registry/bases/__base__/blocks/a
 import { AssistantIconButton } from "@/registry/bases/__base__/blocks/assistant-01/components/assistant-controls"
 import { useAssistantCopy } from "@/registry/bases/__base__/blocks/assistant-01/hooks/use-assistant-copy"
 import {
+  type AssistantArtifact,
+  type AssistantArtifactColumn,
+  type AssistantArtifactRow,
   formatArtifactValue,
   getArtifactChartData,
   isEndAligned,
   toArtifactCsv,
   toArtifactFileName,
   toArtifactText,
-  type AssistantArtifact,
-  type AssistantArtifactColumn,
-  type AssistantArtifactRow,
 } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-artifact-model"
 import { downloadAssistantFile } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-download"
 import {
@@ -183,7 +183,7 @@ export function AssistantArtifactPanel({
             <ArtifactChart artifact={artifact} />
           </div>
           <ArtifactTable artifact={artifact} />
-          <p className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
+          <p className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground">
             From {artifact.source}
           </p>
         </div>

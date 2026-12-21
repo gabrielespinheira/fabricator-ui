@@ -70,11 +70,7 @@ export type ClickTarget = {
 
 /** Sounds that depend on the state the click commits. */
 export type DeferredSound =
-  | "switch"
-  | "checkbox"
-  | "toggle"
-  | "tab"
-  | "disclosure"
+  "switch" | "checkbox" | "toggle" | "tab" | "disclosure"
 
 export type ClickSound = {
   sound: SoundName | DeferredSound

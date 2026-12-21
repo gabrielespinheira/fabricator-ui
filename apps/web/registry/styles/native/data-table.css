@@ -6,7 +6,7 @@
      phone); cells sit 12 in, muted, with the record's name in the
      foreground. */
 .cn-data-table {
-  @apply gap-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply gap-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-data-table-toolbar {
@@ -53,11 +53,11 @@
 }
 
 .cn-data-table-sort-label {
-  @apply shrink text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply shrink text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-data-table-sort-index {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-muted-foreground tabular-nums;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-muted-foreground tabular-nums;
 }
 
 .cn-data-table-filter-dot {
@@ -100,7 +100,7 @@
 /* Numbered rows: the figure where the checkbox will be, until a long press
      or a tap on it starts a selection. */
 .cn-data-table-row-number {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-data-table-checkbox {
@@ -121,11 +121,11 @@
 }
 
 .cn-data-table-empty-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-data-table-empty-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-data-table-loading-more {
@@ -163,11 +163,11 @@
 }
 
 .cn-data-table-aggregate-label {
-  @apply shrink-0 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply shrink-0 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-data-table-aggregate-value {
-  @apply shrink text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground tabular-nums;
+  @apply shrink text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground tabular-nums;
 }
 
 /* MARK: Filters */
@@ -187,15 +187,15 @@
 }
 
 .cn-data-table-filter-chip-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }
 
 .cn-data-table-filter-chip-operator {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-data-table-filter-chip-value {
-  @apply max-w-40 shrink text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+  @apply max-w-40 shrink text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }
 
 .cn-data-table-filter-chip-remove {
@@ -235,7 +235,7 @@
 }
 
 .cn-data-table-selection-count {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-background tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-background tabular-nums;
 }
 
 .cn-data-table-selection-actions {
@@ -253,21 +253,21 @@
 }
 
 .cn-data-table-pagination-range {
-  @apply me-(--density-4) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply me-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 /* MARK: Values */
 
 .cn-data-table-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[primary=true]:font-medium data-[primary=true]:text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[primary=true]:font-medium data-[primary=true]:text-foreground;
 }
 
 .cn-data-table-number {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-data-table-date {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-data-table-empty-value {
@@ -304,11 +304,11 @@
 }
 
 .cn-data-table-person-name {
-  @apply shrink text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply shrink text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-data-table-link-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-primary-text;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-primary-text;
 }
 
 .cn-data-table-link {
@@ -336,5 +336,5 @@
 }
 
 .cn-data-table-progress-value {
-  @apply w-9 shrink-0 text-right text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply w-9 shrink-0 text-right text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }

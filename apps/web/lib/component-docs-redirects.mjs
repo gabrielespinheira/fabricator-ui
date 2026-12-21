@@ -15,9 +15,8 @@ const ALIASES = [
   { name: "sonner", to: "/docs/components/toast" },
   { name: "direction", to: "/docs" },
   { name: "time-wheel", to: "/docs/components/time-input" },
-  { name: "text", to: "/docs/foundations/typography" },
   { name: "typography", to: "/docs/foundations/typography" },
-  { name: "fabricator-root", to: "/docs/installation/react-native" },
+  { name: "fabricator-root", to: "/docs/foundations/theme" },
   // Form became Field.
   { name: "form", to: "/docs/components/field" },
   // Search became Input Group's InputSearch, shown on the Input page.

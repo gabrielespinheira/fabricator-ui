@@ -1,17 +1,17 @@
 "use client"
 
 import {
+  type MouseEvent,
+  type MouseEventHandler,
   useCallback,
   useMemo,
   useState,
-  type MouseEvent,
-  type MouseEventHandler,
 } from "react"
 import { useAnimation as useMotionAnimation } from "motion/react"
 
 import { hasA11yProp } from "./generated/runtime/attributes.js"
 import type { IconWeight } from "./generated/runtime/types.js"
-import { renderIcon, type IconProps } from "./icon.js"
+import { type IconProps, renderIcon } from "./icon.js"
 import { isMotionOff } from "./motion-preference.js"
 
 export { isMotionOff } from "./motion-preference.js"

@@ -32,7 +32,7 @@ Open-code components for web, mobile and desktop, with built-in motion and one s
 
 ## Why Fabricator UI
 
-- **You own the code.** The CLI copies each component into your project as source. Change anything, and upgrade when you choose to.
+- **One dependency, one theme.** Install the components as a package and set colours, shape, density, motion and fonts in one `fabricator.theme.ts`. Need to change a component? `eject` copies its source into your app. Prefer every component as source? Copy-in installs them all into your project.
 - **One design, every platform.** The same components, names, variants and look on the web, in Electron and Tauri desktop apps, and on iOS, iPadOS and Android with React Native.
 - **A design language of its own.** Fluid hover, sliding selection, layered surfaces, optional sounds and haptics. Colour, motion speed, density and corner shape are tokens you switch at runtime. See the [design guide](DESIGN.md).
 - **Built for real apps.** 100+ components and 46 blocks: forms, overlays, navigation, data tables, charts, an event calendar, a kanban board, a node canvas, chat and AI, a Markdown editor, video, code, file trees and an App Shell that handles phones, panels, shortcuts and desktop windows.
@@ -40,7 +40,7 @@ Open-code components for web, mobile and desktop, with built-in motion and one s
 - **Built on Base UI.** Every web component is built on [Base UI](https://base-ui.com) primitives.
 - **Fabricator Icons included.** Fabricator UI's rounded Outline, Fill and Duotone icons for React, React Native and SVG, with web animations, brand marks, and file and folder icons.
 - **Accessible by default.** Keyboard and ARIA behaviour come from the primitives, every colour pair meets WCAG 2.2 AA in light and dark, and motion honours reduced-motion settings.
-- **Works where you work.** Next.js, Vite, React Router, TanStack Start, Astro, Laravel and Expo, on React 19 and Tailwind CSS v4, in a single app or a monorepo, with ESLint and Prettier, Biome or Vite+.
+- **Works where you work.** Next.js, Vite, React Router, TanStack Start, Astro, Laravel and Expo, on React 19 and Tailwind CSS v4, in a single app or a monorepo, with Bun, ESLint and Prettier, Biome or Vite+.
 - **Built for AI tools.** An MCP server, an agent skill, a `DESIGN.md` your agent can follow, `llms.txt` and a Markdown export of every docs page.
 
 ## Quick start
@@ -48,7 +48,7 @@ Open-code components for web, mobile and desktop, with built-in motion and one s
 Create a project with the Fabricator look, or pick your colours, shell and framework on the [Get started page](https://fabricator.sharphaw.com/create) and copy the command it writes:
 
 ```bash
-npx fabricator-ui@latest create my-app -t next
+npx fabcli@latest create my-app -t next
 ```
 
 Add `--mobile` for a React Native app and `--desktop electron` or `--desktop tauri` for a desktop app in the same monorepo. `--tooling biome` or `--tooling vite-plus` picks the linter and formatter.
@@ -56,22 +56,29 @@ Add `--mobile` for a React Native app and `--desktop electron` or `--desktop tau
 Or set up an existing React or Expo project (run it in the project root):
 
 ```bash
-npx fabricator-ui@latest init
+npx fabcli@latest init
 ```
 
-Then add components:
-
-```bash
-npx fabricator-ui@latest add button dialog
-```
+Next.js, Vite and Expo apps get the package and a theme file; import components by name:
 
 ```tsx
-import { Button } from "@/components/ui/button"
+import { Button } from "@fab-js/react/button"
 
 export function Example() {
   return <Button variant="outline">Click me</Button>
 }
 ```
+
+```ts
+// fabricator.theme.ts, written by the CLI
+import { defineTheme } from "@fab-js/theme"
+
+export const theme = defineTheme({ primary: "260_0.15", shape: "pill" })
+```
+
+`fabcli` and `@fab-js/*` are the short npm names; the same releases are also published as `fabricator-ui` and `@fabricator-ui/*`.
+
+To change one component's code, `npx fabcli@latest eject button` copies it into your app. To own every component's source, add `--distribution source` to `create` or `init`, then copy components in with `npx fabcli@latest add button dialog`. Other frameworks (React Router, TanStack Start, Astro, Laravel) copy components in.
 
 Works the same with `pnpm dlx`, `yarn dlx` and `bunx --bun`. Guides per framework are in the [installation docs](https://fabricator.sharphaw.com/docs/installation).
 
@@ -82,6 +89,7 @@ Works the same with `pnpm dlx`, `yarn dlx` and `bunx --bun`. Guides per framewor
 | `create [name]`      | Create a project or a monorepo with web, mobile and desktop apps, in one command |
 | `init`               | Set up an existing project: web or React Native                                  |
 | `add <items…>`       | Add components, blocks or hooks (`--all` for every component)                    |
+| `eject <component>`  | Copy one component's source into a package app, to change it                     |
 | `update [items…]`    | Update Fabricator UI packages, icons and components to their latest versions     |
 | `apply [preset]`     | Apply a Fabricator look to an existing project (`--only theme,font`)             |
 | `apps add`           | Add a mobile app, or a desktop app with Electron or Tauri                        |
@@ -107,7 +115,7 @@ The registry also works with the shadcn CLI directly. See [Registry](https://fab
 
 ## AI assistants
 
-- **MCP:** `npx fabricator-ui@latest mcp init --client <claude|cursor|vscode|codex|opencode>` lets your assistant browse, search and install components. See [MCP](https://fabricator.sharphaw.com/docs/mcp).
+- **MCP:** `npx fabcli@latest mcp init --client <claude|cursor|vscode|codex|opencode>` lets your assistant browse, search and install components. See [MCP](https://fabricator.sharphaw.com/docs/mcp).
 - **Agent skill:** `npx skills add gabrielespinheira/fabricator-ui` teaches your assistant to design product screens and to add, compose and style Fabricator components. See [Agent Skill](https://fabricator.sharphaw.com/docs/skills) and its [skills.sh page](https://www.skills.sh/gabrielespinheira/fabricator-ui/fabricator).
 - **Design guide:** copy [`DESIGN.md`](DESIGN.md) into your project, and your agent designs screens the Fabricator way: which component fits, layout, states and patterns.
 - **Docs for models:** [`llms.txt`](https://fabricator.sharphaw.com/llms.txt), [`llms-full.txt`](https://fabricator.sharphaw.com/llms-full.txt), and `.md` on any docs URL.
@@ -135,7 +143,9 @@ This monorepo holds the component registry, the CLI, Fabricator Icons, the websi
 | [`demos/electron`](demos/electron)                 | The web components in an Electron window                                                    |
 | [`demos/tauri`](demos/tauri)                       | The web components in Tauri desktop and mobile apps                                         |
 | [`demos/react-native`](demos/react-native)         | React Native with Expo                                                                      |
-| [`packages/cli`](packages/cli)                     | The [`fabricator-ui`](https://www.npmjs.com/package/fabricator-ui) CLI                      |
+| [`packages/cli`](packages/cli)                     | The CLI, published as [`fabcli`](https://www.npmjs.com/package/fabcli) and `fabricator-ui`  |
+| [`packages/react`](packages/react)                 | `@fabricator-ui/react`, the web components as one package; `react-native` beside it         |
+| [`packages/theme`](packages/theme)                 | `@fabricator-ui/theme`, the theme every package and wireframe applies                       |
 | [`packages/setup`](packages/setup)                 | Project setup shared by the CLI and the website: commands, plans, agent prompts             |
 | [`packages/icons`](packages/icons)                 | Fabricator Icons for React; `icons-core`, `icons-react-native` and `icons-static` beside it |
 | [`packages/editor-native`](packages/editor-native) | The native text view behind the React Native editor                                         |

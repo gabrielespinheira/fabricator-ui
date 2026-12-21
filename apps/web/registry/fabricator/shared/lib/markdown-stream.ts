@@ -7,12 +7,14 @@
 // And parsed at the cost of what changed: a reply keeps the blocks of the
 // text it already read and parses again only from the last block that is
 // still being written.
+import * as React from "react"
+
 import type { EditorBlock } from "./editor-model"
 import {
-  parseMarkdown,
-  parseMarkdownSections,
   type MarkdownOptions,
   type MarkdownSection,
+  parseMarkdown,
+  parseMarkdownSections,
 } from "./markdown-parse"
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})/
@@ -201,5 +203,143 @@ function createMarkdownBlockCache(): MarkdownBlockCache {
   }
 }
 
-export { createMarkdownBlockCache, findRestart, prepareStreamingMarkdown }
+// A model sends text in bursts: a few words, a pause, a sentence at once.
+// Drawn as it arrives, the reply lands in clumps. Revealed at a steady pace
+// instead, it trails what arrived by about a quarter second: the pace rises
+// with what's waiting, so it never falls further behind, and a burst flows
+// out word by word. It stops at whole words, and holds a word still being
+// written until it ends.
+
+/** How far the reveal trails what arrived: what's waiting, over this. */
+const REVEAL_LAG_SECONDS = 0.25
+/** The slowest pace, in characters a second, so a last word doesn't crawl. */
+const REVEAL_MIN_PACE = 90
+/** A frame longer than this (a background tab) counts as this. */
+const REVEAL_MAX_FRAME_SECONDS = 0.1
+
+const WHITESPACE = /\s/g
+const isSpace = (code: number) =>
+  code === 32 || code === 9 || code === 10 || code === 13
+
+/** The end of the word at `index`: the next whitespace, or the text's end. */
+function getWordEnd(text: string, index: number) {
+  if (index <= 0) return 0
+  WHITESPACE.lastIndex = Math.ceil(index) - 1
+  const match = WHITESPACE.exec(text)
+  return match ? match.index : text.length
+}
+
+/**
+ * How far the reveal may go: all of it once the stream ends; while it
+ * streams, the end of the last whole word, since the one after it may still
+ * be arriving.
+ */
+function getRevealLimit(text: string, streaming: boolean) {
+  if (!streaming) return text.length
+  let end = text.length
+  // A word still being written: step back over it.
+  if (end > 0 && !isSpace(text.charCodeAt(end - 1))) {
+    while (end > 0 && !isSpace(text.charCodeAt(end - 1))) end -= 1
+  }
+  while (end > 0 && isSpace(text.charCodeAt(end - 1))) end -= 1
+  return end
+}
+
+/** Where the reveal stands: the exact place, and the whole words shown. */
+type RevealState = { position: number; shown: number }
+
+/** One frame of the reveal: `seconds` later, how far it has moved. */
+function advanceReveal(
+  { position, shown }: RevealState,
+  text: string,
+  streaming: boolean,
+  seconds: number
+): RevealState {
+  const limit = getRevealLimit(text, streaming)
+  if (shown >= limit) return { position: Math.max(position, shown), shown }
+  const from = Math.max(position, 0)
+  const pace = Math.max(REVEAL_MIN_PACE, (limit - from) / REVEAL_LAG_SECONDS)
+  const next = Math.min(limit, from + pace * seconds)
+  const end = next >= limit ? limit : Math.min(limit, getWordEnd(text, next))
+  return { position: next, shown: Math.max(shown, end) }
+}
+
+/**
+ * A streaming reply's text, revealed at a steady pace (see above). Text that
+ * was there before the first render shows at once, so a reply that mounts
+ * mid-stream or from history doesn't play again. Once the stream ends the
+ * rest catches up; `isRevealing` is true until it has.
+ */
+function useStreamingText(text: string, streaming: boolean) {
+  const [shown, setShown] = React.useState(text.length)
+  const latest = React.useRef({ text, streaming })
+  const reveal = React.useRef<RevealState>({
+    position: text.length,
+    shown: text.length,
+  })
+  const frame = React.useRef(0)
+  const lastTime = React.useRef(0)
+
+  // The text went back (a retry, an edit): restart where it still agrees.
+  const previous = latest.current.text
+  if (previous !== text && !text.startsWith(previous)) {
+    const start = Math.min(shown, getSharedLength(previous, text))
+    if (start !== shown) {
+      reveal.current = { position: start, shown: start }
+      setShown(start)
+    }
+  }
+
+  React.useEffect(() => {
+    latest.current = { text, streaming }
+    if (frame.current !== 0) return
+    if (reveal.current.shown >= getRevealLimit(text, streaming)) return
+    const tick = (time: number) => {
+      const seconds = lastTime.current
+        ? Math.min(REVEAL_MAX_FRAME_SECONDS, (time - lastTime.current) / 1000)
+        : 1 / 60
+      lastTime.current = time
+      const current = latest.current
+      const next = advanceReveal(
+        reveal.current,
+        current.text,
+        current.streaming,
+        seconds
+      )
+      if (next.shown !== reveal.current.shown) setShown(next.shown)
+      reveal.current = next
+      // Caught up with what can show: wait for more text.
+      if (next.shown >= getRevealLimit(current.text, current.streaming)) {
+        frame.current = 0
+        lastTime.current = 0
+        return
+      }
+      frame.current = requestAnimationFrame(tick)
+    }
+    frame.current = requestAnimationFrame(tick)
+  }, [text, streaming])
+
+  React.useEffect(
+    () => () => {
+      cancelAnimationFrame(frame.current)
+      frame.current = 0
+    },
+    []
+  )
+
+  const end = Math.min(shown, text.length)
+  return {
+    text: end === text.length ? text : text.slice(0, end),
+    isRevealing: end < text.length,
+  }
+}
+
+export {
+  advanceReveal,
+  createMarkdownBlockCache,
+  getRevealLimit,
+  findRestart,
+  prepareStreamingMarkdown,
+  useStreamingText,
+}
 export type { MarkdownBlockCache }

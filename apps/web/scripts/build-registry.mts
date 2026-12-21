@@ -6,18 +6,18 @@ import { availableParallelism } from "os"
 import path from "path"
 import { fileURLToPath } from "url"
 import { parseArgs } from "util"
-import prettier from "prettier"
+import * as prettier from "prettier"
 import { rimraf } from "rimraf"
 import {
+  type RegistryItem,
   registryItemSchema,
   registrySchema,
-  type RegistryItem,
 } from "shadcn/schema"
 import { createStyleMap, transformIcons, transformStyle } from "shadcn/utils"
 import { Project, ScriptKind } from "ts-morph"
 
 import { BASE_COLORS } from "@/registry/base-colors"
-import { BASES, type Base } from "@/registry/bases"
+import { type Base, BASES } from "@/registry/bases"
 import { registry as baseRegistry } from "@/registry/bases/base/registry"
 import { PRESETS } from "@/registry/config"
 import {
@@ -201,8 +201,8 @@ function getStyleCombination(styleName: string) {
 type BuildOptions = {
   examples: boolean
   indexes: boolean
-  style: "all" | string | null
-  registry: "all" | string | null
+  style: "all" | (string & {}) | null
+  registry: "all" | (string & {}) | null
 }
 
 const USAGE = `Usage: registry:build [options]
@@ -256,7 +256,9 @@ function parseBuildOptions(argv: string[]): BuildOptions {
       strict: true,
     }))
   } catch (error) {
-    throw new Error(`${(error as Error).message}\n\n${USAGE}`)
+    throw new Error(`${(error as Error).message}\n\n${USAGE}`, {
+      cause: error,
+    })
   }
 
   if (values.style !== undefined) {
@@ -283,7 +285,7 @@ function isFullBuild(options: BuildOptions) {
   )
 }
 
-function getTargetStyles(target: "all" | string | null) {
+function getTargetStyles(target: "all" | (string & {}) | null) {
   const stylesToBuild = getStylesToBuild()
 
   if (target === "all") {
@@ -575,9 +577,11 @@ async function writeIfChanged(filePath: string, content: string) {
 }
 
 async function formatSource(content: string, filePath: string) {
-  prettierConfigPromise ??= prettier.resolveConfig(
-    path.join(process.cwd(), "package.json")
-  )
+  // Generated output keeps the Prettier style it was first written in. The
+  // config has its own name so `bun fmt` doesn't take it for the site's.
+  prettierConfigPromise ??= prettier.resolveConfig(filePath, {
+    config: path.join(process.cwd(), "prettier.generated.json"),
+  })
 
   const prettierConfig = (await prettierConfigPromise) ?? {}
 
@@ -896,7 +900,7 @@ async function runExamplesBuild() {
   await buildExamplesIndex()
 }
 
-async function runTargetedStyleBuild(target: "all" | string) {
+async function runTargetedStyleBuild(target: "all" | (string & {})) {
   const targetStyleNames = new Set(
     getTargetStyles(target).map((style) => style.name)
   )
@@ -911,7 +915,7 @@ async function runTargetedStyleBuild(target: "all" | string) {
   await cleanUpTemporaryFiles(Array.from(targetStyleNames))
 }
 
-async function runTargetedRegistryBuild(target: "all" | string) {
+async function runTargetedRegistryBuild(target: "all" | (string & {})) {
   const targetStyles = getTargetStyles(target)
 
   console.log("🏗️ Building bases...")
@@ -994,14 +998,16 @@ export const Index: Record<string, Record<string, any>> = {`
       description: "${item.description ?? ""}",
       type: "${item.type}",
       registryDependencies: ${JSON.stringify(item.registryDependencies)},
-      files: [${files.map((file) => {
-        const filePath = `registry/bases/${base.name}/${file.path}`
-        return `{
+      files: [${files
+        .map((file) => {
+          const filePath = `registry/bases/${base.name}/${file.path}`
+          return `{
         path: "${filePath}",
         type: "${file.type}",
         target: "${file.target ?? ""}"
       }`
-      })}],
+        })
+        .join(",")}],
       categories: ${JSON.stringify(item.categories)},
       meta: ${JSON.stringify(item.meta)},
     },`
@@ -1272,7 +1278,7 @@ async function buildFabricatorStylesheet() {
 // (e.g. "lib/fluid-hover.tsx"). They replace a base file at the same path.
 async function loadFabricatorOverlay(baseName: string) {
   const root = path.join(process.cwd(), "registry/fabricator/shared")
-  const entries = (await fs.readdir(root, { recursive: true })) as string[]
+  const entries = await fs.readdir(root, { recursive: true })
   const files = new Map<string, string>()
   for (const entry of entries) {
     if (!/\.(ts|tsx)$/.test(entry)) continue
@@ -1559,13 +1565,15 @@ export const Index: Record<string, Record<string, any>> = {`
       description: "${item.description ?? ""}",
       type: "${item.type}",
       registryDependencies: ${JSON.stringify(item.registryDependencies)},
-      files: [${resolvedFiles.map((file) => {
-        return `{
+      files: [${resolvedFiles
+        .map((file) => {
+          return `{
         path: "${file.path}",
         type: "${file.type}",
         target: "${file.target ?? ""}"
       }`
-      })}],
+        })
+        .join(",")}],
       categories: ${JSON.stringify(item.categories)},
       meta: ${JSON.stringify(item.meta)},
     },`
@@ -2140,8 +2148,8 @@ async function buildColors() {
 
   await Promise.all(
     BASE_COLORS.map(async (baseColor) => {
-      const light = (baseColor.cssVars?.light ?? {}) as Record<string, string>
-      const dark = (baseColor.cssVars?.dark ?? {}) as Record<string, string>
+      const light = baseColor.cssVars?.light ?? {}
+      const dark = baseColor.cssVars?.dark ?? {}
 
       const cssVarKeys = Object.keys(light).filter(
         (key) => !key.startsWith("sidebar")

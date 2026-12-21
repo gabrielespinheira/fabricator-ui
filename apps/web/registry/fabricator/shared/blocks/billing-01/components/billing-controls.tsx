@@ -4,18 +4,18 @@ import * as React from "react"
 
 import {
   BILLING_SAMPLES,
-  isBillingSample,
   type BillingSample,
+  isBillingSample,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import {
   BILLING_COUNTRIES,
   BILLING_INTERVALS,
-  isBillingCountry,
-  isBillingExtraRuns,
-  isBillingInterval,
   type BillingCountry,
   type BillingExtraRuns,
   type BillingInterval,
+  isBillingCountry,
+  isBillingExtraRuns,
+  isBillingInterval,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 import { useIsMobile } from "@/registry/bases/__base__/hooks/use-mobile"
 import {

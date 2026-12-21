@@ -12,10 +12,10 @@ import {
   resolveSpringTransition,
   retimeSpring,
   sampleSpring,
-  stepRectMotion,
-  stepSpring,
   type SpringConfig,
   type SpringState,
+  stepRectMotion,
+  stepSpring,
 } from "./spring-model"
 
 const FRAME = 1 / 60
@@ -245,6 +245,15 @@ describe("resolveSpringTransition", () => {
     expect(
       resolveSpringTransition("400ms", "linear(0, 1)", "1.5")?.duration
     ).toBe(600)
+  })
+
+  it("reads a duration written in seconds as milliseconds", () => {
+    expect(
+      resolveSpringTransition(".275s", "linear(0, 1)", "1")?.duration
+    ).toBe(275)
+    expect(
+      resolveSpringTransition(" 0.2s ", "linear(0, 1)", "2")?.duration
+    ).toBe(400)
   })
 
   it("is null when motion is off or the tokens are missing", () => {

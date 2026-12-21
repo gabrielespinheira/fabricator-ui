@@ -9,7 +9,7 @@ description: The phone's bottom bar of app destinations, drawn once by the shell
   previewClassName="h-48"
 />
 
-`AppShellBottomNav` is how phones get around the app. It's the default since `mobileNav="bottom"` is: the header drops its sidebar toggle once the bar has an [AppShellBottomNavMore](/docs/app-shell/bottom-nav-more), and the sidebar opens as a bottom drawer from there. Place it in [AppShellMain](/docs/app-shell/main) after [AppShellContent](/docs/app-shell/content). To build the bar from the sidebar's navigation, use `AppNavBottomBar` from [App Nav](/docs/components/app-nav).
+`AppShellBottomNav` is how phones get around the app. It's the default since `mobileNav="bottom"` is. It stands apart from the sidebar, which the header's toggle reveals from the left; an [AppShellBottomNavMore](/docs/app-shell/bottom-nav-more) adds a second way in from the bar. Place it in [AppShellMain](/docs/app-shell/main) after [AppShellContent](/docs/app-shell/content). To build the bar from the sidebar's navigation, use `AppNavBottomBar` from [App Nav](/docs/components/app-nav).
 
 The shell draws one bar for the whole app, whatever renders the declaration, so the bar stays put between pages. A page that brings an [AppShellBottomBar](/docs/app-shell/bottom-bar) reshapes it, and the header's primary action joins it as a tinted button at its trailing end. The page's end scrolls clear of the bar, and the page fades under a floating one.
 
@@ -40,6 +40,6 @@ Install `app-shell` and import `AppShellBottomNav`, `AppShellBottomNavItem` and 
 - The bar floats as capsules over the page, the current tab's name beside its icon. `labels="always"` sets every name under its icon, `never` none.
 - `minimize="scroll"` folds the tabs into the current one while the page scrolls down, and brings them back on a scroll up or a press of the folded tab.
 - Children are [Bottom Nav](/docs/components/bottom-nav) parts: tabs, a `BottomNavSearch`, a `BottomNavAccessory`. The bar is a `nav` named `"Main"` by default, and hides at tablet widths.
-- `mobileNav="sidebar"` on `AppShell` keeps the sidebar as the phone's only menu, behind the header's toggle.
+- `mobileNav="sidebar"` on `AppShell` keeps the sidebar as the phone's only menu, behind the header's toggle. See [Phone navigation](/docs/components/app-shell#phone-navigation) for when to use the bar, the drawer or both.
 
-React Native takes the same props, and still accepts its former `variant` prop, which no longer changes the bar. `nativeTabs` swaps the bar for a system tab view that holds the page; the shell's bar then carries only the primary action, above it.
+React Native takes the same props and draws the same floating bar.

@@ -3,14 +3,14 @@ import {
   type IconLibrary,
   type IconLibraryName,
 } from "shadcn/icons"
-import { registryItemSchema, type RegistryItem } from "shadcn/schema"
+import { type RegistryItem, registryItemSchema } from "shadcn/schema"
 import { z } from "zod"
 
 import { BASE_COLORS, type BaseColor } from "@/registry/base-colors"
-import { BASES, type Base } from "@/registry/bases"
+import { type Base, BASES } from "@/registry/bases"
 import { bodyFonts, fonts, headingFonts } from "@/registry/fonts"
-import { STYLES, type Style } from "@/registry/styles"
-import { THEMES, type Theme } from "@/registry/themes"
+import { type Style, STYLES } from "@/registry/styles"
+import { type Theme, THEMES } from "@/registry/themes"
 
 const SHADCN_VERSION = "latest"
 const DEFAULT_RADIUS_VALUE = "0.625rem"

@@ -4,8 +4,8 @@ import * as React from "react"
 
 import {
   isOnboardingLayout,
-  splitEmails,
   type OnboardingLayout,
+  splitEmails,
 } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-model"
 import {
   Field,

@@ -10,13 +10,13 @@ import {
   getLanguageLabel,
   getLineNumbers,
   getSyntaxWindow,
-  type SyntaxViewport,
   highlightCode,
   resolveLanguage,
   type SyntaxLine,
   type SyntaxLineRange,
   type SyntaxToken,
   type SyntaxTokenKind,
+  type SyntaxViewport,
 } from "@/registry/bases/__base__/lib/syntax-highlight-model"
 import { buttonVariants } from "@/registry/bases/__base__/ui/button"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
@@ -458,6 +458,9 @@ function SyntaxHighlightContent({
                 : "\n"}
             {hasCaret ? (
               <span
+                // Keyed by the line's length: each character restarts the
+                // caret's stall delay.
+                key={`caret-${line.tokens.reduce((length, token) => length + token.content.length, 0)}`}
                 data-slot="syntax-highlight-caret"
                 aria-hidden="true"
                 className="cn-syntax-highlight-caret"

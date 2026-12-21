@@ -8,6 +8,13 @@
 import { arc, pie } from "d3-shape"
 
 import {
+  type ChartDatum,
+  type ChartPaint,
+  type ChartPoint,
+  type ChartSeries,
+  type ChartSize,
+  type ChartTableData,
+  type ChartTooltipContent,
   estimateTextWidth,
   formatChartNumber,
   formatChartPercent,
@@ -16,13 +23,6 @@ import {
   MISSING_VALUE,
   readChartNumber,
   readChartText,
-  type ChartDatum,
-  type ChartPaint,
-  type ChartPoint,
-  type ChartSeries,
-  type ChartSize,
-  type ChartTableData,
-  type ChartTooltipContent,
 } from "./chart-model"
 
 export type PieVariant = "pie" | "donut"

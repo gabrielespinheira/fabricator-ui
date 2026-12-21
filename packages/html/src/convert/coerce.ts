@@ -1,8 +1,7 @@
 import type { PropSpec } from "../manifest"
 
 export type Coerced =
-  | { ok: true; value: unknown }
-  | { ok: false; problem: string; value?: unknown }
+  { ok: true; value: unknown } | { ok: false; problem: string; value?: unknown }
 
 /** An attribute's text as the prop's type. A bad value is reported and, where sensible, still passed on. */
 export function coerceAttribute(

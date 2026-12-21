@@ -55,7 +55,7 @@
 }
 
 .cn-app-nav-customize-label {
-  @apply px-(--density-8) pb-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Children indent 16pt a level under their parent, in a style. */
@@ -79,5 +79,5 @@
 }
 
 .cn-app-nav-customize-name-text {
-  @apply flex-1 text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply flex-1 text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }

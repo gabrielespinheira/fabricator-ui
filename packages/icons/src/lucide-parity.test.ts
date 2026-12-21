@@ -37,8 +37,10 @@ describe("Compatibility with the frozen import", () => {
   })
 
   it("preserves the names from the imported release", () => {
-    expect(lucideIcons.map((icon) => icon.name).sort()).toEqual(
-      [...published.keys()].sort()
+    expect(
+      lucideIcons.map((icon) => icon.name).sort((a, b) => a.localeCompare(b))
+    ).toEqual(
+      [...published.keys()].sort((a, b) => (a ?? "").localeCompare(b ?? ""))
     )
   })
 

@@ -67,7 +67,6 @@ describe("llms.txt", () => {
         ...readFolder("components").map((path) =>
           path.slice("components/".length)
         ),
-        "typography",
       ].sort()
     )
   })

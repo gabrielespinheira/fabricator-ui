@@ -83,7 +83,7 @@ function Login04({
                   <View className="items-center gap-2">
                     <Text
                       role="heading"
-                      className="text-center font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em]"
+                      className="text-center font-heading text-(length:--type-h1-size) leading-(--type-h1-leading) font-semibold tracking-(--type-h1-tracking)"
                     >
                       Welcome back
                     </Text>
@@ -117,7 +117,7 @@ function Login04({
                         className="active:opacity-70"
                         onPress={onForgotPasswordPress}
                       >
-                        <Text className="text-(length:--type-helper-size) leading-(--type-helper-leading)">
+                        <Text className="text-(length:--type-sm-size) leading-(--type-sm-leading)">
                           Forgot password?
                         </Text>
                       </Pressable>

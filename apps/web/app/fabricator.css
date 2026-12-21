@@ -67,30 +67,72 @@ html:root {
   --motion-spring-fade-duration: 333ms;
   --motion-ease-fade-spring: linear(0, 0.021, 0.063, 0.12, 0.187, 0.259, 0.334, 0.408, 0.48, 0.548, 0.611, 0.669, 0.722, 0.769, 0.811, 0.847, 0.878, 0.905, 0.928, 0.947, 0.963, 0.976, 0.986, 0.994, 1.001, 1.005, 1.009, 1.011, 1.012, 1.013, 1.013, 1.013, 1.013, 1.012, 1.011, 1.01, 1.009, 1.008, 1.007, 1.006, 1);
   --motion-stagger: 45ms;
-  --type-action-size: 0.875rem;
-  --type-action-leading: 1.2857142857142858;
-  --type-label-size: 0.875rem;
-  --type-label-leading: 1.4285714285714286;
-  --type-input-size: 0.875rem;
-  --type-input-leading: 1.4285714285714286;
-  --type-body-size: 0.875rem;
-  --type-body-leading: 1.4285714285714286;
+  --type-h1-size: 1.875rem;
+  --type-h1-leading: 1.2;
+  --type-h1-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
+  --type-h2-size: 1.5rem;
+  --type-h2-leading: 1.25;
+  --type-h2-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.018em);
+  --type-h3-size: 1.25rem;
+  --type-h3-leading: 1.3;
+  --type-h3-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
+  --type-h4-size: 1.0625rem;
+  --type-h4-leading: 1.411764705882353;
+  --type-h4-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.01em);
+  --type-h5-size: 0.9375rem;
+  --type-h5-leading: 1.4666666666666666;
+  --type-h5-tracking: calc(var(--font-tracking, 1) * -0.005em);
+  --type-h6-size: 0.8125rem;
+  --type-h6-leading: 1.3846153846153846;
+  --type-h6-tracking: 0em;
+  --type-lg-size: 1.0625rem;
+  --type-lg-leading: 1.5294117647058822;
+  --type-lg-tracking: calc(var(--font-tracking, 1) * -0.01em);
+  --type-base-size: 0.9375rem;
+  --type-base-leading: 1.4666666666666666;
+  --type-base-tracking: 0em;
+  --type-sm-size: 0.8125rem;
+  --type-sm-leading: 1.3846153846153846;
+  --type-sm-tracking: 0em;
+  --type-xs-size: 0.75rem;
+  --type-xs-leading: 1.3333333333333333;
+  --type-xs-tracking: 0em;
+  --type-action-size: 0.9375rem;
+  --type-action-leading: 1.4666666666666666;
+  --type-action-tracking: 0em;
+  --type-label-size: 0.9375rem;
+  --type-label-leading: 1.4666666666666666;
+  --type-label-tracking: 0em;
+  --type-input-size: 0.9375rem;
+  --type-input-leading: 1.4666666666666666;
+  --type-input-tracking: 0em;
+  --type-body-size: 0.9375rem;
+  --type-body-leading: 1.4666666666666666;
+  --type-body-tracking: 0em;
   --type-helper-size: 0.8125rem;
-  --type-helper-leading: 1.4615384615384615;
-  --type-caption-size: 0.75rem;
-  --type-caption-leading: 1.3333333333333333;
+  --type-helper-leading: 1.3846153846153846;
+  --type-helper-tracking: 0em;
+  --type-caption-size: 0.8125rem;
+  --type-caption-leading: 1.3846153846153846;
+  --type-caption-tracking: 0em;
   --type-mark-size: 0.75rem;
   --type-mark-leading: 1.3333333333333333;
-  --type-subtitle-size: 1rem;
-  --type-subtitle-leading: 1.375;
+  --type-mark-tracking: 0em;
+  --type-lead-size: 1.0625rem;
+  --type-lead-leading: 1.5294117647058822;
+  --type-lead-tracking: calc(var(--font-tracking, 1) * -0.01em);
+  --type-subtitle-size: 1.0625rem;
+  --type-subtitle-leading: 1.411764705882353;
+  --type-subtitle-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.01em);
   --type-title-size: 1.25rem;
   --type-title-leading: 1.3;
-  --type-page-size: 1.625rem;
-  --type-page-leading: 1.2307692307692308;
-  --type-lead-size: 0.9375rem;
-  --type-lead-leading: 1.4666666666666666;
-  --type-metric-size: 2rem;
-  --type-metric-leading: 1.125;
+  --type-title-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
+  --type-page-size: 1.875rem;
+  --type-page-leading: 1.2;
+  --type-page-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
+  --type-metric-size: 1.875rem;
+  --type-metric-leading: 1.2;
+  --type-metric-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
   --density-2: 0.125rem;
   --density-4: 0.25rem;
   --density-6: 0.375rem;
@@ -653,28 +695,6 @@ html.dark {
   --font-weight-semibold: 600;
 }
 
-html[data-radius="squircle"]:root {
-  --radius-control-ratio: 0.25;
-  --radius-surface-base: 14px;
-  --radius-panel-base: 20px;
-  --radius-mark-base: 5px;
-  --radius-card-base: 2px;
-  --corner-shape: superellipse(1.5);
-  --radius-squircle-scale: 1.35;
-  --radius: 0.625rem;
-}
-
-html[data-radius="pill"]:root {
-  --radius-control-ratio: 0.5;
-  --radius-surface-ratio: 0.5;
-  --radius-surface-base: 4px;
-  --radius-panel-ratio: 0.5;
-  --radius-panel-base: 8px;
-  --radius-mark-base: 6px;
-  --radius-card-base: 8px;
-  --radius: 0.75rem;
-}
-
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
@@ -791,9 +811,94 @@ html[data-radius="pill"]:root {
     corner-shape: round;
   }
 }
+:root[data-shape="rounded"], [data-shape="rounded"] {
+  --radius-control-ratio: 0.2222222222222222;
+  --radius-control-base: 0px;
+  --radius-surface-ratio: 0;
+  --radius-surface-base: 12px;
+  --radius-panel-ratio: 0;
+  --radius-panel-base: 16px;
+  --radius-mark-ratio: 0;
+  --radius-mark-base: 4px;
+  --radius-card-ratio: 0.5;
+  --radius-card-base: -2px;
+  --corner-shape: round;
+  --radius: 0.5rem;
+  --radius-corner-scale: 1;
+  --radius-control: calc((var(--density-36) * var(--radius-control-ratio, 0) + var(--radius-control-base, 0px)) * var(--radius-corner-scale, 1));
+  --radius-surface: calc((var(--density-36) * var(--radius-surface-ratio, 0) + var(--radius-surface-base, 0px)) * var(--radius-corner-scale, 1));
+  --radius-panel: calc((var(--density-36) * var(--radius-panel-ratio, 0) + var(--radius-panel-base, 0px)) * var(--radius-corner-scale, 1));
+  --radius-mark: calc((var(--density-36) * var(--radius-mark-ratio, 0) + var(--radius-mark-base, 0px)) * var(--radius-corner-scale, 1));
+  --radius-card: calc((var(--density-36) * var(--radius-card-ratio, 0) + var(--radius-card-base, 0px)) * var(--radius-corner-scale, 1));
+  --radius-nested: max(var(--radius-mark), calc(var(--radius-surface) - 4px));
+  --radius-inner: max(var(--radius-mark), calc(var(--radius-control) - var(--density-4)));
+  --radius-addon: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - max(1.5rem, var(--density-24))) / 2));
+  --radius-addon-key: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - var(--density-20)) / 2));
+  --radius-wrap: calc(var(--radius-control) + var(--density-4));
+  --radius-card-sm: max(var(--radius-surface), calc(var(--radius-card) - var(--density-4)));
+  --radius-card-inner: max(var(--radius-mark), calc(var(--radius-card) - var(--density-4)));
+}
+:root[data-shape="squircle"], [data-shape="squircle"] {
+  --radius-control-ratio: 0.25;
+  --radius-control-base: 0px;
+  --radius-surface-ratio: 0;
+  --radius-surface-base: 14px;
+  --radius-panel-ratio: 0;
+  --radius-panel-base: 20px;
+  --radius-mark-ratio: 0;
+  --radius-mark-base: 5px;
+  --radius-card-ratio: 0.5;
+  --radius-card-base: 2px;
+  --corner-shape: superellipse(1.5);
+  --radius-squircle-scale: 1.35;
+  --radius: 0.625rem;
+  --radius-corner-scale: 1;
+  --radius-control: calc((var(--density-36) * var(--radius-control-ratio, 0) + var(--radius-control-base, 0px)) * var(--radius-corner-scale, 1));
+  --radius-surface: calc((var(--density-36) * var(--radius-surface-ratio, 0) + var(--radius-surface-base, 0px)) * var(--radius-corner-scale, 1));
+  --radius-panel: calc((var(--density-36) * var(--radius-panel-ratio, 0) + var(--radius-panel-base, 0px)) * var(--radius-corner-scale, 1));
+  --radius-mark: calc((var(--density-36) * var(--radius-mark-ratio, 0) + var(--radius-mark-base, 0px)) * var(--radius-corner-scale, 1));
+  --radius-card: calc((var(--density-36) * var(--radius-card-ratio, 0) + var(--radius-card-base, 0px)) * var(--radius-corner-scale, 1));
+  --radius-nested: max(var(--radius-mark), calc(var(--radius-surface) - 4px));
+  --radius-inner: max(var(--radius-mark), calc(var(--radius-control) - var(--density-4)));
+  --radius-addon: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - max(1.5rem, var(--density-24))) / 2));
+  --radius-addon-key: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - var(--density-20)) / 2));
+  --radius-wrap: calc(var(--radius-control) + var(--density-4));
+  --radius-card-sm: max(var(--radius-surface), calc(var(--radius-card) - var(--density-4)));
+  --radius-card-inner: max(var(--radius-mark), calc(var(--radius-card) - var(--density-4)));
+}
+:root[data-shape="pill"], [data-shape="pill"] {
+  --radius-control-ratio: 0.5;
+  --radius-control-base: 0px;
+  --radius-surface-ratio: 0.5;
+  --radius-surface-base: 4px;
+  --radius-panel-ratio: 0.5;
+  --radius-panel-base: 8px;
+  --radius-mark-ratio: 0;
+  --radius-mark-base: 6px;
+  --radius-card-ratio: 0.5;
+  --radius-card-base: 8px;
+  --corner-shape: round;
+  --radius: 0.75rem;
+  --radius-corner-scale: 1;
+  --radius-control: calc((var(--density-36) * var(--radius-control-ratio, 0) + var(--radius-control-base, 0px)) * var(--radius-corner-scale, 1));
+  --radius-surface: calc((var(--density-36) * var(--radius-surface-ratio, 0) + var(--radius-surface-base, 0px)) * var(--radius-corner-scale, 1));
+  --radius-panel: calc((var(--density-36) * var(--radius-panel-ratio, 0) + var(--radius-panel-base, 0px)) * var(--radius-corner-scale, 1));
+  --radius-mark: calc((var(--density-36) * var(--radius-mark-ratio, 0) + var(--radius-mark-base, 0px)) * var(--radius-corner-scale, 1));
+  --radius-card: calc((var(--density-36) * var(--radius-card-ratio, 0) + var(--radius-card-base, 0px)) * var(--radius-corner-scale, 1));
+  --radius-nested: max(var(--radius-mark), calc(var(--radius-surface) - 4px));
+  --radius-inner: max(var(--radius-mark), calc(var(--radius-control) - var(--density-4)));
+  --radius-addon: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - max(1.5rem, var(--density-24))) / 2));
+  --radius-addon-key: max(var(--radius-mark), calc(var(--radius-control) - (var(--density-36) - var(--density-20)) / 2));
+  --radius-wrap: calc(var(--radius-control) + var(--density-4));
+  --radius-card-sm: max(var(--radius-surface), calc(var(--radius-card) - var(--density-4)));
+  --radius-card-inner: max(var(--radius-mark), calc(var(--radius-card) - var(--density-4)));
+}
 @supports (corner-shape: squircle) {
   :root {
     --radius-corner-scale: var(--radius-squircle-scale, 1);
+  }
+  :root[data-shape="squircle"], [data-shape="squircle"] {
+    --radius-corner-scale: 1.35;
   }
 }
 :root[data-motion="smooth"], [data-motion="smooth"] {
@@ -1173,36 +1278,103 @@ html[data-radius="pill"]:root {
     --tw-enter-translate-y: calc(var(--spacing) * -1);
   }
 }
+@keyframes fabricator-shimmer {
+  to {
+    background-position-x: var(--shimmer-period, 15em);
+  }
+}
+@utility motion-shimmer {
+  @media (prefers-reduced-motion: no-preference) {
+    --motion-shimmer-light: var(--shimmer-color, var(--foreground));
+    background-image: linear-gradient(90deg in oklab, currentColor 0, currentColor 28%, color-mix(in oklab, var(--motion-shimmer-light) 12%, currentColor) 36%, color-mix(in oklab, var(--motion-shimmer-light) 50%, currentColor) 43%, color-mix(in oklab, var(--motion-shimmer-light) 88%, currentColor) 48%, var(--motion-shimmer-light) 50%, color-mix(in oklab, var(--motion-shimmer-light) 88%, currentColor) 52%, color-mix(in oklab, var(--motion-shimmer-light) 50%, currentColor) 57%, color-mix(in oklab, var(--motion-shimmer-light) 12%, currentColor) 64%, currentColor 72%, currentColor 100%);
+    background-size: var(--shimmer-period, 15em) 100%;
+    background-repeat: repeat-x;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: fabricator-shimmer calc(var(--shimmer-duration, 2.2s) * var(--motion-scale, 1)) linear infinite;
+  }
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    animation-direction: reverse;
+  }
+  &:where([data-motion="off"], [data-motion="off"] *) {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
 @utility motion-press {
   &:active:not(:disabled, [aria-disabled="true"], [data-disabled], :where([data-slot="button-group"], [data-slot="input-group"]) *) {
     scale: var(--motion-press-scale);
   }
 }
 :root[data-density="compact"], [data-density="compact"] {
+  --type-h1-size: 1.625rem;
+  --type-h1-leading: 1.2307692307692308;
+  --type-h1-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
+  --type-h2-size: 1.375rem;
+  --type-h2-leading: 1.2727272727272727;
+  --type-h2-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.018em);
+  --type-h3-size: 1.125rem;
+  --type-h3-leading: 1.3333333333333333;
+  --type-h3-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
+  --type-h4-size: 0.9375rem;
+  --type-h4-leading: 1.3333333333333333;
+  --type-h4-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.01em);
+  --type-h5-size: 0.8125rem;
+  --type-h5-leading: 1.3846153846153846;
+  --type-h5-tracking: calc(var(--font-tracking, 1) * -0.005em);
+  --type-h6-size: 0.75rem;
+  --type-h6-leading: 1.3333333333333333;
+  --type-h6-tracking: 0em;
+  --type-lg-size: 0.9375rem;
+  --type-lg-leading: 1.4666666666666666;
+  --type-lg-tracking: calc(var(--font-tracking, 1) * -0.01em);
+  --type-base-size: 0.8125rem;
+  --type-base-leading: 1.3846153846153846;
+  --type-base-tracking: 0em;
+  --type-sm-size: 0.75rem;
+  --type-sm-leading: 1.3333333333333333;
+  --type-sm-tracking: 0em;
+  --type-xs-size: 0.6875rem;
+  --type-xs-leading: 1.2727272727272727;
+  --type-xs-tracking: 0em;
   --type-action-size: 0.8125rem;
-  --type-action-leading: 1.2307692307692308;
+  --type-action-leading: 1.3846153846153846;
+  --type-action-tracking: 0em;
   --type-label-size: 0.8125rem;
   --type-label-leading: 1.3846153846153846;
+  --type-label-tracking: 0em;
   --type-input-size: 0.8125rem;
   --type-input-leading: 1.3846153846153846;
+  --type-input-tracking: 0em;
   --type-body-size: 0.8125rem;
   --type-body-leading: 1.3846153846153846;
+  --type-body-tracking: 0em;
   --type-helper-size: 0.75rem;
-  --type-helper-leading: 1.4166666666666667;
+  --type-helper-leading: 1.3333333333333333;
+  --type-helper-tracking: 0em;
   --type-caption-size: 0.75rem;
   --type-caption-leading: 1.3333333333333333;
+  --type-caption-tracking: 0em;
   --type-mark-size: 0.6875rem;
   --type-mark-leading: 1.2727272727272727;
+  --type-mark-tracking: 0em;
+  --type-lead-size: 0.9375rem;
+  --type-lead-leading: 1.4666666666666666;
+  --type-lead-tracking: calc(var(--font-tracking, 1) * -0.01em);
   --type-subtitle-size: 0.9375rem;
   --type-subtitle-leading: 1.3333333333333333;
+  --type-subtitle-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.01em);
   --type-title-size: 1.125rem;
   --type-title-leading: 1.3333333333333333;
-  --type-page-size: 1.375rem;
-  --type-page-leading: 1.2727272727272727;
-  --type-lead-size: 0.875rem;
-  --type-lead-leading: 1.4285714285714286;
-  --type-metric-size: 1.75rem;
-  --type-metric-leading: 1.1428571428571428;
+  --type-title-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
+  --type-page-size: 1.625rem;
+  --type-page-leading: 1.2307692307692308;
+  --type-page-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
+  --type-metric-size: 1.625rem;
+  --type-metric-leading: 1.2307692307692308;
+  --type-metric-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
   --density-2: 0.125rem;
   --density-4: 0.125rem;
   --density-6: 0.25rem;
@@ -1248,30 +1420,72 @@ html[data-radius="pill"]:root {
   --radius-card-inner: max(var(--radius-mark), calc(var(--radius-card) - var(--density-4)));
 }
 :root[data-density="default"], [data-density="default"] {
-  --type-action-size: 0.875rem;
-  --type-action-leading: 1.2857142857142858;
-  --type-label-size: 0.875rem;
-  --type-label-leading: 1.4285714285714286;
-  --type-input-size: 0.875rem;
-  --type-input-leading: 1.4285714285714286;
-  --type-body-size: 0.875rem;
-  --type-body-leading: 1.4285714285714286;
+  --type-h1-size: 1.875rem;
+  --type-h1-leading: 1.2;
+  --type-h1-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
+  --type-h2-size: 1.5rem;
+  --type-h2-leading: 1.25;
+  --type-h2-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.018em);
+  --type-h3-size: 1.25rem;
+  --type-h3-leading: 1.3;
+  --type-h3-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
+  --type-h4-size: 1.0625rem;
+  --type-h4-leading: 1.411764705882353;
+  --type-h4-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.01em);
+  --type-h5-size: 0.9375rem;
+  --type-h5-leading: 1.4666666666666666;
+  --type-h5-tracking: calc(var(--font-tracking, 1) * -0.005em);
+  --type-h6-size: 0.8125rem;
+  --type-h6-leading: 1.3846153846153846;
+  --type-h6-tracking: 0em;
+  --type-lg-size: 1.0625rem;
+  --type-lg-leading: 1.5294117647058822;
+  --type-lg-tracking: calc(var(--font-tracking, 1) * -0.01em);
+  --type-base-size: 0.9375rem;
+  --type-base-leading: 1.4666666666666666;
+  --type-base-tracking: 0em;
+  --type-sm-size: 0.8125rem;
+  --type-sm-leading: 1.3846153846153846;
+  --type-sm-tracking: 0em;
+  --type-xs-size: 0.75rem;
+  --type-xs-leading: 1.3333333333333333;
+  --type-xs-tracking: 0em;
+  --type-action-size: 0.9375rem;
+  --type-action-leading: 1.4666666666666666;
+  --type-action-tracking: 0em;
+  --type-label-size: 0.9375rem;
+  --type-label-leading: 1.4666666666666666;
+  --type-label-tracking: 0em;
+  --type-input-size: 0.9375rem;
+  --type-input-leading: 1.4666666666666666;
+  --type-input-tracking: 0em;
+  --type-body-size: 0.9375rem;
+  --type-body-leading: 1.4666666666666666;
+  --type-body-tracking: 0em;
   --type-helper-size: 0.8125rem;
-  --type-helper-leading: 1.4615384615384615;
-  --type-caption-size: 0.75rem;
-  --type-caption-leading: 1.3333333333333333;
+  --type-helper-leading: 1.3846153846153846;
+  --type-helper-tracking: 0em;
+  --type-caption-size: 0.8125rem;
+  --type-caption-leading: 1.3846153846153846;
+  --type-caption-tracking: 0em;
   --type-mark-size: 0.75rem;
   --type-mark-leading: 1.3333333333333333;
-  --type-subtitle-size: 1rem;
-  --type-subtitle-leading: 1.375;
+  --type-mark-tracking: 0em;
+  --type-lead-size: 1.0625rem;
+  --type-lead-leading: 1.5294117647058822;
+  --type-lead-tracking: calc(var(--font-tracking, 1) * -0.01em);
+  --type-subtitle-size: 1.0625rem;
+  --type-subtitle-leading: 1.411764705882353;
+  --type-subtitle-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.01em);
   --type-title-size: 1.25rem;
   --type-title-leading: 1.3;
-  --type-page-size: 1.625rem;
-  --type-page-leading: 1.2307692307692308;
-  --type-lead-size: 0.9375rem;
-  --type-lead-leading: 1.4666666666666666;
-  --type-metric-size: 2rem;
-  --type-metric-leading: 1.125;
+  --type-title-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
+  --type-page-size: 1.875rem;
+  --type-page-leading: 1.2;
+  --type-page-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
+  --type-metric-size: 1.875rem;
+  --type-metric-leading: 1.2;
+  --type-metric-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
   --density-2: 0.125rem;
   --density-4: 0.25rem;
   --density-6: 0.375rem;
@@ -1317,30 +1531,72 @@ html[data-radius="pill"]:root {
   --radius-card-inner: max(var(--radius-mark), calc(var(--radius-card) - var(--density-4)));
 }
 :root[data-density="spacious"], [data-density="spacious"] {
-  --type-action-size: 0.9375rem;
-  --type-action-leading: 1.3333333333333333;
-  --type-label-size: 0.9375rem;
-  --type-label-leading: 1.4;
-  --type-input-size: 1rem;
-  --type-input-leading: 1.375;
-  --type-body-size: 0.9375rem;
-  --type-body-leading: 1.4666666666666666;
-  --type-helper-size: 0.875rem;
-  --type-helper-leading: 1.4285714285714286;
-  --type-caption-size: 0.8125rem;
-  --type-caption-leading: 1.3846153846153846;
+  --type-h1-size: 2.125rem;
+  --type-h1-leading: 1.2058823529411764;
+  --type-h1-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
+  --type-h2-size: 1.75rem;
+  --type-h2-leading: 1.2142857142857142;
+  --type-h2-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.018em);
+  --type-h3-size: 1.375rem;
+  --type-h3-leading: 1.2727272727272727;
+  --type-h3-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
+  --type-h4-size: 1.25rem;
+  --type-h4-leading: 1.25;
+  --type-h4-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.01em);
+  --type-h5-size: 1.0625rem;
+  --type-h5-leading: 1.2941176470588236;
+  --type-h5-tracking: calc(var(--font-tracking, 1) * -0.005em);
+  --type-h6-size: 0.9375rem;
+  --type-h6-leading: 1.3333333333333333;
+  --type-h6-tracking: 0em;
+  --type-lg-size: 1.1875rem;
+  --type-lg-leading: 1.4736842105263157;
+  --type-lg-tracking: calc(var(--font-tracking, 1) * -0.01em);
+  --type-base-size: 1.0625rem;
+  --type-base-leading: 1.411764705882353;
+  --type-base-tracking: 0em;
+  --type-sm-size: 0.9375rem;
+  --type-sm-leading: 1.3333333333333333;
+  --type-sm-tracking: 0em;
+  --type-xs-size: 0.8125rem;
+  --type-xs-leading: 1.3846153846153846;
+  --type-xs-tracking: 0em;
+  --type-action-size: 1.0625rem;
+  --type-action-leading: 1.411764705882353;
+  --type-action-tracking: 0em;
+  --type-label-size: 1.0625rem;
+  --type-label-leading: 1.411764705882353;
+  --type-label-tracking: 0em;
+  --type-input-size: 1.0625rem;
+  --type-input-leading: 1.411764705882353;
+  --type-input-tracking: 0em;
+  --type-body-size: 1.0625rem;
+  --type-body-leading: 1.411764705882353;
+  --type-body-tracking: 0em;
+  --type-helper-size: 0.9375rem;
+  --type-helper-leading: 1.3333333333333333;
+  --type-helper-tracking: 0em;
+  --type-caption-size: 0.9375rem;
+  --type-caption-leading: 1.3333333333333333;
+  --type-caption-tracking: 0em;
   --type-mark-size: 0.8125rem;
   --type-mark-leading: 1.3846153846153846;
-  --type-subtitle-size: 1.0625rem;
-  --type-subtitle-leading: 1.3529411764705883;
-  --type-title-size: 1.3125rem;
-  --type-title-leading: 1.2857142857142858;
-  --type-page-size: 1.75rem;
-  --type-page-leading: 1.2142857142857142;
-  --type-lead-size: 1rem;
-  --type-lead-leading: 1.5;
-  --type-metric-size: 2.25rem;
-  --type-metric-leading: 1.1111111111111112;
+  --type-mark-tracking: 0em;
+  --type-lead-size: 1.1875rem;
+  --type-lead-leading: 1.4736842105263157;
+  --type-lead-tracking: calc(var(--font-tracking, 1) * -0.01em);
+  --type-subtitle-size: 1.25rem;
+  --type-subtitle-leading: 1.25;
+  --type-subtitle-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.01em);
+  --type-title-size: 1.375rem;
+  --type-title-leading: 1.2727272727272727;
+  --type-title-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
+  --type-page-size: 2.125rem;
+  --type-page-leading: 1.2058823529411764;
+  --type-page-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
+  --type-metric-size: 2.125rem;
+  --type-metric-leading: 1.2058823529411764;
+  --type-metric-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
   --density-2: 0.125rem;
   --density-4: 0.25rem;
   --density-6: 0.5rem;
@@ -1386,30 +1642,72 @@ html[data-radius="pill"]:root {
   --radius-card-inner: max(var(--radius-mark), calc(var(--radius-card) - var(--density-4)));
 }
 @utility density-compact {
+  --type-h1-size: 1.625rem;
+  --type-h1-leading: 1.2307692307692308;
+  --type-h1-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
+  --type-h2-size: 1.375rem;
+  --type-h2-leading: 1.2727272727272727;
+  --type-h2-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.018em);
+  --type-h3-size: 1.125rem;
+  --type-h3-leading: 1.3333333333333333;
+  --type-h3-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
+  --type-h4-size: 0.9375rem;
+  --type-h4-leading: 1.3333333333333333;
+  --type-h4-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.01em);
+  --type-h5-size: 0.8125rem;
+  --type-h5-leading: 1.3846153846153846;
+  --type-h5-tracking: calc(var(--font-tracking, 1) * -0.005em);
+  --type-h6-size: 0.75rem;
+  --type-h6-leading: 1.3333333333333333;
+  --type-h6-tracking: 0em;
+  --type-lg-size: 0.9375rem;
+  --type-lg-leading: 1.4666666666666666;
+  --type-lg-tracking: calc(var(--font-tracking, 1) * -0.01em);
+  --type-base-size: 0.8125rem;
+  --type-base-leading: 1.3846153846153846;
+  --type-base-tracking: 0em;
+  --type-sm-size: 0.75rem;
+  --type-sm-leading: 1.3333333333333333;
+  --type-sm-tracking: 0em;
+  --type-xs-size: 0.6875rem;
+  --type-xs-leading: 1.2727272727272727;
+  --type-xs-tracking: 0em;
   --type-action-size: 0.8125rem;
-  --type-action-leading: 1.2307692307692308;
+  --type-action-leading: 1.3846153846153846;
+  --type-action-tracking: 0em;
   --type-label-size: 0.8125rem;
   --type-label-leading: 1.3846153846153846;
+  --type-label-tracking: 0em;
   --type-input-size: 0.8125rem;
   --type-input-leading: 1.3846153846153846;
+  --type-input-tracking: 0em;
   --type-body-size: 0.8125rem;
   --type-body-leading: 1.3846153846153846;
+  --type-body-tracking: 0em;
   --type-helper-size: 0.75rem;
-  --type-helper-leading: 1.4166666666666667;
+  --type-helper-leading: 1.3333333333333333;
+  --type-helper-tracking: 0em;
   --type-caption-size: 0.75rem;
   --type-caption-leading: 1.3333333333333333;
+  --type-caption-tracking: 0em;
   --type-mark-size: 0.6875rem;
   --type-mark-leading: 1.2727272727272727;
+  --type-mark-tracking: 0em;
+  --type-lead-size: 0.9375rem;
+  --type-lead-leading: 1.4666666666666666;
+  --type-lead-tracking: calc(var(--font-tracking, 1) * -0.01em);
   --type-subtitle-size: 0.9375rem;
   --type-subtitle-leading: 1.3333333333333333;
+  --type-subtitle-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.01em);
   --type-title-size: 1.125rem;
   --type-title-leading: 1.3333333333333333;
-  --type-page-size: 1.375rem;
-  --type-page-leading: 1.2727272727272727;
-  --type-lead-size: 0.875rem;
-  --type-lead-leading: 1.4285714285714286;
-  --type-metric-size: 1.75rem;
-  --type-metric-leading: 1.1428571428571428;
+  --type-title-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
+  --type-page-size: 1.625rem;
+  --type-page-leading: 1.2307692307692308;
+  --type-page-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
+  --type-metric-size: 1.625rem;
+  --type-metric-leading: 1.2307692307692308;
+  --type-metric-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
   --density-2: 0.125rem;
   --density-4: 0.125rem;
   --density-6: 0.25rem;
@@ -1455,30 +1753,72 @@ html[data-radius="pill"]:root {
   --radius-card-inner: max(var(--radius-mark), calc(var(--radius-card) - var(--density-4)));
 }
 @utility density-default {
-  --type-action-size: 0.875rem;
-  --type-action-leading: 1.2857142857142858;
-  --type-label-size: 0.875rem;
-  --type-label-leading: 1.4285714285714286;
-  --type-input-size: 0.875rem;
-  --type-input-leading: 1.4285714285714286;
-  --type-body-size: 0.875rem;
-  --type-body-leading: 1.4285714285714286;
+  --type-h1-size: 1.875rem;
+  --type-h1-leading: 1.2;
+  --type-h1-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
+  --type-h2-size: 1.5rem;
+  --type-h2-leading: 1.25;
+  --type-h2-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.018em);
+  --type-h3-size: 1.25rem;
+  --type-h3-leading: 1.3;
+  --type-h3-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
+  --type-h4-size: 1.0625rem;
+  --type-h4-leading: 1.411764705882353;
+  --type-h4-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.01em);
+  --type-h5-size: 0.9375rem;
+  --type-h5-leading: 1.4666666666666666;
+  --type-h5-tracking: calc(var(--font-tracking, 1) * -0.005em);
+  --type-h6-size: 0.8125rem;
+  --type-h6-leading: 1.3846153846153846;
+  --type-h6-tracking: 0em;
+  --type-lg-size: 1.0625rem;
+  --type-lg-leading: 1.5294117647058822;
+  --type-lg-tracking: calc(var(--font-tracking, 1) * -0.01em);
+  --type-base-size: 0.9375rem;
+  --type-base-leading: 1.4666666666666666;
+  --type-base-tracking: 0em;
+  --type-sm-size: 0.8125rem;
+  --type-sm-leading: 1.3846153846153846;
+  --type-sm-tracking: 0em;
+  --type-xs-size: 0.75rem;
+  --type-xs-leading: 1.3333333333333333;
+  --type-xs-tracking: 0em;
+  --type-action-size: 0.9375rem;
+  --type-action-leading: 1.4666666666666666;
+  --type-action-tracking: 0em;
+  --type-label-size: 0.9375rem;
+  --type-label-leading: 1.4666666666666666;
+  --type-label-tracking: 0em;
+  --type-input-size: 0.9375rem;
+  --type-input-leading: 1.4666666666666666;
+  --type-input-tracking: 0em;
+  --type-body-size: 0.9375rem;
+  --type-body-leading: 1.4666666666666666;
+  --type-body-tracking: 0em;
   --type-helper-size: 0.8125rem;
-  --type-helper-leading: 1.4615384615384615;
-  --type-caption-size: 0.75rem;
-  --type-caption-leading: 1.3333333333333333;
+  --type-helper-leading: 1.3846153846153846;
+  --type-helper-tracking: 0em;
+  --type-caption-size: 0.8125rem;
+  --type-caption-leading: 1.3846153846153846;
+  --type-caption-tracking: 0em;
   --type-mark-size: 0.75rem;
   --type-mark-leading: 1.3333333333333333;
-  --type-subtitle-size: 1rem;
-  --type-subtitle-leading: 1.375;
+  --type-mark-tracking: 0em;
+  --type-lead-size: 1.0625rem;
+  --type-lead-leading: 1.5294117647058822;
+  --type-lead-tracking: calc(var(--font-tracking, 1) * -0.01em);
+  --type-subtitle-size: 1.0625rem;
+  --type-subtitle-leading: 1.411764705882353;
+  --type-subtitle-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.01em);
   --type-title-size: 1.25rem;
   --type-title-leading: 1.3;
-  --type-page-size: 1.625rem;
-  --type-page-leading: 1.2307692307692308;
-  --type-lead-size: 0.9375rem;
-  --type-lead-leading: 1.4666666666666666;
-  --type-metric-size: 2rem;
-  --type-metric-leading: 1.125;
+  --type-title-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
+  --type-page-size: 1.875rem;
+  --type-page-leading: 1.2;
+  --type-page-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
+  --type-metric-size: 1.875rem;
+  --type-metric-leading: 1.2;
+  --type-metric-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
   --density-2: 0.125rem;
   --density-4: 0.25rem;
   --density-6: 0.375rem;
@@ -1524,30 +1864,72 @@ html[data-radius="pill"]:root {
   --radius-card-inner: max(var(--radius-mark), calc(var(--radius-card) - var(--density-4)));
 }
 @utility density-spacious {
-  --type-action-size: 0.9375rem;
-  --type-action-leading: 1.3333333333333333;
-  --type-label-size: 0.9375rem;
-  --type-label-leading: 1.4;
-  --type-input-size: 1rem;
-  --type-input-leading: 1.375;
-  --type-body-size: 0.9375rem;
-  --type-body-leading: 1.4666666666666666;
-  --type-helper-size: 0.875rem;
-  --type-helper-leading: 1.4285714285714286;
-  --type-caption-size: 0.8125rem;
-  --type-caption-leading: 1.3846153846153846;
+  --type-h1-size: 2.125rem;
+  --type-h1-leading: 1.2058823529411764;
+  --type-h1-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
+  --type-h2-size: 1.75rem;
+  --type-h2-leading: 1.2142857142857142;
+  --type-h2-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.018em);
+  --type-h3-size: 1.375rem;
+  --type-h3-leading: 1.2727272727272727;
+  --type-h3-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
+  --type-h4-size: 1.25rem;
+  --type-h4-leading: 1.25;
+  --type-h4-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.01em);
+  --type-h5-size: 1.0625rem;
+  --type-h5-leading: 1.2941176470588236;
+  --type-h5-tracking: calc(var(--font-tracking, 1) * -0.005em);
+  --type-h6-size: 0.9375rem;
+  --type-h6-leading: 1.3333333333333333;
+  --type-h6-tracking: 0em;
+  --type-lg-size: 1.1875rem;
+  --type-lg-leading: 1.4736842105263157;
+  --type-lg-tracking: calc(var(--font-tracking, 1) * -0.01em);
+  --type-base-size: 1.0625rem;
+  --type-base-leading: 1.411764705882353;
+  --type-base-tracking: 0em;
+  --type-sm-size: 0.9375rem;
+  --type-sm-leading: 1.3333333333333333;
+  --type-sm-tracking: 0em;
+  --type-xs-size: 0.8125rem;
+  --type-xs-leading: 1.3846153846153846;
+  --type-xs-tracking: 0em;
+  --type-action-size: 1.0625rem;
+  --type-action-leading: 1.411764705882353;
+  --type-action-tracking: 0em;
+  --type-label-size: 1.0625rem;
+  --type-label-leading: 1.411764705882353;
+  --type-label-tracking: 0em;
+  --type-input-size: 1.0625rem;
+  --type-input-leading: 1.411764705882353;
+  --type-input-tracking: 0em;
+  --type-body-size: 1.0625rem;
+  --type-body-leading: 1.411764705882353;
+  --type-body-tracking: 0em;
+  --type-helper-size: 0.9375rem;
+  --type-helper-leading: 1.3333333333333333;
+  --type-helper-tracking: 0em;
+  --type-caption-size: 0.9375rem;
+  --type-caption-leading: 1.3333333333333333;
+  --type-caption-tracking: 0em;
   --type-mark-size: 0.8125rem;
   --type-mark-leading: 1.3846153846153846;
-  --type-subtitle-size: 1.0625rem;
-  --type-subtitle-leading: 1.3529411764705883;
-  --type-title-size: 1.3125rem;
-  --type-title-leading: 1.2857142857142858;
-  --type-page-size: 1.75rem;
-  --type-page-leading: 1.2142857142857142;
-  --type-lead-size: 1rem;
-  --type-lead-leading: 1.5;
-  --type-metric-size: 2.25rem;
-  --type-metric-leading: 1.1111111111111112;
+  --type-mark-tracking: 0em;
+  --type-lead-size: 1.1875rem;
+  --type-lead-leading: 1.4736842105263157;
+  --type-lead-tracking: calc(var(--font-tracking, 1) * -0.01em);
+  --type-subtitle-size: 1.25rem;
+  --type-subtitle-leading: 1.25;
+  --type-subtitle-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.01em);
+  --type-title-size: 1.375rem;
+  --type-title-leading: 1.2727272727272727;
+  --type-title-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.015em);
+  --type-page-size: 2.125rem;
+  --type-page-leading: 1.2058823529411764;
+  --type-page-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
+  --type-metric-size: 2.125rem;
+  --type-metric-leading: 1.2058823529411764;
+  --type-metric-tracking: calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em);
   --density-2: 0.125rem;
   --density-4: 0.25rem;
   --density-6: 0.5rem;
@@ -1592,53 +1974,115 @@ html[data-radius="pill"]:root {
   --radius-card-sm: max(var(--radius-surface), calc(var(--radius-card) - var(--density-4)));
   --radius-card-inner: max(var(--radius-mark), calc(var(--radius-card) - var(--density-4)));
 }
+@utility type-h1 {
+  font-size: var(--type-h1-size);
+  line-height: var(--type-h1-leading);
+  letter-spacing: var(--type-h1-tracking);
+}
+@utility type-h2 {
+  font-size: var(--type-h2-size);
+  line-height: var(--type-h2-leading);
+  letter-spacing: var(--type-h2-tracking);
+}
+@utility type-h3 {
+  font-size: var(--type-h3-size);
+  line-height: var(--type-h3-leading);
+  letter-spacing: var(--type-h3-tracking);
+}
+@utility type-h4 {
+  font-size: var(--type-h4-size);
+  line-height: var(--type-h4-leading);
+  letter-spacing: var(--type-h4-tracking);
+}
+@utility type-h5 {
+  font-size: var(--type-h5-size);
+  line-height: var(--type-h5-leading);
+  letter-spacing: var(--type-h5-tracking);
+}
+@utility type-h6 {
+  font-size: var(--type-h6-size);
+  line-height: var(--type-h6-leading);
+  letter-spacing: var(--type-h6-tracking);
+}
+@utility type-lg {
+  font-size: var(--type-lg-size);
+  line-height: var(--type-lg-leading);
+  letter-spacing: var(--type-lg-tracking);
+}
+@utility type-base {
+  font-size: var(--type-base-size);
+  line-height: var(--type-base-leading);
+  letter-spacing: var(--type-base-tracking);
+}
+@utility type-sm {
+  font-size: var(--type-sm-size);
+  line-height: var(--type-sm-leading);
+  letter-spacing: var(--type-sm-tracking);
+}
+@utility type-xs {
+  font-size: var(--type-xs-size);
+  line-height: var(--type-xs-leading);
+  letter-spacing: var(--type-xs-tracking);
+}
 @utility type-action {
   font-size: var(--type-action-size);
   line-height: var(--type-action-leading);
+  letter-spacing: var(--type-action-tracking);
 }
 @utility type-label {
   font-size: var(--type-label-size);
   line-height: var(--type-label-leading);
+  letter-spacing: var(--type-label-tracking);
 }
 @utility type-input {
   font-size: var(--type-input-size);
   line-height: var(--type-input-leading);
+  letter-spacing: var(--type-input-tracking);
 }
 @utility type-body {
   font-size: var(--type-body-size);
   line-height: var(--type-body-leading);
+  letter-spacing: var(--type-body-tracking);
 }
 @utility type-helper {
   font-size: var(--type-helper-size);
   line-height: var(--type-helper-leading);
+  letter-spacing: var(--type-helper-tracking);
 }
 @utility type-caption {
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-leading);
+  letter-spacing: var(--type-caption-tracking);
 }
 @utility type-mark {
   font-size: var(--type-mark-size);
   line-height: var(--type-mark-leading);
-}
-@utility type-subtitle {
-  font-size: var(--type-subtitle-size);
-  line-height: var(--type-subtitle-leading);
-}
-@utility type-title {
-  font-size: var(--type-title-size);
-  line-height: var(--type-title-leading);
-}
-@utility type-page {
-  font-size: var(--type-page-size);
-  line-height: var(--type-page-leading);
+  letter-spacing: var(--type-mark-tracking);
 }
 @utility type-lead {
   font-size: var(--type-lead-size);
   line-height: var(--type-lead-leading);
+  letter-spacing: var(--type-lead-tracking);
+}
+@utility type-subtitle {
+  font-size: var(--type-subtitle-size);
+  line-height: var(--type-subtitle-leading);
+  letter-spacing: var(--type-subtitle-tracking);
+}
+@utility type-title {
+  font-size: var(--type-title-size);
+  line-height: var(--type-title-leading);
+  letter-spacing: var(--type-title-tracking);
+}
+@utility type-page {
+  font-size: var(--type-page-size);
+  line-height: var(--type-page-leading);
+  letter-spacing: var(--type-page-tracking);
 }
 @utility type-metric {
   font-size: var(--type-metric-size);
   line-height: var(--type-metric-leading);
+  letter-spacing: var(--type-metric-tracking);
 }
 :root[data-loader="skeleton"], [data-loader="skeleton"] {
   --loader: skeleton;
@@ -1735,6 +2179,18 @@ html[data-radius="pill"]:root {
   syntax: "<number>";
   inherits: false;
   initial-value: 0;
+}
+@property --scroll-fade-block {
+  syntax: "*";
+  inherits: false;
+}
+@property --scroll-fade-inline {
+  syntax: "*";
+  inherits: false;
+}
+@property --scroll-fade-edges {
+  syntax: "*";
+  inherits: false;
 }
 @keyframes fabricator-scroll-fade-t {
   from {
@@ -2956,18 +3412,14 @@ html[data-radius="pill"]:root {
 }
 @utility weight-normal {
   font-weight: 400;
-  font-variation-settings: 'opsz' 14;
 }
 @utility weight-medium {
   font-weight: 500;
-  font-variation-settings: 'opsz' 16;
 }
 @utility weight-semibold {
   font-weight: 600;
-  font-variation-settings: 'opsz' 18;
 }
 @utility weight-bold {
   font-weight: 700;
-  font-variation-settings: 'opsz' 25;
 }
 

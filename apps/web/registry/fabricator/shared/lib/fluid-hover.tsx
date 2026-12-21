@@ -13,14 +13,14 @@ import { cn } from "cn"
 
 import {
   createRectMotion,
+  type EdgeRect,
   getRectEdgeSprings,
   isRectMotionAtRest,
   readRectMotion,
-  resolveSpring,
-  stepRectMotion,
-  type EdgeRect,
   type RectEdgeSprings,
   type RectMotion,
+  resolveSpring,
+  stepRectMotion,
 } from "@/registry/bases/__base__/lib/spring-model"
 
 type Rect = { top: number; left: number; width: number; height: number }
@@ -548,14 +548,17 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
       const lit = litRef.current
       if (!lit || lit.matches(disabled)) return
       if (!isOwnRegion(containerRef.current, target)) return
-      if (getItems().some((element) => element.contains(target))) return
+      // Even disabled or newly mounted items own their clicks. The list
+      // used for hit testing excludes them and can lag a DOM change.
+      const item = target.closest(items)
+      if (item && event.currentTarget.contains(item)) return
       if (
         target.closest("input, textarea, select, button, a, [contenteditable]")
       )
         return
       lit.click()
     },
-    [gapClick, disabled, getItems]
+    [gapClick, disabled, items]
   )
 
   return {

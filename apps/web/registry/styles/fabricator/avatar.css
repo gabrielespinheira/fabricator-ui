@@ -55,7 +55,7 @@
 }
 
 .cn-avatar-group-label-chip {
-  @apply scale-(--motion-tooltip-scale) rounded-(--radius-control) bg-foreground px-(--density-8) py-1 text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-background opacity-0 transition-[opacity,scale] duration-tooltip-exit ease-exit in-data-[label-side=bottom]:origin-top in-data-[label-side=top]:origin-bottom in-data-open:scale-100 in-data-open:opacity-100 in-data-open:delay-tooltip in-data-open:duration-tooltip in-data-open:ease-enter motion-reduce:scale-100 motion-reduce:transition-opacity;
+  @apply scale-(--motion-tooltip-scale) rounded-(--radius-control) bg-foreground px-(--density-8) py-1 text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-background opacity-0 transition-[opacity,scale] duration-tooltip-exit ease-exit in-data-[label-side=bottom]:origin-top in-data-[label-side=top]:origin-bottom in-data-open:scale-100 in-data-open:opacity-100 in-data-open:delay-tooltip in-data-open:duration-tooltip in-data-open:ease-enter motion-reduce:scale-100 motion-reduce:transition-opacity;
 }
 
 /* Opaque like an avatar: the active tint over the background, drawn as an

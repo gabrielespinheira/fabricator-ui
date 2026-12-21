@@ -4,14 +4,14 @@
 // Reasons are codes: the component turns them into the project's words.
 
 import {
-  getNodeRect,
-  hasConnection,
-  indexNodes,
   type CanvasConnection,
   type CanvasEdge,
   type CanvasHandleKind,
   type CanvasHandleSpec,
   type CanvasNode,
+  getNodeRect,
+  hasConnection,
+  indexNodes,
 } from "./canvas-model"
 
 type CanvasConnectionIssue =

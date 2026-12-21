@@ -1,18 +1,15 @@
 {
   "name": "@fabricator-ui/react",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Fabricator UI components for React web, with compiled styles.",
   "license": "MIT",
-  "type": "module",
   "files": [
     "dist"
   ],
+  "type": "module",
   "sideEffects": [
     "**/*.css"
   ],
-  "publishConfig": {
-    "access": "public"
-  },
   "exports": {
     "./accordion": {
       "types": "./dist/ui/accordion.d.ts",
@@ -41,6 +38,10 @@
     "./area-chart": {
       "types": "./dist/ui/area-chart.d.ts",
       "default": "./dist/ui/area-chart.js"
+    },
+    "./artifact": {
+      "types": "./dist/ui/artifact.d.ts",
+      "default": "./dist/ui/artifact.js"
     },
     "./aspect-ratio": {
       "types": "./dist/ui/aspect-ratio.d.ts",
@@ -134,6 +135,10 @@
       "types": "./dist/ui/carousel.d.ts",
       "default": "./dist/ui/carousel.js"
     },
+    "./chain-of-thought": {
+      "types": "./dist/ui/chain-of-thought.d.ts",
+      "default": "./dist/ui/chain-of-thought.js"
+    },
     "./chart-bar-plot": {
       "types": "./dist/ui/chart-bar-plot.d.ts",
       "default": "./dist/ui/chart-bar-plot.js"
@@ -149,6 +154,10 @@
     "./chart-pie-plot": {
       "types": "./dist/ui/chart-pie-plot.d.ts",
       "default": "./dist/ui/chart-pie-plot.js"
+    },
+    "./chat-component": {
+      "types": "./dist/ui/chat-component.d.ts",
+      "default": "./dist/ui/chat-component.js"
     },
     "./chat-input": {
       "types": "./dist/ui/chat-input.d.ts",
@@ -262,6 +271,10 @@
       "types": "./dist/ui/event-calendar-event.d.ts",
       "default": "./dist/ui/event-calendar-event.js"
     },
+    "./fabricator-root": {
+      "types": "./dist/ui/fabricator-root.d.ts",
+      "default": "./dist/ui/fabricator-root.js"
+    },
     "./field": {
       "types": "./dist/ui/field.d.ts",
       "default": "./dist/ui/field.js"
@@ -297,6 +310,10 @@
     "./hooks/use-accordion-shape": {
       "types": "./dist/hooks/use-accordion-shape.d.ts",
       "default": "./dist/hooks/use-accordion-shape.js"
+    },
+    "./hooks/use-ai-sdk-thread": {
+      "types": "./dist/hooks/use-ai-sdk-thread.d.ts",
+      "default": "./dist/hooks/use-ai-sdk-thread.js"
     },
     "./hooks/use-bot-face-state": {
       "types": "./dist/hooks/use-bot-face-state.d.ts",
@@ -345,6 +362,10 @@
     "./hooks/use-kanban-pages": {
       "types": "./dist/hooks/use-kanban-pages.d.ts",
       "default": "./dist/hooks/use-kanban-pages.js"
+    },
+    "./hooks/use-local-thread": {
+      "types": "./dist/hooks/use-local-thread.d.ts",
+      "default": "./dist/hooks/use-local-thread.js"
     },
     "./hooks/use-menu-stagger": {
       "types": "./dist/hooks/use-menu-stagger.d.ts",
@@ -566,6 +587,26 @@
       "types": "./dist/lib/carousel-nav-model.d.ts",
       "default": "./dist/lib/carousel-nav-model.js"
     },
+    "./lib/chain-of-thought-acp": {
+      "types": "./dist/lib/chain-of-thought-acp.d.ts",
+      "default": "./dist/lib/chain-of-thought-acp.js"
+    },
+    "./lib/chain-of-thought-ai-sdk": {
+      "types": "./dist/lib/chain-of-thought-ai-sdk.d.ts",
+      "default": "./dist/lib/chain-of-thought-ai-sdk.js"
+    },
+    "./lib/chain-of-thought-claude-agent": {
+      "types": "./dist/lib/chain-of-thought-claude-agent.d.ts",
+      "default": "./dist/lib/chain-of-thought-claude-agent.js"
+    },
+    "./lib/chain-of-thought-codex": {
+      "types": "./dist/lib/chain-of-thought-codex.d.ts",
+      "default": "./dist/lib/chain-of-thought-codex.js"
+    },
+    "./lib/chain-of-thought-model": {
+      "types": "./dist/lib/chain-of-thought-model.d.ts",
+      "default": "./dist/lib/chain-of-thought-model.js"
+    },
     "./lib/chart-bar-model": {
       "types": "./dist/lib/chart-bar-model.d.ts",
       "default": "./dist/lib/chart-bar-model.js"
@@ -637,6 +678,10 @@
     "./lib/chart-treemap-model": {
       "types": "./dist/lib/chart-treemap-model.d.ts",
       "default": "./dist/lib/chart-treemap-model.js"
+    },
+    "./lib/chat-component-model": {
+      "types": "./dist/lib/chat-component-model.d.ts",
+      "default": "./dist/lib/chat-component-model.js"
     },
     "./lib/chat-input-commands-model": {
       "types": "./dist/lib/chat-input-commands-model.d.ts",
@@ -798,6 +843,10 @@
       "types": "./dist/lib/keyboard-model.d.ts",
       "default": "./dist/lib/keyboard-model.js"
     },
+    "./lib/local-thread": {
+      "types": "./dist/lib/local-thread.d.ts",
+      "default": "./dist/lib/local-thread.js"
+    },
     "./lib/markdown-parse": {
       "types": "./dist/lib/markdown-parse.d.ts",
       "default": "./dist/lib/markdown-parse.js"
@@ -814,9 +863,21 @@
       "types": "./dist/lib/markdown-tree.d.ts",
       "default": "./dist/lib/markdown-tree.js"
     },
+    "./lib/mcp-app-model": {
+      "types": "./dist/lib/mcp-app-model.d.ts",
+      "default": "./dist/lib/mcp-app-model.js"
+    },
+    "./lib/mcp-app-sandbox": {
+      "types": "./dist/lib/mcp-app-sandbox.d.ts",
+      "default": "./dist/lib/mcp-app-sandbox.js"
+    },
     "./lib/media-progress": {
       "types": "./dist/lib/media-progress.d.ts",
       "default": "./dist/lib/media-progress.js"
+    },
+    "./lib/mention-model": {
+      "types": "./dist/lib/mention-model.d.ts",
+      "default": "./dist/lib/mention-model.js"
     },
     "./lib/menu-stagger-model": {
       "types": "./dist/lib/menu-stagger-model.d.ts",
@@ -825,6 +886,10 @@
     "./lib/message-actions-model": {
       "types": "./dist/lib/message-actions-model.d.ts",
       "default": "./dist/lib/message-actions-model.js"
+    },
+    "./lib/message-model": {
+      "types": "./dist/lib/message-model.d.ts",
+      "default": "./dist/lib/message-model.js"
     },
     "./lib/message-scroller-controls-model": {
       "types": "./dist/lib/message-scroller-controls-model.d.ts",
@@ -885,6 +950,10 @@
     "./lib/rating-model": {
       "types": "./dist/lib/rating-model.d.ts",
       "default": "./dist/lib/rating-model.js"
+    },
+    "./lib/reasoning-model": {
+      "types": "./dist/lib/reasoning-model.d.ts",
+      "default": "./dist/lib/reasoning-model.js"
     },
     "./lib/record-view-model": {
       "types": "./dist/lib/record-view-model.d.ts",
@@ -974,6 +1043,14 @@
       "types": "./dist/lib/theme-transition.d.ts",
       "default": "./dist/lib/theme-transition.js"
     },
+    "./lib/thread-ai-sdk": {
+      "types": "./dist/lib/thread-ai-sdk.d.ts",
+      "default": "./dist/lib/thread-ai-sdk.js"
+    },
+    "./lib/thread-model": {
+      "types": "./dist/lib/thread-model.d.ts",
+      "default": "./dist/lib/thread-model.js"
+    },
     "./lib/time-input-model": {
       "types": "./dist/lib/time-input-model.d.ts",
       "default": "./dist/lib/time-input-model.js"
@@ -1034,6 +1111,10 @@
       "types": "./dist/ui/marker.d.ts",
       "default": "./dist/ui/marker.js"
     },
+    "./mcp-app": {
+      "types": "./dist/ui/mcp-app.d.ts",
+      "default": "./dist/ui/mcp-app.js"
+    },
     "./message": {
       "types": "./dist/ui/message.d.ts",
       "default": "./dist/ui/message.js"
@@ -1045,6 +1126,10 @@
     "./message-actions-button": {
       "types": "./dist/ui/message-actions-button.d.ts",
       "default": "./dist/ui/message-actions-button.js"
+    },
+    "./message-response": {
+      "types": "./dist/ui/message-response.d.ts",
+      "default": "./dist/ui/message-response.js"
     },
     "./message-scroller": {
       "types": "./dist/ui/message-scroller.d.ts",
@@ -1146,6 +1231,10 @@
       "types": "./dist/ui/rating.d.ts",
       "default": "./dist/ui/rating.js"
     },
+    "./reasoning": {
+      "types": "./dist/ui/reasoning.d.ts",
+      "default": "./dist/ui/reasoning.js"
+    },
     "./record-view": {
       "types": "./dist/ui/record-view.d.ts",
       "default": "./dist/ui/record-view.js"
@@ -1246,6 +1335,10 @@
       "types": "./dist/ui/test-results.d.ts",
       "default": "./dist/ui/test-results.js"
     },
+    "./text": {
+      "types": "./dist/ui/text.d.ts",
+      "default": "./dist/ui/text.js"
+    },
     "./text-motion": {
       "types": "./dist/ui/text-motion.d.ts",
       "default": "./dist/ui/text-motion.js"
@@ -1257,6 +1350,10 @@
     "./theme-toggle": {
       "types": "./dist/ui/theme-toggle.d.ts",
       "default": "./dist/ui/theme-toggle.js"
+    },
+    "./thread": {
+      "types": "./dist/ui/thread.d.ts",
+      "default": "./dist/ui/thread.js"
     },
     "./time-input": {
       "types": "./dist/ui/time-input.d.ts",
@@ -1302,6 +1399,10 @@
       "types": "./dist/ui/tooltip.d.ts",
       "default": "./dist/ui/tooltip.js"
     },
+    "./trace": {
+      "types": "./dist/ui/trace.d.ts",
+      "default": "./dist/ui/trace.js"
+    },
     "./treemap": {
       "types": "./dist/ui/treemap.d.ts",
       "default": "./dist/ui/treemap.js"
@@ -1319,7 +1420,11 @@
       "default": "./dist/ui/workspace-switcher.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./tailwind.css": "./dist/tailwind.css"
+    "./tailwind.css": "./dist/tailwind.css",
+    "./base.css": "./dist/base.css"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
@@ -1329,6 +1434,7 @@
     "@dnd-kit/dom": "0.5.3",
     "@dnd-kit/react": "0.5.3",
     "@fabricator-ui/icons": "workspace:*",
+    "@fabricator-ui/theme": "workspace:*",
     "@fullcalendar/react": "7.1.5",
     "@shadcn/react": "0.3.1",
     "@tanstack/react-table": "9.3.1",

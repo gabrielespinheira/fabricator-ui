@@ -13,9 +13,9 @@ import Svg, {
 import { useResolveClassNames } from "uniwind"
 
 import {
-  getStaggeredProgress,
   type ChartActive,
   type ChartConfig,
+  getStaggeredProgress,
 } from "@/registry/fabricator/shared/lib/chart-model"
 import {
   getSankeyHighlight,

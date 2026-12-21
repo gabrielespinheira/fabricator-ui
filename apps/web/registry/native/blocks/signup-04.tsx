@@ -90,11 +90,11 @@ function Signup04({
                   <View className="items-center gap-2">
                     <Text
                       role="heading"
-                      className="text-center font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em]"
+                      className="text-center font-heading text-(length:--type-h1-size) leading-(--type-h1-leading) font-semibold tracking-(--type-h1-tracking)"
                     >
                       Create your account
                     </Text>
-                    <Text className="text-center text-(length:--type-lead-size) leading-(--type-lead-leading) text-muted-foreground">
+                    <Text className="text-center text-(length:--type-lg-size) leading-(--type-lg-leading) text-muted-foreground">
                       Enter your email below to create your account
                     </Text>
                   </View>

@@ -6,7 +6,7 @@ import {
   SOUND_DEFINITIONS,
   type SoundPartial,
 } from "@/styles/base-fabricator/lib/sound-recipes"
-import { SOUNDS, type SoundName } from "@/styles/base-fabricator/lib/sounds"
+import { type SoundName, SOUNDS } from "@/styles/base-fabricator/lib/sounds"
 
 // Keep both sides of each interaction on the same row, including when
 // tabbing through the catalogue. The public sound order stays unchanged.

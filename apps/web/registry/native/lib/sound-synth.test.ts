@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  SOUND_DEFINITIONS,
   chooseSound,
+  SOUND_DEFINITIONS,
 } from "@/registry/fabricator/shared/lib/sound-recipes"
 import {
   encodeWav,

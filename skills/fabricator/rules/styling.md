@@ -58,17 +58,17 @@ Overlays stack themselves. No `z-*` on `Dialog`, `Sheet`, `Drawer`, `DropdownMen
 
 ## Text and scroll effects
 
-Live text is `<span className="shimmer">Thinking…</span>`.
+Live text is `<span className="motion-shimmer">Thinking…</span>`.
 
 ### Scroll fades
 
 Content that scrolls dissolves into its edge; it is never cut at a line. `<Scroll fade>`, `ScrollArea`, `SidebarContent`, `TabStrip`, `MessageScrollerViewport` and `Attachment` already fade. On a scroller you write, pick by where the content leaves view:
 
-| Content scrolls | On | Class |
-| --- | --- | --- |
-| Past the scroller's edges | the scroller | `scroll-fade` (vertical), `scroll-fade-x` (sideways); `scroll-fade-t` or `scroll-fade-b` for one edge |
-| Under a sticky header, footer, composer or pinned column inside it | the scroller | `scroll-fade` + `scroll-fade-inset-{t,b,s,e}-<n>`, `<n>` the sticky part's size |
-| Under a fixed or sticky part over a scroller that can't be masked, such as the page itself | the sticky part | `sticky-fade-b` (header), `sticky-fade-t` (footer, composer), `sticky-fade-e` (pinned start column) |
+| Content scrolls                                                                            | On              | Class                                                                                                 |
+| ------------------------------------------------------------------------------------------ | --------------- | ----------------------------------------------------------------------------------------------------- |
+| Past the scroller's edges                                                                  | the scroller    | `scroll-fade` (vertical), `scroll-fade-x` (sideways); `scroll-fade-t` or `scroll-fade-b` for one edge |
+| Under a sticky header, footer, composer or pinned column inside it                         | the scroller    | `scroll-fade` + `scroll-fade-inset-{t,b,s,e}-<n>`, `<n>` the sticky part's size                       |
+| Under a fixed or sticky part over a scroller that can't be masked, such as the page itself | the sticky part | `sticky-fade-b` (header), `sticky-fade-t` (footer, composer), `sticky-fade-e` (pinned start column)   |
 
 ```tsx
 // Wrong: the sticky header crops the rows at a line
@@ -108,24 +108,30 @@ Text that animates is `TextMotion` around the string, inside its element, with e
 
 ```tsx
 // Wrong: hand-split spans with their own delays
-{words.map((word, i) => <span style={{ animationDelay: `${i * 80}ms` }}>{word} </span>)}
+{
+  words.map((word, i) => (
+    <span style={{ animationDelay: `${i * 80}ms` }}>{word} </span>
+  ))
+}
 // Right
-<h2><TextMotion effect={["fade", "mask"]}>Every release, on time</TextMotion></h2>
+;<h2>
+  <TextMotion effect={["fade", "mask"]}>Every release, on time</TextMotion>
+</h2>
 ```
 
 ## Hover and cursors
 
 Components bring their hover and cursor. Prefer a `Button`, a link or an `Item` rendered as one; markup you make interactive takes the cursor of what a press does:
 
-| A press | Class |
-| --- | --- |
-| Acts (a card or row that opens whole) | `cursor-pointer` |
-| Types or edits text | `cursor-text` |
-| Drags | `cursor-grab`, `cursor-grabbing` moving |
-| Resizes | `cursor-col-resize`, `cursor-row-resize` |
-| Enlarges | `cursor-zoom-in` |
-| Is disabled but keeps its tooltip | `cursor-not-allowed` |
-| Waits on background work, still usable | `cursor-progress` |
+| A press                                | Class                                    |
+| -------------------------------------- | ---------------------------------------- |
+| Acts (a card or row that opens whole)  | `cursor-pointer`                         |
+| Types or edits text                    | `cursor-text`                            |
+| Drags                                  | `cursor-grab`, `cursor-grabbing` moving  |
+| Resizes                                | `cursor-col-resize`, `cursor-row-resize` |
+| Enlarges                               | `cursor-zoom-in`                         |
+| Is disabled but keeps its tooltip      | `cursor-not-allowed`                     |
+| Waits on background work, still usable | `cursor-progress`                        |
 
 While a drag or resize runs, set its cursor and `select-none` on the document root, and clear them on release. What doesn't act gets no cursor class and no `hover:`.
 

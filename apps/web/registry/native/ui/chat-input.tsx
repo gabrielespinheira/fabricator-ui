@@ -18,13 +18,13 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
   AccessibilityInfo,
+  type GestureResponderEvent,
   Image,
+  type LayoutChangeEvent,
   Pressable,
   TextInput,
   useWindowDimensions,
   View,
-  type GestureResponderEvent,
-  type LayoutChangeEvent,
 } from "react-native"
 import {
   KeyboardStickyView,
@@ -32,11 +32,11 @@ import {
 } from "react-native-keyboard-controller"
 import Animated, {
   ReduceMotion,
+  type SharedValue,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 import Svg, {
   Circle,
@@ -50,25 +50,32 @@ import { useCSSVariable, useResolveClassNames, useUniwind } from "uniwind"
 import { isAttachmentThumbnail } from "@/registry/fabricator/shared/lib/attachment-model"
 import {
   applyChatInputChoice,
+  type ChatInputCommandArgument,
+  type ChatInputCommandChoice,
   getChatInputArgumentHint,
   getChatInputMissingArgument,
   groupChatInputCommands,
   mergeChatInputCommands,
   parseChatInputCommandDraft,
   splitChatInputMatch,
-  type ChatInputCommandArgument,
-  type ChatInputCommandChoice,
 } from "@/registry/fabricator/shared/lib/chat-input-commands-model"
 import {
+  type ChatInputMention,
+  type ChatInputPart,
   getChatInputFolder,
   removeChatInputMentionCut,
   snapChatInputCaret,
   splitChatInputParts,
-  type ChatInputMention,
-  type ChatInputPart,
 } from "@/registry/fabricator/shared/lib/chat-input-mentions-model"
 import {
   applyChatInputPick,
+  type ChatInputAttachedEntry,
+  type ChatInputLayout,
+  type ChatInputMicActivity,
+  type ChatInputSendAction,
+  type ChatInputStatus,
+  type ChatInputSubmitKey,
+  type ChatInputTrigger,
   filterChatInputCommands,
   findChatInputTrigger,
   formatChatInputDuration,
@@ -95,24 +102,17 @@ import {
   reduceChatInputAttachments,
   smoothChatInputVoiceLevel,
   splitChatInputMentions,
-  type ChatInputAttachedEntry,
-  type ChatInputLayout,
-  type ChatInputMicActivity,
-  type ChatInputSendAction,
-  type ChatInputStatus,
-  type ChatInputSubmitKey,
-  type ChatInputTrigger,
 } from "@/registry/fabricator/shared/lib/chat-input-model"
 import {
+  type ChatInputGlowRole,
+  type ChatInputMentionTone,
+  type ChatInputVoiceColor,
   getChatInputGlowRoles,
   getChatInputKeyboardOffset,
   getChatInputMentionTone,
   getChatInputOneLineHeight,
   getChatInputReturnKey,
   withChatInputAlpha,
-  type ChatInputGlowRole,
-  type ChatInputMentionTone,
-  type ChatInputVoiceColor,
 } from "@/registry/native/lib/chat-input-native-model"
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import { useFeedback } from "@/registry/native/lib/feedback"
@@ -334,6 +334,11 @@ type ChatInputApi = {
   setValue: (value: string, caret?: number) => void
   /** Puts the caret in the field. */
   focus: () => void
+  /**
+   * Makes a label in the draft a chip, as picking it from a menu does. Put
+   * the label in the draft with `setValue`.
+   */
+  addMention: (mention: ChatInputMention, icon?: React.ReactNode) => void
 }
 
 class ChatInputContextError extends Error {
@@ -839,8 +844,9 @@ function ChatInput({
         }
       },
       focus: () => fieldRef.current?.focus(),
+      addMention: (mention, icon) => addMention({ mention, icon }),
     }),
-    [setValue, replaceValue]
+    [addMention, setValue, replaceValue]
   )
 
   const items = React.Children.toArray(children)

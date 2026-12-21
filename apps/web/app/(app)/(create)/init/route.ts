@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server"
+import { type NextRequest, NextResponse } from "next/server"
 import { track } from "@vercel/analytics/server"
 import { isPresetCode } from "shadcn/preset"
 import { registryItemSchema } from "shadcn/schema"
@@ -14,6 +14,7 @@ import {
   toFabricatorRegistryBase,
   usesFabricatorIcons,
   usesFabricatorPalette,
+  withInstallFont,
 } from "@/registry/fabricator-init"
 import { lookCssVars, parseLook } from "@/registry/fabricator/look"
 import { isSpinnerVariant } from "@/registry/fabricator/shared/lib/spinner-model"
@@ -29,9 +30,17 @@ export async function GET(request: NextRequest) {
   try {
     if (request.nextUrl.searchParams.get("distribution") === "package") {
       const look = parseLook(request.nextUrl.searchParams)
-      return look.success
-        ? NextResponse.json(lookCssVars(look.look))
-        : NextResponse.json({ error: look.error }, { status: 400 })
+      if (!look.success) {
+        return NextResponse.json({ error: look.error }, { status: 400 })
+      }
+      // The React package ships its own font setup, so a package look has
+      // colours, shape, motion, density and loader only.
+      const { light, dark } = lookCssVars({
+        ...look.look,
+        font: "inter",
+        fontHeading: undefined,
+      })
+      return NextResponse.json({ light, dark })
     }
     const base = request.nextUrl.searchParams.get("base")
     if (base && isRemovedBase(base)) return createRemovedBaseResponse(base)
@@ -56,7 +65,7 @@ export async function GET(request: NextRequest) {
     }
     const searchParams = resolved.params
 
-    const result = parseDesignSystemConfig(searchParams)
+    const result = parseDesignSystemConfig(withInstallFont(searchParams))
 
     if (!result.success) {
       return NextResponse.json({ error: result.error }, { status: 400 })
@@ -89,6 +98,7 @@ export async function GET(request: NextRequest) {
         spinner,
         icons: usesFabricatorIcons(request.nextUrl.searchParams),
         isPartial: onlyResult.parts !== undefined,
+        parts: onlyResult.parts,
       }
     )
     const parseResult = registryItemSchema.safeParse(registryBase)
@@ -104,7 +114,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (searchParams.get("track") === "1") {
-      track("create_app", {
+      void track("create_app", {
         ...result.data,
         preset: presetCode,
       })

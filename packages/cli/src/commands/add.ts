@@ -28,7 +28,12 @@ import {
 import { runLogged } from "../utils/process"
 import { assertSupportedRenderer } from "../utils/retired-renderers"
 import { exitLike, runShadcn, type ShadcnResult } from "../utils/shadcn"
-import { getBaseUrl, isUrl } from "../utils/urls"
+import {
+  DEFAULT_STYLE,
+  fabricatorItemUrl,
+  getBaseUrl,
+  isUrl,
+} from "../utils/urls"
 import {
   alignWorkspaceAliases,
   findWorkspaceRoot,
@@ -167,6 +172,26 @@ async function finishWorkspaceAdd(cwd: string, silent?: boolean) {
   })
 }
 
+/** Which of `names` the registry serves as blocks, which install as source only. */
+export async function findBlocks(names: string[], baseUrl = getBaseUrl()) {
+  const found = await Promise.all(
+    names.map(async (name) => {
+      try {
+        const response = await fetch(
+          fabricatorItemUrl(baseUrl, DEFAULT_STYLE, name),
+          { signal: AbortSignal.timeout(10_000) }
+        )
+        if (!response.ok) return undefined
+        const item = (await response.json()) as { type?: unknown }
+        return item.type === "registry:block" ? name : undefined
+      } catch {
+        return undefined
+      }
+    })
+  )
+  return found.filter((name): name is string => Boolean(name))
+}
+
 export async function add(
   components: string[],
   rawOptions: AddOptions
@@ -183,6 +208,16 @@ export async function add(
         ? components.map((name) => name.replace(/^@fabricator\//, ""))
         : installed.components
     const unknown = names.filter((name) => !installed.subpaths.has(`./${name}`))
+    const blocks = unknown.length ? await findBlocks(unknown) : []
+    if (blocks.length)
+      throw new Error(
+        blocks
+          .map(
+            (name) =>
+              `${name} is a block, and blocks install as source, so ${packageName} doesn't include it. Open ${getBaseUrl()}/blocks/${name} to copy its code into your app.`
+          )
+          .join("\n")
+      )
     if (unknown.length)
       throw new Error(
         `${packageName}@${installed.version} has no ${unknown.join(", ")}. Check the names, or update the package.`

@@ -13,10 +13,10 @@ import { Pressable, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import {
+  type AgentStatus,
   formatAgentDuration,
   isAgentStatusSettled,
   shouldFoldOnSettle,
-  type AgentStatus,
 } from "@/registry/fabricator/shared/lib/agent-status-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { DisclosurePanel } from "@/registry/native/ui/collapsible"

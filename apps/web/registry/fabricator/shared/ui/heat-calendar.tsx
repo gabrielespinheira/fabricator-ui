@@ -10,16 +10,16 @@ import {
   getHeatCalendarStep,
   getHeatCalendarTable,
   getHeatCalendarTooltip,
-  interpolateHeatCells,
-  readHeatCalendarDate,
   type HeatCalendarRange,
   type HeatCell,
+  interpolateHeatCells,
+  readHeatCalendarDate,
 } from "@/registry/bases/__base__/lib/chart-heat-calendar-model"
 import {
-  getStaggeredProgress,
   type ChartActive,
   type ChartColor,
   type ChartDatum,
+  getStaggeredProgress,
 } from "@/registry/bases/__base__/lib/chart-model"
 import {
   ChartAxis,

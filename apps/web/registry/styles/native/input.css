@@ -5,7 +5,7 @@
      and never below its height. No line height: iOS draws a single-line field's
      text at the bottom of one, below centre. Without it the field centres. */
 .cn-input {
-  @apply corner-curve h-(--density-36) min-h-(--density-36) shrink rounded-(--radius-control) border border-border bg-transparent px-(--density-10) py-0 font-sans text-(length:--type-input-size) text-foreground data-[invalid=true]:border-destructive/50;
+  @apply corner-curve h-(--density-36) min-h-(--density-36) shrink rounded-(--radius-control) border border-border bg-transparent px-(--density-10) py-0 font-sans text-(length:--type-base-size) text-foreground data-[invalid=true]:border-destructive/50;
 }
 
 /* The frame's colours at rest and in focus: it eases between them on the feedback

@@ -6,8 +6,10 @@ import { describe, expect, it } from "vitest"
 import type { EditorBlock } from "./editor-model"
 import { parseMarkdown, parseMarkdownSections } from "./markdown-parse"
 import {
+  advanceReveal,
   createMarkdownBlockCache,
   findRestart,
+  getRevealLimit,
   prepareStreamingMarkdown,
 } from "./markdown-stream"
 
@@ -275,5 +277,61 @@ describe("createMarkdownBlockCache", () => {
   it("returns the same blocks for the same text", () => {
     const cache = createMarkdownBlockCache()
     expect(cache.parse(REPLY)).toBe(cache.parse(REPLY))
+  })
+})
+
+describe("the steady reveal", () => {
+  /** Frames of `seconds` until the reveal stops moving; the texts shown. */
+  function play(text: string, streaming: boolean, seconds = 1 / 60) {
+    let state = { position: 0, shown: 0 }
+    const shown: string[] = []
+    for (let frame = 0; frame < 600; frame++) {
+      const next = advanceReveal(state, text, streaming, seconds)
+      if (next.shown !== state.shown) shown.push(text.slice(0, next.shown))
+      if (next.shown === state.shown && next.position === state.position) break
+      state = next
+    }
+    return { state, shown }
+  }
+
+  it("holds a word still being written until something follows it", () => {
+    expect(getRevealLimit("Take tram 15 fr", true)).toBe("Take tram 15".length)
+    expect(getRevealLimit("Take tram 15 ", true)).toBe("Take tram 15".length)
+    expect(getRevealLimit("Take tram 15 fr", false)).toBe(
+      "Take tram 15 fr".length
+    )
+    expect(getRevealLimit("Take", true)).toBe(0)
+  })
+
+  it("only ever shows whole words", () => {
+    const text = "Start at the Sé Cathedral and walk uphill. "
+    for (const shown of play(text, true).shown) {
+      expect(text[shown.length] ?? " ").toMatch(/\s/)
+    }
+  })
+
+  it("flows a burst out over several frames, then catches up", () => {
+    const text = "Sintra is cooler than Lisbon. Bring a layer, even in summer. "
+    const { state, shown } = play(text, true)
+    expect(shown.length).toBeGreaterThan(4)
+    expect(state.shown).toBe(text.trimEnd().length)
+    // About a quarter second behind: done well within a second at 60fps.
+    expect(play(text, true).shown.length).toBeLessThan(60)
+  })
+
+  it("shows the rest once the stream ends", () => {
+    expect(play("Back by 19:00", false).state.shown).toBe(
+      "Back by 19:00".length
+    )
+  })
+
+  it("never goes back over what it showed", () => {
+    const state = advanceReveal(
+      { position: 10, shown: 12 },
+      "Back by 19:00 for",
+      true,
+      1 / 60
+    )
+    expect(state.shown).toBeGreaterThanOrEqual(12)
   })
 })

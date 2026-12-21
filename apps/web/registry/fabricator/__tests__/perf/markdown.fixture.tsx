@@ -1,12 +1,14 @@
 import * as React from "react"
 
 import { Markdown } from "@/registry/bases/__base__/ui/markdown"
+import { Message, MessageContent } from "@/registry/bases/__base__/ui/message"
+import { MessageResponse } from "@/registry/bases/__base__/ui/message-response"
 
 import { mountFixture } from "./mount"
 
 const SECTION = (index: number) => `## Step ${index}: reading the request
 
-The handler takes a **request** and returns a \`Response\`. It reads the body once, checks the [session](https://example.com/session/${index}) and hands the rest to the *router*, which is where most of the time goes.
+The handler takes a **request** and returns a \`Response\`. It reads the body once, checks the [session](https://example.com/session/${index}) and hands the rest to the *router* in \`src/router.ts\`, which @maya wrote with /review, so most of the time goes there.
 
 - Parse the body and reject anything over the limit
 - Look the session up in the cache before the database
@@ -53,6 +55,33 @@ function Reply() {
   )
 }
 
+const SIGILS = ["@", "/"]
+const KNOWN = new Set(["src/router.ts", "@maya", "/review"])
+function isKnownMention(mention: string) {
+  return KNOWN.has(mention)
+}
+
+// The same reply as an AI message: Markdown plus mention scanning on every run.
+function Response() {
+  const [length, setLength] = React.useState(0)
+  React.useEffect(() => {
+    window.__perf.stream = setLength
+  }, [])
+  return (
+    <Message>
+      <MessageContent>
+        <MessageResponse
+          streaming={length < REPLY.length}
+          mentions={SIGILS}
+          isKnownMention={isKnownMention}
+        >
+          {REPLY.slice(0, length)}
+        </MessageResponse>
+      </MessageContent>
+    </Message>
+  )
+}
+
 function Thread() {
   const [count, setCount] = React.useState(0)
   React.useEffect(() => {
@@ -69,4 +98,8 @@ function Thread() {
   )
 }
 
-mountFixture({ reply: () => <Reply />, thread: () => <Thread /> })
+mountFixture({
+  reply: () => <Reply />,
+  response: () => <Response />,
+  thread: () => <Thread />,
+})

@@ -27,8 +27,7 @@ export type MailAccountId = "work" | "personal"
 export type MailLabelId = "work" | "travel" | "receipts" | "personal"
 
 export type MailView =
-  | { kind: "folder"; folder: MailFolder }
-  | { kind: "label"; label: MailLabelId }
+  { kind: "folder"; folder: MailFolder } | { kind: "label"; label: MailLabelId }
 
 export type MailFilter = "all" | "unread" | "starred"
 
@@ -224,11 +223,7 @@ export function getMailCounts(threads: MailThread[]) {
 }
 
 export type MailThreadMove =
-  | "archive"
-  | "moveToInbox"
-  | "delete"
-  | "snooze"
-  | "spam"
+  "archive" | "moveToInbox" | "delete" | "snooze" | "spam"
 
 const MOVES: Record<MailBox, MailThreadMove[]> = {
   inbox: ["archive", "delete", "snooze", "spam"],

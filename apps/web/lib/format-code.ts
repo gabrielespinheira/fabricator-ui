@@ -111,9 +111,9 @@ export async function formatCode(
     })
 
     const transformers: DisplayTransformer[] = [
-      transformIcons as DisplayTransformer,
-      transformMenu as DisplayTransformer,
-      transformRender as DisplayTransformer,
+      transformIcons,
+      transformMenu,
+      transformRender,
     ]
     for (const transformer of transformers) {
       await transformer({

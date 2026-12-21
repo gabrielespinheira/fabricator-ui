@@ -6,18 +6,19 @@ import {
 } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
 import {
-  Pressable,
-  TextInput,
-  useWindowDimensions,
-  View,
   type GestureResponderEvent,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  Pressable,
+  TextInput,
+  useWindowDimensions,
+  View,
 } from "react-native"
 import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller"
 import Animated, {
   Easing,
+  type EntryExitAnimationFunction,
   FadeIn,
   FadeOut,
   LinearTransition,
@@ -28,16 +29,15 @@ import Animated, {
   withDelay,
   withSpring,
   withTiming,
-  type EntryExitAnimationFunction,
 } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
 import {
   BOTTOM_NAV_SCROLL_START,
-  getBottomNavBadge,
-  trackBottomNavScroll,
   type BottomNavBadge,
   type BottomNavMode,
+  getBottomNavBadge,
+  trackBottomNavScroll,
 } from "@/registry/fabricator/shared/lib/bottom-nav-model"
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import { useChangeFeedback, useFeedback } from "@/registry/native/lib/feedback"
@@ -51,7 +51,7 @@ import {
 import { getEmphasisStroke } from "@/registry/native/lib/icon-stroke"
 import { useMotion, useMotionSprings } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { Spinner } from "@/registry/native/ui/spinner"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
@@ -220,12 +220,7 @@ function useHeldFold(isFolded: boolean, holdMs: number) {
 // MARK: Parts
 
 type BottomNavPart =
-  | "tabs"
-  | "group"
-  | "action"
-  | "search"
-  | "spacer"
-  | "accessory"
+  "tabs" | "group" | "action" | "search" | "spacer" | "accessory"
 
 /**
  * A component that renders a part says which with a static `bottomNavPart`,

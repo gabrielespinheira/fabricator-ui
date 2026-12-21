@@ -18,10 +18,10 @@ export function SignupForm({
     <form className={cn("flex flex-col gap-6", className)} {...props}>
       <FieldGroup>
         <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em] text-balance wrap-anywhere">
+          <h1 className="font-heading text-(length:--type-h1-size) leading-(--type-h1-leading) font-semibold tracking-(--type-h1-tracking) text-balance wrap-anywhere">
             Create your account
           </h1>
-          <p className="text-(length:--type-body-size) leading-(--type-body-leading) text-pretty text-muted-foreground">
+          <p className="text-(length:--type-base-size) leading-(--type-base-leading) text-pretty text-muted-foreground">
             Fill in the form below to create your account
           </p>
         </div>

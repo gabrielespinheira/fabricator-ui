@@ -107,6 +107,7 @@ export function PlaceholderPage({
  */
 export function ShellDemo({
   options,
+  parts,
   desktopRuntime,
   workspaces,
   user,
@@ -118,6 +119,8 @@ export function ShellDemo({
   renderPage,
 }: {
   options: PlaygroundOptions
+  /** A panel or a status bar shown around the shell, which no option installs. */
+  parts?: OptionShellProps["parts"]
   /** The desktop runtime a project uses, which changes what its window draws. */
   desktopRuntime?: "electron" | "tauri"
   workspaces?: OptionShellProps["workspaces"]
@@ -138,8 +141,8 @@ export function ShellDemo({
   const tabs = useTabStripState({ defaultState: initialTabs })
 
   const activeId = getActiveNavItem(groups, pathname)
-  const path = activeId ? getNavPath(groups, activeId) : []
-  const pageTitle = path.at(-1)?.label ?? "Home"
+  const pageTitle =
+    (activeId ? getNavPath(groups, activeId) : []).at(-1)?.label ?? "Home"
   const shellWindow = getPlaygroundWindow(options, desktopRuntime)
 
   const renderLink = (item: { href?: string }) => (
@@ -201,6 +204,7 @@ export function ShellDemo({
       <WindowMaterial shellWindow={shellWindow} />
       <OptionShell
         options={options}
+        parts={parts}
         storageKey="playground"
         shellWindow={shellWindow}
         bottomNavClassName={bottomNavClassName}
@@ -209,12 +213,6 @@ export function ShellDemo({
         groups={groups}
         pathname={pathname}
         renderLink={renderLink}
-        crumbs={[
-          ...path
-            .slice(0, -1)
-            .map((item) => ({ label: item.label, href: item.href })),
-          { label: pageTitle },
-        ]}
         pageTitle={pageTitle}
         tabStrip={tabStrip}
         panelId="inspector"
@@ -266,7 +264,7 @@ export function ShellDemo({
           </>
         }
       >
-        <AppShellContent size={options.contentSize}>
+        <AppShellContent size="md">
           {renderPage({
             pathname,
             isHome: pathname === HOME_HREF,

@@ -9,12 +9,12 @@ import {
   SAMPLE_NOW,
 } from "@/registry/fabricator/shared/blocks/finance-01/lib/finance-data"
 import {
+  type FinancePeriod,
   getApprovalsLead,
   getCardSpent,
   getFinanceOverview,
   getTotalCash,
   getWaitingApprovals,
-  type FinancePeriod,
 } from "@/registry/fabricator/shared/blocks/finance-01/lib/finance-model"
 
 const PERIODS: FinancePeriod[] = ["7d", "30d", "90d", "12m"]

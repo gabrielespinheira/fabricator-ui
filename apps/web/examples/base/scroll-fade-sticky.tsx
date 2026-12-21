@@ -21,18 +21,18 @@ export function ScrollFadeSticky() {
             aria-label="Today, faded with insets"
             className="h-56 scroll-fade scrollbar-none overflow-y-auto outline-none scroll-fade-inset-b-12 scroll-fade-inset-t-10"
           >
-            <div className="sticky top-0 z-10 flex h-10 items-center bg-background px-3 text-sm font-medium">
+            <div className="sticky top-0 z-10 flex h-10 items-center bg-background px-3 type-sm font-medium">
               Today
             </div>
             <ScrollFadeStickyItems />
             <div className="sticky bottom-0 z-10 flex h-12 items-center bg-background px-1.5">
-              <div className="flex h-9 w-full items-center rounded-lg border px-3 text-sm text-muted-foreground">
+              <div className="flex h-9 w-full items-center rounded-lg border px-3 type-sm text-muted-foreground">
                 Reply…
               </div>
             </div>
           </div>
         </div>
-        <p className="text-center font-mono text-xs text-muted-foreground">
+        <p className="text-center font-mono type-xs text-muted-foreground">
           {"scroll-fade-inset-{t,b}-*"}
         </p>
       </div>
@@ -43,18 +43,18 @@ export function ScrollFadeSticky() {
             aria-label="Today, faded by its sticky parts"
             className="h-56 scrollbar-none overflow-y-auto outline-none"
           >
-            <div className="sticky-fade-b sticky top-0 z-10 flex h-10 items-center bg-background px-3 text-sm font-medium">
+            <div className="sticky-fade-b sticky top-0 z-10 flex h-10 items-center bg-background px-3 type-sm font-medium">
               Today
             </div>
             <ScrollFadeStickyItems />
             <div className="sticky-fade-t sticky bottom-0 z-10 flex h-12 items-center bg-background px-1.5">
-              <div className="flex h-9 w-full items-center rounded-lg border px-3 text-sm text-muted-foreground">
+              <div className="flex h-9 w-full items-center rounded-lg border px-3 type-sm text-muted-foreground">
                 Reply…
               </div>
             </div>
           </div>
         </div>
-        <p className="text-center font-mono text-xs text-muted-foreground">
+        <p className="text-center font-mono type-xs text-muted-foreground">
           sticky-fade-b · sticky-fade-t
         </p>
       </div>
@@ -66,7 +66,7 @@ function ScrollFadeStickyItems() {
   return (
     <div className="flex flex-col gap-1.5 px-1.5">
       {messages.map((message) => (
-        <div key={message} className="rounded-lg bg-muted px-3 py-2.5 text-sm">
+        <div key={message} className="rounded-lg bg-muted px-3 py-2.5 type-sm">
           {message}
         </div>
       ))}

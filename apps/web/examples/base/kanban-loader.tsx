@@ -61,7 +61,11 @@ const totalPerColumn = 25_000
 function waitForPage(signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
     if (signal.aborted) {
-      reject(signal.reason)
+      reject(
+        signal.reason instanceof Error
+          ? signal.reason
+          : new DOMException("Aborted", "AbortError")
+      )
       return
     }
     const timeout = window.setTimeout(() => {
@@ -70,7 +74,11 @@ function waitForPage(signal: AbortSignal) {
     }, 450)
     function abort() {
       window.clearTimeout(timeout)
-      reject(signal.reason)
+      reject(
+        signal.reason instanceof Error
+          ? signal.reason
+          : new DOMException("Aborted", "AbortError")
+      )
     }
     signal.addEventListener("abort", abort, { once: true })
   })

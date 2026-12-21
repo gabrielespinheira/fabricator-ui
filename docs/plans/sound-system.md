@@ -22,13 +22,13 @@ For example, opening Settings plays one soft slide. Switching from Account to Pr
 
 The [shared recipes](../../apps/web/registry/fabricator/shared/lib/sound-recipes.ts) already give us one place to tune both engines. The [web player](../../apps/web/registry/fabricator/shared/lib/sounds.ts) synthesizes live. The [native player](../../apps/web/registry/native/lib/sounds.ts) caches rendered WAVs. Keep both. The biggest differences come from how components choose and time their sounds.
 
-| Finding | Consequence |
-| --- | --- |
-| The [web listener](../../apps/web/registry/fabricator/shared/components/sound-effects.tsx) maps tab indexes to six pitches from 196 to 587 Hz. Native Tabs, Tab Strip, App Shell and Device also call `noteStep`. Web adds random pitch variation of up to ±0.6%. | Reordering tabs changes their sound. The click path can replay an active tab and misses keyboard selection changes that emit no click. |
-| [Web carousel dots](../../apps/web/registry/fabricator/shared/ui/carousel.tsx) have `role="tab"`. [Native dots](../../apps/web/registry/native/ui/carousel.tsx) emit `tick`. Bottom Nav uses `tap` or `tick` on web and `tap` on native. | The same view change sounds different depending on markup and platform. |
-| A destructive Button requests `thud` on activation. [Native calendar accessibility actions](../../apps/web/registry/native/ui/event-calendar-engine.tsx) emit it before calling `deleteEvent`. [Hold Button](../../apps/web/registry/native/ui/hold-button.tsx) emits `success` before invoking the callback. | People can hear completion even when the request later fails. |
-| Web uses an 80 ms global click filter, a 250 ms close suppression window and a one-second gesture window. Native can fire a haptic before a pending press loses to a surface. | Test independent quick actions, incidental hover openings and doubled feedback. Timing alone cannot establish which action caused a change. |
-| The [Sounds guide](../../apps/web/content/docs/foundations/sounds.mdx) promises a haptic for every cue. [Native mappings](../../apps/web/registry/native/lib/sounds-model.ts) intentionally omit several, including panel movement. | Keep the quiet mappings and correct the guide. |
+| Finding                                                                                                                                                                                                                                                                                                       | Consequence                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| The [web listener](../../apps/web/registry/fabricator/shared/components/sound-effects.tsx) maps tab indexes to six pitches from 196 to 587 Hz. Native Tabs, Tab Strip, App Shell and Device also call `noteStep`. Web adds random pitch variation of up to ±0.6%.                                             | Reordering tabs changes their sound. The click path can replay an active tab and misses keyboard selection changes that emit no click.      |
+| [Web carousel dots](../../apps/web/registry/fabricator/shared/ui/carousel.tsx) have `role="tab"`. [Native dots](../../apps/web/registry/native/ui/carousel.tsx) emit `tick`. Bottom Nav uses `tap` or `tick` on web and `tap` on native.                                                                      | The same view change sounds different depending on markup and platform.                                                                     |
+| A destructive Button requests `thud` on activation. [Native calendar accessibility actions](../../apps/web/registry/native/ui/event-calendar-engine.tsx) emit it before calling `deleteEvent`. [Hold Button](../../apps/web/registry/native/ui/hold-button.tsx) emits `success` before invoking the callback. | People can hear completion even when the request later fails.                                                                               |
+| Web uses an 80 ms global click filter, a 250 ms close suppression window and a one-second gesture window. Native can fire a haptic before a pending press loses to a surface.                                                                                                                                 | Test independent quick actions, incidental hover openings and doubled feedback. Timing alone cannot establish which action caused a change. |
+| The [Sounds guide](../../apps/web/content/docs/foundations/sounds.mdx) promises a haptic for every cue. [Native mappings](../../apps/web/registry/native/lib/sounds-model.ts) intentionally omit several, including panel movement.                                                                           | Keep the quiet mappings and correct the guide.                                                                                              |
 
 I rendered all 32 recipes at 44.1 kHz with the [native synth](../../apps/web/registry/native/lib/sound-synth.ts), pitch 1 and default volume 0.6. The switch-on cue carries about 8.7 dB more energy than switch-off, measured as 10 × log₁₀ of the ratio of summed squared samples. The 220 ms tab sound lasts nearly five times as long as `tap`. These measurements identify listening priorities. Perceived loudness and device playback still need review.
 
@@ -38,42 +38,42 @@ Use `tap` as the reference. Start with a low-pass filtered triangle or sine, a 1
 
 The middle column gives current recipe lengths in milliseconds, in name order. The last column gives prototype targets for listening tests. A duration includes delayed layers.
 
-| Cue | Now (ms) | Proposed use and sound |
-| --- | --- | --- |
-| `tap`, `press` | 45, 80 | Keep the button pair. Aim for 35–50 and 50–70 ms. Same pitch at every button size. |
-| `tick` | 22 | Keep a 15–25 ms muted contact for link and menu activation. Soften the glassy top. |
-| `note` | 220 | Replace the bell with one 35–50 ms selection click. Start from `tap`, slightly lighter with a soft tonal center. Fixed pitch, no random layer. |
-| `pick` | 114 | Trim the ringing tail to 35–55 ms for radio, option, command and date selection. |
-| `check`, `uncheck` | 90, 30 | Use a 35–55 ms catch and a shorter 25–40 ms release. Fuse the two check clicks into one gesture. |
-| `toggle-on`, `toggle-off` | 150, 88 | Replace the liquid drop with a rounded 50–75 ms switch action. Match perceived weight, with a shorter release. |
-| `latch`, `unlatch` | 54, 50 | Keep a tactile 35–55 ms pair for pressed state. Reduce the second impact. |
-| `page`, `whisk` | 60, 150 | Use a 40–60 ms flick for paging and 65–100 ms of air for carousel steps. Same sound going either way. |
-| `pop`, `dismiss` | 40, 45 | Keep menus and popovers at 35–55 ms. Reduce the bubble sweep and soften dismissal. |
-| `expand`, `collapse` | 90, 75 | Short 50–80 ms lift and return for inline disclosure. |
-| `open`, `close` | 340, 205 | Modal, search and command palette get one soft swell of 100–150 ms and a quieter 70–110 ms return. Remove the delayed chord. |
-| `alert` | 400 | A firmer 110–160 ms version of open for a confirmation. Avoid implying failure. |
-| `slide-in`, `slide-out` | 200, 170 | Keep the air movement for drawers and sheets. Start with the panel, settle in 110–160 ms, exit in 80–120 ms. |
-| `thud` | 140 | A damped 75–110 ms landing for a completed removal. Add a little midrange so the low body translates to phones. |
-| `copy` | 125 | One 45–70 ms light double contact after clipboard success. |
-| `notify`, `success` | 410, 420 | Neutral 80–120 ms arrival and a 120–180 ms upward resolution. Drop the long chord. |
-| `warning`, `error` | 250, 320 | A held 120–170 ms pulse versus a descending 150–210 ms pair. Separate by rhythm and contour at equal playback volume. |
-| `notch` | 16 | Keep 12–20 ms at meaningful slider steps. Start with a maximum of ten per second. Value is the only automatic pitch modulation to audition. |
-| `grab`, `drop` | 40, 90 | Keep the catch at 30–45 ms and shorten the landing to 50–75 ms. Only after a real drag starts and commits. |
-| `deny` | 205 | Shorten to 45–70 ms. Reserve for an explicit rejected action with a visible reason. Ordinary disabled controls stay silent. |
+| Cue                       | Now (ms) | Proposed use and sound                                                                                                                         |
+| ------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tap`, `press`            | 45, 80   | Keep the button pair. Aim for 35–50 and 50–70 ms. Same pitch at every button size.                                                             |
+| `tick`                    | 22       | Keep a 15–25 ms muted contact for link and menu activation. Soften the glassy top.                                                             |
+| `note`                    | 220      | Replace the bell with one 35–50 ms selection click. Start from `tap`, slightly lighter with a soft tonal center. Fixed pitch, no random layer. |
+| `pick`                    | 114      | Trim the ringing tail to 35–55 ms for radio, option, command and date selection.                                                               |
+| `check`, `uncheck`        | 90, 30   | Use a 35–55 ms catch and a shorter 25–40 ms release. Fuse the two check clicks into one gesture.                                               |
+| `toggle-on`, `toggle-off` | 150, 88  | Replace the liquid drop with a rounded 50–75 ms switch action. Match perceived weight, with a shorter release.                                 |
+| `latch`, `unlatch`        | 54, 50   | Keep a tactile 35–55 ms pair for pressed state. Reduce the second impact.                                                                      |
+| `page`, `whisk`           | 60, 150  | Use a 40–60 ms flick for paging and 65–100 ms of air for carousel steps. Same sound going either way.                                          |
+| `pop`, `dismiss`          | 40, 45   | Keep menus and popovers at 35–55 ms. Reduce the bubble sweep and soften dismissal.                                                             |
+| `expand`, `collapse`      | 90, 75   | Short 50–80 ms lift and return for inline disclosure.                                                                                          |
+| `open`, `close`           | 340, 205 | Modal, search and command palette get one soft swell of 100–150 ms and a quieter 70–110 ms return. Remove the delayed chord.                   |
+| `alert`                   | 400      | A firmer 110–160 ms version of open for a confirmation. Avoid implying failure.                                                                |
+| `slide-in`, `slide-out`   | 200, 170 | Keep the air movement for drawers and sheets. Start with the panel, settle in 110–160 ms, exit in 80–120 ms.                                   |
+| `thud`                    | 140      | A damped 75–110 ms landing for a completed removal. Add a little midrange so the low body translates to phones.                                |
+| `copy`                    | 125      | One 45–70 ms light double contact after clipboard success.                                                                                     |
+| `notify`, `success`       | 410, 420 | Neutral 80–120 ms arrival and a 120–180 ms upward resolution. Drop the long chord.                                                             |
+| `warning`, `error`        | 250, 320 | A held 120–170 ms pulse versus a descending 150–210 ms pair. Separate by rhythm and contour at equal playback volume.                          |
+| `notch`                   | 16       | Keep 12–20 ms at meaningful slider steps. Start with a maximum of ten per second. Value is the only automatic pitch modulation to audition.    |
+| `grab`, `drop`            | 40, 90   | Keep the catch at 30–45 ms and shorten the landing to 50–75 ms. Only after a real drag starts and commits.                                     |
+| `deny`                    | 205      | Shorten to 45–70 ms. Reserve for an explicit rejected action with a visible reason. Ordinary disabled controls stay silent.                    |
 
 ## When to play
 
 **One cue per meaningful change.** A user action can start work, and a later result can deserve its own feedback. Each change has one owner. A button, its popup and its toast must never all announce the same change.
 
-| Flow | Expected sequence |
-| --- | --- |
-| Select tabs A → B → C → A, then press A again | Three identical `note` cues. Silence on the last press. Also test reordered, overflow, vertical and RTL lists. |
-| Arrow keys, Home/End, Enter/Space, touch slide or assistive activation | Sound only when the selected value changes. Focus alone, crossing rows, canceled gestures, initial selection, restored state and rejected controlled updates stay quiet. Coalesce held-key repeats to the final selection. |
-| Open a menu, choose an option, open a dialog from another item | `pop` on open. A choice plays `pick` once without `dismiss`. An item opening a dialog yields just `open` for that transition. |
-| Open a drawer, start a swipe, cancel it, then close | `slide-in`, silence on the canceled swipe, then `slide-out`. Escape, backdrop and close button share the same exit. No sound on animation cleanup. |
-| Delete through a confirmation | Opening plays `alert`. Cancel plays `close`. Confirm and loading stay quiet. Successful removal plays `thud` once, including when the last row disappears. Suppress duplicate close and success cues. |
-| Delete fails, times out or is undone | Keep or restore the row and show the error with one `error`. Ignore stale responses after retry. A successful undo gets one `success`. A bulk operation gets one result, with `warning` and visible details for partial success. |
-| Copy, save or submit | The app owns the async outcome. Play `copy` or `success` on resolution, `error` on visible failure. Unchanged toast updates, progress, background refreshes and empty initial views stay silent. |
+| Flow                                                                   | Expected sequence                                                                                                                                                                                                                |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Select tabs A → B → C → A, then press A again                          | Three identical `note` cues. Silence on the last press. Also test reordered, overflow, vertical and RTL lists.                                                                                                                   |
+| Arrow keys, Home/End, Enter/Space, touch slide or assistive activation | Sound only when the selected value changes. Focus alone, crossing rows, canceled gestures, initial selection, restored state and rejected controlled updates stay quiet. Coalesce held-key repeats to the final selection.       |
+| Open a menu, choose an option, open a dialog from another item         | `pop` on open. A choice plays `pick` once without `dismiss`. An item opening a dialog yields just `open` for that transition.                                                                                                    |
+| Open a drawer, start a swipe, cancel it, then close                    | `slide-in`, silence on the canceled swipe, then `slide-out`. Escape, backdrop and close button share the same exit. No sound on animation cleanup.                                                                               |
+| Delete through a confirmation                                          | Opening plays `alert`. Cancel plays `close`. Confirm and loading stay quiet. Successful removal plays `thud` once, including when the last row disappears. Suppress duplicate close and success cues.                            |
+| Delete fails, times out or is undone                                   | Keep or restore the row and show the error with one `error`. Ignore stale responses after retry. A successful undo gets one `success`. A bulk operation gets one result, with `warning` and visible details for partial success. |
+| Copy, save or submit                                                   | The app owns the async outcome. Play `copy` or `success` on resolution, `error` on visible failure. Unchanged toast updates, progress, background refreshes and empty initial views stay silent.                                 |
 
 ## Implementation order
 

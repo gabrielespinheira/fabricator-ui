@@ -560,7 +560,9 @@ function getPhoneCountry(code: string | undefined) {
 function getPhoneFlag(code: string) {
   if (!/^[a-z]{2}$/i.test(code)) return ""
   return String.fromCodePoint(
-    ...[...code.toUpperCase()].map((letter) => 0x1f1a5 + letter.charCodeAt(0))
+    ...Array.from(code.toUpperCase()).map(
+      (letter) => 0x1f1a5 + letter.charCodeAt(0)
+    )
   )
 }
 

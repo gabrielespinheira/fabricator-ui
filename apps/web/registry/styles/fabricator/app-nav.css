@@ -54,12 +54,12 @@
 }
 
 .cn-app-nav-customize-label {
-  @apply px-(--density-8) pb-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* As in the sidebar, a child's icon starts under its parent's label. */
 .cn-app-nav-customize-row {
-  @apply min-h-(--density-36) gap-(--density-4) rounded-(--radius-control) ps-[calc(var(--density-4)+(var(--density-icon-16)+var(--density-8))*var(--app-nav-depth,0))] pe-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) hover:bg-hover;
+  @apply min-h-(--density-36) gap-(--density-4) rounded-(--radius-control) ps-[calc(var(--density-4)+(var(--density-icon-16)+var(--density-8))*var(--app-nav-depth,0))] pe-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) hover:bg-hover;
 }
 
 /* The grip drags, and arrow keys move the row. A row alone in its list has

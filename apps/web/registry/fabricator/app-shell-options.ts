@@ -1,26 +1,21 @@
 // The App Shell's options as every card lays them out: what applies everywhere
-// first, then what only wide screens or only phones can show. The website's cards
-// and the React Native example's both render this, so they can't drift apart. A card
-// inside a running shell passes its platform, and shows only what that shell can
-// preview; a setup page, which writes the command for every app, shows it all.
+// first, then what only wide screens can show. The website's cards and the React
+// Native example's both render this, so they can't drift apart. A card inside a
+// running shell passes its platform, and shows only what that shell can preview; a
+// setup page, which writes the command for every app, shows it all.
+//
+// The options are few on purpose. Every shell gets the inset sidebar, a header
+// with the page's title and, on phones, the bottom nav beside the sidebar the
+// header's toggle reveals from the left. A breadcrumb, header actions, panels, a status bar,
+// drag to reorder and other phone layouts are parts a project adds when it needs
+// them, not choices made before it has pages.
 
 export type ShellOptionValues = {
-  variant: "inset" | "sidebar" | "floating"
   collapse: "icon" | "offcanvas" | "none"
   peek: "none" | "hover" | "click"
-  mobileSidebar: "drawer" | "reveal" | "sheet"
   switcher: "menu" | "command" | "none"
   account: "footer" | "header" | "none"
-  customize: boolean
-  reorder: boolean
-  breadcrumb: boolean
-  actions: boolean
   tabs: "none" | "main" | "titlebar"
-  contentSize: "sm" | "md" | "lg"
-  panel: boolean
-  panelMobile: "drawer" | "swap" | "none"
-  status: boolean
-  bottomNav: boolean
   window: "web" | "macos" | "windows"
   fullscreen: boolean
   glass: boolean
@@ -41,10 +36,10 @@ type ChoiceKey = {
 
 type SwitchKey = Exclude<ShellOptionKey, ChoiceKey>
 
-export const SIDEBAR_VARIANT_CHOICES = [
-  { value: "inset", label: "Inset" },
-  { value: "sidebar", label: "Flush" },
-  { value: "floating", label: "Floating" },
+export const SWITCHER_CHOICES = [
+  { value: "menu", label: "Menu" },
+  { value: "command", label: "Search" },
+  { value: "none", label: "None" },
 ] as const
 
 export const SIDEBAR_COLLAPSE_CHOICES = [
@@ -60,13 +55,6 @@ export const TAB_PLACEMENT_CHOICES = [
 ] as const
 
 const SWITCH_LABELS: Record<SwitchKey, string> = {
-  reorder: "Drag to reorder",
-  customize: "Pin, hide and customize",
-  breadcrumb: "Breadcrumb",
-  actions: "Header actions",
-  panel: "Right panel",
-  status: "Status bar",
-  bottomNav: "Show",
   fullscreen: "Fullscreen",
   glass: "Glass sidebar",
 }
@@ -77,14 +65,7 @@ const CHOICE_FIELDS: {
     choices: readonly { value: ShellOptionValues[Key]; label: string }[]
   }
 } = {
-  switcher: {
-    label: "Workspaces",
-    choices: [
-      { value: "menu", label: "Menu" },
-      { value: "command", label: "Search" },
-      { value: "none", label: "None" },
-    ],
-  },
+  switcher: { label: "Workspaces", choices: SWITCHER_CHOICES },
   account: {
     label: "Account",
     choices: [
@@ -94,7 +75,6 @@ const CHOICE_FIELDS: {
     ],
   },
   tabs: { label: "Tabs", choices: TAB_PLACEMENT_CHOICES },
-  variant: { label: "Style", choices: SIDEBAR_VARIANT_CHOICES },
   collapse: { label: "Collapse", choices: SIDEBAR_COLLAPSE_CHOICES },
   peek: {
     label: "Peek",
@@ -102,14 +82,6 @@ const CHOICE_FIELDS: {
       { value: "none", label: "Off" },
       { value: "hover", label: "Hover" },
       { value: "click", label: "Click" },
-    ],
-  },
-  contentSize: {
-    label: "Content width",
-    choices: [
-      { value: "sm", label: "Narrow" },
-      { value: "md", label: "Default" },
-      { value: "lg", label: "Wide" },
     ],
   },
   window: {
@@ -120,45 +92,24 @@ const CHOICE_FIELDS: {
       { value: "windows", label: "Windows" },
     ],
   },
-  mobileSidebar: {
-    label: "Sidebar",
-    choices: [
-      { value: "drawer", label: "Drawer" },
-      { value: "reveal", label: "Reveal" },
-      { value: "sheet", label: "Sheet" },
-    ],
-  },
-  panelMobile: {
-    label: "Right panel",
-    choices: [
-      { value: "drawer", label: "Drawer" },
-      { value: "swap", label: "Screen" },
-      { value: "none", label: "None" },
-    ],
-  },
 }
 
-const SECTION_LAYOUT = {
+// Phones have no options of their own: the bottom nav is their navigation, and
+// the sidebar revealed from the left by the header's toggle.
+const SECTION_LAYOUT: Record<
+  "all" | "desktop" | "mobile",
+  readonly { title: string; keys: readonly ShellOptionKey[] }[]
+> = {
   all: [
-    {
-      title: "Sidebar",
-      keys: ["variant", "switcher", "account", "reorder", "customize"],
-    },
-    {
-      title: "Main",
-      keys: ["tabs", "contentSize", "breadcrumb", "actions", "panel"],
-    },
+    { title: "Sidebar", keys: ["switcher", "account"] },
+    { title: "Main", keys: ["tabs"] },
   ],
   desktop: [
     { title: "Sidebar", keys: ["collapse", "peek"] },
-    { title: "Main", keys: ["status"] },
     { title: "Window", keys: ["window", "fullscreen", "glass"] },
   ],
-  mobile: [
-    { title: "Opens as", keys: ["mobileSidebar", "panelMobile"] },
-    { title: "Bottom nav", keys: ["bottomNav"] },
-  ],
-} as const
+  mobile: [],
+}
 
 export type ShellOptionRow = {
   label: string
@@ -197,15 +148,6 @@ export function getShellPlatform({
 }): ShellPlatform {
   return isPhone ? "mobile" : "desktop"
 }
-
-/**
- * What a phone's layout never draws, though it applies everywhere else: its sidebar
- * opens over or beside the page, and any column is wider than its screen.
- */
-const WIDE_SCREEN_OPTIONS: ReadonlySet<ShellOptionKey> = new Set([
-  "variant",
-  "contentSize",
-])
 
 type ShellOptionContext = {
   options: ShellOptionValues
@@ -259,9 +201,6 @@ function getRequirement(
 ) {
   if (key === "peek" && !isPeekAvailable(options)) {
     return "Needs Collapse set to Hide."
-  }
-  if (key === "panelMobile" && !options.panel) {
-    return "Needs the right panel on."
   }
   // Without a choice of runtime, the real window decides what applies.
   const isWindowOff = !hidden?.has("window") && options.window === "web"
@@ -332,9 +271,7 @@ export function getShellOptionSections(
   const order = isNativeOnly
     ? (["all", "mobile", "desktop"] as const)
     : (["all", "desktop", "mobile"] as const)
-  const isOffered = (key: ShellOptionKey) =>
-    !hidden?.has(key) &&
-    !(platform === "mobile" && WIDE_SCREEN_OPTIONS.has(key))
+  const isOffered = (key: ShellOptionKey) => !hidden?.has(key)
 
   return order
     .filter((id) => !platform || id === "all" || id === platform)

@@ -58,7 +58,7 @@ export function CodeBlockCommand({
       return
     }
 
-    copyToClipboardWithMeta(command, {
+    void copyToClipboardWithMeta(command, {
       name: "copy_npm_command",
       properties: {
         command,

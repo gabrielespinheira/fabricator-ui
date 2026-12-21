@@ -458,6 +458,15 @@ export const SCROLL_FADE_CSS: CssObject = {
       { syntax: '"<number>"', inherits: "false", "initial-value": "0" },
     ])
   ),
+  // The masks built from those strengths stay on the scroller. Unregistered,
+  // they would inherit, and every scroll step (the strength animates on a
+  // scroll timeline) would restyle everything inside: a long chat restyled
+  // its whole transcript each time it followed a new line.
+  ...Object.fromEntries(
+    ["--scroll-fade-block", "--scroll-fade-inline", "--scroll-fade-edges"].map(
+      (name) => [`@property ${name}`, { syntax: '"*"', inherits: "false" }]
+    )
+  ),
   ...Object.fromEntries(
     EDGES.map((edge) => [
       `@keyframes fabricator-scroll-fade-${edge}`,

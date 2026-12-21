@@ -20,7 +20,7 @@
 }
 
 .cn-navigation-menu-trigger-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-muted-foreground;
 }
 
 /* Open or under the highlight, a trigger reads foreground. */
@@ -41,7 +41,7 @@
 }
 
 .cn-navigation-menu-link-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* The current page, or under the highlight: a link reads foreground. */
@@ -60,7 +60,7 @@
 }
 
 .cn-navigation-menu-popup-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 .cn-navigation-menu-sheet-handle {

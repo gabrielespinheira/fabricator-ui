@@ -65,7 +65,7 @@ export function InputOTPForm() {
           <Button type="submit" className="w-full">
             Verify
           </Button>
-          <div className="text-sm text-muted-foreground">
+          <div className="type-sm text-muted-foreground">
             Having trouble signing in?{" "}
             <a
               href="#"

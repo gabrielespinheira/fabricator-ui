@@ -65,6 +65,6 @@ describe("the Components directory", () => {
     expect(getPathFromUrl("fabricator-ui://components/button")).toBe(
       "/components/button"
     )
-    expect(getPathFromUrl("fabricator-ui://blocks")).toBe("/")
+    expect(getPathFromUrl("fabricator-ui://blocks")).toBe("/blocks")
   })
 })

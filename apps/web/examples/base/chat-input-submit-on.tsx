@@ -37,7 +37,7 @@ export function ChatInputSubmitOn() {
         </ChatInputAttachments>
         <ChatInputTextarea placeholder="Write a longer brief. Enter adds a line." />
         <ChatInputFooter>
-          <ChatInputTools className="ps-(--density-6) text-xs text-muted-foreground">
+          <ChatInputTools className="ps-(--density-6) type-xs text-muted-foreground">
             <KbdGroup>
               <Kbd>⌘</Kbd>
               <Kbd>↵</Kbd>

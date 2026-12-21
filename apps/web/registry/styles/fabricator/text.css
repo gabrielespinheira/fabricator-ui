@@ -1,0 +1,107 @@
+/* MARK: Text */
+
+/* The shared text styles as one element. Headings h1–h4 take the heading
+     family and tighten by their style's tracking; h5 and h6 are the body and
+     small sizes, semibold, for titles inside rows and groups. Wrapping is
+     balanced on headings and pretty on text. */
+.cn-text {
+  @apply wrap-break-word;
+}
+
+.cn-text-h1 {
+  @apply font-heading text-(length:--type-h1-size) leading-(--type-h1-leading) font-semibold tracking-(--type-h1-tracking) text-balance;
+}
+
+.cn-text-h2 {
+  @apply font-heading text-(length:--type-h2-size) leading-(--type-h2-leading) font-semibold tracking-(--type-h2-tracking) text-balance;
+}
+
+.cn-text-h3 {
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance;
+}
+
+.cn-text-h4 {
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-balance;
+}
+
+.cn-text-h5 {
+  @apply text-(length:--type-h5-size) leading-(--type-h5-leading) font-semibold tracking-(--type-h5-tracking);
+}
+
+.cn-text-h6 {
+  @apply text-(length:--type-h6-size) leading-(--type-h6-leading) font-semibold tracking-(--type-h6-tracking);
+}
+
+.cn-text-lg {
+  @apply text-(length:--type-lg-size) leading-(--type-lg-leading) font-normal tracking-(--type-lg-tracking) text-pretty;
+}
+
+.cn-text-base {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal tracking-(--type-base-tracking) text-pretty;
+}
+
+.cn-text-sm {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal tracking-(--type-sm-tracking) text-pretty;
+}
+
+.cn-text-xs {
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-normal tracking-(--type-xs-tracking);
+}
+
+/* The two text steps and the status text colours; inherit keeps the
+     parent's, for text inside a link or a control. */
+.cn-text-tone-default {
+  @apply text-foreground;
+}
+
+.cn-text-tone-muted {
+  @apply text-muted-foreground;
+}
+
+.cn-text-tone-inherit {
+  @apply text-inherit;
+}
+
+.cn-text-tone-info {
+  @apply text-info-text;
+}
+
+.cn-text-tone-success {
+  @apply text-success-text;
+}
+
+.cn-text-tone-warning {
+  @apply text-warning-text;
+}
+
+.cn-text-tone-destructive {
+  @apply text-destructive-text;
+}
+
+.cn-text-weight-regular {
+  @apply font-normal;
+}
+
+.cn-text-weight-medium {
+  @apply font-medium;
+}
+
+.cn-text-weight-semibold {
+  @apply font-semibold;
+}
+
+.cn-text-weight-bold {
+  @apply font-bold;
+}
+
+.cn-text-tabular {
+  @apply tabular-nums;
+}
+
+.cn-text-truncate {
+  @apply truncate;
+}
+
+.cn-text-clamp {
+  @apply [display:-webkit-box] overflow-hidden [-webkit-box-orient:vertical];
+}

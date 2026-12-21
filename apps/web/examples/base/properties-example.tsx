@@ -4,9 +4,9 @@ import * as React from "react"
 
 import {
   PropertyAdd,
-  PropertyList,
   type PropertyDefinition,
   type PropertyFile,
+  PropertyList,
 } from "@/styles/base-fabricator/ui/properties"
 
 const people = [

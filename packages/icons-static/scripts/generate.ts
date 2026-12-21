@@ -5,15 +5,18 @@
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import {
+  type BrandIcon,
   brandsText,
   getArtworkViewBox,
   getBrandArtworkViewBox,
   getUiIconData,
+  type IconData,
   licenseText,
   loadBrands,
   loadFileIcons,
   loadUiIcons,
   OUTLINE_ROOT_ATTRIBUTES,
+  type OutlineIcon,
   prefixGradientFills,
   readRuntimeFiles,
   renderFileSvg,
@@ -23,13 +26,10 @@ import {
   renderUiSvg,
   toPascalCase,
   UI_STROKE_WIDTH,
+  type UiIcon,
   withGeneratedHeader,
   writeGeneratedDirectory,
   writeGeneratedFile,
-  type BrandIcon,
-  type IconData,
-  type OutlineIcon,
-  type UiIcon,
 } from "@fabricator-ui/icons-core"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")

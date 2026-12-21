@@ -11,10 +11,10 @@ import * as NavigationMenuPrimitive from "@rn-primitives/navigation-menu"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
+  type GestureResponderEvent,
   Pressable,
   ScrollView,
   View,
-  type GestureResponderEvent,
 } from "react-native"
 import Animated, {
   useAnimatedStyle,
@@ -39,7 +39,7 @@ import {
   COLLISION_INSETS,
   getVerticalSide,
 } from "@/registry/native/lib/overlay-model"
-import { resolveRender, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, resolveRender } from "@/registry/native/lib/render"
 import {
   SheetSurface,
   SheetSurfaceScrollView,

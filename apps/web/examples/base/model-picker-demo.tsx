@@ -7,12 +7,13 @@ import {
   GrokIcon,
   OpenaiIcon,
 } from "@fabricator-ui/icons/brands"
-import { ChevronDownIcon, WaypointsIcon, ZapIcon } from "lucide-react"
+import { ChevronDownIcon, ZapIcon } from "lucide-react"
 
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   ModelPicker,
   ModelPickerBack,
+  modelPickerContentVariants,
   ModelPickerEffort,
   ModelPickerEffortMeter,
   ModelPickerGroup,
@@ -21,10 +22,7 @@ import {
   ModelPickerItem,
   ModelPickerItemMeta,
   ModelPickerItemName,
-  ModelPickerRoute,
-  ModelPickerRoutes,
   ModelPickerViewTrigger,
-  modelPickerContentVariants,
 } from "@/styles/base-fabricator/ui/model-picker"
 import {
   Popover,
@@ -47,7 +45,7 @@ type Provider = {
   models: Model[]
 }
 
-// Each provider's current models, as their docs list them (November 2026).
+// Each provider's current models, as their docs list them (December 2026).
 const PROVIDERS: Provider[] = [
   {
     id: "anthropic",
@@ -55,9 +53,9 @@ const PROVIDERS: Provider[] = [
     icon: ClaudeIcon,
     models: [
       {
-        id: "claude-fable-5-1",
-        label: "Claude Fable 5.1",
-        short: "Fable 5.1",
+        id: "claude-fable-5-2",
+        label: "Claude Fable 5.2",
+        short: "Fable 5.2",
         context: "1M",
       },
       {
@@ -87,15 +85,15 @@ const PROVIDERS: Provider[] = [
     icon: OpenaiIcon,
     models: [
       {
-        id: "gpt-6-astra",
-        label: "GPT-6 Astra",
-        short: "GPT-6 Astra",
+        id: "gpt-6.3-astra",
+        label: "GPT-6.3 Astra",
+        short: "GPT-6.3 Astra",
         context: "1.05M",
       },
       {
-        id: "gpt-6.1-sol",
-        label: "GPT-6.1 Sol",
-        short: "GPT-6.1 Sol",
+        id: "gpt-6.2-sol",
+        label: "GPT-6.2 Sol",
+        short: "GPT-6.2 Sol",
         context: "1.05M",
       },
       {
@@ -153,7 +151,6 @@ const EFFORTS = [
 
 export function ModelPickerDemo() {
   const [modelId, setModelId] = React.useState("claude-opus-5-5")
-  const [isAuto, setAuto] = React.useState(false)
   const [effort, setEffort] = React.useState<string | null>("xhigh")
   const [view, setView] = React.useState<"effort" | "models">("effort")
   const [isOpen, setOpen] = React.useState(false)
@@ -164,7 +161,6 @@ export function ModelPickerDemo() {
   const ProviderIcon = provider?.icon ?? ClaudeIcon
   const pickModel = React.useCallback((id: string) => {
     setModelId(id)
-    setAuto(false)
     setView("effort")
   }, [])
 
@@ -173,20 +169,20 @@ export function ModelPickerDemo() {
       open={isOpen}
       onOpenChange={(open) => {
         setOpen(open)
-        if (open) setView(isAuto ? "models" : "effort")
+        if (open) setView("effort")
       }}
     >
       <PopoverTrigger
         render={
           <Button
             variant="ghost"
-            aria-label={`Model and effort: ${isAuto ? "Auto" : `${model?.label}, ${EFFORTS.find((level) => level.value === effort)?.label ?? "default"} effort`}`}
+            aria-label={`Model and effort: ${model?.label}, ${EFFORTS.find((level) => level.value === effort)?.label ?? "default"} effort`}
           />
         }
       >
-        {isAuto ? <WaypointsIcon /> : <ProviderIcon color="brand" />}
-        {isAuto ? "Auto" : model?.short}
-        {!isAuto && <ModelPickerEffortMeter levels={EFFORTS} value={effort} />}
+        <ProviderIcon color="brand" />
+        {model?.short}
+        <ModelPickerEffortMeter levels={EFFORTS} value={effort} />
         <ChevronDownIcon data-icon="inline-end" />
       </PopoverTrigger>
       <PopoverContent
@@ -194,7 +190,7 @@ export function ModelPickerDemo() {
         aria-label="Model and effort"
         className={modelPickerContentVariants({ className: "w-80" })}
       >
-        {view === "effort" && !isAuto && model ? (
+        {view === "effort" && model ? (
           <ModelPicker>
             <ModelPickerEffort
               levels={EFFORTS}
@@ -210,31 +206,11 @@ export function ModelPickerDemo() {
         ) : (
           <ModelPicker>
             <ModelPickerHeader>
-              {isAuto ? (
-                "Select model"
-              ) : (
-                <ModelPickerBack onClick={() => setView("effort")}>
-                  Select model
-                </ModelPickerBack>
-              )}
+              <ModelPickerBack onClick={() => setView("effort")}>
+                Select model
+              </ModelPickerBack>
             </ModelPickerHeader>
-            <ModelPickerRoutes>
-              <ModelPickerRoute
-                selected={isAuto}
-                caption="Picks the model and effort for each message"
-                onClick={() => {
-                  setAuto(true)
-                  setOpen(false)
-                }}
-              >
-                <WaypointsIcon />
-                Auto
-              </ModelPickerRoute>
-            </ModelPickerRoutes>
-            <ModelList
-              selectedId={isAuto ? null : modelId}
-              onSelect={pickModel}
-            />
+            <ModelList selectedId={modelId} onSelect={pickModel} />
           </ModelPicker>
         )}
       </PopoverContent>

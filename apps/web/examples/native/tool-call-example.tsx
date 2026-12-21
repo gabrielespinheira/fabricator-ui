@@ -6,6 +6,7 @@ import { Button } from "@/registry/native/ui/button"
 import {
   ToolCall,
   ToolCallApproval,
+  type ToolCallApprovalState,
   ToolCallArguments,
   ToolCallChildren,
   ToolCallContent,
@@ -24,7 +25,6 @@ import {
   ToolCallText,
   ToolCallTitle,
   ToolCallTool,
-  type ToolCallApprovalState,
 } from "@/registry/native/ui/tool-call"
 
 const OUTPUT = [

@@ -7,7 +7,7 @@
      colour, a minimap on the raised surface. Small pins compact density for
      dense graphs. Disabled dims the whole canvas and takes no pointer. */
 .cn-canvas {
-  @apply @container/canvas bg-background text-(length:--type-body-size) leading-(--type-body-leading) text-foreground [--xy-background-color:transparent] [--xy-handle-background-color:transparent] [--xy-minimap-background-color:var(--surface-3)] [--xy-minimap-mask-background-color:color-mix(in_oklab,var(--background)_70%,transparent)] [--xy-minimap-mask-stroke-color:color-mix(in_oklab,var(--primary)_40%,transparent)] [--xy-minimap-node-background-color:color-mix(in_oklab,var(--foreground)_16%,transparent)] [--xy-node-border-selected:none] [--xy-node-border:none] [--xy-node-color:inherit] [--xy-resize-background-color:var(--primary)] [--xy-selection-background-color:color-mix(in_oklab,var(--primary)_8%,transparent)] [--xy-selection-border:1px_solid_color-mix(in_oklab,var(--primary)_40%,transparent)] data-[size=sm]:density-compact data-disabled:pointer-events-none data-disabled:opacity-50;
+  @apply @container/canvas bg-background text-(length:--type-base-size) leading-(--type-base-leading) text-foreground [--xy-background-color:transparent] [--xy-handle-background-color:transparent] [--xy-minimap-background-color:var(--surface-3)] [--xy-minimap-mask-background-color:color-mix(in_oklab,var(--background)_70%,transparent)] [--xy-minimap-mask-stroke-color:color-mix(in_oklab,var(--primary)_40%,transparent)] [--xy-minimap-node-background-color:color-mix(in_oklab,var(--foreground)_16%,transparent)] [--xy-node-border-selected:none] [--xy-node-border:none] [--xy-node-color:inherit] [--xy-resize-background-color:var(--primary)] [--xy-selection-background-color:color-mix(in_oklab,var(--primary)_8%,transparent)] [--xy-selection-border:1px_solid_color-mix(in_oklab,var(--primary)_40%,transparent)] data-[size=sm]:density-compact data-disabled:pointer-events-none data-disabled:opacity-50;
 }
 
 /* React Flow's frame fills the canvas. */
@@ -52,11 +52,11 @@
 
 /* Subtitle size: the node's name is what a person scans the graph for. */
 .cn-canvas-node-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em];
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking);
 }
 
 .cn-canvas-node-description {
-  @apply line-clamp-3 text-(length:--type-helper-size) leading-(--type-helper-leading) text-pretty text-muted-foreground;
+  @apply line-clamp-3 text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground;
 }
 
 /* Zoomed out, content is too small to read; the header stays. */
@@ -66,7 +66,7 @@
 
 /* Caption size, muted; an invalid node's message reads in the error text. */
 .cn-canvas-node-footer {
-  @apply gap-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground group-data-invalid/canvas-node:text-destructive-text empty:hidden;
+  @apply gap-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground group-data-invalid/canvas-node:text-destructive-text empty:hidden;
 }
 
 /* Each run state is its role's icon; running is the ring spinner in the
@@ -77,12 +77,12 @@
 
 /* The note's text, at body size, keeping its line breaks. */
 .cn-canvas-note-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) whitespace-pre-wrap text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) whitespace-pre-wrap text-foreground;
 }
 
 /* A group names itself with a caption in its top corner. */
 .cn-canvas-group-label {
-  @apply absolute start-(--density-12) top-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply absolute start-(--density-12) top-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 /* MARK: Canvas handle */
@@ -107,7 +107,7 @@
 
 /* A handle's name sits beside it on the node, a step smaller than captions. */
 .cn-canvas-handle-label {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground data-[side=bottom]:bottom-full data-[side=bottom]:mb-(--density-4) data-[side=left]:start-full data-[side=left]:ms-(--density-6) data-[side=right]:end-full data-[side=right]:me-(--density-6) data-[side=top]:top-full data-[side=top]:mt-(--density-4);
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground data-[side=bottom]:bottom-full data-[side=bottom]:mb-(--density-4) data-[side=left]:start-full data-[side=left]:ms-(--density-6) data-[side=right]:end-full data-[side=right]:me-(--density-6) data-[side=top]:top-full data-[side=top]:mt-(--density-4);
 }
 
 /* MARK: Canvas node toolbar */
@@ -145,7 +145,7 @@
 /* A label is a small badge on the raised surface, caption size, muted until
      its edge is selected. */
 .cn-canvas-edge-label {
-  @apply h-(--density-20) rounded-(--radius-inner) bg-surface-3 px-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground shadow-surface-3 group-data-selected/canvas-edge-label:text-foreground;
+  @apply h-(--density-20) rounded-(--radius-inner) bg-surface-3 px-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground shadow-surface-3 group-data-selected/canvas-edge-label:text-foreground;
 }
 
 /* The insert button appears on the selected edge, its label hovered or
@@ -214,7 +214,7 @@
 }
 
 .cn-canvas-library-search {
-  @apply h-(--density-32) rounded-(--radius-control) bg-transparent px-(--density-8) text-base outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-foreground/25 md:text-(length:--type-body-size) md:leading-(--type-body-leading);
+  @apply h-(--density-32) rounded-(--radius-control) bg-transparent px-(--density-8) text-base outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-foreground/25 md:text-(length:--type-base-size) md:leading-(--type-base-leading);
 }
 
 .cn-canvas-library-list {
@@ -222,7 +222,7 @@
 }
 
 .cn-canvas-library-group {
-  @apply px-(--density-8) pt-(--density-8) pb-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) pt-(--density-8) pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-canvas-library-item {
@@ -234,7 +234,7 @@
 }
 
 .cn-canvas-library-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Canvas outline */
@@ -242,7 +242,7 @@
 /* The graph as a list: rows like a sidebar's, connections indented under
      their node in caption size. */
 .cn-canvas-outline {
-  @apply gap-(--density-4) text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply gap-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-canvas-outline-item {
@@ -254,11 +254,11 @@
 }
 
 .cn-canvas-outline-status {
-  @apply ms-auto shrink-0 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply ms-auto shrink-0 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-canvas-outline-edges {
-  @apply ps-(--density-20) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply ps-(--density-20) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-canvas-outline-edge {
@@ -273,7 +273,7 @@
 }
 
 .cn-canvas-issues-title {
-  @apply px-(--density-8) py-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) py-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-canvas-issue {
@@ -281,7 +281,7 @@
 }
 
 .cn-canvas-issue-message {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-destructive-text;
 }
 
 /* MARK: Canvas states */

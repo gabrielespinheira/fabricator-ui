@@ -24,13 +24,7 @@ type AttachmentPoint = { x: number; y: number }
 type AttachmentView = { scale: number; x: number; y: number }
 
 type AttachmentKeyAction =
-  | "previous"
-  | "next"
-  | "first"
-  | "last"
-  | "zoom-in"
-  | "zoom-out"
-  | "reset"
+  "previous" | "next" | "first" | "last" | "zoom-in" | "zoom-out" | "reset"
 
 type AttachmentMove = "previous" | "next" | "first" | "last"
 
@@ -305,10 +299,31 @@ function toggleAttachmentZoom(
   view: AttachmentView,
   focus: AttachmentPoint | undefined,
   content: AttachmentSize,
-  stage: AttachmentSize
+  stage: AttachmentSize,
+  natural?: AttachmentSize
 ) {
   if (view.scale > 1) return ATTACHMENT_FIT
-  return zoomAttachmentView(view, ATTACHMENT_TOGGLE_ZOOM, focus, content, stage)
+  return zoomAttachmentView(
+    view,
+    getAttachmentToggleScale(content, natural),
+    focus,
+    content,
+    stage
+  )
+}
+
+/**
+ * How far a click or double tap zooms a fitted picture: to its own pixels
+ * when that's closer than double, so a big photo opens at 100%, and never
+ * less than double, so a small one still grows.
+ */
+function getAttachmentToggleScale(
+  content: AttachmentSize,
+  natural?: AttachmentSize
+) {
+  const actual =
+    natural && content.width > 0 ? natural.width / content.width : 0
+  return Math.min(ATTACHMENT_MAX_ZOOM, Math.max(ATTACHMENT_TOGGLE_ZOOM, actual))
 }
 
 /**

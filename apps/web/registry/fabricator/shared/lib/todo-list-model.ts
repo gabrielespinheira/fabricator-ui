@@ -3,14 +3,10 @@
 // item shape matches the Claude Agent SDK's TodoWrite and the AI SDK's todo
 // tools: `content`, `status` and the `activeForm` shown while it runs.
 
-import { toAgentStatus, type AgentStatus } from "./agent-status-model"
+import { type AgentStatus, toAgentStatus } from "./agent-status-model"
 
 type TodoStatus =
-  | "pending"
-  | "in_progress"
-  | "completed"
-  | "cancelled"
-  | "failed"
+  "pending" | "in_progress" | "completed" | "cancelled" | "failed"
 
 type TodoItem = {
   /** Stable across updates; the content when left out. */

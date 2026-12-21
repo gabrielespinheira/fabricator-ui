@@ -29,7 +29,7 @@
 }
 
 .cn-input-otp-slot-text {
-  @apply text-(length:--type-input-size) leading-(--type-input-leading) text-foreground tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground tabular-nums;
 }
 
 /* The character's rise is drawn in the source (InputOTPChar). */

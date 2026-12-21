@@ -38,12 +38,7 @@ import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 // risky tool holds to allow instead. Once decided it folds into one line.
 
 type ToolApprovalStatus =
-  | "pending"
-  | "approving"
-  | "approved"
-  | "denied"
-  | "expired"
-  | "error"
+  "pending" | "approving" | "approved" | "denied" | "expired" | "error"
 
 type ToolApprovalScope = { id: string; label: string }
 
@@ -277,6 +272,7 @@ function ToolApproval({
                   variant="secondary"
                   size="sm"
                   disabled={isBusy}
+                  data-joined={scopes.length > 1}
                   className="cn-tool-approval-split-main"
                   onPress={() => onAlwaysAllow(scopes[0].id)}
                 >

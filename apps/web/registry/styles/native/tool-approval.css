@@ -25,11 +25,11 @@
 }
 
 .cn-tool-approval-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground;
 }
 
 .cn-tool-approval-tool {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-approval-badge {
@@ -37,7 +37,7 @@
 }
 
 .cn-tool-approval-queue {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 /* What it will do and its details sit under the header at full width:
@@ -47,7 +47,7 @@
 }
 
 .cn-tool-approval-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-tool-approval-details {
@@ -59,7 +59,7 @@
 }
 
 .cn-tool-approval-details-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 .cn-tool-approval-details-chevron {
@@ -76,11 +76,11 @@
 }
 
 .cn-tool-approval-parameter-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-approval-parameter-value {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
 }
 
 .cn-tool-approval-actions {
@@ -88,13 +88,13 @@
 }
 
 /* The split button: the action and its scope menu joined, with a hairline
-     cut between them. */
+     cut between them. The action squares its end only when the menu follows. */
 .cn-tool-approval-split {
   @apply gap-px;
 }
 
 .cn-tool-approval-split-main {
-  @apply rounded-e-none;
+  @apply data-[joined=true]:rounded-e-none;
 }
 
 .cn-tool-approval-split-menu {
@@ -115,11 +115,11 @@
 }
 
 .cn-tool-approval-decided-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-tool-approval-decided-tool {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-approval-undo {

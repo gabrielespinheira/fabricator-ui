@@ -5,7 +5,7 @@
 }
 
 .cn-field-legend {
-  @apply mb-1.5 font-medium text-foreground data-[variant=label]:text-(length:--type-label-size) data-[variant=label]:leading-(--type-label-leading) data-[variant=legend]:font-heading data-[variant=legend]:text-(length:--type-subtitle-size) data-[variant=legend]:leading-(--type-subtitle-leading) data-[variant=legend]:font-semibold data-[variant=legend]:tracking-[-0.01em];
+  @apply mb-1.5 font-medium text-foreground data-[variant=label]:text-(length:--type-base-size) data-[variant=label]:leading-(--type-base-leading) data-[variant=legend]:font-heading data-[variant=legend]:text-(length:--type-h4-size) data-[variant=legend]:leading-(--type-h4-leading) data-[variant=legend]:font-semibold data-[variant=legend]:tracking-(--type-h4-tracking);
 }
 
 .cn-field-group {
@@ -43,9 +43,9 @@
   @apply corner-curve gap-(--density-8) data-[card=true]:w-full data-[card=true]:flex-col data-[card=true]:items-stretch data-[card=true]:rounded-(--radius-control) data-[card=true]:border data-[card=true]:border-border data-[card=true]:active:bg-hover data-[checked=true]:border-foreground/20 data-[checked=true]:bg-active data-[orientation=horizontal]:flex-1 sm:data-[orientation=responsive]:self-center;
 }
 
-/* Field labels share the standalone label role. */
+/* Field labels share the standalone label's style. */
 .cn-field-label-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-field-label-text-disabled {
@@ -57,12 +57,12 @@
 }
 
 .cn-field-title {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground data-[disabled=true]:text-muted-foreground data-[invalid=true]:text-destructive-text;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground data-[disabled=true]:text-muted-foreground data-[invalid=true]:text-destructive-text;
 }
 
 /* Help and validation share their own line height. */
 .cn-field-description {
-  @apply text-left text-(length:--type-helper-size) leading-(--type-helper-leading) font-normal text-muted-foreground;
+  @apply text-left text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground;
 }
 
 .cn-field-separator {
@@ -74,7 +74,7 @@
 }
 
 .cn-field-separator-content {
-  @apply bg-background px-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply bg-background px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-field-error {
@@ -82,5 +82,5 @@
 }
 
 .cn-field-error-text {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) font-normal text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-destructive-text;
 }

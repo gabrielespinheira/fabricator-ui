@@ -80,7 +80,7 @@ export function AssistantNewChat({
       <div className="flex-2" />
       <AssistantComposerSlot className="flex flex-col items-center gap-(--density-16) text-center">
         <BotFace size="sm" />
-        <h1 className="font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em] text-balance wrap-anywhere">
+        <h1 className="font-heading text-(length:--type-h1-size) leading-(--type-h1-leading) font-semibold tracking-(--type-h1-tracking) text-balance wrap-anywhere">
           What are we working on, {name}?
         </h1>
       </AssistantComposerSlot>
@@ -101,7 +101,7 @@ export function AssistantNewChat({
                 type="button"
                 data-slot="assistant-suggestion"
                 onClick={() => onPick(suggestion.prompt)}
-                className="flex min-h-(--density-36) w-full cursor-pointer items-center gap-(--density-12) rounded-(--radius-control) px-(--density-16) py-(--density-8) text-start text-(length:--type-body-size) leading-(--type-body-leading) outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
+                className="flex min-h-(--density-36) w-full cursor-pointer items-center gap-(--density-12) rounded-(--radius-control) px-(--density-16) py-(--density-8) text-start text-(length:--type-base-size) leading-(--type-base-leading) outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
               >
                 {SUGGESTION_ICONS[suggestion.id]}
                 <span className="min-w-0 flex-1">{suggestion.prompt}</span>

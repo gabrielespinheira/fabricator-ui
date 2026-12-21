@@ -21,22 +21,22 @@ import { Card, CardContent } from "@/styles/base-fabricator/ui/card"
 import {
   ChatInput,
   ChatInputActions,
+  type ChatInputApi,
   ChatInputAttachment,
   ChatInputAttachments,
   ChatInputButton,
+  type ChatInputCommand,
   ChatInputCommands,
   ChatInputContextMeter,
   ChatInputFooter,
+  type ChatInputLayout,
   ChatInputMic,
+  type ChatInputMicActivity,
+  type ChatInputStatus,
   ChatInputSubmit,
   ChatInputTextarea,
   ChatInputTools,
   useChatInputAttachments,
-  type ChatInputApi,
-  type ChatInputCommand,
-  type ChatInputLayout,
-  type ChatInputMicActivity,
-  type ChatInputStatus,
 } from "@/styles/base-fabricator/ui/chat-input"
 import {
   DropdownMenu,
@@ -55,6 +55,7 @@ import {
 } from "@/styles/base-fabricator/ui/field"
 import {
   ModelPicker,
+  modelPickerContentVariants,
   ModelPickerEffort,
   ModelPickerEffortMeter,
   ModelPickerFooter,
@@ -62,7 +63,6 @@ import {
   ModelPickerGroupLabel,
   ModelPickerItem,
   ModelPickerItemName,
-  modelPickerContentVariants,
 } from "@/styles/base-fabricator/ui/model-picker"
 import {
   Popover,
@@ -150,7 +150,7 @@ const MODELS = [
   {
     provider: "OpenAI",
     icon: OpenaiIcon,
-    models: [{ id: "gpt-6.1-sol", label: "GPT-6.1 Sol", short: "GPT-6.1 Sol" }],
+    models: [{ id: "gpt-6.2-sol", label: "GPT-6.2 Sol", short: "GPT-6.2 Sol" }],
   },
   {
     provider: "Gemini",
@@ -261,7 +261,7 @@ const PlaygroundModelPicker = React.memo(function PlaygroundModelPicker() {
               value={effort}
               onValueChange={setEffort}
             >
-              <span className="text-sm font-medium text-foreground">
+              <span className="type-sm font-medium text-foreground">
                 Effort
               </span>
             </ModelPickerEffort>
@@ -427,7 +427,7 @@ const PlaygroundReply = React.memo(function PlaygroundReply({
   return (
     <p
       role="status"
-      className="min-h-12 px-(--density-4) text-sm text-pretty text-muted-foreground"
+      className="min-h-12 px-(--density-4) type-sm text-pretty text-muted-foreground"
     >
       {status === "submitted"
         ? "Thinking…"

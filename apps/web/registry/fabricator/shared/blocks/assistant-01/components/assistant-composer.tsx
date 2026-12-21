@@ -3,17 +3,16 @@
 import * as React from "react"
 
 import { AssistantModelPicker } from "@/registry/bases/__base__/blocks/assistant-01/components/assistant-model-picker"
-import {
-  formatFileSize,
-  type AssistantAttachment,
-} from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-chat-model"
+import { type ThreadAttachment } from "@/registry/bases/__base__/lib/thread-model"
 import {
   ChatInput,
   ChatInputActions,
+  type ChatInputApi,
   ChatInputAttachment,
   ChatInputAttachments,
   ChatInputButton,
   ChatInputFooter,
+  type ChatInputStatus,
   ChatInputSubmit,
   ChatInputTextarea,
   ChatInputTools,
@@ -26,18 +25,29 @@ export type AssistantModelSettings = {
   effort: string | null
 }
 
+/**
+ * Chat Input with files and the model picker. Inside a Thread, spread
+ * useThreadComposer's status, stop, queue and recall into it.
+ */
 export function AssistantComposer({
   status,
   onSend,
   onStop,
+  queue,
+  onRecall,
+  apiRef,
   settings,
   onSettingsChange,
   placeholder,
   autoFocus,
 }: {
-  status: "ready" | "submitted" | "streaming"
-  onSend: (text: string, attachments: AssistantAttachment[]) => void
-  onStop: () => void
+  status: ChatInputStatus
+  onSend: (text: string, attachments: ThreadAttachment[]) => void
+  onStop?: () => void
+  /** Sending while a reply runs queues the message. */
+  queue?: boolean
+  onRecall?: () => void
+  apiRef?: React.Ref<ChatInputApi>
   settings: AssistantModelSettings
   onSettingsChange: (settings: AssistantModelSettings) => void
   placeholder: readonly string[]
@@ -50,6 +60,9 @@ export function AssistantComposer({
     <ChatInput
       status={status}
       onStop={onStop}
+      queue={queue}
+      onRecall={onRecall}
+      apiRef={apiRef}
       onAttach={files.attach}
       hasContent={files.hasContent}
       isUploading={files.isUploading}
@@ -57,8 +70,10 @@ export function AssistantComposer({
         onSend(
           text.trim(),
           files.attachments.map((entry) => ({
+            id: entry.id,
             name: entry.name,
-            size: formatFileSize(entry.file?.size ?? 0),
+            size: entry.file?.size,
+            mediaType: entry.file?.type || undefined,
           }))
         )
         files.clear()

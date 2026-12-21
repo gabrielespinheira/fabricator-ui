@@ -17,7 +17,7 @@
  * on each other through the registry lock.
  */
 
-import { spawn, type ChildProcess } from "node:child_process"
+import { type ChildProcess, spawn } from "node:child_process"
 import { watch } from "node:fs"
 import path from "node:path"
 import { parseArgs } from "node:util"

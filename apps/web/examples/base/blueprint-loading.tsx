@@ -48,10 +48,10 @@ export function BlueprintLoading() {
                     key={label}
                     className="flex flex-col justify-center gap-1 rounded-lg bg-muted px-3"
                   >
-                    <span className="text-xs text-muted-foreground">
+                    <span className="type-xs text-muted-foreground">
                       {label}
                     </span>
-                    <span className="text-sm font-medium text-foreground">
+                    <span className="type-sm font-medium text-foreground">
                       {value}
                     </span>
                   </div>

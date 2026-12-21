@@ -6,8 +6,8 @@ import {
   Node,
   Project,
   ScriptKind,
-  type TypeNode,
   type SourceFile,
+  type TypeNode,
 } from "ts-morph"
 
 export type ComponentShape = {
@@ -205,7 +205,12 @@ export function findMissingDemoValues(
   for (const [axis, values] of Object.entries(shape.variants)) {
     for (const value of values) {
       if (value === "default") continue
-      if (!demoSource.includes(`"${value}"`)) {
+      // A boolean variant is shown by its bare prop or `={true}`.
+      const isShown =
+        value === "true"
+          ? new RegExp(`\\s${axis}(?:=\\{true\\})?(?=[\\s/>])`).test(demoSource)
+          : demoSource.includes(`"${value}"`)
+      if (!isShown) {
         gaps.push({ kind: "demo", name: `${axis}.${value}` })
       }
     }

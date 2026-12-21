@@ -174,7 +174,7 @@ export function MessageScrollerAnimation() {
           </Button>
         </CardFooter>
       </Card>
-      <div className="mx-auto max-w-sm px-0.5 text-center text-xs text-balance text-muted-foreground">
+      <div className="mx-auto max-w-sm px-0.5 text-center type-xs text-balance text-muted-foreground">
         Select an animation then click send to see it in action.
       </div>
     </div>

@@ -5,12 +5,6 @@ import { cn } from "cn"
 
 import { type ChartTick } from "@/registry/bases/__base__/lib/chart-cartesian-model"
 import {
-  getCubicBezier,
-  getScaledDuration,
-  getSteadyDrawOrder,
-  getSteppedIndex,
-  getTooltipPosition,
-  parseCubicBezier,
   type ChartConfig,
   type ChartPaint,
   type ChartPoint,
@@ -18,6 +12,12 @@ import {
   type ChartSize,
   type ChartTableData,
   type ChartTooltipContent,
+  getCubicBezier,
+  getScaledDuration,
+  getSteadyDrawOrder,
+  getSteppedIndex,
+  getTooltipPosition,
+  parseCubicBezier,
 } from "@/registry/bases/__base__/lib/chart-model"
 
 // The parts every chart is drawn with: its measured plot, the motion it reads

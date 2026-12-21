@@ -3,8 +3,8 @@ import { Example, ExampleWrapper } from "@/examples/native/example"
 import { View } from "react-native"
 
 import {
-  ContextWindow,
   type ContextCategory,
+  ContextWindow,
 } from "@/registry/native/ui/context-window"
 
 const INITIAL: ContextCategory[] = [

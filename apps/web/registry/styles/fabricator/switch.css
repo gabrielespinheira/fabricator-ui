@@ -1,13 +1,14 @@
 /* MARK: Switch */
 
-/* Three sizes of one shape, each following the density. The default is 22
-     tall and 14 wider (36 by 22, the iOS proportion), so it centres on a line
-     of body text and sits in a 36px Field row beside a Label or a Checkbox.
-     size sm is 18 tall and 12 wider, a Checkbox's height, for dense rows.
-     size lg is the control height (36 tall, like Input and Button) and 24
-     wider. Both smaller sizes keep 2px around the knob, lg 3px. The heights
-     are the midpoints of two density steps, so they scale with the density
-     like the steps do. The sizes live in variables that the thumb (and Input
+/* Three sizes of one shape, each following the density, all a little wider
+     than the iOS proportion so the knob has room to travel. The default is
+     24 tall and 20 wider (44 by 24), so it centres on a line of body text and
+     sits in a 36px Field row beside a Label or a Checkbox. size sm is 18 tall
+     (the midpoint of two density steps, a Checkbox's height) and 14 wider,
+     for dense rows. size lg is the control height (36 tall, like Input and
+     Button) and 30 wider. Both smaller sizes keep 2px around the knob, lg
+     3px. Every size is built from density steps, so it scales with the
+     density. The sizes live in variables that the thumb (and Input
      type="switch") read: the knob is the height minus the inset and travels
      the width minus the height. Off is the accent tint with 5% of the overlay
      colour mixed in and a hairline inset edge, so it reads on a card and on
@@ -16,7 +17,7 @@
      with a 2px background-filled offset; invalid is the same ring in the
      destructive colour. */
 .cn-switch {
-  @apply h-(--switch-height) w-(--switch-width) shrink-0 cursor-pointer rounded-full border-0 px-(--switch-inset) ring-offset-background duration-feedback ease-feedback [--switch-height:calc((var(--density-20)+var(--density-24))/2)] [--switch-inset:2px] [--switch-press:4px] [--switch-squash:1px] [--switch-stretch:2px] [--switch-width:calc(var(--switch-height)+var(--density-14))] group-has-[:focus-visible]/field-label:ring-0 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 aria-invalid:ring-1 aria-invalid:ring-destructive/50 aria-invalid:ring-offset-2 data-[size=lg]:[--switch-height:var(--density-36)] data-[size=lg]:[--switch-inset:3px] data-[size=lg]:[--switch-press:7px] data-[size=lg]:[--switch-squash:2px] data-[size=lg]:[--switch-stretch:3px] data-[size=lg]:[--switch-width:calc(var(--switch-height)+var(--density-24))] data-[size=sm]:[--switch-height:calc((var(--density-16)+var(--density-20))/2)] data-[size=sm]:[--switch-press:3px] data-[size=sm]:[--switch-width:calc(var(--switch-height)+var(--density-12))] data-checked:bg-primary data-checked:hover:bg-primary/90 data-unchecked:bg-[color-mix(in_oklab,var(--accent),rgb(var(--overlay))_5%)] data-unchecked:shadow-[inset_0_0_0_1px_rgb(var(--overlay)/0.05)] data-unchecked:hover:bg-[color-mix(in_oklab,var(--accent),rgb(var(--overlay))_11%)];
+  @apply h-(--switch-height) w-(--switch-width) shrink-0 cursor-pointer rounded-full border-0 px-(--switch-inset) ring-offset-background duration-feedback ease-feedback [--switch-height:var(--density-24)] [--switch-inset:2px] [--switch-press:4px] [--switch-squash:1px] [--switch-stretch:2px] [--switch-width:calc(var(--switch-height)+var(--density-20))] group-has-[:focus-visible]/field-label:ring-0 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 aria-invalid:ring-1 aria-invalid:ring-destructive/50 aria-invalid:ring-offset-2 data-[size=lg]:[--switch-height:var(--density-36)] data-[size=lg]:[--switch-inset:3px] data-[size=lg]:[--switch-press:7px] data-[size=lg]:[--switch-squash:2px] data-[size=lg]:[--switch-stretch:3px] data-[size=lg]:[--switch-width:calc(var(--switch-height)+var(--density-30))] data-[size=sm]:[--switch-height:calc((var(--density-16)+var(--density-20))/2)] data-[size=sm]:[--switch-press:3px] data-[size=sm]:[--switch-width:calc(var(--switch-height)+var(--density-14))] data-checked:bg-primary data-checked:hover:bg-primary/90 data-unchecked:bg-[color-mix(in_oklab,var(--accent),rgb(var(--overlay))_5%)] data-unchecked:shadow-[inset_0_0_0_1px_rgb(var(--overlay)/0.05)] data-unchecked:hover:bg-[color-mix(in_oklab,var(--accent),rgb(var(--overlay))_11%)];
 }
 
 /* The thumb element only travels, on the settle spring, so it lands with a

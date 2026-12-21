@@ -3,10 +3,10 @@
 // merges a list of them into the runtime handleInput and the store read.
 
 import {
-  starterCommands,
   type EditorCommand,
   type EditorCommandSurface,
   type EditorPlatform,
+  starterCommands,
 } from "./editor-commands"
 import type { EditorBlockType, EditorJson } from "./editor-model"
 

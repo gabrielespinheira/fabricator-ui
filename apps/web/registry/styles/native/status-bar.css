@@ -28,12 +28,12 @@
 
 /* The first and last day: small and grey, tabular. */
 .cn-status-bar-footer-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 /* The uptime share leads the line. */
 .cn-status-bar-uptime {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground tabular-nums;
 }
 
 /* Every status shown, by name: colour never names a status alone. */
@@ -51,5 +51,5 @@
 }
 
 .cn-status-bar-legend-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }

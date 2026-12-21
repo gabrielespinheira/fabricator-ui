@@ -9,11 +9,11 @@ import { useControllableState } from "@rn-primitives/hooks"
 import * as PopoverPrimitive from "@rn-primitives/popover"
 import { cn } from "cn"
 import {
+  type GestureResponderEvent,
   Pressable,
   ScrollView,
   useWindowDimensions,
   View,
-  type GestureResponderEvent,
 } from "react-native"
 import Animated from "react-native-reanimated"
 
@@ -51,8 +51,8 @@ import {
   getSelectPresentation,
   isSelectValueEmpty,
   isValueSelected,
-  toggleSelectValue,
   type SelectItems,
+  toggleSelectValue,
 } from "@/registry/native/lib/select-model"
 import {
   SheetSurface,

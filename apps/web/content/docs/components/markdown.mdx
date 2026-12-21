@@ -21,7 +21,7 @@ Markdown is part of the Fabricator style. It renders plain HTML with no hooks, s
 <TabsContent value="cli">
 
 ```bash
-npx fabricator-ui@latest add markdown
+npx fabcli@latest add markdown
 ```
 
 </TabsContent>
@@ -45,6 +45,11 @@ npx fabricator-ui@latest add markdown
 <ComponentSource
   src="styles/base-fabricator/lib/markdown-tree.ts"
   title="lib/markdown-tree.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/mention-model.ts"
+  title="lib/mention-model.ts"
 />
 
 <ComponentSource
@@ -94,7 +99,7 @@ GitHub tables, with their column alignment. Wide tables scroll sideways in their
 
 ### Streaming
 
-Pass `streaming` while a model's reply is still arriving. Half-written syntax stays out of view until it closes: an open code fence closes itself, a table waits for its divider row, and an unfinished link shows as its text. Positional keys keep every finished block mounted, the newest words fade in, and a caret marks the end.
+Pass `streaming` while a model's reply is still arriving. Half-written syntax stays out of view until it closes: an open code fence closes itself, a table waits for its divider row, and an unfinished link shows as its text. Positional keys keep every finished block mounted and the newest words fade in. Nothing marks the end while words keep coming; if the reply stalls, a small dot fades in after the last word. For a reply that should flow at a steady pace whatever bursts the model sends, use [Message Response](/docs/components/message-response#streaming), which paces the words before they reach Markdown.
 
 <ComponentPreview name="markdown-streaming" previewClassName="h-auto" />
 
@@ -112,6 +117,27 @@ Pass `streaming` while a model's reply is still arriving. Half-written syntax st
 <CitationProvider sources={sources}>
   <Markdown components={{ cite: CitationGroup }}>{reply}</Markdown>
 </CitationProvider>
+```
+
+### Mentions
+
+`components.mention` turns files, skills and other mentions into chips. Give `mentions` the sigils to look for and `isKnownMention` to say which names are real: `@checkout.ts` and `/review` in text, and inline code such as `` `src/cart/totals.ts` `` (asked with `{ code: true }`), become the component you pass. Code blocks, link text and email addresses are never scanned, and while `streaming`, a mention at the very end waits for the next character so it never flickers between text and chip. [Message Response](/docs/components/message-response) wires this to Message's chips.
+
+Keep `isKnownMention` stable, like `components`: a new function on every render redraws every block, and a new one when the known names change redraws them with those names.
+
+```tsx
+const isKnownMention = React.useCallback(
+  (label: string) => files.has(label) || skills.has(label),
+  [files, skills]
+)
+
+<Markdown
+  mentions={["@", "/"]}
+  isKnownMention={isKnownMention}
+  components={{ mention: FileChip }}
+>
+  {reply}
+</Markdown>
 ```
 
 ### Source it keeps
@@ -143,13 +169,17 @@ HTML blocks, inline HTML, footnotes, reference links and math aren't modelled ye
 
 All other props go to the root `<div>`.
 
-| Prop         | Type                                 | Default     |
-| ------------ | ------------------------------------ | ----------- |
-| `children`   | `string`                             | required    |
-| `size`       | `"sm" \| "default" \| "lg"`          | `"default"` |
-| `components` | `{ a?, img?, cite?: ComponentType }` | -           |
-| `syntax`     | `MarkdownSyntax[]`                   | -           |
-| `streaming`  | `boolean`                            | `false`     |
+| Prop             | Type                                            | Default     |
+| ---------------- | ----------------------------------------------- | ----------- |
+| `children`       | `string`                                        | required    |
+| `size`           | `"sm" \| "default" \| "lg"`                     | `"default"` |
+| `components`     | `{ a?, img?, cite?, mention?: ComponentType }`  | -           |
+| `mentions`       | `string[]`                                      | -           |
+| `isKnownMention` | `(label: string, { code: boolean }) => boolean` | -           |
+| `syntax`         | `MarkdownSyntax[]`                              | -           |
+| `streaming`      | `boolean`                                       | `false`     |
+
+`components.mention` receives `label` (as written), `sigil` (none for inline code), `code` and the label as `children`.
 
 ## Accessibility
 
@@ -157,4 +187,4 @@ All other props go to the root `<div>`.
 - Task checkboxes are disabled inputs labelled "Done" or "Not done".
 - Images take their alt text from the Markdown; write it there.
 - Links keep their own text; a link with no text reads its address.
-- While `streaming`, the root carries `aria-busy`, so screen readers wait for the finished reply. The caret is hidden from them, and the word fade stops under reduced motion.
+- While `streaming`, the root carries `aria-busy`, so screen readers wait for the finished reply. The stall dot is hidden from them. Under reduced motion the words appear without the fade, and the dot appears without fading or breathing.

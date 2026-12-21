@@ -4,6 +4,11 @@ import {
   type CalendarAppResponse,
 } from "@/registry/bases/__base__/blocks/calendar-app-01/lib/calendar-app-events"
 import {
+  type EventCalendarChange,
+  type EventCalendarHourCycle,
+  type EventCalendarRange,
+  type EventCalendarView,
+  type EventCalendarWeekday,
   formatEventDay,
   formatEventTime,
   formatEventTimeRange,
@@ -11,11 +16,6 @@ import {
   isAllDayEvent,
   setEventTimes,
   toZoned,
-  type EventCalendarChange,
-  type EventCalendarHourCycle,
-  type EventCalendarRange,
-  type EventCalendarView,
-  type EventCalendarWeekday,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
 
 // The calendar app's rules, free of React and of the clock: what is next,

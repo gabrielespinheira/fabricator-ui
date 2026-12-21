@@ -4,9 +4,9 @@ import * as AccordionPrimitive from "@rn-primitives/accordion"
 import { useControllableState } from "@rn-primitives/hooks"
 import { cn } from "cn"
 import {
+  type GestureResponderEvent,
   useWindowDimensions,
   View,
-  type GestureResponderEvent,
 } from "react-native"
 import Animated, {
   useAnimatedStyle,
@@ -219,7 +219,7 @@ function AccordionTrigger({
 }) {
   const chevron = useChevronIcon()
   const { fontScale } = useWindowDimensions()
-  const lineHeight = parseNumber(useCSSVariable("--type-subtitle-leading"), 22)
+  const lineHeight = parseNumber(useCSSVariable("--type-h4-leading"), 22)
   const marginTop = (lineHeight * fontScale - chevron.size) / 2
   const { isExpanded, disabled: isItemDisabled } =
     AccordionPrimitive.useItemContext()

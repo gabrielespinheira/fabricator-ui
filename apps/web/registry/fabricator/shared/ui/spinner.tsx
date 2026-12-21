@@ -7,9 +7,13 @@ import {
   getSpinnerAnimationName,
   getSpinnerDots,
   getSpinnerDuration,
+  getSpinnerOpacity,
   getSpinnerPatterns,
   getSpinnerPolygonPoints,
+  getSpinnerStroke,
   resolveSpinnerVariant,
+  SPINNER_ARC,
+  SPINNER_DETAIL_SIZE,
   SPINNER_STYLES,
   type SpinnerDot,
   type SpinnerVariant,
@@ -105,6 +109,38 @@ function useSpinnerLook(
   return region ?? page
 }
 
+// Use the rendered viewport, including sizes inherited from badges and buttons.
+// Share the observer across loading rows. Only a threshold crossing rerenders.
+const sizeListeners = new WeakMap<Element, (compact: boolean) => void>()
+let sizeObserver: ResizeObserver | undefined
+
+function useCompactSpinner(element: React.RefObject<SVGSVGElement | null>) {
+  const [compact, setCompact] = React.useState(false)
+  React.useLayoutEffect(() => {
+    const node = element.current
+    if (!node || typeof ResizeObserver === "undefined") return
+    sizeObserver ??= new ResizeObserver((entries) => {
+      for (const { target, contentRect } of entries) {
+        sizeListeners.get(target)?.(
+          Math.min(contentRect.width, contentRect.height) < SPINNER_DETAIL_SIZE
+        )
+      }
+    })
+    let previous = false
+    sizeListeners.set(node, (next) => {
+      if (previous === next) return
+      previous = next
+      setCompact(next)
+    })
+    sizeObserver.observe(node)
+    return () => {
+      sizeObserver?.unobserve(node)
+      sizeListeners.delete(node)
+    }
+  }, [element])
+  return compact
+}
+
 type SpinnerProps = React.ComponentProps<"svg"> & {
   variant?: SpinnerVariant
   speed?: number
@@ -130,6 +166,7 @@ function Spinner({
     },
     [ref]
   )
+  const compact = useCompactSpinner(element)
   const look = useSpinnerLook(element, variant !== undefined)
   return (
     <>
@@ -144,12 +181,14 @@ function Spinner({
         aria-label="Loading"
         viewBox="0 0 24 24"
         fill="currentColor"
-        className={cn("cn-spinner inline-block shrink-0", className)}
+        // Block, like icons under preflight: an inline SVG sits on a line box
+        // and drops below the centre of a wrapper shorter than its leading.
+        className={cn("cn-spinner block shrink-0", className)}
         {...props}
       >
         {getSpinnerPatterns(variant, look).map((pattern) => (
           <g
-            key={pattern}
+            key={`${pattern}-${compact}`}
             data-slot="spinner-pattern"
             data-variant={pattern}
             focusable="false"
@@ -178,19 +217,19 @@ function Spinner({
                   r="9"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2"
-                  opacity=".16"
+                  strokeWidth={getSpinnerStroke(compact)}
+                  opacity=".22"
                 />
                 <path
-                  d="M12 3a9 9 0 0 1 9 9"
+                  d={SPINNER_ARC}
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2"
+                  strokeWidth={getSpinnerStroke(compact)}
                   strokeLinecap="round"
                 />
               </g>
             ) : (
-              getSpinnerDots(pattern).map((dot) => (
+              getSpinnerDots(pattern, compact).map((dot) => (
                 <g
                   key={`${dot.x},${dot.y},${dot.phase}`}
                   opacity={dot.opacity}
@@ -209,7 +248,7 @@ function Spinner({
                         dot.width,
                         dot.height
                       )}
-                      opacity={0.3 + dot.phase * 0.6}
+                      opacity={getSpinnerOpacity(dot)}
                       style={getDotStyle(
                         pattern,
                         dot,
@@ -225,8 +264,12 @@ function Spinner({
                       y={dot.y - dot.height / 2}
                       width={dot.width}
                       height={dot.height}
-                      rx={dot.shape === "circle" ? dot.width / 2 : 0.6}
-                      opacity={0.3 + dot.phase * 0.6}
+                      rx={
+                        dot.shape === "circle" || pattern === "equalizer"
+                          ? dot.width / 2
+                          : 0.8
+                      }
+                      opacity={getSpinnerOpacity(dot)}
                       style={getDotStyle(
                         pattern,
                         dot,

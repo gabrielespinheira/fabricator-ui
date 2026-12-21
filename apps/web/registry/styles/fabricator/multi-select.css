@@ -6,7 +6,7 @@
      its own so the text starts 10px in either way: the placeholder never
      moves as the last chip leaves. */
 .cn-multi-select-trigger {
-  @apply min-h-(--density-36) cursor-text gap-(--density-6) rounded-(--radius-control) bg-transparent py-(--density-4) ps-(--density-4) pe-(--density-10) text-(length:--type-label-size) leading-(--type-label-leading) ring-1 ring-border transition-[color,background-color,box-shadow] duration-feedback ease-feedback ring-inset focus-within:bg-card focus-within:ring-foreground/25 hover:not-focus-within:bg-muted/50 has-disabled:cursor-not-allowed has-disabled:opacity-50 has-[[aria-invalid=true]]:ring-destructive/50 has-[[aria-invalid=true]]:hover:not-focus-within:bg-destructive/5 data-disabled:cursor-not-allowed data-disabled:opacity-50;
+  @apply min-h-(--density-36) cursor-text gap-(--density-6) rounded-(--radius-control) bg-transparent py-(--density-4) ps-(--density-4) pe-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-border transition-[color,background-color,box-shadow] duration-feedback ease-feedback ring-inset focus-within:bg-card focus-within:ring-foreground/25 hover:not-focus-within:bg-muted/50 has-disabled:cursor-not-allowed has-disabled:opacity-50 has-[[aria-invalid=true]]:ring-destructive/50 has-[[aria-invalid=true]]:hover:not-focus-within:bg-destructive/5 data-disabled:cursor-not-allowed data-disabled:opacity-50;
 }
 
 .cn-multi-select-chips {
@@ -23,7 +23,7 @@
      it glide over. A leaving chip can be a new element (Base UI's chips are
      a different one), so it starts its exit from fully shown. */
 .cn-multi-select-chip {
-  @apply h-(--density-28) max-w-full gap-(--density-2) rounded-(--radius-inner) bg-active ps-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium whitespace-nowrap text-foreground transition-[opacity,scale,translate,clip-path,box-shadow] duration-move ease-enter [clip-path:inset(-4px)] focus-visible:ring-1 focus-visible:ring-ring data-exiting:opacity-0 data-exiting:duration-move-exit data-exiting:ease-exit data-exiting:[clip-path:inset(-4px_-4px_-4px_100%)] motion-reduce:transition-none starting:not-data-exiting:translate-y-1.5 starting:not-data-exiting:scale-92 starting:not-data-exiting:opacity-0 starting:data-exiting:opacity-100 starting:data-exiting:[clip-path:inset(-4px)];
+  @apply h-(--density-28) max-w-full gap-(--density-2) rounded-(--radius-inner) bg-active ps-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium whitespace-nowrap text-foreground transition-[opacity,scale,translate,clip-path,box-shadow] duration-move ease-enter [clip-path:inset(-4px)] focus-visible:ring-1 focus-visible:ring-ring data-exiting:opacity-0 data-exiting:duration-move-exit data-exiting:ease-exit data-exiting:[clip-path:inset(-4px_-4px_-4px_100%)] motion-reduce:transition-none starting:not-data-exiting:translate-y-1.5 starting:not-data-exiting:scale-92 starting:not-data-exiting:opacity-0 starting:data-exiting:opacity-100 starting:data-exiting:[clip-path:inset(-4px)];
 }
 
 .cn-multi-select-chip-label {
@@ -35,7 +35,7 @@
 }
 
 .cn-multi-select-input {
-  @apply h-(--density-28) ps-(--density-6) pe-(--density-2) text-base text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-(length:--type-body-size) md:leading-(--type-body-leading);
+  @apply h-(--density-28) ps-(--density-6) pe-(--density-2) text-base text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-(length:--type-base-size) md:leading-(--type-base-leading);
 }
 
 /* Popup: surface 3 with its shadow ring (no border), the surface corner, on the
@@ -60,14 +60,14 @@
 }
 
 .cn-multi-select-label {
-  @apply px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Rows: 36px, 13px, muted at rest; the lit row turns foreground and a
      picked row turns foreground and semibold. The check scales in from 0.9
      on the move timing and stays mounted to scale out. */
 .cn-multi-select-item {
-  @apply h-(--density-36) cursor-pointer gap-(--density-8) rounded-(--radius-nested) py-0 ps-(--density-8) pe-[calc(var(--density-8)*2+var(--density-icon-16))] text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground transition-colors duration-feedback data-fluid-hover-active:text-foreground data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-[selected]:font-semibold data-[selected]:text-foreground [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+  @apply h-(--density-36) cursor-pointer gap-(--density-8) rounded-(--radius-nested) py-0 ps-(--density-8) pe-[calc(var(--density-8)*2+var(--density-icon-16))] text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground transition-colors duration-feedback data-fluid-hover-active:text-foreground data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent data-[selected]:font-semibold data-[selected]:text-foreground [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
 }
 
 .cn-multi-select-item-indicator {
@@ -75,7 +75,7 @@
 }
 
 .cn-multi-select-empty {
-  @apply hidden w-full justify-center py-(--density-16) text-center text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground group-data-empty/multi-select-content:flex;
+  @apply hidden w-full justify-center py-(--density-16) text-center text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground group-data-empty/multi-select-content:flex;
 }
 
 .cn-multi-select-separator {

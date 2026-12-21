@@ -37,7 +37,7 @@ function runBeforePaintShape(stored: unknown) {
     localStorage: fakeStorage(stored),
     document: { documentElement: { dataset, style: { setProperty() {} } } },
   })
-  return dataset.radius
+  return dataset.shape
 }
 
 /** Runs the before-paint script and returns the properties it set on <html>. */

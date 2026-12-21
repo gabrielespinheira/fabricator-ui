@@ -2,7 +2,7 @@ import { existsSync } from "node:fs"
 import path from "node:path"
 import type { Framework } from "@fabricator-ui/setup"
 
-import { readPackageJson, type ProjectPackageJson } from "./native"
+import { type ProjectPackageJson, readPackageJson } from "./native"
 
 const DEPENDENCY_SIGNALS: [string, Framework][] = [
   ["expo", "expo"],

@@ -8,8 +8,7 @@ type SelectGroupEntry = { value: unknown; items: readonly SelectEntry[] }
 
 /** Base UI's `items`: a record of labels, a list of them, or groups of them. */
 export type SelectItems =
-  | Record<string, React.ReactNode>
-  | readonly (SelectEntry | SelectGroupEntry)[]
+  Record<string, React.ReactNode> | readonly (SelectEntry | SelectGroupEntry)[]
 
 // Tailwind's sm: the width from which a popover has room beside a finger.
 const SM_BREAKPOINT = 640

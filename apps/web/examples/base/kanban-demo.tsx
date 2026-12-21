@@ -8,24 +8,24 @@ import { Checkbox } from "@/styles/base-fabricator/ui/checkbox"
 import {
   Kanban,
   KanbanBoard,
-  KanbanToolbar,
   type KanbanColumnDefinition,
+  KanbanToolbar,
 } from "@/styles/base-fabricator/ui/kanban"
 import {
   getPropertyCover,
   getPropertyDefaults,
   PropertyAdd,
+  type PropertyDefinition,
+  type PropertyFile,
   PropertyIconProvider,
   PropertyList,
   PropertyMark,
-  type PropertyDefinition,
-  type PropertyFile,
 } from "@/styles/base-fabricator/ui/properties"
 import {
   RecordView,
   RecordViewCover,
-  RecordViewSection,
   type RecordViewMode,
+  RecordViewSection,
 } from "@/styles/base-fabricator/ui/record-view"
 import { Textarea } from "@/styles/base-fabricator/ui/textarea"
 
@@ -461,7 +461,7 @@ function KanbanDemo() {
                 title={
                   <h1>
                     Storefront
-                    <span className="ms-2 text-xs font-normal text-muted-foreground @max-2xl/kanban-toolbar:hidden">
+                    <span className="ms-2 type-xs font-normal text-muted-foreground @max-2xl/kanban-toolbar:hidden">
                       {issues.length} cards
                     </span>
                   </h1>

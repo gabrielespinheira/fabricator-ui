@@ -1,9 +1,11 @@
 // The folders and key files a setup creates, for the page's preview.
 
-import { getSkillDirectories, MCP_CONFIG_PATHS } from "./agent-files"
+import { getSkillDirectories } from "./agent-files"
+import { getSkillSets, getStackSkills } from "./agent-skills"
 import { REACT_NATIVE_PACKAGE, REACT_PACKAGE } from "./react-package"
 import {
   EXPO_SDK,
+  type Framework,
   getBaseLabel,
   getFrameworkLabel,
   hasTauriMobile,
@@ -11,9 +13,11 @@ import {
   isWebFramework,
   normalizeProjectSetup,
   projectName,
-  type Framework,
   type ProjectSetup,
 } from "./setup"
+
+/** A package app's theme, which the CLI always writes (`writeThemeFile`). */
+const THEME_FILE = "fabricator.theme.ts"
 
 export type TreeMark = Framework | "electron" | "tauri"
 
@@ -97,27 +101,25 @@ function withIds(draft: Draft, parentId?: string): ProjectTreeNode {
 function projectDocs(setup: ProjectSetup): Draft[] {
   return [
     file("README.md"),
-    file("DESIGN.md"),
-    file("AGENTS.md"),
-    ...(setup.assistants.includes("claude") ? [file("CLAUDE.md")] : []),
+    ...(setup.designMd ? [file("DESIGN.md")] : []),
+    ...(setup.agentsMd ? [file("AGENTS.md")] : []),
   ]
 }
 
-/** The optional skill and each assistant's MCP config. */
+/** Each skill, in the folders the chosen assistants read. */
 function agentFiles(setup: ProjectSetup): Draft[] {
   if (setup.assistants.length === 0) return []
-  return [
-    ...(setup.skill
-      ? getSkillDirectories(setup.assistants).flatMap((directory) =>
-          folderPath(directory, [file("SKILL.md")])
-        )
-      : []),
-    ...(setup.mcp
-      ? setup.assistants.map((assistant) =>
-          filePath(MCP_CONFIG_PATHS[assistant])
-        )
+  const names = [
+    ...(setup.skill ? ["fabricator"] : []),
+    ...(setup.stackSkills
+      ? getStackSkills(getSkillSets(setup)).map(({ name }) => name)
       : []),
   ]
+  return names.flatMap((name) =>
+    getSkillDirectories(setup.assistants, name).flatMap((directory) =>
+      folderPath(directory, [file("SKILL.md")])
+    )
+  )
 }
 
 const EVERY_OTHER_COMPONENT: Draft = {
@@ -145,6 +147,17 @@ const WEB_COMPONENTS_DIRS: Record<Framework, string> = {
   astro: "src/components",
   laravel: "resources/js/components",
   expo: "src/components",
+}
+
+/** The folder each web template's `@/` alias points at. */
+const WEB_SOURCE_ROOTS: Record<Framework, string> = {
+  next: "",
+  vite: "src",
+  start: "src",
+  "react-router": "app",
+  astro: "src",
+  laravel: "resources/js",
+  expo: "src",
 }
 
 /** The App Shell's layout and the sounds' component, written into the app. */
@@ -198,6 +211,7 @@ function eslintFiles(setup: ProjectSetup) {
 }
 
 function toolingFiles(setup: ProjectSetup) {
+  if (setup.tooling === "bun") return [file("bunfig.toml")]
   if (setup.tooling === "biome") return [file("biome.json")]
   if (setup.tooling === "vite-plus") return [file("vite.config.ts")]
   return [file(".prettierrc")]
@@ -212,17 +226,16 @@ function webApp(setup: ProjectSetup, note: string): Draft {
       : `${note}, ${hasTauriMobile(setup) ? "shared app renderer" : "the window's UI"}`,
     mark: setup.framework,
     children: [
+      // The theme file sits beside the app's code: in src/ when there is one.
       ...(isPackage
-        ? folderPath(setup.framework === "next" ? "app" : "src", [
-            file(setup.framework === "next" ? "globals.css" : "index.css"),
-            ...(Object.keys(setup.look).length
-              ? [file("fabricator-theme.css")]
-              : []),
-          ])
+        ? setup.framework === "next"
+          ? [...folderPath("app", [file("globals.css")]), file(THEME_FILE)]
+          : folderPath("src", [file("index.css"), file(THEME_FILE)])
         : [file("components.json")]),
       ...eslintFiles(setup),
       { name: "package.json", ...(isPackage && { note: REACT_PACKAGE }) },
       ...webAppComponents(setup),
+      ...backendAppFiles(setup, WEB_SOURCE_ROOTS[setup.framework]),
     ],
   }
 }
@@ -257,6 +270,7 @@ function mobileApp(setup: ProjectSetup): Draft {
               name: "src",
               children: [
                 file("global.css"),
+                file(THEME_FILE),
                 {
                   name: "app",
                   children: [file("_layout.tsx"), file("index.tsx")],
@@ -275,6 +289,7 @@ function mobileApp(setup: ProjectSetup): Draft {
             file("package.json"),
             ...nativeFiles(setup),
           ]),
+      ...backendAppFiles(setup, "src"),
     ],
   }
 }
@@ -297,9 +312,7 @@ function webPackages(setup: ProjectSetup): Draft {
       ...(sharedConfigs && isEslint
         ? [{ name: "eslint-config", children: [file("package.json")] }]
         : []),
-      ...(sharedConfigs
-        ? [{ name: "typescript-config", children: [file("package.json")] }]
-        : []),
+      ...backendPackage(setup),
       {
         name: "ui",
         note: "Web components",
@@ -318,6 +331,63 @@ function webPackages(setup: ProjectSetup): Draft {
   }
 }
 
+const BACKEND_NOTES = {
+  convex: "Convex, in Docker",
+  supabase: "Supabase, in Docker",
+  hono: "Hono API",
+} as const
+
+const BACKEND_FILES = {
+  convex: [
+    { name: "convex", children: [file("health.ts"), file("schema.ts")] },
+    file("docker-compose.yml"),
+  ],
+  supabase: [
+    {
+      name: "supabase",
+      children: [
+        file("config.jsonc"),
+        { name: "migrations", children: [file("…_health.sql")] },
+      ],
+    },
+    { name: "src", children: [file("database.types.ts")] },
+  ],
+  hono: [
+    {
+      name: "src",
+      children: [file("app.ts"), file("client.ts"), file("server.ts")],
+    },
+  ],
+} satisfies Record<string, Draft[]>
+
+function backendPackage(setup: ProjectSetup): Draft[] {
+  if (setup.backend === "none") return []
+  return [
+    {
+      name: "backend",
+      note: BACKEND_NOTES[setup.backend],
+      children: [
+        ...BACKEND_FILES[setup.backend],
+        file("package.json"),
+        file("README.md"),
+      ],
+    },
+  ]
+}
+
+/** The client and the home page's status, beside the app's own code. */
+function backendAppFiles(setup: ProjectSetup, sourceRoot: string): Draft[] {
+  if (setup.backend === "none") return []
+  return [
+    ...folderPath(sourceRoot ? `${sourceRoot}/lib` : "lib", [
+      file("backend.ts"),
+    ]),
+    ...folderPath(sourceRoot ? `${sourceRoot}/components` : "components", [
+      file("backend-status.tsx"),
+    ]),
+  ]
+}
+
 function monorepoTree(setup: ProjectSetup, note: string): Draft {
   const hasWeb = hasWebApp(setup)
   return {
@@ -334,7 +404,9 @@ function monorepoTree(setup: ProjectSetup, note: string): Draft {
       // A mobile app keeps its React Native components in apps/mobile.
       ...(hasWeb && setup.distribution === "source"
         ? [webPackages(setup)]
-        : []),
+        : backendPackage(setup).length > 0
+          ? [{ name: "packages", children: backendPackage(setup) }]
+          : []),
       ...(hasWeb && setup.runner === "turborepo" ? [file("turbo.json")] : []),
       ...toolingFiles(setup),
       ...projectDocs(setup),

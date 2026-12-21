@@ -8,10 +8,10 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  useKanban,
-  useKanbanBoardGroups,
   type KanbanController,
   type KanbanOptions,
+  useKanban,
+  useKanbanBoardGroups,
 } from "@/registry/bases/__base__/hooks/use-kanban"
 import { useKanbanKeys } from "@/registry/bases/__base__/hooks/use-kanban-keys"
 import type { KanbanLane } from "@/registry/bases/__base__/lib/kanban-model"

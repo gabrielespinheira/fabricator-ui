@@ -29,7 +29,7 @@
 }
 
 .cn-card-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-card-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-card-foreground;
 }
 
 /* Media, title and action on one row; with no description the title
@@ -61,11 +61,11 @@
 }
 
 .cn-card-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground data-[size=sm]:text-(length:--type-label-size) data-[size=sm]:leading-(--type-label-leading);
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground data-[size=sm]:text-(length:--type-base-size) data-[size=sm]:leading-(--type-base-leading);
 }
 
 .cn-card-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[size=sm]:text-(length:--type-helper-size) data-[size=sm]:leading-(--type-helper-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[size=sm]:text-(length:--type-sm-size) data-[size=sm]:leading-(--type-sm-leading);
 }
 
 .cn-card-action {
@@ -80,17 +80,17 @@
   @apply data-[variant=tray]:corner-curve gap-(--density-8) px-(--density-16) data-[size=sm]:px-(--density-12) data-[variant=tray]:rounded-(--radius-card-inner) data-[variant=tray]:bg-card data-[variant=tray]:p-(--density-12) data-[variant=tray]:shadow-surface-2;
 }
 
-/* The metric role: the largest text on the card, semibold, tabular. */
+/* The h1 style: the largest text on the card, semibold, tabular. */
 .cn-card-value {
   @apply gap-x-(--density-8) gap-y-(--density-4);
 }
 
 .cn-card-value-figure {
-  @apply text-(length:--type-metric-size) leading-(--type-metric-leading) font-semibold tracking-tight text-foreground tabular-nums data-[size=sm]:text-(length:--density-text-24);
+  @apply text-(length:--type-h1-size) leading-(--type-h1-leading) font-semibold tracking-(--type-h1-tracking) text-foreground tabular-nums data-[size=sm]:text-(length:--type-h2-size) data-[size=sm]:leading-(--type-h2-leading) data-[size=sm]:tracking-(--type-h2-tracking);
 }
 
 .cn-card-value-caption {
-  @apply text-(length:--type-lead-size) leading-(--type-lead-leading) text-muted-foreground data-[size=sm]:text-(length:--type-body-size) data-[size=sm]:leading-(--type-body-leading);
+  @apply text-(length:--type-lg-size) leading-(--type-lg-leading) text-muted-foreground data-[size=sm]:text-(length:--type-base-size) data-[size=sm]:leading-(--type-base-leading);
 }
 
 /* Pinned to the bottom so the footers of a row line up; metadata in grey. */
@@ -99,5 +99,5 @@
 }
 
 .cn-card-footer-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }

@@ -9,7 +9,7 @@
 /* The default field is a button framed like every other field, as the
      Select trigger is: muted while it asks for a date, lit while open. */
 .cn-date-picker-field {
-  @apply h-(--density-36) cursor-pointer gap-(--density-8) rounded-(--radius-control) bg-transparent px-(--density-10) text-(length:--type-input-size) leading-(--type-input-leading) text-foreground tabular-nums ring-1 ring-border transition-[color,background-color,box-shadow] duration-feedback ease-feedback select-none ring-inset hover:bg-muted/50 focus-visible:ring-ring aria-expanded:bg-card aria-invalid:ring-destructive/50 aria-invalid:hover:bg-destructive/5 data-invalid:ring-destructive/50 data-invalid:hover:bg-destructive/5 data-placeholder:text-muted-foreground;
+  @apply h-(--density-36) cursor-pointer gap-(--density-8) rounded-(--radius-control) bg-transparent px-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) text-foreground tabular-nums ring-1 ring-border transition-[color,background-color,box-shadow] duration-feedback ease-feedback select-none ring-inset hover:bg-muted/50 focus-visible:ring-ring aria-expanded:bg-card aria-invalid:ring-destructive/50 aria-invalid:hover:bg-destructive/5 data-invalid:ring-destructive/50 data-invalid:hover:bg-destructive/5 data-placeholder:text-muted-foreground;
 }
 
 /* With a time, the time follows the date a step quieter. */
@@ -52,7 +52,7 @@
      calendar's gap below it. A phone has the calendar's caption right above,
      so it drops this one. */
 .cn-date-picker-time-header {
-  @apply mb-(--density-8) h-(--density-36) text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground max-sm:hidden;
+  @apply mb-(--density-8) h-(--density-36) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground max-sm:hidden;
 }
 
 /* The wheel fills the column under its caption, in the Time Wheel's own
@@ -79,7 +79,7 @@
 }
 
 .cn-date-picker-grid-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium tabular-nums;
 }
 
 /* Twelve cells in four rows. A new page slides in from the side it came
@@ -92,5 +92,5 @@
      on the sliding selection in semibold, this month or year in the
      foreground. */
 .cn-date-picker-cell {
-  @apply h-(--density-36) min-w-16 cursor-pointer rounded-(--radius-control) px-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums transition-colors duration-feedback focus-visible:text-foreground disabled:pointer-events-none disabled:opacity-50 aria-selected:bg-active aria-selected:font-semibold aria-selected:text-foreground in-data-[fluid-hover]:aria-selected:bg-transparent data-current:font-medium data-current:text-foreground data-fluid-hover-active:text-foreground data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent;
+  @apply h-(--density-36) min-w-16 cursor-pointer rounded-(--radius-control) px-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums transition-colors duration-feedback focus-visible:text-foreground disabled:pointer-events-none disabled:opacity-50 aria-selected:bg-active aria-selected:font-semibold aria-selected:text-foreground in-data-[fluid-hover]:aria-selected:bg-transparent data-current:font-medium data-current:text-foreground data-fluid-hover-active:text-foreground data-highlighted:bg-hover data-highlighted:text-foreground in-data-[fluid-hover]:data-highlighted:bg-transparent;
 }

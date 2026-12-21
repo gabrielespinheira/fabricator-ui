@@ -31,7 +31,9 @@ How controls are written. Which control, how many, and whether to ask at all: [a
     <FieldGroup className="gap-(--density-12)">
       <Field orientation="horizontal">
         <Checkbox id="mentions" />
-        <FieldLabel htmlFor="mentions" className="font-normal">Mentions</FieldLabel>
+        <FieldLabel htmlFor="mentions" className="font-normal">
+          Mentions
+        </FieldLabel>
       </Field>
     </FieldGroup>
   </FieldSet>
@@ -72,7 +74,11 @@ A fixed part is `InputGroupText` ("https://", ".relaymail.com", "kg"). A `Textar
 ```tsx
 <Field data-invalid={!!error || undefined}>
   <FieldLabel htmlFor="slug">Address</FieldLabel>
-  <Input id="slug" aria-invalid={!!error || undefined} aria-describedby="slug-error" />
+  <Input
+    id="slug"
+    aria-invalid={!!error || undefined}
+    aria-describedby="slug-error"
+  />
   {error && <FieldError id="slug-error">{error}</FieldError>}
 </Field>
 ```
@@ -93,7 +99,9 @@ A `FieldLabel` wrapped around a horizontal `Field`, with a `RadioGroupItem`, `Ch
     <Field orientation="horizontal">
       <FieldContent>
         <FieldTitle>Yearly</FieldTitle>
-        <FieldDescription>$96 a seat, billed today. Saves 20%.</FieldDescription>
+        <FieldDescription>
+          $96 a seat, billed today. Saves 20%.
+        </FieldDescription>
       </FieldContent>
       <RadioGroupItem value="yearly" id="yearly" />
     </Field>

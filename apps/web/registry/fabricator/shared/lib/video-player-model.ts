@@ -40,12 +40,7 @@ type VideoPlayerAction =
   | { type: "rate-by"; step: 1 | -1 }
 
 type VideoPlayerStatus =
-  | "idle"
-  | "playing"
-  | "paused"
-  | "buffering"
-  | "ended"
-  | "error"
+  "idle" | "playing" | "paused" | "buffering" | "ended" | "error"
 
 type VideoPlayerVolumeLevel = "muted" | "low" | "high"
 

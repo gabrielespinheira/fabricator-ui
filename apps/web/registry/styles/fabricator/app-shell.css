@@ -51,9 +51,11 @@
 
      The shell sits on one 8px grid: the main card and the panel keep 8px from
      the window and each other, as the sidebar's rows keep 8px from its edges, so
-     the top rows of the sidebar and the main column share a centre. Without a
-     main card (flush, floating), --app-shell-row-offset drops the top row to the
-     sidebar's first row, in a browser and below a Windows titlebar row.
+     the top rows of the sidebar and the main column share a centre. The shell
+     always draws its sidebar inset (SidebarProvider's variant), so the
+     standalone Sidebar's flush and floating looks have no rules here. Rules
+     keyed on the inset variant also mean "a sidebar is present": a shell
+     without one, or with collapsible="none", keeps a full-bleed main.
 
      The inset cards take the surface corner (--app-shell-card-radius: 12px
      in Rounded, about 19px in Squircle): they frame the page, so they stay
@@ -64,11 +66,6 @@
      about 22px: Squircle's own curve at its 1.35 scale, a 16px circle
      elsewhere. Fullscreen has no window corner, so it keeps the surface
      corner.
-
-     A floating sidebar is the one card on the main colour: its wrapper, the status
-     bar and a titlebar take that colour too. Glass needs the root see-through
-     under the card, so there the card paints the colour around itself, clipped
-     by its container.
 
      --app-shell-control-inset keeps a control at the top row's end as far from
      the card's side as from its top: half of what a 28px control leaves in the
@@ -85,11 +82,11 @@
      on an ancestor that ends at `:first-child` or `*` restyles the whole
      page on every insert, in every app, window or not. */
 .cn-app-shell {
-  @apply bg-(--app-shell-frame) text-foreground [--app-shell-card-radius:var(--radius-surface)] [--app-shell-card-shadow:0_1px_2px_oklch(0_0_0/0.06)] [--app-shell-control-inset:calc(var(--app-shell-row-offset)+(var(--density-48)-1.75rem)/2)] [--app-shell-frame-fill:color-mix(in_oklab,var(--surface-1),black_4%)] [--app-shell-frame-muted:color-mix(in_oklab,var(--muted-foreground),black_10%)] [--app-shell-frame:var(--app-shell-frame-fill)] [--app-shell-glass:oklch(from_var(--app-shell-frame-fill)_l_calc(c*2.2)_h/0.45)] [--app-shell-main:var(--surface-1)] [--app-shell-panel-fit:1] [--app-shell-panel-trigger-room:0px] [--app-shell-panel:var(--app-shell-main)] [--app-shell-row-offset:0px] [--app-shell-status-bar-height:0px] [--app-shell-window-radius:calc(16px*var(--radius-corner-scale,1))] [--app-shell-window-row-height:var(--app-shell-titlebar-height)] [--app-shell-window-toggle-end:calc(max(var(--density-16),var(--app-shell-window-inset-start))+var(--density-28)+var(--density-8))] has-[[data-slot=app-shell-panel-trigger-anchor][data-pinned]]:[--app-shell-panel-trigger-room:calc(1.75rem+var(--density-6))] data-resizing:select-none data-translucent:not-data-[size=phone]:bg-(--app-shell-glass) data-translucent:not-data-[size=phone]:[--app-shell-frame:transparent] data-[window-controls=macos]:not-data-fullscreen:[--app-shell-card-radius:max(var(--radius-mark),calc(var(--app-shell-window-radius)-var(--density-8)))] data-[window-controls=macos]:not-data-titlebar:[--app-shell-control-inset:calc((var(--app-shell-window-row-height)-1.75rem)/2)] max-md:[--app-shell-window-toggle-end:max(var(--density-12),var(--app-shell-window-inset-start))] md:not-data-translucent:has-[[data-slot=sidebar][data-variant=floating]]:[--app-shell-frame:var(--app-shell-main)] md:not-data-[window-controls=macos]:not-data-fullscreen:has-[[data-slot=sidebar][data-variant=floating]]:[--app-shell-row-offset:calc(0.5rem+var(--density-8))] md:has-[[data-slot=sidebar][data-variant=inset]]:[--app-shell-window-row-height:max(var(--density-40),calc(var(--app-shell-titlebar-height)-var(--density-16)))] md:not-data-[window-controls=macos]:not-data-fullscreen:has-[[data-slot=sidebar][data-variant=sidebar]]:[--app-shell-row-offset:var(--density-8)] dark:[--app-shell-card-shadow:0_1px_2px_oklch(0_0_0/0.24)] dark:[--app-shell-frame-fill:color-mix(in_oklab,var(--surface-1),black_22%)] dark:[--app-shell-frame-muted:var(--muted-foreground)] dark:[--app-shell-glass:oklch(from_var(--surface-1)_l_calc(c*2.2)_h/0.45)] data-resizing:[&_*]:transition-none data-window-controls:[&_:is([data-drag-region],[data-slot=sidebar-header])]:[-webkit-app-region:drag] data-window-controls:[&_:is([data-drag-region],[data-slot=sidebar-header])]:[app-region:drag] data-window-controls:[&_:is([data-drag-region],[data-slot=sidebar-header])_:is(button,a,input,textarea,select,[role=button],[role=tab],[data-no-drag])]:[-webkit-app-region:no-drag] data-window-controls:[&_:is([data-drag-region],[data-slot=sidebar-header])_:is(button,a,input,textarea,select,[role=button],[role=tab],[data-no-drag])]:[app-region:no-drag] [&_:is([data-slot=sidebar-inner],[data-slot=app-shell-status-bar],[data-slot=app-shell-titlebar])]:[--muted-foreground:var(--app-shell-frame-muted)] [&_:is([data-slot=sidebar-inset],[data-slot=app-shell-panel-inner])>:first-child]:mt-(--app-shell-row-offset) data-[window-controls=overlay]:not-data-titlebar:[&_:is([data-slot=sidebar-inset],[data-slot=app-shell-panel-inner])>:first-child]:min-h-(--app-shell-titlebar-height) data-[window-controls=macos]:not-data-titlebar:[&_:is([data-slot=sidebar-inset]>:first-child,[data-slot=app-shell-panel-header])]:h-(--app-shell-window-row-height) data-[window-controls=overlay]:not-data-titlebar:[&_[data-slot=app-shell-panel][data-side=right]_[data-slot=app-shell-panel-header]]:pe-[calc(var(--app-shell-window-inset-end)+var(--app-shell-panel-trigger-room))] data-window-controls:[&_[data-slot=app-shell-window-toggle]>*]:[-webkit-app-region:no-drag] data-window-controls:[&_[data-slot=app-shell-window-toggle]>*]:[app-region:no-drag] data-titlebar:[&_[data-slot=sidebar-container]]:top-(--app-shell-titlebar-height) data-titlebar:[&_[data-slot=sidebar-container]]:h-[calc(100svh-var(--app-shell-titlebar-height))] data-window-controls:not-data-titlebar:[&_[data-slot=sidebar-inner]>[data-slot=sidebar-content]:first-child]:pt-(--app-shell-titlebar-height) max-md:data-window-controls:not-data-titlebar:[&_[data-slot=sidebar-inset]>:first-child]:ps-(--app-shell-window-toggle-end) md:data-window-controls:not-data-titlebar:not-data-sidebar-expanded:[&_[data-slot=sidebar-inset]>:first-child]:ps-[max(var(--density-12),calc(var(--app-shell-window-toggle-end)-var(--app-shell-sidebar-gap)))] data-titlebar:[&_[data-slot=sidebar-peek-strip]]:top-(--app-shell-titlebar-height) [&_[data-slot=sidebar]:not([data-peeking])_[data-slot=sidebar-inner]]:bg-(--app-shell-frame) [&_[data-slot=sidebar]:not([data-state])]:bg-(--app-shell-frame) data-window-controls:not-data-titlebar:[&_[data-slot=sidebar]:not([data-variant=floating])_[data-slot=sidebar-header]]:pt-(--app-shell-titlebar-height) md:data-translucent:[&_[data-slot=sidebar][data-variant=floating]_[data-slot=sidebar-container]]:overflow-clip data-window-controls:not-data-titlebar:[&_[data-slot=sidebar][data-variant=floating]_[data-slot=sidebar-header]]:pt-[calc(var(--app-shell-titlebar-height)-var(--density-8))] md:[&_[data-slot=sidebar][data-variant=floating]:not([data-peeking])_[data-slot=sidebar-inner]]:bg-sidebar md:data-translucent:[&_[data-slot=sidebar][data-variant=floating]:not([data-peeking])_[data-slot=sidebar-inner]]:bg-transparent md:data-translucent:[&_[data-slot=sidebar][data-variant=floating]:not([data-peeking])_[data-slot=sidebar-inner]]:shadow-[var(--app-shell-card-shadow),0_0_0_100vmax_var(--app-shell-main)] data-window-controls:[&_[data-state=collapsed][data-collapsible=offcanvas]_[data-slot=sidebar-header]]:[-webkit-app-region:no-drag] data-window-controls:[&_[data-state=collapsed][data-collapsible=offcanvas]_[data-slot=sidebar-header]]:[app-region:no-drag] data-[window-controls=overlay]:not-data-titlebar:[&:is(:not([data-panel-right-open]),[data-panel-trigger-pinned])_[data-slot=sidebar-inset]>:first-child]:pe-(--app-shell-window-inset-end) [:is(body[data-app-shell-window]>:not(&,[data-app-shell-root]),body[data-app-shell-window]>:not(&,[data-app-shell-root])_*)]:[-webkit-app-region:no-drag] [:is(body[data-app-shell-window]>:not(&,[data-app-shell-root]),body[data-app-shell-window]>:not(&,[data-app-shell-root])_*)]:[app-region:no-drag];
+  @apply bg-(--app-shell-frame) text-foreground [--app-shell-card-radius:var(--radius-surface)] [--app-shell-card-shadow:0_1px_2px_oklch(0_0_0/0.06)] [--app-shell-control-inset:calc(var(--app-shell-row-offset)+(var(--density-48)-1.75rem)/2)] [--app-shell-frame-fill:color-mix(in_oklab,var(--surface-1),black_4%)] [--app-shell-frame-muted:color-mix(in_oklab,var(--muted-foreground),black_10%)] [--app-shell-frame:var(--app-shell-frame-fill)] [--app-shell-glass:oklch(from_var(--app-shell-frame-fill)_l_calc(c*2.2)_h/0.45)] [--app-shell-main:var(--surface-1)] [--app-shell-panel-fit:1] [--app-shell-panel-trigger-room:0px] [--app-shell-panel:var(--app-shell-main)] [--app-shell-row-offset:0px] [--app-shell-status-bar-height:0px] [--app-shell-window-radius:calc(16px*var(--radius-corner-scale,1))] [--app-shell-window-row-height:var(--app-shell-titlebar-height)] [--app-shell-window-toggle-end:calc(max(var(--density-16),var(--app-shell-window-inset-start))+var(--density-28)+var(--density-8))] has-[[data-slot=app-shell-panel-trigger-anchor][data-pinned]]:[--app-shell-panel-trigger-room:calc(1.75rem+var(--density-6))] data-resizing:select-none data-translucent:not-data-[size=phone]:bg-(--app-shell-glass) data-translucent:not-data-[size=phone]:[--app-shell-frame:transparent] data-[window-controls=macos]:not-data-fullscreen:[--app-shell-card-radius:max(var(--radius-mark),calc(var(--app-shell-window-radius)-var(--density-8)))] data-[window-controls=macos]:not-data-titlebar:[--app-shell-control-inset:calc((var(--app-shell-window-row-height)-1.75rem)/2)] max-md:[--app-shell-window-toggle-end:max(var(--density-12),var(--app-shell-window-inset-start))] md:has-[[data-slot=sidebar][data-variant=inset]]:[--app-shell-window-row-height:max(var(--density-40),calc(var(--app-shell-titlebar-height)-var(--density-16)))] dark:[--app-shell-card-shadow:0_1px_2px_oklch(0_0_0/0.24)] dark:[--app-shell-frame-fill:color-mix(in_oklab,var(--surface-1),black_22%)] dark:[--app-shell-frame-muted:var(--muted-foreground)] dark:[--app-shell-glass:oklch(from_var(--surface-1)_l_calc(c*2.2)_h/0.45)] data-resizing:[&_*]:transition-none data-window-controls:[&_:is([data-drag-region],[data-slot=sidebar-header])]:[-webkit-app-region:drag] data-window-controls:[&_:is([data-drag-region],[data-slot=sidebar-header])]:[app-region:drag] data-window-controls:[&_:is([data-drag-region],[data-slot=sidebar-header])_:is(button,a,input,textarea,select,[role=button],[role=tab],[data-no-drag])]:[-webkit-app-region:no-drag] data-window-controls:[&_:is([data-drag-region],[data-slot=sidebar-header])_:is(button,a,input,textarea,select,[role=button],[role=tab],[data-no-drag])]:[app-region:no-drag] [&_:is([data-slot=sidebar-inner],[data-slot=app-shell-status-bar],[data-slot=app-shell-titlebar])]:[--muted-foreground:var(--app-shell-frame-muted)] [&_:is([data-slot=sidebar-inset],[data-slot=app-shell-panel-inner])>:first-child]:mt-(--app-shell-row-offset) data-[window-controls=overlay]:not-data-titlebar:[&_:is([data-slot=sidebar-inset],[data-slot=app-shell-panel-inner])>:first-child]:min-h-(--app-shell-titlebar-height) data-[window-controls=macos]:not-data-titlebar:[&_:is([data-slot=sidebar-inset]>:first-child,[data-slot=app-shell-panel-header])]:h-(--app-shell-window-row-height) data-[window-controls=overlay]:not-data-titlebar:[&_[data-slot=app-shell-panel][data-side=right]_[data-slot=app-shell-panel-header]]:pe-[calc(var(--app-shell-window-inset-end)+var(--app-shell-panel-trigger-room))] data-window-controls:[&_[data-slot=app-shell-window-toggle]>*]:[-webkit-app-region:no-drag] data-window-controls:[&_[data-slot=app-shell-window-toggle]>*]:[app-region:no-drag] data-titlebar:[&_[data-slot=sidebar-container]]:top-(--app-shell-titlebar-height) data-titlebar:[&_[data-slot=sidebar-container]]:h-[calc(100svh-var(--app-shell-titlebar-height))] data-window-controls:not-data-titlebar:[&_[data-slot=sidebar-inner]>[data-slot=sidebar-content]:first-child]:pt-(--app-shell-titlebar-height) max-md:data-window-controls:not-data-titlebar:[&_[data-slot=sidebar-inset]>:first-child]:ps-(--app-shell-window-toggle-end) md:data-window-controls:not-data-titlebar:not-data-sidebar-expanded:[&_[data-slot=sidebar-inset]>:first-child]:ps-[max(var(--density-12),calc(var(--app-shell-window-toggle-end)-var(--app-shell-sidebar-gap)))] data-titlebar:[&_[data-slot=sidebar-peek-strip]]:top-(--app-shell-titlebar-height) data-window-controls:not-data-titlebar:[&_[data-slot=sidebar]_[data-slot=sidebar-header]]:pt-(--app-shell-titlebar-height) [&_[data-slot=sidebar]:not([data-peeking])_[data-slot=sidebar-inner]]:bg-(--app-shell-frame) [&_[data-slot=sidebar]:not([data-state])]:bg-(--app-shell-frame) data-window-controls:[&_[data-state=collapsed][data-collapsible=offcanvas]_[data-slot=sidebar-header]]:[-webkit-app-region:no-drag] data-window-controls:[&_[data-state=collapsed][data-collapsible=offcanvas]_[data-slot=sidebar-header]]:[app-region:no-drag] data-[window-controls=overlay]:not-data-titlebar:[&:is(:not([data-panel-right-open]),[data-panel-trigger-pinned])_[data-slot=sidebar-inset]>:first-child]:pe-(--app-shell-window-inset-end) [:is(body[data-app-shell-window]>:not(&,[data-app-shell-root]),body[data-app-shell-window]>:not(&,[data-app-shell-root])_*)]:[-webkit-app-region:no-drag] [:is(body[data-app-shell-window]>:not(&,[data-app-shell-root]),body[data-app-shell-window]>:not(&,[data-app-shell-root])_*)]:[app-region:no-drag];
 }
 
 .cn-app-shell-skip-link {
-  @apply rounded-(--radius-control) bg-surface-3 px-(--density-12) py-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) shadow-surface-3 ring-1 ring-ring focus-visible:start-(--density-8) focus-visible:top-(--density-8);
+  @apply rounded-(--radius-control) bg-surface-3 px-(--density-12) py-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) shadow-surface-3 ring-1 ring-ring focus-visible:start-(--density-8) focus-visible:top-(--density-8);
 }
 
 /* The wrapper is inside the shell's size container. Before measurement,
@@ -99,7 +96,7 @@
      width in each state), for the status bar to start after it. The inset
      sidebar's rail line spans the main card, which keeps the shell's margins. */
 .cn-app-shell-body {
-  @apply relative [--app-shell-sidebar-gap:0px] has-data-[variant=inset]:bg-transparent has-[>[data-slot=app-shell-status-bar]]:[--app-shell-status-bar-height:calc(var(--density-36)*var(--app-shell-wide))] data-reveal:bg-transparent md:has-[>[data-slot=sidebar]:not([data-collapsible=offcanvas],[data-collapsible=icon],[data-peeking])]:[--app-shell-sidebar-gap:var(--sidebar-width)] md:has-[>[data-slot=sidebar][data-collapsible=icon]:not([data-variant=floating])]:[--app-shell-sidebar-gap:var(--sidebar-width-icon)] md:has-[>[data-slot=sidebar][data-collapsible=icon][data-variant=floating]]:[--app-shell-sidebar-gap:calc(var(--sidebar-width-icon)+var(--spacing)*4)] [&_[data-variant=inset]_[data-slot=sidebar-rail]]:after:top-(--density-8) [&_[data-variant=inset]_[data-slot=sidebar-rail]]:after:bottom-[max(var(--density-8),var(--app-shell-status-bar-height))];
+  @apply relative [--app-shell-sidebar-gap:0px] has-data-[variant=inset]:bg-transparent has-[>[data-slot=app-shell-status-bar]]:[--app-shell-status-bar-height:calc(var(--density-36)*var(--app-shell-wide))] data-reveal:bg-transparent md:has-[>[data-slot=sidebar]:not([data-collapsible=offcanvas],[data-collapsible=icon],[data-peeking])]:[--app-shell-sidebar-gap:var(--sidebar-width)] md:has-[>[data-slot=sidebar][data-collapsible=icon]]:[--app-shell-sidebar-gap:var(--sidebar-width-icon)] [&_[data-variant=inset]_[data-slot=sidebar-rail]]:after:top-(--density-8) [&_[data-variant=inset]_[data-slot=sidebar-rail]]:after:bottom-[max(var(--density-8),var(--app-shell-status-bar-height))];
 }
 
 /* Match the inset main column's top margin at desktop widths. */
@@ -110,7 +107,7 @@
 /* The full-width row above everything. It clears the native controls at
      both ends (and the sidebar toggle) and shares the sidebar's surface. */
 .cn-app-shell-titlebar {
-  @apply h-(--app-shell-titlebar-height) gap-(--density-8) bg-(--app-shell-frame) ps-[max(var(--density-8),var(--app-shell-window-inset-start))] pe-[max(calc((var(--app-shell-titlebar-height)-1.75rem)/2),var(--app-shell-window-inset-end))] in-[[data-window-controls]:has([data-slot=sidebar][data-state])]:ps-(--app-shell-window-toggle-end) md:in-[[data-slot=app-shell]:has([data-slot=sidebar][data-variant=floating])]:bg-(--app-shell-main);
+  @apply h-(--app-shell-titlebar-height) gap-(--density-8) bg-(--app-shell-frame) ps-[max(var(--density-8),var(--app-shell-window-inset-start))] pe-[max(calc((var(--app-shell-titlebar-height)-1.75rem)/2),var(--app-shell-window-inset-end))] in-[[data-window-controls]:has([data-slot=sidebar][data-state])]:ps-(--app-shell-window-toggle-end);
 }
 
 /* The desktop sidebar toggle: in the window's top band, after the
@@ -145,7 +142,7 @@
      page's heading scrolls away (a short rise on the move timing; reduced
      motion keeps the fade). */
 .cn-app-shell-breadcrumb {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-app-shell-breadcrumb-trail {
@@ -154,7 +151,7 @@
 
 /* The page you're on reads a weight above its muted ancestors. */
 .cn-app-shell-breadcrumb-list {
-  @apply gap-(--density-6) text-(length:--type-body-size) leading-(--type-body-leading) [&_[data-slot=breadcrumb-page]]:weight-medium;
+  @apply gap-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) [&_[data-slot=breadcrumb-page]]:weight-medium;
 }
 
 .cn-app-shell-breadcrumb-text {
@@ -170,11 +167,11 @@
 }
 
 .cn-app-shell-breadcrumb-title {
-  @apply pointer-events-none translate-y-1 text-(length:--type-body-size) leading-(--type-body-leading) weight-semibold opacity-0 transition-[opacity,translate] duration-move ease-move in-data-title:pointer-events-auto in-data-title:translate-y-0 in-data-title:opacity-100 motion-reduce:translate-y-0;
+  @apply pointer-events-none translate-y-1 text-(length:--type-base-size) leading-(--type-base-leading) weight-semibold opacity-0 transition-[opacity,translate] duration-move ease-move in-data-title:pointer-events-auto in-data-title:translate-y-0 in-data-title:opacity-100 motion-reduce:translate-y-0;
 }
 
 .cn-app-shell-page-title {
-  @apply font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em] text-balance wrap-anywhere;
+  @apply font-heading text-(length:--type-h1-size) leading-(--type-h1-leading) font-semibold tracking-(--type-h1-tracking) text-balance wrap-anywhere;
 }
 
 .cn-app-shell-header-actions {
@@ -202,13 +199,13 @@
 }
 
 /* The status bar sits on the frame under the main column and the
-     panels, from the sidebar's edge to the window's, or the inset card's
-     edges (glass in a translucent window). 28px items (compact ghost
+     panels, between the inset card's edges, or the window's without a
+     sidebar (glass in a translucent window). 28px items (compact ghost
      buttons, or text) in a 36px row, 12px muted text, on the header's
      insets so their text and icons line up. Its start follows the sidebar
      on the move timing. Phones hide it. */
 .cn-app-shell-status-bar {
-  @apply start-(--app-shell-sidebar-gap) h-(--app-shell-status-bar-height) gap-0 ps-[calc(var(--app-shell-control-inset)-var(--app-shell-row-offset)+(1.75rem-var(--density-icon-16))/2-var(--density-8))] pe-(--app-shell-control-inset) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground transition-[inset-inline-start,inset-inline-end] duration-move ease-move group-not-data-size/app-shell:overflow-clip group-not-data-size/app-shell:transition-none in-data-[size=phone]:hidden in-[:has(>[data-slot=sidebar]:is([data-collapsible=icon],[data-collapsible=offcanvas]))]:duration-move-exit in-[:has(>[data-slot=sidebar]:is([data-collapsible=icon],[data-collapsible=offcanvas]))]:ease-exit in-[:has(>[data-slot=sidebar][data-resizing])]:transition-none in-[:has(>[data-slot=sidebar][data-side=right])]:start-0 in-[:has(>[data-slot=sidebar][data-side=right])]:end-(--app-shell-sidebar-gap) motion-reduce:transition-none md:in-[:has(>[data-slot=sidebar][data-variant=floating])]:border-t md:in-[:has(>[data-slot=sidebar][data-variant=floating])]:border-border md:in-[:has(>[data-slot=sidebar][data-variant=floating])]:bg-(--app-shell-main) md:in-[:has(>[data-slot=sidebar][data-variant=inset]:not([data-side=right]))]:end-(--density-8) md:in-[:has(>[data-slot=sidebar][data-variant=inset][data-state=collapsed]:not([data-side=right],[data-collapsible=icon]))]:start-(--density-8) [&>span]:truncate [&>span]:px-(--density-8);
+  @apply start-(--app-shell-sidebar-gap) h-(--app-shell-status-bar-height) gap-0 ps-[calc(var(--app-shell-control-inset)-var(--app-shell-row-offset)+(1.75rem-var(--density-icon-16))/2-var(--density-8))] pe-(--app-shell-control-inset) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground transition-[inset-inline-start,inset-inline-end] duration-move ease-move group-not-data-size/app-shell:overflow-clip group-not-data-size/app-shell:transition-none in-data-[size=phone]:hidden in-[:has(>[data-slot=sidebar]:is([data-collapsible=icon],[data-collapsible=offcanvas]))]:duration-move-exit in-[:has(>[data-slot=sidebar]:is([data-collapsible=icon],[data-collapsible=offcanvas]))]:ease-exit in-[:has(>[data-slot=sidebar][data-resizing])]:transition-none in-[:has(>[data-slot=sidebar][data-side=right])]:start-0 in-[:has(>[data-slot=sidebar][data-side=right])]:end-(--app-shell-sidebar-gap) motion-reduce:transition-none md:in-[:has(>[data-slot=sidebar][data-variant=inset]:not([data-side=right]))]:end-(--density-8) md:in-[:has(>[data-slot=sidebar][data-variant=inset][data-state=collapsed]:not([data-side=right],[data-collapsible=icon]))]:start-(--density-8) [&>span]:truncate [&>span]:px-(--density-8);
 }
 
 /* Let CSS settle the inset and sidebar gap before animating panel changes.
@@ -254,7 +251,7 @@
 }
 
 .cn-app-shell-panel-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) weight-semibold;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) weight-semibold;
 }
 
 .cn-app-shell-panel-tabs-root {
@@ -275,11 +272,11 @@
 }
 
 .cn-app-shell-panel-view {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-app-shell-panel-content {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 /* Beside a pinned toggle, which closes the panel from the same spot, the

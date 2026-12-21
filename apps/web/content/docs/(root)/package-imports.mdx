@@ -10,6 +10,10 @@ registries.
 Package imports let you use private `#...` import aliases from your
 `package.json` instead of `compilerOptions.paths` in `tsconfig.json`.
 
+They matter when components are copied into your project. An app that installs
+`@fab-js/react` or `@fab-js/react-native` imports from the package
+and needs no aliases; see [Install methods](/docs/installation/install-methods).
+
 ## Example
 
 You configure `imports` in your `package.json`:
@@ -179,8 +183,8 @@ When you run `add` from `apps/web`, app-local files use `#...` imports and
 shared UI files are imported from `@workspace/ui`.
 
 ```tsx
-import { Button } from "@workspace/ui/components/button"
 import { LoginForm } from "#components/login-form"
+import { Button } from "@workspace/ui/components/button"
 ```
 
 ## File extensions

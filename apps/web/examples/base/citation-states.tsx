@@ -44,7 +44,7 @@ function State({
 }) {
   return (
     <section className="flex flex-col items-start gap-2">
-      <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
+      <h3 className="type-xs font-medium text-muted-foreground">{title}</h3>
       {children}
     </section>
   )

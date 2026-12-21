@@ -28,11 +28,7 @@ export const WORKSPACES = [
 
 export const USER = { name: "Gabs Fabricator", email: "gabs@fabricator.dev" }
 
-export function getNavGroups({
-  reorderable,
-}: {
-  reorderable: boolean
-}): AppNavGroup[] {
+export function getNavGroups(): AppNavGroup[] {
   return [
     {
       id: "main",
@@ -59,7 +55,6 @@ export function getNavGroups({
       id: "workspace",
       label: "Workspace",
       collapsible: true,
-      reorderable,
       items: [
         {
           id: "projects",
@@ -132,7 +127,6 @@ export function getNavGroups({
       id: "support",
       label: "Support",
       collapsible: true,
-      reorderable,
       items: [
         {
           id: "help",

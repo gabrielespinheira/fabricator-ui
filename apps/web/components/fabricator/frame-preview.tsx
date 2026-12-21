@@ -58,6 +58,10 @@ export function FramePreview({
   const ref = React.useRef<HTMLDivElement>(null)
   const frameRef = React.useRef<HTMLIFrameElement>(null)
   const [scale, setScale] = React.useState(1)
+  // The server can't know the frame's width, so it renders at scale 1, where
+  // an app skeleton takes its narrow layout. Shown only once measured, the
+  // placeholder appears in its final layout instead of reflowing (CLS).
+  const [isMeasured, setMeasured] = React.useState(false)
   const [height, setHeight] = React.useState<number>()
   const [isReady, setReady] = React.useState(false)
   // A browser loads a hidden iframe at once, whatever its `loading`, so the
@@ -134,6 +138,7 @@ export function FramePreview({
     const observer = new ResizeObserver(([entry]) => {
       const width = entry.contentRect.width
       setScale(getFrameScale(width, { minWidth, scaleFrom }))
+      setMeasured(true)
     })
     observer.observe(element)
     return () => observer.disconnect()
@@ -173,6 +178,7 @@ export function FramePreview({
           <div
             aria-hidden
             data-ready={isReady ? "" : undefined}
+            style={isMeasured ? undefined : { visibility: "hidden" }}
             className="absolute inset-0 transition-opacity duration-move ease-move data-ready:pointer-events-none data-ready:opacity-0"
           >
             {placeholder}

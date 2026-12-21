@@ -4,7 +4,7 @@
      and button markers light up to foreground on the feedback timing; the shimmer
      on streaming states stays inline. */
 .cn-marker {
-  @apply min-h-(--density-20) gap-(--density-8) text-start text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground transition-colors duration-feedback ease-feedback [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16) [a]:underline [a]:decoration-current/30 [a]:underline-offset-3 [a]:hover:text-foreground [a]:hover:decoration-current/60 [button]:rounded-(--radius-control) [button]:outline-none [button]:hover:text-foreground [button]:focus-visible:ring-1 [button]:focus-visible:ring-ring [button]:hover:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+  @apply min-h-(--density-20) gap-(--density-8) text-start text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground transition-colors duration-feedback ease-feedback [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16) [a]:underline [a]:decoration-current/30 [a]:underline-offset-3 [a]:hover:text-foreground [a]:hover:decoration-current/60 [button]:rounded-(--radius-control) [button]:outline-none [button]:hover:text-foreground [button]:focus-visible:ring-1 [button]:focus-visible:ring-ring [button]:hover:[&_svg]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
 }
 
 .cn-marker-variant-separator {

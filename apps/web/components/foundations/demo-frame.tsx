@@ -8,7 +8,7 @@ export function DemoFrame({
   ...props
 }: React.ComponentProps<"div"> & { caption?: React.ReactNode }) {
   return (
-    <figure className="not-typeset my-6 flex flex-col overflow-hidden rounded-xl border bg-background">
+    <figure className="not-typeset my-6 flex flex-col overflow-hidden rounded-xl border bg-background text-foreground">
       <div
         className={cn(
           "flex min-h-56 flex-wrap items-center justify-center gap-8 p-6 sm:p-10",

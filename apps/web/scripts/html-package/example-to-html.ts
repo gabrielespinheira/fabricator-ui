@@ -6,8 +6,7 @@ import {
 } from "../../../../packages/html/src/convert/names"
 
 export type ResolvedImport =
-  | { kind: "component"; tag: string }
-  | { kind: "icon"; name: string }
+  { kind: "component"; tag: string } | { kind: "icon"; name: string }
 
 export type ImportResolver = (
   moduleSpecifier: string,
@@ -35,12 +34,7 @@ type HtmlNode =
     }
 
 type Value =
-  | string
-  | number
-  | boolean
-  | null
-  | Value[]
-  | { [key: string]: Value }
+  string | number | boolean | null | Value[] | { [key: string]: Value }
 
 class Unsupported extends Error {}
 
@@ -566,7 +560,9 @@ function toCssText(style: Record<string, Value>) {
       const text =
         typeof value === "number" && !UNITLESS.has(key) && !key.startsWith("--")
           ? `${value}px`
-          : String(value)
+          : typeof value === "string" || typeof value === "number"
+            ? String(value)
+            : ""
       return `${property}: ${text}`
     })
     .join("; ")

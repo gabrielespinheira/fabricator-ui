@@ -1,9 +1,9 @@
 import {
   DEFAULT_PROJECT_SETUP,
   normalizeProjectSetup,
+  type ProjectSetup,
   SPINNER_VALUES,
   toCliArgs,
-  type ProjectSetup,
 } from "@fabricator-ui/setup"
 import type { Command } from "commander"
 import { describe, expect, it } from "vitest"
@@ -12,9 +12,9 @@ import { createCreateCommand } from "../commands/create"
 import { createInitCommand } from "../commands/init"
 import {
   hasSetupFlags,
+  type SetupFlags,
   setupFromCreateFlags,
   setupFromInitFlags,
-  type SetupFlags,
 } from "./flags"
 
 const setup = (changes: Partial<ProjectSetup> = {}): ProjectSetup => ({
@@ -63,22 +63,62 @@ const CREATE_SETUPS: Partial<ProjectSetup>[] = [
   { web: false, mobile: true },
   { web: false, desktop: "tauri" },
   { web: false, mobile: true, desktop: "electron" },
-  { iconLibrary: "lucide" },
-  { spinner: "ripple" },
+  { distribution: "source", iconLibrary: "lucide" },
+  { distribution: "source", spinner: "ripple" },
   { look: { primary: "260_0.2", shape: "pill" } },
-  { shell: { variant: "floating", tabs: "main" } },
+  {
+    look: {
+      surface: "slate",
+      primary: "#7c3aed",
+      info: "sky",
+      fontHeading: "geist",
+      loader: "blueprint",
+    },
+  },
+  { shell: { switcher: "command", tabs: "main" } },
   { appShell: false },
   { sound: false },
   { components: "all" },
   { assistants: ["claude", "codex"] },
   { assistants: ["cursor"], skill: false },
-  { assistants: ["cursor"], mcp: false },
+  { assistants: ["cursor"], stackSkills: false },
+  { assistants: ["claude"], skill: false, stackSkills: false },
+  { designMd: false },
+  { agentsMd: false, designMd: false },
   { tooling: "biome" },
   { runner: "vite-plus", tooling: "biome" },
   { tooling: "vite-plus", web: false, mobile: true },
   { tooling: "eslint-prettier", runner: "turborepo" },
   { tooling: "eslint-prettier", web: false, mobile: true },
+  { backend: "convex" },
+  { backend: "supabase", mobile: true, desktop: "electron" },
+  { backend: "hono", framework: "expo" },
+  { backend: "hono", project: "new", framework: "vite" },
+  { backend: "convex", distribution: "package", appShell: false, sound: false },
 ]
+
+describe("the theme flags", () => {
+  it("take one look param each, over --look", () => {
+    const { name, flags } = parse(createCreateCommand(), [
+      "my-app",
+      "--look",
+      "primary=red,shape=pill",
+      "--primary",
+      "#7c3aed",
+      "--surface",
+      "slate",
+      "--font-heading",
+      "geist",
+    ])
+    expect(setupFromCreateFlags(name, flags).look).toEqual({
+      primary: "#7c3aed",
+      shape: "pill",
+      surface: "slate",
+      fontHeading: "geist",
+    })
+    expect(hasSetupFlags({ density: "compact" })).toBe(true)
+  })
+})
 
 describe("the command the site writes", () => {
   it.each(CREATE_SETUPS)("parses back to the setup: %j", (changes) => {
@@ -98,11 +138,11 @@ describe("the command the site writes", () => {
     { appShell: false },
     { sound: false },
     { appShell: false, sound: false, look: { shape: "pill" } },
-    { shell: { variant: "floating" } },
+    { shell: { switcher: "command" } },
     { assistants: ["codex"] },
     { components: "all" },
-    { iconLibrary: "lucide" },
-    { spinner: "ripple" },
+    { distribution: "source", iconLibrary: "lucide" },
+    { distribution: "source", spinner: "ripple" },
   ]
 
   it.each(INIT_SETUPS)("parses back for an existing project: %j", (changes) => {
@@ -116,6 +156,21 @@ describe("the command the site writes", () => {
 })
 
 describe("setupFromCreateFlags", () => {
+  it("names the backends it knows and refuses the rest", () => {
+    expect(setupFromCreateFlags("acme", { backend: "hono" }).backend).toBe(
+      "hono"
+    )
+    expect(() => setupFromCreateFlags("acme", { backend: "firebase" })).toThrow(
+      'Unknown backend "firebase". Choose convex, supabase or hono.'
+    )
+    expect(() =>
+      setupFromCreateFlags("acme", { backend: "supabase", monorepo: false })
+    ).toThrow("--no-monorepo")
+    expect(() =>
+      setupFromCreateFlags("acme", { backend: "convex", template: "laravel" })
+    ).toThrow("Laravel")
+  })
+
   it("defaults Tauri mobile to Vite and rejects incompatible options", () => {
     expect(
       setupFromCreateFlags("acme", { mobileRuntime: "tauri" })
@@ -174,7 +229,10 @@ describe("setupFromCreateFlags", () => {
       setupFromInitFlags({ distribution: "package", shell: true })
     ).toMatchObject({ appShell: true })
     expect(() =>
-      setupFromCreateFlags("acme", { distribution: "package", icons: "lucide" })
+      setupFromCreateFlags("acme", {
+        distribution: "package",
+        icons: "lucide",
+      })
     ).toThrow("--icons")
     expect(hasSetupFlags({ distribution: "package" })).toBe(true)
     expect(hasSetupFlags({ distribution: "source" })).toBe(false)
@@ -184,7 +242,7 @@ describe("setupFromCreateFlags", () => {
 describe("hasSetupFlags", () => {
   it("is false for a plain init, which only sets up the registry", () => {
     expect(hasSetupFlags({})).toBe(false)
-    expect(hasSetupFlags({ skill: true, mcp: true })).toBe(false)
+    expect(hasSetupFlags({ skill: true, stackSkills: true })).toBe(false)
     expect(hasSetupFlags({ shell: false })).toBe(false)
   })
 

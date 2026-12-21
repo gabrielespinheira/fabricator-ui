@@ -7,13 +7,6 @@
 import { arc } from "d3-shape"
 
 import {
-  formatChartNumber,
-  formatChartPercent,
-  getChartPaint,
-  interpolateNumber,
-  MISSING_VALUE,
-  readChartNumber,
-  readChartText,
   type ChartDatum,
   type ChartPaint,
   type ChartPoint,
@@ -21,6 +14,13 @@ import {
   type ChartSize,
   type ChartTableData,
   type ChartTooltipContent,
+  formatChartNumber,
+  formatChartPercent,
+  getChartPaint,
+  interpolateNumber,
+  MISSING_VALUE,
+  readChartNumber,
+  readChartText,
 } from "./chart-model"
 
 export type RadialShape = "full" | "half"

@@ -1,12 +1,12 @@
-import { createElement, type ComponentType, type ReactNode } from "react"
+import { type ComponentType, createElement, type ReactNode } from "react"
 import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
 
 import {
+  type Action,
   ACTION_ATTRIBUTES,
   createOpenStore,
   readActions,
-  type Action,
   type ToastType,
 } from "./actions/model"
 import { isComponentTag } from "./convert/names"
@@ -21,7 +21,7 @@ import { defineKit, KIT_CSS, reportFrameHeight } from "./kit/kit"
 import type { BlockSpec, ComponentSpec, Manifest } from "./manifest"
 import { readPageSettings } from "./page"
 import type { IconLoader } from "./react/icon"
-import { IslandBoundary, renderNodes, type Renderers } from "./react/render"
+import { IslandBoundary, type Renderers, renderNodes } from "./react/render"
 import { createReporter } from "./report"
 
 type AnyComponent = ComponentType<Record<string, unknown>>
@@ -46,6 +46,27 @@ export type RuntimeConfig = {
   stylesheetHref: string
   /** The default font, Inter. Pages offline fall back to the system font. */
   fontHref: string
+  /**
+   * Reads a theme in its text form (`primary=260_0.15,shape=pill`, the theme
+   * contract): the attributes and colour seeds to set on <html>, and the
+   * stylesheets of the typefaces it names. Loaded only by a page with a look.
+   */
+  loadTheme(): Promise<ReadTheme>
+  /**
+   * The default theme's attributes (`data-shape="squircle"`), set at build
+   * time: a page without a look gets them, as an app's `<FabricatorRoot>`
+   * without a theme does.
+   */
+  defaultAttributes: Readonly<Record<string, string>>
+}
+
+export type ReadTheme = (text: string) => PageTheme | { error: string }
+
+export type PageTheme = {
+  /** Every theme attribute; `null` keeps the stylesheet's default. */
+  attributes: Readonly<Record<string, string | null>>
+  style: Readonly<Record<string, string>>
+  fontHrefs: readonly string[]
 }
 
 declare global {
@@ -75,8 +96,21 @@ export function start(config: RuntimeConfig) {
   if (settings.notesHidden) root.dataset.wfNotes = "off"
   if (settings.frame) root.dataset.wfFrame = String(settings.frame)
 
-  addStyles(config.stylesheetHref, config.fontHref)
   const reporter = createReporter(settings.strict)
+  // The URL wins over what the HTML sets, as every page setting does.
+  const look = settings.look ?? root.dataset.look
+  if (!look)
+    for (const [name, value] of Object.entries(config.defaultAttributes))
+      if (!root.hasAttribute(name)) root.setAttribute(name, value)
+  const theme = look
+    ? config
+        .loadTheme()
+        .then((read) => applyTheme(read, look, Boolean(settings.look)))
+        .catch((error: unknown) => ({
+          error: `The theme couldn't load: ${String(error)}`,
+        }))
+    : Promise.resolve(null)
+  addStyles(config.stylesheetHref, config.fontHref)
   let resolveReady: () => void = () => {}
   const ready = new Promise<void>((resolve) => (resolveReady = resolve))
   window.fabricator = {
@@ -171,18 +205,39 @@ export function start(config: RuntimeConfig) {
       store,
     }
 
+    // A provider that fails to load leaves the page setting off, never the island.
+    async function loadProvider(item: string, tag: string) {
+      try {
+        await loadItem(item)
+      } catch (error) {
+        loading.delete(item)
+        reporter.report([
+          {
+            severity: "warning",
+            tag,
+            message: `<${tag}> couldn't load, so the page setting it applies is off: ${String(error)}`,
+          },
+        ])
+      }
+      return components.get(tag)
+    }
+
     async function wrapInProviders(tag: string, children: ReactNode[]) {
-      let tree: ReactNode = createElement(IslandBoundary, { tag, children })
+      let tree: ReactNode = createElement(IslandBoundary, { tag }, ...children)
       const density = root.dataset.density
       if (density) {
-        await loadItem("density")
-        const DensityProvider = components.get("fab-density-provider")
+        const DensityProvider = await loadProvider(
+          "density",
+          "fab-density-provider"
+        )
         if (DensityProvider)
           tree = createElement(DensityProvider, { density }, tree)
       }
       if (root.dir === "rtl") {
-        await loadItem("direction")
-        const DirectionProvider = components.get("fab-direction-provider")
+        const DirectionProvider = await loadProvider(
+          "direction",
+          "fab-direction-provider"
+        )
         if (DirectionProvider)
           tree = createElement(DirectionProvider, { direction: "rtl" }, tree)
       }
@@ -262,8 +317,15 @@ export function start(config: RuntimeConfig) {
       )
     }, SLOW_AFTER_MS)
 
+    // Islands wait for the theme: its density decides their provider.
     const initial = Promise.all([
-      renderIslands(Array.from(document.body.children)),
+      theme.then((applied) => {
+        if (applied && "error" in applied)
+          reporter.report([
+            { severity: "error", tag: "html", message: applied.error },
+          ])
+        return renderIslands(Array.from(document.body.children))
+      }),
       config
         .loadAuthorStyles()
         .then((startAuthorStyles) => startAuthorStyles()),
@@ -319,7 +381,39 @@ function defineTag(tag: string) {
     customElements.define(tag, class extends HTMLElement {})
 }
 
+/**
+ * The page's theme, from `?look=` or `<html data-look>`, as attributes and
+ * colour seeds on <html>: what `<FabricatorRoot theme>` does in an app. An
+ * attribute the HTML sets itself (`data-density`) wins over `data-look`.
+ */
+function applyTheme(
+  read: ReadTheme,
+  text: string,
+  isOverride: boolean
+): PageTheme | { error: string } {
+  const theme = read(text)
+  const root = document.documentElement
+  if ("error" in theme) return { error: `look "${text}": ${theme.error}` }
+  for (const [name, value] of Object.entries(theme.attributes)) {
+    if (!isOverride && root.hasAttribute(name)) continue
+    if (value === null) root.removeAttribute(name)
+    else root.setAttribute(name, value)
+  }
+  for (const [name, value] of Object.entries(theme.style))
+    root.style.setProperty(name, value)
+  addLinks(...theme.fontHrefs)
+  return theme
+}
+
 function addStyles(...hrefs: string[]) {
+  addLinks(...hrefs)
+  const style = document.createElement("style")
+  style.dataset.fabricatorRuntime = ""
+  style.textContent = ISLAND_CSS + KIT_CSS
+  document.head.append(style)
+}
+
+function addLinks(...hrefs: string[]) {
   const loaded = new Set(
     Array.from(
       document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
@@ -333,10 +427,6 @@ function addStyles(...hrefs: string[]) {
     link.href = href
     document.head.prepend(link)
   }
-  const style = document.createElement("style")
-  style.dataset.fabricatorRuntime = ""
-  style.textContent = ISLAND_CSS + KIT_CSS
-  document.head.append(style)
 }
 
 function waitForFonts() {

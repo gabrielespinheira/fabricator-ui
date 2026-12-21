@@ -13,7 +13,7 @@ Identify Expo from local project files or the native `/r/fabricator/native/{name
 
 ## Setup
 
-`npx fabricator-ui@latest init` writes `components.json`, the Metro config and the stylesheet's imports, installs the theme, and runs `expo install --fix`. Then the root layout imports the stylesheet once and wraps the app in `FabricatorRoot` from `@/components/ui/fabricator-root`. Without it, overlays don't render and gestures don't work. After `init` or a theme change, restart Metro with `npx expo start --clear`, and rebuild the app if native modules were added.
+`npx fabcli@latest init` writes `components.json`, the Metro config and the stylesheet's imports, installs the theme, and runs `expo install --fix`. Then the root layout imports the stylesheet once and wraps the app in `FabricatorRoot` from `@/components/ui/fabricator-root`. Without it, overlays don't render and gestures don't work. After `init` or a theme change, restart Metro with `npx expo start --clear`, and rebuild the app if native modules were added.
 
 ## What stays the same
 

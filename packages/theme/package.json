@@ -1,0 +1,44 @@
+{
+  "name": "@fabricator-ui/theme",
+  "version": "0.13.0",
+  "description": "The Fabricator UI theme contract: define a theme once, apply it on web, React Native and HTML.",
+  "license": "MIT",
+  "homepage": "https://fabricator.sharphaw.com/docs/foundations/theme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gabrielespinheira/fabricator-ui",
+    "directory": "packages/theme"
+  },
+  "bugs": {
+    "url": "https://github.com/gabrielespinheira/fabricator-ui/issues"
+  },
+  "keywords": [
+    "fabricator-ui",
+    "theme",
+    "design-tokens",
+    "react",
+    "react-native"
+  ],
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/theme.d.ts",
+      "default": "./dist/theme.js"
+    },
+    "./native": {
+      "types": "./dist/native-theme.d.ts",
+      "default": "./dist/native-theme.js"
+    },
+    "./fonts": {
+      "types": "./dist/package-fonts.d.ts",
+      "default": "./dist/package-fonts.js"
+    }
+  }
+}

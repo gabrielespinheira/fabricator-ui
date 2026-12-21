@@ -1,6 +1,6 @@
 # Bottom Nav: plan
 
-Status: built (2026-12-14), on web and React Native, with the picks in §12. What differs from this plan is in [As built](#as-built).
+Status: built (2026-12-14), on web and React Native, with the picks in §12. What differs from this plan is in [As built](#as-built). Since 2026-12-18 the bar is always on in the App Shell's setup and React Native's `variant`, `capsule` and `nativeTabs` are gone: see [`app-shell-revamp.md`](app-shell-revamp.md).
 
 Phones get one bottom bar, drawn by Fabricator UI, the same on iOS, Android and mobile web. It replaces the phone sidebar menu as the App Shell's default navigation, and it grows from a row of tabs into a bar that adapts to the page: tabs, a search that splits off, page actions that take the tabs' place, an accessory above it, all morphing on one floating plane.
 
@@ -12,12 +12,12 @@ References: WWDC25 sessions 219 (Meet Liquid Glass) and 356 (Get to know the new
 
 Three bottom bars exist and none of them agree.
 
-| Part | Where | Look | Motion | API |
-| --- | --- | --- | --- | --- |
-| `BottomNav`, `BottomNavItem`, `BottomNavLink` | `registry/fabricator/shared/ui/bottom-nav.tsx`, `registry/native/ui/bottom-nav.tsx` | Floating pill on `surface-3`, the current tab opens its name | Sliding selection (Fluid Hover), icon pop, drag across on native | `active`, `icon` node, `label` |
-| `AppShellBottomNav`, `AppShellBottomNavItem` on web | `registry/fabricator/base/ui/app-shell.tsx:1728` | Flat bar, top hairline, icon over 11px label | Colour only | `isActive`, `icon` as `IconLike`, `render` |
-| The same two on native | `registry/native/ui/app-shell.tsx:1664` | `flat` or `floating`, a `capsule` slot for a glass view, `nativeTabs` for a system tab view | Selection, drag preview, page fade under the bar | `variant`, `capsule`, `nativeTabs` |
-| `AppNavBottomBar` | `app-nav.tsx:1285` on both | Whatever the shell's bar draws | None of its own | Items marked `mobile: "tab"` |
+| Part                                                | Where                                                                               | Look                                                                                        | Motion                                                           | API                                        |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------ |
+| `BottomNav`, `BottomNavItem`, `BottomNavLink`       | `registry/fabricator/shared/ui/bottom-nav.tsx`, `registry/native/ui/bottom-nav.tsx` | Floating pill on `surface-3`, the current tab opens its name                                | Sliding selection (Fluid Hover), icon pop, drag across on native | `active`, `icon` node, `label`             |
+| `AppShellBottomNav`, `AppShellBottomNavItem` on web | `registry/fabricator/base/ui/app-shell.tsx:1728`                                    | Flat bar, top hairline, icon over 11px label                                                | Colour only                                                      | `isActive`, `icon` as `IconLike`, `render` |
+| The same two on native                              | `registry/native/ui/app-shell.tsx:1664`                                             | `flat` or `floating`, a `capsule` slot for a glass view, `nativeTabs` for a system tab view | Selection, drag preview, page fade under the bar                 | `variant`, `capsule`, `nativeTabs`         |
+| `AppNavBottomBar`                                   | `app-nav.tsx:1285` on both                                                          | Whatever the shell's bar draws                                                              | None of its own                                                  | Items marked `mobile: "tab"`               |
 
 What follows from that:
 
@@ -50,17 +50,17 @@ What already exists and gets reused: `spring-model` (rect springs, on rAF on web
 
 ## 3. What we take from Liquid Glass, and what we leave
 
-| Apple's rule | Ours |
-| --- | --- |
-| Controls sit on "a singular floating plane" and "dynamically morph between the controls in each context" | One persistent bar host per app. Pages describe their bar, and the host morphs to it (§6) |
-| Items grouped by function "share a background"; a primary action "stays separate and appears tinted" | `BottomNavGroup` is one capsule. A single item is a circle. `prominent` tints one action |
-| A dedicated Search tab, split from the others | `BottomNavSearch`: its own circle at the trailing edge that opens into a field (§5.3) |
-| Menus and sheets "spring from the action itself" | Menus and the More drawer open from the control's rect (§5.6) |
-| Accessory views for "persistent features", never for screen actions | `BottomNavAccessory` (§5.5); page actions go in the bar itself |
-| Capsules near the screen edge, concentric radii inside containers | Capsule radius is half the height; inner controls use radius minus padding |
-| Scroll edge effect only under floating elements, one per view | The page fades to the main column's colour under the bar. Native has `BottomNavFade`; web gets the same |
-| Reduce Motion drops elastic behaviour; Increase Contrast adds a border | §8 |
-| "Avoid tinting all your elements" | Tabs stay neutral. One prominent action per bar |
+| Apple's rule                                                                                             | Ours                                                                                                    |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Controls sit on "a singular floating plane" and "dynamically morph between the controls in each context" | One persistent bar host per app. Pages describe their bar, and the host morphs to it (§6)               |
+| Items grouped by function "share a background"; a primary action "stays separate and appears tinted"     | `BottomNavGroup` is one capsule. A single item is a circle. `prominent` tints one action                |
+| A dedicated Search tab, split from the others                                                            | `BottomNavSearch`: its own circle at the trailing edge that opens into a field (§5.3)                   |
+| Menus and sheets "spring from the action itself"                                                         | Menus and the More drawer open from the control's rect (§5.6)                                           |
+| Accessory views for "persistent features", never for screen actions                                      | `BottomNavAccessory` (§5.5); page actions go in the bar itself                                          |
+| Capsules near the screen edge, concentric radii inside containers                                        | Capsule radius is half the height; inner controls use radius minus padding                              |
+| Scroll edge effect only under floating elements, one per view                                            | The page fades to the main column's colour under the bar. Native has `BottomNavFade`; web gets the same |
+| Reduce Motion drops elastic behaviour; Increase Contrast adds a border                                   | §8                                                                                                      |
+| "Avoid tinting all your elements"                                                                        | Tabs stay neutral. One prominent action per bar                                                         |
 
 Left out: the material, tab bars that turn into sidebars (the shell already swaps at 768px), light and dark flipping from the content behind (our surface is opaque).
 
@@ -102,16 +102,16 @@ This is what makes the morph possible. A navigation no longer unmounts the bar, 
 
 All of it pure, none of it touching the DOM or React Native:
 
-| Function | Does |
-| --- | --- |
-| `resolveTabs(groups, { max })` | Items marked `mobile: "tab"`; with none marked, the first four top-level items that have an icon. More than `max` (5) folds the rest into More. Returns `{ tabs, overflow, hasMore }` |
-| `getActiveTab(tabs, activeId, overflow)` | The tab to light. A page that lives under More lights More. No match keeps the last one |
-| `stepMode(state, event)` | The mode machine in §5.1 |
-| `getMinimizeIntent({ offset, delta, velocity, contentHeight, viewportHeight, barHeight })` | Whether a scroll should minimize or expand, with hysteresis; never on pages too short to need it, never on overscroll |
-| `layoutBar({ width, insets, direction, scene, measured, mode, labels })` | A rect for every group and item, with the shrink order in §5.7 |
-| `diffScenes(previous, next)` | `persisting`, `entering`, `leaving`, in stagger order |
-| `getBarMetrics(...)` | `getFloatingNavMetrics` moves here: height, bottom offset, radius, the clearance a page leaves below its content |
-| `getBadgeLabel(count, max)` | `99+`, and the spoken form |
+| Function                                                                                   | Does                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resolveTabs(groups, { max })`                                                             | Items marked `mobile: "tab"`; with none marked, the first four top-level items that have an icon. More than `max` (5) folds the rest into More. Returns `{ tabs, overflow, hasMore }` |
+| `getActiveTab(tabs, activeId, overflow)`                                                   | The tab to light. A page that lives under More lights More. No match keeps the last one                                                                                               |
+| `stepMode(state, event)`                                                                   | The mode machine in §5.1                                                                                                                                                              |
+| `getMinimizeIntent({ offset, delta, velocity, contentHeight, viewportHeight, barHeight })` | Whether a scroll should minimize or expand, with hysteresis; never on pages too short to need it, never on overscroll                                                                 |
+| `layoutBar({ width, insets, direction, scene, measured, mode, labels })`                   | A rect for every group and item, with the shrink order in §5.7                                                                                                                        |
+| `diffScenes(previous, next)`                                                               | `persisting`, `entering`, `leaving`, in stagger order                                                                                                                                 |
+| `getBarMetrics(...)`                                                                       | `getFloatingNavMetrics` moves here: height, bottom offset, radius, the clearance a page leaves below its content                                                                      |
+| `getBadgeLabel(count, max)`                                                                | `99+`, and the spoken form                                                                                                                                                            |
 
 ## 5. Primitives and behaviours
 
@@ -132,13 +132,13 @@ BottomNav                     the plane: leading, centre and trailing clusters
 
 One machine, one mode at a time:
 
-| Mode | Shows | Enter | Leave |
-| --- | --- | --- | --- |
-| `expanded` | The scene as declared | Default | |
-| `minimized` | Tabs collapse to the current tab's circle; the accessory folds in beside it; actions and search stay | Scrolling down past the threshold, with `minimize="scroll"` | Scrolling up, reaching the top, tapping the circle, a route change |
-| `search` | The field takes the row; tabs collapse to one circle that takes you back | Tapping search, or the shell's search shortcut | Cancel, Escape, Android back, submitting, the collapsed circle |
-| `claimed` | Nothing of ours: another bar holds the bottom | An Editor or Chat Input claims it; a `swap` panel covers the page | The claim is released |
-| `hidden` | Nothing | A scene with `hidden`, the keyboard opening outside search | The reverse |
+| Mode        | Shows                                                                                                | Enter                                                             | Leave                                                              |
+| ----------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `expanded`  | The scene as declared                                                                                | Default                                                           |                                                                    |
+| `minimized` | Tabs collapse to the current tab's circle; the accessory folds in beside it; actions and search stay | Scrolling down past the threshold, with `minimize="scroll"`       | Scrolling up, reaching the top, tapping the circle, a route change |
+| `search`    | The field takes the row; tabs collapse to one circle that takes you back                             | Tapping search, or the shell's search shortcut                    | Cancel, Escape, Android back, submitting, the collapsed circle     |
+| `claimed`   | Nothing of ours: another bar holds the bottom                                                        | An Editor or Chat Input claims it; a `swap` panel covers the page | The claim is released                                              |
+| `hidden`    | Nothing                                                                                              | A scene with `hidden`, the keyboard opening outside search        | The reverse                                                        |
 
 A page scene that replaces the tabs (a detail page, selection, a checkout step) isn't a mode. It is another scene in `expanded`.
 
@@ -187,16 +187,16 @@ A strip above the bar for something true across pages: a mini player, an upload,
 
 Springs come from the motion tokens, so `--motion-scale` and a project's speed retime everything.
 
-| Moment | What moves |
-| --- | --- |
-| Tab change | The selection pill travels on the selection springs, leading edge stiff, trailing edge soft (as Fluid Hover). The label opens on the soft spring. The icon pops |
-| Scene change | Persisting items travel to their new rects on rect springs. Capsules resize as Morph Island does: width first, height after, keeping volume. Leaving items fade and scale to 0.9 in the feedback time. Entering items scale from 0.8 and fade in, 40ms apart, after the capsules are most of the way |
-| A group splitting or merging | One capsule's rect becomes two, or two become one; never a cross-fade of whole bars |
-| Search | The circle's rect is the field's first frame. Tabs collapse on the same spring, so the two read as one move |
-| Minimize | A discrete spring fired at the threshold, interruptible mid-flight. Not scroll-linked: a half-collapsed bar is neither state |
-| Press | The capsule squashes to 0.96, the icon to 0.85, released on the pop spring |
-| Menu and More | Grow from the control's rect; close back into it |
-| Keyboard | The bar rides the keyboard's own curve (`react-native-keyboard-controller` on native, `visualViewport` on web) |
+| Moment                       | What moves                                                                                                                                                                                                                                                                                           |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tab change                   | The selection pill travels on the selection springs, leading edge stiff, trailing edge soft (as Fluid Hover). The label opens on the soft spring. The icon pops                                                                                                                                      |
+| Scene change                 | Persisting items travel to their new rects on rect springs. Capsules resize as Morph Island does: width first, height after, keeping volume. Leaving items fade and scale to 0.9 in the feedback time. Entering items scale from 0.8 and fade in, 40ms apart, after the capsules are most of the way |
+| A group splitting or merging | One capsule's rect becomes two, or two become one; never a cross-fade of whole bars                                                                                                                                                                                                                  |
+| Search                       | The circle's rect is the field's first frame. Tabs collapse on the same spring, so the two read as one move                                                                                                                                                                                          |
+| Minimize                     | A discrete spring fired at the threshold, interruptible mid-flight. Not scroll-linked: a half-collapsed bar is neither state                                                                                                                                                                         |
+| Press                        | The capsule squashes to 0.96, the icon to 0.85, released on the pop spring                                                                                                                                                                                                                           |
+| Menu and More                | Grow from the control's rect; close back into it                                                                                                                                                                                                                                                     |
+| Keyboard                     | The bar rides the keyboard's own curve (`react-native-keyboard-controller` on native, `visualViewport` on web)                                                                                                                                                                                       |
 
 Interruptions bend the motion and never restart it: springs keep their velocity when the target changes. Haptics on native: a tick on tab change, a notch at minimize and at search open, through `useFeedback`. Sounds stay off unless the project turned them on.
 
@@ -204,16 +204,16 @@ Web runs the springs on rAF over `spring-model`, writing transforms and, for cap
 
 ## 7. Platforms
 
-| | iOS | Android | Mobile web |
-| --- | --- | --- | --- |
-| Bottom inset | Home indicator; the bar sits `max(inset - gap, gap)` from the edge | Gesture bar or three-button nav, edge to edge | `env(safe-area-inset-bottom)`; needs `viewport-fit=cover`, which the docs and `init` set |
-| Keyboard | The bar rides it in search, hides otherwise | The same, with `adjustResize` handled by keyboard-controller | `visualViewport`; `interactive-widget=resizes-content` where supported |
-| Back | Edge swipe is the navigator's | System back closes search, then More, then leaves the page | Escape and browser back close search and More before navigating |
-| Gestures | A vertical drag starting on the bar goes to the system (home), a horizontal one to the tabs | The same; predictive back isn't blocked | The same; touch pointers only for the drag |
-| Press | Squash and haptic | Squash and haptic, no ripple, so it matches | Squash |
-| Large text | The row grows with Dynamic Type up to a cap, then labels drop to `never` with a long-press label | Font scale, the same | Follows `rem` |
-| Width | Phone widths of the shell, including iPad Split View and Slide Over | The same, and foldables when folded | The shell's own width under 768px, so a narrow desktop window gets it too |
-| Landscape phone | Compact height, `labels="never"`, side insets respected | The same | The same |
+|                 | iOS                                                                                              | Android                                                      | Mobile web                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Bottom inset    | Home indicator; the bar sits `max(inset - gap, gap)` from the edge                               | Gesture bar or three-button nav, edge to edge                | `env(safe-area-inset-bottom)`; needs `viewport-fit=cover`, which the docs and `init` set |
+| Keyboard        | The bar rides it in search, hides otherwise                                                      | The same, with `adjustResize` handled by keyboard-controller | `visualViewport`; `interactive-widget=resizes-content` where supported                   |
+| Back            | Edge swipe is the navigator's                                                                    | System back closes search, then More, then leaves the page   | Escape and browser back close search and More before navigating                          |
+| Gestures        | A vertical drag starting on the bar goes to the system (home), a horizontal one to the tabs      | The same; predictive back isn't blocked                      | The same; touch pointers only for the drag                                               |
+| Press           | Squash and haptic                                                                                | Squash and haptic, no ripple, so it matches                  | Squash                                                                                   |
+| Large text      | The row grows with Dynamic Type up to a cap, then labels drop to `never` with a long-press label | Font scale, the same                                         | Follows `rem`                                                                            |
+| Width           | Phone widths of the shell, including iPad Split View and Slide Over                              | The same, and foldables when folded                          | The shell's own width under 768px, so a narrow desktop window gets it too                |
+| Landscape phone | Compact height, `labels="never"`, side insets respected                                          | The same                                                     | The same                                                                                 |
 
 The look is the same on all three: `surface-3` with its shadow, opaque, capsule radius, with the page fading under it. Docked is a full-width bar on the main column's colour with a top hairline.
 
@@ -236,20 +236,20 @@ The look is the same on all three: `surface-3` with its shadow, opaque, capsule 
 
 Each is an example on the docs page and a recipe in the skill. The first five are also what the App Shell blocks use.
 
-| Product | Scene |
-| --- | --- |
-| SaaS, dashboard | Three to five tabs, More for the rest |
-| Content, catalogue | Tabs with search split off |
-| Social, tasks, notes | Tabs with one prominent create action |
-| Commerce product page | Search leading; a quantity stepper and the bag trailing (still 1) |
-| Reader, detail page | Contents leading; like, share, add in one trailing capsule (still 2) |
-| Media | Tabs, a mini player accessory, `minimize="scroll"` |
-| Chat, assistant | The Chat Input claims the bottom; tabs return when it lets go |
-| Editor | The formatting bar claims the bottom, as on native today |
-| Lists with selection | An inverted scene with the count and bulk actions |
-| Checkout, onboarding | Back and one prominent Continue; no tabs |
-| Map, full-bleed media | Floating clusters over the content, no fade band |
-| Dense, enterprise | `variant="docked"`, `labels="always"` |
+| Product               | Scene                                                                |
+| --------------------- | -------------------------------------------------------------------- |
+| SaaS, dashboard       | Three to five tabs, More for the rest                                |
+| Content, catalogue    | Tabs with search split off                                           |
+| Social, tasks, notes  | Tabs with one prominent create action                                |
+| Commerce product page | Search leading; a quantity stepper and the bag trailing (still 1)    |
+| Reader, detail page   | Contents leading; like, share, add in one trailing capsule (still 2) |
+| Media                 | Tabs, a mini player accessory, `minimize="scroll"`                   |
+| Chat, assistant       | The Chat Input claims the bottom; tabs return when it lets go        |
+| Editor                | The formatting bar claims the bottom, as on native today             |
+| Lists with selection  | An inverted scene with the count and bulk actions                    |
+| Checkout, onboarding  | Back and one prominent Continue; no tabs                             |
+| Map, full-bleed media | Floating clusters over the content, no fade band                     |
+| Dense, enterprise     | `variant="docked"`, `labels="always"`                                |
 
 ## 10. Scenarios beyond the main one
 

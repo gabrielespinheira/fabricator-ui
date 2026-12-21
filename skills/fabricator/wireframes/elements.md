@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.12.0: 733 elements from 125 components, and 46 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.13.0: 795 elements from 135 components, and 49 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -281,7 +281,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
         <div class="flex-1" style="background-color: #C03927"></div>
         <div class="flex-1" style="background-color: #71202B"></div>
       </div>
-      <figcaption class="pt-2 text-sm font-medium">Persimmon</figcaption>
+      <figcaption class="pt-2 type-sm font-medium">Persimmon</figcaption>
     </figure>
     <figure>
       <div class="flex h-40 w-32 flex-col overflow-hidden rounded-md">
@@ -291,7 +291,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
         <div class="flex-1" style="background-color: #127983"></div>
         <div class="flex-1" style="background-color: #153753"></div>
       </div>
-      <figcaption class="pt-2 text-sm font-medium">Lagoon</figcaption>
+      <figcaption class="pt-2 type-sm font-medium">Lagoon</figcaption>
     </figure>
     <figure>
       <div class="flex h-40 w-32 flex-col overflow-hidden rounded-md">
@@ -301,7 +301,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
         <div class="flex-1" style="background-color: #6842C4"></div>
         <div class="flex-1" style="background-color: #30265F"></div>
       </div>
-      <figcaption class="pt-2 text-sm font-medium">Wisteria</figcaption>
+      <figcaption class="pt-2 type-sm font-medium">Wisteria</figcaption>
     </figure>
     <figure>
       <div class="flex h-40 w-32 flex-col overflow-hidden rounded-md">
@@ -311,7 +311,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
         <div class="flex-1" style="background-color: #447152"></div>
         <div class="flex-1" style="background-color: #1C4438"></div>
       </div>
-      <figcaption class="pt-2 text-sm font-medium">Moss</figcaption>
+      <figcaption class="pt-2 type-sm font-medium">Moss</figcaption>
     </figure>
     <figure>
       <div class="flex h-40 w-32 flex-col overflow-hidden rounded-md">
@@ -321,7 +321,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
         <div class="flex-1" style="background-color: #A52862"></div>
         <div class="flex-1" style="background-color: #47163A"></div>
       </div>
-      <figcaption class="pt-2 text-sm font-medium">Berry</figcaption>
+      <figcaption class="pt-2 type-sm font-medium">Berry</figcaption>
     </figure>
   </div>
 </fab-scroll>
@@ -332,7 +332,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-separator>` `orientation` "horizontal" | "vertical", `render` slot. No children.
 
 ```html
-<div class="flex max-w-sm flex-col gap-4 text-sm">
+<div class="flex max-w-sm flex-col gap-4 type-sm">
   <div class="flex flex-col gap-1.5">
     <div class="leading-none font-medium">Fabricator UI</div>
     <div class="text-muted-foreground">The Foundation for your Design System</div>
@@ -459,7 +459,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
         <fab-card-title>Overview</fab-card-title>
         <fab-card-description>View your key metrics and recent project activity. Track progress across all your active projects.</fab-card-description>
       </fab-card-header>
-      <fab-card-content class="text-sm text-muted-foreground">You have 12 active projects and 3 pending tasks.</fab-card-content>
+      <fab-card-content class="type-sm text-muted-foreground">You have 12 active projects and 3 pending tasks.</fab-card-content>
     </fab-card>
   </fab-tabs-content>
   <fab-tabs-content value="analytics">
@@ -468,7 +468,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
         <fab-card-title>Analytics</fab-card-title>
         <fab-card-description>Track performance and user engagement metrics. Monitor trends and identify growth opportunities.</fab-card-description>
       </fab-card-header>
-      <fab-card-content class="text-sm text-muted-foreground">Page views are up 25% compared to last month.</fab-card-content>
+      <fab-card-content class="type-sm text-muted-foreground">Page views are up 25% compared to last month.</fab-card-content>
     </fab-card>
   </fab-tabs-content>
   <fab-tabs-content value="reports">
@@ -477,7 +477,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
         <fab-card-title>Reports</fab-card-title>
         <fab-card-description>Generate and download your detailed reports. Export data in multiple formats for analysis.</fab-card-description>
       </fab-card-header>
-      <fab-card-content class="text-sm text-muted-foreground">You have 5 reports ready and available to export.</fab-card-content>
+      <fab-card-content class="type-sm text-muted-foreground">You have 5 reports ready and available to export.</fab-card-content>
     </fab-card>
   </fab-tabs-content>
   <fab-tabs-content value="settings">
@@ -486,10 +486,22 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
         <fab-card-title>Settings</fab-card-title>
         <fab-card-description>Manage your account preferences and options. Customize your experience to fit your needs.</fab-card-description>
       </fab-card-header>
-      <fab-card-content class="text-sm text-muted-foreground">Configure notifications, security, and themes.</fab-card-content>
+      <fab-card-content class="type-sm text-muted-foreground">Configure notifications, security, and themes.</fab-card-content>
     </fab-card>
   </fab-tabs-content>
 </fab-tabs>
+```
+
+### text
+
+- `<fab-text>` `render` slot, `variant` "base" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "lg" | "sm" | "xs", `tone` "default" | "destructive" | "info" | "inherit" | "muted" | "success" | "warning", `weight` "bold" | "medium" | "regular" | "semibold", `tabular` boolean, `lines` number.
+
+```html
+<div class="flex max-w-md flex-col gap-1">
+  <fab-text variant="h2">Workspace</fab-text>
+  <fab-text tone="muted">How members and customers recognize you.</fab-text>
+  <fab-text variant="sm" tone="muted" class="mt-3">Last changed by Maya Chen yesterday at 4:12 PM.</fab-text>
+</div>
 ```
 
 ### toggle
@@ -513,7 +525,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### app-shell
 
-- `<fab-app-shell>` `open` boolean, `default-open` boolean, `persist` boolean, `shortcut` string, `peek` "click" | "hover" | "none", `width-mobile` string, `mobile-nav` "bottom" | "sidebar", `mobile-sidebar` "drawer" | "reveal" | "sheet", `storage-key` string, `storage` json, `default-layout` json, `sidebar-width` string, `window` json, `titlebar` slot, `breakpoints` json, `min-main-width` number, `shortcut-scope` "focus" | "window".
+- `<fab-app-shell>` `open` boolean, `default-open` boolean, `persist` boolean, `shortcut` string, `peek` "click" | "hover" | "none", `width-mobile` string, `mobile-nav` "bottom" | "sidebar", `mobile-sidebar` "reveal" | "sheet", `storage-key` string, `storage` json, `default-layout` json, `sidebar-width` string, `window` json, `titlebar` slot, `breakpoints` json, `min-main-width` number, `shortcut-scope` "focus" | "window".
 - `<fab-app-shell-bottom-bar>` `labels` "active" | "always" | "never".
 - `<fab-app-shell-bottom-nav>` `labels` "active" | "always" | "never", `minimize` "never" | "scroll".
 - `<fab-app-shell-bottom-nav-item>` `render` slot, `badge` string, `icon` slot, `label` string (required), `is-active` boolean.
@@ -543,7 +555,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
     <fab-app-shell-header trigger="never">
       <fab-app-shell-breadcrumb items='[{"label":"Workspace","href":"/"},{"label":"Projects","href":"/projects"},{"label":"Launch plan"}]'></fab-app-shell-breadcrumb>
     </fab-app-shell-header>
-    <fab-app-shell-content class="px-3 text-sm text-muted-foreground">Timeline and milestones</fab-app-shell-content>
+    <fab-app-shell-content class="px-3 type-sm text-muted-foreground">Timeline and milestones</fab-app-shell-content>
   </fab-app-shell-main>
 </fab-app-shell>
 ```
@@ -559,7 +571,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-sidebar-group-content>`
 - `<fab-sidebar-group-label>` `render` slot.
 - `<fab-sidebar-header>`
-- `<fab-sidebar-input>` `small-step` number, `large-step` number, `format` json, `locale` string, `allow-wheel-scrub` boolean, `snap-on-step` boolean, `allow-out-of-range` boolean, `steppers` "both" | "end" | "none" | "stacked", `scrub` "false" | "horizontal" | "true" | "vertical", `decrement-label` string, `increment-label` string, `value` string, `default-value` string, `indeterminate` boolean, `start-addon` slot, `end-addon` slot.
+- `<fab-sidebar-input>` `data-native-number` boolean, `small-step` number, `large-step` number, `format` json, `locale` string, `allow-wheel-scrub` boolean, `snap-on-step` boolean, `allow-out-of-range` boolean, `steppers` "both" | "end" | "none" | "stacked", `scrub` "false" | "horizontal" | "true" | "vertical", `decrement-label` string, `increment-label` string, `value` string, `default-value` string, `indeterminate` boolean, `start-addon` slot, `end-addon` slot.
 - `<fab-sidebar-inset>`
 - `<fab-sidebar-menu>`
 - `<fab-sidebar-menu-action>` `render` slot, `show-on-hover` boolean.
@@ -571,7 +583,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-sidebar-menu-sub>` `open` boolean.
 - `<fab-sidebar-menu-sub-button>` `render` slot, `size` "md" | "sm", `is-active` boolean, `icon` json.
 - `<fab-sidebar-menu-sub-item>`
-- `<fab-sidebar-provider>` `default-open` boolean, `open` boolean, `persist` boolean, `shortcut` string, `peek` "click" | "hover" | "none", `width` string, `width-mobile` string, `mobile-sidebar` "drawer" | "reveal" | "sheet".
+- `<fab-sidebar-provider>` `default-open` boolean, `open` boolean, `persist` boolean, `shortcut` string, `peek` "click" | "hover" | "none", `width` string, `width-mobile` string, `mobile-sidebar` "reveal" | "sheet", `variant` "floating" | "inset" | "sidebar".
 - `<fab-sidebar-rail>`
 - `<fab-sidebar-separator>` `orientation` "horizontal" | "vertical", `render` slot.
 - `<fab-sidebar-toggle-icon>` `open` boolean (required), `side` "left" | "right" (required).
@@ -806,7 +818,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
         <div class="grid gap-2">
           <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <fab-label for="password">Password</fab-label>
-            <a href="#" class="text-(length:--type-helper-size) leading-(--type-helper-leading) underline-offset-4 hover:underline">Forgot password?</a>
+            <a href="#" class="text-(length:--type-sm-size) leading-(--type-sm-leading) underline-offset-4 hover:underline">Forgot password?</a>
           </div>
           <fab-input id="password" type="password" required></fab-input>
         </div>
@@ -841,7 +853,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
     <fab-sidebar-content>
       <fab-collapsible default-open class="group/collapsible">
         <fab-sidebar-group>
-          <fab-sidebar-group-label class="text-sm hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+          <fab-sidebar-group-label class="type-sm hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
             <fab-collapsible-trigger slot="render"></fab-collapsible-trigger>
             Help
             <fab-icon name="chevron-down" class="ms-auto size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)] transition-transform group-data-[state=open]/collapsible:rotate-180"></fab-icon>
@@ -967,7 +979,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ```html
 <fab-context-menu>
-  <fab-context-menu-trigger class="flex aspect-video w-full max-w-xs items-center justify-center rounded-xl border border-dashed text-sm">
+  <fab-context-menu-trigger class="flex aspect-video w-full max-w-xs items-center justify-center rounded-xl border border-dashed type-sm">
     <span class="hidden pointer-fine:inline-block">Right click here</span>
     <span class="hidden pointer-coarse:inline-block">Long press here</span>
   </fab-context-menu-trigger>
@@ -1168,7 +1180,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
   <fab-hover-card-content class="flex w-64 flex-col gap-0.5">
     <div class="font-semibold">@nextjs</div>
     <div>The React Framework – created and maintained by @vercel.</div>
-    <div class="mt-1 text-xs text-muted-foreground">Joined December 2021</div>
+    <div class="mt-1 type-xs text-muted-foreground">Joined December 2021</div>
   </fab-hover-card-content>
 </fab-hover-card>
 ```
@@ -1277,7 +1289,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
     <div class="grid gap-4">
       <div class="space-y-2">
         <h4 class="leading-none font-medium">Dimensions</h4>
-        <p class="text-sm text-muted-foreground">Set the dimensions for the layer.</p>
+        <p class="type-sm text-muted-foreground">Set the dimensions for the layer.</p>
       </div>
       <div class="grid gap-2">
         <div class="grid grid-cols-3 items-center gap-4">
@@ -1491,6 +1503,43 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
     <p>Add to library</p>
   </fab-tooltip-content>
 </fab-tooltip>
+```
+
+### trace
+
+- `<fab-trace>`
+- `<fab-trace-collapsible>` `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `open` boolean, `default-open` boolean, `collapse-on-complete` boolean.
+- `<fab-trace-collapsible-content>` `keep-mounted` boolean.
+- `<fab-trace-collapsible-trigger>` `actions` slot.
+- `<fab-trace-description>`
+- `<fab-trace-duration>` `started-at` number, `ended-at` number.
+- `<fab-trace-icon>` `persistent` boolean.
+- `<fab-trace-line>` `render` slot, `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `kind` string.
+- `<fab-trace-title>`
+
+```html
+<fab-trace aria-label="Checks" class="w-full max-w-md">
+  <fab-trace-line status="success">
+    <a slot="render" href="#checks"></a>
+    <fab-trace-icon>
+      <fab-icon name="shield-check"></fab-icon>
+    </fab-trace-icon>
+    <fab-trace-title>Type check</fab-trace-title>
+    <fab-trace-description>0 errors</fab-trace-description>
+  </fab-trace-line>
+  <fab-trace-line status="error">
+    <a slot="render" href="https://fabricator.sharphaw.com/docs/components/trace" target="_blank" rel="noreferrer"></a>
+    <fab-trace-icon></fab-trace-icon>
+    <fab-trace-title>End-to-end tests</fab-trace-title>
+    <fab-trace-description>3 failed · Open the run</fab-trace-description>
+  </fab-trace-line>
+  <fab-trace-line status="running">
+    <button slot="render" type="button"></button>
+    <fab-trace-icon></fab-trace-icon>
+    <fab-trace-title>Visual review</fab-trace-title>
+    <fab-trace-description>Click to follow</fab-trace-description>
+  </fab-trace-line>
+</fab-trace>
 ```
 
 ## Forms
@@ -1749,7 +1798,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### input
 
-- `<fab-input>` `small-step` number, `large-step` number, `format` json, `locale` string, `allow-wheel-scrub` boolean, `snap-on-step` boolean, `allow-out-of-range` boolean, `steppers` "both" | "end" | "none" | "stacked", `scrub` "false" | "horizontal" | "true" | "vertical", `decrement-label` string, `increment-label` string, `value` string, `default-value` string, `indeterminate` boolean, `start-addon` slot, `end-addon` slot. No children.
+- `<fab-input>` `data-native-number` boolean, `small-step` number, `large-step` number, `format` json, `locale` string, `allow-wheel-scrub` boolean, `snap-on-step` boolean, `allow-out-of-range` boolean, `steppers` "both" | "end" | "none" | "stacked", `scrub` "false" | "horizontal" | "true" | "vertical", `decrement-label` string, `increment-label` string, `value` string, `default-value` string, `indeterminate` boolean, `start-addon` slot, `end-addon` slot. No children.
 
 ```html
 <fab-field>
@@ -1764,7 +1813,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-input-group>`
 - `<fab-input-group-addon>` `align` "block-end" | "block-start" | "inline-end" | "inline-start".
 - `<fab-input-group-button>` `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `render` slot, `native-button` boolean, `focusable-when-disabled` boolean, `size` "icon-sm" | "icon-xs" | "sm" | "xs", `type` "button" | "reset" | "submit".
-- `<fab-input-group-input>` No children.
+- `<fab-input-group-input>` `data-native-number` boolean. No children.
 - `<fab-input-group-text>`
 - `<fab-input-group-textarea>` No children.
 - `<fab-input-search>` `value` string, `default-value` string, `clear-label` string, `group-props` json.
@@ -2162,6 +2211,74 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ## AI
 
+### artifact
+
+- `<fab-artifact>` `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `size` json, `aspect-ratio` string, `display` "fullscreen" | "inline" | "panel" | "pip", `displays` json, `progress` json, `error` json, `approval` "approved" | "denied" | "requested", `artifact` json, `title` string, `id` string, `definition` json, `respond` json, `input` json, `input-complete` boolean, `name` string, `server` string, `output` json, `invalid` string, `text` string, `send` json, `draft` json, `set-playing` json.
+- `<fab-artifact-action>` `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `render` slot, `native-button` boolean, `focusable-when-disabled` boolean, `label` string (required).
+- `<fab-artifact-actions>`
+- `<fab-artifact-content>` No children.
+- `<fab-artifact-description>` No children.
+- `<fab-artifact-footer>`
+- `<fab-artifact-header>`
+- `<fab-artifact-icon>`
+- `<fab-artifact-notice>` `action` slot. No children.
+- `<fab-artifact-reference>` `title` slot (required), `description` slot, `action` json.
+- `<fab-artifact-title>` No children.
+- `<fab-artifact-versions>`
+
+```html
+<div class="grid w-full max-w-3xl grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <fab-artifact status="pending" aspect-ratio="4 / 3" progress='{"position":2}' title="Poster">
+    <fab-artifact-header>
+      <fab-artifact-icon>
+        <fab-icon name="image"></fab-icon>
+      </fab-artifact-icon>
+      <fab-artifact-title></fab-artifact-title>
+      <fab-artifact-description></fab-artifact-description>
+    </fab-artifact-header>
+    <fab-artifact-content></fab-artifact-content>
+  </fab-artifact>
+  <fab-artifact status="running" aspect-ratio="4 / 3" progress='{"label":"Generating","value":0.4}' title="Poster">
+    <fab-artifact-header>
+      <fab-artifact-icon>
+        <fab-icon name="image"></fab-icon>
+      </fab-artifact-icon>
+      <fab-artifact-title></fab-artifact-title>
+      <fab-artifact-description></fab-artifact-description>
+    </fab-artifact-header>
+    <fab-artifact-content></fab-artifact-content>
+  </fab-artifact>
+  <fab-artifact status="error" title="Poster" error='{"message":"The image service timed out"}'>
+    <fab-artifact-header>
+      <fab-artifact-icon>
+        <fab-icon name="image"></fab-icon>
+      </fab-artifact-icon>
+      <fab-artifact-title></fab-artifact-title>
+    </fab-artifact-header>
+    <fab-artifact-notice></fab-artifact-notice>
+  </fab-artifact>
+  <fab-artifact status="skipped" approval="denied" title="Poster">
+    <fab-artifact-header>
+      <fab-artifact-icon>
+        <fab-icon name="image"></fab-icon>
+      </fab-artifact-icon>
+      <fab-artifact-title></fab-artifact-title>
+    </fab-artifact-header>
+    <fab-artifact-notice></fab-artifact-notice>
+  </fab-artifact>
+  <fab-artifact status="pending" approval="requested" title="Launch film" aspect-ratio="16 / 9">
+    <fab-artifact-header>
+      <fab-artifact-icon>
+        <fab-icon name="video"></fab-icon>
+      </fab-artifact-icon>
+      <fab-artifact-title></fab-artifact-title>
+    </fab-artifact-header>
+    <fab-artifact-content></fab-artifact-content>
+    <fab-artifact-notice></fab-artifact-notice>
+  </fab-artifact>
+</div>
+```
+
 ### attachment
 
 - `<fab-attachment>` `size` "default" | "sm" | "xs", `orientation` "horizontal" | "vertical", `state` "done" | "error" | "idle" | "processing" | "uploading", `file` json.
@@ -2214,6 +2331,41 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
   <fab-bot-face eyes="square" shape="hexagon" color="orange" aria-label="Square eyes"></fab-bot-face>
 </div>
 ```
+
+### chain-of-thought
+
+- `<fab-chain-of-thought>` `run` json, `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `started-at` number, `ended-at` number, `answering` boolean, `open` boolean, `default-open` boolean, `collapse-on-complete` boolean, `live-edge` number, `keep-mounted` boolean, `narration` "inside" | "interleaved", `components` json.
+- `<fab-chain-of-thought-content>`
+- `<fab-chain-of-thought-header>` `title` slot, `description` slot, `icon` slot, `actions` slot. No children.
+- `<fab-chain-of-thought-image>` `src` string (required), `alt` string, `caption` slot.
+- `<fab-chain-of-thought-message>` `step` json.
+- `<fab-chain-of-thought-notice>` `severity` "error" | "info" | "warning", `retry-at` number, `live` boolean.
+- `<fab-chain-of-thought-source>` `source` json (required).
+- `<fab-chain-of-thought-sources>` `query` string.
+- `<fab-chain-of-thought-steps>` `steps` json (required), `components` json.
+
+```html
+<fab-chain-of-thought status="success" started-at="0" ended-at="134000" default-open class="w-full max-w-xl">
+  <fab-chain-of-thought-header description="read 2 files, ran 1 command"></fab-chain-of-thought-header>
+  <fab-chain-of-thought-content>
+    <fab-reasoning started-at="0" ended-at="6200">
+      <fab-reasoning-trigger></fab-reasoning-trigger>
+      <fab-reasoning-content>The draft clears before the upload settles, so a failed upload loses it. Keep it until the send succeeds.</fab-reasoning-content>
+    </fab-reasoning>
+    <fab-tool-call kind="read" status="success" title="Read chat-input.tsx" tool="Read" started-at="0" ended-at="400"></fab-tool-call>
+    <fab-tool-call kind="read" status="success" title="Read use-upload.ts" tool="Read" started-at="0" ended-at="300"></fab-tool-call>
+    <fab-tool-call kind="terminal" status="success" title="Ran the input tests" tool="bun test chat-input" result="12 pass" started-at="0" ended-at="6100"></fab-tool-call>
+  </fab-chain-of-thought-content>
+</fab-chain-of-thought>
+```
+
+### chat-component
+
+- `<fab-chat-component-line>` `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `title` slot (required), `description` slot, `action` json, `href` string.
+- `<fab-chat-component-outlet>` `id` string (required).
+- `<fab-chat-component-step>` `step` json (required), `where` "composer" | "pinned" | "rail" (required).
+- `<fab-chat-component-view>` `step` json (required), `entry` json (required).
+- `<fab-chat-components>` `displays` json, `artifacts` json, `components` json.
 
 ### chat-input
 
@@ -2312,7 +2464,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
     <fab-marker-icon>
       <fab-spinner></fab-spinner>
     </fab-marker-icon>
-    <fab-marker-content class="shimmer">Thinking...</fab-marker-content>
+    <fab-marker-content class="motion-shimmer">Thinking...</fab-marker-content>
   </fab-marker>
   <fab-marker variant="separator">
     <fab-marker-content>Conversation compacted</fab-marker-content>
@@ -2326,9 +2478,13 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 </div>
 ```
 
+### mcp-app
+
+- `<fab-mcp-app>` `resource` json (required), `tool` json, `tools` json, `partial-input` json, `input` json, `result` json, `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `error` string, `sandbox` string, `title` string.
+
 ### message
 
-- `<fab-message>` `align` "end" | "start".
+- `<fab-message>` `align` "end" | "start", `size` "default" | "lg" | "sm".
 - `<fab-message-avatar>`
 - `<fab-message-bubble>` `variant` "default" | "destructive" | "ghost" | "muted" | "outline" | "secondary" | "tinted", `align` "end" | "start".
 - `<fab-message-bubble-content>` `render` slot.
@@ -2337,7 +2493,9 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-message-footer>` `reveal` "always" | "hover".
 - `<fab-message-group>`
 - `<fab-message-header>`
+- `<fab-message-mention>` `render` slot, `kind` string, `sigil` string, `icon` slot.
 - `<fab-message-reactions>` `align` "end" | "start", `side` "bottom" | "top".
+- `<fab-message-text>` `parts` json, `mentions` json, `max-lines` json.
 
 ```html
 <fab-attachment-preview>
@@ -2380,6 +2538,38 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-message-branch>` `index` number (required), `count` number (required).
 - `<fab-message-feedback-reasons>` `reasons` json.
 - `<fab-message-stopped>`
+
+### message-response
+
+- `<fab-message-response>` `components` json, `streaming` boolean, `mentions` json, `syntax` json, `size` "default" | "lg" | "sm", `placeholder` slot, `empty` slot.
+
+```html
+<div class="w-full max-w-xl py-10">
+  <fab-message>
+    <fab-message-content>
+      <fab-message-response>## Why the totals drift
+
+The cart rounds **each line** and then the total, so cents can disagree with the receipt. Round once, at the end:
+
+- Keep amounts in cents while summing.
+- Apply tax to the subtotal, not to each line.
+- Format only for display.
+
+| Step | Before | After |
+| --- | --- | --- |
+| Lines | rounded | exact |
+| Tax | per line | on subtotal |
+| Total | 41.98 | 41.97 |
+
+```ts
+const total = round(applyTax(sum(cart.items), cart.region))
+```
+
+&gt; Receipts already round once, so the cart will now match them.</fab-message-response>
+    </fab-message-content>
+  </fab-message>
+</div>
+```
 
 ### message-scroller
 
@@ -2428,6 +2618,39 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-questionnaire-submit>` `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
 - `<fab-questionnaire-title>` `render` slot.
 
+### reasoning
+
+- `<fab-reasoning>` `streaming` boolean, `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `started-at` number, `ended-at` number, `duration` number, `visibility` "full" | "hidden" | "summary", `open` boolean, `default-open` boolean.
+- `<fab-reasoning-content>`
+- `<fab-reasoning-trigger>` No children.
+
+```html
+<div class="flex w-full max-w-md flex-col">
+  <fab-reasoning streaming>
+    <fab-reasoning-trigger></fab-reasoning-trigger>
+    <fab-reasoning-content>The test fails because the fixture's clock starts at zero,</fab-reasoning-content>
+  </fab-reasoning>
+  <fab-reasoning started-at="0" ended-at="8200">
+    <fab-reasoning-trigger></fab-reasoning-trigger>
+    <fab-reasoning-content>The test fails because the fixture's clock starts at zero, so the duration reads 0s. Stamp `startedAt` from the first event instead.</fab-reasoning-content>
+  </fab-reasoning>
+  <fab-reasoning duration="134000">
+    <fab-reasoning-trigger></fab-reasoning-trigger>
+    <fab-reasoning-content>The test fails because the fixture's clock starts at zero, so the duration reads 0s. Stamp `startedAt` from the first event instead.</fab-reasoning-content>
+  </fab-reasoning>
+  <fab-reasoning visibility="hidden" started-at="0" ended-at="4000"></fab-reasoning>
+  <fab-reasoning visibility="hidden"></fab-reasoning>
+  <fab-reasoning>
+    <fab-reasoning-trigger></fab-reasoning-trigger>
+    <fab-reasoning-content>The test fails because the fixture's clock starts at zero, so the duration reads 0s. Stamp `startedAt` from the first event instead.</fab-reasoning-content>
+  </fab-reasoning>
+  <fab-reasoning status="cancelled" started-at="0" ended-at="2100">
+    <fab-reasoning-trigger></fab-reasoning-trigger>
+    <fab-reasoning-content>The test fails because the fixture's clock</fab-reasoning-content>
+  </fab-reasoning>
+</div>
+```
+
 ### test-results
 
 - `<fab-test>` `test` json (required).
@@ -2436,6 +2659,26 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-test-results-bar>` `counts` json (required).
 - `<fab-test-results-summary>` `counts` json (required).
 - `<fab-test-suite>` `suite` json (required), `default-open` boolean.
+
+### thread
+
+- `<fab-thread>` `controller` json (required), `assistant` json, `chain` json, `approvals` "composer" | "inline", `size` "default" | "lg" | "sm", `components` json, `scroll-position` "end" | "last-anchor" | "start".
+- `<fab-thread-assistant-message>` `align` "end" | "start", `size` "default" | "lg" | "sm".
+- `<fab-thread-banner>`
+- `<fab-thread-composer>` `trays` slot.
+- `<fab-thread-empty>` `placement` "bottom" | "center".
+- `<fab-thread-history>` `loading` boolean, `has-more` boolean, `auto-load` boolean.
+- `<fab-thread-messages>`
+- `<fab-thread-panel>`
+- `<fab-thread-pip>`
+- `<fab-thread-queue>` `level` number, `trays` slot.
+- `<fab-thread-request>`
+- `<fab-thread-scroll-button>` `render` slot, `behavior` "auto" | "instant" | "smooth", `direction` "end" | "start", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `unread-count` number.
+- `<fab-thread-suggestion>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `prompt` string (required), `fill` boolean.
+- `<fab-thread-suggestions>` `suggestions` json.
+- `<fab-thread-system-message>`
+- `<fab-thread-user-message>` `align` "end" | "start", `size` "default" | "lg" | "sm".
+- `<fab-thread-viewport>` `spacer-class-name` string, `history` slot, `scroll-button` slot.
 
 ### todo-list
 
@@ -2474,6 +2717,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-tool-call-header>` `actions` slot.
 - `<fab-tool-call-icon>`
 - `<fab-tool-call-input>` `input` json (required), `label` slot, `streaming` boolean.
+- `<fab-tool-call-kind-icon>` `kind` "agent" | "custom" | "edit" | "mcp" | "read" | "request" | "search" | "terminal" | "thinking" | "web" (required).
 - `<fab-tool-call-method>` `method` string (required), `path` string. No children.
 - `<fab-tool-call-output>` `output` string (required), `language` string, `max-lines` number, `streaming` boolean, `truncated` slot.
 - `<fab-tool-call-phrase>` `verb` slot (required), `target` slot, `suffix` slot. No children.
@@ -2834,8 +3078,14 @@ export function Notes() {
 
 ### file-tree
 
-- `<fab-file-tree>` `viewport-height` number, `nodes` json (required), `selection-mode` "multiple" | "none" | "single", `selected-ids` json, `default-selected-ids` json, `expanded-ids` json, `default-expanded-ids` json, `empty-content` slot, `disabled` boolean.
+- `<fab-file-tree>` `viewport-height` number, `nodes` json (required), `nesting` json, `selection-mode` "multiple" | "none" | "single", `selected-ids` json, `default-selected-ids` json, `expanded-ids` json, `default-expanded-ids` json, `empty-content` slot, `disabled` boolean. No children.
 - `<fab-file-tree-icon>` `node` json (required), `expanded` boolean.
+
+```html
+<div class="w-full max-w-sm overflow-hidden rounded-xl bg-surface-2 shadow-surface-2">
+  <fab-file-tree aria-label="Project files" viewport-height="360" nodes='[{"id":"components","name":"components","children":[{"id":"components/button.tsx","name":"button.tsx","status":"modified"},{"id":"components/button.test.tsx","name":"button.test.tsx","status":"added"},{"id":"components/button.stories.tsx","name":"button.stories.tsx"},{"id":"components/card.tsx","name":"card.tsx"}]},{"id":".turbo","name":".turbo","children":[],"muted":true},{"id":"node_modules","name":"node_modules","children":[],"muted":true},{"id":".editorconfig","name":".editorconfig"},{"id":".gitignore","name":".gitignore"},{"id":".nvmrc","name":".nvmrc"},{"id":"bun.lock","name":"bun.lock","status":"modified"},{"id":"bunfig.toml","name":"bunfig.toml"},{"id":"package.json","name":"package.json","status":"modified"},{"id":"README.md","name":"README.md"},{"id":"turbo.json","name":"turbo.json"},{"id":"vite.config.ts","name":"vite.config.ts"}]' nesting='{"package.json":[".turbo","node_modules",".editorconfig",".gitignore",".nvmrc","bun*","turbo.json","vite.config.*"],"*.tsx":["${capture}.test.tsx","${capture}.stories.tsx"]}' default-expanded-ids='["components","package.json"]'></fab-file-tree>
+</div>
+```
 
 ### folder
 
@@ -2917,7 +3167,7 @@ export function Notes() {
 
 ### markdown
 
-- `<fab-markdown>` `size` "default" | "lg" | "sm", `components` json, `syntax` json, `streaming` boolean.
+- `<fab-markdown>` `size` "default" | "lg" | "sm", `components` json, `mentions` json, `syntax` json, `streaming` boolean.
 - `<fab-markdown-block>` `block` json (required), `components` json, `is-streaming-end` boolean.
 - `<fab-markdown-inline>` `runs` json (required), `components` json, `is-streaming-end` boolean.
 - `<fab-markdown-task-check>`
@@ -3006,7 +3256,7 @@ export function Badge({
 
 ```html
 <div class="flex flex-col items-center gap-6">
-  <p role="status" class="text-sm text-muted-foreground">
+  <p role="status" class="type-sm text-muted-foreground">
     <fab-text-motion by="character" effect="fade" loop="shimmer">Reading 12 files…</fab-text-motion>
   </p>
   <p class="text-2xl font-semibold tracking-tight text-foreground">
@@ -3023,10 +3273,17 @@ export function Badge({
 <fab-video-player src="https://fabricator.sharphaw.com/media/sintel-trailer.mp4" poster="https://fabricator.sharphaw.com/media/sintel-trailer.jpg" title="Sintel, trailer" chapters='[{"start":0,"title":"The mountains"},{"start":10,"title":"The gatekeeper"},{"start":24,"title":"The dragon"},{"start":35,"title":"The quest"},{"start":46,"title":"Credits"}]' tracks='[{"src":"https://fabricator.sharphaw.com/media/sintel-trailer.en.vtt","srcLang":"en","label":"English"},{"src":"https://fabricator.sharphaw.com/media/sintel-trailer.pt.vtt","srcLang":"pt-BR","label":"Português"}]' class="w-full max-w-2xl"></fab-video-player>
 ```
 
+## Other
+
+### density
+
+- `<fab-density-provider>` `density` "compact" | "default" | "spacious" (required).
+
 ## Blocks
 
 Whole screens with their own content: `<fab-block name="…"></fab-block>`.
 
+- `agent-01`: Coding agent
 - `app-shell-01`: App Shell 01
 - `app-shell-02`: App Shell 02
 - `app-shell-03`: App Shell 03
@@ -3037,6 +3294,7 @@ Whole screens with their own content: `<fab-block name="…"></fab-block>`.
 - `billing-01`: Billing
 - `board-01`: Project board
 - `calendar-app-01`: Calendar
+- `copilot-01`: Copilot
 - `finance-01`: Finance dashboard
 - `forgot-password-01`: Forgot password
 - `login-01`: Login 01
@@ -3073,3 +3331,4 @@ Whole screens with their own content: `<fab-block name="…"></fab-block>`.
 - `signup-03`: Signup 03
 - `signup-04`: Signup 04
 - `signup-05`: Signup 05
+- `studio-01`: Creative studio

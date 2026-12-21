@@ -11,7 +11,7 @@
      Content longer than the viewport scrolls inside the panel, and a fling
      at either end stays in the sheet. */
 .cn-sheet-content {
-  @apply fixed z-50 flex max-h-dvh flex-col gap-(--density-16) overflow-y-auto overscroll-contain bg-surface-3 text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground shadow-surface-3 transition motion-sheet data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm md:data-[side=bottom]:mx-auto md:data-[side=bottom]:max-w-xl md:data-[side=top]:mx-auto md:data-[side=top]:max-w-xl;
+  @apply fixed z-50 flex max-h-dvh flex-col gap-(--density-16) overflow-y-auto overscroll-contain bg-surface-3 text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground shadow-surface-3 transition motion-sheet data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm md:data-[side=bottom]:mx-auto md:data-[side=bottom]:max-w-xl md:data-[side=top]:mx-auto md:data-[side=top]:max-w-xl;
 }
 
 .cn-sheet-close {
@@ -27,9 +27,9 @@
 }
 
 .cn-sheet-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-balance wrap-anywhere text-foreground;
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere text-foreground;
 }
 
 .cn-sheet-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }

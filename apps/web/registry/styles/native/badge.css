@@ -6,7 +6,7 @@
 }
 
 .cn-badge-text {
-  @apply shrink text-center text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium;
+  @apply shrink text-center text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium;
 }
 
 .cn-badge-variant-default {

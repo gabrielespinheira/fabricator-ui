@@ -174,6 +174,23 @@ describe("files", () => {
     ).toBe("https://x.dev/r/fabricator/native/{name}.json")
   })
 
+  it("embeds Inter through expo-font in app.json, once", () => {
+    writeFileSync(file("app.json"), JSON.stringify({ expo: { plugins: [] } }))
+    const result = writeNativeSetup(cwd, "https://x.dev")
+    expect(result.needsFontConfig).toBe(false)
+    expect(result.changes).toContainEqual({
+      file: "app.json",
+      action: "updated",
+    })
+    const app = readFileSync(file("app.json"), "utf8")
+    expect(app).toContain("@expo-google-fonts/inter/600SemiBold")
+    expect(writeNativeSetup(cwd, "https://x.dev").changes).toEqual([])
+    expect(readFileSync(file("app.json"), "utf8")).toBe(app)
+    // A dynamic app config is the project's to change.
+    rmSync(file("app.json"))
+    expect(writeNativeSetup(cwd, "https://x.dev").needsFontConfig).toBe(true)
+  })
+
   it("never overwrites a project's Metro config or components.json", () => {
     writeFileSync(file("metro.config.js"), "module.exports = {}\n")
     writeFileSync(file("components.json"), '{"style":"base-nova"}\n')

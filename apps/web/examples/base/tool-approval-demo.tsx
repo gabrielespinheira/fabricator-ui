@@ -6,10 +6,10 @@ import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   ToolApproval,
   ToolApprovalCode,
+  type ToolApprovalDecision,
   ToolApprovalDescription,
   ToolApprovalDetails,
   ToolApprovalParameter,
-  type ToolApprovalDecision,
   type ToolApprovalStatus,
 } from "@/styles/base-fabricator/ui/tool-approval"
 

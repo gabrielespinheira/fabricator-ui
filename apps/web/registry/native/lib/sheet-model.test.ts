@@ -2,17 +2,17 @@ import { describe, expect, it } from "vitest"
 
 import {
   getClosedOffset,
-  getDrawerSnapSizes,
-  getNextSnapSize,
   getDismissDuration,
   getDragOffset,
   getDrawerOverlay,
+  getDrawerSnapSizes,
   getFloatingFrame,
+  getNextSnapSize,
   getOverlayOpacity,
   getSideForSwipe,
   getSwipeAxis,
-  shouldDismissSheet,
   type SheetSide,
+  shouldDismissSheet,
 } from "@/registry/native/lib/sheet-model"
 
 // Toward closing: down for a bottom sheet, up for a top one, and so on.

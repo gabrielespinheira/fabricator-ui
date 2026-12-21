@@ -1,4 +1,4 @@
-import { createElement, type ComponentType } from "react"
+import { type ComponentType, createElement } from "react"
 import { loadIcon } from "@fabricator-ui/icons/dynamic"
 
 import type { IconLoader } from "./icon"

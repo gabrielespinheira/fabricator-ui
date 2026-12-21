@@ -22,27 +22,27 @@ import { cn } from "cn"
 
 import {
   applyNavPreferences,
+  BOTTOM_NAV_MORE_ID,
   containsNavItem,
   describeMove,
   EMPTY_NAV_PREFERENCES,
   findNavItem,
-  getActiveNavItem,
-  getCustomizableNavGroups,
-  BOTTOM_NAV_MORE_ID,
   getActiveBottomNavTab,
+  getActiveNavItem,
   getBottomNavTabs,
+  getCustomizableNavGroups,
   getNavList,
   getNavRailLabel,
   getPinnedNavItems,
   moveCustomizableNavItem,
   moveNavItem,
-  setNavItemHidden,
-  setNavItemPinned,
-  setNavOpen,
   type NavAction,
   type NavGroup,
   type NavItem,
   type NavPreferences,
+  setNavItemHidden,
+  setNavItemPinned,
+  setNavOpen,
 } from "@/registry/bases/__base__/lib/app-shell-model"
 import {
   SortableProvider,
@@ -52,9 +52,9 @@ import {
   AppShellBottomNav,
   AppShellBottomNavItem,
   AppShellBottomNavMore,
+  type IconLike,
   IconSlot,
   useShortcutLabel,
-  type IconLike,
 } from "@/registry/bases/__base__/ui/app-shell"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
@@ -1288,17 +1288,17 @@ function AppNavCustomize({
 /**
  * The phone's tab bar from the sidebar's navigation: the items marked
  * `mobile: "tab"` (at any depth), or the first four top-level items with
- * icons when none is marked. Past five, the rest fold into More, which opens
- * the sidebar; `more` keeps it for the switcher and the account even when
- * every place is a tab. `search` takes a BottomNavSearch, split off from the
- * tabs at the trailing end.
+ * icons when none is marked. It stands apart from the sidebar, which the
+ * header's toggle opens; past five tabs the rest stay in the sidebar. `more`
+ * adds a More tab that opens the sidebar too. `search` takes a
+ * BottomNavSearch, split off from the tabs at the trailing end.
  */
 function AppNavBottomBar({
   groups,
   pathname = "",
   activeId: activeIdProp,
   renderLink = renderAnchor,
-  more = true,
+  more = false,
   search,
   ...props
 }: React.ComponentProps<typeof AppShellBottomNav> & {
@@ -1313,8 +1313,8 @@ function AppNavBottomBar({
     activeIdProp === undefined
       ? getActiveNavItem(groups, pathname)
       : activeIdProp
-  const { tabs, overflow } = getBottomNavTabs(groups)
-  const hasMore = more || overflow.length > 0
+  const { tabs } = getBottomNavTabs(groups, { more })
+  const hasMore = more
   // A page outside the navigation keeps the tab it was reached from.
   const [lastTab, setLastTab] = React.useState<string | null>(null)
   const activeTab = getActiveBottomNavTab({

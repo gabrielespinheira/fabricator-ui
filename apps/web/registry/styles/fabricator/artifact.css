@@ -1,0 +1,88 @@
+/* MARK: Artifact */
+
+/* The frame a chat component draws in: a quiet surface card like Tool
+     Approval's, so the app's media reads as part of the reply. Compact cards
+     tighten for lists. */
+.cn-artifact {
+  @apply gap-(--density-8) rounded-(--radius-surface) bg-surface-2 p-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-border/60 data-[display=fullscreen]:h-full data-[display=fullscreen]:bg-transparent data-[display=fullscreen]:p-0 data-[display=fullscreen]:ring-0 data-[display=panel]:bg-transparent data-[display=panel]:p-0 data-[display=panel]:ring-0 data-[display=pip]:gap-0 data-[display=pip]:rounded-none data-[display=pip]:bg-transparent data-[display=pip]:p-0 data-[display=pip]:ring-0 data-[size=compact]:gap-(--density-4) data-[size=compact]:p-(--density-4);
+}
+
+/* Title row: icon, words, then the pager and the moves. In the dock the
+     card is only its content. */
+.cn-artifact-header {
+  @apply min-h-(--density-32) gap-(--density-8) px-(--density-4) in-data-[display=pip]:hidden;
+}
+
+.cn-artifact-icon {
+  @apply size-(--density-icon-16) text-muted-foreground [&_svg]:size-(--density-icon-16);
+}
+
+.cn-artifact-title {
+  @apply font-medium text-foreground data-live:text-muted-foreground data-live:[--shimmer-color:var(--foreground)];
+}
+
+.cn-artifact-description {
+  @apply shrink-[10000] text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* The pager and actions sit at the end of the row. */
+.cn-artifact-versions {
+  @apply ml-auto gap-(--density-2) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-artifact-versions-label {
+  @apply px-(--density-2);
+}
+
+.cn-artifact-actions {
+  @apply gap-(--density-2) not-[[data-slot=artifact-versions]+&]:ml-auto;
+}
+
+/* The body keeps its size from the first moment: the call's aspect ratio,
+     with a quiet fill until the component has something to draw. */
+.cn-artifact-content {
+  @apply rounded-(--radius-card) in-data-[display=fullscreen]:min-h-0 in-data-[display=fullscreen]:flex-1 in-data-[display=pip]:rounded-(--radius-card) data-pending:bg-muted;
+}
+
+.cn-artifact-progress {
+  @apply h-(--density-2) bg-foreground/10;
+}
+
+.cn-artifact-progress-bar {
+  @apply bg-primary transition-[width] duration-move ease-move motion-reduce:transition-none;
+}
+
+.cn-artifact-footer {
+  @apply gap-(--density-8) px-(--density-4) in-data-[display=pip]:hidden;
+}
+
+/* Failed, stopped, denied, or waiting: a line under the body. */
+.cn-artifact-notice {
+  @apply min-h-(--density-32) gap-(--density-8) px-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[tone=error]:text-destructive data-[tone=waiting]:text-foreground;
+}
+
+/* The run's mark before the words, the size of a row's icon. */
+.cn-artifact-notice-icon {
+  @apply shrink-0;
+}
+
+.cn-artifact-notice-action {
+  @apply shrink-0;
+}
+
+/* The folded card: one line with Show or Return. */
+.cn-artifact-reference {
+  @apply min-h-(--density-32) gap-(--density-8) text-muted-foreground;
+}
+
+.cn-artifact-reference-title {
+  @apply font-medium text-foreground;
+}
+
+.cn-artifact-reference-description {
+  @apply shrink-[10000] text-(length:--type-sm-size) leading-(--type-sm-leading);
+}
+
+.cn-artifact-reference-action {
+  @apply shrink-0;
+}

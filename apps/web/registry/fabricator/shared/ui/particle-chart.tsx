@@ -4,10 +4,10 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  getScaledDuration,
   type ChartActive,
   type ChartConfig,
   type ChartDatum,
+  getScaledDuration,
 } from "@/registry/bases/__base__/lib/chart-model"
 import {
   burstGrains,
@@ -21,14 +21,14 @@ import {
   getParticleTable,
   getParticleTransition,
   getParticleValueAt,
-  isGrainMotionAtRest,
-  pushGrains,
-  stepGrainMotion,
   type GrainMotion,
+  isGrainMotionAtRest,
   type ParticleGrain,
   type ParticleLayout,
   type ParticlePour,
   type ParticleTransition,
+  pushGrains,
+  stepGrainMotion,
 } from "@/registry/bases/__base__/lib/chart-particle-model"
 import {
   ChartDataTable,

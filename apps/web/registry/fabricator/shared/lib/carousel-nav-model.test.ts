@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest"
 
 import {
   getCarouselDotKey,
-  getCarouselFadeRoom,
   getCarouselDots,
   getCarouselDuration,
   getCarouselEdges,
+  getCarouselFadeRoom,
 } from "./carousel-nav-model"
 
 describe("getCarouselEdges", () => {

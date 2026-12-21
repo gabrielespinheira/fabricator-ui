@@ -21,10 +21,7 @@ export default async function DesktopComponentPage({
   params: Promise<{ name: string }>
 }) {
   const { name } = await params
-  const page = source.getPage([
-    name === "typography" ? "foundations" : "components",
-    name,
-  ])
+  const page = source.getPage(["components", name])
   if (!page) notFound()
   const MDX = page.data.body
 

@@ -1,6 +1,6 @@
 /**
  * Compares a Lucide tag with the frozen import:
- *   bun run icons:compare --ref 1.73.0
+ *   bun run --cwd packages/icons-core compare --ref 1.73.0
  *
  * The checkout is temporary. The report leaves Fabricator's catalog and the
  * import snapshot untouched.
@@ -42,7 +42,7 @@ function git(args: string[], cwd?: string) {
 
 const { values } = parseArgs({ options: { ref: { type: "string" } } })
 if (!values.ref) {
-  console.error("Usage: bun run icons:compare --ref <tag>")
+  console.error("Usage: bun run --cwd packages/icons-core compare --ref <tag>")
   process.exit(1)
 }
 

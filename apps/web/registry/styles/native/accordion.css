@@ -30,7 +30,7 @@
 /* subtitle medium in foreground/80 at rest; the lit and the open trigger turn
      foreground. */
 .cn-accordion-trigger-text {
-  @apply text-start text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground/80;
+  @apply text-start text-(length:--type-h4-size) leading-(--type-h4-leading) font-medium text-foreground/80;
 }
 
 .cn-accordion-trigger-text-lit {
@@ -49,7 +49,7 @@
 }
 
 .cn-accordion-content-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground/65;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground/65;
 }
 
 .cn-accordion-content {

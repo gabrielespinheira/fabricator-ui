@@ -4,8 +4,8 @@ import * as React from "react"
 
 import { AssistantSearchResult } from "@/registry/bases/__base__/blocks/assistant-01/components/assistant-search-result"
 import {
-  searchAssistantChats,
   type AssistantChat,
+  searchAssistantChats,
 } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-chat-model"
 import {
   Command,

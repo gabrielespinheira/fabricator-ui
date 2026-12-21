@@ -5,7 +5,7 @@
      Nothing in a row scales while pressed: a value or label that shrank
      would move the text beside it, so the wash alone answers a press. */
 .cn-properties {
-  @apply gap-px text-(length:--type-body-size) leading-(--type-body-leading) [--motion-press-scale:1];
+  @apply gap-px text-(length:--type-base-size) leading-(--type-base-leading) [--motion-press-scale:1];
 }
 
 /* Labels share one column, sized so a long name still leaves the value most
@@ -21,7 +21,7 @@
      and the card has an even margin; the cursor holds the grip. Where it will
      land, the place stays open as a hover wash of the same shape. */
 .cn-properties-row {
-  @apply grid-cols-[minmax(6.5rem,0.36fr)_minmax(0,1fr)] items-start gap-(--density-8) rounded-(--radius-control) in-data-label-width:grid-cols-[min(var(--properties-label-width),max(5rem,100%_-_8rem))_minmax(0,1fr)] data-dnd-placeholder:visible! data-dnd-placeholder:relative data-dnd-placeholder:before:absolute data-dnd-placeholder:before:-inset-x-(--density-8) data-dnd-placeholder:before:inset-y-0 data-dnd-placeholder:before:rounded-(--radius-control) data-dnd-placeholder:before:bg-hover! data-dnd-placeholder:before:shadow-none! data-dragging:relative data-dragging:isolate data-dragging:cursor-grabbing data-dragging:**:cursor-grabbing data-dragging:before:pointer-events-none data-dragging:before:absolute data-dragging:before:-inset-x-(--density-8) data-dragging:before:inset-y-0 data-dragging:before:-z-1 data-dragging:before:rounded-(--radius-control) data-dragging:before:bg-surface-6 data-dragging:before:shadow-surface-6 [&>dd]:flex [&>dd]:min-h-(--density-32) [&>dd]:flex-col [&>dd]:justify-center [&>dd]:text-base md:[&>dd]:text-(length:--type-input-size) [&[data-dnd-placeholder]>*]:invisible;
+  @apply grid-cols-[minmax(6.5rem,0.36fr)_minmax(0,1fr)] items-start gap-(--density-8) rounded-(--radius-control) in-data-label-width:grid-cols-[min(var(--properties-label-width),max(5rem,100%_-_8rem))_minmax(0,1fr)] data-dnd-placeholder:visible! data-dnd-placeholder:relative data-dnd-placeholder:before:absolute data-dnd-placeholder:before:-inset-x-(--density-8) data-dnd-placeholder:before:inset-y-0 data-dnd-placeholder:before:rounded-(--radius-control) data-dnd-placeholder:before:bg-hover! data-dnd-placeholder:before:shadow-none! data-dragging:relative data-dragging:isolate data-dragging:cursor-grabbing data-dragging:**:cursor-grabbing data-dragging:before:pointer-events-none data-dragging:before:absolute data-dragging:before:-inset-x-(--density-8) data-dragging:before:inset-y-0 data-dragging:before:-z-1 data-dragging:before:rounded-(--radius-control) data-dragging:before:bg-surface-6 data-dragging:before:shadow-surface-6 [&>dd]:flex [&>dd]:min-h-(--density-32) [&>dd]:flex-col [&>dd]:justify-center [&>dd]:text-base md:[&>dd]:text-(length:--type-base-size) [&[data-dnd-placeholder]>*]:invisible;
 }
 
 /* Grey, with the type's icon: the value is what people came to read. */
@@ -147,7 +147,7 @@
 /* A row's text is trimmed to its cap height like the label beside it, so
      both columns share one line and icons centre on the capitals. */
 .cn-properties-value {
-  @apply gap-(--density-8) leading-snug data-empty:text-muted-foreground data-[variant=card]:gap-(--density-4) data-[variant=card]:text-(length:--type-caption-size) data-[variant=card]:leading-(--type-caption-leading) data-[variant=card]:text-muted-foreground data-[variant=row]:[&_.truncate]:py-(--density-4) data-[variant=row]:[&_.truncate]:text-box-trim [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] data-[variant=card]:[&_svg]:size-(--density-icon-14) data-[variant=card]:[&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+  @apply gap-(--density-8) leading-snug data-empty:text-muted-foreground data-[variant=card]:gap-(--density-4) data-[variant=card]:text-(length:--type-sm-size) data-[variant=card]:leading-(--type-sm-leading) data-[variant=card]:text-muted-foreground data-[variant=row]:[&_.truncate]:py-(--density-4) data-[variant=row]:[&_.truncate]:text-box-trim [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] data-[variant=card]:[&_svg]:size-(--density-icon-14) data-[variant=card]:[&_svg]:[stroke-width:var(--density-icon-stroke-14)];
 }
 
 .cn-properties-option {
@@ -161,7 +161,7 @@
 /* Neutral chips with the option's colour in its mark: ten labels on a board
      stay readable, and colour still tells them apart. */
 .cn-properties-chip {
-  @apply h-(--density-20) gap-(--density-6) rounded-(--radius-inner) bg-hover px-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground/80;
+  @apply h-(--density-20) gap-(--density-6) rounded-(--radius-inner) bg-hover px-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground/80;
 }
 
 .cn-properties-mark {
@@ -197,11 +197,11 @@
 
 /* A switch drawn at size sm and still, for a value that isn't edited here. */
 .cn-properties-switch {
-  @apply h-[calc((var(--density-16)+var(--density-20))/2)] w-[calc((var(--density-16)+var(--density-20))/2+var(--density-12))] rounded-full bg-[color-mix(in_oklab,var(--accent),rgb(var(--overlay))_5%)] p-0.5 shadow-[inset_0_0_0_1px_rgb(var(--overlay)/0.05)] data-checked:bg-primary data-checked:shadow-none;
+  @apply h-[calc((var(--density-16)+var(--density-20))/2)] w-[calc((var(--density-16)+var(--density-20))/2+var(--density-14))] rounded-full bg-[color-mix(in_oklab,var(--accent),rgb(var(--overlay))_5%)] p-0.5 shadow-[inset_0_0_0_1px_rgb(var(--overlay)/0.05)] data-checked:bg-primary data-checked:shadow-none;
 }
 
 .cn-properties-switch-thumb {
-  @apply size-[calc((var(--density-16)+var(--density-20))/2-4px)] rounded-full bg-white shadow-[0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.08),0_1px_3px_rgb(0_0_0/0.12)] in-data-checked:translate-x-(--density-12) in-data-checked:bg-primary-foreground;
+  @apply size-[calc((var(--density-16)+var(--density-20))/2-4px)] rounded-full bg-white shadow-[0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_1px_rgb(0_0_0/0.08),0_1px_3px_rgb(0_0_0/0.12)] in-data-checked:translate-x-(--density-14) in-data-checked:bg-primary-foreground;
 }
 
 .cn-properties-bar {
@@ -229,11 +229,11 @@
 }
 
 .cn-properties-error {
-  @apply px-(--density-8) pt-(--density-4) text-(length:--type-helper-size) leading-(--type-helper-leading) text-destructive-text;
+  @apply px-(--density-8) pt-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-destructive-text;
 }
 
 .cn-properties-kind {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground;
 }
 
 /* MARK: Property files */
@@ -293,7 +293,7 @@
 }
 
 .cn-properties-file-size {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground/75;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground/75;
 }
 
 .cn-properties-file-add-item {
@@ -331,7 +331,7 @@
 }
 
 .cn-properties-dropzone {
-  @apply gap-(--density-4) rounded-(--radius-control) p-(--density-16) [&_[data-slot=file-upload-media]]:mb-(--density-4) [&_[data-slot=file-upload-media]]:size-(--density-32) [&_[data-slot=file-upload-title]]:text-(length:--type-label-size) [&_[data-slot=file-upload-title]]:leading-(--type-label-leading) [&_[data-slot=file-upload-title]]:font-medium;
+  @apply gap-(--density-4) rounded-(--radius-control) p-(--density-16) [&_[data-slot=file-upload-media]]:mb-(--density-4) [&_[data-slot=file-upload-media]]:size-(--density-32) [&_[data-slot=file-upload-title]]:text-(length:--type-base-size) [&_[data-slot=file-upload-title]]:leading-(--type-base-leading) [&_[data-slot=file-upload-title]]:font-medium;
 }
 
 .cn-properties-file-preview {
@@ -363,7 +363,7 @@
 
 /* A row of a panel that does something, as tall as a menu row. */
 .cn-properties-action {
-  @apply h-(--density-36)! min-h-(--density-36) justify-start gap-(--density-8) rounded-(--radius-nested) px-(--density-8)! text-(length:--type-label-size) leading-(--type-label-leading) font-normal text-foreground transition-colors duration-feedback ease-feedback outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring data-destructive:text-destructive-text data-destructive:hover:text-destructive-text [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg]:text-muted-foreground data-destructive:[&_svg]:text-current;
+  @apply h-(--density-36)! min-h-(--density-36) justify-start gap-(--density-8) rounded-(--radius-nested) px-(--density-8)! text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-foreground transition-colors duration-feedback ease-feedback outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring data-destructive:text-destructive-text data-destructive:hover:text-destructive-text [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg]:text-muted-foreground data-destructive:[&_svg]:text-current;
 }
 
 /* MARK: Property popups */
@@ -402,7 +402,7 @@
 }
 
 .cn-properties-form-note {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-properties-option-count {
@@ -455,7 +455,7 @@
 }
 
 .cn-properties-type-heading {
-  @apply px-(--density-8) py-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) py-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-properties-type {
@@ -471,7 +471,7 @@
 }
 
 .cn-properties-form-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-properties-form-row {
@@ -508,7 +508,7 @@
 }
 
 .cn-properties-description-text {
-  @apply mx-(--density-8) my-(--density-6) min-w-0 text-base wrap-break-word whitespace-pre-wrap peer-focus:invisible md:text-(length:--type-input-size) md:leading-(--type-input-leading);
+  @apply mx-(--density-8) my-(--density-6) min-w-0 text-base wrap-break-word whitespace-pre-wrap peer-focus:invisible md:text-(length:--type-base-size) md:leading-(--type-base-leading);
 }
 
 /* Groups of rows, with a hairline between them, as in a menu. */
@@ -524,7 +524,7 @@
      field is that control's label, so the whole row toggles or takes the
      caret, and lights on hover like a button. */
 .cn-properties-setting {
-  @apply h-(--density-36)! min-h-(--density-36) shrink-0 justify-start gap-(--density-8) rounded-(--radius-nested) border border-transparent px-(--density-8) text-(length:--type-label-size) leading-(--type-label-leading) font-normal text-foreground transition-colors duration-feedback ease-feedback data-control:hover:bg-hover data-[control=input]:cursor-text data-[control=switch]:cursor-pointer [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg]:text-muted-foreground [&_svg[data-icon=inline-end]]:-me-(--density-4) [&_svg[data-icon=inline-end]]:size-(--density-icon-14) [&_svg[data-icon=inline-end]]:[stroke-width:var(--density-icon-stroke-14)];
+  @apply h-(--density-36)! min-h-(--density-36) shrink-0 justify-start gap-(--density-8) rounded-(--radius-nested) border border-transparent px-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-foreground transition-colors duration-feedback ease-feedback data-control:hover:bg-hover data-[control=input]:cursor-text data-[control=switch]:cursor-pointer [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg]:text-muted-foreground [&_svg[data-icon=inline-end]]:-me-(--density-4) [&_svg[data-icon=inline-end]]:size-(--density-icon-14) [&_svg[data-icon=inline-end]]:[stroke-width:var(--density-icon-stroke-14)];
 }
 
 .cn-properties-setting-value {
@@ -564,7 +564,7 @@
 
 /* What a type change would do, said before it is done. */
 .cn-properties-preview {
-  @apply gap-(--density-8) rounded-(--radius-control) bg-hover p-(--density-10) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground in-data-[panel=remove]:mx-(--density-8) in-data-[panel=remove]:mb-(--density-8);
+  @apply gap-(--density-8) rounded-(--radius-control) bg-hover p-(--density-10) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground in-data-[panel=remove]:mx-(--density-8) in-data-[panel=remove]:mb-(--density-8);
 }
 
 .cn-properties-option-list {

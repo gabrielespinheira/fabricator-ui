@@ -5,6 +5,8 @@ import {
   SAMPLE_NOW,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import {
+  type BillingAccount,
+  type BillingForecast,
   formatCount,
   formatDay,
   formatStorage,
@@ -12,8 +14,6 @@ import {
   getPlan,
   getUsageForecast,
   getUsageReset,
-  type BillingAccount,
-  type BillingForecast,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 import {
   Avatar,
@@ -93,7 +93,7 @@ function UsageCard({
               <CardValueCaption>of {limit}</CardValueCaption>
             </CardValue>
             <Progress value={percent} aria-label={label} />
-            <div className="text-(length:--type-helper-size) leading-(--type-helper-leading) text-pretty text-muted-foreground">
+            <div className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground">
               {children}
             </div>
           </>

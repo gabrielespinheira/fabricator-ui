@@ -4,34 +4,34 @@ import { useControllableState } from "@rn-primitives/hooks"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
+  type LayoutChangeEvent,
   Pressable,
   ScrollView,
   View,
-  type LayoutChangeEvent,
 } from "react-native"
 import Svg, { Circle, Path, Rect } from "react-native-svg"
 import { useResolveClassNames } from "uniwind"
 
 import {
   BROWSER_GLYPHS,
+  type BrowserGlyph,
+  type BrowserGlyphName,
   DEVICE_GLYPHS,
+  type DeviceTab as DeviceTabModel,
+  type DeviceVariant,
   getDeviceAddress,
   getHandheldGeometry,
   getHandheldSpec,
   getOpenTab,
   getWindowScale,
+  type HandheldVariant,
   isHandheldVariant,
+  type SideButton,
   TRAFFIC_LIGHT_GAP,
   TRAFFIC_LIGHT_RIM,
   TRAFFIC_LIGHT_SIZE,
   TRAFFIC_LIGHTS,
   WINDOW_ACTIONS_MIN_WIDTH,
-  type BrowserGlyph,
-  type BrowserGlyphName,
-  type DeviceTab as DeviceTabModel,
-  type DeviceVariant,
-  type HandheldVariant,
-  type SideButton,
 } from "@/registry/fabricator/shared/lib/device-model"
 import { useChangeFeedback } from "@/registry/native/lib/feedback"
 import { Text, TextStyle } from "@/registry/native/ui/text"

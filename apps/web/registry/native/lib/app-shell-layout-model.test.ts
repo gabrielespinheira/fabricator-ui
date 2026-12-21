@@ -7,7 +7,6 @@ import {
   getContentBottomInset,
   getContentColumn,
   getContentViewport,
-  getNativeNavMetrics,
   getOtherPanelsWidth,
   getPanelFrame,
   getPanelHeaderEnd,
@@ -25,49 +24,18 @@ import {
 const DEFAULTS = { open: true, view: "details", width: 320 }
 
 describe("the phone's scrolling viewport", () => {
-  it("extends a normal scroller behind the header while keeping its content clear", () => {
-    expect(
-      getContentViewport({ headerHeight: 118, isNativeScene: false })
-    ).toEqual({
+  it("extends the scroller behind the header while keeping its content clear", () => {
+    expect(getContentViewport({ headerHeight: 118 })).toEqual({
       marginTop: -118,
       topInset: 118,
     })
   })
 
-  it("does not offset a native scene twice when its controller is already behind the header", () => {
-    expect(
-      getContentViewport({ headerHeight: 118, isNativeScene: true })
-    ).toEqual({
-      marginTop: 0,
-      topInset: 118,
-    })
-  })
-
   it("leaves tablet viewports flush with no phone header", () => {
-    expect(
-      getContentViewport({ headerHeight: 0, isNativeScene: false })
-    ).toEqual({
+    expect(getContentViewport({ headerHeight: 0 })).toEqual({
       marginTop: 0,
       topInset: 0,
     })
-  })
-})
-
-describe("native bottom navigation clearance", () => {
-  const base = { row: 48, padding: 4, insetBottom: 34 }
-
-  it("reserves the native bar including its safe area before it measures", () => {
-    expect(getNativeNavMetrics(base).height).toBe(90)
-  })
-
-  it("uses the system's measured height without counting the safe area twice", () => {
-    expect(getNativeNavMetrics({ ...base, measuredHeight: 83 }).height).toBe(83)
-  })
-
-  it("follows a larger system bar when text or orientation changes", () => {
-    expect(getNativeNavMetrics({ ...base, measuredHeight: 110 }).height).toBe(
-      110
-    )
   })
 })
 
@@ -163,30 +131,21 @@ describe("getOtherPanelsWidth", () => {
 })
 
 describe("shouldShowHeaderTrigger", () => {
-  it("leaves the sidebar to the bottom bar's More tab on phones", () => {
-    const base = { trigger: "auto" as const, canCollapse: true }
+  it("keeps the toggle on phones, where it opens the sidebar", () => {
     expect(
       shouldShowHeaderTrigger({
-        ...base,
+        trigger: "auto",
         isMobile: true,
-        hasBottomNavMore: true,
+        canCollapse: false,
+      })
+    ).toBe(true)
+    expect(
+      shouldShowHeaderTrigger({
+        trigger: "auto",
+        isMobile: false,
+        canCollapse: false,
       })
     ).toBe(false)
-    expect(
-      shouldShowHeaderTrigger({
-        ...base,
-        isMobile: false,
-        hasBottomNavMore: true,
-      })
-    ).toBe(true)
-    expect(
-      shouldShowHeaderTrigger({
-        ...base,
-        trigger: "always",
-        isMobile: true,
-        hasBottomNavMore: true,
-      })
-    ).toBe(true)
   })
 
   it("follows the prop", () => {
@@ -268,13 +227,6 @@ describe("getBottomBarFrame", () => {
 
   it("keeps the edge's gap without a home indicator", () => {
     expect(getBottomBarFrame({ ...base, insetBottom: 0 }).bottom).toBe(12)
-  })
-
-  it("rises above a system tab bar", () => {
-    expect(getBottomBarFrame({ ...base, nativeTabsHeight: 83 })).toEqual({
-      bottom: 95,
-      clearance: 95 + 56,
-    })
   })
 
   it("leaves no clearance until the bar is measured", () => {

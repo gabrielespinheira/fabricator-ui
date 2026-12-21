@@ -4,8 +4,12 @@ import * as React from "react"
 import Link from "next/link"
 import {
   BiomeIcon,
+  BunIcon,
+  ConvexIcon,
   ElectronIcon,
+  HonoIcon,
   ReactIcon,
+  SupabaseIcon,
   TauriIcon,
   TurborepoIcon,
   ViteIcon,
@@ -14,6 +18,7 @@ import { hasTauriMobile, MOBILE_RUNTIMES } from "@fabricator-ui/setup"
 
 import {
   CodeIcon,
+  DatabaseIcon,
   GitBranchIcon,
   GlobeIcon,
   MonitorIcon,
@@ -39,17 +44,19 @@ import {
 } from "@/styles/base-fabricator/ui/select"
 import { Switch } from "@/styles/base-fabricator/ui/switch"
 import {
+  type Backend,
+  BACKENDS,
   DEFAULT_PROJECT_NAME,
   FRAMEWORKS,
   getShellProject,
   isNativeFramework,
   MONOREPO_FRAMEWORKS,
-  RUNNERS,
-  STARTING_POINTS,
-  TOOLINGS,
   type Runner,
+  RUNNERS,
   type SetupChoices,
+  STARTING_POINTS,
   type Tooling,
+  TOOLINGS,
 } from "@/app/(app)/(create)/lib/setup"
 
 import { FRAMEWORK_ICONS } from "./framework-icons"
@@ -63,12 +70,9 @@ import {
 
 type StepProps = {
   choices: SetupChoices
-  showDistribution: boolean
   enableTauriMobile: boolean
   packageError: string | null
   onChange: (patch: Partial<SetupChoices>) => void
-  /** The phone tab bar follows Mobile: on with it, off without it. */
-  onMobileChange: (hasMobile: boolean) => void
   /** Leaving Desktop clears what only a window can use. */
   onDesktopRemoved: () => void
   onNext: () => void
@@ -107,6 +111,7 @@ const TOOLING_VALUES = TOOLINGS.map(({ value }) => value)
 
 // Fabricator Icons has no ESLint or Prettier logo.
 const TOOLING_ICONS: Record<Tooling, React.ReactNode> = {
+  bun: <BunIcon />,
   "eslint-prettier": <CodeIcon />,
   biome: <BiomeIcon />,
   "vite-plus": <ViteIcon />,
@@ -115,8 +120,52 @@ const TOOLING_ICONS: Record<Tooling, React.ReactNode> = {
 const RUNNER_VALUES = RUNNERS.map(({ value }) => value)
 
 const RUNNER_ICONS: Record<Runner, React.ReactNode> = {
+  bun: <BunIcon />,
   turborepo: <TurborepoIcon />,
   "vite-plus": <ViteIcon />,
+}
+
+type BackendService = Exclude<Backend, "none">
+
+const BACKEND_OPTIONS = BACKENDS.map(({ value, label }) => ({
+  value,
+  label,
+  icon: {
+    convex: <ConvexIcon />,
+    supabase: <SupabaseIcon />,
+    hono: <HonoIcon />,
+  }[value],
+}))
+
+/** One backend in packages/backend, which every app reaches. */
+function ProjectBackend({
+  choices,
+  onChange,
+}: Pick<StepProps, "choices" | "onChange">) {
+  const isOn = choices.backend !== "none"
+  // Switching off keeps the last pick in the dropdown for switching back on.
+  const [lastBackend, setLastBackend] = React.useState<BackendService>(
+    choices.backend === "none" ? BACKEND_OPTIONS[0].value : choices.backend
+  )
+  const backend = choices.backend === "none" ? lastBackend : choices.backend
+
+  return (
+    <AppRow
+      title="Backend"
+      icon={<DatabaseIcon />}
+      isOn={isOn}
+      isLocked={false}
+      onToggle={(next) => onChange({ backend: next ? backend : "none" })}
+      options={BACKEND_OPTIONS}
+      value={backend}
+      isPickerEnabled={isOn}
+      pickerLabel="Backend service"
+      onValueChange={(next) => {
+        setLastBackend(next)
+        onChange({ backend: next })
+      }}
+    />
+  )
 }
 
 /** A labelled group of answers inside a step's section. */
@@ -138,30 +187,32 @@ function ProjectTooling({
 
   return (
     <div className="flex flex-col gap-5">
-      {hasTasks ? (
-        <div className="flex flex-col gap-2.5">
-          <ChoiceGroupLabel id="runner-label">Task runner</ChoiceGroupLabel>
-          <RadioGroup
-            aria-labelledby="runner-label"
-            value={choices.runner}
-            onValueChange={(value) => {
-              const runner = pick(RUNNER_VALUES, value)
-              if (runner) onChange({ runner })
-            }}
-            className="grid grid-cols-2 gap-3"
-          >
-            {RUNNERS.map((runner) => (
-              <ChoiceTile
-                key={runner.value}
-                value={runner.value}
-                title={runner.label}
-                description={runner.description}
-                icon={RUNNER_ICONS[runner.value]}
-              />
-            ))}
-          </RadioGroup>
-        </div>
-      ) : null}
+      {/* Kept with nothing to run, so the choices below stay put. */}
+      <div className="flex flex-col gap-2.5">
+        <ChoiceGroupLabel id="runner-label">
+          {hasTasks ? "Task runner" : "Task runner: for web and desktop apps"}
+        </ChoiceGroupLabel>
+        <RadioGroup
+          aria-labelledby="runner-label"
+          value={choices.runner}
+          onValueChange={(value) => {
+            const runner = pick(RUNNER_VALUES, value)
+            if (runner) onChange({ runner })
+          }}
+          className="grid gap-3 sm:grid-cols-3"
+        >
+          {RUNNERS.map((runner) => (
+            <ChoiceTile
+              key={runner.value}
+              value={runner.value}
+              title={runner.label}
+              description={runner.description}
+              icon={RUNNER_ICONS[runner.value]}
+              disabled={!hasTasks}
+            />
+          ))}
+        </RadioGroup>
+      </div>
       <div className="flex flex-col gap-2.5">
         <ChoiceGroupLabel id="tooling-label">
           Linting and formatting
@@ -173,10 +224,10 @@ function ProjectTooling({
             const tooling = pick(TOOLING_VALUES, value)
             if (tooling) onChange({ tooling })
           }}
-          className="grid gap-3"
+          className="grid gap-3 sm:grid-cols-2"
         >
           {TOOLINGS.map((tooling) => (
-            <ChoiceCard
+            <ChoiceTile
               key={tooling.value}
               value={tooling.value}
               title={tooling.label}
@@ -201,6 +252,7 @@ function AppRow<T extends string>({
   value,
   isPickerEnabled,
   onValueChange,
+  pickerLabel,
 }: {
   title: string
   icon: React.ReactNode
@@ -212,6 +264,8 @@ function AppRow<T extends string>({
   value: T
   isPickerEnabled: boolean
   onValueChange: (value: T) => void
+  /** Names the dropdown when it picks something other than a framework. */
+  pickerLabel?: string
 }) {
   const id = React.useId()
   const current = options.find((option) => option.value === value)
@@ -241,7 +295,7 @@ function AppRow<T extends string>({
         }}
       >
         <SelectTrigger
-          aria-label={`${title} framework`}
+          aria-label={pickerLabel ?? `${title} framework`}
           className="min-w-0 flex-1"
         >
           <SelectValue>
@@ -276,11 +330,7 @@ function AppRow<T extends string>({
 
 type AppsProps = Pick<
   StepProps,
-  | "choices"
-  | "onChange"
-  | "onMobileChange"
-  | "onDesktopRemoved"
-  | "enableTauriMobile"
+  "choices" | "onChange" | "onDesktopRemoved" | "enableTauriMobile"
 >
 
 /** Any mix of web, mobile and desktop, as long as there's one. */
@@ -288,7 +338,6 @@ function ProjectApps({
   choices,
   enableTauriMobile,
   onChange,
-  onMobileChange,
   onDesktopRemoved,
 }: AppsProps) {
   const { hasWeb, hasMobile, hasDesktop } = getShellProject(choices)
@@ -311,57 +360,85 @@ function ProjectApps({
   const desktop = choices.desktop === "none" ? "electron" : choices.desktop
   const setApps = (patch: Partial<SetupChoices>) =>
     onChange({ web: hasWeb, mobile: hasMobile, framework, ...patch })
+  const backend = BACKENDS.find(({ value }) => value === choices.backend)
+  const notes = [
+    backend?.needsDocker
+      ? `${backend.label} runs in Docker: install it before you start the project.`
+      : null,
+    isTauri
+      ? "Tauri mobile loads the Vite app in apps/web."
+      : !hasWeb && hasDesktop
+        ? "The desktop window uses apps/web for its UI."
+        : null,
+  ].filter((note) => note !== null)
 
   return (
     <div className="flex flex-col gap-3">
-      <AppRow
-        title="Web"
-        icon={<GlobeIcon />}
-        isOn={hasWeb}
-        isLocked={hasWeb && isOnlyApp}
-        onToggle={(web) => setApps({ web })}
-        options={webOptions}
-        value={pick(WEB_FRAMEWORK_VALUES, framework) ?? "next"}
-        // A desktop window renders the web app, so it needs a framework too.
-        isPickerEnabled={hasWeb || hasDesktop || isTauri}
-        onValueChange={(next) => {
-          if (wantsTauri && next === "vite") {
+      <div className="grid gap-3 md:grid-cols-2">
+        <AppRow
+          title="Web"
+          icon={<GlobeIcon />}
+          isOn={hasWeb}
+          isLocked={hasWeb && isOnlyApp}
+          onToggle={(web) => setApps({ web })}
+          options={webOptions}
+          value={pick(WEB_FRAMEWORK_VALUES, framework) ?? "next"}
+          // A desktop window renders the web app, so it needs a framework too.
+          isPickerEnabled={hasWeb || hasDesktop || isTauri}
+          onValueChange={(next) => {
+            if (wantsTauri && next === "vite") {
+              setWantsTauri(false)
+              setApps({ framework: next, mobileRuntime: "tauri" })
+              return
+            }
+            setApps({ framework: next })
+          }}
+        />
+        <AppRow
+          title="Mobile"
+          icon={<SmartphoneIcon />}
+          isOn={hasMobile}
+          isLocked={hasMobile && isOnlyApp}
+          onToggle={(mobile) => {
             setWantsTauri(false)
-            onMobileChange(false)
-            setApps({ framework: next, mobileRuntime: "tauri" })
-            return
+            setApps({ mobile })
+          }}
+          options={
+            enableTauriMobile || isTauri
+              ? MOBILE_FRAMEWORKS
+              : MOBILE_FRAMEWORKS.filter(({ value }) => value === "expo")
           }
-          setApps({ framework: next })
-        }}
-      />
-      <AppRow
-        title="Mobile"
-        icon={<SmartphoneIcon />}
-        isOn={hasMobile}
-        isLocked={hasMobile && isOnlyApp}
-        onToggle={(mobile) => {
-          setWantsTauri(false)
-          onMobileChange(mobile && choices.mobileRuntime === "expo")
-          setApps({ mobile })
-        }}
-        options={
-          enableTauriMobile || isTauri
-            ? MOBILE_FRAMEWORKS
-            : MOBILE_FRAMEWORKS.filter(({ value }) => value === "expo")
-        }
-        value={choices.mobileRuntime}
-        isPickerEnabled={hasMobile}
-        onValueChange={(mobileRuntime) => {
-          if (mobileRuntime === "tauri" && !enableTauriMobile) return
-          if (mobileRuntime === "tauri" && framework !== "vite") {
-            setWantsTauri(true)
-            return
-          }
-          setWantsTauri(false)
-          onMobileChange(mobileRuntime === "expo")
-          setApps({ mobileRuntime })
-        }}
-      />
+          value={choices.mobileRuntime}
+          isPickerEnabled={hasMobile}
+          onValueChange={(mobileRuntime) => {
+            if (mobileRuntime === "tauri" && !enableTauriMobile) return
+            if (mobileRuntime === "tauri" && framework !== "vite") {
+              setWantsTauri(true)
+              return
+            }
+            setWantsTauri(false)
+            setApps({ mobileRuntime })
+          }}
+        />
+        <AppRow
+          title="Desktop"
+          icon={<MonitorIcon />}
+          isOn={hasDesktop}
+          isLocked={hasDesktop && isOnlyApp}
+          onToggle={(isOn) => {
+            if (!isOn) onDesktopRemoved()
+            setApps({ desktop: isOn ? desktop : "none" })
+          }}
+          options={DESKTOP_RUNTIMES}
+          value={desktop}
+          isPickerEnabled={hasDesktop}
+          onValueChange={(next) => {
+            const runtime = pick(DESKTOP_RUNTIME_VALUES, next)
+            if (runtime) onChange({ desktop: runtime })
+          }}
+        />
+        <ProjectBackend choices={choices} onChange={onChange} />
+      </div>
       {needsVite ? (
         <div className="flex flex-col items-start gap-2">
           <FieldDescription role="status">
@@ -373,7 +450,6 @@ function ProjectApps({
               size="sm"
               onClick={() => {
                 setWantsTauri(false)
-                onMobileChange(false)
                 setApps({ mobileRuntime: "tauri", framework: "vite" })
               }}
             >
@@ -391,32 +467,13 @@ function ProjectApps({
           </div>
         </div>
       ) : null}
-      <AppRow
-        title="Desktop"
-        icon={<MonitorIcon />}
-        isOn={hasDesktop}
-        isLocked={hasDesktop && isOnlyApp}
-        onToggle={(isOn) => {
-          if (!isOn) onDesktopRemoved()
-          setApps({ desktop: isOn ? desktop : "none" })
-        }}
-        options={DESKTOP_RUNTIMES}
-        value={desktop}
-        isPickerEnabled={hasDesktop}
-        onValueChange={(next) => {
-          const runtime = pick(DESKTOP_RUNTIME_VALUES, next)
-          if (runtime) onChange({ desktop: runtime })
-        }}
-      />
-      {isTauri ? (
-        <FieldDescription>
-          Tauri mobile loads the Vite app in apps/web.
-        </FieldDescription>
-      ) : !hasWeb && hasDesktop ? (
-        <FieldDescription>
-          The desktop window uses apps/web for its UI.
-        </FieldDescription>
-      ) : null}
+      {/* One line that's always there, so a note never pushes the steps
+          below: the backend's home until a choice needs a warning. */}
+      <FieldDescription aria-live="polite" className="min-h-[2lh] md:min-h-lh">
+        {notes.length > 0
+          ? notes.join(" ")
+          : "A backend goes in packages/backend, and each app's home page shows that it answers."}
+      </FieldDescription>
     </div>
   )
 }
@@ -424,35 +481,49 @@ function ProjectApps({
 export function ProjectControls({
   choices,
   enableTauriMobile,
-  showDistribution,
   packageError,
   onChange,
-  onMobileChange,
   onDesktopRemoved,
   onNext,
 }: StepProps) {
   const isExisting = choices.project === "existing"
-  const { hasMobile, hasDesktop } = getShellProject(choices)
-  const distribution = showDistribution ? (
-    <StepSection title="Install components" description={packageError}>
+  const { hasDesktop } = getShellProject(choices)
+  const distribution = (
+    <StepSection
+      title="Install components"
+      // Always a line, so an error replacing it moves nothing below.
+      description={
+        <span className="block min-h-[2lh] md:min-h-lh">
+          {packageError
+            ? `${packageError} Components are copied in.`
+            : "One dependency, or every component's code in your project."}
+        </span>
+      }
+    >
       <RadioGroup
-        value={choices.distribution}
+        value={
+          choices.distribution === "package" && !packageError
+            ? "package"
+            : "source"
+        }
         onValueChange={(value) => {
           if (value === "source" || (value === "package" && !packageError))
             onChange({ distribution: value })
         }}
-        className="grid gap-3"
+        className="grid gap-3 sm:grid-cols-2"
       >
-        <ChoiceCard
-          value="source"
-          title="Copy into project"
-          description="Add editable component files to your project."
-        />
         <ChoiceCard
           value="package"
           title="Install as a package"
-          description="Import components and update them with your package manager."
+          description="One dependency to import and update. Eject a component when you need to change its code."
           disabled={Boolean(packageError)}
+          example={'import { Button }\n  from "@fab-js/react/button"'}
+        />
+        <ChoiceCard
+          value="source"
+          title="Copy into project"
+          description="Every component's code in your project, to edit."
+          example={"components/ui/\n  button.tsx"}
         />
       </RadioGroup>
       <Link
@@ -462,7 +533,7 @@ export function ProjectControls({
         Compare install methods
       </Link>
     </StepSection>
-  ) : null
+  )
 
   const changeProject = (project: SetupChoices["project"]) => {
     if (project === "monorepo") {
@@ -476,7 +547,6 @@ export function ProjectControls({
     }
     // The CLI finds an existing project's apps, so the page drops its own.
     if (hasDesktop) onDesktopRemoved()
-    if (hasMobile) onMobileChange(false)
     onChange({ project, web: true, mobile: false, desktop: "none" })
   }
 
@@ -511,7 +581,7 @@ export function ProjectControls({
         <div className="flex flex-col gap-2 text-[13px] leading-relaxed text-muted-foreground">
           <p>
             {choices.distribution === "package"
-              ? "The CLI detects Next.js App Router and Vite React apps. In a monorepo, run it from the web app’s folder."
+              ? "The CLI installs the package in Next.js App Router, Vite React and Expo apps, and keeps a project that already copies components in as it is. In a monorepo, run it from the app’s folder."
               : "The CLI finds your framework on its own, and each app in a monorepo. It works with Next.js, Vite, TanStack Start, React Router, Astro and Laravel apps that use React 19 and Tailwind CSS v4, and with Expo apps."}
           </p>
           {enableTauriMobile ? (
@@ -525,7 +595,8 @@ export function ProjectControls({
         </div>
       ) : (
         <>
-          <Field>
+          {/* One column of the grids below wide. */}
+          <Field className="md:max-w-[calc(50%-var(--spacing)*1.5)]">
             <FieldLabel htmlFor="project-name">Project name</FieldLabel>
             <Input
               id="project-name"
@@ -543,14 +614,13 @@ export function ProjectControls({
           </Field>
 
           <StepSection
-            title="Apps"
+            title="Apps and backend"
             description="Turn on each app and choose its framework."
           >
             <ProjectApps
               choices={choices}
               enableTauriMobile={enableTauriMobile}
               onChange={onChange}
-              onMobileChange={onMobileChange}
               onDesktopRemoved={onDesktopRemoved}
             />
           </StepSection>

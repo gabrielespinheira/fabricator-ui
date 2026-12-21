@@ -4,7 +4,7 @@
      work. Everything else stays grey until it is pointed at. `fill` gives the
      columns the height of the frame; otherwise they cap at most of a screen. */
 .cn-kanban {
-  @apply gap-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) data-[fit=fill]:h-full data-[fit=fill]:min-h-0;
+  @apply gap-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) data-[fit=fill]:h-full data-[fit=fill]:min-h-0;
 }
 
 /* MARK: Kanban toolbar */
@@ -13,7 +13,7 @@
      answers to its own width: labels go first, then the filter becomes a count
      and the search a button. */
 .cn-kanban-toolbar {
-  @apply w-full text-(length:--type-body-size) leading-(--type-body-leading) density-compact;
+  @apply w-full text-(length:--type-base-size) leading-(--type-base-leading) density-compact;
 }
 
 .cn-kanban-toolbar-row {
@@ -25,7 +25,7 @@
 }
 
 .cn-kanban-toolbar-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-balance wrap-anywhere text-foreground @max-2xl/kanban-toolbar:text-(length:--type-subtitle-size) @max-2xl/kanban-toolbar:leading-(--type-subtitle-leading);
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere text-foreground @max-2xl/kanban-toolbar:text-(length:--type-h4-size) @max-2xl/kanban-toolbar:leading-(--type-h4-leading);
 }
 
 .cn-kanban-toolbar-end {
@@ -41,7 +41,7 @@
 }
 
 .cn-kanban-saving {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground @max-2xl/kanban-toolbar:sr-only;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground @max-2xl/kanban-toolbar:sr-only;
 }
 
 /* An input like any other, as wide as the controls need beside it. Where
@@ -102,7 +102,7 @@
 }
 
 .cn-kanban-filter-panel {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) [&_[data-slot=command-item]]:h-(--density-32) [&_[data-slot=command-item]]:font-normal [&_[data-slot=command-item]]:text-foreground [&_[data-slot=command-item]]:in-data-[kanban-drawer=filter]:h-(--density-40) [&_[data-slot=command]]:bg-transparent [&_[data-slot=input-group]]:h-(--density-40)!;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) [&_[data-slot=command-item]]:h-(--density-32) [&_[data-slot=command-item]]:font-normal [&_[data-slot=command-item]]:text-foreground [&_[data-slot=command-item]]:in-data-[kanban-drawer=filter]:h-(--density-40) [&_[data-slot=command]]:bg-transparent [&_[data-slot=input-group]]:h-(--density-40)!;
 }
 
 .cn-kanban-filter-header {
@@ -141,7 +141,7 @@
 }
 
 .cn-kanban-view-label {
-  @apply pb-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-kanban-view-option {
@@ -207,7 +207,7 @@
 }
 
 .cn-kanban-column-hint {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground data-blocked:text-warning-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-blocked:text-warning-text;
 }
 
 /* A hint takes its place. */
@@ -276,7 +276,7 @@
 
 /* The title opens the card from anywhere on it: its hit area is the card. */
 .cn-kanban-card-title {
-  @apply line-clamp-3 cursor-pointer text-(length:--type-body-size) leading-(--type-body-leading) font-medium wrap-break-word text-foreground outline-none after:absolute after:inset-0 after:rounded-(--radius-control) focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset in-data-[slot=kanban-drag-overlay]:after:hidden;
+  @apply line-clamp-3 cursor-pointer text-(length:--type-base-size) leading-(--type-base-leading) font-medium wrap-break-word text-foreground outline-none after:absolute after:inset-0 after:rounded-(--radius-control) focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset in-data-[slot=kanban-drag-overlay]:after:hidden;
 }
 
 .cn-kanban-card-hit {
@@ -307,7 +307,7 @@
 }
 
 .cn-kanban-skeleton-title {
-  @apply h-lh text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply h-lh text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-kanban-skeleton-line {
@@ -345,7 +345,7 @@
 }
 
 .cn-kanban-composer-hint {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground;
 }
 
 .cn-kanban-column-message {
@@ -364,11 +364,11 @@
      softens so the two don't mix. The landing takes both back. Several cards lift as a
      stack; the second edge is the ones underneath. */
 .cn-kanban-drag-overlay {
-  @apply scale-[1.02] cursor-grabbing text-(length:--type-body-size) leading-(--type-body-leading) transition-[scale] duration-move ease-move data-stacked:before:absolute data-stacked:before:inset-x-2 data-stacked:before:top-full data-stacked:before:h-1.5 data-stacked:before:rounded-b-(--radius-control) data-stacked:before:bg-surface-3 data-stacked:before:shadow-surface-3 motion-reduce:scale-100 starting:scale-100;
+  @apply scale-[1.02] cursor-grabbing text-(length:--type-base-size) leading-(--type-base-leading) transition-[scale] duration-move ease-move data-stacked:before:absolute data-stacked:before:inset-x-2 data-stacked:before:top-full data-stacked:before:h-1.5 data-stacked:before:rounded-b-(--radius-control) data-stacked:before:bg-surface-3 data-stacked:before:shadow-surface-3 motion-reduce:scale-100 starting:scale-100;
 }
 
 .cn-kanban-drag-count {
-  @apply -end-2 -top-2 inline-flex h-(--density-20) min-w-(--density-20) items-center justify-center rounded-full bg-primary px-(--density-6) text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-primary-foreground;
+  @apply -end-2 -top-2 inline-flex h-(--density-20) min-w-(--density-20) items-center justify-center rounded-full bg-primary px-(--density-6) text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-primary-foreground;
 }
 
 /* MARK: Kanban ends */
@@ -384,7 +384,7 @@
 }
 
 .cn-kanban-hidden-label {
-  @apply flex h-(--density-32) items-center px-[calc(var(--density-8)+1px)] text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply flex h-(--density-32) items-center px-[calc(var(--density-8)+1px)] text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-kanban-hidden-item {
@@ -405,7 +405,7 @@
 }
 
 .cn-kanban-float {
-  @apply pointer-events-auto animate-in rounded-(--radius-surface) bg-surface-5 text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground shadow-surface-5 motion-popup fade-in-0 slide-in-from-bottom-2 motion-reduce:slide-in-from-bottom-0;
+  @apply pointer-events-auto animate-in rounded-(--radius-surface) bg-surface-5 text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground shadow-surface-5 motion-popup fade-in-0 slide-in-from-bottom-2 motion-reduce:slide-in-from-bottom-0;
 }
 
 .cn-kanban-selection-bar {

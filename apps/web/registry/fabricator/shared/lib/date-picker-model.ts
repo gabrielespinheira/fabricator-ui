@@ -10,11 +10,11 @@ import {
   addYears,
   format as formatWithPattern,
   isValid,
+  type Locale,
   parse,
   startOfDay,
   startOfMonth,
   startOfYear,
-  type Locale,
 } from "date-fns"
 
 /** What one value is: a day, a month or a year. */
@@ -326,7 +326,11 @@ function getNowValue(
     step = 1,
     minDate,
     maxDate,
-  }: DateRange & { hasTime?: boolean; hasSeconds?: boolean; step?: number } = {}
+  }: DateRange & {
+    hasTime?: boolean
+    hasSeconds?: boolean
+    step?: number
+  } = {}
 ) {
   if (!isDateInRange(now, { minDate, maxDate })) return undefined
   const value = new Date(now.getFullYear(), now.getMonth(), now.getDate())

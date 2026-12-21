@@ -22,10 +22,10 @@ import {
   getOtpKeyboardType,
   getOtpSlots,
   isOtpComplete,
+  type OtpPattern,
   REGEXP_ONLY_CHARS,
   REGEXP_ONLY_DIGITS,
   REGEXP_ONLY_DIGITS_AND_CHARS,
-  type OtpPattern,
 } from "@/registry/native/lib/input-otp-model"
 import { useMotion, useMotionSprings } from "@/registry/native/lib/motion"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"

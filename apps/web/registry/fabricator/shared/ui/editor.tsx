@@ -25,26 +25,26 @@ import {
 } from "@/registry/bases/__base__/lib/editor-dom"
 import { getTextEdit } from "@/registry/bases/__base__/lib/editor-input"
 import {
-  resolveKits,
-  starterKit,
   type EditorKit,
   type EditorKitRuntime,
+  resolveKits,
+  starterKit,
 } from "@/registry/bases/__base__/lib/editor-kit"
 import {
   createBlock,
+  type EditorBlock,
+  type EditorDocument,
   getBlockText,
   getFlatText,
   isVoidBlock,
   toFlatOffset,
-  type EditorBlock,
-  type EditorDocument,
 } from "@/registry/bases/__base__/lib/editor-model"
 import {
   createEditorStore,
+  type EditorStore,
   selectEditorWordCount,
   useEditorSelector,
   useEditorSnapshot,
-  type EditorStore,
 } from "@/registry/bases/__base__/lib/editor-store"
 import {
   getKeyboardBarLayout,
@@ -61,9 +61,9 @@ import {
   removeTableRow,
   setTableAlign,
   setTableCell,
-  updateTableBlock,
   type TableCellPosition,
   type TableDraft,
+  updateTableBlock,
 } from "@/registry/bases/__base__/lib/editor-table"
 import {
   applyTransaction,
@@ -72,8 +72,8 @@ import {
 } from "@/registry/bases/__base__/lib/editor-transaction"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import {
-  parseMarkdown,
   type MarkdownSyntax,
+  parseMarkdown,
 } from "@/registry/bases/__base__/lib/markdown-parse"
 import { serializeMarkdown } from "@/registry/bases/__base__/lib/markdown-serialize"
 import {
@@ -93,9 +93,9 @@ import {
 import {
   MarkdownBlock,
   MarkdownInline,
+  type MarkdownSize,
   MarkdownTaskCheck,
   markdownVariants,
-  type MarkdownSize,
 } from "@/registry/bases/__base__/ui/markdown"
 import { toggleVariants } from "@/registry/bases/__base__/ui/toggle"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"

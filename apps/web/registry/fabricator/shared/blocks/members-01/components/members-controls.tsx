@@ -3,13 +3,13 @@
 import * as React from "react"
 
 import {
+  type CheckedAddress,
   getRoleLabel,
   isMemberRole,
   isMembersView,
   MEMBER_ROLES,
-  MEMBERS_VIEWS,
-  type CheckedAddress,
   type MemberRole,
+  MEMBERS_VIEWS,
   type MembersView,
 } from "@/registry/bases/__base__/blocks/members-01/lib/members-model"
 import {
@@ -248,7 +248,7 @@ function RoleText({
   return (
     <span className="flex min-w-0 flex-col gap-(--density-2)">
       <span>{label}</span>
-      <span className="text-(length:--type-helper-size) leading-(--type-helper-leading) font-normal text-pretty whitespace-normal text-muted-foreground">
+      <span className="text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-pretty whitespace-normal text-muted-foreground">
         {description}
       </span>
     </span>

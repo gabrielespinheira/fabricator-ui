@@ -11,8 +11,7 @@ import {
 const ICON_NAME = "fabricator-theme-toggle-icon"
 const LAYER_NAME = "fabricator-theme-layer"
 let active:
-  | { transition: ViewTransition; id: symbol; cleanup: () => void }
-  | undefined
+  { transition: ViewTransition; id: symbol; cleanup: () => void } | undefined
 
 function getMotionScale(style: CSSStyleDeclaration) {
   const scale = Number.parseFloat(style.getPropertyValue("--motion-scale"))

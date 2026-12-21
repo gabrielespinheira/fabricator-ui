@@ -108,7 +108,7 @@
      past). Under the icon it is
      the 11px caption, centred. */
 .cn-bottom-nav-label {
-  @apply ps-(--density-6) pe-(--density-2) text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-clip transition-[text-overflow] transition-discrete duration-0 text-box-trim group-data-active/bottom-nav-item:text-ellipsis group-data-active/bottom-nav-item:delay-(--transition-duration-soft-spring) in-data-collapsed:text-clip! in-data-collapsed:delay-0! in-data-[labels=always]:px-0 in-data-[labels=always]:text-center in-data-[labels=always]:text-(length:--density-text-11) in-data-[labels=always]:text-ellipsis motion-reduce:delay-0!;
+  @apply ps-(--density-6) pe-(--density-2) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-clip transition-[text-overflow] transition-discrete duration-0 text-box-trim group-data-active/bottom-nav-item:text-ellipsis group-data-active/bottom-nav-item:delay-(--transition-duration-soft-spring) in-data-collapsed:text-clip! in-data-collapsed:delay-0! in-data-[labels=always]:px-0 in-data-[labels=always]:text-center in-data-[labels=always]:text-(length:--density-text-11) in-data-[labels=always]:text-ellipsis motion-reduce:delay-0!;
 }
 
 /* Room for a count before the name: an invisible copy of the count, as
@@ -124,7 +124,7 @@
      takes the primary colour. Pending, it waits on a spinner in its icon's
      place and takes no presses. */
 .cn-bottom-nav-action {
-  @apply h-(--bottom-nav-item) min-w-(--bottom-nav-item) cursor-pointer gap-(--density-6) rounded-(--bottom-nav-radius) px-[calc((var(--bottom-nav-item)-var(--bottom-nav-icon))/2)] text-(length:--type-action-size) leading-(--type-action-leading) font-medium text-foreground transition-[background-color,color,scale] duration-feedback ease-feedback hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring active:scale-96 disabled:cursor-default disabled:opacity-50 in-data-prominent:hover:bg-primary-foreground/10 data-label:px-(--density-14) data-pending:opacity-100 data-prominent:bg-primary data-prominent:text-primary-foreground data-prominent:hover:bg-primary/90 motion-reduce:active:scale-100;
+  @apply h-(--bottom-nav-item) min-w-(--bottom-nav-item) cursor-pointer gap-(--density-6) rounded-(--bottom-nav-radius) px-[calc((var(--bottom-nav-item)-var(--bottom-nav-icon))/2)] text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground transition-[background-color,color,scale] duration-feedback ease-feedback hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring active:scale-96 disabled:cursor-default disabled:opacity-50 in-data-prominent:hover:bg-primary-foreground/10 data-label:px-(--density-14) data-pending:opacity-100 data-prominent:bg-primary data-prominent:text-primary-foreground data-prominent:hover:bg-primary/90 motion-reduce:active:scale-100;
 }
 
 /* The action's 18px icon, at the tab's stroke, cut out under a badge as

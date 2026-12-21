@@ -3,10 +3,10 @@
 import {
   Canvas,
   CanvasControls,
+  type CanvasEdgeRecord,
   CanvasOutline,
   CanvasPanel,
   useCanvasState,
-  type CanvasEdgeRecord,
 } from "@/styles/base-fabricator/ui/canvas"
 
 const initialNodes = [

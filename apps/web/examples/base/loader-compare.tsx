@@ -53,8 +53,8 @@ function DeploymentCard({ isLoading }: { isLoading: boolean }) {
                 key={label}
                 className="flex min-w-0 flex-col justify-center gap-0.5 rounded-lg bg-muted px-3"
               >
-                <span className="text-xs text-muted-foreground">{label}</span>
-                <span className="truncate text-sm font-medium text-foreground">
+                <span className="type-xs text-muted-foreground">{label}</span>
+                <span className="truncate type-sm font-medium text-foreground">
                   {value}
                 </span>
               </div>
@@ -88,11 +88,11 @@ export function LoaderCompare() {
     <div className="flex w-full flex-col items-center gap-8 py-6">
       <div className="grid w-full max-w-3xl gap-x-8 gap-y-10 sm:grid-cols-2">
         <section data-loader="skeleton" className="flex flex-col gap-3">
-          <p className="text-sm font-medium text-foreground">Skeleton</p>
+          <p className="type-sm font-medium text-foreground">Skeleton</p>
           <DeploymentCard key={run} isLoading={isLoading} />
         </section>
         <section data-loader="blueprint" className="flex flex-col gap-3">
-          <p className="text-sm font-medium text-foreground">Blueprint</p>
+          <p className="type-sm font-medium text-foreground">Blueprint</p>
           <Blueprint key={run} loading={isLoading} className="w-full">
             <DeploymentCard isLoading={isLoading} />
           </Blueprint>

@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/demo-tauri",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "private": true,
   "description": "The Tauri demos: the React demo bundled for iOS and Android, and the website's /desktop route in a desktop window.",
   "license": "MIT",
@@ -15,11 +15,10 @@
     "android": "bun ./scripts/run.ts android",
     "build:ios": "bun ./scripts/run.ts build:ios",
     "build:android": "bun ./scripts/run.ts build:android",
-    "check": "bun ./scripts/run.ts check",
+    "check:all": "bun ./scripts/run.ts check",
     "tauri": "tauri",
-    "typecheck": "tsc --noEmit",
-    "check:assets": "bun ./scripts/check-assets.ts",
-    "format:check": "vp fmt --check src scripts package.json tsconfig.json vite.config.ts index.html postcss.config.mjs README.md verification.md src-tauri/tauri.conf.json src-tauri/capabilities desktop/src-tauri/tauri.conf.json desktop/src-tauri/capabilities"
+    "typecheck": "bun check",
+    "check:assets": "bun ./scripts/check-assets.ts"
   },
   "dependencies": {
     "@fabricator-ui/icons": "workspace:*",

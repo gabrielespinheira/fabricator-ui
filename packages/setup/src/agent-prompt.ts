@@ -16,13 +16,16 @@ import {
 } from "./react-package"
 import {
   ASSISTANT_VALUES,
+  backendNeedsDocker,
+  getBackendLabel,
+  getSetupPackageManager,
   hasExpoApp,
   hasTauriMobile,
   hasWebApp,
   isWebFramework,
   normalizeProjectSetup,
-  projectName,
   type PackageManager,
+  projectName,
   type ProjectSetup,
 } from "./setup"
 
@@ -64,10 +67,22 @@ function checkStep(
   return `${where}, check that \`${cli("doctor")}\` reports no failures and ${buildCheck}.`
 }
 
+function backendStep(setup: ProjectSetup, packageManager: PackageManager) {
+  if (setup.backend === "none") return []
+  const label = getBackendLabel(setup.backend)
+  const where = setup.web ? "open the web app" : "open the mobile app"
+  const docker = backendNeedsDocker(setup.backend)
+    ? ` ${label} runs in Docker: if Docker isn't running, tell me rather than starting it.`
+    : ""
+  return [
+    `Run \`${packageManager} run dev\`, ${where} and check that its home page says "${label} is running". The backend's code is in packages/backend; read its README before changing it.${docker}`,
+  ]
+}
+
 function assistantSteps(setup: ProjectSetup, cli: (args: string) => string) {
   if (setup.assistants.length === 0) {
     return [
-      `Run \`${cli("agents add <you>")}\` in the project, where <you> is one of ${ASSISTANT_VALUES.join(", ")} (vscode is GitHub Copilot). It gives you the component rules and the MCP server. Read those rules before you write any UI.`,
+      `Run \`${cli("agents add <you>")}\` in the project, where <you> is one of ${ASSISTANT_VALUES.join(", ")} (vscode is GitHub Copilot). It installs the Fabricator UI skill, with the component rules, and the official skills for the project's stack. Read the Fabricator UI skill before you write any UI.`,
     ]
   }
   return setup.skill
@@ -148,9 +163,10 @@ function finishStep(setup: ProjectSetup, packageManager: PackageManager) {
 
 export function getAgentPrompt(
   rawSetup: ProjectSetup,
-  packageManager: PackageManager
+  preferredPackageManager: PackageManager
 ) {
   const setup = normalizeProjectSetup(rawSetup)
+  const packageManager = getSetupPackageManager(setup, preferredPackageManager)
   const cli = (args: string) =>
     forPackageManager(`npx ${CLI_PACKAGE} ${args}`, packageManager)
 
@@ -159,6 +175,7 @@ export function getAgentPrompt(
     commandStep(setup, packageManager),
     "If the CLI printed a snippet instead of editing a file, make that edit.",
     checkStep(setup, packageManager, cli),
+    ...backendStep(setup, packageManager),
     ...assistantSteps(setup, cli),
     ...themeStep(setup),
     ...buildStep(setup, cli),

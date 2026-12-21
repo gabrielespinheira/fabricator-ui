@@ -10,8 +10,8 @@ import {
   ImageGenerationExpand,
   ImageGenerationMedia,
   ImageGenerationRegenerate,
-  ImageGenerationStatus,
   type ImageGenerationStage,
+  ImageGenerationStatus,
 } from "@/styles/base-fabricator/ui/image-generation"
 
 const IMAGE =
@@ -85,7 +85,7 @@ export function ImageGenerationDemo() {
           }}
         />
       </ImageGeneration>
-      <p role="status" className="min-h-5 text-sm text-muted-foreground">
+      <p role="status" className="min-h-5 type-sm text-muted-foreground">
         {note}
       </p>
     </div>

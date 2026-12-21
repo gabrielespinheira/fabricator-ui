@@ -3,10 +3,10 @@ import { ArrowRightIcon, CheckIcon } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
-  AccessibilityInfo,
-  View,
   type AccessibilityActionEvent,
+  AccessibilityInfo,
   type LayoutChangeEvent,
+  View,
 } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {

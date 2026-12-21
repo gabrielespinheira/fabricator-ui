@@ -1,4 +1,4 @@
-import { settle, type IconGesture } from "./animated-gestures.js"
+import { type IconGesture, settle } from "./animated-gestures.js"
 import type { IconElement } from "./generated/runtime/types.js"
 
 const menuLines = ["M3 5.5H21", "M3 12H21", "M3 18.5H21"]

@@ -1,10 +1,10 @@
 import { type BillingCard } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-card-model"
 import {
-  getInvoice,
   type BillingAccount,
   type BillingDetails,
   type BillingInvoiceSum,
   type BillingLine,
+  getInvoice,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 
 // Sample records. Replace them with what your billing provider returns.

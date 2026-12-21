@@ -16,10 +16,10 @@ import {
   type SaveStatus,
 } from "@/registry/bases/__base__/blocks/settings-01/hooks/use-workspace-settings"
 import {
+  type AddressState,
   canSaveAddress,
   lookUpAddress,
   toAddress,
-  type AddressState,
 } from "@/registry/bases/__base__/blocks/settings-01/lib/settings-address-model"
 import {
   ADDRESS_ENDING,
@@ -143,7 +143,7 @@ function LogoRow({
         data-invalid={error !== null || undefined}
         className="items-center! gap-(--density-12)"
       >
-        <span className="size-(--density-48) shrink-0 rounded-(--radius-surface) text-(length:--type-title-size) leading-(--type-title-leading)">
+        <span className="size-(--density-48) shrink-0 rounded-(--radius-surface) text-(length:--type-h3-size) leading-(--type-h3-leading)">
           <SettingsLogo name={name} logo={logo} color={color} />
         </span>
         <FieldContent>

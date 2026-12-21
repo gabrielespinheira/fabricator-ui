@@ -37,16 +37,20 @@ export function QuestionnaireControlled() {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
+    const get = (key: string) => {
+      const value = formData.get(key)
+      return typeof value === "string" && value ? value : "None"
+    }
 
     toast("Agent workflow configured", {
-      description: `Scope: ${formData.get("scope") ?? "None"} · Verification: ${formData.get("checks") ?? "None"} · Output: ${formData.get("output") ?? "None"}`,
+      description: `Scope: ${get("scope")} · Verification: ${get("checks")} · Output: ${get("output")}`,
     })
   }
 
   return (
     <div className="relative mx-auto flex h-full w-full max-w-md flex-col">
       <p
-        className="absolute end-0 top-0 text-sm text-muted-foreground"
+        className="absolute end-0 top-0 type-sm text-muted-foreground"
         role="status"
       >
         Current checkpoint: {itemLabels[item]}

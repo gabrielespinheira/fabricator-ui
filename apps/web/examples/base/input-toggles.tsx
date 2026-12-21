@@ -31,7 +31,10 @@ export function InputToggles() {
         const data = new FormData(event.currentTarget)
         setSubmitted(
           [...data.entries()]
-            .map(([name, value]) => `${name}=${String(value)}`)
+            .map(
+              ([name, value]) =>
+                `${name}=${typeof value === "string" ? value : value.name}`
+            )
             .join(", ")
         )
       }}
@@ -101,7 +104,7 @@ export function InputToggles() {
       </div>
       <output
         data-testid="input-toggles-output"
-        className="text-xs text-muted-foreground"
+        className="type-xs text-muted-foreground"
       >
         {submitted ? `Sent: ${submitted}` : null}
       </output>

@@ -4,13 +4,13 @@
 // each other and land at the pointer, or a step down and across.
 
 import {
+  type CanvasEdge,
+  type CanvasNode,
+  type CanvasPosition,
   getAbsolutePosition,
   getDescendantIds,
   getNodesBounds,
   indexNodes,
-  type CanvasEdge,
-  type CanvasNode,
-  type CanvasPosition,
 } from "./canvas-model"
 
 const CANVAS_CLIPBOARD_VERSION = 1

@@ -6,19 +6,37 @@ import {
   FABRICATOR_FOUNDATIONS,
   FABRICATOR_PALETTE,
 } from "@/registry/fabricator/foundations"
-import { TYPE_SCALE } from "@/registry/fabricator/type-scale"
+import {
+  LEGACY_TYPE_ROLES,
+  TYPE_SCALE,
+  TYPE_STYLES,
+} from "@/registry/fabricator/type-scale"
 import { getDensityTokens } from "@/registry/native/lib/density-scale"
 
-describe("regional type roles", () => {
-  it("keeps titles distinct from controls and from each other at every density", () => {
-    for (const [index, [size]] of TYPE_SCALE.label.entries()) {
-      const [subtitle] = TYPE_SCALE.subtitle[index]
-      const [title] = TYPE_SCALE.title[index]
-      const [page] = TYPE_SCALE.page[index]
-      expect(subtitle - size).toBeGreaterThanOrEqual(2)
-      expect(title - subtitle).toBeGreaterThanOrEqual(3)
-      expect(page - title).toBeGreaterThanOrEqual(4)
+describe("text styles", () => {
+  it("keeps each heading distinct from the text and the heading below it", () => {
+    for (let rung = 0; rung < 5; rung += 1) {
+      const size = (style: keyof typeof TYPE_SCALE) =>
+        TYPE_SCALE[style][rung][0]
+      expect(size("h4") - size("base")).toBeGreaterThanOrEqual(2)
+      expect(size("h3") - size("h4")).toBeGreaterThanOrEqual(2)
+      expect(size("h2") - size("h3")).toBeGreaterThanOrEqual(4)
+      expect(size("h1") - size("h2")).toBeGreaterThanOrEqual(4)
+      expect(size("h5")).toBe(size("base"))
+      expect(size("h6")).toBe(size("sm"))
+      expect(size("lg") - size("base")).toBeGreaterThanOrEqual(2)
     }
+  })
+
+  it("leads every style at least 1.2 and opens body text more than headings", () => {
+    for (const style of TYPE_STYLES) {
+      for (const [size, line] of TYPE_SCALE[style]) {
+        expect(line / size).toBeGreaterThanOrEqual(1.2)
+      }
+    }
+    expect(TYPE_SCALE.base[1][1] / TYPE_SCALE.base[1][0]).toBeGreaterThan(
+      TYPE_SCALE.h1[1][1] / TYPE_SCALE.h1[1][0]
+    )
   })
 
   it("uses the registered cuts even on fonts without variation axes", () => {
@@ -28,36 +46,68 @@ describe("regional type roles", () => {
     for (const name of ["medium", "semibold"]) {
       expect(
         FABRICATOR_FOUNDATIONS.css[`@utility weight-${name}`]
-      ).toMatchObject({
+      ).toStrictEqual({
         "font-weight": theme[`font-weight-${name}`],
       })
     }
   })
 
   it.each([
-    ["compact", 13, 16],
-    ["default", 14, 18],
-    ["spacious", 15, 20],
-  ] as const)(
-    "pairs the action size and line in %s density",
-    (name, size, line) => {
-      expect(toDensityVars(DENSITIES[name])).toMatchObject({
-        "type-action-size": `${size / 16}rem`,
-        "type-action-leading": String(line / size),
-      })
-      expect(getDensityVariables(DENSITIES[name])).toMatchObject({
-        "--type-action-size": size,
-        "--type-action-leading": line,
-      })
-    }
-  )
+    ["compact", 13, 18],
+    ["default", 15, 22],
+    ["spacious", 17, 24],
+  ] as const)("sets the base text in %s density", (name, size, line) => {
+    expect(toDensityVars(DENSITIES[name])).toMatchObject({
+      "type-base-size": `${size / 16}rem`,
+      "type-base-leading": String(line / size),
+      "type-base-tracking": "0em",
+    })
+    expect(getDensityVariables(DENSITIES[name])).toMatchObject({
+      "--type-base-size": size,
+      "--type-base-leading": line,
+    })
+  })
 
-  it("uses the same label size on phone and tablet at different control heights", () => {
+  it("keeps the twelve old roles as aliases of the styles", () => {
+    const vars = toDensityVars(DENSITIES.default)
+    for (const [role, style] of Object.entries(LEGACY_TYPE_ROLES)) {
+      expect(vars[`type-${role}-size`]).toBe(vars[`type-${style}-size`])
+      expect(vars[`type-${role}-leading`]).toBe(vars[`type-${style}-leading`])
+    }
+  })
+
+  it("scales heading tracking by the face's own factor on the web", () => {
+    const vars = toDensityVars(DENSITIES.default)
+    // Drawn in the heading face, which can be another face than the body's.
+    expect(vars["type-h1-tracking"]).toBe(
+      "calc(var(--font-heading-tracking, var(--font-tracking, 1)) * -0.02em)"
+    )
+    expect(vars["type-page-tracking"]).toBe(vars["type-h1-tracking"])
+    // h5 and the text styles are drawn in the body face.
+    expect(vars["type-h5-tracking"]).toBe(
+      "calc(var(--font-tracking, 1) * -0.005em)"
+    )
+    expect(vars["type-lg-tracking"]).toBe(
+      "calc(var(--font-tracking, 1) * -0.01em)"
+    )
+    // Points at the style's own size on React Native.
+    expect(getDensityVariables(DENSITIES.default)["--type-h1-tracking"]).toBe(
+      -0.6
+    )
+  })
+
+  it("gives phones iOS's text styles on iOS and Android, and tablets the same text", () => {
     const phone = getDensityVariables(getDensityTokens("spacious"))
     const tablet = getDensityVariables(getDensityTokens("tablet"))
     expect(phone["--density-36"]).toBe(44)
     expect(tablet["--density-36"]).toBe(40)
-    expect(tablet["--type-label-size"]).toBe(15)
-    expect(tablet["--type-label-leading"]).toBe(phone["--type-label-leading"])
+    expect(phone["--type-base-size"]).toBe(17)
+    expect(phone["--type-sm-size"]).toBe(15)
+    expect(phone["--type-h5-size"]).toBe(17)
+    expect(phone["--type-h3-size"]).toBe(22)
+    expect(phone["--type-h2-size"]).toBe(28)
+    expect(phone["--type-h1-size"]).toBe(34)
+    expect(tablet["--type-base-size"]).toBe(17)
+    expect(tablet["--type-base-leading"]).toBe(phone["--type-base-leading"])
   })
 })

@@ -1,44 +1,41 @@
 {
   "name": "@fabricator-ui/html",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Fabricator UI components as HTML elements, for wireframes and prototypes in a static page.",
-  "license": "MIT",
-  "type": "module",
+  "keywords": [
+    "custom-elements",
+    "fabricator-ui",
+    "html",
+    "prototypes",
+    "wireframes"
+  ],
   "homepage": "https://fabricator.sharphaw.com/docs/html",
+  "bugs": {
+    "url": "https://github.com/gabrielespinheira/fabricator-ui/issues"
+  },
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/gabrielespinheira/fabricator-ui",
     "directory": "packages/html"
   },
-  "bugs": {
-    "url": "https://github.com/gabrielespinheira/fabricator-ui/issues"
-  },
-  "keywords": [
-    "fabricator-ui",
-    "html",
-    "wireframes",
-    "prototypes",
-    "custom-elements"
-  ],
   "files": [
     "dist"
   ],
+  "type": "module",
   "sideEffects": true,
-  "publishConfig": {
-    "access": "public"
-  },
   "exports": {
     ".": "./dist/fabricator.js",
     "./standalone": "./dist/fabricator.standalone.js",
     "./manifest.json": "./dist/manifest.json",
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
-    "lint": "vp lint",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "format:write": "vp fmt \"src/**/*.{ts,tsx}\" package.json tsconfig.json axe-baseline.json exceptions.json size-baseline.json",
-    "format:check": "vp fmt --check \"src/**/*.{ts,tsx}\" package.json tsconfig.json axe-baseline.json exceptions.json size-baseline.json"
+    "typecheck": "bun check",
+    "test": "bun test --isolate ./src"
   },
   "devDependencies": {
     "@fabricator-ui/icons": "workspace:*",
@@ -47,7 +44,6 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwindcss": "4.3.5",
-    "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "typescript": "7.0.2"
   }
 }

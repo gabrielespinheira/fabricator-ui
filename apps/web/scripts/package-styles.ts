@@ -15,8 +15,14 @@ import type { CssObject } from "@/registry/fabricator/css-object"
 import {
   FABRICATOR_FOUNDATIONS,
   FABRICATOR_PALETTE,
+  PALETTE_LINKS,
   TEXT_RENDERING,
 } from "@/registry/fabricator/foundations"
+import {
+  PACKAGE_FONT_FAMILY,
+  TYPEFACE_CSS,
+  TYPEFACE_FAMILIES,
+} from "@/registry/fabricator/package-fonts"
 
 import { PACKAGE_CLASS_PREFIX } from "./react-package-source"
 
@@ -120,16 +126,23 @@ function baseRules(options: { pageBase?: CssObject } = {}) {
     pageBase,
     css: renderCss({
       "@layer base": {
+        // The palette follows the colour seeds (`--primary-hue`, `--surface-chroma`),
+        // so a theme sets two numbers per role. At the default seeds the links
+        // draw the literal palette.
         ":where(:root)": variables({
           ...cssVars.light,
           ...FABRICATOR_PALETTE.light,
+          ...PALETTE_LINKS.light,
         }),
         ":where(.dark)": variables({
           ...cssVars.dark,
           ...FABRICATOR_PALETTE.dark,
+          ...PALETTE_LINKS.dark,
         }),
         ...(pageBase ?? {
+          // Components draw in the theme's face even where the page sets none.
           [scope]: {
+            "font-family": PACKAGE_FONT_FAMILY,
             ...TEXT_RENDERING,
             "box-sizing": "border-box",
             border: "0 solid var(--border)",
@@ -151,6 +164,8 @@ function baseRules(options: { pageBase?: CssObject } = {}) {
           }),
         }),
         ...rules,
+        // Typefaces (data-font, data-font-heading).
+        ...TYPEFACE_CSS,
       },
     }),
   }
@@ -169,9 +184,9 @@ export async function buildPackageStyles(
   const optimized = await compileStyles(
     [
       CSS_LAYER_ORDER,
-      theme!,
+      theme,
       ...(pageBase ? ['@import "tailwindcss/preflight.css" layer(base);'] : []),
-      utilities!,
+      utilities,
       ...rest,
       css,
       getUtilitiesCss(),
@@ -424,6 +439,8 @@ export async function buildPackageTailwindTheme() {
     await read("shadcn/tailwind.css"),
     await readFile(animate, "utf8"),
     getThemeCss(),
+    // The default face for the app's own `font-sans`; data-font switches it.
+    renderCss({ "@theme": { "--font-sans": TYPEFACE_FAMILIES.inter } }),
     getUtilitiesCss(),
   ].join("\n")
 }

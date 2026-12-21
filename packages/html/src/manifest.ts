@@ -1,13 +1,7 @@
 /** The contract between the builder, which writes the manifest, and the runtime, which reads it. */
 
 export type PropKind =
-  | "boolean"
-  | "number"
-  | "string"
-  | "enum"
-  | "json"
-  | "node"
-  | "function"
+  "boolean" | "number" | "string" | "enum" | "json" | "node" | "function"
 
 export type PropSpec = {
   kind: PropKind

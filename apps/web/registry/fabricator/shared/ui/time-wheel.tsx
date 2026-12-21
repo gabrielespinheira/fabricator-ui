@@ -17,9 +17,9 @@ import {
   getCriticalSpring,
   isSpringAtRest,
   resolveSpring,
-  stepSpring,
   type SpringConfig,
   type SpringState,
+  stepSpring,
 } from "@/registry/bases/__base__/lib/spring-model"
 import {
   clampTime,
@@ -27,11 +27,11 @@ import {
   getHourValues,
   getMinuteValues,
   getTimeOfDay,
+  type HourCycle,
   joinTime,
   splitTime,
-  toHour12,
-  type HourCycle,
   type TimeParts,
+  toHour12,
 } from "@/registry/bases/__base__/lib/time-input-model"
 import {
   clampWheelPosition,

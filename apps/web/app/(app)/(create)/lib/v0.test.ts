@@ -8,9 +8,9 @@ vi.mock("shadcn/schema", async () => {
 })
 
 vi.mock("shadcn/utils", async () => {
-  const actual = (await vi.importActual("shadcn/utils")) as {
+  const actual = await vi.importActual<{
     transformFont: unknown
-  }
+  }>("shadcn/utils")
 
   return {
     transformFont: actual.transformFont,

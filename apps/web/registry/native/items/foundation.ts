@@ -62,7 +62,7 @@ export const foundationItems: Registry["items"] = [
     type: "registry:lib",
     title: "Look",
     description:
-      "applyLook: changes surface, colour roles, radius, density and motion at runtime.",
+      "applyLook and patchLook: change surface, colour roles, shape, density and motion at runtime.",
     dependencies: ["uniwind@^1.14.1"],
     files: [
       ...SHARED_TOKEN_FILES.map((path) => ({
@@ -78,14 +78,19 @@ export const foundationItems: Registry["items"] = [
     type: "registry:ui",
     title: "Fabricator Root",
     description:
-      "Wraps the app once: gestures, safe-area classes, the sizes for this device and the place overlays render.",
+      "Wraps the app once: the theme, gestures, the keyboard, safe-area classes, the sizes for this device and the place overlays render.",
     dependencies: [
       "@rn-primitives/portal",
       "react-native-gesture-handler",
+      "react-native-keyboard-controller",
       "react-native-safe-area-context",
       "uniwind@^1.14.1",
     ],
-    registryDependencies: ["@fabricator/density", "@fabricator/feedback"],
+    registryDependencies: [
+      "@fabricator/density",
+      "@fabricator/feedback",
+      "@fabricator/native-theme",
+    ],
     files: [{ path: "ui/fabricator-root.tsx", type: "registry:ui" }],
     meta: docs("fabricator-root"),
   },
@@ -94,7 +99,7 @@ export const foundationItems: Registry["items"] = [
     type: "registry:ui",
     title: "Text",
     description:
-      "React Native draws text only inside Text; this one follows the theme and its control.",
+      "Headings h1 to h6 and four text sizes in the shared styles; it also follows the theme and the control it sits in.",
     dependencies: [
       "@fabricator-ui/icons-react-native",
       "class-variance-authority",

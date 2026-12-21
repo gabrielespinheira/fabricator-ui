@@ -4,9 +4,9 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
+  type MessengerMenuEntry,
   MessengerMessageMenu,
   MessengerMessageToolbar,
-  type MessengerMenuEntry,
 } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-controls"
 import {
   ReplyIcon,
@@ -19,10 +19,10 @@ import {
 } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-message-body"
 import {
   canReact,
+  type ChatMessage,
   formatClock,
   getMessageActions,
   ME,
-  type ChatMessage,
   type MessageActionId,
   type Person,
   type RunPosition,

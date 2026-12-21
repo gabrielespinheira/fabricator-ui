@@ -4,7 +4,6 @@ import { siteConfig } from "@/lib/config"
 import { source } from "@/lib/source"
 import { CommandMenu } from "@/components/command-menu"
 import { FluidNav, FluidNavLink } from "@/components/fabricator/fluid-nav"
-import { SiteSettingsMenu } from "@/components/fabricator/site-settings"
 import { Icons } from "@/components/icons"
 import { MobileNav } from "@/components/mobile-nav"
 import { Button } from "@/styles/base-fabricator/ui/button"
@@ -65,7 +64,6 @@ export function SiteHeader() {
             navItems={siteConfig.navItems}
             trigger="icon"
           />
-          <SiteSettingsMenu size="icon" />
           <Button nativeButton={false} render={<Link href="/create" />}>
             Get started
           </Button>

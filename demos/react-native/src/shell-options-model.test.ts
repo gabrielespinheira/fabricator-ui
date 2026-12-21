@@ -22,36 +22,41 @@ function parseCommand(options: ShellOptions) {
 }
 
 describe("the React Native App Shell card", () => {
-  it("opens the sidebar as a drawer, as on the web", () => {
-    expect(defaults.mobileSidebar).toBe("drawer")
-  })
-
   it("counts what differs from the defaults", () => {
     expect(countChangedOptions(defaults, defaults)).toBe(0)
     expect(
       countChangedOptions(
-        { ...defaults, tabs: "none", customize: true },
+        { ...defaults, tabs: "none", switcher: "command" },
         defaults
       )
     ).toBe(2)
   })
 
-  it("starts from the desktop example's shell, with a tab bar", () => {
-    expect(getDefaultShellOptions()).toEqual({
-      ...DEFAULT_EXPLORER_OPTIONS,
-      bottomNav: true,
+  it("starts from the desktop example's shell", () => {
+    expect(getDefaultShellOptions()).toEqual(DEFAULT_EXPLORER_OPTIONS)
+  })
+
+  it("installs what the card shows, read back by the endpoint", () => {
+    const options: ShellOptions = { ...defaults, collapse: "icon" }
+    const params = parseCommand(options)
+    expect(params.get("platform")).toBe("native")
+    expect(parseAppShellParams(params)).toMatchObject({
+      collapse: "icon",
+      switcher: defaults.switcher,
+      account: defaults.account,
+      tabs: defaults.tabs,
     })
   })
 
-  it("lays out what a React Native project can honour, phones first", () => {
+  it("lays out what a React Native project can honour, with no phone section", () => {
     const sections = getShellOptionSections({
       options: defaults,
       project: NATIVE_PROJECT,
       hidden: NATIVE_HIDDEN_OPTIONS,
     })
+    // Phones always get the bottom bar, and the toggle reveals the sidebar.
     expect(sections.map(({ title }) => title)).toEqual([
       "All platforms",
-      "Phones",
       "Tablets",
     ])
     const keys = sections.flatMap(({ groups }) =>
@@ -66,9 +71,5 @@ describe("the React Native App Shell card", () => {
     expect(getNativeHiddenOptions({ isPhone: false })).toEqual(
       NATIVE_HIDDEN_OPTIONS
     )
-  })
-
-  it("offers header actions on a phone, where the primary action joins the bar", () => {
-    expect(getNativeHiddenOptions({ isPhone: true }).has("actions")).toBe(false)
   })
 })

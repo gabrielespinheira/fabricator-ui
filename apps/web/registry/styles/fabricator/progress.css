@@ -20,9 +20,9 @@
 }
 
 .cn-progress-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
 }
 
 .cn-progress-value {
-  @apply ml-auto text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply ml-auto text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }

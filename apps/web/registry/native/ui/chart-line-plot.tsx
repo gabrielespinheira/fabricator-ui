@@ -16,23 +16,23 @@ import { useResolveClassNames } from "uniwind"
 
 import { CHART_LABEL_GAP } from "@/registry/fabricator/shared/lib/chart-cartesian-model"
 import {
+  type ChartCurve,
+  type ChartStack,
   getAreaPath,
   getLineChartModel,
   getLinePath,
   getLineTable,
   getLineTooltip,
   interpolateLineSeries,
-  type ChartCurve,
-  type ChartStack,
   type LineSeriesGeometry,
 } from "@/registry/fabricator/shared/lib/chart-line-model"
 import {
   areChartMarksPropsEqual,
-  getChartSeries,
-  getNearestIndex,
   type ChartActive,
   type ChartConfig,
   type ChartDatum,
+  getChartSeries,
+  getNearestIndex,
 } from "@/registry/fabricator/shared/lib/chart-model"
 import {
   ChartAxis,

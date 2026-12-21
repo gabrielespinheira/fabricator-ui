@@ -90,7 +90,7 @@ async function captureScreenshots() {
         })
 
         await page.screenshot({
-          path: getBlockScreenshotPath(block, theme) as `${string}.webp`,
+          path: getBlockScreenshotPath(block, theme),
           type: "webp",
           quality: 80,
         })

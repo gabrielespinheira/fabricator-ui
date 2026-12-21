@@ -16,32 +16,32 @@ import { useFieldControl } from "@/registry/native/lib/field-model"
 import { useMotion, useMotionSprings } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 
-// Three sizes of one shape, as on the website. The default is the midpoint
-// of the 20 and 24 density steps (22 tall) and 14 wider, sm the midpoint of 16
-// and 20 (18 tall) and 12 wider, lg the control height (Input's) and 24 wider.
+// Three sizes of one shape, as on the website. The default is the 24 density
+// step tall and 20 wider, sm the midpoint of 16 and 20 (18 tall) and 14 wider,
+// lg the control height (Input's) and 30 wider.
 // sm and default keep 2pt around the knob, lg 3pt. A press stretches the knob
 // toward the centre and squashes it top and bottom.
 const GEOMETRY = {
   sm: {
     height: ["--density-16", "--density-20"],
-    travel: "--density-12",
-    fallback: [16, 20, 12],
+    travel: "--density-14",
+    fallback: [16, 20, 14],
     inset: 2,
     stretch: 3,
     squash: 2,
   },
   default: {
-    height: ["--density-20", "--density-24"],
-    travel: "--density-14",
-    fallback: [20, 24, 14],
+    height: ["--density-24", "--density-24"],
+    travel: "--density-20",
+    fallback: [24, 24, 20],
     inset: 2,
     stretch: 4,
     squash: 2,
   },
   lg: {
     height: ["--density-36", "--density-36"],
-    travel: "--density-24",
-    fallback: [36, 36, 24],
+    travel: "--density-30",
+    fallback: [36, 36, 30],
     inset: 3,
     stretch: 7,
     squash: 4,

@@ -85,7 +85,7 @@ function Login05({
               </Pressable>
               <Text
                 role="heading"
-                className="text-center font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em]"
+                className="text-center font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking)"
               >
                 Welcome to Acme Inc.
               </Text>

@@ -9,12 +9,12 @@ import {
   formatUnitValue,
   getNumberInputPageKey,
   getScrubSteps,
+  NUMBER_INPUT_REPEAT,
   parseNumberText,
   readNumberInputLimit,
   readNumberInputStep,
   readNumberInputValue,
   stepValue,
-  NUMBER_INPUT_REPEAT,
 } from "@/registry/fabricator/shared/lib/input-number-model"
 
 describe("getNumberInputPageKey", () => {
@@ -229,7 +229,10 @@ describe("formatNumberValue", () => {
       })
     ).toBe("$49.00")
     expect(
-      formatNumberValue(0.15, { locale: "en-US", format: { style: "percent" } })
+      formatNumberValue(0.15, {
+        locale: "en-US",
+        format: { style: "percent" },
+      })
     ).toBe("15%")
     expect(formatNumberValue(1234.5, { locale: "en-US" })).toBe("1,234.5")
   })
@@ -252,7 +255,11 @@ describe("commitNumberText", () => {
 
   it("parses with the format", () => {
     expect(
-      commitNumberText("150%", { min: 0, max: 1, format: { style: "percent" } })
+      commitNumberText("150%", {
+        min: 0,
+        max: 1,
+        format: { style: "percent" },
+      })
     ).toBe(1)
   })
 })

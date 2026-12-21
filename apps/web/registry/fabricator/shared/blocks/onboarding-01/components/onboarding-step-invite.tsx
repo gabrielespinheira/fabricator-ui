@@ -10,8 +10,8 @@ import {
 } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-data"
 import {
   getInviteProblem,
-  toggleValue,
   type OnboardingAnswers,
+  toggleValue,
 } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {

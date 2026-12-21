@@ -63,7 +63,7 @@ const still = new Map(
 const handles = new Map<string, AnimatedIconHandle>()
 
 function Cell({ name, open }: { name: string; open?: boolean }) {
-  const [component = ""] = getExportNames(name)
+  const [component] = getExportNames(name)
   const Moving = animated.get(component)
   const Still = still.get(component)
   if (!Moving || !Still) throw new Error(`${name} isn't exported`)

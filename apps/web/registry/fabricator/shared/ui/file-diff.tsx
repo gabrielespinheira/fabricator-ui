@@ -13,6 +13,9 @@ import { cn } from "cn"
 
 import { type AgentStatus } from "@/registry/bases/__base__/lib/agent-status-model"
 import {
+  type FileDiffChange,
+  type FileDiffLine,
+  type FileDiffRange,
   foldUnchangedLines,
   getFileDiffCounts,
   getFileDiffShare,
@@ -23,16 +26,13 @@ import {
   splitFilePath,
   splitTokensAtRanges,
   toSplitRows,
-  type FileDiffChange,
-  type FileDiffLine,
-  type FileDiffRange,
 } from "@/registry/bases/__base__/lib/file-diff-model"
 import {
   getCriticalSpring,
   isSpringAtRest,
   resolveSpring,
-  stepSpring,
   type SpringState,
+  stepSpring,
 } from "@/registry/bases/__base__/lib/spring-model"
 import {
   getLanguageFromFilename,

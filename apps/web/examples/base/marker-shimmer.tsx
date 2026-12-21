@@ -4,10 +4,12 @@ export function MarkerShimmerDemo() {
   return (
     <div className="flex w-full max-w-sm flex-col gap-8 py-12">
       <Marker role="status">
-        <MarkerContent className="shimmer">Thinking...</MarkerContent>
+        <MarkerContent className="motion-shimmer">Thinking...</MarkerContent>
       </Marker>
       <Marker variant="separator" role="status">
-        <MarkerContent className="shimmer">Reading 4 files</MarkerContent>
+        <MarkerContent className="motion-shimmer">
+          Reading 4 files
+        </MarkerContent>
       </Marker>
     </div>
   )

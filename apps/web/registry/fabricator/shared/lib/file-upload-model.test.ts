@@ -8,14 +8,14 @@ import {
   describeFileRules,
   describeUploadEvent,
   describeUploadSummary,
+  type FileUploadAction,
+  type FileUploadError,
   fileUploadReducer,
+  type FileUploadState,
   getFileUpload,
   normalizePickedFiles,
   runFileUpload,
   summarizeUploads,
-  type FileUploadAction,
-  type FileUploadError,
-  type FileUploadState,
 } from "./file-upload-model"
 
 type Asset = { uri: string; name: string; type: string; size: number }
@@ -184,7 +184,7 @@ describe("fileUploadReducer", () => {
       "type",
       "size",
     ])
-    state = reduce([{ type: "dismiss", id: state.rejected[0]!.id }], state)
+    state = reduce([{ type: "dismiss", id: state.rejected[0].id }], state)
     expect(state.rejected.map((entry) => entry.file)).toEqual([photo])
     state = reduce([{ type: "reject", rejections: [] }], state)
     expect(state.rejected).toEqual([])
@@ -198,7 +198,7 @@ describe("fileUploadReducer", () => {
     const first = reduce([
       { type: "reject", rejections: [{ file: brief, reason: "type" }] },
     ])
-    expect(state.rejected[0]!.id).not.toBe(first.rejected[0]!.id)
+    expect(state.rejected[0].id).not.toBe(first.rejected[0].id)
   })
 
   it("forgets removed files and files no longer picked", () => {
@@ -225,12 +225,12 @@ describe("summarizeUploads", () => {
 
   it("counts each status and averages the running uploads", () => {
     const state = reduce([
-      { type: "start", file: files[0]! },
-      { type: "progress", file: files[0]!, progress: 20 },
-      { type: "start", file: files[1]! },
-      { type: "progress", file: files[1]!, progress: 60 },
-      { type: "start", file: files[2]! },
-      { type: "success", file: files[2]! },
+      { type: "start", file: files[0] },
+      { type: "progress", file: files[0], progress: 20 },
+      { type: "start", file: files[1] },
+      { type: "progress", file: files[1], progress: 60 },
+      { type: "start", file: files[2] },
+      { type: "success", file: files[2] },
       {
         type: "reject",
         rejections: [{ file: asset("d.exe"), reason: "type" }],

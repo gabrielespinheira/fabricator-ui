@@ -1,9 +1,41 @@
 /* MARK: File Tree */
-.cn-file-tree { @apply p-(--density-4); }
-.cn-file-tree-item { @apply min-h-(--density-40) rounded-(--radius-inner) data-[disabled=true]:opacity-50 corner-curve; }
-.cn-file-tree-chevron { @apply text-muted-foreground; }
-.cn-file-tree-icon { @apply mx-(--density-4); }
-.cn-file-tree-name { @apply ps-(--density-6) text-(length:--density-text-13); }
-.cn-file-tree-guide { @apply border-border opacity-30; }
-.cn-file-tree-highlight { @apply rounded-(--radius-inner) corner-curve; }
-.cn-file-tree-selection { @apply rounded-(--radius-inner) bg-active corner-curve; }
+.cn-file-tree {
+  @apply p-(--density-4);
+}
+.cn-file-tree-item {
+  @apply corner-curve min-h-(--density-40) rounded-(--radius-inner) data-[disabled=true]:opacity-50;
+}
+.cn-file-tree-chevron {
+  @apply text-muted-foreground;
+}
+.cn-file-tree-icon {
+  @apply mx-(--density-4);
+}
+/* Names in the base style, as on web. A change tints the name; a deleted
+   file is struck through, a folder holding one is not. */
+.cn-file-tree-name {
+  @apply ps-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) data-[status=added]:text-success-text data-[status=conflict]:text-destructive-text data-[status=deleted]:text-destructive-text data-[status=deleted]:data-[rollup=false]:line-through data-[status=modified]:text-warning-text data-[status=renamed]:text-info-text data-[status=untracked]:text-success-text;
+}
+.cn-file-tree-description {
+  @apply ps-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+/* The source control letter in a fixed column at the row's end; a folder
+   shows a dot for its contents. */
+.cn-file-tree-status {
+  @apply ms-auto w-(--density-24) ps-(--density-8);
+}
+.cn-file-tree-status-letter {
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-semibold data-[status=added]:text-success-text data-[status=conflict]:text-destructive-text data-[status=deleted]:text-destructive-text data-[status=modified]:text-warning-text data-[status=renamed]:text-info-text data-[status=untracked]:text-success-text;
+}
+.cn-file-tree-status-dot {
+  @apply size-(--density-6) data-[status=added]:bg-success data-[status=conflict]:bg-destructive data-[status=deleted]:bg-destructive data-[status=modified]:bg-warning data-[status=renamed]:bg-info data-[status=untracked]:bg-success;
+}
+.cn-file-tree-guide {
+  @apply border-border opacity-30;
+}
+.cn-file-tree-highlight {
+  @apply corner-curve rounded-(--radius-inner);
+}
+.cn-file-tree-selection {
+  @apply corner-curve rounded-(--radius-inner) bg-active;
+}

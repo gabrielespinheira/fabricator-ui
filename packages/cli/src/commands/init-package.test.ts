@@ -5,6 +5,8 @@ import path from "node:path"
 import { promisify } from "node:util"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
+import { getInitDistribution } from "./init"
+
 const execute = promisify(execFile)
 const cli = path.resolve("src/index.ts")
 let cwd: string
@@ -62,5 +64,62 @@ describe("init --distribution package --platform", () => {
       code: 1,
       stderr: expect.stringContaining("--platform web"),
     })
+  })
+})
+
+describe("init's install method", () => {
+  async function viteApp() {
+    await writePackageJson({
+      react: "19.2.0",
+      "react-dom": "19.2.0",
+      vite: "8.0.0",
+    })
+    await writeFile(path.join(cwd, "vite.config.ts"), "export default {}\n")
+  }
+
+  it("installs the package in a React app without components.json", async () => {
+    await viteApp()
+    expect(getInitDistribution(cwd, [], {}, false)).toEqual({
+      distribution: "package",
+    })
+  })
+
+  it("keeps a copy-in project copy-in, quietly", async () => {
+    await viteApp()
+    expect(getInitDistribution(cwd, [], {}, true)).toEqual({
+      distribution: "source",
+    })
+    expect(getInitDistribution(cwd, [], { template: "vite" }, false)).toEqual({
+      distribution: "source",
+    })
+  })
+
+  it("copies in, and says why, for what only copy-in does", async () => {
+    await viteApp()
+    expect(getInitDistribution(cwd, ["button"], {}, false)).toMatchObject({
+      distribution: "source",
+      reason: expect.stringContaining("button"),
+    })
+    expect(getInitDistribution(cwd, [], { rtl: true }, false)).toMatchObject({
+      distribution: "source",
+      reason: "--rtl needs it.",
+    })
+    expect(
+      getInitDistribution(cwd, [], { platform: "native" }, false)
+    ).toMatchObject({ distribution: "source" })
+  })
+
+  it("copies in where the package can't go", async () => {
+    await writePackageJson({ astro: "6.0.0", react: "19.2.0" })
+    expect(getInitDistribution(cwd, [], {}, false)).toMatchObject({
+      distribution: "source",
+      reason: expect.stringContaining("Package setup supports"),
+    })
+  })
+
+  it("follows --distribution", async () => {
+    expect(
+      getInitDistribution(cwd, ["button"], { distribution: "package" }, true)
+    ).toEqual({ distribution: "package" })
   })
 })

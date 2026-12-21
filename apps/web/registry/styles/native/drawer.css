@@ -17,7 +17,7 @@
 }
 
 .cn-drawer-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 /* Beside the handle of a side drawer, it takes the rest of the width. */
@@ -42,11 +42,11 @@
 /* Centred on a drawer that comes from the bottom or top, from the start from md
      up. */
 .cn-drawer-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground data-[swipe-axis=y]:text-center data-[swipe-axis=y]:md:text-start;
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground data-[swipe-axis=y]:text-center data-[swipe-axis=y]:md:text-start;
 }
 
 .cn-drawer-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[swipe-axis=y]:text-center data-[swipe-axis=y]:md:text-start;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[swipe-axis=y]:text-center data-[swipe-axis=y]:md:text-start;
 }
 
 .cn-drawer-footer-base {

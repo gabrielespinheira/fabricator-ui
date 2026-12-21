@@ -8,10 +8,10 @@ import {
   MailIcon,
   MessageSquareIcon,
   PlusIcon,
+  SendIcon,
   SettingsIcon,
   TerminalIcon,
   UserIcon,
-  SendIcon,
   UsersIcon,
 } from "lucide-react"
 

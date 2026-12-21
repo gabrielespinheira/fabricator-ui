@@ -12,7 +12,7 @@ import { Button } from "@/registry/native/ui/button"
 import { Text } from "@/registry/native/ui/text"
 
 import { COMPONENTS_HREF, getComponentTitle } from "./component-model"
-import { getReferenceUrl, type getReference } from "./reference-model"
+import { type getReference, getReferenceUrl } from "./reference-model"
 import { ReleaseBadge } from "./release-badge"
 
 export function ReferenceScreen({

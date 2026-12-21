@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import { AppState, View, type GestureResponderEvent } from "react-native"
+import { AppState, type GestureResponderEvent, View } from "react-native"
 import Animated, {
   useAnimatedProps,
   useAnimatedStyle,
@@ -19,6 +19,11 @@ import {
 } from "@/registry/fabricator/shared/lib/bot-face-eye-morph"
 import {
   BOT_FACE_SIZES,
+  type BotFaceColor,
+  type BotFaceEyes,
+  type BotFaceGaze,
+  type BotFaceShape,
+  type BotFaceSize,
   clampBotFaceGaze,
   getBotFaceBlink,
   getBotFaceCustomColors,
@@ -26,20 +31,15 @@ import {
   getBotFacePath,
   getBotFacePhase,
   isBotFaceNamedColor,
-  type BotFaceColor,
-  type BotFaceEyes,
-  type BotFaceGaze,
-  type BotFaceShape,
-  type BotFaceSize,
 } from "@/registry/fabricator/shared/lib/bot-face-model"
 import {
   BOT_FACE_GAZE_TRAVEL,
+  type BotFaceState,
   createBotFaceMotion,
   getBotFaceBlinkOpening,
   getBotFaceTarget,
   stepBotFaceMotion,
   stepBotFacePlayback,
-  type BotFaceState,
 } from "@/registry/fabricator/shared/lib/bot-face-motion"
 import { useMotion } from "@/registry/native/lib/motion"
 

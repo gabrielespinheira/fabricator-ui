@@ -3,9 +3,9 @@
 
 import {
   createLoader,
+  type inferParserType,
   parseAsBoolean,
   parseAsStringLiteral,
-  type inferParserType,
 } from "nuqs/server"
 
 import type {
@@ -20,46 +20,52 @@ export {
   getTabChoices,
   isPeekAvailable,
   SIDEBAR_COLLAPSE_CHOICES,
-  SIDEBAR_VARIANT_CHOICES,
+  SWITCHER_CHOICES,
   TAB_PLACEMENT_CHOICES,
   type ShellProject,
 } from "@/registry/fabricator/app-shell-options"
 export { getTrafficLights }
 
-export const SIDEBAR_VARIANTS = ["inset", "sidebar", "floating"] as const
 export const SIDEBAR_COLLAPSE = ["icon", "offcanvas", "none"] as const
 export const SIDEBAR_PEEK = ["none", "hover", "click"] as const
-export const MOBILE_SIDEBARS = ["drawer", "reveal", "sheet"] as const
 export const SWITCHER_VARIANTS = ["menu", "command", "none"] as const
 export const ACCOUNT_PLACEMENTS = ["footer", "header", "none"] as const
 export const TAB_PLACEMENTS = ["none", "main", "titlebar"] as const
-export const CONTENT_SIZES = ["sm", "md", "lg"] as const
-export const PANEL_MOBILE = ["drawer", "swap", "none"] as const
 export const WINDOWS = ["web", "macos", "windows"] as const
 
+/**
+ * What the shell is set up with, and all the install writes down. Keys that
+ * older links carry (`variant`, `breadcrumb`, `panel`, `bottomNav`…) aren't
+ * read: those parts are added to a project when it needs them.
+ */
 export const playgroundParsers = {
-  variant: parseAsStringLiteral(SIDEBAR_VARIANTS).withDefault("inset"),
   collapse: parseAsStringLiteral(SIDEBAR_COLLAPSE).withDefault("offcanvas"),
   peek: parseAsStringLiteral(SIDEBAR_PEEK).withDefault("none"),
-  mobileSidebar: parseAsStringLiteral(MOBILE_SIDEBARS).withDefault("drawer"),
   switcher: parseAsStringLiteral(SWITCHER_VARIANTS).withDefault("menu"),
   account: parseAsStringLiteral(ACCOUNT_PLACEMENTS).withDefault("footer"),
-  customize: parseAsBoolean.withDefault(false),
-  reorder: parseAsBoolean.withDefault(true),
-  breadcrumb: parseAsBoolean.withDefault(true),
-  actions: parseAsBoolean.withDefault(true),
   tabs: parseAsStringLiteral(TAB_PLACEMENTS).withDefault("none"),
-  contentSize: parseAsStringLiteral(CONTENT_SIZES).withDefault("md"),
-  panel: parseAsBoolean.withDefault(false),
-  panelMobile: parseAsStringLiteral(PANEL_MOBILE).withDefault("drawer"),
-  status: parseAsBoolean.withDefault(false),
-  bottomNav: parseAsBoolean.withDefault(true),
   window: parseAsStringLiteral(WINDOWS).withDefault("web"),
   fullscreen: parseAsBoolean.withDefault(false),
   glass: parseAsBoolean.withDefault(true),
 }
 
 export type PlaygroundOptions = inferParserType<typeof playgroundParsers>
+
+/**
+ * Parts a preview can show around the installed shell, which no option
+ * installs: a page about panels opens one, an explorer keeps its status bar.
+ */
+export const previewPartParsers = {
+  panel: parseAsBoolean.withDefault(false),
+  status: parseAsBoolean.withDefault(false),
+}
+
+export type ShellPreviewParts = inferParserType<typeof previewPartParsers>
+
+export const NO_PREVIEW_PARTS: ShellPreviewParts = {
+  panel: false,
+  status: false,
+}
 
 export const DEFAULT_PLAYGROUND_OPTIONS: PlaygroundOptions = createLoader(
   playgroundParsers
@@ -78,12 +84,11 @@ export function countChangedOptions(
 }
 
 /**
- * Where the tab strip goes. Tabs in the page take their own row, unless the
- * header would hold nothing else: then the strip is the header.
+ * Where the tab strip goes. Tabs in the page are the header: it holds nothing
+ * else until a project adds a breadcrumb or actions.
  */
-export function getTabsPlacement(options: PlaygroundOptions) {
-  if (options.tabs !== "main") return options.tabs
-  return options.breadcrumb || options.actions ? "row" : "header"
+export function getTabsPlacement(options: Pick<PlaygroundOptions, "tabs">) {
+  return options.tabs === "main" ? "header" : options.tabs
 }
 
 /** The App Shell's own page shows every app but React Native, which has its own example. */
@@ -93,7 +98,7 @@ export const PLAYGROUND_PROJECT: ShellProject = {
   hasMobile: false,
 }
 
-/** Every option reaches a web app: the bottom bar's style included. */
+/** Every option reaches a web app. */
 export const PLAYGROUND_HIDDEN_OPTIONS: ReadonlySet<ShellOptionKey> = new Set()
 
 /** Says where an option applies, when some of a project's apps don't honour it. */

@@ -4,12 +4,12 @@
 // legend follows a scrub.
 
 import {
-  getChartSeries,
-  MISSING_VALUE,
-  readChartNumber,
   type ChartConfig,
   type ChartDatum,
   type ChartPaint,
+  getChartSeries,
+  MISSING_VALUE,
+  readChartNumber,
 } from "./chart-model"
 
 /** Columns read as one figure: wider than bars, with less air between. */

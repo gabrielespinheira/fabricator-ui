@@ -4,7 +4,7 @@
      foreground. A whole-pixel line keeps the text's baseline on a pixel, so its
      capitals centre on the separators instead of rounding up above them. */
 .cn-breadcrumb-list {
-  @apply gap-(--density-6) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply gap-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-breadcrumb-item {

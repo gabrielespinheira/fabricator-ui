@@ -23,14 +23,14 @@ import {
   getFileLimits,
   getFileLink,
   isImageFile,
-  readPropertyFiles,
-  splitFileName,
   type PropertyFile,
   type PropertyFileKind,
+  readPropertyFiles,
+  splitFileName,
 } from "@/registry/fabricator/shared/lib/property-model"
 import {
-  readTextSetting,
   type PropertyDefinition,
+  readTextSetting,
 } from "@/registry/fabricator/shared/lib/property-types"
 import { useMutedColor } from "@/registry/native/lib/property-marks"
 import { AudioPlayer } from "@/registry/native/ui/audio-player"

@@ -2,13 +2,13 @@
 
 A wireframe is a static HTML page built from the real components through `@fabricator-ui/html`: `<fab-button>` renders the actual Button, with the Fabricator look, keyboard and accessibility. Use it when the person asks for a wireframe, mockup or clickable prototype, or wants to see a flow before it is built. Design it with the same process as a screen in an app (brief, pattern, components, states, platforms); only the build step changes.
 
-Every element, its attributes and an example are in [wireframes/elements.md](wireframes/elements.md), generated from the registry. Search it for the tag before you write one; `npx fabricator-ui@latest docs <component> --html` prints a component's examples too.
+Every element, its attributes and an example are in [wireframes/elements.md](wireframes/elements.md), generated from the registry. Search it for the tag before you write one; `npx fabcli@latest docs <component> --html` prints a component's examples too.
 
 ## 1. Start the page
 
 ```bash
-npx fabricator-ui@latest html new members.html               # sidebar, header, dialog, load check
-npx fabricator-ui@latest html new login.html --block login-01  # a block as the start
+npx fabcli@latest html new members.html               # sidebar, header, dialog, load check
+npx fabcli@latest html new login.html --block login-01  # a block as the start
 ```
 
 Or put this in any page's `<head>`:
@@ -23,6 +23,8 @@ Or put this in any page's `<head>`:
 ```
 
 One page per screen of the flow, linked with plain `<a href="next.html">`.
+
+Give the page the project's look with the keys of `fabricator.theme.ts`: `<html data-look="primary=violet,shape=pill,density=compact">`, or `?look=` in the URL to try one. `data-density` and the other switches also work alone, on `<html>` or a region.
 
 Done when the page opens and `<html>` has `data-fab-ready`.
 
@@ -41,10 +43,10 @@ Translate each component you chose into its element:
 
 Behaviour comes from the components (menus open, tabs switch) and from `wf-*` attributes for what code would do:
 
-| Attribute | On click |
-| --- | --- |
+| Attribute                                           | On click                                                                     |
+| --------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `wf-open="id"` / `wf-close="id"` / `wf-toggle="id"` | Opens, closes or toggles the dialog, sheet, popover or drawer with that `id` |
-| `wf-toast="Saved"` | Shows a toast; `wf-toast-type` is `success`, `error`, `warning` or `info` |
+| `wf-toast="Saved"`                                  | Shows a toast; `wf-toast-type` is `success`, `error`, `warning` or `info`    |
 
 Function props (handlers, formatters, render functions) have no HTML form: show the result as content or a `wf-note`.
 
@@ -83,7 +85,7 @@ Done when diagnostics hold no errors on any page, every action does what the flo
 
 ## Moving to code
 
-The markup maps one to one: `<fab-button variant="outline">` → `<Button variant="outline">`, `class` → `className`, JSON → JavaScript values, `wf-*` → state and handlers. Install the components with the CLI and keep the structure.
+The markup maps one to one: `<fab-button variant="outline">` → `<Button variant="outline">`, `class` → `className`, JSON → JavaScript values, `wf-*` → state and handlers, `data-look` → `defineTheme` in `fabricator.theme.ts`. Install the components with the CLI and keep the structure.
 
 ## Limits
 

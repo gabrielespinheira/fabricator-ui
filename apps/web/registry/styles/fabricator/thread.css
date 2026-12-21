@@ -1,0 +1,201 @@
+/* MARK: Thread */
+
+/* The chat fills its container and paints its surface, which the
+     composer's fade blends into; set `--thread-surface` to sit on a card.
+     Until the composer is measured its height is a guess of one pill, so
+     the last line starts clear of it. */
+.cn-thread {
+  @apply bg-(--thread-surface) [--thread-composer-height:calc(var(--density-48)+var(--density-16))] [--thread-panel-width:min(30rem,45%)] [--thread-surface:var(--color-background)] data-panel:pr-(--thread-panel-width) data-[empty=center]:justify-center;
+}
+
+/* The transcript takes the room above the dock. With no messages and the
+     composer centred, it shrinks to the greeting. */
+.cn-thread-viewport {
+  @apply min-h-0 flex-1 group-data-[empty=center]/thread:h-auto group-data-[empty=center]/thread:flex-none;
+}
+
+/* One reading column. Each message keeps a row of actions under it, so
+     turns need little gap of their own. Its bottom padding is the dock's
+     height, so the end the scroller follows sits above the composer. */
+.cn-thread-content {
+  @apply mx-auto w-full max-w-3xl gap-(--density-8) px-(--density-16) pt-(--density-16) pb-[calc(var(--thread-composer-height)+var(--density-8))] group-data-[empty=center]/thread:pb-(--density-16) group-data-[size=sm]/thread:px-(--density-12);
+}
+
+/* Rows reach into the gutter, so focus rings on their actions aren't cut
+     at the text's edge. */
+.cn-thread-row {
+  @apply -mx-(--density-8) px-(--density-8);
+}
+
+/* History sits above the first message. */
+.cn-thread-history {
+  @apply flex items-center justify-center gap-(--density-8) pt-(--density-8) text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* The jump to the end floats just above the composer. */
+.cn-thread-scroll-button {
+  @apply data-[direction=end]:bottom-[calc(var(--thread-composer-height)+var(--density-8))];
+}
+
+/* MARK: Empty */
+
+/* A greeting over the composer, centred in the view until the first
+     message, or above the docked composer at the bottom. */
+.cn-thread-empty {
+  @apply flex flex-col items-center gap-(--density-16) py-(--density-32) text-center data-[placement=bottom]:mt-auto;
+}
+
+.cn-thread-empty-title {
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance;
+}
+
+/* Starters wrap as a row of quiet buttons. */
+.cn-thread-suggestions {
+  @apply flex flex-wrap justify-center gap-(--density-8);
+}
+
+.cn-thread-suggestion-item {
+  @apply contents;
+}
+
+.cn-thread-suggestion {
+  @apply h-auto max-w-full py-(--density-6) whitespace-normal text-muted-foreground hover:text-foreground;
+}
+
+/* MARK: Messages */
+
+.cn-thread-user-message {
+  @apply min-w-0;
+}
+
+/* Files ride above the bubble as quiet chips. */
+.cn-thread-attachments {
+  @apply flex flex-wrap justify-end gap-(--density-6);
+}
+
+.cn-thread-attachment {
+  @apply flex max-w-60 min-w-0 items-center gap-(--density-6) rounded-(--radius-control) bg-muted px-(--density-8) py-(--density-4) text-(length:--type-sm-size) text-muted-foreground [&_svg]:size-(--density-icon-12) [&_svg]:shrink-0;
+}
+
+/* "Not sent" names the failure in words, with Retry beside it. */
+.cn-thread-send-error {
+  @apply flex items-center justify-end gap-(--density-6) text-(length:--type-sm-size) text-destructive-text;
+}
+
+/* Only after a second, so a quick send never flashes it. */
+.cn-thread-sending {
+  @apply text-end text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* Edit in place takes the bubble's width and more. */
+.cn-thread-editor {
+  @apply w-full;
+}
+
+/* A group chat names each agent once per run of their replies. */
+.cn-thread-author {
+  @apply flex items-center gap-(--density-8) text-(length:--type-sm-size) font-medium;
+}
+
+.cn-thread-author-name {
+  @apply truncate;
+}
+
+.cn-thread-assistant-message {
+  @apply min-w-0;
+}
+
+/* The live plan and media stay under the chain, outside its fold. */
+.cn-thread-pinned {
+  @apply mt-(--density-4);
+}
+
+/* The answer follows the chain with a step of space. */
+.cn-thread-answer {
+  @apply mt-(--density-8) first:mt-0;
+}
+
+/* A system line reads as a quiet divider between turns. */
+.cn-thread-system-message {
+  @apply text-center text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* MARK: Composer */
+
+/* The dock floats over the transcript's end. The fade above it lets the
+     last lines slide under without a hard edge. */
+.cn-thread-composer {
+  @apply pointer-events-none absolute inset-x-0 bottom-0 z-10 mx-auto flex w-full max-w-3xl flex-col bg-linear-to-b from-transparent via-(--thread-surface) via-30% to-(--thread-surface) px-(--density-16) pt-(--density-16) pb-(--density-16) *:pointer-events-auto group-data-panel/thread:right-(--thread-panel-width) group-data-panel/thread:w-auto group-data-[empty=center]/thread:relative group-data-[empty=center]/thread:bg-none group-data-[size=sm]/thread:px-(--density-12) group-data-[size=sm]/thread:pb-(--density-12);
+}
+
+.cn-thread-chat-input {
+  @apply w-full;
+}
+
+/* Approvals and questions take the composer's place at its width. */
+.cn-thread-request {
+  @apply w-full;
+}
+
+.cn-thread-question {
+  @apply w-full rounded-(--radius-surface) bg-surface-2 p-(--density-12) ring-1 ring-border/60;
+}
+
+/* Thread-wide state: one quiet line above the input. */
+.cn-thread-banner {
+  @apply mb-(--density-8) flex items-center justify-center gap-(--density-8) text-(length:--type-sm-size) text-muted-foreground data-[state=offline]:text-warning-text data-[state=rate-limited]:text-warning-text;
+}
+
+.cn-thread-banner-text {
+  @apply min-w-0 truncate;
+}
+
+/* Chat Input's trays inset themselves above the input. */
+.cn-thread-trays {
+  @apply min-w-0;
+}
+
+.cn-thread-queue {
+  @apply min-w-0;
+}
+
+/* MARK: Panel */
+
+/* With a component open in the panel and room for it, the transcript and
+     its composer keep the left (see .cn-thread and .cn-thread-composer) and
+     the panel takes the right. */
+.cn-thread-panel {
+  @apply absolute inset-y-0 right-0 w-(--thread-panel-width) gap-(--density-8) border-l border-border bg-(--thread-surface) p-(--density-12);
+}
+
+.cn-thread-panel-header {
+  @apply gap-(--density-8);
+}
+
+.cn-thread-panel-title {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium outline-none;
+}
+
+.cn-thread-panel-body {
+  @apply min-h-0 flex-1 overflow-auto;
+}
+
+/* Below 960px the panel is a sheet from the bottom. */
+.cn-thread-panel-sheet {
+  @apply max-h-[85dvh];
+}
+
+/* MARK: Dock */
+
+/* The playing component, small, above the composer's trays. */
+.cn-thread-pip {
+  @apply mb-(--density-8) gap-(--density-8) rounded-(--radius-surface) bg-surface-2 p-(--density-8) shadow-sm ring-1 ring-border/60;
+}
+
+.cn-thread-pip-body {
+  @apply w-40 shrink-0 overflow-hidden rounded-(--radius-card);
+}
+
+.cn-thread-pip-title {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium;
+}

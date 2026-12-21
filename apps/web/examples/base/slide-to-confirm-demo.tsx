@@ -20,7 +20,7 @@ export function SlideToConfirmDemo() {
       </SlideToConfirm>
       <button
         type="button"
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+        className="type-sm text-muted-foreground underline-offset-4 hover:underline"
         onClick={() => setRound((value) => value + 1)}
       >
         Reset

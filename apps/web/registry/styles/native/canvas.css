@@ -44,11 +44,11 @@
 
 /* Subtitle size: the node's name is what a person scans the graph for. */
 .cn-canvas-node-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground;
 }
 
 .cn-canvas-node-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-canvas-node-content {
@@ -61,7 +61,7 @@
 
 /* Caption size; an invalid node's message reads in the error text. */
 .cn-canvas-node-footer-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-destructive-text;
 }
 
 .cn-canvas-node-status {
@@ -74,11 +74,11 @@
 }
 
 .cn-canvas-note-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-canvas-group-label {
-  @apply start-(--density-12) top-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply start-(--density-12) top-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 .cn-canvas-placeholder-text {
@@ -101,7 +101,7 @@
 }
 
 .cn-canvas-handle-label {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground data-[side=bottom]:bottom-full data-[side=left]:left-full data-[side=right]:right-full data-[side=top]:top-full;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground data-[side=bottom]:bottom-full data-[side=left]:left-full data-[side=right]:right-full data-[side=top]:top-full;
 }
 
 /* MARK: Canvas node toolbar */
@@ -141,7 +141,7 @@
 }
 
 .cn-canvas-edge-label-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-canvas-edge-insert {
@@ -217,7 +217,7 @@
 }
 
 .cn-canvas-library-group {
-  @apply px-(--density-8) pt-(--density-8) pb-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) pt-(--density-8) pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-canvas-library-item {
@@ -233,11 +233,11 @@
 }
 
 .cn-canvas-library-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-canvas-library-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Canvas outline */
@@ -255,7 +255,7 @@
 }
 
 .cn-canvas-outline-status {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-canvas-outline-edges {
@@ -263,7 +263,7 @@
 }
 
 .cn-canvas-outline-edge {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Canvas issues */
@@ -273,7 +273,7 @@
 }
 
 .cn-canvas-issues-title {
-  @apply px-(--density-8) py-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) py-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-canvas-issue {
@@ -285,7 +285,7 @@
 }
 
 .cn-canvas-issue-message {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-destructive-text;
 }
 
 /* MARK: Canvas states */

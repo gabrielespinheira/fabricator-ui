@@ -10,5 +10,5 @@
      carries the identity, and in tabular figures with room for "100.0%",
      so the legend holds still while the shares change under a scrub. */
 .cn-composition-chart-share {
-  @apply min-w-(--density-40) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground tabular-nums;
+  @apply min-w-(--density-40) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground tabular-nums;
 }

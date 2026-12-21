@@ -27,7 +27,7 @@ export default function InputOTPControlled() {
           <InputOTPSlot index={5} />
         </InputOTPGroup>
       </InputOTP>
-      <div className="text-center text-sm">
+      <div className="text-center type-sm">
         {value === "" ? (
           <>Enter your one-time password.</>
         ) : (

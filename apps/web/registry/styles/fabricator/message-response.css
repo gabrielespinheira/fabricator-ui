@@ -1,0 +1,28 @@
+/* MARK: Message Response */
+
+/* An assistant's reply: Markdown with no frame, the full width of its row,
+     at the message's reading size: 16px, never below the base text around
+     it (17px in spacious density and on phones), 14px at `sm` for side
+     panels, 18px at `lg`. Markdown sizes everything inside in em, so its
+     line height, headings, lists, code and tables follow. */
+.cn-message-response {
+  @apply [--message-response-size:max(1rem,var(--type-base-size))] data-[size=lg]:[--message-response-size:max(1.125rem,var(--type-lg-size))] data-[size=sm]:[--message-response-size:max(0.875rem,var(--type-sm-size))];
+}
+
+/* The size replaces Markdown's, and a font size drops the line height
+     merged before it, so Markdown's line heights come back after it. */
+.cn-message-response-markdown {
+  @apply text-[length:var(--message-response-size)] leading-[1.65] data-[size=lg]:leading-[1.7] data-[size=sm]:leading-[1.6];
+}
+
+/* Before the first word: one muted line at the reply's size, with the
+     shimmer loading text takes, so the reply starts where it will be. */
+.cn-message-response-placeholder {
+  @apply motion-shimmer self-start text-[length:var(--message-response-size)] leading-[1.6] text-muted-foreground;
+}
+
+/* A reply that ended with nothing: muted, so it reads as a state rather
+     than as the reply. */
+.cn-message-response-empty {
+  @apply text-[length:var(--message-response-size)] leading-[1.6] text-muted-foreground;
+}

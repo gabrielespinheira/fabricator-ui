@@ -4,9 +4,9 @@ import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   FileUpload,
   FileUploadArea,
-  useFileUpload,
   type FileUploadError,
   type FileUploadHandler,
+  useFileUpload,
 } from "@/styles/base-fabricator/ui/file-upload"
 
 // Stands in for a real upload. A file with "draft" in its name fails until

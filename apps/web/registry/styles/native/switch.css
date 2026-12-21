@@ -1,14 +1,15 @@
 /* MARK: Switch */
 
-/* Three sizes of one shape, each following the density. The default is 22
-     tall and 14 wider (36 by 22, the iOS proportion), so it centres on a line
-     of body text; size sm is 18 tall and 12 wider, a Checkbox's height, for
-     dense rows; size lg is the control height (36, like Input) and 24 wider.
+/* Three sizes of one shape, each following the density and a little wider
+     than the iOS proportion. The default is 24 tall and 20 wider (44 by 24),
+     so it centres on a line of body text; size sm is 18 tall and 14 wider, a
+     Checkbox's height, for dense rows; size lg is the control height (36,
+     like Input) and 30 wider.
      The smaller sizes keep 2pt around the knob, lg 3pt. Off is the accent
      tint: React Native has no color-mix() for the web's deeper tint. Invalid
      draws a ring outside the track, so the knob stays put. */
 .cn-switch {
-  @apply h-[calc((var(--density-20)+var(--density-24))/2)] w-[calc((var(--density-20)+var(--density-24))/2+var(--density-14))] shrink-0 rounded-full bg-accent px-0.5 data-[invalid=true]:outline-1 data-[invalid=true]:outline-offset-2 data-[invalid=true]:outline-destructive/50 data-[size=lg]:h-(--density-36) data-[size=lg]:w-[calc(var(--density-36)+var(--density-24))] data-[size=lg]:px-[3px] data-[size=sm]:h-[calc((var(--density-16)+var(--density-20))/2)] data-[size=sm]:w-[calc((var(--density-16)+var(--density-20))/2+var(--density-12))];
+  @apply h-(--density-24) w-[calc(var(--density-24)+var(--density-20))] shrink-0 rounded-full bg-accent px-0.5 data-[invalid=true]:outline-1 data-[invalid=true]:outline-offset-2 data-[invalid=true]:outline-destructive/50 data-[size=lg]:h-(--density-36) data-[size=lg]:w-[calc(var(--density-36)+var(--density-30))] data-[size=lg]:px-[3px] data-[size=sm]:h-[calc((var(--density-16)+var(--density-20))/2)] data-[size=sm]:w-[calc((var(--density-16)+var(--density-20))/2+var(--density-14))];
 }
 
 /* On is the primary role's fill, fading over the tint on the feedback timing:

@@ -1,6 +1,6 @@
 /* MARK: Alert */
 
-/* Borderless: a hover-tinted panel, the surface corner and the regional body role.
+/* Borderless: a hover-tinted panel, the surface corner and the base text style.
      The icon and the action centre on the first line, the title's or the
      description's. The icon grows a step beside a title, to balance its weight.
      The action takes a column of its own, so text wraps before it at any width.
@@ -8,7 +8,7 @@
      from the alert, :has() sat above them and every insert in the page
      restyled the page. */
 .cn-alert {
-  @apply grid gap-x-(--density-10) gap-y-0.5 rounded-(--radius-surface) p-(--density-16) text-start text-(length:--type-body-size) leading-(--type-body-leading) [--alert-icon-stroke:var(--density-icon-stroke-16)] [--alert-icon:var(--density-icon-16)] has-data-[slot=alert-action]:grid-cols-[minmax(0,1fr)_auto] has-data-[slot=alert-title]:[--alert-first-line:calc(var(--type-subtitle-size)*var(--type-subtitle-leading))] has-data-[slot=alert-title]:[--alert-icon-stroke:var(--density-icon-stroke-18)] has-data-[slot=alert-title]:[--alert-icon:var(--density-icon-18)] has-[>svg]:grid-cols-[auto_minmax(0,1fr)] has-[>svg]:has-data-[slot=alert-action]:grid-cols-[auto_minmax(0,1fr)_auto] *:data-[slot=alert-description]:has-[~[data-slot=alert-action]]:col-[-3/-2] *:data-[slot=alert-title]:has-[~[data-slot=alert-action]]:col-[-3/-2] *:[svg]:row-span-2 *:[svg]:mt-[calc((var(--alert-first-line,1lh)-var(--alert-icon))/2)] *:[svg]:self-start *:[svg]:text-current [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--alert-icon) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--alert-icon-stroke)] *:data-[slot=alert-description]:[[data-slot=alert-action]~&]:col-[-3/-2] *:data-[slot=alert-title]:[[data-slot=alert-action]~&]:col-[-3/-2];
+  @apply grid gap-x-(--density-10) gap-y-0.5 rounded-(--radius-surface) p-(--density-16) text-start text-(length:--type-base-size) leading-(--type-base-leading) [--alert-icon-stroke:var(--density-icon-stroke-16)] [--alert-icon:var(--density-icon-16)] has-data-[slot=alert-action]:grid-cols-[minmax(0,1fr)_auto] has-data-[slot=alert-title]:[--alert-first-line:calc(var(--type-h4-size)*var(--type-h4-leading))] has-data-[slot=alert-title]:[--alert-icon-stroke:var(--density-icon-stroke-18)] has-data-[slot=alert-title]:[--alert-icon:var(--density-icon-18)] has-[>svg]:grid-cols-[auto_minmax(0,1fr)] has-[>svg]:has-data-[slot=alert-action]:grid-cols-[auto_minmax(0,1fr)_auto] *:data-[slot=alert-description]:has-[~[data-slot=alert-action]]:col-[-3/-2] *:data-[slot=alert-title]:has-[~[data-slot=alert-action]]:col-[-3/-2] *:[svg]:row-span-2 *:[svg]:mt-[calc((var(--alert-first-line,1lh)-var(--alert-icon))/2)] *:[svg]:self-start *:[svg]:text-current [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--alert-icon) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--alert-icon-stroke)] *:data-[slot=alert-description]:[[data-slot=alert-action]~&]:col-[-3/-2] *:data-[slot=alert-title]:[[data-slot=alert-action]~&]:col-[-3/-2];
 }
 
 .cn-alert-variant-default {
@@ -52,11 +52,11 @@
 }
 
 .cn-alert-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-balance wrap-anywhere group-has-[>svg]/alert:col-start-2;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-balance wrap-anywhere group-has-[>svg]/alert:col-start-2;
 }
 
 .cn-alert-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-balance text-foreground/70 md:text-pretty [&_p:not(:last-child)]:mb-4;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-balance text-foreground/70 md:text-pretty [&_p:not(:last-child)]:mb-4;
 }
 
 /* A box one first line tall, so a control taller than the line overflows it

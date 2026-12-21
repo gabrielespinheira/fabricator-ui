@@ -15,7 +15,7 @@ export function TextMotionScramble() {
             Deploy 4F2A91C
           </TextMotion>
         </p>
-        <p className="text-sm text-muted-foreground">
+        <p className="type-sm text-muted-foreground">
           <TextMotion effect={["fade", "scramble"]} by="word">
             Live on fabricator.sharphaw.com
           </TextMotion>

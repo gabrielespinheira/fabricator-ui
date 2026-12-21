@@ -10,10 +10,10 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  useEventCalendar,
   type EventCalendarBusinessHours,
   type EventCalendarChangeEvent,
   type EventCalendarController,
+  useEventCalendar,
   type UseEventCalendarOptions,
 } from "@/registry/bases/__base__/hooks/use-event-calendar"
 import {
@@ -21,8 +21,12 @@ import {
   type EventCalendarLoadRequest,
 } from "@/registry/bases/__base__/lib/event-calendar-loader"
 import {
+  type CalendarEvent,
+  type CalendarSource,
   createEventDraft,
   EVENT_CALENDAR_SHORTCUTS,
+  type EventCalendarColor,
+  type EventCalendarView,
   formatEventDay,
   formatEventTimeRange,
   fromWallParts,
@@ -35,14 +39,10 @@ import {
   getWallParts,
   isEventCalendarView,
   nudgeEvent,
+  type RecurrenceScope,
   resolveEventColor,
   setEventTimes,
   toEventCalendarWeekday,
-  type CalendarEvent,
-  type CalendarSource,
-  type EventCalendarColor,
-  type EventCalendarView,
-  type RecurrenceScope,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
 import {
   describeRecurrence,
@@ -62,8 +62,8 @@ import {
 } from "@/registry/bases/__base__/ui/context-menu"
 import { DatePicker } from "@/registry/bases/__base__/ui/date-picker"
 import {
-  DensityProvider,
   type Density,
+  DensityProvider,
 } from "@/registry/bases/__base__/ui/density"
 import {
   Dialog,

@@ -384,7 +384,9 @@ ${entries
   for (const [filename, raw] of Object.entries(files)) {
     const filepath = path.join(libDir, filename)
     const content = await format(raw, {
-      ...(await resolveConfig(filepath)),
+      ...(await resolveConfig(filepath, {
+        config: path.join(process.cwd(), "prettier.generated.json"),
+      })),
       filepath,
     })
     if (
@@ -440,13 +442,12 @@ if (isWatchMode) {
     watcher.on("change", rebuild)
     watcher.on("add", rebuild)
 
-    process.on("SIGINT", async () => {
-      await watcher.close()
-      process.exit(0)
+    process.on("SIGINT", () => {
+      void watcher.close().then(() => process.exit(0))
     })
   }
 
-  startWatcher()
+  await startWatcher()
 } else {
   await main()
 }

@@ -1190,6 +1190,27 @@
     "date": "2026-11-17"
   },
   {
+    "item": "agent-01",
+    "kind": "component",
+    "name": "agent-01",
+    "reason": "New web coding agent block. Its parts all exist natively (Thread with trays, Chain of Thought, Chat Input, Test Results), but the native port follows assistant-01's, which hasn't landed in the registry yet.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "copilot-01",
+    "kind": "component",
+    "name": "copilot-01",
+    "reason": "New web copilot block. Its parts all exist natively (App Shell panel as a drawer, Data Table, Thread, Artifact), but the native port follows assistant-01's, which hasn't landed in the registry yet.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "studio-01",
+    "kind": "component",
+    "name": "studio-01",
+    "reason": "New web creative studio block. Its chat components need native renderers (Image Generation and Video Player exist natively), and the native port follows assistant-01's, which hasn't landed in the registry yet.",
+    "date": "2026-12-19"
+  },
+  {
     "item": "messenger-01",
     "kind": "component",
     "name": "messenger-01",
@@ -2392,5 +2413,229 @@
     "name": "app-shell-bottom-nav-fade",
     "reason": "The website fades the page under a floating bar with a masked element. React Native draws the same curve with the edge-fade gradient (`BottomNavFade`), which takes no slot.",
     "date": "2026-12-14"
+  },
+  {
+    "item": "message",
+    "kind": "look",
+    "name": "reading-size",
+    "reason": "The website reads at 16px, or the base type where that's larger (phones and the spacious density). React Native has no max() in its styles, so Message reads at 14, 16 and 18pt at every density: the sizes of native Markdown, so a bubble and a reply match.",
+    "date": "2026-12-18"
+  },
+  {
+    "item": "message",
+    "kind": "look",
+    "name": "mention-chip",
+    "reason": "A mention is nested Text, whose background takes no padding or rounded corners and stops short of an inline icon, so a native mention is its tone's colour in medium weight, with the icon joined to the name, and no wash behind it.",
+    "date": "2026-12-18"
+  },
+  {
+    "item": "message",
+    "kind": "look",
+    "name": "fold",
+    "reason": "The website fades the last visible line of a folded message with a mask. React Native has no masks on Text, so a folded message stops at its last line above Show more, with an ellipsis when that line runs on.",
+    "date": "2026-12-18"
+  },
+  {
+    "item": "message-response",
+    "kind": "look",
+    "name": "thinking",
+    "reason": "The website's Thinking line shimmers, a moving gradient through the text. React Native can't paint a gradient through Text, so the line pulses, as native Skeleton and Marker do.",
+    "date": "2026-12-18"
+  },
+  {
+    "item": "thread",
+    "kind": "slot",
+    "name": "thread-editor",
+    "reason": "On a phone an edit happens in the composer, where the keyboard already is, under an \"Editing message\" line with Cancel, instead of swapping the bubble for a second input.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "thread",
+    "kind": "placeholder",
+    "name": "cn-thread-editor",
+    "reason": "The style of the website's in-place editor, which the phone's composer edit replaces.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "thread",
+    "kind": "export",
+    "name": "ThreadPip",
+    "reason": "A phone has no dock: React Native can't move a mounted view between parents, so a component the website docks above the composer while it plays stays in its card. Opening it in the panel or full screen mounts it again.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "thread",
+    "kind": "slot",
+    "name": "thread-pip",
+    "reason": "A phone has no dock: React Native can't move a mounted view between parents, so a component the website docks above the composer while it plays stays in its card. Opening it in the panel or full screen mounts it again.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "thread",
+    "kind": "placeholder",
+    "name": "cn-thread-pip",
+    "reason": "The style of the website's dock above the composer, which a phone doesn't have.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "thread",
+    "kind": "placeholder",
+    "name": "cn-thread-pip-body",
+    "reason": "The style of the website's dock above the composer, which a phone doesn't have.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "thread",
+    "kind": "placeholder",
+    "name": "cn-thread-pip-title",
+    "reason": "The style of the website's dock above the composer, which a phone doesn't have.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "thread",
+    "kind": "slot",
+    "name": "thread-panel",
+    "reason": "The website's side panel beside a transcript at least 960px wide. Native always opens the panel as a sheet from the bottom, the website's narrow form.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "thread",
+    "kind": "placeholder",
+    "name": "cn-thread-panel",
+    "reason": "The style of the website's side panel, which native opens as a sheet.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "thread",
+    "kind": "placeholder",
+    "name": "cn-thread-panel-header",
+    "reason": "The style of the website's side panel header; native uses the sheet's header.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "thread",
+    "kind": "placeholder",
+    "name": "cn-thread-panel-title",
+    "reason": "The style of the website's side panel title; native uses the sheet's title.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "mcp-app",
+    "kind": "prop",
+    "name": "onDisplayChange",
+    "reason": "A phone keeps an MCP App inline: a WebView moved into a sheet or full-screen view reloads the page and loses its state, so there's no full-screen display, bar or exit button.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "mcp-app",
+    "kind": "prop",
+    "name": "sandbox",
+    "reason": "The sandbox proxy page is the spec's rule for web hosts; on a phone the WebView isolates the page and its policy is first in its document.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "mcp-app",
+    "kind": "slot",
+    "name": "mcp-app-bar",
+    "reason": "A phone keeps an MCP App inline: a WebView moved into a sheet or full-screen view reloads the page and loses its state, so there's no full-screen display, bar or exit button.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "mcp-app",
+    "kind": "placeholder",
+    "name": "cn-mcp-app-bar",
+    "reason": "A phone keeps an MCP App inline: a WebView moved into a sheet or full-screen view reloads the page and loses its state, so there's no full-screen display, bar or exit button.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "mcp-app",
+    "kind": "placeholder",
+    "name": "cn-mcp-app-bar-title",
+    "reason": "A phone keeps an MCP App inline: a WebView moved into a sheet or full-screen view reloads the page and loses its state, so there's no full-screen display, bar or exit button.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "mcp-app",
+    "kind": "placeholder",
+    "name": "cn-mcp-app-exit",
+    "reason": "A phone keeps an MCP App inline: a WebView moved into a sheet or full-screen view reloads the page and loses its state, so there's no full-screen display, bar or exit button.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "mcp-app",
+    "kind": "slot",
+    "name": "mcp-app-frame",
+    "reason": "The WebView is the page's frame and its own sandbox, styled in code: there's no proxy iframe, viewport wrapper or frame class.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "mcp-app",
+    "kind": "slot",
+    "name": "mcp-app-viewport",
+    "reason": "The WebView is the page's frame and its own sandbox, styled in code: there's no proxy iframe, viewport wrapper or frame class.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "mcp-app",
+    "kind": "placeholder",
+    "name": "cn-mcp-app-frame",
+    "reason": "The WebView is the page's frame and its own sandbox, styled in code: there's no proxy iframe, viewport wrapper or frame class.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "mcp-app",
+    "kind": "placeholder",
+    "name": "cn-mcp-app-viewport",
+    "reason": "The WebView is the page's frame and its own sandbox, styled in code: there's no proxy iframe, viewport wrapper or frame class.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "mcp-app",
+    "kind": "slot",
+    "name": "mcp-app-link",
+    "reason": "A link the page asks to open waits in the system's alert on a phone, not in a strip over the frame.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "mcp-app",
+    "kind": "placeholder",
+    "name": "cn-mcp-app-link",
+    "reason": "A link the page asks to open waits in the system's alert on a phone, not in a strip over the frame.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "mcp-app",
+    "kind": "placeholder",
+    "name": "cn-mcp-app-link-text",
+    "reason": "A link the page asks to open waits in the system's alert on a phone, not in a strip over the frame.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "mcp-app",
+    "kind": "placeholder",
+    "name": "cn-mcp-app-link-url",
+    "reason": "A link the page asks to open waits in the system's alert on a phone, not in a strip over the frame.",
+    "date": "2026-12-19"
+  },
+  {
+    "item": "text",
+    "kind": "placeholder",
+    "name": "cn-text-truncate",
+    "reason": "The website truncates one line with CSS. Native passes `lines` to React Native's `numberOfLines`, which ends the line with an ellipsis, so there is no style to apply.",
+    "date": "2026-12-21"
+  },
+  {
+    "item": "text",
+    "kind": "placeholder",
+    "name": "cn-text-clamp",
+    "reason": "The website clamps several lines with -webkit-line-clamp. Native passes `lines` to React Native's `numberOfLines`, so there is no style to apply.",
+    "date": "2026-12-21"
+  },
+  {
+    "item": "text",
+    "kind": "placeholder",
+    "name": "cn-text-tone-inherit",
+    "reason": "The website sets `color: inherit`. React Native has no cascade: `tone=\"inherit\"` adds no colour class, so the text keeps the colour its control passes down through TextStyle.",
+    "date": "2026-12-21"
   }
 ]

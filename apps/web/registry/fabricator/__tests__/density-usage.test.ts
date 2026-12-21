@@ -126,7 +126,32 @@ function findMismatchedStrokes() {
     )
 }
 
+// Examples are what people and agents copy, into apps and wireframes, so their
+// own text takes the type styles (`type-sm`), which follow density; Tailwind's
+// `text-sm` is a fixed 14px. Display sizes (`text-2xl` and up) stay Tailwind's.
+const EXAMPLES = path.join(process.cwd(), "examples/base")
+const FIXED_TEXT = /(?<![\w-])text-(?:xs|sm|base|lg)(?![\w/[-])/g
+
+function findFixedExampleText() {
+  return readdirSync(EXAMPLES)
+    .filter((name) => name.endsWith(".tsx"))
+    .flatMap((name) =>
+      readFileSync(path.join(EXAMPLES, name), "utf8")
+        .split("\n")
+        .flatMap((line, index) =>
+          [...line.matchAll(FIXED_TEXT)].map(
+            ([token]) =>
+              `${name}:${index + 1}: ${token} (use type-${token.slice(5)})`
+          )
+        )
+    )
+}
+
 describe("density usage", () => {
+  it("sizes examples' own text with the type styles", () => {
+    expect(findFixedExampleText()).toEqual([])
+  })
+
   it("pins an icon step's stroke with its size", () => {
     expect(findMismatchedStrokes()).toEqual([])
   })

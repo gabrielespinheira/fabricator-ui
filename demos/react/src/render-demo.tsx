@@ -1,10 +1,10 @@
 import {
   Component,
   lazy,
-  Suspense,
-  useMemo,
   type MouseEvent,
   type ReactNode,
+  Suspense,
+  useMemo,
 } from "react"
 import type { ExplorerDemo } from "virtual:fabricator-explorer"
 
@@ -16,7 +16,7 @@ import {
 } from "@/styles/base-fabricator/ui/empty"
 import { Skeleton } from "@/styles/base-fabricator/ui/skeleton"
 
-import { writePreview, type DemoPreview } from "./explorer-model"
+import { type DemoPreview, writePreview } from "./explorer-model"
 
 class DemoBoundary extends Component<
   { children: ReactNode },

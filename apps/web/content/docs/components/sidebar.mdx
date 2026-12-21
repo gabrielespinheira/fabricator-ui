@@ -1,12 +1,12 @@
 ---
 title: Sidebar
-description: An app sidebar that drags to resize, peeks out when collapsed and becomes a drawer on mobile.
+description: An app sidebar that drags to resize, peeks out when collapsed and slides in from its side on mobile.
 component: true
 ---
 
 <ComponentPreview name="sidebar-demo" type="frame" />
 
-The sidebar is the frame of an app: a header, scrolling sections of rows, a footer, and the main area beside it. The demo is the sidebar of the [App Shell](/docs/components/app-shell): a [Workspace Switcher](/docs/components/workspace-switcher) and the toggle in the header, [App Nav](/docs/components/app-nav) rows in the content and a [User Menu](/docs/components/user-menu) in the footer. Drag its edge to resize it, and click the edge or press <Kbd>⌘B</Kbd> to collapse it. With [`peek`](#peek) set, the collapsed edge floats it back out. Below 768px it becomes a drawer.
+The sidebar is the frame of an app: a header, scrolling sections of rows, a footer, and the main area beside it. The demo is the sidebar of the [App Shell](/docs/components/app-shell): a [Workspace Switcher](/docs/components/workspace-switcher) and the toggle in the header, [App Nav](/docs/components/app-nav) rows in the content and a [User Menu](/docs/components/user-menu) in the footer. Drag its edge to resize it, and click the edge or press <Kbd>⌘B</Kbd> to collapse it. With [`peek`](#peek) set, the collapsed edge floats it back out. Below 768px it slides in from its side, with the page still in view.
 
 Rows share one hover highlight that glides from row to row, and the current row's background slides when the selection moves. Sections collapse like an accordion, rows take status dots, badges and actions, and the toggle's panel glyph animates between its two states.
 
@@ -21,7 +21,7 @@ Rows share one hover highlight that glides from row to row, and the current row'
 <TabsContent value="cli">
 
 ```bash
-npx fabricator-ui@latest add sidebar
+npx fabcli@latest add sidebar
 ```
 
 </TabsContent>
@@ -144,7 +144,7 @@ SidebarProvider
     └── SidebarTrigger
 ```
 
-- **SidebarProvider** holds the state: open or collapsed, the mobile drawer, the live width, the shortcut and peek.
+- **SidebarProvider** holds the state: open or collapsed, the phone's open state, the live width, the shortcut and peek.
 - **Sidebar** is the panel. `SidebarInset` is the main area next to it.
 - **SidebarHeader** and **SidebarFooter** stay put; **SidebarContent** scrolls between them, fading its rows out at the edges.
 - **SidebarGroup** is a section: a label, optional actions, and its rows.
@@ -155,7 +155,7 @@ SidebarProvider
 
 ### Floating
 
-`variant="floating"` lifts the panel into a rounded card. The main demo above uses `variant="inset"`, which turns the main area into the card instead.
+`variant="floating"` lifts the panel into a rounded card. The main demo above uses `variant="inset"`, which turns the main area into the card instead. The variants are for a Sidebar on its own: inside an [App Shell](/docs/components/app-shell) the sidebar is always inset.
 
 <ComponentPreview name="sidebar-floating" type="frame" />
 
@@ -264,7 +264,7 @@ turns it off. With providers nested, the innermost one around the focus answers.
 | `mobileSidebar` | `"sheet" \| "reveal"`          | `"sheet"` |
 | `onWidthChange` | `(width: string) => void`      | -         |
 
-`persist` saves the desktop state to the `sidebar_state` cookie for 7 days; the drawer's state isn't saved. Peek works with `collapsible="offcanvas"`. The width is also published as `--sidebar-width`; a `--sidebar-width` set in `style` is used as the starting width.
+`persist` saves the desktop state to the `sidebar_state` cookie for 7 days; the phone's open state isn't saved. Peek works with `collapsible="offcanvas"`. The width is also published as `--sidebar-width`; a `--sidebar-width` set in `style` is used as the starting width.
 
 ### Sidebar
 
@@ -380,6 +380,6 @@ The panel uses the `sidebar` color tokens (`--sidebar`, `--sidebar-foreground`, 
 - A collapsible section's label is a button with `aria-expanded` and `aria-controls`. A closed section or sub-tree is `inert`, so its rows leave the tab order.
 - Status dots are visual; `status="unread"` adds "Unread" for screen readers.
 - The rail is pointer-only (`tabIndex=-1`); the peek edge is a button named "Show sidebar" with `aria-expanded`.
-- On mobile the sidebar is a modal drawer: focus is trapped inside, Escape and a press on the scrim close it.
+- On mobile the sidebar is modal: focus is trapped inside, Escape and a press on the scrim close it.
 - Every interactive part shows the 1px focus ring. The rail has a resize cursor; rows, actions and labels a pointer.
 - With reduced motion the sidebar, peek and glyph change without travel.
