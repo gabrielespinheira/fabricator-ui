@@ -5,7 +5,7 @@ import { createMDX } from "fumadocs-mdx/next"
 import screenshotAttachments from "../../docs/screenshot-attachments.json" with { type: "json" }
 import { changelogRedirects } from "./lib/changelog-redirects.mjs"
 import { getComponentDocsRedirects } from "./lib/component-docs-redirects.mjs"
-import { createStaticRewrite } from "./lib/create-static-rewrite.mjs"
+import { createLinkRewrites } from "./lib/create-link-rewrites.mjs"
 
 const GITHUB_RAW_URL =
   "https://raw.githubusercontent.com/gabrielespinheira/fabricator-ui/refs/heads/main"
@@ -297,7 +297,7 @@ const nextConfig = {
   },
   rewrites() {
     return {
-      beforeFiles: [createStaticRewrite],
+      beforeFiles: createLinkRewrites,
       afterFiles: [
         // Keep published preview URLs stable while GitHub owns the binary files.
         ...Object.entries(screenshotAttachments)
