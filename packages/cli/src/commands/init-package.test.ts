@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { getInitDistribution } from "./init"
 
 const execute = promisify(execFile)
-const cli = path.resolve("src/index.ts")
+const cli = path.resolve(import.meta.dirname, "../index.ts")
 let cwd: string
 
 beforeEach(async () => {
