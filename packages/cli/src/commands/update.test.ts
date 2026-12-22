@@ -13,7 +13,7 @@ it("rejects a retired base before planning a component update", async () => {
     await writeFile(file, config)
     await expect(
       promisify(execFile)("bun", [
-        path.resolve("src/index.ts"),
+        path.resolve(import.meta.dirname, "../index.ts"),
         "update",
         "button",
         "--dry-run",

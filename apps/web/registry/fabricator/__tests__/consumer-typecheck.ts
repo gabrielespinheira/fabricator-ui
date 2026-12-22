@@ -18,6 +18,8 @@ type ConsumerProject = {
   compilerOptions: Record<string, unknown>
   /** A tsconfig to start from, as a consumer's project would. */
   extends?: string
+  /** Where tsc runs: errors name their files relative to it. */
+  cwd?: string
 }
 
 /**
@@ -37,15 +39,17 @@ export function typecheckAsConsumer(project: ConsumerProject) {
         include: [],
       })
     )
-    return readErrors(runTsc(config), [...project.files, config])
+    const cwd = project.cwd ?? process.cwd()
+    return readErrors(runTsc(config, cwd), [...project.files, config], cwd)
   } finally {
     rmSync(directory, { recursive: true, force: true })
   }
 }
 
-function runTsc(config: string) {
+function runTsc(config: string, cwd: string) {
   try {
     execFileSync(process.execPath, [TSC, "-p", config, "--pretty", "false"], {
+      cwd,
       encoding: "utf8",
     })
     return ""
@@ -57,14 +61,14 @@ function runTsc(config: string) {
 }
 
 /** Errors in `files`, or with no file at all (a bad option, a missing tsconfig). */
-function readErrors(output: string, files: string[]) {
-  const checked = new Set(files.map((file) => path.resolve(file)))
+function readErrors(output: string, files: string[], cwd: string) {
+  const checked = new Set(files.map((file) => path.resolve(cwd, file)))
   return output.split("\n").flatMap((line) => {
     if (/^error TS\d+/.test(line)) return [line]
     const match = DIAGNOSTIC.exec(line)
     if (!match) return []
     const [, file = "", row, message] = match
-    if (!checked.has(path.resolve(file))) return []
+    if (!checked.has(path.resolve(cwd, file))) return []
     return [`${file}:${row} ${message}`]
   })
 }

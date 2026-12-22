@@ -34,7 +34,9 @@ Prerequisites and verification are in [`docs/PLATFORMS.md`](docs/PLATFORMS.md).
 Bun runs the tests (`bun test`), type checks (`bun check`), linting
 (`bun lint`) and formatting (`bun fmt`). Test files import from `"vitest"`, which
 `bun test` provides; each package's tsconfig loads its types from
-`bun-types/vitest`.
+`bun-types/vitest`. Tests find files from their own folder
+(`path.resolve(import.meta.dirname, "..")`), never `process.cwd()`, so
+`bun test` passes from the root as well as from each package.
 
 ## Where to start
 

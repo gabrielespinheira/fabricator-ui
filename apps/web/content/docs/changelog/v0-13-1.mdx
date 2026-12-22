@@ -1,0 +1,13 @@
+---
+title: Version 0.13.1
+description: Chat Component no longer runs your components on the server, so one that throws can't fail a static build.
+date: 2026-12-22
+---
+
+## Fixes
+
+### Chat Component
+
+A component in a thread now renders once the page hydrates. On the server, and while the page hydrates, its card shows the loading block at the call's `size`. Error boundaries don't run on the server, so a component that threw there failed the page: a Next.js build stopped at prerendering. Now it becomes its "Couldn't show" line in the browser like any other crash. Threads that mount after the page loads, as a live chat does, render their components straight away.
+
+[Release on GitHub](https://github.com/gabrielespinheira/fabricator-ui/releases/tag/fabricator-ui%400.13.1)

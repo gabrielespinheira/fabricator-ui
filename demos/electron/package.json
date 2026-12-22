@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/demo-electron",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "private": true,
   "description": "The Electron demo: the website's /desktop route in an Electron window.",
   "license": "MIT",

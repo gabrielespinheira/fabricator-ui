@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/demo-pwa",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "private": true,
   "description": "The PWA demo: the Fabricator web explorer packaged as an installable Progressive Web App for iOS, Android and desktop.",
   "license": "MIT",

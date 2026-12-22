@@ -18,6 +18,9 @@ import { toFabricatorRegistryBase } from "./fabricator-init"
 import { FABRICATOR_FOUNDATIONS } from "./fabricator/foundations"
 import { DEFAULT_LOOK } from "./fabricator/look"
 
+// The web app's folder, so the test runs from any working directory.
+const WEB = path.resolve(import.meta.dirname, "..")
+
 const config = configSchema.parse({
   style: "base-nova",
   rsc: true,
@@ -34,7 +37,7 @@ const config = configSchema.parse({
       "lib",
       "hooks",
       "ui",
-    ].map((key) => [key, process.cwd()])
+    ].map((key) => [key, WEB])
   ),
 })
 
@@ -58,7 +61,7 @@ describe("Fabricator init CSS", () => {
         )
         const result = await postcss([tailwindcss()]).process(
           `${css}\nbody { @apply bg-background text-foreground; }\n.card { @apply bg-card; }\n.popover { @apply bg-popover; }\n.sidebar { @apply bg-sidebar; }`,
-          { from: path.join(process.cwd(), "init-regression.css") }
+          { from: path.join(WEB, "init-regression.css") }
         )
         expect(result.css).toContain("background-color: var(--background)")
         expect(result.css).toContain("background-color: var(--card)")
@@ -170,7 +173,7 @@ async function compileConsumerCss(css: string) {
     (utility, index) => `.contract-${index} { @apply ${utility}; }`
   ).join("\n")
   const result = await postcss([tailwindcss()]).process(`${css}\n${consumer}`, {
-    from: path.join(process.cwd(), "init-consumer.css"),
+    from: path.join(WEB, "init-consumer.css"),
   })
   for (const [index, utility] of COLOR_UTILITIES.entries()) {
     const rules: string[] = []

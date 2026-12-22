@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.13.1](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.12.0...fabricator-ui@0.13.1) (2026-12-22)
+
+### Highlights
+
+Chat components no longer run on the server, so a component that throws can't fail a Next.js or other static build. It shows its "Couldn't show" line in the browser instead.
+
+### Bug Fixes
+
+- **chat-component:** render chat components once the page hydrates, and draw the sized loading block on the server, so a component that throws can no longer stop a static build at prerendering ([5383f36](https://github.com/gabrielespinheira/fabricator-ui/commit/5383f361e2e49cb3d8c2df2c4ec493aa8006d899))
+
 ## [0.13.0](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.12.0...fabricator-ui@0.13.0) (2026-12-21)
 
 ### Highlights

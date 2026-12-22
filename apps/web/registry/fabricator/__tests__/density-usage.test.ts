@@ -9,13 +9,16 @@ import {
   getIconStroke,
 } from "@/registry/fabricator/density"
 
+// The web app's folder, so the test runs from any working directory.
+const WEB = path.resolve(import.meta.dirname, "../../..")
+
 // Every Fabricator style map sizes its controls with the density tokens
 // (registry/fabricator/density.ts): `h-(--density-36)`,
 // `text-(length:--density-text-13)`, `size-(--density-icon-16)`. Fixed
 // heights, text sizes and icon sizes would ignore the density a project or a
 // container picks, so they fail here. New components follow the same rule.
 
-const STYLES = path.join(process.cwd(), "registry/styles/fabricator")
+const STYLES = path.join(WEB, "registry/styles/fabricator")
 
 const RULES: [string, RegExp][] = [
   [
@@ -69,10 +72,7 @@ function findViolations() {
 
 // A step the scale doesn't define compiles to nothing: the gap or the size
 // silently falls away. The native style maps read the same tokens.
-const STYLE_FOLDERS = [
-  STYLES,
-  path.join(process.cwd(), "registry/styles/native"),
-]
+const STYLE_FOLDERS = [STYLES, path.join(WEB, "registry/styles/native")]
 
 const DEFINED_TOKENS = new Set([
   ...DENSITY_SPACE_STEPS.map((step) => `--density-${step}`),
@@ -129,7 +129,7 @@ function findMismatchedStrokes() {
 // Examples are what people and agents copy, into apps and wireframes, so their
 // own text takes the type styles (`type-sm`), which follow density; Tailwind's
 // `text-sm` is a fixed 14px. Display sizes (`text-2xl` and up) stay Tailwind's.
-const EXAMPLES = path.join(process.cwd(), "examples/base")
+const EXAMPLES = path.join(WEB, "examples/base")
 const FIXED_TEXT = /(?<![\w-])text-(?:xs|sm|base|lg)(?![\w/[-])/g
 
 function findFixedExampleText() {
