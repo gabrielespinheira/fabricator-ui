@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs"
-import { join } from "node:path"
+import { join, resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -29,6 +29,9 @@ import {
   measureBlueprintContent,
   stepBlueprintClock,
 } from "./blueprint-native-model"
+
+// The web app's folder, so the test runs from any working directory.
+const WEB = resolve(import.meta.dirname, "../../..")
 
 type FakeNode = BlueprintHostNode & { props: Record<string, unknown> }
 
@@ -634,7 +637,7 @@ describe("worklets", () => {
   ]
 
   it.each(files)("%s declares each worklet before its callers", (file) => {
-    const source = readFileSync(join(process.cwd(), file), "utf8")
+    const source = readFileSync(join(WEB, file), "utf8")
     // Each directive belongs to the nearest declaration above it.
     const worklets = [...source.matchAll(/"worklet"/g)].flatMap((match) => {
       const declared = [

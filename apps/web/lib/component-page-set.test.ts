@@ -9,8 +9,11 @@ import {
 } from "@/registry/fabricator/registry"
 import { nativeItems } from "@/registry/native/_registry"
 
+// The web app's folder, so the test runs from any working directory.
+const WEB = path.resolve(import.meta.dirname, "..")
+
 const readPages = (folder: string) =>
-  readdirSync(path.join(process.cwd(), folder))
+  readdirSync(path.join(WEB, folder))
     .filter((file) => file.endsWith(".mdx"))
     .map((file) => file.slice(0, -4))
     .sort()

@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs"
+import path from "node:path"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -337,7 +338,10 @@ it("reports a prop that moved to the wrong part", () => {
 
 it("exposes the chart exit contract on native", () => {
   const shape = readComponentShape(
-    readFileSync("registry/native/ui/chart-kit.tsx", "utf8")
+    readFileSync(
+      path.resolve(import.meta.dirname, "../registry/native/ui/chart-kit.tsx"),
+      "utf8"
+    )
   )
   expect(shape.exports).toContain("useChartPresence")
   for (const part of [

@@ -4,7 +4,10 @@ import { describe, expect, it } from "vitest"
 
 import { getChangelogReleases } from "./changelog-releases"
 
-const DOCS_DIRECTORY = path.join(process.cwd(), "content/docs")
+// The web app's folder, so the test runs from any working directory.
+const WEB = path.resolve(import.meta.dirname, "..")
+
+const DOCS_DIRECTORY = path.join(WEB, "content/docs")
 
 function hasDocsPage(entry: string) {
   if (entry.startsWith("/docs/")) {
@@ -18,7 +21,7 @@ function hasDocsPage(entry: string) {
 }
 
 describe("changelog releases", () => {
-  const releases = getChangelogReleases()
+  const releases = getChangelogReleases(path.join(DOCS_DIRECTORY, "changelog"))
 
   it("reads unreleased changes and dated releases", () => {
     // unreleased.mdx exists only while changes wait for the next release.

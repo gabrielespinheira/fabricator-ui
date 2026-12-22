@@ -44,6 +44,7 @@ const fileOf = (problem: string) => problem.slice(0, problem.indexOf(":"))
 
 it("typechecks installed sources with strict consumer index access", () => {
   const problems = typecheckAsConsumer({
+    cwd: WEB,
     extends: path.join(WEB, "tsconfig.json"),
     files: SOURCES.map((source) => path.join(WEB, source)),
     compilerOptions: {
