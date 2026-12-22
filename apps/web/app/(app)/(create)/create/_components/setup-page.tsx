@@ -11,7 +11,7 @@ const image = `/og?title=${encodeURIComponent(title)}&description=${encodeURICom
 export const setupMetadata: Metadata = {
   title,
   description,
-  // /create/start is the same page, prerendered (lib/create-static-rewrite.mjs).
+  // /create/link is the same page for a shared link (lib/create-link-rewrites.mjs).
   alternates: { canonical: "/create" },
   openGraph: { images: [{ url: image }] },
   twitter: { card: "summary_large_image", images: [{ url: image }] },

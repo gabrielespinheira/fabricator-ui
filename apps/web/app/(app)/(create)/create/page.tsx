@@ -2,19 +2,10 @@ import { setupMetadata, SetupPage } from "./_components/setup-page"
 
 export const metadata = setupMetadata
 
-type SearchParams = Record<string, string | string[] | undefined>
+// /create with none of the wizard's keys, prerendered at build time. A link
+// that has some goes to /create/link (lib/create-link-rewrites.mjs).
+export const dynamic = "force-static"
 
-// A link's choices render at request time, so its step is in the HTML. The
-// plain /create, with none of them, is served prerendered from /create/start
-// (lib/create-static-rewrite.mjs).
-export default async function CreatePage({
-  searchParams,
-}: {
-  searchParams: Promise<SearchParams>
-}) {
-  const search = new URLSearchParams()
-  for (const [key, value] of Object.entries(await searchParams)) {
-    for (const item of [value ?? []].flat()) search.append(key, item)
-  }
-  return <SetupPage search={search.toString()} />
+export default function CreatePage() {
+  return <SetupPage search="" />
 }
