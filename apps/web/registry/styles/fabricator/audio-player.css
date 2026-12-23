@@ -36,7 +36,7 @@
      the move timing and out when it stops. On the cover they sit on dark
      glass in the artwork's corner. */
 .cn-audio-player-equalizer {
-  @apply h-(--density-14) scale-90 gap-0.5 opacity-0 transition-[opacity,scale] duration-move ease-move group-data-[status=playing]/audio-player:scale-100 group-data-[status=playing]/audio-player:opacity-100 group-data-[variant=cover]/audio-player:absolute group-data-[variant=cover]/audio-player:end-(--density-12) group-data-[variant=cover]/audio-player:top-(--density-12) group-data-[variant=cover]/audio-player:box-content group-data-[variant=cover]/audio-player:rounded-full group-data-[variant=cover]/audio-player:bg-black/45 group-data-[variant=cover]/audio-player:p-(--density-8) group-data-[variant=cover]/audio-player:backdrop-blur-md;
+  @apply h-(--density-14) scale-90 gap-0.5 opacity-0 transition-[opacity,scale] duration-move ease-move group-data-[status=playing]/audio-player:scale-100 group-data-[status=playing]/audio-player:opacity-100 group-data-[variant=cover]/audio-player:absolute group-data-[variant=cover]/audio-player:end-(--density-12) group-data-[variant=cover]/audio-player:top-(--density-12) group-data-[variant=cover]/audio-player:box-content group-data-[variant=cover]/audio-player:rounded-full group-data-[variant=cover]/audio-player:bg-black/45 group-data-[variant=cover]/audio-player:p-(--density-8) group-data-[variant=cover]/audio-player:backdrop-blur-md group-data-[variant=cover]/audio-player:[@media(prefers-reduced-transparency:reduce)]:bg-black/80;
 }
 
 .cn-audio-player-equalizer-bar {
@@ -129,7 +129,7 @@
 }
 
 .cn-audio-player-speed {
-  @apply animate-in text-(length:--type-sm-size) leading-(--type-sm-leading) font-semibold text-foreground duration-popup ease-enter fade-in-0 slide-in-from-bottom-1 motion-reduce:slide-in-from-bottom-0;
+  @apply animate-in text-(length:--type-sm-size) leading-(--type-sm-leading) font-semibold text-foreground duration-popup ease-enter fade-in-0 slide-in-from-bottom-1;
 }
 
 .cn-audio-player-volume {

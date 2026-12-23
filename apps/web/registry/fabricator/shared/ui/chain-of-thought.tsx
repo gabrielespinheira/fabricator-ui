@@ -46,6 +46,7 @@ import {
 import { markChatQuestions } from "@/registry/bases/__base__/lib/chat-component-model"
 import type { CitationSource } from "@/registry/bases/__base__/lib/citation-model"
 import { useStreamingText } from "@/registry/bases/__base__/lib/markdown-stream"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import { resolveSpringTransition } from "@/registry/bases/__base__/lib/spring-model"
 import {
   useAgentDisclosure,
@@ -685,7 +686,7 @@ function ChainOfThoughtHeader({
 
 /** The lead spring as the page sets it; null when motion should stay still. */
 function getRailTiming(element: Element) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return null
+  if (isMotionReduced()) return null
   const style = getComputedStyle(element)
   return resolveSpringTransition(
     style.getPropertyValue("--motion-spring-lead-duration"),
@@ -1305,7 +1306,13 @@ function ChainOfThoughtImage({
         className="cn-chain-of-thought-image-link"
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- any host, any size */}
-        <img src={src} alt={alt} className="cn-chain-of-thought-image-media" />
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          className="cn-chain-of-thought-image-media"
+        />
         <span className="sr-only">(opens in a new tab)</span>
       </a>
       {caption ? (

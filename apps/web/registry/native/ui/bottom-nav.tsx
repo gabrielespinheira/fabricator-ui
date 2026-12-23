@@ -19,8 +19,6 @@ import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller
 import Animated, {
   Easing,
   type EntryExitAnimationFunction,
-  FadeIn,
-  FadeOut,
   LinearTransition,
   runOnJS,
   useAnimatedReaction,
@@ -121,16 +119,13 @@ const EXIT_EASING = Easing.bezier(0.23, 1, 0.32, 1)
 /**
  * The clusters' motion on the soft spring: what arrives grows from 90% as it
  * fades in, what leaves shrinks and fades on the exit curve, and what moves
- * or resizes springs to its new frame. Reduce Motion keeps the fades alone;
- * motion off leaves all of it out.
+ * or resizes springs to its new frame. Motion off, or reduced, leaves all of
+ * it out.
  */
 function useClusterMotion(): ClusterMotion {
-  const { springs, isReduced } = useMotionSprings()
+  const { springs } = useMotionSprings()
   return React.useMemo(() => {
     if (!springs) return {}
-    if (isReduced) {
-      return { entering: FadeIn.duration(150), exiting: FadeOut.duration(150) }
-    }
     const { stiffness, damping } = springs.soft
     const config = { stiffness, damping, mass: 1 }
     const entering: EntryExitAnimationFunction = () => {
@@ -162,18 +157,17 @@ function useClusterMotion(): ClusterMotion {
       entering,
       exiting,
     }
-  }, [springs, isReduced])
+  }, [springs])
 }
 
 /**
  * A badge pops from half its size as it fades in, on the pop spring, and
- * again whenever its count changes. Reduce Motion fades it in.
+ * again whenever its count changes.
  */
 function useBadgeEntering(): AnimatedViewProps["entering"] {
-  const { springs, isReduced } = useMotionSprings()
+  const { springs } = useMotionSprings()
   return React.useMemo(() => {
     if (!springs) return undefined
-    if (isReduced) return FadeIn.duration(150)
     const config = { ...springs.pop, mass: 1 }
     const entering: EntryExitAnimationFunction = () => {
       "worklet"
@@ -186,7 +180,7 @@ function useBadgeEntering(): AnimatedViewProps["entering"] {
       }
     }
     return entering
-  }, [springs, isReduced])
+  }, [springs])
 }
 
 /**
@@ -1303,7 +1297,7 @@ function BottomNavAccessory({
   const nav = React.use(BottomNavContext)
   const mode = nav?.mode ?? "expanded"
   const end = nav?.accessoryEnd ?? 0
-  const { springs, isReduced } = useMotionSprings()
+  const { springs } = useMotionSprings()
   const [item, inset, gap] = useCSSVariable([
     nav?.labels === "always" ? "--density-48" : "--density-40",
     "--density-4",
@@ -1322,17 +1316,17 @@ function BottomNavAccessory({
   React.useEffect(() => {
     // It fades and settles from 90% at once, so a closing field uncovers it.
     const target = isHidden ? 0 : 1
-    if (!springs || isReduced) {
-      shown.set(withTiming(target, { duration: isReduced ? 150 : 0 }))
+    if (!springs) {
+      shown.set(target)
       return
     }
     shown.set(withSpring(target, { ...springs.soft, mass: 1 }))
-  }, [isHidden, springs, isReduced, shown])
+  }, [isHidden, springs, shown])
   React.useEffect(() => {
     // Search hides it where it is; it comes back to the bar's state.
     if (mode === "search") return
     const target = isMinimized ? 1 : 0
-    if (!springs || isReduced) {
+    if (!springs) {
       across.set(target)
       down.set(target)
       return
@@ -1340,7 +1334,7 @@ function BottomNavAccessory({
     const spring = { ...springs.soft, mass: 1 }
     across.set(withDelay(isMinimized ? 0 : beat, withSpring(target, spring)))
     down.set(withDelay(isMinimized ? beat : 0, withSpring(target, spring)))
-  }, [mode, isMinimized, springs, isReduced, beat, across, down])
+  }, [mode, isMinimized, springs, beat, across, down])
   // Held to the two frames, so a spring's overshoot can't squeeze what the
   // accessory holds past its resting width. It drops on a transform: the
   // bar keeps its height, so the row never moves and its clusters' layout
@@ -1355,7 +1349,7 @@ function BottomNavAccessory({
       opacity: v,
       transform: [
         { translateY: shift * y },
-        { scale: isReduced ? 1 : 0.9 + 0.1 * v },
+        { scale: springs ? 0.9 + 0.1 * v : 1 },
       ],
     }
   })

@@ -21,7 +21,7 @@
 /* The leading 16px slot. A new mark (the kind's icon, a spinner, a cross,
      the approval shield) pops in on the move timing as the state changes. */
 .cn-tool-call-icon {
-  @apply size-(--density-icon-16) animate-in items-center justify-center duration-move ease-move fade-in-0 zoom-in-75 data-[mark=approval]:text-warning-text motion-reduce:zoom-in-100 [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+  @apply size-(--density-icon-16) animate-in items-center justify-center duration-move ease-move fade-in-0 zoom-in-75 data-[mark=approval]:text-warning-text [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 /* An MCP server's monogram in the icon's place: neutral, so the work keeps
@@ -129,12 +129,12 @@
      folds to nothing on the move timing, so the meta glides to the end
      instead of jumping. */
 .cn-tool-call-stop-space {
-  @apply -ms-(--density-8) w-0 transition-[width,margin] duration-move ease-move data-shown:ms-0 data-shown:w-(--density-24) motion-reduce:transition-none;
+  @apply -ms-(--density-8) w-0 transition-[width,margin] duration-move ease-move data-shown:ms-0 data-shown:w-(--density-24);
 }
 
 /* Stop sits over that place, centred on the row, and fades with it. */
 .cn-tool-call-stop {
-  @apply end-(--density-8) top-1/2 -translate-y-1/2 text-muted-foreground opacity-0 transition-opacity duration-move ease-move hover:text-foreground in-data-collapsible:end-[calc(var(--density-8)*2+var(--density-icon-12))] data-shown:opacity-100 motion-reduce:transition-none;
+  @apply end-(--density-8) top-1/2 -translate-y-1/2 text-muted-foreground opacity-0 transition-opacity duration-move ease-move hover:text-foreground in-data-collapsible:end-[calc(var(--density-8)*2+var(--density-icon-12))] data-shown:opacity-100;
 }
 
 /* The body lines up under the title: the icon and the gap after it. */
@@ -152,7 +152,7 @@
      Capped at 168px; it scrolls and fades at its edges beyond that. As lines
      stream in, the well eases to its new height on the move timing. */
 .cn-tool-call-output-content {
-  @apply max-h-42 transition-[height] duration-follow-spring ease-follow-spring motion-reduce:transition-none;
+  @apply max-h-42 transition-[height] duration-follow-spring ease-follow-spring;
 }
 
 /* Before the first line arrives: the caret and a shimmering note, at the
@@ -164,7 +164,7 @@
 
 /* Syntax Highlight's streaming caret, before there is a line to hold it. */
 .cn-tool-call-caret {
-  @apply inline-block h-[1.1em] w-[0.55em] shrink-0 animate-pulse bg-foreground/50 motion-reduce:animate-none;
+  @apply inline-block h-[1.1em] w-[0.55em] shrink-0 animate-pulse bg-foreground/50;
 }
 
 /* Show all and the note reach out by their padding, so their words line up

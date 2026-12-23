@@ -4,11 +4,11 @@
      quicker exit to close. A peeking sidebar lays out as expanded
      (data-collapsible=""), so its card slides in on the same timing. */
 .cn-sidebar-gap {
-  @apply transition-[width] duration-move ease-move group-data-[collapsible=icon]:duration-move-exit group-data-[collapsible=icon]:ease-exit group-data-[collapsible=offcanvas]:duration-move-exit group-data-[collapsible=offcanvas]:ease-exit motion-reduce:transition-none;
+  @apply transition-[width] duration-move ease-move group-data-[collapsible=icon]:duration-move-exit group-data-[collapsible=icon]:ease-exit group-data-[collapsible=offcanvas]:duration-move-exit group-data-[collapsible=offcanvas]:ease-exit;
 }
 
 .cn-sidebar-container {
-  @apply transition-[left,right,width,padding] duration-move ease-move group-data-[collapsible=icon]:duration-move-exit group-data-[collapsible=icon]:ease-exit group-data-[collapsible=offcanvas]:duration-move-exit group-data-[collapsible=offcanvas]:ease-exit motion-reduce:transition-none;
+  @apply transition-[left,right,width,padding] duration-move ease-move group-data-[collapsible=icon]:duration-move-exit group-data-[collapsible=icon]:ease-exit group-data-[collapsible=offcanvas]:duration-move-exit group-data-[collapsible=offcanvas]:ease-exit;
 }
 
 /* The panel is surface 2 (bg-sidebar). Floating: a the surface corner surface
@@ -62,7 +62,7 @@
      transform at all, so it stays a plain containing block. A drag writes
      --sidebar-reveal-progress and turns the transition off. */
 .cn-sidebar-inset {
-  @apply bg-background group-data-reveal/sidebar-wrapper:z-10 group-data-reveal/sidebar-wrapper:origin-left group-data-reveal/sidebar-wrapper:overflow-hidden group-data-reveal/sidebar-wrapper:transition-[transform,border-radius,box-shadow] group-data-reveal/sidebar-wrapper:duration-sheet-exit group-data-reveal/sidebar-wrapper:ease-drawer group-data-reveal-dragging/sidebar-wrapper:transition-none group-data-[reveal-side=right]/sidebar-wrapper:origin-right group-data-[reveal=open]/sidebar-wrapper:[transform:translateX(calc(var(--sidebar-reveal-width)*var(--sidebar-reveal-direction)*var(--sidebar-reveal-progress,1)))_scale(calc(1-(1-var(--sidebar-reveal-scale))*var(--sidebar-reveal-progress,1)))] group-data-[reveal=open]/sidebar-wrapper:rounded-[48px] group-data-[reveal=open]/sidebar-wrapper:shadow-surface-6 group-data-[reveal=open]/sidebar-wrapper:duration-sheet motion-reduce:transition-none md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-(--radius-surface) md:peer-data-[variant=inset]:bg-surface-2 md:peer-data-[variant=inset]:shadow-surface-2 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:peer-not-data-[collapsible=icon]:ms-2;
+  @apply bg-background group-data-reveal/sidebar-wrapper:z-10 group-data-reveal/sidebar-wrapper:origin-left group-data-reveal/sidebar-wrapper:overflow-hidden group-data-reveal/sidebar-wrapper:transition-[transform,border-radius,box-shadow] group-data-reveal/sidebar-wrapper:duration-sheet-exit group-data-reveal/sidebar-wrapper:ease-drawer group-data-reveal-dragging/sidebar-wrapper:transition-none group-data-[reveal-side=right]/sidebar-wrapper:origin-right group-data-[reveal=open]/sidebar-wrapper:[transform:translateX(calc(var(--sidebar-reveal-width)*var(--sidebar-reveal-direction)*var(--sidebar-reveal-progress,1)))_scale(calc(1-(1-var(--sidebar-reveal-scale))*var(--sidebar-reveal-progress,1)))] group-data-[reveal=open]/sidebar-wrapper:rounded-[48px] group-data-[reveal=open]/sidebar-wrapper:shadow-surface-6 group-data-[reveal=open]/sidebar-wrapper:duration-sheet md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-(--radius-surface) md:peer-data-[variant=inset]:bg-surface-2 md:peer-data-[variant=inset]:shadow-surface-2 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:peer-not-data-[collapsible=icon]:ms-2;
 }
 
 /* The room a revealed sidebar takes, and how small the page gets beside it.
@@ -73,7 +73,7 @@
 
 /* The revealed sidebar: behind the page, drifting a little as it uncovers. */
 .cn-sidebar-reveal {
-  @apply z-0 w-(--sidebar-reveal-width) [transform:translateX(calc(var(--sidebar-reveal-width)*var(--sidebar-reveal-direction)*-0.12*(1-var(--sidebar-reveal-amount))))] opacity-(--sidebar-reveal-opacity) transition-[transform,opacity] duration-sheet-exit ease-drawer [--sidebar-reveal-amount:0] [--sidebar-reveal-opacity:calc(0.5+0.5*var(--sidebar-reveal-amount))] group-data-reveal-dragging/sidebar-wrapper:transition-none data-[side=left]:start-0 data-[side=right]:end-0 motion-reduce:transition-none data-open:duration-sheet data-open:[--sidebar-reveal-amount:var(--sidebar-reveal-progress,1)];
+  @apply z-0 w-(--sidebar-reveal-width) [transform:translateX(calc(var(--sidebar-reveal-width)*var(--sidebar-reveal-direction)*-0.12*(1-var(--sidebar-reveal-amount))))] opacity-(--sidebar-reveal-opacity) transition-[transform,opacity] duration-sheet-exit ease-drawer [--sidebar-reveal-amount:0] [--sidebar-reveal-opacity:calc(0.5+0.5*var(--sidebar-reveal-amount))] group-data-reveal-dragging/sidebar-wrapper:transition-none data-[side=left]:start-0 data-[side=right]:end-0 data-open:duration-sheet data-open:[--sidebar-reveal-amount:var(--sidebar-reveal-progress,1)];
 }
 
 /* The page in view beside the revealed sidebar: a tap closes, a drag follows. */
@@ -164,7 +164,7 @@
 /* Collapsible groups and sub-trees: height and opacity on the move
      timing. Reduced motion keeps the fade. */
 .cn-sidebar-collapse {
-  @apply transition-[grid-template-rows,opacity] duration-move ease-move data-[state=closed]:opacity-0 data-[state=closed]:duration-move-exit data-[state=closed]:ease-exit motion-reduce:transition-opacity;
+  @apply transition-[grid-template-rows,opacity] duration-move ease-move data-[state=closed]:opacity-0 data-[state=closed]:duration-move-exit data-[state=closed]:ease-exit;
 }
 
 /* Rows: 30px, px-2, gap-2, the control corner, 13px: the label at foreground/80

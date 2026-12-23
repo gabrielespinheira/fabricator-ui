@@ -506,7 +506,7 @@ function ArtifactContent({
         >
           <div
             className="cn-artifact-progress-bar h-full"
-            style={{ width: `${value * 100}%` }}
+            style={{ "--meter-fill": `${value * 100}%` } as React.CSSProperties}
           />
         </div>
       ) : null}

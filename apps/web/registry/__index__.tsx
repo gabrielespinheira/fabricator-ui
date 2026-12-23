@@ -256,7 +256,12 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "carousel-model", "carousel-nav-model"],
+      registryDependencies: [
+        "button",
+        "carousel-model",
+        "carousel-nav-model",
+        "motion-policy",
+      ],
       files: [
         {
           path: "styles/base-fabricator/ui/carousel.tsx",
@@ -362,6 +367,7 @@ export const Index: Record<string, Record<string, any>> = {
         "keyboard",
         "skeleton",
         "spinner",
+        "motion-policy",
       ],
       files: [
         {
@@ -1009,7 +1015,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["spinner-model"],
+      registryDependencies: ["motion-policy", "spinner-model"],
       files: [
         {
           path: "styles/base-fabricator/ui/spinner.tsx",
@@ -1076,7 +1082,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["fluid-hover", "scroll-reveal"],
+      registryDependencies: ["fluid-hover", "scroll-reveal", "motion-policy"],
       files: [
         {
           path: "styles/base-fabricator/ui/tabs.tsx",
@@ -1288,6 +1294,7 @@ export const Index: Record<string, Record<string, any>> = {
         "spinner",
         "use-render",
         "video-player",
+        "motion-policy",
       ],
       files: [
         {
@@ -1309,6 +1316,7 @@ export const Index: Record<string, Record<string, any>> = {
         "button",
         "spinner",
         "message-scroller-controls-model",
+        "motion-policy",
       ],
       files: [
         {

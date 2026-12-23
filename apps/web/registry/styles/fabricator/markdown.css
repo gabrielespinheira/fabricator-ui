@@ -95,7 +95,7 @@
 }
 
 .cn-markdown-task-check {
-  @apply size-[0.75em] scale-[0.6] stroke-[3] opacity-0 transition-[opacity,scale] duration-feedback-exit ease-exit group-data-checked/task-check:scale-100 group-data-checked/task-check:opacity-100 group-data-checked/task-check:duration-move group-data-checked/task-check:ease-enter motion-reduce:transition-none;
+  @apply size-[0.75em] scale-[0.6] stroke-[3] opacity-0 transition-[opacity,scale] duration-feedback-exit ease-exit group-data-checked/task-check:scale-100 group-data-checked/task-check:opacity-100 group-data-checked/task-check:duration-move group-data-checked/task-check:ease-enter;
 }
 
 .cn-markdown-task-text {
@@ -142,7 +142,7 @@
      per word, and a finished word costs nothing. Browsers without it show
      the word at once. */
 .cn-markdown-word {
-  @apply opacity-100 transition-opacity duration-[calc(var(--motion-reveal)*var(--motion-scale,1)/2)] ease-feedback motion-reduce:transition-none starting:opacity-0;
+  @apply opacity-100 transition-opacity duration-[calc(var(--motion-reveal)*var(--motion-scale,1)/2)] ease-feedback starting:opacity-0;
 }
 
 /* Nothing marks the end while words flow; their fade does. When the reply
@@ -152,5 +152,5 @@
      so its delay restarts. Under reduced motion it appears without the fade
      or the breath. */
 .cn-markdown-caret {
-  @apply relative inline-block h-[1em] w-0 align-baseline opacity-100 transition-opacity delay-reveal duration-[calc(var(--motion-reveal)*var(--motion-scale,1)/2)] ease-feedback select-none after:absolute after:start-[0.3em] after:bottom-[0.12em] after:size-[0.42em] after:animate-pulse after:rounded-full after:bg-foreground/55 after:[animation-delay:calc(var(--motion-reveal)*var(--motion-scale,1)*1.5)] motion-reduce:duration-0 motion-reduce:after:animate-none starting:opacity-0;
+  @apply relative inline-block h-[1em] w-0 align-baseline opacity-100 transition-opacity delay-reveal duration-[calc(var(--motion-reveal)*var(--motion-scale,1)/2)] ease-feedback select-none after:absolute after:start-[0.3em] after:bottom-[0.12em] after:size-[0.42em] after:animate-pulse after:rounded-full after:bg-foreground/55 after:[animation-delay:calc(var(--motion-reveal)*var(--motion-scale,1)*1.5)] starting:opacity-0;
 }

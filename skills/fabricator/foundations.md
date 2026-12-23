@@ -124,7 +124,7 @@ App content appears in place. Something you animate uses a role: `duration-feedb
 
 ### Text that plays in
 
-`TextMotion` plays words in once, on the reveal role: the region's speed retimes it, `instant` and `off` show the text at once, reduced motion keeps only the fade, and screen readers hear the text whole. It is a website's **moment**: one per view, where the words are the point.
+`TextMotion` plays words in once, on the reveal role: the region's speed retimes it, `instant`, `off` and reduced motion show the text at once, and screen readers hear the text whole. It is a website's **moment**: one per view, where the words are the point.
 
 | Moment                                                      | Write                                                                                                                                                                                |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

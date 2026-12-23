@@ -45,7 +45,7 @@
 /* Markers: the signal's colour ringed by the surface, so they stay
      legible on land dots. The inspected one grows a little. */
 .cn-signal-map-marker {
-  @apply origin-center stroke-card [stroke-width:2] transition-transform duration-feedback ease-feedback [transform-box:fill-box] motion-reduce:transition-none data-active:scale-125;
+  @apply origin-center stroke-card [stroke-width:2] transition-transform duration-feedback ease-feedback [transform-box:fill-box] data-active:scale-125;
 }
 
 /* Names beside the points when `labels="always"`: captions in the text

@@ -75,7 +75,7 @@ const EASE_FALLBACK = getCubicBezier([0.23, 1, 0.32, 1])
  * turns it off.
  */
 function readChartTiming(element: Element, role: ChartMotionRole): ChartTiming {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (isMotionReduced()) {
     return { duration: 0, easing: EASE_FALLBACK }
   }
   const style = getComputedStyle(element)
@@ -132,7 +132,7 @@ function useChartReveal(
     if (!element || hasStarted.current) return
     // Reduce Motion: no sweep or growth. The chart is drawn at once and the
     // plot's SVG fades in instead (cn-chart-plot's motion-reduce rule).
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (isMotionReduced()) {
       hasStarted.current = true
       onProgress(1)
       return
@@ -849,6 +849,7 @@ export type {
   ChartDatum,
   ChartSeriesConfig,
 } from "@/registry/bases/__base__/lib/chart-model"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 
 export {
   ChartAxis,

@@ -284,7 +284,7 @@ function TodoListProgress({
       ) : (
         <span
           className="cn-todo-list-progress-fill block h-full"
-          style={{ width: `${share}%` }}
+          style={{ "--meter-fill": `${share}%` } as React.CSSProperties}
         />
       )}
     </div>

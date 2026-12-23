@@ -18,6 +18,7 @@ import {
   useMergedRef,
 } from "@/registry/bases/__base__/lib/fluid-hover"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   Dialog,
   DialogContent,
@@ -479,16 +480,13 @@ function CommandList({
     const sizer = list?.querySelector<HTMLElement>("[cmdk-list-sizer]")
     if (!list || !sizer || typeof sizer.animate !== "function") return
     const { duration, easing } = readMotion(list, "popup")
-    if (duration <= 0) return
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (duration <= 0 || isMotionReduced()) return
     const shift = depth >= before.depth ? 1 : -1
     sizer.animate(
       [
         {
           opacity: 0,
-          transform: still
-            ? "none"
-            : `translateX(calc(var(--density-12) * ${shift}))`,
+          transform: `translateX(calc(var(--density-12) * ${shift}))`,
         },
         { opacity: 1, transform: "none" },
       ],

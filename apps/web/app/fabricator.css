@@ -685,6 +685,8 @@ html.dark {
   --transition-duration-fade-spring: calc(var(--motion-spring-fade-duration) * var(--motion-scale, 1));
   --ease-fade-spring: var(--motion-ease-fade-spring);
   --ease-settle: var(--motion-ease-settle);
+  --animate-pulse: pulse calc(2s * var(--motion-scale, 1)) cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-spin: spin calc(1s * var(--motion-essential-scale, 1)) linear infinite;
   --ease-spring: var(--motion-ease-enter);
   --ease-spring-bounce: var(--motion-ease-enter);
   --color-background: var(--background);
@@ -746,6 +748,12 @@ html.dark {
       --scrollbar-track: var(--background);
     }
   }
+  @media (prefers-reduced-transparency: reduce) {
+    [data-slot], [data-slot]::before, [data-slot] > span::before {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+  }
   @media (forced-colors: active) {
     [data-slot=dialog-content], [data-slot=alert-dialog-content], [data-slot=sheet-content], [data-slot=drawer-content], [data-slot=popover-content], [data-slot=dropdown-menu-content], [data-slot=dropdown-menu-sub-content], [data-slot=context-menu-content], [data-slot=context-menu-sub-content], [data-slot=menubar-content], [data-slot=select-content], [data-slot=combobox-content], [data-slot=hover-card-content], [data-slot=tooltip-content], [data-slot=toast], [data-slot=toolbar] {
       outline: 1px solid CanvasText !important;
@@ -789,19 +797,6 @@ html.dark {
     :focus-visible {
       outline: 2px solid Highlight !important;
       outline-offset: 2px !important;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, ::before, ::after {
-      --tw-enter-translate-x: 0 !important;
-      --tw-enter-translate-y: 0 !important;
-      --tw-exit-translate-x: 0 !important;
-      --tw-exit-translate-y: 0 !important;
-      --tw-enter-scale: 1 !important;
-      --tw-exit-scale: 1 !important;
-      --tw-enter-blur: 0 !important;
-      --tw-exit-blur: 0 !important;
-      --motion-press-scale: 1 !important;
     }
   }
   *, ::before, ::after {
@@ -1170,6 +1165,24 @@ html.dark {
   --motion-tooltip-travel: 0px;
   --motion-popup-travel: 0px;
   --motion-popup-blur: 0px;
+  --motion-essential-scale: 0;
+  --loader-animation: none;
+  --loader-trace: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-essential-scale: 1;
+  }
+  :root, [data-motion], [style*="--motion-scale"] {
+    --motion-scale: 0 !important;
+    --motion-press-scale: 1 !important;
+    --motion-tooltip-scale: 1 !important;
+    --motion-popup-scale: 1 !important;
+    --motion-dialog-scale: 1 !important;
+    --motion-tooltip-travel: 0px !important;
+    --motion-popup-travel: 0px !important;
+    --motion-popup-blur: 0px !important;
+  }
 }
 @utility motion-tooltip {
   --tw-enter-scale: var(--motion-tooltip-scale);
@@ -2108,7 +2121,7 @@ html.dark {
   --loader-outline: color-mix(in oklab, var(--muted-foreground) 48%, transparent);
   --loader-outline-width: 1.5px;
   --loader-pen: color-mix(in oklab, var(--foreground) 44%, transparent);
-  --loader-trace: fabricator-loader-trace calc(var(--motion-reveal) * 3 * var(--motion-scale, 1)) cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  --loader-trace: fabricator-loader-trace calc(var(--motion-reveal) * 3 * var(--motion-essential-scale, var(--motion-scale, 1))) cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 @utility loader-skeleton {
   --loader: skeleton;
@@ -2134,7 +2147,7 @@ html.dark {
   --loader-outline: color-mix(in oklab, var(--muted-foreground) 48%, transparent);
   --loader-outline-width: 1.5px;
   --loader-pen: color-mix(in oklab, var(--foreground) 44%, transparent);
-  --loader-trace: fabricator-loader-trace calc(var(--motion-reveal) * 3 * var(--motion-scale, 1)) cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  --loader-trace: fabricator-loader-trace calc(var(--motion-reveal) * 3 * var(--motion-essential-scale, var(--motion-scale, 1))) cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 @property --loader-head {
   syntax: "<angle>";
@@ -2440,7 +2453,7 @@ html.dark {
   inset-inline: 0;
   height: var(--edge-blur-size, var(--scroll-fade-size, min(16%, calc(var(--spacing) * 14))));
   pointer-events: none;
-  & > :nth-child(1) {
+  & > span:nth-child(1) {
     position: absolute;
     top: 0;
     inset-inline: 0;
@@ -2460,7 +2473,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(2) {
+  & > span:nth-child(2) {
     position: absolute;
     top: 0;
     inset-inline: 0;
@@ -2480,7 +2493,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(3) {
+  & > span:nth-child(3) {
     position: absolute;
     top: 0;
     inset-inline: 0;
@@ -2500,7 +2513,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(4) {
+  & > span:nth-child(4) {
     position: absolute;
     top: 0;
     inset-inline: 0;
@@ -2520,7 +2533,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(5) {
+  & > span:nth-child(5) {
     position: absolute;
     top: 0;
     inset-inline: 0;
@@ -2540,7 +2553,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(6) {
+  & > span:nth-child(6) {
     position: absolute;
     top: 0;
     inset-inline: 0;
@@ -2560,7 +2573,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(7) {
+  & > span:nth-child(7) {
     position: absolute;
     top: 0;
     inset-inline: 0;
@@ -2580,7 +2593,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(8) {
+  & > span:nth-child(8) {
     position: absolute;
     top: 0;
     inset-inline: 0;
@@ -2600,7 +2613,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(9) {
+  & > span:nth-child(9) {
     position: absolute;
     top: 0;
     inset-inline: 0;
@@ -2620,7 +2633,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(10) {
+  & > span:nth-child(10) {
     position: absolute;
     top: 0;
     inset-inline: 0;
@@ -2647,7 +2660,7 @@ html.dark {
   inset-inline: 0;
   height: var(--edge-blur-size, var(--scroll-fade-size, min(16%, calc(var(--spacing) * 14))));
   pointer-events: none;
-  & > :nth-child(1) {
+  & > span:nth-child(1) {
     position: absolute;
     bottom: 0;
     inset-inline: 0;
@@ -2667,7 +2680,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(2) {
+  & > span:nth-child(2) {
     position: absolute;
     bottom: 0;
     inset-inline: 0;
@@ -2687,7 +2700,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(3) {
+  & > span:nth-child(3) {
     position: absolute;
     bottom: 0;
     inset-inline: 0;
@@ -2707,7 +2720,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(4) {
+  & > span:nth-child(4) {
     position: absolute;
     bottom: 0;
     inset-inline: 0;
@@ -2727,7 +2740,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(5) {
+  & > span:nth-child(5) {
     position: absolute;
     bottom: 0;
     inset-inline: 0;
@@ -2747,7 +2760,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(6) {
+  & > span:nth-child(6) {
     position: absolute;
     bottom: 0;
     inset-inline: 0;
@@ -2767,7 +2780,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(7) {
+  & > span:nth-child(7) {
     position: absolute;
     bottom: 0;
     inset-inline: 0;
@@ -2787,7 +2800,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(8) {
+  & > span:nth-child(8) {
     position: absolute;
     bottom: 0;
     inset-inline: 0;
@@ -2807,7 +2820,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(9) {
+  & > span:nth-child(9) {
     position: absolute;
     bottom: 0;
     inset-inline: 0;
@@ -2827,7 +2840,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(10) {
+  & > span:nth-child(10) {
     position: absolute;
     bottom: 0;
     inset-inline: 0;
@@ -2854,7 +2867,7 @@ html.dark {
   inset-block: 0;
   width: var(--edge-blur-size, var(--scroll-fade-size, min(16%, calc(var(--spacing) * 14))));
   pointer-events: none;
-  & > :nth-child(1) {
+  & > span:nth-child(1) {
     position: absolute;
     inset-inline-start: 0;
     inset-block: 0;
@@ -2874,7 +2887,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(2) {
+  & > span:nth-child(2) {
     position: absolute;
     inset-inline-start: 0;
     inset-block: 0;
@@ -2894,7 +2907,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(3) {
+  & > span:nth-child(3) {
     position: absolute;
     inset-inline-start: 0;
     inset-block: 0;
@@ -2914,7 +2927,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(4) {
+  & > span:nth-child(4) {
     position: absolute;
     inset-inline-start: 0;
     inset-block: 0;
@@ -2934,7 +2947,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(5) {
+  & > span:nth-child(5) {
     position: absolute;
     inset-inline-start: 0;
     inset-block: 0;
@@ -2954,7 +2967,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(6) {
+  & > span:nth-child(6) {
     position: absolute;
     inset-inline-start: 0;
     inset-block: 0;
@@ -2974,7 +2987,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(7) {
+  & > span:nth-child(7) {
     position: absolute;
     inset-inline-start: 0;
     inset-block: 0;
@@ -2994,7 +3007,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(8) {
+  & > span:nth-child(8) {
     position: absolute;
     inset-inline-start: 0;
     inset-block: 0;
@@ -3014,7 +3027,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(9) {
+  & > span:nth-child(9) {
     position: absolute;
     inset-inline-start: 0;
     inset-block: 0;
@@ -3034,7 +3047,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(10) {
+  & > span:nth-child(10) {
     position: absolute;
     inset-inline-start: 0;
     inset-block: 0;
@@ -3061,7 +3074,7 @@ html.dark {
   inset-block: 0;
   width: var(--edge-blur-size, var(--scroll-fade-size, min(16%, calc(var(--spacing) * 14))));
   pointer-events: none;
-  & > :nth-child(1) {
+  & > span:nth-child(1) {
     position: absolute;
     inset-inline-end: 0;
     inset-block: 0;
@@ -3081,7 +3094,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(2) {
+  & > span:nth-child(2) {
     position: absolute;
     inset-inline-end: 0;
     inset-block: 0;
@@ -3101,7 +3114,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(3) {
+  & > span:nth-child(3) {
     position: absolute;
     inset-inline-end: 0;
     inset-block: 0;
@@ -3121,7 +3134,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(4) {
+  & > span:nth-child(4) {
     position: absolute;
     inset-inline-end: 0;
     inset-block: 0;
@@ -3141,7 +3154,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(5) {
+  & > span:nth-child(5) {
     position: absolute;
     inset-inline-end: 0;
     inset-block: 0;
@@ -3161,7 +3174,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(6) {
+  & > span:nth-child(6) {
     position: absolute;
     inset-inline-end: 0;
     inset-block: 0;
@@ -3181,7 +3194,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(7) {
+  & > span:nth-child(7) {
     position: absolute;
     inset-inline-end: 0;
     inset-block: 0;
@@ -3201,7 +3214,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(8) {
+  & > span:nth-child(8) {
     position: absolute;
     inset-inline-end: 0;
     inset-block: 0;
@@ -3221,7 +3234,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(9) {
+  & > span:nth-child(9) {
     position: absolute;
     inset-inline-end: 0;
     inset-block: 0;
@@ -3241,7 +3254,7 @@ html.dark {
       transition: opacity calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease), visibility calc(var(--motion-move, 250ms) * var(--motion-scale, 1)) var(--motion-ease-move, ease);
     }
   }
-  & > :nth-child(10) {
+  & > span:nth-child(10) {
     position: absolute;
     inset-inline-end: 0;
     inset-block: 0;
@@ -3398,6 +3411,13 @@ html.dark {
   }
   to {
     translate: calc(100cqi * var(--progress-sweep, 1)) 0;
+  }
+}
+@utility meter-fill {
+  width: 100%;
+  translate: calc((var(--meter-fill, 0%) - 100%) * var(--meter-direction, 1)) 0;
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    --meter-direction: -1;
   }
 }
 @utility scrollbar-hide {

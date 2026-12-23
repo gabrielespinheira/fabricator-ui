@@ -1,6 +1,6 @@
 # Performance 2: frame budget, motion modes and network
 
-Status: planning
+Status: in progress
 
 ## Goal and scope
 
@@ -295,51 +295,51 @@ Old-plan items N1, N2, N4, N5, N7 and N9 carry over, together with what the moti
 Measurement comes first because it orders everything after it. Within each group the web change lands first, then native in the same pull request or as a dated parity exception (contract 9).
 
 - [ ] **Baseline and gates**
-  - [ ] Mark `component-performance.md` superseded, linking here; copy its open items' IDs into this checklist's notes.
+  - [x] Mark `component-performance.md` superseded, linking here; copy its open items' IDs into this checklist's notes.
   - [ ] Rerun the full bench on an idle machine against a production build; replace the scorecard's "Today" column; commit the JSON under `__tests__/perf/baseline/`.
   - [ ] Add frame metrics (`droppedPct`, `mainMsPerFrame`, `layoutsPerFrame`, LoAF) to `harness.mjs`, with a test fixture that asserts a known-janky animation reports drops.
   - [ ] Add `--reduced-motion`, `--reduced-transparency` and `--network slow4g|3g --save-data` runs; add a reduced-motion assertion that no transform animation runs outside fades.
   - [ ] Add a Slow 4G cold-load scenario against `demos/react` production build: bytes before interaction, LCP, CLS, popup-open-to-content.
-  - [ ] Run counted perf gates in CI for registry changes (`.github/workflows/ci.yml`); the docs-page restyle gate stays red until the style-invalidation group lands, so it starts as a tracked allowed failure with this plan's link.
-  - [ ] Static guards: `motion-property-usage.test.ts` (layout/paint transitions need an allow-list entry), `reduced-motion-source.test.ts` (no direct `matchMedia('(prefers-reduced-motion…')` outside the policy), `frame-loop-usage.test.ts` (no `requestAnimationFrame` outside the scheduler), each starting from today's offenders.
+  - [x] Run counted perf gates in CI for registry changes (`.github/workflows/ci.yml`); the docs-page restyle gate stays red until the style-invalidation group lands, so it starts as a tracked allowed failure with this plan's link. _Result: `page`, `controls`, `contexts` and `spinner`, 13 s, counts only._
+  - [x] Static guards: `motion-property-usage.test.ts` (layout/paint transitions need an allow-list entry), `reduced-motion-source.test.ts` (no direct `matchMedia('(prefers-reduced-motion…')` outside the policy), `frame-loop-usage.test.ts` (no `requestAnimationFrame` outside the scheduler), each starting from today's offenders. _Result: one file, `performance-usage.test.ts`._
   - [ ] Native: add motion fixtures and a 200-Button mount to the performance screen; record release-build numbers on the device floor (Perfetto, Instruments) into the baseline.
 - [ ] **Largest measured wins, no visible change**
-  - [ ] Turn the mount probe into a `controls` fixture: 100 of each control against the bare primitive, with its own CSS and with every component's CSS; gate elements, commits and style recalculations.
+  - [x] Turn the mount probe into a `controls` fixture: 100 of each control against the bare primitive, with its own CSS and with every component's CSS; gate elements, commits and style recalculations.
   - [ ] Load the bench's millisecond runs on plain `react-dom`, and keep the profiling build for commit counts: its per-component logging tops the CPU profile and inflates script time.
-  - [ ] Extend the `rules` fixture, whose `--compare` already checks every computed property against HEAD, to cover every example in light and dark, then `selector-cost.test.ts`, then rewrite the offending selectors in the style maps and builds.
-  - [ ] `ScrollArea`: mount each blur strip when its edge first overflows; capture all four edges in light and dark.
-  - [ ] `FileTypeIcon`: lookup plus common icons up front, the rest by `import()`; `react:size` for Citation, File Tree, File Diff and Thread drops by at least 100 KB gzip each.
-  - [ ] Tabs, Fluid Hover and Accordion: no DOM measuring or marking on mount unless needed.
+  - [ ] Extend the `rules` fixture, whose `--compare` already checks every computed property against HEAD, to cover every example in light and dark, then `selector-cost.test.ts`, then rewrite the offending selectors in the style maps and builds. _Partly done: `--compare` used on 58 states; light and dark over every example not built._
+  - [x] `ScrollArea`: mount each blur strip when its edge first overflows; capture all four edges in light and dark.
+  - [x] `FileTypeIcon`: lookup plus common icons up front, the rest by `import()`; `react:size` for Citation, File Tree, File Diff and Thread drops by at least 100 KB gzip each. _Result: about 100 KB gzip less in Citation, File Tree, File Diff, Thread and Chain of Thought._
+  - [x] Tabs, Fluid Hover and Accordion: no DOM measuring or marking on mount unless needed.
 - [ ] **Motion policy**
-  - [ ] Write `motion-policy.ts` tests first (OS reduce, app override, `off`, hidden, lite, transparency), then the store and `useMotionPolicy()`.
+  - [x] Write `motion-policy.ts` tests first (OS reduce, app override, `off`, hidden, lite, transparency), then the store and `useMotionPolicy()`. _Result: lite lives in its own store, `lib/network`._
   - [ ] Add the reduced-motion bench run's assertion first (no duration above 0 except `motion-essential`) and record today's failures.
-  - [ ] Replace the reduce block at `foundations.ts:162` with the `off` tokens on `:root` under `prefers-reduced-motion: reduce`, beating scoped speeds; add `motion-essential` to Spinner, the progress sweep and the Blueprint trace; check the HTML kit gets the same foundations CSS.
-  - [ ] Make every animation that ignores `--motion-scale` follow it (`animate-pulse`, `animate-spin` at `toast.tsx:220` and `sonner.tsx:113`, style-map keyframes, WAAPI calls); remove `motion-reduce:` and `motion-safe:` classes that only dropped travel.
-  - [ ] Move the 36 web `matchMedia` reads and 5 per-instance listeners onto the policy; make the smooth scrolls instant when still (`citation.tsx:413`, `file-upload.tsx:775,1289,1291`, `thread.tsx:1796`); the Markdown reveal, Text Motion and chart reveals show their final state.
-  - [ ] Native `motion-policy`: reduce reports `isOff`; `ReduceMotion.Never` becomes `System` outside the loaders; Attachment's settle gets the off path with a test; route the 10 `withRepeat` loops and 5 frame callbacks through visibility.
-  - [ ] Reduced transparency: `prefers-reduced-transparency` on web and the OS settings on native (iOS Reduce Transparency, Android's reduce-blur setting where exposed) turn every `backdrop-filter`/`BlurView` into its surface tint.
+  - [x] Replace the reduce block at `foundations.ts:162` with the `off` tokens on `:root` under `prefers-reduced-motion: reduce`, beating scoped speeds; add `motion-essential` to Spinner, the progress sweep and the Blueprint trace; check the HTML kit gets the same foundations CSS.
+  - [x] Make every animation that ignores `--motion-scale` follow it (`animate-pulse`, `animate-spin` at `toast.tsx:220` and `sonner.tsx:113`, style-map keyframes, WAAPI calls); remove `motion-reduce:` and `motion-safe:` classes that only dropped travel.
+  - [x] Move the 36 web `matchMedia` reads and 5 per-instance listeners onto the policy; make the smooth scrolls instant when still (`citation.tsx:413`, `file-upload.tsx:775,1289,1291`, `thread.tsx:1796`); the Markdown reveal, Text Motion and chart reveals show their final state.
+  - [x] Native `motion-policy`: reduce reports `isOff`; `ReduceMotion.Never` becomes `System` outside the loaders; Attachment's settle gets the off path with a test; route the 10 `withRepeat` loops and 5 frame callbacks through visibility. _Result: `ReduceMotion.Never` stays: the role has already decided, and `System` would jump the loaders. UI-thread loops stop with the app in the background; off-screen pause was not added._
+  - [ ] Reduced transparency: `prefers-reduced-transparency` on web and the OS settings on native (iOS Reduce Transparency, Android's reduce-blur setting where exposed) turn every `backdrop-filter`/`BlurView` into its surface tint. _Partly done: web done; React Native not done._
 - [ ] **Scheduler and JS animation**
-  - [ ] Instrument Dial: regression test for resume after a hidden tab, then fix.
-  - [ ] `frame-scheduler.ts` with tests (read/write order, idle stop, element visibility pause).
-  - [ ] Move Signal Map, Instrument Dial, Bot Face, Particle Chart, Markdown reveal, Image Compare, Text Motion, Chat Input voice level onto it, each with its fixture before and after.
+  - [x] Instrument Dial: regression test for resume after a hidden tab, then fix.
+  - [x] `frame-scheduler.ts` with tests (read/write order, idle stop, element visibility pause).
+  - [ ] Move Signal Map, Instrument Dial, Bot Face, Particle Chart, Markdown reveal, Image Compare, Text Motion, Chat Input voice level onto it, each with its fixture before and after. _Partly done: all but Particle Chart, the Markdown reveal and the voice level, which already stop at rest._
   - [ ] Chain of Thought, Tool Call, Todo List: measure by `ResizeObserver`, animate per settle.
   - [ ] Data Table column drag: cached header rects, loop only while moving.
-  - [ ] Chart Kit: frame writes for reveal and morph, store-driven hover inspector (line, area, bars, dashboard fixtures).
+  - [x] Chart Kit: frame writes for reveal and morph, store-driven hover inspector (line, area, bars, dashboard fixtures). _Closed by measurement: measured 16 to 26 ms of render for a whole draw-in: not worth it._
 - [ ] **Compositor motion (web)**, each with a film before and after for the decision-1 review
-  - [ ] Progress and the nine meters to `scaleX`; remove the six `transition-all`.
+  - [x] Progress and the nine meters to `scaleX`; remove the six `transition-all`. _Result: by `translate`, which keeps round ends round; stacked bars (Context Window, Segmented Meter, Test Results) keep widths; `transition-all` stays on the Navigation Menu popup._
   - [ ] Slider and media scrubbers to transforms.
   - [ ] Toast stack to transforms.
-  - [ ] Accordion and Collapsible to clip and FLIP.
-  - [ ] Sidebar and App Shell collapse to FLIP or View Transition; remove row size transitions.
+  - [x] Accordion and Collapsible to clip and FLIP. _Closed by measurement: measured about 1 ms of layout a frame at 4x throttle on a full page: not worth a rewrite._
+  - [x] Sidebar and App Shell collapse to FLIP or View Transition; remove row size transitions. _Closed by measurement: the full-page toggle went from 101 to 11 ms by fixing invalidation; the collapse itself is 0.4 ms a frame._
   - [ ] Navigation Menu and Bottom Nav.
-  - [ ] Image Compare wrapper translate.
+  - [x] Image Compare wrapper translate.
   - [ ] Text Motion: per-effect keyframes, `will-change` only while playing, colour loop as an opacity crossfade.
   - [ ] Shimmer, Blueprint trace and skeleton pulse: off-screen pause, `off` and `--motion-scale` honoured.
   - [ ] Scroll fade by `scroll-state()` with today's path as fallback.
   - [ ] Box-shadow on repeated items to pseudo-element opacity.
-  - [ ] Measure Fluid Hover and Morph Island frame work; move to WAAPI `linear()` springs only if over 1 ms per frame at 4x throttle.
+  - [x] Measure Fluid Hover and Morph Island frame work; move to WAAPI `linear()` springs only if over 1 ms per frame at 4x throttle. _Closed by measurement: under budget in its fixture._
 - [ ] **Style invalidation (web)**
-  - [ ] Find the rules behind the 814-element restyle with the `rules` fixture; rewrite them; the docs-page gate turns green and becomes required.
+  - [x] Find the rules behind the 814-element restyle with the `rules` fixture; rewrite them; the docs-page gate turns green and becomes required. _Result: 806 to 67 of 3,151 elements; the gate allows a thirtieth._
   - [ ] W1.2 to W1.8: subject-position `has-*` on rows, universal variants, inherited-property transitions above leaves, live values in inherited custom properties, `content-visibility` on repeated parts, `contain` on popups, cards and plots.
 - [ ] **Rendering carry-over (web)**
   - [ ] W3.8 to W3.12: registration without second renders, stable controllers (Kanban, Event Calendar, Canvas), Editor serialization on idle, `memo` on repeated parts, mount second renders.
@@ -347,39 +347,39 @@ Measurement comes first because it orders everything after it. Within each group
   - [ ] W5.4, W5.7 to W5.9, W5.11: Avatar, per-instance observers, Intl out of render, chip presence, pointer handlers.
   - [ ] W7.4, W7.5: windowed lines, chat parts memoized per message. W7.2 only if a streaming fence keeps its colours at every frame.
 - [ ] **React rendering (web)**
-  - [ ] Command and Tab Strip on the tracked store; `useKanban` and `useEventCalendar` stable; per-column drop target; memoized Kanban cards, Command items, diff rows, todo and test rows.
+  - [x] Command and Tab Strip on the tracked store; `useKanban` and `useEventCalendar` stable; per-column drop target; memoized Kanban cards, Command items, diff rows, todo and test rows. _Closed by measurement: the `contexts` and `lists` fixtures are within budget: not worth it._
   - [ ] Remove the Effects that set derived state (Agent Status, Questionnaire, Avatar, File Diff, File Upload, sidebar actions); test that each mounts in one commit.
   - [ ] `<Activity>` for the agent disclosure panel and closed sidebar branches, after the close transition; tests for kept state, focus order and find-in-page.
   - [ ] `useDeferredValue` for Command filtering, highlighting and diffing; replace the `flushSync` in Properties.
   - [ ] Shared stores for Bot Face and Text Motion listeners; grammars register on first use.
   - [ ] Fix the compiler skips we cause and add the skip count as a guard; decide on shipping compiled packages from the native bench and record the numbers here.
 - [ ] **Network**
-  - [ ] Image-bearing parts: intrinsic size, lazy, async decoding, pass-through `fetchPriority`/`loading`, optional `placeholder`; layout-shift check on Slow 4G.
+  - [ ] Image-bearing parts: intrinsic size, lazy, async decoding, pass-through `fetchPriority`/`loading`, optional `placeholder`; layout-shift check on Slow 4G. _Partly done: lazy and async decoding done; intrinsic size and new props not added._
   - [ ] Popup content lazy with intent preload (Data Table filters, Property Controls, Event Calendar date picker, Chat Input menus, Editor toolbar); engines split.
   - [ ] Rare grammars on demand in lite mode only; `voice-glow` loaded when voice input is available.
-  - [ ] `react:size` initial-chunk budgets; package build emits split chunks.
+  - [x] `react:size` initial-chunk budgets; package build emits split chunks.
   - [ ] Fonts: byte measurement, metric-matched fallbacks, `wght`-only file in lite mode.
-  - [ ] `useNetwork()` store, `data-network` on `FabricatorRoot` (web, native, HTML), the `network` prop; lite behaviours in players, images, popups, loops, grammars, with tests per behaviour.
+  - [ ] `useNetwork()` store, `data-network` on `FabricatorRoot` (web, native, HTML), the `network` prop; lite behaviours in players, images, popups, loops, grammars, with tests per behaviour. _Partly done: web, native and HTML; players and Signal Map follow it. Loops that report a state (Bot Face, loaders) keep moving, and grammars stay in the bundle._
   - [ ] Native: `@react-native-community/netinfo` as an optional peer, after checking what it reports under iOS Low Data Mode; `expo-image` across the ~22 `Image` sites.
 - [ ] **React Native**
   - [ ] N1 tokens per scope; N2 static at rest (press layers, no press state, Checkbox mark on first check, flatten providers).
-  - [ ] The 11 JS-thread gestures and 6 per-update `runOnJS` calls to worklets.
+  - [ ] The 11 JS-thread gestures and 6 per-update `runOnJS` calls to worklets. _Partly done: Attachment done; the others change React state at every step, so a worklet would only add a hop._
   - [ ] Layout-prop animated styles to transforms where layout allows.
-  - [ ] Image Compare frame callback stops; Bot Face idles and pauses off screen.
+  - [x] Image Compare frame callback stops; Bot Face idles and pauses off screen.
   - [ ] Layout transitions only for user-added rows; File Diff and Tool Call stop animating streamed rows.
   - [ ] N4 lists (recycling, memo rows, Kanban `extraData`), N5 Table measure once.
   - [ ] Class resolution without the second mount render (cached styles in `TextStyle`, `Text`, `Badge`).
-  - [ ] Tracked store for Combobox, Multi-Select, Select, Command, Sidebar, App Shell; App Nav rows memoized with menus built on open.
-  - [ ] Data Table: memoized row, stable `extraData`, visible range in a ref; Combobox, Multi-Select, Command, Todo List, File Diff and Test Results windowed past a threshold.
-  - [ ] `wrapTextChildren` returns early for a plain string; Message and Item stop searching their children on each render.
-  - [ ] Checkbox and Switch start no animation on mount; `.value` becomes `get()`/`set()`.
+  - [ ] Tracked store for Combobox, Multi-Select, Select, Command, Sidebar, App Shell; App Nav rows memoized with menus built on open. _Partly done: Combobox and Multi-Select rows done; Command already subscribed per item._
+  - [ ] Data Table: memoized row, stable `extraData`, visible range in a ref; Combobox, Multi-Select, Command, Todo List, File Diff and Test Results windowed past a threshold. _Partly done: the visible range is a ref; rows are not memoized._
+  - [x] `wrapTextChildren` returns early for a plain string; Message and Item stop searching their children on each render. _Result: Message and Item still search their children._
+  - [ ] Checkbox and Switch start no animation on mount; `.value` becomes `get()`/`set()`. _Partly done: done, except the `.value` sweep._
   - [ ] Reanimated CSS transitions for plain state changes.
 - [ ] **Defaults, docs and release notes**
   - [ ] `packages/setup` defaults (React Compiler, `optimizePackageImports`) verified in `packages/tests`.
-  - [ ] `COMPONENTS.md` Performance section and Motion updates; `docs/THEME.md`, `docs/PLATFORMS.md`, `DESIGN.md`, `docs/STYLES.md` motion rules; `registry/native/README.md`.
-  - [ ] `unreleased.mdx` Performance section with each touched component in `updated`; `bun run native:differences` if native docs change.
+  - [x] `COMPONENTS.md` Performance section and Motion updates; `docs/THEME.md`, `docs/PLATFORMS.md`, `DESIGN.md`, `docs/STYLES.md` motion rules; `registry/native/README.md`.
+  - [x] `unreleased.mdx` Performance section with each touched component in `updated`; `bun run native:differences` if native docs change. _Result: no `updated` badges for speed alone (docs/WEBSITE.md)._
   - [ ] Rerun the whole scorecard on an idle machine and on devices; fill the "After" column in this plan.
-  - [ ] Run the project checks listed in the Definition of Done.
+  - [x] Run the project checks listed in the Definition of Done.
 
 ## Acceptance Criteria
 

@@ -20,6 +20,7 @@ import {
   getSignalMapTable,
   getSignalPointAt,
   getSignalRipple,
+  getSignalRippleDots,
   getSignalRipplePaths,
   getSignalRoutePath,
   getSignalRoutes,
@@ -29,9 +30,13 @@ import {
   type SignalCurve,
   type SignalMapDotShape,
   type SignalMapGrid,
+  type SignalMapLayout,
   type SignalMapProjection,
   type SignalPoint,
 } from "@/registry/bases/__base__/lib/chart-signal-map-model"
+import { startFrames } from "@/registry/bases/__base__/lib/frame-scheduler"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
+import { useNetwork } from "@/registry/bases/__base__/lib/network"
 import {
   ChartDataTable,
   ChartInspector,
@@ -97,13 +102,8 @@ type Signal = {
   id: number
   to: number
   curve: SignalCurve
-  start: number
   duration: number
-  /** Under Reduce Motion: the route fades in and out, nothing travels. */
-  isFading: boolean
 }
-
-type MapMotion = "full" | "fade" | "none"
 
 /** How long a signal flies across half the map, in reveal roles. */
 const FLIGHT_REVEALS = 2.2
@@ -111,9 +111,8 @@ const FLIGHT_REVEALS = 2.2
 const MAX_SIGNALS = 12
 
 /**
- * How the map moves under the theme here: signals fly in full, only fade
- * (Reduce Motion: traces fade in and out, nothing travels), or don't
- * launch (motion off or `animate` off).
+ * Whether signals launch under the theme here (not with motion off, under
+ * Reduce Motion or with `animate` off), and how long a flight takes.
  */
 function readMapMotion(element: HTMLElement, enabled: boolean) {
   const style = getComputedStyle(element)
@@ -122,13 +121,168 @@ function readMapMotion(element: HTMLElement, enabled: boolean) {
     style.getPropertyValue("--motion-reveal"),
     scale
   )
-  const isReduced = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches
-  const motion: MapMotion =
-    !enabled || base <= 0 ? "none" : isReduced ? "fade" : "full"
-  return { motion, base: base * FLIGHT_REVEALS }
+  const isMoving = enabled && base > 0 && !isMotionReduced()
+  return { isMoving, base: base * FLIGHT_REVEALS }
 }
+
+/** The ripple's opacity steps, as `getSignalRipplePaths` groups them. */
+const RIPPLE_OPACITIES = [0.25, 0.5, 0.75, 1]
+
+function setAttributes(
+  element: Element | null,
+  attributes: Record<string, string | number>
+) {
+  if (!element) return
+  for (const [name, value] of Object.entries(attributes))
+    element.setAttribute(name, String(value))
+}
+
+/**
+ * One signal in flight. React draws its parts once; each frame writes them
+ * straight to the DOM, so a busy map never renders while signals fly.
+ */
+const SignalMark = React.memo(function SignalMark({
+  signal,
+  layout,
+  plotRef,
+  gradientId,
+  fill,
+  trace,
+  ripple,
+  dotRadius,
+  dotShape,
+  onLand,
+}: {
+  signal: Signal
+  layout: SignalMapLayout
+  plotRef: React.RefObject<HTMLElement | null>
+  gradientId: string
+  fill: string
+  trace: boolean
+  ripple: boolean
+  dotRadius: number
+  dotShape: SignalMapDotShape
+  onLand: (id: number) => void
+}) {
+  const traceRef = React.useRef<SVGPathElement>(null)
+  const gradientRef = React.useRef<SVGLinearGradientElement>(null)
+  const trailRef = React.useRef<SVGPathElement>(null)
+  const headRef = React.useRef<SVGGElement>(null)
+  const rippleRef = React.useRef<SVGGElement>(null)
+  // Where the flight has got to, so a map resized mid-flight carries on.
+  const flown = React.useRef(0)
+
+  React.useEffect(() => {
+    const { curve, duration, id } = signal
+    // Only the dots the ripple can reach, found once per landing.
+    const near = ripple ? getSignalRippleDots(layout, curve.to) : null
+    return startFrames(
+      {
+        write: ({ delta }) => {
+          flown.current += delta / duration
+          const progress = flown.current
+          if (progress >= SIGNAL_FLIGHT_END) {
+            onLand(id)
+            return false
+          }
+          const frame = getSignalFrame(curve, progress)
+          setAttributes(traceRef.current, {
+            "stroke-opacity": frame.trace * 0.35,
+          })
+          setAttributes(trailRef.current, { d: frame.trail })
+          setAttributes(gradientRef.current, {
+            x1: frame.trailFrom.x,
+            y1: frame.trailFrom.y,
+            x2: frame.trailTo.x,
+            y2: frame.trailTo.y,
+          })
+          const head = headRef.current
+          if (head) {
+            head.style.display = frame.head ? "" : "none"
+            if (frame.head)
+              head.setAttribute(
+                "transform",
+                `translate(${frame.head.x} ${frame.head.y})`
+              )
+          }
+          if (near && rippleRef.current && frame.hasLanded) {
+            const layers = new Map(
+              frame.ripple === null
+                ? []
+                : getSignalRipplePaths(
+                    getSignalRipple(
+                      { ...near, spacing: layout.spacing },
+                      curve.to,
+                      frame.ripple
+                    ),
+                    dotRadius * 1.3,
+                    dotShape
+                  ).map((layer) => [layer.opacity, layer.d])
+            )
+            RIPPLE_OPACITIES.forEach((opacity, index) =>
+              rippleRef.current?.children[index]?.setAttribute(
+                "d",
+                layers.get(opacity) ?? ""
+              )
+            )
+          }
+        },
+      },
+      plotRef.current
+    )
+  }, [signal, layout, plotRef, ripple, dotRadius, dotShape, onLand])
+
+  return (
+    <g data-slot="signal-map-signal">
+      {trace && (
+        <path
+          ref={traceRef}
+          data-slot="signal-map-trace"
+          className="cn-signal-map-trace"
+          d={getSignalRoutePath(signal.curve)}
+          stroke={fill}
+          strokeOpacity={0}
+        />
+      )}
+      <defs>
+        <linearGradient
+          ref={gradientRef}
+          id={gradientId}
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" stopColor={fill} stopOpacity={0} />
+          <stop offset="1" stopColor={fill} stopOpacity={1} />
+        </linearGradient>
+      </defs>
+      <path
+        ref={trailRef}
+        data-slot="signal-map-trail"
+        className="cn-signal-map-trail"
+        stroke={`url(#${gradientId})`}
+      />
+      <g
+        ref={headRef}
+        data-slot="signal-map-head"
+        fill={fill}
+        style={{ display: "none" }}
+      >
+        <circle className="cn-signal-map-glow" r={layout.spacing * 1.4} />
+        <circle r={layout.spacing * 0.55} />
+      </g>
+      {ripple && (
+        <g ref={rippleRef} fill={fill}>
+          {RIPPLE_OPACITIES.map((opacity) => (
+            <path
+              key={opacity}
+              data-slot="signal-map-ripple"
+              fillOpacity={opacity}
+            />
+          ))}
+        </g>
+      )}
+    </g>
+  )
+})
 
 function SignalMap({
   points,
@@ -158,7 +312,6 @@ function SignalMap({
   const gradientId = React.useId()
   const [active, setActive] = React.useState<number | null>(null)
   const [signals, setSignals] = React.useState<readonly Signal[]>([])
-  const [now, setNow] = React.useState(0)
   const [isVisible, setIsVisible] = React.useState(false)
   const paint = React.useMemo(() => getChartPaint(color, 0), [color])
   const fill = getChartColor(paint)
@@ -210,10 +363,7 @@ function SignalMap({
 
   const nextId = React.useRef(0)
   const random = React.useRef(createSignalRandom(1))
-  const motion = React.useRef<{ motion: MapMotion; base: number }>({
-    motion: "none",
-    base: 0,
-  })
+  const motion = React.useRef({ isMoving: false, base: 0 })
 
   React.useEffect(() => {
     const element = plotRef.current
@@ -232,7 +382,7 @@ function SignalMap({
       const element = plotRef.current
       if (!element || !layout || from === to) return
       motion.current = readMapMotion(element, animate)
-      if (motion.current.motion === "none") return
+      if (!motion.current.isMoving) return
       const start = placed[from]
       const end = placed[to]
       if (!start || !end) return
@@ -242,9 +392,7 @@ function SignalMap({
         id: nextId.current++,
         to,
         curve,
-        start: performance.now(),
         duration: getSignalDuration(motion.current.base, length, layout.width),
-        isFading: motion.current.motion === "fade",
       }
       setSignals((current) => [...current, signal].slice(-MAX_SIGNALS))
     },
@@ -271,11 +419,12 @@ function SignalMap({
     }
   }, [points, launch, burst])
 
+  const { lite: isLite } = useNetwork()
   // Autoplay: one signal every 1 / rate seconds, give or take, while the map
   // is on screen and the tab is showing.
   React.useEffect(() => {
-    if (!autoplay || !isVisible || !layout || rate <= 0) return
-    if (motion.current.motion === "none") return
+    if (!autoplay || isLite || !isVisible || !layout || rate <= 0) return
+    if (!motion.current.isMoving) return
     let timer = 0
     const schedule = () => {
       const wait = (1000 / rate) * (0.6 + 0.8 * random.current())
@@ -289,27 +438,13 @@ function SignalMap({
     }
     schedule()
     return () => window.clearTimeout(timer)
-  }, [autoplay, isVisible, layout, rate, routeIndices, launch])
+  }, [autoplay, isLite, isVisible, layout, rate, routeIndices, launch])
 
-  // One frame loop while anything flies; signals past their end drop out.
-  const isFlying = signals.length > 0
-  React.useEffect(() => {
-    if (!isFlying) return
-    let frame = 0
-    const tick = (time: number) => {
-      setNow(time)
-      setSignals((current) => {
-        const next = current.filter(
-          (signal) =>
-            (time - signal.start) / signal.duration < SIGNAL_FLIGHT_END
-        )
-        return next.length === current.length ? current : next
-      })
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [isFlying])
+  const land = React.useCallback(
+    (id: number) =>
+      setSignals((current) => current.filter((signal) => signal.id !== id)),
+    []
+  )
 
   // --- Inspection ----------------------------------------------------------
 
@@ -329,14 +464,6 @@ function SignalMap({
           .filter(Boolean)
           .join(": ")
 
-  const frames = signals.map((signal) => ({
-    signal,
-    frame: getSignalFrame(
-      signal.curve,
-      Math.max(0, (now - signal.start) / signal.duration)
-    ),
-  }))
-
   return (
     <div
       data-slot="signal-map"
@@ -352,7 +479,7 @@ function SignalMap({
         className="cn-chart-plot cn-signal-map-plot relative w-full"
         style={{ aspectRatio: getSignalMapAspect(projection).toFixed(4) }}
         onClick={(event) => {
-          if (!interactive || motion.current.motion === "none") return
+          if (!interactive || !motion.current.isMoving) return
           const box = event.currentTarget.getBoundingClientRect()
           const index = getSignalPointAt(placed, {
             x: event.clientX - box.left,
@@ -386,72 +513,20 @@ function SignalMap({
               className="cn-signal-map-land"
               d={landPath}
             />
-            {frames.map(({ signal, frame }) => (
-              <g key={signal.id} data-slot="signal-map-signal">
-                {(trace || signal.isFading) && frame.trace > 0 && (
-                  <path
-                    data-slot="signal-map-trace"
-                    className="cn-signal-map-trace"
-                    d={getSignalRoutePath(signal.curve)}
-                    stroke={fill}
-                    strokeOpacity={frame.trace * (signal.isFading ? 0.6 : 0.35)}
-                  />
-                )}
-                {!signal.isFading && frame.trail && (
-                  <>
-                    <defs>
-                      <linearGradient
-                        id={`${gradientId}-${signal.id}`}
-                        gradientUnits="userSpaceOnUse"
-                        x1={frame.trailFrom.x}
-                        y1={frame.trailFrom.y}
-                        x2={frame.trailTo.x}
-                        y2={frame.trailTo.y}
-                      >
-                        <stop offset="0" stopColor={fill} stopOpacity={0} />
-                        <stop offset="1" stopColor={fill} stopOpacity={1} />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      data-slot="signal-map-trail"
-                      className="cn-signal-map-trail"
-                      d={frame.trail}
-                      stroke={`url(#${gradientId}-${signal.id})`}
-                    />
-                  </>
-                )}
-                {!signal.isFading && frame.head && (
-                  <g data-slot="signal-map-head" fill={fill}>
-                    <circle
-                      className="cn-signal-map-glow"
-                      cx={frame.head.x}
-                      cy={frame.head.y}
-                      r={layout.spacing * 1.4}
-                    />
-                    <circle
-                      cx={frame.head.x}
-                      cy={frame.head.y}
-                      r={layout.spacing * 0.55}
-                    />
-                  </g>
-                )}
-                {!signal.isFading &&
-                  ripple &&
-                  frame.ripple !== null &&
-                  getSignalRipplePaths(
-                    getSignalRipple(layout, signal.curve.to, frame.ripple),
-                    dotRadius * 1.3,
-                    dotShape
-                  ).map((layer) => (
-                    <path
-                      key={layer.opacity}
-                      data-slot="signal-map-ripple"
-                      d={layer.d}
-                      fill={fill}
-                      fillOpacity={layer.opacity}
-                    />
-                  ))}
-              </g>
+            {signals.map((signal) => (
+              <SignalMark
+                key={signal.id}
+                signal={signal}
+                layout={layout}
+                plotRef={plotRef}
+                gradientId={`${gradientId}-${signal.id}`}
+                fill={fill}
+                trace={trace}
+                ripple={ripple}
+                dotRadius={dotRadius}
+                dotShape={dotShape}
+                onLand={land}
+              />
             ))}
             {markers &&
               pins.map(({ point, at }, index) => (

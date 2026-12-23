@@ -10,6 +10,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated"
 
+import { useMotion } from "@/registry/native/lib/motion"
+
 // The website's animate-pulse: 2s there and back at every speed, on its own curve.
 const PULSE_MS = 1000
 const PULSE_EASING = Easing.bezier(0.4, 0, 0.6, 1)
@@ -17,12 +19,14 @@ const PULSE_EASING = Easing.bezier(0.4, 0, 0.6, 1)
 /**
  * The website's `animate-pulse` and `shimmer` as an animated opacity. React
  * Native can't sweep a gradient through text without a mask, so both pulse. It's
- * a fade, so it keeps going under Reduce Motion, as on the website.
+ * decoration, so it holds still when motion is off or reduced, as on the website.
  */
 function usePulse(isActive = true) {
   const opacity = useSharedValue(1)
+  const { isOff } = useMotion("reveal")
+  const isPulsing = isActive && !isOff
   React.useEffect(() => {
-    if (!isActive) return
+    if (!isPulsing) return
     opacity.value = withRepeat(
       withTiming(0.5, {
         duration: PULSE_MS,
@@ -38,7 +42,7 @@ function usePulse(isActive = true) {
       cancelAnimation(opacity)
       opacity.value = 1
     }
-  }, [isActive, opacity])
+  }, [isPulsing, opacity])
   return useAnimatedStyle(() => ({ opacity: opacity.value }))
 }
 

@@ -40,8 +40,9 @@ const INK = "color-mix(in oklab, var(--muted-foreground) 48%, transparent)"
 const PEN = "color-mix(in oklab, var(--foreground) 44%, transparent)"
 
 // One trace every three reveals (2.1s at the default speed), on the soft
-// in-out curve: drawn in the first half, erased in the second.
-const TRACE = `${TRACE_KEYFRAMES} calc(var(--motion-reveal) * 3 * var(--motion-scale, 1)) cubic-bezier(0.65, 0, 0.35, 1) infinite`
+// in-out curve: drawn in the first half, erased in the second. It is a loading
+// indicator, so Reduce Motion keeps it moving (motion.ts).
+const TRACE = `${TRACE_KEYFRAMES} calc(var(--motion-reveal) * 3 * var(--motion-essential-scale, var(--motion-scale, 1))) cubic-bezier(0.65, 0, 0.35, 1) infinite`
 
 /**
  * The tallest placeholder drawn as a control, in rem: a spacious input

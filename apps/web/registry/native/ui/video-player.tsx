@@ -65,6 +65,7 @@ import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { useMotion, usePressScale } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
+import { useNetwork } from "@/registry/native/lib/network"
 import {
   getVideoCaptionText,
   parseVideoCaptions,
@@ -179,10 +180,15 @@ const NO_CHAPTERS: VideoPlayerChapter[] = []
 const NO_TRACKS: VideoPlayerTrack[] = []
 
 function VideoPlayer(props: VideoPlayerProps) {
+  // Nothing to fetch until someone presses play.
+  const { lite: isLite } = useNetwork()
+  const preload = isLite ? "none" : props.preload
   return (
     <VideoPlayerSurface
-      key={props.preload === "none" ? props.src : undefined}
+      key={preload === "none" ? props.src : undefined}
       {...props}
+      preload={preload}
+      autoPlay={props.autoPlay && !isLite}
     />
   )
 }

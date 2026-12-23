@@ -5,6 +5,7 @@ import { cn } from "cn"
 import Animated, {
   cancelAnimation,
   Easing,
+  ReduceMotion,
   type SharedValue,
   useAnimatedStyle,
   useSharedValue,
@@ -160,8 +161,8 @@ function Spinner({
   const storedVariant = useCSSVariable("--spinner-variant")
   const selected =
     variant ?? SPINNER_VALUES[Number(storedVariant ?? 0)] ?? "orbit"
-  const { isReduced, isOff } = useMotion("move")
-  const isAnimated = animated && !isReduced && !isOff
+  const { isLoaderOff } = useMotion("move")
+  const isAnimated = animated && !isLoaderOff
   const duration = getSpinnerDuration(speed)
   const clock = useSharedValue(0)
 
@@ -169,8 +170,15 @@ function Spinner({
     clock.value = 0
     if (isAnimated) {
       clock.value = withRepeat(
-        withTiming(1, { duration, easing: Easing.linear }),
-        -1
+        withTiming(1, {
+          duration,
+          easing: Easing.linear,
+          reduceMotion: ReduceMotion.Never,
+        }),
+        -1,
+        false,
+        undefined,
+        ReduceMotion.Never
       )
     }
     return () => {

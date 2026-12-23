@@ -41,7 +41,6 @@ import Animated, {
   FadeIn,
   FadeOut,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated"
@@ -102,6 +101,7 @@ import {
 } from "@/registry/native/lib/bottom-bar"
 import { BottomNavFade, HeaderFade } from "@/registry/native/lib/edge-fade"
 import { useMotion, useSurfaceAnimation } from "@/registry/native/lib/motion"
+import { useReducedMotion } from "@/registry/native/lib/motion-policy"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import {

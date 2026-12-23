@@ -52,7 +52,7 @@
 }
 
 .cn-model-picker-view-trigger-icon {
-  @apply -ms-(--density-4) size-(--density-icon-14)! [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground transition-transform duration-feedback ease-feedback in-[[data-slot=model-picker-view-trigger]:hover]:translate-x-px motion-reduce:transition-none;
+  @apply -ms-(--density-4) size-(--density-icon-14)! [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground transition-transform duration-feedback ease-feedback in-[[data-slot=model-picker-view-trigger]:hover]:translate-x-px;
 }
 
 /* Routing tiles share a row: a soft fill that lifts to the hover fill and
@@ -154,7 +154,7 @@
 /* The focus ring is the Slider's, an outline 3px out. At the top level a
      ring of the fill's colour pulses out from its edge. */
 .cn-model-picker-effort-thumb {
-  @apply start-[calc((100%_-_var(--model-picker-effort-thumb))_*_var(--model-picker-effort-at,0))] size-(--model-picker-effort-thumb) rounded-full bg-white shadow-surface-3 ring-1 ring-black/5 outline-ring transition-[inset-inline-start,scale] duration-feedback ease-feedback group-hover/model-picker-effort:scale-[1.08] group-focus-visible/model-picker-effort:outline-1 group-focus-visible/model-picker-effort:outline-offset-3 group-active/model-picker-effort:scale-95 after:pointer-events-none after:absolute after:inset-0 after:hidden after:rounded-full after:border-2 after:border-[oklch(from_var(--info)_0.68_c_calc(h_+_var(--model-picker-effort-shift,0)))] after:opacity-0 in-data-[energy='3']:after:block motion-safe:after:animate-[fabricator-model-picker-halo_calc(var(--motion-reveal)*var(--motion-scale,1)*2)_var(--motion-ease-enter)_infinite] motion-reduce:transition-none;
+  @apply start-[calc((100%_-_var(--model-picker-effort-thumb))_*_var(--model-picker-effort-at,0))] size-(--model-picker-effort-thumb) rounded-full bg-white shadow-surface-3 ring-1 ring-black/5 outline-ring transition-[inset-inline-start,scale] duration-feedback ease-feedback group-hover/model-picker-effort:scale-[1.08] group-focus-visible/model-picker-effort:outline-1 group-focus-visible/model-picker-effort:outline-offset-3 group-active/model-picker-effort:scale-95 after:pointer-events-none after:absolute after:inset-0 after:hidden after:rounded-full after:border-2 after:border-[oklch(from_var(--info)_0.68_c_calc(h_+_var(--model-picker-effort-shift,0)))] after:opacity-0 in-data-[energy='3']:after:block motion-safe:after:animate-[fabricator-model-picker-halo_calc(var(--motion-reveal)*var(--motion-scale,1)*2)_var(--motion-ease-enter)_infinite];
 }
 
 /* Sparks at the top level: five short comets, bright tails on the fill,
@@ -178,7 +178,7 @@
 }
 
 .cn-model-picker-effort-meter-bar {
-  @apply relative h-[calc(35%_+_65%_*_var(--model-picker-effort-bar,1))] w-[calc(var(--density-4)*0.75)] origin-bottom rounded-full bg-foreground/20 transition-[background-color] duration-feedback ease-feedback in-data-[energy='2']:[--model-picker-effort-bar-low:0.75] in-data-[energy='3']:[--model-picker-effort-bar-low:0.55] data-reached:bg-foreground/55 in-data-chosen:data-reached:bg-[oklch(from_var(--info)_0.68_c_calc(h_+_var(--model-picker-effort-shift,0)))] in-data-[energy='2']:data-reached:motion-safe:animate-[fabricator-model-picker-bar_calc(var(--motion-reveal)*var(--motion-scale,1)*var(--model-picker-effort-pace,3))_ease-in-out_calc(var(--motion-reveal)*var(--motion-scale,1)*var(--model-picker-effort-bar-index,0)*0.12)_infinite] in-data-[energy='3']:data-reached:motion-safe:animate-[fabricator-model-picker-bar_calc(var(--motion-reveal)*var(--motion-scale,1)*var(--model-picker-effort-pace,1.8))_ease-in-out_calc(var(--motion-reveal)*var(--motion-scale,1)*var(--model-picker-effort-bar-index,0)*0.12)_infinite];
+  @apply relative h-[calc(35%_+_65%_*_var(--model-picker-effort-bar,1))] w-[calc(var(--density-4)*0.75)] origin-bottom rounded-full bg-foreground/20 transition-[background-color] duration-feedback ease-feedback in-data-unseen:[animation-play-state:paused]! in-data-[energy='2']:[--model-picker-effort-bar-low:0.75] in-data-[energy='3']:[--model-picker-effort-bar-low:0.55] data-reached:bg-foreground/55 in-data-chosen:data-reached:bg-[oklch(from_var(--info)_0.68_c_calc(h_+_var(--model-picker-effort-shift,0)))] in-data-[energy='2']:data-reached:motion-safe:animate-[fabricator-model-picker-bar_calc(var(--motion-reveal)*var(--motion-scale,1)*var(--model-picker-effort-pace,3))_ease-in-out_calc(var(--motion-reveal)*var(--motion-scale,1)*var(--model-picker-effort-bar-index,0)*0.12)_infinite] in-data-[energy='3']:data-reached:motion-safe:animate-[fabricator-model-picker-bar_calc(var(--motion-reveal)*var(--motion-scale,1)*var(--model-picker-effort-pace,1.8))_ease-in-out_calc(var(--motion-reveal)*var(--motion-scale,1)*var(--model-picker-effort-bar-index,0)*0.12)_infinite];
 }
 
 .cn-model-picker-effort-meter-label {

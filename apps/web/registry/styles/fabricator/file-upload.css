@@ -15,7 +15,7 @@
 
 /* Empty's raised tile: surface 4 with its shadow ring. */
 .cn-file-upload-media {
-  @apply mb-(--density-6) size-(--density-40) rounded-(--radius-surface) bg-surface-4 text-foreground shadow-surface-4 transition-transform duration-move ease-move group-data-dragging/file-upload-dropzone:-translate-y-1 motion-reduce:transition-none motion-reduce:group-data-dragging/file-upload-dropzone:translate-y-0 [&_svg]:stroke-[1.75] [&_svg:not([class*='size-'])]:size-(--density-20);
+  @apply mb-(--density-6) size-(--density-40) rounded-(--radius-surface) bg-surface-4 text-foreground shadow-surface-4 transition-transform duration-move ease-move group-data-dragging/file-upload-dropzone:-translate-y-1 motion-reduce:group-data-dragging/file-upload-dropzone:translate-y-0 [&_svg]:stroke-[1.75] [&_svg:not([class*='size-'])]:size-(--density-20);
 }
 
 .cn-file-upload-title {
@@ -70,7 +70,7 @@
      as it's added. A failed or turned-away file takes the soft destructive
      fill, its reason in the tooltip. */
 .cn-file-upload-chip {
-  @apply h-(--density-24) max-w-full animate-in gap-(--density-6) rounded-(--radius-inner) bg-active ps-(--density-4) pe-(--density-2) text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground duration-feedback ease-enter fade-in-0 slide-in-from-bottom-1 data-[status=error]:bg-destructive/12 data-[status=error]:text-destructive-text data-[status=rejected]:bg-destructive/12 data-[status=rejected]:text-destructive-text motion-reduce:animate-none;
+  @apply h-(--density-24) max-w-full animate-in gap-(--density-6) rounded-(--radius-inner) bg-active ps-(--density-4) pe-(--density-2) text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground duration-feedback ease-enter fade-in-0 slide-in-from-bottom-1 data-[status=error]:bg-destructive/12 data-[status=error]:text-destructive-text data-[status=rejected]:bg-destructive/12 data-[status=rejected]:text-destructive-text;
 }
 
 .cn-file-upload-chip-preview {
@@ -137,7 +137,7 @@
 /* One file (no `multiple`), centred: its tile, name, status and actions.
      It fades in when it replaces the empty box or another file. */
 .cn-file-upload-area-single {
-  @apply animate-in gap-(--density-10) p-(--density-16) duration-feedback ease-enter fade-in-0 motion-reduce:animate-none;
+  @apply animate-in gap-(--density-10) p-(--density-16) duration-feedback ease-enter fade-in-0;
 }
 
 /* An image fills the box; it dims while it uploads. */
@@ -222,7 +222,7 @@
      turned-away row takes a faint destructive wash. It rises into place as
      it's added. */
 .cn-file-upload-area-item {
-  @apply min-h-(--density-40) shrink-0 animate-in gap-(--density-10) rounded-[max(var(--radius-mark),calc(var(--radius-surface)-var(--density-6)))] p-(--density-6) duration-feedback ease-enter fade-in-0 slide-in-from-bottom-1 data-[status=error]:bg-destructive/8 data-[status=rejected]:bg-destructive/8 motion-reduce:animate-none;
+  @apply min-h-(--density-40) shrink-0 animate-in gap-(--density-10) rounded-[max(var(--radius-mark),calc(var(--radius-surface)-var(--density-6)))] p-(--density-6) duration-feedback ease-enter fade-in-0 slide-in-from-bottom-1 data-[status=error]:bg-destructive/8 data-[status=rejected]:bg-destructive/8;
 }
 
 /* The picture, or a file icon on Empty's raised tile; destructive when the

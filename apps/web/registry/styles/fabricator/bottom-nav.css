@@ -29,7 +29,7 @@
      the others give up, and gives way before the folded tab does. Reduced
      motion keeps the fade alone. */
 .cn-bottom-nav-cluster {
-  @apply pointer-events-auto shrink-0 grid-cols-[minmax(0,1fr)] transition-[grid-template-columns,opacity,scale,flex-grow] duration-soft-spring ease-soft-spring data-grow:shrink data-grow:grow data-hidden:pointer-events-none data-hidden:scale-90 data-hidden:grid-cols-[minmax(0,0fr)] data-hidden:opacity-0 data-leaving:pointer-events-none data-leaving:scale-90 data-leaving:opacity-0 data-leaving:duration-move-exit data-leaving:ease-exit data-[part=tabs]:shrink in-data-[mode=search]:data-[part=tabs]:shrink-0 motion-reduce:scale-100! motion-reduce:transition-[opacity] motion-reduce:duration-feedback motion-reduce:ease-feedback starting:scale-90 starting:grid-cols-[minmax(0,0fr)] starting:opacity-0;
+  @apply pointer-events-auto shrink-0 grid-cols-[minmax(0,1fr)] transition-[grid-template-columns,opacity,scale,flex-grow] duration-soft-spring ease-soft-spring data-grow:shrink data-grow:grow data-hidden:pointer-events-none data-hidden:scale-90 data-hidden:grid-cols-[minmax(0,0fr)] data-hidden:opacity-0 data-leaving:pointer-events-none data-leaving:scale-90 data-leaving:opacity-0 data-leaving:duration-move-exit data-leaving:ease-exit data-[part=tabs]:shrink in-data-[mode=search]:data-[part=tabs]:shrink-0 motion-reduce:scale-100! starting:scale-90 starting:grid-cols-[minmax(0,0fr)] starting:opacity-0;
 }
 
 /* A capsule: surface 3 with its shadow, on the wrapping corner around a
@@ -69,7 +69,7 @@
      4px under the icon, centred in the 48px tab with 8px sides, and the tabs
      share the width, 72px at least. */
 .cn-bottom-nav-item {
-  @apply h-(--bottom-nav-item) max-w-48 min-w-[calc(var(--bottom-nav-icon)+var(--density-16))] cursor-pointer justify-center rounded-(--bottom-nav-radius) px-[calc((var(--bottom-nav-item)-var(--bottom-nav-icon))/2)] text-muted-foreground transition-[color,max-width,min-width,padding,opacity,visibility] transition-discrete duration-soft-spring ease-soft-spring hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring in-data-collapsed:not-data-active:invisible in-data-collapsed:not-data-active:max-w-0! in-data-collapsed:not-data-active:min-w-0 in-data-collapsed:not-data-active:px-0 in-data-collapsed:not-data-active:opacity-0 in-data-unfolding:delay-(--bottom-nav-beat) in-data-[labels=active]:not-data-active:max-w-(--bottom-nav-item) in-data-[labels=always]:h-auto in-data-[labels=always]:min-h-(--bottom-nav-item) in-data-[labels=always]:min-w-18 in-data-[labels=always]:flex-auto in-data-[labels=always]:flex-col in-data-[labels=always]:gap-(--density-4) in-data-[labels=always]:px-(--density-8) in-data-[labels=always]:py-(--density-4) in-data-[labels=never]:max-w-(--bottom-nav-item) motion-reduce:transition-[color,opacity,visibility] motion-reduce:duration-feedback motion-reduce:ease-feedback data-active:text-foreground;
+  @apply h-(--bottom-nav-item) max-w-48 min-w-[calc(var(--bottom-nav-icon)+var(--density-16))] cursor-pointer justify-center rounded-(--bottom-nav-radius) px-[calc((var(--bottom-nav-item)-var(--bottom-nav-icon))/2)] text-muted-foreground transition-[color,max-width,min-width,padding,opacity,visibility] transition-discrete duration-soft-spring ease-soft-spring hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring in-data-collapsed:not-data-active:invisible in-data-collapsed:not-data-active:max-w-0! in-data-collapsed:not-data-active:min-w-0 in-data-collapsed:not-data-active:px-0 in-data-collapsed:not-data-active:opacity-0 in-data-unfolding:delay-(--bottom-nav-beat) in-data-[labels=active]:not-data-active:max-w-(--bottom-nav-item) in-data-[labels=always]:h-auto in-data-[labels=always]:min-h-(--bottom-nav-item) in-data-[labels=always]:min-w-18 in-data-[labels=always]:flex-auto in-data-[labels=always]:flex-col in-data-[labels=always]:gap-(--density-4) in-data-[labels=always]:px-(--density-8) in-data-[labels=always]:py-(--density-4) in-data-[labels=never]:max-w-(--bottom-nav-item) data-active:text-foreground;
 }
 
 /* The 18px icon at its density stroke, a quarter unit heavier when
@@ -78,7 +78,7 @@
      out of the icon around its near end, so it reads apart from the icon on
      any fill under it: the bar, the highlight or the primary colour. */
 .cn-bottom-nav-icon {
-  @apply size-(--bottom-nav-icon) transition-[scale] duration-pop-spring ease-pop-spring group-active/bottom-nav-item:scale-85 group-active/bottom-nav-item:duration-feedback group-active/bottom-nav-item:ease-feedback motion-reduce:scale-100 [&_svg]:[stroke-width:var(--bottom-nav-icon-stroke)] [&_svg]:transition-[stroke-width] [&_svg]:duration-feedback group-data-active/bottom-nav-item:[&_svg]:[stroke-width:calc(var(--bottom-nav-icon-stroke)+0.25)] [&_svg:not([class*='size-'])]:size-full has-data-[badge=count]:[&>svg]:[mask-image:radial-gradient(circle_at_calc(100%+var(--density-2))_0,transparent_var(--density-10),#000_calc(var(--density-10)+0.5px))] has-data-[badge=dot]:[&>svg]:[mask-image:radial-gradient(circle_at_calc(100%-var(--density-2))_var(--density-2),transparent_var(--density-6),#000_calc(var(--density-6)+0.5px))];
+  @apply size-(--bottom-nav-icon) transition-[scale] duration-pop-spring ease-pop-spring group-active/bottom-nav-item:scale-85 group-active/bottom-nav-item:duration-feedback group-active/bottom-nav-item:ease-feedback motion-reduce:scale-100 [&_svg]:[stroke-width:var(--bottom-nav-icon-stroke)] [&_svg]:transition-[stroke-width] [&_svg]:duration-feedback group-data-active/bottom-nav-item:[&_svg]:[stroke-width:calc(var(--bottom-nav-icon-stroke)+0.25)] [&_svg:not([class*='size-'])]:size-full [&>svg:has(~[data-badge=count])]:[mask-image:radial-gradient(circle_at_calc(100%+var(--density-2))_0,transparent_var(--density-10),#000_calc(var(--density-10)+0.5px))] [&>svg:has(~[data-badge=dot])]:[mask-image:radial-gradient(circle_at_calc(100%-var(--density-2))_var(--density-2),transparent_var(--density-6),#000_calc(var(--density-6)+0.5px))];
 }
 
 /* A count or a dot on the icon's top end corner, in the destructive fill.
@@ -87,7 +87,7 @@
      digits do. Arriving, and when the count changes, it pops from half its
      size as it fades in. */
 .cn-bottom-nav-badge {
-  @apply start-[calc(100%-var(--density-6))] top-[calc(var(--density-8)*-1)] h-(--density-16) min-w-(--density-16) rounded-full bg-destructive px-(--density-4) text-(length:--density-text-11) leading-none font-semibold text-destructive-foreground tabular-nums transition-[scale,opacity] duration-pop-spring ease-pop-spring data-[badge=dot]:start-[calc(100%-var(--density-6))] data-[badge=dot]:top-[calc(var(--density-2)*-1)] data-[badge=dot]:size-(--density-8) data-[badge=dot]:min-w-0 data-[badge=dot]:px-0 motion-reduce:transition-[opacity] motion-reduce:duration-feedback motion-reduce:ease-feedback starting:scale-50 starting:opacity-0 motion-reduce:starting:scale-100;
+  @apply start-[calc(100%-var(--density-6))] top-[calc(var(--density-8)*-1)] h-(--density-16) min-w-(--density-16) rounded-full bg-destructive px-(--density-4) text-(length:--density-text-11) leading-none font-semibold text-destructive-foreground tabular-nums transition-[scale,opacity] duration-pop-spring ease-pop-spring data-[badge=dot]:start-[calc(100%-var(--density-6))] data-[badge=dot]:top-[calc(var(--density-2)*-1)] data-[badge=dot]:size-(--density-8) data-[badge=dot]:min-w-0 data-[badge=dot]:px-0 starting:scale-50 starting:opacity-0 motion-reduce:starting:scale-100;
 }
 
 /* The name opens to its width on the soft spring as the tab becomes
@@ -95,7 +95,7 @@
      the page for screen readers while closed, and closes while the tabs are
      folded. Every name shows with `labels="always"`, none with `never`. */
 .cn-bottom-nav-label-frame {
-  @apply grid-cols-[minmax(0,0fr)] opacity-0 transition-[grid-template-columns,opacity] duration-soft-spring ease-soft-spring group-data-active/bottom-nav-item:grid-cols-[minmax(0,1fr)] group-data-active/bottom-nav-item:opacity-100 in-data-collapsed:grid-cols-[minmax(0,0fr)]! in-data-collapsed:opacity-0! in-data-unfolding:delay-(--bottom-nav-beat) in-data-[labels=always]:grid-cols-[minmax(0,1fr)] in-data-[labels=always]:opacity-100 in-data-[labels=never]:grid-cols-[minmax(0,0fr)]! in-data-[labels=never]:opacity-0! motion-reduce:transition-[opacity] motion-reduce:duration-feedback motion-reduce:ease-feedback;
+  @apply grid-cols-[minmax(0,0fr)] opacity-0 transition-[grid-template-columns,opacity] duration-soft-spring ease-soft-spring group-data-active/bottom-nav-item:grid-cols-[minmax(0,1fr)] group-data-active/bottom-nav-item:opacity-100 in-data-collapsed:grid-cols-[minmax(0,0fr)]! in-data-collapsed:opacity-0! in-data-unfolding:delay-(--bottom-nav-beat) in-data-[labels=always]:grid-cols-[minmax(0,1fr)] in-data-[labels=always]:opacity-100 in-data-[labels=never]:grid-cols-[minmax(0,0fr)]! in-data-[labels=never]:opacity-0!;
 }
 
 /* The label type, medium, trimmed to its cap height so it centres on the
@@ -108,7 +108,7 @@
      past). Under the icon it is
      the 11px caption, centred. */
 .cn-bottom-nav-label {
-  @apply ps-(--density-6) pe-(--density-2) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-clip transition-[text-overflow] transition-discrete duration-0 text-box-trim group-data-active/bottom-nav-item:text-ellipsis group-data-active/bottom-nav-item:delay-(--transition-duration-soft-spring) in-data-collapsed:text-clip! in-data-collapsed:delay-0! in-data-[labels=always]:px-0 in-data-[labels=always]:text-center in-data-[labels=always]:text-(length:--density-text-11) in-data-[labels=always]:text-ellipsis motion-reduce:delay-0!;
+  @apply ps-(--density-6) pe-(--density-2) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-clip transition-[text-overflow] transition-discrete duration-0 text-box-trim group-data-active/bottom-nav-item:text-ellipsis group-data-active/bottom-nav-item:delay-(--transition-duration-soft-spring) in-data-collapsed:text-clip! in-data-collapsed:delay-0! in-data-[labels=always]:px-0 in-data-[labels=always]:text-center in-data-[labels=always]:text-(length:--density-text-11) in-data-[labels=always]:text-ellipsis;
 }
 
 /* Room for a count before the name: an invisible copy of the count, as
@@ -130,7 +130,7 @@
 /* The action's 18px icon, at the tab's stroke, cut out under a badge as
      a tab's is. */
 .cn-bottom-nav-action-icon {
-  @apply size-(--bottom-nav-icon) [&_svg]:[stroke-width:var(--bottom-nav-icon-stroke)] [&_svg:not([class*='size-'])]:size-full has-data-[badge=count]:[&>svg]:[mask-image:radial-gradient(circle_at_calc(100%+var(--density-2))_0,transparent_var(--density-10),#000_calc(var(--density-10)+0.5px))] has-data-[badge=dot]:[&>svg]:[mask-image:radial-gradient(circle_at_calc(100%-var(--density-2))_var(--density-2),transparent_var(--density-6),#000_calc(var(--density-6)+0.5px))];
+  @apply size-(--bottom-nav-icon) [&_svg]:[stroke-width:var(--bottom-nav-icon-stroke)] [&_svg:not([class*='size-'])]:size-full [&>svg:has(~[data-badge=count])]:[mask-image:radial-gradient(circle_at_calc(100%+var(--density-2))_0,transparent_var(--density-10),#000_calc(var(--density-10)+0.5px))] [&>svg:has(~[data-badge=dot])]:[mask-image:radial-gradient(circle_at_calc(100%-var(--density-2))_var(--density-2),transparent_var(--density-6),#000_calc(var(--density-6)+0.5px))];
 }
 
 .cn-bottom-nav-spacer {
@@ -149,7 +149,7 @@
 }
 
 .cn-bottom-nav-search-field {
-  @apply invisible grid-cols-[minmax(0,0fr)] opacity-0 transition-[grid-template-columns,opacity,visibility] transition-discrete duration-soft-spring ease-soft-spring group-data-open/bottom-nav-search:visible group-data-open/bottom-nav-search:grid-cols-[minmax(0,1fr)] group-data-open/bottom-nav-search:opacity-100 group-data-open/bottom-nav-search:transition-[grid-template-columns,opacity] motion-reduce:transition-[opacity,visibility] motion-reduce:duration-feedback motion-reduce:ease-feedback motion-reduce:group-data-open/bottom-nav-search:transition-[opacity];
+  @apply invisible grid-cols-[minmax(0,0fr)] opacity-0 transition-[grid-template-columns,opacity,visibility] transition-discrete duration-soft-spring ease-soft-spring group-data-open/bottom-nav-search:visible group-data-open/bottom-nav-search:grid-cols-[minmax(0,1fr)] group-data-open/bottom-nav-search:opacity-100 group-data-open/bottom-nav-search:transition-[grid-template-columns,opacity];
 }
 
 /* 16px, so iOS Safari doesn't zoom in on focus. */
@@ -160,7 +160,7 @@
 /* The close button slides in beside the field at full height, settling
      from 90% as it fades in. */
 .cn-bottom-nav-search-close {
-  @apply invisible h-(--bottom-nav-item) w-0 scale-90 cursor-pointer rounded-(--bottom-nav-radius) text-muted-foreground opacity-0 transition-[width,scale,opacity,visibility,background-color] transition-discrete duration-soft-spring ease-soft-spring group-data-open/bottom-nav-search:visible group-data-open/bottom-nav-search:w-(--bottom-nav-item) group-data-open/bottom-nav-search:scale-100 group-data-open/bottom-nav-search:opacity-100 group-data-open/bottom-nav-search:transition-[width,scale,opacity,background-color] hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring motion-reduce:scale-100 motion-reduce:transition-[opacity,visibility,background-color] motion-reduce:duration-feedback motion-reduce:ease-feedback [&_svg:not([class*='size-'])]:size-(--density-icon-16) [&_svg:not([class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
+  @apply invisible h-(--bottom-nav-item) w-0 scale-90 cursor-pointer rounded-(--bottom-nav-radius) text-muted-foreground opacity-0 transition-[width,scale,opacity,visibility,background-color] transition-discrete duration-soft-spring ease-soft-spring group-data-open/bottom-nav-search:visible group-data-open/bottom-nav-search:w-(--bottom-nav-item) group-data-open/bottom-nav-search:scale-100 group-data-open/bottom-nav-search:opacity-100 group-data-open/bottom-nav-search:transition-[width,scale,opacity,background-color] hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring motion-reduce:scale-100 [&_svg:not([class*='size-'])]:size-(--density-icon-16) [&_svg:not([class*='stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 /* The accessory: a capsule as wide as the bar and as tall as its
@@ -175,5 +175,5 @@
      widens. Its fade never waits, so a closing field uncovers it as it
      shrinks. */
 .cn-bottom-nav-accessory {
-  @apply min-h-(--bottom-nav-height) gap-(--density-8) rounded-(--bottom-nav-wrap-radius) bg-surface-3 px-(--density-8) shadow-surface-3 transition-[margin-inline-start,margin-inline-end,margin-bottom,opacity,scale] [transition-delay:var(--bottom-nav-across-delay),var(--bottom-nav-across-delay),var(--bottom-nav-down-delay),calc(var(--bottom-nav-beat)*0),calc(var(--bottom-nav-beat)*0)] duration-soft-spring ease-soft-spring [--bottom-nav-accessory-shift:calc(var(--bottom-nav-height)+var(--bottom-nav-gap))] [--bottom-nav-across-delay:var(--bottom-nav-beat)] [--bottom-nav-down-delay:calc(var(--bottom-nav-beat)*0)] data-minimized:ms-(--bottom-nav-accessory-shift) data-minimized:me-[var(--bottom-nav-accessory-end,0px)] data-minimized:-mb-(--bottom-nav-accessory-shift) data-minimized:[--bottom-nav-across-delay:calc(var(--bottom-nav-beat)*0)] data-minimized:[--bottom-nav-down-delay:var(--bottom-nav-beat)] data-[mode=search]:pointer-events-none data-[mode=search]:scale-90 data-[mode=search]:opacity-0 motion-reduce:scale-100! motion-reduce:transition-[opacity] motion-reduce:delay-0! motion-reduce:duration-feedback motion-reduce:ease-feedback starting:scale-90 starting:opacity-0;
+  @apply min-h-(--bottom-nav-height) gap-(--density-8) rounded-(--bottom-nav-wrap-radius) bg-surface-3 px-(--density-8) shadow-surface-3 transition-[margin-inline-start,margin-inline-end,margin-bottom,opacity,scale] [transition-delay:var(--bottom-nav-across-delay),var(--bottom-nav-across-delay),var(--bottom-nav-down-delay),calc(var(--bottom-nav-beat)*0),calc(var(--bottom-nav-beat)*0)] duration-soft-spring ease-soft-spring [--bottom-nav-accessory-shift:calc(var(--bottom-nav-height)+var(--bottom-nav-gap))] [--bottom-nav-across-delay:var(--bottom-nav-beat)] [--bottom-nav-down-delay:calc(var(--bottom-nav-beat)*0)] data-minimized:ms-(--bottom-nav-accessory-shift) data-minimized:me-[var(--bottom-nav-accessory-end,0px)] data-minimized:-mb-(--bottom-nav-accessory-shift) data-minimized:[--bottom-nav-across-delay:calc(var(--bottom-nav-beat)*0)] data-minimized:[--bottom-nav-down-delay:var(--bottom-nav-beat)] data-[mode=search]:pointer-events-none data-[mode=search]:scale-90 data-[mode=search]:opacity-0 motion-reduce:scale-100! starting:scale-90 starting:opacity-0;
 }

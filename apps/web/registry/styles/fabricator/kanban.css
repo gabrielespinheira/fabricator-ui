@@ -255,7 +255,7 @@
 }
 
 .cn-kanban-card-lifted {
-  @apply bg-surface-4/65 shadow-surface-5 ring-1 ring-foreground/20 backdrop-blur-[3px] transition-[background-color] duration-move ease-move in-data-landing:bg-card starting:bg-card;
+  @apply bg-surface-4/65 shadow-surface-5 ring-1 ring-foreground/20 backdrop-blur-[3px] transition-[background-color] duration-move ease-move in-data-landing:bg-card starting:bg-card [@media(prefers-reduced-transparency:reduce)]:bg-card;
 }
 
 .cn-kanban-card-cover {
@@ -405,7 +405,7 @@
 }
 
 .cn-kanban-float {
-  @apply pointer-events-auto animate-in rounded-(--radius-surface) bg-surface-5 text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground shadow-surface-5 motion-popup fade-in-0 slide-in-from-bottom-2 motion-reduce:slide-in-from-bottom-0;
+  @apply pointer-events-auto animate-in rounded-(--radius-surface) bg-surface-5 text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground shadow-surface-5 motion-popup fade-in-0 slide-in-from-bottom-2;
 }
 
 .cn-kanban-selection-bar {

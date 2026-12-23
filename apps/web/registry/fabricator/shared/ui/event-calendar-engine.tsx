@@ -52,6 +52,7 @@ import {
   resolveEventColor,
   setEventTimes,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import { useDensity } from "@/registry/bases/__base__/ui/density"
 import {
   EventCalendarEvent,
@@ -609,10 +610,7 @@ function useContinuity({
       const current = state.current
       cancelAnimationFrame(current.frame)
       const from = current.offset
-      const reduce = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches
-      if (reduce || Math.abs(target - from) < 1) {
+      if (isMotionReduced() || Math.abs(target - from) < 1) {
         setOffset(target)
         commit(toColumns(target))
         return

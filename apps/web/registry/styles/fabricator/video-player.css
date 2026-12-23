@@ -41,7 +41,7 @@
 }
 
 .cn-video-player-play {
-  @apply size-[calc(var(--density-48)+var(--density-16))] motion-press animate-in cursor-pointer rounded-full bg-black/45 text-white ring-1 ring-white/15 backdrop-blur-md transition-[background-color,scale] duration-feedback ease-feedback fade-in-0 group-data-[variant=compact]/video-player:size-(--density-48) hover:bg-black/60 focus-visible:ring-2 focus-visible:ring-white [&_svg]:size-(--density-28) [&_svg]:stroke-[1.75] group-data-[variant=compact]/video-player:[&_svg]:size-(--density-20) data-[action=pause]:[&_svg]:fill-current data-[action=play]:[&_svg]:ms-0.5 data-[action=play]:[&_svg]:fill-current;
+  @apply size-[calc(var(--density-48)+var(--density-16))] motion-press animate-in cursor-pointer rounded-full bg-black/45 text-white ring-1 ring-white/15 backdrop-blur-md transition-[background-color,scale] duration-feedback ease-feedback fade-in-0 group-data-[variant=compact]/video-player:size-(--density-48) hover:bg-black/60 focus-visible:ring-2 focus-visible:ring-white [&_svg]:size-(--density-28) [&_svg]:stroke-[1.75] group-data-[variant=compact]/video-player:[&_svg]:size-(--density-20) data-[action=pause]:[&_svg]:fill-current data-[action=play]:[&_svg]:ms-0.5 data-[action=play]:[&_svg]:fill-current [@media(prefers-reduced-transparency:reduce)]:bg-black/80;
 }
 
 .cn-video-player-spinner {
@@ -175,7 +175,7 @@
      (32px, white at 10% on hover and focus), never taller than the player
      above the bar. It fades and rises in on the popup timing. */
 .cn-video-player-menu {
-  @apply end-(--density-12) bottom-[calc(var(--density-36)+var(--density-16)+var(--density-16))] max-h-[calc(100%-var(--density-36)-var(--density-16)-var(--density-16)-var(--density-12))] min-w-56 animate-in overflow-y-auto rounded-(--radius-surface) bg-black/75 p-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading) text-white ring-1 ring-white/10 backdrop-blur-xl duration-popup ease-enter fade-in-0 [--fluid-hover-radius:var(--radius-nested)] slide-in-from-bottom-1 motion-reduce:slide-in-from-bottom-0;
+  @apply end-(--density-12) bottom-[calc(var(--density-36)+var(--density-16)+var(--density-16))] max-h-[calc(100%-var(--density-36)-var(--density-16)-var(--density-16)-var(--density-12))] min-w-56 animate-in overflow-y-auto rounded-(--radius-surface) bg-black/75 p-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading) text-white ring-1 ring-white/10 backdrop-blur-xl duration-popup ease-enter fade-in-0 [--fluid-hover-radius:var(--radius-nested)] slide-in-from-bottom-1;
 }
 
 .cn-video-player-menu-item {

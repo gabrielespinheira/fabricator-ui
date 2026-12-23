@@ -22,7 +22,7 @@
 
 /* The page's height follows its size-changed notices, eased. */
 .cn-mcp-app-viewport {
-  @apply relative w-full transition-[height] duration-follow-spring ease-follow-spring group-data-[display=fullscreen]/mcp-app:min-h-0 group-data-[display=fullscreen]/mcp-app:flex-1 group-data-[display=fullscreen]/mcp-app:transition-none motion-reduce:transition-none;
+  @apply relative w-full transition-[height] duration-follow-spring ease-follow-spring group-data-[display=fullscreen]/mcp-app:min-h-0 group-data-[display=fullscreen]/mcp-app:flex-1 group-data-[display=fullscreen]/mcp-app:transition-none;
 }
 
 .cn-mcp-app-frame {
@@ -31,7 +31,7 @@
 
 /* Until the page says it's ready: the project's loader over the box. */
 .cn-mcp-app-loading {
-  @apply pointer-events-none absolute inset-0 animate-(--loader-animation) rounded-[inherit] bg-(--loader-fill) motion-reduce:animate-none;
+  @apply pointer-events-none absolute inset-0 animate-(--loader-animation) rounded-[inherit] bg-(--loader-fill);
 }
 
 /* A link the page asked to open waits here for the person. */

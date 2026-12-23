@@ -29,14 +29,14 @@
      question showing, which is wider. Width and colour move on the move
      timing as the step changes; reduced motion keeps the colour. */
 .cn-questionnaire-progress-step {
-  @apply h-1 w-(--density-8) rounded-full bg-foreground/15 transition-[width,background-color] duration-move ease-move data-[state=current]:w-(--density-20) data-[state=current]:bg-foreground data-[state=done]:bg-foreground/45 motion-reduce:transition-colors;
+  @apply h-1 w-(--density-8) rounded-full bg-foreground/15 transition-[width,background-color] duration-move ease-move data-[state=current]:w-(--density-20) data-[state=current]:bg-foreground data-[state=done]:bg-foreground/45;
 }
 
 /* After a move, the question in view comes in from the side it travels
      from, 8px with a fade on the move timing; the first one simply shows.
      Reduced motion keeps the fade. */
 .cn-questionnaire-item {
-  @apply flex flex-col gap-(--density-8) in-data-[direction]:data-active:animate-in in-data-[direction]:data-active:duration-move in-data-[direction]:data-active:ease-enter in-data-[direction]:data-active:fade-in-0 in-data-[direction=backward]:data-active:slide-in-from-start-2 in-data-[direction=forward]:data-active:slide-in-from-end-2 motion-reduce:in-data-[direction]:data-active:slide-in-from-end-0 motion-reduce:in-data-[direction]:data-active:slide-in-from-start-0;
+  @apply flex flex-col gap-(--density-8) in-data-[direction]:data-active:animate-in in-data-[direction]:data-active:duration-move in-data-[direction]:data-active:ease-enter in-data-[direction]:data-active:fade-in-0 in-data-[direction=backward]:data-active:slide-in-from-start-2 in-data-[direction=forward]:data-active:slide-in-from-end-2;
 }
 
 .cn-questionnaire-title {
@@ -91,12 +91,12 @@
 
 /* The radio's dot scales in on the move timing and out on the feedback exit. */
 .cn-questionnaire-choice-indicator-dot {
-  @apply size-[calc(var(--density-icon-16)/2)] scale-0 rounded-full bg-primary opacity-0 transition-[opacity,scale] duration-feedback-exit ease-exit group-data-checked/questionnaire-choice:scale-100 group-data-checked/questionnaire-choice:opacity-100 group-data-checked/questionnaire-choice:duration-move group-data-checked/questionnaire-choice:ease-enter group-data-checked/questionnaire-input:scale-100 group-data-checked/questionnaire-input:opacity-100 group-data-checked/questionnaire-input:duration-move group-data-checked/questionnaire-input:ease-enter in-data-[type=checkbox]:hidden motion-reduce:transition-none;
+  @apply size-[calc(var(--density-icon-16)/2)] scale-0 rounded-full bg-primary opacity-0 transition-[opacity,scale] duration-feedback-exit ease-exit group-data-checked/questionnaire-choice:scale-100 group-data-checked/questionnaire-choice:opacity-100 group-data-checked/questionnaire-choice:duration-move group-data-checked/questionnaire-choice:ease-enter group-data-checked/questionnaire-input:scale-100 group-data-checked/questionnaire-input:opacity-100 group-data-checked/questionnaire-input:duration-move group-data-checked/questionnaire-input:ease-enter in-data-[type=checkbox]:hidden;
 }
 
 /* The checkbox's 12px check, a heavier stroke, fading in from 0.6. */
 .cn-questionnaire-choice-check {
-  @apply size-[calc(var(--density-icon-16)-4px)] scale-[0.6] stroke-[3] opacity-0 transition-[opacity,scale] duration-feedback-exit ease-exit group-data-checked/questionnaire-choice:scale-100 group-data-checked/questionnaire-choice:opacity-100 group-data-checked/questionnaire-choice:duration-feedback group-data-checked/questionnaire-choice:ease-enter group-data-checked/questionnaire-input:scale-100 group-data-checked/questionnaire-input:opacity-100 in-data-[type=radio]:hidden motion-reduce:transition-none;
+  @apply size-[calc(var(--density-icon-16)-4px)] scale-[0.6] stroke-[3] opacity-0 transition-[opacity,scale] duration-feedback-exit ease-exit group-data-checked/questionnaire-choice:scale-100 group-data-checked/questionnaire-choice:opacity-100 group-data-checked/questionnaire-choice:duration-feedback group-data-checked/questionnaire-choice:ease-enter group-data-checked/questionnaire-input:scale-100 group-data-checked/questionnaire-input:opacity-100 in-data-[type=radio]:hidden;
 }
 
 /* Where a single pick moves on, the ring becomes a filled arrow while the

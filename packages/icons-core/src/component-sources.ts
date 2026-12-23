@@ -317,7 +317,7 @@ export const ${componentName} = ${factory}({ outline, fill, duotone }, ${JSON.st
 }
 
 export type ComponentSourceOptions = {
-  /** Lazy-import maps for DynamicIcon. */
+  /** Lazy-import maps for DynamicIcon and FileTypeIcon's rarer icons. */
   dynamic: boolean
   /** The catalog of names, tags and provenance. */
   catalog: boolean
@@ -339,7 +339,7 @@ export function buildComponentSources({
   const brands = loadBrands()
   const duotone = icons.map((icon) => icon.duotone)
   const files = new Map<string, string>()
-  for (const [name, source] of buildFileComponentSources())
+  for (const [name, source] of buildFileComponentSources({ dynamic }))
     files.set(name, source)
   for (const [file, content] of readRuntimeFiles())
     files.set(`runtime/${file}`, content)

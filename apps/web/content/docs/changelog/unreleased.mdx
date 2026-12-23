@@ -1,0 +1,38 @@
+---
+title: Unreleased
+description: Components do far less work on a busy page, Reduce Motion makes them still, and a slow connection loads media only when someone asks for it.
+updated:
+  - /docs/foundations/motion
+  - /docs/foundations/theme
+---
+
+## Updated components
+
+### Reduce Motion
+
+**With the system's Reduce Motion on, components are now still.** They used to keep their fades. Popups, dialogs and toasts appear and leave at once, and charts, Text Motion and streamed replies show their final state, as with `data-motion="off"`. The setting is followed while the page is open, on the web and on React Native. Spinner, Progress without a value and the loader's outline keep moving, because a still loading indicator looks frozen; `data-motion="off"` stops them too.
+
+`useMotionPolicy()` from `lib/motion-policy` answers the same question for your own motion. See [Motion](/docs/foundations/motion#reduced-motion).
+
+### Reduced transparency
+
+With `prefers-reduced-transparency: reduce`, menus, bars and media players draw a solid surface in place of their backdrop blur.
+
+### Slow connections
+
+`FabricatorRoot` takes `network`: `auto` (the default), `full` or `lite`. In lite mode Video Player and Audio Player load nothing until someone presses play, and Signal Map stops sending signals on its own. `auto` follows the browser's data saver and connection speed, which only Chromium reports; React Native apps pass what they know. See [Theme](/docs/foundations/theme#network).
+
+### Performance
+
+Measured in Chrome on a page of about 3,150 elements with the App Shell, against 0.13.1:
+
+- **Adding to a page** restyles 67 elements where it restyled 806, about 0.7ms instead of 14ms. Every message, row and popup pays this.
+- **Toggling the sidebar** lays the page out in 11ms, down from 101ms.
+- **Opening a tooltip** restyles 35 elements, down from 322.
+- **Citation, File Tree, File Diff, Thread and Chain of Thought** are about 100 KB (gzip) smaller to load. Rarer file icons load when they are first shown.
+- **Scroll Area** mounts its edge blur when there is something to scroll to.
+- **Progress, Todo List, Artifact, Properties and Image Generation** fill their bars with a transform instead of a width.
+- **Bot Face, Signal Map, Instrument Dial, Text Motion, Image Compare and Spinner** stop while they are off screen or the tab is hidden.
+- **Images** in Citation, Thread, Chain of Thought, Attachment and Audio Player load when they come near the screen.
+
+On React Native, Attachment's pinch and pan and Image Compare's divider run on the UI thread, Combobox and Multi Select rows stay as they are while you type, Data Table no longer renders while it scrolls through rows it has, and Signal Map redraws its signals without its map.

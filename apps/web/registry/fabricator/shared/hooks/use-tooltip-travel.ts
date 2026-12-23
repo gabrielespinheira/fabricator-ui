@@ -7,6 +7,7 @@
 // in place, as before.
 import * as React from "react"
 
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import { resolveSpringTransition } from "@/registry/bases/__base__/lib/spring-model"
 import {
   getTooltipTravel,
@@ -31,7 +32,7 @@ function measure(element: HTMLElement): TooltipBox {
 }
 
 function travel(element: HTMLElement, from: TooltipBox, to: TooltipBox) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  if (isMotionReduced()) return
   const style = getComputedStyle(element)
   const timing = resolveSpringTransition(
     style.getPropertyValue("--motion-spring-lead-duration"),

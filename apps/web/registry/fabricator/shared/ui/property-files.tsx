@@ -497,6 +497,7 @@ function PropertyFilesEditor({
               <img
                 src={upload.preview}
                 alt=""
+                decoding="async"
                 className="cn-properties-upload-image size-full object-cover"
               />
             )}

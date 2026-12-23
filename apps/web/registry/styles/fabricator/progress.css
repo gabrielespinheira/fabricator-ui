@@ -16,7 +16,7 @@
      never stops, since it is the only sign of work going on. Reduced motion
      halves its speed instead. Five move durations make one pass. */
 .cn-progress-indicator {
-  @apply rounded-full bg-primary duration-move ease-move data-indeterminate:w-[35%] data-indeterminate:flex-none data-indeterminate:animate-[fabricator-progress-sweep_calc(var(--motion-move)*5)_ease-in-out_infinite] data-[state=indeterminate]:w-[35%] data-[state=indeterminate]:flex-none data-[state=indeterminate]:animate-[fabricator-progress-sweep_calc(var(--motion-move)*5)_ease-in-out_infinite] motion-reduce:data-indeterminate:[animation-duration:calc(var(--motion-move)*10)] motion-reduce:data-[state=indeterminate]:[animation-duration:calc(var(--motion-move)*10)] rtl:[--progress-sweep:-1];
+  @apply rounded-full bg-primary transition-[translate,background-color] duration-move ease-move not-data-indeterminate:meter-fill data-indeterminate:w-[35%] data-indeterminate:flex-none data-indeterminate:animate-[fabricator-progress-sweep_calc(var(--motion-move)*5)_ease-in-out_infinite] data-[state=indeterminate]:w-[35%] data-[state=indeterminate]:flex-none data-[state=indeterminate]:animate-[fabricator-progress-sweep_calc(var(--motion-move)*5)_ease-in-out_infinite] motion-reduce:data-indeterminate:[animation-duration:calc(var(--motion-move)*10)] motion-reduce:data-[state=indeterminate]:[animation-duration:calc(var(--motion-move)*10)] rtl:[--progress-sweep:-1];
 }
 
 .cn-progress-label {

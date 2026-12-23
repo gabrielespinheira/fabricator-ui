@@ -20,6 +20,7 @@ import {
   PRESS_SCALE,
   SPEED_REFERENCE_STIFFNESS,
 } from "@/registry/bases/__base__/lib/morph-island-model"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   isSpringAtRest,
   resolveSpring,
@@ -36,7 +37,7 @@ const ACTIVE_CONTENT = '[data-slot="morph-island-content"][data-active]'
 // How much faster or slower the page plays springs than the default speed;
 // null jumps (motion off, Reduce Motion).
 function readTimeScale(element: HTMLElement) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null
+  if (isMotionReduced()) return null
   const style = getComputedStyle(element)
   const settle = resolveSpring(
     style.getPropertyValue("--motion-spring-settle"),

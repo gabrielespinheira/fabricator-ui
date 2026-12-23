@@ -82,3 +82,21 @@ it("declares important layers last to first, since importance reverses layer ord
     order.indexOf(layerOf("bg-transparent") ?? "")
   )
 }, 30000)
+
+it("ships a utility many files use once, in the base, in its own layer", async () => {
+  const { base, files } = await buildPackageStylesheets(
+    new Map(
+      Array.from({ length: 12 }, (_, index) => [
+        `ui/part-${index}.tsx`,
+        ["fab:hidden", `fab:p-${index + 1}`],
+      ])
+    )
+  )
+  const rule = ".fab\\:hidden{display:none}"
+  expect(base.split(rule)).toHaveLength(2)
+  expect(base.indexOf("@layer components{@layer l")).toBeLessThan(
+    base.indexOf(rule)
+  )
+  for (const css of files.values()) expect(css).not.toContain(rule)
+  expect(files.get("ui/part-0.tsx")).toContain(".fab\\:p-1")
+}, 30000)

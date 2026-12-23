@@ -788,7 +788,8 @@ export function getSpinnerFrame(
   return previous
 }
 
-// Loading cycles stay independent of UI transition speeds.
+// Loading cycles stay independent of UI transition speeds, and keep turning
+// under Reduce Motion: a still spinner reads as a frozen page.
 export const SPINNER_STYLES =
   Object.entries(MOTIONS)
     .map(
@@ -802,9 +803,7 @@ ${motion.map((state) => `${state.at * 100}% { opacity: ${state.opacity}; transfo
 @keyframes fabricator-spinner-ring { to { transform: rotate(360deg); } }
 [data-slot="spinner-dot"] { transform-box: fill-box; transform-origin: center; }
 [data-variant="quad-swap"] [data-slot="spinner-dot"] { transform-box: view-box; }
-[data-slot="spinner"][data-animated="false"] [data-spinner-motion],
-[data-motion="off"] [data-slot="spinner"] [data-spinner-motion] { animation: none !important; }
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="spinner"] [data-spinner-motion] { animation: none !important; }
-}
+[data-unseen] [data-spinner-motion] { animation-play-state: paused; }
+[data-animated="false"] [data-spinner-motion],
+[data-motion="off"] [data-spinner-motion] { animation: none !important; }
 `

@@ -29,7 +29,7 @@ export const fabricatorItems = [
     description:
       "A theme button with a morphing sun and moon, four page reveals that start at the pressed button.",
     dependencies: ["cn"],
-    registryDependencies: ["@fabricator/button"],
+    registryDependencies: ["@fabricator/button", "@fabricator/motion-policy"],
     files: [
       { path: "ui/theme-toggle.tsx", type: "registry:ui" },
       { path: "lib/theme-toggle-model.ts", type: "registry:lib" },
@@ -46,6 +46,7 @@ export const fabricatorItems = [
     description:
       "An assistant face with ten fluid expressions, agent session mapping, fourteen silhouettes and subtle gaze tracking.",
     dependencies: ["cn", "class-variance-authority"],
+    registryDependencies: ["frame-scheduler", "motion-policy"],
     files: [
       { path: "ui/bot-face.tsx", type: "registry:ui" },
       { path: "lib/bot-face-model.ts", type: "registry:lib" },
@@ -124,7 +125,7 @@ export const fabricatorItems = [
     description:
       "Wraps the app once: the theme on the page (shape, density, motion, loader, typeface and colours), light and dark, and the providers the components share.",
     dependencies: ["@fabricator-ui/theme"],
-    registryDependencies: ["@fabricator/tooltip"],
+    registryDependencies: ["@fabricator/tooltip", "@fabricator/network"],
     files: [{ path: "ui/fabricator-root.tsx", type: "registry:ui" }],
     meta: {
       fabricator: true,
@@ -172,7 +173,7 @@ export const fabricatorItems = [
     title: "Fluid Hover",
     description:
       "One highlight that glides to the item nearest the pointer, and a selection background that slides between selected items. Both stretch toward their target on springs.",
-    registryDependencies: ["spring-model"],
+    registryDependencies: ["spring-model", "motion-policy"],
     files: [{ path: "lib/fluid-hover.tsx", type: "registry:lib" }],
   },
   {
@@ -254,7 +255,7 @@ export const fabricatorItems = [
     title: "File Upload",
     description:
       "A file picker with a drop zone: type, size and count checks with reasons, and the picked files as Attachment rows.",
-    registryDependencies: ["attachment", "button"],
+    registryDependencies: ["attachment", "button", "motion-policy"],
     files: [
       { path: "ui/file-upload.tsx", type: "registry:ui" },
       { path: "lib/file-upload-model.ts", type: "registry:lib" },
@@ -284,6 +285,7 @@ export const fabricatorItems = [
       "spinner",
       "density",
       "keyboard",
+      "motion-policy",
     ],
     files: [
       { path: "ui/chat-input.tsx", type: "registry:ui" },
@@ -452,6 +454,7 @@ export const fabricatorItems = [
       "citation",
       "markdown",
       "spring-model",
+      "motion-policy",
     ],
     files: [
       { path: "ui/chain-of-thought.tsx", type: "registry:ui" },
@@ -480,6 +483,7 @@ export const fabricatorItems = [
       "citation",
       "message",
       "message-actions",
+      "motion-policy",
       "message-response",
       "message-scroller",
       "questionnaire",
@@ -581,7 +585,7 @@ export const fabricatorItems = [
     description:
       'Where a reply\'s claims come from: small numbered marks in the line that preview their source on hover or focus and light its row in the list when pressed. Three or more marks in a row fold into "2 +2". Under the reply, a favicon stack and "4 sources" open the numbered list. Markdown turns [^1], [1] and 【1】 into marks.',
     dependencies: ["@fabricator-ui/icons", "class-variance-authority"],
-    registryDependencies: ["button", "hover-card", "skeleton"],
+    registryDependencies: ["button", "hover-card", "motion-policy", "skeleton"],
     files: [
       { path: "ui/citation.tsx", type: "registry:ui" },
       { path: "ui/citation-hover-card.tsx", type: "registry:ui" },
@@ -647,6 +651,7 @@ export const fabricatorItems = [
       "button",
       "spring-model",
       "syntax-highlight",
+      "motion-policy",
     ],
     files: [
       { path: "ui/file-diff.tsx", type: "registry:ui" },
@@ -758,7 +763,7 @@ export const fabricatorItems = [
     title: "Video Player",
     description:
       "A video with its own controls over the picture: a seek bar with chapters and a time preview, skip, volume, captions, speed, picture in picture, full screen and the common keyboard shortcuts. A compact variant keeps play, the seek bar, the time, mute and full screen.",
-    registryDependencies: ["spinner", "pointer-focus"],
+    registryDependencies: ["spinner", "pointer-focus", "network"],
     files: [
       { path: "ui/video-player.tsx", type: "registry:ui" },
       { path: "lib/media-progress.ts", type: "registry:lib" },
@@ -779,7 +784,7 @@ export const fabricatorItems = [
     title: "Audio Player",
     description:
       "An audio file on a card: the artwork, title and artist, a seek bar drawn as the file's waveform, the time played and left, skip back and forward, speed and volume. A cover variant shows a large artwork that breathes with the music, and a compact variant fits play, the waveform, the time and the speed on one row.",
-    registryDependencies: ["spinner", "pointer-focus"],
+    registryDependencies: ["spinner", "pointer-focus", "network"],
     files: [
       { path: "ui/audio-player.tsx", type: "registry:ui" },
       { path: "lib/media-progress.ts", type: "registry:lib" },
@@ -801,6 +806,7 @@ export const fabricatorItems = [
     title: "Image Compare",
     description:
       "Two pictures of one scene in a single frame, split by a line you drag. The line bends like jelly and the picture is cut along it; a click or a key glides it there and a flick sends it to the edge.",
+    registryDependencies: ["frame-scheduler", "motion-policy"],
     files: [
       { path: "ui/image-compare.tsx", type: "registry:ui" },
       { path: "lib/image-compare-model.ts", type: "registry:lib" },
@@ -886,7 +892,7 @@ export const fabricatorItems = [
       { path: "ui/hold-button.tsx", type: "registry:ui" },
       { path: "lib/hold-button-model.ts", type: "registry:lib" },
     ],
-    registryDependencies: ["fluid-hover", "spring-model"],
+    registryDependencies: ["fluid-hover", "spring-model", "motion-policy"],
     categories: ["forms"],
     meta: {
       fabricator: true,
@@ -947,7 +953,7 @@ export const fabricatorItems = [
       { path: "ui/morph-island.tsx", type: "registry:ui" },
       { path: "lib/morph-island-model.ts", type: "registry:lib" },
     ],
-    registryDependencies: ["spring-model"],
+    registryDependencies: ["spring-model", "motion-policy"],
     categories: ["basics"],
     meta: {
       fabricator: true,
@@ -1034,6 +1040,7 @@ export const fabricatorItems = [
       "spring-model",
       "spinner",
       "use-render",
+      "motion-policy",
     ],
     categories: ["navigation"],
     meta: {
@@ -1051,6 +1058,7 @@ export const fabricatorItems = [
     title: "Text Motion",
     description:
       "Text that plays in by character, word or line. Effects are layers that combine (fade, blur, rise, mask, flip, scramble, typing), with shimmer and wave loops, a group that plays lines in sequence and a rotating word. Timed by the motion roles.",
+    registryDependencies: ["frame-scheduler", "motion-policy"],
     files: [
       { path: "ui/text-motion.tsx", type: "registry:ui" },
       { path: "lib/text-motion-model.ts", type: "registry:lib" },
@@ -1071,6 +1079,7 @@ export const fabricatorItems = [
     title: "Blueprint",
     description:
       "Sketches a component into place: a dot field ripples out, guides and a dotted outline draw the frame with its size and a clock, each box, line of text and icon is traced under a reticle, then the content fades in as the drawing clears. Timed by the reveal motion role.",
+    registryDependencies: ["motion-policy"],
     files: [
       { path: "ui/blueprint.tsx", type: "registry:ui" },
       { path: "lib/blueprint-model.ts", type: "registry:lib" },
@@ -1111,6 +1120,7 @@ export const fabricatorItems = [
     title: "Model Picker",
     description:
       "The model switcher's panel: a reasoning effort slider that warms from blue to violet, routing tiles such as Auto, and the models grouped by provider. It goes in a popover of your own.",
+    registryDependencies: ["motion-policy"],
     files: [
       { path: "ui/model-picker.tsx", type: "registry:ui" },
       { path: "lib/model-picker-model.ts", type: "registry:lib" },
@@ -1357,6 +1367,7 @@ export const fabricatorItems = [
       "skeleton",
       "textarea",
       "keyboard",
+      "motion-policy",
     ],
     files: [
       { path: "ui/kanban.tsx", type: "registry:ui" },
@@ -1411,6 +1422,7 @@ export const fabricatorItems = [
       "switch",
       "textarea",
       "time-input",
+      "motion-policy",
     ],
     files: [
       { path: "ui/event-calendar.tsx", type: "registry:ui" },
@@ -1453,6 +1465,7 @@ export const fabricatorItems = [
       "kbd",
       "skeleton",
       "spinner",
+      "motion-policy",
     ],
     css: { '@import "@xyflow/react/dist/base.css" layer(base)': {} },
     files: [
@@ -1505,6 +1518,7 @@ export const fabricatorItems = [
     // to the linear scale. Pinned: the model relies on its tick rules.
     dependencies: ["d3-scale@^4.0.3"],
     devDependencies: ["@types/d3-scale@^4.0.9"],
+    registryDependencies: ["motion-policy"],
     files: [
       { path: "ui/chart-kit.tsx", type: "registry:ui" },
       { path: "lib/chart-model.ts", type: "registry:lib" },
@@ -1844,7 +1858,12 @@ export const fabricatorItems = [
     title: "Instrument Dial",
     description:
       "Readings on hairline dials, as a mechanical gauge draws them: a ring of ticks over a 270° arc, a full circle or a half circle, lit up to the reading and fading toward the start, with a needle that swings in on a spring and an optional live drift. Each dial is a meter.",
-    registryDependencies: ["chart-kit", "spring-model"],
+    registryDependencies: [
+      "chart-kit",
+      "spring-model",
+      "frame-scheduler",
+      "motion-policy",
+    ],
     files: [
       { path: "ui/instrument-dial.tsx", type: "registry:ui" },
       { path: "lib/chart-dial-model.ts", type: "registry:lib" },
@@ -1865,7 +1884,7 @@ export const fabricatorItems = [
     title: "Particle Chart",
     description:
       "A bar chart of sand: each bar a glass of loosely packed grains with a mounded top. Grains pour in the first time the chart is on screen and fly between piles when the data changes, the values counting with them; a pointer sloshes the sand and a press bursts a pile's top.",
-    registryDependencies: ["chart-kit"],
+    registryDependencies: ["chart-kit", "motion-policy"],
     files: [
       { path: "ui/particle-chart.tsx", type: "registry:ui" },
       { path: "lib/chart-particle-model.ts", type: "registry:lib" },
@@ -1886,7 +1905,12 @@ export const fabricatorItems = [
     title: "Signal Map",
     description:
       "A dotted world map with signals arcing between places: land as a hex or square grid of dots in a Miller, Equal Earth or plate carrée projection, markers, signals with a fading trail that ring the dots where they land, autoplay while on screen, and a press that bursts signals from a point.",
-    registryDependencies: ["chart-kit"],
+    registryDependencies: [
+      "chart-kit",
+      "frame-scheduler",
+      "motion-policy",
+      "network",
+    ],
     files: [
       { path: "ui/signal-map.tsx", type: "registry:ui" },
       { path: "lib/chart-signal-map-model.ts", type: "registry:lib" },
@@ -1935,6 +1959,7 @@ export const fabricatorItems = [
       "popover",
       "spring-model",
       "keyboard",
+      "motion-policy",
     ],
     files: [
       { path: "ui/time-input.tsx", type: "registry:ui" },
@@ -2069,6 +2094,34 @@ export const fabricatorItems = [
     },
   },
   {
+    name: "motion-policy",
+    type: "registry:lib",
+    title: "Motion policy",
+    description:
+      "How much a component may move: Reduce Motion, Reduce Transparency, the theme's motion switch and whether the page can be seen, read once for the whole page.",
+    files: [{ path: "lib/motion-policy.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
+    name: "network",
+    type: "registry:lib",
+    title: "Network policy",
+    description:
+      "Whether to spare the connection: the page's `data-network`, the browser's data saver and the connection speed, read once for the whole page.",
+    files: [{ path: "lib/network.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
+    name: "frame-scheduler",
+    type: "registry:lib",
+    title: "Frame scheduler",
+    description:
+      "One animation frame loop for everything scripted: every read before any write, paused while nobody can see it.",
+    registryDependencies: ["motion-policy"],
+    files: [{ path: "lib/frame-scheduler.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
     name: "tracked-store",
     type: "registry:lib",
     title: "Tracked store",
@@ -2156,7 +2209,7 @@ export const fabricatorItems = [
     title: "Tooltip travel",
     description:
       "Moving between triggers, a tooltip opens at the last one's place and size and springs to its own, so one tooltip seems to travel along a toolbar.",
-    registryDependencies: ["fluid-hover", "spring-model"],
+    registryDependencies: ["fluid-hover", "spring-model", "motion-policy"],
     files: [
       { path: "lib/tooltip-travel-model.ts", type: "registry:lib" },
       { path: "hooks/use-tooltip-travel.ts", type: "registry:hook" },
@@ -2180,6 +2233,7 @@ export const fabricatorItems = [
     type: "registry:lib",
     title: "Smooth scroll",
     description: "Wheel easing for a Scroll viewport or the document.",
+    registryDependencies: ["motion-policy"],
     files: [
       { path: "lib/scroll-model.ts", type: "registry:lib" },
       { path: "lib/smooth-scroll.ts", type: "registry:lib" },
@@ -2277,7 +2331,7 @@ export const fabricatorItems = [
     title: "Number roll",
     description:
       "Rolls a number input's value into place when it steps: up when it grows, down when it shrinks, on the soft spring.",
-    registryDependencies: ["fluid-hover", "spring-model"],
+    registryDependencies: ["fluid-hover", "spring-model", "motion-policy"],
     files: [
       { path: "lib/number-roll-model.ts", type: "registry:lib" },
       { path: "hooks/use-number-roll.ts", type: "registry:hook" },
@@ -2332,6 +2386,7 @@ export const fabricatorItems = [
       "tooltip",
       "pointer-focus",
       "use-render",
+      "motion-policy",
     ],
     files: [{ path: "ui/app-shell.tsx", type: "registry:ui" }],
     categories: ["layout"],

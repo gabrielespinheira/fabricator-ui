@@ -3,7 +3,28 @@ import { toPascalCase } from "./names"
 import { toCamelCaseAttributes, withGeneratedHeader } from "./output"
 import type { FileIconData } from "./runtime/files"
 
-export function buildFileComponentSources() {
+// Drawn from the first render on the web; the rest load by name when shown.
+const COMMON_FILE_ICONS = new Set([
+  "default-file",
+  "default-folder",
+  "default-folder-open",
+  "file-css",
+  "file-html",
+  "file-image",
+  "file-javascript",
+  "file-json",
+  "file-markdown",
+  "file-pdf",
+  "file-python",
+  "file-react",
+  "file-react-typescript",
+  "file-text",
+  "file-typescript",
+  "file-zip",
+])
+
+/** With `dynamic`, the name map holds the common icons and imports the others. */
+export function buildFileComponentSources({ dynamic = false } = {}) {
   const { icons, palette, fileNames, fileExtensions, folderNames } =
     loadFileIcons()
   const files = new Map<string, string>()
@@ -44,12 +65,28 @@ export function buildFileComponentSources() {
         .join("\n")
     )
   )
+  const isBundled = ({ name }: FileIconData) =>
+    !dynamic || COMMON_FILE_ICONS.has(name)
+  const bundled = data.filter(isBundled)
   files.set(
     "file-components.ts",
     withGeneratedHeader(
-      `${data.map((icon, index) => `import Icon${index} from "./files/${icon.name}.js"`).join("\n")}\nimport type { FileIconComponent } from "../file-icon.js"\nexport const fileComponents: Record<string, FileIconComponent> = { ${data.map((icon, index) => `${JSON.stringify(icon.name)}: Icon${index}`).join(",")} }\n`
+      `${bundled.map((icon, index) => `import Icon${index} from "./files/${icon.name}.js"`).join("\n")}\nimport type { FileIconComponent } from "../file-icon.js"\nexport const fileComponents: Record<string, FileIconComponent> = { ${bundled.map((icon, index) => `${JSON.stringify(icon.name)}: Icon${index}`).join(",")} }\n`
     )
   )
+  if (dynamic)
+    files.set(
+      "file-imports.ts",
+      withGeneratedHeader(
+        `import type { FileIconComponent } from "../file-icon.js"\nexport const fileImports: Record<string, () => Promise<{ default: FileIconComponent }>> = {\n${data
+          .filter((icon) => !isBundled(icon))
+          .map(
+            (icon) =>
+              `  ${JSON.stringify(icon.name)}: () => import("./files/${icon.name}.js"),`
+          )
+          .join("\n")}\n}\n`
+      )
+    )
   files.set(
     "file-associations.ts",
     withGeneratedHeader(

@@ -18,6 +18,7 @@ import {
   getSourceInitial,
   getSourceSite,
 } from "@/registry/bases/__base__/lib/citation-model"
+import { getScrollBehavior } from "@/registry/bases/__base__/lib/motion-policy"
 import { buttonVariants } from "@/registry/bases/__base__/ui/button"
 import { CitationHoverCard } from "@/registry/bases/__base__/ui/citation-hover-card"
 import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
@@ -131,6 +132,8 @@ function CitationFavicon({
       <img
         src={source.faviconUrl}
         alt=""
+        loading="lazy"
+        decoding="async"
         data-slot="citation-favicon"
         className={cn("cn-citation-favicon", className)}
         onError={() => setFailed(true)}
@@ -410,7 +413,8 @@ function CitationListRow({
 
   React.useEffect(() => {
     if (!isActive) return
-    rowRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+    const row = rowRef.current
+    row?.scrollIntoView({ block: "nearest", behavior: getScrollBehavior(row) })
   }, [isActive])
 
   const content = (

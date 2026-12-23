@@ -26,7 +26,7 @@
 /* The copy icon swaps to a green check, or a red cross when the clipboard
      refused, and scales in so the swap reads as an answer to the press. */
 .cn-message-action-copy-icon {
-  @apply flex animate-in duration-feedback ease-feedback fade-in-0 zoom-in-75 data-[state=copied]:text-success-text data-[state=failed]:text-destructive-text motion-reduce:animate-none;
+  @apply flex animate-in duration-feedback ease-feedback fade-in-0 zoom-in-75 data-[state=copied]:text-success-text data-[state=failed]:text-destructive-text;
 }
 
 /* MARK: Feedback reasons */
@@ -34,7 +34,7 @@
 /* Asked in place under the actions after a bad rating: a muted question,
      then the reasons as small outline buttons that wrap. */
 .cn-message-feedback-reasons {
-  @apply flex animate-in flex-wrap items-center gap-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) duration-popup ease-enter fade-in-0 slide-in-from-top-1 motion-reduce:slide-in-from-top-0;
+  @apply flex animate-in flex-wrap items-center gap-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) duration-popup ease-enter fade-in-0 slide-in-from-top-1;
 }
 
 .cn-message-feedback-title {

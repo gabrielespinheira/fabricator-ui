@@ -10,6 +10,8 @@ type Size = {
   gzipBytes: number
   cssBytes: number
   cssGzipBytes: number
+  /** Chunks the component imports on demand, on top of the first load. */
+  lazyGzipBytes: number
 }
 
 const directory = fileURLToPath(
@@ -26,6 +28,7 @@ for (const [name, entry] of Object.entries(manifest.exports)) {
     entrypoints: [path.join(directory, entry.default)],
     target: "browser",
     minify: true,
+    splitting: true,
     // Every app includes React. Measure the component and the additional code it brings.
     external: ["react", "react/*", "react-dom", "react-dom/*"],
     define: { "process.env.NODE_ENV": '"production"' },
@@ -33,7 +36,27 @@ for (const [name, entry] of Object.entries(manifest.exports)) {
   const output = outputs.find(({ kind }) => kind === "entry-point")
   if (!output)
     throw new Error(`React package export ${name} has no bundled entry`)
-  const code = new Uint8Array(await output.arrayBuffer())
+  // What a page downloads to run the component: its entry and the chunks that
+  // imports statically. The rest arrive when something asks for them.
+  const scripts = new Map(
+    await Promise.all(
+      outputs
+        .filter(({ path }) => path.endsWith(".js"))
+        .map(
+          async (file) => [path.basename(file.path), await file.text()] as const
+        )
+    )
+  )
+  const initial = new Set([path.basename(output.path)])
+  for (const file of initial)
+    for (const [, chunk] of (scripts.get(file) ?? "").matchAll(
+      /(?:\bfrom|\bimport)\s*"\.\/([^"]+\.js)"/g
+    ))
+      if (chunk && scripts.has(chunk)) initial.add(chunk)
+  const code = [...initial].map((file) => scripts.get(file)).join("\n")
+  const lazyGzipBytes = [...scripts]
+    .filter(([file]) => !initial.has(file))
+    .reduce((sum, [, script]) => sum + gzipSync(script).length, 0)
   // The CSS an app ships for this import: the shared base and each imported file's own.
   const styles = outputs.filter(({ path }) => path.endsWith(".css"))
   const css = Buffer.concat(
@@ -42,10 +65,11 @@ for (const [name, entry] of Object.entries(manifest.exports)) {
     )
   )
   const size = {
-    minifiedBytes: code.length,
+    minifiedBytes: Buffer.byteLength(code),
     gzipBytes: gzipSync(code).length,
     cssBytes: css.length,
     cssGzipBytes: gzipSync(css).length,
+    lazyGzipBytes,
   }
   measured[name] = size
 
@@ -61,6 +85,7 @@ for (const [name, entry] of Object.entries(manifest.exports)) {
     "gzipBytes",
     "cssBytes",
     "cssGzipBytes",
+    "lazyGzipBytes",
   ] as const) {
     if (limit[metric] === undefined) {
       failures.push(

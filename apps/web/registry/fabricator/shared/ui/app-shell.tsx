@@ -50,6 +50,7 @@ import {
   getBottomNavFit,
   getBottomNavPresence,
 } from "@/registry/bases/__base__/lib/bottom-nav-model"
+import { getScrollBehavior } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   createTrackedStore,
   type TrackedStore,
@@ -319,6 +320,9 @@ type AppShellContextValue = {
   /** A phone's `swap` panel is the screen, over the main column. */
   isMainCovered: boolean
   setCovering: (id: string, isCovering: boolean) => void
+  /** A toggle is pinned to the main column's end, where a panel's close is. */
+  hasPinnedTrigger: boolean
+  registerPinnedTrigger: () => () => void
   configs: Record<string, PanelConfig>
   registerPanel: (id: string, config: PanelConfig) => () => void
   updatePanel: (id: string, update: (panel: PanelState) => PanelState) => void
@@ -809,6 +813,12 @@ function AppShell({
   const [covering, setCoveringState] = React.useState<Record<string, boolean>>(
     {}
   )
+  const [pinnedTriggers, setPinnedTriggers] = React.useState(0)
+  const hasPinnedTrigger = pinnedTriggers > 0
+  const registerPinnedTrigger = React.useCallback(() => {
+    setPinnedTriggers((count) => count + 1)
+    return () => setPinnedTriggers((count) => count - 1)
+  }, [])
   const setCovering = React.useCallback((id: string, isCovering: boolean) => {
     setCoveringState((current) =>
       (current[id] ?? false) === isCovering
@@ -920,6 +930,8 @@ function AppShell({
       setFloating,
       isMainCovered,
       setCovering,
+      hasPinnedTrigger,
+      registerPinnedTrigger,
       configs,
       registerPanel,
       updatePanel,
@@ -939,6 +951,8 @@ function AppShell({
       setFloating,
       isMainCovered,
       setCovering,
+      hasPinnedTrigger,
+      registerPinnedTrigger,
       configs,
       registerPanel,
       updatePanel,
@@ -1041,6 +1055,9 @@ function AppShell({
           <div
             ref={rootRef}
             data-slot="app-shell"
+            // Attributes, not a descendant `:has()`: one of those on the shell
+            // restyles its whole page at every insert.
+            data-pinned-toggle={hasPinnedTrigger ? "" : undefined}
             data-size={size ?? undefined}
             data-window-controls={
               windowProp && windowProp.controls !== "none"
@@ -1336,7 +1353,7 @@ function AppShellWindowToggle() {
   return (
     <div
       data-slot="app-shell-window-toggle"
-      className="cn-app-shell-window-toggle pointer-events-none absolute top-0 z-20 hidden items-center min-[768px]:group-has-[[data-slot=sidebar][data-state]]/app-shell:flex"
+      className="cn-app-shell-window-toggle pointer-events-none absolute top-0 z-20 hidden items-center min-[768px]:group-has-[>[data-slot=sidebar-wrapper]>[data-slot=sidebar][data-state]]/app-shell:flex"
     >
       <SidebarTrigger className="pointer-events-auto" />
     </div>
@@ -1349,10 +1366,11 @@ function AppShellMain({
   className,
   ...props
 }: React.ComponentProps<typeof SidebarInset>) {
-  const { isMainCovered } = useAppShell()
+  const { isMainCovered, hasPinnedTrigger } = useAppShell()
   return (
     <SidebarInset
       data-app-shell-main=""
+      data-pinned-toggle={hasPinnedTrigger ? "" : undefined}
       inert={isMainCovered}
       className={cn(
         "cn-app-shell-main min-h-0 min-w-0 overflow-hidden",
@@ -2157,10 +2175,7 @@ function useScrollToTop() {
   const scrollRoot = scroll?.scrollRoot ?? null
   return React.useCallback(() => {
     if (!scrollRoot) return
-    const isReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches
-    scrollRoot.scrollTo({ top: 0, behavior: isReduced ? "auto" : "smooth" })
+    scrollRoot.scrollTo({ top: 0, behavior: getScrollBehavior(scrollRoot) })
   }, [scrollRoot])
 }
 
@@ -2588,6 +2603,16 @@ function AppShellPanel({
     <PanelViewShortcut key={view.value} panelId={id} view={view} />
   ))
 
+  // A sheet sits outside the shell, so it can't see the sidebar in its CSS.
+  const isOverlayOpen = placement === "overlay" && panel.open
+  const [isBesideInset, setIsBesideInset] = React.useState(false)
+  React.useLayoutEffect(() => {
+    if (!isOverlayOpen) return
+    setIsBesideInset(
+      document.querySelector("[data-slot=sidebar][data-variant=inset]") !== null
+    )
+  }, [isOverlayOpen])
+
   if (placement === null) return null
 
   const panelStyle = {
@@ -2607,6 +2632,7 @@ function AppShellPanel({
             showCloseButton={false}
             data-app-shell-panel=""
             data-placement="overlay"
+            data-beside-inset={isBesideInset ? "" : undefined}
             className={cn(
               "cn-app-shell-panel-sheet flex flex-col gap-0 p-0",
               className
@@ -2978,6 +3004,11 @@ function AppShellPanelTrigger({
     open: panel.open,
     width: panel.width,
   })
+  const { registerPinnedTrigger } = shell
+  React.useLayoutEffect(
+    () => (anchor.isPinned ? registerPinnedTrigger() : undefined),
+    [anchor.isPinned, registerPinnedTrigger]
+  )
   return (
     <span
       data-slot="app-shell-panel-trigger-anchor"

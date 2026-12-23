@@ -112,7 +112,7 @@
      after the first paint (streamed, or out of an opened fold) rises 4px and
      fades in on the move timing; Reduce Motion keeps the fade. */
 .cn-file-diff-line {
-  @apply pe-(--density-12) whitespace-pre in-data-[animate=true]:animate-in in-data-[animate=true]:duration-move in-data-[animate=true]:ease-enter in-data-[animate=true]:fade-in-0 in-data-[animate=true]:slide-in-from-bottom-1 in-data-[view=split]:wrap-anywhere in-data-[view=split]:whitespace-pre-wrap data-[kind=added]:bg-success/12 data-[kind=empty]:bg-muted/60 data-[kind=removed]:bg-destructive/12 motion-reduce:slide-in-from-bottom-0;
+  @apply pe-(--density-12) whitespace-pre in-data-[animate=true]:animate-in in-data-[animate=true]:duration-move in-data-[animate=true]:ease-enter in-data-[animate=true]:fade-in-0 in-data-[animate=true]:slide-in-from-bottom-1 in-data-[view=split]:wrap-anywhere in-data-[view=split]:whitespace-pre-wrap data-[kind=added]:bg-success/12 data-[kind=empty]:bg-muted/60 data-[kind=removed]:bg-destructive/12;
 }
 
 .cn-file-diff-number {
@@ -149,7 +149,7 @@
 
 /* Old beside new with a hairline between the halves. */
 .cn-file-diff-split-row {
-  @apply divide-x divide-border/60 in-data-[animate=true]:animate-in in-data-[animate=true]:duration-move in-data-[animate=true]:ease-enter in-data-[animate=true]:fade-in-0 in-data-[animate=true]:slide-in-from-bottom-1 motion-reduce:slide-in-from-bottom-0;
+  @apply divide-x divide-border/60 in-data-[animate=true]:animate-in in-data-[animate=true]:duration-move in-data-[animate=true]:ease-enter in-data-[animate=true]:fade-in-0 in-data-[animate=true]:slide-in-from-bottom-1;
 }
 
 .cn-file-diff-group-icon {

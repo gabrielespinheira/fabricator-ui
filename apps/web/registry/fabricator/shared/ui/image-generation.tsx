@@ -371,7 +371,7 @@ function ImageMedia({
         >
           <div
             className="cn-image-generation-progress-indicator h-full"
-            style={{ width: `${percent}%` }}
+            style={{ "--meter-fill": `${percent}%` } as React.CSSProperties}
           />
         </div>
       )}

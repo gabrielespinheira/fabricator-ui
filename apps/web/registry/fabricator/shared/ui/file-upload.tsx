@@ -32,6 +32,7 @@ import {
   runFileUpload,
   summarizeUploads,
 } from "@/registry/bases/__base__/lib/file-upload-model"
+import { getScrollBehavior } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   Attachment,
   AttachmentMedia,
@@ -697,6 +698,7 @@ function FileUploadChip({
         <img
           src={url}
           alt=""
+          decoding="async"
           data-slot="file-upload-chip-preview"
           className="cn-file-upload-chip-preview shrink-0"
         />
@@ -772,7 +774,10 @@ function FileUploadField({
   React.useEffect(() => {
     const chips = chipsRef.current
     if (chips && chipCount > previousCountRef.current) {
-      chips.scrollTo({ left: chips.scrollWidth, behavior: "smooth" })
+      chips.scrollTo({
+        left: chips.scrollWidth,
+        behavior: getScrollBehavior(chips),
+      })
     }
     previousCountRef.current = chipCount
   }, [chipCount])
@@ -1087,7 +1092,12 @@ function AreaThumb({
       {failed ? (
         <AlertGlyph />
       ) : url ? (
-        <img src={url} alt="" className="size-full object-cover" />
+        <img
+          src={url}
+          alt=""
+          decoding="async"
+          className="size-full object-cover"
+        />
       ) : (
         <FileIconGlyph />
       )}
@@ -1158,6 +1168,7 @@ function AreaSingle({
         <img
           src={url}
           alt=""
+          decoding="async"
           data-slot="file-upload-area-image"
           className="cn-file-upload-area-image absolute inset-0 size-full object-cover"
         />
@@ -1286,10 +1297,9 @@ function FileUploadArea({
     const added = files.length > previousCountRef.current
     previousCountRef.current = files.length
     if (!list) return
-    if (rejections.length > 0) list.scrollTo({ top: 0, behavior: "smooth" })
-    else if (added) {
-      list.scrollTo({ top: list.scrollHeight, behavior: "smooth" })
-    }
+    const behavior = getScrollBehavior(list)
+    if (rejections.length > 0) list.scrollTo({ top: 0, behavior })
+    else if (added) list.scrollTo({ top: list.scrollHeight, behavior })
   }, [files.length, rejections])
 
   const singleRejection = rejections[0]
@@ -1613,7 +1623,7 @@ function FileUploadItemPreview({
       {...props}
     >
       {url ? (
-        <img src={url} alt="" />
+        <img src={url} alt="" decoding="async" />
       ) : (
         (children ?? (
           <IconPlaceholder

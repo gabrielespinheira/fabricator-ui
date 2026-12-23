@@ -113,7 +113,11 @@ function SwitchControl({
   // The thumb lands on the settle spring and the knob rounds back up on the
   // pop spring, as on the website; motion off jumps.
   const { springs } = useMotionSprings()
+  // The thumb mounts where it stands, so only a change animates.
+  const shownChecked = React.useRef(isChecked)
   React.useEffect(() => {
+    if (shownChecked.current === isChecked) return
+    shownChecked.current = isChecked
     const target = isChecked ? 1 : 0
     slide.value = springs
       ? withSpring(target, { ...springs.settle, mass: 1 })

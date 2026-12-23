@@ -85,7 +85,7 @@ A screen has a budget of emphasis, and the calm look comes from spending little 
 
 Most of what makes a screen feel finished is already in the components. Use it; never rebuild it.
 
-- **Motion:** hover fades, presses that give, gliding highlights, sliding selections, popups that grow from their trigger, charts that draw in and morph. One speed per region (`data-motion`) retimes it all, and reduced motion is handled.
+- **Motion:** hover fades, presses that give, gliding highlights, sliding selections, popups that grow from their trigger, charts that draw in and morph. One speed per region (`data-motion`) retimes it all, and reduced motion is handled. On a slow or metered connection, players wait for a press before they load.
 - **Fluid hover:** one gliding highlight in menus, selects, tabs, toggle groups, the sidebar, accordions, table rows and the file tree, never a hover colour per row.
 - **Density:** one setting (`DensityProvider`) sizes every control, row, icon, text and gap.
 - **Colour roles and surfaces:** primary, secondary and four statuses tested for contrast in both themes; a ladder of surfaces with their own shadow and edge.

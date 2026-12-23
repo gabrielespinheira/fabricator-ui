@@ -34,6 +34,58 @@ import {
   stepBotFaceMotion,
   stepBotFacePlayback,
 } from "@/registry/bases/__base__/lib/bot-face-motion"
+import {
+  type Frame,
+  startFrames,
+} from "@/registry/bases/__base__/lib/frame-scheduler"
+import {
+  isMotionReduced,
+  subscribeToMotionScopes,
+} from "@/registry/bases/__base__/lib/motion-policy"
+
+// Where the pointer is, for every face on the page. One set of listeners: a
+// roster of faces would otherwise add seven each. `version` moves whenever a
+// face's place in the viewport may have.
+const facePointer = {
+  point: null as { x: number; y: number } | null,
+  touchedAt: -Infinity,
+  version: 0,
+}
+let faceCount = 0
+let stopPointer: (() => void) | null = null
+
+function trackFacePointer() {
+  if (faceCount++ === 0) {
+    const controller = new AbortController()
+    const { signal } = controller
+    const passive = { passive: true, signal }
+    const move = (event: PointerEvent) => {
+      facePointer.point = { x: event.clientX, y: event.clientY }
+      facePointer.touchedAt =
+        event.pointerType === "mouse" ? Infinity : performance.now()
+      facePointer.version += 1
+    }
+    const leave = () => {
+      facePointer.point = null
+    }
+    const shift = () => {
+      facePointer.version += 1
+    }
+    window.addEventListener("pointermove", move, passive)
+    window.addEventListener("pointerdown", move, passive)
+    window.addEventListener("scroll", shift, { ...passive, capture: true })
+    window.addEventListener("resize", shift, passive)
+    window.addEventListener("blur", leave, { signal })
+    document.addEventListener("pointerleave", leave, { signal })
+    stopPointer = () => controller.abort()
+  }
+  return () => {
+    if (--faceCount > 0) return
+    stopPointer?.()
+    stopPointer = null
+    facePointer.point = null
+  }
+}
 
 const botFaceVariants = cva("cn-bot-face", {
   variants: {
@@ -139,30 +191,51 @@ function BotFace({
     const left = leftEye.current
     const right = rightEye.current
     if (!element || !body || !pupils || !lids || !left || !right) return
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
-    let frame = 0
-    let previousTime: number | null = null
-    let pointer: { x: number; y: number } | null = null
-    let touchedAt = -Infinity
-    let isVisible = true
+    let stopFrames: (() => void) | null = null
     let moveDuration = 0
     let settleDuration = 0
     let isMotionEnabled = false
-    let bounds = element.getBoundingClientRect()
-    const paint = (pose: BotFacePose, opening: number) => {
-      body.style.transform = `rotate(${pose.tilt}deg) rotateX(${pose.pitch}deg) rotateY(${pose.yaw}deg)`
-      pupils.style.transform = `translate(${pose.gazeX * BOT_FACE_GAZE_TRAVEL}%, ${pose.gazeY * BOT_FACE_GAZE_TRAVEL}%)`
-      lids.style.transform = `scaleY(${getBotFaceBlinkOpening(pose, opening)})`
-      left.setAttribute("d", getBotFaceMorphedEyePath(eyeMorph.current, "left"))
-      right.setAttribute(
-        "d",
-        getBotFaceMorphedEyePath(eyeMorph.current, "right")
-      )
+    let bounds: DOMRect | null = null
+    let measuredAt = -1
+    // What is on screen, so a face holding still writes nothing.
+    const painted: string[] = []
+    const write = (index: number, value: string, apply: () => void) => {
+      if (painted[index] === value) return
+      painted[index] = value
+      apply()
     }
-    const draw = (now: number) => {
+    const paint = (pose: BotFacePose, opening: number) => {
+      const turn = `rotate(${pose.tilt.toFixed(2)}deg) rotateX(${pose.pitch.toFixed(2)}deg) rotateY(${pose.yaw.toFixed(2)}deg)`
+      const look = `translate(${(pose.gazeX * BOT_FACE_GAZE_TRAVEL).toFixed(2)}%, ${(pose.gazeY * BOT_FACE_GAZE_TRAVEL).toFixed(2)}%)`
+      const lid = `scaleY(${getBotFaceBlinkOpening(pose, opening).toFixed(3)})`
+      const leftPath = getBotFaceMorphedEyePath(eyeMorph.current, "left")
+      const rightPath = getBotFaceMorphedEyePath(eyeMorph.current, "right")
+      write(0, turn, () => (body.style.transform = turn))
+      write(1, look, () => (pupils.style.transform = look))
+      write(2, lid, () => (lids.style.transform = lid))
+      write(3, leftPath, () => left.setAttribute("d", leftPath))
+      write(4, rightPath, () => right.setAttribute("d", rightPath))
+    }
+    const getPointer = (inputs: ReturnType<typeof readInputs>, now: number) => {
+      const { point, touchedAt } = facePointer
+      return inputs.state === "idle" &&
+        inputs.followPointer &&
+        point &&
+        now - touchedAt < 1400
+        ? point
+        : null
+    }
+    // The face's place matters only while its eyes follow the pointer, and
+    // changes only when something scrolled, resized or moved it.
+    const read = ({ now }: Frame) => {
+      if (measuredAt === facePointer.version || !getPointer(readInputs(), now))
+        return
+      measuredAt = facePointer.version
+      bounds = element.getBoundingClientRect()
+    }
+    const draw = ({ now, delta: sinceLast }: Frame) => {
       const inputs = readInputs()
-      const delta = previousTime === null ? 0 : Math.min(now - previousTime, 64)
-      previousTime = now
+      const delta = Math.min(sinceLast, 64)
       clock.current += delta
       const elapsed = clock.current + phase
       playback.current = stepBotFacePlayback(
@@ -173,13 +246,11 @@ function BotFace({
       const gestureTime =
         playback.current.elapsed + (inputs.state === "idle" ? phase : 0)
       const target = getBotFaceTarget(inputs.state, gestureTime)
+      const pointer = getPointer(inputs, now)
       const attention =
         inputs.gazeX !== undefined && inputs.gazeY !== undefined
           ? clampBotFaceGaze({ x: inputs.gazeX, y: inputs.gazeY })
-          : inputs.state === "idle" &&
-              inputs.followPointer &&
-              pointer &&
-              now - touchedAt < 1400
+          : pointer && bounds
             ? getBotFaceGaze(pointer.x, pointer.y, bounds)
             : { x: target.gazeX, y: target.gazeY }
       target.gazeX = attention.x
@@ -200,7 +271,6 @@ function BotFace({
         settleDuration
       )
       paint(motion.current.pose, getBotFaceBlink(elapsed, inputs.blink))
-      frame = requestAnimationFrame(draw)
     }
     const sync = () => {
       const inputs = readInputs()
@@ -216,88 +286,45 @@ function BotFace({
       settleDuration = parseDuration("settle") * scale
       isMotionEnabled =
         inputs.animated &&
-        !reduced.matches &&
+        !isMotionReduced() &&
         scale > 0 &&
         computed.getPropertyValue("--motion-speed").trim() !== "3"
-      const shouldRun = isMotionEnabled && isVisible && !document.hidden
-      if (!shouldRun) {
-        cancelAnimationFrame(frame)
-        frame = 0
-        previousTime = null
-        if (!isMotionEnabled) {
-          const target = {
-            ...getBotFaceTarget(inputs.state),
-            gazeX: 0,
-            gazeY: 0,
-            tilt: 0,
-            pitch: 0,
-            yaw: 0,
-          }
-          motion.current = stepBotFaceMotion(motion.current, target, 0, 0, 0)
-          eyeMorph.current = stepBotFaceEyeMorph(
-            eyeMorph.current,
-            target,
-            inputs.eyes,
-            inputs.state,
-            0,
-            0
-          )
-          paint(target, 1)
+      if (!isMotionEnabled) {
+        stopFrames?.()
+        stopFrames = null
+        const target = {
+          ...getBotFaceTarget(inputs.state),
+          gazeX: 0,
+          gazeY: 0,
+          tilt: 0,
+          pitch: 0,
+          yaw: 0,
         }
+        motion.current = stepBotFaceMotion(motion.current, target, 0, 0, 0)
+        eyeMorph.current = stepBotFaceEyeMorph(
+          eyeMorph.current,
+          target,
+          inputs.eyes,
+          inputs.state,
+          0,
+          0
+        )
+        paint(target, 1)
         return
       }
-      if (!frame) frame = requestAnimationFrame(draw)
+      // Runs only while the face is on screen in a visible page.
+      stopFrames ??= startFrames({ read, write: draw }, element)
     }
     controller.current = { sync }
-    const move = (event: PointerEvent) => {
-      if (!readInputs().followPointer || !isMotionEnabled || !isVisible) return
-      pointer = { x: event.clientX, y: event.clientY }
-      touchedAt = event.pointerType === "mouse" ? Infinity : performance.now()
-      bounds = element.getBoundingClientRect()
-    }
-    const leave = () => {
-      pointer = null
-    }
-    const measure = () => {
-      bounds = element.getBoundingClientRect()
-    }
-    const settings = new MutationObserver(sync)
-    let ancestor: HTMLElement | null = element
-    while (ancestor) {
-      settings.observe(ancestor, {
-        attributes: true,
-        attributeFilter: ["class", "style", "data-motion"],
-      })
-      ancestor = ancestor.parentElement
-    }
-    const resize = new ResizeObserver(measure)
-    resize.observe(element)
-    const visibility = new IntersectionObserver((entries) => {
-      isVisible = entries.some((entry) => entry.isIntersecting)
-      sync()
-    })
-    visibility.observe(element)
-    reduced.addEventListener("change", sync)
-    document.addEventListener("visibilitychange", sync)
-    window.addEventListener("pointermove", move, { passive: true })
-    window.addEventListener("pointerdown", move, { passive: true })
-    document.addEventListener("pointerleave", leave)
-    window.addEventListener("blur", leave)
-    window.addEventListener("scroll", measure, { passive: true, capture: true })
+    const unsubscribe = subscribeToMotionScopes(sync)
+    const releasePointer = trackFacePointer()
     sync()
     return () => {
       controller.current = null
-      cancelAnimationFrame(frame)
-      resize.disconnect()
-      visibility.disconnect()
-      settings.disconnect()
-      reduced.removeEventListener("change", sync)
-      document.removeEventListener("visibilitychange", sync)
-      window.removeEventListener("pointermove", move)
-      window.removeEventListener("pointerdown", move)
-      document.removeEventListener("pointerleave", leave)
-      window.removeEventListener("blur", leave)
-      window.removeEventListener("scroll", measure, true)
+      stopFrames?.()
+      stopFrames = null
+      unsubscribe()
+      releasePointer()
     }
   }, [phase])
 

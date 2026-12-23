@@ -56,7 +56,7 @@
 }
 
 .cn-context-window-segment {
-  @apply w-(--context-share) shrink-0 bg-(--context-color) transition-[width] duration-move ease-move motion-reduce:transition-none;
+  @apply w-(--context-share) shrink-0 bg-(--context-color) transition-[width] duration-move ease-move;
 }
 
 /* MARK: Categories */
@@ -92,7 +92,7 @@
 }
 
 .cn-context-window-chevron {
-  @apply size-(--density-icon-12) shrink-0 [stroke-width:var(--density-icon-stroke-12)] text-muted-foreground transition-transform duration-move ease-move motion-reduce:transition-none data-open:rotate-180;
+  @apply size-(--density-icon-12) shrink-0 [stroke-width:var(--density-icon-stroke-12)] text-muted-foreground transition-transform duration-move ease-move data-open:rotate-180;
 }
 
 /* Files under their category, indented past the dot. */

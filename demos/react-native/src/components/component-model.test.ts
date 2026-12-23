@@ -1,3 +1,4 @@
+import { NATIVE_RELEASES } from "@/examples/native/__index__"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -15,12 +16,14 @@ describe("the Components directory", () => {
     ])
   })
   it("badges the components the changelog marks new or updated", () => {
-    const releases = new Set(
-      getExplorerComponents(getExplorerDemoNames()).map(
-        (component) => component.release
-      )
+    // A release of fixes marks none, so this follows the generated list.
+    const badged = getExplorerComponents(getExplorerDemoNames()).flatMap(
+      ({ slug, release }) => (release ? [[slug, release]] : [])
     )
-    expect(releases).toEqual(new Set([undefined, "new", "updated"]))
+    const listed = getExplorerDemoNames().flatMap((name) =>
+      NATIVE_RELEASES[name] ? [[name, NATIVE_RELEASES[name]]] : []
+    )
+    expect(badged.sort()).toEqual(listed.sort())
   })
   it("groups every component in docs order and sorts each group by title", () => {
     const components = getExplorerComponents([

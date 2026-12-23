@@ -18,7 +18,7 @@
      words, and that step widens to three parts on the move timing while the
      others keep their mark. */
 .cn-stepper-item {
-  @apply gap-(--density-8) transition-[flex-grow] duration-move ease-move group-data-track/stepper:group-data-[orientation=horizontal]/stepper:pt-[calc(var(--density-4)+var(--density-10))] group-data-[orientation=vertical]/stepper:py-(--density-6) group-data-track/stepper:group-data-[orientation=vertical]/stepper:ps-[calc(var(--density-4)+var(--density-12))] motion-reduce:transition-none @max-xl/stepper:group-data-[orientation=horizontal]/stepper:data-[state=current]:has-data-[slot=stepper-content]:grow-3;
+  @apply gap-(--density-8) transition-[flex-grow] duration-move ease-move group-data-track/stepper:group-data-[orientation=horizontal]/stepper:pt-[calc(var(--density-4)+var(--density-10))] group-data-[orientation=vertical]/stepper:py-(--density-6) group-data-track/stepper:group-data-[orientation=vertical]/stepper:ps-[calc(var(--density-4)+var(--density-12))] @max-xl/stepper:group-data-[orientation=horizontal]/stepper:data-[state=current]:has-data-[slot=stepper-content]:grow-3;
 }
 
 /* The bar, with `track`: a hairline-weight track in the border colour, the
@@ -33,7 +33,7 @@
      going back draws it out. A step with an error fills destructive, at any
      place in the flow. */
 .cn-stepper-track-fill {
-  @apply rounded-full bg-primary transition-[scale,background-color] duration-[calc(var(--motion-spring-soft-duration)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] ease-[var(--motion-ease-soft-spring),var(--motion-ease-feedback)] group-data-invalid/stepper-item:scale-100! group-data-invalid/stepper-item:bg-destructive group-data-[orientation=horizontal]/stepper:origin-left group-data-[orientation=horizontal]/stepper:scale-x-0 group-data-[orientation=vertical]/stepper:origin-top group-data-[orientation=vertical]/stepper:scale-y-0 group-data-[state=complete]/stepper-item:scale-100! group-data-[state=current]/stepper-item:scale-100! motion-reduce:transition-none;
+  @apply rounded-full bg-primary transition-[scale,background-color] duration-[calc(var(--motion-spring-soft-duration)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] ease-[var(--motion-ease-soft-spring),var(--motion-ease-feedback)] group-data-invalid/stepper-item:scale-100! group-data-invalid/stepper-item:bg-destructive group-data-[orientation=horizontal]/stepper:origin-left group-data-[orientation=horizontal]/stepper:scale-x-0 group-data-[orientation=vertical]/stepper:origin-top group-data-[orientation=vertical]/stepper:scale-y-0 group-data-[state=complete]/stepper-item:scale-100! group-data-[state=current]/stepper-item:scale-100!;
 }
 
 /* The whole step is the target: its wash and focus ring reach round the
@@ -65,7 +65,7 @@
 /* The check's path has pathLength 1: a 1-long dash and a 2-long gap,
      offset by 1, hide it; offset 0 draws it from its start. */
 .cn-stepper-check {
-  @apply size-(--density-icon-12) stroke-[3] [&_path]:transition-[stroke-dashoffset] [&_path]:duration-move [&_path]:ease-enter [&_path]:[stroke-dasharray:1_2] [&_path]:[stroke-dashoffset:1] group-data-[mark=check]/stepper-indicator:[&_path]:delay-feedback group-data-[mark=check]/stepper-indicator:[&_path]:[stroke-dashoffset:0] motion-reduce:[&_path]:transition-none;
+  @apply size-(--density-icon-12) stroke-[3] [&_path]:transition-[stroke-dashoffset] [&_path]:duration-move [&_path]:ease-enter [&_path]:[stroke-dasharray:1_2] [&_path]:[stroke-dashoffset:1] group-data-[mark=check]/stepper-indicator:[&_path]:delay-feedback group-data-[mark=check]/stepper-indicator:[&_path]:[stroke-dashoffset:0];
 }
 
 .cn-stepper-check-frame {

@@ -71,7 +71,7 @@
 }
 
 .cn-test-results-segment {
-  @apply transition-[width] duration-move ease-move data-[test=failed]:bg-destructive data-[test=passed]:bg-success data-[test=skipped]:bg-warning motion-reduce:transition-none;
+  @apply transition-[width] duration-move ease-move data-[test=failed]:bg-destructive data-[test=passed]:bg-success data-[test=skipped]:bg-warning;
 }
 
 .cn-test-results-current {

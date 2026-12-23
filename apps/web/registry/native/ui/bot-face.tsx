@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import { AppState, type GestureResponderEvent, View } from "react-native"
+import { type GestureResponderEvent, View } from "react-native"
 import Animated, {
   useAnimatedProps,
   useAnimatedStyle,
@@ -42,6 +42,7 @@ import {
   stepBotFacePlayback,
 } from "@/registry/fabricator/shared/lib/bot-face-motion"
 import { useMotion } from "@/registry/native/lib/motion"
+import { useAppActive } from "@/registry/native/lib/motion-policy"
 
 const AnimatedPath = Animated.createAnimatedComponent(Path)
 
@@ -119,15 +120,7 @@ function BotFace({
   const move = useMotion("move")
   const settle = useMotion("settle")
   const speed = useCSSVariable("--motion-speed")
-  const [isActive, setIsActive] = React.useState(
-    AppState.currentState === "active"
-  )
-  React.useEffect(() => {
-    const subscription = AppState.addEventListener("change", (activity) =>
-      setIsActive(activity === "active")
-    )
-    return () => subscription.remove()
-  }, [])
+  const isActive = useAppActive()
   const isAnimated =
     animated && !move.isReduced && !move.isOff && Number(speed) !== 3
   const classes = cn(

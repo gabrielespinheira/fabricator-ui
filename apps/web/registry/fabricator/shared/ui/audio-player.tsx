@@ -19,6 +19,7 @@ import {
   updateMediaClock,
   watchMediaProgress,
 } from "@/registry/bases/__base__/lib/media-progress"
+import { useNetwork } from "@/registry/bases/__base__/lib/network"
 import {
   clampVideoTime,
   formatVideoTime,
@@ -127,10 +128,6 @@ const AUDIO_PLAYER_STYLES = `
 }
 [data-motion="off"] [data-slot="audio-player-equalizer-bar"],
 [data-motion="off"] [data-slot="audio-player-waveform-bar"] { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="audio-player-equalizer-bar"],
-  [data-slot="audio-player-waveform-bar"] { animation: none; }
-}
 `
 
 function readAudioState(audio: HTMLAudioElement) {
@@ -167,6 +164,8 @@ function AudioPlayer({
   ...props
 }: AudioPlayerProps) {
   usePointerFocus()
+  // Nothing to fetch until someone presses play.
+  const { lite: isLite } = useNetwork()
   const audioRef = React.useRef<HTMLAudioElement>(null)
   const seekRef = React.useRef<HTMLDivElement>(null)
   const volumeReadoutTimer =
@@ -466,10 +465,10 @@ function AudioPlayer({
         ref={audioRef}
         data-slot="audio-player-audio"
         src={src}
-        autoPlay={autoPlay}
+        autoPlay={autoPlay && !isLite}
         muted={muted}
         loop={loop}
-        preload={preload}
+        preload={isLite ? "none" : preload}
       />
 
       {isCompact ? (
@@ -498,6 +497,8 @@ function AudioPlayer({
               {artwork ? (
                 <img
                   data-slot="audio-player-artwork-image"
+                  loading="lazy"
+                  decoding="async"
                   src={artwork}
                   alt=""
                   className="pointer-events-none size-full object-cover"

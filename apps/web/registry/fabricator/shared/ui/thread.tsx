@@ -20,6 +20,7 @@ import {
   splitChatReferences,
   toChatReferenceText,
 } from "@/registry/bases/__base__/lib/chat-component-model"
+import { getScrollBehavior } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   getReplySources,
   getThreadMessageText,
@@ -1053,7 +1054,7 @@ function ThreadAuthorHeader({ author }: { author: ThreadAuthor }) {
     <MessageHeader data-slot="thread-author" className="cn-thread-author">
       {author.avatar ? (
         <MessageAvatar>
-          <img src={author.avatar} alt="" />
+          <img src={author.avatar} alt="" loading="lazy" decoding="async" />
         </MessageAvatar>
       ) : null}
       <span className="cn-thread-author-name">{author.name}</span>
@@ -1793,7 +1794,10 @@ function ThreadPip({ className, ...props }: React.ComponentProps<"div">) {
           const card = document.querySelector(
             `[data-chat-component="${CSS.escape(pip)}"]`
           )
-          card?.scrollIntoView({ block: "center", behavior: "smooth" })
+          card?.scrollIntoView({
+            block: "center",
+            behavior: getScrollBehavior(card),
+          })
         }}
       >
         Return

@@ -1,6 +1,6 @@
 import { createElement } from "react"
-import { renderToStaticMarkup } from "react-dom/server"
-import { describe, expect, it } from "vitest"
+import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server"
+import { describe, expect, it, vi } from "vitest"
 
 import {
   FileDartIcon,
@@ -73,6 +73,29 @@ describe("file icon rendering", () => {
     expect(svg).toContain('aria-label="TypeScript"')
     expect(svg).not.toContain('aria-hidden="true"')
     expect(svg).toContain("fab-file-typescript")
+  })
+})
+
+describe("icons loaded on demand", () => {
+  it("holds the icon's box until it loads, then draws it at once", async () => {
+    const icon = createElement(FileTypeIcon, { name: "main.gleam", size: 20 })
+    const box = renderToStaticMarkup(icon)
+    expect(box).toContain('width="20"')
+    expect(box).not.toContain("<path")
+    const stream = await renderToReadableStream(icon)
+    await stream.allReady
+    expect(await new Response(stream).text()).toContain("<path")
+    expect(renderToStaticMarkup(icon)).toContain("<path")
+  })
+
+  it("loads both drawings of a folder with the first", async () => {
+    const folder = (open: boolean) =>
+      createElement(FileTypeIcon, { name: "coverage", kind: "folder", open })
+    const stream = await renderToReadableStream(folder(false))
+    await stream.allReady
+    await vi.waitFor(() =>
+      expect(renderToStaticMarkup(folder(true))).toContain("<path")
+    )
   })
 })
 

@@ -24,7 +24,7 @@
 /* While a lazy renderer loads: a quiet block at the size the call asked
      for, so nothing moves when it arrives. */
 .cn-chat-component-loading {
-  @apply min-h-(--density-48) w-full animate-pulse rounded-(--radius-card) bg-muted motion-reduce:animate-none;
+  @apply min-h-(--density-48) w-full animate-pulse rounded-(--radius-card) bg-muted;
 }
 
 /* Where a component moved, its card keeps its height and says where. */

@@ -18,28 +18,14 @@ import {
   shouldLoadEarlier,
   shouldReleaseReplySpace,
 } from "@/registry/bases/__base__/lib/message-scroller-controls-model"
+import { useMotionPolicy } from "@/registry/bases/__base__/lib/motion-policy"
 import { Badge } from "@/registry/bases/__base__/ui/badge"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 // How close to the end counts as at the end, as the primitive measures it.
 const RELEASE_THRESHOLD = 8
-
-function subscribeToReducedMotion(onChange: () => void) {
-  const query = window.matchMedia(REDUCED_MOTION)
-  query.addEventListener("change", onChange)
-  return () => query.removeEventListener("change", onChange)
-}
-
-function usePrefersReducedMotion() {
-  return React.useSyncExternalStore(
-    subscribeToReducedMotion,
-    () => window.matchMedia(REDUCED_MOTION).matches,
-    () => false
-  )
-}
 
 // Lets the viewport pause following while the reader selects text.
 const MessageScrollerPauseContext = React.createContext<
@@ -173,7 +159,7 @@ function MessageScrollerContent({
   ...props
 }: React.ComponentProps<typeof MessageScrollerPrimitive.Content>) {
   const { scrollToEnd } = useMessageScroller()
-  const isReducedMotion = usePrefersReducedMotion()
+  const { still: isReducedMotion } = useMotionPolicy()
   const contentRef = React.useRef<HTMLDivElement>(null)
   const isBusy = props["aria-busy"] === true || props["aria-busy"] === "true"
   const wasBusyRef = React.useRef(isBusy)
@@ -523,7 +509,7 @@ function MessageScrollerButton({
     /** New messages below the view, shown on the end button as a count. */
     unreadCount?: number
   }) {
-  const isReducedMotion = usePrefersReducedMotion()
+  const { still: isReducedMotion } = useMotionPolicy()
   const count = direction === "end" ? Math.max(0, Math.floor(unreadCount)) : 0
   return (
     <MessageScrollerPrimitive.Button

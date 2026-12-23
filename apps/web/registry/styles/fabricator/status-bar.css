@@ -23,7 +23,7 @@
      taller, glides from pill to pill on the glide role, as Heat Calendar's
      lift does. Reduced motion drops the glide. */
 .cn-status-bar-lift {
-  @apply pointer-events-none transition-transform duration-glide ease-enter motion-reduce:transition-none;
+  @apply pointer-events-none transition-transform duration-glide ease-enter;
 }
 
 /* Drawn at the pill's size and lifted here. Where it first lands it

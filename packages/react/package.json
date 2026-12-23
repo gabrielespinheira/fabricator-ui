@@ -811,6 +811,10 @@
       "types": "./dist/lib/folder-model.d.ts",
       "default": "./dist/lib/folder-model.js"
     },
+    "./lib/frame-scheduler": {
+      "types": "./dist/lib/frame-scheduler.d.ts",
+      "default": "./dist/lib/frame-scheduler.js"
+    },
     "./lib/hold-button-model": {
       "types": "./dist/lib/hold-button-model.d.ts",
       "default": "./dist/lib/hold-button-model.js"
@@ -903,9 +907,17 @@
       "types": "./dist/lib/morph-island-model.d.ts",
       "default": "./dist/lib/morph-island-model.js"
     },
+    "./lib/motion-policy": {
+      "types": "./dist/lib/motion-policy.d.ts",
+      "default": "./dist/lib/motion-policy.js"
+    },
     "./lib/multi-select-model": {
       "types": "./dist/lib/multi-select-model.d.ts",
       "default": "./dist/lib/multi-select-model.js"
+    },
+    "./lib/network": {
+      "types": "./dist/lib/network.d.ts",
+      "default": "./dist/lib/network.js"
     },
     "./lib/number-roll-model": {
       "types": "./dist/lib/number-roll-model.d.ts",

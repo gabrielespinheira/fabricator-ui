@@ -103,7 +103,7 @@ describe("the guard's rule", () => {
   })
 
   it("only shows beside a pinned toggle", () => {
-    expect(rule).toContain("[data-pinned]")
+    expect(rule).toContain("in-data-pinned-toggle:block")
   })
 })
 
@@ -113,9 +113,30 @@ describe("the pinned Details toggle", () => {
       styleMap.indexOf(".cn-app-shell-main {"),
       styleMap.indexOf(".cn-app-shell-header {")
     )
-    const pinned =
-      "has-[[data-slot=app-shell-panel-trigger-anchor][data-pinned]]"
+    const pinned = "data-pinned-toggle"
     expect(rule).toContain(`${pinned}:overflow-visible`)
     expect(rule).not.toContain(`${pinned}:overflow-y-clip`)
+  })
+})
+
+// One descendant `:has()` on an element that holds the whole page restyles
+// hundreds of elements at every insert. A direct child's is free.
+describe("the shell's own rules", () => {
+  it("never ask about a descendant with :has()", () => {
+    const pageLevel = styleMap
+      .split("\n}")
+      .filter((rule) => /\.cn-app-shell(?:-body|-main|-content)? \{/.test(rule))
+    expect(pageLevel.length).toBeGreaterThan(2)
+    for (const rule of pageLevel) {
+      const classes = rule.slice(rule.indexOf("@apply"))
+      expect(classes.match(/(?:^|[\s:])has-(?!\[>)[^\s:]*/g) ?? []).toEqual([])
+      expect(classes).not.toMatch(/\/(?:app-shell|sidebar-wrapper):has/)
+    }
+    expect(styleMap).not.toMatch(
+      /group-has-(?!\[>)[^ ]*\/(?:app-shell|sidebar-wrapper):/
+    )
+    expect(styleMap).not.toContain(":root:has(")
+    // Without an element, the body answers too, where every popup lands.
+    expect(styleMap).not.toContain("in-[:has(")
   })
 })

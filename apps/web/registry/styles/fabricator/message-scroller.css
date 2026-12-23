@@ -43,5 +43,5 @@
      in the page colour so it reads as cut out of the chip. It pops in from
      the corner. */
 .cn-message-scroller-button-count {
-  @apply start-[calc(100%-var(--density-14))] top-[calc(var(--density-6)*-1)] min-h-(--density-20)! min-w-(--density-20) justify-center rounded-full! border-0 bg-primary! px-(--density-6)! text-(length:--density-text-11)! leading-none! font-semibold text-primary-foreground! tabular-nums ring-2 ring-background transition-[scale,opacity] duration-popup ease-enter motion-reduce:transition-none starting:scale-50 starting:opacity-0;
+  @apply start-[calc(100%-var(--density-14))] top-[calc(var(--density-6)*-1)] min-h-(--density-20)! min-w-(--density-20) justify-center rounded-full! border-0 bg-primary! px-(--density-6)! text-(length:--density-text-11)! leading-none! font-semibold text-primary-foreground! tabular-nums ring-2 ring-background transition-[scale,opacity] duration-popup ease-enter starting:scale-50 starting:opacity-0;
 }

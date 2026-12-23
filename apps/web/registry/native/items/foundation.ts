@@ -55,7 +55,16 @@ export const foundationItems: Registry["items"] = [
       tokenFile("motion"),
       // The motion tokens retime their springs with it.
       { path: "lib/spring-model.ts", type: "registry:lib" },
+      { path: "lib/motion-policy.ts", type: "registry:lib" },
     ],
+  },
+  {
+    name: "network",
+    type: "registry:lib",
+    title: "Network policy",
+    description:
+      "Whether to spare the connection, as FabricatorRoot's network prop says, for the whole app.",
+    files: [{ path: "lib/network.ts", type: "registry:lib" }],
   },
   {
     name: "native-theme",
@@ -87,6 +96,7 @@ export const foundationItems: Registry["items"] = [
       "uniwind@^1.14.1",
     ],
     registryDependencies: [
+      "@fabricator/network",
       "@fabricator/density",
       "@fabricator/feedback",
       "@fabricator/native-theme",

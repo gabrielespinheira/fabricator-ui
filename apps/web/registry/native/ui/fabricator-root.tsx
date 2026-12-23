@@ -23,6 +23,7 @@ import {
 } from "@/registry/native/lib/density-scale"
 import { markGesture } from "@/registry/native/lib/feedback"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
+import { type NetworkMode, setNetworkMode } from "@/registry/native/lib/network"
 
 const NO_VARIABLES = {}
 
@@ -80,18 +81,26 @@ function useApplyTheme(theme: Theme | undefined) {
 function FabricatorRoot({
   theme,
   colorScheme,
+  network = "auto",
   children,
 }: {
   /** From `defineTheme` in fabricator.theme.ts. Leave it out to keep the stylesheet's. */
   theme?: Theme
   /** Light, dark or the system's. Leave it out to set it yourself. */
   colorScheme?: "light" | "dark" | "system"
+  /**
+   * Whether to spare the connection: `lite` fetches no media until it is
+   * asked for and stops decorative loops. `auto` is `full` here: React Native
+   * doesn't report a metered connection, so pass what your app knows.
+   */
+  network?: NetworkMode
   children?: React.ReactNode
 }) {
   useApplyTheme(theme)
   React.useEffect(() => {
     if (colorScheme) Uniwind.setTheme(colorScheme)
   }, [colorScheme])
+  React.useLayoutEffect(() => setNetworkMode(network), [network])
   return (
     <GestureHandlerRootView
       data-slot="fabricator-root"

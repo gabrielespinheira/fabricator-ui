@@ -64,5 +64,5 @@
 /* The fill is cut at the score's share of the star. A star it reaches pops
      in from half size on the bounce spring; leaving, it's cut away at once. */
 .cn-rating-star-fill {
-  @apply transition-[scale] motion-bounce group-data-[state=empty]/rating-star:scale-50 motion-reduce:transition-none;
+  @apply transition-[scale] motion-bounce group-data-[state=empty]/rating-star:scale-50;
 }

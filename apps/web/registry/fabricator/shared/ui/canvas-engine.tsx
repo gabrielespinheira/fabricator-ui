@@ -59,6 +59,7 @@ import {
   getNextZoom,
   getViewportToReveal,
 } from "@/registry/bases/__base__/lib/canvas-viewport"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   type CanvasMode,
   CanvasNodeContext,
@@ -216,7 +217,7 @@ function toEnginePadding(padding: CanvasPadding | undefined) {
 
 function readMotion(element: Element | null, role: "move" | "popup") {
   if (!element) return 0
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 0
+  if (isMotionReduced()) return 0
   const style = getComputedStyle(element)
   return getMotionDuration(
     style.getPropertyValue(`--motion-${role}`),

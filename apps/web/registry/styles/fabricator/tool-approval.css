@@ -58,7 +58,7 @@
 }
 
 .cn-tool-approval-details-chevron {
-  @apply transition-transform duration-move ease-move in-aria-expanded:rotate-180 motion-reduce:transition-none;
+  @apply transition-transform duration-move ease-move in-aria-expanded:rotate-180;
 }
 
 /* Labels in a column as wide as the longest, values beside them, on a

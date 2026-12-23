@@ -93,7 +93,9 @@ describe("matrix spinners", () => {
     expect(markup.match(/data-slot="spinner-pattern"/g)).toHaveLength(
       SPINNER_VALUES.length
     )
-    expect(markup).toContain("prefers-reduced-motion")
+    // A still spinner reads as a frozen page, so Reduce Motion keeps it turning.
+    expect(markup).not.toContain("prefers-reduced-motion")
+    expect(markup).toContain('[data-motion="off"] [data-spinner-motion]')
     expect(markup).toContain("--spinner-orbit")
     expect(markup).toContain('aria-label="Loading"')
   })
