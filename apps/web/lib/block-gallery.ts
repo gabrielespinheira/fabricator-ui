@@ -72,6 +72,8 @@ const SUMMARIES: Record<string, string> = {
   "messenger-01": "Conversations with photos, files and voice messages.",
   "mail-01": "An inbox to work through, with the open thread beside it.",
   "calendar-app-01": "A week to plan, and the next event ready to join.",
+  "resource-timeline-01":
+    "Every room's day at a glance, and the next free one.",
   "board-01": "Tickets on a board, with each one open beside it.",
   "automation-01": "A workflow of AI and app steps, with a test run to watch.",
   "settings-01": "Workspace settings that save as you change them.",

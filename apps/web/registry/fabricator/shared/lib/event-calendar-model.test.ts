@@ -428,6 +428,21 @@ describe("formatViewTitle", () => {
     expect(title("month", "2026-11-18")).toBe("November 2026")
   })
 
+  it("shortens a day's month where the header is narrow", () => {
+    const range = getViewRange("day", parseEventDate("2026-11-18", LISBON), {
+      days: 1,
+      weekStartsOn: 0,
+      timeZone: LISBON,
+    })
+    expect(
+      formatViewTitle("day", range, {
+        locale: "en-US",
+        timeZone: LISBON,
+        isCompact: true,
+      })
+    ).toBe("Nov 18, 2026")
+  })
+
   it("names both months when a week spans them", () => {
     expect(title("week", "2026-12-01")).toBe("Nov – Dec 2026")
     expect(title("days", "2026-12-30")).toBe("Dec 2026 – Jan 2027")

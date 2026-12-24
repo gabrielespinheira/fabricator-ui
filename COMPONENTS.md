@@ -147,7 +147,7 @@ Anything that computes (a position, a value from a pointer, a date grid, a parse
 
 - React web and React Native import the same model, so they can't drift.
 
-One adapter per SDK or service (file pickers, clipboard, audio, haptics, windows, drag and drop, the calendar engine): the component consumes typed results, never the SDK. Models to copy from: `rating-model`, `spinner-model`, `data-table-model`, `file-tree-model`, and `event-calendar-model` with FullCalendar kept inside `ui/event-calendar-engine.tsx`.
+One adapter per SDK or service (file pickers, clipboard, audio, haptics, windows, drag and drop, the calendar engine): the component consumes typed results, never the SDK. Models to copy from: `rating-model`, `spinner-model`, `data-table-model`, `file-tree-model`, and `event-calendar-model` with FullCalendar kept inside `ui/event-calendar-engine.tsx`. Resource Timeline shows the other half: with no engine to wrap, `timeline-axis-model` and `resource-timeline-model` place every row and bar, and its renderers only draw.
 
 ## Foundations
 
@@ -232,7 +232,8 @@ Tokens are named after their default value. Write `h-(--density-36)`, `px-(--den
 | `--density-text-16` / `-14`    | 15 / 13                   | 16 / 14 | 18 / 16  | Dialog and card titles / small card titles                        |
 | `--density-text-13`            | 12                        | 13      | 15       | Body and control text                                             |
 | `--density-text-12` / `-11`    | 12 / 11                   | 12 / 11 | 13 / 12  | Captions, labels, errors / shortcuts, Kbd                         |
-| `--density-icon-18`            | 16                        | 18      | 20       | Icons in a card's item list                                       |
+| `--density-icon-20`            | 18                        | 20      | 22       | Leading icons of sidebar rows                                     |
+| `--density-icon-18`            | 16                        | 18      | 20       | Icons in a card's item list, pinned tabs                          |
 | `--density-icon-16` / `-14`    | 16 / 12                   | 16 / 14 | 18 / 16  | Icons / auxiliary icons beside a label, small separators          |
 | `--density-icon-12`            | 12                        | 12      | 14       | Auxiliary icons in caption-size headers and rows                  |
 | `--density-icon-stroke-<step>` | Stroke for that icon size |         |          | `[stroke-width:var(--density-icon-stroke-16)]`; `+ 0.25` on hover |

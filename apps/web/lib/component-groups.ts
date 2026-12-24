@@ -142,6 +142,7 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "audio-player": "Advanced",
   "bottom-nav": "Advanced",
   canvas: "Advanced",
+  controls: "Advanced",
   "data-table": "Advanced",
   device: "Advanced",
   editor: "Advanced",
@@ -155,6 +156,7 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "record-view": "Advanced",
   "syntax-highlight": "Advanced",
   "text-motion": "Advanced",
+  "resource-timeline": "Advanced",
   "video-player": "Advanced",
   // Compatibility and native helpers without standalone component pages.
   // Blueprint is documented with its foundation, on the Loader page; the

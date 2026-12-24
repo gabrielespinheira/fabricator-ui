@@ -570,6 +570,33 @@ export const fabricatorBlocks = [
     ],
   },
   {
+    name: "resource-timeline-01",
+    title: "Room booking",
+    description:
+      "A room booking app: every room and its day on a resource timeline, filters for seats and equipment, who is free now, bookings that can't overlap, and your own week in a calendar.",
+    categories: ["calendar"],
+    target: "app/rooms/page.tsx",
+    registryDependencies: [
+      "app-shell",
+      "event-calendar",
+      "resource-timeline",
+      "sidebar",
+      "user-menu",
+      "button",
+      "checkbox",
+      "dropdown-menu",
+      "empty",
+      "field",
+      "toggle-group",
+    ],
+    files: [
+      "components/room-booking-header.tsx",
+      "components/room-booking-sidebar.tsx",
+      "lib/room-booking-model.ts",
+      "lib/room-bookings.ts",
+    ],
+  },
+  {
     name: "settings-01",
     title: "Settings",
     description:

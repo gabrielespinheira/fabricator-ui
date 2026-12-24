@@ -21,7 +21,7 @@
 
 /* The icon column of a row without an icon. */
 .cn-app-nav-icon-space {
-  @apply size-(--density-icon-18);
+  @apply size-(--density-icon-20);
 }
 
 .cn-app-nav-description {

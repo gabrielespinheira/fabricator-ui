@@ -1099,6 +1099,13 @@
     "phosphor": "QuestionIcon",
     "remixicon": "RiQuestionLine"
   },
+  "HexagonIcon": {
+    "lucide": "HexagonIcon",
+    "tabler": "IconHexagon",
+    "hugeicons": "HexagonIcon",
+    "phosphor": "HexagonIcon",
+    "remixicon": "RiHexagonLine"
+  },
   "HistoryIcon": {
     "lucide": "HistoryIcon",
     "tabler": "IconHistory",
@@ -1189,6 +1196,13 @@
     "hugeicons": "LanguageCircleIcon",
     "phosphor": "TranslateIcon",
     "remixicon": "RiTranslate"
+  },
+  "LayersIcon": {
+    "lucide": "LayersIcon",
+    "tabler": "IconStack2",
+    "hugeicons": "Layers01Icon",
+    "phosphor": "StackIcon",
+    "remixicon": "RiStackLine"
   },
   "LayoutDashboardIcon": {
     "lucide": "LayoutDashboardIcon",
@@ -1799,6 +1813,13 @@
     "phosphor": "CodeBlockIcon",
     "remixicon": "RiCodeBoxLine"
   },
+  "SquareDashedIcon": {
+    "lucide": "SquareDashedIcon",
+    "tabler": "IconBorderSides",
+    "hugeicons": "DashedLine01Icon",
+    "phosphor": "SelectionIcon",
+    "remixicon": "RiShapeLine"
+  },
   "SquareIcon": {
     "lucide": "SquareIcon",
     "tabler": "IconSquare",
@@ -1987,6 +2008,13 @@
     "hugeicons": "UngroupItemsIcon",
     "phosphor": "SelectionSlashIcon",
     "remixicon": "RiFolderReduceLine"
+  },
+  "UnlinkIcon": {
+    "lucide": "UnlinkIcon",
+    "tabler": "IconUnlink",
+    "hugeicons": "Unlink01Icon",
+    "phosphor": "LinkBreakIcon",
+    "remixicon": "RiLinkUnlink"
   },
   "UploadCloudIcon": {
     "lucide": "UploadCloudIcon",

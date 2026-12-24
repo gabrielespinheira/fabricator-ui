@@ -33,14 +33,15 @@
 }
 
 /* Tabs: up to 192px, down to 144px before the strip scrolls; pinned tabs
-     are their icon. 13px, muted at rest; the active tab is foreground, with
+     are their icon. 14px, 1px under the base size, beside a 16px icon (18px
+     pinned), muted at rest; the active tab is foreground, with
      the same weight and size as the others. A preview tab is italic. */
 .cn-tab-strip-tab {
-  @apply h-full w-48 min-w-36 rounded-(--radius-control) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground transition-[color,opacity] duration-feedback ease-feedback data-dragging:z-10 data-fluid-hover-active:text-foreground data-pinned:w-auto data-pinned:min-w-0 data-preview:italic data-active:text-foreground in-data-dragging:data-active:bg-surface-4 in-data-dragging:data-active:shadow-surface-4 dark:in-data-dragging:data-active:bg-foreground/14;
+  @apply h-full w-48 min-w-36 rounded-(--radius-control) text-[length:calc(var(--type-base-size)-1px)] leading-(--type-base-leading) text-muted-foreground transition-[color,opacity] duration-feedback ease-feedback data-dragging:z-10 data-fluid-hover-active:text-foreground data-pinned:w-auto data-pinned:min-w-0 data-preview:italic data-active:text-foreground in-data-dragging:data-active:bg-surface-4 in-data-dragging:data-active:shadow-surface-4 dark:in-data-dragging:data-active:bg-foreground/14;
 }
 
 .cn-tab-strip-trigger {
-  @apply h-full cursor-pointer gap-(--density-6) rounded-(--radius-control) ps-(--density-10) pe-(--density-4) text-start ring-ring focus-visible:ring-1 in-data-fluid-hover-active:text-foreground in-data-pinned:justify-center in-data-pinned:px-(--density-10) [&_svg]:shrink-0 [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-14) in-data-pinned:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-14)] in-data-pinned:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] in-data-active:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-14)+0.25)] in-data-active:in-data-pinned:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+  @apply h-full cursor-pointer gap-(--density-6) rounded-(--radius-control) ps-(--density-10) pe-(--density-4) text-start ring-ring focus-visible:ring-1 in-data-fluid-hover-active:text-foreground in-data-pinned:justify-center in-data-pinned:px-(--density-10) [&_svg]:shrink-0 [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) in-data-pinned:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-18) [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] in-data-pinned:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-18)] in-data-active:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] in-data-active:in-data-pinned:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-18)+0.25)];
 }
 
 .cn-tab-strip-title {
@@ -71,11 +72,11 @@
 }
 
 .cn-tab-strip-error {
-  @apply flex text-destructive [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)]!;
+  @apply flex text-destructive [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)]!;
 }
 
 .cn-tab-strip-rename {
-  @apply h-(--density-24) rounded-(--radius-inner) bg-card px-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-ring;
+  @apply h-(--density-24) rounded-(--radius-inner) bg-card px-(--density-6) text-[length:calc(var(--type-base-size)-1px)] leading-(--type-base-leading) ring-1 ring-ring;
 }
 
 /* A 12px plus, the close button's size, so it sits with the tabs. */

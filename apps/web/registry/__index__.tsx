@@ -2627,6 +2627,55 @@ export const Index: Record<string, Record<string, any>> = {
       categories: ["calendar"],
       meta: { fabricator: true },
     },
+    "resource-timeline-01": {
+      name: "resource-timeline-01",
+      title: "Room booking",
+      description:
+        "A room booking app: every room and its day on a resource timeline, filters for seats and equipment, who is free now, bookings that can't overlap, and your own week in a calendar.",
+      type: "registry:block",
+      registryDependencies: [
+        "app-shell",
+        "event-calendar",
+        "resource-timeline",
+        "sidebar",
+        "user-menu",
+        "button",
+        "checkbox",
+        "dropdown-menu",
+        "empty",
+        "field",
+        "toggle-group",
+      ],
+      files: [
+        {
+          path: "styles/base-fabricator/blocks/resource-timeline-01/page.tsx",
+          type: "registry:page",
+          target: "app/rooms/page.tsx",
+        },
+        {
+          path: "styles/base-fabricator/blocks/resource-timeline-01/components/room-booking-header.tsx",
+          type: "registry:component",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/resource-timeline-01/components/room-booking-sidebar.tsx",
+          type: "registry:component",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/resource-timeline-01/lib/room-booking-model.ts",
+          type: "registry:lib",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/resource-timeline-01/lib/room-bookings.ts",
+          type: "registry:lib",
+          target: "",
+        },
+      ],
+      categories: ["calendar"],
+      meta: { fabricator: true },
+    },
     "settings-01": {
       name: "settings-01",
       title: "Settings",

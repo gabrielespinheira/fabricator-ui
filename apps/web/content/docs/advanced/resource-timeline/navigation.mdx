@@ -1,0 +1,19 @@
+---
+title: "ResourceTimelineHeader and Navigation"
+description: "Arrange the title, date controls, view picker, settings and creation button."
+---
+
+`ResourceTimelineHeader` lays out the controls. `ResourceTimelineTitle` shows the period and opens a date picker. `ResourceTimelineToday` returns to today and scrolls to now. `ResourceTimelineSettings` holds weekends, the first day of the week, the clock and the snap interval.
+
+```tsx
+<ResourceTimelineHeader>
+  <ResourceTimelineTitle />
+  <ResourceTimelineToday />
+  <ResourceTimelineNavigation />
+  <ResourceTimelineViewSelect />
+  <ResourceTimelineSettings />
+  <ResourceTimelineCreateButton />
+</ResourceTimelineHeader>
+```
+
+Use a subset for a smaller header. A part outside the timeline takes the same controller as `timeline`. `ResourceTimelineCreateButton` starts on the first editable resource, and the form lets people pick another.

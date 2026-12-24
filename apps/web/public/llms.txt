@@ -206,6 +206,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Audio Player](https://fabricator.sharphaw.com/docs/components/audio-player.md): An audio file on a card with its waveform, skip, speed and volume, a cover variant for music and a compact one for voice messages.
 - [Bottom Nav](https://fabricator.sharphaw.com/docs/components/bottom-nav.md): A phone app's bottom bar that adapts to the page: tabs, a search that splits off, capsules of actions and an accessory.
 - [Canvas](https://fabricator.sharphaw.com/docs/components/canvas.md): An infinite, zoomable surface of nodes and connections for workflow editors, diagrams and node-based tools, on React Flow.
+- [Controls](https://fabricator.sharphaw.com/docs/components/controls.md): A settings panel for design tools, editors and playgrounds: numbers you scrub, colors, gradients, easings, objects and lists on one grid, with search, reset and mixed values.
 - [Data Table](https://fabricator.sharphaw.com/docs/components/data-table.md): Typed columns, sorting, Notion-style filters, cells that edit in place, and ten thousand rows that load as you scroll, on TanStack Table.
 - [Device](https://fabricator.sharphaw.com/docs/components/device.md): A device around anything you want to show. Safari, Chrome and Windows windows, and an iPhone, iPad and Android phone drawn in their real proportions.
 - [Rich Text Editor](https://fabricator.sharphaw.com/docs/components/editor.md): A rich text editor whose value is Markdown.
@@ -217,6 +218,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
   - [Record View](https://fabricator.sharphaw.com/docs/components/record-view.md): One record beside, over or instead of the screen it was opened from.
 - [Markdown](https://fabricator.sharphaw.com/docs/components/markdown.md): Markdown drawn with the document typography the Editor uses.
 - [Morph Island](https://fabricator.sharphaw.com/docs/components/morph-island.md): One pill that morphs between live activities, such as a timer, an upload or a call.
+- [Resource Timeline](https://fabricator.sharphaw.com/docs/components/resource-timeline.md): A scheduler with rooms, people or machines down the side and time across, with drag between rows, overlap rules, nested rows and events shared with the Event Calendar.
 - [Syntax Highlight](https://fabricator.sharphaw.com/docs/components/syntax-highlight.md): Code coloured by the foundations' syntax tokens, in over 30 languages.
 - [Text Motion](https://fabricator.sharphaw.com/docs/components/text-motion.md): Text that plays in by character, word or line, with effects you combine, loops, sequences and rotating words, timed by the motion roles.
 - [Video Player](https://fabricator.sharphaw.com/docs/components/video-player.md): A video with its own controls over the picture, and a compact variant for cards and feeds.
@@ -242,6 +244,7 @@ Whole screens built from the components, installed as a page with its parts: `np
 - `messenger-01`: a messaging app with conversations, a transcript with reactions and attachments, and a contact panel.
 - `mail-01`: an email app with folders, labels, a searchable inbox with bulk actions, a thread view with replies and a compose form.
 - `calendar-app-01`: a calendar app on Event Calendar with calendars to show or hide and event details.
+- `resource-timeline-01`: a room booking app on Resource Timeline with seat and equipment filters, who is free now, bookings that can't overlap and your week in a calendar.
 - `settings-01`, `members-01`, `billing-01`: workspace settings that save as they change, a team page with roles, invitations and seats, and a plan and billing page with usage and invoices.
 - `onboarding-01`: a first run of one decision per step, with a preview that changes with each answer.
 - `app-shell-01` to `app-shell-05`: App Shell starters, shown on the [App Shell](https://fabricator.sharphaw.com/docs/components/app-shell.md) page: a workspace app, a workbench, a classic SaaS layout, a desktop window and a mobile-first app.
@@ -307,6 +310,10 @@ Whole screens built from the components, installed as a page with its parts: `np
 - [useKanban](https://fabricator.sharphaw.com/docs/advanced/kanban/controller.md): Connect records, column grouping, and optimistic edits to one board controller.
 - [KanbanSelectionBar and Notices](https://fabricator.sharphaw.com/docs/advanced/kanban/feedback.md): Place bulk actions and board feedback around the card area.
 - [KanbanToolbar and Controls](https://fabricator.sharphaw.com/docs/advanced/kanban/toolbar.md): Compose search, filter, grouping, sorting, and view options.
+- [ResourceTimelineContent and Empty](https://fabricator.sharphaw.com/docs/advanced/resource-timeline/content.md): Mount the grid and know when its empty state shows.
+- [useResourceTimeline and useEventStore](https://fabricator.sharphaw.com/docs/advanced/resource-timeline/controller.md): Share dates, rows, zoom and events across a composed timeline.
+- [ResourceTimelineEvent and Rules](https://fabricator.sharphaw.com/docs/advanced/resource-timeline/events.md): Customize bars, and decide what a drop may do.
+- [ResourceTimelineHeader and Navigation](https://fabricator.sharphaw.com/docs/advanced/resource-timeline/navigation.md): Arrange the title, date controls, view picker, settings and creation button.
 - [SyntaxHighlightContent](https://fabricator.sharphaw.com/docs/advanced/syntax-highlight/content.md): Control line numbering, line marks, diff indicators, and wrapping.
 - [SyntaxHighlightCopy and Hook](https://fabricator.sharphaw.com/docs/advanced/syntax-highlight/copy.md): Copy raw source or build a control that reads the same syntax context.
 - [SyntaxHighlightHeader](https://fabricator.sharphaw.com/docs/advanced/syntax-highlight/header.md): Compose file metadata, a language label, and a copy control.

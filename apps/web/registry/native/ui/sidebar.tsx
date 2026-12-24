@@ -1675,7 +1675,7 @@ function SidebarGroupAction({
   const group = React.use(SidebarGroupContext)
   const collapse = useSidebarCollapse()
   const feedback = useFeedback()
-  // The small icon step, secondary to the rows' 18pt leading icons.
+  // The small icon step, secondary to the rows' 20pt leading icons.
   const iconSize = parseNumber(useCSSVariable("--density-icon-14"), 14)
   if (collapse === "icon" || group?.open === false) return null
   const content = (
@@ -2230,7 +2230,7 @@ function SidebarMenuButton({
     30
   )
   const rowSlop = getTouchSlop(height)
-  const iconSize = parseNumber(useCSSVariable("--density-icon-18"), 18)
+  const iconSize = parseNumber(useCSSVariable("--density-icon-20"), 20)
   const text = getTextContent(children)
   const content = (
     <TextStyle
@@ -2355,7 +2355,7 @@ function SidebarMenuAction({
   }, [inCluster, setActions])
 
   const isLit = row?.isLit ?? false
-  // The small icon step, secondary to the row's 18pt leading icon.
+  // The small icon step, secondary to the row's 20pt leading icon.
   const iconSize = parseNumber(useCSSVariable("--density-icon-14"), 14)
   const iconStroke = useIconStroke(isLit, "--density-icon-14")
 
@@ -2634,14 +2634,14 @@ function SidebarMenuSubButton({
   const depth = React.use(SidebarMenuDepthContext)
   const collapse = useSidebarCollapse()
   const feedback = useFeedback()
-  const [space8, space16, icon18] = useCSSVariable([
+  const [space8, space16, icon20] = useCSSVariable([
     "--density-8",
     "--density-16",
-    "--density-icon-18",
+    "--density-icon-20",
   ])
   const start = parseNumber(space8, 8)
   const step = parseNumber(space16, 16)
-  const iconSize = parseNumber(icon18, 18)
+  const iconSize = parseNumber(icon20, 20)
   const rowSize = size === "sm" ? "sm" : "default"
   const rowSlop = getTouchSlop(
     parseNumber(

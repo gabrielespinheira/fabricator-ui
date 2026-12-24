@@ -446,3 +446,454 @@ exports[`fromAiSdkMessage > replays a Claude turn with tools, sources and an app
   },
 ]
 `;
+
+exports[`fromAiSdkMessage replays a Claude turn with tools, sources and an approval 1`] = `
+[
+  {
+    "startedAt": 0,
+    "status": "running",
+    "steps": [],
+  },
+  {
+    "startedAt": 0,
+    "status": "running",
+    "steps": [
+      {
+        "id": "reasoning-1",
+        "startedAt": 1000,
+        "status": "running",
+        "text": "The draft is lost when the upload fails, so",
+        "type": "reasoning",
+        "visibility": "full",
+      },
+    ],
+  },
+  {
+    "startedAt": 0,
+    "status": "running",
+    "steps": [
+      {
+        "endedAt": 2000,
+        "id": "reasoning-1",
+        "startedAt": 1000,
+        "status": "success",
+        "text": "The draft is lost when the upload fails, so the composer must keep it.",
+        "type": "reasoning",
+        "visibility": "full",
+      },
+      {
+        "id": "text-2",
+        "status": "success",
+        "text": "Let me read the composer.",
+        "type": "message",
+      },
+      {
+        "id": "call_1",
+        "input": {
+          "path": "src/chat-input.tsx",
+        },
+        "kind": "read",
+        "name": "read_file",
+        "startedAt": 2000,
+        "status": "running",
+        "type": "tool",
+      },
+    ],
+  },
+  {
+    "startedAt": 0,
+    "status": "awaiting",
+    "steps": [
+      {
+        "endedAt": 2000,
+        "id": "reasoning-1",
+        "startedAt": 1000,
+        "status": "success",
+        "text": "The draft is lost when the upload fails, so the composer must keep it.",
+        "type": "reasoning",
+        "visibility": "full",
+      },
+      {
+        "id": "text-2",
+        "status": "success",
+        "text": "Let me read the composer.",
+        "type": "message",
+      },
+      {
+        "endedAt": 3000,
+        "id": "call_1",
+        "input": {
+          "path": "src/chat-input.tsx",
+        },
+        "kind": "read",
+        "name": "read_file",
+        "output": "export function ChatInput() {}",
+        "startedAt": 2000,
+        "status": "success",
+        "type": "tool",
+      },
+      {
+        "id": "srvtoolu_1",
+        "input": {
+          "query": "textarea draft persistence",
+        },
+        "kind": "web",
+        "name": "web_search",
+        "output": [],
+        "providerExecuted": true,
+        "status": "success",
+        "type": "tool",
+      },
+      {
+        "id": "sources-1",
+        "sources": [
+          {
+            "id": "s1",
+            "title": "localStorage",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage",
+          },
+          {
+            "id": "s2",
+            "title": "useState",
+            "url": "https://react.dev/reference/react/useState",
+          },
+        ],
+        "status": "success",
+        "type": "sources",
+      },
+      {
+        "approval": "requested",
+        "id": "call_2",
+        "input": {
+          "path": "src/chat-input.tsx",
+        },
+        "kind": "edit",
+        "name": "edit_file",
+        "startedAt": 3000,
+        "status": "pending",
+        "type": "tool",
+      },
+    ],
+  },
+  {
+    "startedAt": 0,
+    "status": "running",
+    "steps": [
+      {
+        "endedAt": 2000,
+        "id": "reasoning-1",
+        "startedAt": 1000,
+        "status": "success",
+        "text": "The draft is lost when the upload fails, so the composer must keep it.",
+        "type": "reasoning",
+        "visibility": "full",
+      },
+      {
+        "id": "text-2",
+        "status": "success",
+        "text": "Let me read the composer.",
+        "type": "message",
+      },
+      {
+        "endedAt": 3000,
+        "id": "call_1",
+        "input": {
+          "path": "src/chat-input.tsx",
+        },
+        "kind": "read",
+        "name": "read_file",
+        "output": "export function ChatInput() {}",
+        "startedAt": 2000,
+        "status": "success",
+        "type": "tool",
+      },
+      {
+        "id": "srvtoolu_1",
+        "input": {
+          "query": "textarea draft persistence",
+        },
+        "kind": "web",
+        "name": "web_search",
+        "output": [],
+        "providerExecuted": true,
+        "status": "success",
+        "type": "tool",
+      },
+      {
+        "id": "sources-1",
+        "sources": [
+          {
+            "id": "s1",
+            "title": "localStorage",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage",
+          },
+          {
+            "id": "s2",
+            "title": "useState",
+            "url": "https://react.dev/reference/react/useState",
+          },
+        ],
+        "status": "success",
+        "type": "sources",
+      },
+      {
+        "approval": "approved",
+        "id": "call_2",
+        "input": {
+          "path": "src/chat-input.tsx",
+        },
+        "kind": "edit",
+        "name": "edit_file",
+        "startedAt": 3000,
+        "status": "running",
+        "type": "tool",
+      },
+    ],
+  },
+  {
+    "startedAt": 0,
+    "status": "running",
+    "steps": [
+      {
+        "endedAt": 2000,
+        "id": "reasoning-1",
+        "startedAt": 1000,
+        "status": "success",
+        "text": "The draft is lost when the upload fails, so the composer must keep it.",
+        "type": "reasoning",
+        "visibility": "full",
+      },
+      {
+        "id": "text-2",
+        "status": "success",
+        "text": "Let me read the composer.",
+        "type": "message",
+      },
+      {
+        "endedAt": 3000,
+        "id": "call_1",
+        "input": {
+          "path": "src/chat-input.tsx",
+        },
+        "kind": "read",
+        "name": "read_file",
+        "output": "export function ChatInput() {}",
+        "startedAt": 2000,
+        "status": "success",
+        "type": "tool",
+      },
+      {
+        "id": "srvtoolu_1",
+        "input": {
+          "query": "textarea draft persistence",
+        },
+        "kind": "web",
+        "name": "web_search",
+        "output": [],
+        "providerExecuted": true,
+        "status": "success",
+        "type": "tool",
+      },
+      {
+        "id": "sources-1",
+        "sources": [
+          {
+            "id": "s1",
+            "title": "localStorage",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage",
+          },
+          {
+            "id": "s2",
+            "title": "useState",
+            "url": "https://react.dev/reference/react/useState",
+          },
+        ],
+        "status": "success",
+        "type": "sources",
+      },
+      {
+        "endedAt": 5000,
+        "id": "call_2",
+        "input": {
+          "path": "src/chat-input.tsx",
+        },
+        "kind": "edit",
+        "name": "edit_file",
+        "output": {
+          "ok": true,
+        },
+        "startedAt": 3000,
+        "status": "success",
+        "type": "tool",
+      },
+      {
+        "data": {
+          "kind": "note",
+        },
+        "id": "w1",
+        "name": "unknown-widget",
+        "status": "success",
+        "type": "data",
+      },
+      {
+        "id": "text-12",
+        "startedAt": 5000,
+        "status": "running",
+        "text": "The composer now keeps the draft",
+        "type": "message",
+      },
+    ],
+  },
+  {
+    "endedAt": 6000,
+    "startedAt": 0,
+    "status": "success",
+    "steps": [
+      {
+        "endedAt": 2000,
+        "id": "reasoning-1",
+        "startedAt": 1000,
+        "status": "success",
+        "text": "The draft is lost when the upload fails, so the composer must keep it.",
+        "type": "reasoning",
+        "visibility": "full",
+      },
+      {
+        "id": "text-2",
+        "status": "success",
+        "text": "Let me read the composer.",
+        "type": "message",
+      },
+      {
+        "endedAt": 3000,
+        "id": "call_1",
+        "input": {
+          "path": "src/chat-input.tsx",
+        },
+        "kind": "read",
+        "name": "read_file",
+        "output": "export function ChatInput() {}",
+        "startedAt": 2000,
+        "status": "success",
+        "type": "tool",
+      },
+      {
+        "id": "srvtoolu_1",
+        "input": {
+          "query": "textarea draft persistence",
+        },
+        "kind": "web",
+        "name": "web_search",
+        "output": [],
+        "providerExecuted": true,
+        "status": "success",
+        "type": "tool",
+      },
+      {
+        "id": "sources-1",
+        "sources": [
+          {
+            "id": "s1",
+            "title": "localStorage",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage",
+          },
+          {
+            "id": "s2",
+            "title": "useState",
+            "url": "https://react.dev/reference/react/useState",
+          },
+        ],
+        "status": "success",
+        "type": "sources",
+      },
+      {
+        "endedAt": 5000,
+        "id": "call_2",
+        "input": {
+          "path": "src/chat-input.tsx",
+        },
+        "kind": "edit",
+        "name": "edit_file",
+        "output": {
+          "ok": true,
+        },
+        "startedAt": 3000,
+        "status": "success",
+        "type": "tool",
+      },
+      {
+        "data": {
+          "kind": "note",
+        },
+        "id": "w1",
+        "name": "unknown-widget",
+        "status": "success",
+        "type": "data",
+      },
+      {
+        "endedAt": 6000,
+        "id": "text-12",
+        "startedAt": 5000,
+        "status": "success",
+        "text": "The composer now keeps the draft when an upload fails.",
+        "type": "message",
+      },
+    ],
+  },
+]
+`;
+
+exports[`fromAiSdkMessage reads OpenAI summaries and follows the newest title 1`] = `
+[
+  {
+    "startedAt": 0,
+    "status": "running",
+    "steps": [
+      {
+        "id": "rs_1",
+        "startedAt": 0,
+        "status": "running",
+        "text": 
+"**Reading the composer**
+
+The textarea owns its chips.
+
+**Planning the fix**"
+,
+        "type": "reasoning",
+        "visibility": "summary",
+      },
+    ],
+  },
+  {
+    "endedAt": 1000,
+    "startedAt": 0,
+    "status": "success",
+    "steps": [
+      {
+        "endedAt": 1000,
+        "id": "rs_1",
+        "startedAt": 0,
+        "status": "success",
+        "text": 
+"**Reading the composer**
+
+The textarea owns its chips.
+
+**Planning the fix**
+
+Keep the chip in the draft."
+,
+        "type": "reasoning",
+        "visibility": "summary",
+      },
+      {
+        "id": "text-1",
+        "status": "success",
+        "text": "Keep the chip in the draft.",
+        "type": "message",
+      },
+    ],
+  },
+]
+`;

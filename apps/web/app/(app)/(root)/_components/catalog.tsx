@@ -246,6 +246,12 @@ const SOURCES: CatalogSource[] = [
       import("@/examples/__styles__/base-fabricator/context-window-demo"),
   },
   {
+    slug: "controls",
+    title: "Controls",
+    height: "lg",
+    load: () => import("@/examples/__styles__/base-fabricator/controls-mixed"),
+  },
+  {
     slug: "date-picker",
     title: "Date Picker",
     height: "sm",

@@ -1,0 +1,34 @@
+---
+title: "ResourceTimelineEvent and Rules"
+description: "Customize bars, and decide what a drop may do."
+---
+
+`renderEvent` replaces what a bar shows and leaves its place, colour, edges and states to the timeline. It receives the `event` and the bar's text for its time.
+
+```tsx
+const renderEvent = ({ event }: ResourceTimelineRenderEventProps) => (
+  <span className="truncate font-medium">{event.title}</span>
+)
+
+;<ResourceTimeline
+  resources={rooms}
+  events={events}
+  renderEvent={renderEvent}
+/>
+```
+
+## Refuse a drop with a reason
+
+`canDrop` runs once per step of a drag, not per pixel, and again for the form and the keyboard. It receives the `event` as it would be saved, the `previous` one, the `resource`, and `start` and `end` as dates.
+
+```tsx
+<ResourceTimeline
+  resources={people}
+  events={events}
+  canDrop={({ resource, start }) =>
+    isOnLeave(resource.id, start) ? `${resource.title} is on leave` : true
+  }
+/>
+```
+
+Keep it fast and synchronous. A rule that needs the server belongs in `onEventChange`: reject its promise and the event returns to where it was.

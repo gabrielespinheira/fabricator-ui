@@ -38,6 +38,10 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "engine",
     note: "Hold an event to pick it up, then drag it to move it or drag an edge to resize it: it shows the times it will drop at and ticks at each step. The native scheduler renders `renderDraftNotice` in the quick-create form. The web engine options in `fullCalendar` and direct FullCalendar API access are web-only.",
   },
+  "resource-timeline": {
+    tier: "touch",
+    note: "Hold an event to pick it up, or hold near its end to change its length. Tap free time to create, hold and drag to draw a longer event, and pinch to zoom. A label beside the event shows its new times and why a drop is refused. The right-click menu, keyboard shortcuts, column resizing and right-to-left layout are web-only; VoiceOver's actions on an event cover moving, resizing and deleting it.",
+  },
   properties: {
     tier: "touch",
     note: "Property editing and file actions use native controls. Import the public parts from `properties`. The web editor helper files are bundled differently.",
@@ -142,6 +146,10 @@ export const NATIVE_DIFFERENCES: Record<
   folder: {
     tier: "touch",
     note: "A press, or an iPad pointer resting on it, lifts the files out and tips the front open; `open` holds it, as hover and focus do on the website. `onPress` makes the tile a button. `color` takes a palette name, a role, hex, rgb(), hsl() or oklch(); the website also reads named CSS colours. Glass has no blur behind it, so its front is denser to frost the files. Text on the cover is the text colour rather than the folder colour's text token, and badges on it keep their own look instead of turning frosted pills. `size` sets the tile's width; its text follows the device's density.",
+  },
+  controls: {
+    tier: "touch",
+    note: "Drag a label sideways to change its number, and pull away from the row to take small steps. A changed value shows a reset button after its label. Colors, gradients, curves, objects and list items open in a sheet on a phone and a popover on a tablet. Hold a list item to reorder it. `ControlImage`, `ControlFile` and `ControlFill` take `onPick`, which opens a picker your app provides and returns `{ uri, name, size }`; `accept` is ignored. Give `Controls` a bounded height and put the rows in `ControlsBody` to scroll them.",
   },
   canvas: {
     tier: "engine",

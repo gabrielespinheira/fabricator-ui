@@ -121,7 +121,7 @@ export function MessengerSidebar({ unread }: { unread: number }) {
           groups={getNavGroups(unread)}
           pathname="/messages"
           // The rail's unread dot clears the icon it belongs to.
-          className="group-data-[collapsible=icon]:[&_[data-badge]]:after:end-[calc(50%-var(--density-icon-16)/2-var(--density-4))]! group-data-[collapsible=icon]:[&_[data-badge]]:after:top-[calc(50%-var(--density-icon-16)/2-var(--density-4))]!"
+          className="group-data-[collapsible=icon]:[&_[data-badge]]:after:end-[calc(50%-var(--density-icon-18)/2-var(--density-4))]! group-data-[collapsible=icon]:[&_[data-badge]]:after:top-[calc(50%-var(--density-icon-18)/2-var(--density-4))]!"
         />
       </SidebarContent>
       <SidebarFooter>
