@@ -28,11 +28,9 @@ function renderNode(node: EmojiElement[]): ReactElement[] {
   )
 }
 
-/**
- * Renders any emoji data: `<Emoji data={mine} />`. Assistive technology reads
- * its Unicode name, as it does for the character. `aria-hidden` silences it.
- */
-export function Emoji({
+type EmojiDrawingProps = EmojiProps & { data: EmojiData }
+
+function EmojiDrawing({
   data,
   size,
   width,
@@ -41,7 +39,7 @@ export function Emoji({
   "aria-hidden": isHidden,
   "aria-label": label,
   ...rest
-}: EmojiProps & { data: EmojiData }) {
+}: EmojiDrawingProps) {
   const defaults = useIconDefaults()
   const resolvedSize = size ?? defaults.size ?? ICON_SIZE
   return createElement(
@@ -70,7 +68,7 @@ export function Emoji({
 /** Turns emoji data into a component, the way every emoji is built. */
 export function createEmoji(data: EmojiData): EmojiComponent {
   const Component = (props: EmojiProps) =>
-    createElement(Emoji, { ...props, data })
+    createElement(EmojiDrawing, { ...props, data })
   Component.displayName = `${toPascalCase(data.name)}Emoji`
   return Component
 }

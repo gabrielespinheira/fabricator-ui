@@ -1,5 +1,5 @@
 import { text } from "./glyphs"
-import { at, round, spin, star as softStar, type Drawings } from "./parts"
+import { at, type Drawings, round, spin, star as softStar } from "./parts"
 
 /**
  * One shared set of flag colours, so 258 flags sit together. White is a light

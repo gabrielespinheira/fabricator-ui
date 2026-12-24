@@ -1,4 +1,4 @@
-import { at, spin, type Drawings } from "./parts"
+import { at, type Drawings, spin } from "./parts"
 
 const steam =
   "s3/1.5 M8.5 6.5q-1.3-1.3 0-2.7t0-2.5M12 6.5q-1.3-1.3 0-2.7t0-2.5M15.5 6.5q-1.3-1.3 0-2.7t0-2.5"

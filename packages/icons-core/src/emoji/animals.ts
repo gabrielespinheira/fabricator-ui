@@ -1,4 +1,4 @@
-import { at, spin, type Drawings } from "./parts"
+import { at, type Drawings, spin } from "./parts"
 
 const eye = "%s6/2.3 M8 12.2v-1.1"
 const join = (...parts: string[]) => parts.join("; ")

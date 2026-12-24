@@ -4,6 +4,7 @@ import { z } from "zod"
 
 import { toPascalCase } from "../names"
 import { EMOJI_SOURCES } from "../paths"
+import { emojiKey } from "../runtime/emoji"
 import activities from "./activities"
 import animals from "./animals"
 import { renderEmojiSvg } from "./draw"
@@ -55,11 +56,6 @@ export type Emoji = {
 }
 
 export class EmojiSourceError extends Error {}
-
-/** The same sequence with or without variation selectors is one emoji. */
-export function emojiKey(emoji: string) {
-  return emoji.replaceAll("\uFE0F", "")
-}
 
 export function emojiName(title: string) {
   return (
@@ -122,6 +118,6 @@ export function loadEmojis(): Emoji[] {
   return emojis
 }
 
-export { renderEmojiSvg }
+export { emojiKey, renderEmojiSvg }
 export { compileEmoji, compileEmojiNode } from "./draw"
 export { EMOJI_PALETTE, type EmojiColor } from "./palette"

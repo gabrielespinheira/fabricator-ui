@@ -1,12 +1,12 @@
 import {
   at,
+  type Drawings,
   drop,
   flame,
-  heart,
   HEART,
+  heart,
   sparkle,
   star,
-  type Drawings,
 } from "./parts"
 
 /** Fabricator's face contour: a circle pulled slightly towards a square. */

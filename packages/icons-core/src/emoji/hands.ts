@@ -1,4 +1,4 @@
-import { at, heart, type Drawings } from "./parts"
+import { at, type Drawings, heart } from "./parts"
 
 /**
  * Hands take a skin tone and the crease tone below it, so a figure or a robot

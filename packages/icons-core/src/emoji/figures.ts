@@ -1,5 +1,5 @@
 import { spread } from "./hands"
-import { at, heart, round, type Drawings } from "./parts"
+import { at, type Drawings, heart, round } from "./parts"
 import {
   bust,
   facingRight,

@@ -1,5 +1,5 @@
 import { text } from "./glyphs"
-import { at, round, sparkle, spin, star, type Drawings } from "./parts"
+import { at, type Drawings, round, sparkle, spin, star } from "./parts"
 
 /** Marks that stand alone use a mid slate that holds on light and dark. */
 const MARK = "s4"

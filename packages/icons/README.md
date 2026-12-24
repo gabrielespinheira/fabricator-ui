@@ -93,13 +93,13 @@ import { FileTypeIcon, FileTypescriptIcon } from "@fabricator-ui/icons/files"
 ## Emoji
 
 ```tsx
-import { RocketEmoji, ThumbsUpEmoji } from "@fabricator-ui/icons/emoji"
+import { Emoji, ThumbsUpEmoji } from "@fabricator-ui/icons/emoji"
 
-<ThumbsUpEmoji size={16} />
-<RocketEmoji aria-hidden />
+<Emoji emoji="🚀" size={16} />
+<ThumbsUpEmoji aria-hidden />
 ```
 
-Fabricator Emoji covers all 1,914 emoji in Unicode 17, without the skin-tone variants. Components take the Unicode name: 😂 face with tears of joy is `FaceWithTearsOfJoyEmoji`. Each reads as that name to assistive technology until you pass `aria-label` or `aria-hidden`. An imported emoji adds about 800 B min+gzip, React excluded.
+Fabricator Emoji covers all 1,914 emoji in Unicode 17, without the skin-tone variants. `Emoji` draws a character and loads its drawing on demand; a character without one, such as a skin tone, shows as the system draws it. Each emoji is also a component named after its Unicode name (😂 face with tears of joy is `FaceWithTearsOfJoyEmoji`), about 800 B min+gzip, React excluded. An emoji reads as its Unicode name to assistive technology until you pass `aria-label` or `aria-hidden`.
 
 ## Licence
 

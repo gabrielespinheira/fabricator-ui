@@ -40,13 +40,13 @@ import { FileTypeIcon, FileTypescriptIcon } from "@fabricator-ui/icons-react-nat
 ## Emoji
 
 ```tsx
-import { RocketEmoji, ThumbsUpEmoji } from "@fabricator-ui/icons-react-native/emoji"
+import { Emoji, ThumbsUpEmoji } from "@fabricator-ui/icons-react-native/emoji"
 
-<ThumbsUpEmoji size={16} />
-<RocketEmoji aria-hidden />
+<Emoji emoji="🚀" size={16} />
+<ThumbsUpEmoji aria-hidden />
 ```
 
-Fabricator Emoji covers all 1,914 emoji in Unicode 17, without the skin-tone variants. Components take the Unicode name: 😂 face with tears of joy is `FaceWithTearsOfJoyEmoji`. Each reads as that name to assistive technology until you pass `aria-label` or `aria-hidden`. `size` defaults to the `IconProvider`’s. Single modules such as `@fabricator-ui/icons-react-native/emoji/rocket` keep the rest out of a Metro bundle.
+Fabricator Emoji covers all 1,914 emoji in Unicode 17, without the skin-tone variants. `Emoji` draws a character; one without a drawing, such as a skin tone, shows as the system draws it. Each emoji is also a component named after its Unicode name: 😂 face with tears of joy is `FaceWithTearsOfJoyEmoji`. An emoji reads as its Unicode name to assistive technology until you pass `aria-label` or `aria-hidden`. `size` defaults to the `IconProvider`’s. Single modules such as `@fabricator-ui/icons-react-native/emoji/rocket` keep the rest out of a Metro bundle.
 
 ## Licence
 

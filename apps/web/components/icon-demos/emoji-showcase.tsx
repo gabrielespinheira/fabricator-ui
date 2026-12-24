@@ -1,8 +1,8 @@
 import {
   AvocadoEmoji,
+  BullseyeEmoji,
   CatFaceEmoji,
   ClappingHandsEmoji,
-  BullseyeEmoji,
   FaceWithTearsOfJoyEmoji,
   FireEmoji,
   FlagBrazilEmoji,

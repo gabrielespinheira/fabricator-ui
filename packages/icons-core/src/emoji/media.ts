@@ -1,5 +1,5 @@
 import { text } from "./glyphs"
-import { at, FLAME, spin, type Drawings } from "./parts"
+import { at, type Drawings, FLAME, spin } from "./parts"
 
 const phone = "s6 r5 1 14 22 3; b2 r6.5 2.5 11 19 1.7"
 const apps = (x: number, y: number) =>

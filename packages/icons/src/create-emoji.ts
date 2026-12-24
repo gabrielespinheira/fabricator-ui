@@ -1,4 +1,9 @@
-import { createElement, type ReactElement, type SVGProps } from "react"
+import {
+  createElement,
+  type ReactElement,
+  type ReactNode,
+  type SVGProps,
+} from "react"
 
 import {
   hasA11yProp,
@@ -17,25 +22,11 @@ export type EmojiComponent = ((props: EmojiProps) => ReactElement) & {
   displayName?: string
 }
 
-function renderNode(node: EmojiElement[]): ReactElement[] {
-  return node.map(([tag, attributes, children], key) =>
-    createElement(tag, { ...attributes, key }, children && renderNode(children))
-  )
-}
-
-/**
- * Renders any emoji data: `<Emoji data={mine} />`. Assistive technology reads
- * its Unicode name, as it does for the character. `aria-hidden` silences it.
- */
-export function Emoji({
-  data,
-  size,
-  width,
-  height,
-  className,
-  children,
-  ...rest
-}: EmojiProps & { data: EmojiData }) {
+/** The frame every emoji is drawn in. Without a label of its own, it reads as `label`. */
+export function renderEmoji(
+  { size, width, height, className, children, ...rest }: EmojiProps,
+  { label, name, shapes }: { label: string; name?: string; shapes?: ReactNode }
+) {
   const isLabelled = Boolean(children) || hasA11yProp(rest)
   return createElement(
     "svg",
@@ -47,18 +38,33 @@ export function Emoji({
       fill: "none",
       strokeLinecap: "round",
       strokeLinejoin: "round",
-      className: mergeClasses("fab-emoji", `fab-emoji-${data.name}`, className),
-      ...(!isLabelled && { role: "img", "aria-label": data.title }),
+      className: mergeClasses(
+        "fab-emoji",
+        name && `fab-emoji-${name}`,
+        className
+      ),
+      ...(!isLabelled && { role: "img", "aria-label": label }),
       ...rest,
     },
-    ...renderNode(data.node),
+    shapes,
     children
+  )
+}
+
+function renderNode(node: EmojiElement[]): ReactElement[] {
+  return node.map(([tag, attributes, children], key) =>
+    createElement(tag, { ...attributes, key }, children && renderNode(children))
   )
 }
 
 /** Turns emoji data into a component, the way every emoji is built. */
 export function createEmoji(data: EmojiData): EmojiComponent {
-  const Component = (props: EmojiProps) => Emoji({ ...props, data })
+  const Component = (props: EmojiProps) =>
+    renderEmoji(props, {
+      label: data.title,
+      name: data.name,
+      shapes: renderNode(data.node),
+    })
   Component.displayName = `${toPascalCase(data.name)}Emoji`
   return Component
 }

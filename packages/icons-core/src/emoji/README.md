@@ -2,7 +2,7 @@
 
 Original flat drawings for all 1,914 emoji in Unicode 17, without the skin-tone variants. Apple's set is the reference for what each emoji shows and which way it faces. Never trace or copy its artwork.
 
-`loadEmojis()` matches the drawings to `sources/emoji/unicode-17.json` and throws when one is missing, drawn twice or not in the list. `icons-static` writes them to `emoji/<name>.svg`. `icons` and `icons-react-native` turn each into a component in their `/emoji` entry.
+`loadEmojis()` matches the drawings to `sources/emoji/unicode-17.json` and throws when one is missing, drawn twice or not in the list. `icons-static` writes them to `emoji/<name>.svg`. `icons` and `icons-react-native` turn each into a component in their `/emoji` entry, and `Emoji` there looks one up by its character.
 
 ## Style
 
@@ -40,7 +40,7 @@ Transforms apply right to left, around the centre unless a point follows. Clips 
 ## Changing a drawing
 
 1. Edit it in its module. Name a repeated shape once and reuse it.
-2. Run `bun run icons:emoji` and open `.tmp-sheet/emoji.html`. Check it from 14 to 160 px in light and dark, beside its neighbours.
+2. Run `bun run --cwd packages/icons-core emoji` and open `.tmp-sheet/emoji.html`. Check it from 14 to 160 px in light and dark, beside its neighbours.
 3. Run `bun run --cwd packages/icons-core test` and `bun run --cwd packages/icons-static test`.
 
 For a new Unicode version, add the rows to the catalog and draw what the loader reports.

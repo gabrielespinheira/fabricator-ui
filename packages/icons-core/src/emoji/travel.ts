@@ -1,13 +1,13 @@
 import { text } from "./glyphs"
 import {
   at,
+  type Drawings,
   drop,
   flame,
   heart,
   round,
   spin,
   star,
-  type Drawings,
 } from "./parts"
 
 /** A picture card: everything inside is cut to its rounded frame. */

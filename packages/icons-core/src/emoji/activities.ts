@@ -1,5 +1,5 @@
 import { text } from "./glyphs"
-import { at, heart, sparkle, spin, star, type Drawings } from "./parts"
+import { at, type Drawings, heart, sparkle, spin, star } from "./parts"
 
 const confetti =
   "b3/1.7 M9.5 2q2 1 1 3.2M20 13.5q-2.5-.5-3 1.7; p2/1.7 M20.5 4.5q-2.5-.5-2.5 2t-2.7 2; g3 c13.5 2.5 1.3; r2 c22 9.5 1.3; y2 r14.5 4 2 2 .5 25; v2 r19.5 18 2 2 .5 25; r2 r6 4 2 2 .5 20; g3 c17.5 11.5 1.1"

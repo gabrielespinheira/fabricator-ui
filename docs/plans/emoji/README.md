@@ -1,8 +1,8 @@
 # Fabricator UI Emojis
 
-**Built, flat.** All 1,914 emoji are drawn in [`packages/icons-core/src/emoji`](../../../packages/icons-core/src/emoji/README.md), which owns the style and notation. `@fabricator-ui/icons`, `@fabricator-ui/icons-react-native` and `@fabricator-ui/icons-static` ship them from `/emoji`, and Message reactions use them. Run `bun run icons:emoji` for the review gallery.
+**Built, flat.** All 1,914 emoji are drawn in [`packages/icons-core/src/emoji`](../../../packages/icons-core/src/emoji/README.md), which owns the style and notation. `@fabricator-ui/icons`, `@fabricator-ui/icons-react-native` and `@fabricator-ui/icons-static` ship them from `/emoji`, and `Emoji` draws any of them from its character. Message reactions, `messenger-01` and the emoji sidebars use it. Run `bun run --cwd packages/icons-core emoji` for the review gallery.
 
-Not built: a component that takes any emoji character, so message text can use the set (step 3 of the [delivery proposal](#delivery-proposal)), and skin tones.
+Not built: emoji inside message text (step 3 of the [delivery proposal](#delivery-proposal)) and skin tones.
 
 The studies that led here, superseded by the flat set: [BotFace lighting](botface.html) · [directions](directions.html) · [24-SVG pilot](pilot.html) and its [rules](ICONS.md) · [four flat treatments](flat.html) · [first explorations](index.html).
 

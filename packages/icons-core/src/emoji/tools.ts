@@ -1,5 +1,5 @@
 import { text } from "./glyphs"
-import { at, FLAME, spin, type Drawings } from "./parts"
+import { at, type Drawings, FLAME, spin } from "./parts"
 
 /** Pens point down and left, drawn upright and turned into place. */
 const pen = (drawing: string) => `[r45; ${drawing}; ]`

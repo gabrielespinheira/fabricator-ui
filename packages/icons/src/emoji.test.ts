@@ -1,8 +1,10 @@
 import { createElement, type ReactElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
+import { prerender } from "react-dom/static"
 import { describe, expect, it } from "vitest"
 
 import {
+  createEmoji,
   Emoji,
   FirstPlaceMedalEmoji,
   FlagBrazilEmoji,
@@ -10,6 +12,11 @@ import {
   ThumbsUpEmoji,
 } from "./emoji"
 import * as entry from "./emoji"
+import {
+  EMOJI_CHUNK_SIZE,
+  emojiCharacters,
+  emojiChunks,
+} from "./generated/emoji-lookup"
 import { emojiData } from "./generated/emoji/rolling-on-the-floor-laughing"
 
 const render = (element: ReactElement) => renderToStaticMarkup(element)
@@ -48,8 +55,50 @@ describe("emoji rendering", () => {
   })
 
   it("keeps grouped shapes inside their transform", () => {
-    const svg = render(createElement(Emoji, { data: emojiData }))
+    const svg = render(createElement(createEmoji(emojiData)))
     expect(svg).toMatch(/<g transform="matrix\([^"]+\)"><path [^>]*><\/path>/)
     expect(svg.match(/<g/g)).toHaveLength(svg.match(/<\/g>/g)!.length)
+  })
+})
+
+describe("Emoji", () => {
+  // Waits for the drawing, as a streamed or prerendered page does.
+  const draw = async (props: Parameters<typeof Emoji>[0]) => {
+    const { prelude } = await prerender(createElement(Emoji, props))
+    return new Response(prelude).text()
+  }
+
+  it("lists every drawing at its character's index", async () => {
+    const chunks = await Promise.all(emojiChunks.map((load) => load()))
+    const drawings = chunks.flatMap((chunk) => chunk.default)
+    const characters = emojiCharacters.split(" ")
+    expect(drawings).toHaveLength(1914)
+    expect(characters).toHaveLength(1914)
+    expect(chunks[0]!.default).toHaveLength(EMOJI_CHUNK_SIZE)
+    expect(drawings[characters.indexOf("👍")]).toBe(ThumbsUpEmoji)
+    expect(drawings[characters.indexOf("🇧🇷")]).toBe(FlagBrazilEmoji)
+  })
+
+  it("draws a character as its named component does", async () => {
+    const props = { size: 16, className: "shrink-0", "aria-label": "Liked" }
+    expect(await draw({ emoji: "👍", ...props })).toContain(
+      render(createElement(ThumbsUpEmoji, props))
+    )
+    const heart = render(createElement(RedHeartEmoji))
+    expect(await draw({ emoji: "❤️" })).toContain(heart)
+    expect(await draw({ emoji: "❤" })).toContain(heart)
+  })
+
+  it("holds the space, labelled, until the drawing loads", () => {
+    const html = render(createElement(Emoji, { emoji: "🦩", size: 16 }))
+    expect(html).toContain('width="16" height="16"')
+    expect(html).toContain('role="img" aria-label="🦩"')
+  })
+
+  it("shows a character it has no drawing for in the same box", async () => {
+    const html = await draw({ emoji: "👍🏽", size: 16 })
+    expect(html).toContain('width="16" height="16" viewBox="0 0 24 24"')
+    expect(html).toContain('aria-label="👍🏽"')
+    expect(html).toMatch(/<text [^>]*>👍🏽<\/text>/)
   })
 })

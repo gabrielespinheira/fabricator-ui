@@ -1,5 +1,5 @@
 import { palm, spread } from "./hands"
-import { at, sparkle, star, type Drawings } from "./parts"
+import { at, type Drawings, sparkle, star } from "./parts"
 import {
   bust,
   gendered,

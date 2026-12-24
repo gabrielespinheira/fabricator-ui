@@ -1,12 +1,12 @@
 /**
- * bun run icons:emoji
+ * bun run --cwd packages/icons-core emoji
  *
  * Writes .tmp-sheet/emoji.html, one page with every emoji to review the set:
  * search, resize, switch theme, and open one to see it from 14 to 160px.
  */
 import path from "node:path"
 
-import { loadEmojis, renderEmojiSvg, type Emoji } from "../src/emoji"
+import { type Emoji, loadEmojis, renderEmojiSvg } from "../src/emoji"
 import { writeGeneratedFile } from "../src/output"
 import { PACKAGE_ROOT } from "../src/paths"
 
