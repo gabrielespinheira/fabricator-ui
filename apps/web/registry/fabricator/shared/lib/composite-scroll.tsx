@@ -123,8 +123,8 @@ const alignments: Record<string, number | undefined> = {
 
 /** Where the strip can settle, as values of its scrollLeft. */
 function getStops(strip: HTMLElement) {
-  const [only] = strip.children
-  const parts = strip.children.length === 1 ? only.children : strip.children
+  const [first, second] = strip.children
+  const parts = first && !second ? first.children : strip.children
   const view = strip.getBoundingClientRect()
   const { scrollPaddingLeft, scrollPaddingRight } = getComputedStyle(strip)
   const before = parseFloat(scrollPaddingLeft) || 0
@@ -172,20 +172,18 @@ function watchWheel(
     const isMirrored = isRtl(strip)
     const way = deltaY > 0 === isMirrored ? -1 : 1
     const limit = strip.scrollWidth - strip.clientWidth
-    const range = isMirrored ? [-limit, 0] : [0, limit]
+    const [min, max] = isMirrored ? [-limit, 0] : [0, limit]
     const stops =
       snap === "mandatory"
-        ? getStops(strip).map((left) =>
-            Math.max(range[0], Math.min(range[1], left))
-          )
+        ? getStops(strip).map((left) => Math.max(min, Math.min(max, left)))
         : []
-    const ends = stops.length > 0 ? stops : range
+    const ends = stops.length > 0 ? stops : [min, max]
     const end = way > 0 ? Math.max(...ends) : Math.min(...ends)
     const room = (end - target) * way
     // At an end, the wheel goes back to whatever is around.
     if (room < 1) return
     event.preventDefault()
-    const unit = [1, 16, strip.clientWidth][deltaMode]
+    const unit = [1, 16, strip.clientWidth][deltaMode] ?? 1
     target += Math.min(room, Math.abs(deltaY) * unit) * way
     // A mouse wheel jumps a notch at a time and a trackpad glides on its own.
     // The older property counts a notch as 120, however the page is zoomed.
