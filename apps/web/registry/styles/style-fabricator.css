@@ -7600,11 +7600,9 @@
 }
 
 /* Slots stand apart (each is framed like an input), so the group only
-     spaces them. The root's placeholder sits in input-otp's
-     `containerClassName`, which the style build never replaces, so groups and
-     separators space themselves from whatever comes before them. */
+     spaces them. */
 .cn-input-otp-group {
-  @apply gap-(--density-6) rounded-(--radius-control) [[data-slot]+&]:ms-(--density-8);
+  @apply gap-(--density-6) rounded-(--radius-control);
 }
 
 /* 36px slots framed by an inset ring-border; the active slot lifts to the
@@ -7632,7 +7630,7 @@
 }
 
 .cn-input-otp-separator {
-  @apply text-muted-foreground [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16) [[data-slot]+&]:ms-(--density-8);
+  @apply text-muted-foreground [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 /* MARK: Input */
@@ -7729,7 +7727,7 @@
      chevrons in a column inset --density-4 from the top, end and bottom, and
      each chevron takes half of what is left. */
 .cn-input-number-addon {
-  @apply data-[stepper=decrement]:data-[align=inline-end]:mr-0 data-[stepper=decrement]:data-[align=inline-end]:pr-(--density-2) data-[steppers=stacked]:h-full data-[steppers=stacked]:flex-col data-[steppers=stacked]:items-stretch data-[steppers=stacked]:self-stretch data-[steppers=stacked]:py-(--density-4)! data-[steppers=stacked]:ps-0! data-[steppers=stacked]:pe-(--density-4)!;
+  @apply data-[stepper=decrement]:data-[align=inline-end]:mr-0 data-[stepper=decrement]:data-[align=inline-end]:pr-(--density-2) data-[steppers=stacked]:h-full data-[steppers=stacked]:flex-col data-[steppers=stacked]:items-stretch data-[steppers=stacked]:gap-0 data-[steppers=stacked]:self-stretch data-[steppers=stacked]:py-(--density-4)! data-[steppers=stacked]:ps-0! data-[steppers=stacked]:pe-(--density-4)!;
 }
 
 /* Ghost icon buttons, muted at rest: hover washes them and lifts them to
