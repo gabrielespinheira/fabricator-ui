@@ -12,7 +12,7 @@ export function SliderControlled() {
     <div className="mx-auto grid w-full max-w-xs gap-3">
       <div className="flex items-center justify-between gap-2">
         <Label htmlFor="slider-demo-temperature">Temperature</Label>
-        <span className="text-sm text-muted-foreground">
+        <span className="type-sm text-muted-foreground">
           {value.join(", ")}
         </span>
       </div>

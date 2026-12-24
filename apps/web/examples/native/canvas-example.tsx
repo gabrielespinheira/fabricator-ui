@@ -9,22 +9,22 @@ import {
 
 import {
   Canvas,
+  type CanvasEdgeRecord,
   CanvasHandle,
   CanvasLibrary,
+  type CanvasLibraryItem,
   CanvasNode,
+  type CanvasNodeComponent,
   CanvasNodeContent,
   CanvasNodeDescription,
   CanvasNodeFooter,
   CanvasNodeHeader,
   CanvasNodeIcon,
+  type CanvasNodeProps,
   CanvasNodeStatus,
   CanvasNodeTitle,
   CanvasPanel,
   CanvasSearch,
-  type CanvasEdgeRecord,
-  type CanvasLibraryItem,
-  type CanvasNodeComponent,
-  type CanvasNodeProps,
 } from "@/registry/native/ui/canvas"
 
 type StepKind = "trigger" | "ai" | "filter" | "action"

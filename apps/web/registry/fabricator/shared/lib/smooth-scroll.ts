@@ -1,4 +1,8 @@
 import {
+  isMotionReduced,
+  subscribeToMotionPolicy,
+} from "@/registry/bases/__base__/lib/motion-policy"
+import {
   getScrollDuration,
   getScrollTarget,
   stepScroll,
@@ -38,7 +42,6 @@ export function attachSmoothScroll(
     ? (surface.ownerDocument.scrollingElement ??
       surface.ownerDocument.documentElement)
     : surface
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
   const controller = new AbortController()
   const { signal } = controller
   let frame = 0
@@ -76,7 +79,7 @@ export function attachSmoothScroll(
       event.metaKey ||
       event.altKey ||
       event.shiftKey ||
-      reduced.matches
+      isMotionReduced()
     ) {
       stop()
       return
@@ -127,7 +130,7 @@ export function attachSmoothScroll(
 
   function syncMotion() {
     stop()
-    if (reduced.matches) surface.removeEventListener("wheel", wheel)
+    if (isMotionReduced()) surface.removeEventListener("wheel", wheel)
     else surface.addEventListener("wheel", wheel, { passive: false, signal })
   }
   syncMotion()
@@ -138,9 +141,10 @@ export function attachSmoothScroll(
       signal,
     })
   }
-  reduced.addEventListener("change", syncMotion, { signal })
+  const unsubscribe = subscribeToMotionPolicy(syncMotion)
   return () => {
     stop()
+    unsubscribe()
     controller.abort()
   }
 }

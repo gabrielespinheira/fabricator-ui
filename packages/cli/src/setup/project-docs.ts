@@ -1,8 +1,9 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import {
   formatCommand,
   forPackageManager,
+  getBackendLabel,
   getBaseLabel,
   getExpoBuildCommand,
   getFrameworkLabel,
@@ -13,13 +14,14 @@ import {
   hasWebApp,
   mergeAgentInstructions,
   mergeClaudeImport,
+  type PackageManager,
   projectName,
+  type ProjectSetup,
   REACT_NATIVE_PACKAGE,
   REACT_NATIVE_PACKAGE_STYLES,
   REACT_PACKAGE,
   REACT_PACKAGE_TAILWIND,
-  type PackageManager,
-  type ProjectSetup,
+  RUNNERS,
 } from "@fabricator-ui/setup"
 import { z } from "zod"
 
@@ -29,6 +31,7 @@ import {
   readComponentsJson,
 } from "../utils/config"
 import { DEFAULT_BASE_URL } from "../utils/urls"
+import { getConvexDocsPath } from "./backend"
 import { writeDesignGuide } from "./skill"
 
 const DOCS_URL = `${DEFAULT_BASE_URL}/docs`
@@ -58,12 +61,20 @@ function describeStack(
   if (setup.desktop !== "none") {
     stack.push(setup.desktop === "tauri" ? "Tauri" : "Electron")
   }
+  if (setup.backend !== "none") stack.push(getBackendLabel(setup.backend))
   if (setup.project === "monorepo") {
-    if (hasWebApp(setup)) {
-      stack.push(setup.runner === "vite-plus" ? "Vite+" : "Turborepo")
+    // Bun can be the package manager, the runner and the tooling: name it once.
+    const add = (label: string) => {
+      const name = label.toLowerCase()
+      if (!stack.some((item) => item.toLowerCase() === name)) stack.push(label)
     }
-    const tooling = getToolingLabel(setup.tooling)
-    if (!stack.includes(tooling)) stack.push(tooling)
+    if (hasWebApp(setup)) {
+      add(
+        RUNNERS.find(({ value }) => value === setup.runner)?.label ??
+          setup.runner
+      )
+    }
+    add(getToolingLabel(setup.tooling))
   }
   return stack.join(" · ")
 }
@@ -146,6 +157,11 @@ function renderWorkspace(setup: ProjectSetup) {
             `- [\`apps/desktop\`](apps/desktop) contains the ${setup.desktop === "tauri" ? "Tauri" : "Electron"} window and desktop configuration.`,
           ]
         : []),
+      ...(setup.backend !== "none"
+        ? [
+            `- [\`packages/backend\`](packages/backend) contains the ${getBackendLabel(setup.backend)} backend. Its README covers running and changing it.`,
+          ]
+        : []),
     ].join("\n"),
   ]
 }
@@ -159,7 +175,9 @@ function renderComponentDocs(
   if (setup.distribution === "package") {
     return [
       "## Fabricator UI",
-      "Read [DESIGN.md](DESIGN.md) before changing a screen.",
+      ...(setup.designMd
+        ? ["Read [DESIGN.md](DESIGN.md) before changing a screen."]
+        : []),
       ...(hasWebApp(setup)
         ? [
             `The React renderer uses \`${REACT_PACKAGE}\` in \`apps/web\`. Each component loads its own CSS; the app stylesheet imports \`${REACT_PACKAGE_TAILWIND}\` after Tailwind so the app's own classes reach the theme. \`add\` lists what the installed package exports.`,
@@ -193,7 +211,11 @@ function renderComponentDocs(
 
   return [
     "## Fabricator UI",
-    "Read [DESIGN.md](DESIGN.md) for screen layouts, component choices and the UI review checklist.",
+    ...(setup.designMd
+      ? [
+          "Read [DESIGN.md](DESIGN.md) for screen layouts, component choices and the UI review checklist.",
+        ]
+      : []),
     ...(needsLaravelSetup
       ? [
           `The React starter comes with its own UI configuration. Run this once to configure the Fabricator theme and registry for ${getBaseLabel(setup.base)}. See the [Laravel guide](${DOCS_URL}/installation/laravel).`,
@@ -281,8 +303,9 @@ export function writeProjectDocs(
     setup.framework === "laravel" && !hasRegistry(config)
   const base = getBaseFromStyle(config?.style) ?? setup.base
   const stack = describeStack(setup, packageManager, base)
-  const hasSkill = setup.skill && setup.assistants.length > 0
-  if (!existsSync(path.join(root, "DESIGN.md"))) writeDesignGuide(root)
+  if (setup.designMd && !existsSync(path.join(root, "DESIGN.md"))) {
+    writeDesignGuide(root)
+  }
   writeFileSync(
     path.join(root, "README.md"),
     [
@@ -299,6 +322,27 @@ export function writeProjectDocs(
     ].join("\n\n") + "\n"
   )
 
+  if (setup.agentsMd) {
+    writeAgentInstructions(root, setup, packageManager, {
+      title,
+      stack,
+      needsLaravelSetup,
+    })
+  }
+}
+
+/** Fabricator UI's section of AGENTS.md, merged beside the template's. */
+function writeAgentInstructions(
+  root: string,
+  setup: ProjectSetup,
+  packageManager: PackageManager,
+  {
+    title,
+    stack,
+    needsLaravelSetup,
+  }: { title: string; stack: string; needsLaravelSetup: boolean }
+) {
+  const hasSkill = setup.skill && setup.assistants.length > 0
   const agents = path.join(root, "AGENTS.md")
   writeFileSync(
     agents,
@@ -309,7 +353,11 @@ export function writeProjectDocs(
         "",
         needsLaravelSetup ? stack : `${stack} · Fabricator UI`,
         "",
-        "- Read [DESIGN.md](DESIGN.md) before changing a screen.",
+        ...(setup.designMd
+          ? ["- Read [DESIGN.md](DESIGN.md) before changing a screen."]
+          : []),
+        ...getBackendAgentLines(setup, packageManager),
+        ...getToolingAgentLines(setup),
         ...(hasSkill
           ? ["- Load the `fabricator` skill before writing UI code."]
           : []),
@@ -321,9 +369,52 @@ export function writeProjectDocs(
       ].join("\n")
     )
   )
-  if (!setup.assistants.includes("claude")) return
+  // Claude Code reads AGENTS.md when there's no CLAUDE.md (v2.1.277 and
+  // later), so a new project needs none. One with its own CLAUDE.md, which
+  // hides AGENTS.md, imports it; the template's bare import goes.
   const claude = path.join(root, "CLAUDE.md")
-  writeFileSync(claude, mergeClaudeImport(readIfPresent(claude)))
+  const claudeFile = readIfPresent(claude)
+  if (claudeFile === undefined) return
+  if (claudeFile.trim() === "@AGENTS.md") rmSync(claude)
+  else writeFileSync(claude, mergeClaudeImport(claudeFile))
+}
+
+/** Vite+ ships its own agent guide, which matches the installed version. */
+function getToolingAgentLines(setup: ProjectSetup) {
+  return [
+    ...(setup.tooling === "bun"
+      ? [
+          "- Bun lints, formats and type-checks this workspace: `bun lint`, `bun fmt` and `bun check`, configured in `bunfig.toml`. `bun lint --doctor` and `bun fmt --doctor` show what runs; `bun lint --explain <rule>` explains a rule.",
+        ]
+      : []),
+    ...(setup.runner === "bun"
+      ? [
+          "- `bun run --filter '*' <task>` runs a task in every package, dependencies first. There is no task cache.",
+        ]
+      : []),
+    ...(setup.tooling === "vite-plus" || setup.runner === "vite-plus"
+      ? [
+          "- Vite+ runs this workspace's tooling: read `node_modules/vite-plus/AGENTS.md` before changing scripts, lint or format config.",
+        ]
+      : []),
+  ]
+}
+
+/** Where agents learn the backend: its README, and Convex's own docs. */
+function getBackendAgentLines(
+  setup: ProjectSetup,
+  packageManager: PackageManager
+) {
+  if (setup.backend === "none") return []
+  const label = getBackendLabel(setup.backend)
+  return [
+    `- The ${label} backend lives in \`packages/backend\`; read [its README](packages/backend/README.md) before changing it.`,
+    ...(setup.backend === "convex"
+      ? [
+          `- Read \`${getConvexDocsPath(packageManager)}\` before writing Convex code; it matches the installed version.`,
+        ]
+      : []),
+  ]
 }
 
 /** Where a package project's agents import components from, per app. */
@@ -332,9 +423,7 @@ function getPackageImportLine(setup: ProjectSetup) {
     "See [README.md](README.md#fabricator-ui) for styling and upgrades."
   const hasExpo = setup.mobile && !hasTauriMobile(setup)
   if (hasWebApp(setup) && hasExpo)
-    return `- Import supported components from \`@fabricator-ui/react/<component>\` in \`apps/web\` and \`@fabricator-ui/react-native/<component>\` in \`apps/mobile\`. ${see}`
-  const packageName = hasExpo
-    ? "@fabricator-ui/react-native"
-    : "@fabricator-ui/react"
+    return `- Import supported components from \`${REACT_PACKAGE}/<component>\` in \`apps/web\` and \`${REACT_NATIVE_PACKAGE}/<component>\` in \`apps/mobile\`. ${see}`
+  const packageName = hasExpo ? REACT_NATIVE_PACKAGE : REACT_PACKAGE
   return `- Import supported components from \`${packageName}/<component>\`. ${see}`
 }

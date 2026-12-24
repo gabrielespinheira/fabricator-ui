@@ -6,7 +6,7 @@ import { contrast, DARK_SURFACE } from "./brand-colors"
 import { SCALE_FLOOR } from "./brand-scale"
 import { loadBrands } from "./brands"
 import { loadFileIcons } from "./file-icons"
-import { getBounds, type Bounds } from "./geometry"
+import { type Bounds, getBounds } from "./geometry"
 import { isKebabCase } from "./names"
 import {
   loadImportedIcons,

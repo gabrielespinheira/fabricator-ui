@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { createVirtualClock, getMediaTime, type ClockAnimation } from "./clock"
+import { type ClockAnimation, createVirtualClock, getMediaTime } from "./clock"
 
 function createAnimation(endTime: number, currentTime = 0) {
   const animation = {

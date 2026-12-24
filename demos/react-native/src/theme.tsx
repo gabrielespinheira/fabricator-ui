@@ -5,7 +5,6 @@ import {
   Linking,
   useColorScheme,
 } from "react-native"
-
 import { Uniwind } from "uniwind"
 
 import type { FabricatorLook } from "@/registry/fabricator/look"

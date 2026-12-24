@@ -13,7 +13,7 @@
 }
 
 .cn-dropdown-menu-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 /* Rows: 36pt, 13pt, muted at rest. They paint nothing themselves: one highlight
@@ -24,13 +24,13 @@
 }
 
 .cn-dropdown-menu-item-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* Under the highlight a row reads foreground, as a hovered one does on the
      website. */
 .cn-dropdown-menu-item-text-lit {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* Destructive rows stay destructive when lit. */
@@ -41,7 +41,7 @@
 /* A checkbox or radio row: muted like the others until it's chosen, then
      foreground and semibold, with a foreground check. */
 .cn-dropdown-menu-choice-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-dropdown-menu-choice-text-checked {
@@ -70,7 +70,7 @@
 }
 
 .cn-dropdown-menu-label {
-  @apply px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground data-[inset=true]:pl-[calc(var(--density-8)*2+var(--density-icon-16))];
+  @apply px-(--density-8) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground data-[inset=true]:pl-[calc(var(--density-8)*2+var(--density-icon-16))];
 }
 
 .cn-dropdown-menu-separator {
@@ -79,7 +79,7 @@
 
 /* Keyboard shortcuts wait for a tablet: a phone has no keyboard to press them on. */
 .cn-dropdown-menu-shortcut {
-  @apply ml-auto hidden text-(length:--type-caption-size) leading-(--type-caption-leading) tracking-normal text-muted-foreground sm:flex;
+  @apply ml-auto hidden text-(length:--type-sm-size) leading-(--type-sm-leading) tracking-normal text-muted-foreground sm:flex;
 }
 
 /* An open sub-trigger keeps a fill while its submenu shows below it, and gives

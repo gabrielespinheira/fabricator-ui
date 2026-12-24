@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Release the fabricator-ui CLI from this machine: publish the version in
-# packages/cli/package.json to npm, then tag it and create its GitHub release
+# Release the CLI from this machine: publish the version in
+# packages/cli/package.json to npm as fabricator-ui and as fabcli, then tag it and create its GitHub release
 # with that version's section of the root CHANGELOG.md, which `/release` writes.
 # Each step is skipped when already done, so reruns are safe. `scripts/deploy.sh`
 # runs this after a production deploy.
@@ -24,18 +24,36 @@ notes=$(awk -v heading="## [$version]" '
 ' CHANGELOG.md)
 # Stop before publishing anything: a version without notes was never cut.
 [ -n "$notes" ] || { echo "CHANGELOG.md has no section for $version. Cut the release with /release first." >&2; exit 1; }
-bun run release:check
+bun scripts/check-versions.ts
 
+# The same build goes out as `fabcli`, the short name the docs use (mirror-package.ts).
+mirror_tag="fabcli@${version}"
+needs_package=true
+needs_mirror=true
 if npm view "$tag" version > /dev/null 2>&1; then
   echo "$tag is already on npm."
-else
+  needs_package=false
+fi
+if npm view "$mirror_tag" version > /dev/null 2>&1; then
+  echo "$mirror_tag is already on npm."
+  needs_mirror=false
+fi
+if [ "$needs_package" = true ] || [ "$needs_mirror" = true ]; then
   # The CLI inlines its version at build time, so build after versioning.
-  bun run cli:build
+  bun run --cwd packages/cli build
   (
     cd packages/cli
     rm -f ./*.tgz
     bun pm pack
-    npm publish ./*.tgz --access public
+    tarball=$(ls ./*.tgz)
+    if [ "$needs_package" = true ]; then
+      npm publish "$tarball" --access public
+    fi
+    if [ "$needs_mirror" = true ]; then
+      mirror_dir=$(mktemp -d)
+      npm publish "$(bun ../../scripts/mirror-package.ts "$tarball" "$mirror_dir")" --access public
+      rm -rf "$mirror_dir"
+    fi
     rm -f ./*.tgz
   )
 fi

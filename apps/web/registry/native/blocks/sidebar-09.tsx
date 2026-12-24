@@ -248,7 +248,7 @@ function AppSidebar({ onNavigate }: { onNavigate: (title: string) => void }) {
             <View className="flex-row items-center justify-between gap-2">
               <Text
                 numberOfLines={1}
-                className="min-w-0 shrink text-(length:--type-title-size) leading-(--type-title-leading) font-medium text-foreground"
+                className="min-w-0 shrink text-(length:--type-h3-size) leading-(--type-h3-leading) font-medium text-foreground"
               >
                 {activeTitle}
               </Text>
@@ -275,7 +275,7 @@ function AppSidebar({ onNavigate }: { onNavigate: (title: string) => void }) {
                   <Text numberOfLines={1} className="min-w-0 shrink">
                     {mail.name}
                   </Text>
-                  <Text className="ml-auto text-(length:--type-caption-size) leading-(--type-caption-leading)">
+                  <Text className="ml-auto text-(length:--type-sm-size) leading-(--type-sm-leading)">
                     {mail.date}
                   </Text>
                 </View>
@@ -284,7 +284,7 @@ function AppSidebar({ onNavigate }: { onNavigate: (title: string) => void }) {
                 </Text>
                 <Text
                   numberOfLines={2}
-                  className="text-(length:--type-caption-size) leading-(--type-caption-leading)"
+                  className="text-(length:--type-sm-size) leading-(--type-sm-leading)"
                 >
                   {mail.teaser}
                 </Text>

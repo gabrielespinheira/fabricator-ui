@@ -15,7 +15,7 @@ We use it to understand how your project is set up and how to generate component
 You can create a `components.json` file in your project by running the following command:
 
 ```bash
-npx fabricator-ui@latest init
+npx fabcli@latest init
 ```
 
 See the <Link href="/docs/cli">CLI section</Link> for more information.
@@ -293,7 +293,7 @@ Configure the registries the CLI can install from. Each key is a namespace, and 
 
 ### The @fabricator registry
 
-`npx fabricator-ui@latest init` adds the `@fabricator` registry for you. To add it by hand, add this entry. Components are compiled in the Fabricator design for your base:
+`npx fabcli@latest init` adds the `@fabricator` registry for you. To add it by hand, add this entry. Components are compiled in the Fabricator design for your base:
 
 ```json title="components.json"
 {
@@ -306,7 +306,7 @@ Configure the registries the CLI can install from. Each key is a namespace, and 
 The CLI replaces `{style}` with the `style` field of your `components.json` and `{name}` with the item name. Then install components:
 
 ```bash
-npx fabricator-ui@latest add button
+npx fabcli@latest add button
 ```
 
 See <Link href="/docs/registry">Registry</Link> for how the URL resolves.
@@ -353,7 +353,7 @@ Environment variables in the format `${VAR_NAME}` are expanded from your environ
 Once configured, install resources using the namespace syntax:
 
 ```bash
-npx fabricator-ui@latest add button @acme/header @internal/auth-utils
+npx fabcli@latest add button @acme/header @internal/auth-utils
 ```
 
 With the Fabricator CLI, bare names such as `button` resolve to `@fabricator`.

@@ -5,6 +5,13 @@
 // shrinks until every label fits inside the frame.
 
 import {
+  type ChartConfig,
+  type ChartDatum,
+  type ChartPaint,
+  type ChartPoint,
+  type ChartSize,
+  type ChartTableData,
+  type ChartTooltipContent,
   estimateTextWidth,
   formatChartNumber,
   getChartSeries,
@@ -13,13 +20,6 @@ import {
   MISSING_VALUE,
   readChartNumber,
   readChartText,
-  type ChartConfig,
-  type ChartDatum,
-  type ChartPaint,
-  type ChartPoint,
-  type ChartSize,
-  type ChartTableData,
-  type ChartTooltipContent,
 } from "./chart-model"
 
 export type RadarAxis = {

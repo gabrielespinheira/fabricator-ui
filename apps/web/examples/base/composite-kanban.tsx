@@ -3,10 +3,10 @@
 import * as React from "react"
 
 import {
-  Surface,
-  Drop,
-  Text,
   Drag,
+  Drop,
+  Surface,
+  Text,
 } from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeKanban({ locked = false }: { locked?: boolean } = {}) {

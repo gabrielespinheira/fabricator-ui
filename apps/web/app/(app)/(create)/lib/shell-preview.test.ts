@@ -17,6 +17,8 @@ function loadShellPreviewOptions(query: string) {
   const {
     desktop: _desktop,
     panelOpen: _panelOpen,
+    panel: _panel,
+    status: _status,
     ...options
   } = loadWithRuntime(query)
   return options
@@ -44,10 +46,24 @@ describe("the preview's address", () => {
     expect(
       getShellPreviewQuery({
         ...DEFAULT_PLAYGROUND_OPTIONS,
-        variant: "floating",
-        panel: true,
+        collapse: "icon",
       })
-    ).toBe("?variant=floating&panel=true")
+    ).toBe("?collapse=icon")
+  })
+
+  it("carries the parts a preview shows around the shell", () => {
+    const query = getShellPreviewQuery(
+      DEFAULT_PLAYGROUND_OPTIONS,
+      null,
+      false,
+      {
+        panel: true,
+        status: false,
+      }
+    )
+    expect(query).toBe("?panel=true")
+    expect(loadWithRuntime(query)).toMatchObject({ panel: true, status: false })
+    expect(loadWithRuntime("")).toMatchObject({ panel: false, status: false })
   })
 
   it("reads back what it writes", () => {
@@ -62,7 +78,7 @@ describe("the preview's address", () => {
   })
 
   it("keeps the default for a value it doesn't know", () => {
-    expect(loadShellPreviewOptions("?variant=square")).toEqual(
+    expect(loadShellPreviewOptions("?collapse=square")).toEqual(
       DEFAULT_PLAYGROUND_OPTIONS
     )
   })

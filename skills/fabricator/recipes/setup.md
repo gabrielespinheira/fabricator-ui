@@ -12,12 +12,22 @@ The draft exists before this page opens: "New campaign" creates it and routes he
 <AppShellMain>
   <AppShellHeader>
     <AppShellBreadcrumb
-      items={[{ label: "Campaigns", href: "/campaigns" }, { label: campaign.name }]}
+      items={[
+        { label: "Campaigns", href: "/campaigns" },
+        { label: campaign.name },
+      ]}
       renderLink={(item) => <Link href={item.href ?? "/"} />}
     />
     <AppShellHeaderActions
-      actions={[{ id: "test", label: "Send a test", icon: EyeIcon, onSelect: sendTest }]}
-      primaryAction={{ id: "review", label: "Review and schedule", icon: SendIcon, onSelect: review }}
+      actions={[
+        { id: "test", label: "Send a test", icon: EyeIcon, onSelect: sendTest },
+      ]}
+      primaryAction={{
+        id: "review",
+        label: "Review and schedule",
+        icon: SendIcon,
+        onSelect: review,
+      }}
       menuLabel="Campaign options"
       menu={<CampaignMenu />}
     />
@@ -139,7 +149,7 @@ function SetupStep({
   <FieldTitle className="w-full justify-between">
     Test on
     <span className="text-foreground/70 tabular-nums">
-      {split}% · {formatNumber(people * split / 100)} people
+      {split}% · {formatNumber((people * split) / 100)} people
     </span>
   </FieldTitle>
   <Slider
@@ -169,7 +179,11 @@ What blocks, what to look at, what is fine. A row opens the line that fixes it, 
         <Item
           size="sm"
           render={
-            <button type="button" className="text-start" onClick={() => onFix("design")} />
+            <button
+              type="button"
+              className="text-start"
+              onClick={() => onFix("design")}
+            />
           }
         >
           <ItemMedia variant="icon">

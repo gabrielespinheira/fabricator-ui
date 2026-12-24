@@ -1,0 +1,17 @@
+/* MARK: MCP App */
+
+/* An MCP server's page in a WebView. It grows with the page, up to a
+     limit, inside its card's content box. */
+.cn-mcp-app {
+  @apply relative w-full overflow-hidden rounded-(--radius-card);
+}
+
+/* Until the page says it's ready: a muted box that pulses. */
+.cn-mcp-app-loading {
+  @apply absolute inset-0 rounded-(--radius-card) bg-muted;
+}
+
+/* In an Artifact, the box grows with the page instead of holding a ratio. */
+.cn-mcp-app-content {
+  @apply overflow-hidden;
+}

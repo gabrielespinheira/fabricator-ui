@@ -5,9 +5,10 @@ One runnable demo per framework, each showing the library's components from this
 | Folder                         | Framework             | What                                                                | Runs on                                     |
 | ------------------------------ | --------------------- | ------------------------------------------------------------------- | ------------------------------------------- |
 | [`react`](react/README.md)     | React and Vite        | Every web component, example and block                              | Any browser                                 |
+| [`pwa`](pwa/README.md)         | React, Vite and PWA   | The React demo as an installable standalone Progressive Web App     | iOS, iPadOS, Android, desktop browsers      |
 | [`electron`](electron)         | Electron              | The website's `/desktop` route in a window                          | macOS, Windows, Linux                       |
 | [`tauri`](tauri/README.md)     | Tauri                 | The React demo bundled for mobile; the `/desktop` route in a window | iOS, iPadOS, Android, macOS, Windows, Linux |
-| [`react-native`](react-native) | React Native and Expo | Every React Native component                                        | iOS, iPadOS, Android                        |
+| [`react-native`](react-native) | React Native and Expo | Every React Native component and Fabricator's screen blocks         | iOS, iPadOS, Android                        |
 
 ## Commands
 
@@ -16,6 +17,7 @@ Run them from the repository root with `bun run demo <command>`, or from this fo
 | Demo           | Launch                                                          | Check                                | Build                                    |
 | -------------- | --------------------------------------------------------------- | ------------------------------------ | ---------------------------------------- |
 | `react`        | `react`                                                         | `react:check`, `react:check:browser` | `react:build`, `react:preview`           |
+| `pwa`          | `pwa`                                                           | `pwa:check`                          | `pwa:build`, `pwa:preview`               |
 | `electron`     | `electron`                                                      |                                      |                                          |
 | `tauri`        | `tauri:desktop`, `tauri:ios`, `tauri:ipad`, `tauri:android`     | `tauri:check`                        | `tauri:build:ios`, `tauri:build:android` |
 | `react-native` | `react-native:ios`, `react-native:ipad`, `react-native:android` | `react-native:check`                 |                                          |

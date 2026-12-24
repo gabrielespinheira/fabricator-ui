@@ -58,7 +58,7 @@ Rewrites are in `next.config.mjs`.
 | `/r/fabricator/<base>-<style>/<name>.json` | The item for the project's base (`public/r/styles/<base>-fabricator`) |
 | `/r/styles/<base>-fabricator/<name>.json`  | The raw build output                                                  |
 | `/r/<base>-<style>/<name>.json`            | Retired URLs: permanent redirects to `/r/fabricator/…`                |
-| `/init?…`                                  | The `registry:base` payload for `fabricator-ui init`                  |
+| `/init?…`                                  | The `registry:base` payload for `fabcli init`                         |
 
 ## Building
 

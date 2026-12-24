@@ -92,7 +92,7 @@ export function UserMenuDemo() {
             <Items />
           </UserMenu>
         </AppShellHeader>
-        <AppShellContent className="p-6 text-sm text-muted-foreground">
+        <AppShellContent className="p-6 type-sm text-muted-foreground">
           The same menu as a sidebar row and as an avatar in the header.
         </AppShellContent>
       </AppShellMain>

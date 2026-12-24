@@ -1,8 +1,8 @@
 import * as React from "react"
 import {
   ChevronLeftIcon,
-  getAutoStrokeWidth,
   ChevronRightIcon,
+  getAutoStrokeWidth,
   MoreHorizontalIcon,
 } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"

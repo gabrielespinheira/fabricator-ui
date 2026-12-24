@@ -30,7 +30,7 @@ It follows a few rules:
 <TabsContent value="cli">
 
 ```bash
-npx fabricator-ui@latest add message-scroller
+npx fabcli@latest add message-scroller
 ```
 
 </TabsContent>
@@ -133,6 +133,34 @@ import {
 - **`MessageScrollerItem`** wraps every row so the scroller can measure, anchor and jump to it: a message, a day separator, a "joined" marker or a typing indicator.
 - **`MessageScrollerButton`** jumps to the latest message, with a count of new ones.
 
+## In a Full Chat
+
+On a full chat screen the scroller spans the window, so its scrollbar sits at the edge, while the messages and [Chat Input](/docs/components/chat-input) share one centred reading column. The jump button floats 8px above the scroller's bottom edge, inside the band where the conversation fades out, so it sits just above the composer and covers dissolved text rather than the line being read.
+
+<ComponentPreview
+  name="message-scroller-chat"
+  previewClassName="h-auto p-4 sm:p-8"
+/>
+
+```tsx
+<MessageScrollerProvider autoScroll defaultScrollPosition="last-anchor">
+  <div className="flex h-dvh flex-col">
+    <header>{/* title and actions */}</header>
+    <MessageScroller className="min-h-0 flex-1">
+      <MessageScrollerViewport>
+        <MessageScrollerContent className="mx-auto max-w-2xl px-4">
+          {/* items */}
+        </MessageScrollerContent>
+      </MessageScrollerViewport>
+      <MessageScrollerButton />
+    </MessageScroller>
+    <div className="mx-auto w-full max-w-2xl px-4 pb-4">
+      <ChatInput />
+    </div>
+  </div>
+</MessageScrollerProvider>
+```
+
 ## Following a Streamed Reply
 
 With `autoScroll`, the view follows a reply as it streams while the reader is at the end. Scrolling away by wheel, touch, keyboard or scrollbar releases it, and the reply keeps streaming below without moving them. Pressing the jump button, or calling `scrollToEnd`, brings them back and resumes following.
@@ -162,7 +190,7 @@ Anchors aren't tied to roles. In a group chat, the message that asks the assista
 
 ## Jump to Latest
 
-`MessageScrollerButton` appears when there's more below and hides at the end. Pass `unreadCount` to show how many new messages are waiting; `useMessageScrollerUnread` counts them for you. Give it the ids that should count, like other people's messages, and it counts those that arrived since the reader left the end. Older messages loaded above never count, and the count clears when the reader returns.
+`MessageScrollerButton` appears when there's more below and hides at the end. It floats 8px off the scroller's edge, inside the fade. Pass `unreadCount` to show how many new messages are waiting; `useMessageScrollerUnread` counts them for you. Give it the ids that should count, like other people's messages, and it counts those that arrived since the reader left the end. Older messages loaded above never count, and the count clears when the reader returns.
 
 ```tsx
 function Transcript({ messages }) {

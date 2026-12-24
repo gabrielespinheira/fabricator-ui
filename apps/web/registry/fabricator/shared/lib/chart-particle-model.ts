@@ -7,17 +7,17 @@
 // pointer keeps state, as small springs per grain.
 
 import {
-  formatChartNumber,
-  getChartPaint,
-  MISSING_VALUE,
-  readChartNumber,
-  readChartText,
   type ChartConfig,
   type ChartDatum,
   type ChartPaint,
   type ChartPoint,
   type ChartSize,
   type ChartTableData,
+  formatChartNumber,
+  getChartPaint,
+  MISSING_VALUE,
+  readChartNumber,
+  readChartText,
 } from "./chart-model"
 
 export type ParticleGrain = "circle" | "square"

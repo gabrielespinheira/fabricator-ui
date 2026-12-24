@@ -31,14 +31,16 @@ export function QuestionnaireResume() {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
-    const answers = {
-      change: formData.get("change"),
-      verification: formData.getAll("verification"),
-      notes: formData.get("notes"),
+    const getText = (key: string) => {
+      const value = formData.get(key)
+      return typeof value === "string" && value ? value : "None"
     }
+    const verification = formData
+      .getAll("verification")
+      .filter((value): value is string => typeof value === "string")
 
     toast("Draft updated", {
-      description: `Migration: ${answers.change ?? "None"} · Verification: ${answers.verification.join(", ") || "None"} · Notes: ${answers.notes || "None"}`,
+      description: `Migration: ${getText("change")} · Verification: ${verification.join(", ") || "None"} · Notes: ${getText("notes")}`,
     })
   }
 

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  type BotFaceSessionSnapshot,
   createBotFaceSession,
   getBotFaceState,
   updateBotFaceSession,
-  type BotFaceSessionSnapshot,
 } from "./bot-face-session"
 
 function snapshot(

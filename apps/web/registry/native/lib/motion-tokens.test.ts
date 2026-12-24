@@ -37,7 +37,7 @@ describe("parseNumber", () => {
 
 describe("getSurfaceFrom", () => {
   it("starts from the scale and travel", () => {
-    expect(getSurfaceFrom({ scale: 0.94, translateY: 6 }, false)).toEqual({
+    expect(getSurfaceFrom({ scale: 0.94, translateY: 6 })).toEqual({
       opacity: 0,
       scale: 0.94,
       translateX: 0,
@@ -46,27 +46,7 @@ describe("getSurfaceFrom", () => {
   })
 
   it("can slide in solid, as a toast does", () => {
-    expect(
-      getSurfaceFrom({ translateY: -120, hasFade: false }, false).opacity
-    ).toBe(1)
-  })
-
-  it("fades a surface that would slide in solid, with Reduce Motion", () => {
-    expect(getSurfaceFrom({ translateY: -120, hasFade: false }, true)).toEqual({
-      opacity: 0,
-      scale: 1,
-      translateX: 0,
-      translateY: 0,
-    })
-  })
-
-  it("keeps only the fade with Reduce Motion", () => {
-    expect(getSurfaceFrom({ scale: 0.94, translateY: 6 }, true)).toEqual({
-      opacity: 0,
-      scale: 1,
-      translateX: 0,
-      translateY: 0,
-    })
+    expect(getSurfaceFrom({ translateY: -120, hasFade: false }).opacity).toBe(1)
   })
 })
 

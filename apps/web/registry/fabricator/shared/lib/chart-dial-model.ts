@@ -6,17 +6,17 @@
 // only places things for a given reading.
 
 import {
-  formatChartNumber,
-  getChartPaint,
-  MISSING_VALUE,
-  readChartNumber,
-  readChartText,
   type ChartConfig,
   type ChartDatum,
   type ChartPaint,
   type ChartPoint,
   type ChartSize,
   type ChartTableData,
+  formatChartNumber,
+  getChartPaint,
+  MISSING_VALUE,
+  readChartNumber,
+  readChartText,
 } from "./chart-model"
 
 export type DialShape = "arc" | "full" | "half"
@@ -89,7 +89,7 @@ const SHAPES: Record<DialShape, ShapeDefaults> = {
  * down to 45° below the centre, plus a sliver for the round caps. */
 const ARC_DEPTH = 1 + Math.SQRT1_2 + 0.03
 /** How many tick opacities the trail is drawn in: one path per step. */
-const TRAIL_STEPS = 8
+export const TRAIL_STEPS = 8
 /** A live reading drifts at most this share of its scale. */
 const LIVE_AMOUNT = 0.02
 

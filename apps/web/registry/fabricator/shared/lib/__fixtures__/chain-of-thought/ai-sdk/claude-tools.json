@@ -1,0 +1,93 @@
+{
+  "provider": "anthropic",
+  "status": ["submitted", "streaming", "streaming", "streaming", "streaming", "streaming", "ready"],
+  "snapshots": [
+    { "id": "m1", "role": "assistant", "parts": [] },
+    {
+      "id": "m1",
+      "role": "assistant",
+      "parts": [
+        { "type": "step-start" },
+        { "type": "reasoning", "text": "The draft is lost when the upload fails, so", "state": "streaming", "providerMetadata": { "anthropic": { "signature": "sig" } } }
+      ]
+    },
+    {
+      "id": "m1",
+      "role": "assistant",
+      "parts": [
+        { "type": "step-start" },
+        { "type": "reasoning", "text": "The draft is lost when the upload fails, so the composer must keep it.", "state": "done", "providerMetadata": { "anthropic": { "signature": "sig" } } },
+        { "type": "text", "text": "Let me read the composer.", "state": "done" },
+        { "type": "tool-read_file", "toolCallId": "call_1", "state": "input-available", "input": { "path": "src/chat-input.tsx" } }
+      ]
+    },
+    {
+      "id": "m1",
+      "role": "assistant",
+      "parts": [
+        { "type": "step-start" },
+        { "type": "reasoning", "text": "The draft is lost when the upload fails, so the composer must keep it.", "state": "done", "providerMetadata": { "anthropic": { "signature": "sig" } } },
+        { "type": "text", "text": "Let me read the composer.", "state": "done" },
+        { "type": "tool-read_file", "toolCallId": "call_1", "state": "output-available", "input": { "path": "src/chat-input.tsx" }, "output": "export function ChatInput() {}" },
+        { "type": "step-start" },
+        { "type": "tool-web_search", "toolCallId": "srvtoolu_1", "state": "output-available", "providerExecuted": true, "input": { "query": "textarea draft persistence" }, "output": [] },
+        { "type": "source-url", "sourceId": "s1", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage", "title": "localStorage" },
+        { "type": "source-url", "sourceId": "s2", "url": "https://react.dev/reference/react/useState", "title": "useState" },
+        { "type": "tool-edit_file", "toolCallId": "call_2", "state": "approval-requested", "input": { "path": "src/chat-input.tsx" }, "approval": { "id": "ap_1" } }
+      ]
+    },
+    {
+      "id": "m1",
+      "role": "assistant",
+      "parts": [
+        { "type": "step-start" },
+        { "type": "reasoning", "text": "The draft is lost when the upload fails, so the composer must keep it.", "state": "done", "providerMetadata": { "anthropic": { "signature": "sig" } } },
+        { "type": "text", "text": "Let me read the composer.", "state": "done" },
+        { "type": "tool-read_file", "toolCallId": "call_1", "state": "output-available", "input": { "path": "src/chat-input.tsx" }, "output": "export function ChatInput() {}" },
+        { "type": "step-start" },
+        { "type": "tool-web_search", "toolCallId": "srvtoolu_1", "state": "output-available", "providerExecuted": true, "input": { "query": "textarea draft persistence" }, "output": [] },
+        { "type": "source-url", "sourceId": "s1", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage", "title": "localStorage" },
+        { "type": "source-url", "sourceId": "s2", "url": "https://react.dev/reference/react/useState", "title": "useState" },
+        { "type": "tool-edit_file", "toolCallId": "call_2", "state": "approval-responded", "input": { "path": "src/chat-input.tsx" }, "approval": { "id": "ap_1", "approved": true } }
+      ]
+    },
+    {
+      "id": "m1",
+      "role": "assistant",
+      "parts": [
+        { "type": "step-start" },
+        { "type": "reasoning", "text": "The draft is lost when the upload fails, so the composer must keep it.", "state": "done", "providerMetadata": { "anthropic": { "signature": "sig" } } },
+        { "type": "text", "text": "Let me read the composer.", "state": "done" },
+        { "type": "tool-read_file", "toolCallId": "call_1", "state": "output-available", "input": { "path": "src/chat-input.tsx" }, "output": "export function ChatInput() {}" },
+        { "type": "step-start" },
+        { "type": "tool-web_search", "toolCallId": "srvtoolu_1", "state": "output-available", "providerExecuted": true, "input": { "query": "textarea draft persistence" }, "output": [] },
+        { "type": "source-url", "sourceId": "s1", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage", "title": "localStorage" },
+        { "type": "source-url", "sourceId": "s2", "url": "https://react.dev/reference/react/useState", "title": "useState" },
+        { "type": "tool-edit_file", "toolCallId": "call_2", "state": "output-available", "input": { "path": "src/chat-input.tsx" }, "output": { "ok": true }, "approval": { "id": "ap_1", "approved": true } },
+        { "type": "step-start" },
+        { "type": "data-unknown-widget", "id": "w1", "data": { "kind": "note" } },
+        { "type": "future-part", "anything": true },
+        { "type": "text", "text": "The composer now keeps the draft", "state": "streaming" }
+      ]
+    },
+    {
+      "id": "m1",
+      "role": "assistant",
+      "parts": [
+        { "type": "step-start" },
+        { "type": "reasoning", "text": "The draft is lost when the upload fails, so the composer must keep it.", "state": "done", "providerMetadata": { "anthropic": { "signature": "sig" } } },
+        { "type": "text", "text": "Let me read the composer.", "state": "done" },
+        { "type": "tool-read_file", "toolCallId": "call_1", "state": "output-available", "input": { "path": "src/chat-input.tsx" }, "output": "export function ChatInput() {}" },
+        { "type": "step-start" },
+        { "type": "tool-web_search", "toolCallId": "srvtoolu_1", "state": "output-available", "providerExecuted": true, "input": { "query": "textarea draft persistence" }, "output": [] },
+        { "type": "source-url", "sourceId": "s1", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage", "title": "localStorage" },
+        { "type": "source-url", "sourceId": "s2", "url": "https://react.dev/reference/react/useState", "title": "useState" },
+        { "type": "tool-edit_file", "toolCallId": "call_2", "state": "output-available", "input": { "path": "src/chat-input.tsx" }, "output": { "ok": true }, "approval": { "id": "ap_1", "approved": true } },
+        { "type": "step-start" },
+        { "type": "data-unknown-widget", "id": "w1", "data": { "kind": "note" } },
+        { "type": "future-part", "anything": true },
+        { "type": "text", "text": "The composer now keeps the draft when an upload fails.", "state": "done" }
+      ]
+    }
+  ]
+}

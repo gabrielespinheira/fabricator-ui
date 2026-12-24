@@ -6,10 +6,10 @@ import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   definePropertyType,
   PropertyAdd,
-  PropertyList,
-  PropertyTypesProvider,
   type PropertyDefinition,
   type PropertyFile,
+  PropertyList,
+  PropertyTypesProvider,
 } from "@/styles/base-fabricator/ui/properties"
 
 const steps = [1, 2, 3, 5, 8, 13]

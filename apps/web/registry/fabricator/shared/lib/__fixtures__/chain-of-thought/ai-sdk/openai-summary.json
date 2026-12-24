@@ -1,0 +1,21 @@
+{
+  "provider": "openai",
+  "status": ["streaming", "ready"],
+  "snapshots": [
+    {
+      "id": "m2",
+      "role": "assistant",
+      "parts": [
+        { "type": "reasoning", "id": "rs_1", "text": "**Reading the composer**\n\nThe textarea owns its chips.\n\n**Planning the fix**", "state": "streaming", "providerMetadata": { "openai": { "itemId": "rs_1" } } }
+      ]
+    },
+    {
+      "id": "m2",
+      "role": "assistant",
+      "parts": [
+        { "type": "reasoning", "id": "rs_1", "text": "**Reading the composer**\n\nThe textarea owns its chips.\n\n**Planning the fix**\n\nKeep the chip in the draft.", "state": "done", "providerMetadata": { "openai": { "itemId": "rs_1" } } },
+        { "type": "text", "text": "Keep the chip in the draft.", "state": "done" }
+      ]
+    }
+  ]
+}

@@ -3,19 +3,81 @@
 Components for conversation and chat UI. Compose these instead of hand-rolling
 bubbles, scroll containers, dividers, or attachment cards.
 
-Install: `npx fabricator-ui@latest add message-scroller message attachment marker`
+Install: `npx fabcli@latest add thread` for an AI chat, or
+`npx fabcli@latest add message-scroller message attachment marker` for
+messaging between people.
 
 Parts take another element through `render`. See [bases.md](./bases.md).
 
 ## Contents
 
+- An AI chat is a Thread
+- An agent's work is a ChainOfThought; the app's own UI is a chat component
 - Scrollable threads use MessageScroller
 - Message rows use Message
 - Message surfaces use MessageBubble
+- Sent text uses MessageText; AI replies use MessageResponse
 - Attachments use Attachment
 - System notes and dividers use Marker
 - Streaming, anchoring, and jump-to-latest are built in
 - Escape hatch: the scroller hooks
+
+---
+
+## An AI chat is a Thread
+
+A conversation with an assistant or an agent starts from `Thread`. It holds the
+transcript, each reply's work and answer, and Chat Input, and it already does
+what chat screens get wrong: edits and retries keep versions with a pager,
+messages typed while a reply runs queue, Stop keeps what streamed, approvals
+and questions take the composer's place, and the reader's place holds while
+content above changes. Drive it with a controller: `useLocalThread` for your
+own backend, `useAiSdkThread` for the AI SDK, or your own object.
+
+Compose its parts (`ThreadViewport`, `ThreadMessages`, `ThreadComposer`) only
+where the screen needs something different, and the pieces below only for
+messaging between people.
+
+**Incorrect:**
+
+```tsx
+// A hand-built AI chat: scroller, bubbles, a spinner for tools, a composer.
+<MessageScroller>…{messages.map(renderMessage)}…</MessageScroller>
+<ChatInput onSubmit={send} />
+```
+
+**Correct:**
+
+```tsx
+const thread = useAiSdkThread(chat)
+
+<Thread controller={thread} assistant={{ name: "Scout" }} />
+```
+
+---
+
+## An agent's work is a ChainOfThought; the app's own UI is a chat component
+
+Inside Thread each reply's work is a `ChainOfThought` above the answer: it
+narrates while the agent works and sums up after, with Reasoning, Tool Calls,
+File Diffs, plans and sources on its rail. A reasoning model's thinking alone
+is one `Reasoning` line. Adapters turn the AI SDK, ACP, the Claude Agent SDK
+and the Codex SDK into its steps; don't map provider events to `ToolCall`s by
+hand.
+
+What the agent makes for the person to use (takes to choose from, a film to
+note, a proposal to apply) is a chat component: `defineChatComponent` once,
+shared by the server's tool and the client's renderer, passed to Thread's
+`components`. It renders in every state of the call, keeps versions, opens in a
+panel or full screen, and talks back with `send` and `draft` reference chips.
+Draw it in an `Artifact`. Never render agent input as HTML, and keep
+third-party UI in a sandboxed frame.
+
+An MCP server's own UI (an MCP App, a tool with `_meta.ui.resourceUri`) is
+`McpApp`: pass `mcpAppComponent({ tools, resolve, callTool })` to Thread's
+`components`. It draws the page in a sandboxed frame themed by the app's
+tokens and carries the spec's bridge: tool calls, messages, links and size.
+On the website, serve the sandbox page from another origin and pass `sandbox`.
 
 ---
 
@@ -128,6 +190,66 @@ with absolutely-positioned `Badge`s.
 
 ---
 
+## Sent text uses MessageText; AI replies use MessageResponse
+
+Transcript text reads at 16px (`size` on `Message`: `sm` 14 for side panels,
+`lg` 18 for reading modes). Don't shrink it to interface size, and don't
+wrap a reply in a ghost bubble with `<Markdown size="sm">`.
+
+- The person's text goes in `MessageText`: line breaks kept, long pastes
+  folded past 12 lines with Show more. Pass Chat Input's `onSubmit` parts as
+  `parts`, or stored text with the same `mentions` and `isKnownMention` the
+  composer uses: files, skills, artifacts and cards become the composer's
+  chips. `renderMention` makes a chip a link or button with its icon.
+- The assistant's reply is `MessageResponse`: Markdown, unframed, the row's
+  width. `streaming` shows "Thinking…" until the first token, then reveals
+  words at a steady pace (a dot shows only if it stalls); done and empty
+  shows "No response". Wrap a composer of your own in `memo` so it skips
+  the reply's per-token renders. The same `mentions` and
+  `isKnownMention` (which is also asked about inline code) chip files and
+  skills in the reply. `components={{ cite: CitationGroup }}` for sources.
+  Keep `isKnownMention` and `components` stable (module scope or
+  `useCallback`/`useMemo`): a new one each token redraws the whole reply.
+- Reasoning and tools sit above the reply in a `ChainOfThought` (or one
+  `Reasoning` line); actions under it as `MessageActions`. Thread places both.
+
+**Incorrect:**
+
+```tsx
+<MessageBubble variant="ghost">
+  <MessageBubbleContent className="border-0">
+    <Markdown size="sm">{reply}</Markdown>
+  </MessageBubbleContent>
+</MessageBubble>
+```
+
+**Correct:**
+
+```tsx
+<Message align="end">
+  <MessageContent>
+    <MessageBubble>
+      <MessageBubbleContent>
+        <MessageText parts={question.parts} renderMention={renderMention} />
+      </MessageBubbleContent>
+    </MessageBubble>
+  </MessageContent>
+</Message>
+<Message>
+  <MessageContent>
+    <MessageResponse
+      streaming={status === "streaming"}
+      mentions={["@", "/"]}
+      isKnownMention={isKnownMention}
+    >
+      {reply}
+    </MessageResponse>
+  </MessageContent>
+</Message>
+```
+
+---
+
 ## Attachments use Attachment
 
 File and image attachments use `Attachment`, not `Item` or a custom card. It
@@ -135,7 +257,7 @@ carries upload state, so wire `state` to the real status rather than rendering a
 separate spinner.
 
 - `state`: `idle`, `uploading`, `processing`, `error`, `done`. `uploading` and
-  `processing` apply the `shimmer` animation to the title automatically.
+  `processing` apply the `motion-shimmer` animation to the title automatically.
 - `size`: `default`, `sm`, `xs`. `orientation`: `horizontal`, `vertical`.
 - Use `AttachmentGroup` to lay out several attachments in a scrolling row.
 
@@ -231,8 +353,8 @@ const scrollToEndScript = `(function () {
 </MessageScroller>
 ```
 
-For a "thinking…" indicator while the model generates, apply the `shimmer`
-utility to text. Don't author a custom keyframe animation. See
+For a "thinking…" indicator while the model generates, apply the
+`motion-shimmer` utility to text. Don't author a custom keyframe animation. See
 [styling.md](./styling.md).
 
 ---

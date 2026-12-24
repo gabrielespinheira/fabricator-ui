@@ -4,6 +4,9 @@ import { describe, expect, it } from "vitest"
 
 import { applyDataVariants, resolveDataVariants } from "./data-variants"
 
+// The web app's folder, so the test runs from any working directory.
+const WEB = path.resolve(import.meta.dirname, "../../..")
+
 describe("applyDataVariants", () => {
   it("keeps the class of a variant whose attribute matches", () => {
     expect(
@@ -77,7 +80,7 @@ describe("resolveDataVariants", () => {
 // match `data-[…]:` against, so it resolves them from its own data props.
 describe("the agent status icon's colour", () => {
   const css = readFileSync(
-    path.join(process.cwd(), "registry/styles/native/agent-status.css"),
+    path.join(WEB, "registry/styles/native/agent-status.css"),
     "utf8"
   )
   const placeholder = css.match(

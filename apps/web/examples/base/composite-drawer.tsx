@@ -4,16 +4,16 @@ import * as React from "react"
 import { XIcon } from "@fabricator-ui/icons"
 
 import {
-  Surface,
-  Text,
   Button,
-  Icon,
-  Scroll,
-  Image,
   Fade,
   Float,
+  Icon,
+  Image,
   Motion,
   Resize,
+  Scroll,
+  Surface,
+  Text,
 } from "@/styles/base-fabricator/lib/composite"
 
 function useTerms(extended: boolean) {

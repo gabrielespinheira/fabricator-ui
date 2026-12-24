@@ -37,9 +37,13 @@ export function QuestionnaireConditional() {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
+    const get = (key: string, fallback = "None") => {
+      const value = formData.get(key)
+      return typeof value === "string" && value ? value : fallback
+    }
 
     toast("Execution plan saved", {
-      description: `Runtime: ${formData.get("runtime") ?? "None"} · Environment: ${formData.get("environment") ?? "Not applicable"} · Approval: ${formData.get("approval") ?? "None"}`,
+      description: `Runtime: ${get("runtime")} · Environment: ${get("environment", "Not applicable")} · Approval: ${get("approval")}`,
     })
   }
 

@@ -11,12 +11,12 @@ import {
   AUTOMATION_SAMPLE,
 } from "./automation-data"
 import {
+  type AutomationStepData,
   connectNewStep,
   exportWorkflow,
   getRunDuration,
   getRunPath,
   insertStepOnEdge,
-  type AutomationStepData,
 } from "./automation-model"
 
 function step(

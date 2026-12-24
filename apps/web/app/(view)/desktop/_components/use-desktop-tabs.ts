@@ -8,10 +8,10 @@ import {
   closeTabs,
   getActiveTab,
   moveTab,
-  reopenClosedTab,
-  togglePinnedTab,
   type OpenTabOptions,
+  reopenClosedTab,
   type TabStripState,
+  togglePinnedTab,
 } from "@/registry/fabricator/shared/lib/app-shell-model"
 
 import {

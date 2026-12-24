@@ -3,8 +3,8 @@
 import * as React from "react"
 
 import {
-  PropertyManager,
   type PropertyDefinition,
+  PropertyManager,
 } from "@/styles/base-fabricator/ui/properties"
 
 const initialProperties: PropertyDefinition[] = [

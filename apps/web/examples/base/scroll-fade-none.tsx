@@ -7,7 +7,7 @@ export function ScrollFadeNone() {
             <ScrollFadeNoneItems />
           </div>
         </div>
-        <p className="text-center font-mono text-xs text-muted-foreground">
+        <p className="text-center font-mono type-xs text-muted-foreground">
           scroll-fade
         </p>
       </div>
@@ -17,7 +17,7 @@ export function ScrollFadeNone() {
             <ScrollFadeNoneItems />
           </div>
         </div>
-        <p className="text-center font-mono text-xs text-muted-foreground">
+        <p className="text-center font-mono type-xs text-muted-foreground">
           scroll-fade scroll-fade-none
         </p>
       </div>
@@ -29,7 +29,7 @@ function ScrollFadeNoneItems() {
   return (
     <div className="flex flex-col gap-1.5 p-1.5">
       {Array.from({ length: 8 }, (_, index) => (
-        <div key={index} className="rounded-lg bg-muted px-3 py-2.5 text-sm">
+        <div key={index} className="rounded-lg bg-muted px-3 py-2.5 type-sm">
           Item {index + 1}
         </div>
       ))}

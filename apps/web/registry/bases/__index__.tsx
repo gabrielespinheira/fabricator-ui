@@ -256,7 +256,12 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "carousel-model", "carousel-nav-model"],
+      registryDependencies: [
+        "button",
+        "carousel-model",
+        "carousel-nav-model",
+        "motion-policy",
+      ],
       files: [
         {
           path: "registry/bases/base/ui/carousel.tsx",
@@ -384,6 +389,7 @@ export const Index: Record<string, Record<string, any>> = {
         "keyboard",
         "skeleton",
         "spinner",
+        "motion-policy",
       ],
       files: [
         {
@@ -953,7 +959,6 @@ export const Index: Record<string, Record<string, any>> = {
       type: "registry:ui",
       registryDependencies: [
         "button",
-        "drawer",
         "input",
         "separator",
         "sheet",
@@ -1055,7 +1060,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["spinner-model"],
+      registryDependencies: ["motion-policy", "spinner-model"],
       files: [
         {
           path: "registry/bases/base/ui/spinner.tsx",
@@ -1122,7 +1127,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["fluid-hover", "scroll-reveal"],
+      registryDependencies: ["fluid-hover", "scroll-reveal", "motion-policy"],
       files: [
         {
           path: "registry/bases/base/ui/tabs.tsx",
@@ -1137,6 +1142,29 @@ export const Index: Record<string, Record<string, any>> = {
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/tabs-example.tsx",
           api: "https://base-ui.com/react/components/tabs.md",
+        },
+      },
+    },
+    text: {
+      name: "text",
+      title: "Text",
+      description:
+        "Headings h1 to h6 and four text sizes, in the styles every component shares.",
+      type: "registry:ui",
+      registryDependencies: ["use-render"],
+      files: [
+        {
+          path: "registry/bases/base/ui/text.tsx",
+          type: "registry:ui",
+          target: "",
+        },
+      ],
+      categories: undefined,
+      meta: {
+        links: {
+          docs: "https://fabricator.sharphaw.com/docs/components/text",
+          examples:
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/text-example.tsx",
         },
       },
     },
@@ -1333,6 +1361,7 @@ export const Index: Record<string, Record<string, any>> = {
         "spinner",
         "use-render",
         "video-player",
+        "motion-policy",
       ],
       files: [
         {
@@ -1354,6 +1383,7 @@ export const Index: Record<string, Record<string, any>> = {
         "button",
         "spinner",
         "message-scroller-controls-model",
+        "motion-policy",
       ],
       files: [
         {
@@ -1413,7 +1443,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["use-render"],
+      registryDependencies: ["mention-model", "message-model", "use-render"],
       files: [
         {
           path: "registry/bases/base/ui/message.tsx",

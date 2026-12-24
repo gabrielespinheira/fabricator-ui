@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import { AppState, View, type GestureResponderEvent } from "react-native"
+import { type GestureResponderEvent, View } from "react-native"
 import Animated, {
   useAnimatedProps,
   useAnimatedStyle,
@@ -19,6 +19,11 @@ import {
 } from "@/registry/fabricator/shared/lib/bot-face-eye-morph"
 import {
   BOT_FACE_SIZES,
+  type BotFaceColor,
+  type BotFaceEyes,
+  type BotFaceGaze,
+  type BotFaceShape,
+  type BotFaceSize,
   clampBotFaceGaze,
   getBotFaceBlink,
   getBotFaceCustomColors,
@@ -26,22 +31,18 @@ import {
   getBotFacePath,
   getBotFacePhase,
   isBotFaceNamedColor,
-  type BotFaceColor,
-  type BotFaceEyes,
-  type BotFaceGaze,
-  type BotFaceShape,
-  type BotFaceSize,
 } from "@/registry/fabricator/shared/lib/bot-face-model"
 import {
   BOT_FACE_GAZE_TRAVEL,
+  type BotFaceState,
   createBotFaceMotion,
   getBotFaceBlinkOpening,
   getBotFaceTarget,
   stepBotFaceMotion,
   stepBotFacePlayback,
-  type BotFaceState,
 } from "@/registry/fabricator/shared/lib/bot-face-motion"
 import { useMotion } from "@/registry/native/lib/motion"
+import { useAppActive } from "@/registry/native/lib/motion-policy"
 
 const AnimatedPath = Animated.createAnimatedComponent(Path)
 
@@ -119,15 +120,7 @@ function BotFace({
   const move = useMotion("move")
   const settle = useMotion("settle")
   const speed = useCSSVariable("--motion-speed")
-  const [isActive, setIsActive] = React.useState(
-    AppState.currentState === "active"
-  )
-  React.useEffect(() => {
-    const subscription = AppState.addEventListener("change", (activity) =>
-      setIsActive(activity === "active")
-    )
-    return () => subscription.remove()
-  }, [])
+  const isActive = useAppActive()
   const isAnimated =
     animated && !move.isReduced && !move.isOff && Number(speed) !== 3
   const classes = cn(

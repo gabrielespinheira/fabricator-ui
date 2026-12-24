@@ -13,14 +13,14 @@ import {
 import { cn } from "cn"
 
 import {
+  type CompositeId,
+  getCompositePath,
   getCompositeSource,
   getCompositeTitle,
-  getCompositePath,
   getDrawerSource,
-  type CompositeId,
   type LessonValues,
 } from "@/lib/composite"
-import { lessons, drawerSteps, type DrawerStep } from "@/lib/composite-lessons"
+import { type DrawerStep, drawerSteps, lessons } from "@/lib/composite-lessons"
 import { copyToClipboardWithMeta } from "@/components/copy-button"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
@@ -40,7 +40,7 @@ import {
 } from "@/styles/base-fabricator/ui/tabs"
 
 import { LessonControls } from "./lesson-controls"
-import { demos, stages, originals } from "./previews"
+import { demos, originals, stages } from "./previews"
 
 const references: Record<DrawerStep, CompositeId> = {
   Surface: "surface",

@@ -2,7 +2,7 @@ import * as React from "react"
 import { IconProvider, UserIcon } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import { Image, View, type ImageSourcePropType } from "react-native"
+import { Image, type ImageSourcePropType, View } from "react-native"
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -94,8 +94,7 @@ type AvatarCorner = {
   // A square's corner, which the parts take over their round class. A circle
   // keeps the style map's rounded-full.
   style:
-    | { borderRadius: number; borderCurve: "circular" | "continuous" }
-    | undefined
+    { borderRadius: number; borderCurve: "circular" | "continuous" } | undefined
 }
 
 // The website's corners: a circle, or for `square` the control corner (the

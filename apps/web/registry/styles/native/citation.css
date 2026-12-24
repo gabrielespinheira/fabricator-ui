@@ -32,7 +32,7 @@
 }
 
 .cn-citation-preview-count {
-  @apply me-auto text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply me-auto text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-citation-preview-page {
@@ -44,15 +44,15 @@
 }
 
 .cn-citation-preview-site-name {
-  @apply shrink text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply shrink text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-citation-preview-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-citation-preview-snippet {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-citation-preview-open {
@@ -114,7 +114,7 @@
 }
 
 .cn-citations-label {
-  @apply ms-(--density-4) text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+  @apply ms-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* MARK: List */
@@ -137,15 +137,15 @@
 }
 
 .cn-citation-list-index {
-  @apply w-4 text-right text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply w-4 text-right text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-citation-list-title {
-  @apply shrink text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply shrink text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-citation-list-site {
-  @apply ms-auto shrink-[9999] text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply ms-auto shrink-[9999] text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* "Show N more" reaches out by its padding to line up with the rows. */

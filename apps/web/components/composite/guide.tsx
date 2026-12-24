@@ -5,22 +5,22 @@ import Link from "next/link"
 import { ArrowUpRightIcon, CodeIcon, RotateCcwIcon } from "@fabricator-ui/icons"
 
 import {
+  type CompositeSection,
+  getCompositePath,
   getCompositeSource,
   getCompositeTitle,
-  getCompositePath,
   type LessonValues,
-  type CompositeSection,
 } from "@/lib/composite"
 import { lessons } from "@/lib/composite-lessons"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Collapsible,
-  CollapsibleTrigger,
   CollapsibleContent,
+  CollapsibleTrigger,
 } from "@/styles/base-fabricator/ui/collapsible"
 
 import { LessonControls } from "./lesson-controls"
-import { Source, PreviewBoundary } from "./playground"
+import { PreviewBoundary, Source } from "./playground"
 import { demos } from "./previews"
 
 type PieceId = Exclude<CompositeSection, { id: "examples" }>["items"][number]

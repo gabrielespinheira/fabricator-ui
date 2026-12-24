@@ -4,11 +4,11 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  formatChartNumber,
-  formatChartPercent,
   type ChartActive,
   type ChartConfig,
   type ChartDatum,
+  formatChartNumber,
+  formatChartPercent,
 } from "@/registry/bases/__base__/lib/chart-model"
 import {
   getDonutCenterFontSize,
@@ -26,9 +26,9 @@ import {
   getSliceOffset,
   interpolatePieSlices,
   PIE_LIFT,
-  sweepPieSlices,
   type PieSlice,
   type PieVariant,
+  sweepPieSlices,
 } from "@/registry/bases/__base__/lib/chart-pie-model"
 import {
   ChartDataTable,

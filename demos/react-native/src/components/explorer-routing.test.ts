@@ -7,9 +7,17 @@ import {
 } from "./component-model"
 
 describe("native explorer routes", () => {
-  it("returns removed Blocks pages to the overview", () => {
-    expect(getPathFromUrl("fabricator-ui://blocks")).toBe("/")
-    expect(getPathFromUrl("fabricator-ui://blocks/login-01")).toBe("/")
+  it("opens a block from its link, and the Blocks menu otherwise", () => {
+    expect(getPathFromUrl("fabricator-ui://blocks")).toBe("/blocks")
+    expect(getPathFromUrl("fabricator-ui://blocks/finance-01")).toBe(
+      "/blocks/finance-01"
+    )
+    // Not a Fabricator screen block, or not one at all: the menu.
+    expect(getPathFromUrl("fabricator-ui://blocks/login-01")).toBe("/blocks")
+    expect(getPathFromUrl("fabricator-ui://blocks/nope")).toBe("/blocks")
+    expect(getPathFromUrl("fabricator-ui://blocks/finance-01/extra")).toBe(
+      "/blocks"
+    )
   })
   it("opens component list links in the Components directory", () => {
     expect(getPathFromUrl("fabricator-ui://components")).toBe("/components")
@@ -26,10 +34,10 @@ describe("native explorer routes", () => {
   })
   it("gives composed examples valid installation and documentation targets", () => {
     expect(getComponentInstallCommand("data-table")).toBe(
-      "npx fabricator-ui@latest add data-table"
+      "npx fabcli@latest add data-table"
     )
-    expect(getComponentInstallCommand("typography")).toBe(
-      "npx fabricator-ui@latest add text"
+    expect(getComponentInstallCommand("text")).toBe(
+      "npx fabcli@latest add text"
     )
     expect(getComponentDocsUrl("data-table")).toBe(
       "https://fabricator.sharphaw.com/docs/components/data-table"

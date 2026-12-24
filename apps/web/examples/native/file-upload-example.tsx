@@ -12,6 +12,8 @@ import {
   FileUploadDescription,
   FileUploadDropzone,
   FileUploadField,
+  type FileUploadFile,
+  type FileUploadHandler,
   FileUploadItem,
   FileUploadItemDelete,
   FileUploadItemPreview,
@@ -22,8 +24,6 @@ import {
   FileUploadTrigger,
   formatFileSize,
   useFileUpload,
-  type FileUploadFile,
-  type FileUploadHandler,
 } from "@/registry/native/ui/file-upload"
 import { Text } from "@/registry/native/ui/text"
 

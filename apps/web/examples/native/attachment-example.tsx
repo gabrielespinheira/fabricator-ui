@@ -15,12 +15,12 @@ import {
   AttachmentActions,
   AttachmentContent,
   AttachmentDescription,
+  type AttachmentFile,
   AttachmentGroup,
   AttachmentMedia,
   AttachmentPreview,
   AttachmentTitle,
   AttachmentTrigger,
-  type AttachmentFile,
 } from "@/registry/native/ui/attachment"
 import { Spinner } from "@/registry/native/ui/spinner"
 import { Text } from "@/registry/native/ui/text"

@@ -9,9 +9,9 @@ import {
   MessageActionRetry,
   MessageActions,
   MessageBranch,
+  type MessageFeedback,
   MessageFeedbackReasons,
   MessageStopped,
-  type MessageFeedback,
 } from "@/registry/native/ui/message-actions"
 
 const replies = [

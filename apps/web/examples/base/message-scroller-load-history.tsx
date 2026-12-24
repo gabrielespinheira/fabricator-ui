@@ -263,7 +263,7 @@ export function MessageScrollerLoadHistory() {
           </ChatInput>
         </CardFooter>
       </Card>
-      <p className="text-center text-(length:--type-caption-size) text-muted-foreground">
+      <p className="text-center text-(length:--type-sm-size) text-muted-foreground">
         Scroll up: older messages load above without moving the view.
       </p>
     </div>

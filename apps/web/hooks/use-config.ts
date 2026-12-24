@@ -6,6 +6,8 @@ import { useHydrated } from "@/hooks/use-hydrated"
 type Config = {
   packageManager: "npm" | "yarn" | "pnpm" | "bun"
   installationType: "cli" | "manual"
+  /** How the reader installs components: the package, or copy-in source. */
+  distribution?: "package" | "source"
 }
 
 const defaultConfig: Config = {

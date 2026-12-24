@@ -6,6 +6,7 @@ import { PaperclipIcon } from "lucide-react"
 import {
   ChatInput,
   ChatInputActions,
+  type ChatInputAttached,
   ChatInputAttachment,
   ChatInputAttachments,
   ChatInputButton,
@@ -14,7 +15,6 @@ import {
   ChatInputTextarea,
   ChatInputTools,
   useChatInputAttachments,
-  type ChatInputAttached,
 } from "@/styles/base-fabricator/ui/chat-input"
 
 const SAMPLES: ChatInputAttached[] = [

@@ -14,8 +14,8 @@ import {
 } from "@/registry/fabricator/foundation-tokens"
 import {
   DEFAULT_LOOK,
-  parseLook,
   type FabricatorLook,
+  parseLook,
 } from "@/registry/fabricator/look"
 import {
   DEFAULT_MOTION_SPEED,
@@ -23,7 +23,11 @@ import {
   MOTION_SPEED_NAMES,
   MOTION_SPEEDS,
 } from "@/registry/fabricator/motion"
-import { getNativeRadii, SHAPE_ROOT_RADIUS } from "@/registry/fabricator/radius"
+import {
+  getNativeRadii,
+  getNativeRadiusVariables,
+  SHAPE_ROOT_RADIUS,
+} from "@/registry/fabricator/radius"
 import {
   MUTED_FOREGROUND_STEP,
   oklchToHex,
@@ -43,17 +47,6 @@ export type NativeMode = "light" | "dark"
 export const APP_SHELL_FRAME_BLACK = { light: 0.04, dark: 0.22 }
 export const APP_SHELL_FRAME_MUTED_BLACK = { light: 0.1, dark: 0 }
 export const APP_SHELL_CARD_SHADOW_DARK = "0 1px 2px oklch(0 0 0/0.24)"
-
-// getNativeRadii's camelCase keys as the web's variable names.
-const RADIUS_VAR_NAMES: Record<string, string> = {
-  cardSmall: "card-sm",
-  cardInner: "card-inner",
-  addonKey: "addon-key",
-}
-
-function toRadiusVarName(role: string) {
-  return RADIUS_VAR_NAMES[role] ?? role
-}
 
 /** Multiples of --radius, as in app/globals.css. */
 export const RADIUS_SCALE = { sm: 0.6, md: 0.8, lg: 1, xl: 1.4, "2xl": 1.8 }
@@ -420,11 +413,7 @@ export function getNativeCssVariables(
     "--radius-lg": radius.lg,
     "--radius-xl": radius.xl,
     "--radius-2xl": radius["2xl"],
-    ...Object.fromEntries(
-      Object.entries(getNativeRadii(look.radius, DENSITIES[look.density])).map(
-        ([role, value]) => [`--radius-${toRadiusVarName(role)}`, value]
-      )
-    ),
+    ...getNativeRadiusVariables(look.radius, DENSITIES[look.density]),
     // iOS draws continuous (squircle) corners; Android ignores it.
     "--corner-curve": look.radius === "squircle" ? "continuous" : "circular",
     // The website's fallback for a drawer's float. Drawer reads it at runtime.
@@ -505,7 +494,7 @@ export function toNativeStylesheet(
   const mode = (name: NativeMode) =>
     `    @variant ${name} {\n${toCssBlock({ ...getNativeCssVariables(name, look), "--spinner-variant": spinnerIndex }, "      ")}\n    }`
   return [
-    "/* Fabricator UI's tokens for React Native. Generated; change the look with `fabricator-ui init` or at runtime with applyLook. */",
+    "/* Fabricator UI's tokens for React Native. Generated; change the look with `fabcli init` or at runtime with applyLook. */",
     `@layer theme {\n  :root {\n${mode("light")}\n${mode("dark")}\n    --fabricator-font-mono: Menlo;\n    @media android { --fabricator-font-mono: monospace; }\n  }\n}`,
     `@theme inline {\n${toCssBlock(getThemeMapping(), "  ")}\n}`,
     // Corners take the look's curve: continuous (squircle) on iOS for

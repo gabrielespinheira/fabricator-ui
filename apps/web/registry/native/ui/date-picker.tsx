@@ -15,6 +15,8 @@ import Animated, {
 
 import {
   commitDateText,
+  type DateGranularity,
+  type DateGridGranularity,
   formatDateValue,
   formatIsoDate,
   getDateGridOptions,
@@ -27,15 +29,13 @@ import {
   setDateTime,
   splitDateTimeText,
   startOfGranularity,
-  type DateGranularity,
-  type DateGridGranularity,
 } from "@/registry/fabricator/shared/lib/date-picker-model"
 import {
   formatTimeValue,
   getLocaleHourCycle,
   getTimeOfDay,
-  parseTimeText,
   type HourCycle,
+  parseTimeText,
 } from "@/registry/fabricator/shared/lib/time-input-model"
 import { getDateFieldName } from "@/registry/native/lib/calendar-model"
 import { TABLET_MIN_WIDTH } from "@/registry/native/lib/density-scale"

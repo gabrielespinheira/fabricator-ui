@@ -9,6 +9,8 @@ vi.mock("next/navigation", () => ({
   usePathname: vi.fn(),
   useRouter: () => ({ push: vi.fn() }),
   useSearchParams: () => {
+    // Suspense suspends on a thrown promise; this one never settles.
+    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw new Promise(() => {})
   },
 }))

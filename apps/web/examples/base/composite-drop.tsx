@@ -2,9 +2,9 @@
 
 import * as React from "react"
 import {
+  ArrowDownIcon,
   CloudUploadIcon,
   FileCheckIcon,
-  ArrowDownIcon,
 } from "@fabricator-ui/icons"
 
 import {

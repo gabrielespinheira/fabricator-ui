@@ -4,13 +4,13 @@ import * as React from "react"
 import {
   closestCenter,
   DndContext,
+  type DragEndEvent,
   KeyboardSensor,
   MouseSensor,
   TouchSensor,
+  type UniqueIdentifier,
   useSensor,
   useSensors,
-  type DragEndEvent,
-  type UniqueIdentifier,
 } from "@dnd-kit/core"
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers"
 import {
@@ -22,21 +22,21 @@ import {
 import { CSS } from "@dnd-kit/utilities"
 import {
   columnFilteringFeature,
+  type ColumnFiltersState,
   columnVisibilityFeature,
+  type ColumnVisibilityState,
   createColumnHelper,
   createFilteredRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
   FlexRender,
+  type Row,
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
+  type SortingState,
   tableFeatures,
   useTable,
-  type ColumnFiltersState,
-  type ColumnVisibilityState,
-  type Row,
-  type SortingState,
 } from "@tanstack/react-table"
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
 import { toast } from "sonner"
@@ -46,10 +46,10 @@ import { useIsMobile } from "@/registry/bases/base/hooks/use-mobile"
 import { Badge } from "@/registry/bases/base/ui/badge"
 import { Button } from "@/registry/bases/base/ui/button"
 import {
+  type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-  type ChartConfig,
 } from "@/registry/bases/base/ui/chart"
 import { Checkbox } from "@/registry/bases/base/ui/checkbox"
 import {

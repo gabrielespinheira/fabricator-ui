@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { getLayoutChanges, type CanvasLayoutEngine } from "./canvas-layout"
+import { type CanvasLayoutEngine, getLayoutChanges } from "./canvas-layout"
 import { layoutWithDagre } from "./canvas-layout-dagre"
 import { applyCanvasNodeChanges, type CanvasNode } from "./canvas-model"
 

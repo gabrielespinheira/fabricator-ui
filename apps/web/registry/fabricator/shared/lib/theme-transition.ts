@@ -1,3 +1,4 @@
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   getThemeToggleDuration,
   getThemeTogglePageAnimation,
@@ -11,16 +12,11 @@ import {
 const ICON_NAME = "fabricator-theme-toggle-icon"
 const LAYER_NAME = "fabricator-theme-layer"
 let active:
-  | { transition: ViewTransition; id: symbol; cleanup: () => void }
-  | undefined
+  { transition: ViewTransition; id: symbol; cleanup: () => void } | undefined
 
 function getMotionScale(style: CSSStyleDeclaration) {
   const scale = Number.parseFloat(style.getPropertyValue("--motion-scale"))
   return Number.isFinite(scale) ? scale : 1
-}
-
-function hasReducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
 }
 
 function isClickable(element: Element): element is HTMLElement {
@@ -116,7 +112,7 @@ export function runThemeTransition({
   })
   if (
     shape === "none" ||
-    hasReducedMotion() ||
+    isMotionReduced() ||
     duration === 0 ||
     typeof document.startViewTransition !== "function"
   ) {
@@ -287,7 +283,7 @@ export function slideThemeTabs(tabs: Element, from: number) {
     style.getPropertyValue("--motion-move"),
     getMotionScale(style)
   )
-  if (hasReducedMotion() || !(duration > 0)) return
+  if (isMotionReduced() || !(duration > 0)) return
   tabs.animate(
     [{ transform: `translateX(${from}px)` }, { transform: "translateX(0px)" }],
     {

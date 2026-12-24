@@ -4,11 +4,11 @@ import { cn } from "cn"
 import { LinearGradient } from "expo-linear-gradient"
 import { ScrollView, View } from "react-native"
 import Animated, {
-  useAnimatedRef,
-  useScrollOffset,
-  useAnimatedStyle,
-  useSharedValue,
   type SharedValue,
+  useAnimatedRef,
+  useAnimatedStyle,
+  useScrollOffset,
+  useSharedValue,
 } from "react-native-reanimated"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
 

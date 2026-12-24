@@ -3,7 +3,7 @@ import { StarIcon } from "@fabricator-ui/icons-react-native"
 import { useControllableState } from "@rn-primitives/hooks"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { View, type AccessibilityActionEvent } from "react-native"
+import { type AccessibilityActionEvent, View } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
   useAnimatedStyle,
@@ -17,9 +17,9 @@ import {
   getRatingStarFill,
   getRatingValueAtPoint,
   getRatingValueText,
-  snapRatingValue,
   type RatingStarSpan,
   type RatingStep,
+  snapRatingValue,
 } from "@/registry/fabricator/shared/lib/rating-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { useMotion } from "@/registry/native/lib/motion"

@@ -8,16 +8,16 @@ import {
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { LinearGradient } from "expo-linear-gradient"
-import { Pressable, View, type LayoutChangeEvent } from "react-native"
+import { type LayoutChangeEvent, Pressable, View } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
   cancelAnimation,
   runOnJS,
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withDecay,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
 
@@ -25,6 +25,7 @@ import { getCarouselDots } from "@/registry/fabricator/shared/lib/carousel-nav-m
 import {
   canGoNext,
   canGoPrevious,
+  type CarouselSnapOptions,
   getMaxScroll,
   getNearestSnap,
   getNextIndex,
@@ -32,7 +33,6 @@ import {
   getReleaseIndex,
   getScrollSnaps,
   getSlidesInView,
-  type CarouselSnapOptions,
 } from "@/registry/native/lib/carousel-model"
 import { useChangeFeedback, useFeedback } from "@/registry/native/lib/feedback"
 import { useMotion } from "@/registry/native/lib/motion"
@@ -63,12 +63,7 @@ type CarouselOptions = CarouselSnapOptions & {
 }
 
 type CarouselEvent =
-  | "init"
-  | "reInit"
-  | "select"
-  | "settle"
-  | "pointerDown"
-  | "pointerUp"
+  "init" | "reInit" | "select" | "settle" | "pointerDown" | "pointerUp"
 
 type CarouselCallback = (api: CarouselEngine, event: CarouselEvent) => void
 

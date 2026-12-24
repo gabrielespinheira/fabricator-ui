@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest"
 
 import {
   DEFAULT_PROJECT_SETUP,
+  getSetupPackageManager,
   isWebFramework,
   normalizeProjectSetup,
   parseKeyValues,
   projectName,
-  writeKeyValues,
   type ProjectSetup,
+  writeKeyValues,
 } from "./setup"
 
 const setup = (changes: Partial<ProjectSetup> = {}): ProjectSetup => ({
@@ -53,10 +54,10 @@ describe("normalizeProjectSetup", () => {
     expect(
       normalizeProjectSetup(
         setup({
-          shell: { window: "macos", fullscreen: "true", variant: "floating" },
+          shell: { window: "macos", fullscreen: "true", switcher: "command" },
         })
       ).shell
-    ).toEqual({ variant: "floating" })
+    ).toEqual({ switcher: "command" })
   })
 
   it("moves titlebar tabs to the page and drops glass without a window", () => {
@@ -90,6 +91,26 @@ describe("normalizeProjectSetup", () => {
       normalizeProjectSetup(setup({ assistants: ["codex", "claude", "codex"] }))
         .assistants
     ).toEqual(["claude", "codex"])
+  })
+})
+
+describe("getSetupPackageManager", () => {
+  const packageManager = (changes: Partial<ProjectSetup>) =>
+    getSetupPackageManager({ ...DEFAULT_PROJECT_SETUP, ...changes }, "npm")
+
+  it("installs with Bun when Bun lints or runs the tasks", () => {
+    expect(packageManager({})).toBe("bun")
+    expect(packageManager({ runner: "turborepo" })).toBe("bun")
+    expect(packageManager({ tooling: "biome" })).toBe("bun")
+  })
+
+  it("keeps the person's package manager otherwise", () => {
+    expect(packageManager({ tooling: "biome", runner: "turborepo" })).toBe(
+      "npm"
+    )
+    // A project the CLI doesn't scaffold keeps the template's tools.
+    expect(packageManager({ project: "existing" })).toBe("npm")
+    expect(packageManager({ project: "new" })).toBe("npm")
   })
 })
 
@@ -166,7 +187,7 @@ describe("the apps a setup chooses", () => {
         tooling: "biome",
         ...changes,
       }).tooling
-    expect(DEFAULT_PROJECT_SETUP.tooling).toBe("vite-plus")
+    expect(DEFAULT_PROJECT_SETUP.tooling).toBe("bun")
     expect(tooling({})).toBe("biome")
     expect(tooling({ web: false, mobile: true })).toBe("biome")
     expect(tooling({ project: "new" })).toBe("eslint-prettier")
@@ -180,7 +201,7 @@ describe("the apps a setup chooses", () => {
         runner: "vite-plus",
         ...changes,
       }).runner
-    expect(DEFAULT_PROJECT_SETUP.runner).toBe("vite-plus")
+    expect(DEFAULT_PROJECT_SETUP.runner).toBe("bun")
     expect(runner({})).toBe("vite-plus")
     expect(runner({ web: false, desktop: "electron" })).toBe("vite-plus")
     expect(

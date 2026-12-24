@@ -15,7 +15,7 @@ import { SquirclePreview } from "./_components/squircle-preview"
 import { SubmenuAimPreview } from "./_components/submenu-aim-preview"
 import { SurfacesPreview } from "./_components/surfaces-preview"
 import { TextMotionPreview } from "./_components/text-motion-preview"
-import { FEATURES, type FeatureId } from "./_lib/features"
+import { type FeatureId, FEATURES } from "./_lib/features"
 
 const title = "Features"
 const headline = "The details are built in"

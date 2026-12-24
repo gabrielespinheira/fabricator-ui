@@ -2,16 +2,15 @@ import * as React from "react"
 
 import {
   COLOR_ROLES,
+  type ColorRole,
   normalizeRoleColor,
   ROLE_DEFAULTS,
-  sameRoleColor,
-  type ColorRole,
   type RoleColor,
 } from "@/registry/fabricator/color-roles"
 import {
   DEFAULT_DENSITY,
-  isDensityName,
   type DensityName,
+  isDensityName,
 } from "@/registry/fabricator/density"
 import {
   DEFAULT_LOADER,
@@ -23,8 +22,8 @@ import {
   MOTION_OPTIONS,
   RADIUS_OPTIONS,
   ROLE_PRESETS,
-  SURFACE_PRESETS,
   type RolePreset,
+  SURFACE_PRESETS,
 } from "@/registry/fabricator/look-presets"
 import { RADIUS_SHAPES, type RadiusShape } from "@/registry/fabricator/radius"
 import {
@@ -37,6 +36,19 @@ import {
   SURFACE_MAX_CHROMA,
   type SurfaceTint,
 } from "@/registry/fabricator/surface-tint"
+import {
+  DEFAULT_THEME,
+  getThemeAttributes,
+  getThemeStyle,
+  type Theme,
+  THEME_ATTRIBUTES,
+  THEME_SEEDS,
+} from "@/registry/fabricator/theme"
+import {
+  DEFAULT_TYPEFACE,
+  isTypeface,
+  type Typeface,
+} from "@/registry/fabricator/typeface"
 
 /**
  * Website preferences (the settings menu in the header and the docs sidebar).
@@ -44,7 +56,7 @@ import {
  *
  * - sound: whether components play interface sounds (on by default).
  * - iconLibrary: the icon pack the site's previews render (Fabricator by default).
- * - radius: the look's shape, data-radius on <html> (squircle by default,
+ * - radius: the look's shape, data-shape on <html> (squircle by default,
  *   rounded or pill; registry/fabricator/radius.ts).
  * - motion: the motion speed, data-motion on <html> (smooth to instant, or off).
  * - density: compact, default or spacious, data-density on <html>.
@@ -53,6 +65,8 @@ import {
  * - surface: the surface tint, --surface-hue and --surface-chroma on <html>.
  * - colors: each colour role's hue and chroma, --<role>-hue and
  *   --<role>-chroma on <html>.
+ * - font: the typeface, data-font on <html> (Inter by default; Geist, SF Pro
+ *   or Noto Sans; registry/fabricator/typeface.ts).
  */
 export const ICON_LIBRARIES = [
   { value: "fabricator", label: "Fabricator" },
@@ -82,6 +96,7 @@ export type SiteSettings = {
   loader: LoaderName
   surface: SurfaceTint
   colors: Record<ColorRole, RoleColor>
+  font: Typeface
 }
 
 export const SITE_SETTINGS_STORAGE_KEY = "fabricator-settings"
@@ -96,6 +111,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   loader: DEFAULT_LOADER,
   surface: NEUTRAL_TINT,
   colors: ROLE_DEFAULTS,
+  font: DEFAULT_TYPEFACE,
 }
 
 /** Written with the settings since Fabricator became the default icon pack. */
@@ -147,7 +163,9 @@ function read(): SiteSettings {
     stored = JSON.parse(
       localStorage.getItem(SITE_SETTINGS_STORAGE_KEY) ?? "{}"
     ) as Partial<SiteSettings>
-  } catch {}
+  } catch {
+    // Storage unavailable or malformed; fall back to defaults.
+  }
   current = {
     sound:
       typeof stored.sound === "boolean"
@@ -169,6 +187,7 @@ function read(): SiteSettings {
       : DEFAULT_SITE_SETTINGS.loader,
     surface: normalizeTint(stored.surface),
     colors: normalizeColors(stored.colors),
+    font: isTypeface(stored.font) ? stored.font : DEFAULT_SITE_SETTINGS.font,
   }
   return current
 }
@@ -201,7 +220,9 @@ export function setSiteSettings(patch: Partial<SiteSettings>) {
         shapeVersion: SHAPE_VERSION,
       })
     )
-  } catch {}
+  } catch {
+    // Ignore storage quota or privacy-mode errors.
+  }
   for (const listener of listeners) listener()
 }
 
@@ -232,51 +253,58 @@ export function useSiteSettings(): SiteSettings {
 export function useSiteSetting<K extends keyof SiteSettings>(key: K) {
   const settings = useSiteSettings()
   const set = React.useCallback(
-    (value: SiteSettings[K]) =>
-      setSiteSettings({ [key]: value } as Partial<SiteSettings>),
+    (value: SiteSettings[K]) => setSiteSettings({ [key]: value }),
     [key]
   )
   return [settings[key], set] as const
 }
 
-/** Sets the surface tint on <html>; neutral removes it. */
-export function applySurfaceTint(tint: SurfaceTint) {
-  const style = document.documentElement.style
-  if (tint.chroma === 0) {
-    style.removeProperty("--surface-hue")
-    style.removeProperty("--surface-chroma")
-  } else {
-    style.setProperty("--surface-hue", String(tint.hue))
-    style.setProperty("--surface-chroma", String(tint.chroma))
+/**
+ * The settings as a theme (registry/fabricator/theme.ts), so the site puts its
+ * look on the page the way FabricatorRoot does in an app.
+ */
+export function siteSettingsToTheme(settings: SiteSettings): Theme {
+  return {
+    ...DEFAULT_THEME,
+    surface: settings.surface,
+    colors: settings.colors,
+    radius: settings.radius,
+    motion: settings.motion,
+    density: settings.density,
+    loader: settings.loader,
+    font: settings.font,
   }
 }
 
-/** Sets each colour role on <html>; a role at its default is removed. */
-export function applyColorRoles(colors: Record<ColorRole, RoleColor>) {
-  const style = document.documentElement.style
-  for (const role of COLOR_ROLES) {
-    const color = colors[role]
-    if (sameRoleColor(color, ROLE_DEFAULTS[role])) {
-      style.removeProperty(`--${role}-hue`)
-      style.removeProperty(`--${role}-chroma`)
-    } else {
-      style.setProperty(`--${role}-hue`, String(color.hue))
-      style.setProperty(`--${role}-chroma`, String(color.chroma))
-    }
+/** Writes a theme's attributes and colour seeds on <html>, and clears the rest. */
+export function applyTheme(theme: Theme) {
+  const root = document.documentElement
+  const attributes = getThemeAttributes(theme)
+  for (const name of THEME_ATTRIBUTES) {
+    const value = attributes[name]
+    if (value === undefined) root.removeAttribute(name)
+    else root.setAttribute(name, value)
+  }
+  const style = getThemeStyle(theme)
+  for (const name of THEME_SEEDS) {
+    const value = style[name]
+    if (value === undefined) root.style.removeProperty(name)
+    else root.style.setProperty(name, value)
   }
 }
 
 /**
  * Runs before paint (inlined in <head>) so the shape (resolveStoredRadius), motion
- * speed, density, loader, surface tint or colour role doesn't flash the defaults
- * first. Keep
- * in step with the rules in app/fabricator-site.css, applySurfaceTint and
- * applyColorRoles.
+ * speed, density, loader, font, surface tint or colour role doesn't flash the defaults
+ * first. It can't import, so it repeats what applyTheme writes for the stored
+ * settings; a test holds the two to the same attributes and seeds.
  */
 export const SITE_SETTINGS_SCRIPT = `try{var s=JSON.parse(localStorage.getItem(${JSON.stringify(
   SITE_SETTINGS_STORAGE_KEY
 )})||"{}"),r=document.documentElement,d=r.dataset,t=s.surface,h=s.radius;if(h==="rounded"?s.shapeVersion!==${SHAPE_VERSION}:h!=="pill")h=${JSON.stringify(
   DEFAULT_SITE_SETTINGS.radius
-)};if(h!=="rounded")d.radius=h;if(s.motion&&s.motion!=="default")d.motion=s.motion;if(s.density==="compact"||s.density==="spacious")d.density=s.density;if(s.loader==="blueprint")d.loader=s.loader;if(t&&isFinite(t.hue)&&t.chroma>0&&t.chroma<=${SURFACE_MAX_CHROMA}){r.style.setProperty("--surface-hue",t.hue);r.style.setProperty("--surface-chroma",t.chroma)}var c=s.colors||{},k=${JSON.stringify(
+)};if(h!=="rounded")d.shape=h;if(s.motion&&s.motion!=="default")d.motion=s.motion;if(s.density==="compact"||s.density==="spacious")d.density=s.density;if(s.loader==="blueprint")d.loader=s.loader;if(s.font==="geist"||s.font==="sf-pro"||s.font==="noto-sans")d.font=s.font;if(t&&isFinite(t.hue)&&t.chroma>0&&t.chroma<=${SURFACE_MAX_CHROMA}){r.style.setProperty("--surface-hue",t.hue);r.style.setProperty("--surface-chroma",t.chroma)}var c=s.colors||{},k=${JSON.stringify(
   COLOR_ROLES
-)};for(var i=0;i<k.length;i++){var v=c[k[i]];if(v&&isFinite(v.hue)&&isFinite(v.chroma)&&v.chroma>=0&&v.chroma<=0.4){r.style.setProperty("--"+k[i]+"-hue",v.hue);r.style.setProperty("--"+k[i]+"-chroma",v.chroma)}}}catch(e){}`
+)},D=${JSON.stringify(
+  ROLE_DEFAULTS
+)};for(var i=0;i<k.length;i++){var v=c[k[i]],o=D[k[i]];if(v&&isFinite(v.hue)&&isFinite(v.chroma)&&v.chroma>=0&&v.chroma<=0.4&&!(v.chroma===0&&o.chroma===0)&&!(v.hue===o.hue&&v.chroma===o.chroma)){r.style.setProperty("--"+k[i]+"-hue",v.hue);r.style.setProperty("--"+k[i]+"-chroma",v.chroma)}}}catch(e){}`

@@ -33,5 +33,5 @@
 /* Names beside the points when `labels="always"`: small captions in the
      text colour. */
 .cn-signal-map-label {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-foreground;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-foreground;
 }

@@ -12,9 +12,9 @@ import {
   getImageCompareValueText,
   getImageCompareVelocity,
   IMAGE_COMPARE_FLICK_SPEED,
+  type ImageCompareMotion,
   isImageCompareSettled,
   stepImageCompareMotion,
-  type ImageCompareMotion,
 } from "./image-compare-model"
 
 const FRAME = 1 / 120

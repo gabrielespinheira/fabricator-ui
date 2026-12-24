@@ -29,7 +29,7 @@
 }
 
 .cn-video-player-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-white;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-white;
 }
 
 .cn-video-player-center {
@@ -58,7 +58,7 @@
 }
 
 .cn-video-player-error-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-white/80;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-white/80;
 }
 
 /* A double tap's play or pause answers in the centre and fades on the
@@ -135,11 +135,11 @@
 }
 
 .cn-video-player-seek-preview-chapter {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-white/70;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-white/70;
 }
 
 .cn-video-player-seek-preview-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-white;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-white;
 }
 
 .cn-video-player-volume {
@@ -147,7 +147,7 @@
 }
 
 .cn-video-player-time {
-  @apply px-(--density-6) text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-white data-[variant=compact]:text-(length:--type-caption-size) data-[variant=compact]:leading-(--type-caption-leading);
+  @apply px-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-white data-[variant=compact]:text-(length:--type-sm-size) data-[variant=compact]:leading-(--type-sm-leading);
 }
 
 .cn-video-player-time-separator {
@@ -155,7 +155,7 @@
 }
 
 .cn-video-player-chapter {
-  @apply ps-(--density-4) text-(length:--type-body-size) leading-(--type-body-leading) text-white/70;
+  @apply ps-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading) text-white/70;
 }
 
 /* Settings is a bottom sheet in the theme's colours: rows like a menu's,
@@ -169,7 +169,7 @@
 }
 
 .cn-video-player-menu-item-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-video-player-menu-value {

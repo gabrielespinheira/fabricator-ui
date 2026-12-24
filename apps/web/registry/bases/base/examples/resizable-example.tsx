@@ -30,17 +30,17 @@ function ResizableHorizontal() {
     <Example title="Horizontal">
       <ResizablePanelGroup
         orientation="horizontal"
-        className="min-h-[200px] rounded-lg border"
+        className="h-60 rounded-(--radius-surface) bg-card shadow-surface-2"
       >
         <ResizablePanel defaultSize="25%">
-          <div className="flex h-full items-center justify-center p-6">
-            <span className="font-semibold">Sidebar</span>
+          <div className="flex h-full items-center justify-center p-4 type-base">
+            <span className="font-medium">Inbox</span>
           </div>
         </ResizablePanel>
         <ResizableHandle />
         <ResizablePanel defaultSize="75%">
-          <div className="flex h-full items-center justify-center p-6">
-            <span className="font-semibold">Content</span>
+          <div className="flex h-full items-center justify-center p-4 type-base">
+            <span className="font-medium">Q3 invoice</span>
           </div>
         </ResizablePanel>
       </ResizablePanelGroup>
@@ -53,17 +53,17 @@ function ResizableVertical() {
     <Example title="Vertical">
       <ResizablePanelGroup
         orientation="vertical"
-        className="min-h-[200px] rounded-lg border"
+        className="h-60 rounded-(--radius-surface) bg-card shadow-surface-2"
       >
         <ResizablePanel defaultSize="25%">
-          <div className="flex h-full items-center justify-center p-6">
-            <span className="font-semibold">Header</span>
+          <div className="flex h-full items-center justify-center p-4 type-base">
+            <span className="font-medium">Q3 invoice</span>
           </div>
         </ResizablePanel>
         <ResizableHandle />
         <ResizablePanel defaultSize="75%">
-          <div className="flex h-full items-center justify-center p-6">
-            <span className="font-semibold">Content</span>
+          <div className="flex h-full items-center justify-center p-4 type-base">
+            <span className="font-medium">Reply</span>
           </div>
         </ResizablePanel>
       </ResizablePanelGroup>
@@ -76,17 +76,17 @@ function ResizableWithHandle() {
     <Example title="With Handle">
       <ResizablePanelGroup
         orientation="horizontal"
-        className="min-h-[200px] rounded-lg border"
+        className="h-60 rounded-(--radius-surface) bg-card shadow-surface-2"
       >
         <ResizablePanel defaultSize="25%">
-          <div className="flex h-full items-center justify-center p-6">
-            <span className="font-semibold">Sidebar</span>
+          <div className="flex h-full items-center justify-center p-4 type-base">
+            <span className="font-medium">Inbox</span>
           </div>
         </ResizablePanel>
         <ResizableHandle withHandle />
         <ResizablePanel defaultSize="75%">
-          <div className="flex h-full items-center justify-center p-6">
-            <span className="font-semibold">Content</span>
+          <div className="flex h-full items-center justify-center p-4 type-base">
+            <span className="font-medium">Q3 invoice</span>
           </div>
         </ResizablePanel>
       </ResizablePanelGroup>
@@ -99,25 +99,25 @@ function ResizableNested() {
     <Example title="Nested">
       <ResizablePanelGroup
         orientation="horizontal"
-        className="rounded-lg border"
+        className="h-60 rounded-(--radius-surface) bg-card shadow-surface-2"
       >
         <ResizablePanel defaultSize="50%">
-          <div className="flex h-[200px] items-center justify-center p-6">
-            <span className="font-semibold">One</span>
+          <div className="flex h-full items-center justify-center p-4 type-base">
+            <span className="font-medium">Inbox</span>
           </div>
         </ResizablePanel>
         <ResizableHandle />
         <ResizablePanel defaultSize="50%">
           <ResizablePanelGroup orientation="vertical">
             <ResizablePanel defaultSize="25%">
-              <div className="flex h-full items-center justify-center p-6">
-                <span className="font-semibold">Two</span>
+              <div className="flex h-full items-center justify-center p-4 type-base">
+                <span className="font-medium">Q3 invoice</span>
               </div>
             </ResizablePanel>
             <ResizableHandle />
             <ResizablePanel defaultSize="75%">
-              <div className="flex h-full items-center justify-center p-6">
-                <span className="font-semibold">Three</span>
+              <div className="flex h-full items-center justify-center p-4 type-base">
+                <span className="font-medium">Reply</span>
               </div>
             </ResizablePanel>
           </ResizablePanelGroup>
@@ -134,20 +134,20 @@ function ResizableControlled() {
     <Example title="Controlled">
       <ResizablePanelGroup
         orientation="horizontal"
-        className="min-h-[200px] rounded-lg border"
+        className="h-60 rounded-(--radius-surface) bg-card shadow-surface-2"
         onLayoutChange={setLayout}
       >
         <ResizablePanel defaultSize="30%" id="left" minSize="20%">
-          <div className="flex h-full flex-col items-center justify-center gap-2 p-6">
-            <span className="font-semibold">
+          <div className="flex h-full items-center justify-center p-4 type-base tabular-nums">
+            <span className="font-medium">
               {Math.round(layout.left ?? 30)}%
             </span>
           </div>
         </ResizablePanel>
         <ResizableHandle />
         <ResizablePanel defaultSize="70%" id="right" minSize="30%">
-          <div className="flex h-full flex-col items-center justify-center gap-2 p-6">
-            <span className="font-semibold">
+          <div className="flex h-full items-center justify-center p-4 type-base tabular-nums">
+            <span className="font-medium">
               {Math.round(layout.right ?? 70)}%
             </span>
           </div>

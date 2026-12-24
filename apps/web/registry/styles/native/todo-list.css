@@ -23,20 +23,20 @@
 }
 
 .cn-todo-list-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-todo-list-separator {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* A failure reads in red. */
 .cn-todo-list-focus {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[task=failed]:text-destructive-text;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[task=failed]:text-destructive-text;
 }
 
 .cn-todo-list-summary {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* A 2pt track in the faint foreground. The ring form sits in an icon's
@@ -75,7 +75,7 @@
 
 /* The mark keeps to the first line's centre. */
 .cn-todo-list-mark {
-  @apply h-(--type-body-leading);
+  @apply h-(--type-base-leading);
 }
 
 .cn-todo-list-text {
@@ -85,12 +85,12 @@
 /* Done tasks step back to grey without a line through them; a line means
      cancelled. Names wrap, never truncate. */
 .cn-todo-list-content {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground data-[task=cancelled]:text-muted-foreground data-[task=cancelled]:line-through data-[task=completed]:text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[task=cancelled]:text-muted-foreground data-[task=cancelled]:line-through data-[task=completed]:text-muted-foreground;
 }
 
 /* The reason under the task's name, such as why it failed. */
 .cn-todo-list-detail {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground data-[task=failed]:text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[task=failed]:text-destructive-text;
 }
 
 .cn-todo-list-skeleton {

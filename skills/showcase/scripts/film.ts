@@ -17,7 +17,6 @@ import { parseArgs } from "node:util"
 import puppeteer, { type KeyInput, type Page } from "puppeteer-core"
 
 import type {} from "./clock"
-
 import {
   expandSteps,
   getCursorPoint,

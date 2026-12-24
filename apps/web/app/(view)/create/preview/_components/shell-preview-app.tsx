@@ -10,6 +10,7 @@ import {
   shellPreviewParsers,
 } from "@/app/(app)/(create)/lib/shell-preview"
 import { ShellDemo } from "@/app/(view)/app-shell/_components/shell-demo"
+import { FrameReady } from "@/app/(view)/view/[style]/[name]/frame-ready"
 
 import {
   getPreviewNavGroups,
@@ -25,12 +26,9 @@ import { PreviewPage } from "./preview-pages"
  * and follows the options the page sends, so a change never reloads it.
  */
 export function ShellPreviewApp() {
-  const [{ desktop, panelOpen, ...options }, setOptions] =
+  const [{ desktop, panelOpen, panel, status, ...options }, setOptions] =
     useQueryStates(shellPreviewParsers)
-  const groups = React.useMemo(
-    () => getPreviewNavGroups({ reorderable: options.reorder }),
-    [options.reorder]
-  )
+  const groups = React.useMemo(() => getPreviewNavGroups(), [])
 
   React.useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -41,7 +39,7 @@ export function ShellPreviewApp() {
         return
       }
       const query = readShellOptionsMessage(event.data)
-      if (query !== null) setOptions(loadShellPreviewOptions(query))
+      if (query !== null) void setOptions(loadShellPreviewOptions(query))
     }
     window.addEventListener("message", onMessage)
     window.parent.postMessage(SHELL_PREVIEW_READY, window.location.origin)
@@ -49,20 +47,25 @@ export function ShellPreviewApp() {
   }, [setOptions])
 
   return (
-    <ShellDemo
-      options={options}
-      desktopRuntime={desktop ?? undefined}
-      workspaces={PREVIEW_WORKSPACES}
-      user={PREVIEW_USER}
-      groups={groups}
-      documents={PREVIEW_DOCUMENTS}
-      initialTabs={PREVIEW_TABS}
-      // On /create the page is what this preview shows, so the panel opens on
-      // demand; a page about the panel asks for it open.
-      isPanelOpenByDefault={panelOpen}
-      renderPage={({ pathname, title }) => (
-        <PreviewPage pathname={pathname} title={title} />
-      )}
-    />
+    <>
+      {/* Lets a frame around this page fade its skeleton (FramePreview). */}
+      <FrameReady />
+      <ShellDemo
+        options={options}
+        parts={{ panel, status }}
+        desktopRuntime={desktop ?? undefined}
+        workspaces={PREVIEW_WORKSPACES}
+        user={PREVIEW_USER}
+        groups={groups}
+        documents={PREVIEW_DOCUMENTS}
+        initialTabs={PREVIEW_TABS}
+        // On /create the page is what this preview shows, so the panel opens on
+        // demand; a page about the panel asks for it open.
+        isPanelOpenByDefault={panelOpen}
+        renderPage={({ pathname, title }) => (
+          <PreviewPage pathname={pathname} title={title} />
+        )}
+      />
+    </>
   )
 }

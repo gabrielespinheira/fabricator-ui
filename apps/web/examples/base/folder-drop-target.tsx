@@ -22,7 +22,7 @@ export function FolderDropTarget() {
         onDragStart={(event) =>
           event.dataTransfer.setData("text/plain", "file")
         }
-        className="cursor-grab rounded-lg bg-card px-3 py-2 text-sm shadow-surface-2 active:cursor-grabbing"
+        className="cursor-grab rounded-lg bg-card px-3 py-2 type-sm shadow-surface-2 active:cursor-grabbing"
       >
         Drag me: Q4 report.pdf
       </div>

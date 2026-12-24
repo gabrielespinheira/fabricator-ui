@@ -68,7 +68,7 @@
 
 /* The number, or an icon given as children, which takes its colour. */
 .cn-stepper-number {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground tabular-nums;
 }
 
 .cn-stepper-number-upcoming {
@@ -114,12 +114,12 @@
 /* Upcoming titles are muted; reached ones are the foreground; an error is
      destructive text. */
 .cn-stepper-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-muted-foreground data-[tone=complete]:text-foreground data-[tone=current]:text-foreground data-[tone=error]:text-destructive-text;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-muted-foreground data-[tone=complete]:text-foreground data-[tone=current]:text-foreground data-[tone=error]:text-destructive-text;
 }
 
 /* A step with an error says what went wrong in its description. */
 .cn-stepper-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground data-[invalid=true]:text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[invalid=true]:text-destructive-text;
 }
 
 /* Kept for older steppers: the marks carry the progress now. */

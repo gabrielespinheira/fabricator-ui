@@ -11,6 +11,11 @@ import { type Day, type FirstWeekContainsDate, type Locale } from "date-fns"
 import { Pressable, ScrollView, View } from "react-native"
 
 import {
+  type CalendarDay,
+  type CaptionLayout,
+  type DateRange,
+  type DayContext,
+  type DayModifiers,
   formatCaption,
   formatDay,
   formatMonthDropdown,
@@ -30,15 +35,10 @@ import {
   getWeekdays,
   getYearOptions,
   isStretchedCalendar,
+  type Matcher,
   selectMultiple,
   selectRange,
   selectSingle,
-  type CalendarDay,
-  type CaptionLayout,
-  type DateRange,
-  type DayContext,
-  type DayModifiers,
-  type Matcher,
 } from "@/registry/native/lib/calendar-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { wrapTextChildren } from "@/registry/native/lib/text-children"

@@ -10,7 +10,7 @@
      larger than axis labels. Read as the SVG text's size, which the layout
      measures against. */
 .cn-treemap-plot {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* The opacity a cell takes while another is inspected or spotlit: a

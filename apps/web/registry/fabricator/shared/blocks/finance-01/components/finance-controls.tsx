@@ -2,8 +2,8 @@
 
 import {
   FINANCE_PERIODS,
-  isFinancePeriod,
   type FinancePeriod,
+  isFinancePeriod,
 } from "@/registry/bases/__base__/blocks/finance-01/lib/finance-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
@@ -31,11 +31,7 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 // The finance overview's controls whose API differs by base: this is Base UI's.
 
 export type FinancePageAction =
-  | "transfer"
-  | "request"
-  | "statement"
-  | "export"
-  | "settings"
+  "transfer" | "request" | "statement" | "export" | "settings"
 
 /** The period presets, what stands beside them, and the cards they change. */
 export function FinancePeriodTabs({

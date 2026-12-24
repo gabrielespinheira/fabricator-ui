@@ -4,9 +4,9 @@ import {
   getOptionFilter,
   isMultiProperty,
   matchesPropertyFilters,
-  toggleOptionFilter,
   type PropertyDefinition,
   type PropertyFilterGroup,
+  toggleOptionFilter,
 } from "@/registry/bases/__base__/lib/property-model"
 
 export type BoardSubtask = { id: string; title: string; isDone: boolean }

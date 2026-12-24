@@ -78,6 +78,8 @@ type InputToggleProps = {
 type InputSteppers = "both" | "end" | "stacked" | "none"
 
 type InputNumberProps = {
+  /** Use the platform input for string drafts without formatting or steppers. */
+  "data-native-number"?: boolean
   /** Number: called with the new value, or null when the field is emptied. */
   onValueChange?: (value: number | null) => void
   /** Number: called when a value is committed: on blur, a step or a scrub. */
@@ -135,6 +137,7 @@ type InputProps = Omit<
   }
 
 function Input({
+  "data-native-number": nativeNumber,
   type,
   checked,
   defaultChecked,
@@ -165,7 +168,7 @@ function Input({
   readOnly,
   ...props
 }: InputProps) {
-  if (type === "number")
+  if (type === "number" && !nativeNumber)
     return (
       <InputNumber
         value={valueProp}
@@ -194,6 +197,7 @@ function Input({
   if (!toggle && (hasContent(_startAddon) || hasContent(_endAddon)))
     return (
       <InputText
+        isReadOnly={readOnly}
         type={type}
         value={value}
         defaultValue={defaultValue}
@@ -205,6 +209,7 @@ function Input({
   if (!toggle)
     return (
       <InputText
+        isReadOnly={readOnly}
         type={type}
         value={value}
         defaultValue={defaultValue}

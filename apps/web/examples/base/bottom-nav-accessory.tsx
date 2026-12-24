@@ -44,7 +44,7 @@ export function BottomNavAccessoryExample() {
       >
         <BottomNavAccessory>
           <span className="size-8 shrink-0 rounded-full bg-muted" />
-          <span className="min-w-0 flex-1 truncate text-sm font-medium">
+          <span className="min-w-0 flex-1 truncate type-sm font-medium">
             Morning Light
           </span>
           <Button

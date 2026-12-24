@@ -74,7 +74,7 @@ export function MembersToolbar({
       {hasRows && (
         <span
           aria-live="polite"
-          className="ms-auto text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums"
+          className="ms-auto text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums"
         >
           {count} of {total}
         </span>
@@ -107,7 +107,7 @@ export function MembersSelectionBar({
     >
       <span
         aria-live="polite"
-        className="me-(--density-4) text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground tabular-nums"
+        className="me-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground tabular-nums"
       >
         {count} selected
       </span>

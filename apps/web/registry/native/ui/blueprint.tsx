@@ -3,22 +3,22 @@ import { useComposedRefs } from "@rn-primitives/hooks"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
-  TextInput,
-  useWindowDimensions,
-  View,
   type LayoutChangeEvent,
+  TextInput,
   type TextInputProps,
   type TextStyle,
+  useWindowDimensions,
+  View,
 } from "react-native"
 import Animated, {
   ReduceMotion,
   runOnJS,
+  type SharedValue,
   useAnimatedProps,
   useAnimatedStyle,
   useFrameCallback,
   useSharedValue,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 import Svg, { Circle, G, Path, Rect } from "react-native-svg"
 import { useResolveClassNames } from "uniwind"
@@ -34,11 +34,6 @@ import {
 } from "@/registry/fabricator/shared/lib/blueprint-model"
 import {
   BLUEPRINT_FIELD_LEVELS,
-  buildBlueprintDrawing,
-  getBlueprintScene,
-  isBlueprintInView,
-  measureBlueprintContent,
-  stepBlueprintClock,
   type BlueprintClock,
   type BlueprintDrawing,
   type BlueprintHostNode,
@@ -46,6 +41,11 @@ import {
   type BlueprintMeasurement,
   type BlueprintScene,
   type BlueprintStroke,
+  buildBlueprintDrawing,
+  getBlueprintScene,
+  isBlueprintInView,
+  measureBlueprintContent,
+  stepBlueprintClock,
 } from "@/registry/native/lib/blueprint-native-model"
 import { useMotion } from "@/registry/native/lib/motion"
 import { renderTextChildren } from "@/registry/native/ui/text"

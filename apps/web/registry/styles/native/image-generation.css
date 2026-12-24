@@ -11,10 +11,15 @@
   @apply corner-curve aspect-square rounded-(--radius-card) bg-muted;
 }
 
-/* The dots' colour, the foreground with no hue; the field sets each dot's
-     alpha as the pulse passes. */
+/* The still dot texture: the foreground with no hue, at the website's
+     strength; the field scales it by stage. */
 .cn-image-generation-field {
-  @apply text-foreground;
+  @apply text-foreground opacity-14 dark:opacity-18;
+}
+
+/* The light drifting through the dots, softer in dark, as on the website. */
+.cn-image-generation-field-light {
+  @apply text-foreground opacity-80 dark:opacity-60;
 }
 
 .cn-image-generation-preview {
@@ -45,37 +50,43 @@
 }
 
 .cn-image-generation-error-title {
-  @apply text-center text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-center text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 /* The foreground at 75%: muted text doesn't hold 4.5:1 on the muted fill. */
 .cn-image-generation-error-description {
-  @apply text-center text-(length:--type-helper-size) leading-(--type-helper-leading) text-foreground/75;
+  @apply text-center text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground/75;
 }
 
 .cn-image-generation-retry {
   @apply mt-(--density-4);
 }
 
-/* White on a black scrim whatever the theme: it sits on the picture. */
 .cn-image-generation-badge {
-  @apply z-10 h-(--density-20) justify-center rounded-(--radius-mark) bg-black/45 px-(--density-6);
+  @apply z-10 h-(--density-20) justify-center rounded-(--radius-mark) px-(--density-6);
 }
 
 .cn-image-generation-badge-text {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-white;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium;
 }
 
+/* The size shows only while the image works: a quiet label on the page's
+     surface, as on the web. */
 .cn-image-generation-size {
-  @apply end-(--density-8) top-(--density-8);
+  @apply end-(--density-8) top-(--density-8) bg-background/80;
 }
 
+.cn-image-generation-size-text {
+  @apply text-muted-foreground;
+}
+
+/* On the picture: white on a black scrim whatever the theme. */
 .cn-image-generation-count {
-  @apply start-(--density-8) top-(--density-8);
+  @apply start-(--density-8) top-(--density-8) bg-black/45;
 }
 
 .cn-image-generation-count-text {
-  @apply font-sans;
+  @apply font-sans text-white;
 }
 
 /* A hairline pill inside the bottom edge, clear of the corners. */
@@ -103,8 +114,9 @@
   @apply gap-(--density-2);
 }
 
+/* The caption size, the label in medium weight over the prompt. */
 .cn-image-generation-status-row {
-  @apply gap-(--density-8);
+  @apply gap-(--density-6);
 }
 
 .cn-image-generation-status-icon {
@@ -112,11 +124,11 @@
 }
 
 .cn-image-generation-status-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }
 
 .cn-image-generation-status-meta {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Stop's label lines up with the box's edge. */
@@ -125,7 +137,7 @@
 }
 
 .cn-image-generation-prompt {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Image Generation Grid */
@@ -170,7 +182,7 @@
 }
 
 .cn-image-generation-use-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-black;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-black;
 }
 
 .cn-image-generation-thumbs {
@@ -186,7 +198,7 @@
 }
 
 .cn-image-generation-grid-prompt {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-image-generation-grid-footer {
@@ -194,5 +206,5 @@
 }
 
 .cn-image-generation-grid-summary {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }

@@ -38,7 +38,7 @@
 }
 
 .cn-event-calendar-title-text {
-  @apply font-sans text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold text-foreground;
+  @apply font-sans text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold text-foreground;
 }
 
 .cn-event-calendar-title-icon {
@@ -126,11 +126,11 @@
 }
 
 .cn-event-calendar-day-header-weekday {
-  @apply text-center font-sans text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-muted-foreground uppercase;
+  @apply text-center font-sans text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-muted-foreground uppercase;
 }
 
 .cn-event-calendar-week-number-header {
-  @apply font-sans text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground;
+  @apply font-sans text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground;
 }
 
 .cn-event-calendar-all-day-divider {
@@ -138,7 +138,7 @@
 }
 
 .cn-event-calendar-all-day-header-inner {
-  @apply font-sans text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground;
+  @apply font-sans text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground;
 }
 
 .cn-event-calendar-slot-header-divider {
@@ -146,7 +146,7 @@
 }
 
 .cn-event-calendar-slot-header-inner {
-  @apply pe-(--density-6) text-right font-sans text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground;
+  @apply pe-(--density-6) text-right font-sans text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground;
 }
 
 .cn-event-calendar-slot-lane {
@@ -170,7 +170,7 @@
 }
 
 .cn-event-calendar-more-link-inner {
-  @apply px-(--density-4) font-sans text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-muted-foreground;
+  @apply px-(--density-4) font-sans text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-muted-foreground;
 }
 
 /* The engine's "+N more" day list. */
@@ -199,15 +199,15 @@
 
 /* Text a dot row leaves uncoloured is foreground, grey once past. */
 .cn-event-calendar-event-title {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground data-[past=true]:text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground data-[past=true]:text-muted-foreground;
 }
 
 .cn-event-calendar-event-time {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground data-[past=true]:text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground data-[past=true]:text-muted-foreground;
 }
 
 .cn-event-calendar-event-location {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) opacity-80;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) opacity-80;
 }
 
 .cn-event-calendar-event-dot {
@@ -243,11 +243,11 @@
 }
 
 .cn-event-calendar-event-details-title {
-  @apply text-(length:--type-title-size) leading-(--type-title-leading) font-semibold;
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold;
 }
 
 .cn-event-calendar-event-details-time {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-event-calendar-event-details-row {
@@ -255,7 +255,7 @@
 }
 
 .cn-event-calendar-event-details-row-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-event-calendar-event-details-icon {
@@ -275,7 +275,7 @@
 }
 
 .cn-event-calendar-event-form-summary {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* Two columns of date and time, as the website's grid. */
@@ -314,11 +314,11 @@
 }
 
 .cn-event-calendar-agenda-date-number {
-  @apply text-(length:--type-title-size) leading-(--type-title-leading) font-semibold data-[today=true]:text-primary-text;
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold data-[today=true]:text-primary-text;
 }
 
 .cn-event-calendar-agenda-date-label {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground uppercase;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground uppercase;
 }
 
 .cn-event-calendar-agenda-events {

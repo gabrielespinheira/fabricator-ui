@@ -4,14 +4,14 @@ The loop that ends every change to what a screen looks like: capture it, record 
 
 ## Size it
 
-| The change | Capture | Judge |
-| --- | --- | --- |
-| One control, one label, a spacing fix | The page at 390, 834 and 1440 (anything can wrap), and the states the region shows | Yourself, with [judge.md](judge.md) |
-| A region, a card, a state, an overlay | The page at every width, the region's states | A sub-agent when there is one |
-| A screen, a redesign, a layout change | The full shot list | A sub-agent |
-| A flow or several screens | The full list per screen | One sub-agent per screen, together, plus one shot of each neighbour |
-| "Have a look", "what would improve it": a review, nothing built | The full list | A sub-agent; change nothing until answered, Broken included |
-| "Make it look right": an existing screen to fix | The full list, as the "before" | A sub-agent; the request is the yes for Broken and Weak, ask about the rest |
+| The change                                                      | Capture                                                                            | Judge                                                                       |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| One control, one label, a spacing fix                           | The page at 390, 834 and 1440 (anything can wrap), and the states the region shows | Yourself, with [judge.md](judge.md)                                         |
+| A region, a card, a state, an overlay                           | The page at every width, the region's states                                       | A sub-agent when there is one                                               |
+| A screen, a redesign, a layout change                           | The full shot list                                                                 | A sub-agent                                                                 |
+| A flow or several screens                                       | The full list per screen                                                           | One sub-agent per screen, together, plus one shot of each neighbour         |
+| "Have a look", "what would improve it": a review, nothing built | The full list                                                                      | A sub-agent; change nothing until answered, Broken included                 |
+| "Make it look right": an existing screen to fix                 | The full list, as the "before"                                                     | A sub-agent; the request is the yes for Broken and Weak, ask about the rest |
 
 Code that changes no pixel needs no refine, unless it changes how data, fonts or images arrive: that still needs [shift.md](shift.md).
 

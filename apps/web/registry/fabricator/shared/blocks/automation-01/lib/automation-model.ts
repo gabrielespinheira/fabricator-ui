@@ -10,13 +10,7 @@ import {
 } from "@/registry/bases/__base__/lib/canvas-model"
 
 export type AutomationStepKind =
-  | "trigger"
-  | "action"
-  | "agent"
-  | "router"
-  | "condition"
-  | "wait"
-  | "resource"
+  "trigger" | "action" | "agent" | "router" | "condition" | "wait" | "resource"
 
 /** What a resource gives the agent it plugs into. */
 export type AutomationResource = "model" | "memory" | "tool"

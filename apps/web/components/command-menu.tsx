@@ -9,6 +9,7 @@ import {
   FileTextIcon,
   SquareDashedIcon,
 } from "@fabricator-ui/icons"
+import { CLI_PACKAGE } from "@fabricator-ui/setup"
 import { useDocsSearch } from "fumadocs-core/search/client"
 
 import { compositeRoot } from "@/lib/composite"
@@ -189,7 +190,7 @@ export function CommandMenu({
           isComponentPage(item.url)
             ? {
                 kind: "component",
-                copy: `${runner} fabricator-ui@latest add ${item.url.split("/").pop()}`,
+                copy: `${runner} ${CLI_PACKAGE} add ${item.url.split("/").pop()}`,
               }
             : { kind: "page" }
         )
@@ -198,7 +199,7 @@ export function CommandMenu({
     blocks?.forEach((block) => {
       map.set(block.name, {
         kind: "block",
-        copy: `${runner} fabricator-ui@latest add ${block.name}`,
+        copy: `${runner} ${CLI_PACKAGE} add ${block.name}`,
       })
     })
 
@@ -570,8 +571,15 @@ function navValue(label: string) {
   return `Navigation ${label}`
 }
 
+function nodeText(node: React.ReactNode) {
+  return typeof node === "string" || typeof node === "number"
+    ? String(node)
+    : ""
+}
+
 function pageValue(group: React.ReactNode, name: React.ReactNode) {
-  return name?.toString() ? `${group} ${name}` : ""
+  const label = nodeText(name)
+  return label ? `${nodeText(group)} ${label}` : ""
 }
 
 function isComponentPage(url: string) {

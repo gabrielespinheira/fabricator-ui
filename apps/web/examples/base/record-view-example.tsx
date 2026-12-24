@@ -5,8 +5,8 @@ import * as React from "react"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   RecordView,
-  RecordViewSection,
   type RecordViewMode,
+  RecordViewSection,
 } from "@/styles/base-fabricator/ui/record-view"
 
 import { PropertiesExample } from "./properties-example"

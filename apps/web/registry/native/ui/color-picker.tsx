@@ -8,8 +8,11 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler"
 
 import {
   buildParsedColor,
+  type ChannelField,
   COLOR_FORMAT_LABELS,
   COLOR_FORMATS,
+  type ColorFormat,
+  type ColorState,
   formatColor,
   getAlphaField,
   getAreaValueFromPoint,
@@ -23,15 +26,12 @@ import {
   nudgeArea,
   parseChannelText,
   parseColor,
+  type ParsedColor,
   readHexFieldText,
   setColorChannel,
   setColorFromRgba,
   setColorHsva,
   stripHexPrefix,
-  type ChannelField,
-  type ColorFormat,
-  type ColorState,
-  type ParsedColor,
 } from "@/registry/fabricator/shared/lib/color-model"
 import { Button } from "@/registry/native/ui/button"
 import { DensityScope, useControlSize } from "@/registry/native/ui/density"

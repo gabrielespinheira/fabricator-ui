@@ -5,16 +5,16 @@ import { ArchiveIcon, DownloadIcon, MoreHorizontalIcon } from "lucide-react"
 
 import {
   createDataTableColumnHelper,
-  useDataTable,
   type DataTableCellChange,
   type DataTableOption,
   type DataTablePage,
   type DataTableQuery,
+  useDataTable,
 } from "@/styles/base-fabricator/hooks/use-data-table"
 import {
+  type DataTableColumnType,
   queryRows,
   summarizeRows,
-  type DataTableColumnType,
 } from "@/styles/base-fabricator/lib/data-table-model"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
@@ -203,7 +203,11 @@ function wait(milliseconds: number, signal: AbortSignal) {
     const timer = setTimeout(resolve, milliseconds)
     signal.addEventListener("abort", () => {
       clearTimeout(timer)
-      reject(signal.reason)
+      reject(
+        signal.reason instanceof Error
+          ? signal.reason
+          : new DOMException("Aborted", "AbortError")
+      )
     })
   })
 }

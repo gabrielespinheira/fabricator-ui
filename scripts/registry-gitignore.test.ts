@@ -30,16 +30,10 @@ const gitConfig = ["-c", "core.excludesFile=/dev/null"]
 
 beforeAll(() => {
   execFileSync("git", [...gitConfig, "init", "-q"], gitOptions)
-  for (const file of [
-    ".gitignore",
-    "apps/web/.gitignore",
-    "demos/react-native/.gitignore",
-    "demos/tauri/.gitignore",
-    "packages/icons/.gitignore",
-  ]) {
-    mkdirSync(dirname(join(root, file)), { recursive: true })
-    copyFileSync(new URL("../" + file, import.meta.url), join(root, file))
-  }
+  copyFileSync(
+    new URL("../.gitignore", import.meta.url),
+    join(root, ".gitignore")
+  )
 })
 
 afterAll(() => rmSync(root, { recursive: true, force: true }))

@@ -1,0 +1,155 @@
+// Thread: 200 turns with folded chains, then a reply streaming at 60 tokens
+// a second while the person types the next question. No task on the main
+// thread runs past a frame, no earlier turn renders, and a keystroke reaches
+// the screen as fast as it does in an empty thread doing the same.
+export const stylesheet = true
+
+const QUESTION = "Why does upload retry once?"
+// About 150 keys: each lands somewhere in a frame, so it takes many to
+// average that wait out of the comparison.
+const TYPED =
+  "And what about the download path, does it retry the same way, or does it give up on the first failure and leave the file half written on disk?"
+
+/** Main-thread tasks over `ms` while `action` runs, from a trace. */
+async function traceTasks(client, action, ms) {
+  const events = []
+  const collect = ({ value }) => events.push(...value)
+  client.on("Tracing.dataCollected", collect)
+  await client.send("Tracing.start", {
+    transferMode: "ReportEvents",
+    traceConfig: { includedCategories: ["toplevel", "devtools.timeline"] },
+  })
+  await action()
+  const done = new Promise((resolve) =>
+    client.once("Tracing.tracingComplete", resolve)
+  )
+  await client.send("Tracing.end")
+  await done
+  client.off("Tracing.dataCollected", collect)
+  const main = new Set(
+    events
+      .filter(
+        (event) =>
+          event.name === "thread_name" && event.args?.name === "CrRendererMain"
+      )
+      .map((event) => `${event.pid}:${event.tid}`)
+  )
+  const tasks = events
+    .filter(
+      (event) =>
+        event.ph === "X" &&
+        (event.name === "RunTask" ||
+          event.name === "ThreadControllerImpl::RunTask") &&
+        main.has(`${event.pid}:${event.tid}`)
+    )
+    .map((event) => (event.dur ?? 0) / 1000)
+  const restyled = events
+    .filter(
+      (event) =>
+        (event.name === "UpdateLayoutTree" || event.name === "RecalcStyle") &&
+        event.ph === "X"
+    )
+    .reduce((sum, event) => sum + (event.args?.elementCount ?? 0), 0)
+  return {
+    restyled,
+    longTasks: tasks.filter((duration) => duration > ms).length,
+    longestTaskMs: Math.round(Math.max(0, ...tasks) * 10) / 10,
+  }
+}
+
+/** Keystroke to the frame after it, per key, from the page's own clock. */
+function watchKeys(page) {
+  return page.evaluate(() => {
+    window.__perf.keys = []
+    if (window.__perf.isWatchingKeys) return
+    window.__perf.isWatchingKeys = true
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        const start = event.timeStamp
+        requestAnimationFrame(() =>
+          setTimeout(() => window.__perf.keys.push(performance.now() - start))
+        )
+      },
+      { capture: true }
+    )
+  })
+}
+
+function readKeys(page) {
+  return page.evaluate(() => {
+    const keys = [...window.__perf.keys].sort((a, b) => a - b)
+    const at = (fraction) =>
+      keys[Math.min(keys.length - 1, Math.floor(keys.length * fraction))] ?? 0
+    const mean = keys.reduce((sum, key) => sum + key, 0) / (keys.length || 1)
+    return {
+      keys: keys.length,
+      keyMeanMs: Math.round(mean * 10) / 10,
+      keyMedianMs: Math.round(at(0.5) * 10) / 10,
+      keyP95Ms: Math.round(at(0.95) * 10) / 10,
+    }
+  })
+}
+
+const sumRenders = (page) =>
+  page.evaluate(() =>
+    Object.entries(window.__perf.rowRenders ?? {})
+      .filter(([id]) => id.startsWith("turn-"))
+      .reduce((sum, [, count]) => sum + count, 0)
+  )
+
+async function typeWhileStreaming(
+  { page, client, measure, settle, results },
+  scene
+) {
+  await page.evaluate((scene) => window.__perf.show(scene), scene)
+  await page.waitForSelector("[data-slot=thread] textarea")
+  await settle()
+  await page.click("[data-slot=thread] textarea")
+  await page.keyboard.type(QUESTION)
+  await page.evaluate(() => {
+    window.__perf.streamed = false
+  })
+  await page.keyboard.press("Enter")
+  await page.waitForSelector("[data-slot=thread][data-status=streaming]")
+  await settle()
+  await watchKeys(page)
+  const name = `${scene}: type while a reply streams`
+  const before = await sumRenders(page)
+  let tasks
+  await measure(name, async () => {
+    tasks = await traceTasks(
+      client,
+      () => page.keyboard.type(TYPED, { delay: 40 }),
+      16
+    )
+  })
+  Object.assign(results[name], tasks, await readKeys(page), {
+    earlierRenders: (await sumRenders(page)) - before,
+  })
+  await page.waitForFunction(() => window.__perf.streamed, { timeout: 20000 })
+}
+
+export async function run(session) {
+  await typeWhileStreaming(session, "empty")
+  await typeWhileStreaming(session, "long")
+}
+
+export function check(results) {
+  const failures = []
+  const empty = results["empty: type while a reply streams"]
+  const long = results["long: type while a reply streams"]
+  if (long.longTasks > 0)
+    failures.push(
+      `${long.longTasks} main-thread tasks ran over 16 ms in a 200-turn thread, the longest ${long.longestTaskMs} ms`
+    )
+  if (long.earlierRenders > 0)
+    failures.push(
+      `earlier turns rendered ${long.earlierRenders} times while a reply streamed`
+    )
+  if (long.keyMeanMs > empty.keyMeanMs * 1.1)
+    failures.push(
+      `a keystroke takes ${long.keyMeanMs} ms to reach the screen in a 200-turn thread, ${empty.keyMeanMs} ms in an empty one`
+    )
+  return failures
+}

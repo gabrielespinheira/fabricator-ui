@@ -160,6 +160,39 @@ function fromLinear(channel: number) {
     : 1.055 * channel ** (1 / 2.4) - 0.055
 }
 
+function toLinear(channel: number) {
+  return channel <= 0.04045
+    ? channel / 12.92
+    : ((channel + 0.055) / 1.055) ** 2.4
+}
+
+/**
+ * `#rgb` or `#rrggbb` as OKLCH, undefined when it isn't hex. Six digits may
+ * drop the `#`, which a URL would read as its fragment.
+ */
+export function hexToOklch(hex: string) {
+  const match = /^(?:#([0-9a-f]{3})|#?([0-9a-f]{6}))$/i.exec(hex.trim())
+  const short = match?.[1]
+  const digits = short
+    ? Array.from(short)
+        .map((d) => d + d)
+        .join("")
+    : match?.[2]
+  if (!digits) return undefined
+  const [r, g, b] = [0, 2, 4].map((at) =>
+    toLinear(parseInt(digits.slice(at, at + 2), 16) / 255)
+  )
+  const lp = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+  const mp = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+  const sp = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+  const l = 0.2104542553 * lp + 0.793617785 * mp - 0.0040720468 * sp
+  const a = 1.9779984951 * lp - 2.428592205 * mp + 0.4505937099 * sp
+  const bb = 0.0259040371 * lp + 0.7827717662 * mp - 0.808675766 * sp
+  const c = Math.hypot(a, bb)
+  const h = ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360
+  return { l, c, h }
+}
+
 /** OKLCH to linear sRGB, unclamped (out of gamut when a channel leaves 0–1). */
 export function oklchToLinearRgb(l: number, c: number, h: number) {
   const a = c * Math.cos((h * Math.PI) / 180)

@@ -8,7 +8,7 @@ description: Four speeds, from smooth for websites to instant for dashboards. Co
 The motion tokens, speeds and utilities ship with the foundations, which every Fabricator component installs:
 
 ```bash
-npx fabricator-ui@latest add foundations
+npx fabcli@latest add foundations
 ```
 
 ## Speeds
@@ -55,8 +55,15 @@ Every animation belongs to a role, and reads that role's tokens. No component wr
 | sheet      | Sheets and drawers                                                  | `motion-sheet`                    | 400 / 250ms |
 | disclosure | Accordion and collapsible panels                                    | `motion-disclosure`               | 200 / 150ms |
 | toast      | Toasts                                                              | `motion-toast`                    | 350 / 220ms |
+| shimmer    | Live words: a running step, “Thinking”, the task under way          | `motion-shimmer`                  | 2.2s loop   |
 
 The `motion-<surface>` utilities hold the whole recipe: the entrance and exit durations and curves, the scale a surface grows from, and its slide from the trigger side. They work with keyframe animations (`animate-in`, `animate-out`) and with transitions alike.
+
+`motion-shimmer` is how the AI components show words that are live: Trace and Tool Call lines, Chain of Thought's header, Todo List's current task, Artifact and Test Results while they run. A glint of the foreground travels through muted text at one pace on any line, short or long, with a rest between passes on a short one. `--shimmer-color`, `--shimmer-duration` and `--shimmer-period` (the distance between glints, `15em`) tune it, a speed retimes it, and Reduce Motion or `data-motion="off"` leave the words still. Use it for your own live text the same way:
+
+```tsx
+<span className="motion-shimmer text-muted-foreground">Thinking</span>
+```
 
 ## Springs
 
@@ -153,4 +160,22 @@ The earlier names keep working: `duration-fast`, `duration-moderate` and `durati
 
 ## Reduced motion
 
-Reduced motion means fewer and gentler animations, not none. With `prefers-reduced-motion: reduce`, components keep their fades and drop their slides, zooms, blur and press, and Fluid Hover jumps instead of travelling. It applies at every speed.
+With `prefers-reduced-motion: reduce`, components are still, as they are with `data-motion="off"`: popups, dialogs and toasts appear and leave at once, Fluid Hover jumps, and charts, Text Motion and streamed replies show their final state. It applies at every speed, follows the setting while the page is open, and works the same on React Native.
+
+Loading indicators are the exception, because a still one looks frozen. Spinner, Progress without a value and the loader's outline keep moving; `data-motion="off"` stops those too.
+
+Your own motion can ask the same question:
+
+```tsx
+import { useMotionPolicy } from "@/lib/motion-policy"
+
+const { still, hidden } = useMotionPolicy()
+```
+
+## Reduced transparency
+
+With `prefers-reduced-transparency: reduce`, menus, bars and players on the web draw a solid surface instead of blurring what is behind them.
+
+## Off screen
+
+Scripted loops, such as Bot Face, Signal Map and Instrument Dial, and the Spinner's patterns stop while they are off screen or the tab is hidden, and pick up where they left off.

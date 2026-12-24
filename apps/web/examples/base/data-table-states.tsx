@@ -5,8 +5,8 @@ import { CloudOffIcon, RotateCwIcon } from "lucide-react"
 
 import {
   createDataTableColumnHelper,
-  useDataTable,
   type DataTableOption,
+  useDataTable,
 } from "@/styles/base-fabricator/hooks/use-data-table"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {

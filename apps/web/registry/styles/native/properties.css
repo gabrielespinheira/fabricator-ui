@@ -53,7 +53,7 @@
 }
 
 .cn-properties-label-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-properties-inset {
@@ -69,7 +69,7 @@
      the label. Without one, the field centres its text in its own height. Several
      lines keep the line height. */
 .cn-properties-input {
-  @apply corner-curve h-(--density-32) rounded-(--radius-control) px-(--density-8) py-0 font-sans text-(length:--type-body-size) text-foreground focus:bg-hover;
+  @apply corner-curve h-(--density-32) rounded-(--radius-control) px-(--density-8) py-0 font-sans text-(length:--type-base-size) text-foreground focus:bg-hover;
 }
 
 .cn-properties-option-input {
@@ -88,11 +88,11 @@
 }
 
 .cn-properties-value-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground data-[variant=card]:text-(length:--type-caption-size) data-[variant=card]:leading-(--type-caption-leading) data-[variant=card]:text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[variant=card]:text-(length:--type-sm-size) data-[variant=card]:leading-(--type-sm-leading) data-[variant=card]:text-muted-foreground;
 }
 
 .cn-properties-empty {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-properties-option {
@@ -109,7 +109,7 @@
 }
 
 .cn-properties-chip-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground/80;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground/80;
 }
 
 .cn-properties-mark {
@@ -129,7 +129,7 @@
 }
 
 .cn-properties-date-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground data-[overdue=true]:text-warning-text data-[variant=card]:text-(length:--type-caption-size) data-[variant=card]:leading-(--type-caption-leading) data-[variant=card]:text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[overdue=true]:text-warning-text data-[variant=card]:text-(length:--type-sm-size) data-[variant=card]:leading-(--type-sm-leading) data-[variant=card]:text-muted-foreground;
 }
 
 .cn-properties-bar {
@@ -149,15 +149,15 @@
 }
 
 .cn-properties-link {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground underline;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground underline;
 }
 
 .cn-properties-error {
-  @apply px-(--density-8) pt-(--density-4) text-(length:--type-helper-size) leading-(--type-helper-leading) text-destructive-text;
+  @apply px-(--density-8) pt-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-destructive-text;
 }
 
 .cn-properties-kind {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Property files */
@@ -229,7 +229,7 @@
 
 /* What it is for, up to three lines before it scrolls. */
 .cn-properties-description {
-  @apply max-h-[calc(3*var(--type-input-leading)+2*var(--density-8)+2px)] min-h-0;
+  @apply max-h-[calc(3*var(--type-base-leading)+2*var(--density-8)+2px)] min-h-0;
 }
 
 /* A row as tall as a touch target; a row with a switch toggles as a whole. */
@@ -238,7 +238,7 @@
 }
 
 .cn-properties-setting-value {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-muted-foreground;
 }
 
 .cn-properties-setting-input {
@@ -254,7 +254,7 @@
 }
 
 .cn-properties-type-heading {
-  @apply px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-properties-add {
@@ -272,7 +272,7 @@
 
 /* A Button centres its text; a list row's name starts at its icon. */
 .cn-properties-sheet-text {
-  @apply text-start text-(length:--type-body-size) leading-(--type-body-leading) font-normal text-foreground;
+  @apply text-start text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-foreground;
 }
 
 .cn-properties-types {
@@ -300,7 +300,7 @@
 }
 
 .cn-properties-form-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-properties-form-row {
@@ -323,7 +323,7 @@
 
 /* A switch drawn as a value, the Switch's sm track. */
 .cn-properties-switch {
-  @apply h-[calc((var(--density-16)+var(--density-20))/2)] w-[calc((var(--density-16)+var(--density-20))/2+var(--density-12))] justify-start rounded-full bg-accent p-0.5 data-[checked=true]:justify-end data-[checked=true]:bg-primary;
+  @apply h-[calc((var(--density-16)+var(--density-20))/2)] w-[calc((var(--density-16)+var(--density-20))/2+var(--density-14))] justify-start rounded-full bg-accent p-0.5 data-[checked=true]:justify-end data-[checked=true]:bg-primary;
 }
 
 .cn-properties-switch-thumb {
@@ -351,7 +351,7 @@
 }
 
 .cn-properties-phone-dial {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-properties-phone-input {

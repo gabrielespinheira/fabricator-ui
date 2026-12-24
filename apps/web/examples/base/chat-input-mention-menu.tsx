@@ -9,12 +9,12 @@ import { Avatar, AvatarFallback } from "@/styles/base-fabricator/ui/avatar"
 import {
   ChatInput,
   ChatInputActions,
+  type ChatInputCommand,
   ChatInputCommands,
   ChatInputFooter,
+  type ChatInputPart,
   ChatInputSubmit,
   ChatInputTextarea,
-  type ChatInputCommand,
-  type ChatInputPart,
 } from "@/styles/base-fabricator/ui/chat-input"
 
 function file(path: string): ChatInputCommand {
@@ -128,7 +128,7 @@ export function ChatInputMentionMenu() {
           }
         />
       </ChatInput>
-      <p role="status" className="min-h-5 text-sm text-muted-foreground">
+      <p role="status" className="min-h-5 type-sm text-muted-foreground">
         {sent ? `Sent with ${sent}` : note}
       </p>
     </div>

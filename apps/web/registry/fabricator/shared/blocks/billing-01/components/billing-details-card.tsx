@@ -1,7 +1,7 @@
 import {
+  type BillingDetails,
   canHaveVatId,
   getCountryName,
-  type BillingDetails,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 import { Badge } from "@/registry/bases/__base__/ui/badge"
 import { Button } from "@/registry/bases/__base__/ui/button"
@@ -48,7 +48,7 @@ export function BillingDetailsCard({
       <CardContent>
         <dl className="flex flex-col gap-(--density-16)">
           <div className="flex flex-col gap-0.5">
-            <dt className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
+            <dt className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground">
               Company
             </dt>
             <dd>{company}</dd>
@@ -58,7 +58,7 @@ export function BillingDetailsCard({
           </div>
           {canHaveVatId(country) && (
             <div className="flex flex-col items-start gap-0.5">
-              <dt className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
+              <dt className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground">
                 VAT ID
               </dt>
               <dd className="tabular-nums">
@@ -67,7 +67,7 @@ export function BillingDetailsCard({
             </div>
           )}
           <div className="flex flex-col gap-0.5">
-            <dt className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
+            <dt className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground">
               Sent to
             </dt>
             <dd className="break-words">{email}</dd>

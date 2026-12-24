@@ -14,6 +14,7 @@ export const dataItems: Registry["items"] = [
     description:
       "Virtualized rows with typed columns, sorting, filtering, editing and selection.",
     dependencies: [
+      "@rn-primitives/hooks",
       "@fabricator-ui/icons-react-native",
       "@tanstack/react-table@9.3.1",
       "cn",
@@ -60,6 +61,7 @@ export const dataItems: Registry["items"] = [
     files: [
       { path: "ui/combobox.tsx", type: "registry:ui" },
       { path: "lib/filter-model.ts", type: "registry:lib" },
+      { path: "lib/row-elements.ts", type: "registry:lib" },
     ],
     meta: docs("combobox"),
   },
@@ -86,6 +88,7 @@ export const dataItems: Registry["items"] = [
     files: [
       { path: "ui/multi-select.tsx", type: "registry:ui" },
       { path: "lib/filter-model.ts", type: "registry:lib" },
+      { path: "lib/row-elements.ts", type: "registry:lib" },
     ],
     meta: docs("multi-select"),
   },
@@ -234,6 +237,7 @@ export const dataItems: Registry["items"] = [
       "uniwind@^1.14.1",
     ],
     registryDependencies: [
+      "@fabricator/network",
       "@fabricator/density",
       "@fabricator/feedback",
       "@fabricator/motion",
@@ -264,6 +268,7 @@ export const dataItems: Registry["items"] = [
       UNIWIND,
     ],
     registryDependencies: [
+      "@fabricator/network",
       "@fabricator/density",
       "@fabricator/feedback",
       "@fabricator/motion",

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { Surface, Drag, Text } from "@/styles/base-fabricator/lib/composite"
+import { Drag, Surface, Text } from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeDrag({
   axis = "both",

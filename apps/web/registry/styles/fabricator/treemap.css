@@ -9,7 +9,7 @@
 /* Cell labels name the data rather than an axis, so they read a step
      larger than axis labels. The layout measures against this size. */
 .cn-treemap-plot {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* A cell dims a little while another is inspected or spotlit: the one in

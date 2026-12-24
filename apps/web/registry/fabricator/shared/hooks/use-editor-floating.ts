@@ -3,10 +3,10 @@
 import * as React from "react"
 
 import {
-  getFloatingLayout,
-  intersectRects,
   type FloatingAlign,
   type FloatingSide,
+  getFloatingLayout,
+  intersectRects,
   type SurfaceRect,
 } from "@/registry/bases/__base__/lib/editor-surface-model"
 

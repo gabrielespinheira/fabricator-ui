@@ -5,6 +5,8 @@ import { getProjectTree, type ProjectTreeNode } from "./tree"
 
 const setup = (changes: Partial<ProjectSetup> = {}): ProjectSetup => ({
   ...DEFAULT_PROJECT_SETUP,
+  // These describe copy-in; the package default has its own cases.
+  distribution: "source",
   ...changes,
 })
 
@@ -46,7 +48,8 @@ describe("getProjectTree", () => {
       "expo",
       "next",
     ])
-    expect(names(find(tree, "packages"))).toEqual(["typescript-config", "ui"])
+    // The root tsconfig.json replaces the template's config package.
+    expect(names(find(tree, "packages"))).toEqual(["ui"])
   })
 
   it("leaves out the apps it doesn't have", () => {
@@ -59,10 +62,10 @@ describe("getProjectTree", () => {
       "apps",
       "packages",
       "AGENTS.md",
+      "bunfig.toml",
       "DESIGN.md",
       "package.json",
       "README.md",
-      "vite.config.ts",
     ])
     expect(find(tree, "apps/web/package.json")?.id).toBe(
       "acme/apps/web/package.json"
@@ -74,23 +77,13 @@ describe("getProjectTree", () => {
   it("shows the project docs at the root without the agent skill", () => {
     expect(
       names(getProjectTree(setup({ assistants: ["claude"], skill: false })))
-    ).toEqual(
-      expect.arrayContaining([
-        "README.md",
-        "DESIGN.md",
-        "AGENTS.md",
-        "CLAUDE.md",
-      ])
-    )
+    ).toEqual(expect.arrayContaining(["README.md", "DESIGN.md", "AGENTS.md"]))
   })
 
-  it("shows AGENTS.md beside the design guide, and CLAUDE.md for Claude Code", () => {
-    expect(names(getProjectTree(setup({ assistants: ["claude"] })))).toEqual(
-      expect.arrayContaining(["AGENTS.md", "CLAUDE.md"])
-    )
-    const codex = names(getProjectTree(setup({ assistants: ["codex"] })))
-    expect(codex).toContain("AGENTS.md")
-    expect(codex).not.toContain("CLAUDE.md")
+  it("shows AGENTS.md, which Claude Code reads without a CLAUDE.md", () => {
+    const claude = names(getProjectTree(setup({ assistants: ["claude"] })))
+    expect(claude).toContain("AGENTS.md")
+    expect(claude).not.toContain("CLAUDE.md")
   })
 
   it("has no tree of its own for an existing project", () => {
@@ -101,10 +94,12 @@ describe("getProjectTree", () => {
 })
 
 describe("the tree's tooling", () => {
-  it("lints and formats with one root vite.config.ts by default", () => {
+  it("lints and formats with one root bunfig.toml by default", () => {
     const tree = getProjectTree(setup({ mobile: true }))
-    expect(find(tree, "vite.config.ts")).toBeDefined()
+    expect(find(tree, "bunfig.toml")).toBeDefined()
+    expect(find(tree, "vite.config.ts")).toBeUndefined()
     expect(find(tree, ".prettierrc")).toBeUndefined()
+    expect(find(tree, "apps/web/eslint.config.js")).toBeUndefined()
   })
 
   it("keeps the template's ESLint and Prettier when asked", () => {
@@ -127,8 +122,11 @@ describe("the tree's tooling", () => {
     )
   })
 
-  it("has no turbo.json when Vite+ runs the tasks, as it does by default", () => {
+  it("has no turbo.json when Bun or Vite+ runs the tasks", () => {
     expect(find(getProjectTree(setup()), "turbo.json")).toBeUndefined()
+    expect(
+      find(getProjectTree(setup({ runner: "vite-plus" })), "turbo.json")
+    ).toBeUndefined()
     expect(
       find(getProjectTree(setup({ runner: "turborepo" })), "turbo.json")
     ).toBeDefined()
@@ -154,7 +152,7 @@ describe("the tree without a website", () => {
     expect(find(tree, "apps/mobile")?.mark).toBe("expo")
     expect(find(tree, "packages")).toBeUndefined()
     expect(find(tree, "turbo.json")).toBeUndefined()
-    expect(find(tree, "vite.config.ts")).toBeDefined()
+    expect(find(tree, "bunfig.toml")).toBeDefined()
   })
 
   it("shows the Expo template as one Expo project", () => {
@@ -168,7 +166,6 @@ describe("the tree's assistants", () => {
   it("adds nothing for assistants until one is picked", () => {
     const tree = getProjectTree(setup())
     expect(find(tree, ".claude")).toBeUndefined()
-    expect(find(tree, ".mcp.json")).toBeUndefined()
   })
 
   it("writes the skill to Claude Code's folder and the shared one", () => {
@@ -177,47 +174,61 @@ describe("the tree's assistants", () => {
     expect(find(tree, ".agents/skills/fabricator/SKILL.md")).toBeDefined()
   })
 
-  it("configures the MCP server where each assistant reads it", () => {
+  it("adds the stack's skills beside Fabricator UI's", () => {
     const tree = getProjectTree(
-      setup({ assistants: ["claude", "cursor", "vscode", "codex", "opencode"] })
+      setup({
+        project: "monorepo",
+        assistants: ["claude"],
+        backend: "convex",
+        runner: "turborepo",
+      })
     )
-    for (const config of [
-      ".mcp.json",
-      ".cursor/mcp.json",
-      ".vscode/mcp.json",
-      ".codex/config.toml",
-      "opencode.json",
+    for (const skill of [
+      "vercel-react-best-practices",
+      "convex",
+      "turborepo",
     ]) {
-      expect(find(tree, config)).toBeDefined()
+      expect(find(tree, `.claude/skills/${skill}/SKILL.md`)).toBeDefined()
     }
+    expect(find(tree, ".claude/skills/expo-router")).toBeUndefined()
   })
 
-  it("leaves out the skill or the MCP server when they're off", () => {
+  it("leaves out either set of skills when it's off", () => {
     const withoutSkill = getProjectTree(
       setup({ assistants: ["claude"], skill: false })
     )
-    expect(find(withoutSkill, ".claude")).toBeUndefined()
-    expect(find(withoutSkill, ".mcp.json")).toBeDefined()
+    expect(find(withoutSkill, ".claude/skills/fabricator")).toBeUndefined()
+    expect(
+      find(withoutSkill, ".claude/skills/vercel-react-best-practices")
+    ).toBeDefined()
 
-    const withoutMcp = getProjectTree(
-      setup({ assistants: ["cursor"], mcp: false })
+    const withoutStack = getProjectTree(
+      setup({ assistants: ["cursor"], stackSkills: false })
     )
-    expect(find(withoutMcp, ".cursor")).toBeUndefined()
-    expect(find(withoutMcp, ".agents/skills/fabricator/SKILL.md")).toBeDefined()
+    expect(names(find(withoutStack, ".agents/skills"))).toEqual(["fabricator"])
+  })
+
+  it("leaves out the root docs that are off", () => {
+    const docs = names(
+      getProjectTree(setup({ designMd: false, agentsMd: false }))
+    )
+    expect(docs).toContain("README.md")
+    expect(docs).not.toContain("DESIGN.md")
+    expect(docs).not.toContain("AGENTS.md")
   })
 
   it("shows an existing project's assistant files, and no design guide", () => {
     const tree = getProjectTree(
       setup({ project: "existing", assistants: ["claude"] })
     )
-    expect(names(tree)).toEqual([".claude", ".mcp.json"])
+    expect(names(tree)).toEqual([".claude"])
   })
 
   it("adds them to the Expo template's root", () => {
     const tree = getProjectTree(
       setup({ framework: "expo", assistants: ["opencode"] })
     )
-    expect(find(tree, "opencode.json")).toBeDefined()
+    expect(find(tree, ".agents/skills/expo-router/SKILL.md")).toBeDefined()
     expect(find(tree, "DESIGN.md")).toBeDefined()
   })
 })
@@ -305,5 +316,20 @@ describe("the tree's components", () => {
       "README.md",
     ])
     expect(find(tree, "src/components/ui/button.tsx")).toBeDefined()
+  })
+
+  it("gives a package app its theme file and no components.json", () => {
+    const next = getProjectTree(
+      setup({ distribution: "package", mobile: true, name: "acme" })
+    )
+    expect(find(next, "apps/web/fabricator.theme.ts")).toBeDefined()
+    expect(find(next, "apps/web/components.json")).toBeUndefined()
+    expect(find(next, "apps/web/package.json")?.note).toBe("@fab-js/react")
+    expect(find(next, "apps/mobile/src/fabricator.theme.ts")).toBeDefined()
+    const vite = getProjectTree(
+      setup({ distribution: "package", framework: "vite", name: "acme" })
+    )
+    expect(find(vite, "apps/web/src/fabricator.theme.ts")).toBeDefined()
+    expect(find(vite, "apps/web/fabricator.theme.ts")).toBeUndefined()
   })
 })

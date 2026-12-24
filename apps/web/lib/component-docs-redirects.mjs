@@ -15,9 +15,8 @@ const ALIASES = [
   { name: "sonner", to: "/docs/components/toast" },
   { name: "direction", to: "/docs" },
   { name: "time-wheel", to: "/docs/components/time-input" },
-  { name: "text", to: "/docs/foundations/typography" },
   { name: "typography", to: "/docs/foundations/typography" },
-  { name: "fabricator-root", to: "/docs/installation/react-native" },
+  { name: "fabricator-root", to: "/docs/foundations/theme" },
   // Form became Field.
   { name: "form", to: "/docs/components/field" },
   // Search became Input Group's InputSearch, shown on the Input page.
@@ -40,6 +39,30 @@ const ALIASES = [
   { name: "blueprint", to: "/docs/foundations/loader#blueprint" },
   // Chart isn't part of the library for now.
   { name: "chart", to: "/docs", permanent: false },
+]
+
+/**
+ * App Shell once had a page per part. Each part is now a section of the page
+ * for its region of the shell.
+ * @type {{ part: string, to: string }[]}
+ */
+const APP_SHELL_PARTS = [
+  { part: "panel-trigger", to: "panel#open-and-close" },
+  { part: "panel-header", to: "panel#header" },
+  { part: "panel-title", to: "panel#header" },
+  { part: "panel-tabs", to: "panel#views" },
+  { part: "panel-close", to: "panel#open-and-close" },
+  { part: "panel-content", to: "panel#body" },
+  { part: "panel-view", to: "panel#views" },
+  { part: "breadcrumb", to: "header#breadcrumb" },
+  { part: "header-actions", to: "header#actions" },
+  { part: "content", to: "main#content" },
+  { part: "page-title", to: "main#page-title" },
+  { part: "status-bar", to: "main#status-bar" },
+  { part: "icon-slot", to: "main#icons-in-your-own-parts" },
+  { part: "bottom-nav-item", to: "bottom-nav#tabs" },
+  { part: "bottom-nav-more", to: "bottom-nav#more" },
+  { part: "bottom-bar", to: "bottom-nav#a-page-with-its-own-bar" },
 ]
 
 /** @param {string} url */
@@ -70,7 +93,19 @@ export function getComponentDocsRedirects() {
       permanent,
     },
   ])
+  const appShellParts = APP_SHELL_PARTS.flatMap(({ part, to }) => {
+    const destination = `/docs/app-shell/${to}`
+    return [
+      { source: `/docs/app-shell/${part}`, destination, permanent: true },
+      {
+        source: `/docs/app-shell/${part}.md`,
+        destination: toMarkdown(destination),
+        permanent: true,
+      },
+    ]
+  })
   return [
+    ...appShellParts,
     // The /docs/forms guides became Field.
     {
       source: "/docs/forms/:path*",

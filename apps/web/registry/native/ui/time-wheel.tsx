@@ -7,12 +7,11 @@ import Animated, {
   ReduceMotion,
   runOnJS,
   runOnUI,
+  type SharedValue,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withSpring,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
@@ -23,11 +22,11 @@ import {
   getHourValues,
   getMinuteValues,
   getTimeOfDay,
+  type HourCycle,
   joinTime,
   splitTime,
-  toHour12,
-  type HourCycle,
   type TimeParts,
+  toHour12,
 } from "@/registry/fabricator/shared/lib/time-input-model"
 import {
   clampWheelPosition,
@@ -176,9 +175,9 @@ function TimeWheelColumn({
     () => getWheelGeometry(height, rowHeight),
     [height, rowHeight]
   )
-  const { isReduced, springs } = useMotionSprings()
+  const { springs } = useMotionSprings()
   // As on the website: reduced motion, or motion off, lays the rows flat.
-  const isFlat = isReduced || springs === null
+  const isFlat = springs === null
   // Placing a row eases onto it; a flick that runs out of rows bounces.
   const settleSprings = React.useMemo(() => {
     if (!springs) return null

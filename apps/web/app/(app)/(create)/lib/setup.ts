@@ -3,7 +3,9 @@
 // @fabricator-ui/setup, which the CLI runs.
 
 import {
+  type AppChoices,
   ASSISTANT_VALUES,
+  BACKEND_VALUES,
   BASE_VALUES,
   BASES,
   CLI_PACKAGE,
@@ -11,35 +13,38 @@ import {
   DESKTOP_RUNTIME_VALUES,
   DISTRIBUTIONS,
   formatCommand,
+  type Framework,
   FRAMEWORK_VALUES,
+  getPackageSetupError,
+  getSetupPackageManager,
   ICON_LIBRARY_VALUES,
+  type IconLibrary,
   MOBILE_RUNTIME_VALUES,
+  needsBun,
+  normalizeProjectSetup,
+  type PackageManager,
   planSetup,
+  type ProjectSetup,
   resolveApps,
   RUNNER_VALUES,
   toCliArgs,
   TOOLING_VALUES,
-  type AppChoices,
-  type Framework,
-  type IconLibrary,
-  type PackageManager,
-  type ProjectSetup,
 } from "@fabricator-ui/setup"
 import {
   createLoader,
   createSerializer,
+  type inferParserType,
   parseAsArrayOf,
   parseAsBoolean,
   parseAsString,
   parseAsStringLiteral,
-  type inferParserType,
 } from "nuqs"
 
 import {
   DEFAULT_LOOK,
+  type FabricatorLook,
   lookToSearchParams,
   parseLook,
-  type FabricatorLook,
 } from "@/registry/fabricator/look"
 import {
   isSpinnerVariant,
@@ -47,13 +52,15 @@ import {
 } from "@/registry/fabricator/shared/lib/spinner-model"
 import { normalizeInstallOptions } from "@/app/(view)/app-shell/_lib/app-shell-source"
 import {
-  playgroundParsers,
   type PlaygroundOptions,
+  playgroundParsers,
   type ShellProject,
 } from "@/app/(view)/app-shell/_lib/options"
 
 export {
   ASSISTANTS,
+  BACKENDS,
+  canHaveBackend,
   DEFAULT_PROJECT_NAME,
   DESKTOP_RUNTIMES,
   forPackageManager,
@@ -65,6 +72,7 @@ export {
   TOOLINGS,
   RUNNERS,
   type Assistant,
+  type Backend,
   type DesktopRuntime,
   type Framework,
   type PackageManager,
@@ -84,7 +92,7 @@ export function isIconLibraryName(value: unknown): value is IconLibraryName {
   return ICON_LIBRARY_NAMES.some((name) => name === value)
 }
 
-export const CLI = "npx fabricator-ui@latest"
+export const CLI = `npx ${CLI_PACKAGE}`
 
 /**
  * The page's choices as URL state (nuqs). The look, sound and icon library
@@ -94,7 +102,8 @@ export const CLI = "npx fabricator-ui@latest"
 export const setupParsers = {
   /** Old links' `new`, a single project, falls back to a new monorepo. */
   project: parseAsStringLiteral(STARTING_POINTS).withDefault("monorepo"),
-  distribution: parseAsStringLiteral(DISTRIBUTIONS).withDefault("source"),
+  /** The package by default; copy-in where it can't go (isPackageSetup). */
+  distribution: parseAsStringLiteral(DISTRIBUTIONS).withDefault("package"),
   framework: parseAsStringLiteral(FRAMEWORK_VALUES).withDefault("next"),
   /** The new project's folder; blank means the default. */
   name: parseAsString.withDefault(""),
@@ -105,6 +114,8 @@ export const setupParsers = {
     "expo"
   ),
   desktop: parseAsStringLiteral(DESKTOP_RUNTIME_VALUES).withDefault("none"),
+  /** packages/backend, in a new monorepo. */
+  backend: parseAsStringLiteral(BACKEND_VALUES).withDefault("none"),
   /** What lints and formats a new monorepo. */
   tooling: parseAsStringLiteral(TOOLING_VALUES).withDefault(
     DEFAULT_PROJECT_SETUP.tooling
@@ -123,8 +134,13 @@ export const setupParsers = {
   assistants: parseAsArrayOf(
     parseAsStringLiteral(ASSISTANT_VALUES)
   ).withDefault([]),
+  /** Fabricator UI's agent skill. */
   skill: parseAsBoolean.withDefault(true),
-  mcp: parseAsBoolean.withDefault(true),
+  /** The official skills for the stack's frameworks, backend and tools. */
+  stackSkills: parseAsBoolean.withDefault(true),
+  /** A new project's DESIGN.md and its section of AGENTS.md. */
+  designMd: parseAsBoolean.withDefault(true),
+  agentsMd: parseAsBoolean.withDefault(true),
 }
 
 export type SetupChoices = inferParserType<typeof setupParsers>
@@ -176,9 +192,24 @@ function paramsToRecord(params: URLSearchParams) {
   return Object.fromEntries(params)
 }
 
+/**
+ * Why the package can't serve these apps, whatever the name: then the setup
+ * copies components in, as the CLI does (normalizeProjectSetup).
+ */
+export function getPackageAppsError(choices: AppChoices) {
+  return getPackageSetupError({ ...choices, name: "" })
+}
+
+/** Whether the setup installs the package: chosen, and the apps allow it. */
+export function isPackageSetup(
+  choices: AppChoices & Pick<Setup, "distribution">
+) {
+  return choices.distribution === "package" && !getPackageAppsError(choices)
+}
+
 /** The setup the command and the plan are written from. */
 export function toProjectSetup(setup: Setup): ProjectSetup {
-  const isPackage = setup.distribution === "package"
+  const isPackage = isPackageSetup(setup)
   const target =
     setup.project === "monorepo" && setup.desktop !== "none"
       ? { desktop: setup.desktop }
@@ -186,7 +217,7 @@ export function toProjectSetup(setup: Setup): ProjectSetup {
   return {
     ...DEFAULT_PROJECT_SETUP,
     project: setup.project,
-    distribution: setup.distribution,
+    distribution: isPackage ? "package" : "source",
     name: setup.name,
     framework: setup.framework,
     base: isPackage ? DEFAULT_PROJECT_SETUP.base : setup.base,
@@ -194,6 +225,7 @@ export function toProjectSetup(setup: Setup): ProjectSetup {
     mobile: setup.mobile,
     mobileRuntime: setup.mobileRuntime,
     desktop: setup.desktop,
+    backend: setup.backend,
     tooling: setup.tooling,
     runner: setup.runner,
     appShell: setup.appShell,
@@ -201,7 +233,9 @@ export function toProjectSetup(setup: Setup): ProjectSetup {
     components: isPackage ? DEFAULT_PROJECT_SETUP.components : setup.components,
     assistants: setup.assistants,
     skill: setup.skill,
-    mcp: setup.mcp,
+    stackSkills: setup.stackSkills,
+    designMd: setup.designMd,
+    agentsMd: setup.agentsMd,
     iconLibrary: isPackage
       ? DEFAULT_PROJECT_SETUP.iconLibrary
       : setup.iconLibrary,
@@ -220,7 +254,16 @@ export function buildSetupCommand(
   setup: Setup,
   packageManager: PackageManager
 ) {
-  return formatCommand(toCliArgs(toProjectSetup(setup)), packageManager)
+  const projectSetup = toProjectSetup(setup)
+  return formatCommand(
+    toCliArgs(projectSetup),
+    getSetupPackageManager(projectSetup, packageManager)
+  )
+}
+
+/** Bun lints or runs the tasks, so the command runs with Bun's `bunx`. */
+export function setupNeedsBun(setup: Setup) {
+  return needsBun(normalizeProjectSetup(toProjectSetup(setup)))
 }
 
 /** The command, then each flag with its value: where a long command can wrap. */

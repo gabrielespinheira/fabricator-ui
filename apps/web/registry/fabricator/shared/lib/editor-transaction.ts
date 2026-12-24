@@ -8,13 +8,6 @@
 import {
   createBlock,
   createBlockId,
-  getBlockIndex,
-  getRunsText,
-  isVoidBlock,
-  normalizeIndents,
-  normalizeRuns,
-  sliceRuns,
-  stableStringify,
   type EditorBlock,
   type EditorBlockType,
   type EditorDocument,
@@ -23,6 +16,13 @@ import {
   type EditorMark,
   type EditorPosition,
   type EditorSelection,
+  getBlockIndex,
+  getRunsText,
+  isVoidBlock,
+  normalizeIndents,
+  normalizeRuns,
+  sliceRuns,
+  stableStringify,
 } from "./editor-model"
 
 type EditorAttrs = Readonly<Record<string, EditorJson>>

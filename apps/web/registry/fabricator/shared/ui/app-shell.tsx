@@ -14,6 +14,7 @@ import { cn } from "cn"
 
 import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
 import {
+  type AppShellContentSize,
   foldBreadcrumbs,
   formatShortcut,
   getDefaultPanelShortcut,
@@ -22,39 +23,43 @@ import {
   getKeyedBreadcrumbs,
   getPanelPlacement,
   getPanelTriggerAnchor,
+  getPanelViewParents,
   getResizedSize,
+  getRootPanelView,
+  getSavedLayout,
   getShellSize,
   getShellStorageKey,
   getTrafficLightsGeometry,
   hasWindowTitlebar,
   isChordShortcut,
   matchesShortcut,
+  type PanelMobile,
+  type PanelPlacement,
+  type PanelState,
+  type PanelViewParents,
   parseShellLayout,
   parseShortcut,
   readStoredJson,
   revealPanelView,
   selectPanelView,
   SHELL_BREAKPOINTS,
-  stepSize,
-  type AppShellContentSize,
-  type PanelMobile,
-  type PanelPlacement,
-  type PanelState,
   type ShellBreakpoints,
   type ShellLayoutState,
   type ShellSize,
   type ShellStorage,
   type ShortcutPlatform,
+  stepSize,
 } from "@/registry/bases/__base__/lib/app-shell-model"
 import {
   getBottomNavFit,
   getBottomNavPresence,
 } from "@/registry/bases/__base__/lib/bottom-nav-model"
+import { getScrollBehavior } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   createTrackedStore,
+  type TrackedStore,
   useTracked,
   useTrackedSelector,
-  type TrackedStore,
 } from "@/registry/bases/__base__/lib/tracked-store"
 import {
   BottomNav,
@@ -73,6 +78,11 @@ import {
   BreadcrumbSeparator,
 } from "@/registry/bases/__base__/ui/breadcrumb"
 import { Button } from "@/registry/bases/__base__/ui/button"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/registry/bases/__base__/ui/collapsible"
 import {
   Drawer,
   DrawerContent,
@@ -205,6 +215,12 @@ type ShellShortcut = {
   label?: string
   /** Fire while focus is in a text field. Default false. */
   allowInInputs?: boolean
+  /**
+   * Decides at the key press whether this one answers. When it says no, the
+   * next shortcut with the same keys is asked, so two parts of a shell can
+   * share keys and the one with focus takes them.
+   */
+  when?: (event: KeyboardEvent) => boolean
 }
 
 type ShortcutEntry = ShellShortcut & {
@@ -295,6 +311,8 @@ type PanelConfig = {
   side: "left" | "right"
   minWidth: number
   maxWidth: number
+  /** The views opened from inside another one. */
+  parents: PanelViewParents
 }
 
 type AppShellContextValue = {
@@ -319,6 +337,12 @@ type AppShellContextValue = {
   /** A phone's `swap` panel is the screen, over the main column. */
   isMainCovered: boolean
   setCovering: (id: string, isCovering: boolean) => void
+  /** The panel that has taken the main column's room, or null. */
+  expandedPanel: string | null
+  setPanelExpanded: (id: string, isExpanded: boolean) => void
+  /** A toggle is pinned to the main column's end, where a panel's close is. */
+  hasPinnedTrigger: boolean
+  registerPinnedTrigger: () => () => void
   configs: Record<string, PanelConfig>
   registerPanel: (id: string, config: PanelConfig) => () => void
   updatePanel: (id: string, update: (panel: PanelState) => PanelState) => void
@@ -616,14 +640,12 @@ type BottomBarScene = {
 type BottomBarSnapshot = {
   scenes: { id: string; scene: BottomBarScene }[]
   primary: AppShellAction | null
-  hasMore: boolean
   isHostReady: boolean
 }
 
 const EMPTY_BOTTOM_BAR: BottomBarSnapshot = {
   scenes: [],
   primary: null,
-  hasMore: false,
   isHostReady: false,
 }
 
@@ -657,9 +679,6 @@ function createBottomBarStore() {
     removeScene: (id: string) =>
       update({ scenes: snapshot.scenes.filter((entry) => entry.id !== id) }),
     setPrimary: (primary: AppShellAction | null) => update({ primary }),
-    setHasMore: (hasMore: boolean) => {
-      if (snapshot.hasMore !== hasMore) update({ hasMore })
-    },
     setHostReady: (isHostReady: boolean) => update({ isHostReady }),
   }
 }
@@ -682,7 +701,6 @@ function useBottomBarSnapshot<T>(
 }
 
 const selectIsHostReady = (snapshot: BottomBarSnapshot) => snapshot.isHostReady
-const selectHasMore = (snapshot: BottomBarSnapshot) => snapshot.hasMore
 
 /**
  * Publishes a scene to the shell's bar for as long as the part is mounted.
@@ -717,16 +735,16 @@ type AppShellProps = React.ComponentProps<"div"> &
     | "widthMobile"
   > & {
     /**
-     * What phones navigate with. `bottom`: the bottom bar (AppShellBottomNav),
-     * whose More tab opens the sidebar. `sidebar`: the sidebar alone, from the
-     * header's toggle.
+     * What phones navigate with. `bottom`: the bottom bar (AppShellBottomNav)
+     * for the top places, beside the sidebar the header's toggle opens.
+     * `sidebar`: the sidebar alone, for navigation with no fixed top places
+     * (a file tree, docs, threads).
      */
     mobileNav?: AppShellMobileNav
     /**
-     * The sidebar on phones. `drawer`: it rises from the bottom edge (the
-     * default with the bottom bar). `reveal`: the page moves aside and shrinks
-     * to show it behind (the default without). `sheet`: it slides over the
-     * page.
+     * The sidebar on phones, opened from the header's toggle, always from its
+     * side. `reveal` (default): the page moves aside and shrinks to show it
+     * behind. `sheet`: it slides over the page.
      */
     mobileSidebar?: React.ComponentProps<
       typeof SidebarProvider
@@ -774,7 +792,7 @@ function AppShell({
   peek,
   widthMobile,
   mobileNav = "bottom",
-  mobileSidebar = mobileNav === "bottom" ? "drawer" : "reveal",
+  mobileSidebar = "reveal",
   className,
   style,
   children,
@@ -815,6 +833,12 @@ function AppShell({
   const [covering, setCoveringState] = React.useState<Record<string, boolean>>(
     {}
   )
+  const [pinnedTriggers, setPinnedTriggers] = React.useState(0)
+  const hasPinnedTrigger = pinnedTriggers > 0
+  const registerPinnedTrigger = React.useCallback(() => {
+    setPinnedTriggers((count) => count + 1)
+    return () => setPinnedTriggers((count) => count - 1)
+  }, [])
   const setCovering = React.useCallback((id: string, isCovering: boolean) => {
     setCoveringState((current) =>
       (current[id] ?? false) === isCovering
@@ -823,6 +847,7 @@ function AppShell({
     )
   }, [])
   const isMainCovered = Object.values(covering).some(Boolean)
+  const [expandedPanel, setExpandedPanel] = React.useState<string | null>(null)
   const [configs, setConfigs] = React.useState(() =>
     getInitialPanelConfigs(children)
   )
@@ -846,7 +871,13 @@ function AppShell({
     (next: ShellLayoutState) => {
       latest.current.layout = next
       setLayout(next)
-      storage?.set(layoutKey, JSON.stringify(next))
+      const parents = Object.fromEntries(
+        Object.entries(latest.current.configs).map(([id, config]) => [
+          id,
+          config.parents,
+        ])
+      )
+      storage?.set(layoutKey, JSON.stringify(getSavedLayout(next, parents)))
     },
     [storage, layoutKey]
   )
@@ -861,6 +892,7 @@ function AppShell({
         existing.side === config.side &&
         existing.minWidth === config.minWidth &&
         existing.maxWidth === config.maxWidth &&
+        existing.parents === config.parents &&
         existing.defaults.open === config.defaults.open &&
         existing.defaults.view === config.defaults.view &&
         existing.defaults.width === config.defaults.width
@@ -878,11 +910,20 @@ function AppShell({
     (id: string, update: (panel: PanelState) => PanelState) => {
       const { layout, floatingOpen, floating, configs } = latest.current
       const saved = layout.panels[id] ?? configs[id]?.defaults ?? FALLBACK_PANEL
+      // A closed panel gives the main column back, and reopens at its width.
+      const settle = (next: PanelState) => {
+        if (!next.open) {
+          setExpandedPanel((current) => (current === id ? null : current))
+        }
+        return next
+      }
       // A panel that floats over the page (an overlay, a drawer, the whole
       // screen) starts closed and its open state is temporary: it never
       // overwrites the docked preference. The chosen view is still saved.
       if (floating[id]) {
-        const next = update({ ...saved, open: floatingOpen[id] ?? false })
+        const next = settle(
+          update({ ...saved, open: floatingOpen[id] ?? false })
+        )
         const nextFloatingOpen = { ...floatingOpen, [id]: next.open }
         latest.current.floatingOpen = nextFloatingOpen
         setFloatingOpen(nextFloatingOpen)
@@ -896,10 +937,21 @@ function AppShell({
       }
       commitLayout({
         ...layout,
-        panels: { ...layout.panels, [id]: update(saved) },
+        panels: { ...layout.panels, [id]: settle(update(saved)) },
       })
     },
     [commitLayout]
+  )
+  const setPanelExpanded = React.useCallback(
+    (id: string, isExpanded: boolean) => {
+      if (!isExpanded) {
+        setExpandedPanel((current) => (current === id ? null : current))
+        return
+      }
+      updatePanel(id, (panel) => ({ ...panel, open: true }))
+      setExpandedPanel(id)
+    },
+    [updatePanel]
   )
 
   const setSidebarWidth = React.useCallback(
@@ -926,6 +978,10 @@ function AppShell({
       setFloating,
       isMainCovered,
       setCovering,
+      expandedPanel,
+      setPanelExpanded,
+      hasPinnedTrigger,
+      registerPinnedTrigger,
       configs,
       registerPanel,
       updatePanel,
@@ -945,6 +1001,10 @@ function AppShell({
       setFloating,
       isMainCovered,
       setCovering,
+      expandedPanel,
+      setPanelExpanded,
+      hasPinnedTrigger,
+      registerPinnedTrigger,
       configs,
       registerPanel,
       updatePanel,
@@ -1019,6 +1079,7 @@ function AppShell({
           parsed.set(keys, shortcutKeys)
         }
         if (!matchesShortcut(event, shortcutKeys, platform)) continue
+        if (entry.when && !entry.when(event)) continue
         event.preventDefault()
         entry.handler(event)
         return
@@ -1047,6 +1108,9 @@ function AppShell({
           <div
             ref={rootRef}
             data-slot="app-shell"
+            // Attributes, not a descendant `:has()`: one of those on the shell
+            // restyles its whole page at every insert.
+            data-pinned-toggle={hasPinnedTrigger ? "" : undefined}
             data-size={size ?? undefined}
             data-window-controls={
               windowProp && windowProp.controls !== "none"
@@ -1093,6 +1157,8 @@ function AppShell({
               width={layout.sidebarWidth ?? sidebarWidthProp}
               widthMobile={widthMobile}
               mobileSidebar={mobileSidebar}
+              // The shell lays out around an inset sidebar, whatever its variant.
+              variant="inset"
               onWidthChange={setSidebarWidth}
               style={getRailStyle(windowProp, Boolean(shellTitlebar))}
               className="cn-app-shell-body min-h-0 flex-1"
@@ -1162,7 +1228,8 @@ function AppShellSkipLink({ fallbackId }: { fallbackId: string }) {
 // editors: sidebar, tab strip, content, open panels.
 const REGIONS = [
   '[data-slot="sidebar-container"]',
-  '[data-slot="tab-strip"]',
+  // A strip in a panel's header is reached with its panel.
+  '[data-slot="tab-strip"]:not([data-slot="app-shell-panel"] *)',
   '[data-slot="app-shell-content"]',
   '[data-slot="app-shell-panel"][data-state="open"]',
 ].join(", ")
@@ -1191,7 +1258,10 @@ function AppShellRegionShortcuts() {
     if (!shell) return
     const regions = Array.from(
       shell.querySelectorAll<HTMLElement>(REGIONS)
-    ).filter((region) => region.getClientRects().length > 0)
+    ).filter(
+      (region) =>
+        region.getClientRects().length > 0 && !region.closest("[inert]")
+    )
     if (regions.length === 0) return
     const current = regions.findIndex(
       (region) =>
@@ -1235,11 +1305,11 @@ function useShellShortcut(
 ) {
   const shell = useOptionalAppShell()
   const registry = shell?.shortcuts
-  const handlerRef = React.useRef(handler)
-  React.useLayoutEffect(() => {
-    handlerRef.current = handler
-  })
   const { id, keys, webKeys, label, allowInInputs, enabled = true } = shortcut
+  const latest = React.useRef({ handler, when: shortcut.when })
+  React.useLayoutEffect(() => {
+    latest.current = { handler, when: shortcut.when }
+  })
   React.useEffect(() => {
     if (!registry || !enabled || keys === null) return
     return registry.register({
@@ -1248,7 +1318,8 @@ function useShellShortcut(
       webKeys,
       label,
       allowInInputs,
-      handler: (event) => handlerRef.current(event),
+      when: (event) => latest.current.when?.(event) ?? true,
+      handler: (event) => latest.current.handler(event),
     })
   }, [registry, id, keys, webKeys, label, allowInInputs, enabled])
 }
@@ -1340,7 +1411,7 @@ function AppShellWindowToggle() {
   return (
     <div
       data-slot="app-shell-window-toggle"
-      className="cn-app-shell-window-toggle pointer-events-none absolute top-0 z-20 hidden items-center min-[768px]:group-has-[[data-slot=sidebar][data-state]]/app-shell:flex"
+      className="cn-app-shell-window-toggle pointer-events-none absolute top-0 z-20 hidden items-center min-[768px]:group-has-[>[data-slot=sidebar-wrapper]>[data-slot=sidebar][data-state]]/app-shell:flex"
     >
       <SidebarTrigger className="pointer-events-auto" />
     </div>
@@ -1353,13 +1424,20 @@ function AppShellMain({
   className,
   ...props
 }: React.ComponentProps<typeof SidebarInset>) {
-  const { isMainCovered } = useAppShell()
+  const { isMainCovered, expandedPanel, floating, hasPinnedTrigger } =
+    useAppShell()
+  // One that floats is as large as it gets over the column.
+  const isAside = expandedPanel !== null && !floating[expandedPanel]
   return (
     <SidebarInset
       data-app-shell-main=""
-      inert={isMainCovered}
+      data-pinned-toggle={hasPinnedTrigger ? "" : undefined}
+      // An expanded panel has the column's room. Its page stays mounted, with
+      // its scroll and drafts, and gives up its width.
+      data-aside={isAside ? "" : undefined}
+      inert={isMainCovered || isAside}
       className={cn(
-        "cn-app-shell-main min-h-0 min-w-0 overflow-hidden",
+        "cn-app-shell-main min-h-0 min-w-0 overflow-hidden data-aside:grow-0",
         className
       )}
       {...props}
@@ -1374,27 +1452,22 @@ function AppShellHeader({
   ...props
 }: React.ComponentProps<"header"> & {
   /**
-   * The sidebar toggle at the start. `auto` shows it only while the sidebar
-   * is collapsed or on phones, where the sidebar can't show its own. In a
-   * desktop window the toggle in the window's top band covers the collapsed
-   * case.
+   * The sidebar toggle at the start. `auto` shows it while the sidebar is
+   * collapsed and always on phones, where the sidebar opens from its side from
+   * here, whether or not a bottom bar shows. In a desktop window the toggle in
+   * the window's top band covers the collapsed case.
    */
   trigger?: "auto" | "always" | "never"
 }) {
   const { state } = useSidebar()
-  const { window: shellWindow, mobileNav } = useAppShell()
+  const { window: shellWindow } = useAppShell()
   const { isScrolled } = useAppShellScroll()
-  const bottomBar = React.use(AppShellBottomBarContext)
-  const hasMoreTab = useBottomBarSnapshot(bottomBar, selectHasMore)
   const dragRegion = useDragRegionProps()
   const hasWindowToggle =
     shellWindow !== null && shellWindow.controls !== "none"
   // The sidebar uses the viewport, including when the shell is embedded.
   const isPhoneOnly =
     trigger === "auto" && (state === "expanded" || hasWindowToggle)
-  // Phones reach the sidebar from the bottom bar's More tab instead.
-  const isMoreOnPhones =
-    trigger === "auto" && mobileNav === "bottom" && hasMoreTab
 
   return (
     <header
@@ -1407,11 +1480,10 @@ function AppShellHeader({
       )}
       {...props}
     >
-      {trigger !== "never" && !(isPhoneOnly && isMoreOnPhones) && (
+      {trigger !== "never" && (
         <SidebarTrigger
           data-phone-only={isPhoneOnly ? "" : undefined}
-          data-bottom-nav={isMoreOnPhones ? "" : undefined}
-          className="cn-app-shell-header-trigger max-[767px]:data-bottom-nav:hidden min-[768px]:data-phone-only:hidden"
+          className="cn-app-shell-header-trigger min-[768px]:data-phone-only:hidden"
         />
       )}
       {children}
@@ -2037,7 +2109,7 @@ function BottomBarSurface({
 }) {
   const shell = useOptionalAppShell()
   const scroll = React.use(AppShellScrollContext)
-  const { openMobile, mobileSidebar } = useSidebar()
+  const { openMobile } = useSidebar()
   const barRef = React.useRef<HTMLDivElement>(null)
   const navRef = React.useRef<HTMLElement>(null)
   const [scrolledAway, setScrolledAway] = useBottomNavScroll(
@@ -2061,10 +2133,8 @@ function BottomBarSurface({
     isKeyboardOpen: false,
     mode: "expanded",
   })
-  // A sidebar that opens over or beside the page takes the bar with it; a
-  // drawer rises over it.
-  const isHidden =
-    presence !== "shown" || (openMobile && mobileSidebar !== "drawer")
+  // A sidebar that opens over or beside the page takes the bar with it.
+  const isHidden = presence !== "shown" || openMobile
 
   // How far the bar reaches up, for the page's end to scroll clear of it.
   const setBottomClearance = scroll?.setBottomClearance
@@ -2169,10 +2239,7 @@ function useScrollToTop() {
   const scrollRoot = scroll?.scrollRoot ?? null
   return React.useCallback(() => {
     if (!scrollRoot) return
-    const isReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches
-    scrollRoot.scrollTo({ top: 0, behavior: isReduced ? "auto" : "smooth" })
+    scrollRoot.scrollTo({ top: 0, behavior: getScrollBehavior(scrollRoot) })
   }, [scrollRoot])
 }
 
@@ -2212,10 +2279,9 @@ function AppShellBottomNavItem({
 }
 
 /**
- * The bar's More tab: it opens the sidebar (a bottom drawer by default), so
- * everything the tabs leave out (the other places, the workspace, the
- * account) stays in reach. While it is in the bar the phone's header drops
- * its sidebar toggle. `active` lights it for a page only More reaches.
+ * An opt-in More tab that opens the sidebar too (revealed from its side),
+ * for apps that want it under the thumb. The header's toggle stays either way.
+ * `active` lights it for a page only the sidebar reaches.
  */
 function AppShellBottomNavMore({
   label = "More",
@@ -2228,12 +2294,6 @@ function AppShellBottomNavMore({
   icon?: IconLike
 }) {
   const { setOpenMobile, openMobile } = useSidebar()
-  const store = React.use(AppShellBottomBarContext)
-  React.useLayoutEffect(() => {
-    if (!store) return
-    store.setHasMore(true)
-    return () => store.setHasMore(false)
-  }, [store])
   return (
     <BottomNavItem
       label={label}
@@ -2267,8 +2327,16 @@ type AppShellPanelView = {
   value: string
   label: string
   icon?: IconLike
+  /** A count or a short word after the tab's label ("3", "New"). */
+  badge?: number | string
   /** Shows this view (opening the panel). */
   shortcut?: string
+  /**
+   * The view this one opens from: a file under Changes, a run under Checks. It
+   * has no tab; AppShellPanelBack goes back to its parent, and a reload opens
+   * the parent.
+   */
+  parent?: string
 }
 
 /** The space already claimed by other open panels. */
@@ -2304,6 +2372,10 @@ type PanelContextValue = {
   views: AppShellPanelView[]
   placement: PanelPlacement
   panel: PanelState
+  /** The view showing, when the panel has views. */
+  view: AppShellPanelView | undefined
+  isExpanded: boolean
+  setExpanded: (isExpanded: boolean) => void
   minWidth: number
   /** The most the panel takes. Its handle stops sooner when the shell is narrow. */
   maxWidth: number
@@ -2324,6 +2396,8 @@ function usePanel() {
   return context
 }
 
+const NO_PARENTS: PanelViewParents = {}
+
 function getPanelDomId(id: string) {
   return `app-shell-panel-${id}`
 }
@@ -2342,11 +2416,17 @@ function usePanelControl(id: string, defaults: PanelState) {
   const width = config
     ? Math.max(config.minWidth, Math.min(config.maxWidth, saved.width))
     : saved.width
-  const { updatePanel } = shell
+  const isExpanded = open && shell.expandedPanel === id
+  const rootView = getRootPanelView(config?.parents ?? NO_PARENTS, saved.view)
+  const { updatePanel, setPanelExpanded } = shell
   return React.useMemo(
     () => ({
       open,
       view: saved.view,
+      /** The view whose tab is lit: `view`, or the one it was opened from. */
+      rootView,
+      /** The panel has the main column's room as well as its own. */
+      isExpanded,
       width,
       label: config?.label ?? id,
       shortcut: config?.shortcut ?? null,
@@ -2363,11 +2443,16 @@ function usePanelControl(id: string, defaults: PanelState) {
       /** Shows a view, opening the panel. Never closes it. */
       reveal: (view: string) =>
         updatePanel(id, (panel) => revealPanelView(panel, view)),
+      /** Gives the panel the main column's room, opening it, or gives it back. */
+      setExpanded: (next: boolean) => setPanelExpanded(id, next),
     }),
     [
       id,
       open,
       saved.view,
+      rootView,
+      isExpanded,
+      setPanelExpanded,
       width,
       config?.label,
       config?.shortcut,
@@ -2413,6 +2498,14 @@ type AppShellPanelProps = Omit<React.ComponentProps<"aside">, "id"> & {
   mobile?: PanelMobile
   /** Toggles the panel. Default ⌘\\ on the right, none on the left. null: none. */
   shortcut?: string | null
+  /**
+   * Called when the panel opens or closes, whatever did it: its toggle, a
+   * shortcut, a swipe, or a window too narrow to dock it. Clear a picked
+   * record here.
+   */
+  onOpenChange?: (open: boolean) => void
+  /** Called when another view shows. */
+  onViewChange?: (view: string) => void
 }
 
 function getPanelConfig({
@@ -2425,7 +2518,7 @@ function getPanelConfig({
   minWidth = 240,
   maxWidth = 640,
   shortcut = getDefaultPanelShortcut(side),
-}: AppShellPanelProps): PanelConfig {
+}: AppShellPanelProps): Omit<PanelConfig, "parents"> {
   return {
     label,
     side,
@@ -2456,11 +2549,71 @@ function getInitialPanelConfigs(children: React.ReactNode) {
       React.isValidElement<AppShellPanelProps>(child) &&
       child.type === AppShellPanel
     ) {
-      configs[child.props.id] = getPanelConfig(child.props)
+      configs[child.props.id] = {
+        ...getPanelConfig(child.props),
+        parents: getPanelViewParents(child.props.views ?? []),
+      }
     }
   }
   visit(children)
   return configs
+}
+
+/** Reports a value once it differs from the last one reported. */
+function useChangeReport<T>(
+  value: T,
+  isReady: boolean,
+  onChange: ((value: T) => void) | undefined
+) {
+  const reported = React.useRef(value)
+  const latest = React.useRef(onChange)
+  React.useLayoutEffect(() => {
+    latest.current = onChange
+  })
+  React.useEffect(() => {
+    if (Object.is(reported.current, value)) return
+    reported.current = value
+    if (isReady) latest.current?.(value)
+  }, [value, isReady])
+}
+
+/**
+ * Opening a view from a row takes the row away, and focus with it. It moves
+ * to the back button, and on the way back to the view's tab, so the keyboard
+ * stays in the panel.
+ */
+function useViewFocus(panelDomId: string, view: string | null) {
+  const hadFocus = React.useRef(false)
+  const shown = React.useRef(view)
+  React.useLayoutEffect(() => {
+    if (shown.current === view) return
+    shown.current = view
+    const active = document.activeElement
+    // The view left behind can stay mounted for a frame, with its row focused.
+    const focusedView = active?.closest<HTMLElement>("[data-panel-view]")
+    const isStranded =
+      !active ||
+      active === document.body ||
+      (focusedView && focusedView.dataset.panelView !== view)
+    if (!hadFocus.current || !isStranded) return
+    document
+      .getElementById(panelDomId)
+      ?.querySelector<HTMLElement>(
+        '[data-slot="app-shell-panel-back"], [role="tab"][aria-selected="true"]'
+      )
+      ?.focus({ preventScroll: true })
+  }, [panelDomId, view])
+  return {
+    onFocusCapture: () => {
+      hadFocus.current = true
+    },
+    onBlurCapture: (event: React.FocusEvent) => {
+      // A removed element blurs towards nothing, inside the panel as well.
+      if (event.relatedTarget instanceof Node) {
+        hadFocus.current = event.currentTarget.contains(event.relatedTarget)
+      }
+    },
+  }
 }
 
 function AppShellPanel({
@@ -2475,6 +2628,8 @@ function AppShellPanel({
   maxWidth,
   mobile = "drawer",
   shortcut,
+  onOpenChange,
+  onViewChange,
   className,
   style,
   children,
@@ -2484,9 +2639,14 @@ function AppShellPanel({
   const elementRef = React.useRef<HTMLElement | null>(null)
   // Primitive dependencies only: views is usually an inline array.
   const initialView = defaultView ?? views[0]?.value
-  const config = React.useMemo(
-    () =>
-      getPanelConfig({
+  const parentsKey = JSON.stringify(getPanelViewParents(views))
+  const parents = React.useMemo<PanelViewParents>(
+    () => JSON.parse(parentsKey),
+    [parentsKey]
+  )
+  const config = React.useMemo<PanelConfig>(
+    () => ({
+      ...getPanelConfig({
         id,
         label,
         side,
@@ -2497,7 +2657,10 @@ function AppShellPanel({
         minWidth,
         maxWidth,
       }),
+      parents,
+    }),
     [
+      parents,
       id,
       label,
       side,
@@ -2559,6 +2722,24 @@ function AppShellPanel({
     view: control.view ?? defaults.view,
     width: panelWidth,
   }
+  const isMeasured = shell.size !== null
+  useChangeReport(panel.open, isMeasured, onOpenChange)
+  useChangeReport(panel.view, isMeasured, (view) => {
+    if (view !== null) onViewChange?.(view)
+  })
+  const viewFocus = useViewFocus(control.domId, panel.view)
+  // A drawer or the whole screen has no more room to take.
+  const isExpanded =
+    control.isExpanded &&
+    panel.open &&
+    (placement === "inline" || placement === "overlay")
+  const { setExpanded } = control
+  const collapseOnUnmount = React.useRef(setExpanded)
+  React.useLayoutEffect(() => {
+    collapseOnUnmount.current = setExpanded
+  })
+  // A page that takes its panel away leaves the main column its room.
+  React.useEffect(() => () => collapseOnUnmount.current(false), [])
   const { setFloating, setCovering } = shell
   const isFloating = placement !== "inline"
   React.useLayoutEffect(() => {
@@ -2578,6 +2759,9 @@ function AppShellPanel({
     views,
     placement: placement ?? "drawer",
     panel,
+    view: views.find((entry) => entry.value === panel.view),
+    isExpanded,
+    setExpanded,
     minWidth: config.minWidth,
     maxWidth: config.maxWidth,
     defaultWidth: defaults.width,
@@ -2607,6 +2791,16 @@ function AppShellPanel({
     <PanelViewShortcut key={view.value} panelId={id} view={view} />
   ))
 
+  // A sheet sits outside the shell, so it can't see the sidebar in its CSS.
+  const isOverlayOpen = placement === "overlay" && panel.open
+  const [isBesideInset, setIsBesideInset] = React.useState(false)
+  React.useLayoutEffect(() => {
+    if (!isOverlayOpen) return
+    setIsBesideInset(
+      document.querySelector("[data-slot=sidebar][data-variant=inset]") !== null
+    )
+  }, [isOverlayOpen])
+
   if (placement === null) return null
 
   const panelStyle = {
@@ -2626,6 +2820,9 @@ function AppShellPanel({
             showCloseButton={false}
             data-app-shell-panel=""
             data-placement="overlay"
+            data-expanded={isExpanded ? "" : undefined}
+            data-beside-inset={isBesideInset ? "" : undefined}
+            {...viewFocus}
             className={cn(
               "cn-app-shell-panel-sheet flex flex-col gap-0 p-0",
               className
@@ -2652,6 +2849,7 @@ function AppShellPanel({
             id={control.domId}
             data-app-shell-panel=""
             data-placement="drawer"
+            {...viewFocus}
             className={cn("cn-app-shell-panel-drawer flex flex-col", className)}
           >
             <DrawerHeader className="sr-only">
@@ -2675,10 +2873,12 @@ function AppShellPanel({
         data-side={config.side}
         data-placement={placement}
         data-state={panel.open ? "open" : "closed"}
+        data-expanded={isExpanded ? "" : undefined}
         inert={!panel.open}
         hidden={placement === "swap" && !panel.open}
+        {...viewFocus}
         className={cn(
-          "cn-app-shell-panel group/app-shell-panel relative flex shrink-0 flex-col overflow-hidden data-[placement=inline]:w-[calc(var(--app-shell-panel-width)*var(--app-shell-panel-fit))] data-[placement=swap]:absolute data-[placement=swap]:inset-0 data-[placement=swap]:z-30 data-[placement=inline]:data-closed:w-0",
+          "cn-app-shell-panel group/app-shell-panel relative flex shrink-0 flex-col overflow-hidden data-expanded:grow data-[placement=inline]:w-[calc(var(--app-shell-panel-width)*var(--app-shell-panel-fit))] data-[placement=swap]:absolute data-[placement=swap]:inset-0 data-[placement=swap]:z-30 data-[placement=inline]:data-closed:w-0",
           className
         )}
         style={panelStyle}
@@ -2686,7 +2886,7 @@ function AppShellPanel({
       >
         <div
           data-slot="app-shell-panel-inner"
-          className="cn-app-shell-panel-inner @container/app-shell-panel flex h-full min-h-0 flex-col in-data-[placement=inline]:w-(--app-shell-panel-width)"
+          className="cn-app-shell-panel-inner @container/app-shell-panel flex h-full min-h-0 w-full flex-col in-data-[placement=inline]:min-w-(--app-shell-panel-width)"
         >
           {content}
         </div>
@@ -2699,7 +2899,9 @@ function AppShellPanel({
           data-slot="app-shell-panel-trigger-guard"
           className="cn-app-shell-panel-trigger-guard pointer-events-none absolute end-0 top-0 hidden"
         />
-        {placement === "inline" && panel.open && <AppShellPanelResizeHandle />}
+        {placement === "inline" && panel.open && !isExpanded && (
+          <AppShellPanelResizeHandle />
+        )}
       </aside>
     </PanelContext.Provider>
   )
@@ -2873,10 +3075,13 @@ function AppShellPanelHeader({
   )
 }
 
+/** The panel's heading: its label, or the name of the view showing. */
 function AppShellPanelTitle({
   className,
+  children,
   ...props
 }: React.ComponentProps<"h2">) {
+  const { label, view } = usePanel()
   return (
     <h2
       data-slot="app-shell-panel-title"
@@ -2885,35 +3090,144 @@ function AppShellPanelTitle({
         className
       )}
       {...props}
-    />
+    >
+      {children ?? view?.label ?? label}
+    </h2>
   )
 }
 
-/** The panel's views as tabs. Below 360px those with an icon show it alone. */
+/**
+ * The way out of a view opened from another one: a button to the view it came
+ * from, then the open view's name, or its `children` (the file, the run). It
+ * draws nothing in the other views, so it sits before AppShellPanelTabs and
+ * the two take turns.
+ */
+function AppShellPanelBack({
+  className,
+  children,
+  onClick,
+  ...props
+}: React.ComponentProps<typeof Button>) {
+  const { view, views, reveal } = usePanel()
+  const parent = views.find((entry) => entry.value === view?.parent)
+  if (!parent) return null
+  return (
+    <>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={`Back to ${parent.label}`}
+        data-slot="app-shell-panel-back"
+        onClick={(event) => {
+          onClick?.(event)
+          if (!event.defaultPrevented) reveal(parent.value)
+        }}
+        className={cn("cn-app-shell-panel-back shrink-0", className)}
+        {...props}
+      >
+        <IconPlaceholder
+          lucide="ChevronLeftIcon"
+          tabler="IconChevronLeft"
+          hugeicons="ArrowLeft01Icon"
+          phosphor="CaretLeftIcon"
+          remixicon="RiArrowLeftSLine"
+        />
+      </Button>
+      <AppShellPanelTitle>{children}</AppShellPanelTitle>
+    </>
+  )
+}
+
+/**
+ * The panel's views as tabs. Below 360px those with an icon show it alone. A
+ * view opened from another one takes the tabs' place (AppShellPanelBack).
+ */
 function AppShellPanelTabs({
   className,
   ...props
 }: React.ComponentProps<typeof TabsList>) {
-  const { views } = usePanel()
+  const { view: shown, views } = usePanel()
+  if (shown?.parent !== undefined) return null
+  const tabs = views.filter((view) => view.parent === undefined)
   return (
     <TabsList
       data-slot="app-shell-panel-tabs"
       className={cn("cn-app-shell-panel-tabs min-w-0", className)}
       {...props}
     >
-      {views.map((view) => (
+      {tabs.map((view) => (
         <TabsTrigger
           key={view.value}
           value={view.value}
-          aria-label={view.label}
+          // The icon stands alone in a narrow panel. Says what the tab shows.
+          aria-label={
+            view.badge === undefined
+              ? view.label
+              : `${view.label} ${view.badge}`
+          }
           data-icon={view.icon ? "" : undefined}
           className="cn-app-shell-panel-tab"
         >
           <IconSlot icon={view.icon} />
-          <span className="cn-app-shell-panel-tab-label">{view.label}</span>
+          {/* The space keeps "Files 3" two words, and takes no width here. */}
+          <span className="cn-app-shell-panel-tab-label">{view.label} </span>
+          {view.badge !== undefined && (
+            <span className="cn-app-shell-panel-tab-badge tabular-nums">
+              {view.badge}
+            </span>
+          )}
         </TabsTrigger>
       ))}
     </TabsList>
+  )
+}
+
+/**
+ * Gives the panel the main column's room, and gives it back. The sidebar and
+ * other panels stay. A drawer or a full-screen panel is as large as it gets,
+ * so there it draws nothing.
+ */
+function AppShellPanelExpand({
+  className,
+  children,
+  onClick,
+  ...props
+}: React.ComponentProps<typeof Button>) {
+  const { label, placement, isExpanded, setExpanded } = usePanel()
+  if (placement === "drawer" || placement === "swap") return null
+  return (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      aria-label={`${isExpanded ? "Shrink" : "Expand"} ${label}`}
+      data-slot="app-shell-panel-expand"
+      data-state={isExpanded ? "open" : "closed"}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) setExpanded(!isExpanded)
+      }}
+      className={cn("cn-app-shell-panel-expand", className)}
+      {...props}
+    >
+      {children ??
+        (isExpanded ? (
+          <IconPlaceholder
+            lucide="MinimizeIcon"
+            tabler="IconMinimize"
+            hugeicons="MinimizeScreenIcon"
+            phosphor="CornersInIcon"
+            remixicon="RiFullscreenExitLine"
+          />
+        ) : (
+          <IconPlaceholder
+            lucide="MaximizeIcon"
+            tabler="IconMaximize"
+            hugeicons="MaximizeScreenIcon"
+            phosphor="CornersOutIcon"
+            remixicon="RiFullscreenLine"
+          />
+        ))}
+    </Button>
   )
 }
 
@@ -2958,13 +3272,143 @@ function AppShellPanelContent({
 /** One of the panel's views; shown while its tab is selected. */
 function AppShellPanelView({
   className,
+  value,
   ...props
 }: React.ComponentProps<typeof TabsContent>) {
+  const { views } = usePanel()
+  const view = views.find((entry) => entry.value === value)
   return (
     <TabsContent
+      value={value}
       data-slot="app-shell-panel-view"
+      data-panel-view={value}
+      // No tab names a view opened from another one.
+      aria-label={view?.parent === undefined ? undefined : view.label}
       className={cn(
         "cn-app-shell-panel-view min-h-0 flex-1 overflow-y-auto",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+/**
+ * A named part of a panel's body, with its own actions, that can fold. Its
+ * spacing is its own: sections follow each other in the panel's content.
+ */
+function AppShellPanelSection({
+  label,
+  actions,
+  collapsible = false,
+  open: openProp,
+  defaultOpen = true,
+  onOpenChange,
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"section"> & {
+  /** Its heading, which also names it for assistive tech. */
+  label: React.ReactNode
+  /** Small controls at the heading's end, such as an add button. */
+  actions?: React.ReactNode
+  /** The heading becomes a toggle that folds the content. */
+  collapsible?: boolean
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+}) {
+  const labelId = React.useId()
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
+  const open = !collapsible || (openProp ?? uncontrolledOpen)
+  const content = (
+    <div
+      data-slot="app-shell-panel-section-content"
+      className="cn-app-shell-panel-section-content flex min-w-0 flex-col"
+    >
+      {children}
+    </div>
+  )
+  return (
+    <Collapsible
+      open={open}
+      onOpenChange={(next) => {
+        setUncontrolledOpen(next)
+        onOpenChange?.(next)
+      }}
+      render={
+        <section
+          aria-labelledby={labelId}
+          {...props}
+          data-slot="app-shell-panel-section"
+          className={cn(
+            "cn-app-shell-panel-section flex min-w-0 flex-col",
+            className
+          )}
+        />
+      }
+    >
+      <div
+        data-slot="app-shell-panel-section-header"
+        className="cn-app-shell-panel-section-header flex items-center"
+      >
+        <h3
+          id={labelId}
+          data-slot="app-shell-panel-section-label"
+          className="cn-app-shell-panel-section-label min-w-0 flex-1"
+        >
+          {collapsible ? (
+            <CollapsibleTrigger className="cn-app-shell-panel-section-toggle flex min-w-0 items-center text-start">
+              <span className="truncate">{label}</span>
+              <IconPlaceholder
+                lucide="ChevronRightIcon"
+                tabler="IconChevronRight"
+                hugeicons="ArrowRight01Icon"
+                phosphor="CaretRightIcon"
+                remixicon="RiArrowRightSLine"
+              />
+            </CollapsibleTrigger>
+          ) : (
+            label
+          )}
+        </h3>
+        {actions && (
+          <div
+            data-slot="app-shell-panel-section-actions"
+            className="cn-app-shell-panel-section-actions flex shrink-0 items-center"
+          >
+            {actions}
+          </div>
+        )}
+      </div>
+      {collapsible ? (
+        <CollapsibleContent>{content}</CollapsibleContent>
+      ) : (
+        content
+      )}
+    </Collapsible>
+  )
+}
+
+/**
+ * The row under a panel's body, always in view: its main action, a composer.
+ * In a panel with views, `view` ties it to one of them.
+ */
+function AppShellPanelFooter({
+  view,
+  className,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** Shows with this view alone. */
+  view?: string
+}) {
+  const { panel } = usePanel()
+  if (view !== undefined && panel.view !== view) return null
+  return (
+    <div
+      data-slot="app-shell-panel-footer"
+      className={cn(
+        "cn-app-shell-panel-footer flex shrink-0 items-center",
         className
       )}
       {...props}
@@ -2986,14 +3430,20 @@ function AppShellPanelTrigger({
 }) {
   const shell = useAppShell()
   const panel = useShellPanel(panelId)
-  const isPressed = view ? panel.open && panel.view === view : panel.open
+  const isPressed = view ? panel.open && panel.rootView === view : panel.open
   const anchor = getPanelTriggerAnchor({
     hasView: view !== undefined,
     side: panel.side,
-    isFloating: panel.isFloating,
+    // An expanded panel has the toggle's spot, and its own close takes over.
+    isFloating: panel.isFloating || panel.isExpanded,
     open: panel.open,
     width: panel.width,
   })
+  const { registerPinnedTrigger } = shell
+  React.useLayoutEffect(
+    () => (anchor.isPinned ? registerPinnedTrigger() : undefined),
+    [anchor.isPinned, registerPinnedTrigger]
+  )
   return (
     <span
       data-slot="app-shell-panel-trigger-anchor"
@@ -3059,9 +3509,13 @@ export {
   AppShellMain,
   AppShellPageTitle,
   AppShellPanel,
+  AppShellPanelBack,
   AppShellPanelClose,
   AppShellPanelContent,
+  AppShellPanelExpand,
+  AppShellPanelFooter,
   AppShellPanelHeader,
+  AppShellPanelSection,
   AppShellPanelTabs,
   AppShellPanelTitle,
   AppShellPanelTrigger,

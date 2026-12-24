@@ -10,7 +10,7 @@
      read a step larger than axis labels. Read as the SVG text's size, which
      the layout measures against. */
 .cn-funnel-chart-plot {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* The opacity a stage leaving the data takes as it shrinks into the

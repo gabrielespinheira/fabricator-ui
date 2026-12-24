@@ -11,7 +11,7 @@ import path from "node:path"
 import { DEFAULT_PROJECT_SETUP } from "@fabricator-ui/setup"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
-import { STEPS, type SetupContext } from "./steps"
+import { type SetupContext, STEPS } from "./steps"
 
 let context: SetupContext
 

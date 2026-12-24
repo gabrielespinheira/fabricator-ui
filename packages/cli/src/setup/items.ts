@@ -67,6 +67,8 @@ export function getWebItems(
       ? ["@fabricator/spinner"]
       : []),
     ...(setup.sound ? ["@fabricator/sounds"] : []),
+    // The home page's backend status.
+    ...(setup.backend === "none" ? [] : ["@fabricator/badge"]),
     ...(setup.appShell
       ? ["@fabricator/app-shell", buildShellUrl(setup, baseUrl, framework)]
       : []),
@@ -84,6 +86,9 @@ export function getNativeItems(
     "@fabricator/button",
     "@fabricator/spinner",
     ...(setup.sound ? ["@fabricator/sounds"] : []),
+    ...(setup.backend === "none"
+      ? []
+      : ["@fabricator/badge", "@fabricator/text"]),
     ...(setup.appShell
       ? ["@fabricator/app-shell", buildShellUrl(setup, baseUrl, "expo")]
       : []),

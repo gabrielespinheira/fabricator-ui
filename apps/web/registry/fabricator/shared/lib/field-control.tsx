@@ -8,8 +8,8 @@
 import * as React from "react"
 
 import {
-  getFieldControlProps,
   type FieldControlAriaProps,
+  getFieldControlProps,
 } from "@/registry/bases/__base__/lib/field-control-model"
 
 type FieldPart = "description" | "error"

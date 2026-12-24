@@ -461,13 +461,15 @@ function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
   event.preventDefault()
 
   const formData = new FormData(event.currentTarget)
-  const values = {
-    direction: formData.get("direction"),
-    signals: formData.getAll("signals"),
-    timing: formData.get("timing"),
+  const getText = (key: string) => {
+    const value = formData.get(key)
+    return typeof value === "string" && value ? value : "None"
   }
+  const signals = formData
+    .getAll("signals")
+    .filter((value): value is string => typeof value === "string")
 
   toast("Questionnaire submitted", {
-    description: `Direction: ${values.direction ?? "None"} · Progress signals: ${values.signals.join(", ") || "None"} · Timing: ${values.timing ?? "None"}`,
+    description: `Direction: ${getText("direction")} · Progress signals: ${signals.join(", ") || "None"} · Timing: ${getText("timing")}`,
   })
 }

@@ -6,11 +6,11 @@ import { Button } from "@/registry/native/ui/button"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 import {
   TextMotion,
-  TextMotionGroup,
-  TextMotionRotate,
   type TextMotionBy,
   type TextMotionEffect,
   type TextMotionFrom,
+  TextMotionGroup,
+  TextMotionRotate,
 } from "@/registry/native/ui/text-motion"
 
 const EFFECTS: TextMotionEffect[] = [
@@ -275,7 +275,7 @@ function TextMotionExample() {
               <TextStyle className="font-mono text-sm text-foreground">
                 <Text className="text-muted-foreground">$ </Text>
                 <TextMotion effect="type" className="shrink">
-                  npx fabricator-ui@latest add text-motion
+                  npx fabcli@latest add text-motion
                 </TextMotion>
               </TextStyle>
             </View>

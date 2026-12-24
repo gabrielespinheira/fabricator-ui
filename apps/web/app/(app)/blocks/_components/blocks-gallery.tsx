@@ -21,12 +21,12 @@ import { type GalleryBlock } from "../_lib/block-previews"
 import {
   ALL_BLOCKS,
   BLOCK_FILTERS,
+  type BlockFilter,
+  type BlockSummary,
   filterBlocks,
   getBlockFilters,
   getHashHref,
   isBlockFilter,
-  type BlockFilter,
-  type BlockSummary,
 } from "../_lib/blocks"
 
 const filterParser = parseAsStringLiteral(BLOCK_FILTERS).withDefault(ALL_BLOCKS)

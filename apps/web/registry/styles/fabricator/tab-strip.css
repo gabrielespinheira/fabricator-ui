@@ -36,7 +36,7 @@
      are their icon. 13px, muted at rest; the active tab is foreground, with
      the same weight and size as the others. A preview tab is italic. */
 .cn-tab-strip-tab {
-  @apply h-full w-48 min-w-36 rounded-(--radius-control) text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground transition-[color,opacity] duration-feedback ease-feedback data-dragging:z-10 data-fluid-hover-active:text-foreground data-pinned:w-auto data-pinned:min-w-0 data-preview:italic data-active:text-foreground in-data-dragging:data-active:bg-surface-4 in-data-dragging:data-active:shadow-surface-4 dark:in-data-dragging:data-active:bg-foreground/14;
+  @apply h-full w-48 min-w-36 rounded-(--radius-control) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground transition-[color,opacity] duration-feedback ease-feedback data-dragging:z-10 data-fluid-hover-active:text-foreground data-pinned:w-auto data-pinned:min-w-0 data-preview:italic data-active:text-foreground in-data-dragging:data-active:bg-surface-4 in-data-dragging:data-active:shadow-surface-4 dark:in-data-dragging:data-active:bg-foreground/14;
 }
 
 .cn-tab-strip-trigger {
@@ -75,7 +75,7 @@
 }
 
 .cn-tab-strip-rename {
-  @apply h-(--density-24) rounded-(--radius-inner) bg-card px-(--density-6) text-(length:--type-input-size) leading-(--type-input-leading) ring-1 ring-ring;
+  @apply h-(--density-24) rounded-(--radius-inner) bg-card px-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-ring;
 }
 
 /* A 12px plus, the close button's size, so it sits with the tabs. */

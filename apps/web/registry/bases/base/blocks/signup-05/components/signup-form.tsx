@@ -38,7 +38,7 @@ export function SignupForm({
               </div>
               <span className="sr-only">Acme Inc.</span>
             </a>
-            <h1 className="font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-balance wrap-anywhere">
+            <h1 className="font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere">
               Welcome to Acme Inc.
             </h1>
             <FieldDescription>

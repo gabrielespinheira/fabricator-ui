@@ -4,12 +4,12 @@ import * as React from "react"
 import { ArrowLeftIcon, ArrowRightIcon } from "@fabricator-ui/icons"
 
 import {
-  Surface,
-  Swipe,
-  Motion,
-  Image,
   Button,
   Icon,
+  Image,
+  Motion,
+  Surface,
+  Swipe,
   Text,
 } from "@/styles/base-fabricator/lib/composite"
 

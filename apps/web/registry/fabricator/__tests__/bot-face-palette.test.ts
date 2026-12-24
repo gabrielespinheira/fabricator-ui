@@ -1,13 +1,17 @@
 import { readFileSync } from "node:fs"
+import path from "node:path"
 import { expect, it } from "vitest"
 
 import { roleLiterals } from "@/registry/fabricator/color-roles"
 import { ROLE_PRESETS } from "@/registry/fabricator/look-presets"
 
+// The web app's folder, so the test runs from any working directory.
+const WEB = path.resolve(import.meta.dirname, "../../..")
+
 it("keeps named BotFace hues equal to Fabricator's primary colour presets", () => {
   for (const platform of ["fabricator", "native"]) {
     const source = readFileSync(
-      `registry/styles/${platform}/bot-face.css`,
+      path.join(WEB, `registry/styles/${platform}/bot-face.css`),
       "utf8"
     )
     for (const preset of ROLE_PRESETS.primary.filter(

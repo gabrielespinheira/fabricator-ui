@@ -1,6 +1,5 @@
 import fs from "node:fs"
 import path from "node:path"
-import { MCP_CONFIG_PATHS } from "@fabricator-ui/setup"
 import { Command } from "commander"
 
 import { ensureRegistry, readComponentsJson } from "../utils/config"
@@ -10,19 +9,20 @@ import { fabricatorRegistryTemplate, getBaseUrl } from "../utils/urls"
 import { fail, promptSelect, resolveCwd } from "./shared"
 
 export const MCP_SERVER_NAME = "fabricator"
-const MCP_COMMAND = ["npx", "fabricator-ui@latest", "mcp"] as const
+const MCP_COMMAND = ["npx", "fabcli@latest", "mcp"] as const
 
 /** A monorepo's root has no components.json: the server reads the app's. */
 function mcpCommand(appDir?: string) {
   return appDir ? [...MCP_COMMAND, "-c", appDir] : [...MCP_COMMAND]
 }
 
+/** The project config each client reads its MCP servers from. */
 export const MCP_CLIENTS = {
-  claude: { label: "Claude Code", configPath: MCP_CONFIG_PATHS.claude },
-  cursor: { label: "Cursor", configPath: MCP_CONFIG_PATHS.cursor },
-  vscode: { label: "VS Code", configPath: MCP_CONFIG_PATHS.vscode },
-  codex: { label: "Codex", configPath: MCP_CONFIG_PATHS.codex },
-  opencode: { label: "OpenCode", configPath: MCP_CONFIG_PATHS.opencode },
+  claude: { label: "Claude Code", configPath: ".mcp.json" },
+  cursor: { label: "Cursor", configPath: ".cursor/mcp.json" },
+  vscode: { label: "VS Code", configPath: ".vscode/mcp.json" },
+  codex: { label: "Codex", configPath: ".codex/config.toml" },
+  opencode: { label: "OpenCode", configPath: "opencode.json" },
 } as const
 
 export type McpClient = keyof typeof MCP_CLIENTS
@@ -228,7 +228,7 @@ export function createMcpCommand(): Command {
           !readComponentsJson(cwd).exists
         ) {
           logger.warn(
-            `No components.json in ${highlight.info(cwd)}. Run ${highlight.info("fabricator-ui init")} so the MCP server can see @fabricator.`
+            `No components.json in ${highlight.info(cwd)}. Run ${highlight.info("fabcli init")} so the MCP server can see @fabricator.`
           )
         }
       } catch (error) {

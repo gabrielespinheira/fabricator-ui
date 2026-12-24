@@ -1,8 +1,10 @@
 // What the screen check (`bun run demo react-native:check`) makes of each device's run:
 // the logs every screen sent, and React Native's own entries in the device's
-// native log, filed under the screen that was open. Pure, for its tests.
+// native log (an iOS simulator's log stream, an Android device's logcat), filed
+// under the screen that was open. Pure, for its tests.
 
 const REACT_NATIVE_LOG = "com.facebook.react.log"
+const ANDROID_CRASH = "AndroidRuntime"
 
 const LEVELS = { Error: "error", Fault: "fault" }
 
@@ -21,6 +23,68 @@ export function parseNativeLog(line) {
   }
 }
 
+// `adb logcat -v epoch`: seconds since 1970, process, thread, level, tag, message.
+const LOGCAT_LINE =
+  /^\s*(\d+\.\d+)\s+(\d+)\s+(\d+)\s+([VDIWEF])\s+([^:]*?)\s*: (.*)$/
+const LOGCAT_LEVELS = { W: "warning", E: "error", F: "fault" }
+
+/** React Native's tag for its native side, its JavaScript console, and a crash. */
+function getAndroidSource(tag, level) {
+  if (tag === "ReactNativeJS") {
+    return { subsystem: REACT_NATIVE_LOG, category: "javascript" }
+  }
+  if (tag.includes("ReactNative")) {
+    return { subsystem: REACT_NATIVE_LOG, category: "native" }
+  }
+  if (tag === ANDROID_CRASH && level === "E") {
+    return { subsystem: ANDROID_CRASH, category: "crash" }
+  }
+  return { subsystem: tag, category: "native" }
+}
+
+/** One line of `adb logcat -v epoch`, or null for anything else. */
+export function parseAndroidLog(line) {
+  const match = LOGCAT_LINE.exec(line)
+  if (!match) return null
+  const [, seconds, process, thread, level, tag, message] = match
+  const source = getAndroidSource(tag, level)
+  return {
+    time: Math.round(Number(seconds) * 1000),
+    process: Number(process),
+    thread: Number(thread),
+    ...source,
+    level:
+      source.category === "crash" ? "fault" : (LOGCAT_LEVELS[level] ?? "other"),
+    message,
+  }
+}
+
+// Logcat prints each line of a message, a crash's stack among them, as its
+// own entry, a few milliseconds apart.
+const SAME_MESSAGE_MS = 100
+
+/** Entries with one message's lines joined back together. */
+export function joinAndroidLogs(entries) {
+  const joined = []
+  for (const entry of entries) {
+    const last = joined.at(-1)
+    if (
+      last &&
+      last.process === entry.process &&
+      last.thread === entry.thread &&
+      last.subsystem === entry.subsystem &&
+      last.level === entry.level &&
+      entry.time - last.lastTime <= SAME_MESSAGE_MS
+    ) {
+      last.message += `\n${entry.message}`
+      last.lastTime = entry.time
+    } else {
+      joined.push({ ...entry, lastTime: entry.time })
+    }
+  }
+  return joined.map(({ lastTime: _, ...entry }) => entry)
+}
+
 /** Each entry under the screen that was open when it was logged. */
 export function attributeNativeLogs(screens, entries) {
   return entries.map((entry) => {
@@ -30,16 +94,15 @@ export function attributeNativeLogs(screens, entries) {
 }
 
 /**
- * React Native's errors from native code: a view that isn't registered, a
- * native module that throws. The JavaScript side's errors reach the screen's
- * own logs, and the system's frameworks log errors of their own all the time.
+ * React Native's errors from native code (a view that isn't registered, a
+ * native module that throws) and Android crashes. The JavaScript side's errors
+ * reach the screen's own logs, and the system's frameworks log errors of their
+ * own all the time.
  */
 function isNativeProblem(entry) {
-  return (
-    entry.subsystem === REACT_NATIVE_LOG &&
-    entry.category !== "javascript" &&
-    (entry.level === "error" || entry.level === "fault")
-  )
+  if (entry.level !== "error" && entry.level !== "fault") return false
+  if (entry.subsystem === ANDROID_CRASH) return true
+  return entry.subsystem === REACT_NATIVE_LOG && entry.category !== "javascript"
 }
 
 // Expo's native logger marks each line with its level.

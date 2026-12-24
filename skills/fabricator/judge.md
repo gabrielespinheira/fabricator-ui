@@ -27,48 +27,48 @@ Each pass asks one question of all the pictures. Note what you see before moving
 
 Signs, and the better move. Use them to name what you see and to write the fix.
 
-| Sign | Better move |
-| --- | --- |
-| A long column of labelled fields | One line per decision that opens in place; defaults; a preview (asking.md) |
-| Every region in its own card, all the same size | Cards only for discrete things; vary the shapes; plain headings and space |
-| Three or four stacked cards above the work on a phone | One line of facts in the lead; the list starts on the first screen |
-| A framed select or input on every row | Text at rest, a ghost trigger (recipes/list.md) |
-| A badge on every row saying the normal thing | Badges for exceptions; normal is plain text or a dot |
-| Everything medium weight and the same grey | Choose the focal point; foreground for values, muted for the rest |
-| A lead that describes the page ("Manage your files") | A lead that says what is true now ("62 of 100 GB, 3 uploads failed") |
-| A description that repeats its title | Its scope, its consequence, or nothing |
-| A row of numbers without change, period or unit | Delta with sign, period once in the toolbar |
-| A chart whose line hugs one edge, or with no headline | The value above it, a comparison, a scale that shows the change |
-| Six equal charts | One hero, then rankings, a list, a table |
-| Half a wide screen empty | A supporting column that earns it, or a narrower content size |
-| A toolbar that wraps and leaves one orphan | Fewer controls, a shorter search, the count in the lead |
-| A title that wraps and strands its badge or button | Wrap the row; the badge follows the text |
-| A shortened number, date or status | Give it the room; shorten the name instead |
-| A floating button over a row's action | Room under the last row; a labelled action where the task ends |
-| Icon-only buttons for actions people don't know | A label, or a place in a menu with one |
-| An icon button with no tooltip, or one that reads as a sentence | Its name in one to three words, then its shortcut in `Kbd` |
-| Centred text and lists in an app | Start edge; centre only what stands alone |
-| Lines between sections, rows or columns | Space, then a heading, then a surface |
-| Icon tiles, gradients, glows, coloured bands | Nothing; or the content itself |
-| A dialog for one value | Edit it where it is shown |
-| A disabled button that doesn't say why | The reason beside it, or let it open what is missing |
-| A red ring on something that is only worth knowing | A warning icon in the help text, nothing blocked |
-| "Something went wrong" | What happened, what was kept, the next step |
-| An empty state with a picture and no way on | One line that means something and one action |
-| Round, perfect, English-only sample data | Odd amounts, long names, a negative change, a missing value |
-| Grey initials everywhere | People and companies in their own colour, real marks |
-| The same screen at 834px with the sidebar squeezing it | A rail, or a layout decided for that width |
+| Sign                                                            | Better move                                                                |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| A long column of labelled fields                                | One line per decision that opens in place; defaults; a preview (asking.md) |
+| Every region in its own card, all the same size                 | Cards only for discrete things; vary the shapes; plain headings and space  |
+| Three or four stacked cards above the work on a phone           | One line of facts in the lead; the list starts on the first screen         |
+| A framed select or input on every row                           | Text at rest, a ghost trigger (recipes/list.md)                            |
+| A badge on every row saying the normal thing                    | Badges for exceptions; normal is plain text or a dot                       |
+| Everything medium weight and the same grey                      | Choose the focal point; foreground for values, muted for the rest          |
+| A lead that describes the page ("Manage your files")            | A lead that says what is true now ("62 of 100 GB, 3 uploads failed")       |
+| A description that repeats its title                            | Its scope, its consequence, or nothing                                     |
+| A row of numbers without change, period or unit                 | Delta with sign, period once in the toolbar                                |
+| A chart whose line hugs one edge, or with no headline           | The value above it, a comparison, a scale that shows the change            |
+| Six equal charts                                                | One hero, then rankings, a list, a table                                   |
+| Half a wide screen empty                                        | A supporting column that earns it, or a narrower content size              |
+| A toolbar that wraps and leaves one orphan                      | Fewer controls, a shorter search, the count in the lead                    |
+| A title that wraps and strands its badge or button              | Wrap the row; the badge follows the text                                   |
+| A shortened number, date or status                              | Give it the room; shorten the name instead                                 |
+| A floating button over a row's action                           | Room under the last row; a labelled action where the task ends             |
+| Icon-only buttons for actions people don't know                 | A label, or a place in a menu with one                                     |
+| An icon button with no tooltip, or one that reads as a sentence | Its name in one to three words, then its shortcut in `Kbd`                 |
+| Centred text and lists in an app                                | Start edge; centre only what stands alone                                  |
+| Lines between sections, rows or columns                         | Space, then a heading, then a surface                                      |
+| Icon tiles, gradients, glows, coloured bands                    | Nothing; or the content itself                                             |
+| A dialog for one value                                          | Edit it where it is shown                                                  |
+| A disabled button that doesn't say why                          | The reason beside it, or let it open what is missing                       |
+| A red ring on something that is only worth knowing              | A warning icon in the help text, nothing blocked                           |
+| "Something went wrong"                                          | What happened, what was kept, the next step                                |
+| An empty state with a picture and no way on                     | One line that means something and one action                               |
+| Round, perfect, English-only sample data                        | Odd amounts, long names, a negative change, a missing value                |
+| Grey initials everywhere                                        | People and companies in their own colour, real marks                       |
+| The same screen at 834px with the sidebar squeezing it          | A rail, or a layout decided for that width                                 |
 
 ## Severity
 
 Ask what it costs the person, not how easy it is to see.
 
-| Level | Test |
-| --- | --- |
-| **Rethink** | The shape is wrong for the job, and polishing it would waste the polish. At most one, first. |
-| **Broken** | Something can't be read, reached, understood or used, says something false, or looks like a bug: overlap, cut-off, sideways scroll, failed contrast, unnamed control, dead end, a recorded jump. |
-| **Weak** | It works, and it costs attention, time or trust: wrong emphasis, wrong component, misalignment, inconsistency, a state that doesn't help, a missing signature. |
-| **Polish** | Good, and one move from better. |
+| Level       | Test                                                                                                                                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Rethink** | The shape is wrong for the job, and polishing it would waste the polish. At most one, first.                                                                                                     |
+| **Broken**  | Something can't be read, reached, understood or used, says something false, or looks like a bug: overlap, cut-off, sideways scroll, failed contrast, unnamed control, dead end, a recorded jump. |
+| **Weak**    | It works, and it costs attention, time or trust: wrong emphasis, wrong component, misalignment, inconsistency, a state that doesn't help, a missing signature.                                   |
+| **Polish**  | Good, and one move from better.                                                                                                                                                                  |
 
 ## What counts as a finding
 

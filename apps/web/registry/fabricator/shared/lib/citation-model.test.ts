@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  type CitationSource,
   getCitationGroup,
   getSourceInitial,
   getSourceSite,
   splitCitations,
-  type CitationSource,
 } from "./citation-model"
 
 const page: CitationSource = {

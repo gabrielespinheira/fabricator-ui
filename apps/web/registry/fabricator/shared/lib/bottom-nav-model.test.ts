@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  type BottomNavScrollTracker,
   getBottomNavBadge,
   getBottomNavClearance,
   getBottomNavFit,
@@ -8,7 +9,6 @@ import {
   mergeBottomNavPresence,
   stepBottomNavMode,
   trackBottomNavScroll,
-  type BottomNavScrollTracker,
 } from "./bottom-nav-model"
 
 describe("getBottomNavBadge", () => {

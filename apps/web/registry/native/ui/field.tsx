@@ -41,7 +41,9 @@ function FieldLegend({
   className,
   variant = "legend",
   ...props
-}: React.ComponentProps<typeof Text> & { variant?: "legend" | "label" }) {
+}: Omit<React.ComponentProps<typeof Text>, "variant"> & {
+  variant?: "legend" | "label"
+}) {
   return (
     <Text
       data-slot="field-legend"

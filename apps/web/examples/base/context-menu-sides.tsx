@@ -10,7 +10,7 @@ export function ContextMenuSides() {
   return (
     <div className="grid w-full max-w-sm grid-cols-2 gap-4">
       <ContextMenu>
-        <ContextMenuTrigger className="flex aspect-video w-full max-w-xs items-center justify-center rounded-xl border border-dashed text-sm">
+        <ContextMenuTrigger className="flex aspect-video w-full max-w-xs items-center justify-center rounded-xl border border-dashed type-sm">
           <span className="hidden pointer-fine:inline-block">
             Right click (top)
           </span>
@@ -27,7 +27,7 @@ export function ContextMenuSides() {
         </ContextMenuContent>
       </ContextMenu>
       <ContextMenu>
-        <ContextMenuTrigger className="flex aspect-video w-full max-w-xs items-center justify-center rounded-xl border border-dashed text-sm">
+        <ContextMenuTrigger className="flex aspect-video w-full max-w-xs items-center justify-center rounded-xl border border-dashed type-sm">
           <span className="hidden pointer-fine:inline-block">
             Right click (right)
           </span>
@@ -44,7 +44,7 @@ export function ContextMenuSides() {
         </ContextMenuContent>
       </ContextMenu>
       <ContextMenu>
-        <ContextMenuTrigger className="flex aspect-video w-full max-w-xs items-center justify-center rounded-xl border border-dashed text-sm">
+        <ContextMenuTrigger className="flex aspect-video w-full max-w-xs items-center justify-center rounded-xl border border-dashed type-sm">
           <span className="hidden pointer-fine:inline-block">
             Right click (bottom)
           </span>
@@ -61,7 +61,7 @@ export function ContextMenuSides() {
         </ContextMenuContent>
       </ContextMenu>
       <ContextMenu>
-        <ContextMenuTrigger className="flex aspect-video w-full max-w-xs items-center justify-center rounded-xl border border-dashed text-sm">
+        <ContextMenuTrigger className="flex aspect-video w-full max-w-xs items-center justify-center rounded-xl border border-dashed type-sm">
           <span className="hidden pointer-fine:inline-block">
             Right click (left)
           </span>

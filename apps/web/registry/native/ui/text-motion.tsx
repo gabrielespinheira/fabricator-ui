@@ -1,7 +1,7 @@
 import * as React from "react"
 import { useComposedRefs } from "@rn-primitives/hooks"
 import { cn } from "cn"
-import { useWindowDimensions, View, type LayoutChangeEvent } from "react-native"
+import { type LayoutChangeEvent, useWindowDimensions, View } from "react-native"
 import Animated, {
   ReduceMotion,
   useAnimatedStyle,
@@ -16,12 +16,12 @@ import { useCSSVariable, useResolveClassNames } from "uniwind"
 import {
   getTextMotionEffects,
   getTextMotionOrder,
-  getTextMotionUnit,
   getTextMotionProgress,
   getTextMotionScramble,
   getTextMotionSpan,
   getTextMotionStagger,
   getTextMotionStarts,
+  getTextMotionUnit,
   splitTextMotion,
   type TextMotionBy,
   type TextMotionEffect,
@@ -515,7 +515,7 @@ function TextMotionPieces({
   const motion = useMotion("reveal")
   const inherited = React.use(TextClassContext)
   const { fontSize } = useResolveClassNames(cn(inherited, textClassName))
-  const bodySize = parseNumber(useCSSVariable("--type-body-size"), 14)
+  const bodySize = parseNumber(useCSSVariable("--type-base-size"), 14)
   const size = typeof fontSize === "number" ? fontSize : bodySize
   const { isTyping, layers, unit, loops, split, order, texts } = plan
   const isReduced = motion.isReduced

@@ -3,8 +3,8 @@
 import * as React from "react"
 
 import {
-  isBillingSample,
   type BillingSample,
+  isBillingSample,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 
 // Changing plan is a step of its own, kept in the hash so Back leaves it.

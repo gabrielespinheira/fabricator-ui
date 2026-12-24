@@ -10,10 +10,7 @@ export type SignInProvider = "google" | "apple"
 export type SignInMethod = SignInProvider | "email"
 
 export type SignInError =
-  | "wrong-password"
-  | "unknown-email"
-  | "too-many-attempts"
-  | "network"
+  "wrong-password" | "unknown-email" | "too-many-attempts" | "network"
 
 export type SignInResult = { ok: true } | { ok: false; error: SignInError }
 

@@ -18,6 +18,7 @@ import {
   getCarouselEdges,
   getCarouselFadeRoom,
 } from "@/registry/bases/__base__/lib/carousel-nav-model"
+import { isMotionStill } from "@/registry/bases/__base__/lib/motion-policy"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
@@ -103,17 +104,6 @@ function useCarousel() {
   }
 
   return context
-}
-
-// Reduced motion, or a region whose motion is off: moves jump.
-function isMotionStill(element: Element | null | undefined) {
-  if (typeof window === "undefined") return false
-  return (
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    (element != null &&
-      getComputedStyle(element).getPropertyValue("--motion-scale").trim() ===
-        "0")
-  )
 }
 
 function Carousel({

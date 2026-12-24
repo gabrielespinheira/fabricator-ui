@@ -1,4 +1,4 @@
-import { createElement, type ComponentType } from "react"
+import { type ComponentType, createElement } from "react"
 import { createIcon } from "@fabricator-ui/icons"
 
 type IconComponent = ComponentType<Record<string, unknown>>

@@ -1,3 +1,5 @@
+import assert from "node:assert/strict"
+
 // Fluid Hover finds the item under the pointer on every pointer frame. With
 // 2,000 rows that must not read every row's layout or render the list.
 
@@ -64,6 +66,24 @@ export async function run({ page, measure, settle, results }) {
     await page.mouse.move(from.x, from.y + 12 * 32)
     await new Promise((resolve) => setTimeout(resolve, 700))
   })
+  // A disabled, non-button item still owns clicks on its children.
+  const clicks = await page.evaluate(() => {
+    const list = document.querySelector("#list")
+    const lit = list.querySelector("[data-fluid-hover-active]")
+    let count = 0
+    lit.addEventListener("click", () => count++)
+    const disabled = document.createElement("div")
+    disabled.dataset.slot = "row"
+    disabled.setAttribute("aria-disabled", "true")
+    const child = disabled.appendChild(document.createElement("span"))
+    list.append(disabled)
+    child.click()
+    const afterItem = count
+    list.click()
+    return [afterItem, count]
+  })
+  assert.deepEqual(clicks, [0, 1])
+
   await page.mouse.move(900, 900)
   await page.evaluate(() => window.__perf.show("table"))
   await page.waitForSelector("tbody tr")

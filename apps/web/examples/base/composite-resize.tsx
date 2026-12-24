@@ -4,11 +4,11 @@ import { CloudSunIcon } from "@fabricator-ui/icons"
 
 import {
   Fade,
+  Icon,
   Image,
+  Resize,
   Surface,
   Text,
-  Icon,
-  Resize,
 } from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeResize({

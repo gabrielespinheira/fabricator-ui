@@ -80,7 +80,7 @@ async function capturePages() {
         const file = path.join(CAPTURE_DIR, `${target.output}-${theme}.webp`)
         await fs.mkdir(path.dirname(file), { recursive: true })
         await element.screenshot({
-          path: file as `${string}.webp`,
+          path: file,
           type: "webp",
           quality: 80,
         })

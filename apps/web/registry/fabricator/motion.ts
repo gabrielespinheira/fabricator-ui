@@ -426,6 +426,12 @@ export const MOTION_THEME: Record<string, string> = {
     ])
   ),
   "ease-settle": "var(--motion-ease-settle)",
+  // Tailwind's pulse at the page's speed, and its spin, which only marks
+  // loading, at the loaders' own.
+  "animate-pulse":
+    "pulse calc(2s * var(--motion-scale, 1)) cubic-bezier(0.4, 0, 0.6, 1) infinite",
+  "animate-spin":
+    "spin calc(1s * var(--motion-essential-scale, 1)) linear infinite",
   // The old spring curves, now the entrance curve.
   "ease-spring": "var(--motion-ease-enter)",
   "ease-spring-bounce": "var(--motion-ease-enter)",
@@ -488,6 +494,30 @@ function travel(token: string) {
 // without that model. The motion test keeps the two equal.
 const STAGGER_SPREAD = 4
 
+// The shimmer's tile: the text's own colour, then the light rising and
+// falling on an eased curve around the middle, then the colour again.
+const SHIMMER_GRADIENT = `linear-gradient(90deg in oklab, ${[
+  ["0", 0],
+  ["28%", 0],
+  ["36%", 12],
+  ["43%", 50],
+  ["48%", 88],
+  ["50%", 100],
+  ["52%", 88],
+  ["57%", 50],
+  ["64%", 12],
+  ["72%", 0],
+  ["100%", 0],
+]
+  .map(([at, light]) =>
+    light === 0
+      ? `currentColor ${at}`
+      : light === 100
+        ? `var(--motion-shimmer-light) ${at}`
+        : `color-mix(in oklab, var(--motion-shimmer-light) ${light}%, currentColor) ${at}`
+  )
+  .join(", ")})`
+
 const STILL = {
   "--motion-scale": "0",
   "--motion-press-scale": "1",
@@ -504,6 +534,17 @@ const vars = (entries: Record<string, string>) =>
     Object.entries(entries).map(([name, value]) => [`--${name}`, value])
   )
 
+// Every element that sets a motion token for what is inside it.
+const MOTION_SCOPES = ':root, [data-motion], [style*="--motion-scale"]'
+
+const important = (entries: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(entries).map(([name, value]) => [
+      name,
+      `${value} !important`,
+    ])
+  )
+
 /**
  * Speed switches and the motion utilities, in the shape of a registry item's
  * `css` field. The speed selectors are one notch more specific than :root, so
@@ -516,7 +557,23 @@ export const MOTION_CSS: CssObject = {
       vars(toMotionVars(MOTION_SPEEDS[name])),
     ])
   ),
-  ':root[data-motion="off"], [data-motion="off"]': STILL,
+  ':root[data-motion="off"], [data-motion="off"]': {
+    ...STILL,
+    "--motion-essential-scale": "0",
+    // Set where the loader is, usually :root, so a still region inside a
+    // moving page has to say it again.
+    "--loader-animation": "none",
+    "--loader-trace": "none",
+  },
+  // Reduce Motion is `data-motion="off"` for the whole page, whatever speed a
+  // region asks for: nothing fades, slides or loops. Loading indicators keep
+  // moving, since a still spinner reads as a frozen page: they multiply their
+  // duration by --motion-essential-scale, which only the app's own "off"
+  // sets to 0.
+  "@media (prefers-reduced-motion: reduce)": {
+    ":root": { "--motion-essential-scale": "1" },
+    [MOTION_SCOPES]: important(STILL),
+  },
   // Tooltips skip their animation once one is open, or when they open on
   // focus: Base UI marks those with data-instant, Radix with instant-open.
   "@utility motion-tooltip": {
@@ -557,6 +614,41 @@ export const MOTION_CSS: CssObject = {
       "animation-delay": `calc((var(--motion-stagger-index, sibling-index() - 1)) * min(var(--motion-stagger), var(--motion-stagger) * ${STAGGER_SPREAD} / max(var(--motion-stagger-count, sibling-count()) - 1, 1)) * var(--motion-scale, 1))`,
       "--tw-enter-opacity": "0",
       "--tw-enter-translate-y": "calc(var(--spacing) * -1)",
+    },
+  },
+  // Live words: a glint of the foreground travelling through muted text at
+  // one pace, whatever the line's width. A tile of light repeats along the
+  // text and slides one tile per loop, so a short label sees one pass and a
+  // rest, and a long line the same glint, never a faster one. Its edges
+  // ease out in oklab, so the light never greys or bands. --shimmer-color,
+  // --shimmer-duration and --shimmer-period tune it; the speed switches
+  // retime it, and Reduce Motion or motion off leave the words still.
+  "@keyframes fabricator-shimmer": {
+    to: { "background-position-x": "var(--shimmer-period, 15em)" },
+  },
+  "@utility motion-shimmer": {
+    "@media (prefers-reduced-motion: no-preference)": {
+      "--motion-shimmer-light": "var(--shimmer-color, var(--foreground))",
+      "background-image": SHIMMER_GRADIENT,
+      "background-size": "var(--shimmer-period, 15em) 100%",
+      "background-repeat": "repeat-x",
+      "background-clip": "text",
+      "-webkit-background-clip": "text",
+      "-webkit-text-fill-color": "transparent",
+      animation:
+        "fabricator-shimmer calc(var(--shimmer-duration, 2.2s) * var(--motion-scale, 1)) linear infinite",
+    },
+    // Beside the media query, not inside it: the copy-in CSS writer reads an
+    // `&` under an at-rule as part of the query and writes an invalid
+    // `@media (prefers-reduced-motion:where(...))`. Both only undo the glint,
+    // so they hold without the query, and come later at the same specificity.
+    '&:where([dir="rtl"], [dir="rtl"] *)': {
+      "animation-direction": "reverse",
+    },
+    '&:where([data-motion="off"], [data-motion="off"] *)': {
+      animation: "none",
+      "background-image": "none",
+      "-webkit-text-fill-color": "currentColor",
     },
   },
   // Buttons and toggles give a little while held. They already transition

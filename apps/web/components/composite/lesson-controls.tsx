@@ -5,20 +5,20 @@ import { cn } from "cn"
 import { type LessonValues } from "@/lib/composite"
 import {
   MultiSelect,
-  MultiSelectTrigger,
-  MultiSelectValue,
-  MultiSelectInput,
   MultiSelectContent,
   MultiSelectEmpty,
-  MultiSelectList,
+  MultiSelectInput,
   MultiSelectItem,
+  MultiSelectList,
+  MultiSelectTrigger,
+  MultiSelectValue,
 } from "@/styles/base-fabricator/ui/multi-select"
 import {
   Select,
-  SelectTrigger,
-  SelectValue,
   SelectContent,
   SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/styles/base-fabricator/ui/select"
 import { Slider } from "@/styles/base-fabricator/ui/slider"
 import { Switch } from "@/styles/base-fabricator/ui/switch"
@@ -74,7 +74,7 @@ function getChoiceLabel(key: string, value: Choice) {
     key === "fadeSize" ||
     key === "threshold"
   )
-    return value + " px"
+    return `${String(value)} px`
   const text = String(value)
   return text.charAt(0).toUpperCase() + text.slice(1)
 }

@@ -71,7 +71,7 @@ export function HeatCalendarInteractive() {
         <span className="text-2xl font-semibold tabular-nums">
           {active ? count(active.value ?? 0) : count(total)}
         </span>
-        <span className="text-sm text-muted-foreground">
+        <span className="type-sm text-muted-foreground">
           {active
             ? FORMAT_DAY.format(new Date(`${active.date}T00:00:00Z`))
             : "In the last 12 weeks"}

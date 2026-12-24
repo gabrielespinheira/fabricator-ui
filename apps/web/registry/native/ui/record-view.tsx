@@ -18,8 +18,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import {
-  recordViewModes,
   type RecordViewMode,
+  recordViewModes,
   type RecordViewProps,
 } from "@/registry/fabricator/shared/lib/record-view-model"
 import { ControlSheet } from "@/registry/native/lib/control-sheet"

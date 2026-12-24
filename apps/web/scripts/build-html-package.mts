@@ -31,6 +31,7 @@ import {
   getComponentGroup,
   UngroupedComponentError,
 } from "../lib/component-groups"
+import { DEFAULT_THEME, getThemeAttributes } from "../registry/fabricator/theme"
 import {
   convertExample,
   type ResolvedImport,
@@ -43,7 +44,11 @@ import {
 import { resolvePublicUrls } from "./html-package/public-urls"
 import { readComponentApi } from "./html-package/read-component-api"
 import { renderReference } from "./html-package/reference"
-import { exceptionsSchema, selectItems } from "./html-package/select-items"
+import {
+  exceptionsSchema,
+  RUNTIME_PROVIDER_ITEMS,
+  selectItems,
+} from "./html-package/select-items"
 import { groupSnippetsByItem } from "./html-package/snippet-index"
 import { readPackageRegistryFiles } from "./package-registry-files"
 import {
@@ -293,9 +298,11 @@ async function main() {
   const coveredItems = new Set(
     [...usedTags].map((tag) => getSpec(components, tag).item)
   )
-  const allowedWithout = new Set(
-    exceptions.withoutExamples.map(({ name }) => name)
-  )
+  // Page settings (`<html data-density>`) use the runtime's providers, not tags.
+  const allowedWithout = new Set([
+    ...exceptions.withoutExamples.map(({ name }) => name),
+    ...RUNTIME_PROVIDER_ITEMS,
+  ])
   const uncovered = selection.components.filter(
     (item) =>
       !coveredItems.has(item) &&
@@ -407,6 +414,8 @@ async function main() {
       `  loadAuthorStyles: () => Promise.all([import(${JSON.stringify(path.join(runtime, "tailwind/author.ts"))}), import("./author-css.ts")]).then(([author, css]) => () => author.startAuthorStyles(css.default)),`,
       `  stylesheetHref: ${stylesheet},`,
       `  fontHref: ${JSON.stringify(FONT_STYLESHEET)},`,
+      `  loadTheme: () => import(${JSON.stringify(path.join(web, "scripts/html-package/read-theme.ts"))}).then((module) => module.readTheme),`,
+      `  defaultAttributes: ${JSON.stringify(getThemeAttributes(DEFAULT_THEME))},`,
       `})`,
       "",
     ].join("\n")
@@ -483,7 +492,7 @@ async function main() {
   await mkdir(path.join(output, "snippets"), { recursive: true })
   for (const [name, html] of snippets)
     await writeFile(path.join(output, "snippets", `${name}.html`), html)
-  // `fabricator-ui docs <item> --html` reads this to find an item's snippets.
+  // `fabcli docs <item> --html` reads this to find an item's snippets.
   await writeFile(
     path.join(output, "snippets", "index.json"),
     `${JSON.stringify(groupSnippetsByItem([...snippets.keys()], [...itemFiles.keys()]), null, 2)}\n`

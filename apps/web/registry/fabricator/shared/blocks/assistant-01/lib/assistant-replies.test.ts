@@ -1,11 +1,20 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { getChatMessages } from "@/registry/fabricator/shared/blocks/assistant-01/lib/assistant-chat-model"
 import { ASSISTANT_CHATS } from "@/registry/fabricator/shared/blocks/assistant-01/lib/assistant-chats"
 import {
   ASSISTANT_SUGGESTIONS,
-  createFinishedParts,
+  createFinishedRun,
   pickReplyScript,
+  runAssistantReply,
 } from "@/registry/fabricator/shared/blocks/assistant-01/lib/assistant-replies"
+import { splitChainTurn } from "@/registry/fabricator/shared/lib/chain-of-thought-model"
+import { createLocalThread } from "@/registry/fabricator/shared/lib/local-thread"
+import {
+  getThreadPath,
+  getThreadStatus,
+  type ThreadAssistantNode,
+} from "@/registry/fabricator/shared/lib/thread-model"
 
 function pick(text: string) {
   return pickReplyScript(text, []).id
@@ -58,7 +67,7 @@ describe("pickReplyScript", () => {
 
   it("says so when it can't read an attached file", () => {
     const script = pickReplyScript("Which regions grew fastest?", [
-      { name: "2025-budget.xlsx", size: "12 KB" },
+      { name: "2025-budget.xlsx", size: 12_000 },
     ])
     expect(script.id).toBe("unread-file")
     expect(script.text).toContain("2025-budget.xlsx")
@@ -66,7 +75,7 @@ describe("pickReplyScript", () => {
 
   it("reads the sample file", () => {
     const script = pickReplyScript("Which regions grew fastest?", [
-      { name: "q3-revenue.csv", size: "298 KB" },
+      { name: "q3-revenue.csv", size: 305_152 },
     ])
     expect(script.id).toBe("growth")
   })
@@ -78,8 +87,8 @@ describe("pickReplyScript", () => {
   })
 
   it("can answer every question of the sample chats again", () => {
-    for (const { messages } of ASSISTANT_CHATS) {
-      for (const message of messages) {
+    for (const chat of ASSISTANT_CHATS) {
+      for (const message of getChatMessages(chat)) {
         if (message.role !== "user") continue
         const script = pickReplyScript(message.text, message.attachments)
         expect([message.text, script.id]).not.toContain("fallback")
@@ -89,17 +98,117 @@ describe("pickReplyScript", () => {
   })
 })
 
-describe("createFinishedParts", () => {
-  it("plays a script to its end", () => {
-    const script = pickReplyScript("Which regions grew fastest?", [])
-    const parts = createFinishedParts(script, "q3")
-    expect(parts.map(({ type }) => type)).toEqual([
-      ...script.steps.map(() => "step"),
-      "text",
-      "artifact",
+describe("createFinishedRun", () => {
+  it("plays a script to its end, each step settled", () => {
+    const script = pickReplyScript("Which regions grew fastest?")
+    const run = createFinishedRun(script, "q3", 0)
+    expect(run.status).toBe("success")
+    expect(run.steps.map((step) => step.type)).toEqual([
+      ...script.steps.map(() => "tool"),
+      "message",
+      "data",
     ])
-    expect(
-      parts.every((part) => part.type !== "step" || part.step.status === "done")
-    ).toBe(true)
+    expect(run.steps.every((step) => step.status === "success")).toBe(true)
+    expect(splitChainTurn(run).answer).toBe(script.text)
+    // The time the steps took, for "Worked for 4s".
+    expect(run.endedAt! - run.startedAt!).toBeGreaterThan(3900)
+  })
+
+  it("cuts a failed reply after a few words, without its artifact", () => {
+    const script = pickReplyScript("Summarize this quarter's churn.")
+    const run = createFinishedRun(script, "churn", 0, {
+      error: "Dropped",
+      words: 3,
+    })
+    expect(run).toMatchObject({
+      status: "error",
+      error: { message: "Dropped" },
+    })
+    expect(splitChainTurn(run).answer).toBe("Churn fell every")
+    expect(run.steps.some((step) => step.type === "data")).toBe(false)
+  })
+})
+
+describe("runAssistantReply", () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  function lastReply(thread: ReturnType<typeof createLocalThread>) {
+    return getThreadPath(thread.getState().tree).at(-1) as ThreadAssistantNode
+  }
+
+  it("streams the tool calls, the answer and the artifact", async () => {
+    const thread = createLocalThread({ run: runAssistantReply })
+    thread.actions.send({ text: "Show revenue growth by region" })
+    await vi.advanceTimersByTimeAsync(2400)
+    const working = lastReply(thread).run
+    expect(working.steps[0]).toMatchObject({
+      type: "tool",
+      phrase: "Read q3-revenue.csv",
+      status: "success",
+    })
+    expect(working.steps[1]).toMatchObject({
+      phrase: "Running Python",
+      status: "running",
+    })
+
+    await vi.runAllTimersAsync()
+    const { run } = lastReply(thread)
+    expect(run.status).toBe("success")
+    expect(splitChainTurn(run).answer).toBe(
+      pickReplyScript("Show revenue growth by region").text
+    )
+    expect(run.steps.at(-1)).toMatchObject({ type: "data", name: "artifact" })
+    expect(getThreadStatus(thread.getState())).toBe("ready")
+  })
+
+  it("continues a stopped reply from where it stopped", async () => {
+    const thread = createLocalThread({ run: runAssistantReply })
+    thread.actions.send({ text: "Thanks!" })
+    await vi.advanceTimersByTimeAsync(720)
+    thread.actions.stop()
+    const stopped = splitChainTurn(lastReply(thread).run).answer
+    expect(stopped.length).toBeGreaterThan(0)
+    expect(stopped).not.toBe("You're welcome.\n")
+
+    thread.actions.continue(lastReply(thread).id)
+    await vi.runAllTimersAsync()
+    expect(splitChainTurn(lastReply(thread).run).answer).toBe(
+      "You're welcome.\n"
+    )
+  })
+
+  it("reads what a sign-in unlocked once the person connects", async () => {
+    const thread = createLocalThread({ run: runAssistantReply })
+    thread.actions.send({ text: "Compare us with SaaS benchmarks" })
+    await vi.runAllTimersAsync()
+    vi.advanceTimersByTime(3 * 60 * 60 * 1000)
+    const waiting = lastReply(thread)
+    expect(waiting.run.status).toBe("success")
+    expect(waiting.run.steps).toContainEqual(
+      expect.objectContaining({ name: "sign_in", status: "warning" })
+    )
+
+    thread.actions.continue(waiting.id)
+    await vi.runAllTimersAsync()
+    const { run } = lastReply(thread)
+    expect(run.status).toBe("success")
+    expect(run.steps).toContainEqual(
+      expect.objectContaining({ name: "sign_in", status: "success" })
+    )
+    expect(run.steps).toContainEqual(
+      expect.objectContaining({
+        phrase: "Read Gartner's SaaS growth report",
+        status: "success",
+      })
+    )
+    expect(splitChainTurn(run).answer).toContain("Gartner's report agrees.")
+    expect(splitChainTurn(run).answer).toMatch(/^You're ahead of the market/)
+    // Hours later, it still worked for seconds.
+    expect(run.endedAt! - run.startedAt!).toBeLessThan(20_000)
   })
 })

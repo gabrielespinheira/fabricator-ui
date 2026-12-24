@@ -17,19 +17,20 @@ import { cn } from "cn"
 import { flushSync } from "react-dom"
 
 import {
-  getBottomNavBadge,
-  mergeBottomNavPresence,
-  trackBottomNavScroll,
   BOTTOM_NAV_SCROLL_START,
   type BottomNavBadge,
   type BottomNavMode,
   type BottomNavPresenceEntry,
+  getBottomNavBadge,
+  mergeBottomNavPresence,
+  trackBottomNavScroll,
 } from "@/registry/bases/__base__/lib/bottom-nav-model"
 import {
   FluidHoverSelection,
   useFluidHover,
   useMergedRef,
 } from "@/registry/bases/__base__/lib/fluid-hover"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import { resolveSpringTransition } from "@/registry/bases/__base__/lib/spring-model"
 import { mergeProps, useRender } from "@/registry/bases/__base__/lib/use-render"
 import { Spinner } from "@/registry/bases/__base__/ui/spinner"
@@ -131,7 +132,7 @@ function measureAccessoryEnd(nav: HTMLElement, row: HTMLElement) {
 }
 
 function readMoveTiming(element: HTMLElement) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (isMotionReduced()) {
     return null
   }
   const style = getComputedStyle(element)
@@ -159,12 +160,7 @@ function playMoveFrom(element: HTMLElement, from: DOMRect) {
 // MARK: Parts
 
 type BottomNavPart =
-  | "tabs"
-  | "group"
-  | "action"
-  | "search"
-  | "spacer"
-  | "accessory"
+  "tabs" | "group" | "action" | "search" | "spacer" | "accessory"
 
 /**
  * A component that renders a part says which with a static `bottomNavPart`,
@@ -533,10 +529,9 @@ function BottomNavCluster({
 }) {
   React.useEffect(() => {
     if (!isLeaving) return
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
     const timer = window.setTimeout(
       () => onExited(clusterKey),
-      reduced.matches ? 0 : EXIT_FALLBACK_MS
+      isMotionReduced() ? 0 : EXIT_FALLBACK_MS
     )
     return () => window.clearTimeout(timer)
   }, [isLeaving, clusterKey, onExited])

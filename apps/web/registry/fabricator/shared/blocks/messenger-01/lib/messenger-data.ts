@@ -1,8 +1,8 @@
 import {
-  createMessengerState,
-  ME,
   type ChatMessage,
   type Conversation,
+  createMessengerState,
+  ME,
   type Person,
   type TimeFormat,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"

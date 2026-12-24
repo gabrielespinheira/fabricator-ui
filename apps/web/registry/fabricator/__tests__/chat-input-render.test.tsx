@@ -14,6 +14,9 @@ import {
   useChatInputState,
 } from "@/registry/fabricator/shared/ui/chat-input"
 
+// The web app's folder, so the test runs from any working directory.
+const WEB = path.resolve(import.meta.dirname, "../../..")
+
 const render = (element: React.ReactElement) => renderToStaticMarkup(element)
 
 function StateProbe() {
@@ -73,7 +76,7 @@ describe("ChatInput", () => {
 
 describe("Chat Input corners", () => {
   const css = readFileSync(
-    path.join(process.cwd(), "registry/styles/fabricator/chat-input.css"),
+    path.join(WEB, "registry/styles/fabricator/chat-input.css"),
     "utf8"
   )
   const rule = (name: string) =>

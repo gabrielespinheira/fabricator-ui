@@ -2,19 +2,19 @@ import * as React from "react"
 import { IconProvider } from "@fabricator-ui/icons-react-native"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { Pressable, type GestureResponderEvent } from "react-native"
+import { type GestureResponderEvent, Pressable } from "react-native"
 import Animated, { useAnimatedStyle } from "react-native-reanimated"
 
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import {
+  type FeedbackName,
   silenceSurfaceFeedback,
   useFeedback,
-  type FeedbackName,
 } from "@/registry/native/lib/feedback"
 import { getEmphasisStroke } from "@/registry/native/lib/icon-stroke"
 import { usePressScale } from "@/registry/native/lib/motion"
 import { PressWash } from "@/registry/native/lib/press-wash"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { DensityScope, useControlSize } from "@/registry/native/ui/density"
 import { renderTextChildren, TextStyle } from "@/registry/native/ui/text"
 

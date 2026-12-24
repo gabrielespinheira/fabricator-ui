@@ -1,10 +1,10 @@
 /* MARK: Fluid Hover */
 
-  /* The highlight and the selection, under the rows. */
-  .cn-fluid-hover-highlight {
-    @apply bg-hover rounded-(--radius-control) corner-curve;
-  }
+/* The highlight and the selection, under the rows. */
+.cn-fluid-hover-highlight {
+  @apply corner-curve rounded-(--radius-control) bg-hover;
+}
 
-  .cn-fluid-hover-selection {
-    @apply bg-active rounded-(--radius-control) corner-curve;
-  }
+.cn-fluid-hover-selection {
+  @apply corner-curve rounded-(--radius-control) bg-active;
+}

@@ -1,8 +1,8 @@
 import { decodePreset, isPresetCode } from "shadcn/preset"
 
 import {
-  designSystemConfigSchema,
   type DesignSystemConfig,
+  designSystemConfigSchema,
 } from "@/registry/config"
 import { resolvePresetOverrides } from "@/app/(app)/(create)/lib/preset-query"
 
@@ -50,5 +50,5 @@ export function parseDesignSystemConfig(searchParams: URLSearchParams) {
     return { success: false as const, error: result.error.issues[0].message }
   }
 
-  return { success: true as const, data: result.data as DesignSystemConfig }
+  return { success: true as const, data: result.data }
 }

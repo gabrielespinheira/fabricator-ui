@@ -263,7 +263,7 @@ export function MessageScrollerUnread() {
           />
         </MessageScrollerProvider>
       </Card>
-      <p className="text-center text-(length:--type-caption-size) text-muted-foreground">
+      <p className="text-center text-(length:--type-sm-size) text-muted-foreground">
         Scroll up while messages arrive to see the count.
       </p>
     </div>

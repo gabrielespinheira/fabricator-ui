@@ -25,7 +25,7 @@ export function FileTreeSingle() {
         defaultSelectedIds={["src/app.tsx"]}
         onOpen={(node) => setOpened(`Opened ${node.name}`)}
       />
-      <p role="status" className="text-xs text-muted-foreground">
+      <p role="status" className="type-xs text-muted-foreground">
         {opened}. Double-click or press Enter to open.
       </p>
     </div>

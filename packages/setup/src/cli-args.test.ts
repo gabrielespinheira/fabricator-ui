@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { formatCommand, toCliArgs } from "./cli-args"
-import { DEFAULT_PROJECT_SETUP, type ProjectSetup } from "./setup"
+import { DEFAULT_PROJECT_SETUP, lookArgs, type ProjectSetup } from "./setup"
 
 const setup = (changes: Partial<ProjectSetup> = {}): ProjectSetup => ({
   ...DEFAULT_PROJECT_SETUP,
@@ -22,10 +22,11 @@ describe("toCliArgs", () => {
       toCliArgs(
         setup({
           name: "acme",
+          distribution: "source",
           framework: "vite",
           iconLibrary: "lucide",
-          look: { primary: "260_0.2", shape: "pill" },
-          shell: { variant: "floating" },
+          look: { shape: "pill", primary: "#2559b0" },
+          shell: { switcher: "command" },
           sound: false,
           components: "all",
           assistants: ["claude", "codex"],
@@ -36,18 +37,37 @@ describe("toCliArgs", () => {
       "acme",
       "-t",
       "vite",
+      "--distribution",
+      "source",
       "--icons",
       "lucide",
-      "--look",
-      "primary=260_0.2,shape=pill",
+      "--primary",
+      "#2559b0",
+      "--shape",
+      "pill",
       "--shell",
-      "variant=floating",
+      "switcher=command",
       "--no-sounds",
       "--all",
       "--agents",
       "claude,codex",
       "--yes",
     ])
+  })
+
+  it("installs the package by default, and names copy-in where it's a choice", () => {
+    expect(toCliArgs(setup({ look: { shape: "pill" } }))).toEqual([
+      "create",
+      "fabricator-ui",
+      "--shape",
+      "pill",
+      "--yes",
+    ])
+    expect(toCliArgs(setup({ distribution: "source" }))).toContain("source")
+    // Astro can't take the package, so copy-in needs no flag there.
+    expect(
+      toCliArgs(setup({ framework: "astro", project: "new" }))
+    ).not.toContain("--distribution")
   })
 
   it("names a monorepo's apps", () => {
@@ -67,11 +87,32 @@ describe("toCliArgs", () => {
 
   it("narrows the assistants' setup", () => {
     expect(
-      toCliArgs(setup({ assistants: ["cursor"], skill: false, mcp: false }))
+      toCliArgs(
+        setup({ assistants: ["cursor"], skill: false, stackSkills: false })
+      )
     ).toEqual(
-      expect.arrayContaining(["--agents", "cursor", "--no-skill", "--no-mcp"])
+      expect.arrayContaining([
+        "--agents",
+        "cursor",
+        "--no-skill",
+        "--no-stack-skills",
+      ])
     )
     expect(toCliArgs(setup({ skill: false }))).not.toContain("--no-skill")
+    expect(toCliArgs(setup({ stackSkills: false }))).not.toContain(
+      "--no-stack-skills"
+    )
+  })
+
+  it("leaves out the root docs it was told to", () => {
+    expect(toCliArgs(setup({ designMd: false, agentsMd: false }))).toEqual(
+      expect.arrayContaining(["--no-design-md", "--no-agents-md"])
+    )
+    expect(toCliArgs(setup())).not.toContain("--no-design-md")
+    // An existing project gets no root docs, so it has no flags for them.
+    expect(
+      toCliArgs(setup({ project: "existing", designMd: false }))
+    ).not.toContain("--no-design-md")
   })
 
   it("names what an existing project should change", () => {
@@ -88,13 +129,13 @@ describe("toCliArgs", () => {
           appShell: false,
           sound: false,
           look: { shape: "pill" },
-          shell: { variant: "floating" },
+          shell: { switcher: "command" },
         })
       )
-    ).toEqual(["init", "--look", "shape=pill", "--yes"])
+    ).toEqual(["init", "--shape", "pill", "--yes"])
     expect(
-      toCliArgs(setup({ project: "existing", shell: { variant: "floating" } }))
-    ).toEqual(["init", "--shell", "variant=floating", "--sounds", "--yes"])
+      toCliArgs(setup({ project: "existing", shell: { switcher: "command" } }))
+    ).toEqual(["init", "--shell", "switcher=command", "--sounds", "--yes"])
   })
 
   it("normalizes first, so the preview's choices never reach the command", () => {
@@ -114,22 +155,40 @@ describe("toCliArgs", () => {
   })
 })
 
+describe("lookArgs", () => {
+  it("gives each look param its own flag, in a fixed order", () => {
+    expect(
+      lookArgs({ fontHeading: "geist", surface: "slate", primary: "violet" })
+    ).toEqual([
+      "--surface",
+      "slate",
+      "--primary",
+      "violet",
+      "--font-heading",
+      "geist",
+    ])
+  })
+
+  it("keeps a param it doesn't know in --look", () => {
+    expect(lookArgs({ shape: "pill", accent: "red" })).toEqual([
+      "--shape",
+      "pill",
+      "--look",
+      "accent=red",
+    ])
+  })
+})
+
 describe("formatCommand", () => {
-  const args = ["create", "my-app", "--look", "primary=260_0.2,shape=pill"]
+  const args = ["create", "my-app", "--primary", "#7c3aed", "--shape", "pill"]
 
   it("writes it for each package manager, quoting what needs it", () => {
     expect(formatCommand(args, "npm")).toBe(
-      'npx fabricator-ui@latest create my-app --look "primary=260_0.2,shape=pill"'
+      'npx fabcli@latest create my-app --primary "#7c3aed" --shape pill'
     )
-    expect(formatCommand(args, "pnpm")).toContain(
-      "pnpm dlx fabricator-ui@latest"
-    )
-    expect(formatCommand(args, "yarn")).toContain(
-      "yarn dlx fabricator-ui@latest"
-    )
-    expect(formatCommand(args, "bun")).toContain(
-      "bunx --bun fabricator-ui@latest"
-    )
+    expect(formatCommand(args, "pnpm")).toContain("pnpm dlx fabcli@latest")
+    expect(formatCommand(args, "yarn")).toContain("yarn dlx fabcli@latest")
+    expect(formatCommand(args, "bun")).toContain("bunx --bun fabcli@latest")
   })
 })
 

@@ -4,6 +4,16 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { CopyButton } from "@/components/copy-button"
+import {
+  roleLiterals,
+  roleMaxChroma,
+  roleToHex,
+} from "@/registry/fabricator/color-roles"
+import {
+  NEUTRAL_TINT,
+  SURFACE_MAX_CHROMA,
+  tintToHex,
+} from "@/registry/fabricator/surface-tint"
 import { Slider } from "@/styles/base-fabricator/ui/slider"
 
 // Parts of the Colors page picker.
@@ -19,6 +29,28 @@ export function hueTrack(from: number, to: number) {
 
 /** The whole wheel. */
 export const HUE_TRACK = hueTrack(0, 360)
+
+/**
+ * A role's strength track: its hue from neutral to the most it can hold, as
+ * the primary fill. Pass the theme to draw that theme's fill.
+ */
+export function roleStrengthTrack(hue: number, mode?: "light" | "dark") {
+  const stops = [0, 0.25, 0.5, 0.75, 1].map((share) => {
+    const color = { hue, chroma: share * roleMaxChroma(hue) }
+    return mode
+      ? roleLiterals("primary", mode, color).primary
+      : roleToHex(color)
+  })
+  return `linear-gradient(to right, ${stops.join(", ")})`
+}
+
+/** The surface's strength track: the neutral grey to the hue at full tint. */
+export function surfaceStrengthTrack(hue: number) {
+  return `linear-gradient(to right, ${tintToHex(NEUTRAL_TINT)}, ${tintToHex({
+    hue,
+    chroma: SURFACE_MAX_CHROMA,
+  })})`
+}
 
 /** One CSS rule with custom properties, as a project's globals.css has it. */
 export function cssBlock(selector: string, entries: Record<string, string>) {
@@ -38,9 +70,18 @@ export function GradientSlider({
   style,
   ...props
 }: React.ComponentProps<typeof Slider> & { track: string }) {
+  const mergedStyle =
+    typeof style === "function"
+      ? (state: Parameters<typeof style>[0]) =>
+          ({
+            ...style(state),
+            "--slider-gradient": track,
+          }) as React.CSSProperties
+      : ({ ...style, "--slider-gradient": track } as React.CSSProperties)
+
   return (
     <Slider
-      style={{ ...style, "--slider-gradient": track } as React.CSSProperties}
+      style={mergedStyle}
       className={cn(
         "[&_[data-slot=slider-range]]:bg-transparent [&_[data-slot=slider-track]]:border-transparent [&_[data-slot=slider-track]]:bg-(image:--slider-gradient) [&_[data-slot=slider-track]]:bg-origin-border [&_[data-slot=slider-track]]:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] dark:[&_[data-slot=slider-track]]:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1)]",
         className

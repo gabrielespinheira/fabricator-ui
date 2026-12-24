@@ -5,18 +5,18 @@
 // line its height) count for nothing.
 import {
   BLOCK_SEPARATOR,
+  type EditorDocument,
   fromFlatOffset,
   getBlockIndex,
   getBlockLength,
   getFlatText,
   LINE_BREAK,
   toFlatOffset,
-  type EditorDocument,
 } from "./editor-model"
 import {
+  type EditorSegment,
   getSegmentAtOffset,
   getSegmentStart,
-  type EditorSegment,
 } from "./editor-surface-model"
 
 type DomSegment = EditorSegment & {

@@ -15,7 +15,7 @@
 }
 
 .cn-image-compare-label-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-white;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-white;
 }
 
 /* The line's colour, read by the SVG: 2pt white on a soft white band. */

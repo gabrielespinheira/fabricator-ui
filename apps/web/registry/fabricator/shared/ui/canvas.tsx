@@ -14,13 +14,13 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  createCanvasClipboardPort,
-  useCanvasController,
   type CanvasAnnouncement,
   type CanvasApi,
   type CanvasClipboardPort,
   type CanvasDeleteEvent,
   type CanvasNotice,
+  createCanvasClipboardPort,
+  useCanvasController,
 } from "@/registry/bases/__base__/hooks/use-canvas"
 import {
   getCanvasKeyAction,
@@ -30,10 +30,6 @@ import {
 } from "@/registry/bases/__base__/lib/canvas-keyboard"
 import { type CanvasLayoutEngine } from "@/registry/bases/__base__/lib/canvas-layout"
 import {
-  getConnectedPorts,
-  getNodeRect,
-  getReadingOrder,
-  indexNodes,
   type CanvasConnection,
   type CanvasData,
   type CanvasEdge,
@@ -43,13 +39,17 @@ import {
   type CanvasNodeStatus as CanvasNodeState,
   type CanvasPosition,
   type CanvasViewport,
+  getConnectedPorts,
+  getNodeRect,
+  getReadingOrder,
+  indexNodes,
 } from "@/registry/bases/__base__/lib/canvas-model"
 import { type CanvasConnectionRule } from "@/registry/bases/__base__/lib/canvas-validation"
 import {
-  DEFAULT_MAX_ZOOM,
-  DEFAULT_MIN_ZOOM,
   type CanvasFitOptions,
   type CanvasLevelOfDetail,
+  DEFAULT_MAX_ZOOM,
+  DEFAULT_MIN_ZOOM,
 } from "@/registry/bases/__base__/lib/canvas-viewport"
 import {
   Alert,
@@ -60,56 +60,56 @@ import {
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
   CanvasCommandDialog,
-  useCanvasToast,
   type CanvasCommandGroup,
   type CanvasNoticeMessage,
+  useCanvasToast,
 } from "@/registry/bases/__base__/ui/canvas-commands"
 import {
   CANVAS_LABELS,
   CanvasContext,
+  type CanvasContextValue,
+  type CanvasLabels,
+  type CanvasLibraryEntry,
+  type CanvasMode,
   CanvasStateContext,
   getNodeName,
   useCanvas,
   useCanvasContext,
   useCanvasNode,
-  type CanvasContextValue,
-  type CanvasLabels,
-  type CanvasLibraryEntry,
-  type CanvasMode,
 } from "@/registry/bases/__base__/ui/canvas-context"
 import {
   CanvasConnectionLine,
-  CanvasEdgeLabel,
   CanvasEdge as CanvasEdgeView,
+  CanvasEdgeLabel,
 } from "@/registry/bases/__base__/ui/canvas-edge"
 import {
-  CanvasEngine,
-  CanvasMinimap,
-  useCanvasViewport,
   type CanvasEdgeComponent,
+  CanvasEngine,
   type CanvasMenuTarget,
+  CanvasMinimap,
   type CanvasPanInput,
+  useCanvasViewport,
 } from "@/registry/bases/__base__/ui/canvas-engine"
 import {
   CANVAS_NODE_TYPES,
   CanvasDefaultNode,
   CanvasGroupNode,
   CanvasHandle,
+  type CanvasHandleProps,
+  CanvasNode as CanvasNodeFrame,
+  type CanvasNodeComponent,
   CanvasNodeContent,
   CanvasNodeDescription,
   CanvasNodeFooter,
-  CanvasNode as CanvasNodeFrame,
   CanvasNodeHeader,
   CanvasNodeIcon,
+  type CanvasNodeProps,
   CanvasNodeResizer,
   CanvasNodeStatus,
   CanvasNodeTitle,
   CanvasNodeToolbar,
   CanvasNoteNode,
   CanvasPlaceholderNode,
-  type CanvasHandleProps,
-  type CanvasNodeComponent,
-  type CanvasNodeProps,
 } from "@/registry/bases/__base__/ui/canvas-node"
 import {
   Empty,
@@ -122,8 +122,8 @@ import {
 import { Kbd } from "@/registry/bases/__base__/ui/kbd"
 import {
   ControlMenu,
-  ControlTooltip,
   type ControlMenuGroup,
+  ControlTooltip,
 } from "@/registry/bases/__base__/ui/property-controls"
 import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"

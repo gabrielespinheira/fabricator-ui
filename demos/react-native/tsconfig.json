@@ -12,6 +12,9 @@
       "@fabricator-ui/icons-react-native/brands": [
         "../../packages/icons-react-native/dist/esm/brands.d.ts"
       ],
+      "@fabricator-ui/icons/brands": [
+        "../../packages/icons-react-native/dist/esm/brands.d.ts"
+      ],
       "@/registry/fabricator/*": ["../../apps/web/registry/fabricator/*"],
       "@/registry/bases/__base__/ui/*": ["../../apps/web/registry/native/ui/*"],
       "@/registry/bases/__base__/lib/*": [
@@ -20,12 +23,16 @@
       "@/registry/bases/__base__/hooks/*": [
         "../../apps/web/registry/fabricator/shared/hooks/*"
       ],
+      "@/registry/bases/__base__/blocks/*": [
+        "../../apps/web/registry/fabricator/shared/blocks/*"
+      ],
       "@/registry/native/*": ["../../apps/web/registry/native/*"],
       "@/examples/native/*": ["../../apps/web/examples/native/*"],
       "@/lib/component-groups": ["../../apps/web/lib/component-groups.ts"],
       "@/lib/component-explorer": ["../../apps/web/lib/component-explorer.ts"],
       "@/lib/icon-explorer": ["../../apps/web/lib/icon-explorer.ts"],
       "@/lib/release-badges": ["../../apps/web/lib/release-badges.ts"],
+      "@/lib/block-gallery": ["../../apps/web/lib/block-gallery.ts"],
       "@fabricator-ui/icons/catalog": [
         "../../packages/icons/dist/esm/catalog.d.ts"
       ],

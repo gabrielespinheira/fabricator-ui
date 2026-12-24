@@ -125,7 +125,9 @@ describe("update", () => {
   it("merges, bumps updateKey and takes a function", () => {
     const { store } = setup()
     const id = store.add({ title: "One", description: "Keep" })
-    store.update(id, (toast) => ({ title: `${String(toast.title)}!` }))
+    store.update(id, (toast) => ({
+      title: `${typeof toast.title === "string" ? toast.title : ""}!`,
+    }))
     expect(store.getToasts()[0]).toMatchObject({
       title: "One!",
       description: "Keep",

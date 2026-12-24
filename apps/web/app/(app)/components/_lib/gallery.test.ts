@@ -7,9 +7,9 @@ import {
   getExampleName,
   getGalleryFilters,
   getRowCount,
+  isGalleryFilter,
   placeCards,
   resolveGalleryFilter,
-  isGalleryFilter,
 } from "./gallery"
 
 const ITEMS = [{ slug: "button" }, { slug: "select" }, { slug: "area-chart" }]

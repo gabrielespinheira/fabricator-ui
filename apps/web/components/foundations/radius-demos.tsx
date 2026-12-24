@@ -5,8 +5,8 @@ import { DemoColumn, DemoFrame } from "@/components/foundations/demo-frame"
 import {
   RADIUS_ROLE_VARS,
   RADIUS_SHAPES,
-  toShapeVars,
   type RadiusShape,
+  toShapeVars,
 } from "@/registry/fabricator/radius"
 import { Badge } from "@/styles/base-fabricator/ui/badge"
 import { Button } from "@/styles/base-fabricator/ui/button"

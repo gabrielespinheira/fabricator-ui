@@ -3,10 +3,10 @@
 import * as React from "react"
 
 import {
-  Motion,
-  Text,
   Button,
+  Motion,
   Surface,
+  Text,
 } from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeMotion({

@@ -1,8 +1,8 @@
 import {
-  createFilters,
   type BoardActivity,
   type BoardTicket,
   type BoardViewFilters,
+  createFilters,
 } from "@/registry/bases/__base__/blocks/board-01/lib/board-model"
 import { type KanbanColumn } from "@/registry/bases/__base__/lib/kanban-model"
 import {

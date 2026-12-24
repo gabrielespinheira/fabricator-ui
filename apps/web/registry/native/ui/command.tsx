@@ -10,11 +10,11 @@ import { useControllableState } from "@rn-primitives/hooks"
 import { cn } from "cn"
 import {
   BackHandler,
+  type GestureResponderEvent,
   Pressable,
+  type ScrollView,
   TextInput,
   View,
-  type GestureResponderEvent,
-  type ScrollView,
 } from "react-native"
 import Animated, {
   LinearTransition,
@@ -23,15 +23,15 @@ import Animated, {
 
 import {
   closeCommandPage,
-  openCommandPage,
   type CommandPageEntry,
+  openCommandPage,
 } from "@/registry/fabricator/shared/lib/command-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import {
-  createCommandStore,
-  getChildrenText,
   type CommandFilter,
   type CommandSnapshot,
+  createCommandStore,
+  getChildrenText,
 } from "@/registry/native/lib/filter-model"
 import {
   FluidHoverScrollList,

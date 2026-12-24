@@ -4,10 +4,10 @@ import * as React from "react"
 import { SearchIcon, XIcon } from "@fabricator-ui/icons"
 
 import {
-  Surface,
-  Input,
-  Icon,
   Button,
+  Icon,
+  Input,
+  Surface,
 } from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeSearchInput({

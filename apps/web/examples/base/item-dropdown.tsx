@@ -47,10 +47,10 @@ export function ItemDropdown() {
       <DropdownMenuTrigger render={<Button variant="outline" />}>
         Select <ChevronDownIcon />
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-48" align="end">
+      <DropdownMenuContent className="min-w-48" align="end">
         <DropdownMenuGroup>
           {people.map((person) => (
-            <DropdownMenuItem key={person.username}>
+            <DropdownMenuItem key={person.username} className="h-auto py-1.5">
               <Item size="xs" className="w-full p-2">
                 <ItemMedia>
                   <Avatar

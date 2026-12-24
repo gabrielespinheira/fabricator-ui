@@ -14,22 +14,22 @@ import {
   isChoiceProperty,
   isMultiProperty,
   previewPropertyConversion,
-  readPropertyKeys,
   type PropertyConversion,
   type PropertyConversionControls,
+  readPropertyKeys,
 } from "@/registry/bases/__base__/lib/property-model"
 import {
   formatSetting,
   getPropertySettings,
   getPropertyTypeName,
-  readSetting,
-  writeSetting,
   type PropertyDefinition,
   type PropertyOption,
   type PropertyOptionGroup,
   type PropertySettingField,
   type PropertySettingValue,
   type PropertyVisibility,
+  readSetting,
+  writeSetting,
 } from "@/registry/bases/__base__/lib/property-types"
 import {
   SortableProvider,
@@ -39,8 +39,8 @@ import { Button } from "@/registry/bases/__base__/ui/button"
 import { Input } from "@/registry/bases/__base__/ui/input"
 import {
   ControlMenu,
-  ControlSwitch,
   type ControlMenuGroup,
+  ControlSwitch,
 } from "@/registry/bases/__base__/ui/property-controls"
 import {
   PropertyIcon,

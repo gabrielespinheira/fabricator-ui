@@ -9,6 +9,7 @@ import {
   buildInstallArgs,
   detectPackageManager,
   getRunningPackageManager,
+  getUserAgentEnv,
 } from "./package-manager"
 
 describe("package managers", () => {
@@ -57,5 +58,20 @@ describe("package managers", () => {
     })
     expect(buildDlxCommand("bun", ["a"]).command).toBe("bunx")
     expect(buildDlxCommand("pnpm", ["a"]).args).toEqual(["dlx", "a"])
+  })
+})
+
+describe("getUserAgentEnv", () => {
+  // The shadcn engine installs with the package manager in the user agent, so
+  // a project that installs with Bun must say so, or npm writes package-lock.json.
+  it("names Bun when the project installs with Bun but npm ran the CLI", () => {
+    const env = getUserAgentEnv("bun", { npm_config_user_agent: "npm/11.0.0" })
+    expect(getRunningPackageManager(env)).toBe("bun")
+  })
+
+  it("keeps the user agent of the package manager that ran the CLI", () => {
+    expect(
+      getUserAgentEnv("pnpm", { npm_config_user_agent: "pnpm/11.25.0" })
+    ).toEqual({})
   })
 })

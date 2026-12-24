@@ -3,12 +3,12 @@ import { cn } from "cn"
 import type { SetValues } from "nuqs"
 
 import {
+  type CategoryOption,
   hasStrokeWidth,
   ICON_TAB_LABELS,
   ICON_TABS,
   PREVIEW_SIZES,
   PREVIEW_STROKE,
-  type CategoryOption,
 } from "@/lib/icon-explorer"
 import { InputSearch } from "@/styles/base-fabricator/ui/input-group"
 import {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { createBlock, getFlatText, type EditorDocument } from "./editor-model"
+import { createBlock, type EditorDocument, getFlatText } from "./editor-model"
 import { getNativeEditorContent } from "./editor-native-content"
 
 function document(blocks: EditorDocument["blocks"]): EditorDocument {

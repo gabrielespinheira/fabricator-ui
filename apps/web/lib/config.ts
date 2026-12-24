@@ -41,6 +41,10 @@ export const siteConfig = {
       label: "Blocks",
     },
     {
+      href: "/ai",
+      label: "AI",
+    },
+    {
       href: "/icons",
       label: "Icons",
     },

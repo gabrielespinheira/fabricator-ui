@@ -73,7 +73,7 @@ describe("kits", () => {
         focus: { blockId: "a", offset: 0 },
       }
     )
-    for (const [index, character] of [..."==hi=="].entries()) {
+    for (const [index, character] of Array.from("==hi==").entries()) {
       state = handleInput(
         state,
         { kind: "replace", from: index, to: index, text: character },

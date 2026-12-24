@@ -33,13 +33,13 @@
 }
 
 .cn-tool-call-monogram-text {
-  @apply font-mono text-(length:--type-mark-size) leading-(--type-mark-leading) font-semibold text-muted-foreground;
+  @apply font-mono text-(length:--type-xs-size) leading-(--type-xs-leading) font-semibold text-muted-foreground;
 }
 
 /* The work in words; while it runs it reads quieter and pulses. Struck
      through once cancelled, so the state reads without the icon. */
 .cn-tool-call-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground data-[live=true]:text-muted-foreground data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:line-through;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground data-[live=true]:text-muted-foreground data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:line-through;
 }
 
 .cn-tool-call-phrase {
@@ -47,7 +47,7 @@
 }
 
 .cn-tool-call-verb {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-tool-call-target {
@@ -55,23 +55,23 @@
 }
 
 .cn-tool-call-target-primary {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground data-[kind=code]:font-mono data-[kind=code]:text-(length:--type-caption-size) data-[kind=code]:leading-(--type-caption-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground data-[kind=code]:font-mono data-[kind=code]:text-(length:--type-sm-size) data-[kind=code]:leading-(--type-sm-leading);
 }
 
 .cn-tool-call-target-secondary {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[kind=code]:font-mono data-[kind=code]:text-(length:--type-caption-size) data-[kind=code]:leading-(--type-caption-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[kind=code]:font-mono data-[kind=code]:text-(length:--type-sm-size) data-[kind=code]:leading-(--type-sm-leading);
 }
 
 .cn-tool-call-suffix {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-tool-call-tool {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-call-server {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-call-meta {
@@ -88,15 +88,15 @@
 }
 
 .cn-tool-call-method-text {
-  @apply font-mono text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-foreground;
+  @apply font-mono text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-foreground;
 }
 
 .cn-tool-call-path {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-call-progress {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* The approval, result and duration at the end, in caption size; a failure
@@ -106,7 +106,7 @@
 }
 
 .cn-tool-call-status-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
 }
 
 .cn-tool-call-status-text-error {
@@ -114,19 +114,19 @@
 }
 
 .cn-tool-call-approval-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 .cn-tool-call-dot {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground opacity-60;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground opacity-60;
 }
 
 .cn-tool-call-result {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums data-[tone=error]:text-destructive-text data-[tone=success]:text-success-text data-[tone=warning]:text-warning-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums data-[tone=error]:text-destructive-text data-[tone=success]:text-success-text data-[tone=warning]:text-warning-text;
 }
 
 .cn-tool-call-duration {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums data-[status=error]:text-destructive-text;
 }
 
 /* The row keeps Stop's width while it runs, so the chevron and the meta keep
@@ -163,15 +163,15 @@
 /* Before the first line arrives: the well at one line's height and its
      16pt inset, so the output takes its place without a jump. */
 .cn-tool-call-output-waiting {
-  @apply min-h-[calc(var(--type-caption-leading)+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16);
+  @apply min-h-[calc(var(--type-sm-leading)+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16);
 }
 
 .cn-tool-call-output-waiting-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-call-caret {
-  @apply h-(--type-caption-size) w-(--density-6) bg-foreground/50;
+  @apply h-(--type-sm-size) w-(--density-6) bg-foreground/50;
 }
 
 .cn-tool-call-show-all {
@@ -179,7 +179,7 @@
 }
 
 .cn-tool-call-note {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-call-actions {
@@ -191,7 +191,7 @@
 }
 
 .cn-tool-call-section-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 .cn-tool-call-switch {
@@ -209,21 +209,21 @@
 }
 
 .cn-tool-call-argument-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-call-argument-value {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
 }
 
 /* Prose in the body. While it streams only the last three lines show, the
      newest at the bottom. */
 .cn-tool-call-text {
-  @apply data-[streaming=true]:max-h-[calc(var(--type-body-leading)*3)] data-[streaming=true]:justify-end data-[streaming=true]:overflow-hidden;
+  @apply data-[streaming=true]:max-h-[calc(var(--type-base-leading)*3)] data-[streaming=true]:justify-end data-[streaming=true]:overflow-hidden;
 }
 
 .cn-tool-call-text-content {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* Nested calls hang from a rail under the parent's icon; the component
@@ -246,7 +246,7 @@
 }
 
 .cn-tool-call-approval-text-content {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-tool-call-approval-actions {
@@ -258,7 +258,7 @@
 }
 
 .cn-tool-call-summary {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Calls inside a group sit under its title, close together. */
@@ -276,7 +276,7 @@
 }
 
 .cn-tool-call-earlier-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-call-earlier-line {

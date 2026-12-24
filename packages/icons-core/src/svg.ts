@@ -1,4 +1,4 @@
-import { parseSync, type INode } from "svgson"
+import { type INode, parseSync } from "svgson"
 
 import { ICON_TAGS, type IconElement, type IconTag } from "./types"
 

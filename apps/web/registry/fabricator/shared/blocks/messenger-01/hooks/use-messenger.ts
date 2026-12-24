@@ -9,10 +9,10 @@ import {
   SAMPLE_REPLIES,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-data"
 import {
+  type ChatMessage,
   formatFileSize,
   ME,
   messengerReducer,
-  type ChatMessage,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
 
 // A stand-in for your backend: a message takes a moment to land, the other

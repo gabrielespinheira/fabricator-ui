@@ -19,12 +19,33 @@
      with the row's hover, light or focus (always without an icon or on
      touch). */
 .cn-app-nav-toggle {
-  @apply start-[calc(var(--density-8)+(var(--density-icon-18)+var(--density-8))*var(--sidebar-menu-depth,0))] top-[calc((var(--density-30)-var(--density-icon-18))/2)] z-10 size-(--density-icon-18) cursor-pointer rounded-(--radius-mark) text-muted-foreground opacity-0 ring-ring transition-opacity duration-feedback outline-none [--app-nav-toggle-target:max(var(--density-24),1.5rem)] group-data-[collapsible=icon]:hidden peer-hover/menu-button:opacity-100 peer-focus-visible/menu-button:opacity-100 peer-data-fluid-hover-active/menu-button:opacity-100 after:absolute after:-inset-1 hover:text-foreground hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-1 data-bare:opacity-100 pointer-coarse:m-[calc((var(--density-icon-18)-var(--app-nav-toggle-target))/2)] pointer-coarse:size-(--app-nav-toggle-target) pointer-coarse:opacity-100 [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg]:transition-transform [&_svg]:duration-feedback [&_svg]:ease-feedback aria-expanded:[&_svg]:rotate-90 motion-reduce:[&_svg]:transition-none;
+  @apply start-[calc(var(--density-8)+(var(--density-icon-18)+var(--density-8))*var(--sidebar-menu-depth,0))] top-[calc((var(--density-30)-var(--density-icon-18))/2)] z-10 size-(--density-icon-18) cursor-pointer rounded-(--radius-mark) text-muted-foreground opacity-0 ring-ring transition-opacity duration-feedback outline-none [--app-nav-toggle-target:max(var(--density-24),1.5rem)] group-data-[collapsible=icon]:hidden peer-hover/menu-button:opacity-100 peer-focus-visible/menu-button:opacity-100 peer-data-fluid-hover-active/menu-button:opacity-100 after:absolute after:-inset-1 hover:text-foreground hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-1 data-bare:opacity-100 pointer-coarse:m-[calc((var(--density-icon-18)-var(--app-nav-toggle-target))/2)] pointer-coarse:size-(--app-nav-toggle-target) pointer-coarse:opacity-100 [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg]:transition-transform [&_svg]:duration-feedback [&_svg]:ease-feedback aria-expanded:[&_svg]:rotate-90;
 }
 
 /* The icon column of a row without an icon. */
 .cn-app-nav-icon-space {
   @apply size-(--density-icon-18);
+}
+
+/* A row with a second line: the pair is as tall as its text, centred in the
+     large row. The row trims a plain label to its cap height, which would
+     clip these two. */
+.cn-app-nav-text {
+  @apply py-0! [text-box:normal]!;
+}
+
+.cn-app-nav-description {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* The end of a group cut short: quieter than the pages above it, and gone on
+     the rail, where a row is its icon. */
+.cn-app-nav-more {
+  @apply group-data-[collapsible=icon]:hidden [&>[data-sidebar=menu-button]]:not-hover:not-data-fluid-hover-active:text-muted-foreground;
+}
+
+.cn-app-nav-empty {
+  @apply px-(--density-8) py-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground group-data-[collapsible=icon]:hidden;
 }
 
 /* The rail's menu marks the page it holds. */
@@ -54,12 +75,12 @@
 }
 
 .cn-app-nav-customize-label {
-  @apply px-(--density-8) pb-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* As in the sidebar, a child's icon starts under its parent's label. */
 .cn-app-nav-customize-row {
-  @apply min-h-(--density-36) gap-(--density-4) rounded-(--radius-control) ps-[calc(var(--density-4)+(var(--density-icon-16)+var(--density-8))*var(--app-nav-depth,0))] pe-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) hover:bg-hover;
+  @apply min-h-(--density-36) gap-(--density-4) rounded-(--radius-control) ps-[calc(var(--density-4)+(var(--density-icon-16)+var(--density-8))*var(--app-nav-depth,0))] pe-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) hover:bg-hover;
 }
 
 /* The grip drags, and arrow keys move the row. A row alone in its list has

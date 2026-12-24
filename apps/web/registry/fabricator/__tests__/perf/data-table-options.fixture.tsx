@@ -2,7 +2,12 @@ import {
   createDataTableColumnHelper,
   useDataTable,
 } from "@/registry/bases/__base__/hooks/use-data-table"
-import { DataTableColumnFilter } from "@/registry/bases/__base__/ui/data-table"
+import {
+  createDataTableSelectColumn,
+  DataTable,
+  DataTableColumnFilter,
+  DataTableContent,
+} from "@/registry/bases/__base__/ui/data-table"
 
 import { mountFixture } from "./mount"
 
@@ -20,4 +25,22 @@ function Filter() {
   return column && <DataTableColumnFilter column={column} table={table} />
 }
 
-mountFixture({ filter: Filter })
+const selectionColumns = [
+  createDataTableSelectColumn<(typeof data)[number]>(),
+  ...columns,
+]
+const selectionRows = data.slice(0, 3)
+function Selection() {
+  const table = useDataTable({
+    data: selectionRows,
+    columns: selectionColumns,
+    enableRowSelection: (row) => row.index !== 1,
+  })
+  return (
+    <DataTable>
+      <DataTableContent table={table} />
+    </DataTable>
+  )
+}
+
+mountFixture({ filter: Filter, selection: Selection })

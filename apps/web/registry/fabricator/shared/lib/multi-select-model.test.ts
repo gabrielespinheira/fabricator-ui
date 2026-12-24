@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  type ChipPresence,
   getChipShift,
   getMultiSelectItemKey,
   getMultiSelectItemLabel,
@@ -8,7 +9,6 @@ import {
   parseTranslate,
   reconcileChips,
   removeExitedChip,
-  type ChipPresence,
 } from "./multi-select-model"
 
 const key = (item: string) => item

@@ -9,17 +9,20 @@ import { FileTypeIcon } from "@fabricator-ui/icons-react-native/files"
 import { cn } from "cn"
 import {
   AccessibilityInfo,
-  Pressable,
-  ScrollView,
-  View,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  Pressable,
+  ScrollView,
+  View,
 } from "react-native"
 import Animated from "react-native-reanimated"
 
 import { type AgentStatus } from "@/registry/fabricator/shared/lib/agent-status-model"
 import {
+  type FileDiffChange,
+  type FileDiffLine,
+  type FileDiffRange,
   foldUnchangedLines,
   getFileDiffCounts,
   getFileDiffShare,
@@ -30,15 +33,12 @@ import {
   splitFilePath,
   splitTokensAtRanges,
   toSplitRows,
-  type FileDiffChange,
-  type FileDiffLine,
-  type FileDiffRange,
 } from "@/registry/fabricator/shared/lib/file-diff-model"
 import {
   getCriticalSpring,
   isSpringAtRest,
-  stepSpring,
   type SpringState,
+  stepSpring,
 } from "@/registry/fabricator/shared/lib/spring-model"
 import {
   getLanguageFromFilename,

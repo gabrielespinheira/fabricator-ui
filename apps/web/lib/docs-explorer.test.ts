@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  type ExplorerPage,
   getComponentReferences,
   getDocsExplorerGroups,
   getDocsNeighbours,
-  type ExplorerPage,
 } from "./docs-explorer"
 import { getDocsNavIcon } from "./explorer-icons"
 
 describe("getComponentReferences", () => {
-  it("lists App Shell's parts in docs order and other references by title, under their component", () => {
+  it("lists App Shell's pages in docs order and other references by title, under their component", () => {
     const references = getComponentReferences([
-      { url: "/docs/app-shell/header", title: "AppShellHeader" },
-      { url: "/docs/app-shell/main", title: "AppShellMain" },
+      { url: "/docs/app-shell/header", title: "Header" },
+      { url: "/docs/app-shell/panel", title: "Right Panel" },
       { url: "/docs/advanced/kanban/toolbar", title: "Kanban toolbar" },
       { url: "/docs/advanced/kanban/card", title: "Kanban card" },
       { url: "/docs/components/kanban", title: "Kanban" },
@@ -26,7 +26,7 @@ describe("getComponentReferences", () => {
       )
     ).toEqual({
       kanban: ["/docs/advanced/kanban/card", "/docs/advanced/kanban/toolbar"],
-      "app-shell": ["/docs/app-shell/main", "/docs/app-shell/header"],
+      "app-shell": ["/docs/app-shell/panel", "/docs/app-shell/header"],
     })
   })
 })
@@ -119,9 +119,9 @@ describe("docs explorer", () => {
     })
   })
 
-  it("lists Typography once in Basics and paginates App Shell and its children", () => {
+  it("lists Text in Basics and paginates App Shell and its children", () => {
     const pages = [
-      { url: "/docs/foundations/typography", title: "Typography" },
+      { url: "/docs/components/text", title: "Text" },
       { url: "/docs/components/app-shell", title: "App Shell" },
       { url: "/docs/components/sidebar", title: "Sidebar" },
       { url: "/docs/app-shell/main", title: "AppShellMain" },

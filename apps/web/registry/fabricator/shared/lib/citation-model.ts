@@ -18,8 +18,7 @@ type CitationSource = {
 }
 
 type CitationSegment =
-  | { kind: "text"; text: string }
-  | { kind: "cite"; indexes: number[] }
+  { kind: "text"; text: string } | { kind: "cite"; indexes: number[] }
 
 // `[^1]` (Markdown footnotes), `【1】` (what several models write) and `[1]`.
 const MARKER = /\[\^(\d+)\]|【(\d+)】|\[(\d+)\]/g

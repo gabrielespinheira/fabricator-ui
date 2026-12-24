@@ -1,5 +1,7 @@
 // What a setup does, step by step: the page lists these and the CLI runs them.
 
+import { getSkillSets } from "./agent-skills"
+import { getBackendDashboardUrl } from "./backend"
 import { forPackageManager } from "./cli-args"
 import {
   REACT_NATIVE_PACKAGE,
@@ -7,21 +9,26 @@ import {
   REACT_PACKAGE_TAILWIND,
 } from "./react-package"
 import {
+  backendNeedsDocker,
   EXPO_SDK,
+  type Framework,
   getAssistantLabel,
+  getBackendLabel,
   getBaseLabel,
   getFrameworkLabel,
+  getToolingLabel,
   hasExpoApp,
   hasTauriMobile,
   hasWebApp,
   isWebFramework,
+  MIN_BUN_VERSION,
+  needsBun,
   normalizeProjectSetup,
+  type PackageManager,
   projectName,
+  type ProjectSetup,
   TEMPLATE_RUNNER,
   TEMPLATE_TOOLING,
-  type Framework,
-  type PackageManager,
-  type ProjectSetup,
 } from "./setup"
 
 export type StepId =
@@ -36,12 +43,14 @@ export type StepId =
   | "scaffold-mobile"
   | "scaffold-tauri-mobile"
   | "scaffold-desktop"
+  | "scaffold-backend"
   | "configure-workspace"
   | "configure-package-mobile"
   | "configure-tooling"
   | "install"
   | "setup-mobile"
   | "mount"
+  | "wire-backend"
   | "agents"
   | "write-project-docs"
   | "format-code"
@@ -92,30 +101,76 @@ function mountStep(setup: ProjectSetup): PlanStep[] {
 }
 
 function agentSteps(setup: ProjectSetup): PlanStep[] {
-  if (setup.assistants.length === 0 || (!setup.skill && !setup.mcp)) return []
+  if (setup.assistants.length === 0) return []
+  const sets = setup.stackSkills ? getSkillSets(setup) : []
+  const stack =
+    setup.project === "existing"
+      ? "the official skills for the frameworks and backend it uses"
+      : `official skills for ${listLabels(sets.map(({ label }) => label))}`
   const parts = [
-    ...(setup.skill ? ["the agent skill"] : []),
-    ...(setup.mcp ? ["the MCP server"] : []),
+    ...(setup.skill ? ["the Fabricator UI skill"] : []),
+    ...(setup.stackSkills && (setup.project === "existing" || sets.length > 0)
+      ? [stack]
+      : []),
   ]
+  if (parts.length === 0) return []
   return [
     {
       id: "agents",
       title: `Set up ${listLabels(setup.assistants.map(getAssistantLabel))}`,
-      detail: `Adds ${listLabels(parts)}, so your assistant knows the components and can install them.`,
+      detail: `Adds ${listLabels(parts)}, from the teams that make them.`,
     },
   ]
 }
 
-const WRITE_PROJECT_DOCS: PlanStep = {
-  id: "write-project-docs",
-  title: "Write the project docs",
-  detail: "Adds README.md, DESIGN.md and AGENTS.md at the project root.",
+const BACKEND_DETAILS = {
+  convex:
+    "Convex in packages/backend, with its backend and dashboard in Docker, and a health query.",
+  supabase:
+    "Supabase in packages/backend, its local stack in Docker, and a health() function in a migration.",
+  hono: "A Hono API in packages/backend, with a typed client and a health route.",
+} as const
+
+function backendSteps(setup: ProjectSetup): PlanStep[] {
+  if (setup.backend === "none") return []
+  return [
+    {
+      id: "scaffold-backend",
+      title: `Add the ${getBackendLabel(setup.backend)} backend`,
+      detail: BACKEND_DETAILS[setup.backend],
+    },
+  ]
 }
 
-/** Biome and Vite+ format the entire scaffold after setup writes its files. */
+function wireBackendSteps(setup: ProjectSetup): PlanStep[] {
+  if (setup.backend === "none") return []
+  return [
+    {
+      id: "wire-backend",
+      title: "Connect the apps to the backend",
+      detail:
+        "A client in each app, and a status on its home page that shows the backend answers.",
+    },
+  ]
+}
+
+function projectDocsStep(setup: ProjectSetup): PlanStep {
+  const files = [
+    "README.md",
+    ...(setup.designMd ? ["DESIGN.md"] : []),
+    ...(setup.agentsMd ? ["AGENTS.md"] : []),
+  ]
+  return {
+    id: "write-project-docs",
+    title: "Write the project docs",
+    detail: `Adds ${listLabels(files)} at the project root.`,
+  }
+}
+
+/** Bun, Biome and Vite+ format the entire scaffold after setup writes its files. */
 function formatSteps(setup: ProjectSetup): PlanStep[] {
   if (setup.tooling === TEMPLATE_TOOLING) return []
-  const tool = setup.tooling === "biome" ? "Biome" : "Vite+"
+  const tool = getToolingLabel(setup.tooling)
   return [
     {
       id: "format-code",
@@ -143,6 +198,11 @@ function eslintAdditions(setup: ProjectSetup) {
 }
 
 const SWITCHES = {
+  bun: {
+    name: "Bun",
+    detail:
+      "One bunfig.toml configures bun lint and bun fmt for every app, with type checks, in place of ESLint and Prettier.",
+  },
   biome: {
     name: "Biome",
     detail:
@@ -153,7 +213,15 @@ const SWITCHES = {
     detail:
       "One vite.config.ts lints, formats and type-checks every app, in place of ESLint and Prettier.",
   },
-  runner: {
+}
+
+const RUNNER_SWITCHES = {
+  bun: {
+    name: "Bun",
+    detail:
+      "bun run --filter runs the monorepo's tasks in dependency order, in place of Turborepo.",
+  },
+  "vite-plus": {
     name: "Vite+",
     detail: "Vite+ runs the monorepo's tasks, in place of Turborepo.",
   },
@@ -163,7 +231,9 @@ const SWITCHES = {
 function toolingSteps(setup: ProjectSetup): PlanStep[] {
   const switches = [
     ...(setup.tooling === TEMPLATE_TOOLING ? [] : [SWITCHES[setup.tooling]]),
-    ...(setup.runner === TEMPLATE_RUNNER ? [] : [SWITCHES.runner]),
+    ...(setup.runner === TEMPLATE_RUNNER
+      ? []
+      : [RUNNER_SWITCHES[setup.runner]]),
   ]
   const additions = eslintAdditions(setup)
   if (switches.length === 0 && additions.length === 0) return []
@@ -224,6 +294,7 @@ function mobileMonorepoSteps(setup: ProjectSetup): PlanStep[] {
       detail: "A workspace for your apps, with room to add more.",
     },
     SCAFFOLD_MOBILE,
+    ...backendSteps(setup),
     {
       id: "configure-workspace",
       title: "Configure the workspace",
@@ -237,8 +308,9 @@ function mobileMonorepoSteps(setup: ProjectSetup): PlanStep[] {
     },
     setupMobileStep(setup),
     ...mountStep(setup),
+    ...wireBackendSteps(setup),
     ...agentSteps(setup),
-    WRITE_PROJECT_DOCS,
+    projectDocsStep(setup),
     ...formatSteps(setup),
     FIRST_COMMIT,
   ]
@@ -275,6 +347,7 @@ function monorepoSteps(setup: ProjectSetup): PlanStep[] {
             detail: "A window around apps/web, in apps/desktop.",
           },
         ]),
+    ...backendSteps(setup),
     {
       id: "configure-workspace",
       title: "Configure the workspace",
@@ -288,8 +361,9 @@ function monorepoSteps(setup: ProjectSetup): PlanStep[] {
     },
     ...(hasExpoApp(setup) ? [setupMobileStep(setup)] : []),
     ...mountStep(setup),
+    ...wireBackendSteps(setup),
     ...agentSteps(setup),
-    WRITE_PROJECT_DOCS,
+    projectDocsStep(setup),
     ...formatSteps(setup),
     FIRST_COMMIT,
   ]
@@ -309,7 +383,7 @@ function expoSteps(setup: ProjectSetup): PlanStep[] {
     },
     ...mountStep(setup),
     ...agentSteps(setup),
-    WRITE_PROJECT_DOCS,
+    projectDocsStep(setup),
     FIRST_COMMIT,
   ]
 }
@@ -339,7 +413,7 @@ function webSteps(setup: ProjectSetup): PlanStep[] {
     },
     ...mountStep(setup),
     ...agentSteps(setup),
-    WRITE_PROJECT_DOCS,
+    projectDocsStep(setup),
     FIRST_COMMIT,
   ]
 }
@@ -354,7 +428,7 @@ export function planSetup(rawSetup: ProjectSetup): PlanStep[] {
     const wired = extras.length
       ? ` Writes ${listLabels(extras)} into the app, importing from the package.`
       : ""
-    const detail = `Adds ${REACT_PACKAGE} with Tailwind CSS${Object.keys(setup.look).length ? " and your theme overrides" : ""}.${wired}`
+    const detail = `Adds ${REACT_PACKAGE} with Tailwind CSS, and fabricator.theme.ts${Object.keys(setup.look).length ? " with your look" : ""}.${wired}`
     if (setup.project === "existing") {
       return [
         {
@@ -388,6 +462,7 @@ export function planSetup(rawSetup: ProjectSetup): PlanStep[] {
               detail: `The ${setup.desktop === "electron" ? "Electron" : "Tauri"} window loads apps/web.`,
             },
           ]),
+      ...backendSteps(setup),
       {
         id: "configure-workspace",
         title: "Configure the workspace",
@@ -408,8 +483,9 @@ export function planSetup(rawSetup: ProjectSetup): PlanStep[] {
         title: "Install dependencies",
         detail: "Once, at the root.",
       },
+      ...wireBackendSteps(setup),
       ...agentSteps(setup),
-      WRITE_PROJECT_DOCS,
+      projectDocsStep(setup),
       ...formatSteps(setup),
       FIRST_COMMIT,
     ]
@@ -436,25 +512,38 @@ export function getExpoBuildCommand(
   return `${LOCAL_RUNNERS[packageManager]} expo run:${platform}`
 }
 
+/**
+ * What to do once the setup has run. In an existing app the CLI knows the
+ * package it installed (`target`); without it, both are listed.
+ */
 export function getNextSteps(
   rawSetup: ProjectSetup,
-  packageManager: PackageManager
+  packageManager: PackageManager,
+  target?: "web" | "expo"
 ): NextStep[] {
   const setup = normalizeProjectSetup(rawSetup)
   if (setup.project === "existing" && setup.distribution === "package") {
+    const web = {
+      label: "Web and desktop component",
+      code: `import { Button } from "${REACT_PACKAGE}/button"`,
+    }
+    const expo = {
+      label: "Expo component",
+      code: `import { Button } from "${REACT_NATIVE_PACKAGE}/button"`,
+    }
+    const theme = {
+      label: "Colours, shape, density, motion and fonts",
+      code: "fabricator.theme.ts",
+    }
+    if (target === "web") return [web, theme]
+    if (target === "expo") return [expo, theme]
     return [
       {
         label: "Fabricator utilities in your Tailwind CSS",
         code: `@import "${REACT_PACKAGE_TAILWIND}";`,
       },
-      {
-        label: "Web and desktop component",
-        code: `import { Button } from "${REACT_PACKAGE}/button"`,
-      },
-      {
-        label: "Expo component",
-        code: `import { Button } from "${REACT_NATIVE_PACKAGE}/button"`,
-      },
+      web,
+      expo,
     ]
   }
   if (setup.project === "existing") return []
@@ -462,10 +551,32 @@ export function getNextSteps(
   const open = { label: "Open the project", code: `cd ${projectName(setup)}` }
 
   if (setup.project === "monorepo") {
+    const hasBackend = setup.backend !== "none"
+    const dashboard =
+      setup.backend === "none"
+        ? null
+        : getBackendDashboardUrl(setup.backend, projectName(setup))
     return [
       open,
       ...(setup.web
-        ? [{ label: "Start the web app", code: run("npm run dev") }]
+        ? [
+            {
+              label: hasBackend
+                ? "Start the backend and the web app"
+                : "Start the web app",
+              code: run("npm run dev"),
+            },
+          ]
+        : hasBackend
+          ? [{ label: "Start the backend", code: run("npm run dev:backend") }]
+          : []),
+      ...(dashboard
+        ? [
+            {
+              label: `Open ${setup.backend === "supabase" ? "Studio" : "the dashboard"}`,
+              code: dashboard,
+            },
+          ]
         : []),
       ...(hasTauriMobile(setup)
         ? [
@@ -490,7 +601,15 @@ export function getNextSteps(
       ...(setup.desktop === "none"
         ? []
         : [
-            { label: "Open the desktop app", code: run("npm run dev:desktop") },
+            {
+              // Electron has no install script: its first start downloads
+              // the binary, about 110 MB.
+              label:
+                setup.desktop === "electron"
+                  ? "Open the desktop app (the first start downloads Electron)"
+                  : "Open the desktop app",
+              code: run("npm run dev:desktop"),
+            },
           ]),
     ]
   }
@@ -529,7 +648,7 @@ export function getDarkModeGuide(rawSetup: ProjectSetup) {
 }
 
 export type Prerequisite = {
-  id: "rust" | "native-build" | "laravel"
+  id: "bun" | "rust" | "native-build" | "laravel" | "docker"
   title: string
   detail: string
   href: string
@@ -539,6 +658,27 @@ export function getPrerequisites(rawSetup: ProjectSetup): Prerequisite[] {
   const setup = normalizeProjectSetup(rawSetup)
   if (setup.project === "existing") return []
   return [
+    ...(needsBun(setup)
+      ? [
+          {
+            id: "bun" as const,
+            title: `Bun ${MIN_BUN_VERSION} or later`,
+            detail:
+              "It installs the project and runs its linting, formatting and tasks. The CLI stops before writing anything without it.",
+            href: "https://bun.com/docs/installation",
+          },
+        ]
+      : []),
+    ...(backendNeedsDocker(setup.backend)
+      ? [
+          {
+            id: "docker" as const,
+            title: "Docker",
+            detail: `${setup.backend === "convex" ? "Convex" : "Supabase"} runs in it while you develop. The project is created either way.`,
+            href: "https://docs.docker.com/get-docker/",
+          },
+        ]
+      : []),
     ...(setup.framework === "laravel"
       ? [
           {

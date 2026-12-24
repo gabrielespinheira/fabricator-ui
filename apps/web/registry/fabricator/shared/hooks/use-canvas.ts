@@ -8,39 +8,30 @@
 import * as React from "react"
 
 import {
+  type CanvasClipboard,
   copyCanvasSelection,
   getPastedElements,
   parseCanvasClipboard,
   serializeCanvasClipboard,
-  type CanvasClipboard,
 } from "@/registry/bases/__base__/lib/canvas-clipboard"
 import {
+  type CanvasHistory,
+  type CanvasHistoryEntry,
   createHistoryEntry,
   EMPTY_HISTORY,
   getHistoryChanges,
   pushHistory,
   redoHistory,
   undoHistory,
-  type CanvasHistory,
-  type CanvasHistoryEntry,
 } from "@/registry/bases/__base__/lib/canvas-history"
 import {
-  getLayoutChanges,
   type CanvasLayoutEngine,
   type CanvasLayoutOptions,
+  getLayoutChanges,
 } from "@/registry/bases/__base__/lib/canvas-layout"
 import {
   applyCanvasEdgeChanges,
   applyCanvasNodeChanges,
-  createEdge,
-  getGroupChanges,
-  getNodeRect,
-  getRemovalChanges,
-  getSelectedIds,
-  getSelectionChanges,
-  getUngroupChanges,
-  getZOrderChanges,
-  indexNodes,
   type CanvasConnection,
   type CanvasData,
   type CanvasEdge,
@@ -51,13 +42,22 @@ import {
   type CanvasPosition,
   type CanvasRect,
   type CanvasViewport,
+  createEdge,
+  getGroupChanges,
+  getNodeRect,
+  getRemovalChanges,
+  getSelectedIds,
+  getSelectionChanges,
+  getUngroupChanges,
+  getZOrderChanges,
+  indexNodes,
 } from "@/registry/bases/__base__/lib/canvas-model"
 import {
+  type CanvasConnectionResult,
+  type CanvasConnectionRule,
   getConnectableTargets,
   getHandleKey,
   validateCanvasConnection,
-  type CanvasConnectionResult,
-  type CanvasConnectionRule,
 } from "@/registry/bases/__base__/lib/canvas-validation"
 import { type CanvasFitOptions } from "@/registry/bases/__base__/lib/canvas-viewport"
 

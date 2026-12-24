@@ -20,17 +20,17 @@ import {
   getVisibleThreads,
   hasDraftContent,
   isSameDraft,
-  mailReducer,
-  ME,
-  splitDraftBody,
-  splitQuote,
-  toMailMarkdown,
   type MailBox,
   type MailContact,
   type MailMessage,
+  mailReducer,
   type MailState,
   type MailThread,
+  ME,
+  splitDraftBody,
+  splitQuote,
   type TimeFormat,
+  toMailMarkdown,
 } from "@/registry/fabricator/shared/blocks/mail-01/lib/mail-model"
 
 const MINUTE = 60_000

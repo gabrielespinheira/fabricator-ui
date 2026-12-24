@@ -12,10 +12,7 @@ import { PlaceholderPage, ShellDemo } from "./shell-demo"
 
 export function AppShellPlayground() {
   const [options, setOptions] = useQueryStates(playgroundParsers)
-  const groups = React.useMemo(
-    () => getNavGroups({ reorderable: options.reorder }),
-    [options.reorder]
-  )
+  const groups = React.useMemo(() => getNavGroups(), [])
 
   return (
     <ShellDemo
@@ -28,15 +25,15 @@ export function AppShellPlayground() {
           <div className="flex flex-col gap-6 pb-28">
             <AppShellPageTitle>{title}</AppShellPageTitle>
             <p className="text-muted-foreground">
-              Set up the shell and its look here. Press F6 to move between the
-              sidebar, the page and the panel.
+              Set up the shell and its look here. On a phone, the bottom nav
+              takes you around and the header&apos;s toggle opens the sidebar.
             </p>
             <SetupCards options={options} setOptions={setOptions} />
           </div>
         ) : (
           <PlaceholderPage title={title}>
             The shell&apos;s options and settings are on Home. Press F6 to move
-            between the sidebar, the page and the panel.
+            between the sidebar and the page.
           </PlaceholderPage>
         )
       }

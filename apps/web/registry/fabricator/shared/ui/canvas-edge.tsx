@@ -9,17 +9,17 @@
 import * as React from "react"
 import {
   BaseEdge,
-  EdgeLabelRenderer,
-  useEdge,
   type ConnectionLineComponentProps,
+  EdgeLabelRenderer,
   type EdgeProps,
+  useEdge,
 } from "@xyflow/react"
 import { cn } from "cn"
 
 import {
-  getCanvasEdgePath,
   type CanvasEdgeShape,
   type CanvasSide,
+  getCanvasEdgePath,
 } from "@/registry/bases/__base__/lib/canvas-geometry"
 import { type CanvasEdge as CanvasEdgeRecord } from "@/registry/bases/__base__/lib/canvas-model"
 import { useCanvasContext } from "@/registry/bases/__base__/ui/canvas-context"

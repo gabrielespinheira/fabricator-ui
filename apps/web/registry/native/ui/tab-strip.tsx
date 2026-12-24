@@ -19,11 +19,11 @@ import {
   CircleAlertIcon,
   FileIcon,
   getAutoStrokeWidth,
+  type IconProps,
   IconProvider,
   PinIcon,
   PlusIcon,
   XIcon,
-  type IconProps,
 } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
@@ -48,13 +48,13 @@ import {
   getShellStorageKey,
   moveTab,
   openTab,
+  type OpenTabOptions,
   parseTabStripState,
   readStoredJson,
   reopenClosedTab,
-  togglePinnedTab,
-  type OpenTabOptions,
   type ShellStorage,
   type TabStripState,
+  togglePinnedTab,
 } from "@/registry/fabricator/shared/lib/app-shell-model"
 import { useChangeFeedback, useFeedback } from "@/registry/native/lib/feedback"
 import {

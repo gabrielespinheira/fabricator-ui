@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
+  type ClickTarget,
   resolveClickSound,
   resolveSlotSound,
   resolveStateSound,
   resolveToastSound,
-  type ClickTarget,
 } from "@/registry/fabricator/shared/components/sound-effects"
 import { noteStep } from "@/registry/fabricator/shared/lib/sounds"
 

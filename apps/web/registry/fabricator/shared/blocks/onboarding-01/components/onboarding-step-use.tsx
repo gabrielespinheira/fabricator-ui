@@ -1,9 +1,9 @@
 import { OnboardingChoiceCards } from "@/registry/bases/__base__/blocks/onboarding-01/components/onboarding-controls"
 import {
   isOnboardingUse,
-  withUse,
   type OnboardingAnswers,
   type OnboardingUse,
+  withUse,
 } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-model"
 import {
   FieldDescription,

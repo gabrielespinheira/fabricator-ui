@@ -2,6 +2,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 
+// The web app's folder, so the test runs from any working directory.
+const WEB = path.resolve(import.meta.dirname, "../../..")
+
 // A context provider given an object or array written in the JSX hands every
 // consumer a new value each time the provider renders, so they all render
 // with it: a Toggle Group rendered its twelve items 132 times for one pointer
@@ -9,7 +12,7 @@ import { describe, expect, it } from "vitest"
 // component. A provider listed below keeps its inline value for the reason
 // beside it; a new one doesn't get to join without one.
 
-const REGISTRY = path.join(process.cwd(), "registry")
+const REGISTRY = path.join(WEB, "registry")
 
 const PROVIDER_WITH_INLINE_VALUE =
   /<([A-Z][\w.]*(?:Context|Provider))\b[^<>]*?\bvalue=\{\s*[{[]/g

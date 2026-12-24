@@ -48,8 +48,8 @@ import {
 import { toReactAttributes } from "../lib/icons"
 import {
   AnimatedIconView,
-  useAnimatedRenderer,
   type AnimatedRenderer,
+  useAnimatedRenderer,
 } from "./animated-icon-view"
 import { IconBrowserToolbar } from "./icon-browser-toolbar"
 import { IconDetail } from "./icon-detail"

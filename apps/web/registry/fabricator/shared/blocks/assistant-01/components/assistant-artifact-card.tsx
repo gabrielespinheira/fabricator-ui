@@ -1,8 +1,8 @@
 "use client"
 
 import {
-  getArtifactChartData,
   type AssistantArtifact,
+  getArtifactChartData,
 } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-artifact-model"
 import {
   Attachment,

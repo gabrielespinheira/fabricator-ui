@@ -1,7 +1,7 @@
 import { expect, it } from "vitest"
 
 import { COMPOSITE_THEME } from "./composite-theme"
-import { FABRICATOR_TOKENS, FABRICATOR_PALETTE } from "./foundation-tokens"
+import { FABRICATOR_PALETTE, FABRICATOR_TOKENS } from "./foundation-tokens"
 
 it("inverts the surface ladder and ink without resetting density, tint or speed", () => {
   for (const [selector, vars] of Object.entries(COMPOSITE_THEME)) {

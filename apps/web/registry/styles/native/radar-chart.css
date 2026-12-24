@@ -19,7 +19,7 @@
 
 /* Axis names: small and grey, read as the SVG text's fill and size. */
 .cn-radar-chart-label {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground;
 }
 
 /* The inspected axis' name, in the text colour. */

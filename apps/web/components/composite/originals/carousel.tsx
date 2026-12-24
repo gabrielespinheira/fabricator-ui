@@ -4,8 +4,8 @@ import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselPrevious,
   CarouselNext,
+  CarouselPrevious,
 } from "@/styles/base-fabricator/ui/carousel"
 export function OriginalCarousel() {
   return (

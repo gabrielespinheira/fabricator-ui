@@ -4,36 +4,36 @@ One feature, several bodies. The nouns, actions, statuses, copy, permissions and
 
 ## Find the targets
 
-| Evidence | Target |
-| --- | --- |
-| Next.js, Vite, React Router, TanStack Start, Astro, Laravel | Web, always at phone width too |
-| `apps/mobile`, `app.json` with `expo`, a `/r/fabricator/native/` registry URL | React Native: [rules/react-native.md](rules/react-native.md) |
-| `apps/desktop`, `electron`, `src-tauri`, `useDesktopWindow`, a `window` prop on `AppShell` | Desktop window running the web components |
-| `src-tauri` with iOS or Android | The web components in a phone WebView |
+| Evidence                                                                                   | Target                                                       |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Next.js, Vite, React Router, TanStack Start, Astro, Laravel                                | Web, always at phone width too                               |
+| `apps/mobile`, `app.json` with `expo`, a `/r/fabricator/native/` registry URL              | React Native: [rules/react-native.md](rules/react-native.md) |
+| `apps/desktop`, `electron`, `src-tauri`, `useDesktopWindow`, a `window` prop on `AppShell` | Desktop window running the web components                    |
+| `src-tauri` with iOS or Android                                                            | The web components in a phone WebView                        |
 
 A monorepo usually has several. Ask which ones the feature ships on only when the code and the request don't say; otherwise cover them all, or name the ones left out.
 
 ## What each region becomes
 
-| Region | Phone (web under 768px, React Native phone) | Tablet | Desktop web | Desktop window adds |
-| --- | --- | --- | --- | --- |
-| Navigation | Three to five `mobile: "tab"` items in `AppNavBottomBar`; the rest behind its More tab, a drawer with the sidebar | Icon rail or docked sidebar | Docked sidebar, ⌘K | Toggle by the window controls, `TabStrip` |
-| Breadcrumb | The current page, with a menu of its parents | Full | Full | The only way back, so always there |
-| Page actions | One menu, the primary as a floating button (automatic) | Buttons | Buttons | Also in shortcuts |
-| Table | Identity, status and one number per row; the rest folds under the name or into the detail | Two or three more columns | All columns, `DataTable` when worked | Denser |
-| Detail of a record | The whole screen (`mobile="swap"`) or a drawer | Sheet over the list | `AppShellPanel` docked beside the list | Wider, resizable |
-| A queue: list and item | One at a time, with a way back | Side by side, sidebar as a rail | Side by side, context in a panel | The same; keys to act and advance |
-| Filters | A "Filters" button with a count, opening a `Drawer` | Inline, wrapping | Inline | Inline |
-| Toolbar | Two rows at most: view `Tabs`, then search and filters | One row | One row | Compact |
-| Create, edit | `Drawer` for one to three asks, a full page beyond | `Dialog` or `Sheet` | `Dialog`, `Sheet` or page | The same; ⌘N |
-| Pickers | Fill the width; a drawer when the list is long | Popover | Popover | Popover |
-| Menus | `DropdownMenu` from a visible "More" button | The same | The same, and `ContextMenu` on right click | Right click everywhere something can be acted on |
-| Selection | A "Select" mode with actions in a bar at the bottom | Checkbox column | Checkbox column, Shift and ⌘ ranges | The same |
-| KPI row | Two by two | Two or four across | Four across | Four across |
-| Charts | Full width, 200 to 224px, scrubbed by finger, fewer labels | Half or full | By the grid | By the grid |
-| Two columns | One, in order of importance | One or two | Two | Two or three |
-| Confirmation | `AlertDialog` | The same | The same | The same |
-| Toast | Clear of the bottom nav | The same | The same | A system notification when unfocused |
+| Region                 | Phone (web under 768px, React Native phone)                                                                                                                                                                                  | Tablet                          | Desktop web                                | Desktop window adds                              |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------ | ------------------------------------------------ |
+| Navigation             | Three to five `mobile: "tab"` items in `AppNavBottomBar`; the rest in the sidebar, which the header's toggle slides in from the left. No fixed top places: the sidebar alone ([app-shell.md](app-shell.md#phone-navigation)) | Icon rail or docked sidebar     | Docked sidebar, ⌘K                         | Toggle by the window controls, `TabStrip`        |
+| Breadcrumb             | The current page, with a menu of its parents                                                                                                                                                                                 | Full                            | Full                                       | The only way back, so always there               |
+| Page actions           | One menu, the primary as a tinted button in the bottom bar (automatic)                                                                                                                                                       | Buttons                         | Buttons                                    | Also in shortcuts                                |
+| Table                  | Identity, status and one number per row; the rest folds under the name or into the detail                                                                                                                                    | Two or three more columns       | All columns, `DataTable` when worked       | Denser                                           |
+| Detail of a record     | The whole screen (`mobile="swap"`) or a drawer                                                                                                                                                                               | Sheet over the list             | `AppShellPanel` docked beside the list     | Wider, resizable                                 |
+| A queue: list and item | One at a time, with a way back                                                                                                                                                                                               | Side by side, sidebar as a rail | Side by side, context in a panel           | The same; keys to act and advance                |
+| Filters                | A "Filters" button with a count, opening a `Drawer`                                                                                                                                                                          | Inline, wrapping                | Inline                                     | Inline                                           |
+| Toolbar                | Two rows at most: view `Tabs`, then search and filters                                                                                                                                                                       | One row                         | One row                                    | Compact                                          |
+| Create, edit           | `Drawer` for one to three asks, a full page beyond                                                                                                                                                                           | `Dialog` or `Sheet`             | `Dialog`, `Sheet` or page                  | The same; ⌘N                                     |
+| Pickers                | Fill the width; a drawer when the list is long                                                                                                                                                                               | Popover                         | Popover                                    | Popover                                          |
+| Menus                  | `DropdownMenu` from a visible "More" button                                                                                                                                                                                  | The same                        | The same, and `ContextMenu` on right click | Right click everywhere something can be acted on |
+| Selection              | A "Select" mode with actions in a bar at the bottom                                                                                                                                                                          | Checkbox column                 | Checkbox column, Shift and ⌘ ranges        | The same                                         |
+| KPI row                | Two by two                                                                                                                                                                                                                   | Two or four across              | Four across                                | Four across                                      |
+| Charts                 | Full width, 200 to 224px, scrubbed by finger, fewer labels                                                                                                                                                                   | Half or full                    | By the grid                                | By the grid                                      |
+| Two columns            | One, in order of importance                                                                                                                                                                                                  | One or two                      | Two                                        | Two or three                                     |
+| Confirmation           | `AlertDialog`                                                                                                                                                                                                                | The same                        | The same                                   | The same                                         |
+| Toast                  | Clear of the bottom nav                                                                                                                                                                                                      | The same                        | The same                                   | A system notification when unfocused             |
 
 ## Responsive on the web
 
@@ -71,11 +71,11 @@ Same components, one layout for browser and window: `const { shellWindow } = use
 Components keep their names, parts and variants, so the screen's component map carries over; the markup does not. Read [rules/react-native.md](rules/react-native.md) before writing.
 
 - **Missing:** `data-table` and its cells (use `Table` or a virtualized list of `Item`s), `text-motion` (the text shows at rest), `blueprint` (loaders stay `Skeleton`), `hold-button` and `slide-to-confirm` (confirm in an `AlertDialog`), `stepper`, `morph-island`, `password-strength` and `segmented-meter`. The screen blocks (`sign-in-01`, `finance-01`, `settings-01`, `board-01`, `automation-01` and the rest) have no native port yet, so compose the screen; the App Shell, sidebar and login blocks have one.
-- **Adapts itself:** `Select`, `UserMenu` and `WorkspaceSwitcher` open as sheets on phones; the App Shell reveals its sidebar behind the page and opens panels as sheets; default density is 44pt on phones and 40pt on tablets.
+- **Adapts itself:** `Select`, `UserMenu` and `WorkspaceSwitcher` open as sheets on phones; the App Shell slides its sidebar in from the left from the header's toggle and opens panels as sheets; default density is 44pt on phones and 40pt on tablets.
 - **Touch stands in for pointers:** a long press opens `ContextMenu`, `Tooltip` and `HoverCard`; toasts sit at the top; `Sheet` and `Drawer` follow the finger and avoid the keyboard.
 - **Differs:** `DatePicker` has no time yet, so pair it with `TimeInput`; `ChatInput` has no drag and drop; `Combobox` and `MultiSelect` type inside a dialog.
 - **Lists are virtualized** with a fixed row height, pull to refresh, and a sticky toolbar. Frequent row actions stay visible; the rest sit in the row's menu.
-- **One primary at thumb reach:** the header's primary becomes the floating button; a flow's primary sits above the keyboard.
+- **One primary at thumb reach:** the header's primary joins the bottom bar as a tinted button; a flow's primary sits above the keyboard.
 - **Feedback you feel:** `SoundEffects` gives the same sounds with a haptic for each.
 - **Tablets are not big phones:** dock the sidebar and the panel; use two columns.
 

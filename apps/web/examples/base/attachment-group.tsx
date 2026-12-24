@@ -1,9 +1,9 @@
 import {
   FileCodeIcon,
   FileTextIcon,
+  type LucideIcon,
   TableIcon,
   XIcon,
-  type LucideIcon,
 } from "lucide-react"
 
 import {

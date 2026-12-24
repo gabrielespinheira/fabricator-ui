@@ -7,11 +7,11 @@ import { FluidNav, FluidNavLink } from "@/components/fabricator/fluid-nav"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuGroup,
-  DropdownMenuLabel,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
 } from "@/styles/base-fabricator/ui/dropdown-menu"
 
 const groups = compositeSections.slice(0, 2)

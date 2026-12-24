@@ -1,5 +1,53 @@
 # Changelog
 
+## [0.13.1](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.12.0...fabricator-ui@0.13.1) (2026-12-22)
+
+### Highlights
+
+Chat components no longer run on the server, so a component that throws can't fail a Next.js or other static build. It shows its "Couldn't show" line in the browser instead.
+
+### Bug Fixes
+
+- **chat-component:** render chat components once the page hydrates, and draw the sized loading block on the server, so a component that throws can no longer stop a static build at prerendering ([5383f36](https://github.com/gabrielespinheira/fabricator-ui/commit/5383f361e2e49cb3d8c2df2c4ec493aa8006d899))
+
+## [0.13.0](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.12.0...fabricator-ui@0.13.0) (2026-12-21)
+
+### Highlights
+
+Components now install as one package by default, `@fab-js/react` or `@fab-js/react-native`, themed by one `fabricator.theme.ts`, and `eject` copies out the one component you need to change. Thread is a whole AI chat in one component, with Chain of Thought, Reasoning, Trace, your own components in the chat and MCP servers' own UI. New monorepos run on Bun's own tooling, can start with a Convex, Supabase or Hono backend, and the CLI ships under the short name `fabcli`.
+
+### ⚠ BREAKING CHANGES
+
+- `create` and `init` install the package by default. Scripts that relied on copy-in add `--distribution source`.
+- `--agents` and `agents add` drop `--no-mcp` and no longer write MCP config. Run `mcp init --client <client>` to add the server yourself.
+- Package apps start with Squircle corners, and `--look` writes `fabricator.theme.ts` instead of `fabricator-theme.css`. An existing `fabricator-theme.css` keeps working.
+- `@fab-js/react-native` requires `react-native-keyboard-controller`, `expo-font` and `@expo-google-fonts/inter` as peers. The CLI's Expo setup installs them.
+- React Native's `AppShellBottomNav` drops `variant`, `capsule` and `nativeTabs`. Move system tabs into `AppShellBottomNav` or `AppNavBottomBar`.
+- `AppNavBottomBar` no longer adds a More tab by default. Pass `more` to keep it.
+- `mobileSidebar="drawer"` is gone on web and React Native. Use `"reveal"` (App Shell's default) or `"sheet"`.
+
+### Upgrade notes
+
+- New monorepos default to Bun's lint, format and task runner and need Bun 1.5 or later. Pass `--tooling vite-plus --runner vite-plus` for the previous default, or `--tooling biome --runner turborepo` to stay on npm, pnpm or Yarn.
+- The `@fab-js/*` packages and `fabcli` are the same releases as `@fabricator-ui/*` and `fabricator-ui`. Apps on `@fabricator-ui` keep working as they are.
+
+### Features
+
+- One package and one theme: `FabricatorRoot` applies `fabricator.theme.ts` on web and React Native, `useTheme()` changes it at runtime, and `eject <component>` copies one component's source into a package app.
+- Thread, Chain of Thought, Reasoning, Trace, Chat Component, Artifact, MCP App and Message Response for AI chat, with adapters for the AI SDK, the Agent Client Protocol, the Claude Agent SDK and the Codex SDK. New `agent-01`, `copilot-01` and `studio-01` blocks.
+- One type scale with ten styles, 15px body text, iOS sizes on phones, a cross-platform Text component, four fonts with heading pairings and the Typeset page.
+- `create --backend convex`, `supabase` or `hono` adds a backend the apps call, and `--agents` installs the official skills for the chosen stack.
+- File Tree shows source control status and nests related files. App Shell starts from fewer options, with an inset sidebar and a bottom bar and sidebar on phones.
+- Get started shows package installation first.
+
+### Bug Fixes
+
+- Faster Data Table sorting and Properties timestamp formatting on web and React Native.
+- `apply --only font` changes only the fonts instead of rewriting the colour palette.
+- Package installs type-check their Vite+ config, and generated projects pass their own lint.
+
+See the [full release notes](https://fabricator.sharphaw.com/docs/changelog/v0-13-0) for component changes and upgrade examples.
+
 ## [0.12.0](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.11.0...fabricator-ui@0.12.0) (2026-12-14)
 
 ### Highlights
@@ -36,56 +84,56 @@ Toolbar, nine components for agent chat (tool calls, approvals, todo lists, file
 
 ### ⚠ BREAKING CHANGES
 
-* the CLI requires Node.js 22.12 or later; upgrade Node before running `npx fabricator-ui@latest` ([63a93d4](https://github.com/gabrielespinheira/fabricator-ui/commit/63a93d4d9e58b4c2d1888c6a6e98b21ff360bf37))
+- the CLI requires Node.js 22.12 or later; upgrade Node before running `npx fabricator-ui@latest` ([63a93d4](https://github.com/gabrielespinheira/fabricator-ui/commit/63a93d4d9e58b4c2d1888c6a6e98b21ff360bf37))
 
 ### Upgrade notes
 
-* Items now install dependency ranges instead of exact versions, so `add` no longer downgrades packages your project already has newer.
-* `upgrade` still works as an alias of `update`.
+- Items now install dependency ranges instead of exact versions, so `add` no longer downgrades packages your project already has newer.
+- `upgrade` still works as an alias of `update`.
 
 ### Features
 
-* add custom icon workflow to Fabricator skill ([b92af3a](https://github.com/gabrielespinheira/fabricator-ui/commit/b92af3a057c17165f2825ec1fa820559c75f92c4))
-* align native explorer with website ([742afc7](https://github.com/gabrielespinheira/fabricator-ui/commit/742afc7da9e579844509018b389c59b6b7d2219c))
-* animate image generation progress across platforms ([c226c91](https://github.com/gabrielespinheira/fabricator-ui/commit/c226c913b239676e264e7d9f25f5479880c23bda))
-* improve file diff streaming and hunk display ([6f4a842](https://github.com/gabrielespinheira/fabricator-ui/commit/6f4a8422147af6ca6902dfc4ef3da81d9595752c))
-* add image generation and expand chat input ([e8df634](https://github.com/gabrielespinheira/fabricator-ui/commit/e8df634c9636974e34925a7686e461c7778a7443))
-* update defaults for new projects ([a9b06e5](https://github.com/gabrielespinheira/fabricator-ui/commit/a9b06e569e850733ec6a72675b97e48fb69a84ca))
-* add HTML wireframes and enhance chat commands ([5b9899f](https://github.com/gabrielespinheira/fabricator-ui/commit/5b9899f675afcca7a22c736143d4927a81621059))
-* add chat and agent interaction components ([3bb6b2c](https://github.com/gabrielespinheira/fabricator-ui/commit/3bb6b2c1f56bc056c4289af7904afd67a81ff323))
-* add instrument dial, particle chart and signal map ([b202252](https://github.com/gabrielespinheira/fabricator-ui/commit/b20225231cd40016f35bbb703f7fb12bc8d1e032))
-* improve component accessibility and interaction ([c7e9186](https://github.com/gabrielespinheira/fabricator-ui/commit/c7e91862ee6e74c2c903474891daf46c31aa1dca))
-* add toolbar for web and React Native ([1922731](https://github.com/gabrielespinheira/fabricator-ui/commit/1922731644c81cbcb203687f8511d9e13c4886be))
-* add AI provider brand marks ([8570b01](https://github.com/gabrielespinheira/fabricator-ui/commit/8570b01f97e8b0b85f9ded9c97a4a43a175094d5))
-* expand and organize the AI icon collection ([8a48751](https://github.com/gabrielespinheira/fabricator-ui/commit/8a4875187109d085d7957a5c8c4791f64e56b16e))
-* expand UI icon collection and refine duotone artwork ([e9b74c6](https://github.com/gabrielespinheira/fabricator-ui/commit/e9b74c6425e6d8d0f514a1f36792d6dfb01e2e48))
-* show release badges for new icons ([4c31bf5](https://github.com/gabrielespinheira/fabricator-ui/commit/4c31bf59a5122d419ee3d08f6710c2b5836caf9e))
-* add AI provider brand marks ([4c37008](https://github.com/gabrielespinheira/fabricator-ui/commit/4c37008dc6dbbfc8303cdd65bf341457cb358674))
-* add brand marks and refine component icon styling ([d0dc928](https://github.com/gabrielespinheira/fabricator-ui/commit/d0dc9286a0f60a7d7512af8870f6e56816acebaa))
-* expand the brand mark collection ([58775dd](https://github.com/gabrielespinheira/fabricator-ui/commit/58775ddd829b61cdb45ef208da1ee1341015eeaf))
-* refine component icons and add brand marks ([dd35040](https://github.com/gabrielespinheira/fabricator-ui/commit/dd350402824a56490327d3ced628da2cfe8ef069))
-* add a showcase skill for component films ([a10a2f9](https://github.com/gabrielespinheira/fabricator-ui/commit/a10a2f95bb041a74ac261d4e99851f608fc9097a))
-* update packages and components with one command ([efee6c4](https://github.com/gabrielespinheira/fabricator-ui/commit/efee6c4345fc64cee7f5c7c50f4ba381ac220a81))
-* record layout shifts during design reviews ([a630e0d](https://github.com/gabrielespinheira/fabricator-ui/commit/a630e0da5669aa752fe3a2beeb025ebffe4d4449))
+- add custom icon workflow to Fabricator skill ([b92af3a](https://github.com/gabrielespinheira/fabricator-ui/commit/b92af3a057c17165f2825ec1fa820559c75f92c4))
+- align native explorer with website ([742afc7](https://github.com/gabrielespinheira/fabricator-ui/commit/742afc7da9e579844509018b389c59b6b7d2219c))
+- animate image generation progress across platforms ([c226c91](https://github.com/gabrielespinheira/fabricator-ui/commit/c226c913b239676e264e7d9f25f5479880c23bda))
+- improve file diff streaming and hunk display ([6f4a842](https://github.com/gabrielespinheira/fabricator-ui/commit/6f4a8422147af6ca6902dfc4ef3da81d9595752c))
+- add image generation and expand chat input ([e8df634](https://github.com/gabrielespinheira/fabricator-ui/commit/e8df634c9636974e34925a7686e461c7778a7443))
+- update defaults for new projects ([a9b06e5](https://github.com/gabrielespinheira/fabricator-ui/commit/a9b06e569e850733ec6a72675b97e48fb69a84ca))
+- add HTML wireframes and enhance chat commands ([5b9899f](https://github.com/gabrielespinheira/fabricator-ui/commit/5b9899f675afcca7a22c736143d4927a81621059))
+- add chat and agent interaction components ([3bb6b2c](https://github.com/gabrielespinheira/fabricator-ui/commit/3bb6b2c1f56bc056c4289af7904afd67a81ff323))
+- add instrument dial, particle chart and signal map ([b202252](https://github.com/gabrielespinheira/fabricator-ui/commit/b20225231cd40016f35bbb703f7fb12bc8d1e032))
+- improve component accessibility and interaction ([c7e9186](https://github.com/gabrielespinheira/fabricator-ui/commit/c7e91862ee6e74c2c903474891daf46c31aa1dca))
+- add toolbar for web and React Native ([1922731](https://github.com/gabrielespinheira/fabricator-ui/commit/1922731644c81cbcb203687f8511d9e13c4886be))
+- add AI provider brand marks ([8570b01](https://github.com/gabrielespinheira/fabricator-ui/commit/8570b01f97e8b0b85f9ded9c97a4a43a175094d5))
+- expand and organize the AI icon collection ([8a48751](https://github.com/gabrielespinheira/fabricator-ui/commit/8a4875187109d085d7957a5c8c4791f64e56b16e))
+- expand UI icon collection and refine duotone artwork ([e9b74c6](https://github.com/gabrielespinheira/fabricator-ui/commit/e9b74c6425e6d8d0f514a1f36792d6dfb01e2e48))
+- show release badges for new icons ([4c31bf5](https://github.com/gabrielespinheira/fabricator-ui/commit/4c31bf59a5122d419ee3d08f6710c2b5836caf9e))
+- add AI provider brand marks ([4c37008](https://github.com/gabrielespinheira/fabricator-ui/commit/4c37008dc6dbbfc8303cdd65bf341457cb358674))
+- add brand marks and refine component icon styling ([d0dc928](https://github.com/gabrielespinheira/fabricator-ui/commit/d0dc9286a0f60a7d7512af8870f6e56816acebaa))
+- expand the brand mark collection ([58775dd](https://github.com/gabrielespinheira/fabricator-ui/commit/58775ddd829b61cdb45ef208da1ee1341015eeaf))
+- refine component icons and add brand marks ([dd35040](https://github.com/gabrielespinheira/fabricator-ui/commit/dd350402824a56490327d3ced628da2cfe8ef069))
+- add a showcase skill for component films ([a10a2f9](https://github.com/gabrielespinheira/fabricator-ui/commit/a10a2f95bb041a74ac261d4e99851f608fc9097a))
+- update packages and components with one command ([efee6c4](https://github.com/gabrielespinheira/fabricator-ui/commit/efee6c4345fc64cee7f5c7c50f4ba381ac220a81))
+- record layout shifts during design reviews ([a630e0d](https://github.com/gabrielespinheira/fabricator-ui/commit/a630e0da5669aa752fe3a2beeb025ebffe4d4449))
 
 ### Bug Fixes
 
-* declare the gesture handler the native Time Wheel imports ([a2d6eb0](https://github.com/gabrielespinheira/fabricator-ui/commit/a2d6eb0ce73821dd4b11d8d11e13faf699fa5e8d))
-* bundle Image Generation in the HTML package ([659d18c](https://github.com/gabrielespinheira/fabricator-ui/commit/659d18c9009e270295e041d68f586bd3e04ab099))
-* match upstream's current Input Group, Item and Sera Label styles ([46d3908](https://github.com/gabrielespinheira/fabricator-ui/commit/46d3908503d4d3f58bc96e357f41d818496d4c1a))
-* refine Tab Strip selection and icons across platforms ([65d2ba9](https://github.com/gabrielespinheira/fabricator-ui/commit/65d2ba92d6eb9eead485fcc6d00a4af71ceb1e68))
-* refine App Shell glass and Tab Strip styles ([ee489c9](https://github.com/gabrielespinheira/fabricator-ui/commit/ee489c9c38332f493aff20eb99dab3c7d506f6c0))
-* settle time wheels on whole rows ([ba79536](https://github.com/gabrielespinheira/fabricator-ui/commit/ba795367965d39ab4b4463e735992032da819d8e))
-* remove dark App Shell card hairline ([138e8d0](https://github.com/gabrielespinheira/fabricator-ui/commit/138e8d0248c761bc5841f60ecd794f75db0471c9))
-* make new monorepos pass their checks ([c5e390c](https://github.com/gabrielespinheira/fabricator-ui/commit/c5e390cec54ebdb1678b72d06950bb32c6d8da57))
-* include keyboard dependency in automation builder block ([f8c3511](https://github.com/gabrielespinheira/fabricator-ui/commit/f8c35118e3059e8693e2524a3df26245d522566a))
-* refine framed letter alignment and shapes ([b42d7eb](https://github.com/gabrielespinheira/fabricator-ui/commit/b42d7ebbd18e16e30ab30ffe3753be9a957f004d))
-* improve dot and status badge readability ([5a26e64](https://github.com/gabrielespinheira/fabricator-ui/commit/5a26e64a88f0738a3e69fa6d7821532bd37ab414))
-* show add card action in empty kanban columns ([b773085](https://github.com/gabrielespinheira/fabricator-ui/commit/b773085e23e082b2471fd88cf1bfe7cd1395ce12))
-* reduce sidebar action icon size ([de26a04](https://github.com/gabrielespinheira/fabricator-ui/commit/de26a04fdcd523ea9a850bef082b37d88458994d))
-* show region focus rings for keyboard navigation ([70846df](https://github.com/gabrielespinheira/fabricator-ui/commit/70846df95e251d8d330c424204c91f9bb1b813ee))
-* refine app shell, sidebar and kanban details ([748a647](https://github.com/gabrielespinheira/fabricator-ui/commit/748a647e7d3403c1d0b53e143935cf871af98562))
-* open the docs overview at the top ([90b7a0b](https://github.com/gabrielespinheira/fabricator-ui/commit/90b7a0bb5321231bb4bfe9946aa7b2d491481b25))
+- declare the gesture handler the native Time Wheel imports ([a2d6eb0](https://github.com/gabrielespinheira/fabricator-ui/commit/a2d6eb0ce73821dd4b11d8d11e13faf699fa5e8d))
+- bundle Image Generation in the HTML package ([659d18c](https://github.com/gabrielespinheira/fabricator-ui/commit/659d18c9009e270295e041d68f586bd3e04ab099))
+- match upstream's current Input Group, Item and Sera Label styles ([46d3908](https://github.com/gabrielespinheira/fabricator-ui/commit/46d3908503d4d3f58bc96e357f41d818496d4c1a))
+- refine Tab Strip selection and icons across platforms ([65d2ba9](https://github.com/gabrielespinheira/fabricator-ui/commit/65d2ba92d6eb9eead485fcc6d00a4af71ceb1e68))
+- refine App Shell glass and Tab Strip styles ([ee489c9](https://github.com/gabrielespinheira/fabricator-ui/commit/ee489c9c38332f493aff20eb99dab3c7d506f6c0))
+- settle time wheels on whole rows ([ba79536](https://github.com/gabrielespinheira/fabricator-ui/commit/ba795367965d39ab4b4463e735992032da819d8e))
+- remove dark App Shell card hairline ([138e8d0](https://github.com/gabrielespinheira/fabricator-ui/commit/138e8d0248c761bc5841f60ecd794f75db0471c9))
+- make new monorepos pass their checks ([c5e390c](https://github.com/gabrielespinheira/fabricator-ui/commit/c5e390cec54ebdb1678b72d06950bb32c6d8da57))
+- include keyboard dependency in automation builder block ([f8c3511](https://github.com/gabrielespinheira/fabricator-ui/commit/f8c35118e3059e8693e2524a3df26245d522566a))
+- refine framed letter alignment and shapes ([b42d7eb](https://github.com/gabrielespinheira/fabricator-ui/commit/b42d7ebbd18e16e30ab30ffe3753be9a957f004d))
+- improve dot and status badge readability ([5a26e64](https://github.com/gabrielespinheira/fabricator-ui/commit/5a26e64a88f0738a3e69fa6d7821532bd37ab414))
+- show add card action in empty kanban columns ([b773085](https://github.com/gabrielespinheira/fabricator-ui/commit/b773085e23e082b2471fd88cf1bfe7cd1395ce12))
+- reduce sidebar action icon size ([de26a04](https://github.com/gabrielespinheira/fabricator-ui/commit/de26a04fdcd523ea9a850bef082b37d88458994d))
+- show region focus rings for keyboard navigation ([70846df](https://github.com/gabrielespinheira/fabricator-ui/commit/70846df95e251d8d330c424204c91f9bb1b813ee))
+- refine app shell, sidebar and kanban details ([748a647](https://github.com/gabrielespinheira/fabricator-ui/commit/748a647e7d3403c1d0b53e143935cf871af98562))
+- open the docs overview at the top ([90b7a0b](https://github.com/gabrielespinheira/fabricator-ui/commit/90b7a0bb5321231bb4bfe9946aa7b2d491481b25))
 
 ## [0.10.0](https://github.com/gabrielespinheira/fabricator-ui/compare/fabricator-ui@0.9.0...fabricator-ui@0.10.0) (2026-12-01)
 

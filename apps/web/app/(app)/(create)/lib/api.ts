@@ -1,7 +1,7 @@
 import "server-only"
 import { registryItemSchema } from "shadcn/schema"
 
-import { BASES, getThemesForBaseColor, type BaseName } from "@/registry/config"
+import { type BaseName, BASES, getThemesForBaseColor } from "@/registry/config"
 import {
   ALLOWED_ITEM_TYPES,
   EXCLUDED_ITEMS,
@@ -48,7 +48,7 @@ export async function getBaseComponent(name: string, base: BaseName) {
 export async function getAllItems() {
   const entries = await Promise.all(
     BASES.map(async (base) => {
-      const items = await getItemsForBase(base.name as BaseName)
+      const items = await getItemsForBase(base.name)
       const filtered: Pick<
         NonNullable<(typeof items)[number]>,
         "name" | "title" | "type"

@@ -13,23 +13,23 @@ import {
 import {
   Canvas,
   CanvasControls,
+  type CanvasEdgeRecord,
   CanvasHandle,
   CanvasLibrary,
+  type CanvasLibraryItem,
   CanvasMinimap,
   CanvasNode,
+  type CanvasNodeComponent,
   CanvasNodeContent,
   CanvasNodeDescription,
   CanvasNodeFooter,
   CanvasNodeHeader,
   CanvasNodeIcon,
+  type CanvasNodeProps,
   CanvasNodeStatus,
   CanvasNodeTitle,
   CanvasPanel,
   CanvasSearch,
-  type CanvasEdgeRecord,
-  type CanvasLibraryItem,
-  type CanvasNodeComponent,
-  type CanvasNodeProps,
 } from "@/styles/base-fabricator/ui/canvas"
 
 type StepKind = "trigger" | "ai" | "filter" | "action"

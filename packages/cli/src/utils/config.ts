@@ -3,12 +3,12 @@ import path from "node:path"
 
 import { NAMESPACE } from "./names"
 import {
+  type Base,
   BASES,
   DEFAULT_STYLE,
   MIGRATION_GUIDE_URL,
   REMOVED_BASES,
   REMOVED_BASES_VERSION,
-  type Base,
   type RemovedBase,
 } from "./urls"
 

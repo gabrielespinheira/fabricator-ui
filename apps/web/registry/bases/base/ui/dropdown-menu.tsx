@@ -21,6 +21,10 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 // Heading for an open submenu, the pointer can cross the rows below its
 // trigger without them taking over (submenu-aim).
 //
+// A row never breaks onto a second line: the popup is as wide as its widest row,
+// and at least as wide as its trigger. An `after` with no height holds that
+// width, less the popup's p-1, so a `w-*` or `min-w-*` of yours still applies.
+//
 // Its popups take the density of the nearest DensityProvider, which their
 // portals would otherwise lose (registry/fabricator/density.ts).
 const MENU_ITEMS =
@@ -75,7 +79,7 @@ function DropdownMenuContent({
           data-slot="dropdown-menu-content"
           data-density={density}
           className={cn(
-            "cn-dropdown-menu-content cn-dropdown-menu-content-logical cn-menu-target cn-menu-translucent z-50 max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden",
+            "cn-dropdown-menu-content cn-dropdown-menu-content-logical cn-menu-target cn-menu-translucent z-50 max-h-(--available-height) w-max max-w-(--available-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none after:block after:h-0 after:w-[calc(var(--anchor-width)---spacing(2))] after:max-w-full data-closed:overflow-hidden",
             className
           )}
           ref={mergedRef}
@@ -126,7 +130,7 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "cn-dropdown-menu-item group/dropdown-menu-item relative flex items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-dropdown-menu-item group/dropdown-menu-item relative flex items-center whitespace-nowrap outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}
@@ -151,7 +155,7 @@ function DropdownMenuSubTrigger({
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
       className={cn(
-        "cn-dropdown-menu-sub-trigger flex items-center outline-hidden select-none data-popup-open:bg-accent data-popup-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-dropdown-menu-sub-trigger flex items-center whitespace-nowrap outline-hidden select-none data-popup-open:bg-accent data-popup-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}
@@ -184,7 +188,7 @@ function DropdownMenuSubContent({
       data-slot="dropdown-menu-sub-content"
       data-density={density}
       className={cn(
-        "cn-dropdown-menu-sub-content cn-menu-target cn-menu-translucent w-auto",
+        "cn-dropdown-menu-sub-content cn-menu-target cn-menu-translucent w-auto after:hidden",
         className
       )}
       align={align}
@@ -194,6 +198,37 @@ function DropdownMenuSubContent({
       {...props}
     />
   )
+}
+
+// A checked row turns semibold, which is wider, and the popup is as wide as its
+// widest row: each bare label holds its semibold width from the start, so ticking
+// a row never resizes the menu. Neighbouring strings stay one label.
+function renderChoiceLabel(children: React.ReactNode) {
+  const output: React.ReactNode[] = []
+  let text = ""
+  const flush = () => {
+    if (text === "") return
+    output.push(
+      <span
+        key={`label-${output.length}`}
+        data-label={text}
+        className="after:invisible after:block after:h-0 after:overflow-hidden after:font-semibold after:content-[attr(data-label)]"
+      >
+        {text}
+      </span>
+    )
+    text = ""
+  }
+  for (const child of React.Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") {
+      text += String(child)
+      continue
+    }
+    flush()
+    output.push(child)
+  }
+  flush()
+  return output
 }
 
 function DropdownMenuCheckboxItem({
@@ -210,7 +245,7 @@ function DropdownMenuCheckboxItem({
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
       className={cn(
-        "cn-dropdown-menu-checkbox-item relative flex items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-dropdown-menu-checkbox-item relative flex items-center whitespace-nowrap outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       checked={checked}
@@ -230,7 +265,7 @@ function DropdownMenuCheckboxItem({
           />
         </MenuPrimitive.CheckboxItemIndicator>
       </span>
-      {children}
+      {renderChoiceLabel(children)}
     </MenuPrimitive.CheckboxItem>
   )
 }
@@ -257,7 +292,7 @@ function DropdownMenuRadioItem({
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
       className={cn(
-        "cn-dropdown-menu-radio-item relative flex items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-dropdown-menu-radio-item relative flex items-center whitespace-nowrap outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}
@@ -276,7 +311,7 @@ function DropdownMenuRadioItem({
           />
         </MenuPrimitive.RadioItemIndicator>
       </span>
-      {children}
+      {renderChoiceLabel(children)}
     </MenuPrimitive.RadioItem>
   )
 }

@@ -1,0 +1,62 @@
+#!/bin/sh
+# Lint and format the staged files on disk, then stage them again. Bun 1.5.0's
+# `--staged` mode formats the staged copy without bunfig.toml (tabs, no import
+# order), so the hook passes paths instead. A partly staged file is staged
+# whole. bunfig.toml's ignorePatterns skip generated output.
+set -e
+
+# A shell can pin an older Bun ahead of the packageManager one, without bun lint
+# (a Vite+ version directory left on PATH by the app that launched it). Drop
+# every PATH directory whose bun is older than 1.5, so a later shim answers.
+stale() {
+  case "$("$1" --version 2>/dev/null)" in
+    0.* | 1.[0-4].*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+if stale bun; then
+  fresh=
+  old_ifs=$IFS
+  IFS=:
+  for dir in $PATH; do
+    if [ -x "$dir/bun" ] && stale "$dir/bun"; then continue; fi
+    fresh="${fresh:+$fresh:}$dir"
+  done
+  IFS=$old_ifs
+  PATH=$fresh
+  export PATH
+  hash -r 2>/dev/null || true
+fi
+if ! command -v bun >/dev/null 2>&1 || stale bun; then
+  echo "pre-commit: Bun 1.5 or later runs the hooks; this shell has $(bun --version 2>/dev/null || echo none)." >&2
+  exit 1
+fi
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -n "$staged" ] || exit 0
+
+pick() {
+  printf '%s\n' "$staged" | grep -E "$1" || true
+}
+
+lint_files=$(pick '\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$')
+fmt_files=$(pick '\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|json|jsonc|md|mdx|css|ya?ml|html)$')
+
+if [ -n "$lint_files" ]; then
+  printf '%s\n' "$lint_files" | tr '\n' '\0' | xargs -0 bun lint --fix
+fi
+
+if [ -n "$fmt_files" ]; then
+  # bun fmt and bun lint exit 2 when every path is ignored; not a failure here.
+  out=$(printf '%s\n' "$fmt_files" | tr '\n' '\0' | xargs -0 bun fmt 2>&1) || {
+    case "$out" in
+      *"Expected at least one target file"*) ;;
+      *) printf '%s\n' "$out" >&2; exit 1 ;;
+    esac
+  }
+fi
+
+touched=$(printf '%s\n%s\n' "$lint_files" "$fmt_files" | grep -v '^$' | sort -u || true)
+if [ -n "$touched" ]; then
+  printf '%s\n' "$touched" | tr '\n' '\0' | xargs -0 git add -f --
+fi

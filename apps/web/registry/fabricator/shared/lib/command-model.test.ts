@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest"
 
 import {
   closeCommandPage,
+  type CommandKeyInput,
   getCommandHints,
   getCommandKeyAction,
   openCommandPage,
-  type CommandKeyInput,
 } from "./command-model"
 
 const key = (input: Partial<CommandKeyInput>): CommandKeyInput => ({

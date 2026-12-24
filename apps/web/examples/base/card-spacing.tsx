@@ -94,7 +94,7 @@ export function CardSpacing() {
                   <Label htmlFor="password-spacing">Password</Label>
                   <a
                     href="#"
-                    className="text-(length:--type-helper-size) leading-(--type-helper-leading) underline-offset-4 hover:underline"
+                    className="text-(length:--type-sm-size) leading-(--type-sm-leading) underline-offset-4 hover:underline"
                   >
                     Forgot password?
                   </a>

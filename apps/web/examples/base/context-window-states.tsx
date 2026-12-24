@@ -3,8 +3,8 @@
 import * as React from "react"
 
 import {
-  ContextWindow,
   type ContextCategory,
+  ContextWindow,
 } from "@/styles/base-fabricator/ui/context-window"
 
 const FRESH: ContextCategory[] = [

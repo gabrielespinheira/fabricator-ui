@@ -9,19 +9,17 @@ import {
 import path from "node:path"
 import {
   projectName,
+  type ProjectSetup,
   REACT_PACKAGE,
   REACT_PACKAGE_TAILWIND,
-  type ProjectSetup,
+  THEME_PACKAGE,
 } from "@fabricator-ui/setup"
 import { z } from "zod"
 
 import { writeWebPages } from "../mount/pages"
-import {
-  fetchPackageLook,
-  REACT_PACKAGE_VERSION,
-  wirePackageStyles,
-} from "./package-install"
+import { REACT_PACKAGE_VERSION } from "./package-install"
 import { writePackageShell } from "./package-shell"
+import { getThemeDependencies, writeThemeFile } from "./package-theme"
 import type { SetupContext } from "./steps"
 import {
   buildReactEslintConfig,
@@ -46,7 +44,7 @@ const STARTER = `import { Button } from "${REACT_PACKAGE}/button"
 export default function Home() {
   return (
     <main className="flex flex-col items-start gap-4 p-6">
-      <h1 className="text-xl font-medium">Get started with Fabricator UI</h1>
+      <h1 className="type-h2">Get started with Fabricator UI</h1>
       <Button>Get started</Button>
     </main>
   )
@@ -70,25 +68,40 @@ import { defineConfig } from "vite"
 export default defineConfig({
   base: process.env.FABRICATOR_DESKTOP === "1" ? "./" : "/",
   plugins: [tailwindcss()],
+  build: {
+    rollupOptions: {
+      // The components keep Next.js's "use client"; a Vite bundle drops it.
+      onwarn(warning, warn) {
+        if (warning.code !== "MODULE_LEVEL_DIRECTIVE") warn(warning)
+      },
+    },
+  },
 })
 `
 const SOUNDS_IMPORT = `import { SoundEffects } from "${REACT_PACKAGE}/sound-effects"`
+const ROOT_IMPORT = `import { FabricatorRoot } from "${REACT_PACKAGE}/fabricator-root"`
 
-function nextLayout({ appShell, sound }: ProjectSetup) {
-  const body = appShell
-    ? [
-        "        <AppShellRoot>{children}</AppShellRoot>",
-        ...(sound ? ["        <SoundEffects />"] : []),
-      ]
-    : ["        {children}", ...(sound ? ["        <SoundEffects />"] : [])]
+function nextLayout({ appShell, sound }: ProjectSetup, fontImports: string[]) {
+  const body = [
+    "        <FabricatorRoot theme={theme}>",
+    ...(appShell
+      ? ["          <AppShellRoot>{children}</AppShellRoot>"]
+      : ["          {children}"]),
+    ...(sound ? ["          <SoundEffects />"] : []),
+    "        </FabricatorRoot>",
+  ]
   return [
+    ...fontImports.map((spec) => `import "${spec}"`),
     'import type { Metadata } from "next"',
     'import type { ReactNode } from "react"',
+    `import { getThemeAttributes } from "${THEME_PACKAGE}"`,
+    ROOT_IMPORT,
     ...(sound ? [SOUNDS_IMPORT] : []),
     "",
     ...(appShell
       ? ['import { AppShellRoot } from "../components/app-shell-root"']
       : []),
+    'import { theme } from "../fabricator.theme"',
     'import "./globals.css"',
     "",
     "export const metadata: Metadata = {",
@@ -98,7 +111,7 @@ function nextLayout({ appShell, sound }: ProjectSetup) {
     "",
     "export default function Layout({ children }: { children: ReactNode }) {",
     "  return (",
-    '    <html lang="en">',
+    '    <html lang="en" {...getThemeAttributes(theme)}>',
     "      <body>",
     ...body,
     "      </body>",
@@ -122,26 +135,30 @@ const VITE_DOCUMENT = `<!doctype html>
   </body>
 </html>
 `
-function viteEntry({ appShell, sound }: ProjectSetup) {
+function viteEntry({ appShell, sound }: ProjectSetup, fontImports: string[]) {
   const app = appShell
     ? ["    <AppShellRoot>", "      <App />", "    </AppShellRoot>"]
     : ["    <App />"]
   return [
+    ...fontImports.map((spec) => `import "${spec}"`),
     'import { createRoot } from "react-dom/client"',
+    ROOT_IMPORT,
     ...(sound ? [SOUNDS_IMPORT] : []),
     "",
     'import App from "./app"',
     ...(appShell
       ? ['import { AppShellRoot } from "./components/app-shell-root"']
       : []),
+    'import { theme } from "./fabricator.theme"',
     'import "./index.css"',
     "",
     'const root = document.getElementById("root")',
     'if (!root) throw new Error("Missing application root")',
     "createRoot(root).render(",
-    ...(sound
-      ? ["  <>", ...app, "    <SoundEffects />", "  </>"]
-      : app.map((line) => line.slice(2))),
+    "  <FabricatorRoot theme={theme}>",
+    ...app,
+    ...(sound ? ["    <SoundEffects />"] : []),
+    "  </FabricatorRoot>",
     ")",
     "",
   ].join("\n")
@@ -183,7 +200,7 @@ export async function scaffoldPackageWeb(context: SetupContext) {
     throw new Error("Choose Next.js or Vite for a package scaffold.")
   const name = projectName(setup)
   checkPackageScaffold(root, name)
-  const look = await fetchPackageLook(context)
+  const themeDependencies = getThemeDependencies(setup.look)
   const isNext = framework === "next"
   const managerVersion = execFileSync(packageManager, ["--version"], {
     encoding: "utf8",
@@ -251,6 +268,7 @@ export async function scaffoldPackageWeb(context: SetupContext) {
       },
       dependencies: {
         [REACT_PACKAGE]: REACT_PACKAGE_VERSION,
+        ...themeDependencies.versions,
         react: REACT_VERSION,
         "react-dom": REACT_VERSION,
         ...(isNext && { next: FRAMEWORK_DEPENDENCIES.next }),
@@ -309,13 +327,21 @@ export async function scaffoldPackageWeb(context: SetupContext) {
     writeStarterFile(webDir, "postcss.config.mjs", NEXT_POSTCSS)
     writeStarterFile(webDir, "app/page.tsx", STARTER)
     writeStarterFile(webDir, "app/globals.css", STYLES)
-    writeStarterFile(webDir, "app/layout.tsx", nextLayout(setup))
+    writeStarterFile(
+      webDir,
+      "app/layout.tsx",
+      nextLayout(setup, themeDependencies.fontImports)
+    )
   } else {
     writeStarterFile(webDir, "vite.config.ts", VITE_CONFIG)
     writeStarterFile(webDir, "index.html", VITE_DOCUMENT)
     writeStarterFile(webDir, "src/app.tsx", STARTER)
     writeStarterFile(webDir, "src/index.css", STYLES)
-    writeStarterFile(webDir, "src/main.tsx", viteEntry(setup))
+    writeStarterFile(
+      webDir,
+      "src/main.tsx",
+      viteEntry(setup, themeDependencies.fontImports)
+    )
   }
   if (setup.appShell) {
     await writePackageShell(
@@ -326,5 +352,6 @@ export async function scaffoldPackageWeb(context: SetupContext) {
     )
     if (isNext) context.notes.push(...writeWebPages(webDir, framework))
   }
-  if (look) context.notes.push(...wirePackageStyles(webDir, framework, look))
+  // After the starter files: the theme goes in src/ when there is one.
+  writeThemeFile(webDir, setup.look, context.notes)
 }

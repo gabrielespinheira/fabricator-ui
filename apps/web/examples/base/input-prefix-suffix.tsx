@@ -60,7 +60,7 @@ export function InputPrefixSuffix() {
           key={density.name}
           className={`flex flex-col gap-3 ${density.className ?? ""}`}
         >
-          <p className="text-xs font-medium text-muted-foreground">
+          <p className="type-xs font-medium text-muted-foreground">
             {density.label}
           </p>
           <InputGroup>

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   BLUEPRINT_END,
   BLUEPRINT_HOLD,
+  type BlueprintPartInput,
   createCubicBezier,
   formatBlueprintClock,
   formatBlueprintPoint,
@@ -12,9 +13,9 @@ import {
   getBlueprintLength,
   getControlName,
   getDottedDashArray,
+  getDrawnDotCount,
   getFieldDotIntensity,
   getFieldDots,
-  getDrawnDotCount,
   getHoldReticle,
   getHoldScan,
   getKeyLabelOpacity,
@@ -28,7 +29,6 @@ import {
   isComponentSized,
   sampleBlueprintSegments,
   selectBlueprintParts,
-  type BlueprintPartInput,
 } from "./blueprint-model"
 
 describe("getBlueprintDuration", () => {

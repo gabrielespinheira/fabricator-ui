@@ -4,11 +4,11 @@
 // same type. The changes it produces go through history like any edit.
 
 import {
-  getNodeSize,
   type CanvasEdge,
   type CanvasNode,
   type CanvasNodeChange,
   type CanvasPosition,
+  getNodeSize,
 } from "./canvas-model"
 
 type CanvasLayoutDirection = "down" | "right" | "up" | "left"

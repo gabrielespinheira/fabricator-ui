@@ -100,7 +100,7 @@
 }
 
 .cn-chat-input-attachment-name {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
 }
 
 /* A small round button on the tile's corner. The website shows it on hover
@@ -125,19 +125,19 @@
      the edge when no tools come first), 192pt at most; stacked, it takes the
      card's width. The rotating hint's fade is in the source. */
 .cn-chat-input-textarea {
-  @apply max-h-72 min-h-(--density-48) px-(--density-20) pt-(--density-16) pb-(--density-4) font-sans text-(length:--type-input-size) leading-(--type-input-leading) text-foreground data-[layout=default]:max-h-48 data-[layout=default]:min-h-0 data-[layout=default]:ps-(--density-6) data-[layout=default]:pe-(--density-6) data-[layout=default]:pt-(--density-14) data-[layout=default]:pb-(--density-14) data-[layout=default]:data-[stacked=true]:ps-(--density-16) data-[layout=default]:data-[stacked=true]:pe-(--density-16) data-[layout=default]:data-[stacked=true]:pb-(--density-4) data-[layout=default]:data-[tools=false]:ps-(--density-16);
+  @apply max-h-72 min-h-(--density-48) px-(--density-20) pt-(--density-16) pb-(--density-4) font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[layout=default]:max-h-48 data-[layout=default]:min-h-0 data-[layout=default]:ps-(--density-6) data-[layout=default]:pe-(--density-6) data-[layout=default]:pt-(--density-14) data-[layout=default]:pb-(--density-14) data-[layout=default]:data-[stacked=true]:ps-(--density-16) data-[layout=default]:data-[stacked=true]:pe-(--density-16) data-[layout=default]:data-[stacked=true]:pb-(--density-4) data-[layout=default]:data-[tools=false]:ps-(--density-16);
 }
 
 /* An unseen copy of the draft on one line, with the pill's inline field's
      type and insets: its width says when the draft no longer fits beside the
      controls, its height what one line is. */
 .cn-chat-input-measure {
-  @apply py-(--density-14) ps-(--density-6) pe-(--density-6) font-sans text-(length:--type-input-size) leading-(--type-input-leading) data-[tools=false]:ps-(--density-16);
+  @apply py-(--density-14) ps-(--density-6) pe-(--density-6) font-sans text-(length:--type-base-size) leading-(--type-base-leading) data-[tools=false]:ps-(--density-16);
 }
 
 /* The draft's plain runs, while its mentions are tinted. */
 .cn-chat-input-segment {
-  @apply text-(length:--type-input-size) leading-(--type-input-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* A mention keeps the field's metrics, only a colour and a tint: files (@)
@@ -145,7 +145,7 @@
      artifacts ($) warning, cards (#) success, any other sigil the primary
      role. */
 .cn-chat-input-mention {
-  @apply corner-curve rounded-(--radius-mark) text-(length:--type-input-size) leading-(--type-input-leading);
+  @apply corner-curve rounded-(--radius-mark) text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-chat-input-mention-file {
@@ -219,7 +219,7 @@
 }
 
 .cn-chat-input-button-text-tray {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* The microphone mutes rather than toggles a mode, so a muted mic stays
@@ -327,11 +327,11 @@
 }
 
 .cn-chat-input-option-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-chat-input-option-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-chat-input-option-check {
@@ -352,7 +352,7 @@
 }
 
 .cn-chat-input-commands-title {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium tracking-wide text-muted-foreground uppercase;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium tracking-wide text-muted-foreground uppercase;
 }
 
 .cn-chat-input-commands-hint {
@@ -364,7 +364,7 @@
 }
 
 .cn-chat-input-commands-empty {
-  @apply px-(--density-10) pt-1 pb-(--density-10) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply px-(--density-10) pt-1 pb-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-chat-input-commands-list {
@@ -400,7 +400,7 @@
 }
 
 .cn-chat-input-commands-filter-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-chat-input-commands-filter-text-on {
@@ -408,7 +408,7 @@
 }
 
 .cn-chat-input-command-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-chat-input-command-text-lit {
@@ -430,7 +430,7 @@
 }
 
 .cn-chat-input-command-name-skill {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-chat-input-command-description {
@@ -455,7 +455,7 @@
 }
 
 .cn-chat-input-commands-group-label-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-chat-input-commands-spinner {
@@ -470,11 +470,11 @@
 }
 
 .cn-chat-input-argument-command {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }
 
 .cn-chat-input-argument {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-chat-input-argument-current {
@@ -486,7 +486,7 @@
 }
 
 .cn-chat-input-command-badge-text {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-foreground;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-foreground;
 }
 
 /* Trays step back from the card: level 1 (queued messages) on surface 2,
@@ -520,7 +520,7 @@
 }
 
 .cn-chat-input-trays-less-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-chat-input-tray-entry {
@@ -534,7 +534,7 @@
 }
 
 .cn-chat-input-tray-item-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* The row's text as a button that opens its content: the hover fill while
@@ -554,7 +554,7 @@
 /* A row's reading gives way to its text: past 45% of the row it truncates
      (one line, in the source), so a narrow tray keeps the title readable. */
 .cn-chat-input-tray-meta {
-  @apply max-w-[45%] text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply max-w-[45%] text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-chat-input-tray-content {
@@ -562,5 +562,5 @@
 }
 
 .cn-chat-input-tray-content-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }

@@ -44,6 +44,14 @@ export async function run({ page, measure, settle, results }) {
   await measure("sit idle for half a second", () =>
     page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 500)))
   )
+  await measure("portal a popup into the body, 10 times", async () => {
+    for (let step = 0; step < 10; step += 1) {
+      await page.evaluate(() =>
+        document.body.append(document.createElement("div"))
+      )
+      await settle()
+    }
+  })
   for (const [name, insert] of Object.entries(INSERTS)) {
     await measure(`insert ${name} in the content, 10 times`, async () => {
       for (let step = 0; step < 10; step += 1) {
@@ -63,12 +71,13 @@ export async function run({ page, measure, settle, results }) {
   )
 }
 
-// One insert may restyle a seventh of the page: what still answers to it is
-// every <input> and label (Input Group's and Field's rules end at them) and
-// the classes named after `:has()`. A rule with `:has()` on an ancestor that
-// ends at a tag, an attribute or `*` goes far past that: before these rules
-// were rewritten each insert restyled the whole page, 2,600 elements.
-const SHARE = 1 / 7
+// One insert may restyle a thirtieth of the page: the few elements around it
+// and what animates at rest. A shell, a sidebar wrapper or `:root` that asks
+// about a descendant with `:has()` breaks it, whatever the rule ends at: the
+// browser keeps one list for every `:has()` rule, so one such ancestor makes
+// each insert check all of them against the whole page (806 of 3,151 elements
+// before the shell's became attributes or direct children, 67 since).
+const SHARE = 1 / 30
 
 export function check(results) {
   const failures = []
@@ -81,5 +90,13 @@ export function check(results) {
         `inserting ${name} restyles ${Math.round(each)} of the page's ${elements} elements`
       )
   }
+  const portalled =
+    results["portal a popup into the body, 10 times"].restyled / 10
+  // Every menu, tooltip and dialog lands there. A `:has()` in a style map with
+  // no element before it (`in-[:has(…)]`) also asks the body.
+  if (portalled > elements * SHARE)
+    failures.push(
+      `portalling a popup restyles ${Math.round(portalled)} of the page's ${elements} elements`
+    )
   return failures
 }

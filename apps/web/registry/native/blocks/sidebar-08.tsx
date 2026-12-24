@@ -241,7 +241,7 @@ function AppSidebar({ onNavigate }: { onNavigate: (title: string) => void }) {
                 </Text>
                 <Text
                   numberOfLines={1}
-                  className="text-(length:--type-caption-size) leading-(--type-caption-leading)"
+                  className="text-(length:--type-sm-size) leading-(--type-sm-leading)"
                 >
                   Enterprise
                 </Text>

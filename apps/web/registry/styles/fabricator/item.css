@@ -4,7 +4,7 @@
      1px blue edge: the inline focus border turns blue and its 3px halo is
      switched off. */
 .cn-item {
-  @apply rounded-(--radius-control) border text-(length:--type-body-size) leading-(--type-body-leading) duration-feedback! ease-feedback! focus-visible:ring-0! [a]:hover:bg-hover [a&]:cursor-pointer [button&]:cursor-pointer;
+  @apply rounded-(--radius-control) border text-(length:--type-base-size) leading-(--type-base-leading) duration-feedback! ease-feedback! focus-visible:ring-0! [a]:hover:bg-hover [a&]:cursor-pointer [button&]:cursor-pointer;
 }
 
 .cn-item-variant-default {
@@ -52,11 +52,11 @@
 }
 
 .cn-item-title {
-  @apply gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) font-medium underline-offset-4;
+  @apply gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) font-medium underline-offset-4;
 }
 
 .cn-item-description {
-  @apply text-start text-(length:--type-body-size) leading-(--type-body-leading) text-pretty wrap-anywhere text-muted-foreground group-data-[size=xs]/item:text-(length:--type-helper-size) group-data-[size=xs]/item:leading-(--type-helper-leading);
+  @apply text-start text-(length:--type-base-size) leading-(--type-base-leading) text-pretty wrap-anywhere text-muted-foreground group-data-[size=xs]/item:text-(length:--type-sm-size) group-data-[size=xs]/item:leading-(--type-sm-leading);
 }
 
 .cn-item-actions {

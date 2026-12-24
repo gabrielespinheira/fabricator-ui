@@ -10,16 +10,16 @@ import { tz } from "@date-fns/tz"
 import { isValid, parseISO, startOfDay } from "date-fns"
 
 import {
-  formatChartPercent,
-  getChartPaint,
-  interpolateNumber,
-  readChartText,
   type ChartColor,
   type ChartDatum,
   type ChartPaint,
   type ChartSize,
   type ChartTableData,
   type ChartTooltipContent,
+  formatChartPercent,
+  getChartPaint,
+  interpolateNumber,
+  readChartText,
 } from "./chart-model"
 
 export type StatusConfig = Record<string, { label: string; color?: ChartColor }>

@@ -1,10 +1,10 @@
 import * as React from "react"
 import { cn } from "cn"
 import {
+  type LayoutChangeEvent,
   Pressable,
   ScrollView,
   View,
-  type LayoutChangeEvent,
 } from "react-native"
 
 import {

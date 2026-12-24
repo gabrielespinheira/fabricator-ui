@@ -1,0 +1,20 @@
+/* MARK: Reasoning */
+
+/* A Trace line in the reply: no surface of its own. */
+.cn-reasoning {
+  @apply w-full;
+}
+
+.cn-reasoning-trigger {
+  @apply min-w-0;
+}
+
+/* The thinking reads a step quieter than the answer: caption Markdown under
+     the label, with the row's breathing room. */
+.cn-reasoning-content {
+  @apply pt-(--density-2) pb-(--density-8);
+}
+
+.cn-reasoning-markdown {
+  @apply opacity-80;
+}

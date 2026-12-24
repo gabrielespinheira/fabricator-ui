@@ -15,11 +15,11 @@ import {
   getPhoneCountry,
   getPhoneFlag,
   PHONE_COUNTRIES,
+  type PhoneCountry,
   readPhoneField,
   readPhoneInput,
   removePhoneDigit,
   toPhoneNumber,
-  type PhoneCountry,
 } from "@/registry/bases/__base__/lib/phone-model"
 import {
   formatDuration,
@@ -42,11 +42,11 @@ import {
 } from "@/registry/bases/__base__/lib/property-model"
 import {
   getPropertySwatches,
+  type PropertyDefinition,
   readNumberSetting,
   readSwitchSetting,
   readTextSetting,
   resolveProperty,
-  type PropertyDefinition,
 } from "@/registry/bases/__base__/lib/property-types"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { ColorPicker } from "@/registry/bases/__base__/ui/color-picker"
@@ -62,8 +62,8 @@ import {
   ControlSwitch,
 } from "@/registry/bases/__base__/ui/property-controls"
 import {
-  PropertyFilesEditor,
   type PropertyFilesAdd,
+  PropertyFilesEditor,
 } from "@/registry/bases/__base__/ui/property-files"
 import {
   PropertyAvatar,

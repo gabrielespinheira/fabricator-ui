@@ -19,7 +19,7 @@ describe("docs URLs", () => {
     const files = execFileSync(
       "git",
       ["grep", "--full-name", "-l", "-E", PREFIXED_URL, "--", ":/"],
-      { cwd: process.cwd(), encoding: "utf8" }
+      { cwd: import.meta.dirname, encoding: "utf8" }
     )
       .split("\n")
       .filter(Boolean)

@@ -14,7 +14,7 @@
 }
 
 .cn-tooltip-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-background;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-background;
 }
 
 /* With `arrow`: a square turned 45° with a soft tip, half outside the chip. The

@@ -80,14 +80,16 @@ export function QuestionnaireDemo() {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
-    const answers = {
-      direction: formData.get("direction"),
-      signals: formData.getAll("signals"),
-      timing: formData.get("timing"),
+    const getText = (key: string) => {
+      const value = formData.get(key)
+      return typeof value === "string" && value ? value : "None"
     }
+    const signals = formData
+      .getAll("signals")
+      .filter((value): value is string => typeof value === "string")
 
     toast("Agent plan saved", {
-      description: `Direction: ${answers.direction ?? "None"} · Progress signals: ${answers.signals.join(", ") || "None"} · Timing: ${answers.timing ?? "None"}`,
+      description: `Direction: ${getText("direction")} · Progress signals: ${signals.join(", ") || "None"} · Timing: ${getText("timing")}`,
     })
   }
 

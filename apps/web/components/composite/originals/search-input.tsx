@@ -6,8 +6,8 @@ import { SearchIcon, XIcon } from "@fabricator-ui/icons"
 import {
   InputGroup,
   InputGroupAddon,
-  InputGroupInput,
   InputGroupButton,
+  InputGroupInput,
 } from "@/styles/base-fabricator/ui/input-group"
 export function OriginalSearchInput() {
   const [query, setQuery] = React.useState("Lisbon")

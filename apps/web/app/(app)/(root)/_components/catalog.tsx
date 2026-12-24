@@ -98,6 +98,12 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/area-chart-demo"),
   },
   {
+    slug: "artifact",
+    title: "Artifact",
+    height: "md",
+    load: () => import("@/examples/__styles__/base-fabricator/artifact-demo"),
+  },
+  {
     slug: "aspect-ratio",
     title: "Aspect Ratio",
     height: "md",
@@ -179,10 +185,24 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/carousel-demo"),
   },
   {
+    slug: "chain-of-thought",
+    title: "Chain of Thought",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/chain-of-thought-demo"),
+  },
+  {
     slug: "chat-input",
     title: "Chat Input",
     height: "sm",
     load: () => import("@/examples/__styles__/base-fabricator/chat-input-demo"),
+  },
+  {
+    slug: "chat-component",
+    title: "Chat Component",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/chat-component-demo"),
   },
   {
     slug: "citation",
@@ -383,6 +403,12 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/line-chart-demo"),
   },
   {
+    slug: "mcp-app",
+    title: "MCP App",
+    height: "md",
+    load: () => import("@/examples/__styles__/base-fabricator/mcp-app-demo"),
+  },
+  {
     slug: "markdown",
     title: "Markdown",
     height: "md",
@@ -407,6 +433,13 @@ const SOURCES: CatalogSource[] = [
     height: "md",
     load: () =>
       import("@/examples/__styles__/base-fabricator/message-actions-demo"),
+  },
+  {
+    slug: "message-response",
+    title: "Message Response",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/message-response-demo"),
   },
   {
     slug: "message-scroller",
@@ -489,6 +522,12 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/rating-demo"),
   },
   {
+    slug: "reasoning",
+    title: "Reasoning",
+    height: "md",
+    load: () => import("@/examples/__styles__/base-fabricator/reasoning-demo"),
+  },
+  {
     slug: "resizable",
     title: "Resizable",
     height: "lg",
@@ -560,6 +599,12 @@ const SOURCES: CatalogSource[] = [
       import("@/examples/__styles__/base-fabricator/test-results-demo"),
   },
   {
+    slug: "text",
+    title: "Text",
+    height: "sm",
+    load: () => import("@/examples/__styles__/base-fabricator/text-demo"),
+  },
+  {
     slug: "text-motion",
     title: "Text Motion",
     height: "md",
@@ -571,6 +616,12 @@ const SOURCES: CatalogSource[] = [
     title: "Textarea",
     height: "sm",
     load: () => import("@/examples/__styles__/base-fabricator/textarea-demo"),
+  },
+  {
+    slug: "thread",
+    title: "Thread",
+    height: "lg",
+    load: () => import("@/examples/__styles__/base-fabricator/thread-demo"),
   },
   {
     slug: "todo-list",
@@ -602,6 +653,12 @@ const SOURCES: CatalogSource[] = [
     title: "Toolbar",
     height: "sm",
     load: () => import("@/examples/__styles__/base-fabricator/toolbar-demo"),
+  },
+  {
+    slug: "trace",
+    title: "Trace",
+    height: "md",
+    load: () => import("@/examples/__styles__/base-fabricator/trace-demo"),
   },
   {
     slug: "treemap",

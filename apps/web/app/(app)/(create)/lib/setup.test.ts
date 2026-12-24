@@ -1,6 +1,9 @@
+import { LOOK_KEYS } from "@fabricator-ui/setup"
 import { describe, expect, it } from "vitest"
 
-import { DEFAULT_LOOK } from "@/registry/fabricator/look"
+import { ROLE_DEFAULTS } from "@/registry/fabricator/color-roles"
+import { DEFAULT_LOOK, LOOK_PARAM_NAMES } from "@/registry/fabricator/look"
+import { ROLE_PRESETS } from "@/registry/fabricator/look-presets"
 import { DEFAULT_PLAYGROUND_OPTIONS } from "@/app/(view)/app-shell/_lib/options"
 
 import {
@@ -9,10 +12,11 @@ import {
   getCommandParts,
   getSetupPlan,
   getShellProject,
+  isPackageSetup,
   parseSetupParams,
+  type Setup,
   setupToParams,
   toProjectSetup,
-  type Setup,
 } from "./setup"
 
 const setup = (changes: Partial<Setup> = {}): Setup => ({
@@ -35,6 +39,8 @@ describe("the defaults", () => {
 
 describe("buildSetupCommand", () => {
   it("shares package mode, keeps the App Shell and sounds, and omits settings that require copied source", () => {
+    // In an existing project `init` picks the package itself, and keeps a
+    // project that already copies components in as it is.
     const selected = setup({
       distribution: "package",
       project: "existing",
@@ -46,7 +52,7 @@ describe("buildSetupCommand", () => {
       "package"
     )
     expect(buildSetupCommand(selected, "npm")).toBe(
-      "npx fabricator-ui@latest init --distribution package --shell --sounds --yes"
+      "npx fabcli@latest init --shell --sounds --yes"
     )
     expect(toProjectSetup(selected)).toMatchObject({
       base: "base",
@@ -57,14 +63,35 @@ describe("buildSetupCommand", () => {
   })
   it("is one command for the default project", () => {
     expect(buildSetupCommand(DEFAULT_SETUP, "npm")).toBe(
-      "npx fabricator-ui@latest create fabricator-ui --yes"
+      "bunx --bun fabcli@latest create fabricator-ui --yes"
     )
   })
 
   it("follows the package manager", () => {
     expect(buildSetupCommand(DEFAULT_SETUP, "bun")).toBe(
-      "bunx --bun fabricator-ui@latest create fabricator-ui --yes"
+      "bunx --bun fabcli@latest create fabricator-ui --yes"
     )
+  })
+
+  it("gives the look one flag per value: presets by name, others as hex", () => {
+    const look = {
+      ...DEFAULT_LOOK,
+      surface: { hue: 260, chroma: 0.02 },
+      colors: {
+        ...ROLE_DEFAULTS,
+        primary: ROLE_PRESETS.primary.find(({ value }) => value === "violet")!
+          .color,
+        warning: { hue: 45, chroma: 0.1341 },
+      },
+      loader: "blueprint" as const,
+    }
+    expect(buildSetupCommand(setup({ look }), "bun")).toBe(
+      'bunx --bun fabcli@latest create fabricator-ui --surface slate --primary violet --warning "#983e06" --loader blueprint --yes'
+    )
+  })
+
+  it("has a CLI flag for every look param", () => {
+    expect([...LOOK_KEYS].sort()).toEqual([...LOOK_PARAM_NAMES].sort())
   })
 
   it("carries the whole project", () => {
@@ -78,18 +105,18 @@ describe("buildSetupCommand", () => {
           desktop: "tauri",
           assistants: ["claude", "codex"],
           look: { ...DEFAULT_LOOK, radius: "pill" },
-          shell: { ...DEFAULT_PLAYGROUND_OPTIONS, variant: "floating" },
+          shell: { ...DEFAULT_PLAYGROUND_OPTIONS, switcher: "command" },
         }),
         "npm"
       )
     ).toBe(
-      'npx fabricator-ui@latest create acme -t vite --mobile --desktop tauri --look "shape=pill" --shell "variant=floating" --agents "claude,codex" --yes'
+      'bunx --bun fabcli@latest create acme -t vite --mobile --desktop tauri --shape pill --shell "switcher=command" --agents "claude,codex" --yes'
     )
   })
 
   it("names what an existing project should change", () => {
     expect(buildSetupCommand(setup({ project: "existing" }), "npm")).toBe(
-      "npx fabricator-ui@latest init --shell --sounds --yes"
+      "npx fabcli@latest init --shell --sounds --yes"
     )
   })
 
@@ -105,7 +132,7 @@ describe("buildSetupCommand", () => {
         }),
         "npm"
       )
-    ).toBe("npx fabricator-ui@latest create fabricator-ui --yes")
+    ).toBe("bunx --bun fabcli@latest create fabricator-ui --yes")
   })
 
   it("keeps glass only with a desktop app", () => {
@@ -123,13 +150,19 @@ describe("buildSetupCommand", () => {
 describe("the apps in the command", () => {
   it("is a monorepo with no flags by default", () => {
     expect(buildSetupCommand(DEFAULT_SETUP, "npm")).toBe(
-      "npx fabricator-ui@latest create fabricator-ui --yes"
+      "bunx --bun fabcli@latest create fabricator-ui --yes"
     )
   })
 
   it("names the toolchain, and drops it for an existing project", () => {
     expect(buildSetupCommand(setup({ tooling: "biome" }), "npm")).toBe(
-      "npx fabricator-ui@latest create fabricator-ui --tooling biome --yes"
+      "bunx --bun fabcli@latest create fabricator-ui --tooling biome --yes"
+    )
+    // Neither Bun tool: the person's own package manager runs it.
+    expect(
+      buildSetupCommand(setup({ tooling: "biome", runner: "turborepo" }), "npm")
+    ).toBe(
+      "npx fabcli@latest create fabricator-ui --tooling biome --runner turborepo --yes"
     )
     expect(
       buildSetupCommand(setup({ project: "existing", tooling: "biome" }), "npm")
@@ -138,7 +171,7 @@ describe("the apps in the command", () => {
 
   it("writes a lone mobile app as a monorepo without a website", () => {
     expect(buildSetupCommand(setup({ web: false, mobile: true }), "npm")).toBe(
-      "npx fabricator-ui@latest create fabricator-ui --no-web --mobile --yes"
+      "bunx --bun fabcli@latest create fabricator-ui --no-web --mobile --yes"
     )
   })
 
@@ -156,7 +189,7 @@ describe("the apps in the command", () => {
       mobileRuntime: "tauri",
     })
     expect(buildSetupCommand(mobile, "npm")).toBe(
-      "npx fabricator-ui@latest create fabricator-ui -t vite --no-web --mobile-runtime tauri --yes"
+      "bunx --bun fabcli@latest create fabricator-ui -t vite --no-web --mobile-runtime tauri --yes"
     )
     expect(
       parseSetupParams(new URLSearchParams("mobile=true")).mobileRuntime
@@ -167,18 +200,18 @@ describe("the apps in the command", () => {
     expect(
       buildSetupCommand(setup({ web: false, desktop: "tauri" }), "npm")
     ).toBe(
-      "npx fabricator-ui@latest create fabricator-ui --no-web --desktop tauri --yes"
+      "bunx --bun fabcli@latest create fabricator-ui --no-web --desktop tauri --yes"
     )
   })
 })
 
 describe("getCommandParts", () => {
   const command =
-    'bunx --bun fabricator-ui@latest create fabricator-ui -t vite --mobile --desktop tauri --look "surface=260_0.02,primary=260_0.2" --yes'
+    'bunx --bun fabcli@latest create fabricator-ui -t vite --mobile --desktop tauri --look "surface=260_0.02,primary=260_0.2" --yes'
 
   it("keeps the command whole, and each flag with its value", () => {
     expect(getCommandParts(command)).toEqual([
-      "bunx --bun fabricator-ui@latest create fabricator-ui",
+      "bunx --bun fabcli@latest create fabricator-ui",
       "-t vite",
       "--mobile",
       "--desktop tauri",
@@ -192,8 +225,8 @@ describe("getCommandParts", () => {
   })
 
   it("has no flags to split when there are none", () => {
-    expect(getCommandParts("npx fabricator-ui@latest init")).toEqual([
-      "npx fabricator-ui@latest init",
+    expect(getCommandParts("npx fabcli@latest init")).toEqual([
+      "npx fabcli@latest init",
     ])
   })
 })
@@ -201,6 +234,20 @@ describe("getCommandParts", () => {
 describe("getSetupPlan", () => {
   it("says what the command does", () => {
     expect(getSetupPlan(DEFAULT_SETUP).map((step) => step.id)).toEqual([
+      "scaffold-package-web",
+      "configure-workspace",
+      "configure-tooling",
+      "install",
+      "write-project-docs",
+      "format-code",
+      "first-commit",
+    ])
+  })
+
+  it("says what copying components in does", () => {
+    expect(
+      getSetupPlan(setup({ distribution: "source" })).map((step) => step.id)
+    ).toEqual([
       "scaffold-web",
       "configure-monorepo",
       "add-web-items",
@@ -216,6 +263,14 @@ describe("getSetupPlan", () => {
 })
 
 describe("toProjectSetup", () => {
+  it("installs the package by default, and copies in where it can't go", () => {
+    expect(toProjectSetup(DEFAULT_SETUP).distribution).toBe("package")
+    expect(toProjectSetup(setup({ framework: "astro" })).distribution).toBe(
+      "source"
+    )
+    expect(isPackageSetup(setup({ framework: "astro" }))).toBe(false)
+  })
+
   it("writes only what differs from the defaults", () => {
     expect(toProjectSetup(DEFAULT_SETUP)).toMatchObject({
       look: {},
@@ -272,6 +327,29 @@ describe("getShellProject", () => {
   })
 })
 
+describe("the backend", () => {
+  it("goes into the command of a new monorepo", () => {
+    expect(buildSetupCommand(setup({ backend: "convex" }), "bun")).toContain(
+      "--backend convex"
+    )
+  })
+
+  it("is dropped for an existing project, which keeps its own", () => {
+    expect(
+      buildSetupCommand(
+        setup({ project: "existing", backend: "convex" }),
+        "bun"
+      )
+    ).not.toContain("--backend")
+  })
+
+  it("adds its steps to the plan", () => {
+    expect(
+      getSetupPlan(setup({ backend: "hono" })).map(({ id }) => id)
+    ).toEqual(expect.arrayContaining(["scaffold-backend", "wire-backend"]))
+  })
+})
+
 describe("setup params", () => {
   it("writes nothing for the default setup", () => {
     expect(setupToParams(DEFAULT_SETUP).toString()).toBe("")
@@ -287,6 +365,7 @@ describe("setup params", () => {
       mobile: true,
       mobileRuntime: "expo",
       desktop: "tauri",
+      backend: "supabase",
       tooling: "biome",
       runner: "vite-plus",
       base: "base",
@@ -297,11 +376,13 @@ describe("setup params", () => {
       components: "all",
       assistants: ["claude", "codex"],
       skill: false,
-      mcp: true,
+      stackSkills: false,
+      designMd: false,
+      agentsMd: true,
       appShell: false,
       shell: {
         ...DEFAULT_PLAYGROUND_OPTIONS,
-        variant: "floating",
+        switcher: "command",
         tabs: "main",
       },
     }
@@ -367,13 +448,16 @@ describe("the default icon pack", () => {
 
   it("asks for another library by name", () => {
     expect(
-      buildSetupCommand(setup({ iconLibrary: "lucide" }), "npm")
+      buildSetupCommand(
+        setup({ distribution: "source", iconLibrary: "lucide" }),
+        "npm"
+      )
     ).toContain("--icons lucide")
   })
 })
 
 it("shares a spinner and installs the same selection", () => {
-  const selected = setup({ spinner: "braid" })
+  const selected = setup({ distribution: "source", spinner: "braid" })
   expect(parseSetupParams(setupToParams(selected)).spinner).toBe("braid")
   expect(buildSetupCommand(selected, "bun")).toContain("--spinner braid")
 })

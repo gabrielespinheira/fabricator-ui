@@ -16,13 +16,13 @@
 /* Addons take their size from the density. They wake to foreground
      and gain a quarter unit of stroke while the group has focus. */
 .cn-input-group-addon-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-muted-foreground;
 }
 
 /* Inline addons take the input's text size, so a prefix such as https://
      reads as part of the value, as on the website. */
 .cn-input-group-addon-text-inline {
-  @apply text-(length:--type-input-size) leading-(--type-input-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-input-group-addon-text-focused {
@@ -57,7 +57,7 @@
 }
 
 .cn-input-group-button-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* The pressed wash follows the button's corner: --radius-addon for the 24pt

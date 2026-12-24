@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { roleLiterals, roleMaxChroma } from "@/registry/fabricator/color-roles"
 import {
   applyEventChange,
+  type CalendarEvent,
   createEventChange,
   createEventDraft,
   EVENT_CALENDAR_COLORS,
@@ -35,7 +36,6 @@ import {
   setEventTimes,
   shiftViewDate,
   toEventCalendarWeekday,
-  type CalendarEvent,
 } from "@/registry/fabricator/shared/lib/event-calendar-model"
 
 const LISBON = "Europe/Lisbon"

@@ -17,19 +17,25 @@ const load = (query: string) =>
   createLoader(playgroundParsers)(new URLSearchParams(query))
 
 describe("playground options", () => {
-  it("starts from an inset sidebar with no panel, status bar or tabs", () => {
-    expect(DEFAULT_PLAYGROUND_OPTIONS).toMatchObject({
-      variant: "inset",
+  it("starts from a hiding sidebar with a switcher, an account and no tabs", () => {
+    expect(DEFAULT_PLAYGROUND_OPTIONS).toEqual({
       collapse: "offcanvas",
-      bottomNav: true,
-      mobileSidebar: "drawer",
+      peek: "none",
       switcher: "menu",
       account: "footer",
       tabs: "none",
-      panel: false,
-      status: false,
       window: "web",
+      fullscreen: false,
+      glass: true,
     })
+  })
+
+  it("ignores what older links chose, which a project now adds itself", () => {
+    const legacy = load(
+      "variant=floating&mobileSidebar=reveal&reorder=true&customize=true&breadcrumb=true&actions=true&contentSize=lg&panel=true&panelMobile=swap&status=true&bottomNav=false"
+    )
+    expect(legacy).toEqual(DEFAULT_PLAYGROUND_OPTIONS)
+    expect(countChangedOptions(legacy)).toBe(0)
   })
 
   it("leaves density to the site's settings", () => {
@@ -37,27 +43,20 @@ describe("playground options", () => {
   })
 
   it("reads the options from the URL", () => {
-    expect(load("variant=floating&tabs=titlebar&panel=true")).toMatchObject({
-      variant: "floating",
+    expect(load("collapse=icon&tabs=titlebar")).toMatchObject({
+      collapse: "icon",
       tabs: "titlebar",
-      panel: true,
     })
   })
 
   it("falls back to the default for unknown values", () => {
-    expect(load("variant=wide&window=linux").variant).toBe("inset")
-    expect(load("variant=wide&window=linux").window).toBe("web")
+    expect(load("collapse=wide&window=linux").collapse).toBe("offcanvas")
+    expect(load("collapse=wide&window=linux").window).toBe("web")
   })
 
   it("counts the options that differ from the defaults", () => {
     expect(countChangedOptions(DEFAULT_PLAYGROUND_OPTIONS)).toBe(0)
-    expect(countChangedOptions(load("tabs=main&status=true"))).toBe(2)
-  })
-
-  it("opens the phone sidebar as a drawer unless asked otherwise", () => {
-    expect(DEFAULT_PLAYGROUND_OPTIONS.mobileSidebar).toBe("drawer")
-    expect(load("mobileSidebar=sheet").mobileSidebar).toBe("sheet")
-    expect(load("mobileSidebar=reveal").mobileSidebar).toBe("reveal")
+    expect(countChangedOptions(load("tabs=main&switcher=none"))).toBe(2)
   })
 
   it("counts against the defaults it is given", () => {
@@ -66,15 +65,10 @@ describe("playground options", () => {
     expect(countChangedOptions(DEFAULT_PLAYGROUND_OPTIONS, defaults)).toBe(1)
   })
 
-  it("puts tabs in the header when nothing else needs it", () => {
+  it("makes tabs in the page the header", () => {
     expect(getTabsPlacement(load("tabs=none"))).toBe("none")
     expect(getTabsPlacement(load("tabs=titlebar"))).toBe("titlebar")
-    expect(getTabsPlacement(load("tabs=main"))).toBe("row")
-    expect(getTabsPlacement(load("tabs=main&breadcrumb=false"))).toBe("row")
-    expect(getTabsPlacement(load("tabs=main&actions=false"))).toBe("row")
-    expect(
-      getTabsPlacement(load("tabs=main&breadcrumb=false&actions=false"))
-    ).toBe("header")
+    expect(getTabsPlacement(load("tabs=main"))).toBe("header")
   })
 })
 
@@ -96,17 +90,6 @@ describe("getPlaygroundWindow", () => {
     expect(
       getPlaygroundWindow(load("window=macos&tabs=titlebar"))?.trafficLights
     ).toEqual({ x: 16, y: 13 })
-  })
-
-  it("starts the content at the middle width, and any of the three can be linked", () => {
-    expect(DEFAULT_PLAYGROUND_OPTIONS.contentSize).toBe("md")
-    expect(load("contentSize=sm").contentSize).toBe("sm")
-    expect(load("contentSize=lg").contentSize).toBe("lg")
-    expect(load("contentSize=huge").contentSize).toBe("md")
-  })
-
-  it("counts a changed content width for Reset", () => {
-    expect(countChangedOptions(load("contentSize=lg"))).toBe(1)
   })
 
   it("reserves the window buttons for Windows", () => {

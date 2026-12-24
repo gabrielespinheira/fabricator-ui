@@ -63,6 +63,7 @@ const shards: Record<
       "switch",
       "table",
       "tabs",
+      "text",
       "textarea",
       "toast",
       "toggle",

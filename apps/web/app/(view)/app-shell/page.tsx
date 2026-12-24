@@ -5,7 +5,7 @@ import { AppShellPlayground } from "./_components/playground"
 
 const title = "App Shell playground"
 const description =
-  "Try every App Shell option in one screen: sidebar styles, tabs, the right panel, desktop window controls and density. The URL keeps your choices."
+  "Try the App Shell's options in one screen: workspaces, the account, tabs, how the sidebar collapses, desktop window controls and density. The URL keeps your choices."
 
 export const metadata: Metadata = {
   title,

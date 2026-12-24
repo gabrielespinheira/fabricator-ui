@@ -24,8 +24,8 @@ import {
 } from "@/styles/base-fabricator/ui/breadcrumb"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
-  DensityProvider,
   type Density,
+  DensityProvider,
 } from "@/styles/base-fabricator/ui/density"
 import {
   DropdownMenu,
@@ -64,19 +64,19 @@ const DENSITIES: {
   {
     density: "compact",
     label: "Compact",
-    note: "28px controls, 12px text",
+    note: "28px controls, 13px text",
     className: "w-48",
   },
   {
     density: "default",
     label: "Default",
-    note: "36px controls, 13px text",
+    note: "36px controls, 15px text",
     className: "w-56",
   },
   {
     density: "spacious",
     label: "Spacious",
-    note: "44px controls, 15px text",
+    note: "44px controls, 17px text",
     className: "w-64",
   },
 ]

@@ -12,24 +12,24 @@ import { Checkbox } from "@/registry/native/ui/checkbox"
 import {
   Kanban,
   KanbanBoard,
-  KanbanToolbar,
   type KanbanColumnDefinition,
   type KanbanLoader,
+  KanbanToolbar,
 } from "@/registry/native/ui/kanban"
 import {
   getPropertyCover,
   getPropertyDefaults,
   PropertyAdd,
-  PropertyIconProvider,
-  PropertyList,
   type PropertyDefinition,
   type PropertyFile,
+  PropertyIconProvider,
+  PropertyList,
 } from "@/registry/native/ui/properties"
 import {
   RecordView,
   RecordViewCover,
-  RecordViewSection,
   type RecordViewMode,
+  RecordViewSection,
 } from "@/registry/native/ui/record-view"
 import { Text } from "@/registry/native/ui/text"
 import { Textarea } from "@/registry/native/ui/textarea"

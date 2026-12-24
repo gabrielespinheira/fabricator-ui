@@ -1,7 +1,9 @@
 {
   "title": "Foundations",
   "pages": [
+    "theme",
     "colors",
+    "typography",
     "motion",
     "scroll",
     "fluid-hover",

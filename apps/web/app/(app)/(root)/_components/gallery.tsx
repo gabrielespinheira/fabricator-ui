@@ -288,16 +288,14 @@ function LazyDemo({ slug, entry }: { slug: string; entry: CatalogEntry }) {
           observer.disconnect()
         }
       },
-      { rootMargin: "400px 0px" }
+      { rootMargin: "800px 0px" }
     )
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
 
   const { Demo } = entry
-  const placeholder = (
-    <Skeleton aria-hidden className="h-24 w-full max-w-64 rounded-xl" />
-  )
+  const placeholder = <DemoPlaceholder />
 
   return (
     <div
@@ -316,6 +314,20 @@ function LazyDemo({ slug, entry }: { slug: string; entry: CatalogEntry }) {
         placeholder
       )}
     </div>
+  )
+}
+
+/**
+ * A card's box while its demo loads: one quiet block filling the card under
+ * its title, shown only once the wait passes 300ms (DESIGN.md, Loading). It
+ * takes no height, so the card keeps the size it was given.
+ */
+export function DemoPlaceholder() {
+  return (
+    <Skeleton
+      aria-hidden
+      className="pointer-events-none absolute inset-3 top-14 animate-in rounded-[20px] delay-300 duration-300 fade-in-0 fill-mode-both"
+    />
   )
 }
 

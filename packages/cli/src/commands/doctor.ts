@@ -10,13 +10,13 @@ import {
   NATIVE_REACT_MINIMUM,
 } from "../setup/package-install"
 import {
+  type ComponentsJson,
   getBaseFromStyle,
   getRegistryUrl,
   getRemovedBase,
   readComponentsJson,
-  STYLE_PATTERN,
-  type ComponentsJson,
   type ReadResult,
+  STYLE_PATTERN,
 } from "../utils/config"
 import { highlight, logger } from "../utils/logger"
 import { NAMESPACE } from "../utils/names"
@@ -42,6 +42,7 @@ import {
   listWorkspaceApps,
 } from "../utils/workspace"
 import { fail, resolveCwd } from "./shared"
+import { readEjected } from "./update"
 
 export type CheckStatus = "pass" | "warn" | "fail"
 
@@ -126,7 +127,7 @@ function getNativeChecks(
     checks.push({
       status: "fail",
       label: "uniwind is not a dependency",
-      fix: `Run ${highlight.info("fabricator-ui init")}: components style themselves through Uniwind.`,
+      fix: `Run ${highlight.info("fabcli init")}: components style themselves through Uniwind.`,
     })
   }
 
@@ -168,13 +169,13 @@ export function collectChecks(input: DoctorInput): Check[] {
     checks.push({
       status: "fail",
       label: "components.json not found",
-      fix: `Run ${highlight.info("fabricator-ui init")} in your project, or pass ${highlight.info("-c <path>")}.`,
+      fix: `Run ${highlight.info("fabcli init")} in your project, or pass ${highlight.info("-c <path>")}.`,
     })
   } else if ("error" in read) {
     checks.push({
       status: "fail",
       label: `components.json is not valid JSON (${read.error})`,
-      fix: "Fix the syntax error, or re-run fabricator-ui init --force.",
+      fix: "Fix the syntax error, or re-run fabcli init --force.",
     })
   } else {
     checks.push({ status: "pass", label: "components.json found and valid" })
@@ -202,7 +203,7 @@ export function collectChecks(input: DoctorInput): Check[] {
     } else {
       checks.push({
         status: "fail",
-        label: `style ${style === undefined ? "is missing" : `"${String(style)}" is not a valid style id`}`,
+        label: `style ${style === undefined ? "is missing" : `${JSON.stringify(style)} is not a valid style id`}`,
         fix: `Set "style" to ${STYLE_IDS}. Never use a Fabricator name there; the look comes from the registry URL.`,
       })
     }
@@ -226,7 +227,7 @@ export function collectChecks(input: DoctorInput): Check[] {
       checks.push({
         status: "fail",
         label: `${NAMESPACE} registry not configured`,
-        fix: `Run ${highlight.info("fabricator-ui init")} and choose "Add the @fabricator registry only", or add "${NAMESPACE}": "${fabricatorRegistryTemplate(input.baseUrl)}" to "registries".`,
+        fix: `Run ${highlight.info("fabcli init")} and choose "Add the @fabricator registry only", or add "${NAMESPACE}": "${fabricatorRegistryTemplate(input.baseUrl)}" to "registries".`,
       })
     }
 
@@ -310,7 +311,7 @@ export function collectChecks(input: DoctorInput): Check[] {
       checks.push({
         status: "fail",
         label: `${input.cssPath} does not import shadcn/tailwind.css`,
-        fix: `Add ${highlight.info('@import "shadcn/tailwind.css";')} and install the ${highlight.info("shadcn")} package, or run ${highlight.info("fabricator-ui apply")}.`,
+        fix: `Add ${highlight.info('@import "shadcn/tailwind.css";')} and install the ${highlight.info("shadcn")} package, or run ${highlight.info("fabcli apply")}.`,
       })
     }
   }
@@ -322,7 +323,7 @@ export function collectChecks(input: DoctorInput): Check[] {
       checks.push({
         status: "warn",
         label: "cn is not a dependency",
-        fix: `It is installed with ${highlight.info("@fabricator/utils")} on your next ${highlight.info("fabricator-ui add")}, or run ${highlight.info("npm install cn")}.`,
+        fix: `It is installed with ${highlight.info("@fabricator/utils")} on your next ${highlight.info("fabcli add")}, or run ${highlight.info("npm install cn")}.`,
       })
     }
   }
@@ -408,7 +409,7 @@ export function getWorkspaceChecks(input: {
     checks.push({
       status: "fail",
       label: `apps/${name} writes libs where packages/ui can't import them`,
-      fix: `Run ${highlight.info(`fabricator-ui add button -c apps/${name}`)}: it points "lib" and "hooks" at the shared package.`,
+      fix: `Run ${highlight.info(`fabcli add button -c apps/${name}`)}: it points "lib" and "hooks" at the shared package.`,
     })
   }
   for (const app of input.apps) {
@@ -445,7 +446,7 @@ export function getWorkspaceChecks(input: {
         : {
             status: "fail",
             label: "Tauri mobile renderer setup is missing",
-            fix: "Run fabricator-ui apps add mobile tauri from the workspace root.",
+            fix: "Run fabcli apps add mobile tauri from the workspace root.",
           },
       hasAppleProject
         ? { status: "pass", label: "Tauri Apple host is initialized" }
@@ -476,7 +477,7 @@ async function doctorWorkspace(root: string) {
   const apps = listWorkspaceApps(root, { includePackages: true })
   const mobile = path.join(root, "apps/mobile/src-tauri")
   const hasMobile = existsSync(path.join(mobile, "tauri.conf.json"))
-  logger.log(`${highlight.bold("fabricator-ui doctor")} ${highlight.dim(root)}`)
+  logger.log(`${highlight.bold("fabcli doctor")} ${highlight.dim(root)}`)
   logger.break()
   const checks = getWorkspaceChecks({
     apps: apps.map((app) => {
@@ -528,6 +529,14 @@ export async function doctor(options: { cwd?: string }): Promise<void> {
         ? "Package stylesheet is imported."
         : `Check that ${status.package}/styles.css is loaded at the app entry.`
     )
+    const ejected = readEjected(packageDirectory)
+    if (ejected.length > 0) {
+      logger.log(
+        `Ejected, so the package no longer updates them: ${ejected
+          .map(([name, version]) => `${name} (${version})`)
+          .join(", ")}.`
+      )
+    }
     if (!status.version || !status.hasCompatibleReact) process.exitCode = 1
     if (packageOnly) return
   }
@@ -546,7 +555,7 @@ export async function doctor(options: { cwd?: string }): Promise<void> {
   )
 
   logger.log(
-    `${highlight.bold("fabricator-ui doctor")} ${highlight.dim(cwd)}${base ? highlight.dim(` (base: ${base})`) : ""}`
+    `${highlight.bold("fabcli doctor")} ${highlight.dim(cwd)}${base ? highlight.dim(` (base: ${base})`) : ""}`
   )
   logger.break()
   for (const check of checks) {

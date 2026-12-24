@@ -3,10 +3,10 @@ import { IconProvider } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
-  Pressable,
-  View,
   type GestureResponderEvent,
   type LayoutChangeEvent,
+  Pressable,
+  View,
 } from "react-native"
 import Animated, {
   useAnimatedProps,
@@ -411,7 +411,7 @@ function StepperIndicator({
   const status = getStepStatusLabel({ state, invalid })
   const tone = getStepTone(state, invalid)
   const [leading, size, iconStep] = useCSSVariable([
-    "--type-body-leading",
+    "--type-base-leading",
     "--density-24",
     "--density-icon-12",
   ])

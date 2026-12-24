@@ -12,11 +12,11 @@ import {
   findUnresolvedImports,
   getMissingComponentStatus,
   hasReview,
-  readComponentShape,
-  readImports,
   type NativeItem,
   type ParityException,
   type ParityGap,
+  readComponentShape,
+  readImports,
 } from "./native-parity"
 import { getNativeSourcePath, rewriteSharedImports } from "./native-registry"
 

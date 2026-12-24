@@ -1,0 +1,2 @@
+-- Rows your local database starts with. `supabase db reset` runs this
+-- after the migrations.

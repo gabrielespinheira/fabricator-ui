@@ -1,0 +1,365 @@
+---
+title: Thread
+description: A whole AI chat, from the transcript and each reply's work to the composer, run by any controller.
+component: true
+---
+
+<ComponentPreview name="thread-demo" previewClassName="h-auto" />
+
+Thread puts the AI components together into one chat. The transcript runs on [Message Scroller](/docs/components/message-scroller), each reply shows its work as a [Chain of Thought](/docs/components/chain-of-thought) and its answer through [Message Response](/docs/components/message-response), and [Chat Input](/docs/components/chat-input) docks under it.
+
+It covers what a chat needs past the first message. Edits and retries keep the old versions behind a pager. Messages typed while a reply runs wait in a queue. An approval or a question takes the composer's place. The reader's place holds while chains fold above them, and following pauses while they select text.
+
+Thread reads a controller: the messages on screen, a status, and the actions the app supports. A feature appears only when its action is there, so a controller with only `send` shows no Edit, Retry or pager. Two controllers ship with it: `useLocalThread` for your own model call, and `useAiSdkThread` for the AI SDK's `useChat`.
+
+New to the AI components? [AI chat, part by part](/ai) is a whole AI app in App Shell that names its own parts: point at one to see what it is, then change its props and read its code.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabcli@latest add thread
+```
+
+For the AI SDK, add its binding too:
+
+```bash
+npx fabcli@latest add thread-ai-sdk
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Install Chain of Thought, Chat Input, Citation, Message, Message Actions,
+  Message Response, Message Scroller, Questionnaire and Tool Approval, then copy
+  and paste the following code into your project.
+</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/thread-model.ts"
+  title="lib/thread-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/local-thread.ts"
+  title="lib/local-thread.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/hooks/use-local-thread.ts"
+  title="hooks/use-local-thread.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/thread.tsx"
+  title="components/ui/thread.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+With the AI SDK, pass `useChat`'s result:
+
+```tsx
+import { useChat } from "@ai-sdk/react"
+
+import { useAiSdkThread } from "@/hooks/use-ai-sdk-thread"
+import { Thread } from "@/components/ui/thread"
+
+export function Chat() {
+  const chat = useChat()
+  const thread = useAiSdkThread(chat)
+  return <Thread controller={thread} />
+}
+```
+
+With your own model call, `useLocalThread` runs the thread and calls `run` for each reply. `update` applies any [chain adapter](/docs/components/chain-of-thought#providers), so ACP, the Claude Agent SDK and the Codex SDK fit the same way:
+
+```tsx
+import { applyAcpUpdate } from "@/lib/chain-of-thought-acp"
+import { useLocalThread } from "@/hooks/use-local-thread"
+
+const thread = useLocalThread({
+  async run({ messages, update, signal }) {
+    for await (const event of agent.prompt(messages, { signal })) {
+      update((run, now) => applyAcpUpdate(run, event, now))
+    }
+  },
+})
+```
+
+A thrown error becomes the reply's error, and an abort (Stop, an edit, a retry) its stopped state.
+
+## Composition
+
+Without children, Thread renders every part. Compose them to change one.
+
+```text
+Thread                      data-slot="thread"
+├── ThreadViewport          the transcript, on Message Scroller
+│   ├── ThreadHistory       Load earlier, from the controller's loadEarlier
+│   ├── ThreadEmpty         a greeting until the first message
+│   │   └── ThreadSuggestions   starters that send, or fill the draft
+│   ├── ThreadMessages      one row per message on the branch shown
+│   │   ├── ThreadUserMessage       bubble, Copy, Edit, pager, "Not sent"
+│   │   ├── ThreadAssistantMessage  chain, answer, Copy, Retry, feedback, pager
+│   │   └── ThreadSystemMessage     a line between turns
+│   └── ThreadScrollButton  the jump to the end, counting new replies
+└── ThreadComposer          the dock under the transcript
+    ├── ThreadBanner        offline, reconnecting, rate limited
+    ├── ThreadQueue         queued messages in Chat Input's tray
+    ├── ThreadRequest       an approval or a question, in the input's place
+    └── Chat Input
+```
+
+```tsx
+<Thread controller={thread}>
+  <ThreadViewport>
+    <ThreadEmpty>
+      <h2>What are you working on?</h2>
+      <ThreadSuggestions suggestions={starters} />
+    </ThreadEmpty>
+    <ThreadMessages />
+  </ThreadViewport>
+  <ThreadComposer />
+</Thread>
+```
+
+`ThreadComposer`'s children replace its Chat Input. `useThreadComposer()` returns Chat Input's props from the thread (status, send, stop, the queue and the draft handed back), so your own composer keeps every behaviour:
+
+```tsx
+function Composer() {
+  const composer = useThreadComposer()
+  return (
+    <ThreadComposer>
+      <ChatInput {...composer}>
+        <ChatInputTextarea placeholder="Ask about this invoice" />
+        <ChatInputFooter>
+          <ChatInputTools>{/* your tools */}</ChatInputTools>
+          <ChatInputActions>
+            <ChatInputSubmit />
+          </ChatInputActions>
+        </ChatInputFooter>
+      </ChatInput>
+    </ThreadComposer>
+  )
+}
+```
+
+`ThreadComposer`'s `trays` take your own Chat Input trays, furthest back first: the goal at level 3, the run's background tasks at level 2. They fold into one stack with the queue, which Thread keeps at level 1:
+
+```tsx
+<ThreadComposer
+  trays={
+    <>
+      {goal && (
+        <ChatInputTray level={3} aria-label="Goal">
+          {/* … */}
+        </ChatInputTray>
+      )}
+      <ChatInputTray level={2} aria-label="Background tasks">
+        {/* … */}
+      </ChatInputTray>
+    </>
+  }
+/>
+```
+
+## Controllers
+
+A controller is plain data and functions, so any backend can be one.
+
+| Field                                                    | What it does                                                 |
+| -------------------------------------------------------- | ------------------------------------------------------------ |
+| `messages`                                               | The branch shown, oldest first, each with its `branch` place |
+| `status`                                                 | `ready`, `submitted`, `streaming`, `awaiting` or `error`     |
+| `send`                                                   | Sends a message: its text, attachments and your own `data`   |
+| `stop`                                                   | Stop while a reply runs                                      |
+| `retry`                                                  | Retry on replies and failed messages; keeps the old version  |
+| `edit`                                                   | Edit on the person's messages; keeps the old version         |
+| `selectBranch`                                           | The version pager                                            |
+| `continue`                                               | Continue on a stopped reply                                  |
+| `respond`                                                | Answers an approval or a question                            |
+| `queue`, `removeQueued`, `sendQueuedNow`, `recallQueued` | The queue tray, and ↑ in an empty composer                   |
+| `draft`, `takeDraft`                                     | Text handed back to the composer after an edit or retry      |
+| `history`, `loadEarlier`                                 | Load earlier messages, with its loading and error states     |
+| `connection`, `retryAt`, `resume`                        | The banner: offline, reconnecting with Retry, rate limited   |
+| `feedback`                                               | Thumbs on replies                                            |
+
+### useLocalThread
+
+| Option        | Type                                                    | Default |
+| ------------- | ------------------------------------------------------- | ------- |
+| `run`         | `(context) => Promise<void>`                            |         |
+| `initial`     | `{ tree?: ThreadTree; messages?: ThreadMessageInit[] }` |         |
+| `loadEarlier` | `() => Promise<{ messages; hasEarlier }>`               |         |
+| `hasEarlier`  | `boolean`                                               | `false` |
+| `onChange`    | `(tree: ThreadTree) => void`                            |         |
+| `queue`       | `boolean`                                               | `true`  |
+| `author`      | `ThreadAuthor \| (input) => ThreadAuthor`               |         |
+| `onFeedback`  | `(messageId, value) => void`                            |         |
+
+`run` gets `messages` (the branch up to the person's message), `reply`, `signal`, `update`, `waitForResponse(stepId)` (resolves when the person answers an approval or question on that step) and `continuing`. Store the thread by saving `onChange`'s tree and passing it back as `initial.tree`.
+
+### useAiSdkThread
+
+| Thread         | AI SDK `useChat`                                                        |
+| -------------- | ----------------------------------------------------------------------- |
+| `messages`     | `messages`, through `fromAiSdkMessage`, with each step's times kept     |
+| `status`       | `status`, plus `awaiting` while a tool waits for approval or its output |
+| `send`         | `sendMessage({ text, files })`; queued while a reply runs               |
+| `stop`         | `stop()`                                                                |
+| `retry`        | `regenerate({ messageId })`, after saving the old reply as a version    |
+| `edit`         | A new message after the same start, after saving the old branch         |
+| `selectBranch` | `setMessages()` with the saved version                                  |
+| `respond`      | `addToolApprovalResponse` for approvals, `addToolOutput` for answers    |
+| `resume`       | `resumeStream()`                                                        |
+
+`useChat` keeps one list, so the binding keeps the versions. They last the session; pass `versions` and `onVersionsChange` to store them.
+
+## Examples
+
+### Agent
+
+A coding agent reads, searches and edits, then asks to run the tests. The approval takes the composer's place, and the output streams once allowed.
+
+<ComponentPreview name="thread-agent" previewClassName="h-auto" />
+
+### Versions
+
+Retry on a reply, or Edit on a message, makes a new version. The pager under each steps between them, and everything below follows.
+
+<ComponentPreview name="thread-branches" previewClassName="h-auto" />
+
+### Queue
+
+Send while a reply runs and the message waits in the tray above the composer. Queued messages go in order; ↑ in an empty composer takes the last back, and Send now stops the reply for it. Editing an earlier message, or Retry, puts what was queued back in the draft.
+
+<ComponentPreview name="thread-queue" previewClassName="h-auto" />
+
+### Errors
+
+Each way a chat fails, with what the person sees and how they recover: a message not sent, a reply that failed before any output or partway, a dropped stream, a rate limit, offline and earlier messages that didn't load.
+
+<ComponentPreview name="thread-errors" previewClassName="h-auto" />
+
+### Group chat
+
+Each reply names its author. A function as `author` routes each message, so `@Scout` goes to Scout. `useThread().presence` says who is doing what, in words and as each agent's Bot Face state.
+
+<ComponentPreview name="thread-group" previewClassName="h-auto" />
+
+### AI SDK
+
+`useAiSdkThread` over `useChat`: reasoning, a tool call that asks for approval, then the answer. The example streams the SDK's message parts from a stand-in, so it runs without a model.
+
+<ComponentPreview name="thread-ai-sdk" previewClassName="h-auto" />
+
+### Side panel
+
+A copilot composed by hand: `size="sm"`, the panel's surface under the composer's fade through `--thread-surface`, a greeting docked at the bottom with starters that fill the draft, and the app's own composer.
+
+<ComponentPreview name="thread-composition" previewClassName="h-auto" />
+
+### Chat components
+
+Your own UI in the reply through `components`: poster takes that ask their shape in the composer, a lookup on the rail, a film with versions, notes that land in the composer as chips, the panel beside the transcript and the dock above the composer. See [Chat Component](/docs/components/chat-component).
+
+<ComponentPreview name="thread-chat-components" previewClassName="h-auto" />
+
+## Scrolling
+
+- Sending puts the person's message at the top, with the end of the last reply peeking above, and the reply grows under it.
+- While the reader is at the end, Thread follows a streaming reply. Scrolling up stops following; the jump button counts the replies that arrived.
+- A chain folding above the reader doesn't move what they're reading, in every browser.
+- Selecting text in the transcript pauses following until the selection clears.
+- The composer's height pads the end, so the last line clears it at any composer height.
+
+## API Reference
+
+### Thread
+
+| Prop             | Type                                | Default         |
+| ---------------- | ----------------------------------- | --------------- |
+| `controller`     | `ThreadController`                  |                 |
+| `assistant`      | `ThreadAuthor`                      |                 |
+| `chain`          | `ThreadChainOptions`                |                 |
+| `approvals`      | `"composer" \| "inline"`            | `"composer"`    |
+| `size`           | `"sm" \| "default" \| "lg"`         | `"default"`     |
+| `components`     | `ChatComponentItem[]`               |                 |
+| `scrollPosition` | `"start" \| "end" \| "last-anchor"` | `"last-anchor"` |
+
+`scrollPosition` is where the transcript opens: at the person's last message, so a long reply reads from its top, or at the end or start.
+
+`chain` passes `narration`, `liveEdge`, `renderStep` and `isPinned` to every reply's Chain of Thought. With `narration: "interleaved"`, a reply shows the agent's text between stretches of work, each stretch its own Chain of Thought. With `approvals="inline"` the chain's own Allow and Deny answer requests and the composer stays.
+
+`components` renders matching calls as your own UI, pins them, puts `ask` components in the composer and gives them `send`, `draft` (reference chips in Chat Input), `respond`, the panel and the dock. When you compose the children yourself, add `<ThreadPanel />` after the composer.
+
+### ThreadPanel and ThreadPip
+
+`ThreadPanel` shows the component opened in the panel: beside the transcript when the thread is at least 960px wide, a Sheet below that. `ThreadPip` docks a playing component above the composer while its card is out of view, with Return and Close. Thread renders both by default; ThreadComposer holds the dock.
+
+### ThreadViewport
+
+| Prop           | Type        | Default                  |
+| -------------- | ----------- | ------------------------ |
+| `history`      | `ReactNode` | `<ThreadHistory />`      |
+| `scrollButton` | `ReactNode` | `<ThreadScrollButton />` |
+
+Pass `null` to drop either.
+
+### ThreadEmpty
+
+| Prop        | Type                   | Default    |
+| ----------- | ---------------------- | ---------- |
+| `placement` | `"center" \| "bottom"` | `"center"` |
+
+`center` puts the composer in the middle with the greeting above it until the first message. Children replace the greeting.
+
+### ThreadSuggestions and ThreadSuggestion
+
+| Prop          | Type                                               | Default |
+| ------------- | -------------------------------------------------- | ------- |
+| `suggestions` | `(string \| { label: string; prompt?: string })[]` |         |
+| `prompt`      | `string`                                           |         |
+| `fill`        | `boolean`                                          | `false` |
+
+`suggestions` goes on `ThreadSuggestions`; `prompt` and `fill` on each `ThreadSuggestion`. A suggestion sends its prompt, or with `fill` puts it in the draft.
+
+### ThreadMessages
+
+Its child, a function of the message, renders each row instead of the defaults. Inside a row, `useThreadMessage()` returns the `message`, the `previous` one, `isLast`, the reply's split `turn` and the controller.
+
+### ThreadBanner
+
+Children add your own line, such as the context nearly full with Compact.
+
+### useThread
+
+The controller plus `assistant` and `presence`: per running agent, its author, a Bot Face state and the words for the line ("Scout is searching · Builder is waiting for you").
+
+### The model
+
+`thread-model` holds the pure parts, for servers, tests and your own controller: `createThreadState`, `reduceThread`, `getThreadPath`, `getThreadStatus`, `getThreadPresence`, `getThreadUsage` (the context meter's numbers), `getReplySources` and `getThreadMessageText`.
+
+## Accessibility
+
+The transcript is Message Scroller's polite `log`, busy while a reply streams, so a reply is read once, when it's done. Status is always in words: "Sending", "Not sent", "Stopped", "Reconnecting…", "Rate limited · try again in 40s". Every action is a labelled button, the pager names its position, and Escape cancels an edit. An approval or question in the composer's place keeps Tool Approval's and Questionnaire's own keyboard support.

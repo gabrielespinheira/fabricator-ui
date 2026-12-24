@@ -28,7 +28,7 @@ export function AppShellHeaderActionsExample() {
             ]}
           />
         </AppShellHeader>
-        <AppShellContent className="px-3 text-sm text-muted-foreground">
+        <AppShellContent className="px-3 type-sm text-muted-foreground">
           {isPinned ? "Project pinned." : "Project unpinned."}
         </AppShellContent>
       </AppShellMain>

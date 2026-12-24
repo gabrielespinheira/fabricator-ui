@@ -6,12 +6,7 @@ export type BotFaceSessionSnapshot = {
   runId: string
   revision: number
   lifecycle:
-    | "idle"
-    | "running"
-    | "paused"
-    | "cancelled"
-    | "failed"
-    | "succeeded"
+    "idle" | "running" | "paused" | "cancelled" | "failed" | "succeeded"
   activity: "idle" | "thinking" | "working" | "listening" | "speaking"
   /** Only unresolved requests requiring a person's action. */
   pendingPermissions: number

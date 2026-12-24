@@ -11,7 +11,7 @@ import {
   getVerticalSide,
   useTriggerOpen,
 } from "@/registry/native/lib/overlay-model"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { DensityScope, useDensity } from "@/registry/native/ui/density"
 import { renderTextChildren, TextStyle } from "@/registry/native/ui/text"
 

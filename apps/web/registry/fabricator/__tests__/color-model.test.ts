@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   buildParsedColor,
+  type ColorState,
   formatColor,
   getAlphaField,
   getAreaValueFromPoint,
@@ -9,19 +10,18 @@ import {
   getHexLabel,
   getHexText,
   getInitialColorState,
+  getRevealScroll,
   getScrubbedValue,
   getSwatchKey,
   isColorFormat,
   nudgeArea,
   parseChannelText,
   parseColor,
-  getRevealScroll,
   readHexFieldText,
   setColorChannel,
   setColorFromRgba,
   stepChannelValue,
   stripHexPrefix,
-  type ColorState,
 } from "@/registry/fabricator/shared/lib/color-model"
 
 function stateOf(value: string): ColorState {

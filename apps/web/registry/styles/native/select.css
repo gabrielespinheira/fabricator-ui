@@ -8,7 +8,7 @@
 }
 
 .cn-select-trigger-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-select-value {
@@ -37,7 +37,7 @@
 }
 
 .cn-select-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 .cn-select-sheet-handle {
@@ -49,7 +49,7 @@
 }
 
 .cn-select-label {
-  @apply px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Rows: 36pt, 13pt, muted at rest. They paint nothing themselves: one highlight
@@ -61,7 +61,7 @@
 }
 
 .cn-select-item-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-select-item-label-selected {

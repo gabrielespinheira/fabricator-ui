@@ -27,9 +27,9 @@ import type {
 } from "@/registry/fabricator/shared/hooks/use-data-table"
 import {
   DATA_TABLE_LOCALE,
+  type DataTableColumnType,
   formatDataTableValue,
   toTimestamp,
-  type DataTableColumnType,
 } from "@/registry/fabricator/shared/lib/data-table-model"
 import {
   Avatar,

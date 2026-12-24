@@ -146,10 +146,12 @@ export function MobileNav({
                     pages: entry.pages,
                   }))
                 }
+                const section =
+                  typeof folder.name === "string" ? folder.name : ""
                 return [
                   {
-                    id: folder.$id ?? String(folder.name),
-                    name: String(folder.name),
+                    id: folder.$id ?? section,
+                    name: section,
                     pages,
                   },
                 ]
@@ -208,7 +210,7 @@ function MobileLink({
     <Link
       href={href}
       onClick={() => {
-        router.push(href.toString())
+        router.push(typeof href === "string" ? href : (href.pathname ?? ""))
         onOpenChange?.(false)
       }}
       className={cn("flex items-center gap-2 text-2xl font-medium", className)}

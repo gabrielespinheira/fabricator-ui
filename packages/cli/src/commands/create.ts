@@ -9,8 +9,8 @@ import { Command } from "commander"
 
 import {
   addSetupOptions,
-  setupFromCreateFlags,
   type SetupFlags,
+  setupFromCreateFlags,
 } from "../setup/flags"
 import { askForSetup } from "../setup/prompts"
 import { runSetup } from "../setup/run-setup"
@@ -30,7 +30,6 @@ async function create(name: string | undefined, options: CreateOptions) {
   const projectName = name ?? options.name
   const initial = setupFromCreateFlags(projectName, options)
   const canAsk =
-    initial.distribution === "source" &&
     process.stdin.isTTY &&
     !process.env.CI &&
     !options.yes &&
@@ -83,6 +82,10 @@ export function createCreateCommand(): Command {
     .option(
       "--runner <runner>",
       `what runs the monorepo's tasks: ${RUNNER_VALUES.join(", ")} (default: ${DEFAULT_PROJECT_SETUP.runner})`
+    )
+    .option(
+      "--backend <backend>",
+      "add packages/backend: convex, supabase or hono"
     )
   return addSetupOptions(command)
     .option("-y, --yes", "use the defaults for anything not given")

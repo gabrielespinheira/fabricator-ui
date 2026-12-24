@@ -1,7 +1,7 @@
 import * as React from "react"
 import { useControllableState } from "@rn-primitives/hooks"
 import { cn } from "cn"
-import { Linking, View, type LayoutChangeEvent } from "react-native"
+import { type LayoutChangeEvent, Linking, View } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
   FadeIn,

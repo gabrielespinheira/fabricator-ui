@@ -6,10 +6,10 @@ import { Button } from "@/registry/native/ui/button"
 import {
   ToolApproval,
   ToolApprovalCode,
+  type ToolApprovalDecision,
   ToolApprovalDescription,
   ToolApprovalDetails,
   ToolApprovalParameter,
-  type ToolApprovalDecision,
   type ToolApprovalStatus,
 } from "@/registry/native/ui/tool-approval"
 

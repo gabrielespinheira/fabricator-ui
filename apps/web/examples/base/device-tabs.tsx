@@ -68,7 +68,7 @@ export function DeviceTabs() {
             </DevicePanel>
           ))}
         </Device>
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="text-center type-sm text-muted-foreground">
           Showing {openTab?.title}
         </p>
       </div>

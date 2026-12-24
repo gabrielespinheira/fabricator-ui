@@ -1,7 +1,25 @@
 /**
  * Website chrome in the Fabricator style (authored; not part of the registry).
- * Docs typography: 14px muted prose, 20px section headings, quiet code blocks.
  */
+
+/* The Look's typeface (data-font, lib/site-settings.ts). The next/font
+   classes on <html> set --font-sans; these win on specificity. Apple's
+   renderer tracks SF Pro by size, so the scale's tracking is off. */
+:root[data-font="geist"] {
+  --font-sans: var(--font-geist);
+  --font-heading: var(--font-geist);
+}
+
+:root[data-font="noto-sans"] {
+  --font-sans: var(--font-noto-sans);
+  --font-heading: var(--font-noto-sans);
+}
+
+:root[data-font="sf-pro"] {
+  --font-sans: -apple-system, BlinkMacSystemFont, var(--font-inter);
+  --font-heading: -apple-system, BlinkMacSystemFont, var(--font-inter);
+  --font-tracking: 0;
+}
 
 /* Safari's tab bar: a recessed strip of equal tabs under the toolbar. The open
    tab takes the toolbar's colour so it reads as part of it; hairlines split
@@ -136,12 +154,19 @@
     }
   }
 
+  /* Docs prose at the scale's 15px body. Reading text is the foreground a
+     step toward the page, so headings, links and code lead without the
+     paragraphs turning grey; muted stays for captions and descriptions. */
   [data-slot="docs"] .typeset {
-    --typeset-size: 14px;
+    --typeset-size: 15px;
     --typeset-leading: 1.65;
     --typeset-flow: 1em;
     font-size: var(--typeset-size);
-    color: var(--color-muted-foreground);
+    color: color-mix(
+      in oklab,
+      var(--color-foreground) 88%,
+      var(--color-background)
+    );
   }
 }
 

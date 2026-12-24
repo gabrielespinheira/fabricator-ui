@@ -210,7 +210,12 @@ export const ui: Registry["items"] = [
         type: "registry:ui",
       },
     ],
-    registryDependencies: ["button", "carousel-model", "carousel-nav-model"],
+    registryDependencies: [
+      "button",
+      "carousel-model",
+      "carousel-nav-model",
+      "motion-policy",
+    ],
     dependencies: ["embla-carousel-react"],
     meta: {
       links: {
@@ -314,6 +319,7 @@ export const ui: Registry["items"] = [
       "keyboard",
       "skeleton",
       "spinner",
+      "motion-policy",
     ],
     files: [
       {
@@ -784,7 +790,6 @@ export const ui: Registry["items"] = [
     dependencies: ["@fabricator-ui/icons"],
     registryDependencies: [
       "button",
-      "drawer",
       "input",
       "separator",
       "sheet",
@@ -870,7 +875,7 @@ export const ui: Registry["items"] = [
   {
     name: "spinner",
     type: "registry:ui",
-    registryDependencies: ["spinner-model"],
+    registryDependencies: ["motion-policy", "spinner-model"],
     files: [
       {
         path: "ui/spinner.tsx",
@@ -924,7 +929,7 @@ export const ui: Registry["items"] = [
   {
     name: "tabs",
     type: "registry:ui",
-    registryDependencies: ["fluid-hover", "scroll-reveal"],
+    registryDependencies: ["fluid-hover", "scroll-reveal", "motion-policy"],
     files: [
       {
         path: "ui/tabs.tsx",
@@ -937,6 +942,27 @@ export const ui: Registry["items"] = [
         examples:
           "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/tabs-example.tsx",
         api: "https://base-ui.com/react/components/tabs.md",
+      },
+    },
+  },
+  {
+    name: "text",
+    type: "registry:ui",
+    title: "Text",
+    description:
+      "Headings h1 to h6 and four text sizes, in the styles every component shares.",
+    registryDependencies: ["use-render"],
+    files: [
+      {
+        path: "ui/text.tsx",
+        type: "registry:ui",
+      },
+    ],
+    meta: {
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/text",
+        examples:
+          "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/text-example.tsx",
       },
     },
   },
@@ -1113,6 +1139,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       "spinner",
       "use-render",
       "video-player",
+      "motion-policy",
     ],
     files: [
       {
@@ -1130,6 +1157,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       "button",
       "spinner",
       "message-scroller-controls-model",
+      "motion-policy",
     ],
     files: [
       {
@@ -1175,7 +1203,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   {
     name: "message",
     type: "registry:ui",
-    registryDependencies: ["use-render"],
+    registryDependencies: ["mention-model", "message-model", "use-render"],
     files: [
       {
         path: "ui/message.tsx",

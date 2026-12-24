@@ -23,17 +23,17 @@ import {
 import { cn } from "cn"
 import {
   AccessibilityInfo,
+  type LayoutChangeEvent,
   ScrollView,
   useWindowDimensions,
   View,
-  type LayoutChangeEvent,
 } from "react-native"
 
 import {
-  useEventCalendar,
   type EventCalendarBusinessHours,
   type EventCalendarChangeEvent,
   type EventCalendarController,
+  useEventCalendar,
   type UseEventCalendarOptions,
 } from "@/registry/fabricator/shared/hooks/use-event-calendar"
 import {
@@ -41,6 +41,11 @@ import {
   type EventCalendarLoadRequest,
 } from "@/registry/fabricator/shared/lib/event-calendar-loader"
 import {
+  type CalendarEvent,
+  type CalendarSource,
+  type EventCalendarColor,
+  type EventCalendarView,
+  type EventCalendarWeekday,
   formatEventDay,
   formatEventTimeRange,
   fromWallParts,
@@ -50,14 +55,9 @@ import {
   getVisibleDays,
   getWallParts,
   isEventCalendarView,
+  type RecurrenceScope,
   resolveEventColor,
   setEventTimes,
-  type CalendarEvent,
-  type CalendarSource,
-  type EventCalendarColor,
-  type EventCalendarView,
-  type EventCalendarWeekday,
-  type RecurrenceScope,
   type WallParts,
 } from "@/registry/fabricator/shared/lib/event-calendar-model"
 import {
@@ -75,7 +75,7 @@ import { Button } from "@/registry/native/ui/button"
 import { Calendar } from "@/registry/native/ui/calendar"
 import { Checkbox } from "@/registry/native/ui/checkbox"
 import { DatePicker } from "@/registry/native/ui/date-picker"
-import { DensityProvider, type Density } from "@/registry/native/ui/density"
+import { type Density, DensityProvider } from "@/registry/native/ui/density"
 import {
   Dialog,
   DialogContent,
@@ -94,8 +94,8 @@ import {
 } from "@/registry/native/ui/empty"
 import { EventCalendarAgenda } from "@/registry/native/ui/event-calendar-agenda"
 import {
-  EventCalendarEngine,
   type EventCalendarAnchor,
+  EventCalendarEngine,
   type EventCalendarRenderEventProps,
 } from "@/registry/native/ui/event-calendar-engine"
 import {

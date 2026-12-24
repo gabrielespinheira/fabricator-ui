@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  type AssistantArtifact,
   formatArtifactValue,
   getArtifactChartData,
   isEndAligned,
@@ -8,7 +9,6 @@ import {
   toArtifactFileName,
   toArtifactMarkdown,
   toArtifactText,
-  type AssistantArtifact,
 } from "@/registry/fabricator/shared/blocks/assistant-01/lib/assistant-artifact-model"
 
 const artifact: AssistantArtifact = {

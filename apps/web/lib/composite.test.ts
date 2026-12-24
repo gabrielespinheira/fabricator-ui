@@ -1,13 +1,13 @@
 import { existsSync, readFileSync } from "node:fs"
 import ts from "@typescript/typescript6"
-import { describe, it, expect } from "vitest"
+import { describe, expect, it } from "vitest"
 
 import {
   compositeRoot,
   compositeSections,
   getCompositePath,
-  getDrawerSource,
   getCompositeSource,
+  getDrawerSource,
   resolveLesson,
 } from "./composite"
 import { drawerSteps, lessons } from "./composite-lessons"
@@ -159,12 +159,12 @@ export function Demo({ level = 1 }: { level?: number } = {}) {
           !ts.isStringLiteral(statement.moduleSpecifier)
         )
           throw new Error("Unexpected declaration in " + path)
-        const module = statement.moduleSpecifier.text
-        if (module === "react") continue
+        const specifier = statement.moduleSpecifier.text
+        if (specifier === "react") continue
         expect([
           "@fabricator-ui/icons",
           "@/styles/base-fabricator/lib/composite",
-        ]).toContain(module)
+        ]).toContain(specifier)
         const bindings = statement.importClause?.namedBindings
         if (
           !bindings ||
@@ -175,7 +175,7 @@ export function Demo({ level = 1 }: { level?: number } = {}) {
         for (const item of bindings.elements) {
           const name = item.name.text
           expect(item.propertyName).toBeUndefined()
-          if (module === "@fabricator-ui/icons") {
+          if (specifier === "@fabricator-ui/icons") {
             expect(name).toMatch(/Icon$/)
             continue
           }

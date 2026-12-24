@@ -70,24 +70,24 @@ describe("buildShellUrl", () => {
         setup({
           project: "monorepo",
           desktop: "tauri",
-          shell: { variant: "floating" },
+          shell: { switcher: "command" },
         }),
         SITE,
         "next"
       )
     )
     expect(url.pathname).toBe("/init/app-shell")
-    expect(url.searchParams.get("variant")).toBe("floating")
+    expect(url.searchParams.get("switcher")).toBe("command")
     expect(url.searchParams.get("framework")).toBe("next")
     expect(url.searchParams.get("desktop")).toBe("tauri")
   })
 
   it("asks for the native file", () => {
     const url = new URL(
-      buildShellUrl(setup({ shell: { variant: "floating" } }), SITE, "expo")
+      buildShellUrl(setup({ shell: { switcher: "command" } }), SITE, "expo")
     )
     expect(url.searchParams.get("platform")).toBe("native")
-    expect(url.searchParams.get("variant")).toBe("floating")
+    expect(url.searchParams.get("switcher")).toBe("command")
     expect(url.searchParams.has("framework")).toBe(false)
   })
 

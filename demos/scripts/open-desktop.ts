@@ -1,7 +1,7 @@
 // The desktop demos show the website's /desktop route: this starts the
 // website's dev server unless one already answers, then opens the window.
 // Quitting the window stops the server it started.
-import { spawn, type ChildProcess } from "node:child_process"
+import { type ChildProcess, spawn } from "node:child_process"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 

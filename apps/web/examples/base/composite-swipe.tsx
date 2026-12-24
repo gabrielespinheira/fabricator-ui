@@ -2,20 +2,20 @@
 
 import * as React from "react"
 import {
+  ArrowDownIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
   ArrowUpIcon,
-  ArrowDownIcon,
 } from "@fabricator-ui/icons"
 
 import {
+  Button,
+  Icon,
+  Image,
+  Motion,
   Surface,
   Swipe,
-  Motion,
-  Image,
-  Icon,
   Text,
-  Button,
 } from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeSwipe({

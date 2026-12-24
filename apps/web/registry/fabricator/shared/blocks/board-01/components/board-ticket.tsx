@@ -13,23 +13,23 @@ import { BoardProjectMark } from "@/registry/bases/__base__/blocks/board-01/comp
 import { BoardSubtasks } from "@/registry/bases/__base__/blocks/board-01/components/board-subtasks"
 import { type BoardProject } from "@/registry/bases/__base__/blocks/board-01/lib/board-data"
 import {
+  type BoardTicket,
   getTicketLink,
   getTicketValue,
   setTicketValue,
-  type BoardTicket,
 } from "@/registry/bases/__base__/blocks/board-01/lib/board-model"
 import { type KanbanController } from "@/registry/bases/__base__/ui/kanban"
 import {
   getPropertyCover,
-  PropertyList,
   type PropertyDefinition,
   type PropertyFile,
+  PropertyList,
 } from "@/registry/bases/__base__/ui/properties"
 import {
   RecordView,
   RecordViewCover,
-  RecordViewSection,
   type RecordViewMode,
+  RecordViewSection,
 } from "@/registry/bases/__base__/ui/record-view"
 import { Textarea } from "@/registry/bases/__base__/ui/textarea"
 

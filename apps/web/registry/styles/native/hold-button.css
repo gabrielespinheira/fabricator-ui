@@ -31,7 +31,7 @@
 }
 
 .cn-hold-button-text {
-  @apply text-(length:--type-action-size) leading-(--type-action-leading) font-medium;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
 }
 
 .cn-hold-button-text-variant-default {
@@ -65,7 +65,7 @@
 }
 
 .cn-hold-button-fill-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
 }
 
 .cn-hold-button-fill-text-variant-default {

@@ -5,6 +5,23 @@ const row = '[data-slot="data-table-filter-option"]'
 const input = 'input[aria-label="Search Stage"]'
 
 export async function run({ page, measure }) {
+  await page.evaluate(() => window.__perf.show("selection"))
+  const checkbox = (n) => `[aria-label="Select row ${n}"]`
+  await page.waitForSelector(checkbox(3))
+  assert.equal(await page.$eval(checkbox(2), (node) => node.disabled), true)
+  await page.click(checkbox(1))
+  await page.keyboard.down("Shift")
+  await page.click(checkbox(3))
+  await page.keyboard.up("Shift")
+  await page.waitForSelector(checkbox(3) + '[aria-checked="true"]')
+  assert.deepEqual(
+    await page.$$eval('[aria-label^="Select row "]', (nodes) =>
+      nodes.map((node) => node.getAttribute("aria-checked"))
+    ),
+    ["true", "false", "true"]
+  )
+  await page.evaluate(() => window.__perf.show(null))
+
   await measure("open 2,000 facet values", async () => {
     await page.evaluate(() => window.__perf.show("filter"))
     await page.waitForSelector(row)

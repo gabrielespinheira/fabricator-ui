@@ -6,10 +6,10 @@ import { BookmarkIcon, CheckIcon } from "@fabricator-ui/icons"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
-  CardTitle,
+  CardAction,
   CardDescription,
   CardHeader,
-  CardAction,
+  CardTitle,
 } from "@/styles/base-fabricator/ui/card"
 export function OriginalCard() {
   const [saved, setSaved] = React.useState(false)

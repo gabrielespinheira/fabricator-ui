@@ -1,21 +1,47 @@
-import { SPINNERS } from "@/styles/base-fabricator/lib/spinner-model"
 import { Spinner } from "@/styles/base-fabricator/ui/spinner"
+
+const patterns = [
+  "orbit",
+  "ring",
+  "wave",
+  "equalizer",
+  "bloom",
+  "braid",
+  "quad-swap",
+  "bounce",
+] as const
+
+const states = [
+  ["Thinking", "bloom"],
+  ["Reasoning", "braid"],
+  ["Working", "quad-swap"],
+  ["Writing", "bounce"],
+] as const
 
 export function SpinnerDemo() {
   return (
-    <div className="grid w-full max-w-xl grid-cols-3 gap-x-8 gap-y-8 py-6 sm:grid-cols-4">
-      {SPINNERS.map(({ value: variant, label }) => (
-        <div key={variant} className="flex flex-col items-center gap-3">
-          <Spinner
-            variant={variant}
-            className="size-8"
-            aria-label={`${variant} loading animation`}
-          />
-          <span className="text-sm text-muted-foreground capitalize">
+    <div className="flex w-full max-w-xl flex-col gap-8">
+      <div className="grid grid-cols-4 gap-y-7">
+        {patterns.map((variant) => (
+          <div key={variant} className="flex flex-col items-center gap-3">
+            <Spinner variant={variant} className="size-8" aria-hidden="true" />
+            <span className="text-center type-sm whitespace-nowrap text-muted-foreground capitalize max-[375px]:type-xs">
+              {variant.replace("-", " ")}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-2 gap-y-4 border-t pt-6 sm:grid-cols-4">
+        {states.map(([label, variant]) => (
+          <span
+            key={label}
+            className="inline-flex items-center justify-center gap-2 type-sm"
+          >
+            <Spinner variant={variant} className="size-4" aria-hidden="true" />
             {label}
           </span>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   )
 }

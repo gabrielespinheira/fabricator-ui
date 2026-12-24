@@ -6,9 +6,111 @@ import {
   buildRootPackage,
   buildWebPackageForDesktop,
   buildWorkspaceRoot,
+  extendRootTsconfig,
   getNativePeerPins,
+  isTemplateTypescriptConfig,
+  ROOT_TSCONFIG,
+  withoutTypescriptConfigPackage,
   withPins,
 } from "./workspace-config"
+
+describe("folding packages/typescript-config into the root tsconfig", () => {
+  const nextjs = {
+    $schema: "https://json.schemastore.org/tsconfig",
+    display: "Next.js",
+    extends: "./base.json",
+    compilerOptions: {
+      plugins: [{ name: "next" }],
+      module: "ESNext",
+      moduleResolution: "Bundler",
+      allowJs: true,
+      jsx: "preserve",
+      noEmit: true,
+    },
+  }
+  const reactLibrary = {
+    $schema: "https://json.schemastore.org/tsconfig",
+    display: "React Library",
+    extends: "./base.json",
+    compilerOptions: { jsx: "react-jsx" },
+  }
+  const root = { extends: "@workspace/typescript-config/base.json" }
+
+  it("folds only the template's own files", () => {
+    expect(isTemplateTypescriptConfig({ root, nextjs, reactLibrary })).toBe(
+      true
+    )
+    expect(
+      isTemplateTypescriptConfig({
+        root: { ...root, include: ["src"] },
+        nextjs,
+        reactLibrary,
+      })
+    ).toBe(false)
+  })
+
+  it("points apps/web at the root and keeps what Next.js needs", () => {
+    const web = {
+      extends: "@workspace/typescript-config/nextjs.json",
+      compilerOptions: {
+        paths: { "@/*": ["./*"] },
+        plugins: [{ name: "next" }],
+      },
+      include: ["next-env.d.ts", "**/*.ts"],
+    }
+    expect(extendRootTsconfig(web, "nextjs")).toEqual({
+      extends: "../../tsconfig.json",
+      compilerOptions: {
+        allowJs: true,
+        jsx: "preserve",
+        paths: { "@/*": ["./*"] },
+        plugins: [{ name: "next" }],
+      },
+      include: ["next-env.d.ts", "**/*.ts"],
+    })
+  })
+
+  it("points packages/ui at the root with its JSX and CSS imports", () => {
+    expect(
+      extendRootTsconfig(
+        { extends: "@workspace/typescript-config/react-library.json" },
+        "react-library"
+      )
+    ).toEqual({
+      extends: "../../tsconfig.json",
+      compilerOptions: {
+        jsx: "react-jsx",
+        noUncheckedSideEffectImports: false,
+      },
+    })
+    expect(
+      extendRootTsconfig({ extends: "./tsconfig.base.json" }, "react-library")
+    ).toBeNull()
+  })
+
+  it("types the root's files with a bundler's resolution and emits nothing", () => {
+    expect(ROOT_TSCONFIG.compilerOptions).toMatchObject({
+      moduleResolution: "Bundler",
+      noEmit: true,
+      strict: true,
+    })
+    expect(ROOT_TSCONFIG.include).toEqual(["*.ts"])
+  })
+
+  it("drops the config package from a manifest", () => {
+    expect(
+      withoutTypescriptConfigPackage({
+        name: "web",
+        devDependencies: {
+          "@workspace/typescript-config": "workspace:*",
+          typescript: "^5",
+        },
+      })
+    ).toEqual({ name: "web", devDependencies: { typescript: "^5" } })
+    const untouched = { name: "ui" }
+    expect(withoutTypescriptConfigPackage(untouched)).toBe(untouched)
+  })
+})
 
 describe("buildNextWorkspaceTsconfig", () => {
   const template = {

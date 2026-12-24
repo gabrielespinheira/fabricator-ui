@@ -1,8 +1,9 @@
-// The explorer's own pages, as the desktop example has them: the overview with
-// the setup cards, and a blank tab. Both end on a card per component group.
 import * as React from "react"
 import { Pressable, View } from "react-native"
 
+// The explorer's own pages, as the desktop example has them: the overview with
+// the setup cards, and a blank tab. Both end on a card per component group.
+import type { AppShellContentSize } from "@/registry/fabricator/shared/lib/app-shell-model"
 import {
   AppShellContent,
   AppShellPageTitle,
@@ -18,7 +19,6 @@ import { Text } from "@/registry/native/ui/text"
 
 import { GROUP_ROWS } from "./nav"
 import { NEW_TAB_TITLE } from "./page-tabs"
-import type { ShellOptions } from "./shell-options"
 
 /** A card per component group, which opens the group's first component. */
 function GroupGrid({
@@ -70,7 +70,7 @@ export function OverviewPage({
   scrollY,
   onScrollY,
 }: {
-  contentSize: ShellOptions["contentSize"]
+  contentSize: AppShellContentSize
   isPhone: boolean
   setup: React.ReactNode
   onOpen: (href: string) => void
@@ -104,7 +104,7 @@ export function NewTabPage({
   isPhone,
   onOpen,
 }: {
-  contentSize: ShellOptions["contentSize"]
+  contentSize: AppShellContentSize
   isPhone: boolean
   onOpen: (href: string) => void
 }) {

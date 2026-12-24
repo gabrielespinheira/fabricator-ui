@@ -4,8 +4,8 @@ import * as React from "react"
 
 import {
   createDataTableColumnHelper,
-  useDataTable,
   type DataTableOption,
+  useDataTable,
 } from "@/styles/base-fabricator/hooks/use-data-table"
 import {
   DataTable,

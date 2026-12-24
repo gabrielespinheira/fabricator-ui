@@ -4,13 +4,20 @@
 // and touching bars keep a 2px gap of surface between them.
 
 import {
-  getBandPositions,
-  getCartesianLayout,
   type CartesianLayout,
   type ChartOrientation,
   type ChartRect,
+  getBandPositions,
+  getCartesianLayout,
 } from "./chart-cartesian-model"
 import {
+  type ChartConfig,
+  type ChartDatum,
+  type ChartPaint,
+  type ChartSeries,
+  type ChartSize,
+  type ChartTableData,
+  type ChartTooltipContent,
   estimateTextWidth,
   formatChartNumber,
   formatChartPercent,
@@ -20,13 +27,6 @@ import {
   MISSING_VALUE,
   readChartNumber,
   readChartText,
-  type ChartConfig,
-  type ChartDatum,
-  type ChartPaint,
-  type ChartSeries,
-  type ChartSize,
-  type ChartTableData,
-  type ChartTooltipContent,
 } from "./chart-model"
 
 export type BarStack = "none" | "stacked" | "expand"

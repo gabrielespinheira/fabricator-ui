@@ -2,7 +2,8 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { z } from "zod"
 
-import { getRegistryUrl, type ComponentsJson } from "./config"
+import { NATIVE_FONT_FILES, registerNativeFonts } from "../setup/expo-config"
+import { type ComponentsJson, getRegistryUrl } from "./config"
 import { fabricatorRegistryTemplate, NATIVE_ENGINE_STYLE } from "./urls"
 
 /** The registry template for React Native projects. */
@@ -111,10 +112,15 @@ export function buildNativeComponentsJson(
 export type SetupChange = { file: string; action: "created" | "updated" }
 
 /** Writes what `shadcn add` needs before it can run in an Expo project. */
+/** What to do by hand when app.json can't take the fonts (a dynamic app config). */
+export const NATIVE_FONT_NOTE = `Embed Inter in the app binary with expo-font's config plugin: ios.fonts ${NATIVE_FONT_FILES.map((font) => font.path).join(", ")}, and on Android the same files as fontFamily "Inter" with their weights (400, 500, 600, 700). Then rebuild the app.`
+
 export function writeNativeEnvironment(cwd: string): {
   cssEntry: string
   changes: SetupChange[]
   hasCustomMetro: boolean
+  /** app.json couldn't take Inter, so NATIVE_FONT_NOTE applies. */
+  needsFontConfig: boolean
 } {
   const resolve = (relative: string) => path.join(cwd, relative)
   const changes: SetupChange[] = []
@@ -157,7 +163,22 @@ export function writeNativeEnvironment(cwd: string): {
     changes.push({ file: types, action: "created" })
   }
 
-  return { cssEntry, changes, hasCustomMetro }
+  // Inter's cuts go into the binary under one family (registerNativeFonts).
+  const appJsonPath = resolve("app.json")
+  const fonts = existsSync(appJsonPath)
+    ? registerNativeFonts(JSON.parse(readFileSync(appJsonPath, "utf8")))
+    : ({ status: "unknown" } as const)
+  if (fonts.status === "added") {
+    writeFileSync(appJsonPath, `${JSON.stringify(fonts.appJson, null, 2)}\n`)
+    changes.push({ file: "app.json", action: "updated" })
+  }
+
+  return {
+    cssEntry,
+    changes,
+    hasCustomMetro,
+    needsFontConfig: fonts.status === "unknown",
+  }
 }
 
 export function writeNativeSetup(cwd: string, baseUrl: string) {

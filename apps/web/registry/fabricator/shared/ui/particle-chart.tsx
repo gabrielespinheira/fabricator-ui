@@ -4,10 +4,10 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  getScaledDuration,
   type ChartActive,
   type ChartConfig,
   type ChartDatum,
+  getScaledDuration,
 } from "@/registry/bases/__base__/lib/chart-model"
 import {
   burstGrains,
@@ -21,15 +21,16 @@ import {
   getParticleTable,
   getParticleTransition,
   getParticleValueAt,
-  isGrainMotionAtRest,
-  pushGrains,
-  stepGrainMotion,
   type GrainMotion,
+  isGrainMotionAtRest,
   type ParticleGrain,
   type ParticleLayout,
   type ParticlePour,
   type ParticleTransition,
+  pushGrains,
+  stepGrainMotion,
 } from "@/registry/bases/__base__/lib/chart-particle-model"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   ChartDataTable,
   ChartEmpty,
@@ -89,7 +90,7 @@ type Run = {
 }
 
 function readRevealDuration(element: Element) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 0
+  if (isMotionReduced()) return 0
   const style = getComputedStyle(element)
   return getScaledDuration(
     style.getPropertyValue("--motion-reveal"),
@@ -366,10 +367,7 @@ function ParticleChart<TDatum extends ChartDatum>({
   const pointer = React.useRef<{ x: number; y: number; time: number } | null>(
     null
   )
-  const canMove = () =>
-    interactive &&
-    animate &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  const canMove = () => interactive && animate && !isMotionReduced()
 
   const slosh = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!layout || !canMove()) return

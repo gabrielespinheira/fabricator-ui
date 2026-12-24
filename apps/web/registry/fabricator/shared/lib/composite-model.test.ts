@@ -1,17 +1,17 @@
-import { it, expect } from "vitest"
+import { expect, it } from "vitest"
 
 import {
   acceptsDrop,
   changeSelection,
   formatPhone,
   getDropPosition,
-  getScrollFade,
-  getSortTarget,
-  getResizeKeyValue,
-  getSwipeDirection,
   getMoveBlocker,
   getMoveDetail,
+  getResizeKeyValue,
   getRovingIndex,
+  getScrollFade,
+  getSortTarget,
+  getSwipeDirection,
   getTabIndex,
   moveItem,
   resizeWithin,

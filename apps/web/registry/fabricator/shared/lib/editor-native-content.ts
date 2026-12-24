@@ -3,12 +3,12 @@
 // code already coloured, so Swift and Kotlin never need the model's rules.
 import {
   BLOCK_SEPARATOR,
+  type EditorBlock,
+  type EditorDocument,
   getBlockLength,
   getBlockText,
   getFlatText,
   getRunsText,
-  type EditorBlock,
-  type EditorDocument,
 } from "./editor-model"
 import {
   getHeadingLevel,

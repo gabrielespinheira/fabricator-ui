@@ -18,7 +18,7 @@ export function DatePickerControlled() {
         value={date}
         onValueChange={setDate}
       />
-      <p className="text-sm text-muted-foreground tabular-nums">
+      <p className="type-sm text-muted-foreground tabular-nums">
         {date
           ? date.toLocaleDateString("en-US", { dateStyle: "full" })
           : "No date"}

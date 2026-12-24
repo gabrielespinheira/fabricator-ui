@@ -6,7 +6,7 @@ import type { Ref } from "react"
 import { requireNativeView, requireOptionalNativeModule } from "expo"
 import type { ViewProps } from "react-native"
 
-import { getContentUpdate, type ContentUpdate } from "./content-update"
+import { type ContentUpdate, getContentUpdate } from "./content-update"
 
 type EditorNativeSpan = {
   /** UTF-16 offsets in `text`. */
@@ -166,10 +166,7 @@ type EditorNativeTextReplaceEvent = {
 }
 
 type EditorNativeInputKind =
-  | "split"
-  | "softBreak"
-  | "deleteBackward"
-  | "deleteForward"
+  "split" | "softBreak" | "deleteBackward" | "deleteForward"
 
 type EditorNativeInputEvent = {
   nativeEvent: { kind: EditorNativeInputKind; from: number; to: number }
@@ -191,11 +188,7 @@ type EditorNativeTaskToggleEvent = { nativeEvent: { paragraphStart: number } }
 
 /** What a tap reports instead of moving the caret: a block, or a code block's language or Copy. */
 type EditorNativeBlockKind =
-  | "divider"
-  | "image"
-  | "table"
-  | "code-language"
-  | "code-copy"
+  "divider" | "image" | "table" | "code-language" | "code-copy"
 
 type EditorNativeBlockPressEvent = {
   nativeEvent: { paragraphStart: number; kind: EditorNativeBlockKind }

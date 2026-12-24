@@ -1,11 +1,11 @@
 import { UI_STROKE_WIDTH } from "@fabricator-ui/icons-static/svg"
 import {
   createParser,
+  type inferParserType,
   parseAsInteger,
   parseAsNumberLiteral,
   parseAsString,
   parseAsStringLiteral,
-  type inferParserType,
 } from "nuqs/server"
 
 import {

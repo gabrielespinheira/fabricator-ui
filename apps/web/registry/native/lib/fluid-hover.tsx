@@ -11,17 +11,17 @@
 import * as React from "react"
 import { useEffectEvent as useLatestCallback } from "@rn-primitives/hooks"
 import { cn } from "cn"
-import { ScrollView, View, type LayoutChangeEvent } from "react-native"
+import { type LayoutChangeEvent, ScrollView, View } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
   Easing,
   ReduceMotion,
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
   withSpring,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 import { scheduleOnRN } from "react-native-worklets"
 
@@ -32,14 +32,14 @@ import {
 import { useFeedback } from "@/registry/native/lib/feedback"
 import {
   createFluidHoverStore,
+  type FluidAxis,
+  type FluidRow,
   getFadeOutDelay,
   isNearRows,
   pickNearestRow,
+  type Rect,
   sameRect,
   shouldGlide,
-  type FluidAxis,
-  type FluidRow,
-  type Rect,
 } from "@/registry/native/lib/fluid-hover-model"
 import { useMotion, useMotionSprings } from "@/registry/native/lib/motion"
 

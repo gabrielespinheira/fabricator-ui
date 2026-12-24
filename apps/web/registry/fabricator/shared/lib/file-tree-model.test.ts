@@ -1,14 +1,19 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  type FileTreeNode,
   getFileTreeDeleteNodes,
   getFileTreeIconKind,
+  getFileTreeItemLabel,
   getFileTreeNavigationTarget,
   getFileTreeSelection,
+  getFileTreeStatuses,
   getFileTreeTypeaheadTarget,
   getVisibleFileTreeNodes,
+  isFileTreeExpandable,
+  isFileTreeFolder,
+  nestFileTreeNodes,
   removeFileTreeNodes,
-  type FileTreeNode,
 } from "./file-tree-model"
 
 const nodes: FileTreeNode[] = [
@@ -228,5 +233,232 @@ describe("file tree icon kinds", () => {
     expect(getFileTreeIconKind({ id: "x", name: "package.json" })).toBe("json")
     expect(getFileTreeIconKind({ id: "x", name: ".env.local" })).toBe("config")
     expect(getFileTreeIconKind({ id: "x", name: "README.md" })).toBe("markdown")
+  })
+})
+
+describe("file tree statuses", () => {
+  const changes: FileTreeNode[] = [
+    {
+      id: "src",
+      name: "src",
+      children: [
+        { id: "src/a.ts", name: "a.ts", status: "untracked" },
+        {
+          id: "src/ui",
+          name: "ui",
+          children: [
+            { id: "src/ui/b.tsx", name: "b.tsx", status: "modified" },
+            { id: "src/ui/c.tsx", name: "c.tsx" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "new",
+      name: "new",
+      status: "untracked",
+      children: [
+        { id: "new/d.ts", name: "d.ts" },
+        {
+          id: "new/e",
+          name: "e",
+          children: [{ id: "new/e/f.ts", name: "f.ts" }],
+        },
+      ],
+    },
+    {
+      id: "clean",
+      name: "clean",
+      children: [{ id: "clean/g.ts", name: "g.ts" }],
+    },
+  ]
+
+  it("keeps a node's own status and rolls the most urgent change up to folders", () => {
+    const statuses = getFileTreeStatuses(changes)
+    expect(statuses.get("src/a.ts")).toEqual({
+      status: "untracked",
+      rollup: false,
+    })
+    expect(statuses.get("src/ui")).toEqual({ status: "modified", rollup: true })
+    expect(statuses.get("src")).toEqual({ status: "modified", rollup: true })
+    expect(statuses.has("src/ui/c.tsx")).toBe(false)
+    expect(statuses.has("clean")).toBe(false)
+  })
+
+  it("marks everything inside an untracked folder untracked", () => {
+    const statuses = getFileTreeStatuses(changes)
+    expect(statuses.get("new")).toEqual({ status: "untracked", rollup: false })
+    expect(statuses.get("new/d.ts")).toEqual({
+      status: "untracked",
+      rollup: false,
+    })
+    expect(statuses.get("new/e/f.ts")).toEqual({
+      status: "untracked",
+      rollup: false,
+    })
+  })
+
+  it("lets a conflict outrank every other change", () => {
+    const statuses = getFileTreeStatuses([
+      {
+        id: "x",
+        name: "x",
+        children: [
+          { id: "x/1", name: "1", status: "modified" },
+          { id: "x/2", name: "2", status: "conflict" },
+          { id: "x/3", name: "3", status: "deleted" },
+        ],
+      },
+    ])
+    expect(statuses.get("x")?.status).toBe("conflict")
+  })
+
+  it("names a row with its description and change", () => {
+    const statuses = getFileTreeStatuses(changes)
+    expect(getFileTreeItemLabel(changes[0], statuses.get("src"))).toBe(
+      "src, Contains changes"
+    )
+    expect(
+      getFileTreeItemLabel(
+        { id: "a", name: "a.ts", description: "lib", status: "deleted" },
+        { status: "deleted", rollup: false }
+      )
+    ).toBe("a.ts, lib, Deleted")
+    expect(getFileTreeItemLabel({ id: "b", name: "b.ts" }, undefined)).toBe(
+      "b.ts"
+    )
+  })
+
+  it("caches by the nodes array", () => {
+    expect(getFileTreeStatuses(changes)).toBe(getFileTreeStatuses(changes))
+  })
+})
+
+describe("file tree nesting", () => {
+  const flat: FileTreeNode[] = [
+    {
+      id: "src",
+      name: "src",
+      children: [
+        { id: "src/button.tsx", name: "button.tsx" },
+        { id: "src/button.test.tsx", name: "button.test.tsx" },
+        { id: "src/button.stories.tsx", name: "button.stories.tsx" },
+        { id: "src/card.tsx", name: "card.tsx" },
+      ],
+    },
+    { id: "bun.lock", name: "bun.lock" },
+    { id: "package.json", name: "package.json" },
+    { id: ".nvmrc", name: ".nvmrc" },
+    { id: "README.md", name: "README.md" },
+  ]
+
+  it("nests matching siblings under a file, with captures, in every folder", () => {
+    const nested = nestFileTreeNodes(flat, {
+      "package.json": ["bun.lock", ".nvmrc"],
+      "*.tsx": ["${capture}.test.tsx", "${capture}.*.tsx"],
+    })
+    expect(nested.map((node) => node.id)).toEqual([
+      "src",
+      "package.json",
+      "README.md",
+    ])
+    const pkg = nested[1]
+    expect(pkg).toMatchObject({ kind: "file" })
+    expect(pkg?.children?.map((node) => node.id)).toEqual([
+      "bun.lock",
+      ".nvmrc",
+    ])
+    const src = nested[0]?.children
+    expect(src?.map((node) => node.id)).toEqual([
+      "src/button.tsx",
+      "src/card.tsx",
+    ])
+    expect(src?.[0]?.children?.map((node) => node.id)).toEqual([
+      "src/button.test.tsx",
+      "src/button.stories.tsx",
+    ])
+    expect(isFileTreeFolder(pkg)).toBe(false)
+    expect(isFileTreeExpandable(pkg)).toBe(true)
+  })
+
+  it("keeps the tree when nothing matches", () => {
+    expect(nestFileTreeNodes(flat, {})).toBe(flat)
+    expect(nestFileTreeNodes(flat, { "*.md": ["nothing"] })).toBe(flat)
+  })
+
+  it("holds folders under a file, but never nests into a folder", () => {
+    expect(nestFileTreeNodes(flat, { src: ["README.md"] })).toBe(flat)
+    const nested = nestFileTreeNodes(flat, {
+      "package.json": ["src"],
+      "*.tsx": ["${capture}.test.tsx"],
+    })
+    expect(nested.map((node) => node.id)).toEqual([
+      "bun.lock",
+      "package.json",
+      ".nvmrc",
+      "README.md",
+    ])
+    const src = nested[1]?.children?.[0]
+    expect(src?.id).toBe("src")
+    expect(src?.children?.[0]?.children?.map((node) => node.id)).toEqual([
+      "src/button.test.tsx",
+    ])
+  })
+
+  it("nests one level deep, so a holding file is never nested itself", () => {
+    const nested = nestFileTreeNodes(
+      [
+        { id: "a.ts", name: "a.ts" },
+        { id: "a.js", name: "a.js" },
+        { id: "a.js.map", name: "a.js.map" },
+      ],
+      { "*.ts": ["${capture}.js"], "*.js": ["${capture}.js.map"] }
+    )
+    expect(nested.map((node) => node.id)).toEqual(["a.ts", "a.js"])
+    expect(nested[1]?.children?.map((node) => node.id)).toEqual(["a.js.map"])
+  })
+
+  it("matches pattern text literally apart from the wildcard", () => {
+    const nested = nestFileTreeNodes(
+      [
+        { id: "a+b.ts", name: "a+b.ts" },
+        { id: "a+b.d.ts", name: "a+b.d.ts" },
+        { id: "aab.d.ts", name: "aab.d.ts" },
+      ],
+      { "*.ts": ["${capture}.d.ts"] }
+    )
+    expect(nested[0]?.children?.map((node) => node.id)).toEqual(["a+b.d.ts"])
+  })
+})
+
+describe("file tree kinds", () => {
+  it("treats children as a folder unless the node says it is a file", () => {
+    expect(isFileTreeFolder({ id: "a", name: "a", children: [] })).toBe(true)
+    expect(isFileTreeExpandable({ id: "a", name: "a", children: [] })).toBe(
+      true
+    )
+    const file = { id: "b", name: "b.ts", kind: "file" as const, children: [] }
+    expect(isFileTreeFolder(file)).toBe(false)
+    expect(isFileTreeExpandable(file)).toBe(false)
+    expect(getFileTreeIconKind({ ...file, name: "package.json" })).toBe("json")
+  })
+
+  it("requests a nested file only when it is selected itself", () => {
+    const tree: FileTreeNode[] = [
+      {
+        id: "package.json",
+        name: "package.json",
+        kind: "file",
+        children: [{ id: "bun.lock", name: "bun.lock" }],
+      },
+    ]
+    expect(
+      getFileTreeDeleteNodes(tree, ["package.json"]).map((node) => node.id)
+    ).toEqual(["package.json"])
+    expect(
+      getFileTreeDeleteNodes(tree, ["package.json", "bun.lock"]).map(
+        (node) => node.id
+      )
+    ).toEqual(["package.json", "bun.lock"])
   })
 })

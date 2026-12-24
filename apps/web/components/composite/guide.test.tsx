@@ -3,7 +3,7 @@ import { CompositeGroup } from "@/examples/base/composite-group"
 import { CompositeIcon } from "@/examples/base/composite-icon"
 import { getAutoStrokeWidth } from "@fabricator-ui/icons"
 import { renderToStaticMarkup } from "react-dom/server"
-import { it, expect, vi } from "vitest"
+import { expect, it, vi } from "vitest"
 
 import {
   compositeSections,

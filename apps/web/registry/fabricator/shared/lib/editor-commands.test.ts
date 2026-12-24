@@ -1,20 +1,20 @@
 import { beforeEach, describe, expect, it } from "vitest"
 
 import {
+  type EditorCommandContext,
+  type EditorKeyEvent,
   findShortcutCommand,
   getEditorSnapshot,
   matchShortcut,
-  type EditorCommandContext,
-  type EditorKeyEvent,
 } from "./editor-commands"
 import { handleInput } from "./editor-input"
 import { resolveKits, starterKit } from "./editor-kit"
 import {
   createBlock,
-  getBlockText,
   type EditorBlock,
   type EditorInline,
   type EditorPosition,
+  getBlockText,
 } from "./editor-model"
 import { createEditorState, type EditorState } from "./editor-transaction"
 

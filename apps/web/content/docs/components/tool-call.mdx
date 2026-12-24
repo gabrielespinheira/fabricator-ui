@@ -8,7 +8,7 @@ component: true
 
 A tool call is a line in the assistant's reply, not a card. Its header is one row: the tool's icon, the work in words, the tool's own name, then the result and a duration that ticks. While the call works its words shimmer and a spinner takes the icon's place. The body holds what the tool was given and what it printed, calls it made on a rail, or a question for the person. When the call succeeds the body folds away, and a person can open it again from the header. A failure stays open with Retry.
 
-The demo plays one agent turn: it thinks, reads three files and searches, edits a file with its diff, runs the tests, asks a sub-agent for a review, then waits for permission to push. Answer it to finish the turn.
+The demo plays one call: it asks to run the tests, streams their output once allowed, then folds to its result. A whole agent turn, with reasoning, reads, edits and sub-agents, belongs to [Chain of Thought](/docs/components/chain-of-thought).
 
 Tool Call is part of the Fabricator style. It's built on HTML and Syntax Highlight, so the same component ships for every base.
 
@@ -23,7 +23,7 @@ Tool Call is part of the Fabricator style. It's built on HTML and Syntax Highlig
 <TabsContent value="cli">
 
 ```bash
-npx fabricator-ui@latest add tool-call
+npx fabcli@latest add tool-call
 ```
 
 </TabsContent>
@@ -149,7 +149,13 @@ A call that waits on the person shows a shield in the icon's place and "Needs ap
 
 ### Kinds
 
-`kind` picks the icon and the words a group uses for the call: `terminal`, `request`, `read`, `edit`, `search`, `web`, `agent`, `mcp`, `thinking` or `custom`. `ToolCallPhrase` writes the work as a sentence, a quiet verb then a `ToolCallTarget` set the way it reads best: a file by its name then its folder, a command by its program then its arguments, a URL by its host then its path, or a quote. An MCP call takes its server's monogram and name, and `ToolCallArguments` lists what it was sent.
+`kind` picks the icon and the words a group uses for the call: `terminal`, `request`, `read`, `edit`, `search`, `web`, `agent`, `mcp`, `thinking` or `custom`. `ToolCallPhrase` writes the work as a sentence, a quiet verb then a `ToolCallTarget` set the way it reads best: a file by its name then its folder, a command by its program then its arguments, a URL by its host then its path, or a quote. An MCP call takes its server's monogram and name, and `ToolCallArguments` lists what it was sent. A model's own thinking reads better as [Reasoning](/docs/components/reasoning); keep `thinking` for a tool that thinks, such as a planning step.
+
+Each kind has one icon, and every AI component that names work uses the same one: a terminal for `terminal`, a document for `read`, a document with a pen for `edit`, a text search for `search`, a globe for `web`, two arrows for `request`, a bot for `agent`, a plug for `mcp`, Reasoning's brain for `thinking` and a wrench for `custom`. Chain of Thought's counts use them too. `ToolCallKindIcon` draws a kind's icon alone, for your own counts and lists:
+
+```tsx
+<ToolCallKindIcon kind="edit" />
+```
 
 <ComponentPreview name="tool-call-kinds" previewClassName="h-auto" />
 
@@ -218,7 +224,7 @@ The 32px row. With a `ToolCallContent` it is the fold's button and ends in the c
 
 ### ToolCallIcon, ToolCallTitle, ToolCallTool, ToolCallServer, ToolCallProgress
 
-Spans for the header. `ToolCallIcon` draws the kind's icon (or its children) and swaps in the state while it matters. `ToolCallTitle` shimmers while the call works. `ToolCallProgress` shows only while the call runs.
+Spans for the header. `ToolCallIcon` draws the kind's icon (or its children) and swaps in the state while it matters. `ToolCallTitle` shimmers (`motion-shimmer`) while the call works. `ToolCallKindIcon` is a kind's icon on its own, outside a call. `ToolCallProgress` shows only while the call runs.
 
 ### ToolCallPhrase
 

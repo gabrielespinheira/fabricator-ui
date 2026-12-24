@@ -32,9 +32,13 @@ export function QuestionnaireAnimated() {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
+    const get = (key: string) => {
+      const value = formData.get(key)
+      return typeof value === "string" && value ? value : "None"
+    }
 
     toast("Agent workflow saved", {
-      description: `Task: ${formData.get("task") ?? "None"} · Review: ${formData.get("review") ?? "None"} · Delivery: ${formData.get("delivery") ?? "None"}`,
+      description: `Task: ${get("task")} · Review: ${get("review")} · Delivery: ${get("delivery")}`,
     })
   }
 

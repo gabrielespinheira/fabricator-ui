@@ -21,7 +21,7 @@ import {
   SIDEBAR_TOGGLE_NAME,
 } from "./generated/runtime/sidebar-toggle.js"
 import type { IconWeight } from "./generated/runtime/types.js"
-import { renderIcon, type IconProps } from "./icon.js"
+import { type IconProps, renderIcon } from "./icon.js"
 
 export type SidebarToggleIconProps = IconProps & {
   open?: boolean

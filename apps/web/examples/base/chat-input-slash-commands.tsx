@@ -13,11 +13,11 @@ import {
 import {
   ChatInput,
   ChatInputActions,
+  type ChatInputCommand,
   ChatInputCommands,
   ChatInputFooter,
   ChatInputSubmit,
   ChatInputTextarea,
-  type ChatInputCommand,
 } from "@/styles/base-fabricator/ui/chat-input"
 
 const COMMANDS: ChatInputCommand[] = [
@@ -144,7 +144,7 @@ export function ChatInputSlashCommands() {
           }
         />
       </ChatInput>
-      <p role="status" className="min-h-5 text-sm text-muted-foreground">
+      <p role="status" className="min-h-5 type-sm text-muted-foreground">
         {ran}
       </p>
     </div>

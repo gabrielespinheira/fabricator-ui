@@ -323,7 +323,7 @@ function toSurfaceFadeUtility(edge: Edge): CssObject {
 // `corner-shape`), and inside a filtered or masked ancestor it paints the
 // content sharp over the blur. Plain bands draw the same in every context.
 //
-// The strip is a container with ten empty children, the bands, lightest
+// The strip is a container with ten empty spans, the bands, lightest
 // to strongest. Neither the strip nor a band may hold another blur, and the
 // strip takes no opacity, filter or mask, which would cut the bands off from
 // what is behind them. Each band clips a longer blur on its ::before, and
@@ -410,7 +410,9 @@ function toEdgeBlurUtility(edge: Edge): CssObject {
         const radius = `calc(${BLUR_RADIUS} * ${share})`
         const blur = `blur(${radius})`
         return [
-          `& > :nth-child(${index + 1})`,
+          // The tag matters: without one, the browser tests these forty
+          // rules against every element on the page, not every span.
+          `& > span:nth-child(${index + 1})`,
           {
             position: "absolute",
             ...band,
@@ -457,6 +459,15 @@ export const SCROLL_FADE_CSS: CssObject = {
       `@property ${strength(edge)}`,
       { syntax: '"<number>"', inherits: "false", "initial-value": "0" },
     ])
+  ),
+  // The masks built from those strengths stay on the scroller. Unregistered,
+  // they would inherit, and every scroll step (the strength animates on a
+  // scroll timeline) would restyle everything inside: a long chat restyled
+  // its whole transcript each time it followed a new line.
+  ...Object.fromEntries(
+    ["--scroll-fade-block", "--scroll-fade-inline", "--scroll-fade-edges"].map(
+      (name) => [`@property ${name}`, { syntax: '"*"', inherits: "false" }]
+    )
   ),
   ...Object.fromEntries(
     EDGES.map((edge) => [

@@ -7,11 +7,11 @@ import { MessengerMuteSwitch } from "@/registry/bases/__base__/blocks/messenger-
 import { type Photo } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-message-body"
 import { ME_PERSON } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-data"
 import {
+  type Conversation,
   describeFile,
   formatClock,
   formatListTime,
   getSharedMedia,
-  type Conversation,
   type Person,
   type TimeFormat,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
@@ -44,7 +44,7 @@ function Section({
 }) {
   return (
     <section className="flex flex-col gap-(--density-8)">
-      <h3 className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
+      <h3 className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground">
         {title}
       </h3>
       {children}

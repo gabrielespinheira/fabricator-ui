@@ -9,13 +9,13 @@
 
 import {
   createBlockId,
-  getBlockFingerprint,
-  normalizeRuns,
   type EditorBlock,
   type EditorDocument,
   type EditorInline,
   type EditorJson,
   type EditorMark,
+  getBlockFingerprint,
+  normalizeRuns,
 } from "./editor-model"
 
 /** Extra block syntax a kit adds to Markdown. */

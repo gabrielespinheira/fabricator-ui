@@ -9,14 +9,14 @@ import { Pressable, View } from "react-native"
 
 import { type EventCalendarController } from "@/registry/fabricator/shared/hooks/use-event-calendar"
 import {
+  type CalendarEvent,
+  type EventCalendarDayGroup,
   formatEventDate,
   formatEventTimeRange,
   getEventTimes,
   groupEventsByDay,
   resolveEventColor,
   toZoned,
-  type CalendarEvent,
-  type EventCalendarDayGroup,
 } from "@/registry/fabricator/shared/lib/event-calendar-model"
 import { getEventAccessibilityLabel } from "@/registry/native/lib/event-calendar-native-model"
 import { useFeedback } from "@/registry/native/lib/feedback"

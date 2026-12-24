@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 
 import {
-  getTextMotionUnit,
   getTextMotionDuration,
   getTextMotionEffects,
   getTextMotionOrder,
@@ -10,6 +9,7 @@ import {
   getTextMotionSpan,
   getTextMotionStagger,
   getTextMotionStarts,
+  getTextMotionUnit,
   splitTextMotion,
 } from "./text-motion-model"
 

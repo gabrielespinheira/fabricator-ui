@@ -18,11 +18,11 @@
 }
 
 .cn-user-menu-name {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-semibold text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-semibold text-foreground;
 }
 
 .cn-user-menu-email {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* On the axis of the rows' actions and badges. */
@@ -54,7 +54,7 @@
 
 /* Reads as a row that isn't pressed. */
 .cn-user-menu-theme-label-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-user-menu-theme-item {

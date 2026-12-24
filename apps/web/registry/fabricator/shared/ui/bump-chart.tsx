@@ -4,6 +4,9 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
+  type BumpName,
+  type BumpRanking,
+  type BumpSeriesGeometry,
   getBumpAnchor,
   getBumpChartModel,
   getBumpLegendValue,
@@ -13,17 +16,14 @@ import {
   getBumpTable,
   getBumpTooltip,
   interpolateBumpSeries,
-  type BumpName,
-  type BumpRanking,
-  type BumpSeriesGeometry,
 } from "@/registry/bases/__base__/lib/chart-bump-model"
 import {
-  getChartSeries,
-  getNearestIndex,
   type ChartActive,
   type ChartConfig,
   type ChartDatum,
   type ChartSeries,
+  getChartSeries,
+  getNearestIndex,
 } from "@/registry/bases/__base__/lib/chart-model"
 import {
   ChartAxis,

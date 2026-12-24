@@ -2,11 +2,11 @@
 // grouped into nested lists, and typed reads of the attributes blocks keep as
 // JSON. Pure, so the website and the native tree render from the same rules.
 import {
-  normalizeRuns,
   type EditorBlock,
   type EditorInline,
   type EditorJson,
   type EditorMark,
+  normalizeRuns,
 } from "./editor-model"
 
 type MarkdownListItem = {

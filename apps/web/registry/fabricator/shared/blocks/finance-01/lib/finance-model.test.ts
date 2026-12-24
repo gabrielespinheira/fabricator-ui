@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  type FinanceApproval,
+  type FinanceEntry,
+  type FinanceTransaction,
   formatDelta,
   formatMoney,
   formatMoneyCompact,
@@ -19,9 +22,6 @@ import {
   getWaitingApprovals,
   isFinancePeriod,
   toPayment,
-  type FinanceApproval,
-  type FinanceEntry,
-  type FinanceTransaction,
 } from "@/registry/fabricator/shared/blocks/finance-01/lib/finance-model"
 
 const NOW = Date.UTC(2026, 10, 24, 9, 41)

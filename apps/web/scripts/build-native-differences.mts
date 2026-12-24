@@ -1,4 +1,4 @@
-import { existsSync, promises as fs } from "fs"
+import { existsSync, promises as fs, readFileSync } from "fs"
 import path from "path"
 
 import { nativeItems } from "@/registry/native/_registry"
@@ -35,6 +35,15 @@ function toTitleCase(name: string) {
     .join(" ")
 }
 
+// The docs page's own title ("MCP App", "Chain of Thought"), falling back to
+// the item name in title case.
+function getTitle(name: string) {
+  const file = path.join(ROOT, "content/docs/components", `${name}.mdx`)
+  if (!existsSync(file)) return toTitleCase(name)
+  const match = /^title:\s*(.+)$/m.exec(readFileSync(file, "utf8"))
+  return match?.[1].trim().replace(/^["']|["']$/g, "") || toTitleCase(name)
+}
+
 async function buildCompatibilityPage(names: string[]) {
   const exceptions: ParityException[] = JSON.parse(
     await fs.readFile(
@@ -56,7 +65,7 @@ async function buildCompatibilityPage(names: string[]) {
 
 These web components are not available for React Native yet. Each deferral has a reason and date in the parity exceptions.
 
-${deferred.map((entry) => `- **${toTitleCase(entry.item)}** (${entry.date}): ${entry.reason}`).join("\n")}
+${deferred.map((entry) => `- **${getTitle(entry.item)}** (${entry.date}): ${entry.reason}`).join("\n")}
 
 `
       : ""
@@ -65,7 +74,7 @@ ${deferred.map((entry) => `- **${toTitleCase(entry.item)}** (${entry.date}): ${e
     .filter((name) => NATIVE_DIFFERENCES[name])
     .map((name) => {
       const { tier, note } = NATIVE_DIFFERENCES[name]
-      return `| [${toTitleCase(name)}](${DOCS_PATHS[name] ?? `/docs/components/${name}`}) | ${NATIVE_TIER_LABELS[tier]} | ${note ?? ""} |`
+      return `| [${getTitle(name)}](${DOCS_PATHS[name] ?? `/docs/components/${name}`}) | ${NATIVE_TIER_LABELS[tier]} | ${note ?? ""} |`
     })
   await fs.writeFile(
     path.join(ROOT, "content/docs/installation/react-native-differences.mdx"),

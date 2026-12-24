@@ -12,6 +12,7 @@ const staticRoutes = [
   "/composite",
   "/blocks",
   "/icons",
+  "/typeset",
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {

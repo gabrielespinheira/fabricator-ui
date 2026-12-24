@@ -9,10 +9,8 @@ export const COMPONENT_GROUPS = [
   "Advanced",
 ] as const
 
-// Typography is a guide with no standalone component install.
-export const TYPOGRAPHY_URL = "/docs/foundations/typography"
 export function isComponentPage(url: string) {
-  return url.startsWith("/docs/components/") || url === TYPOGRAPHY_URL
+  return url.startsWith("/docs/components/")
 }
 
 export type ComponentGroup = (typeof COMPONENT_GROUPS)[number]
@@ -32,8 +30,8 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   spinner: "Basics",
   table: "Basics",
   tabs: "Basics",
+  text: "Basics",
   toggle: "Basics",
-  typography: "Basics",
   // App Shell
   "app-shell": "App Shell",
   "app-nav": "App Shell",
@@ -68,6 +66,7 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   toast: "Layout",
   toolbar: "Layout",
   tooltip: "Layout",
+  trace: "Layout",
   // Forms
   "button-group": "Forms",
   calendar: "Forms",
@@ -125,8 +124,15 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   marker: "AI",
   message: "AI",
   "message-actions": "AI",
+  "message-response": "AI",
   "message-scroller": "AI",
   "model-picker": "AI",
+  reasoning: "AI",
+  "chain-of-thought": "AI",
+  "chat-component": "AI",
+  artifact: "AI",
+  "mcp-app": "AI",
+  thread: "AI",
   questionnaire: "AI",
   "test-results": "AI",
   "todo-list": "AI",
@@ -173,6 +179,35 @@ export function getComponentGroup(slug: string): ComponentGroup {
   return group
 }
 
+/**
+ * App Shell's group reads as the shell does: its regions, with the sidebar, the
+ * right panel and the tab strip first because they change most between apps,
+ * then what fills the sidebar. `panel`, `header`, `main`, `bottom-nav` and
+ * `titlebar` are pages under /docs/app-shell, the rest components.
+ */
+const APP_SHELL_ORDER = [
+  "sidebar",
+  "panel",
+  "tab-strip",
+  "header",
+  "main",
+  "bottom-nav",
+  "titlebar",
+  "app-nav",
+  "workspace-switcher",
+  "user-menu",
+  "theme-toggle",
+]
+
+/** Sorts App Shell's pages into the shell's order; other pages keep theirs. */
+export function orderAppShellPages<T>(pages: T[], slug: (page: T) => string) {
+  const rank = (page: T) => {
+    const index = APP_SHELL_ORDER.indexOf(slug(page))
+    return index === -1 ? APP_SHELL_ORDER.length : index
+  }
+  return pages.toSorted((a, b) => rank(a) - rank(b))
+}
+
 /** A filtered directory can include a companion without its parent. */
 export function getComponentHierarchy<T>(
   pages: T[],
@@ -181,7 +216,10 @@ export function getComponentHierarchy<T>(
   const overview = pages.find((page) => slug(page) === "app-shell")
   const kanban = pages.find((page) => slug(page) === "kanban")
   const record = kanban && pages.find((page) => slug(page) === "record-view")
-  const peers = pages.filter((page) => page !== overview && page !== record)
+  const peers = orderAppShellPages(
+    pages.filter((page) => page !== overview && page !== record),
+    slug
+  )
   const childrenOf = (page: T) => (page === kanban && record ? [record] : [])
   return { overview, peers, childrenOf }
 }

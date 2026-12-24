@@ -3,11 +3,16 @@
 
 import {
   DENSITIES,
-  DENSITY_ICON_MIN,
-  isDensityName,
-  type DensityName,
   type Density as DensityTokens,
+  DENSITY_ICON_MIN,
+  type DensityName,
+  isDensityName,
 } from "@/registry/fabricator/density"
+import { getDensityVariables } from "@/registry/fabricator/density-variables"
+import {
+  getNativeRadiusVariables,
+  type RadiusShape,
+} from "@/registry/fabricator/radius"
 
 /** The touch target a control reaches, with `hitSlop` where it's drawn smaller. */
 const TOUCH_TARGET = 44
@@ -16,7 +21,7 @@ const TOUCH_TARGET = 44
 export const TABLET_MIN_WIDTH = 768
 
 /**
- * A tablet's base: 40pt controls with the phone's 15pt text and 18pt icons. The
+ * A tablet's base: 40pt controls with the phone's 17pt text and 18pt icons. The
  * desktop is 36pt and the phone 44pt. There's room for lighter chrome, and a tablet
  * is read from further away, so the text stays while the controls come down;
  * `hitSlop` keeps them at 44pt for a finger. Rows are as tall as controls (`30`).
@@ -45,7 +50,7 @@ export const TABLET_DENSITY: DensityTokens = {
   icon: DENSITIES.spacious.icon,
 }
 
-/** A tablet's `size="sm"`: 34pt and 14pt text, for toolbars and dense rows. */
+/** A tablet's `size="sm"`: 34pt and 15pt text, for toolbars and dense rows. */
 export const TABLET_SMALL_DENSITY: DensityTokens = {
   typeRung: 1,
   space: {
@@ -70,7 +75,7 @@ export const TABLET_SMALL_DENSITY: DensityTokens = {
   icon: { 12: 12, 14: 14, 16: 16, 18: 18 },
 }
 
-/** A tablet's `size="lg"`: 48pt and 16pt text, for a screen's main action. */
+/** A tablet's `size="lg"`: 48pt and 18pt text, for a screen's main action. */
 export const TABLET_LARGE_DENSITY: DensityTokens = {
   typeRung: 3,
   space: {
@@ -96,7 +101,7 @@ export const TABLET_LARGE_DENSITY: DensityTokens = {
 }
 
 /**
- * A step above spacious, for a `size="lg"` control on a phone: 52pt and 17pt text,
+ * A step above spacious, for a `size="lg"` control on a phone: 52pt and 19pt text,
  * the size of a screen's main action. Native only: a website's largest is spacious.
  */
 export const LARGE_DENSITY: DensityTokens = {
@@ -217,4 +222,23 @@ export function getXsSize(around: SizeDensity) {
 /** The `hitSlop` that takes a control this tall to a full touch target. */
 export function getTouchSlop(height: number) {
   return Math.max(0, Math.ceil((TOUCH_TARGET - height) / 2))
+}
+
+/**
+ * What FabricatorRoot scopes for this window, or null where the device keeps the
+ * look's density: the device's sizes, and the shape's corners at those sizes, so a
+ * Pill control stays a capsule at a phone's 44pt.
+ */
+export function getDeviceVariables(
+  base: SizeDensity,
+  shape: RadiusShape,
+  windowWidth: number
+) {
+  const density = getDeviceDensity(base, windowWidth)
+  if (!density) return null
+  const tokens = getDensityTokens(density)
+  return {
+    ...getDensityVariables(tokens),
+    ...getNativeRadiusVariables(shape, tokens),
+  }
 }

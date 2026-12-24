@@ -12,13 +12,13 @@ import {
   ToastContent,
   ToastDescription,
   ToastIcon,
+  type ToastItem,
   ToastMessage,
   ToastPortal,
   ToastProvider,
   ToastTitle,
   ToastViewport,
   useToastManager,
-  type ToastItem,
 } from "@/registry/native/ui/toast"
 
 // Sonner's `Toaster` and `toast()`, on the engine `toast` uses. The website

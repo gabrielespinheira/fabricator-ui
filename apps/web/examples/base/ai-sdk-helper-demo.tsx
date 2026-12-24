@@ -201,7 +201,7 @@ export function AiSdkHelperDemo() {
                     <DropdownMenuContent
                       align="start"
                       side="top"
-                      className="w-44"
+                      className="min-w-44"
                     >
                       <DropdownMenuItem>
                         <PaperclipIcon />
@@ -237,7 +237,7 @@ export function AiSdkHelperDemo() {
             </form>
           </CardFooter>
         </Card>
-        <div className="px-0.5 text-center text-xs text-muted-foreground">
+        <div className="px-0.5 text-center type-xs text-muted-foreground">
           Demo is read only. Press send to send messages.
         </div>
       </div>

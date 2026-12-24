@@ -4,28 +4,28 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
+  type BarRect,
+  type BarStack,
   collapseBar,
   getBarChartModel,
   getBarPath,
   getBarTable,
   getBarTooltip,
   interpolateBars,
-  type BarRect,
-  type BarStack,
 } from "@/registry/bases/__base__/lib/chart-bar-model"
 import {
   CHART_LABEL_GAP,
   type ChartOrientation,
 } from "@/registry/bases/__base__/lib/chart-cartesian-model"
 import {
-  getChartSeries,
-  getNearestIndex,
-  getStaggeredProgress,
-  interpolateNumber,
   type ChartActive,
   type ChartConfig,
   type ChartDatum,
   type ChartSeries,
+  getChartSeries,
+  getNearestIndex,
+  getStaggeredProgress,
+  interpolateNumber,
 } from "@/registry/bases/__base__/lib/chart-model"
 import {
   ChartAxis,

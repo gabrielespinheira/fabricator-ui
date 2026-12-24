@@ -29,6 +29,10 @@ import {
   BLUEPRINT_GEOMETRY,
   BLUEPRINT_HOLD,
   BLUEPRINT_STAGGER,
+  type BlueprintFrame,
+  type BlueprintPartInput,
+  type BlueprintRect,
+  type BlueprintSegment,
   formatBlueprintSize,
   getBlueprintDuration,
   getBlueprintFrame,
@@ -56,11 +60,8 @@ import {
   mix,
   sampleBlueprintSegments,
   selectBlueprintParts,
-  type BlueprintFrame,
-  type BlueprintPartInput,
-  type BlueprintRect,
-  type BlueprintSegment,
 } from "@/registry/bases/__base__/lib/blueprint-model"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 
 type BlueprintTrigger = "mount" | "view"
 
@@ -139,10 +140,6 @@ function toViewportRect(rect: DOMRect): BlueprintRect {
   return { x: rect.left, y: rect.top, width: rect.width, height: rect.height }
 }
 
-function isMotionReduced() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
-}
-
 function isHiddenStyle(style: CSSStyleDeclaration) {
   return (
     style.display === "none" ||
@@ -172,7 +169,7 @@ function sampleIcon(
       const e = (screen.e - origin.left) / scale
       const f = (screen.f - origin.top) / scale
       const shapeScale = Math.sqrt(Math.abs(a * d - b * c)) || 1
-      let length = 0
+      let length: number
       try {
         length = shape.getTotalLength()
       } catch {

@@ -3,19 +3,28 @@
 
 import {
   ASSISTANT_VALUES,
+  BACKEND_VALUES,
   DEFAULT_PROJECT_SETUP,
+  getBackendSetupError,
   getPackageSetupError,
   getTauriMobileSetupError,
+  LOOK_KEYS,
+  lookFlag,
+  type LookKey,
   parseKeyValues,
+  type ProjectSetup,
   projectSetupSchema,
   SPINNER_VALUES,
   TEMPLATE_RUNNER,
   TEMPLATE_TOOLING,
-  type ProjectSetup,
 } from "@fabricator-ui/setup"
-import type { Command } from "commander"
+import { type Command, Option } from "commander"
 
-export type SetupFlags = {
+import { logger } from "../utils/logger"
+
+type LookFlags = Partial<Record<LookKey, string>> & { look?: string }
+
+export type SetupFlags = LookFlags & {
   distribution?: string
   template?: string
   base?: string
@@ -26,7 +35,7 @@ export type SetupFlags = {
   desktop?: string
   tooling?: string
   runner?: string
-  look?: string
+  backend?: string
   shell?: string | boolean
   spinner?: string
   icons?: string
@@ -34,18 +43,72 @@ export type SetupFlags = {
   all?: boolean
   agents?: string
   skill?: boolean
-  mcp?: boolean
+  stackSkills?: boolean
+  designMd?: boolean
+  agentsMd?: boolean
+}
+
+// A colour is a name or any hex (registry/fabricator/look.ts); the theme
+// keeps its hue and strength and sets the lightness for contrast.
+const LOOK_HELP: Record<LookKey, [string, string]> = {
+  surface: ["<colour>", "tint the surfaces: a name like slate, or a hex"],
+  primary: [
+    "<colour>",
+    'buttons, links and focus: a name like violet, or a hex like "#7c3aed"',
+  ],
+  secondary: ["<colour>", "soft buttons: a name like teal, or a hex"],
+  info: ["<colour>", "a blue: sky, blue, indigo, or a hex"],
+  success: ["<colour>", "a green: lime, green, emerald, or a hex"],
+  warning: ["<colour>", "an orange to yellow: orange, amber, yellow, or a hex"],
+  destructive: ["<colour>", "a red: rose, red, orange, or a hex"],
+  shape: ["<shape>", "rounded, squircle (default) or pill"],
+  motion: ["<speed>", "smooth, default, snappy, instant or off"],
+  density: ["<density>", "compact, default or spacious"],
+  loader: ["<loader>", "skeleton (default) or blueprint"],
+  font: ["<typeface>", "inter (default), geist, sf-pro or noto-sans"],
+  fontHeading: ["<typeface>", "headings in another typeface"],
+}
+
+/** The theme's flags, one per look param, under their own heading. */
+export function addLookOptions(command: Command, scope = "") {
+  for (const key of LOOK_KEYS) {
+    const [value, description] = LOOK_HELP[key]
+    command.addOption(
+      new Option(`${lookFlag(key)} ${value}`, description + scope).helpGroup(
+        "Theme:"
+      )
+    )
+  }
+  return command.addOption(
+    new Option(
+      "--look <values>",
+      `the whole theme in one value, as key=value pairs: primary=violet,shape=pill${scope}`
+    ).helpGroup("Theme:")
+  )
+}
+
+/** The look the flags ask for: `--look`, then each param's flag on top. */
+export function lookFromFlags(flags: LookFlags): Record<string, string> {
+  const look = flags.look ? parseKeyValues(flags.look) : {}
+  for (const key of LOOK_KEYS) {
+    const value = flags[key]
+    if (value !== undefined) look[key] = value
+  }
+  return look
+}
+
+export function hasLookFlags(flags: LookFlags) {
+  return (
+    Boolean(flags.look) || LOOK_KEYS.some((key) => flags[key] !== undefined)
+  )
 }
 
 export function addSetupOptions(command: Command) {
+  addLookOptions(command)
   return command
     .option(
       "--distribution <mode>",
-      "install by copying source (default) or as a package"
-    )
-    .option(
-      "--look <values>",
-      "your look, as key=value pairs: primary=260_0.2,shape=pill,loader=blueprint"
+      "package (default where it fits) or source, to copy components in"
     )
     .option("--shell [options]", "the App Shell, with key=value options")
     .option("--no-shell", "skip the App Shell")
@@ -61,8 +124,16 @@ export function addSetupOptions(command: Command) {
       "--agents <assistants>",
       `AI assistants, comma-separated: ${ASSISTANT_VALUES.join(", ")}`
     )
-    .option("--no-skill", "don't install the agent skill for --agents")
-    .option("--no-mcp", "don't configure the MCP server for --agents")
+    .option("--no-skill", "don't install the Fabricator UI skill for --agents")
+    .option(
+      "--no-stack-skills",
+      "don't install the official skills for the project's stack for --agents"
+    )
+    .option("--no-design-md", "don't write DESIGN.md in a new project")
+    .option(
+      "--no-agents-md",
+      "don't write Fabricator UI's section of AGENTS.md in a new project"
+    )
 }
 
 function parseAssistants(value: string | undefined) {
@@ -76,11 +147,13 @@ function shellOptions(shell: SetupFlags["shell"]) {
 function commonFields(flags: SetupFlags) {
   return {
     distribution: flags.distribution ?? DEFAULT_PROJECT_SETUP.distribution,
-    look: flags.look ? parseKeyValues(flags.look) : {},
+    look: lookFromFlags(flags),
     shell: shellOptions(flags.shell),
     assistants: parseAssistants(flags.agents),
     skill: flags.skill ?? true,
-    mcp: flags.mcp ?? true,
+    stackSkills: flags.stackSkills ?? true,
+    designMd: flags.designMd ?? true,
+    agentsMd: flags.agentsMd ?? true,
     components: flags.all ? "all" : "starter",
     spinner: flags.spinner ?? DEFAULT_PROJECT_SETUP.spinner,
     iconLibrary: flags.icons ?? DEFAULT_PROJECT_SETUP.iconLibrary,
@@ -88,15 +161,26 @@ function commonFields(flags: SetupFlags) {
   }
 }
 
+/**
+ * The package unless asked for copy-in. Without --distribution, a project the
+ * package can't serve (a framework, a lone app, --icons or --spinner) falls back
+ * to copy-in and says why; with `--distribution package` that's an error.
+ */
 function validatePackageFlags(setup: ProjectSetup, flags: SetupFlags) {
   if (setup.distribution === "source") return setup
   const issue = getPackageSetupError(setup)
-  if (issue) throw new Error(issue)
   // --all is a no-op here: the package already has every component.
   const unsupported = [
     [setup.iconLibrary !== "fabricator", "--icons"],
     [setup.spinner !== DEFAULT_PROJECT_SETUP.spinner, "--spinner"],
   ].find(([isSet]) => isSet)
+  if (flags.distribution === undefined && (issue || unsupported)) {
+    logger.info(
+      `Copying components into the project: ${issue ?? `${unsupported?.[1]} needs it`}`
+    )
+    return { ...setup, distribution: "source" as const }
+  }
+  if (issue) throw new Error(issue)
   if (unsupported)
     throw new Error(`${unsupported[1]} requires --distribution source.`)
   return setup
@@ -114,6 +198,19 @@ function getCreateProject({
   return template === "laravel" && !mobile && !mobileRuntime && !desktop
     ? "new"
     : "monorepo"
+}
+
+const BACKEND_CHOICES = BACKEND_VALUES.filter((value) => value !== "none")
+
+function parseBackend(value: string | undefined) {
+  if (value === undefined) return DEFAULT_PROJECT_SETUP.backend
+  const backend = BACKEND_VALUES.find((choice) => choice === value)
+  if (!backend) {
+    throw new Error(
+      `Unknown backend "${value}". Choose ${BACKEND_CHOICES.slice(0, -1).join(", ")} or ${BACKEND_CHOICES.at(-1)}.`
+    )
+  }
+  return backend
 }
 
 /** Everything is on unless a flag says otherwise. */
@@ -137,10 +234,11 @@ export function setupFromCreateFlags(
     desktop: flags.desktop ?? "none",
     tooling: flags.tooling ?? DEFAULT_PROJECT_SETUP.tooling,
     runner: flags.runner ?? DEFAULT_PROJECT_SETUP.runner,
+    backend: parseBackend(flags.backend),
     appShell: flags.shell !== false,
     sound: flags.sounds ?? true,
   })
-  const issue = getTauriMobileSetupError(setup)
+  const issue = getTauriMobileSetupError(setup) ?? getBackendSetupError(setup)
   if (issue) throw new Error(issue)
   return validatePackageFlags(setup, flags)
 }
@@ -164,7 +262,7 @@ export function setupFromInitFlags(flags: SetupFlags): ProjectSetup {
 export function hasSetupFlags(flags: SetupFlags) {
   return Boolean(
     flags.distribution === "package" ||
-    flags.look ||
+    hasLookFlags(flags) ||
     flags.shell ||
     flags.sounds ||
     flags.all ||

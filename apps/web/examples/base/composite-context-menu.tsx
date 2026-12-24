@@ -1,13 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { PinIcon, FileTextIcon, Trash2Icon } from "@fabricator-ui/icons"
+import { FileTextIcon, PinIcon, Trash2Icon } from "@fabricator-ui/icons"
 
 import {
-  Surface,
-  Icon,
-  ContextMenu,
   Button,
+  ContextMenu,
+  Icon,
+  Surface,
   Text,
 } from "@/styles/base-fabricator/lib/composite"
 

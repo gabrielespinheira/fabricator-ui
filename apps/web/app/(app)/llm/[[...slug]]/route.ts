@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation"
-import { NextResponse, type NextRequest } from "next/server"
+import { type NextRequest, NextResponse } from "next/server"
 
 import { processMdxForLLMs } from "@/lib/llm"
 import { SITE_STYLE_NAME } from "@/lib/site-style"

@@ -4,8 +4,8 @@ import * as React from "react"
 
 import {
   TabStrip,
-  TabStripTab,
   TabStripList,
+  TabStripTab,
   useTabStripState,
 } from "@/styles/base-fabricator/ui/tab-strip"
 export function OriginalTabStrip() {

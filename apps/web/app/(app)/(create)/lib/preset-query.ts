@@ -1,4 +1,4 @@
-import { V1_CHART_COLOR_MAP, type PresetConfig } from "shadcn/preset"
+import { type PresetConfig, V1_CHART_COLOR_MAP } from "shadcn/preset"
 
 import { type ChartColorName, type FontHeadingValue } from "@/registry/config"
 
@@ -12,15 +12,14 @@ export function resolvePresetOverrides(
   const hasChartColorOverride = searchParams.has("chartColor")
 
   const fontHeading = hasFontHeadingOverride
-    ? ((searchParams.get("fontHeading") ??
-        decoded.fontHeading) as FontHeadingValue)
+    ? (searchParams.get("fontHeading") ?? decoded.fontHeading)
     : decoded.fontHeading
 
   const chartColor = hasChartColorOverride
-    ? ((searchParams.get("chartColor") ??
-        decoded.chartColor ??
-        V1_CHART_COLOR_MAP[decoded.theme] ??
-        decoded.theme) as ChartColorName)
+    ? (searchParams.get("chartColor") ??
+      decoded.chartColor ??
+      V1_CHART_COLOR_MAP[decoded.theme] ??
+      decoded.theme)
     : (decoded.chartColor ?? V1_CHART_COLOR_MAP[decoded.theme] ?? decoded.theme)
 
   return {

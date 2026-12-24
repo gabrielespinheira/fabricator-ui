@@ -1,0 +1,18 @@
+{"type":"thread.started","thread_id":"0199a213-81c0-7800-8aa1-bbab2a035a53"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"reasoning","text":"**Locating the draft reset**"}}
+{"type":"item.started","item":{"id":"item_1","type":"todo_list","items":[{"text":"Find the reset","completed":false},{"text":"Keep the draft","completed":false}]}}
+{"type":"item.completed","item":{"id":"item_2","type":"agent_message","text":"Looking at the chat input first.","phase":"commentary"}}
+{"type":"item.started","item":{"id":"item_3","type":"command_execution","command":"rg -n 'setDraft' src","aggregated_output":"","status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_3","type":"command_execution","command":"rg -n 'setDraft' src","aggregated_output":"src/chat-input.tsx:88:  setDraft(\"\")\n","exit_code":0,"status":"completed"}}
+{"type":"item.started","item":{"id":"item_4","type":"web_search","query":"react keep input on failed submit"}}
+{"type":"item.completed","item":{"id":"item_4","type":"web_search","query":"react keep input on failed submit"}}
+{"type":"item.started","item":{"id":"item_5","type":"mcp_tool_call","server":"linear","tool":"get_issue","arguments":{"id":"FAB-212"},"status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_5","type":"mcp_tool_call","server":"linear","tool":"get_issue","arguments":{"id":"FAB-212"},"result":{"content":[{"type":"text","text":"Draft lost on failed send"}],"structured_content":null},"status":"completed"}}
+{"type":"item.completed","item":{"id":"item_6","type":"file_change","changes":[{"path":"src/chat-input.tsx","kind":"update"}],"status":"completed"}}
+{"type":"item.started","item":{"id":"item_7","type":"command_execution","command":"bun test","aggregated_output":"","status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_7","type":"command_execution","command":"bun test","aggregated_output":"1 fail","exit_code":1,"status":"failed"}}
+{"type":"item.updated","item":{"id":"item_1","type":"todo_list","items":[{"text":"Find the reset","completed":true},{"text":"Keep the draft","completed":true}]}}
+{"type":"item.started","item":{"id":"item_8","type":"agent_message","text":"The draft now","phase":"final_answer"}}
+{"type":"item.completed","item":{"id":"item_8","type":"agent_message","text":"The draft now stays when sending fails. One test still fails.","phase":"final_answer"}}
+{"type":"turn.completed","usage":{"input_tokens":24763,"cached_input_tokens":24448,"cache_write_input_tokens":0,"output_tokens":122,"reasoning_output_tokens":64}}

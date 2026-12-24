@@ -20,10 +20,10 @@ import {
   type ScrollFade,
 } from "@/registry/bases/__base__/lib/composite-model"
 import {
+  type FloatArrow,
   FloatFrame,
   TextEffect,
   useFrameScope,
-  type FloatArrow,
 } from "@/registry/bases/__base__/lib/composite-primitives"
 import { useMergedRef } from "@/registry/bases/__base__/lib/fluid-hover"
 

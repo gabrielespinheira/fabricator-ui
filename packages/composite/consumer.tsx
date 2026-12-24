@@ -1,4 +1,4 @@
-import { Button, Scroll, Drag, Surface } from "@fabricator-ui/composite"
+import { Button, Drag, Scroll, Surface } from "@fabricator-ui/composite"
 import "@fabricator-ui/composite/styles.css"
 
 export function Timeline({ save }: { save: () => void }) {

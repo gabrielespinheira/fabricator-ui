@@ -1,3 +1,0 @@
-*.sh text eol=lf
-/.vite-hooks/pre-commit text eol=lf
-/.vite-hooks/commit-msg text eol=lf

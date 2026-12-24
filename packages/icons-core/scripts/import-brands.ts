@@ -1,9 +1,9 @@
 /**
  * Writes sources/brands/<name>.svg, .art.svg and .json from allowlist.json:
- *   bun run icons:brands            import every brand that isn't held
- *   bun run icons:brands --measure  also measure optical scales for brands
+ *   bun run --cwd packages/icons-core brands            import every brand that isn't held
+ *   bun run --cwd packages/icons-core brands --measure  also measure optical scales for brands
  *                                   that aren't SharpOS's (theirs stay pinned)
- *   bun run icons:brands --only <name>  refresh just these names (repeatable)
+ *   bun run --cwd packages/icons-core brands --only <name>  refresh just these names (repeatable)
  */
 import fs from "node:fs"
 import { createRequire } from "node:module"
@@ -11,13 +11,13 @@ import path from "node:path"
 import { parseArgs } from "node:util"
 
 import {
+  type BrandArtOptions,
   buildUnderlayArt,
   parseArtDocument,
   parseBrandArt,
   parseBrandArtWithGradients,
   renderGradients,
   toMonoPath,
-  type BrandArtOptions,
 } from "../src/brand-art"
 import { getOpticalScale, measureReach } from "../src/brand-scale"
 import type { BrandMetadata } from "../src/brands"
@@ -25,13 +25,13 @@ import { readLock, writeLock } from "../src/lock"
 import { writeGeneratedDirectory, writeGeneratedFile } from "../src/output"
 import { BRAND_SOURCES, PACKAGE_ROOT } from "../src/paths"
 import {
+  type AllowlistEntry,
   allowlistSchema,
   logosDataSchema,
   packageVersionSchema,
   readJson,
   sharposFixtureSchema,
   simpleIconsDataSchema,
-  type AllowlistEntry,
   type SourceRef,
 } from "../src/schemas"
 import { renderSvg, renderSvgInline } from "../src/svg"

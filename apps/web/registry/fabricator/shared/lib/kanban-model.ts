@@ -27,13 +27,7 @@ type KanbanPlacement = {
 type KanbanChange<Item> = {
   id: string
   reason:
-    | "move"
-    | "create"
-    | "edit"
-    | "duplicate"
-    | "archive"
-    | "delete"
-    | "undo"
+    "move" | "create" | "edit" | "duplicate" | "archive" | "delete" | "undo"
   cardIds: readonly string[]
   placement?: KanbanPlacement
   placements?: readonly { id: string; placement: KanbanPlacement }[]

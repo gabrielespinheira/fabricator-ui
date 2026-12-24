@@ -4,11 +4,7 @@
 export type OnboardingUse = "projects" | "customers" | "reports"
 export type OnboardingLayout = "board" | "list" | "charts"
 export type OnboardingQuestion =
-  | "use"
-  | "team"
-  | "workspace"
-  | "connect"
-  | "invite"
+  "use" | "team" | "workspace" | "connect" | "invite"
 export type OnboardingStep = OnboardingQuestion | "review" | "ready"
 
 export type OnboardingAnswers = {

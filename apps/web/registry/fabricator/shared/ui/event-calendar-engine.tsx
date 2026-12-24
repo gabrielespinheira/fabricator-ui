@@ -10,7 +10,6 @@
 import * as React from "react"
 import {
   Calendar as FullCalendar,
-  joinClassNames,
   type CalendarApi,
   type CalendarOptions,
   type CalendarRef,
@@ -24,6 +23,7 @@ import {
   type EventDropInfo,
   type EventInput,
   type EventResizeDoneInfo,
+  joinClassNames,
   type MoreLinkInfo,
   type MountInfo,
   type SlotHeaderInfo,
@@ -37,7 +37,9 @@ import "@fullcalendar/react/skeleton.css"
 
 import { type EventCalendarController } from "@/registry/bases/__base__/hooks/use-event-calendar"
 import {
+  type CalendarEvent,
   createEventDraft,
+  type EventCalendarRange,
   formatEventTime,
   formatEventTimeRange,
   getContinuityBuffer,
@@ -49,9 +51,8 @@ import {
   parseEventDate,
   resolveEventColor,
   setEventTimes,
-  type CalendarEvent,
-  type EventCalendarRange,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import { useDensity } from "@/registry/bases/__base__/ui/density"
 import {
   EventCalendarEvent,
@@ -609,10 +610,7 @@ function useContinuity({
       const current = state.current
       cancelAnimationFrame(current.frame)
       const from = current.offset
-      const reduce = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches
-      if (reduce || Math.abs(target - from) < 1) {
+      if (isMotionReduced() || Math.abs(target - from) < 1) {
         setOffset(target)
         commit(toColumns(target))
         return

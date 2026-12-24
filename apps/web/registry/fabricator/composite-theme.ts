@@ -1,10 +1,10 @@
 import type { CssObject } from "./css-object"
 import {
-  FABRICATOR_TOKENS,
   FABRICATOR_PALETTE,
+  FABRICATOR_TOKENS,
   PALETTE_LINKS,
 } from "./foundation-tokens"
-import { RADIUS_ROLE_VARS, toShapeVars, type RadiusShape } from "./radius"
+import { RADIUS_ROLE_VARS, type RadiusShape, toShapeVars } from "./radius"
 
 // Only the mode-dependent variables belong to this scope. In particular,
 // keep the enclosing project's hues, motion speed, density and radius.

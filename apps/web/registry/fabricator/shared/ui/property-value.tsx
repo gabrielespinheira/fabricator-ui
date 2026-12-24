@@ -23,13 +23,13 @@ import {
   toPropertyDate,
 } from "@/registry/bases/__base__/lib/property-model"
 import {
+  type PropertyDefinition,
+  type PropertyOption,
+  type PropertyTypeMap,
   readNumberSetting,
   readSwitchSetting,
   readTextSetting,
   resolveProperty,
-  type PropertyDefinition,
-  type PropertyOption,
-  type PropertyTypeMap,
 } from "@/registry/bases/__base__/lib/property-types"
 import {
   PropertyAvatar,
@@ -316,7 +316,7 @@ function PropertyMeter({ display, ratio }: { display: string; ratio: number }) {
       <span aria-hidden="true" className="cn-properties-bar overflow-hidden">
         <span
           className="cn-properties-bar-fill block h-full"
-          style={{ width: `${ratio * 100}%` }}
+          style={{ "--meter-fill": `${ratio * 100}%` } as React.CSSProperties}
         />
       </span>
     )

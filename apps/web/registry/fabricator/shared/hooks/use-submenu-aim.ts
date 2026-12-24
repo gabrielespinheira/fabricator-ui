@@ -13,11 +13,11 @@
 import * as React from "react"
 
 import {
+  type AimPoint,
   getSubmenuSide,
   initialSubmenuAim,
   stepSubmenuAim,
   SUBMENU_AIM_REST_MS,
-  type AimPoint,
   type SubmenuAim,
 } from "@/registry/bases/__base__/lib/submenu-aim-model"
 

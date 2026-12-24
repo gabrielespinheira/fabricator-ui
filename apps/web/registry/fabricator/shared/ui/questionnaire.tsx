@@ -23,10 +23,6 @@ import {
   getQuestionnaireKeyAction,
   getStepDirection,
   INPUT_ANSWER,
-  resolveActiveItem,
-  seedAnswer,
-  shouldAdvanceQuestionnaire,
-  upsertItem,
   type QuestionnaireAnswer,
   type QuestionnaireChoiceDefinition,
   type QuestionnaireInputType,
@@ -34,11 +30,15 @@ import {
   type QuestionnaireItemStatus,
   type QuestionnaireKeyTarget,
   type QuestionnaireShortcutMode,
+  resolveActiveItem,
+  seedAnswer,
+  shouldAdvanceQuestionnaire,
+  upsertItem,
 } from "@/registry/bases/__base__/lib/questionnaire-model"
 import { mergeProps, useRender } from "@/registry/bases/__base__/lib/use-render"
 import {
-  buttonVariants,
   type Button,
+  buttonVariants,
 } from "@/registry/bases/__base__/ui/button"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 

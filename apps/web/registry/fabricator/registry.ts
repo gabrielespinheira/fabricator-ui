@@ -30,7 +30,7 @@ export const fabricatorItems = [
     description:
       "A theme button with a morphing sun and moon, four page reveals that start at the pressed button.",
     dependencies: ["cn"],
-    registryDependencies: ["@fabricator/button"],
+    registryDependencies: ["@fabricator/button", "@fabricator/motion-policy"],
     files: [
       { path: "ui/theme-toggle.tsx", type: "registry:ui" },
       { path: "lib/theme-toggle-model.ts", type: "registry:lib" },
@@ -47,6 +47,7 @@ export const fabricatorItems = [
     description:
       "An assistant face with ten fluid expressions, agent session mapping, fourteen silhouettes and subtle gaze tracking.",
     dependencies: ["cn", "class-variance-authority"],
+    registryDependencies: ["frame-scheduler", "motion-policy"],
     files: [
       { path: "ui/bot-face.tsx", type: "registry:ui" },
       { path: "lib/bot-face-model.ts", type: "registry:lib" },
@@ -77,6 +78,19 @@ export const fabricatorItems = [
     files: [{ path: "lib/attachment-model.ts", type: "registry:lib" }],
   },
   {
+    name: "mention-model",
+    type: "registry:lib",
+    title: "Mention tokens and tones",
+    files: [{ path: "lib/mention-model.ts", type: "registry:lib" }],
+  },
+  {
+    name: "message-model",
+    type: "registry:lib",
+    title: "Message text segments and folding",
+    registryDependencies: ["mention-model"],
+    files: [{ path: "lib/message-model.ts", type: "registry:lib" }],
+  },
+  {
     name: "message-scroller-controls-model",
     type: "registry:lib",
     title: "Message Scroller controls",
@@ -104,6 +118,22 @@ export const fabricatorItems = [
       "Fabricator surfaces, colour roles, interaction tokens, focus colour, motion, densities and scrollbars.",
     cssVars: FABRICATOR_FOUNDATIONS.cssVars,
     css: FABRICATOR_FOUNDATIONS.css,
+  },
+  {
+    name: "fabricator-root",
+    type: "registry:ui",
+    title: "Fabricator Root",
+    description:
+      "Wraps the app once: the theme on the page (shape, density, motion, loader, typeface and colours), light and dark, and the providers the components share.",
+    dependencies: ["@fabricator-ui/theme"],
+    registryDependencies: ["@fabricator/tooltip", "@fabricator/network"],
+    files: [{ path: "ui/fabricator-root.tsx", type: "registry:ui" }],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/foundations/theme",
+      },
+    },
   },
   {
     name: "density",
@@ -144,7 +174,7 @@ export const fabricatorItems = [
     title: "Fluid Hover",
     description:
       "One highlight that glides to the item nearest the pointer, and a selection background that slides between selected items. Both stretch toward their target on springs.",
-    registryDependencies: ["spring-model"],
+    registryDependencies: ["spring-model", "motion-policy"],
     files: [{ path: "lib/fluid-hover.tsx", type: "registry:lib" }],
   },
   {
@@ -226,7 +256,7 @@ export const fabricatorItems = [
     title: "File Upload",
     description:
       "A file picker with a drop zone: type, size and count checks with reasons, and the picked files as Attachment rows.",
-    registryDependencies: ["attachment", "button"],
+    registryDependencies: ["attachment", "button", "motion-policy"],
     files: [
       { path: "ui/file-upload.tsx", type: "registry:ui" },
       { path: "lib/file-upload-model.ts", type: "registry:lib" },
@@ -256,10 +286,12 @@ export const fabricatorItems = [
       "spinner",
       "density",
       "keyboard",
+      "motion-policy",
     ],
     files: [
       { path: "ui/chat-input.tsx", type: "registry:ui" },
       { path: "lib/chat-input-model.ts", type: "registry:lib" },
+      { path: "lib/mention-model.ts", type: "registry:lib" },
       { path: "lib/chat-input-commands-model.ts", type: "registry:lib" },
       { path: "lib/chat-input-mentions-model.ts", type: "registry:lib" },
     ],
@@ -306,6 +338,225 @@ export const fabricatorItems = [
     },
   },
   {
+    name: "trace",
+    type: "registry:ui",
+    title: "Trace",
+    description:
+      "Lines of work: each a 32px row with an icon slot whose state mark (waiting, running, failed) takes the icon's place while it matters, words that shimmer while the work runs, a quieter description and a ticking duration. A line can open onto a body whose lines hang from a rail. For deploy steps, CI jobs, imports and an agent's turn alike.",
+    registryDependencies: ["agent-status"],
+    files: [{ path: "ui/trace.tsx", type: "registry:ui" }],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/trace",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/trace#examples",
+      },
+    },
+  },
+  {
+    name: "reasoning",
+    type: "registry:ui",
+    title: "Reasoning",
+    description:
+      'A model\'s thinking as one Trace line: "Thinking", or the newest summary\'s title, shimmering and ticking while it streams through Markdown, then "Thought for 8s" folded away. Hidden thinking keeps its line and says so. The person\'s open or close choice wins.',
+    registryDependencies: ["agent-status", "trace", "markdown"],
+    files: [
+      { path: "ui/reasoning.tsx", type: "registry:ui" },
+      { path: "lib/reasoning-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/reasoning",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/reasoning#examples",
+      },
+    },
+  },
+  {
+    name: "artifact",
+    type: "registry:ui",
+    title: "Artifact",
+    description:
+      'The frame a chat component draws in: a card named by its title whose header reads the call\'s state ("Queued · 2nd in line", "Rendering · 40%"), a "v2 / 3" pager across versions, the moves its host offers (open in a panel, dock the player, full screen), a content box that keeps the call\'s aspect ratio while the work runs with a progress bar on its edge, follow-ups, and a notice for failure, denial, a stop or a wait. Spread useChatComponent() onto it and every part wires itself.',
+    registryDependencies: ["agent-status", "button", "chat-component"],
+    files: [{ path: "ui/artifact.tsx", type: "registry:ui" }],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/artifact",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/artifact#examples",
+      },
+    },
+  },
+  {
+    name: "chat-component",
+    type: "registry:ui",
+    title: "Chat Component",
+    description:
+      "The app's own UI inside an AI chat, from one definition the server and the client share: defineChatComponent gives the agent a tool (toAiSdkTools, toMcpTools) and gives Thread and Chain of Thought a renderer with every state of the call: the input as it streams, progress, approval, the person's answer, failure. Components pin under the chain, sit on its rail or ask in the composer, keep versions, open in a panel, full screen or a docked player without restarting, send and draft messages with reference chips, and fall back to a line of text wherever they can't render. Includes askUser.",
+    registryDependencies: ["agent-status", "button", "dialog", "trace"],
+    files: [
+      { path: "ui/chat-component.tsx", type: "registry:ui" },
+      { path: "lib/chat-component-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/chat-component",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/chat-component#examples",
+      },
+    },
+  },
+  {
+    name: "mcp-app",
+    type: "registry:ui",
+    title: "MCP App",
+    description:
+      "An MCP server's own UI in an AI chat, by the MCP Apps spec: the tool's ui:// page in a sandboxed frame under the CSP its resource declares, themed with the project's tokens in light and dark, sized as the page grows, full screen in place without reloading, with tool calls checked against their visibility, links confirmed by the person and messages drafted into the composer. mcpAppComponent renders every call whose tool has a page inside Thread; getMcpAppSandboxPage is the proxy page to serve from a second origin.",
+    registryDependencies: [
+      "agent-status",
+      "artifact",
+      "button",
+      "chat-component",
+    ],
+    files: [
+      { path: "ui/mcp-app.tsx", type: "registry:ui" },
+      { path: "lib/mcp-app-model.ts", type: "registry:lib" },
+      { path: "lib/mcp-app-sandbox.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/mcp-app",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/mcp-app#examples",
+      },
+    },
+  },
+  {
+    name: "chain-of-thought",
+    type: "registry:ui",
+    title: "Chain of Thought",
+    description:
+      'One reply\'s work as a Trace that opens onto a rail: the header narrates while the agent works ("Reading chat-input.tsx", "Waiting for your approval", "Retrying in 12s") and sums it up after ("Worked for 2m 14s" and an icon and count per kind of work). The rail holds Reasoning, Tool Calls, File Diffs, plans, sources, narration, notices, sub-agents and the app\'s own steps. It keeps the live edge in view, folds when the answer starts and stays open for an error. Pure adapters for the AI SDK, ACP, the Claude Agent SDK and the Codex SDK.',
+    registryDependencies: [
+      "agent-status",
+      "button",
+      "chat-component",
+      "trace",
+      "reasoning",
+      "tool-call",
+      "file-diff",
+      "todo-list",
+      "citation",
+      "markdown",
+      "spring-model",
+      "motion-policy",
+    ],
+    files: [
+      { path: "ui/chain-of-thought.tsx", type: "registry:ui" },
+      { path: "lib/chain-of-thought-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/chain-of-thought",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/chain-of-thought#examples",
+      },
+    },
+  },
+  {
+    name: "thread",
+    type: "registry:ui",
+    title: "Thread",
+    description:
+      "A whole AI chat: the transcript on Message Scroller, each reply's Chain of Thought and answer, and Chat Input docked under it. Edits and retries keep versions with a pager, messages typed while a reply runs queue, approvals and questions take the composer's place, and the reader's place holds while chains fold. Any controller: useLocalThread for the app's own model call, or the AI SDK binding.",
+    registryDependencies: [
+      "button",
+      "chain-of-thought",
+      "chat-component",
+      "chat-input",
+      "citation",
+      "message",
+      "message-actions",
+      "motion-policy",
+      "message-response",
+      "message-scroller",
+      "questionnaire",
+      "sheet",
+      "tool-approval",
+    ],
+    files: [
+      { path: "ui/thread.tsx", type: "registry:ui" },
+      { path: "lib/thread-model.ts", type: "registry:lib" },
+      { path: "lib/local-thread.ts", type: "registry:lib" },
+      { path: "hooks/use-local-thread.ts", type: "registry:hook" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/thread",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/thread#examples",
+      },
+    },
+  },
+  {
+    name: "thread-ai-sdk",
+    type: "registry:lib",
+    title: "Thread from the AI SDK",
+    description:
+      "useAiSdkThread: the AI SDK's useChat as a Thread controller, with versions for retry and edit, a queue, approvals and client tool answers.",
+    registryDependencies: ["thread", "chain-of-thought-ai-sdk"],
+    files: [
+      { path: "lib/thread-ai-sdk.ts", type: "registry:lib" },
+      { path: "hooks/use-ai-sdk-thread.ts", type: "registry:hook" },
+    ],
+  },
+  {
+    name: "chain-of-thought-ai-sdk",
+    type: "registry:lib",
+    title: "Chain of Thought from the AI SDK",
+    description:
+      "fromAiSdkMessage: an AI SDK UIMessage as a chain run, for Claude, GPT, Gemini and Grok through useChat.",
+    registryDependencies: ["chain-of-thought"],
+    files: [{ path: "lib/chain-of-thought-ai-sdk.ts", type: "registry:lib" }],
+  },
+  {
+    name: "chain-of-thought-acp",
+    type: "registry:lib",
+    title: "Chain of Thought from ACP",
+    description:
+      "applyAcpUpdate, applyAcpPermission and applyAcpStopReason: Agent Client Protocol updates as a chain run, for Claude, Codex, Gemini CLI, Grok Build and other ACP agents.",
+    registryDependencies: ["chain-of-thought"],
+    files: [{ path: "lib/chain-of-thought-acp.ts", type: "registry:lib" }],
+  },
+  {
+    name: "chain-of-thought-claude-agent",
+    type: "registry:lib",
+    title: "Chain of Thought from the Claude Agent SDK",
+    description:
+      "applyClaudeAgentMessage and applyClaudeAgentPermission: the Claude Agent SDK's messages as a chain run, sub-agents nested under their Task calls.",
+    registryDependencies: ["chain-of-thought"],
+    files: [
+      { path: "lib/chain-of-thought-claude-agent.ts", type: "registry:lib" },
+    ],
+  },
+  {
+    name: "chain-of-thought-codex",
+    type: "registry:lib",
+    title: "Chain of Thought from the Codex SDK",
+    description:
+      "applyCodexEvent: the Codex SDK's thread events (and codex exec --json lines) as a chain run.",
+    registryDependencies: ["chain-of-thought"],
+    files: [{ path: "lib/chain-of-thought-codex.ts", type: "registry:lib" }],
+  },
+  {
     name: "context-window",
     type: "registry:ui",
     title: "Context Window",
@@ -316,6 +567,7 @@ export const fabricatorItems = [
       { path: "ui/context-window.tsx", type: "registry:ui" },
       { path: "lib/context-window-model.ts", type: "registry:lib" },
       { path: "lib/chat-input-model.ts", type: "registry:lib" },
+      { path: "lib/mention-model.ts", type: "registry:lib" },
       { path: "lib/segmented-meter-model.ts", type: "registry:lib" },
     ],
     meta: {
@@ -334,7 +586,7 @@ export const fabricatorItems = [
     description:
       'Where a reply\'s claims come from: small numbered marks in the line that preview their source on hover or focus and light its row in the list when pressed. Three or more marks in a row fold into "2 +2". Under the reply, a favicon stack and "4 sources" open the numbered list. Markdown turns [^1], [1] and 【1】 into marks.',
     dependencies: ["@fabricator-ui/icons", "class-variance-authority"],
-    registryDependencies: ["button", "hover-card", "skeleton"],
+    registryDependencies: ["button", "hover-card", "motion-policy", "skeleton"],
     files: [
       { path: "ui/citation.tsx", type: "registry:ui" },
       { path: "ui/citation-hover-card.tsx", type: "registry:ui" },
@@ -346,6 +598,23 @@ export const fabricatorItems = [
         docs: "https://fabricator.sharphaw.com/docs/components/citation",
         examples:
           "https://fabricator.sharphaw.com/docs/components/citation#examples",
+      },
+    },
+  },
+  {
+    name: "message-response",
+    type: "registry:ui",
+    title: "Message Response",
+    description:
+      "An assistant's reply in a Message: Markdown with no frame, at the message's reading size, that streams in behind a caret, says it's thinking before the first word and that nothing came if nothing did. Files, skills and other mentions the app knows become Message's chips; citation markers go to Citation.",
+    registryDependencies: ["message", "markdown", "mention-model"],
+    files: [{ path: "ui/message-response.tsx", type: "registry:ui" }],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/message-response",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/message-response#examples",
       },
     },
   },
@@ -383,6 +652,7 @@ export const fabricatorItems = [
       "button",
       "spring-model",
       "syntax-highlight",
+      "motion-policy",
     ],
     files: [
       { path: "ui/file-diff.tsx", type: "registry:ui" },
@@ -494,7 +764,7 @@ export const fabricatorItems = [
     title: "Video Player",
     description:
       "A video with its own controls over the picture: a seek bar with chapters and a time preview, skip, volume, captions, speed, picture in picture, full screen and the common keyboard shortcuts. A compact variant keeps play, the seek bar, the time, mute and full screen.",
-    registryDependencies: ["spinner", "pointer-focus"],
+    registryDependencies: ["spinner", "pointer-focus", "network"],
     files: [
       { path: "ui/video-player.tsx", type: "registry:ui" },
       { path: "lib/media-progress.ts", type: "registry:lib" },
@@ -515,7 +785,7 @@ export const fabricatorItems = [
     title: "Audio Player",
     description:
       "An audio file on a card: the artwork, title and artist, a seek bar drawn as the file's waveform, the time played and left, skip back and forward, speed and volume. A cover variant shows a large artwork that breathes with the music, and a compact variant fits play, the waveform, the time and the speed on one row.",
-    registryDependencies: ["spinner", "pointer-focus"],
+    registryDependencies: ["spinner", "pointer-focus", "network"],
     files: [
       { path: "ui/audio-player.tsx", type: "registry:ui" },
       { path: "lib/media-progress.ts", type: "registry:lib" },
@@ -537,6 +807,7 @@ export const fabricatorItems = [
     title: "Image Compare",
     description:
       "Two pictures of one scene in a single frame, split by a line you drag. The line bends like jelly and the picture is cut along it; a click or a key glides it there and a flick sends it to the edge.",
+    registryDependencies: ["frame-scheduler", "motion-policy"],
     files: [
       { path: "ui/image-compare.tsx", type: "registry:ui" },
       { path: "lib/image-compare-model.ts", type: "registry:lib" },
@@ -622,7 +893,7 @@ export const fabricatorItems = [
       { path: "ui/hold-button.tsx", type: "registry:ui" },
       { path: "lib/hold-button-model.ts", type: "registry:lib" },
     ],
-    registryDependencies: ["fluid-hover", "spring-model"],
+    registryDependencies: ["fluid-hover", "spring-model", "motion-policy"],
     categories: ["forms"],
     meta: {
       fabricator: true,
@@ -683,7 +954,7 @@ export const fabricatorItems = [
       { path: "ui/morph-island.tsx", type: "registry:ui" },
       { path: "lib/morph-island-model.ts", type: "registry:lib" },
     ],
-    registryDependencies: ["spring-model"],
+    registryDependencies: ["spring-model", "motion-policy"],
     categories: ["basics"],
     meta: {
       fabricator: true,
@@ -770,6 +1041,7 @@ export const fabricatorItems = [
       "spring-model",
       "spinner",
       "use-render",
+      "motion-policy",
     ],
     categories: ["navigation"],
     meta: {
@@ -787,6 +1059,7 @@ export const fabricatorItems = [
     title: "Text Motion",
     description:
       "Text that plays in by character, word or line. Effects are layers that combine (fade, blur, rise, mask, flip, scramble, typing), with shimmer and wave loops, a group that plays lines in sequence and a rotating word. Timed by the motion roles.",
+    registryDependencies: ["frame-scheduler", "motion-policy"],
     files: [
       { path: "ui/text-motion.tsx", type: "registry:ui" },
       { path: "lib/text-motion-model.ts", type: "registry:lib" },
@@ -807,6 +1080,7 @@ export const fabricatorItems = [
     title: "Blueprint",
     description:
       "Sketches a component into place: a dot field ripples out, guides and a dotted outline draw the frame with its size and a clock, each box, line of text and icon is traced under a reticle, then the content fades in as the drawing clears. Timed by the reveal motion role.",
+    registryDependencies: ["motion-policy"],
     files: [
       { path: "ui/blueprint.tsx", type: "registry:ui" },
       { path: "lib/blueprint-model.ts", type: "registry:lib" },
@@ -847,6 +1121,7 @@ export const fabricatorItems = [
     title: "Model Picker",
     description:
       "The model switcher's panel: a reasoning effort slider that warms from blue to violet, routing tiles such as Auto, and the models grouped by provider. It goes in a popover of your own.",
+    registryDependencies: ["motion-policy"],
     files: [
       { path: "ui/model-picker.tsx", type: "registry:ui" },
       { path: "lib/model-picker-model.ts", type: "registry:lib" },
@@ -1093,6 +1368,7 @@ export const fabricatorItems = [
       "skeleton",
       "textarea",
       "keyboard",
+      "motion-policy",
     ],
     files: [
       { path: "ui/kanban.tsx", type: "registry:ui" },
@@ -1147,6 +1423,7 @@ export const fabricatorItems = [
       "switch",
       "textarea",
       "time-input",
+      "motion-policy",
     ],
     files: [
       { path: "ui/event-calendar.tsx", type: "registry:ui" },
@@ -1189,6 +1466,7 @@ export const fabricatorItems = [
       "kbd",
       "skeleton",
       "spinner",
+      "motion-policy",
     ],
     css: { '@import "@xyflow/react/dist/base.css" layer(base)': {} },
     files: [
@@ -1241,6 +1519,7 @@ export const fabricatorItems = [
     // to the linear scale. Pinned: the model relies on its tick rules.
     dependencies: ["d3-scale@^4.0.3"],
     devDependencies: ["@types/d3-scale@^4.0.9"],
+    registryDependencies: ["motion-policy"],
     files: [
       { path: "ui/chart-kit.tsx", type: "registry:ui" },
       { path: "lib/chart-model.ts", type: "registry:lib" },
@@ -1580,7 +1859,12 @@ export const fabricatorItems = [
     title: "Instrument Dial",
     description:
       "Readings on hairline dials, as a mechanical gauge draws them: a ring of ticks over a 270° arc, a full circle or a half circle, lit up to the reading and fading toward the start, with a needle that swings in on a spring and an optional live drift. Each dial is a meter.",
-    registryDependencies: ["chart-kit", "spring-model"],
+    registryDependencies: [
+      "chart-kit",
+      "spring-model",
+      "frame-scheduler",
+      "motion-policy",
+    ],
     files: [
       { path: "ui/instrument-dial.tsx", type: "registry:ui" },
       { path: "lib/chart-dial-model.ts", type: "registry:lib" },
@@ -1601,7 +1885,7 @@ export const fabricatorItems = [
     title: "Particle Chart",
     description:
       "A bar chart of sand: each bar a glass of loosely packed grains with a mounded top. Grains pour in the first time the chart is on screen and fly between piles when the data changes, the values counting with them; a pointer sloshes the sand and a press bursts a pile's top.",
-    registryDependencies: ["chart-kit"],
+    registryDependencies: ["chart-kit", "motion-policy"],
     files: [
       { path: "ui/particle-chart.tsx", type: "registry:ui" },
       { path: "lib/chart-particle-model.ts", type: "registry:lib" },
@@ -1622,7 +1906,12 @@ export const fabricatorItems = [
     title: "Signal Map",
     description:
       "A dotted world map with signals arcing between places: land as a hex or square grid of dots in a Miller, Equal Earth or plate carrée projection, markers, signals with a fading trail that ring the dots where they land, autoplay while on screen, and a press that bursts signals from a point.",
-    registryDependencies: ["chart-kit"],
+    registryDependencies: [
+      "chart-kit",
+      "frame-scheduler",
+      "motion-policy",
+      "network",
+    ],
     files: [
       { path: "ui/signal-map.tsx", type: "registry:ui" },
       { path: "lib/chart-signal-map-model.ts", type: "registry:lib" },
@@ -1671,6 +1960,7 @@ export const fabricatorItems = [
       "popover",
       "spring-model",
       "keyboard",
+      "motion-policy",
     ],
     files: [
       { path: "ui/time-input.tsx", type: "registry:ui" },
@@ -1727,6 +2017,7 @@ export const fabricatorItems = [
       { path: "lib/markdown-tree.ts", type: "registry:lib" },
       { path: "lib/markdown-stream.ts", type: "registry:lib" },
       { path: "lib/citation-model.ts", type: "registry:lib" },
+      { path: "lib/mention-model.ts", type: "registry:lib" },
     ],
     meta: {
       fabricator: true,
@@ -1802,6 +2093,34 @@ export const fabricatorItems = [
           "https://fabricator.sharphaw.com/docs/components/color-picker#examples",
       },
     },
+  },
+  {
+    name: "motion-policy",
+    type: "registry:lib",
+    title: "Motion policy",
+    description:
+      "How much a component may move: Reduce Motion, Reduce Transparency, the theme's motion switch and whether the page can be seen, read once for the whole page.",
+    files: [{ path: "lib/motion-policy.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
+    name: "network",
+    type: "registry:lib",
+    title: "Network policy",
+    description:
+      "Whether to spare the connection: the page's `data-network`, the browser's data saver and the connection speed, read once for the whole page.",
+    files: [{ path: "lib/network.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
+  },
+  {
+    name: "frame-scheduler",
+    type: "registry:lib",
+    title: "Frame scheduler",
+    description:
+      "One animation frame loop for everything scripted: every read before any write, paused while nobody can see it.",
+    registryDependencies: ["motion-policy"],
+    files: [{ path: "lib/frame-scheduler.ts", type: "registry:lib" }],
+    meta: { fabricator: true },
   },
   {
     name: "tracked-store",
@@ -1891,7 +2210,7 @@ export const fabricatorItems = [
     title: "Tooltip travel",
     description:
       "Moving between triggers, a tooltip opens at the last one's place and size and springs to its own, so one tooltip seems to travel along a toolbar.",
-    registryDependencies: ["fluid-hover", "spring-model"],
+    registryDependencies: ["fluid-hover", "spring-model", "motion-policy"],
     files: [
       { path: "lib/tooltip-travel-model.ts", type: "registry:lib" },
       { path: "hooks/use-tooltip-travel.ts", type: "registry:hook" },
@@ -1915,6 +2234,7 @@ export const fabricatorItems = [
     type: "registry:lib",
     title: "Smooth scroll",
     description: "Wheel easing for a Scroll viewport or the document.",
+    registryDependencies: ["motion-policy"],
     files: [
       { path: "lib/scroll-model.ts", type: "registry:lib" },
       { path: "lib/smooth-scroll.ts", type: "registry:lib" },
@@ -2012,7 +2332,7 @@ export const fabricatorItems = [
     title: "Number roll",
     description:
       "Rolls a number input's value into place when it steps: up when it grows, down when it shrinks, on the soft spring.",
-    registryDependencies: ["fluid-hover", "spring-model"],
+    registryDependencies: ["fluid-hover", "spring-model", "motion-policy"],
     files: [
       { path: "lib/number-roll-model.ts", type: "registry:lib" },
       { path: "hooks/use-number-roll.ts", type: "registry:hook" },
@@ -2096,6 +2416,7 @@ export const fabricatorItems = [
       "sidebar",
       "breadcrumb",
       "button",
+      "collapsible",
       "drawer",
       "dropdown-menu",
       "kbd",
@@ -2104,6 +2425,7 @@ export const fabricatorItems = [
       "tooltip",
       "pointer-focus",
       "use-render",
+      "motion-policy",
     ],
     files: [{ path: "ui/app-shell.tsx", type: "registry:ui" }],
     categories: ["layout"],

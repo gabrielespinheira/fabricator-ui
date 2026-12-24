@@ -41,10 +41,14 @@ export function QuestionnaireDialog() {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
+    const get = (key: string) => {
+      const value = formData.get(key)
+      return typeof value === "string" && value ? value : "None"
+    }
 
     setOpen(false)
     toast("Clarification sent", {
-      description: `Scope: ${formData.get("scope") ?? "None"} · Verification: ${formData.get("tests") ?? "None"}`,
+      description: `Scope: ${get("scope")} · Verification: ${get("tests")}`,
     })
   }
 

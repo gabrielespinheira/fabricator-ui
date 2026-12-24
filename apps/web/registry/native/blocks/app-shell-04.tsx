@@ -11,8 +11,8 @@ import {
   AppShellContent,
   AppShellHeader,
   AppShellMain,
-  createLocalStorage,
   type AppShellWindow,
+  createLocalStorage,
 } from "@/registry/native/ui/app-shell"
 import {
   Sidebar,

@@ -7,20 +7,20 @@ import { useControllableState } from "@rn-primitives/hooks"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
-  View,
   type AccessibilityActionEvent,
   type LayoutChangeEvent,
+  View,
 } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
   runOnJS,
   useAnimatedProps,
+  useAnimatedReaction,
   useAnimatedStyle,
-  useFrameCallback,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated"
-import Svg, { ClipPath, Defs, Path, Image as SvgImage } from "react-native-svg"
+import Svg, { ClipPath, Defs, Image as SvgImage, Path } from "react-native-svg"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
 
 import {
@@ -34,9 +34,9 @@ import {
   getImageCompareReleaseValue,
   getImageCompareValueAtPoint,
   getImageCompareValueText,
+  type ImageCompareMotionMode,
   isImageCompareSettled,
   stepImageCompareMotion,
-  type ImageCompareMotionMode,
 } from "@/registry/fabricator/shared/lib/image-compare-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { useMotion } from "@/registry/native/lib/motion"
@@ -147,26 +147,43 @@ function ImageCompare({
   const held = useSharedValue(0)
   const labelCenters = useSharedValue({ before: 0, after: 0 })
 
-  useFrameCallback((frame) => {
-    const frameWidth = width.get()
-    if (!frameWidth) return
-    const position = getImageComparePosition(target.get(), frameWidth)
-    const current = motion.get()
-    if (isStill || isImageCompareSettled(current, position)) {
-      if (current.knob !== position || current.ends !== position) {
-        motion.set(createImageCompareMotion(position))
+  // The spring steps on the UI thread from a new target or size until it has
+  // settled, and not a frame longer.
+  const isStepping = useSharedValue(false)
+  useAnimatedReaction(
+    () => [target.get(), width.get(), height.get()].join(),
+    () => {
+      if (isStepping.get()) return
+      isStepping.set(true)
+      let previous = 0
+      const step = (now: number) => {
+        const delta = previous ? now - previous : 16
+        previous = now
+        const frameWidth = width.get()
+        const position = getImageComparePosition(target.get(), frameWidth)
+        const current = motion.get()
+        if (
+          !frameWidth ||
+          isStill ||
+          isImageCompareSettled(current, position)
+        ) {
+          if (frameWidth) motion.set(createImageCompareMotion(position))
+          isStepping.set(false)
+          return
+        }
+        motion.set(
+          stepImageCompareMotion(current, {
+            target: position,
+            mode: mode.get(),
+            delta: delta / 1000 / motionScale,
+            maxBend: getImageCompareMaxBend(frameWidth, height.get()),
+          })
+        )
+        requestAnimationFrame(step)
       }
-      return
+      requestAnimationFrame(step)
     }
-    motion.set(
-      stepImageCompareMotion(current, {
-        target: position,
-        mode: mode.get(),
-        delta: (frame.timeSincePreviousFrame ?? 16) / 1000 / motionScale,
-        maxBend: getImageCompareMaxBend(frameWidth, height.get()),
-      })
-    )
-  })
+  )
 
   // A new value from the app, a tap or a screen reader glides there. A drag
   // moves the target itself, on the UI thread.

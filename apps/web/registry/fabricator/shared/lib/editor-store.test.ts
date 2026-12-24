@@ -6,10 +6,10 @@ import { resolveKits, starterKit } from "./editor-kit"
 import { createBlock, type EditorDocument } from "./editor-model"
 import {
   createEditorStore,
+  type EditorStore,
   useEditorBlock,
   useEditorSelector,
   useEditorSnapshot,
-  type EditorStore,
 } from "./editor-store"
 import { createEditorState } from "./editor-transaction"
 

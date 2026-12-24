@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  type ChatInputSendAction,
   getChatInputSendLabel,
   getChatInputTrayStack,
   isChatInputMicLive,
   isChatInputSendDisabled,
   isChatInputSendLit,
-  type ChatInputSendAction,
 } from "@/registry/fabricator/shared/lib/chat-input-model"
 
 // The rest of the model is tested through the website's re-exports, in

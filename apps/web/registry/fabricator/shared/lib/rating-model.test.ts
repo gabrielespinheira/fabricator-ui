@@ -5,8 +5,8 @@ import {
   getRatingStarFill,
   getRatingValueAtPoint,
   getRatingValueText,
-  snapRatingValue,
   type RatingKeyOptions,
+  snapRatingValue,
 } from "./rating-model"
 
 // Five 20px stars with 4px gaps: 0-20, 24-44, 48-68, 72-92, 96-116.

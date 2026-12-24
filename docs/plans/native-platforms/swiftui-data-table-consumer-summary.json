@@ -1,19 +1,12 @@
 [
   {
-    "items": [
-      "foundations"
-    ],
+    "items": ["foundations"],
     "sourceRoot": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/1bc297f6067e",
     "status": "built",
     "log": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/1bc297f6067e/build.log"
   },
   {
-    "items": [
-      "foundations",
-      "spinner",
-      "button",
-      "accordion"
-    ],
+    "items": ["foundations", "spinner", "button", "accordion"],
     "sourceRoot": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/476cff38ea61",
     "status": "built",
     "log": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/476cff38ea61/build.log"
@@ -45,13 +38,7 @@
     "log": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/37ec32536e16/build.log"
   },
   {
-    "items": [
-      "foundations",
-      "spinner",
-      "button",
-      "breadcrumb",
-      "app-nav"
-    ],
+    "items": ["foundations", "spinner", "button", "breadcrumb", "app-nav"],
     "sourceRoot": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/3f42c69b40d4",
     "status": "built",
     "log": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/3f42c69b40d4/build.log"
@@ -82,20 +69,13 @@
     "log": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/7eec14c1b7a6/build.log"
   },
   {
-    "items": [
-      "foundations",
-      "area-chart"
-    ],
+    "items": ["foundations", "area-chart"],
     "sourceRoot": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/12a99419d4ba",
     "status": "built",
     "log": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/12a99419d4ba/build.log"
   },
   {
-    "items": [
-      "foundations",
-      "spinner",
-      "aspect-ratio"
-    ],
+    "items": ["foundations", "spinner", "aspect-ratio"],
     "sourceRoot": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/157b9735c628",
     "status": "built",
     "log": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/157b9735c628/build.log"
@@ -118,12 +98,7 @@
     "log": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/00dad39a22ec/build.log"
   },
   {
-    "items": [
-      "foundations",
-      "spinner",
-      "button",
-      "button-group"
-    ],
+    "items": ["foundations", "spinner", "button", "button-group"],
     "sourceRoot": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/5447b6076bda",
     "status": "built",
     "log": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/5447b6076bda/build.log"
@@ -177,10 +152,7 @@
     "log": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/aae3270d49a3/build.log"
   },
   {
-    "items": [
-      "foundations",
-      "file-tree"
-    ],
+    "items": ["foundations", "file-tree"],
     "sourceRoot": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/867c35d94d5f",
     "status": "built",
     "log": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/867c35d94d5f/build.log"
@@ -201,20 +173,13 @@
     "log": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/db2d040cdca4/build.log"
   },
   {
-    "items": [
-      "foundations",
-      "skeleton"
-    ],
+    "items": ["foundations", "skeleton"],
     "sourceRoot": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/a2a37317afb4",
     "status": "built",
     "log": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/a2a37317afb4/build.log"
   },
   {
-    "items": [
-      "foundations",
-      "spinner",
-      "sounds"
-    ],
+    "items": ["foundations", "spinner", "sounds"],
     "sourceRoot": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/9f7e800fe7a3",
     "status": "built",
     "log": "/Users/gabs/Dev/app-ideas/fabricator-ui/tmp/native-consumers/swiftui/9f7e800fe7a3/build.log"

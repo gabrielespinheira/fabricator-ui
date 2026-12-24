@@ -4,9 +4,9 @@ import * as React from "react"
 
 import {
   applyKanbanPageChange,
-  mergeKanbanPage,
   type KanbanLoader,
   type KanbanPage,
+  mergeKanbanPage,
 } from "@/registry/bases/__base__/lib/kanban-model"
 
 type Request<Item> = {

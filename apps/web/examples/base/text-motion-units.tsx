@@ -20,8 +20,8 @@ export function TextMotionUnits() {
       >
         {UNITS.map((by) => (
           <React.Fragment key={by}>
-            <dt className="font-mono text-xs text-muted-foreground">{by}</dt>
-            <dd className="text-sm text-foreground">
+            <dt className="font-mono type-xs text-muted-foreground">{by}</dt>
+            <dd className="type-sm text-foreground">
               <TextMotion by={by} trigger="mount">
                 {"Pick a template.\nInvite your team.\nShip the first release."}
               </TextMotion>

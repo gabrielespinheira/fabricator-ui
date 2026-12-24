@@ -1,9 +1,9 @@
 // A new monorepo's linter and formatter. shadcn's templates ship ESLint and
-// Prettier (React Router's only Prettier); Biome and Vite+ replace both and run
-// once from the root. Versions are the ones this CLI was tested with.
+// Prettier (React Router's only Prettier); Bun, Biome and Vite+ replace both and
+// run once from the root. Versions are the ones this CLI was tested with.
 
 import path from "node:path"
-import type { Runner, Tooling } from "@fabricator-ui/setup"
+import type { Backend, Runner, Tooling } from "@fabricator-ui/setup"
 
 export const TOOLING_VERSIONS = {
   biome: "2.6.9",
@@ -61,16 +61,29 @@ export function withoutTurboTasks(turbo: TurboJson): TurboJson {
   return { ...turbo, tasks }
 }
 
-/** `turbo build` → `vp run -r build`: the same task in every package, in order. */
-export function toViteTaskScripts(
-  scripts: Record<string, string>
+function toTaskScripts(
+  scripts: Record<string, string>,
+  run: (task: string) => string
 ): Record<string, string> {
   return Object.fromEntries(
     Object.entries(scripts).map(([name, command]) => {
       const task = /^turbo (?:run )?([\w:-]+)$/.exec(command)?.[1]
-      return [name, task ? `vp run -r ${task}` : command]
+      return [name, task ? run(task) : command]
     })
   )
+}
+
+/** `turbo build` → `vp run -r build`: the same task in every package, in order. */
+export function toViteTaskScripts(scripts: Record<string, string>) {
+  return toTaskScripts(scripts, (task) => `vp run -r ${task}`)
+}
+
+/**
+ * `turbo build` → `bun run --filter '*' build`: every package that has the
+ * script, each after the workspace packages it depends on. The root isn't one.
+ */
+export function toBunTaskScripts(scripts: Record<string, string>) {
+  return toTaskScripts(scripts, (task) => `bun run --filter '*' ${task}`)
 }
 
 export const VITE_PLUS_DEPENDENCY = { "vite-plus": TOOLING_VERSIONS.vitePlus }
@@ -78,11 +91,31 @@ export const VITE_PLUS_DEPENDENCY = { "vite-plus": TOOLING_VERSIONS.vitePlus }
 /** The root scripts that start apps, written for the monorepo's task runner. */
 export function buildDevScripts(
   runner: Runner,
-  { hasDesktop }: { hasDesktop: boolean }
+  {
+    hasDesktop,
+    hasBackend = false,
+  }: { hasDesktop: boolean; hasBackend?: boolean }
 ) {
+  if (runner === "bun") {
+    // --parallel starts both at once: web depends on the backend, and a
+    // dependency's `dev` never finishes.
+    return {
+      dev: hasBackend
+        ? "bun run --parallel --filter web --filter @workspace/backend dev"
+        : "bun run --filter web dev",
+      ...(hasDesktop
+        ? {
+            "dev:desktop":
+              "bun run --parallel --filter web --filter desktop dev",
+          }
+        : {}),
+    }
+  }
   if (runner === "vite-plus") {
     return {
-      dev: "vp run --filter web dev",
+      dev: hasBackend
+        ? "vp run --parallel --filter web --filter @workspace/backend dev"
+        : "vp run --filter web dev",
       ...(hasDesktop
         ? {
             "dev:desktop":
@@ -93,7 +126,9 @@ export function buildDevScripts(
   }
   return {
     // A plain `turbo dev` would launch Expo and a window too.
-    dev: "turbo run dev --filter=web",
+    dev: hasBackend
+      ? "turbo run dev --filter=web --filter=@workspace/backend"
+      : "turbo run dev --filter=web",
     ...(hasDesktop
       ? { "dev:desktop": "turbo run dev --filter=web --filter=desktop" }
       : {}),
@@ -107,7 +142,16 @@ export function withTurboLintTask(turbo: TurboJson): TurboJson {
 
 export function buildRootToolingScripts(
   tooling: Exclude<Tooling, "eslint-prettier">
-) {
+): Record<string, string> {
+  if (tooling === "bun") {
+    // Lint type-checks too (bunfig.toml's typeCheck), as `vp check` does.
+    // No `lint` script: `bun lint` is the command, and a `lint` script that
+    // calls it runs itself forever on a Bun before 1.5.
+    return {
+      format: "bun fmt",
+      check: "bun fmt --check && bun lint",
+    }
+  }
   if (tooling === "biome") {
     return {
       lint: "biome lint .",
@@ -118,20 +162,31 @@ export function buildRootToolingScripts(
   return { lint: "vp lint", format: "vp fmt", check: "vp check" }
 }
 
-/** What each toolchain fixes on its own: formatting, imports, safe lint fixes. */
-export function buildFixCommand(
+/**
+ * What each toolchain fixes on its own: formatting, imports, safe lint fixes.
+ * Every command runs, in order, even after one reports what it can't fix.
+ */
+export function buildFixCommands(
   tooling: Exclude<Tooling, "eslint-prettier">,
   root: string
-) {
+): { command: string; args: string[] }[] {
   const bin = path.join(root, "node_modules/.bin")
+  if (tooling === "bun") {
+    // Lint fixes first, so the formatter has the last word.
+    return [
+      { command: "bun", args: ["lint", "--fix"] },
+      { command: "bun", args: ["fmt"] },
+    ]
+  }
   return tooling === "biome"
-    ? { command: path.join(bin, "biome"), args: ["check", "--write", "."] }
-    : { command: path.join(bin, "vp"), args: ["check", "--fix"] }
+    ? [{ command: path.join(bin, "biome"), args: ["check", "--write", "."] }]
+    : [{ command: path.join(bin, "vp"), args: ["check", "--fix"] }]
 }
 
 export function getRootToolingDevDependencies(
   tooling: Exclude<Tooling, "eslint-prettier">
 ): Record<string, string> {
+  if (tooling === "bun") return {}
   return tooling === "biome"
     ? { "@biomejs/biome": TOOLING_VERSIONS.biome }
     : VITE_PLUS_DEPENDENCY
@@ -181,15 +236,34 @@ export function getRegistryPaths({
   ]
 }
 
+/**
+ * Files a backend's own CLI writes. A reformat would show as a change on every
+ * run of `convex dev` or `db:types`.
+ */
+export function getGeneratedPaths(backend: Backend): string[] {
+  if (backend === "convex") return ["packages/backend/convex/_generated"]
+  if (backend === "supabase") return ["packages/backend/src/database.types.ts"]
+  return []
+}
+
 function toGlob(registryPath: string) {
   return path.extname(registryPath) ? registryPath : `${registryPath}/**`
 }
 
-/** The template's Prettier style, in Biome, with Tailwind's CSS understood. */
+/**
+ * The template's Prettier style, in Biome, with Tailwind's CSS understood.
+ * With an Expo app, raw text in JSX is allowed: Fabricator's native components
+ * draw a string child in <Text> themselves (`<Button>Save</Button>`), and
+ * Expo's own ESLint config has no such rule.
+ */
 export function buildBiomeConfig({
   registryPaths,
+  generatedPaths = [],
+  hasExpoApp = false,
 }: {
   registryPaths: readonly string[]
+  generatedPaths?: readonly string[]
+  hasExpoApp?: boolean
 }) {
   const config = {
     $schema: `https://biomejs.dev/schemas/${TOOLING_VERSIONS.biome}/schema.json`,
@@ -199,6 +273,7 @@ export function buildBiomeConfig({
         "**",
         ...IGNORED_FOLDERS.map((folder) => `!**/${folder}`),
         ...registryPaths.map((registryPath) => `!${registryPath}`),
+        ...generatedPaths.map((generatedPath) => `!${generatedPath}`),
       ],
     },
     formatter: {
@@ -216,23 +291,78 @@ export function buildBiomeConfig({
       },
     },
     css: { parser: { tailwindDirectives: true } },
-    linter: { enabled: true },
+    linter: hasExpoApp
+      ? {
+          enabled: true,
+          rules: { correctness: { noReactNativeRawText: "off" } },
+        }
+      : { enabled: true },
     assist: { actions: { source: { organizeImports: "on" } } },
   }
   return `${JSON.stringify(config, null, 2)}\n`
+}
+
+function toTomlArray(values: readonly string[]) {
+  return `[\n${values.map((value) => `  ${JSON.stringify(value)},`).join("\n")}\n]`
+}
+
+/**
+ * The template's Prettier style for `bun fmt`, and `bun lint` with type-aware
+ * rules and type checks, in `bunfig.toml`. Ignore patterns are `.gitignore`
+ * lines relative to the file; a leading slash anchors one to the root.
+ */
+export function buildBunConfig({
+  hasWebApp,
+  registryPaths,
+  generatedPaths = [],
+}: {
+  hasWebApp: boolean
+  registryPaths: readonly string[]
+  generatedPaths?: readonly string[]
+}) {
+  const ignorePatterns = toTomlArray([
+    ...IGNORED_FOLDERS.map((folder) => `${folder}/`),
+    // Fabricator UI's code, as `fabcli add` and `update` write it. Kept
+    // out so an update replaces exactly what it installed.
+    ...[...registryPaths, ...generatedPaths].map((ignored) =>
+      path.extname(ignored) ? `/${ignored}` : `/${ignored}/`
+    ),
+  ])
+  const tailwind = hasWebApp
+    ? `
+[fmt.sortTailwindcss]
+stylesheet = "packages/ui/src/styles/globals.css"
+functions = ["cn", "cva"]
+`
+    : ""
+  return `# bun fmt and bun lint read these. \`bun fmt --doctor\` and
+# \`bun lint --doctor\` show what each one runs.
+[fmt]
+semi = false
+trailingComma = "es5"
+ignorePatterns = ${ignorePatterns}
+${tailwind}
+[lint]
+typeAware = true
+typeCheck = true
+ignorePatterns = ${ignorePatterns}
+`
 }
 
 /** The template's Prettier style in Oxfmt, and Oxlint with type checks. */
 export function buildViteConfig({
   hasWebApp,
   registryPaths,
+  generatedPaths = [],
 }: {
   hasWebApp: boolean
   registryPaths: readonly string[]
+  generatedPaths?: readonly string[]
 }) {
-  const ignorePatterns = JSON.stringify(
-    IGNORED_FOLDERS.map((folder) => `**/${folder}/**`)
-  )
+  const ignorePatterns = JSON.stringify([
+    ...IGNORED_FOLDERS.map((folder) => `**/${folder}/**`),
+    ...generatedPaths.map(toGlob),
+  ])
   const registryPatterns = JSON.stringify(registryPaths.map(toGlob))
   const tailwind = hasWebApp
     ? `
@@ -245,9 +375,9 @@ export function buildViteConfig({
 
 const ignorePatterns = ${ignorePatterns}
 
-// Fabricator UI's code, as \`fabricator-ui add\` and \`update\` write it. Kept out
+// Fabricator UI's code, as \`fabcli add\` and \`update\` write it. Kept out
 // of formatting and linting so an update replaces exactly what it installed.
-const registryPatterns = ${registryPatterns}
+const registryPatterns${registryPaths.length === 0 ? ": string[]" : ""} = ${registryPatterns}
 
 export default defineConfig({
   fmt: {

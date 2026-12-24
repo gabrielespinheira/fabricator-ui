@@ -1,0 +1,1039 @@
+import { describe, expect, it } from "vitest"
+
+import {
+  applyChainEvent,
+  applyChainEvents,
+  type ChainEvent,
+  type ChainRun,
+  type ChainStep,
+  type ChainToolStep,
+  countChainSteps,
+  createChainRun,
+  getChainDiffLines,
+  getChainHeader,
+  getChainWindow,
+  getChainWork,
+  getOnlyReasoning,
+  getToolStepTitle,
+  inferToolKind,
+  isChainEmpty,
+  splitChainTurn,
+  summarizeChainSteps,
+  withChainTiming,
+} from "./chain-of-thought-model"
+
+const tool = (
+  id: string,
+  kind: ChainToolStep["kind"],
+  extra: Partial<ChainToolStep> = {}
+): ChainToolStep => ({
+  id,
+  type: "tool",
+  name: kind,
+  kind,
+  status: "success",
+  ...extra,
+})
+
+const run = (steps: ChainStep[], extra: Partial<ChainRun> = {}): ChainRun => ({
+  status: "running",
+  steps,
+  ...extra,
+})
+
+// One coding turn: think, read four files, edit one, run the tests, search
+// the web with six sources, ask to push, answer.
+const TURN: ChainEvent[] = [
+  { type: "run-start", at: 0 },
+  {
+    type: "step-start",
+    step: { id: "r1", type: "reasoning", visibility: "full" },
+    at: 0,
+  },
+  { type: "step-delta", id: "r1", text: "Plan the fix", at: 500 },
+  { type: "step-end", id: "r1", at: 2_000 },
+  {
+    type: "step-start",
+    step: {
+      id: "t1",
+      type: "tool",
+      name: "Read",
+      kind: "read",
+      input: { file_path: "src/chat-input.tsx" },
+    },
+    at: 2_000,
+  },
+]
+
+describe("applyChainEvent", () => {
+  it("starts the run on its first event and stamps times", () => {
+    const next = applyChainEvents(createChainRun(), TURN, 99)
+    expect(next.status).toBe("running")
+    expect(next.startedAt).toBe(0)
+    expect(next.steps[0]).toMatchObject({
+      type: "reasoning",
+      text: "Plan the fix",
+      status: "success",
+      startedAt: 0,
+      endedAt: 2_000,
+    })
+    expect(next.steps[1]).toMatchObject({ status: "running", startedAt: 2_000 })
+  })
+
+  it("stamps `now` when an event has no time", () => {
+    const next = applyChainEvent(
+      createChainRun(),
+      { type: "step-start", step: { id: "m", type: "message", text: "" } },
+      42
+    )
+    expect(next.startedAt).toBe(42)
+    expect(next.steps[0]?.startedAt).toBe(42)
+  })
+
+  it("appends deltas to text and to a tool's output", () => {
+    let next = applyChainEvents(
+      createChainRun(),
+      [
+        { type: "step-start", step: { id: "a", type: "message", text: "Hel" } },
+        { type: "step-delta", id: "a", text: "lo" },
+        {
+          type: "step-start",
+          step: { id: "b", type: "tool", name: "Bash", kind: "terminal" },
+        },
+        { type: "step-delta", id: "b", output: "line 1\n" },
+        { type: "step-delta", id: "b", output: "line 2" },
+      ],
+      0
+    )
+    expect(next.steps[0]).toMatchObject({ text: "Hello" })
+    expect(next.steps[1]).toMatchObject({ output: "line 1\nline 2" })
+    next = applyChainEvent(
+      next,
+      { type: "step-delta", id: "missing", text: "x" },
+      0
+    )
+    expect(next.steps).toHaveLength(2)
+  })
+
+  it("ignores updates for steps it never saw", () => {
+    const start = applyChainEvents(createChainRun(), TURN, 0)
+    expect(
+      applyChainEvent(
+        start,
+        { type: "step-update", id: "nope", patch: { status: "error" } },
+        0
+      )
+    ).toBe(start)
+    expect(applyChainEvent(start, { type: "step-end", id: "nope" }, 0)).toBe(
+      start
+    )
+  })
+
+  it("treats a second start for one id as an update", () => {
+    const next = applyChainEvents(
+      createChainRun(),
+      [
+        {
+          type: "step-start",
+          step: { id: "t", type: "tool", name: "Read", kind: "read" },
+          at: 1,
+        },
+        {
+          type: "step-start",
+          step: {
+            id: "t",
+            type: "tool",
+            name: "Read",
+            kind: "read",
+            input: { path: "a.ts" },
+          },
+          at: 5,
+        },
+      ],
+      0
+    )
+    expect(next.steps).toHaveLength(1)
+    expect(next.steps[0]).toMatchObject({
+      input: { path: "a.ts" },
+      startedAt: 1,
+    })
+  })
+
+  it("waits on the person while an approval is open", () => {
+    let next = applyChainEvents(createChainRun(), TURN, 0)
+    next = applyChainEvent(
+      next,
+      {
+        type: "step-update",
+        id: "t1",
+        patch: { approval: "requested", status: "pending" },
+      },
+      3_000
+    )
+    expect(next.status).toBe("awaiting")
+    next = applyChainEvent(
+      next,
+      {
+        type: "step-update",
+        id: "t1",
+        patch: { approval: "approved", status: "running" },
+      },
+      4_000
+    )
+    expect(next.status).toBe("running")
+  })
+
+  it("settles a step's end time when an update settles it", () => {
+    const next = applyChainEvent(
+      applyChainEvents(createChainRun(), TURN, 0),
+      {
+        type: "step-update",
+        id: "t1",
+        patch: { status: "error", error: "ENOENT" },
+      },
+      3_000
+    )
+    expect(next.steps[1]).toMatchObject({ status: "error", endedAt: 3_000 })
+  })
+
+  it("nests a sub-agent's steps under its tool", () => {
+    const next = applyChainEvents(
+      createChainRun(),
+      [
+        {
+          type: "step-start",
+          step: { id: "task", type: "tool", name: "Task", kind: "agent" },
+        },
+        {
+          type: "step-start",
+          parentId: "task",
+          step: { id: "inner", type: "tool", name: "Read", kind: "read" },
+        },
+        { type: "step-end", id: "inner" },
+      ],
+      0
+    )
+    const task = next.steps[0] as ChainToolStep
+    expect(next.steps).toHaveLength(1)
+    expect(task.steps?.[0]).toMatchObject({ id: "inner", status: "success" })
+    expect(task.status).toBe("running")
+  })
+
+  it("finishes the run: what still runs finishes too", () => {
+    const next = applyChainEvent(
+      applyChainEvents(createChainRun(), TURN, 0),
+      {
+        type: "run-end",
+        stopReason: "end_turn",
+        usage: { outputTokens: 10 },
+        at: 9_000,
+      },
+      0
+    )
+    expect(next).toMatchObject({
+      status: "success",
+      endedAt: 9_000,
+      stopReason: "end_turn",
+    })
+    expect(next.steps[1]).toMatchObject({ status: "success", endedAt: 9_000 })
+    expect(next.usage?.outputTokens).toBe(10)
+  })
+
+  it("stops the run: what still runs is cancelled", () => {
+    const next = applyChainEvent(
+      applyChainEvents(createChainRun(), TURN, 0),
+      { type: "run-end", status: "cancelled", at: 42_000 },
+      0
+    )
+    expect(next.status).toBe("cancelled")
+    expect(next.steps[1]).toMatchObject({
+      status: "cancelled",
+      endedAt: 42_000,
+    })
+  })
+
+  it("fails the run with a notice that says why", () => {
+    const next = applyChainEvent(
+      applyChainEvents(createChainRun(), TURN, 0),
+      {
+        type: "run-error",
+        error: { message: "Rate limited", code: "rate_limit" },
+        at: 42_000,
+      },
+      0
+    )
+    expect(next.status).toBe("error")
+    expect(next.error?.message).toBe("Rate limited")
+    expect(next.steps.at(-1)).toMatchObject({
+      type: "notice",
+      severity: "error",
+      message: "Rate limited",
+    })
+    expect(next.steps[1]?.status).toBe("cancelled")
+  })
+})
+
+describe("withChainTiming", () => {
+  const snapshot = (
+    steps: ChainStep[],
+    status: ChainRun["status"] = "running"
+  ) => run(steps, { status })
+
+  it("starts live steps now and keeps their start across snapshots", () => {
+    const first = withChainTiming(
+      undefined,
+      snapshot([tool("a", "read", { status: "running" })]),
+      100
+    )
+    expect(first.startedAt).toBe(100)
+    expect(first.steps[0]?.startedAt).toBe(100)
+    const second = withChainTiming(
+      first,
+      snapshot([tool("a", "read", { status: "running" })]),
+      400
+    )
+    expect(second.steps[0]?.startedAt).toBe(100)
+    expect(second.startedAt).toBe(100)
+  })
+
+  it("ends a step that settled since the last snapshot", () => {
+    const first = withChainTiming(
+      undefined,
+      snapshot([tool("a", "read", { status: "running" })]),
+      100
+    )
+    const second = withChainTiming(
+      first,
+      snapshot([tool("a", "read", { status: "success" })], "success"),
+      900
+    )
+    expect(second.steps[0]).toMatchObject({ startedAt: 100, endedAt: 900 })
+    expect(second).toMatchObject({ startedAt: 100, endedAt: 900 })
+  })
+
+  it("lets stored times win", () => {
+    const next = withChainTiming(
+      undefined,
+      snapshot([tool("a", "read", { status: "running", startedAt: 5 })]),
+      100
+    )
+    expect(next.steps[0]?.startedAt).toBe(5)
+  })
+
+  it("stamps nothing on a run loaded settled", () => {
+    const next = withChainTiming(
+      undefined,
+      snapshot([tool("a", "read")], "success"),
+      100
+    )
+    expect(next.startedAt).toBeUndefined()
+    expect(next.endedAt).toBeUndefined()
+    expect(next.steps[0]?.startedAt).toBeUndefined()
+    expect(getChainHeader(next).title).toBe("Worked")
+  })
+})
+
+describe("splitChainTurn", () => {
+  const steps: ChainStep[] = [
+    {
+      id: "r",
+      type: "reasoning",
+      status: "success",
+      visibility: "full",
+      text: "…",
+    },
+    { id: "n", type: "message", status: "success", text: "Let me read it." },
+    tool("t", "read"),
+    { id: "a", type: "message", status: "running", text: "The fix is" },
+  ]
+
+  it("keeps text before a closing notice as the answer", () => {
+    const turn = splitChainTurn(
+      run(
+        [
+          tool("read", "read"),
+          {
+            id: "text",
+            type: "message",
+            status: "success",
+            text: "Yes. On Team you can add",
+          },
+          {
+            id: "failed",
+            type: "notice",
+            severity: "error",
+            status: "success",
+            message: "The connection closed",
+          },
+        ],
+        { status: "error" }
+      )
+    )
+    expect(turn.answer).toBe("Yes. On Team you can add")
+    expect(turn.work.map((step) => step.id)).toEqual(["read", "failed"])
+  })
+
+  it("puts narration on the rail and the last text in the answer", () => {
+    const turn = splitChainTurn(run(steps))
+    expect(turn.work.map((step) => step.id)).toEqual(["r", "n", "t"])
+    expect(turn.answer).toBe("The fix is")
+    expect(turn.answering).toBe(true)
+  })
+
+  it("follows the provider's phase over position", () => {
+    const turn = splitChainTurn(
+      run([
+        {
+          id: "a",
+          type: "message",
+          status: "success",
+          text: "Answer first",
+          phase: "answer",
+        },
+        tool("t", "read"),
+        {
+          id: "c",
+          type: "message",
+          status: "running",
+          text: "Checking more",
+          phase: "commentary",
+        },
+      ])
+    )
+    expect(turn.answer).toBe("Answer first")
+    expect(turn.work.map((step) => step.id)).toEqual(["t", "c"])
+  })
+
+  it("alternates text and work when interleaved", () => {
+    const turn = splitChainTurn(run(steps), { narration: "interleaved" })
+    expect(turn.segments?.map((segment) => segment.type)).toEqual([
+      "work",
+      "text",
+      "work",
+      "text",
+    ])
+    expect(turn.answer).toBe("The fix is")
+  })
+
+  it("pins the latest plan while running, and media always", () => {
+    const planned: ChainStep[] = [
+      { id: "p1", type: "plan", status: "success", entries: [] },
+      { id: "p2", type: "plan", status: "success", entries: [] },
+      {
+        id: "img",
+        type: "media",
+        status: "success",
+        mediaType: "image/png",
+        url: "/a.png",
+      },
+    ]
+    const live = splitChainTurn(run(planned))
+    expect(live.pinned.map((step) => step.id)).toEqual(["p2", "img"])
+    expect(live.work.map((step) => step.id)).toEqual(["p1"])
+    const done = splitChainTurn(run(planned, { status: "success" }))
+    expect(done.pinned.map((step) => step.id)).toEqual(["img"])
+  })
+
+  it("pins what the app asks for", () => {
+    const turn = splitChainTurn(
+      run([
+        { id: "d", type: "data", status: "success", name: "poster", data: {} },
+      ]),
+      { isPinned: (step) => step.type === "data" }
+    )
+    expect(turn.pinned).toHaveLength(1)
+    expect(turn.work).toHaveLength(0)
+  })
+
+  it("keeps a pinned call's line on the rail", () => {
+    const turn = splitChainTurn(
+      run([tool("poster", "custom", { status: "running" })]),
+      {
+        isPinned: (step) => step.id === "poster",
+      }
+    )
+    expect(turn.pinned.map((step) => step.id)).toEqual(["poster"])
+    expect(turn.work.map((step) => step.id)).toEqual(["poster"])
+  })
+
+  it("collects open requests, nested ones too, and holds the answer", () => {
+    const turn = splitChainTurn(
+      run([
+        tool("task", "agent", {
+          status: "running",
+          steps: [
+            tool("push", "terminal", {
+              status: "pending",
+              approval: "requested",
+            }),
+          ],
+        }),
+        { id: "a", type: "message", status: "running", text: "Pushing" },
+      ])
+    )
+    expect(turn.requests.map((step) => step.id)).toEqual(["push"])
+    expect(turn.answering).toBe(false)
+  })
+})
+
+describe("getChainHeader", () => {
+  it("says Thinking before the first step", () => {
+    expect(getChainHeader(createChainRun({ status: "running" }))).toMatchObject(
+      {
+        title: "Thinking",
+        isLive: true,
+      }
+    )
+  })
+
+  it("narrates the turn, then summarises it", () => {
+    const events: ChainEvent[] = [
+      { type: "run-start", at: 0 },
+      {
+        type: "step-start",
+        step: { id: "r", type: "reasoning", visibility: "full" },
+        at: 0,
+      },
+    ]
+    let state = applyChainEvents(createChainRun(), events, 0)
+    expect(getChainHeader(state).title).toBe("Thinking")
+
+    state = applyChainEvents(
+      state,
+      [
+        { type: "step-end", id: "r", at: 1_000 },
+        {
+          type: "step-start",
+          step: {
+            id: "read1",
+            type: "tool",
+            name: "Read",
+            kind: "read",
+            input: { file_path: "src/chat-input.tsx" },
+          },
+          at: 1_000,
+        },
+      ],
+      0
+    )
+    expect(getChainHeader(state).title).toBe("Reading chat-input.tsx")
+
+    state = applyChainEvents(
+      state,
+      [
+        { type: "step-end", id: "read1", at: 2_000 },
+        ...["a", "b", "c"].map((id): ChainEvent => ({
+          type: "step-start",
+          step: {
+            id,
+            type: "tool",
+            name: "Read",
+            kind: "read",
+            status: "success",
+          },
+          at: 2_000,
+        })),
+        {
+          type: "step-start",
+          step: {
+            id: "edit",
+            type: "tool",
+            name: "Edit",
+            kind: "edit",
+            locations: ["src/chat-input.tsx"],
+            status: "success",
+          },
+          at: 3_000,
+        },
+        {
+          type: "step-start",
+          step: {
+            id: "test",
+            type: "tool",
+            name: "Bash",
+            kind: "terminal",
+            input: { command: "bun test" },
+            status: "success",
+          },
+          at: 4_000,
+        },
+        {
+          type: "step-start",
+          step: {
+            id: "src",
+            type: "sources",
+            status: "success",
+            sources: Array.from({ length: 6 }, (_, index) => ({
+              id: `s${index}`,
+              title: `Source ${index}`,
+            })),
+          },
+          at: 5_000,
+        },
+        {
+          type: "step-start",
+          step: {
+            id: "push",
+            type: "tool",
+            name: "Bash",
+            kind: "terminal",
+            status: "pending",
+            approval: "requested",
+          },
+          at: 6_000,
+        },
+      ],
+      0
+    )
+    expect(getChainHeader(state)).toMatchObject({
+      title: "Waiting for your approval",
+      tone: "warning",
+    })
+
+    state = applyChainEvents(
+      state,
+      [
+        {
+          type: "step-update",
+          id: "push",
+          patch: { approval: "approved", status: "success" },
+          at: 7_000,
+        },
+        { type: "run-end", at: 134_000 },
+      ],
+      0
+    )
+    expect(getChainHeader(state)).toMatchObject({
+      title: "Worked for 2m 14s",
+      description:
+        "read 4 files, edited 1 file, ran 2 commands, found 6 sources",
+      counts: [
+        { kind: "read", count: 4, label: "read 4 files" },
+        { kind: "edit", count: 1, label: "edited 1 file" },
+        { kind: "terminal", count: 2, label: "ran 2 commands" },
+        { kind: "sources", count: 6, label: "found 6 sources" },
+      ],
+      tone: "default",
+      isLive: false,
+    })
+  })
+
+  it("follows the reasoning summary's title", () => {
+    const header = getChainHeader(
+      run([
+        {
+          id: "r",
+          type: "reasoning",
+          status: "running",
+          visibility: "summary",
+          text: "**Reading the composer**\n\nIt owns its chips.\n\n**Planning the fix**",
+        },
+      ])
+    )
+    expect(header.title).toBe("Planning the fix")
+  })
+
+  it("asks for an answer to a question", () => {
+    expect(
+      getChainHeader(
+        run([
+          tool("q", "custom", {
+            status: "pending",
+            question: { prompt: "Which format?" },
+          }),
+        ])
+      ).title
+    ).toBe("Waiting for your answer")
+  })
+
+  it("counts a retry down on the clock it's given", () => {
+    const state = run([
+      tool("t", "read"),
+      {
+        id: "n",
+        type: "notice",
+        status: "running",
+        severity: "warning",
+        message: "Overloaded",
+        code: "retry",
+        retryAt: 12_000,
+      },
+    ])
+    expect(getChainHeader(state, 0).title).toBe("Retrying in 12s")
+    expect(getChainHeader(state, 11_200).title).toBe("Retrying in 1s")
+    expect(getChainHeader(state, 13_000).title).not.toMatch(/Retrying/)
+  })
+
+  it("says it's compacting", () => {
+    expect(
+      getChainHeader(
+        run([
+          {
+            id: "c",
+            type: "notice",
+            status: "running",
+            severity: "info",
+            message: "Compacting",
+            code: "compaction",
+          },
+        ])
+      ).title
+    ).toBe("Compacting context")
+  })
+
+  it("adds failed steps while live and settled", () => {
+    const state = run([
+      tool("a", "terminal", { status: "error" }),
+      tool("b", "read", { status: "running" }),
+    ])
+    expect(getChainHeader(state).description).toBe(
+      "ran 1 command, read 1 file, 1 failed"
+    )
+  })
+
+  it("names how a run ended", () => {
+    expect(
+      getChainHeader(
+        run([tool("a", "read")], {
+          status: "error",
+          startedAt: 0,
+          endedAt: 42_000,
+        })
+      )
+    ).toMatchObject({
+      title: "Failed after 42s",
+      tone: "destructive",
+      status: "error",
+    })
+    expect(
+      getChainHeader(
+        run([], { status: "cancelled", startedAt: 0, endedAt: 42_000 })
+      ).title
+    ).toBe("Stopped after 42s")
+    expect(
+      getChainHeader(run([], { status: "success", stopReason: "refusal" }))
+        .title
+    ).toBe("Declined")
+    expect(
+      getChainHeader(
+        run(
+          [
+            {
+              id: "r",
+              type: "reasoning",
+              status: "success",
+              visibility: "full",
+            },
+          ],
+          {
+            status: "success",
+            startedAt: 0,
+            endedAt: 8_000,
+          }
+        )
+      ).title
+    ).toBe("Thought for 8s")
+    expect(getChainHeader(run([], { status: "error" })).title).toBe("Failed")
+  })
+})
+
+describe("countChainSteps", () => {
+  it("counts each kind, then sources and failures, with their words", () => {
+    expect(
+      countChainSteps([
+        tool("1", "read"),
+        tool("2", "read", { status: "error" }),
+        tool("3", "web"),
+        tool("4", "thinking"),
+        {
+          id: "s",
+          type: "sources",
+          status: "success",
+          sources: [
+            { id: "a", title: "A" },
+            { id: "b", title: "B" },
+          ],
+        },
+      ])
+    ).toEqual([
+      { kind: "read", count: 2, label: "read 2 files" },
+      { kind: "web", count: 1, label: "searched the web" },
+      { kind: "sources", count: 2, label: "found 2 sources" },
+      { kind: "failed", count: 1, label: "1 failed" },
+    ])
+    expect(countChainSteps([])).toEqual([])
+  })
+
+  it("counts a question as asking, not as a tool", () => {
+    expect(
+      countChainSteps([
+        tool("1", "read"),
+        tool("2", "custom", { question: { prompt: "Which shape?" } }),
+      ])
+    ).toEqual([
+      { kind: "read", count: 1, label: "read 1 file" },
+      { kind: "question", count: 1, label: "asked 1 question" },
+    ])
+  })
+
+  it("leaves a live header's counts out, as its words are", () => {
+    expect(
+      getChainHeader(run([tool("1", "read", { status: "running" })])).counts
+    ).toBeUndefined()
+  })
+})
+
+describe("summarizeChainSteps", () => {
+  it("names every kind in the order it was first used", () => {
+    expect(
+      summarizeChainSteps([
+        tool("1", "terminal"),
+        tool("2", "request"),
+        tool("3", "read"),
+        tool("4", "edit", { locations: ["a.ts", "b.ts"] }),
+        tool("5", "search"),
+        tool("6", "web"),
+        tool("7", "web"),
+        tool("8", "agent", { steps: [tool("x", "read")] }),
+        tool("9", "mcp"),
+        tool("10", "custom"),
+        tool("11", "thinking"),
+        { id: "d", type: "data", status: "success", name: "chart", data: {} },
+        {
+          id: "s",
+          type: "sources",
+          status: "success",
+          sources: [{ id: "a", title: "A" }],
+        },
+      ])
+    ).toBe(
+      "ran 1 command, made 1 request, read 1 file, edited 2 files, ran 1 search, searched the web 2 times, started 1 agent, called 1 tool, used 1 tool, found 1 source"
+    )
+    expect(summarizeChainSteps([])).toBe("")
+    expect(summarizeChainSteps([tool("a", "web")])).toBe("searched the web")
+  })
+})
+
+describe("inferToolKind", () => {
+  it.each([
+    ["Bash", "terminal"],
+    ["shell", "terminal"],
+    ["exec_command", "terminal"],
+    ["Read", "read"],
+    ["view_file", "read"],
+    ["Edit", "edit"],
+    ["Write", "edit"],
+    ["apply_patch", "edit"],
+    ["Grep", "search"],
+    ["Glob", "search"],
+    ["WebSearch", "web"],
+    ["web_search", "web"],
+    ["WebFetch", "request"],
+    ["fetch", "request"],
+    ["Task", "agent"],
+    ["spawn_agent", "agent"],
+    ["mcp__github__create_issue", "mcp"],
+    ["getWeather", "custom"],
+  ] as const)("reads %s as %s", (name, kind) => {
+    expect(inferToolKind(name)).toBe(kind)
+  })
+
+  it("lets the app's own kinds win", () => {
+    expect(inferToolKind("Bash", { Bash: "custom" })).toBe("custom")
+    expect(inferToolKind("deploy", { deploy: "terminal" })).toBe("terminal")
+  })
+})
+
+describe("getToolStepTitle", () => {
+  it("writes the work in the tense of its status", () => {
+    expect(
+      getToolStepTitle(
+        tool("a", "terminal", {
+          status: "running",
+          input: { command: "bun test chat-input" },
+        })
+      )
+    ).toBe("Running bun test chat-input")
+    expect(
+      getToolStepTitle(
+        tool("a", "read", { input: { file_path: "/repo/src/a.ts" } })
+      )
+    ).toBe("Read a.ts")
+    expect(
+      getToolStepTitle(
+        tool("a", "request", { input: { url: "https://example.com/x" } })
+      )
+    ).toBe("Fetched example.com")
+    expect(
+      getToolStepTitle(
+        tool("a", "mcp", {
+          name: "mcp__github__create_issue",
+          status: "running",
+        })
+      )
+    ).toBe("Calling create_issue")
+    expect(getToolStepTitle(tool("a", "web", { status: "running" }))).toBe(
+      "Searching the web"
+    )
+    expect(
+      getToolStepTitle(tool("a", "search", { input: { pattern: "setDraft(" } }))
+    ).toBe("Searched for “setDraft(”")
+    expect(
+      getToolStepTitle(tool("a", "read", { phrase: "Skimmed the docs" }))
+    ).toBe("Skimmed the docs")
+  })
+
+  it("says a call waiting for approval hasn't run, and a denied one didn't", () => {
+    const command = { input: { command: "bunx convex deploy" } }
+    expect(
+      getToolStepTitle(
+        tool("a", "terminal", {
+          ...command,
+          status: "running",
+          approval: "requested",
+        })
+      )
+    ).toBe("Wants to run bunx convex deploy")
+    expect(
+      getToolStepTitle(
+        tool("a", "terminal", {
+          ...command,
+          status: "cancelled",
+          approval: "denied",
+        })
+      )
+    ).toBe("Didn't run bunx convex deploy")
+    expect(
+      getToolStepTitle(
+        tool("a", "web", { status: "running", approval: "requested" })
+      )
+    ).toBe("Wants to search the web")
+  })
+})
+
+describe("getChainWindow", () => {
+  it("keeps the newest steps of a running chain", () => {
+    expect(
+      getChainWindow({
+        total: 12,
+        liveEdge: 3,
+        isRunning: true,
+        isExpanded: false,
+      })
+    ).toEqual({ hidden: 9 })
+    expect(
+      getChainWindow({
+        total: 12,
+        liveEdge: 3,
+        isRunning: false,
+        isExpanded: false,
+      })
+    ).toEqual({ hidden: 0 })
+    expect(
+      getChainWindow({
+        total: 12,
+        liveEdge: 3,
+        isRunning: true,
+        isExpanded: true,
+      })
+    ).toEqual({ hidden: 0 })
+  })
+})
+
+describe("getChainWork, getOnlyReasoning and isChainEmpty", () => {
+  it("finds a run that only thought", () => {
+    const reasoning: ChainStep = {
+      id: "r",
+      type: "reasoning",
+      status: "success",
+      visibility: "full",
+    }
+    expect(
+      getOnlyReasoning(
+        run([
+          reasoning,
+          { id: "a", type: "message", status: "success", text: "Hi" },
+        ])
+      )
+    ).toBe(reasoning)
+    expect(
+      getOnlyReasoning(run([reasoning, tool("t", "read")]))
+    ).toBeUndefined()
+  })
+
+  it("counts narration as work and the reply's text as not", () => {
+    const answer: ChainStep = {
+      id: "a",
+      type: "message",
+      status: "success",
+      text: "Hi",
+    }
+    const narration: ChainStep = {
+      id: "n",
+      type: "message",
+      status: "success",
+      text: "Looking",
+      phase: "commentary",
+    }
+    expect(getChainWork(run([answer]))).toEqual([])
+    expect(getChainWork(run([narration, answer]))).toEqual([narration])
+  })
+
+  it("is empty with no steps once settled", () => {
+    expect(isChainEmpty(run([], { status: "success" }))).toBe(true)
+    expect(isChainEmpty(run([], { status: "running" }))).toBe(false)
+  })
+})
+
+describe("getChainDiffLines", () => {
+  it("diffs an edit's strings by line, keeping the shared head and tail", () => {
+    expect(
+      getChainDiffLines({
+        path: "a.ts",
+        oldText: 'const a = 1\nsetDraft("")\nsend()',
+        newText: 'const a = 1\nif (ok) setDraft("")\nsend()',
+      })
+    ).toEqual([
+      { kind: "context", content: "const a = 1", oldNumber: 1, newNumber: 1 },
+      { kind: "removed", content: 'setDraft("")', oldNumber: 2 },
+      { kind: "added", content: 'if (ok) setDraft("")', newNumber: 2 },
+      { kind: "context", content: "send()", oldNumber: 3, newNumber: 3 },
+    ])
+  })
+
+  it("keeps lines both sides share inside a change", () => {
+    const lines = getChainDiffLines({
+      path: "a",
+      oldText: "a\nb\nc\nd",
+      newText: "a\nx\nc\ny",
+    })
+    expect(lines?.map((line) => `${line.kind[0]}${line.content}`)).toEqual([
+      "ca",
+      "rb",
+      "ax",
+      "cc",
+      "rd",
+      "ay",
+    ])
+  })
+
+  it("adds every line of a new file", () => {
+    expect(getChainDiffLines({ path: "a", newText: "one\ntwo" })).toEqual([
+      { kind: "added", content: "one", newNumber: 1 },
+      { kind: "added", content: "two", newNumber: 2 },
+    ])
+  })
+
+  it("parses a patch, and has nothing without text", () => {
+    expect(
+      getChainDiffLines({
+        path: "a",
+        patch: "--- a/a\n+++ b/a\n@@ -1 +1 @@\n-x\n+y\n",
+      })?.filter((line) => line.kind !== "hunk")
+    ).toMatchObject([
+      { kind: "removed", content: "x" },
+      { kind: "added", content: "y" },
+    ])
+    expect(getChainDiffLines({ path: "a" })).toBeUndefined()
+  })
+})

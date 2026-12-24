@@ -14,9 +14,9 @@ import {
   DropdownMenuSeparator,
 } from "@/registry/bases/__base__/ui/dropdown-menu"
 import {
+  type EventCalendarController,
   EventCalendarMiniMonth,
   EventCalendarSources,
-  type EventCalendarController,
 } from "@/registry/bases/__base__/ui/event-calendar"
 import { getChipColorStyle } from "@/registry/bases/__base__/ui/event-calendar-event"
 import {
@@ -102,11 +102,11 @@ export function CalendarAppSidebar({
       >
         <span
           aria-hidden
-          className="flex size-(--density-24) shrink-0 items-center justify-center rounded-(--radius-control) bg-primary text-(length:--type-caption-size) leading-(--type-caption-leading) weight-semibold text-primary-foreground"
+          className="flex size-(--density-24) shrink-0 items-center justify-center rounded-(--radius-control) bg-primary text-(length:--type-sm-size) leading-(--type-sm-leading) weight-semibold text-primary-foreground"
         >
           A
         </span>
-        <span className="truncate text-(length:--type-lead-size) leading-(--type-lead-leading) weight-semibold">
+        <span className="truncate text-(length:--type-lg-size) leading-(--type-lg-leading) weight-semibold">
           Acme Inc
         </span>
         <SidebarTrigger className="ms-auto" />
@@ -169,7 +169,7 @@ export function CalendarAppSidebar({
                   <span className="truncate font-medium text-foreground">
                     {upNext.title}
                   </span>
-                  <span className="truncate text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums">
+                  <span className="truncate text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums">
                     Up next, {upNext.startsIn}
                   </span>
                 </span>

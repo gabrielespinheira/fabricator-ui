@@ -23,7 +23,7 @@
 }
 
 .cn-donut-chart-center-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* The value list: a row per slice, as wide as the room beside or under
@@ -47,16 +47,16 @@
 }
 
 .cn-donut-chart-list-label {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-donut-chart-list-share {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 /* Values line up at the end, tabular, a step heavier than the share. */
 .cn-donut-chart-list-value {
-  @apply min-w-(--density-48) text-right text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground tabular-nums;
+  @apply min-w-(--density-48) text-right text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground tabular-nums;
 }
 
 /* A thin share bar under each row: a faint track and the slice's colour,

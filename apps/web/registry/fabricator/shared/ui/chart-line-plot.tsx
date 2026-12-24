@@ -5,22 +5,22 @@ import { cn } from "cn"
 
 import { CHART_LABEL_GAP } from "@/registry/bases/__base__/lib/chart-cartesian-model"
 import {
+  type ChartCurve,
+  type ChartStack,
   getAreaPath,
   getLineChartModel,
   getLinePath,
   getLineTable,
   getLineTooltip,
   interpolateLineSeries,
-  type ChartCurve,
-  type ChartStack,
   type LineSeriesGeometry,
 } from "@/registry/bases/__base__/lib/chart-line-model"
 import {
-  getChartSeries,
-  getNearestIndex,
   type ChartActive,
   type ChartConfig,
   type ChartDatum,
+  getChartSeries,
+  getNearestIndex,
 } from "@/registry/bases/__base__/lib/chart-model"
 import {
   ChartAxis,

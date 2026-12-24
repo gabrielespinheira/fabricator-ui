@@ -1,4 +1,5 @@
 # Faster Data Table sorting and Properties timestamps
+
 Status: implemented, verification gaps recorded below
 
 ## Goal and scope
@@ -9,13 +10,13 @@ Reduce the cost of sorting option-backed columns and displaying dates with times
 
 Run `bun apps/web/registry/fabricator/__tests__/perf/table-properties.bench.mjs 4edeaa21` from the repository root. The [runner](../../apps/web/registry/fabricator/__tests__/perf/table-properties.bench.mjs) bundles the baseline and working tree together, then compares results outside each timed interval. The following medians are in milliseconds across 11 measured runs per version.
 
-| Operation | Node 22.24.0 | Bun 1.4.4 |
-| --- | ---: | ---: |
-| 10,000 rows, 1,000 owners | 383.13 → 21.12 (18.1×) | 329.46 → 21.10 (15.6×) |
-| 10,000 rows, 10 owners | 11.40 → 9.02 | 10.85 → 8.95 |
-| 10,000 rows, two tags each, 500 choices | 371.02 → 40.64 | 504.18 → 38.49 |
-| 1,000 timestamps | 27.94 → 1.65 (16.9×) | 19.60 → 1.12 (17.6×) |
-| 1,000 dates without times | 1.22 → 1.15 | 0.73 → 0.67 |
+| Operation                               |           Node 22.24.0 |              Bun 1.4.4 |
+| --------------------------------------- | ---------------------: | ---------------------: |
+| 10,000 rows, 1,000 owners               | 383.13 → 21.12 (18.1×) | 329.46 → 21.10 (15.6×) |
+| 10,000 rows, 10 owners                  |           11.40 → 9.02 |           10.85 → 8.95 |
+| 10,000 rows, two tags each, 500 choices |         371.02 → 40.64 |         504.18 → 38.49 |
+| 1,000 timestamps                        |   27.94 → 1.65 (16.9×) |   19.60 → 1.12 (17.6×) |
+| 1,000 dates without times               |            1.22 → 1.15 |            0.73 → 0.67 |
 
 In Chromium, `bun run perf table-properties --compare` measured scripting for a keyboard sort through the hook at 392.25 → 33.13 ms and rendering 1,000 timestamps at 30.04 → 7.43 ms. Layout took 0.10 → 0.10 ms and 1.22 → 1.24 ms respectively. The fixture displays the first and last owner and checks all rendered timestamps. It excludes network and loader delays. These single browser runs do not establish native or library-wide speedups.
 
@@ -33,13 +34,13 @@ All 136 focused tests passed in UTC and Europe/Lisbon, including custom sorting,
 
 An isolated prototype against `dafd36d2` produced these median times in milliseconds. Each pair shows baseline → prototype. Both versions returned identical results on every timed run.
 
-| Operation | Node 22.24.0 | Bun 1.4.4 |
-| --- | ---: | ---: |
-| Sort 10,000 rows by person, 1,000 owners | 375.48 → 20.56 | 322.72 → 20.64 |
-| Same sort, 10 owners | 10.17 → 8.70 | 11.03 → 9.01 |
+| Operation                                      |   Node 22.24.0 |      Bun 1.4.4 |
+| ---------------------------------------------- | -------------: | -------------: |
+| Sort 10,000 rows by person, 1,000 owners       | 375.48 → 20.56 | 322.72 → 20.64 |
+| Same sort, 10 owners                           |   10.17 → 8.70 |   11.03 → 9.01 |
 | Sort 10,000 rows by two tags each, 500 choices | 359.24 → 40.74 | 479.76 → 36.90 |
-| Format 1,000 timestamps | 27.43 → 2.05 | 19.38 → 1.20 |
-| Format 1,000 dates without times | 1.11 → 1.17 | 0.74 → 0.76 |
+| Format 1,000 timestamps                        |   27.43 → 2.05 |   19.38 → 1.20 |
+| Format 1,000 dates without times               |    1.11 → 1.17 |    0.74 → 0.76 |
 
 These figures cover `queryRows` and `formatPropertyDateValue` in isolation. Browser interaction latency and native rendering remain unmeasured. The local prototype passed 130 existing model tests and two comparison tests. Its files under `tmp/1844/` are ignored, so the permanent checks must run on a fresh checkout.
 
@@ -63,14 +64,14 @@ Both platforms already consume these shared files. No schema change, migration, 
 
 ## Acceptance Criteria
 
-| Outcome | Verification |
-| --- | --- |
-| Local and server sorts agree | Sort the same rows through the hook and `queryRows` ascending, descending and with a secondary key. Compare ordered IDs with baseline for blank cells, ties, unknown IDs, duplicate options, arrays and empty data. Status follows option order. People and tags follow localized labels. |
-| No stale or unnecessary index | Count option reads across repeated comparisons. Expect one indexing pass per used column and zero for unsorted columns. Replace columns with reordered statuses and renamed owners, then change locale and sort again. Verify the new order and that a custom sort still wins. |
-| Date output stays identical | Compare exact strings with baseline for date-only, timed, mixed ranges, invalid inputs, midnight, DST boundaries and server rendering with no today value. Alternate 24-hour, 12-hour and default settings. Repeat in UTC and Europe/Lisbon. After a live zone change, compare with a fresh formatter and address any new stale output. |
-| Formatter work stays bounded | With a fresh module, count time formatter constructions separately from day formatters. Expect zero for date-only values, one for 1,000 timestamps in a single cycle and at most three across all settings in a stable zone. |
-| Gains reproduce | Use seed 42 for rows, 17-minute intervals from 2026-01-01 UTC for timestamps and the 24-hour setting. Alternate baseline and candidate, discard two warm-ups and compare the median of 11 measured runs per version and runtime, including index creation. Assert equal results outside timing. Target at least 10× on the 1,000-owner and timestamp cases in both runtimes. Investigate any repeatable slowdown on small lists, tags or date-only controls. Gate CI on output and work counts. |
-| Measurements reflect real use | Run the new fixture with `bun run perf table-properties --compare` before committing. Separate scripting and rendering from simulated loader delays. Verify matching rows and timestamps on web, iOS and Android. Report platform timings separately and limit speed claims to measured paths. |
+| Outcome                       | Verification                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Local and server sorts agree  | Sort the same rows through the hook and `queryRows` ascending, descending and with a secondary key. Compare ordered IDs with baseline for blank cells, ties, unknown IDs, duplicate options, arrays and empty data. Status follows option order. People and tags follow localized labels.                                                                                                                                                                                                       |
+| No stale or unnecessary index | Count option reads across repeated comparisons. Expect one indexing pass per used column and zero for unsorted columns. Replace columns with reordered statuses and renamed owners, then change locale and sort again. Verify the new order and that a custom sort still wins.                                                                                                                                                                                                                  |
+| Date output stays identical   | Compare exact strings with baseline for date-only, timed, mixed ranges, invalid inputs, midnight, DST boundaries and server rendering with no today value. Alternate 24-hour, 12-hour and default settings. Repeat in UTC and Europe/Lisbon. After a live zone change, compare with a fresh formatter and address any new stale output.                                                                                                                                                         |
+| Formatter work stays bounded  | With a fresh module, count time formatter constructions separately from day formatters. Expect zero for date-only values, one for 1,000 timestamps in a single cycle and at most three across all settings in a stable zone.                                                                                                                                                                                                                                                                    |
+| Gains reproduce               | Use seed 42 for rows, 17-minute intervals from 2026-01-01 UTC for timestamps and the 24-hour setting. Alternate baseline and candidate, discard two warm-ups and compare the median of 11 measured runs per version and runtime, including index creation. Assert equal results outside timing. Target at least 10× on the 1,000-owner and timestamp cases in both runtimes. Investigate any repeatable slowdown on small lists, tags or date-only controls. Gate CI on output and work counts. |
+| Measurements reflect real use | Run the new fixture with `bun run perf table-properties --compare` before committing. Separate scripting and rendering from simulated loader delays. Verify matching rows and timestamps on web, iOS and Android. Report platform timings separately and limit speed claims to measured paths.                                                                                                                                                                                                  |
 
 ## Definition of Done
 

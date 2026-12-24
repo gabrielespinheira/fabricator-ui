@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 
-import { getChangelogPages, type ChangelogPageData } from "@/lib/changelog"
+import { type ChangelogPageData, getChangelogPages } from "@/lib/changelog"
 import { siteConfig } from "@/lib/config"
 
 export const revalidate = false

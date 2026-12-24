@@ -5,21 +5,29 @@ import { LegendList } from "@legendapp/list/react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
+  type GestureResponderEvent,
   Pressable,
   ScrollView,
   StyleSheet,
   View,
-  type GestureResponderEvent,
 } from "react-native"
 
 import {
+  FILE_TREE_STATUSES,
+  type FileTreeNesting,
+  type FileTreeNode,
+  type FileTreeRow,
+  type FileTreeSelectionMode,
+  type FileTreeStatus,
   getFileTreeDeleteNodes,
   getFileTreeIconKind,
+  getFileTreeItemLabel,
   getFileTreeSelection,
+  getFileTreeStatuses,
   getVisibleFileTreeNodes,
-  type FileTreeRow,
-  type FileTreeNode,
-  type FileTreeSelectionMode,
+  isFileTreeExpandable,
+  isFileTreeFolder,
+  nestFileTreeNodes,
 } from "@/registry/fabricator/shared/lib/file-tree-model"
 import { FluidHoverList, useFluidRow } from "@/registry/native/lib/fluid-hover"
 import { useChevronIcon } from "@/registry/native/lib/icon-stroke"
@@ -35,6 +43,8 @@ type FileTreeProps = Omit<
   /** Height of a self-scrolling tree. */
   viewportHeight?: number
   nodes: readonly FileTreeNode[]
+  /** Nests related sibling files under one file, as VS Code's file nesting. */
+  nesting?: FileTreeNesting
   selectionMode?: FileTreeSelectionMode
   selectedIds?: readonly string[]
   defaultSelectedIds?: readonly string[]
@@ -65,7 +75,8 @@ function FileTreeEntry({
   )
 }
 function FileTree({
-  nodes,
+  nodes: sourceNodes,
+  nesting,
   viewportHeight,
   style,
   selectionMode = "single",
@@ -89,6 +100,16 @@ function FileTree({
   const [localExpanded, setLocalExpanded] = React.useState(defaultExpandedIds)
   const selected = selectedIds ?? localSelection
   const expanded = expandedIds ?? localExpanded
+  // Patterns are usually written inline, so compare them by content.
+  const nestingKey = nesting ? JSON.stringify(nesting) : ""
+  const nodes = React.useMemo(
+    () =>
+      nestingKey
+        ? nestFileTreeNodes(sourceNodes, JSON.parse(nestingKey))
+        : sourceNodes,
+    [sourceNodes, nestingKey]
+  )
+  const statuses = getFileTreeStatuses(nodes)
   const selectedSet = React.useMemo(() => new Set(selected), [selected])
   const expandedSet = React.useMemo(() => new Set(expanded), [expanded])
   const rows = React.useMemo(
@@ -106,6 +127,9 @@ function FileTree({
   function renderRow({ node, level, isDisabled }: FileTreeRow) {
     const isExpanded = expandedSet.has(node.id)
     const isSelected = selectedSet.has(node.id)
+    const isFolder = isFileTreeFolder(node)
+    const isExpandable = isFileTreeExpandable(node)
+    const status = statuses.get(node.id)
     return (
       <FileTreeEntry
         itemKey={node.id}
@@ -114,11 +138,11 @@ function FileTree({
         data-disabled={disabled || isDisabled}
         data-muted={node.muted}
         accessibilityRole="button"
-        accessibilityLabel={node.name}
+        accessibilityLabel={getFileTreeItemLabel(node, status)}
         accessibilityState={{
           selected: isSelected,
           disabled: disabled || isDisabled,
-          ...(node.children && { expanded: isExpanded }),
+          ...(isExpandable && { expanded: isExpanded }),
         }}
         disabled={disabled || isDisabled}
         className={cn(
@@ -138,7 +162,7 @@ function FileTree({
             lastPress.current.id === node.id &&
             now - lastPress.current.at < 350
           ) {
-            if (node.children) toggle(node.id)
+            if (isFolder) toggle(node.id)
             else onOpen?.(node)
           }
           lastPress.current = { id: node.id, at: now }
@@ -153,7 +177,7 @@ function FileTree({
             onDelete?.(
               getFileTreeDeleteNodes(nodes, isSelected ? selected : [node.id])
             )
-          else if (node.children) toggle(node.id)
+          else if (isFolder) toggle(node.id)
           else onOpen?.(node)
         }}
       >
@@ -166,7 +190,7 @@ function FileTree({
             style={{ left: index * 20 + 16 }}
           />
         ))}
-        {node.children ? (
+        {isExpandable ? (
           <Pressable
             data-slot="file-tree-chevron"
             accessibilityRole="button"
@@ -194,14 +218,29 @@ function FileTree({
         )}
         <Text
           data-slot="file-tree-name"
+          data-status={status?.status}
+          data-rollup={status?.rollup}
           numberOfLines={1}
           className={cn(
-            "cn-file-tree-name flex-1",
+            "cn-file-tree-name shrink",
+            !node.description && "flex-1",
             node.muted && "text-muted-foreground"
           )}
         >
           {node.name}
         </Text>
+        {node.description ? (
+          <Text
+            data-slot="file-tree-description"
+            numberOfLines={1}
+            className="cn-file-tree-description flex-1"
+          >
+            {node.description}
+          </Text>
+        ) : null}
+        {status && (
+          <FileTreeStatusMark status={status.status} rollup={status.rollup} />
+        )}
       </FileTreeEntry>
     )
   }
@@ -264,6 +303,34 @@ function FileTree({
     </FluidHoverList>
   )
 }
+function FileTreeStatusMark({
+  status,
+  rollup,
+}: {
+  status: FileTreeStatus
+  rollup: boolean
+}) {
+  return (
+    <View
+      accessible={false}
+      data-slot="file-tree-status"
+      data-status={status}
+      data-rollup={rollup}
+      className="cn-file-tree-status shrink-0 items-center justify-center"
+    >
+      {rollup ? (
+        <View
+          data-status={status}
+          className="cn-file-tree-status-dot rounded-full"
+        />
+      ) : (
+        <Text data-status={status} className="cn-file-tree-status-letter">
+          {FILE_TREE_STATUSES[status].letter}
+        </Text>
+      )}
+    </View>
+  )
+}
 function FileTreeIcon({
   node,
   expanded = false,
@@ -273,19 +340,20 @@ function FileTreeIcon({
   node: FileTreeNode
   expanded?: boolean
 }) {
+  const isFolder = isFileTreeFolder(node)
   return (
     <View
       data-slot="file-tree-icon"
       data-kind={getFileTreeIconKind(node)}
-      data-folder={Boolean(node.children)}
+      data-folder={isFolder}
       data-expanded={expanded}
       className={cn("cn-file-tree-icon items-center justify-center", className)}
       {...props}
     >
       <FileTypeIcon
         name={node.name}
-        kind={node.children ? "folder" : "file"}
-        open={expanded}
+        kind={isFolder ? "folder" : "file"}
+        open={isFolder && expanded}
         size={18}
       />
     </View>
@@ -294,7 +362,9 @@ function FileTreeIcon({
 export {
   FileTree,
   FileTreeIcon,
+  type FileTreeNesting,
   type FileTreeProps,
   type FileTreeNode,
   type FileTreeSelectionMode,
+  type FileTreeStatus,
 }

@@ -1,4 +1,5 @@
 import {
+  type BrandIconComponent,
   FigmaIcon,
   GithubIcon,
   GmailIcon,
@@ -9,7 +10,6 @@ import {
   LinearIcon,
   PosthogIcon,
   StripeIcon,
-  type BrandIconComponent,
 } from "@fabricator-ui/icons/brands"
 
 import { type OnboardingUse } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-model"

@@ -4,7 +4,7 @@
      p-3, 13px. Grows from its trigger on the popup motion and closes quicker
      than it opened. */
 .cn-popover-content {
-  @apply flex flex-col gap-(--density-12) rounded-(--radius-surface) bg-surface-3 p-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground shadow-surface-3 motion-popup data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
+  @apply flex flex-col gap-(--density-12) rounded-(--radius-surface) bg-surface-3 p-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground shadow-surface-3 motion-popup data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
 }
 
 .cn-popover-content-logical {
@@ -12,13 +12,13 @@
 }
 
 .cn-popover-header {
-  @apply flex flex-col gap-1 text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply flex flex-col gap-1 text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-popover-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-balance wrap-anywhere text-foreground;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-balance wrap-anywhere text-foreground;
 }
 
 .cn-popover-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }

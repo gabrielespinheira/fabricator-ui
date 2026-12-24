@@ -21,7 +21,7 @@ export function ScrollFadeHorizontal() {
           {tags.map((tag) => (
             <div
               key={tag}
-              className="shrink-0 rounded-lg bg-muted px-3 py-2.5 text-sm"
+              className="shrink-0 rounded-lg bg-muted px-3 py-2.5 type-sm"
             >
               {tag}
             </div>

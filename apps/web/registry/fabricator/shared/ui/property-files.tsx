@@ -18,14 +18,14 @@ import {
   getFileLimits,
   getFileLink,
   isImageFile,
-  readPropertyFiles,
-  splitFileName,
   type PropertyFile,
   type PropertyFileKind,
+  readPropertyFiles,
+  splitFileName,
 } from "@/registry/bases/__base__/lib/property-model"
 import {
-  readTextSetting,
   type PropertyDefinition,
+  readTextSetting,
 } from "@/registry/bases/__base__/lib/property-types"
 import { AudioPlayer } from "@/registry/bases/__base__/ui/audio-player"
 import { Button } from "@/registry/bases/__base__/ui/button"
@@ -497,6 +497,7 @@ function PropertyFilesEditor({
               <img
                 src={upload.preview}
                 alt=""
+                decoding="async"
                 className="cn-properties-upload-image size-full object-cover"
               />
             )}

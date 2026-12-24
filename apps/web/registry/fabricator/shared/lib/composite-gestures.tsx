@@ -12,17 +12,17 @@ import {
 } from "@/registry/bases/__base__/lib/composite-context"
 import {
   acceptsDrop,
+  type Axis,
+  type DropFilter,
   getDropPosition,
   getResizeKeyValue,
   getSwipeDirection,
+  type Point,
+  type ResizeOptions,
   resizeWithin,
   resolveSize,
   rubberBand,
   snapPoint,
-  type Axis,
-  type DropFilter,
-  type Point,
-  type ResizeOptions,
 } from "@/registry/bases/__base__/lib/composite-model"
 import { usePointer } from "@/registry/bases/__base__/lib/composite-pointer"
 import { useShape } from "@/registry/bases/__base__/lib/composite-primitives"
@@ -676,10 +676,7 @@ function ItemTarget({
 
 const origin = { x: 0, y: 0 }
 type Bounds =
-  | "parent"
-  | "none"
-  | HTMLElement
-  | React.RefObject<HTMLElement | null>
+  "parent" | "none" | HTMLElement | React.RefObject<HTMLElement | null>
 type DragState = {
   dragging: boolean
   point: Point

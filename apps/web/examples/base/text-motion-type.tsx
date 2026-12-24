@@ -11,12 +11,10 @@ export function TextMotionType() {
     <div className="flex w-full max-w-md flex-col gap-4">
       <p
         key={run}
-        className="rounded-lg bg-muted px-3 py-2 font-mono text-sm text-foreground"
+        className="rounded-lg bg-muted px-3 py-2 font-mono type-sm text-foreground"
       >
         <span className="text-muted-foreground">$ </span>
-        <TextMotion effect="type">
-          npx fabricator-ui@latest add text-motion
-        </TextMotion>
+        <TextMotion effect="type">npx fabcli@latest add text-motion</TextMotion>
       </p>
       <Button
         variant="outline"

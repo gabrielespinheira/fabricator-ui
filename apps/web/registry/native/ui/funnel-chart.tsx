@@ -6,22 +6,22 @@ import Svg, { G, Path, Rect, Text as SvgText } from "react-native-svg"
 import { useResolveClassNames } from "uniwind"
 
 import {
+  type FunnelOrientation,
+  type FunnelStage,
   getFunnelLabels,
   getFunnelModel,
   getFunnelStagePath,
   getFunnelTable,
   getFunnelTooltip,
   interpolateFunnelStages,
-  type FunnelOrientation,
-  type FunnelStage,
 } from "@/registry/fabricator/shared/lib/chart-funnel-model"
 import {
-  getNearestIndex,
-  getStaggeredProgress,
   type ChartActive,
   type ChartColor,
   type ChartConfig,
   type ChartDatum,
+  getNearestIndex,
+  getStaggeredProgress,
 } from "@/registry/fabricator/shared/lib/chart-model"
 import {
   ChartBand,

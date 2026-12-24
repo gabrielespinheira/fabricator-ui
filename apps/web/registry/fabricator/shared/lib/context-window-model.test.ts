@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  type ContextCategory,
   formatContextTokens,
   getContextUsage,
-  type ContextCategory,
 } from "./context-window-model"
 
 const categories: ContextCategory[] = [

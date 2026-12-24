@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest"
 
 import {
   attributeNativeLogs,
+  joinAndroidLogs,
   judgeScreenCheck,
+  parseAndroidLog,
   parseNativeLog,
 } from "../../scripts/screen-check-report.mjs"
 import {
@@ -36,10 +38,15 @@ describe("parseScreenCheckUrl", () => {
     ).toMatchObject({ scope: "components", settleMs: 3000 })
   })
 
-  it("rejects the removed Blocks scope", () => {
+  it("takes the Blocks scope, and rejects an unknown one", () => {
     expect(
       parseScreenCheckUrl(
         `fabricator-ui://screen-check?report=${REPORT}&device=A&scope=blocks`
+      )
+    ).toMatchObject({ scope: "blocks" })
+    expect(
+      parseScreenCheckUrl(
+        `fabricator-ui://screen-check?report=${REPORT}&device=A&scope=sidebars`
       )
     ).toBeNull()
   })
@@ -63,10 +70,30 @@ describe("parseScreenCheckUrl", () => {
 })
 
 describe("getScreenCheckPaths", () => {
-  it("lists only component demos, A to Z", () => {
-    expect(getScreenCheckPaths(["tabs", "button"])).toEqual([
+  const names = {
+    components: ["tabs", "button"],
+    blocks: ["mail-01", "finance-01"],
+  }
+
+  it("lists component demos, then the Blocks menu and its blocks, each A to Z", () => {
+    expect(getScreenCheckPaths(names)).toEqual([
       "/components/button",
       "/components/tabs",
+      "/blocks",
+      "/blocks/finance-01",
+      "/blocks/mail-01",
+    ])
+  })
+
+  it("keeps to the scope asked for", () => {
+    expect(getScreenCheckPaths(names, "components")).toEqual([
+      "/components/button",
+      "/components/tabs",
+    ])
+    expect(getScreenCheckPaths(names, "blocks")).toEqual([
+      "/blocks",
+      "/blocks/finance-01",
+      "/blocks/mail-01",
     ])
   })
 })
@@ -134,6 +161,95 @@ describe("parseNativeLog", () => {
   it("skips what isn't an entry", () => {
     expect(parseNativeLog("Filtering the log data using …")).toBeNull()
     expect(parseNativeLog('{"count":1,"finished":1}')).toBeNull()
+  })
+})
+
+// `adb logcat -v epoch`: seconds, process, thread, level, tag and message.
+const logcat = (
+  level: string,
+  tag: string,
+  message: string,
+  at = "1766066401.500"
+) => `${at}  4321  4350 ${level} ${tag}: ${message}`
+
+describe("parseAndroidLog", () => {
+  it("reads React Native's native errors", () => {
+    expect(
+      parseAndroidLog(logcat("E", "ReactNative", "Unable to find view manager"))
+    ).toEqual({
+      time: 1766066401500,
+      process: 4321,
+      thread: 4350,
+      subsystem: "com.facebook.react.log",
+      category: "native",
+      level: "error",
+      message: "Unable to find view manager",
+    })
+  })
+
+  it("marks JavaScript's console, which the app reports itself", () => {
+    expect(
+      parseAndroidLog(logcat("E", "ReactNativeJS", "TypeError"))
+    ).toMatchObject({
+      subsystem: "com.facebook.react.log",
+      category: "javascript",
+      level: "error",
+    })
+  })
+
+  it("reads a crash as a fault", () => {
+    expect(
+      parseAndroidLog(logcat("E", "AndroidRuntime", "FATAL EXCEPTION: main"))
+    ).toMatchObject({ subsystem: "AndroidRuntime", level: "fault" })
+  })
+
+  it("reads warnings, and other tags as the system's", () => {
+    expect(parseAndroidLog(logcat("W", "ReactNative", "slow"))).toMatchObject({
+      level: "warning",
+    })
+    expect(parseAndroidLog(logcat("E", "chromium", "GPU"))).toMatchObject({
+      subsystem: "chromium",
+      level: "error",
+    })
+  })
+
+  it("skips what isn't an entry", () => {
+    expect(parseAndroidLog("--------- beginning of main")).toBeNull()
+    expect(parseAndroidLog("")).toBeNull()
+  })
+})
+
+describe("joinAndroidLogs", () => {
+  it("joins a crash's lines, which logcat prints one entry each", () => {
+    const lines = [
+      logcat("E", "AndroidRuntime", "FATAL EXCEPTION: main"),
+      logcat(
+        "E",
+        "AndroidRuntime",
+        "Process: app.fabricator_ui.mobile, PID: 4321"
+      ),
+      logcat("E", "AndroidRuntime", "java.lang.IllegalStateException: boom"),
+      logcat("E", "AndroidRuntime", "\tat com.example.Thing.run(Thing.java:1)"),
+      logcat("E", "ReactNative", "other", "1766066402.000"),
+    ]
+    const joined = joinAndroidLogs(lines.map(parseAndroidLog))
+    expect(joined.map(({ message }) => message)).toEqual([
+      [
+        "FATAL EXCEPTION: main",
+        "Process: app.fabricator_ui.mobile, PID: 4321",
+        "java.lang.IllegalStateException: boom",
+        "\tat com.example.Thing.run(Thing.java:1)",
+      ].join("\n"),
+      "other",
+    ])
+  })
+
+  it("keeps entries a moment apart separate", () => {
+    const lines = [
+      logcat("E", "ReactNative", "first", "1766066401.500"),
+      logcat("E", "ReactNative", "second", "1766066403.500"),
+    ]
+    expect(joinAndroidLogs(lines.map(parseAndroidLog))).toHaveLength(2)
   })
 })
 
@@ -270,6 +386,41 @@ describe("judgeScreenCheck", () => {
         device: "iPhone",
         path: "/components/editor",
         message: "not registered",
+        count: 1,
+      },
+    ])
+  })
+
+  it("fails on an Android crash, and leaves the system's errors alone", () => {
+    const result = judgeScreenCheck({
+      devices: [
+        device({
+          name: "Pixel",
+          screens: [screen("/blocks/mail-01", 1000)],
+          native: [
+            {
+              time: 1500,
+              subsystem: "AndroidRuntime",
+              category: "crash",
+              level: "fault",
+              message: "FATAL EXCEPTION: main",
+            },
+            {
+              time: 1500,
+              subsystem: "chromium",
+              category: "native",
+              level: "error",
+              message: "GPU",
+            },
+          ],
+        }),
+      ],
+    })
+    expect(result.failures).toEqual([
+      {
+        device: "Pixel",
+        path: "/blocks/mail-01",
+        message: "FATAL EXCEPTION: main",
         count: 1,
       },
     ])

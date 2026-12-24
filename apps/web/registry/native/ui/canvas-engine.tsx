@@ -3,10 +3,10 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
   AccessibilityInfo,
+  type LayoutChangeEvent,
   Pressable,
   useWindowDimensions,
   View,
-  type LayoutChangeEvent,
 } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
@@ -20,17 +20,12 @@ import { useResolveClassNames } from "uniwind"
 
 import { type CanvasApi } from "@/registry/fabricator/shared/hooks/use-canvas"
 import {
-  getHandlePoint,
   type CanvasSide,
+  getHandlePoint,
 } from "@/registry/fabricator/shared/lib/canvas-geometry"
 import { getSnap } from "@/registry/fabricator/shared/lib/canvas-guides"
 import { getNudge } from "@/registry/fabricator/shared/lib/canvas-keyboard"
 import {
-  getAbsolutePosition,
-  getDescendantIds,
-  getNodesBounds,
-  getNodeSize,
-  indexNodes,
   type CanvasData,
   type CanvasEdge as CanvasEdgeRecord,
   type CanvasHandleSpec,
@@ -38,9 +33,16 @@ import {
   type CanvasNodeChange,
   type CanvasPosition,
   type CanvasViewport,
+  getAbsolutePosition,
+  getDescendantIds,
+  getNodesBounds,
+  getNodeSize,
+  indexNodes,
 } from "@/registry/fabricator/shared/lib/canvas-model"
 import { getHandleKey } from "@/registry/fabricator/shared/lib/canvas-validation"
 import {
+  type CanvasFitOptions,
+  type CanvasLevelOfDetail,
   clamp,
   getLevelOfDetail,
   getNextZoom,
@@ -48,31 +50,29 @@ import {
   getViewportToReveal,
   getVisibleNodeIds,
   pinchViewport,
-  type CanvasFitOptions,
-  type CanvasLevelOfDetail,
 } from "@/registry/fabricator/shared/lib/canvas-viewport"
 import {
-  CanvasSurfaceContext,
   type CanvasDrag,
   type CanvasLiveConnection,
   type CanvasSurface,
+  CanvasSurfaceContext,
 } from "@/registry/native/lib/canvas-surface"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { useMotion } from "@/registry/native/lib/motion"
 import {
+  type CanvasMode,
   CanvasNodeContext,
+  type CanvasNodeState,
   useCanvas,
   useCanvasContext,
-  type CanvasMode,
-  type CanvasNodeState,
 } from "@/registry/native/ui/canvas-context"
 import {
   CanvasConnectionLine,
   CanvasEdge,
   CanvasEdgeContext,
+  type CanvasEdgeEnds,
   CanvasEdgeLabelAnchor,
   CanvasEdgeMarkers,
-  type CanvasEdgeEnds,
 } from "@/registry/native/ui/canvas-edge"
 import {
   CANVAS_NODE_TYPES,

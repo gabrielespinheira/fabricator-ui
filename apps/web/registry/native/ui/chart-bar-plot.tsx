@@ -6,14 +6,14 @@ import Svg, { Path } from "react-native-svg"
 import { useResolveClassNames } from "uniwind"
 
 import {
+  type BarRect,
+  type BarStack,
   collapseBar,
   getBarChartModel,
   getBarPath,
   getBarTable,
   getBarTooltip,
   interpolateBars,
-  type BarRect,
-  type BarStack,
 } from "@/registry/fabricator/shared/lib/chart-bar-model"
 import {
   CHART_LABEL_GAP,
@@ -21,14 +21,14 @@ import {
 } from "@/registry/fabricator/shared/lib/chart-cartesian-model"
 import {
   areChartMarksPropsEqual,
-  getChartSeries,
-  getNearestIndex,
-  getStaggeredProgress,
-  interpolateNumber,
   type ChartActive,
   type ChartConfig,
   type ChartDatum,
   type ChartSeries,
+  getChartSeries,
+  getNearestIndex,
+  getStaggeredProgress,
+  interpolateNumber,
 } from "@/registry/fabricator/shared/lib/chart-model"
 import {
   ChartAxis,

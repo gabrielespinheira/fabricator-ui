@@ -16,8 +16,8 @@ import {
   clampPropertyLabelWidth,
   isPropertyShown,
   PROPERTY_LABEL_WIDTH,
-  stepPropertyLabelWidth,
   type PropertyConversionControls,
+  stepPropertyLabelWidth,
 } from "@/registry/bases/__base__/lib/property-model"
 import type { PropertyDefinition } from "@/registry/bases/__base__/lib/property-types"
 import {

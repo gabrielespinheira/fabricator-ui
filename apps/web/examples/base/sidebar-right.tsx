@@ -36,7 +36,7 @@ export default function SidebarRight() {
         <header className="flex h-12 items-center justify-end px-3">
           <SidebarTrigger />
         </header>
-        <p className="px-4 text-sm text-muted-foreground">
+        <p className="px-4 type-sm text-muted-foreground">
           Press ] to toggle the panel.
         </p>
       </SidebarInset>

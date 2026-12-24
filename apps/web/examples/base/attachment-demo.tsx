@@ -2,9 +2,9 @@
 
 import {
   Attachment,
+  type AttachmentFile,
   AttachmentGroup,
   AttachmentPreview,
-  type AttachmentFile,
 } from "@/styles/base-fabricator/ui/attachment"
 import {
   Message,

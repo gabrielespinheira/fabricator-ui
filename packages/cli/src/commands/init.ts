@@ -7,8 +7,8 @@ import { Command } from "commander"
 import {
   addSetupOptions,
   hasSetupFlags,
-  setupFromInitFlags,
   type SetupFlags,
+  setupFromInitFlags,
 } from "../setup/flags"
 import { findPackageTarget } from "../setup/package-install"
 import { writeProjectDocs } from "../setup/project-docs"
@@ -23,8 +23,8 @@ import { highlight, logger } from "../utils/logger"
 import { rewriteNames } from "../utils/names"
 import {
   isReactNativeProject,
-  readPackageJson,
   type ProjectPackageJson,
+  readPackageJson,
 } from "../utils/native"
 import {
   buildInstallArgs,
@@ -34,13 +34,13 @@ import { runLogged } from "../utils/process"
 import { assertSupportedRenderer } from "../utils/retired-renderers"
 import { exitLike, formatShadcnCommand, runShadcn } from "../utils/shadcn"
 import {
+  type Base,
   buildInitUrl,
   buildNativeInitUrl,
   fabricatorRegistryTemplate,
   formatBases,
   getBaseUrl,
   isBase,
-  type Base,
 } from "../utils/urls"
 import {
   alignWorkspaceAliases,
@@ -235,9 +235,7 @@ async function initExistingProject(
     const result = await runShadcn(registryArgs)
     if (result.code === 0 && !result.signal && !options.silent) {
       logger.break()
-      logger.log(
-        `Add components with ${highlight.info("fabricator-ui add <name>")}.`
-      )
+      logger.log(`Add components with ${highlight.info("fabcli add <name>")}.`)
     }
     return exitLike(result)
   }
@@ -268,6 +266,59 @@ export function resolvePlatform(
   return isReactNativeProject(pkg) ? "native" : "web"
 }
 
+/**
+ * The package unless the project already copies components in, `init` names
+ * components or a source-only option, or the app isn't one the package serves.
+ * A reason is the note to print when the package was possible to want.
+ */
+export function getInitDistribution(
+  cwd: string,
+  components: string[],
+  options: Partial<InitOptions>,
+  hasComponentsJson: boolean
+): { distribution: "package" | "source"; reason?: string } {
+  if (options.distribution === "package" || options.distribution === "source")
+    return { distribution: options.distribution }
+  // A copy-in project stays copy-in; a template creates one (`create` is the
+  // package's way to start a project).
+  if (hasComponentsJson || options.template) return { distribution: "source" }
+  if (components.length)
+    return {
+      distribution: "source",
+      reason: `${components.join(", ")} named, so their code is copied in.`,
+    }
+  const sourceOnly = (
+    [
+      [options.preset && options.preset !== "fabricator", "--preset"],
+      [options.rtl, "--rtl"],
+      [options.pointer, "--pointer"],
+      [options.cssVariables === false, "--no-css-variables"],
+      [options.reinstall, "--reinstall"],
+      [options.monorepo, "--monorepo"],
+      [options.icons, "--icons"],
+      [options.spinner, "--spinner"],
+    ] as const
+  ).find(([isSet]) => isSet)
+  if (sourceOnly)
+    return { distribution: "source", reason: `${sourceOnly[1]} needs it.` }
+  let target: ReturnType<typeof findPackageTarget>
+  try {
+    target = findPackageTarget(cwd)
+  } catch (error) {
+    return {
+      distribution: "source",
+      reason: error instanceof Error ? error.message : String(error),
+    }
+  }
+  const platform = target === "expo" ? "native" : "web"
+  if (options.platform && options.platform !== platform)
+    return {
+      distribution: "source",
+      reason: `--platform ${options.platform} in a ${platform} project.`,
+    }
+  return { distribution: "package" }
+}
+
 export async function init(
   components: string[],
   rawOptions: InitOptions
@@ -284,6 +335,15 @@ export async function init(
   if (!isBase(base))
     fail(`Invalid base: ${base}. Use one of: ${formatBases()}.`)
   if (rawOptions.distribution !== undefined) setupFromInitFlags(rawOptions)
+  const chosen = getInitDistribution(
+    cwd,
+    components,
+    rawOptions,
+    existing.exists
+  )
+  if (chosen.reason && !rawOptions.silent)
+    logger.info(`Copying components into the project: ${chosen.reason}`)
+  rawOptions = { ...rawOptions, distribution: chosen.distribution }
   if (rawOptions.distribution === "package") {
     if (rawOptions.template)
       throw new Error("Use create --distribution package to create a project.")
@@ -307,7 +367,7 @@ export async function init(
       rawOptions.monorepo
     ) {
       throw new Error(
-        "These init options require --distribution source. Use --look to customize the package theme."
+        "These init options require --distribution source. Use the theme flags (--primary, --shape, …) to customize the package theme."
       )
     }
   }
@@ -396,7 +456,7 @@ export async function init(
       "Could not find the new project's components.json to install the Fabricator button."
     )
     logger.log(
-      `  Run ${highlight.info("fabricator-ui add button --overwrite -c <project-dir>")} inside the new project.`
+      `  Run ${highlight.info("fabcli add button --overwrite -c <project-dir>")} inside the new project.`
     )
     return
   }
@@ -419,7 +479,7 @@ export async function init(
       `The project was created, but installing ${highlight.info("@fabricator/button")} failed.`
     )
     logger.log(
-      `  Retry with ${highlight.info(`fabricator-ui add button --overwrite -c ${projectDir}`)}.`
+      `  Retry with ${highlight.info(`fabcli add button --overwrite -c ${projectDir}`)}.`
     )
   }
   syncWorkspaceAfterAdd(projectDir)

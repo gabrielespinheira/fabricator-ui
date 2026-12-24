@@ -25,7 +25,7 @@ export default function CollapsibleDemo() {
     <Collapsible open={isOpen} onOpenChange={setIsOpen} className="w-[350px]">
       <CollapsibleTrigger className="group/trigger flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-[13px] leading-5 text-muted-foreground transition-colors duration-fast outline-none hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring aria-expanded:font-semibold aria-expanded:text-foreground">
         Order #4189
-        <span className="ms-auto text-xs font-normal text-muted-foreground">
+        <span className="ms-auto type-xs font-normal text-muted-foreground">
           Shipped
         </span>
         <ChevronDownIcon className="size-(--density-icon-14) -rotate-90 [stroke-width:var(--density-icon-stroke-14)] transition-[rotate] duration-moderate ease-spring group-aria-expanded/trigger:rotate-0 motion-reduce:transition-none rtl:group-aria-[expanded=false]/trigger:rotate-90" />

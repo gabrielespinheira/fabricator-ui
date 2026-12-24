@@ -62,7 +62,7 @@ export function SignUpPasswordField({
         <InputGroupAddon align="inline-end">
           <InputGroupText
             role="status"
-            className="text-(length:--type-caption-size) leading-(--type-caption-leading)"
+            className="text-(length:--type-sm-size) leading-(--type-sm-leading)"
           >
             {isCapsLockOn && "Caps Lock is on"}
           </InputGroupText>
@@ -97,7 +97,7 @@ export function SignUpPasswordField({
       <ul
         id="sign-up-password-rules"
         aria-label="Password rules"
-        className="flex min-h-lh flex-wrap gap-x-(--density-16) gap-y-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading)"
+        className="flex min-h-lh flex-wrap gap-x-(--density-16) gap-y-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading)"
       >
         {getPasswordChecks(value).map((check) => (
           <li

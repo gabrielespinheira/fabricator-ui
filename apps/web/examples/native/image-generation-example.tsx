@@ -9,11 +9,11 @@ import {
   ImageGenerationDownload,
   ImageGenerationExpand,
   ImageGenerationGrid,
+  type ImageGenerationGridImage,
   ImageGenerationMedia,
   ImageGenerationRegenerate,
-  ImageGenerationStatus,
-  type ImageGenerationGridImage,
   type ImageGenerationStage,
+  ImageGenerationStatus,
 } from "@/registry/native/ui/image-generation"
 import { Text } from "@/registry/native/ui/text"
 

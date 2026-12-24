@@ -6,11 +6,6 @@
 // as thick as its value, ordered at both ends so links don't cross needlessly.
 
 import {
-  estimateTextWidth,
-  formatChartNumber,
-  formatChartPercent,
-  getChartPaint,
-  interpolateNumber,
   type ChartColor,
   type ChartPaint,
   type ChartPoint,
@@ -18,6 +13,11 @@ import {
   type ChartSize,
   type ChartTableData,
   type ChartTooltipContent,
+  estimateTextWidth,
+  formatChartNumber,
+  formatChartPercent,
+  getChartPaint,
+  interpolateNumber,
 } from "./chart-model"
 
 type SankeyNodeDatum = { id: string; label?: string; color?: ChartColor }
@@ -695,12 +695,7 @@ function blendLink<TLink extends SankeyLinkDatum>(
 ): SankeyLink<TLink> {
   const blend = (
     key:
-      | "x0"
-      | "x1"
-      | "sourceTop"
-      | "sourceBottom"
-      | "targetTop"
-      | "targetBottom"
+      "x0" | "x1" | "sourceTop" | "sourceBottom" | "targetTop" | "targetBottom"
   ) => interpolateNumber(from[key], to[key], progress)
   return {
     ...to,

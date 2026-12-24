@@ -1,12 +1,12 @@
 import {
   compareCellValues,
+  type DataTableColumnType,
+  type DataTableFilter,
   formatDataTableValue,
   getDefaultOperator,
   getFilterKind,
   getSearchText,
   matchesFilter,
-  type DataTableColumnType,
-  type DataTableFilter,
 } from "./data-table-model"
 import {
   checkPhoneNumber,
@@ -17,15 +17,15 @@ import {
 } from "./phone-model"
 import {
   getPropertyType,
-  readNumberSetting,
-  readSwitchSetting,
-  readTextSetting,
-  resolveProperty,
   type PropertyDefinition,
   type PropertyOption,
   type PropertyOptionGroup,
   type PropertyType,
   type PropertyTypeMap,
+  readNumberSetting,
+  readSwitchSetting,
+  readTextSetting,
+  resolveProperty,
 } from "./property-types"
 
 type PropertyFilter = DataTableFilter & { propertyId: string }

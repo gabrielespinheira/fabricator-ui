@@ -23,10 +23,11 @@ import {
   isPropertyShown,
   matchesPropertyFilters,
   parseDuration,
-  PROPERTY_LABEL_WIDTH,
   parsePropertyDay,
   parsePropertyInput,
   previewPropertyConversion,
+  PROPERTY_LABEL_WIDTH,
+  type PropertyDefinition,
   readPropertyFiles,
   splitFileName,
   stepPropertyLabelWidth,
@@ -36,7 +37,6 @@ import {
   toPropertyDate,
   toPropertyDay,
   validatePropertyValue,
-  type PropertyDefinition,
 } from "./property-model"
 import { createPropertyTypes } from "./property-types"
 

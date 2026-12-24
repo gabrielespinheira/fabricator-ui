@@ -6,7 +6,7 @@ import { getBaseFromStyle } from "../utils/config"
 import { getHtmlBaseUrl } from "../utils/html"
 import { highlight, logger } from "../utils/logger"
 import { captureShadcn, exitLike, runShadcn } from "../utils/shadcn"
-import { formatBases, isBase, type Base } from "../utils/urls"
+import { type Base, formatBases, isBase } from "../utils/urls"
 import {
   fail,
   optionalComponentsJson,

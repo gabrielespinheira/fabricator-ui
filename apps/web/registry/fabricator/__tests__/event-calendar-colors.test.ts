@@ -15,6 +15,9 @@ import {
 } from "@/registry/fabricator/shared/lib/event-calendar-model"
 import { NEUTRAL_TINT, surfaceLadder } from "@/registry/fabricator/surface-tint"
 
+// The web app's folder, so the test runs from any working directory.
+const WEB = path.resolve(import.meta.dirname, "../../..")
+
 const MODES = ["light", "dark"] as const
 
 describe("event chip colours", () => {
@@ -43,7 +46,7 @@ describe("event chip colours", () => {
 
   it("are the washes the style map draws", () => {
     const css = readFileSync(
-      path.join(process.cwd(), "registry/styles/fabricator/event-calendar.css"),
+      path.join(WEB, "registry/styles/fabricator/event-calendar.css"),
       "utf8"
     )
     const washes = [

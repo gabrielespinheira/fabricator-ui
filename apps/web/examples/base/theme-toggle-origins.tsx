@@ -24,7 +24,7 @@ export function ThemeToggleOrigins() {
             buttonVariant="secondary"
             aria-label={`Reveal from ${start.replaceAll("-", " ")}`}
           />
-          <span className="text-xs text-muted-foreground capitalize">
+          <span className="type-xs text-muted-foreground capitalize">
             {start.replaceAll("-", " ")}
           </span>
         </div>

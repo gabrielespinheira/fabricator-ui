@@ -125,7 +125,7 @@ export function MessageScrollerCommands() {
             </MessageScroller>
           </CardContent>
         </Card>
-        <div className="mx-auto max-w-sm px-0.5 text-center text-xs text-balance text-muted-foreground">
+        <div className="mx-auto max-w-sm px-0.5 text-center type-xs text-balance text-muted-foreground">
           Use the controls to jump to any message in the conversation.
         </div>
       </div>
@@ -156,9 +156,7 @@ function CommandMenu() {
                 })
               }
             >
-              <span className="line-clamp-1 min-w-0">
-                {getTrimmedMessageText(message)}
-              </span>
+              <span className="truncate">{getTrimmedMessageText(message)}</span>
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>

@@ -4,10 +4,10 @@ import { Label, Pie, PieChart } from "recharts"
 
 import { Card, CardContent, CardFooter } from "@/registry/bases/base/ui/card"
 import {
+  type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-  type ChartConfig,
 } from "@/registry/bases/base/ui/chart"
 import { Separator } from "@/registry/bases/base/ui/separator"
 

@@ -1,37 +1,37 @@
 /* MARK: Slider */
 
-  .cn-slider {
-    @apply data-[disabled=true]:opacity-50 data-[orientation=vertical]:min-h-40;
-  }
+.cn-slider {
+  @apply data-[disabled=true]:opacity-50 data-[orientation=vertical]:min-h-40;
+}
 
-  /* A 16pt pill framed by the border colour, transparent inside. */
-  .cn-slider-track {
-    @apply border-border rounded-full border bg-transparent data-[orientation=horizontal]:h-[calc(var(--density-icon-14)+2px)] data-[orientation=vertical]:w-[calc(var(--density-icon-14)+2px)];
-  }
+/* A 16pt pill framed by the border colour, transparent inside. */
+.cn-slider-track {
+  @apply rounded-full border border-border bg-transparent data-[orientation=horizontal]:h-[calc(var(--density-icon-14)+2px)] data-[orientation=vertical]:w-[calc(var(--density-icon-14)+2px)];
+}
 
-  /* The filled range is a soft wash of the primary role: a neutral grey while
+/* The filled range is a soft wash of the primary role: a neutral grey while
      primary is neutral. */
-  .cn-slider-range {
-    @apply bg-primary/10 dark:bg-primary/15;
-  }
+.cn-slider-range {
+  @apply bg-primary/10 dark:bg-primary/15;
+}
 
-  /* One 4pt dot per step, the foreground at 25%. Under the range it shrinks
+/* One 4pt dot per step, the foreground at 25%. Under the range it shrinks
      away (the component animates it), so the fill reads as one piece. */
-  .cn-slider-step {
-    @apply bg-foreground/25 size-1 rounded-full;
-  }
+.cn-slider-step {
+  @apply size-1 rounded-full bg-foreground/25;
+}
 
-  /* White knob with a soft drop shadow and a hairline, sized by the component:
+/* White knob with a soft drop shadow and a hairline, sized by the component:
      the icon size inside the track at size sm and the compact density, and
      larger than the track above them (20pt over 16pt). Held, it grows 2pt all
      round, as the website's. No ring under a finger: the website's ring is
      keyboard focus. */
-  .cn-slider-thumb {
-    @apply shadow-surface-2 rounded-full border border-black/5 bg-white;
-  }
+.cn-slider-thumb {
+  @apply rounded-full border border-black/5 bg-white shadow-surface-2;
+}
 
-  /* The deeper shadow, fading in while the thumb is held. It covers the border
+/* The deeper shadow, fading in while the thumb is held. It covers the border
      box, so it sits exactly on the knob's edge. */
-  .cn-slider-thumb-held {
-    @apply shadow-surface-3 -inset-px rounded-full;
-  }
+.cn-slider-thumb-held {
+  @apply -inset-px rounded-full shadow-surface-3;
+}

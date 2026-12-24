@@ -9,8 +9,8 @@
  * `shadcn/tailwind.css`, `shadcn/schema`) and the shadcn CLI.
  *
  * Usage:
- *   bun run rebrand           # rewrite source files, then format them with Oxfmt
- *   bun run rebrand --check   # list files that still need rebranding (exit 1)
+ *   bun scripts/rebrand.ts           # rewrite source files, then format them with bun fmt
+ *   bun scripts/rebrand.ts --check   # list files that still need rebranding (exit 1)
  */
 import { execFileSync } from "node:child_process"
 import fs from "node:fs/promises"
@@ -157,7 +157,7 @@ async function main() {
   if (check) {
     if (changed.length) {
       console.error(
-        `✖ ${changed.length} files need rebranding (run \`bun run rebrand\`):\n  ${changed.map((file) => path.relative(ROOT, file)).join("\n  ")}`
+        `✖ ${changed.length} files need rebranding (run \`bun scripts/rebrand.ts\`):\n  ${changed.map((file) => path.relative(ROOT, file)).join("\n  ")}`
       )
       process.exit(1)
     }

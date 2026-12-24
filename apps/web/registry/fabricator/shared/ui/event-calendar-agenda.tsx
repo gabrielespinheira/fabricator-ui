@@ -10,13 +10,13 @@ import { cn } from "cn"
 
 import { type EventCalendarController } from "@/registry/bases/__base__/hooks/use-event-calendar"
 import {
+  type CalendarEvent,
   formatEventDate,
   formatEventTimeRange,
   getEventTimes,
   groupEventsByDay,
   resolveEventColor,
   toZoned,
-  type CalendarEvent,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
 import { getChipColorStyle } from "@/registry/bases/__base__/ui/event-calendar-event"
 

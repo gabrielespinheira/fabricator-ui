@@ -30,7 +30,7 @@ export function EditorMarkdown() {
         <EditorLinkPopover />
       </Editor>
       <div className="flex min-w-0 flex-col gap-4">
-        <pre className="overflow-x-auto rounded-xl bg-muted p-4 font-mono text-xs leading-relaxed text-muted-foreground">
+        <pre className="overflow-x-auto rounded-xl bg-muted p-4 font-mono type-xs leading-relaxed text-muted-foreground">
           {value}
         </pre>
         <Markdown size="sm">{value}</Markdown>

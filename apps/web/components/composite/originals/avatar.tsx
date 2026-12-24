@@ -2,8 +2,8 @@
 
 import {
   Avatar,
-  AvatarImage,
   AvatarFallback,
+  AvatarImage,
 } from "@/styles/base-fabricator/ui/avatar"
 export function OriginalAvatar() {
   return (

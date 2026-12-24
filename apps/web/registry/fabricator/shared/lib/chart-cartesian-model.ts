@@ -3,12 +3,12 @@
 // the value scale, its gridlines and labels, and where each index lands.
 
 import {
+  type ChartSize,
   estimateTextWidth,
   formatChartPercent,
   getAxisFormatter,
   getTickCount,
   getValueScale,
-  type ChartSize,
   type ValueScale,
 } from "./chart-model"
 

@@ -19,7 +19,7 @@ import {
   ToggleGroupItem,
 } from "@/styles/base-fabricator/ui/toggle-group"
 
-import { settingsSchema, type Settings } from "./settings"
+import { type Settings, settingsSchema } from "./settings"
 
 function SettingsPage({
   settings,

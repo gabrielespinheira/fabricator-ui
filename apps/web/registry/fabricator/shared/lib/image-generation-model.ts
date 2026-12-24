@@ -1,7 +1,7 @@
 // Image Generation's rules: the stage names, the queue line, the size badge,
 // and how a grid of results lays out, moves by arrow key and sums up.
 
-import { formatAgentDuration, type AgentStatus } from "./agent-status-model"
+import { type AgentStatus, formatAgentDuration } from "./agent-status-model"
 
 const IMAGE_GENERATION_STATUSES = [
   "queued",
@@ -78,7 +78,7 @@ function formatImageQueuePosition(position: number) {
 }
 
 const LABELS: Record<Exclude<ImageGenerationStatus, "complete">, string> = {
-  queued: "Waiting to generate",
+  queued: "Queued",
   generating: "Generating",
   refining: "Refining details",
   error: "Couldn't generate this image",

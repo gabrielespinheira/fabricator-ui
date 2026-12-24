@@ -16,7 +16,7 @@ export function TimeInputControlled() {
         value={time}
         onValueChange={setTime}
       />
-      <p className="text-sm text-muted-foreground tabular-nums">
+      <p className="type-sm text-muted-foreground tabular-nums">
         Value: {time ?? "none"}
       </p>
     </Field>

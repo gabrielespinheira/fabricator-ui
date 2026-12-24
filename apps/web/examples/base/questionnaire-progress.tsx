@@ -29,9 +29,13 @@ export function QuestionnaireProgressExample() {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
+    const get = (key: string) => {
+      const value = formData.get(key)
+      return typeof value === "string" && value ? value : "None"
+    }
 
     toast("Pull request plan ready", {
-      description: `Scope: ${formData.get("scope") ?? "None"} · Commits: ${formData.get("strategy") ?? "None"} · Tests: ${formData.get("tests") ?? "None"} · Delivery: ${formData.get("delivery") ?? "None"}`,
+      description: `Scope: ${get("scope")} · Commits: ${get("strategy")} · Tests: ${get("tests")} · Delivery: ${get("delivery")}`,
     })
   }
 

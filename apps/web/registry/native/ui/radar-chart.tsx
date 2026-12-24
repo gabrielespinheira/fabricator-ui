@@ -6,10 +6,10 @@ import Svg, { G, Line, Path, Text as SvgText } from "react-native-svg"
 import { useResolveClassNames } from "uniwind"
 
 import {
-  getChartSeries,
   type ChartActive,
   type ChartConfig,
   type ChartDatum,
+  getChartSeries,
 } from "@/registry/fabricator/shared/lib/chart-model"
 import {
   getRadarAnchor,

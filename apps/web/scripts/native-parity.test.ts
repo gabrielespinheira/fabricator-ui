@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs"
+import path from "node:path"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -9,10 +10,10 @@ import {
   findUnresolvedImports,
   getItemClosure,
   getMissingComponentStatus,
-  readComponentShape,
-  readImports,
   type NativeItem,
   type ParityException,
+  readComponentShape,
+  readImports,
 } from "./native-parity"
 
 const WEB = `
@@ -122,6 +123,20 @@ describe("findMissingDemoValues", () => {
         '<Thing variant="ghost" />'
       )
     ).toEqual([{ kind: "demo", name: "size.icon-sm" }])
+  })
+
+  it("counts a boolean variant shown by its bare prop or ={true}", () => {
+    const shape = readComponentShape(`
+import { cva } from "class-variance-authority"
+const textVariants = cva("cn-text", { variants: { tabular: { true: "cn-text-tabular" } } })
+function Text() { return null }
+`)
+    for (const demo of ["<Text tabular>1</Text>", "<Text tabular={true} />"]) {
+      expect(findMissingDemoValues(shape, demo)).toEqual([])
+    }
+    expect(findMissingDemoValues(shape, "<Text tabularNums />")).toEqual([
+      { kind: "demo", name: "tabular.true" },
+    ])
   })
 })
 
@@ -323,7 +338,10 @@ it("reports a prop that moved to the wrong part", () => {
 
 it("exposes the chart exit contract on native", () => {
   const shape = readComponentShape(
-    readFileSync("registry/native/ui/chart-kit.tsx", "utf8")
+    readFileSync(
+      path.resolve(import.meta.dirname, "../registry/native/ui/chart-kit.tsx"),
+      "utf8"
+    )
   )
   expect(shape.exports).toContain("useChartPresence")
   for (const part of [

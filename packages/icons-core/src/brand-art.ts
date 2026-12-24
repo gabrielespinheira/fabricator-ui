@@ -1,5 +1,5 @@
 import svgpath from "svgpath"
-import { parseSync, stringify, type INode } from "svgson"
+import { type INode, parseSync, stringify } from "svgson"
 
 import { getBounds } from "./geometry"
 import { prefixGradientFills, renderGradientMarkup } from "./runtime/gradients"

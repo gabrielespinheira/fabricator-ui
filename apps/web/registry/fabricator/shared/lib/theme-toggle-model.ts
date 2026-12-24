@@ -223,11 +223,7 @@ export const THEME_TOGGLE_PROGRESS = "--fabricator-theme-progress"
 
 type ThemeTogglePoint = { x: number; y: number }
 type ThemeTogglePolygonVariant =
-  | "rectangle"
-  | "square"
-  | "diamond"
-  | "hexagon"
-  | "triangle"
+  "rectangle" | "square" | "diamond" | "hexagon" | "triangle"
 
 function getThemeTogglePolygon(
   variant: ThemeTogglePolygonVariant,

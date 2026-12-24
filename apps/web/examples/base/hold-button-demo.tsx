@@ -16,7 +16,7 @@ export function HoldButtonDemo() {
         <TrashIcon />
         Delete project
       </HoldButton>
-      <p className="text-sm text-muted-foreground">
+      <p className="type-sm text-muted-foreground">
         {deleted === 0 ? "Press and hold to delete" : "Project deleted"}
       </p>
     </div>

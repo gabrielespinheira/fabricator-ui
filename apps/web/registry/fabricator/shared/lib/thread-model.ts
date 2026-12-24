@@ -1,0 +1,947 @@
+// A conversation as data: a tree of messages, so edits and retries keep their
+// old versions as branches, the path the person is looking at, the queue of
+// messages typed while a reply runs, and the rules that move it along. Each
+// reply holds its turn's work as a ChainRun, which any chain adapter fills.
+// Pure, with no React: the controllers run it, and React web and React
+// Native read the same thread.
+
+import {
+  applyChainEvent,
+  type ChainRun,
+  type ChainStep,
+  type ChainUsage,
+  createChainRun,
+  flattenSteps,
+  isChainRequest,
+  isChainRunLive,
+  splitChainTurn,
+} from "./chain-of-thought-model"
+import type { CitationSource } from "./citation-model"
+import type { MessageFeedback } from "./message-actions-model"
+
+type ThreadAttachment = {
+  id?: string
+  name: string
+  /** Bytes. */
+  size?: number
+  mediaType?: string
+  url?: string
+}
+
+/** What the person sends: the composer's text, files and anything else. */
+type ThreadInput = {
+  text: string
+  attachments?: readonly ThreadAttachment[]
+  /** The app's own fields: mentions, the model chosen, a page's context. */
+  data?: Readonly<Record<string, unknown>>
+}
+
+/** Who wrote a reply, for group chats and Bot Face. */
+type ThreadAuthor = {
+  id: string
+  name: string
+  avatar?: string
+  /** A Bot Face colour. */
+  color?: string
+}
+
+type ThreadError = { message: string; code?: string }
+
+type ThreadNodeBase = {
+  id: string
+  /** The message this one answers or follows; `null` at the start. */
+  parentId: string | null
+  createdAt?: number
+}
+
+type ThreadUserNode = ThreadNodeBase & {
+  role: "user"
+  text: string
+  attachments?: readonly ThreadAttachment[]
+  data?: Readonly<Record<string, unknown>>
+  /** `sending` until the reply starts; `failed` when it never got there. */
+  status: "sending" | "sent" | "failed"
+  error?: ThreadError
+}
+
+type ThreadAssistantNode = ThreadNodeBase & {
+  role: "assistant"
+  run: ChainRun
+  author?: ThreadAuthor
+  feedback?: MessageFeedback
+}
+
+/** A line between turns: "Scout joined", "Compacted the conversation". */
+type ThreadSystemNode = ThreadNodeBase & {
+  role: "system"
+  text: string
+}
+
+type ThreadNode = ThreadUserNode | ThreadAssistantNode | ThreadSystemNode
+
+/** A message as an app stores it, before it has a place in the tree. */
+type ThreadMessageInit =
+  | Omit<ThreadUserNode, "parentId">
+  | Omit<ThreadAssistantNode, "parentId">
+  | Omit<ThreadSystemNode, "parentId">
+
+type ThreadTree = {
+  nodes: Readonly<Record<string, ThreadNode>>
+  /** Each message's versions and replies in the order they came; `""` is the start. */
+  children: Readonly<Record<string, readonly string[]>>
+  /** The newest message on the branch shown. */
+  headId: string | null
+  /** Per message, the child the person last viewed, so the pager returns there. */
+  lastViewed: Readonly<Record<string, string>>
+}
+
+type ThreadQueuedMessage = { id: string; input: ThreadInput }
+
+type ThreadHistory = {
+  hasEarlier: boolean
+  loading: boolean
+  error?: ThreadError
+}
+
+type ThreadConnection = "online" | "reconnecting" | "offline"
+
+type ThreadState = {
+  tree: ThreadTree
+  queue: readonly ThreadQueuedMessage[]
+  /** Text handed back to the composer: queued messages after an edit or retry. */
+  draft?: string
+  history?: ThreadHistory
+  connection: ThreadConnection
+  /** When a thread-wide rate limit lifts. */
+  retryAt?: number
+}
+
+/** A message on the branch shown, with its place among its versions. */
+type ThreadMessage = ThreadNode & {
+  branch: { index: number; count: number }
+}
+
+/** Chat Input's vocabulary, plus waiting for the person. */
+type ThreadStatus = "ready" | "submitted" | "streaming" | "awaiting" | "error"
+
+type ThreadResponse =
+  | { type: "approval"; approved: boolean; always?: boolean }
+  | { type: "answer"; value: unknown }
+
+type ThreadAction =
+  | {
+      type: "send"
+      input: ThreadInput
+      userId: string
+      replyId: string
+      author?: ThreadAuthor
+      /** Queue it while a reply runs; without it, a send while busy is ignored. */
+      queue?: boolean
+    }
+  | { type: "queue-remove"; id: string }
+  | { type: "queue-recall" }
+  | {
+      type: "queue-send-now"
+      id: string
+      replyId: string
+      author?: ThreadAuthor
+    }
+  | { type: "draft-taken" }
+  | {
+      type: "run-update"
+      replyId: string
+      update: (run: ChainRun, now: number) => ChainRun
+    }
+  | {
+      type: "run-end"
+      replyId: string
+      status?: "success" | "cancelled"
+      stopReason?: string
+      usage?: ChainUsage
+    }
+  | { type: "run-error"; replyId: string; error: ThreadError }
+  | { type: "stop" }
+  | { type: "continue"; replyId: string }
+  | { type: "retry"; messageId: string; replyId: string; author?: ThreadAuthor }
+  | {
+      type: "edit"
+      messageId: string
+      input: ThreadInput
+      userId: string
+      replyId: string
+      author?: ThreadAuthor
+    }
+  | { type: "select-branch"; messageId: string; index: number }
+  | {
+      type: "respond"
+      replyId: string
+      stepId: string
+      response: ThreadResponse
+    }
+  | { type: "send-failed"; messageId: string; error: ThreadError }
+  | {
+      type: "load-earlier"
+      messages: readonly ThreadMessageInit[]
+      hasEarlier: boolean
+    }
+  | { type: "history"; history: Partial<ThreadHistory> }
+  | { type: "connection"; connection: ThreadConnection; retryAt?: number }
+  | { type: "feedback"; replyId: string; value: MessageFeedback }
+  | { type: "system"; id: string; text: string }
+
+/**
+ * What Thread renders and calls. `send` is the only required action: a
+ * feature without its action isn't drawn (no Edit without `edit`, no pager
+ * without `selectBranch`, no queue without `queue`).
+ */
+type ThreadController = {
+  /** The branch shown, oldest first. */
+  messages: readonly ThreadMessage[]
+  status: ThreadStatus
+  /** Queued messages; with it, sending while a reply runs queues. */
+  queue?: readonly ThreadQueuedMessage[]
+  /** Text handed back to the composer after an edit or retry. */
+  draft?: string
+  history?: ThreadHistory
+  connection?: ThreadConnection
+  /** When a thread-wide rate limit lifts. */
+  retryAt?: number
+  send: (input: ThreadInput) => void
+  stop?: () => void
+  retry?: (messageId: string) => void
+  edit?: (messageId: string, input: ThreadInput) => void
+  selectBranch?: (messageId: string, index: number) => void
+  continue?: (messageId: string) => void
+  respond?: (
+    messageId: string,
+    stepId: string,
+    response: ThreadResponse
+  ) => void
+  loadEarlier?: () => void
+  resume?: () => void
+  removeQueued?: (id: string) => void
+  sendQueuedNow?: (id: string) => void
+  /** Takes the last queued message back into the composer (↑ in an empty field). */
+  recallQueued?: () => void
+  /** The composer took the draft. */
+  takeDraft?: () => void
+  feedback?: (messageId: string, value: MessageFeedback) => void
+}
+
+const ROOT = ""
+
+const EMPTY_TREE: ThreadTree = {
+  nodes: {},
+  children: {},
+  headId: null,
+  lastViewed: {},
+}
+
+function childrenOf(tree: ThreadTree, id: string | null) {
+  return tree.children[id ?? ROOT] ?? []
+}
+
+function addNode(tree: ThreadTree, node: ThreadNode): ThreadTree {
+  const key = node.parentId ?? ROOT
+  return {
+    ...tree,
+    nodes: { ...tree.nodes, [node.id]: node },
+    children: {
+      ...tree.children,
+      [key]: [...childrenOf(tree, node.parentId), node.id],
+    },
+    lastViewed: { ...tree.lastViewed, [key]: node.id },
+    headId: node.id,
+  }
+}
+
+function removeNode(tree: ThreadTree, id: string): ThreadTree {
+  const node = tree.nodes[id]
+  if (!node) return tree
+  const key = node.parentId ?? ROOT
+  const nodes = { ...tree.nodes }
+  delete nodes[id]
+  const lastViewed = { ...tree.lastViewed }
+  if (lastViewed[key] === id) delete lastViewed[key]
+  return {
+    ...tree,
+    nodes,
+    children: {
+      ...tree.children,
+      [key]: childrenOf(tree, node.parentId).filter((child) => child !== id),
+    },
+    lastViewed,
+    headId: tree.headId === id ? node.parentId : tree.headId,
+  }
+}
+
+function updateNode<Node extends ThreadNode>(
+  tree: ThreadTree,
+  id: string,
+  update: (node: Node) => Node
+): ThreadTree {
+  const node = tree.nodes[id] as Node | undefined
+  if (!node) return tree
+  return { ...tree, nodes: { ...tree.nodes, [id]: update(node) } }
+}
+
+/** A linear tree from stored messages, oldest first. */
+function createThreadTree(messages: readonly ThreadMessageInit[] = []) {
+  return messages.reduce<ThreadTree>(
+    (tree, message) => addNode(tree, { ...message, parentId: tree.headId }),
+    EMPTY_TREE
+  )
+}
+
+function createThreadState({
+  tree,
+  messages,
+}: {
+  tree?: ThreadTree
+  messages?: readonly ThreadMessageInit[]
+} = {}): ThreadState {
+  return {
+    tree: tree ?? createThreadTree(messages),
+    queue: [],
+    connection: "online",
+  }
+}
+
+/** The newest message down a branch, following what the person last viewed. */
+function getLeaf(tree: ThreadTree, id: string) {
+  let current = id
+  for (;;) {
+    const children = childrenOf(tree, current)
+    const next = tree.lastViewed[current] ?? children.at(-1)
+    if (!next || !tree.nodes[next]) return current
+    current = next
+  }
+}
+
+/** The branch shown, from the start to the head, each with its versions. */
+// Each node's message from the last path, so a delta in the newest reply
+// leaves every earlier message the same object and their rows skip work.
+const pathMessages = new WeakMap<ThreadNode, ThreadMessage>()
+
+function getThreadPath(tree: ThreadTree): ThreadMessage[] {
+  const path: ThreadMessage[] = []
+  let id = tree.headId
+  while (id) {
+    const node = tree.nodes[id]
+    if (!node) break
+    const versions = childrenOf(tree, node.parentId).filter(
+      (sibling) => tree.nodes[sibling]?.role === node.role
+    )
+    const index = Math.max(0, versions.indexOf(node.id))
+    const count = versions.length
+    const cached = pathMessages.get(node)
+    const message =
+      cached && cached.branch.index === index && cached.branch.count === count
+        ? cached
+        : { ...node, branch: { index, count } }
+    pathMessages.set(node, message)
+    path.push(message)
+    id = node.parentId
+  }
+  return path.reverse()
+}
+
+function getHead(state: ThreadState) {
+  return state.tree.headId ? state.tree.nodes[state.tree.headId] : undefined
+}
+
+function getRunningReply(state: ThreadState) {
+  const head = getHead(state)
+  return head?.role === "assistant" && isChainRunLive(head.run.status)
+    ? head
+    : undefined
+}
+
+/** A reply is running, so a send queues. */
+function isThreadBusy(state: ThreadState) {
+  return getRunningReply(state) !== undefined
+}
+
+function stopRun(run: ChainRun, now: number) {
+  return isChainRunLive(run.status)
+    ? applyChainEvent(run, { type: "run-end", status: "cancelled" }, now)
+    : run
+}
+
+function stopRunning(state: ThreadState, now: number): ThreadState {
+  const running = getRunningReply(state)
+  if (!running) return state
+  return {
+    ...state,
+    tree: updateNode<ThreadAssistantNode>(state.tree, running.id, (node) => ({
+      ...node,
+      run: stopRun(node.run, now),
+    })),
+  }
+}
+
+/** Queued texts go back to the draft, so nothing typed is lost (decision 8). */
+function returnQueue(state: ThreadState): ThreadState {
+  if (state.queue.length === 0) return state
+  const draft = [state.draft, ...state.queue.map((queued) => queued.input.text)]
+    .filter((text) => text && text.trim())
+    .join("\n\n")
+  return { ...state, queue: [], draft }
+}
+
+function createReply(
+  id: string,
+  parentId: string,
+  now: number,
+  author?: ThreadAuthor
+): ThreadAssistantNode {
+  return {
+    id,
+    parentId,
+    role: "assistant",
+    run: createChainRun({ status: "pending", startedAt: now }),
+    createdAt: now,
+    ...(author ? { author } : {}),
+  }
+}
+
+function sendMessage(
+  state: ThreadState,
+  {
+    input,
+    userId,
+    replyId,
+    author,
+    parentId,
+  }: {
+    input: ThreadInput
+    userId: string
+    replyId: string
+    author?: ThreadAuthor
+    parentId: string | null
+  },
+  now: number
+): ThreadState {
+  const user: ThreadUserNode = {
+    id: userId,
+    parentId,
+    role: "user",
+    text: input.text,
+    status: "sending",
+    createdAt: now,
+    ...(input.attachments ? { attachments: input.attachments } : {}),
+    ...(input.data ? { data: input.data } : {}),
+  }
+  const tree = addNode(
+    addNode(state.tree, user),
+    createReply(replyId, userId, now, author)
+  )
+  return { ...state, tree }
+}
+
+// A reply that failed before writing anything: at most the error's notice.
+function isEmptyFailure(node: ThreadAssistantNode) {
+  return (
+    node.run.status === "error" &&
+    node.run.steps.every((step) => step.type === "notice")
+  )
+}
+
+function updateRun(
+  state: ThreadState,
+  replyId: string,
+  update: (run: ChainRun) => ChainRun
+): ThreadState {
+  const reply = state.tree.nodes[replyId]
+  if (reply?.role !== "assistant") return state
+  let tree = updateNode<ThreadAssistantNode>(state.tree, replyId, (node) => ({
+    ...node,
+    run: update(node.run),
+  }))
+  // The reply started, so the person's message arrived.
+  const parent = reply.parentId ? tree.nodes[reply.parentId] : undefined
+  if (parent?.role === "user" && parent.status === "sending") {
+    tree = updateNode<ThreadUserNode>(tree, parent.id, (node) => ({
+      ...node,
+      status: "sent",
+    }))
+  }
+  return { ...state, tree }
+}
+
+function respond(
+  run: ChainRun,
+  stepId: string,
+  response: ThreadResponse,
+  now: number
+) {
+  let next: ChainRun
+  if (response.type === "approval") {
+    next = applyChainEvent(
+      run,
+      {
+        type: "step-update",
+        id: stepId,
+        patch: {
+          approval: response.approved ? "approved" : "denied",
+          ...(response.approved ? { status: "running" } : {}),
+        } as Partial<ChainStep>,
+      },
+      now
+    )
+    if (!response.approved) {
+      next = applyChainEvent(
+        next,
+        { type: "step-end", id: stepId, status: "cancelled" },
+        now
+      )
+    }
+  } else {
+    next = applyChainEvent(
+      run,
+      {
+        type: "step-update",
+        id: stepId,
+        patch: {
+          output: response.value,
+          awaiting: false,
+        } as Partial<ChainStep>,
+      },
+      now
+    )
+    next = applyChainEvent(
+      next,
+      { type: "step-end", id: stepId, status: "success" },
+      now
+    )
+  }
+  // Once nothing waits for the person, the run works again.
+  const stillWaiting = flattenSteps(next.steps).some(isChainRequest)
+  return next.status === "awaiting" && !stillWaiting
+    ? { ...next, status: "running" as const }
+    : next
+}
+
+function reduceThread(
+  state: ThreadState,
+  action: ThreadAction,
+  now: number
+): ThreadState {
+  switch (action.type) {
+    case "send": {
+      if (isThreadBusy(state)) {
+        if (!action.queue) return state
+        return {
+          ...state,
+          queue: [...state.queue, { id: action.userId, input: action.input }],
+        }
+      }
+      return sendMessage(state, { ...action, parentId: state.tree.headId }, now)
+    }
+    case "queue-remove":
+      return {
+        ...state,
+        queue: state.queue.filter((queued) => queued.id !== action.id),
+      }
+    case "queue-recall": {
+      const last = state.queue.at(-1)
+      if (!last) return state
+      return {
+        ...state,
+        queue: state.queue.slice(0, -1),
+        draft: last.input.text,
+      }
+    }
+    case "queue-send-now": {
+      const queued = state.queue.find((entry) => entry.id === action.id)
+      if (!queued) return state
+      const stopped = stopRunning(
+        {
+          ...state,
+          queue: state.queue.filter((entry) => entry.id !== action.id),
+        },
+        now
+      )
+      return sendMessage(
+        stopped,
+        {
+          input: queued.input,
+          userId: queued.id,
+          replyId: action.replyId,
+          author: action.author,
+          parentId: stopped.tree.headId,
+        },
+        now
+      )
+    }
+    case "draft-taken": {
+      if (state.draft === undefined) return state
+      const { draft: _draft, ...rest } = state
+      return rest
+    }
+    case "run-update":
+      return updateRun(state, action.replyId, (run) => action.update(run, now))
+    case "run-end":
+      return updateRun(state, action.replyId, (run) =>
+        applyChainEvent(
+          run,
+          {
+            type: "run-end",
+            status: action.status,
+            stopReason: action.stopReason,
+            usage: action.usage,
+          },
+          now
+        )
+      )
+    case "run-error":
+      return updateRun(state, action.replyId, (run) =>
+        applyChainEvent(run, { type: "run-error", error: action.error }, now)
+      )
+    case "stop":
+      return stopRunning(state, now)
+    case "continue":
+      return updateRun(state, action.replyId, (run) => {
+        const { error: _error, endedAt, stopReason: _stop, ...rest } = run
+        // The clock resumes from the time it worked, not the time it sat idle.
+        const startedAt =
+          run.startedAt !== undefined && endedAt !== undefined
+            ? now - Math.max(0, endedAt - run.startedAt)
+            : run.startedAt
+        return {
+          ...rest,
+          status: "running",
+          ...(startedAt !== undefined ? { startedAt } : {}),
+        }
+      })
+    case "retry": {
+      const target = state.tree.nodes[action.messageId]
+      if (!target || target.role === "system") return state
+      let next = returnQueue(stopRunning(state, now))
+      if (target.role === "user") {
+        // Resend a message that never arrived, under its own failed replies.
+        let tree = updateNode<ThreadUserNode>(next.tree, target.id, (node) => {
+          const { error: _error, ...rest } = node
+          return { ...rest, status: "sending" }
+        })
+        tree = addNode(
+          tree,
+          createReply(action.replyId, target.id, now, action.author)
+        )
+        return { ...next, tree }
+      }
+      if (!target.parentId) return state
+      const current = next.tree.nodes[target.id] as ThreadAssistantNode
+      let tree = isEmptyFailure(current)
+        ? removeNode(next.tree, target.id)
+        : next.tree
+      tree = addNode(
+        tree,
+        createReply(
+          action.replyId,
+          target.parentId,
+          now,
+          action.author ?? target.author
+        )
+      )
+      next = { ...next, tree }
+      return next
+    }
+    case "edit": {
+      const target = state.tree.nodes[action.messageId]
+      if (target?.role !== "user") return state
+      const next = returnQueue(stopRunning(state, now))
+      return sendMessage(next, { ...action, parentId: target.parentId }, now)
+    }
+    case "select-branch": {
+      const target = state.tree.nodes[action.messageId]
+      if (!target) return state
+      const versions = childrenOf(state.tree, target.parentId).filter(
+        (sibling) => state.tree.nodes[sibling]?.role === target.role
+      )
+      const chosen = versions[action.index]
+      if (!chosen) return state
+      const lastViewed = {
+        ...state.tree.lastViewed,
+        [target.parentId ?? ROOT]: chosen,
+      }
+      const tree = { ...state.tree, lastViewed }
+      return { ...state, tree: { ...tree, headId: getLeaf(tree, chosen) } }
+    }
+    case "respond":
+      return updateRun(state, action.replyId, (run) =>
+        respond(run, action.stepId, action.response, now)
+      )
+    case "send-failed": {
+      const target = state.tree.nodes[action.messageId]
+      if (target?.role !== "user") return state
+      // Its reply never started: it goes, and the message waits to be resent.
+      let tree = state.tree
+      for (const child of childrenOf(tree, target.id)) {
+        const node = tree.nodes[child]
+        if (node?.role === "assistant" && node.run.steps.length === 0) {
+          tree = removeNode(tree, child)
+        }
+      }
+      tree = updateNode<ThreadUserNode>(tree, target.id, (node) => ({
+        ...node,
+        status: "failed",
+        error: action.error,
+      }))
+      if (tree.headId && childrenOf(tree, target.id).length === 0) {
+        tree = { ...tree, headId: target.id }
+      }
+      return { ...state, tree }
+    }
+    case "load-earlier": {
+      if (action.messages.length === 0) {
+        return {
+          ...state,
+          history: { hasEarlier: action.hasEarlier, loading: false },
+        }
+      }
+      // The loaded messages become the start, and the old first one follows them.
+      const loaded = createThreadTree(action.messages)
+      const firstIds = childrenOf(state.tree, null)
+      const lastLoaded = loaded.headId!
+      const nodes: Record<string, ThreadNode> = { ...loaded.nodes }
+      for (const [id, node] of Object.entries(state.tree.nodes)) {
+        nodes[id] =
+          node.parentId === null ? { ...node, parentId: lastLoaded } : node
+      }
+      const children: Record<string, readonly string[]> = {
+        ...state.tree.children,
+        ...loaded.children,
+        [lastLoaded]: firstIds,
+      }
+      const lastViewed: Record<string, string> = {
+        ...state.tree.lastViewed,
+        ...loaded.lastViewed,
+      }
+      const firstViewed = state.tree.lastViewed[ROOT]
+      if (firstViewed) lastViewed[lastLoaded] = firstViewed
+      lastViewed[ROOT] = loaded.children[ROOT]![0]!
+      return {
+        ...state,
+        tree: {
+          nodes,
+          children,
+          lastViewed,
+          headId: state.tree.headId ?? lastLoaded,
+        },
+        history: { hasEarlier: action.hasEarlier, loading: false },
+      }
+    }
+    case "history":
+      return {
+        ...state,
+        history: {
+          hasEarlier: state.history?.hasEarlier ?? false,
+          loading: state.history?.loading ?? false,
+          ...state.history,
+          ...action.history,
+        },
+      }
+    case "connection": {
+      const { retryAt: _retryAt, ...rest } = state
+      return {
+        ...rest,
+        connection: action.connection,
+        ...(action.retryAt !== undefined ? { retryAt: action.retryAt } : {}),
+      }
+    }
+    case "feedback": {
+      const target = state.tree.nodes[action.replyId]
+      if (target?.role !== "assistant") return state
+      return {
+        ...state,
+        tree: updateNode<ThreadAssistantNode>(state.tree, target.id, (node) => {
+          const { feedback, ...rest } = node
+          return feedback === action.value
+            ? rest
+            : { ...rest, feedback: action.value }
+        }),
+      }
+    }
+    case "system":
+      return {
+        ...state,
+        tree: addNode(state.tree, {
+          id: action.id,
+          parentId: state.tree.headId,
+          role: "system",
+          text: action.text,
+          createdAt: now,
+        }),
+      }
+  }
+}
+
+function getThreadStatus(state: ThreadState): ThreadStatus {
+  const head = getHead(state)
+  if (!head) return "ready"
+  if (head.role === "user") {
+    if (head.status === "failed") return "error"
+    return head.status === "sending" ? "submitted" : "ready"
+  }
+  if (head.role !== "assistant") return "ready"
+  const { run } = head
+  if (run.status === "error") return "error"
+  if (!isChainRunLive(run.status)) return "ready"
+  if (
+    run.status === "awaiting" ||
+    flattenSteps(run.steps).some(isChainRequest)
+  ) {
+    return "awaiting"
+  }
+  // Nothing has come back yet: the request is still on its way.
+  return run.steps.length === 0 ? "submitted" : "streaming"
+}
+
+/** Bot Face's states, as Thread reads them from a reply. */
+type ThreadPresenceState =
+  | "idle"
+  | "thinking"
+  | "working"
+  | "speaking"
+  | "awaiting-permission"
+  | "questioning"
+  | "error"
+
+const PRESENCE_WORDS: Record<ThreadPresenceState, string> = {
+  idle: "is idle",
+  thinking: "is thinking",
+  working: "is working",
+  speaking: "is writing",
+  "awaiting-permission": "is waiting for you",
+  questioning: "has a question",
+  error: "ran into a problem",
+}
+
+function getReplyPresence(run: ChainRun): ThreadPresenceState {
+  if (run.status === "error") return "error"
+  if (!isChainRunLive(run.status)) return "idle"
+  const steps = flattenSteps(run.steps)
+  const request = steps.find(isChainRequest)
+  if (request)
+    return request.approval === "requested"
+      ? "awaiting-permission"
+      : "questioning"
+  const live = steps.findLast(
+    (step) => step.status === "running" || step.status === "pending"
+  )
+  if (!live || live.type === "reasoning") return "thinking"
+  if (live.type === "message") return "speaking"
+  return "working"
+}
+
+/**
+ * Who is doing what in the turn being answered, for Bot Face and the line
+ * above the composer in a group chat: "Scout is working · Builder is waiting
+ * for you". Settled replies drop out.
+ */
+function getThreadPresence(messages: readonly ThreadMessage[]) {
+  const path = messages
+  const turnStart = path.findLastIndex((message) => message.role === "user")
+  const agents = path.slice(turnStart + 1).flatMap((message) => {
+    if (message.role !== "assistant") return []
+    const presence = getReplyPresence(message.run)
+    if (presence === "idle") return []
+    const name = message.author?.name ?? "The assistant"
+    return [
+      {
+        author: message.author,
+        state: presence,
+        words: `${name} ${PRESENCE_WORDS[presence]}`,
+      },
+    ]
+  })
+  return { agents, words: agents.map((agent) => agent.words).join(" · ") }
+}
+
+/** One part of the context, in Context Window's category shape. */
+type ThreadUsageCategory = { id: string; label: string; tokens: number }
+
+/**
+ * The context meter's `used` and `limit` and Context Window's categories,
+ * from the newest reply that reported usage.
+ */
+function getThreadUsage(messages: readonly ThreadMessage[]) {
+  const usage = messages.findLast(
+    (message): message is ThreadMessage & ThreadAssistantNode =>
+      message.role === "assistant" && message.run.usage !== undefined
+  )?.run.usage
+  if (!usage) return undefined
+  const input = usage.inputTokens ?? 0
+  const cached = usage.cachedInputTokens ?? 0
+  const output = usage.outputTokens ?? 0
+  const reasoning = usage.reasoningTokens ?? 0
+  const categories: ThreadUsageCategory[] = [
+    { id: "input", label: "Input", tokens: Math.max(0, input - cached) },
+    { id: "cached", label: "Cached input", tokens: cached },
+    { id: "output", label: "Output", tokens: Math.max(0, output - reasoning) },
+    { id: "reasoning", label: "Reasoning", tokens: reasoning },
+  ].filter((category) => category.tokens > 0)
+  return {
+    used: usage.contextUsed ?? usage.totalTokens ?? input + output,
+    limit: usage.contextWindow,
+    categories,
+  }
+}
+
+/**
+ * A reply's sources, each once and in the order they were found, so its
+ * citation marks and the chain's chips share their numbers.
+ */
+function getReplySources(run: ChainRun): CitationSource[] {
+  const seen = new Map<string, CitationSource>()
+  for (const step of flattenSteps(run.steps)) {
+    // A step that couldn't open its pages has nothing to cite.
+    if (step.type !== "sources" || step.status === "error") continue
+    for (const source of step.sources) {
+      const key = source.url ?? source.id
+      if (!seen.has(key)) seen.set(key, source)
+    }
+  }
+  return [...seen.values()]
+}
+
+/** A message's text, for copying: the person's words, or the reply's answer. */
+function getThreadMessageText(message: ThreadNode) {
+  if (message.role !== "assistant") return message.text
+  return splitChainTurn(message.run).answer
+}
+
+export {
+  createThreadState,
+  createThreadTree,
+  getReplySources,
+  getThreadMessageText,
+  getThreadPath,
+  getThreadPresence,
+  getThreadStatus,
+  getThreadUsage,
+  isThreadBusy,
+  reduceThread,
+  type ThreadAction,
+  type ThreadAssistantNode,
+  type ThreadAttachment,
+  type ThreadAuthor,
+  type ThreadConnection,
+  type ThreadController,
+  type ThreadError,
+  type ThreadHistory,
+  type ThreadInput,
+  type ThreadMessage,
+  type ThreadMessageInit,
+  type ThreadNode,
+  type ThreadPresenceState,
+  type ThreadQueuedMessage,
+  type ThreadResponse,
+  type ThreadState,
+  type ThreadStatus,
+  type ThreadSystemNode,
+  type ThreadTree,
+  type ThreadUsageCategory,
+  type ThreadUserNode,
+}

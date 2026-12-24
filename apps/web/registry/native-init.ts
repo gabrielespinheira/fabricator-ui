@@ -1,10 +1,10 @@
-// What `fabricator-ui init` installs in a React Native project, for a look. The
+// What `fabcli init` installs in a React Native project, for a look. The
 // CLI writes components.json first, because `shadcn add` needs it to resolve the
 // `@fabricator` dependency below.
 
 import { type RegistryItem } from "shadcn/schema"
 
-import { parseLook, type FabricatorLook } from "@/registry/fabricator/look"
+import { type FabricatorLook, parseLook } from "@/registry/fabricator/look"
 import {
   DEFAULT_NATIVE_LOOK,
   toNativeStylesheet,
@@ -19,8 +19,7 @@ export function isNativeInit(searchParams: URLSearchParams) {
 }
 
 type NativeLookResult =
-  | { success: true; look: FabricatorLook }
-  | { success: false; error: string }
+  { success: true; look: FabricatorLook } | { success: false; error: string }
 
 /** The look a URL asks for, at a phone's density unless it names one. */
 export function parseNativeLook(

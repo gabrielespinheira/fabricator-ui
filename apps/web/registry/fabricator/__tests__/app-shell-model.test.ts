@@ -2,11 +2,9 @@ import { describe, expect, it } from "vitest"
 
 import {
   activateTab,
-  BOTTOM_NAV_MORE_ID,
-  getActiveBottomNavTab,
-  getBottomNavTabs,
   APP_SHELL_CONTENT_WIDTHS,
   applyNavPreferences,
+  BOTTOM_NAV_MORE_ID,
   closeOtherTabs,
   closeTabs,
   closeTabsToRight,
@@ -15,14 +13,17 @@ import {
   findNavItem,
   foldBreadcrumbs,
   formatShortcut,
+  getActiveBottomNavTab,
   getActiveNavItem,
   getActiveTab,
+  getBottomNavTabs,
   getBreadcrumbsFromPath,
   getCustomizableNavGroups,
   getDefaultPanelShortcut,
   getHeaderMenu,
   getInlinePanelMaxWidth,
   getKeyedBreadcrumbs,
+  getLimitedNavItems,
   getMobileTabItems,
   getNavList,
   getNavPath,
@@ -30,8 +31,11 @@ import {
   getNeighbourTab,
   getPanelPlacement,
   getPanelTriggerAnchor,
+  getPanelViewParents,
   getPinnedNavItems,
   getResizedSize,
+  getRootPanelView,
+  getSavedLayout,
   getShellSize,
   getTabAtPosition,
   getTrafficLightsGeometry,
@@ -41,6 +45,8 @@ import {
   moveCustomizableNavItem,
   moveNavItem,
   moveTab,
+  type NavGroup,
+  type NavItem,
   openTab,
   parseNavPreferences,
   parseShellLayout,
@@ -54,10 +60,8 @@ import {
   setNavItemPinned,
   setNavOpen,
   stepSize,
-  togglePinnedTab,
-  type NavGroup,
-  type NavItem,
   type TabStripState,
+  togglePinnedTab,
 } from "@/registry/fabricator/shared/lib/app-shell-model"
 
 const groups: NavGroup[] = [
@@ -467,6 +471,93 @@ describe("header menu", () => {
     expect(
       getHeaderMenu({ size: "phone", actionCount: 0, hasPageMenu: false })
     ).toBeNull()
+  })
+})
+
+describe("limited groups", () => {
+  const items = ["a", "b", "c", "d", "e"].map((id) => ({ id, label: id }))
+  const input = { items, limit: 2, isExpanded: false, activeId: null }
+  const ids = (result: ReturnType<typeof getLimitedNavItems>) =>
+    result.items.map((item) => item.id)
+
+  it("shows the first rows and counts the rest", () => {
+    const result = getLimitedNavItems(input)
+    expect(ids(result)).toEqual(["a", "b"])
+    expect(result.hiddenCount).toBe(3)
+    expect(result.isLimited).toBe(true)
+  })
+
+  it("keeps the row holding the page in view", () => {
+    const nested = [
+      ...items.slice(0, 4),
+      { id: "e", label: "e", children: [{ id: "page", label: "page" }] },
+    ]
+    const result = getLimitedNavItems({
+      ...input,
+      items: nested,
+      activeId: "page",
+    })
+    expect(ids(result)).toEqual(["a", "b", "e"])
+    expect(result.hiddenCount).toBe(2)
+  })
+
+  it("never hides a single row behind the button", () => {
+    const result = getLimitedNavItems({ ...input, limit: 4 })
+    expect(ids(result)).toEqual(["a", "b", "c", "d", "e"])
+    expect(result.isLimited).toBe(false)
+  })
+
+  it("stays limited once expanded, so it can fold again", () => {
+    const result = getLimitedNavItems({ ...input, isExpanded: true })
+    expect(result.items).toHaveLength(5)
+    expect(result.hiddenCount).toBe(0)
+    expect(result.isLimited).toBe(true)
+  })
+
+  it("shows every row without a limit", () => {
+    const result = getLimitedNavItems({ ...input, limit: undefined })
+    expect(result.items).toHaveLength(5)
+    expect(result.isLimited).toBe(false)
+  })
+})
+
+describe("panel views opened from another view", () => {
+  const parents = getPanelViewParents([
+    { value: "changes" },
+    { value: "file", parent: "changes" },
+    { value: "blame", parent: "file" },
+    { value: "checks" },
+  ])
+
+  it("lists only the views with a parent", () => {
+    expect(parents).toEqual({ file: "changes", blame: "file" })
+  })
+
+  it("lights the outermost view's tab, at any depth", () => {
+    expect(getRootPanelView(parents, "blame")).toBe("changes")
+    expect(getRootPanelView(parents, "checks")).toBe("checks")
+    expect(getRootPanelView(parents, null)).toBeNull()
+  })
+
+  it("ends on a loop instead of hanging", () => {
+    expect(getRootPanelView({ a: "b", b: "a" }, "a")).toBe("a")
+  })
+
+  it("saves the view it came from, so a reload never opens a lost record", () => {
+    const layout = {
+      sidebarWidth: "18rem",
+      panels: {
+        review: { open: true, view: "blame", width: 400 },
+        notes: { open: false, view: "drafts", width: 320 },
+      },
+    }
+    expect(getSavedLayout(layout, { review: parents })).toEqual({
+      sidebarWidth: "18rem",
+      panels: {
+        review: { open: true, view: "changes", width: 400 },
+        notes: { open: false, view: "drafts", width: 320 },
+      },
+    })
   })
 })
 
@@ -1195,6 +1286,20 @@ describe("getBottomNavTabs", () => {
     const { tabs, overflow } = getBottomNavTabs(groups)
     expect(tabIds(tabs)).toEqual(["a", "b", "c", "d"])
     expect(tabIds(overflow)).toEqual(["e", "f"])
+  })
+
+  it("fills the fifth slot when the bar has no More", () => {
+    const groups: NavGroup<string>[] = [
+      {
+        id: "main",
+        items: ["a", "b", "c", "d", "e", "f"].map((id) =>
+          tabItem(id, { mobile: "tab" })
+        ),
+      },
+    ]
+    const { tabs, overflow } = getBottomNavTabs(groups, { more: false })
+    expect(tabIds(tabs)).toEqual(["a", "b", "c", "d", "e"])
+    expect(tabIds(overflow)).toEqual(["f"])
   })
 
   it("keeps exactly five marked tabs without a More", () => {

@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
 import ts from "@typescript/typescript6"
-import { transformWithEsbuild, type Plugin } from "vite"
+import { type Plugin, transformWithEsbuild } from "vite"
 import { z } from "zod"
 
 import { startRegistryWatch } from "../../scripts/registry-watch-client.cjs"

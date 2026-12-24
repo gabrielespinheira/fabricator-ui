@@ -8,9 +8,9 @@ import {
   TabStripList,
   TabStripNew,
   TabStripOverflow,
+  type TabStripStatus,
   TabStripTab,
   useTabStripState,
-  type TabStripStatus,
 } from "@/styles/base-fabricator/ui/tab-strip"
 
 type Doc = {
@@ -84,7 +84,7 @@ export function TabStripDemo() {
       <div
         id="tab-strip-demo-panel"
         role="tabpanel"
-        className="min-h-40 border-t bg-background p-4 text-sm text-muted-foreground"
+        className="min-h-40 border-t bg-background p-4 type-sm text-muted-foreground"
       >
         {tabs.activeId ? docs[tabs.activeId]?.title : "No open tabs"}
       </div>

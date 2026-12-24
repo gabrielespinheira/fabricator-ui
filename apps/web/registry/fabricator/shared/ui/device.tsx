@@ -7,24 +7,24 @@ import { cn } from "cn"
 import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
 import {
   BROWSER_GLYPHS,
+  type BrowserGlyph,
+  type BrowserGlyphName,
   DEVICE_GLYPHS,
+  type DeviceStyle,
+  type DeviceTab as DeviceTabModel,
+  type DeviceVariant,
   getButtonStyle,
   getDeviceAddress,
   getDeviceStyle,
   getHandheldSpec,
   getOpenTab,
   getTabTargetIndex,
+  type HandheldVariant,
   isHandheldVariant,
   TRAFFIC_LIGHT_GAP,
   TRAFFIC_LIGHT_RIM,
   TRAFFIC_LIGHT_SIZE,
   TRAFFIC_LIGHTS,
-  type BrowserGlyph,
-  type BrowserGlyphName,
-  type DeviceStyle,
-  type DeviceTab as DeviceTabModel,
-  type DeviceVariant,
-  type HandheldVariant,
 } from "@/registry/bases/__base__/lib/device-model"
 
 // A device around anything you want to show: a screenshot, a video, an

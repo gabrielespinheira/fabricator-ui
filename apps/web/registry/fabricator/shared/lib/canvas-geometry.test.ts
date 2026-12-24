@@ -7,12 +7,12 @@ import {
 import { describe, expect, it } from "vitest"
 
 import {
+  type CanvasSide,
   getBezierPath,
   getCanvasEdgePath,
   getHandlePoint,
   getSmoothStepPath,
   getStraightPath,
-  type CanvasSide,
 } from "./canvas-geometry"
 
 const SIDES: CanvasSide[] = ["top", "right", "bottom", "left"]

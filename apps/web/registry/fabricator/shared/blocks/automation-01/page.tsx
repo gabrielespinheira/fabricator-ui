@@ -15,8 +15,8 @@ import {
   AUTOMATION_NODES,
   AUTOMATION_SAMPLE,
   AUTOMATION_TEMPLATES,
-  createStep,
   type AutomationTemplate,
+  createStep,
 } from "@/registry/bases/__base__/blocks/automation-01/lib/automation-data"
 import {
   connectNewStep,
@@ -45,12 +45,12 @@ import {
   CanvasControls,
   CanvasIssues,
   CanvasLibrary,
+  type CanvasLibraryItem,
   CanvasMinimap,
   CanvasPanel,
   CanvasSearch,
   useCanvas,
   useCanvasState,
-  type CanvasLibraryItem,
 } from "@/registry/bases/__base__/ui/canvas"
 
 // For an operations team that wires its tools together: the workflow is the

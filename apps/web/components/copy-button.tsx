@@ -4,7 +4,7 @@ import * as React from "react"
 import { CheckIcon, CopyIcon } from "@fabricator-ui/icons"
 import { cn } from "cn"
 
-import { trackEvent, type Event } from "@/lib/events"
+import { type Event, trackEvent } from "@/lib/events"
 import { Button } from "@/styles/base-fabricator/ui/button"
 
 function legacyCopyToClipboard(value: string) {
@@ -20,7 +20,7 @@ function legacyCopyToClipboard(value: string) {
   textArea.select()
   textArea.setSelectionRange(0, value.length)
 
-  let hasCopied = false
+  let hasCopied: boolean
   try {
     hasCopied = document.execCommand("copy")
   } catch {
@@ -40,7 +40,7 @@ export async function copyToClipboardWithMeta(value: string, event?: Event) {
     return false
   }
 
-  let hasCopied = false
+  let hasCopied: boolean
 
   if (navigator.clipboard?.writeText) {
     try {

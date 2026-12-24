@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 
 import {
   createBlock,
+  type EditorBlock,
+  type EditorDocument,
   fromFlatOffset,
   getBlockFingerprint,
   getBlockIndex,
@@ -18,8 +20,6 @@ import {
   sliceRuns,
   snapToCharacter,
   toFlatOffset,
-  type EditorBlock,
-  type EditorDocument,
 } from "./editor-model"
 
 const doc: EditorDocument = {

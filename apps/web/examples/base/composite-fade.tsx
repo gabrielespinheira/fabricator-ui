@@ -3,12 +3,12 @@
 import * as React from "react"
 
 import {
+  Button,
   Fade,
   Float,
-  Surface,
   Image,
+  Surface,
   Text,
-  Button,
 } from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeFade({

@@ -6,20 +6,20 @@ import {
   CopyIcon,
   ExternalLinkIcon,
   FolderInputIcon,
+  type IconComponent,
   PencilIcon,
   ShareIcon,
   TagIcon,
   TrashIcon,
-  type IconComponent,
 } from "@fabricator-ui/icons"
 
 import { cn } from "@/lib/utils"
 import {
+  type AimPoint,
+  type AimRect,
   initialSubmenuAim,
   stepSubmenuAim,
   SUBMENU_AIM_REST_MS,
-  type AimPoint,
-  type AimRect,
 } from "@/styles/base-fabricator/lib/submenu-aim-model"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {

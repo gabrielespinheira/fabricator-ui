@@ -1,22 +1,27 @@
 /* MARK: Message */
 
-/* A turn: 14px chat body, avatar and content 8px apart. */
+/* A turn, avatar and content 8px apart. Its text is for reading, not
+     operating, so it's a step above the interface: 16px on a 24px line,
+     never below the base text around it (17px in spacious density and on
+     phones). `sm` is 14px for side panels and inspectors, `lg` 18px for a
+     reading mode. A bubble's padding follows the size, so a one-line bubble
+     keeps its shape: 46px tall at the default size. */
 .cn-message {
-  @apply gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply gap-(--density-8) text-(length:--message-text-size) leading-(--message-text-leading) [--message-bubble-padding-x:var(--density-16)] [--message-bubble-padding-y:var(--density-10)] [--message-text-leading:1.5] [--message-text-size:max(1rem,var(--type-base-size))] data-[size=lg]:[--message-bubble-padding-x:var(--density-20)] data-[size=lg]:[--message-bubble-padding-y:var(--density-12)] data-[size=lg]:[--message-text-leading:calc(28/18)] data-[size=lg]:[--message-text-size:max(1.125rem,var(--type-lg-size))] data-[size=sm]:[--message-bubble-padding-x:var(--density-12)] data-[size=sm]:[--message-bubble-padding-y:var(--density-8)] data-[size=sm]:[--message-text-leading:calc(20/14)] data-[size=sm]:[--message-text-size:max(0.875rem,var(--type-sm-size))];
 }
 
-/* Lifts the avatar to the bubble when a footer row sits under it
-     (footer line 18px + content gap 6px). */
+/* Lifts the avatar to the bubble when a footer row sits under it: the
+     footer's line and the 8px between them. */
 .cn-message-avatar {
-  @apply min-w-(--density-32) group-has-data-[slot=message-footer]/message:-translate-y-6;
+  @apply min-w-(--density-32) group-has-data-[slot=message-footer]/message:-translate-y-[calc(var(--type-sm-size)*var(--type-sm-leading)+var(--density-8))];
 }
 
 .cn-message-content {
-  @apply gap-(--density-6) group-data-[align=end]/message:*:data-slot:self-end;
+  @apply gap-(--density-8) group-data-[align=end]/message:*:data-slot:self-end;
 }
 
-/* Meta rows: 12px muted captions, inset 4px from the bubble edge
-     (flush for ghost/plain assistant text).
+/* Meta rows: small muted captions, inset 4px from the bubble edge (flush
+     for a ghost bubble or a Message Response, whose text has no frame).
 
    A `hover` footer keeps its row, so nothing moves when it shows: it fades
    in at once with the pointer or the focus on the message, or a tap on
@@ -25,11 +30,11 @@
    menu or popover from one of its buttons holds it. Touch can't press a
    hidden row's buttons. */
 .cn-message-header {
-  @apply gap-(--density-8) px-1 text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground group-has-data-[variant=ghost]/message:px-0;
+  @apply gap-(--density-8) px-1 text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground group-has-data-[slot=message-response]/message:px-0 group-has-data-[variant=ghost]/message:px-0;
 }
 
 .cn-message-footer {
-  @apply gap-(--density-8) px-1 text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground tabular-nums group-has-data-[variant=ghost]/message:px-0 data-[reveal=hover]:opacity-0 data-[reveal=hover]:transition-opacity data-[reveal=hover]:delay-feedback data-[reveal=hover]:duration-feedback data-[reveal=hover]:ease-feedback data-[reveal=hover]:group-focus-within/message:opacity-100 data-[reveal=hover]:group-focus-within/message:delay-0 data-[reveal=hover]:group-hover/message:opacity-100 data-[reveal=hover]:group-hover/message:delay-0 data-[reveal=hover]:group-data-revealed/message:opacity-100 data-[reveal=hover]:group-data-revealed/message:delay-0 data-[reveal=hover]:has-aria-expanded:opacity-100 data-[reveal=hover]:has-aria-expanded:delay-0 data-[reveal=hover]:pointer-coarse:pointer-events-none data-[reveal=hover]:pointer-coarse:group-data-revealed/message:pointer-events-auto;
+  @apply gap-(--density-8) px-1 text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground tabular-nums group-has-data-[slot=message-response]/message:px-0 group-has-data-[variant=ghost]/message:px-0 data-[reveal=hover]:opacity-0 data-[reveal=hover]:transition-opacity data-[reveal=hover]:delay-feedback data-[reveal=hover]:duration-feedback data-[reveal=hover]:ease-feedback data-[reveal=hover]:group-focus-within/message:opacity-100 data-[reveal=hover]:group-focus-within/message:delay-0 data-[reveal=hover]:group-hover/message:opacity-100 data-[reveal=hover]:group-hover/message:delay-0 data-[reveal=hover]:group-data-revealed/message:opacity-100 data-[reveal=hover]:group-data-revealed/message:delay-0 data-[reveal=hover]:has-aria-expanded:opacity-100 data-[reveal=hover]:has-aria-expanded:delay-0 data-[reveal=hover]:pointer-coarse:pointer-events-none data-[reveal=hover]:pointer-coarse:group-data-revealed/message:pointer-events-auto;
 }
 
 /* Consecutive messages from one sender stack as closely as a bubble group
@@ -49,10 +54,11 @@
   @apply max-w-[80%] gap-1 [--message-bubble-radius:var(--message-radius,var(--radius-surface))] [--message-corner-ee:var(--message-bubble-radius)] [--message-corner-es:var(--message-joined-bottom,var(--message-bubble-radius))] [--message-corner-se:var(--message-bubble-radius)] [--message-corner-ss:var(--message-joined-top,var(--message-bubble-radius))] group-data-[align=end]/message:self-end group-data-[align=end]/message:[--message-corner-ee:var(--message-joined-bottom,var(--message-bubble-radius))] group-data-[align=end]/message:[--message-corner-es:var(--message-bubble-radius)] group-data-[align=end]/message:[--message-corner-se:var(--message-joined-top,var(--message-bubble-radius))] group-data-[align=end]/message:[--message-corner-ss:var(--message-bubble-radius)] data-[align=end]:self-end data-[align=end]:[--message-corner-ee:var(--message-joined-bottom,var(--message-bubble-radius))] data-[align=end]:[--message-corner-es:var(--message-bubble-radius)] data-[align=end]:[--message-corner-se:var(--message-joined-top,var(--message-bubble-radius))] data-[align=end]:[--message-corner-ss:var(--message-bubble-radius)] data-[variant=ghost]:max-w-full;
 }
 
-/* 14px text. Interactive bubbles (button, link) change colour on the
-     feedback timing and focus with the 1px blue ring. */
+/* The message's reading size and padding (the default ones for a bubble
+     outside a message). Interactive bubbles (button, link) change colour on
+     the feedback timing and focus with the 1px blue ring. */
 .cn-message-bubble-content {
-  @apply rounded-ss-(--message-corner-ss) rounded-se-(--message-corner-se) rounded-ee-(--message-corner-ee) rounded-es-(--message-corner-es) border border-transparent px-(--density-14) py-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) group-data-[align=end]/message-bubble:self-end [button,a]:duration-feedback [button,a]:ease-feedback [button,a]:outline-none [button,a]:focus-visible:ring-1 [button,a]:focus-visible:ring-ring;
+  @apply rounded-ss-(--message-corner-ss) rounded-se-(--message-corner-se) rounded-ee-(--message-corner-ee) rounded-es-(--message-corner-es) border border-transparent px-[var(--message-bubble-padding-x,var(--density-16))] py-[var(--message-bubble-padding-y,var(--density-10))] text-[length:var(--message-text-size,max(1rem,var(--type-base-size)))] leading-[var(--message-text-leading,1.5)] group-data-[align=end]/message-bubble:self-end [button,a]:duration-feedback [button,a]:ease-feedback [button,a]:outline-none [button,a]:focus-visible:ring-1 [button,a]:focus-visible:ring-ring;
 }
 
 /* Default, the sender's own bubble: a wash of the theme's primary, so a
@@ -81,9 +87,11 @@
   @apply *:data-[slot=message-bubble-content]:border-border *:data-[slot=message-bubble-content]:bg-transparent *:data-[slot=message-bubble-content]:text-foreground [&>[data-slot=message-bubble-content]:is(button,a)]:text-muted-foreground [&>[data-slot=message-bubble-content]:is(button,a):active]:bg-active [&>[data-slot=message-bubble-content]:is(button,a):hover]:bg-hover [&>[data-slot=message-bubble-content]:is(button,a):hover]:text-foreground;
 }
 
-/* Ghost: the assistant reply, plain foreground text without a frame. */
+/* Ghost: plain foreground text without a frame, flush with what's around
+     it (no transparent border setting it a pixel in). For an assistant's
+     Markdown reply, use Message Response. */
 .cn-message-bubble-variant-ghost {
-  @apply border-none *:data-[slot=message-bubble-content]:rounded-none *:data-[slot=message-bubble-content]:bg-transparent *:data-[slot=message-bubble-content]:p-0 *:data-[slot=message-bubble-content]:text-foreground [&>[data-slot=message-bubble-content]:is(button,a)]:rounded-(--radius-control) [&>[data-slot=message-bubble-content]:is(button,a):hover]:bg-hover;
+  @apply border-none *:data-[slot=message-bubble-content]:rounded-none *:data-[slot=message-bubble-content]:border-0 *:data-[slot=message-bubble-content]:bg-transparent *:data-[slot=message-bubble-content]:p-0 *:data-[slot=message-bubble-content]:text-foreground [&>[data-slot=message-bubble-content]:is(button,a)]:rounded-(--radius-control) [&>[data-slot=message-bubble-content]:is(button,a):hover]:bg-hover;
 }
 
 .cn-message-bubble-variant-destructive {
@@ -92,7 +100,7 @@
 
 /* Reactions on a bubble edge: a small raised pill on surface 3 (the shadow ring is its edge). */
 .cn-message-reactions {
-  @apply h-(--density-24) shrink-0 gap-0.5 rounded-full bg-surface-3 px-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) shadow-surface-3 has-[button]:p-0.5;
+  @apply h-(--density-24) shrink-0 gap-0.5 rounded-full bg-surface-3 px-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) shadow-surface-3 has-[button]:p-0.5;
 }
 
 .cn-message-reactions-side-top {
@@ -113,4 +121,44 @@
 
 .cn-message-bubble-group {
   @apply gap-1 *:data-[slot=message-bubble]:not-first:[--message-joined-top:var(--message-radius-joined,var(--radius-mark))] *:data-[slot=message-bubble]:not-last:[--message-joined-bottom:var(--message-radius-joined,var(--radius-mark))];
+}
+
+/* MARK: Text */
+
+/* A sent message's text keeps its line breaks. Past its line limit it folds:
+     clamped to that many lines (only vertically, so a chip's ring at the
+     edge still shows), the last line fading out over Show more. Expanded,
+     it shows everything. */
+.cn-message-text {
+  @apply gap-(--density-4);
+}
+
+.cn-message-text-body {
+  @apply max-h-[calc(var(--message-text-max-lines)*1lh)] overflow-y-clip group-data-clipped/message-text:[mask-image:linear-gradient(to_bottom,#000_calc(100%-1lh),transparent)] group-data-expanded/message-text:max-h-none;
+}
+
+/* A quiet text button, the caption size, foreground on hover; the 1px blue
+     ring for focus. Three-quarter foreground, not muted: muted falls under
+     4.5:1 on a tinted bubble. */
+.cn-message-text-toggle {
+  @apply rounded-(--radius-mark) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground/75 transition-colors duration-feedback ease-feedback outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring;
+}
+
+/* MARK: Mention */
+
+/* A mention once sent looks as it did in Chat Input: its tint and a ring
+     drawn outside the box standing in for padding, so it sits in the line
+     without moving its words. Files (@) are info, skills (/) violet,
+     artifacts ($) warning, cards (#) success, anything else the primary
+     role; these tints are Chat Input's, which a test holds equal. A link or
+     button chip underlines on hover and takes the focus ring's colour. */
+/* Chat Input's tints, padded instead of ringed: a ring reaches past the line
+   box and chips on neighbouring lines meet. */
+.cn-message-mention {
+  @apply rounded-(--radius-mark) bg-primary/12 box-decoration-clone px-[0.2em] text-primary-text data-[tone=info]:bg-info/15 data-[tone=info]:text-info-text data-[tone=skill]:bg-[oklch(from_var(--info)_l_c_calc(h_+_50)_/_0.15)] data-[tone=skill]:text-[oklch(from_var(--info-text)_l_c_calc(h_+_50))] data-[tone=success]:bg-success/15 data-[tone=success]:text-success-text data-[tone=warning]:bg-warning/15 data-[tone=warning]:text-warning-text [&:is(a,button)]:cursor-pointer [&:is(a,button)]:decoration-current/40 [&:is(a,button)]:underline-offset-[0.2em] [&:is(a,button)]:outline-none [&:is(a,button)]:hover:underline [&:is(a,button)]:focus-visible:ring-2 [&:is(a,button)]:focus-visible:ring-ring;
+}
+
+/* The icon in the sigil's place: the text's size, on its baseline. */
+.cn-message-mention-icon {
+  @apply me-[0.25em] inline-block size-[1em] align-[-0.15em] *:size-full;
 }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { searchIcons, type IconSet } from "@fabricator-ui/icons/catalog"
+import { type IconSet, searchIcons } from "@fabricator-ui/icons/catalog"
 import { DynamicIcon } from "@fabricator-ui/icons/dynamic"
 
 import { Badge } from "@/styles/base-fabricator/ui/badge"

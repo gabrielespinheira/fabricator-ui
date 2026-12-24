@@ -11,7 +11,7 @@ import { ALL_COMPONENTS } from "./_lib/gallery"
 
 const title = "Components"
 const description =
-  "Every Fabricator UI component as a live demo. Open one to change its props, read its code and add it with the CLI."
+  "Every Fabricator UI component as a live demo. Open one to change its props, copy its code and install it as a package."
 
 const ogImage = `/og?title=${encodeURIComponent(title)}&description=${encodeURIComponent(description)}`
 

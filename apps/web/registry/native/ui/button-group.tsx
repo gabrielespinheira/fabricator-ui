@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { useWindowDimensions, View } from "react-native"
 
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { Button, ButtonJoinedContext } from "@/registry/native/ui/button"
 import { Separator } from "@/registry/native/ui/separator"
 import { renderTextChildren, TextStyle } from "@/registry/native/ui/text"

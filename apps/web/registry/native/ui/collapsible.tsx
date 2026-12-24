@@ -12,7 +12,7 @@ import Animated, {
 
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { useMotion } from "@/registry/native/lib/motion"
-import { resolveRender, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, resolveRender } from "@/registry/native/lib/render"
 import { renderTextChildren } from "@/registry/native/ui/text"
 
 const CollapsibleContext = React.createContext(false)

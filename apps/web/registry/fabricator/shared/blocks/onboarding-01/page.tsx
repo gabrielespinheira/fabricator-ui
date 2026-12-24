@@ -30,11 +30,11 @@ import {
   getStepIssue,
   getStepPosition,
   ONBOARDING_USES,
-  toggleValue,
-  withUse,
   type OnboardingAnswers,
   type OnboardingQuestion,
   type OnboardingStep,
+  toggleValue,
+  withUse,
 } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-model"
 import { useIsMobile } from "@/registry/bases/__base__/hooks/use-mobile"
 import { Button } from "@/registry/bases/__base__/ui/button"
@@ -225,7 +225,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col bg-surface-0 text-(length:--type-body-size) leading-(--type-body-leading) md:h-svh">
+    <div className="flex min-h-svh flex-col bg-surface-0 text-(length:--type-base-size) leading-(--type-base-leading) md:h-svh">
       <OnboardingTopBar
         step={step}
         position={getStepPosition(step, answers)}
@@ -255,7 +255,7 @@ export default function OnboardingPage() {
                   id={`${id}-title`}
                   ref={headingRef}
                   tabIndex={-1}
-                  className="font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em] text-balance wrap-anywhere outline-none"
+                  className="font-heading text-(length:--type-h1-size) leading-(--type-h1-leading) font-semibold tracking-(--type-h1-tracking) text-balance wrap-anywhere outline-none"
                 >
                   {title}
                 </h1>

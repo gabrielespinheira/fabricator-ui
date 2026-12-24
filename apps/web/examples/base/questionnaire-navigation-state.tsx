@@ -11,12 +11,12 @@ import {
   QuestionnaireDescription,
   QuestionnaireError,
   QuestionnaireItem,
+  type QuestionnaireItemStatus,
   QuestionnaireNext,
   QuestionnairePrevious,
   QuestionnaireProgress,
   QuestionnaireSubmit,
   QuestionnaireTitle,
-  type QuestionnaireItemStatus,
 } from "@/styles/base-fabricator/ui/questionnaire"
 
 const items = [
@@ -44,9 +44,13 @@ export function QuestionnaireNavigationState() {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
+    const get = (key: string) => {
+      const value = formData.get(key)
+      return typeof value === "string" && value ? value : "None"
+    }
 
     toast("Permissions saved", {
-      description: `Permission: ${formData.get("permission") ?? "None"} · Verification: ${formData.get("verification") ?? "None"}`,
+      description: `Permission: ${get("permission")} · Verification: ${get("verification")}`,
     })
   }
 

@@ -31,7 +31,7 @@ export function TextMotionEffects() {
       >
         {EFFECTS.map((effect) => (
           <React.Fragment key={String(effect)}>
-            <dt className="font-mono text-xs text-muted-foreground">
+            <dt className="font-mono type-xs text-muted-foreground">
               {String(effect)}
             </dt>
             <dd className="text-xl font-semibold tracking-tight text-foreground">

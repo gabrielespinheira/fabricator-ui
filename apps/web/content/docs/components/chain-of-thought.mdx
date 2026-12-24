@@ -1,0 +1,409 @@
+---
+title: Chain of Thought
+description: One reply's work on a rail that narrates while the agent works and sums it up after.
+component: true
+---
+
+<ComponentPreview name="chain-of-thought-demo" previewClassName="h-auto" />
+
+Chain of Thought shows one reply's work as a [Trace](/docs/components/trace) that opens onto a rail. While the agent works, its header says what it's doing now ("Reading chat-input.tsx", "Waiting for your approval", "Retrying in 12s") and ticks. Once the run ends, the header sums it up: "Worked for 2m 14s", then each kind of work as Tool Call's icon and a count (read 4 files, edited 1 file, asked 1 question), with the words for screen readers and on hover. The rail folds as the answer starts, and an error keeps it open.
+
+The rail holds every kind of step through the components that already draw it: [Reasoning](/docs/components/reasoning) for thinking, [Tool Call](/docs/components/tool-call) for calls, [File Diff](/docs/components/file-diff) for edits, [Todo List](/docs/components/todo-list) for plans, favicon chips for sources, narration between steps, notices for retries, limits and compaction, sub-agents on their own rail, and your app's own steps.
+
+A chain reads a `run`: plain data that four pure adapters write from the AI SDK, ACP, the Claude Agent SDK and the Codex SDK. Nothing inside has to report in, so the header counts what happened from the data alone.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabcli@latest add chain-of-thought
+```
+
+Then add the adapter for your provider:
+
+```bash
+npx fabcli@latest add chain-of-thought-ai-sdk
+npx fabcli@latest add chain-of-thought-acp
+npx fabcli@latest add chain-of-thought-claude-agent
+npx fabcli@latest add chain-of-thought-codex
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Install Trace, Reasoning, Tool Call, File Diff, Todo List, Citation and
+  Markdown, then copy and paste the following code into your project.
+</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/chain-of-thought-model.ts"
+  title="lib/chain-of-thought-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/chain-of-thought.tsx"
+  title="components/ui/chain-of-thought.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { fromAiSdkMessage } from "@/lib/chain-of-thought-ai-sdk"
+import { splitChainTurn } from "@/lib/chain-of-thought-model"
+import {
+  ChainOfThought,
+  ChainOfThoughtSteps,
+  useChainTiming,
+} from "@/components/ui/chain-of-thought"
+```
+
+```tsx
+function AssistantMessage({ message, status }) {
+  const run = useChainTiming(fromAiSdkMessage(message, { status }))
+  const { pinned, answer, answering } = splitChainTurn(run)
+
+  return (
+    <>
+      <ChainOfThought run={run} />
+      <ChainOfThoughtSteps steps={pinned} />
+      {answering ? (
+        <MessageResponse streaming={status === "streaming"}>
+          {answer}
+        </MessageResponse>
+      ) : null}
+    </>
+  )
+}
+```
+
+`splitChainTurn` decides where each step goes. The chain shows the work. The live plan and any media go under it, outside the fold, through `ChainOfThoughtSteps`. The text after the last step is the answer. `useChainTiming` stamps each step with the time it first shows up and the time it settles, for providers that send no times. Times a run already has win, so a reloaded thread keeps its durations.
+
+An empty run renders nothing, and a run that only thought renders as its one Reasoning line.
+
+## Composition
+
+With `run` and no children, the chain draws its header and rail.
+
+```text
+ChainOfThought              data-slot="chain-of-thought"
+├── ChainOfThoughtHeader    the story, as the fold's button; Stop while it works
+└── ChainOfThoughtContent   the rail, keeping the newest steps in view
+    ├── Reasoning           thinking
+    ├── ChainOfThoughtMessage   narration between steps
+    ├── ToolCall            a call, with its diff, output or nested chain
+    ├── TodoList            a plan
+    ├── ChainOfThoughtSources   a search and its favicon chips
+    ├── ChainOfThoughtImage     an image the agent made or found
+    └── ChainOfThoughtNotice    a retry, a limit, compaction or an error
+```
+
+Compose it by hand for work that isn't a provider's run. The chain then reads its own `status`, `startedAt` and `endedAt` for the title, and takes the counts as `description`.
+
+```tsx
+<ChainOfThought status={status} startedAt={startedAt} endedAt={endedAt}>
+  <ChainOfThoughtHeader description="checked 2 services" />
+  <ChainOfThoughtContent>
+    <ToolCall kind="request" status="success" title="Checked the API health" />
+    <ChainOfThoughtMessage>
+      The queue is draining as usual.
+    </ChainOfThoughtMessage>
+    <ToolCall kind="request" status="success" title="Checked the queue" />
+  </ChainOfThoughtContent>
+</ChainOfThought>
+```
+
+## Providers
+
+Each adapter is its own item. Adapters read the provider's shapes structurally, so they import no SDK and add no dependency. Each one takes the run and one event and returns the next run.
+
+| Item                            | Call                                                         | For                                                                                 |
+| ------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `chain-of-thought-ai-sdk`       | `fromAiSdkMessage(message, { status, kinds })`               | Model APIs through the AI SDK's `useChat`: Claude, GPT, Gemini, Grok and others     |
+| `chain-of-thought-acp`          | `applyAcpUpdate`, `applyAcpPermission`, `applyAcpStopReason` | ACP agents: Claude, Codex, Gemini CLI, Grok Build, Copilot CLI, Cursor and OpenCode |
+| `chain-of-thought-claude-agent` | `applyClaudeAgentMessage`, `applyClaudeAgentPermission`      | Apps that embed the Claude Agent SDK                                                |
+| `chain-of-thought-codex`        | `applyCodexEvent`                                            | Apps that embed the Codex SDK, or read `codex exec --json`                          |
+
+### AI SDK
+
+`fromAiSdkMessage` reads a whole message, so call it on each render. Reasoning parts become Reasoning steps. Anthropic's redacted thinking and OpenAI's and xAI's encrypted reasoning become hidden reasoning, and OpenAI's summaries read as summaries. Tool parts become calls, with approvals and preliminary output. Consecutive source parts become one search, files become media, and `data-*` parts become data steps for `renderStep`. A call still waiting for its output when the stream ends is a client tool, so the run waits for it.
+
+<ComponentPreview name="chain-of-thought-ai-sdk" previewClassName="h-auto" />
+
+### ACP
+
+An ACP client receives `session/update` notifications, permission requests and the prompt's stop reason. Fold each one into the run.
+
+```tsx
+const [run, setRun] = React.useState(createChainRun)
+
+client.on("session/update", ({ update }) =>
+  setRun((current) => applyAcpUpdate(current, update, Date.now()))
+)
+client.on("session/request_permission", (request) =>
+  setRun((current) => applyAcpPermission(current, request, Date.now()))
+)
+const { stopReason } = await client.prompt(prompt)
+setRun((current) => applyAcpStopReason(current, stopReason, Date.now()))
+```
+
+Thought chunks join into one Reasoning step, and message chunks into narration or the answer. Each plan update replaces the plan. Tool calls take ACP's kind, title, locations and diffs, and an answered permission resolves once the call moves on. `max_tokens`, `max_turn_requests` and `refusal` end the run with a notice.
+
+<ComponentPreview name="chain-of-thought-acp" previewClassName="h-auto" />
+
+### Claude Agent SDK
+
+```tsx
+for await (const message of query({ prompt, options })) {
+  setRun((current) => applyClaudeAgentMessage(current, message, Date.now()))
+}
+```
+
+Thinking, text and tool calls come from assistant messages, and results from user messages. A sub-agent's work nests under its Task call through `parent_tool_use_id`. TodoWrite becomes the plan, Edit, MultiEdit and Write become diffs, and AskUserQuestion becomes a question. API retries count down in one notice, compaction, refusals and rate limits become notices, and the result ends the run with its usage. With `includePartialMessages`, stream events draw text as it arrives. Call `applyClaudeAgentPermission` from `canUseTool` to show a call waiting for the person.
+
+### Codex SDK
+
+```tsx
+const { events } = await thread.runStreamed(prompt)
+for await (const event of events) {
+  setRun((current) => applyCodexEvent(current, event, Date.now()))
+}
+```
+
+Each item replaces its step on every event. Reasoning is a summary, commands are terminal calls that fail on a non-zero exit, file changes are edits, MCP and web search calls are calls, and the to-do list is the plan. Codex runs without asking, so for approvals run it over ACP with `codex-acp`.
+
+### Gemini, Grok and Antigravity
+
+Gemini and Grok reach the chain through the AI SDK for their model APIs, or ACP for their CLIs (`gemini --acp`, `grok agent stdio`). Antigravity publishes no event schema, so map its artifacts onto steps yourself:
+
+| Antigravity artifact    | Step                                                                  |
+| ----------------------- | --------------------------------------------------------------------- |
+| Implementation plan     | A plan step with `markdown`, and your Proceed action beside the chain |
+| Task list               | A plan step with `entries`                                            |
+| Code diff               | A tool step with `kind: "edit"` and `diffs`                           |
+| Screenshot or recording | A media step, pinned under the chain                                  |
+| Walkthrough             | The answer: a message step after the last step                        |
+
+```ts
+const run = createChainRun({
+  status: "success",
+  steps: [
+    { id: "plan", type: "plan", status: "success", markdown: plan },
+    {
+      id: "diff",
+      type: "tool",
+      name: "edit",
+      kind: "edit",
+      status: "success",
+      diffs,
+    },
+    {
+      id: "shot",
+      type: "media",
+      status: "success",
+      mediaType: "image/png",
+      url,
+    },
+    {
+      id: "walkthrough",
+      type: "message",
+      status: "success",
+      text: walkthrough,
+    },
+  ],
+})
+```
+
+### Your own
+
+Any stream maps to `ChainEvent`s: `run-start`, `step-start` (with `parentId` to nest), `step-delta`, `step-update`, `step-end`, `run-end` and `run-error`. `applyChainEvent(run, event, now)` folds each one in, and an update for an unknown id is ignored, so events out of order never throw.
+
+## Examples
+
+### States
+
+Before the first event, waiting for approval, done with tools and a failure, done after only thinking, failed, stopped, and reloaded without its times.
+
+<ComponentPreview name="chain-of-thought-states" previewClassName="h-auto" />
+
+### Tools
+
+Reads, a search, a web search, an MCP call, an edit with its diff, a failed command and its rerun.
+
+<ComponentPreview name="chain-of-thought-tools" previewClassName="h-auto" />
+
+### Sources
+
+A search shows its sources as favicon chips that open in a new tab.
+
+<ComponentPreview name="chain-of-thought-sources" previewClassName="h-auto" />
+
+### Plan and approval
+
+The live plan sits under the chain. A call that needs permission holds the chain open and says so in the header. Pass `onApprove` and `onDeny` to answer it on the rail; inside a Thread, the composer asks instead.
+
+<ComponentPreview
+  name="chain-of-thought-plan-approval"
+  previewClassName="h-auto"
+/>
+
+### Sub-agents
+
+An agent call's body is its own rail, with its own steps.
+
+<ComponentPreview
+  name="chain-of-thought-sub-agents"
+  previewClassName="h-auto"
+/>
+
+### Errors
+
+An automatic retry counts down, compaction shimmers until it's done, a failed step stays open with Retry while the run goes on, and a failed run ends in a notice with Retry.
+
+<ComponentPreview name="chain-of-thought-errors" previewClassName="h-auto" />
+
+### Composed by hand
+
+A chain for work that isn't a provider's run: the steps are the app's, and the header's words come from `status`, the times and `description`.
+
+<ComponentPreview name="chain-of-thought-composed" previewClassName="h-auto" />
+
+### Custom steps
+
+`renderStep` draws your own step, such as a deploy preview, and passes the default renderer for the rest. A chain composed by hand needs no run.
+
+<ComponentPreview
+  name="chain-of-thought-custom-steps"
+  previewClassName="h-auto"
+/>
+
+### Interleaved
+
+With `narration: "interleaved"`, `splitChainTurn` keeps the agent's text in the reply between stretches of work, each its own chain. The default, `"inside"`, puts text that more work follows on the rail as narration.
+
+<ComponentPreview
+  name="chain-of-thought-interleaved"
+  previewClassName="h-auto"
+/>
+
+## Motion
+
+- The header and the running step shimmer (`motion-shimmer`) while the agent works, and the clock ticks once a second.
+- A running step is one line. Its body opens by itself only when it asks you something or fails, so the rail never opens and folds back call after call; open any step to see its input and output. Reasoning on the rail stays folded too, since the header already shows the thinking's title.
+- The rail opens when work starts and folds on the disclosure timing when the answer starts or the run succeeds. Each new state mark pops into the icon slot.
+- While the run works, the rail keeps its newest `liveEdge` steps in view. Its height eases to each new height on the lead spring, a new row fades in, and rows the window moves slide up rather than jump, so nothing below the chain lurches.
+
+Reduce Motion stills the shimmer, the pop and the glide, and opens and folds at once.
+
+## API Reference
+
+### ChainOfThought
+
+| Prop                 | Type                            | Default     |
+| -------------------- | ------------------------------- | ----------- |
+| `run`                | `ChainRun`                      |             |
+| `status`             | `AgentStatus`                   | `"success"` |
+| `startedAt`          | `number`                        |             |
+| `endedAt`            | `number`                        |             |
+| `answering`          | `boolean`                       |             |
+| `open`               | `boolean`                       |             |
+| `defaultOpen`        | `boolean`                       | live        |
+| `onOpenChange`       | `(open: boolean) => void`       |             |
+| `collapseOnComplete` | `boolean`                       | `true`      |
+| `liveEdge`           | `number`                        | `3`         |
+| `keepMounted`        | `boolean`                       | `false`     |
+| `narration`          | `"inside" \| "interleaved"`     | `"inside"`  |
+| `isPinned`           | `(step: ChainStep) => boolean`  |             |
+| `renderStep`         | `(step, render) => ReactNode`   |             |
+| `components`         | `ChatComponentItem[]`           |             |
+| `onApprove`          | `(step: ChainToolStep) => void` |             |
+| `onDeny`             | `(step: ChainToolStep) => void` |             |
+| `onRetry`            | `(step?: ChainStep) => void`    |             |
+| `onStop`             | `() => void`                    |             |
+
+`components` draws matching calls as your app's own UI ([Chat Component](/docs/components/chat-component)): a `step` component on the rail, a `pinned` one as a line on the rail and the component itself in `ChainOfThoughtSteps` under the chain. A pinned call keeps its line where it happened.
+
+`status`, `startedAt` and `endedAt` are for a chain composed by hand; with `run` they come from it. `answering` folds the chain as the answer starts, and with `run` it's read from it. A folded body unmounts once the fold has played, unless `keepMounted`; a step's open state survives that.
+
+### ChainOfThoughtHeader
+
+| Prop          | Type        | Default |
+| ------------- | ----------- | ------- |
+| `title`       | `ReactNode` |         |
+| `description` | `ReactNode` |         |
+| `icon`        | `ReactNode` |         |
+| `actions`     | `ReactNode` |         |
+
+Trace parts as children replace the line.
+
+### ChainOfThoughtContent
+
+The rail. With `run` it renders the steps; composed by hand, its children. Either way it windows them to the live edge while the run works.
+
+### ChainOfThoughtSteps
+
+| Prop    | Type                   | Default |
+| ------- | ---------------------- | ------- |
+| `steps` | `readonly ChainStep[]` |         |
+
+Steps as components outside a chain's fold: the pinned plan and media.
+
+### ChainOfThoughtMessage
+
+Narration as Markdown. Pass the text as children, or a message `step`.
+
+### ChainOfThoughtSources and ChainOfThoughtSource
+
+| Prop     | Type             | Default |
+| -------- | ---------------- | ------- |
+| `query`  | `string`         |         |
+| `source` | `CitationSource` |         |
+
+`query` goes on `ChainOfThoughtSources`, `source` on each `ChainOfThoughtSource`.
+
+### ChainOfThoughtImage
+
+| Prop      | Type        | Default |
+| --------- | ----------- | ------- |
+| `src`     | `string`    |         |
+| `alt`     | `string`    | `""`    |
+| `caption` | `ReactNode` |         |
+
+### ChainOfThoughtNotice
+
+| Prop       | Type                             | Default  |
+| ---------- | -------------------------------- | -------- |
+| `severity` | `"info" \| "warning" \| "error"` | `"info"` |
+| `retryAt`  | `number`                         |          |
+| `live`     | `boolean`                        | `false`  |
+| `onRetry`  | `() => void`                     |          |
+
+### useChainOfThought and useChainTiming
+
+`useChainOfThought()` returns the chain's `run`, `status`, `isLive`, `startedAt` and `endedAt`, for parts you add. `useChainTiming(run)` returns the run with times stamped as its steps appear and settle.
+
+### The model
+
+`chain-of-thought-model` holds the pure functions the chain uses, for servers, tests and your own UI: `applyChainEvent`, `splitChainTurn`, `getChainHeader`, `summarizeChainSteps`, `getToolStepTitle`, `getChainDiffLines`, `withChainTiming` and `createChainRun`.
+
+## Accessibility
+
+The header is a button with `aria-expanded` that controls the rail, a region named by the header. Its words say the state ("Waiting for your approval", "Failed after 42s"), so nothing relies on the shimmer, the mark or the colour. Each step keeps its own component's semantics: Reasoning and Tool Call are disclosures, sources are links that say they open a new tab, and Stop and Retry are labelled buttons. Focus inside a body that folds moves to its header.

@@ -33,7 +33,9 @@ function ResponsiveDialog({
             <DrawerTitle>{title}</DrawerTitle>
             <DrawerDescription>{description}</DrawerDescription>
           </DrawerHeader>
-          <div className="flex-1 overflow-y-auto p-(--density-16)">{children}</div>
+          <div className="flex-1 overflow-y-auto p-(--density-16)">
+            {children}
+          </div>
           {/* Reversed, so the primary is on top and Cancel under the thumb's rest. */}
           <DrawerFooter className="flex-col-reverse">{footer}</DrawerFooter>
         </DrawerContent>
@@ -125,7 +127,14 @@ People, tags, domains, keys: paste a list or type one at a time. `MultiSelect` p
 ```tsx
 const split = (text: string) => text.split(/[\s,;]+/).filter(Boolean)
 
-function ValuesField({ id, label, help, placeholder, values, onValuesChange }: ValuesFieldProps) {
+function ValuesField({
+  id,
+  label,
+  help,
+  placeholder,
+  values,
+  onValuesChange,
+}: ValuesFieldProps) {
   const [draft, setDraft] = React.useState("")
   const add = (text: string) => {
     onValuesChange([...new Set([...values, ...split(text)])])
@@ -154,7 +163,11 @@ function ValuesField({ id, label, help, placeholder, values, onValuesChange }: V
             enterKeyHint="done"
             placeholder={placeholder}
             onKeyDown={(event) => {
-              if (!["Enter", "Tab", ",", ";", " "].includes(event.key) || !draft.trim()) return
+              if (
+                !["Enter", "Tab", ",", ";", " "].includes(event.key) ||
+                !draft.trim()
+              )
+                return
               if (event.key !== "Tab") event.preventDefault()
               add(draft)
             }}
@@ -169,7 +182,11 @@ function ValuesField({ id, label, help, placeholder, values, onValuesChange }: V
         <MultiSelectContent>
           <MultiSelectEmpty>Keep typing.</MultiSelectEmpty>
           <MultiSelectList>
-            {(item: string) => <MultiSelectItem key={item} value={item}>Add {item}</MultiSelectItem>}
+            {(item: string) => (
+              <MultiSelectItem key={item} value={item}>
+                Add {item}
+              </MultiSelectItem>
+            )}
           </MultiSelectList>
         </MultiSelectContent>
       </MultiSelect>

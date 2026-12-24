@@ -18,7 +18,7 @@ Import the parts you use by name. This timeline lets you drag a marker, move it 
 "use client"
 
 import { useState } from "react"
-import { Button, Scroll, Drag, Surface } from "@fabricator-ui/composite"
+import { Button, Drag, Scroll, Surface } from "@fabricator-ui/composite"
 
 export function Timeline() {
   const [marker, setMarker] = useState({ x: 0, y: 0 })
@@ -27,7 +27,9 @@ export function Timeline() {
       <Scroll axis="x" aria-label="Timeline">
         <Surface style={{ minWidth: 640 }} padding={2}>
           <Drag axis="x" label="Move marker" value={marker} onMove={setMarker}>
-            <Surface level={3} padding={2}>Marker</Surface>
+            <Surface level={3} padding={2}>
+              Marker
+            </Surface>
           </Drag>
         </Surface>
       </Scroll>

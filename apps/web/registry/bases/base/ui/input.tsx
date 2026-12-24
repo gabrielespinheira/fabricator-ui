@@ -46,6 +46,8 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 type InputSteppers = "both" | "end" | "stacked" | "none"
 
 type InputNumberProps = {
+  /** Use the platform input for string drafts without formatting or steppers. */
+  "data-native-number"?: boolean
   /** Number: called with the new value, or null when the field is emptied. */
   onValueChange?: NumberFieldPrimitive.Root.Props["onValueChange"]
   /** Number: called when a value is committed: on blur, a step or a scrub's end. */
@@ -94,6 +96,7 @@ type InputProps = Omit<
   }
 
 function Input({
+  "data-native-number": nativeNumber,
   className,
   type,
   id,
@@ -125,7 +128,7 @@ function Input({
     "aria-describedby": describedBy,
     "aria-invalid": invalid,
   })
-  if (type === "number") {
+  if (type === "number" && !nativeNumber) {
     return (
       <InputNumber
         className={className}
@@ -606,6 +609,7 @@ function InputToggle({
     return (
       <input
         type="checkbox"
+        // eslint-disable-next-line jsx-a11y/role-has-required-aria-props -- native checkbox provides checked state
         role="switch"
         data-slot="switch"
         className={cn(

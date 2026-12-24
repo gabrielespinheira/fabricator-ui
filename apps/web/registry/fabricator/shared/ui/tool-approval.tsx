@@ -25,18 +25,13 @@ import {
   SyntaxHighlightContent,
 } from "@/registry/bases/__base__/ui/syntax-highlight"
 import {
-  ToolApprovalScopeMenu,
   type ToolApprovalScope,
+  ToolApprovalScopeMenu,
 } from "@/registry/bases/__base__/ui/tool-approval-menu"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 type ToolApprovalStatus =
-  | "pending"
-  | "approving"
-  | "approved"
-  | "denied"
-  | "expired"
-  | "error"
+  "pending" | "approving" | "approved" | "denied" | "expired" | "error"
 
 // A command among the details sits on the details' well, so it drops its own.
 const ToolApprovalParameterContext = React.createContext(false)

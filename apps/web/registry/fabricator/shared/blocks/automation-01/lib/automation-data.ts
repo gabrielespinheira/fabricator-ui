@@ -3,9 +3,9 @@
 // workflows, loaded and saved through your backend.
 
 import {
-  getFlowHandles,
   type AutomationChoices,
   type AutomationStepData,
+  getFlowHandles,
 } from "@/registry/bases/__base__/blocks/automation-01/lib/automation-model"
 import {
   type CanvasEdge,

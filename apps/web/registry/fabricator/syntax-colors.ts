@@ -21,18 +21,18 @@
 // 4.5:1 on the first four surfaces, tinted or not, for any role setting.
 
 import {
-  colorSlotCss,
-  colorSlotLiteral,
-  roleSlotCss,
-  roleSlotLiteral,
   type ColorRole,
   type ColorSlot,
+  colorSlotCss,
+  colorSlotLiteral,
   type RoleColor,
+  roleSlotCss,
+  roleSlotLiteral,
 } from "@/registry/fabricator/color-roles"
 import {
+  type SurfaceTint,
   tintedCss,
   tintedLiteral,
-  type SurfaceTint,
 } from "@/registry/fabricator/surface-tint"
 
 type Mode = "light" | "dark"

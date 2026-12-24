@@ -36,15 +36,23 @@ export function buildAppShellCommand(
   return forPackageManager(`${CLI} add app-shell "${url}"`, packageManager)
 }
 
-/** Sets a project up with these settings: the look, the icons and the sounds. */
+/**
+ * Sets a project up with these settings: the look, the icons and the sounds.
+ * The package draws Fabricator's icons and spinner, so another of either
+ * copies components in.
+ */
 export function buildSettingsCommands(
   settings: SiteSettings,
   packageManager: PackageManager
 ) {
+  const isSourceOnly =
+    settings.iconLibrary !== DEFAULT_SETUP.iconLibrary ||
+    settings.spinner !== DEFAULT_SETUP.spinner
   return [
     buildSetupCommand(
       {
         ...DEFAULT_SETUP,
+        distribution: isSourceOnly ? "source" : "package",
         appShell: false,
         project: "existing",
         sound: settings.sound,
@@ -57,6 +65,7 @@ export function buildSettingsCommands(
           motion: settings.motion,
           density: settings.density,
           loader: settings.loader,
+          font: settings.font,
         },
       },
       packageManager

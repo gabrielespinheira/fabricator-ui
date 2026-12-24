@@ -58,14 +58,9 @@ describe("getNewTabId", () => {
 })
 
 describe("composed example installation", () => {
-  it.each([true, false])(
-    "installs Data Table directly on native=%s",
-    (native) => {
-      expect(getExplorerInstallNames("data-table", native)).toEqual([
-        "data-table",
-      ])
-    }
-  )
+  it("installs Data Table directly", () => {
+    expect(getExplorerInstallNames("data-table")).toEqual(["data-table"])
+  })
 })
 
 describe("getExplorerNavGroups", () => {
@@ -128,7 +123,13 @@ describe("getExplorerNavGroups", () => {
       icons,
       {
         referencesByComponent: new Map([
-          ["app-shell", [{ id: "main", label: "AppShellMain" }]],
+          [
+            "app-shell",
+            [
+              { id: "/docs/app-shell/panel", label: "Right Panel" },
+              { id: "/docs/app-shell/main", label: "Main Column" },
+            ],
+          ],
         ]),
       }
     )
@@ -138,7 +139,12 @@ describe("getExplorerNavGroups", () => {
         label: "App Shell",
         href: "/components/app-shell",
         badge: 3,
-        children: [{ id: "app-nav" }, { id: "sidebar" }, { id: "main" }],
+        children: [
+          { id: "sidebar" },
+          { id: "/docs/app-shell/panel" },
+          { id: "/docs/app-shell/main" },
+          { id: "app-nav" },
+        ],
       },
     ])
   })

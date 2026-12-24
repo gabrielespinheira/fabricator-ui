@@ -28,13 +28,6 @@ const everyCombination = (): PlaygroundOptions[] => {
               tabs,
               account,
               switcher,
-              breadcrumb: flags,
-              actions: flags,
-              status: flags,
-              panel: flags,
-              reorder: flags,
-              customize: !flags,
-              bottomNav: !flags,
               collapse: flags ? "icon" : "offcanvas",
             })
           )
@@ -61,51 +54,49 @@ describe("buildNativeAppShellSource", () => {
   })
 
   it("follows the shared options", () => {
-    expect(source({ variant: "floating", collapse: "offcanvas" })).toContain(
-      '<Sidebar variant="floating" collapsible="offcanvas">'
+    expect(source({ collapse: "icon" })).toContain(
+      '<Sidebar collapsible="icon">'
     )
-    expect(source({ mobileSidebar: "sheet" })).toContain(
-      'mobileSidebar="sheet"'
-    )
-    expect(source({ panel: true, panelMobile: "swap" })).toContain(
-      'mobile="swap"'
-    )
-    expect(source({ contentSize: "lg" })).toContain('size="lg"')
+    expect(source()).not.toMatch(/<Sidebar[^>]*variant=/)
     expect(source({ switcher: "none" })).not.toContain("WorkspaceSwitcher")
     expect(source({ account: "none" })).not.toContain("UserMenu")
-    expect(source({ panel: false })).not.toContain("AppShellPanel")
-    expect(source({ status: false })).not.toContain("AppShellStatusBar")
-    expect(source({ customize: true })).toContain("<AppNavCustomize")
   })
 
-  it("gives the tab bar items", () => {
-    const code = source({ bottomNav: true })
+  it("writes the default shell and nothing a project adds later", () => {
+    const code = source()
+    for (const part of [
+      "mobileNav",
+      "mobileSidebar",
+      "reorderable",
+      "customizable",
+      "AppNavCustomize",
+      "AppShellBreadcrumb",
+      "AppShellHeaderActions",
+      "AppShellPanel",
+      "AppShellStatusBar",
+    ]) {
+      expect(code, part).not.toContain(part)
+    }
+    expect(code).toContain('<AppShellContent size="md">')
+  })
+
+  it("gives phones the bottom nav, with three places as tabs", () => {
+    const code = source()
     expect(code).toContain("<AppNavBottomBar")
     expect(code.match(/mobile: "tab"/g)?.length).toBe(3)
   })
 
-  it("draws the same floating bottom bar as the web", () => {
-    const floating = source({ bottomNav: true })
-    expect(floating).not.toMatch(/<AppNavBottomBar[^>]*variant=/)
-    expect(floating).not.toContain("GlassView")
-    expect(floating).not.toContain("capsule=")
+  it("draws the same bottom nav as the web, with no style of its own", () => {
+    const code = source()
+    expect(code).not.toMatch(/<AppNavBottomBar[^>]*variant=/)
+    expect(code).not.toContain("GlassView")
+    expect(code).not.toContain("capsule=")
+    expect(code).not.toContain("nativeTabs")
   })
 
   it("installs no glass module", () => {
-    const dependencies = (changes: Partial<PlaygroundOptions>) =>
-      buildNativeAppShellItem(pick(changes)).dependencies
-    expect(dependencies({ bottomNav: true })).not.toContain("expo-glass-effect")
-  })
-
-  it("names the sidebar only when it isn't the default for the phone's menu", () => {
-    expect(source({ bottomNav: true, mobileSidebar: "drawer" })).not.toContain(
-      "mobileSidebar="
-    )
-    const sidebarOnly = source({ bottomNav: false, mobileSidebar: "reveal" })
-    expect(sidebarOnly).toContain('mobileNav="sidebar"')
-    expect(sidebarOnly).not.toContain("mobileSidebar=")
-    expect(source({ bottomNav: false, mobileSidebar: "drawer" })).toContain(
-      'mobileSidebar="drawer"'
+    expect(buildNativeAppShellItem(pick()).dependencies).not.toContain(
+      "expo-glass-effect"
     )
   })
 
@@ -176,12 +167,12 @@ describe("GET /init/app-shell?platform=native", () => {
   it("serves the native item", async () => {
     const response = await GET({
       nextUrl: new URL(
-        "http://localhost:4000/init/app-shell?platform=native&variant=floating"
+        "http://localhost:4000/init/app-shell?platform=native&collapse=icon&variant=floating"
       ),
     } as Parameters<typeof GET>[0])
     expect(response.status).toBe(200)
     const item = await response.json()
-    expect(item.files[0].content).toContain('variant="floating"')
+    expect(item.files[0].content).toContain('<Sidebar collapsible="icon">')
     expect(item.files[0].content).toContain("icons-react-native")
   })
 })

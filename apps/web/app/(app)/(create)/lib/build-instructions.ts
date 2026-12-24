@@ -4,10 +4,10 @@ import { UI_COMPONENTS } from "@/lib/components"
 import { siteConfig } from "@/lib/config"
 import {
   buildRegistryBase,
+  type DesignSystemConfig,
   getBodyFont,
   getHeadingFont,
   getInheritedHeadingFontValue,
-  type DesignSystemConfig,
 } from "@/registry/config"
 import { getFabricatorRegistryUrl } from "@/registry/fabricator"
 

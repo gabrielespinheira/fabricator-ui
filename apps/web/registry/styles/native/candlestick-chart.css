@@ -30,7 +30,7 @@
 }
 
 .cn-candlestick-chart-last-label {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-background;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-background;
 }
 
 /* The optional key for the up and down colours: a static row, since a
@@ -48,5 +48,5 @@
 }
 
 .cn-candlestick-chart-legend-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }

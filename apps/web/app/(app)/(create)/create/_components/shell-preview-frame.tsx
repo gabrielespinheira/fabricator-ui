@@ -16,6 +16,7 @@ import { WindowsCaptionButtons } from "@/app/(view)/app-shell/_components/window
 import type {
   PlaygroundOptions,
   PreviewSize,
+  ShellPreviewParts,
 } from "@/app/(view)/app-shell/_lib/options"
 
 const FRAME_CLASSES: Record<PreviewSize, string> = {
@@ -118,6 +119,7 @@ function PhoneHomeBar() {
  */
 export function ShellPreviewFrame({
   options,
+  parts,
   size = "browser",
   desktop = null,
   isPanelOpen = false,
@@ -125,6 +127,8 @@ export function ShellPreviewFrame({
   className,
 }: {
   options: PlaygroundOptions
+  /** A panel or a status bar to show around the shell, which no option installs. */
+  parts?: ShellPreviewParts
   size?: PreviewSize
   /** The project's desktop runtime, which changes what its window draws. */
   desktop?: "electron" | "tauri" | null
@@ -136,7 +140,7 @@ export function ShellPreviewFrame({
 }) {
   const stage = React.useRef<HTMLDivElement>(null)
   const frame = React.useRef<HTMLIFrameElement>(null)
-  const query = getShellPreviewQuery(options, desktop, isPanelOpen)
+  const query = getShellPreviewQuery(options, desktop, isPanelOpen, parts)
   const [src] = React.useState(`${SHELL_PREVIEW_PATH}${query}`)
   const [isReady, setIsReady] = React.useState(false)
   const [hasTimedOut, setHasTimedOut] = React.useState(false)

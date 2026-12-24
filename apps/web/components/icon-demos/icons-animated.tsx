@@ -2,12 +2,12 @@
 
 import * as React from "react"
 import {
+  type AnimatedIconHandle,
   BellIcon,
   CopyIcon,
   HeartIcon,
   SettingsIcon,
   UploadIcon,
-  type AnimatedIconHandle,
 } from "@fabricator-ui/icons/animated"
 
 import { Button } from "@/styles/base-fabricator/ui/button"

@@ -5,7 +5,7 @@ import { ArrowUpRightIcon, BookOpenIcon } from "@fabricator-ui/icons"
 
 import { compositeRoot, compositeSections } from "@/lib/composite"
 import { Contents } from "@/components/composite/contents"
-import { Examples, Example } from "@/components/composite/explorer"
+import { Example, Examples } from "@/components/composite/explorer"
 import { GuideSection } from "@/components/composite/guide"
 import { readLesson } from "@/components/composite/lesson"
 import { Button } from "@/styles/base-fabricator/ui/button"

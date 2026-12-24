@@ -55,7 +55,7 @@ export function SignUpProviders({
     <div className="flex flex-col gap-(--density-12)">
       <p
         id="sign-up-providers"
-        className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground"
+        className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground"
       >
         Or continue with
       </p>

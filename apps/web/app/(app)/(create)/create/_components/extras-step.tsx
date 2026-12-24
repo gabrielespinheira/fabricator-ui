@@ -1,9 +1,20 @@
 "use client"
 
-import { ModelContextProtocolIcon } from "@fabricator-ui/icons/brands"
-import { hasExpoApp, hasWebApp } from "@fabricator-ui/setup"
+import {
+  DEFAULT_PROJECT_SETUP,
+  getSkillSets,
+  hasExpoApp,
+  hasWebApp,
+} from "@fabricator-ui/setup"
 
-import { BookOpenIcon, BoxIcon, SparklesIcon } from "@/lib/site-icons"
+import {
+  BookOpenIcon,
+  BotIcon,
+  BoxIcon,
+  LayersIcon,
+  PaletteIcon,
+  SparklesIcon,
+} from "@/lib/site-icons"
 import {
   Field,
   FieldContent,
@@ -14,6 +25,7 @@ import { RadioGroup } from "@/styles/base-fabricator/ui/radio-group"
 import { Switch } from "@/styles/base-fabricator/ui/switch"
 import {
   ASSISTANTS,
+  isPackageSetup,
   resolveApps,
   type SetupChoices,
 } from "@/app/(app)/(create)/lib/setup"
@@ -34,12 +46,19 @@ type StepProps = {
   onNext: () => void
 }
 
+/** `React, Expo and Convex`. */
+function listLabels(labels: string[]) {
+  if (labels.length <= 1) return labels.join("")
+  return `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}`
+}
+
 function SwitchRow({
   id,
   title,
   description,
   icon,
   checked,
+  disabled = false,
   onCheckedChange,
 }: {
   id: string
@@ -47,11 +66,13 @@ function SwitchRow({
   description: string
   icon?: React.ReactNode
   checked: boolean
+  /** Off and dimmed, until there's an assistant to give it to. */
+  disabled?: boolean
   onCheckedChange: (checked: boolean) => void
 }) {
   return (
     <FieldLabel htmlFor={id}>
-      <Field orientation="horizontal">
+      <Field orientation="horizontal" data-disabled={disabled || undefined}>
         {icon ? (
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted [&_svg]:size-4.5 [&>svg[fill=none][stroke=currentColor]]:size-(--density-icon-18) [&>svg[fill=none][stroke=currentColor]]:[stroke-width:var(--density-icon-stroke-18)]">
             {icon}
@@ -61,7 +82,12 @@ function SwitchRow({
           <span className="text-[13px] font-medium">{title}</span>
           <CardHint>{description}</CardHint>
         </FieldContent>
-        <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+        <Switch
+          id={id}
+          checked={checked && !disabled}
+          disabled={disabled}
+          onCheckedChange={onCheckedChange}
+        />
       </Field>
     </FieldLabel>
   )
@@ -78,7 +104,12 @@ export function ExtrasControls({
   const hasMobile = hasExpoApp(apps)
   const isNativeOnly = hasMobile && !hasRenderer
   const hasAssistants = choices.assistants.length > 0
-  const isPackage = choices.distribution === "package"
+  const isPackage = isPackageSetup(choices)
+  const isExisting = choices.project === "existing"
+  const stackLabels = getSkillSets({
+    ...DEFAULT_PROJECT_SETUP,
+    ...choices,
+  }).map(({ label }) => label)
 
   return (
     <FieldGroup className="gap-8">
@@ -102,7 +133,7 @@ export function ExtrasControls({
                   onChange({ components: value })
                 }
               }}
-              className="grid gap-3"
+              className="grid gap-3 sm:grid-cols-2"
             >
               <ChoiceCard
                 value="starter"
@@ -122,9 +153,9 @@ export function ExtrasControls({
       )}
       <StepSection
         title="AI assistants"
-        description="Pick every assistant you use. Each learns Fabricator UI and can install components for you."
+        description="Pick every assistant you use. Each learns Fabricator UI and the rest of your stack."
       >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
           {ASSISTANTS.map((assistant) => {
             const Icon = ASSISTANT_ICONS[assistant.value]
             return (
@@ -146,31 +177,65 @@ export function ExtrasControls({
             )
           })}
         </div>
-        {hasAssistants ? (
-          <div className="flex flex-col gap-3">
+        {/* Shown before any assistant is picked, so checking the first one
+            moves nothing below. */}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <SwitchRow
+            id="skill"
+            title="Fabricator UI skill"
+            description={
+              isExisting
+                ? "Teaches them the components, their composition rules and the CLI."
+                : "Teaches them how to choose and compose Fabricator UI components."
+            }
+            icon={<BookOpenIcon />}
+            checked={choices.skill}
+            onCheckedChange={(skill) => onChange({ skill })}
+            disabled={!hasAssistants}
+          />
+          <SwitchRow
+            id="stack-skills"
+            title="Skills for your stack"
+            description={
+              isExisting
+                ? "Official skills for the frameworks and backend your project uses, from the teams that make them."
+                : `Official skills for ${listLabels(stackLabels)}, from the teams that make them.`
+            }
+            icon={<LayersIcon />}
+            checked={choices.stackSkills}
+            onCheckedChange={(stackSkills) => onChange({ stackSkills })}
+            disabled={
+              !hasAssistants || (!isExisting && stackLabels.length === 0)
+            }
+          />
+        </div>
+      </StepSection>
+
+      {isExisting ? null : (
+        <StepSection
+          title="Project docs"
+          description="Written at the project's root, for the people and assistants who work on it."
+        >
+          <div className="grid gap-3 sm:grid-cols-2">
             <SwitchRow
-              id="skill"
-              title="Agent skill"
-              description={
-                choices.project === "existing"
-                  ? "Teaches them the components, their composition rules and the CLI."
-                  : "Teaches them how to choose, compose and install Fabricator UI components."
-              }
-              icon={<BookOpenIcon />}
-              checked={choices.skill}
-              onCheckedChange={(skill) => onChange({ skill })}
+              id="design-md"
+              title="DESIGN.md"
+              description="Fabricator UI's design guide: layouts, component choices and a review checklist."
+              icon={<PaletteIcon />}
+              checked={choices.designMd}
+              onCheckedChange={(designMd) => onChange({ designMd })}
             />
             <SwitchRow
-              id="mcp"
-              title="MCP server"
-              description="Lets them search the registry and install components."
-              icon={<ModelContextProtocolIcon />}
-              checked={choices.mcp}
-              onCheckedChange={(mcp) => onChange({ mcp })}
+              id="agents-md"
+              title="AGENTS.md"
+              description="What every assistant reads first: your stack, where code lives and which skills to load."
+              icon={<BotIcon />}
+              checked={choices.agentsMd}
+              onCheckedChange={(agentsMd) => onChange({ agentsMd })}
             />
           </div>
-        ) : null}
-      </StepSection>
+        </StepSection>
+      )}
 
       <StepFooter
         onBack={onBack}

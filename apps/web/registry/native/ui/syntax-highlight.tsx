@@ -20,13 +20,13 @@ import {
   getLanguageLabel,
   getLineNumbers,
   getSyntaxWindow,
-  type SyntaxViewport,
   highlightCode,
   resolveLanguage,
   type SyntaxLine,
   type SyntaxLineRange,
   type SyntaxToken,
   type SyntaxTokenKind,
+  type SyntaxViewport,
 } from "@/registry/fabricator/shared/lib/syntax-highlight-model"
 import { useMotion, useMotionSprings } from "@/registry/native/lib/motion"
 import { Button } from "@/registry/native/ui/button"
@@ -447,6 +447,21 @@ const lineBeforeCopyClassName = cva(
   "cn-syntax-highlight-line cn-syntax-highlight-line-before-copy flex-row"
 )
 
+/**
+ * True once `signal` (the text's length) has held still for 700ms, the
+ * website's reveal role, while `active`: a stream that stalled, rather than
+ * one still writing.
+ */
+function useStreamStalled(active: boolean, signal: number) {
+  const [stalledAt, setStalledAt] = React.useState<number | null>(null)
+  React.useEffect(() => {
+    if (!active) return
+    const timer = setTimeout(() => setStalledAt(signal), 700)
+    return () => clearTimeout(timer)
+  }, [active, signal])
+  return active && stalledAt === signal
+}
+
 function SyntaxHighlightContent({
   showLineNumbers = false,
   viewport,
@@ -464,6 +479,17 @@ function SyntaxHighlightContent({
 }: SyntaxHighlightContentProps) {
   const { lines, variant, hasCornerCopy } = useSyntaxHighlight()
   const [topLine, setTopLine] = React.useState(0)
+  const lastLine = lines[lines.length - 1]
+  const isStalled = useStreamStalled(
+    streaming,
+    streaming && lastLine
+      ? lines.length * 1e6 +
+          lastLine.tokens.reduce(
+            (length, token) => length + token.content.length,
+            0
+          )
+      : 0
+  )
   const fixed =
     !wrap && viewport && viewport.height > 0 && viewport.lineHeight > 0
       ? viewport
@@ -507,7 +533,9 @@ function SyntaxHighlightContent({
         ).map((line, index) => {
           const number = startLine + start + index
           const isHighlighted = highlighted.has(number)
-          const hasCaret = streaming && start + index === lines.length - 1
+          // The caret shows only once the code stalls.
+          const hasCaret =
+            isStalled && streaming && start + index === lines.length - 1
           const diff =
             line.diff ??
             (inserted.has(number)

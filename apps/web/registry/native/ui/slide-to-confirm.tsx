@@ -3,10 +3,10 @@ import { ArrowRightIcon, CheckIcon } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
-  AccessibilityInfo,
-  View,
   type AccessibilityActionEvent,
+  AccessibilityInfo,
   type LayoutChangeEvent,
+  View,
 } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
@@ -104,15 +104,22 @@ function SlideToConfirmSpinner({ isSpinning }: { isSpinning: boolean }) {
         reduceMotion: ReduceMotion.Never,
       })
     )
-    if (!isSpinning || motion.isReduced) {
+    if (!isSpinning || motion.isLoaderOff) {
       cancelAnimation(turn)
       return
     }
     turn.set(0)
     turn.set(
       withRepeat(
-        withTiming(1, { duration: SPIN_MS, easing: Easing.linear }),
-        -1
+        withTiming(1, {
+          duration: SPIN_MS,
+          easing: Easing.linear,
+          reduceMotion: ReduceMotion.Never,
+        }),
+        -1,
+        false,
+        undefined,
+        ReduceMotion.Never
       )
     )
   }, [isSpinning, motion, shown, turn])

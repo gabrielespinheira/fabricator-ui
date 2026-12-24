@@ -1,7 +1,7 @@
 import { getChangelogDay, isChangelogEntry } from "./changelog"
 import { getChangelogReleases } from "./changelog-releases"
 import type { ExplorerPage } from "./docs-explorer"
-import { getDocsScope, type DocsScope } from "./docs-scope"
+import { type DocsScope, getDocsScope } from "./docs-scope"
 import { getPageReleaseBadge, getReleaseBadges } from "./release-badges"
 import { source } from "./source"
 

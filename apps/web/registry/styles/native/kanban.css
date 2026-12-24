@@ -15,7 +15,7 @@
 }
 
 .cn-kanban-toolbar-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-foreground;
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground;
 }
 
 .cn-kanban-toolbar-end {
@@ -61,7 +61,7 @@
 }
 
 .cn-kanban-filter-name {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-kanban-filter-value {
@@ -93,7 +93,7 @@
 }
 
 .cn-kanban-filter-title {
-  @apply text-(length:--type-title-size) leading-(--type-title-leading);
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading);
 }
 
 .cn-kanban-filter-reset {
@@ -117,7 +117,7 @@
 }
 
 .cn-kanban-view-label {
-  @apply pb-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-kanban-view-option {
@@ -129,7 +129,7 @@
 }
 
 .cn-kanban-view-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* MARK: Kanban board */
@@ -151,7 +151,7 @@
 }
 
 .cn-kanban-lane-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-kanban-track {
@@ -172,15 +172,15 @@
 }
 
 .cn-kanban-column-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-kanban-header-field {
-  @apply h-full min-w-0 flex-1 p-0 font-sans text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply h-full min-w-0 flex-1 p-0 font-sans text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-kanban-column-count {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[limit=at]:text-foreground data-[limit=over]:text-warning-text;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[limit=at]:text-foreground data-[limit=over]:text-warning-text;
 }
 
 /* Its box ends on the cards' edge, like the mark's starts on the other. */
@@ -227,7 +227,7 @@
 }
 
 .cn-kanban-card-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-medium text-foreground;
+  @apply text-(length:--type-h4-size) leading-(--type-h4-leading) font-medium text-foreground;
 }
 
 .cn-kanban-card-more {
@@ -250,7 +250,7 @@
 }
 
 .cn-kanban-skeleton-title {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) opacity-0;
+  @apply text-(length:--type-h4-size) leading-(--type-h4-leading) opacity-0;
 }
 
 .cn-kanban-skeleton-line {
@@ -275,7 +275,7 @@
 }
 
 .cn-kanban-column-message {
-  @apply px-(--density-12) py-(--density-16) text-center text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply px-(--density-12) py-(--density-16) text-center text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-kanban-column-error {
@@ -298,7 +298,7 @@
 }
 
 .cn-kanban-drag-count-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-primary-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-primary-foreground;
 }
 
 /* One narrow column after the last. */
@@ -311,7 +311,7 @@
 }
 
 .cn-kanban-hidden-label {
-  @apply px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-kanban-hidden-item {
@@ -328,7 +328,7 @@
 }
 
 .cn-kanban-selection-count {
-  @apply px-(--density-10) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply px-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-kanban-notice {
@@ -336,7 +336,7 @@
 }
 
 .cn-kanban-notice-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 .cn-kanban-column-create {

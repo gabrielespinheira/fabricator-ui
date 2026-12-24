@@ -81,7 +81,7 @@ function StepPanel({ step }: { step: number }) {
     )
   }
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 type-sm">
       <dt className="text-muted-foreground">Owner</dt>
       <dd>Gabriel</dd>
       <dt className="text-muted-foreground">Workspace</dt>

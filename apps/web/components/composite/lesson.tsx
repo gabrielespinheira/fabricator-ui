@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 
-import { getLessonName, type CompositeId } from "@/lib/composite"
+import { type CompositeId, getLessonName } from "@/lib/composite"
 
 import { Playground } from "./playground"
 

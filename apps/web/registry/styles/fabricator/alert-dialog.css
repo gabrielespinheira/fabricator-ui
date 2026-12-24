@@ -13,7 +13,7 @@
      inside the panel (the title and actions would otherwise sit off screen
      with the page locked), and a fling at either end stays in the dialog. */
 .cn-alert-dialog-content {
-  @apply inset-0! m-auto! h-fit! max-h-[calc(100dvh-2*var(--density-16))] translate-x-0! translate-y-0! gap-(--density-16) overflow-y-auto overscroll-contain rounded-(--radius-surface) bg-surface-5 p-(--density-24) text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground shadow-surface-5 motion-dialog data-[size=default]:max-w-[calc(100%-2rem)] data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-[400px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
+  @apply inset-0! m-auto! h-fit! max-h-[calc(100dvh-2*var(--density-16))] translate-x-0! translate-y-0! gap-(--density-16) overflow-y-auto overscroll-contain rounded-(--radius-surface) bg-surface-5 p-(--density-24) text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground shadow-surface-5 motion-dialog data-[size=default]:max-w-[calc(100%-2rem)] data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-[400px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
 }
 
 .cn-alert-dialog-header {
@@ -25,11 +25,11 @@
 }
 
 .cn-alert-dialog-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-balance wrap-anywhere text-foreground sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2;
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere text-foreground sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2;
 }
 
 .cn-alert-dialog-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-balance text-muted-foreground md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-balance text-muted-foreground md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground;
 }
 
 /* Right-aligned actions without the upstream muted footer bar. */

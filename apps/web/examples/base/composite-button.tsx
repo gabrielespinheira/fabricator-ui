@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, BookmarkIcon } from "@fabricator-ui/icons"
+import { BookmarkIcon, CheckIcon } from "@fabricator-ui/icons"
 
 import { Button, Icon } from "@/styles/base-fabricator/lib/composite"
 
@@ -12,12 +12,7 @@ export function CompositeButton({
   link = false,
 }: {
   variant?:
-    | "default"
-    | "outline"
-    | "ghost"
-    | "secondary"
-    | "link"
-    | "destructive"
+    "default" | "outline" | "ghost" | "secondary" | "link" | "destructive"
   size?: "default" | "sm" | "xs" | "lg"
   disabled?: boolean
   link?: boolean

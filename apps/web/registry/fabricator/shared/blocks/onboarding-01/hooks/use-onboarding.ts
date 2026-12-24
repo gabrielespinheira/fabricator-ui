@@ -6,10 +6,10 @@ import {
   getDefaultAnswers,
   getNextStep,
   getPreviousStep,
-  parseAnswers,
-  resolveStep,
   type OnboardingAnswers,
   type OnboardingStep,
+  parseAnswers,
+  resolveStep,
 } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-model"
 
 // The answers live in sessionStorage and the step in the URL's hash, so a

@@ -127,7 +127,6 @@ function parseChatInputCommandDraft<Command extends ChatInputCommandShape>(
     if (!rest) break
     if (index === parameters.length - 1) {
       values.push(rest)
-      rest = ""
       break
     }
     const word = /^\S+/.exec(rest)?.[0] ?? ""

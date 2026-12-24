@@ -1,10 +1,13 @@
 // The screen check's side in the app, in development builds: a
-// `fabricator-ui://screen-check` link opens every component demo in turn and
-// posts what each one logged to the runner (scripts/check-screens.mjs).
+// `fabricator-ui://screen-check` link opens every component demo and screen
+// block in turn and posts what each one logged to the runner
+// (scripts/check-screens.mjs).
 import * as React from "react"
 import { requireOptionalNativeModule } from "expo"
 import { Linking, LogBox } from "react-native"
 
+import { hasBlockScreen } from "../blocks/block-screens"
+import { DEMO_BLOCKS } from "../blocks/catalog"
 import { getExplorerDemoNames } from "../components/component-model"
 import {
   appendLogLine,
@@ -104,7 +107,13 @@ async function runScreenCheck(
   request: ScreenCheckRequest,
   open: (path: string) => void
 ) {
-  const paths = getScreenCheckPaths(getExplorerDemoNames())
+  const paths = getScreenCheckPaths(
+    {
+      components: getExplorerDemoNames(),
+      blocks: DEMO_BLOCKS.map(({ name }) => name).filter(hasBlockScreen),
+    },
+    request.scope
+  )
   let logs: ScreenLog[] = []
   const restore = captureLogs((log) => logs.push(log))
   await post(request, "start", { total: paths.length })

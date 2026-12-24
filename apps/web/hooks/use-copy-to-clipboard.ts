@@ -15,7 +15,7 @@ function legacyCopyToClipboard(value: string) {
   textArea.select()
   textArea.setSelectionRange(0, value.length)
 
-  let hasCopied = false
+  let hasCopied: boolean
   try {
     hasCopied = document.execCommand("copy")
   } catch {
@@ -44,7 +44,7 @@ export function useCopyToClipboard({
       return false
     }
 
-    let hasCopied = false
+    let hasCopied: boolean
 
     if (navigator.clipboard?.writeText) {
       try {

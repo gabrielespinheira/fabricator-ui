@@ -3,9 +3,9 @@
 import * as React from "react"
 
 import {
+  type BotFaceSessionSnapshot,
   createBotFaceSession,
   updateBotFaceSession,
-  type BotFaceSessionSnapshot,
 } from "@/registry/bases/__base__/lib/bot-face-session"
 
 /** Maps session facts to a stable expression; the caller owns SDK/transport I/O. */

@@ -9,8 +9,8 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { cn } from "cn"
 
 import {
-  useThemePreference,
   type ThemePreferenceOptions,
+  useThemePreference,
 } from "@/registry/bases/base/hooks/use-theme-preference"
 import { getInitials } from "@/registry/bases/base/lib/avatar-model"
 import {

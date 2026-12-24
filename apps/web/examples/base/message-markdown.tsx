@@ -1,37 +1,33 @@
-import { Markdown } from "@/components/markdown"
 import {
   Message,
   MessageBubble,
   MessageBubbleContent,
   MessageContent,
+  MessageText,
 } from "@/styles/base-fabricator/ui/message"
+import { MessageResponse } from "@/styles/base-fabricator/ui/message-response"
 
-const response = `Here's how to render markdown in a message:
+const response = `Render the reply with **Message Response**:
 
-1. Render assistant text through **Markdown**.
-2. Keep user messages as plain text.
-3. Use a \`ghost\` bubble so the response is unframed.
-`
+1. It draws Markdown, unframed, at the message's reading size.
+2. The person's text stays plain, in \`MessageText\`.
+3. Streaming, thinking and empty replies are handled for you.`
 
 export function MessageMarkdownDemo() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-8 py-12">
+    <div className="flex w-full max-w-xl flex-col gap-(--density-24) py-10">
       <Message align="end">
         <MessageContent>
           <MessageBubble>
             <MessageBubbleContent>
-              How do I render markdown in a message?
+              <MessageText>How do I render Markdown in a message?</MessageText>
             </MessageBubbleContent>
           </MessageBubble>
         </MessageContent>
       </Message>
       <Message>
         <MessageContent>
-          <MessageBubble variant="ghost">
-            <MessageBubbleContent>
-              <Markdown>{response}</Markdown>
-            </MessageBubbleContent>
-          </MessageBubble>
+          <MessageResponse>{response}</MessageResponse>
         </MessageContent>
       </Message>
     </div>

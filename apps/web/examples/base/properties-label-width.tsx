@@ -4,8 +4,8 @@ import * as React from "react"
 
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
-  PropertyList,
   type PropertyDefinition,
+  PropertyList,
 } from "@/styles/base-fabricator/ui/properties"
 
 const properties: PropertyDefinition[] = [
@@ -37,7 +37,7 @@ export function PropertiesLabelWidth() {
           setValues((previous) => ({ ...previous, [id]: value }))
         }
       />
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      <div className="flex items-center gap-2 type-sm text-muted-foreground">
         <span className="tabular-nums">Labels {labelWidth}px wide</span>
         <Button
           variant="ghost"

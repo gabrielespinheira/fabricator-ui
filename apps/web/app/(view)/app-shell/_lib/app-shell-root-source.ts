@@ -3,10 +3,23 @@
 
 import type { Framework } from "@fabricator-ui/setup"
 
+// Without a router's Link, links are plain anchors the shell fills: it passes
+// each one's label as children, so the anchor is written without content.
+const NAV_LINK = [
+  "/** A link the App Shell fills with its label. */",
+  'function NavLink(props: React.ComponentProps<"a">) {',
+  "  return <a {...props} />",
+  "}",
+  "",
+]
+
 function rootComponent(
   imports: string[],
   body: string[],
-  { isClient = false }: { isClient?: boolean } = {}
+  {
+    isClient = false,
+    hasNavLink = false,
+  }: { isClient?: boolean; hasNavLink?: boolean } = {}
 ) {
   return [
     ...(isClient ? ['"use client"', ""] : []),
@@ -15,6 +28,7 @@ function rootComponent(
     "",
     'import { AppShellLayout } from "./app-shell-layout"',
     "",
+    ...(hasNavLink ? NAV_LINK : []),
     "export function AppShellRoot({ children }: { children: React.ReactNode }) {",
     ...body,
     "}",
@@ -64,7 +78,7 @@ const ROOTS: Partial<Record<Framework, string>> = {
       "    <AppShellLayout",
       "      pathname={pathname}",
       "      renderLink={(item) => (",
-      "        <a",
+      "        <NavLink",
       "          href={item.href}",
       "          onClick={(event) => {",
       "            event.preventDefault()",
@@ -76,7 +90,8 @@ const ROOTS: Partial<Record<Framework, string>> = {
       "      {children}",
       "    </AppShellLayout>",
       "  )",
-    ]
+    ],
+    { hasNavLink: true }
   ),
   // The Vite template has no router: the path is state, kept in the address.
   vite: rootComponent(
@@ -94,7 +109,7 @@ const ROOTS: Partial<Record<Framework, string>> = {
       "    <AppShellLayout",
       "      pathname={pathname}",
       "      renderLink={(item) => (",
-      "        <a",
+      "        <NavLink",
       "          href={item.href}",
       "          onClick={(event) => {",
       "            event.preventDefault()",
@@ -108,7 +123,8 @@ const ROOTS: Partial<Record<Framework, string>> = {
       "      {children}",
       "    </AppShellLayout>",
       "  )",
-    ]
+    ],
+    { hasNavLink: true }
   ),
 }
 

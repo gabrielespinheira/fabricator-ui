@@ -7,10 +7,10 @@ import {
 import { Portal } from "@rn-primitives/portal"
 import { cn } from "cn"
 import {
-  Pressable,
-  View,
-  useWindowDimensions,
   type GestureResponderEvent,
+  Pressable,
+  useWindowDimensions,
+  View,
 } from "react-native"
 import type Animated from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -18,16 +18,16 @@ import { useCSSVariable } from "uniwind"
 
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { NO_LAYOUT } from "@/registry/native/lib/overlay-model"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import {
+  type DrawerOverlay,
   getDrawerOverlay,
   getDrawerSnapSizes,
   getFloatingFrame,
-  getSnapSize,
-  type DrawerOverlay,
-  type SnapPoint,
   getSideForSwipe,
+  getSnapSize,
   getSwipeAxis,
+  type SnapPoint,
   type SwipeDirection,
 } from "@/registry/native/lib/sheet-model"
 import {

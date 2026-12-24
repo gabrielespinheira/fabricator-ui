@@ -45,7 +45,7 @@ export function ScrollAreaHorizontalDemo() {
                 />
               ))}
             </div>
-            <figcaption className="pt-2 text-sm font-medium">{name}</figcaption>
+            <figcaption className="pt-2 type-sm font-medium">{name}</figcaption>
           </figure>
         ))}
       </div>

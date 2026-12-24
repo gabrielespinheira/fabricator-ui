@@ -1,4 +1,4 @@
-import { createElement, useId, type ReactElement } from "react"
+import { createElement, type ReactElement, useId } from "react"
 import { Mask, Svg, type SvgProps } from "react-native-svg"
 
 import { useIconDefaults } from "./context.js"
@@ -9,8 +9,8 @@ import {
   hasA11yProp,
 } from "./generated/runtime/attributes.js"
 import {
-  resolveFilePaint,
   type FileIconData,
+  resolveFilePaint,
 } from "./generated/runtime/files.js"
 import { toPascalCase } from "./generated/runtime/names.js"
 

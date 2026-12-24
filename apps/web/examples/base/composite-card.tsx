@@ -1,14 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, BookmarkIcon } from "@fabricator-ui/icons"
+import { BookmarkIcon, CheckIcon } from "@fabricator-ui/icons"
 
 import {
-  Surface,
-  Image,
-  Text,
   Button,
   Icon,
+  Image,
+  Surface,
+  Text,
 } from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeCard({

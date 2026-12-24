@@ -9,10 +9,10 @@ import { cn } from "cn"
 import { Image, Linking, Pressable, View } from "react-native"
 
 import {
+  type CitationSource,
   getCitationGroup,
   getSourceInitial,
   getSourceSite,
-  type CitationSource,
 } from "@/registry/fabricator/shared/lib/citation-model"
 import { Button } from "@/registry/native/ui/button"
 import {

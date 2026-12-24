@@ -31,7 +31,7 @@ export function InputNumberControlled() {
         />
       </Field>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground tabular-nums">
+        <p className="type-sm text-muted-foreground tabular-nums">
           Total {currency.format(total)}
         </p>
         <Button variant="outline" size="sm" onClick={() => setTickets(2)}>

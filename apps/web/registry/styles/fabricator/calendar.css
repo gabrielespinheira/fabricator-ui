@@ -5,7 +5,7 @@
      buttons and caption share their edges. Numerals are 13px and tabular,
      so columns line up. */
 .cn-calendar {
-  @apply p-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) [--cell-gap:var(--density-2)] [--cell-radius:var(--radius-control)] [--cell-size:var(--density-36)];
+  @apply p-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) [--cell-gap:var(--density-2)] [--cell-radius:var(--radius-control)] [--cell-size:var(--density-36)];
 }
 
 /* Months side by side from md, stacked below it. */
@@ -35,12 +35,12 @@
 }
 
 .cn-calendar-caption {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 /* With one of the dropdowns: the plain half of the caption. */
 .cn-calendar-caption-label {
-  @apply px-(--density-8) text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+  @apply px-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-calendar-dropdowns {
@@ -52,16 +52,16 @@
      focus ring stays. `!` because Select's trigger rule sorts after this
      one where the site applies the style map as CSS. */
 .cn-calendar-dropdown-root {
-  @apply h-[calc(var(--cell-size)-var(--cell-gap))]! gap-(--density-4)! rounded-(--cell-radius)! pr-(--density-6)! pl-(--density-8)! text-(length:--type-label-size)! leading-(--type-label-leading)! font-medium text-foreground ring-0! hover:bg-hover! focus-visible:ring-1! aria-expanded:bg-active!;
+  @apply h-[calc(var(--cell-size)-var(--cell-gap))]! gap-(--density-4)! rounded-(--cell-radius)! pr-(--density-6)! pl-(--density-8)! text-(length:--type-base-size)! leading-(--type-base-leading)! font-medium text-foreground ring-0! hover:bg-hover! focus-visible:ring-1! aria-expanded:bg-active!;
 }
 
 /* Weekday initials: captions over each column. */
 .cn-calendar-weekday {
-  @apply h-(--density-24) min-w-(--cell-size) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground;
+  @apply h-(--density-24) min-w-(--cell-size) text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground;
 }
 
 .cn-calendar-week-number {
-  @apply w-(--cell-size) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground tabular-nums;
+  @apply w-(--cell-size) text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground tabular-nums;
 }
 
 /* A day's cell holds its button and draws the range band behind it: the
@@ -78,10 +78,10 @@
      does). A range's middle stays clear: the band behind it is its fill,
      and today in it keeps its weight. */
 .cn-calendar-day-button {
-  @apply min-w-0 rounded-(--cell-radius) border-0 text-(length:--type-body-size) leading-(--type-body-leading) font-normal text-foreground tabular-nums transition-[color,background-color,box-shadow,scale] hover:text-foreground disabled:text-muted-foreground disabled:opacity-50 data-outside:text-muted-foreground data-today:bg-active data-today:font-medium data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-end=true]:hover:bg-primary/90 data-[range-end=true]:hover:text-primary-foreground data-[range-end=true]:active:bg-primary/80 data-[range-middle=true]:bg-transparent data-[range-middle=true]:hover:bg-hover data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[range-start=true]:hover:bg-primary/90 data-[range-start=true]:hover:text-primary-foreground data-[range-start=true]:active:bg-primary/80 data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground data-[selected-single=true]:hover:bg-primary/90 data-[selected-single=true]:hover:text-primary-foreground data-[selected-single=true]:active:bg-primary/80 [&>span]:text-(length:--type-caption-size) [&>span]:leading-(--type-caption-leading) [&>span]:opacity-70;
+  @apply min-w-0 rounded-(--cell-radius) border-0 text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-foreground tabular-nums transition-[color,background-color,box-shadow,scale] hover:text-foreground disabled:text-muted-foreground disabled:opacity-50 data-outside:text-muted-foreground data-today:bg-active data-today:font-medium data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-end=true]:hover:bg-primary/90 data-[range-end=true]:hover:text-primary-foreground data-[range-end=true]:active:bg-primary/80 data-[range-middle=true]:bg-transparent data-[range-middle=true]:hover:bg-hover data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[range-start=true]:hover:bg-primary/90 data-[range-start=true]:hover:text-primary-foreground data-[range-start=true]:active:bg-primary/80 data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground data-[selected-single=true]:hover:bg-primary/90 data-[selected-single=true]:hover:text-primary-foreground data-[selected-single=true]:active:bg-primary/80 [&>span]:text-(length:--type-sm-size) [&>span]:leading-(--type-sm-leading) [&>span]:opacity-70;
 }
 
 /* Under the grid, inset to the days' edge. */
 .cn-calendar-footer {
-  @apply mt-(--density-8) px-[calc(var(--cell-gap)/2)] text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply mt-(--density-8) px-[calc(var(--cell-gap)/2)] text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }

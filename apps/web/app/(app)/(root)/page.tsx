@@ -3,6 +3,7 @@ import Link from "next/link"
 
 import { siteConfig } from "@/lib/config"
 import { Announcement } from "@/components/announcement"
+import { LookBar } from "@/components/fabricator/look/look-bar"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Card,
@@ -125,8 +126,7 @@ const RAIL_BLOCKS = getBlockCards([
 ])
 
 type Step = { title: string; description: string } & (
-  | { command: string }
-  | { href: string }
+  { command: string } | { href: string }
 )
 
 const STEPS: Step[] = [
@@ -185,7 +185,7 @@ export default function IndexPage() {
             Browse components
           </Button>
         </div>
-        <CopyCommand args="create my-app" className="mt-5" />
+        <LookBar className="mt-6" />
       </section>
       <div className="w-full px-3 sm:px-4">
         <ThemeStudio />
@@ -195,7 +195,7 @@ export default function IndexPage() {
         <SectionHeading
           id="inside"
           title="Everything your app needs, in one install"
-          lead="Fabricator UI copies its source into your project with one command, for the web, desktop and mobile. You own every file, so nothing is locked behind a package."
+          lead="Fabricator UI installs as one package, themed by one file, for the web, desktop and mobile. Eject a component, or copy in every one, when you want to own the code."
         />
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {INSIDE.map(({ value, label, note }) => (

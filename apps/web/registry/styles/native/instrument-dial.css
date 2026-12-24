@@ -49,7 +49,7 @@
 
 /* The dial's name under it, a caption. */
 .cn-instrument-dial-label {
-  @apply text-center text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-center text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* With nothing to show, the empty line takes a dial's height across the

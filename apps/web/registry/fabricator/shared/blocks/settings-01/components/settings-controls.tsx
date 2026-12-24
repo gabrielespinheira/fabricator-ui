@@ -100,7 +100,7 @@ export function SettingsSuggestion({
       type="button"
       variant="link"
       onClick={onClick}
-      className="h-auto p-0 text-(length:--type-caption-size) leading-(--type-caption-leading)"
+      className="h-auto p-0 text-(length:--type-sm-size) leading-(--type-sm-leading)"
     >
       {children}
     </Button>

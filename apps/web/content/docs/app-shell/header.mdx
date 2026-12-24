@@ -1,35 +1,155 @@
 ---
-title: AppShellHeader
-description: The fixed header row of the shell's main column, with an optional sidebar toggle.
+title: Header
+description: The fixed row above the page. The sidebar toggle, the page's title or breadcrumb, its actions and the panel's toggle.
 ---
 
-<ComponentPreview
-  name="app-shell-header-example"
-  type="frame"
-  previewClassName="h-48"
-/>
+<ComponentPreview name="app-shell-page-menu" type="frame" />
 
-`AppShellHeader` accepts your header content, such as a [breadcrumb](/docs/app-shell/breadcrumb), a [Tab Strip](/docs/components/tab-strip), [actions](/docs/app-shell/header-actions), or a [panel trigger](/docs/app-shell/panel-trigger).
+`AppShellHeader` starts small: the sidebar's toggle when the sidebar is out of view, and whatever you put in it. Most pages need a title and nothing else. Add the rest when a page asks for it.
+
+## What goes in it
+
+| Add              | Where                                     | Write                                                                                 |
+| ---------------- | ----------------------------------------- | ------------------------------------------------------------------------------------- |
+| The page's title | First                                     | `<span className="min-w-0 flex-1 truncate weight-medium">{title}</span>`              |
+| A breadcrumb     | In the title's place                      | [`AppShellBreadcrumb`](#breadcrumb), with `AppShellPageTitle` in the page             |
+| Actions          | At the end, after the title or breadcrumb | [`AppShellHeaderActions`](#actions)                                                   |
+| A panel's toggle | Last                                      | `<AppShellPanelTrigger panel="details" />` for a [Right Panel](/docs/app-shell/panel) |
+| Document tabs    | In the title's place, or a row above      | [`TabStrip`](/docs/components/tab-strip)                                              |
+
+A breadcrumb earns its place when a page sits two or more levels deep. On a top-level page it repeats the sidebar.
 
 ## Usage
 
-Install `app-shell`. Import `AppShellHeader` from `@/components/ui/app-shell` and put it inside [AppShellMain](/docs/app-shell/main), above the page scroller.
-
 ```tsx
-<AppShellHeader trigger="always">
-  <AppShellBreadcrumb
-    items={[{ label: "Projects", href: "/projects" }, { label: "Launch" }]}
-  />
-  <AppShellPanelTrigger panel="inspector" />
-</AppShellHeader>
+<AppShellMain>
+  <AppShellHeader>
+    <AppShellBreadcrumb
+      items={[{ label: "Projects", href: "/projects" }, { label: "Launch" }]}
+    />
+    <AppShellHeaderActions actions={actions} primaryAction={newTask} />
+    <AppShellPanelTrigger panel="details" />
+  </AppShellHeader>
+  <AppShellContent>{children}</AppShellContent>
+</AppShellMain>
 ```
 
-## API reference
+The header draws a hairline once the page scrolls under it, and publishes `data-scrolled` for your own styles.
 
-| `trigger`          | Sidebar toggle                                                                                                                                              |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `"auto"` (default) | On web, phones and collapsed sidebars unless desktop window chrome provides its own toggle. On React Native, phones and tablets with a collapsible sidebar. |
-| `"always"`         | Render the toggle in the header.                                                                                                                            |
-| `"never"`          | Omit the toggle. Use this when the frame has no sidebar or a custom control already opens it.                                                               |
+## Breadcrumb
 
-On web the header exposes `data-scrolled` once [AppShellContent](/docs/app-shell/content) scrolls. React Native uses a fade behind the header on phones, where content scrolls underneath it.
+`AppShellBreadcrumb` takes `items`, the current page last. Past `maxItems` the middle folds into a menu. On phones only the current page shows, and it opens a menu of its parents.
+
+<ComponentPreview
+  name="app-shell-breadcrumb-example"
+  type="frame"
+  previewClassName="h-40"
+/>
+
+```tsx
+<AppShellBreadcrumb
+  items={crumbs}
+  renderLink={(item) => <Link href={item.href ?? "/"} />}
+/>
+```
+
+Put the page's heading in [`AppShellPageTitle`](/docs/app-shell/main#page-title). When it scrolls out of view, the header shows it in the breadcrumb's place. `getBreadcrumbsFromPath(pathname, { labels, rootLabel, skip })` in the model derives crumbs from the path for pages that pass none.
+
+## Actions
+
+`AppShellHeaderActions` describes the page's actions once: buttons from tablets up, one menu on phones, where `primaryAction` becomes the bottom bar's tinted button.
+
+<ComponentPreview
+  name="app-shell-header-actions-example"
+  type="frame"
+  previewClassName="h-40"
+/>
+
+```tsx
+<AppShellHeaderActions
+  actions={[
+    { id: "share", label: "Share", icon: ShareIcon, onSelect: shareProject },
+  ]}
+  primaryAction={{
+    id: "new",
+    label: "New task",
+    icon: PlusIcon,
+    onSelect: createTask,
+    shortcut: "c",
+  }}
+/>
+```
+
+A label names an icon-only control and shows in the phone's menu, so write it as a full action. `shortcut` registers with the shell and shows in the tooltip.
+
+### Page menu
+
+The header's ellipsis can hold the page's own menu: what the page shows, how often it refreshes, sharing and export, and its settings. Pass the items as `menu`. The ellipsis then stays at every width, and on phones the actions join it as its first group, so the header never shows two.
+
+```tsx
+<AppShellHeaderActions
+  actions={[{ id: "share", label: "Share", icon: ShareIcon, onSelect: share }]}
+  menuLabel="Dashboard options"
+  menu={
+    <>
+      <DropdownMenuGroup>
+        <DropdownMenuLabel>View</DropdownMenuLabel>
+        <DropdownMenuCheckboxItem
+          checked={isComparing}
+          onCheckedChange={setIsComparing}
+        >
+          <HistoryIcon />
+          Compare with previous period
+        </DropdownMenuCheckboxItem>
+      </DropdownMenuGroup>
+      <DropdownMenuSeparator />
+      <DropdownMenuGroup>
+        <DropdownMenuItem onClick={() => setIsSettingsOpen(true)}>
+          <SlidersHorizontalIcon />
+          Dashboard settings…
+        </DropdownMenuItem>
+      </DropdownMenuGroup>
+    </>
+  }
+/>
+```
+
+- Order the groups: what the page shows, then sharing and export, then settings and resets, with anything destructive last in its own group.
+- Checkbox and radio items keep the menu open, so several settings can change at once. Actions close it.
+- A setting that needs a field (a name, a currency, a target) opens a `Sheet` from an item ending in "…".
+- Give every row an icon, or none, so the labels share one edge.
+
+## The sidebar's toggle
+
+| `trigger`          | The header shows the toggle                                                                                             |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `"auto"` (default) | While the sidebar is collapsed, and on phones. In a desktop window the toggle sits beside the window's controls instead |
+| `"always"`         | At every width                                                                                                          |
+| `"never"`          | At none. Use it when the frame has no sidebar, or another control opens it                                              |
+
+## API Reference
+
+### AppShellHeader
+
+Also takes the props of a `<header>`.
+
+| Prop      | Type                            | Default  |
+| --------- | ------------------------------- | -------- |
+| `trigger` | `"auto" \| "always" \| "never"` | `"auto"` |
+
+### AppShellBreadcrumb
+
+| Prop         | Type                            | Default  |
+| ------------ | ------------------------------- | -------- |
+| `items`      | `{ label, href?, onSelect? }[]` | -        |
+| `maxItems`   | `number`                        | `4`      |
+| `renderLink` | `(item) => React.ReactElement`  | an `<a>` |
+
+### AppShellHeaderActions
+
+| Prop            | Type                                                     | Default          |
+| --------------- | -------------------------------------------------------- | ---------------- |
+| `actions`       | `{ id, label, icon?, onSelect, shortcut?, disabled? }[]` | `[]`             |
+| `primaryAction` | the same shape                                           | -                |
+| `menu`          | `React.ReactNode`: the page menu's groups and items      | -                |
+| `menuLabel`     | `string`: the name of the menu's ellipsis button         | `"Page options"` |

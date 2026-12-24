@@ -18,6 +18,7 @@ import { Button } from "@/registry/native/ui/button"
 import {
   ModelPicker,
   ModelPickerBack,
+  modelPickerContentVariants,
   ModelPickerEffort,
   ModelPickerEffortMeter,
   ModelPickerFooter,
@@ -31,7 +32,6 @@ import {
   ModelPickerRoutes,
   ModelPickerSetting,
   ModelPickerViewTrigger,
-  modelPickerContentVariants,
 } from "@/registry/native/ui/model-picker"
 import {
   Popover,
@@ -64,9 +64,9 @@ const PROVIDERS: Provider[] = [
     icon: ClaudeIcon,
     models: [
       {
-        id: "claude-fable-5-1",
-        label: "Claude Fable 5.1",
-        short: "Fable 5.1",
+        id: "claude-fable-5-2",
+        label: "Claude Fable 5.2",
+        short: "Fable 5.2",
         context: "1M",
       },
       {
@@ -96,15 +96,15 @@ const PROVIDERS: Provider[] = [
     icon: OpenaiIcon,
     models: [
       {
-        id: "gpt-6-astra",
-        label: "GPT-6 Astra",
-        short: "GPT-6 Astra",
+        id: "gpt-6.3-astra",
+        label: "GPT-6.3 Astra",
+        short: "GPT-6.3 Astra",
         context: "1.05M",
       },
       {
-        id: "gpt-6.1-sol",
-        label: "GPT-6.1 Sol",
-        short: "GPT-6.1 Sol",
+        id: "gpt-6.2-sol",
+        label: "GPT-6.2 Sol",
+        short: "GPT-6.2 Sol",
         context: "1.05M",
       },
       {

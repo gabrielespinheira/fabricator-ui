@@ -7,17 +7,17 @@ import {
   TriangleAlertIcon,
 } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
-import { View, type LayoutChangeEvent } from "react-native"
+import { type LayoutChangeEvent, View } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import { runOnJS } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
 import { type CanvasSide } from "@/registry/fabricator/shared/lib/canvas-geometry"
 import {
-  getPortKey,
   type CanvasData,
   type CanvasHandleKind,
   type CanvasNodeStatus as CanvasRunStatus,
+  getPortKey,
 } from "@/registry/fabricator/shared/lib/canvas-model"
 import { getHandleKey } from "@/registry/fabricator/shared/lib/canvas-validation"
 import { useCanvasSurface } from "@/registry/native/lib/canvas-surface"

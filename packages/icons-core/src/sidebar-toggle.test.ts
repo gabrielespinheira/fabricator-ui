@@ -40,7 +40,8 @@ describe("sidebar toggle", () => {
   it("ships the closed drawing in all weights with its own motion recipe", () => {
     const sources = loadOutlineIcons()
     const source = sources.find(({ name }) => name === "sidebar-toggle")
-    const icon = loadUiIcons(sources).find(
+    // Only this icon: building every icon in every weight timed out on CI runners.
+    const icon = loadUiIcons(source ? [source] : []).find(
       ({ name }) => name === "sidebar-toggle"
     )
     expect(icon?.motion).toBe("sidebar-toggle")

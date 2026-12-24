@@ -390,6 +390,14 @@ export const Components: Record<string, any> = {
       ) || "tabs"
     return { default: mod.default || mod[exportName] }
   }),
+  text: React.lazy(async () => {
+    const mod = await import("@/registry/bases/base/ui/text")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "text"
+    return { default: mod.default || mod[exportName] }
+  }),
   textarea: React.lazy(async () => {
     const mod = await import("@/registry/bases/base/ui/textarea")
     const exportName =

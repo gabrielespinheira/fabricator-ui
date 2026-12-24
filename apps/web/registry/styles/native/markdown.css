@@ -22,22 +22,23 @@
   @apply gap-[13.5px];
 }
 
-/* The body text every part starts from, through TextStyle. The size comes
-     before the line height, which a later size would otherwise drop. */
+/* The body text every part starts from, through TextStyle: the type styles'
+     sizes (sm, base, lg), as on the web, so prose follows density. The size
+     comes before the line height, which a later size would otherwise drop. */
 .cn-markdown-text {
   @apply text-foreground;
 }
 
 .cn-markdown-text-size-sm {
-  @apply text-[14px] leading-[1.6];
+  @apply text-(length:--type-sm-size) leading-[1.6];
 }
 
 .cn-markdown-text-size-default {
-  @apply text-[16px] leading-[1.65];
+  @apply text-(length:--type-base-size) leading-[1.65];
 }
 
 .cn-markdown-text-size-lg {
-  @apply text-[18px] leading-[1.7];
+  @apply text-(length:--type-lg-size) leading-[1.7];
 }
 
 /* Code, raw Markdown and tables: 0.875em, on the body's line box so a code
@@ -250,8 +251,8 @@
 
 /* MARK: Streaming */
 
-/* The website's caret: a slim bar after the last word, as tall as the
-     body text at each size. It sits inline in the Text, on the baseline. */
+/* The website's stall dot: when a reply stops mid-stream, a small dot after
+     the last word, inline in the Text on the baseline. */
 .cn-markdown-caret {
-  @apply ms-0.5 h-4 w-1.5 rounded-[1px] bg-foreground/60 data-[size=lg]:h-[18px] data-[size=sm]:h-3.5;
+  @apply ms-1 size-1.5 rounded-full bg-foreground/55 data-[size=lg]:size-[7px] data-[size=sm]:size-[5px];
 }

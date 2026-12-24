@@ -8,12 +8,12 @@ import {
   type MessengerMessageHandlers,
 } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-message"
 import {
+  type Conversation,
   getAdjacentId,
   getReadReceipt,
   getRunPosition,
   groupTranscript,
   ME,
-  type Conversation,
   type Person,
   type TimeFormat,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
@@ -182,7 +182,7 @@ function TranscriptRows({
           <Message align="start">
             <MessageContent className="justify-center">
               <Marker role="status">
-                <MarkerContent className="shimmer">
+                <MarkerContent className="motion-shimmer">
                   {typist.name.split(" ")[0]} is typing…
                 </MarkerContent>
               </Marker>

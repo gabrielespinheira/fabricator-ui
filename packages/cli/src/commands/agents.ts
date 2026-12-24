@@ -1,16 +1,15 @@
-import { existsSync } from "node:fs"
-import path from "node:path"
 import {
-  ASSISTANT_VALUES,
-  getAssistantLabel,
   type Assistant,
+  ASSISTANT_VALUES,
+  detectSkillSets,
+  getAssistantLabel,
+  getStackSkills,
 } from "@fabricator-ui/setup"
 import { Command } from "commander"
 
+import { installStackSkills, readProjectManifests } from "../setup/agent-skills"
 import { writeSkill } from "../setup/skill"
 import { highlight, logger } from "../utils/logger"
-import { findWorkspaceRoot } from "../utils/workspace"
-import { writeMcpConfigs } from "./mcp"
 import { fail, resolveCwd } from "./shared"
 
 function parseAssistants(values: string[]): Assistant[] {
@@ -27,32 +26,27 @@ function parseAssistants(values: string[]): Assistant[] {
     })
 }
 
-/** Where a monorepo's MCP server finds a components.json. */
-function getAppDir(cwd: string) {
-  if (findWorkspaceRoot(cwd) !== cwd) return undefined
-  return existsSync(path.join(cwd, "apps/web/components.json"))
-    ? "apps/web"
-    : undefined
-}
-
 export function createAgentsCommand(): Command {
   const agents = new Command("agents").description(
-    "set up AI assistants: the agent skill and the MCP server"
+    "set up AI assistants: Fabricator UI's skill and your stack's"
   )
   agents
     .command("add")
     .description("set up one or more assistants in this project")
     .argument("<assistants...>", ASSISTANT_VALUES.join(", "))
-    .option("--no-skill", "don't install the agent skill")
-    .option("--no-mcp", "don't configure the MCP server")
+    .option("--no-skill", "don't install the Fabricator UI skill")
+    .option(
+      "--no-stack-skills",
+      "don't install the official skills for the frameworks and backend the project uses"
+    )
     .option(
       "-c, --cwd <cwd>",
       "the working directory (default: current directory)"
     )
     .action(
-      (
+      async (
         values: string[],
-        options: { skill?: boolean; mcp?: boolean; cwd?: string }
+        options: { skill?: boolean; stackSkills?: boolean; cwd?: string }
       ) => {
         try {
           const cwd = resolveCwd(options.cwd)
@@ -62,15 +56,17 @@ export function createAgentsCommand(): Command {
               logger.success(`Wrote the skill to ${highlight.info(directory)}.`)
             }
           }
-          if (options.mcp !== false) {
-            for (const file of writeMcpConfigs(
-              cwd,
-              assistants,
-              getAppDir(cwd)
-            )) {
-              logger.success(
-                `Configured the MCP server in ${highlight.info(file)}.`
-              )
+          if (options.stackSkills !== false) {
+            const manifests = readProjectManifests(cwd)
+            const skills = getStackSkills(
+              detectSkillSets(manifests.map(({ manifest }) => manifest))
+            )
+            const results = await installStackSkills(cwd, assistants, skills, {
+              appDirs: manifests.map(({ dir }) => dir),
+            })
+            for (const { name, error } of results) {
+              if (error) logger.warn(`Couldn't install ${name}: ${error}`)
+              else logger.success(`Installed ${highlight.info(name)}.`)
             }
           }
           logger.log(

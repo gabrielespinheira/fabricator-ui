@@ -28,12 +28,12 @@ import {
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
+  type AccessibilityActionEvent,
   AccessibilityInfo,
   Pressable,
   ScrollView,
   useWindowDimensions,
   View,
-  type AccessibilityActionEvent,
 } from "react-native"
 import { GestureDetector } from "react-native-gesture-handler"
 import Animated from "react-native-reanimated"
@@ -47,17 +47,18 @@ import {
   getActiveNavItem,
   getBottomNavTabs,
   getCustomizableNavGroups,
+  getLimitedNavItems,
   getNavRailLabel,
   getPinnedNavItems,
   moveCustomizableNavItem,
   moveNavItem,
-  setNavItemHidden,
-  setNavItemPinned,
-  setNavOpen,
   type NavAction,
   type NavGroup,
   type NavItem,
   type NavPreferences,
+  setNavItemHidden,
+  setNavItemPinned,
+  setNavOpen,
 } from "@/registry/fabricator/shared/lib/app-shell-model"
 import {
   getMoveAnnouncement,
@@ -77,8 +78,8 @@ import {
   AppShellBottomNav,
   AppShellBottomNavItem,
   AppShellBottomNavMore,
-  IconSlot,
   type IconLike,
+  IconSlot,
 } from "@/registry/native/ui/app-shell"
 import { Button } from "@/registry/native/ui/button"
 import {
@@ -126,6 +127,7 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSkeleton,
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
@@ -146,6 +148,11 @@ type AppNavAction = NavAction<AppNavIcon>
 type AppNavRenderLink = (item: AppNavItem) => React.ReactElement<{
   children?: React.ReactNode
 }>
+
+/** What a row shows at its end, where its badge goes. */
+type AppNavRenderBadge = (item: AppNavItem) => React.ReactNode
+
+const renderItemBadge: AppNavRenderBadge = (item) => item.badge
 
 /** The pinned rows repeat items from their groups; their drag ids differ. */
 const PINNED_GROUP = "app-nav-pinned"
@@ -257,6 +264,7 @@ type AppNavContextValue = {
   updatePreferences: (next: NavPreferences) => void
   activeId: string | null
   renderLink?: AppNavRenderLink
+  renderBadge: AppNavRenderBadge
   onNavigate?: (item: AppNavItem) => void
   customizable: boolean
   move: (id: string, toParentId: string, toIndex: number) => void
@@ -298,6 +306,7 @@ function AppNav({
   defaultPreferences = EMPTY_NAV_PREFERENCES,
   onPreferencesChange,
   renderLink,
+  renderBadge = renderItemBadge,
   onNavigate,
   customizable = false,
   pinnedLabel = "Pinned",
@@ -315,6 +324,12 @@ function AppNav({
   onPreferencesChange?: (preferences: NavPreferences) => void
   /** Wraps a link row in your router's link. Rows press `onNavigate` without it. */
   renderLink?: AppNavRenderLink
+  /**
+   * Draws a row's end, where its badge goes: a spinner while an agent runs, a
+   * person's avatar, a status icon. Return `item.badge` for the rows that keep
+   * theirs and null for none.
+   */
+  renderBadge?: AppNavRenderBadge
   /** Called when a link row is pressed; the phone's sidebar closes by itself. */
   onNavigate?: (item: AppNavItem) => void
   /** Adds Pin and Hide to every row's menu. */
@@ -363,6 +378,7 @@ function AppNav({
     updatePreferences,
     activeId,
     renderLink,
+    renderBadge,
     onNavigate: (item) => {
       onNavigate?.(item)
       if (isMobile) setOpenMobile(false)
@@ -458,9 +474,22 @@ function renderGroupActions(actions: AppNavAction[]) {
   )
 }
 
+/** Placeholder rows for a group whose items are on their way. */
+const LOADING_ROWS = 3
+
 function AppNavGroupSection({ group }: { group: AppNavGroup }) {
   const hasIcons = hasIconColumn(group.items)
-  const { preferences, updatePreferences } = useAppNav()
+  const { preferences, updatePreferences, activeId } = useAppNav()
+  const collapse = useSidebarCollapse()
+  const [isExpanded, setIsExpanded] = React.useState(false)
+  const { items, hiddenCount, isLimited } = getLimitedNavItems({
+    items: group.items,
+    limit: group.limit,
+    isExpanded,
+    activeId,
+  })
+  const isEmpty = items.length === 0
+  const isRail = collapse === "icon"
   return (
     <SidebarGroup
       data-slot="app-nav-group"
@@ -477,19 +506,44 @@ function AppNavGroupSection({ group }: { group: AppNavGroup }) {
         renderGroupActions(group.actions)}
       <SidebarGroupContent>
         <SidebarMenu>
-          {group.items.map((item, index) => (
+          {items.map((item) => (
             <AppNavRow
               key={item.id}
               item={item}
               parentId={group.id}
-              index={index}
+              // Its place in the whole group: a row kept in view past the limit
+              // still moves from where it is.
+              index={group.items.indexOf(item)}
               count={group.items.length}
               depth={0}
               reorderable={group.reorderable ?? false}
               hasIconColumn={hasIcons}
             />
           ))}
+          {group.loading && isEmpty
+            ? Array.from({ length: LOADING_ROWS }, (_, index) => (
+                <SidebarMenuItem key={index}>
+                  <SidebarMenuSkeleton />
+                </SidebarMenuItem>
+              ))
+            : null}
+          {isLimited && !isRail ? (
+            <SidebarMenuItem data-slot="app-nav-more">
+              <SidebarMenuButton
+                aria-expanded={isExpanded}
+                icon={hasIcons ? <RowIconSpace isNested={false} /> : undefined}
+                onPress={() => setIsExpanded(!isExpanded)}
+              >
+                {isExpanded ? "Show less" : `Show ${hiddenCount} more`}
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ) : null}
         </SidebarMenu>
+        {group.empty && isEmpty && !group.loading && !isRail ? (
+          <Text data-slot="app-nav-empty" className="cn-app-nav-empty">
+            {group.empty}
+          </Text>
+        ) : null}
       </SidebarGroupContent>
     </SidebarGroup>
   )
@@ -657,6 +711,7 @@ function AppNavRow({
     activeId,
     customizable,
     renderLink,
+    renderBadge,
     onNavigate,
     preferences,
     updatePreferences,
@@ -701,7 +756,7 @@ function AppNavRow({
     preferences
   )
   const children = item.children ?? []
-  const hasChildIcons = hasIconColumn(children)
+  const hasChildIcons = hasIconColumn(children, false)
   const toggle = () =>
     updatePreferences(setNavOpen(preferences, item.id, !isOpen))
   // A row without a page of its own toggles its children.
@@ -709,9 +764,11 @@ function AppNavRow({
   const link =
     item.href && renderLink && !hasRailMenu ? renderLink(item) : undefined
 
+  // A status dot takes the column itself.
+  const hasDot = isTopLevel && item.status !== undefined
   const icon =
     item.icon ??
-    (keepsIconColumn || hasChildren ? (
+    (!hasDot && (keepsIconColumn || hasChildren) ? (
       <RowIconSpace isNested={!isTopLevel} />
     ) : undefined)
 
@@ -739,9 +796,16 @@ function AppNavRow({
   const showsTooltip =
     collapse === "icon" && !hasContextMenu && !reorderable && !hasRailMenu
 
+  const badge = renderBadge(item)
+  const hasBadge = badge !== undefined && badge !== null && badge !== false
+
   const button = isTopLevel ? (
     <SidebarMenuButton
       render={link}
+      size={item.description ? "lg" : "default"}
+      accessibilityLabel={
+        item.description ? `${item.label}, ${item.description}` : undefined
+      }
       // The selection marks the top-level row that is the page or holds it.
       isActive={isCurrent || holdsActive}
       aria-expanded={
@@ -755,7 +819,20 @@ function AppNavRow({
       onAccessibilityAction={onAccessibilityAction}
       onPress={hasRailMenu ? undefined : select}
     >
-      {item.label}
+      {item.description ? (
+        <View className="min-w-0 flex-1 flex-col">
+          <Text numberOfLines={1}>{item.label}</Text>
+          <Text
+            numberOfLines={1}
+            data-slot="app-nav-description"
+            className="cn-app-nav-description"
+          >
+            {item.description}
+          </Text>
+        </View>
+      ) : (
+        item.label
+      )}
     </SidebarMenuButton>
   ) : (
     <SidebarMenuSubButton
@@ -807,11 +884,9 @@ function AppNavRow({
       {hasChildren && !hasRailMenu && !sortable.isDragging && (
         <RowToggle label={item.label} isOpen={isOpen} onToggle={toggle} />
       )}
-      {item.badge !== undefined && (
-        <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
-      )}
+      {hasBadge && <SidebarMenuBadge>{badge}</SidebarMenuBadge>}
       {/* The rail has no room for a badge: a dot on the icon stands for it. */}
-      {collapse === "icon" && item.badge !== undefined ? (
+      {collapse === "icon" && hasBadge ? (
         <View pointerEvents="none" className="cn-app-nav-rail-badge absolute" />
       ) : null}
       {entries.length > 0 && !hasRailMenu && !sortable.isDragging && (
@@ -1094,8 +1169,9 @@ function AppNavCustomize({
 /**
  * The phone's bottom bar, built from the navigation: the items marked
  * `mobile: "tab"` (at any depth), or the first four top-level items with
- * icons when none are, then a More tab that opens the sidebar for the rest.
- * `search` adds a BottomNavSearch after the tabs.
+ * icons when none are. It stands apart from the sidebar, which the header's
+ * toggle opens; past five tabs the rest stay in the sidebar. `search` adds a
+ * BottomNavSearch after the tabs.
  */
 function AppNavBottomBar({
   groups,
@@ -1103,7 +1179,7 @@ function AppNavBottomBar({
   activeId: activeIdProp,
   renderLink,
   onNavigate,
-  more = true,
+  more = false,
   search,
   ...props
 }: React.ComponentProps<typeof AppShellBottomNav> & {
@@ -1113,7 +1189,7 @@ function AppNavBottomBar({
   renderLink?: AppNavRenderLink
   /** Called when a tab is pressed. */
   onNavigate?: (item: AppNavItem) => void
-  /** The More tab. Shown anyway when there are more tabs than fit. */
+  /** Adds a More tab that opens the sidebar too. */
   more?: boolean
   search?: React.ReactElement
 }) {
@@ -1121,8 +1197,8 @@ function AppNavBottomBar({
     activeIdProp === undefined
       ? getActiveNavItem(groups, pathname)
       : activeIdProp
-  const { tabs, overflow } = getBottomNavTabs(groups)
-  const hasMore = more || overflow.length > 0
+  const { tabs } = getBottomNavTabs(groups, { more })
+  const hasMore = more
   // A screen outside the navigation keeps the tab it was reached from.
   const [lastTab, setLastTab] = React.useState<string | null>(null)
   const activeTab = getActiveBottomNavTab({
@@ -1165,5 +1241,6 @@ export {
   type AppNavGroup,
   type AppNavIcon,
   type AppNavItem,
+  type AppNavRenderBadge,
   type AppNavRenderLink,
 }

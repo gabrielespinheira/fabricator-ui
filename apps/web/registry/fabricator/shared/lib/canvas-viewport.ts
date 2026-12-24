@@ -4,13 +4,13 @@
 // on the UI thread during gestures, so they are worklets.
 
 import {
-  getNodeRect,
-  indexNodes,
   type CanvasNode,
   type CanvasPosition,
   type CanvasRect,
   type CanvasSize,
   type CanvasViewport,
+  getNodeRect,
+  indexNodes,
 } from "./canvas-model"
 
 const DEFAULT_MIN_ZOOM = 0.1

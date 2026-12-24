@@ -20,12 +20,12 @@
 }
 
 .cn-workspace-switcher-name {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) weight-semibold text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) weight-semibold text-foreground;
 }
 
 /* Regular even in the command list's current row, which is semibold. */
 .cn-workspace-switcher-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground;
 }
 
 /* On the axis of the rows' actions and badges. */
@@ -49,7 +49,7 @@
 /* The search dialog's keys along its bottom, under a hairline like the
      one above the list. Touch screens have no keys to show. */
 .cn-workspace-switcher-hints {
-  @apply h-(--density-36) gap-(--density-12) border-t border-border/60 px-(--density-12) text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground pointer-coarse:hidden;
+  @apply h-(--density-36) gap-(--density-12) border-t border-border/60 px-(--density-12) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground pointer-coarse:hidden;
 }
 
 .cn-workspace-switcher-hint {
@@ -71,5 +71,5 @@
 }
 
 .cn-workspace-switcher-overlay-text {
-  @apply flex items-center gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply flex items-center gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }

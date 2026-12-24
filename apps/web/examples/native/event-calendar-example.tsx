@@ -3,13 +3,13 @@ import { Example, ExampleWrapper } from "@/examples/native/example"
 import { View } from "react-native"
 
 import {
+  type CalendarEvent,
+  type CalendarSource,
   EventCalendar,
   EventCalendarAgenda,
   EventCalendarMiniMonth,
   EventCalendarSources,
   useEventCalendar,
-  type CalendarEvent,
-  type CalendarSource,
 } from "@/registry/native/ui/event-calendar"
 import { Field, FieldLabel } from "@/registry/native/ui/field"
 import { Switch } from "@/registry/native/ui/switch"

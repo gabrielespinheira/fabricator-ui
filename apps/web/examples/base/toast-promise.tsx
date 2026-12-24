@@ -5,7 +5,7 @@ import { toast } from "@/styles/base-fabricator/ui/toast"
 
 export function ToastPromise() {
   function createEvent() {
-    toast.promise(
+    void toast.promise(
       new Promise<{ name: string }>((resolve) => {
         window.setTimeout(() => resolve({ name: "Team offsite" }), 2000)
       }),

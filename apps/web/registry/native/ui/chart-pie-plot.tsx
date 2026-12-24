@@ -2,10 +2,10 @@ import * as React from "react"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
+  type LayoutChangeEvent,
   Pressable,
   useWindowDimensions,
   View,
-  type LayoutChangeEvent,
   type ViewProps,
 } from "react-native"
 import Animated, {
@@ -19,11 +19,11 @@ import { useResolveClassNames } from "uniwind"
 
 import {
   areChartMarksPropsEqual,
-  formatChartNumber,
-  formatChartPercent,
   type ChartActive,
   type ChartConfig,
   type ChartDatum,
+  formatChartNumber,
+  formatChartPercent,
 } from "@/registry/fabricator/shared/lib/chart-model"
 import {
   getDonutCenterFontSize,
@@ -40,10 +40,10 @@ import {
   getSliceOffset,
   interpolatePieSlices,
   PIE_LIFT,
-  sweepPieSlices,
   type PieChartModel,
   type PieSlice,
   type PieVariant,
+  sweepPieSlices,
 } from "@/registry/fabricator/shared/lib/chart-pie-model"
 import { useMotion } from "@/registry/native/lib/motion"
 import {

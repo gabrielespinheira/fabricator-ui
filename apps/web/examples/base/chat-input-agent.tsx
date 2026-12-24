@@ -5,6 +5,7 @@ import {
   BotIcon,
   CornerDownRightIcon,
   ListEndIcon,
+  type LucideIcon,
   PauseIcon,
   PlayIcon,
   RadarIcon,
@@ -14,7 +15,6 @@ import {
   Trash2Icon,
   WandSparklesIcon,
   XIcon,
-  type LucideIcon,
 } from "lucide-react"
 
 import {
@@ -23,8 +23,10 @@ import {
   ChatInputAttachment,
   ChatInputAttachments,
   ChatInputButton,
+  type ChatInputCommand,
   ChatInputCommands,
   ChatInputFooter,
+  type ChatInputStatus,
   ChatInputSubmit,
   ChatInputTextarea,
   ChatInputTray,
@@ -36,8 +38,6 @@ import {
   ChatInputTrayTrigger,
   formatChatInputDuration,
   useChatInputAttachments,
-  type ChatInputCommand,
-  type ChatInputStatus,
 } from "@/styles/base-fabricator/ui/chat-input"
 import {
   SyntaxHighlight,

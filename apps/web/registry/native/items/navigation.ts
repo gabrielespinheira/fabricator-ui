@@ -96,7 +96,7 @@ export const navigationItems: Registry["items"] = [
     type: "registry:ui",
     title: "Sidebar",
     description:
-      "A composable sidebar: docked on tablets; on phones a bottom drawer, revealed behind the page, or a sheet.",
+      "A composable sidebar: docked on tablets; on phones revealed behind the page, or a sheet.",
     dependencies: [
       "@fabricator-ui/icons-react-native",
       "@rn-primitives/hooks",
@@ -157,6 +157,7 @@ export const navigationItems: Registry["items"] = [
       "@fabricator/bottom-nav",
       "@fabricator/breadcrumb",
       "@fabricator/button",
+      "@fabricator/collapsible",
       "@fabricator/density",
       "@fabricator/drawer",
       "@fabricator/dropdown-menu",

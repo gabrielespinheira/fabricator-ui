@@ -31,7 +31,7 @@ export function ToggleGroupFontWeightSelector() {
           className="flex size-16 flex-col items-center justify-center rounded-(--radius-surface)"
         >
           <span className="text-2xl leading-none font-light">Aa</span>
-          <span className="text-xs text-muted-foreground">Light</span>
+          <span className="type-xs text-muted-foreground">Light</span>
         </ToggleGroupItem>
         <ToggleGroupItem
           value="normal"
@@ -39,7 +39,7 @@ export function ToggleGroupFontWeightSelector() {
           className="flex size-16 flex-col items-center justify-center rounded-(--radius-surface)"
         >
           <span className="text-2xl leading-none font-normal">Aa</span>
-          <span className="text-xs text-muted-foreground">Normal</span>
+          <span className="type-xs text-muted-foreground">Normal</span>
         </ToggleGroupItem>
         <ToggleGroupItem
           value="medium"
@@ -47,7 +47,7 @@ export function ToggleGroupFontWeightSelector() {
           className="flex size-16 flex-col items-center justify-center rounded-(--radius-surface)"
         >
           <span className="text-2xl leading-none font-medium">Aa</span>
-          <span className="text-xs text-muted-foreground">Medium</span>
+          <span className="type-xs text-muted-foreground">Medium</span>
         </ToggleGroupItem>
         <ToggleGroupItem
           value="bold"
@@ -55,7 +55,7 @@ export function ToggleGroupFontWeightSelector() {
           className="flex size-16 flex-col items-center justify-center rounded-(--radius-surface)"
         >
           <span className="text-2xl leading-none font-bold">Aa</span>
-          <span className="text-xs text-muted-foreground">Bold</span>
+          <span className="type-xs text-muted-foreground">Bold</span>
         </ToggleGroupItem>
       </ToggleGroup>
       <FieldDescription>

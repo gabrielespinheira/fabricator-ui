@@ -175,6 +175,25 @@ export function getNativeRadii(
   }
 }
 
+const NATIVE_RADIUS_VAR_NAMES: Record<string, string> = {
+  cardSmall: "card-sm",
+  cardInner: "card-inner",
+  addonKey: "addon-key",
+}
+
+/** `getNativeRadii` as the `--radius-*` variables native components read. */
+export function getNativeRadiusVariables(
+  shape: RadiusShape,
+  density: Parameters<typeof getNativeRadii>[1]
+): Record<string, number> {
+  return Object.fromEntries(
+    Object.entries(getNativeRadii(shape, density)).map(([role, value]) => [
+      `--radius-${NATIVE_RADIUS_VAR_NAMES[role] ?? role}`,
+      value,
+    ])
+  )
+}
+
 const px = (value: number) => `${value}px`
 
 /** The variables a shape sets on :root, keyed by name without the `--`. */
@@ -237,6 +256,31 @@ export const RADIUS_ROLE_VARS: Record<string, string> = {
 }
 
 /**
+ * The shape switch: `data-shape` on <html> or any element draws everything
+ * inside it in that shape. Each block redeclares the role corners, which
+ * resolve where they're declared, so a nested switch works too. The selectors
+ * are one notch more specific than :root, so they win on <html>. Squircle's
+ * scale is in RADIUS_SUPPORTS_CSS, where the browser draws `corner-shape`.
+ */
+export const SHAPE_CSS: CssObject = {
+  ...Object.fromEntries(
+    RADIUS_SHAPES.map((shape) => [
+      `:root[data-shape="${shape}"], [data-shape="${shape}"]`,
+      {
+        ...Object.fromEntries(
+          Object.entries({
+            ...toShapeVars(shape),
+            radius: SHAPE_ROOT_RADIUS[shape],
+            "radius-corner-scale": "1",
+            ...RADIUS_ROLE_VARS,
+          }).map(([name, value]) => [`--${name}`, value])
+        ),
+      },
+    ])
+  ),
+}
+
+/**
  * The corner shape for every element, in the base layer (a variable, so
  * Squircle switches it in one place). Round things (`rounded-full`) stay
  * circles.
@@ -254,6 +298,10 @@ export const RADIUS_SUPPORTS_CSS: CssObject = {
   "@supports (corner-shape: squircle)": {
     ":root": {
       "--radius-corner-scale": "var(--radius-squircle-scale, 1)",
+    },
+    // After SHAPE_CSS's `1`, at the same specificity.
+    ':root[data-shape="squircle"], [data-shape="squircle"]': {
+      "--radius-corner-scale": String(SQUIRCLE_CORNER_SCALE),
     },
   },
 }

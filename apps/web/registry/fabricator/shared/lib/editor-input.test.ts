@@ -1,22 +1,22 @@
 import { beforeEach, describe, expect, it } from "vitest"
 
 import {
-  getTextEdit,
-  handleInput,
   type EditorInput,
   type EditorModifiers,
+  getTextEdit,
+  handleInput,
 } from "./editor-input"
 import { resolveKits, starterKit } from "./editor-kit"
 import {
   createBlock,
-  getBlockText,
-  getFlatText,
-  toFlatOffset,
   type EditorBlock,
   type EditorInline,
   type EditorPosition,
+  getBlockText,
+  getFlatText,
+  toFlatOffset,
 } from "./editor-model"
-import { createEditorState, undo, type EditorState } from "./editor-transaction"
+import { createEditorState, type EditorState, undo } from "./editor-transaction"
 
 const kit = resolveKits([starterKit])
 

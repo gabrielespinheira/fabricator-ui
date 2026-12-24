@@ -5,19 +5,19 @@
 // state picks how it uses them, as the website's style map does.
 import * as React from "react"
 import { cn } from "cn"
-import { Pressable, View, type TextStyle, type ViewStyle } from "react-native"
+import { Pressable, type TextStyle, View, type ViewStyle } from "react-native"
 import { useCSSVariable, useUniwind } from "uniwind"
 
 import {
-  EVENT_CALENDAR_ROLES,
   type CalendarEvent,
+  EVENT_CALENDAR_ROLES,
   type EventCalendarColor,
 } from "@/registry/fabricator/shared/lib/event-calendar-model"
 import {
-  getChipPalette,
-  withAlpha,
   type ChipPalette,
   type ColorScheme,
+  getChipPalette,
+  withAlpha,
 } from "@/registry/native/lib/event-calendar-native-model"
 import { Text } from "@/registry/native/ui/text"
 

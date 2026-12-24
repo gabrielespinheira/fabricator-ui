@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest"
 import { countChangedOptions } from "../../app-shell/_lib/options"
 import {
   DEFAULT_EXPLORER_OPTIONS,
+  DESKTOP_EXPLORER_PARTS,
+  DOCS_EXPLORER_PARTS,
   explorerParsers,
   getDocsExplorerOptions,
   getHiddenExplorerOptions,
@@ -14,42 +16,34 @@ const load = (query: string) =>
 
 describe("explorer options", () => {
   it("keeps documentation free of tabs and panels, including old URLs", () => {
-    const options = getDocsExplorerOptions(
-      load("tabs=main&panel=true&contentSize=lg")
-    )
-    expect(options).toMatchObject({
-      tabs: "none",
-      panel: false,
-      contentSize: "lg",
-    })
-    expect(DEFAULT_EXPLORER_OPTIONS).toMatchObject({
-      tabs: "main",
-      panel: true,
-    })
+    const options = getDocsExplorerOptions(load("tabs=main&panel=true"))
+    expect(options).toMatchObject({ tabs: "none" })
+    expect(options).not.toHaveProperty("panel")
+    expect(DOCS_EXPLORER_PARTS).toEqual({ panel: false, status: true })
+    expect(DEFAULT_EXPLORER_OPTIONS).toMatchObject({ tabs: "main" })
   })
+
   it("starts from the window the explorer has always been", () => {
-    expect(DEFAULT_EXPLORER_OPTIONS).toMatchObject({
-      variant: "inset",
+    expect(DEFAULT_EXPLORER_OPTIONS).toEqual({
       collapse: "offcanvas",
+      peek: "none",
       switcher: "none",
       account: "none",
-      reorder: false,
-      breadcrumb: false,
-      actions: false,
       tabs: "main",
-      panel: true,
-      status: true,
-      bottomNav: true,
+      window: "web",
+      fullscreen: false,
+      glass: true,
     })
+    expect(DESKTOP_EXPLORER_PARTS).toEqual({ panel: true, status: true })
     expect(
       countChangedOptions(DEFAULT_EXPLORER_OPTIONS, DEFAULT_EXPLORER_OPTIONS)
     ).toBe(0)
   })
 
-  it("reads changes from the URL", () => {
-    expect(load("variant=floating&breadcrumb=true")).toMatchObject({
-      variant: "floating",
-      breadcrumb: true,
+  it("reads changes from the URL, and nothing older links chose", () => {
+    expect(load("collapse=icon&breadcrumb=true")).toEqual({
+      ...DEFAULT_EXPLORER_OPTIONS,
+      collapse: "icon",
     })
   })
 

@@ -4,9 +4,9 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  getStaggeredProgress,
   type ChartActive,
   type ChartConfig,
+  getStaggeredProgress,
 } from "@/registry/bases/__base__/lib/chart-model"
 import {
   getSankeyHighlight,

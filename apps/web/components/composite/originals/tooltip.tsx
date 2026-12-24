@@ -3,8 +3,8 @@
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   Tooltip,
-  TooltipTrigger,
   TooltipContent,
+  TooltipTrigger,
 } from "@/styles/base-fabricator/ui/tooltip"
 export function OriginalTooltip() {
   return (

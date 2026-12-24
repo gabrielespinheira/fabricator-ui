@@ -13,7 +13,7 @@ export function SkeletonLoader() {
     <div className="grid w-full max-w-2xl gap-6 sm:grid-cols-2">
       {LOADERS.map(({ name, label }) => (
         <div key={name} data-loader={name} className="flex flex-col gap-3">
-          <p className="text-sm text-muted-foreground">{label}</p>
+          <p className="type-sm text-muted-foreground">{label}</p>
           <div className="flex flex-col gap-4 rounded-xl border p-4">
             <div className="flex items-center gap-3">
               <Skeleton className="size-10 rounded-full" />

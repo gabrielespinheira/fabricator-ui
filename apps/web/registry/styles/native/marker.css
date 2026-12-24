@@ -7,7 +7,7 @@
 }
 
 .cn-marker-text {
-  @apply text-start text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-start text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-marker-variant-default {

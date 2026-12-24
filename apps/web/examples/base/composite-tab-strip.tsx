@@ -3,12 +3,12 @@
 import * as React from "react"
 
 import {
+  Button,
+  ContextMenu,
+  Group,
   Motion,
   Scroll,
-  Group,
-  ContextMenu,
   Sort,
-  Button,
 } from "@/styles/base-fabricator/lib/composite"
 
 export function CompositeTabStrip({

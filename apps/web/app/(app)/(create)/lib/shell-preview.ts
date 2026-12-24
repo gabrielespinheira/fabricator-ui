@@ -12,19 +12,24 @@ import { z } from "zod"
 
 import { getFrameScale } from "@/lib/frame-preview-model"
 import {
-  playgroundParsers,
+  NO_PREVIEW_PARTS,
   type PlaygroundOptions,
+  playgroundParsers,
+  previewPartParsers,
   type PreviewSize,
+  type ShellPreviewParts,
 } from "@/app/(view)/app-shell/_lib/options"
 
 export const SHELL_PREVIEW_PATH = "/create/preview"
 
 /**
- * The options, the runtime the preview draws a window for, and whether the
- * panel starts open (closed on /create, where the page is the point).
+ * The options, the parts shown around them (a panel, a status bar), the runtime
+ * the preview draws a window for, and whether the panel starts open (closed
+ * where the page is the point).
  */
 export const shellPreviewParsers = {
   ...playgroundParsers,
+  ...previewPartParsers,
   desktop: parseAsStringLiteral(["electron", "tauri"] as const),
   panelOpen: parseAsBoolean.withDefault(false),
 }
@@ -36,9 +41,10 @@ const loadOptions = createLoader(shellPreviewParsers)
 export function getShellPreviewQuery(
   options: PlaygroundOptions,
   desktop: "electron" | "tauri" | null = null,
-  panelOpen = false
+  panelOpen = false,
+  parts: ShellPreviewParts = NO_PREVIEW_PARTS
 ) {
-  return serializeOptions({ ...options, desktop, panelOpen })
+  return serializeOptions({ ...options, ...parts, desktop, panelOpen })
 }
 
 /** Reads a query; anything unknown keeps its default. */

@@ -8,9 +8,9 @@ import type { KanbanController } from "@/registry/bases/__base__/hooks/use-kanba
 import {
   isChoiceProperty,
   isMultiProperty,
+  type PropertyDefinition,
   readPropertyKeys,
   togglePropertyOption,
-  type PropertyDefinition,
 } from "@/registry/bases/__base__/lib/property-model"
 import type {
   ControlMenuGroup,

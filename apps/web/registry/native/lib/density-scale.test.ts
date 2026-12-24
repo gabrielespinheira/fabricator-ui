@@ -6,15 +6,16 @@ import {
   getDensityName,
   getDensityTokens,
   getDeviceDensity,
+  getDeviceVariables,
   getSizeDensity,
   getTouchSlop,
   getXsSize,
   LARGE_DENSITY,
+  type SizeDensity,
   TABLET_DENSITY,
   TABLET_LARGE_DENSITY,
   TABLET_MIN_WIDTH,
   TABLET_SMALL_DENSITY,
-  type SizeDensity,
 } from "@/registry/native/lib/density-scale"
 
 const ALL_DENSITIES: SizeDensity[] = [
@@ -278,5 +279,26 @@ describe("getTouchSlop", () => {
   it("adds nothing to what's already big enough", () => {
     expect(getTouchSlop(44)).toBe(0)
     expect(getTouchSlop(52)).toBe(0)
+  })
+})
+
+describe("getDeviceVariables", () => {
+  it("draws Pill controls as capsules at a phone's 44pt", () => {
+    const variables = getDeviceVariables("default", "pill", 390)
+    expect(variables?.["--density-36"]).toBe(44)
+    expect(variables?.["--radius-control"]).toBe(22)
+  })
+
+  it("keeps each shape's corners in step with the device's controls", () => {
+    expect(
+      getDeviceVariables("default", "rounded", 390)?.["--radius-control"]
+    ).toBeCloseTo((44 * 2) / 9)
+    expect(
+      getDeviceVariables("default", "squircle", 390)?.["--radius-control"]
+    ).toBe(11)
+  })
+
+  it("scopes nothing where the device keeps the look's density", () => {
+    expect(getDeviceVariables("phone-unknown" as never, "pill", 390)).toBeNull()
   })
 })

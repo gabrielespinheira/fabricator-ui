@@ -19,7 +19,7 @@ import { Text } from "@/registry/native/ui/text"
 function Pane({ children }: { children: string }) {
   return (
     <View className="h-full items-center justify-center p-1">
-      <Text numberOfLines={1} className="font-semibold">
+      <Text numberOfLines={1} className="font-medium">
         {children}
       </Text>
     </View>
@@ -27,26 +27,26 @@ function Pane({ children }: { children: string }) {
 }
 
 function ResizableExample() {
-  const [sidebar, setSidebar] = React.useState(25)
+  const [inbox, setInbox] = React.useState(25)
   return (
     <ExampleWrapper>
       <Example title="Nested" className="items-stretch">
         <ResizablePanelGroup
           orientation="horizontal"
-          className="h-52 rounded-lg border border-border"
+          className="h-52 rounded-(--radius-surface) bg-card shadow-surface-2"
         >
           <ResizablePanel defaultSize="50%">
-            <Pane>One</Pane>
+            <Pane>Inbox</Pane>
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel defaultSize="50%">
             <ResizablePanelGroup orientation="vertical">
               <ResizablePanel defaultSize="25%">
-                <Pane>Two</Pane>
+                <Pane>Q3 invoice</Pane>
               </ResizablePanel>
               <ResizableHandle withHandle />
               <ResizablePanel defaultSize="75%">
-                <Pane>Three</Pane>
+                <Pane>Reply</Pane>
               </ResizablePanel>
             </ResizablePanelGroup>
           </ResizablePanel>
@@ -55,34 +55,34 @@ function ResizableExample() {
       <Example title="Limits, and reading the size" className="items-stretch">
         <ResizablePanelGroup
           orientation="horizontal"
-          className="h-40 rounded-lg border border-border"
+          className="h-40 rounded-(--radius-surface) bg-card shadow-surface-2"
         >
           <ResizablePanel
             defaultSize="25%"
             minSize="15%"
             maxSize="60%"
-            onResize={(size) => setSidebar(Math.round(size.asPercentage))}
+            onResize={(size) => setInbox(Math.round(size.asPercentage))}
           >
-            <Pane>Sidebar</Pane>
+            <Pane>Inbox</Pane>
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel>
-            <Pane>Content</Pane>
+            <Pane>Q3 invoice</Pane>
           </ResizablePanel>
         </ResizablePanelGroup>
-        <Text className="text-muted-foreground">Sidebar at {sidebar}%</Text>
+        <Text className="text-muted-foreground">Inbox at {inbox}%</Text>
       </Example>
       <Example title="Vertical, without a grip" className="items-stretch">
         <ResizablePanelGroup
           orientation="vertical"
-          className="h-52 rounded-lg border border-border"
+          className="h-52 rounded-(--radius-surface) bg-card shadow-surface-2"
         >
           <ResizablePanel defaultSize="25%">
-            <Pane>Header</Pane>
+            <Pane>Q3 invoice</Pane>
           </ResizablePanel>
           <ResizableHandle />
           <ResizablePanel defaultSize="75%">
-            <Pane>Content</Pane>
+            <Pane>Reply</Pane>
           </ResizablePanel>
         </ResizablePanelGroup>
       </Example>
@@ -116,14 +116,14 @@ function ResizableExample() {
         <ResizablePanelGroup
           orientation="horizontal"
           disabled
-          className="h-32 rounded-lg border border-border"
+          className="h-32 rounded-(--radius-surface) bg-card shadow-surface-2"
         >
           <ResizablePanel>
-            <Pane>One</Pane>
+            <Pane>Inbox</Pane>
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel>
-            <Pane>Two</Pane>
+            <Pane>Q3 invoice</Pane>
           </ResizablePanel>
         </ResizablePanelGroup>
       </Example>

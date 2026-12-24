@@ -20,7 +20,6 @@ bun add @fabricator-ui/react
 ```tsx
 // At the application entry or root layout
 import "@fabricator-ui/react/styles.css"
-
 // In a component file
 import { Button } from "@fabricator-ui/react/button"
 ```

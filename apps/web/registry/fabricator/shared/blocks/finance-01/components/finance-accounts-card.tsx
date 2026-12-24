@@ -1,11 +1,11 @@
 import { FinanceCardLink } from "@/registry/bases/__base__/blocks/finance-01/components/finance-card-link"
 import {
-  formatMoney,
-  formatMoneyCompact,
-  getAccountShares,
   type FinanceAccount,
   type FinanceAccountId,
   type FinanceCard,
+  formatMoney,
+  formatMoneyCompact,
+  getAccountShares,
 } from "@/registry/bases/__base__/blocks/finance-01/lib/finance-model"
 import {
   Card,

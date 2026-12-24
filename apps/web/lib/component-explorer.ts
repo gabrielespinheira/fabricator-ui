@@ -7,9 +7,10 @@ import type {
 
 import {
   COMPONENT_GROUPS,
-  getComponentHierarchy,
-  orderComponentPages,
   type ComponentGroup,
+  getComponentHierarchy,
+  orderAppShellPages,
+  orderComponentPages,
 } from "./component-groups"
 import { RELEASE_BADGE_LABELS, type ReleaseBadge } from "./release-badges"
 
@@ -17,14 +18,11 @@ import { RELEASE_BADGE_LABELS, type ReleaseBadge } from "./release-badges"
 export const EXPLORER_DEFAULTS = {
   switcher: "none",
   account: "none",
-  reorder: false,
-  breadcrumb: false,
-  actions: false,
   tabs: "main",
-  panel: true,
-  status: true,
-  bottomNav: true,
 } as const
+
+/** What the explorers add around their shell: a details panel and a status bar. */
+export const EXPLORER_PARTS = { panel: true, status: true } as const
 
 export type ExplorerComponent = {
   slug: string
@@ -65,12 +63,8 @@ export function filterExplorerComponents(
 
 export const COMPONENT_PATH = "/components/"
 
-/** Tutorial examples are compositions, rather than installable registry items. */
-export function getExplorerInstallNames(
-  slug: string,
-  isNative: boolean
-): string[] {
-  if (slug === "typography") return isNative ? ["text"] : []
+/** The items the explorer's install command adds for a component. */
+export function getExplorerInstallNames(slug: string): string[] {
   return [slug]
 }
 
@@ -160,14 +154,21 @@ export function getExplorerNavGroups<TIcon>(
         ? { ...row, children: [...nested, ...(row.children ?? [])] }
         : row
     })
-    children.push(...(overview?.children ?? []))
+    // The shell's own pages (its panel, its header) sit among the components
+    // that fill it.
+    const nested = overview?.children?.length
+      ? orderAppShellPages(
+          [...children, ...overview.children],
+          (row) => row.id.split("/").at(-1) ?? ""
+        )
+      : children
     return {
       id: getGroupNavId(label),
       label,
       icon: icons.groups[label],
       badge: entries.length,
       ...(overview && { href: overview.href }),
-      ...(children.length && { children }),
+      ...(nested.length && { children: nested }),
     }
   })
   return [

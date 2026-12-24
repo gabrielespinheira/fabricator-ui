@@ -1,11 +1,11 @@
 import {
   directions,
   gestures,
+  type IconGesture,
   nudge,
   revealFace,
   settle,
   traceLine,
-  type IconGesture,
 } from "./animated-gestures.js"
 import { getPathMorph, splitMenuLines } from "./animated-morphs.js"
 import type {

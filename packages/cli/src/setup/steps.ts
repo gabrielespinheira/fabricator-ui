@@ -3,6 +3,7 @@
 // stopped.
 
 import {
+  appendFileSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -11,24 +12,24 @@ import {
   readFileSync,
   renameSync,
   rmSync,
-  statSync,
   writeFileSync,
 } from "node:fs"
 import path from "node:path"
-import { fileURLToPath } from "node:url"
 import {
+  detectSkillSets,
   EXPO_SDK,
+  type Framework,
+  getSkillSets,
+  getStackSkills,
   hasExpoApp,
   hasWebApp,
-  projectName,
-  type Framework,
   type PackageManager,
+  projectName,
   type ProjectSetup,
   type StepId,
 } from "@fabricator-ui/setup"
 import { z } from "zod"
 
-import { writeMcpConfigs, type McpClient } from "../commands/mcp"
 import { fetchCatalog } from "../commands/shared"
 import { removeUnusedFontImports } from "../mount/fonts"
 import { writeNativePages, writeWebPages } from "../mount/pages"
@@ -38,10 +39,15 @@ import { detectFramework } from "../utils/frameworks"
 import {
   findCssEntry,
   isReactNativeProject,
+  NATIVE_FONT_NOTE,
   readPackageJson,
   writeNativeSetup,
 } from "../utils/native"
-import { buildDlxCommand, buildInstallArgs } from "../utils/package-manager"
+import {
+  buildDlxCommand,
+  buildInstallArgs,
+  getUserAgentEnv,
+} from "../utils/package-manager"
 import { hasCommand, runLogged } from "../utils/process"
 import { resolveShadcnBin } from "../utils/shadcn"
 import { fabricatorRegistryTemplate } from "../utils/urls"
@@ -52,6 +58,15 @@ import {
   removeUnusedScaffoldLucide,
   syncWorkspaceAfterAdd,
 } from "../utils/workspace"
+import { installStackSkills, readProjectManifests } from "./agent-skills"
+import {
+  getAppBackendDependencies,
+  getBackendApps,
+  wireAppToBackend,
+  withAppBackendDependencies,
+  withNextTranspiledBackend,
+  writeBackendPackage,
+} from "./backend"
 import {
   buildTauriConfig,
   getStaticOutput,
@@ -74,26 +89,30 @@ import { configureNativePackage } from "./package-native"
 import { scaffoldPackageWeb } from "./package-scaffold"
 import { writeProjectDocs } from "./project-docs"
 import { writeSkill } from "./skill"
+import { copyTemplate, getTemplatesRoot } from "./templates"
 import {
   buildBiomeConfig,
+  buildBunConfig,
   buildExpoEslintConfig,
-  buildFixCommand,
+  buildFixCommands,
   buildReactEslintConfig,
   buildRootToolingScripts,
   buildViteConfig,
-  getRegistryPaths,
   EXPO_ESLINT_DEPENDENCIES,
+  getGeneratedPaths,
+  getRegistryPaths,
   getRootToolingDevDependencies,
+  type PackageJson,
   PRETTIER_CONFIG,
   PRETTIER_IGNORE,
   REACT_ESLINT_DEPENDENCIES,
   stripEslintAndPrettier,
+  toBunTaskScripts,
   TOOLING_VERSIONS,
   toViteTaskScripts,
   VITE_PLUS_DEPENDENCY,
   withoutTurboTasks,
   withTurboLintTask,
-  type PackageJson,
 } from "./tooling"
 import {
   buildNextWorkspaceTsconfig,
@@ -102,8 +121,12 @@ import {
   buildWebPackageForDesktop,
   buildWorkspaceRoot,
   BUN_HOISTED_CONFIG,
+  extendRootTsconfig,
   getNativePeerPins,
+  isTemplateTypescriptConfig,
   PNPM_WORKSPACE_CONFIG,
+  ROOT_TSCONFIG,
+  withoutTypescriptConfigPackage,
   withPins,
 } from "./workspace-config"
 
@@ -134,14 +157,17 @@ function shadcn(context: SetupContext, args: string[], cwd = context.cwd) {
     cwd,
     logFile: context.logFile,
     stream: context.stream,
-    // Bun's default fan-out can reset connections while loading an entire registry.
-    env:
-      context.setup.components === "all" && process.versions.bun
+    env: {
+      // The engine installs with the user agent's package manager.
+      ...getUserAgentEnv(context.packageManager),
+      // Bun's default fan-out can reset connections while loading an entire registry.
+      ...(context.setup.components === "all" && process.versions.bun
         ? {
             BUN_CONFIG_MAX_HTTP_REQUESTS:
               process.env.BUN_CONFIG_MAX_HTTP_REQUESTS ?? "32",
           }
-        : undefined,
+        : {}),
+    },
   })
 }
 
@@ -215,6 +241,12 @@ const scaffoldWeb: Step = async (context) => {
     "--name",
     projectName(setup),
   ])
+  if (isMonorepo) removeEmptyFile(path.join(context.root, ".npmrc"))
+}
+
+/** The monorepo template ships an empty .npmrc, which configures nothing. */
+function removeEmptyFile(file: string) {
+  if (existsSync(file) && readFileSync(file, "utf8").trim() === "") rmSync(file)
 }
 
 const scaffoldLaravel: Step = async (context) => {
@@ -291,39 +323,6 @@ const scaffoldMobile: Step = async (context) => {
     logFile: context.logFile,
     stream: context.stream,
   })
-}
-
-function getTemplatesRoot() {
-  const candidates = [
-    new URL("./templates", import.meta.url),
-    new URL("../../templates", import.meta.url),
-  ].map((url) => fileURLToPath(url))
-  const root = candidates.find((dir) => existsSync(dir))
-  if (!root) throw new Error("The CLI is missing its application templates.")
-  return root
-}
-
-/** Text files get their tokens filled; icons are copied as they are. */
-function copyTemplate(
-  from: string,
-  to: string,
-  tokens: Record<string, string>
-) {
-  mkdirSync(to, { recursive: true })
-  for (const name of readdirSync(from)) {
-    const source = path.join(from, name)
-    const target = path.join(to, name)
-    if (statSync(source).isDirectory()) {
-      copyTemplate(source, target, tokens)
-    } else if (/\.(png|icns|ico)$/.test(name)) {
-      cpSync(source, target)
-    } else {
-      writeFileSync(
-        target,
-        renderTemplate(readFileSync(source, "utf8"), tokens)
-      )
-    }
-  }
 }
 
 const TAURI_MOBILE_CONFIG = "vite.tauri-mobile.config.mjs"
@@ -489,6 +488,74 @@ const scaffoldDesktop: Step = async (context) => {
   }
 }
 
+/** packages/backend, and what each app and the root need to use it. */
+const scaffoldBackend: Step = async (context) => {
+  const { setup, root, packageManager } = context
+  const { backend } = setup
+  if (backend === "none") return
+  writeBackendPackage(root, setup, packageManager)
+  const rootPackage = path.join(root, "package.json")
+  updateJsonFile(rootPackage, (pkg) => {
+    const workspaces = z.array(z.string()).safeParse(pkg.workspaces)
+    // A lone mobile app's workspace lists apps/* only.
+    return workspaces.success && !workspaces.data.includes("packages/*")
+      ? { ...pkg, workspaces: [...workspaces.data, "packages/*"] }
+      : pkg
+  })
+  const pnpmConfig = path.join(root, "pnpm-workspace.yaml")
+  if (existsSync(pnpmConfig)) {
+    const config = readFileSync(pnpmConfig, "utf8")
+    if (!/^\s*-\s*["']?packages\/\*/m.test(config)) {
+      writeFileSync(
+        pnpmConfig,
+        config.replace(/^packages:\n/m, "packages:\n  - packages/*\n")
+      )
+    }
+  }
+  for (const app of getBackendApps(setup)) {
+    const manifest = path.join(root, app.dir, "package.json")
+    if (!existsSync(manifest)) continue
+    const dependencies = getAppBackendDependencies(
+      backend,
+      packageManager,
+      app.framework
+    )
+    updateJsonFile(manifest, (pkg) =>
+      withAppBackendDependencies(pkg, dependencies)
+    )
+  }
+  const nextConfig = path.join(context.webDir, "next.config.ts")
+  if (
+    hasWebApp(setup) &&
+    setup.framework === "next" &&
+    existsSync(nextConfig)
+  ) {
+    const patched = withNextTranspiledBackend(readFileSync(nextConfig, "utf8"))
+    if (patched) writeFileSync(nextConfig, patched)
+    else
+      context.notes.push(
+        'Add "@workspace/backend" to transpilePackages in apps/web/next.config.ts.'
+      )
+  }
+}
+
+const wireBackend: Step = async (context) => {
+  const { setup, root, packageManager } = context
+  for (const app of getBackendApps(setup)) {
+    context.notes.push(
+      ...wireAppToBackend(
+        path.join(root, app.dir),
+        {
+          framework: app.framework,
+          isPackage: setup.distribution === "package",
+        },
+        setup,
+        packageManager
+      )
+    )
+  }
+}
+
 function readJsonFile(file: string) {
   return z
     .record(z.string(), z.unknown())
@@ -536,25 +603,28 @@ const configureWorkspace: Step = async (context) => {
       hasWebApp: hasWebApp(setup),
       runner: setup.runner,
       hasDesktop: setup.desktop !== "none",
+      backend: setup.backend,
       ...(mobileReact ? { mobileReact } : {}),
     })
   )
   if (hasExpoApp(setup) && packageManager === "bun") {
     writeFileSync(path.join(root, "bunfig.toml"), BUN_HOISTED_CONFIG)
   }
-  const reactLibrary = path.join(
-    root,
-    "packages/typescript-config/react-library.json"
-  )
-  const typedReactLibrary =
-    existsSync(reactLibrary) &&
-    buildReactLibraryTsconfig(readJsonFile(reactLibrary))
-  if (typedReactLibrary) writeJsonFile(reactLibrary, typedReactLibrary)
-  const nextConfig = path.join(root, "packages/typescript-config/nextjs.json")
-  const typedNextConfig =
-    existsSync(nextConfig) &&
-    buildNextWorkspaceTsconfig(readJsonFile(nextConfig))
-  if (typedNextConfig) writeJsonFile(nextConfig, typedNextConfig)
+  if (!foldTypescriptConfig(root)) {
+    const reactLibrary = path.join(
+      root,
+      "packages/typescript-config/react-library.json"
+    )
+    const typedReactLibrary =
+      existsSync(reactLibrary) &&
+      buildReactLibraryTsconfig(readJsonFile(reactLibrary))
+    if (typedReactLibrary) writeJsonFile(reactLibrary, typedReactLibrary)
+    const nextConfig = path.join(root, "packages/typescript-config/nextjs.json")
+    const typedNextConfig =
+      existsSync(nextConfig) &&
+      buildNextWorkspaceTsconfig(readJsonFile(nextConfig))
+    if (typedNextConfig) writeJsonFile(nextConfig, typedNextConfig)
+  }
   if (setup.distribution === "package" && mobileReact && hasWebApp(setup)) {
     const manifest = path.join(webDir, "package.json")
     const pkg = readPackageJson(webDir)
@@ -570,6 +640,52 @@ const configureWorkspace: Step = async (context) => {
     }
   }
   if (setup.desktop !== "none") configureStaticBuild(context)
+}
+
+/**
+ * The Next.js template's packages/typescript-config, folded into the root
+ * tsconfig.json that apps/web and packages/ui extend. Anything but the
+ * template's own files stays as it is, and false says so.
+ */
+function foldTypescriptConfig(root: string) {
+  const configDir = path.join(root, "packages/typescript-config")
+  const rootConfig = path.join(root, "tsconfig.json")
+  const webConfig = path.join(root, "apps/web/tsconfig.json")
+  const uiConfig = path.join(root, "packages/ui/tsconfig.json")
+  if (
+    ![configDir, rootConfig, webConfig, uiConfig].every((file) =>
+      existsSync(file)
+    )
+  ) {
+    return false
+  }
+  const nextjs = path.join(configDir, "nextjs.json")
+  const reactLibrary = path.join(configDir, "react-library.json")
+  if (
+    !existsSync(nextjs) ||
+    !existsSync(reactLibrary) ||
+    !isTemplateTypescriptConfig({
+      root: readJsonFile(rootConfig),
+      nextjs: readJsonFile(nextjs),
+      reactLibrary: readJsonFile(reactLibrary),
+    })
+  ) {
+    return false
+  }
+  const web = extendRootTsconfig(readJsonFile(webConfig), "nextjs")
+  const ui = extendRootTsconfig(readJsonFile(uiConfig), "react-library")
+  if (!web || !ui) return false
+  writeJsonFile(rootConfig, ROOT_TSCONFIG)
+  writeJsonFile(webConfig, web)
+  writeJsonFile(uiConfig, ui)
+  rmSync(configDir, { recursive: true, force: true })
+  for (const dir of [root, ...listWorkspacePackages(root)]) {
+    const manifest = path.join(dir, "package.json")
+    if (existsSync(manifest)) {
+      updateJsonFile(manifest, withoutTypescriptConfigPackage)
+    }
+  }
+  return true
 }
 
 function updateJsonFile(
@@ -610,10 +726,10 @@ const ESLINT_FILES = [
   "tsconfig.lint.json",
 ]
 
-/** Biome or Vite+ in place of the template's ESLint and Prettier. */
+/** Bun, Biome or Vite+ in place of the template's ESLint and Prettier. */
 function switchToolchain(
   context: SetupContext,
-  tooling: "biome" | "vite-plus"
+  tooling: "bun" | "biome" | "vite-plus"
 ) {
   const { root, setup } = context
   rmSync(path.join(root, "packages/eslint-config"), {
@@ -643,16 +759,33 @@ function switchToolchain(
     hasWebSource,
     hasExpoSource: hasExpoApp(setup) && setup.distribution === "source",
   })
+  const generatedPaths = getGeneratedPaths(setup.backend)
+  if (tooling === "bun") {
+    // Beside the [install] section an Expo app's workspace already has.
+    const bunfig = path.join(root, "bunfig.toml")
+    const config = buildBunConfig({
+      hasWebApp: hasWebSource,
+      registryPaths,
+      generatedPaths,
+    })
+    if (existsSync(bunfig)) appendFileSync(bunfig, `\n${config}`)
+    else writeFileSync(bunfig, config)
+    return
+  }
   if (tooling === "biome") {
     writeFileSync(
       path.join(root, "biome.json"),
-      buildBiomeConfig({ registryPaths })
+      buildBiomeConfig({
+        registryPaths,
+        generatedPaths,
+        hasExpoApp: hasExpoApp(setup),
+      })
     )
     return
   }
   writeFileSync(
     path.join(root, "vite.config.ts"),
-    buildViteConfig({ hasWebApp: hasWebSource, registryPaths })
+    buildViteConfig({ hasWebApp: hasWebSource, registryPaths, generatedPaths })
   )
 }
 
@@ -707,23 +840,34 @@ function completeEslintAndPrettier(context: SetupContext) {
       withPackages(pkg, EXPO_ESLINT_DEPENDENCIES)
     )
   }
+  const generatedPaths = getGeneratedPaths(setup.backend)
+  if (generatedPaths.length > 0) {
+    appendFileSync(
+      path.join(root, ".prettierignore"),
+      `${generatedPaths.join("\n")}\n`
+    )
+  }
 }
 
-/** Vite+ runs the tasks Turborepo did: same scripts, `vp run` instead. */
-function switchToVitePlusRunner(context: SetupContext) {
+/**
+ * Bun or Vite+ runs the tasks Turborepo did: the same scripts, with
+ * `bun run --filter` or `vp run` instead.
+ */
+function switchRunner(context: SetupContext, runner: "bun" | "vite-plus") {
   const { root } = context
   rmSync(path.join(root, "turbo.json"), { force: true })
   updateJsonFile(path.join(root, "package.json"), (pkg) => {
     const { turbo: _turbo, ...devDependencies } = z
       .record(z.string(), z.string())
       .parse(pkg.devDependencies ?? {})
-    return {
-      ...pkg,
-      scripts: toViteTaskScripts(
-        z.record(z.string(), z.string()).parse(pkg.scripts ?? {})
-      ),
-      devDependencies: { ...devDependencies, ...VITE_PLUS_DEPENDENCY },
-    }
+    const scripts = z.record(z.string(), z.string()).parse(pkg.scripts ?? {})
+    return runner === "bun"
+      ? { ...pkg, scripts: toBunTaskScripts(scripts), devDependencies }
+      : {
+          ...pkg,
+          scripts: toViteTaskScripts(scripts),
+          devDependencies: { ...devDependencies, ...VITE_PLUS_DEPENDENCY },
+        }
   })
 }
 
@@ -731,7 +875,7 @@ const configureTooling: Step = async (context) => {
   const { tooling, runner } = context.setup
   if (tooling === "eslint-prettier") completeEslintAndPrettier(context)
   else switchToolchain(context, tooling)
-  if (runner === "vite-plus") switchToVitePlusRunner(context)
+  if (runner !== "turborepo") switchRunner(context, runner)
 }
 
 const install: Step = async (context) => {
@@ -762,7 +906,8 @@ function pinNativePeers(context: SetupContext) {
 }
 
 async function setUpNativeApp(context: SetupContext, appDir: string) {
-  writeNativeSetup(appDir, context.baseUrl)
+  if (writeNativeSetup(appDir, context.baseUrl).needsFontConfig)
+    context.notes.push(NATIVE_FONT_NOTE)
   const peerPins = pinNativePeers(context)
   await shadcn(context, [
     "add",
@@ -967,22 +1112,27 @@ const mount: Step = async (context) => {
 }
 
 const agents: Step = async (context) => {
-  const { setup, root } = context
+  const { setup, root, webDir, mobileDir } = context
   if (setup.skill) writeSkill(root, setup.assistants)
-  if (setup.mcp) {
-    const clients: McpClient[] = setup.assistants
-    const appDir =
-      setup.project !== "monorepo"
-        ? undefined
-        : hasWebApp(setup)
-          ? "apps/web"
-          : "apps/mobile"
-    writeMcpConfigs(root, clients, appDir)
-    if (clients.includes("codex")) {
-      context.notes.push(
-        "Codex reads .codex/config.toml once you trust the project: it asks the next time it starts here."
-      )
-    }
+  if (!setup.stackSkills) return
+  // A new project's skills follow its choices, as the page lists them; an
+  // existing one's follow what it depends on.
+  const manifests = readProjectManifests(root)
+  const sets =
+    setup.project === "existing"
+      ? detectSkillSets(manifests.map(({ manifest }) => manifest))
+      : getSkillSets(setup)
+  const results = await installStackSkills(
+    root,
+    setup.assistants,
+    getStackSkills(sets),
+    { appDirs: [webDir, mobileDir, ...manifests.map(({ dir }) => dir)] }
+  )
+  const failed = results.filter(({ error }) => error)
+  if (failed.length > 0) {
+    context.notes.push(
+      `Couldn't install ${failed.map(({ name }) => name).join(", ")} (${failed[0]?.error}). Try again with \`npx fabcli@latest agents add ${setup.assistants.join(" ")}\`.`
+    )
   }
 }
 
@@ -993,15 +1143,20 @@ const documentProject: Step = async ({ root, setup, packageManager }) => {
 const formatCode: Step = async (context) => {
   const { setup, root, packageManager } = context
   if (setup.tooling === "eslint-prettier") return
-  const { command, args } = buildFixCommand(setup.tooling, root)
-  try {
-    await runLogged(command, args, {
-      cwd: root,
-      logFile: context.logFile,
-      stream: context.stream,
-    })
-  } catch {
-    // Formatting always applies; only lint findings it can't fix land here.
+  let isClean = true
+  for (const { command, args } of buildFixCommands(setup.tooling, root)) {
+    try {
+      await runLogged(command, args, {
+        cwd: root,
+        logFile: context.logFile,
+        stream: context.stream,
+      })
+    } catch {
+      // Formatting always applies; only lint findings it can't fix land here.
+      isClean = false
+    }
+  }
+  if (!isClean) {
     context.notes.push(
       `Some lint findings need a person. See them with \`${packageManager} run check\`.`
     )
@@ -1045,12 +1200,11 @@ export function getExistingTargets(cwd: string) {
 }
 
 async function isGitDirty(context: SetupContext, cwd: string) {
+  const { execFile } = await import("node:child_process")
   const result = await new Promise<string>((resolve) => {
-    import("node:child_process").then(({ execFile }) => {
-      execFile("git", ["status", "--porcelain"], { cwd }, (error, stdout) =>
-        resolve(error ? "" : stdout)
-      )
-    })
+    execFile("git", ["status", "--porcelain"], { cwd }, (error, stdout) =>
+      resolve(error ? "" : stdout)
+    )
   })
   return result.trim() !== "" && !context.force
 }
@@ -1112,6 +1266,7 @@ export const STEPS: Record<StepId, Step> = {
   "scaffold-mobile": scaffoldMobile,
   "scaffold-tauri-mobile": scaffoldTauriMobile,
   "scaffold-desktop": scaffoldDesktop,
+  "scaffold-backend": scaffoldBackend,
   "configure-workspace": configureWorkspace,
   "configure-package-mobile": (context) =>
     configureNativePackage(context, context.mobileDir, true),
@@ -1119,6 +1274,7 @@ export const STEPS: Record<StepId, Step> = {
   install,
   "setup-mobile": setupMobile,
   mount,
+  "wire-backend": wireBackend,
   agents,
   "format-code": formatCode,
   "write-project-docs": documentProject,

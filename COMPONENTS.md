@@ -79,12 +79,12 @@ git -C <scratch>/shadcn sparse-checkout set apps/v4/registry apps/v4/examples pa
 ## Source
 
 ```tsx
-"use client";
+"use client"
 
 // only for state, effects, context, events or an interactive primitive
-import * as React from "react";
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { cn } from "cn";
+import * as React from "react"
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
+import { cn } from "cn"
 
 function DialogContent({ className, ...props }: DialogPrimitive.Popup.Props) {
   return (
@@ -92,14 +92,14 @@ function DialogContent({ className, ...props }: DialogPrimitive.Popup.Props) {
       data-slot="dialog-content"
       className={cn(
         "cn-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full",
-        className,
+        className
       )}
       {...props}
     />
-  );
+  )
 }
 
-export { DialogContent };
+export { DialogContent }
 ```
 
 - Plain function components, `ref` as a regular prop, one `export { … }` block at the bottom, `className` merged last through `cn()` (from the `cn` package; `lib/utils.ts` re-exports it).
@@ -130,7 +130,7 @@ export { DialogContent };
 3. Sizes come from the density tokens; colour from the role tokens or the neutrals; durations, curves and zooms from the motion roles. `__tests__/density-usage.test.ts` and `__tests__/motion-usage.test.ts` fail on fixed values.
 4. Where source hard-codes a duration or a size, the rule overrides it with an important class (`duration-sheet!`); class merging keeps the source's class otherwise.
 5. A rule reaches its component's parts by slot (`[&_[data-slot=rating-star-fill]]:`), never by a class name.
-6. **`:has()` stays on the subject, or the rule ends at a class.** In a rule whose `:has()` sits on an ancestor, the browser restyles, on every insert anywhere in the document, every element its last compound could match: `>:first-child` or `*` is the whole page, `[data-slot=…]` half of it, `input` every input. A `has-[…]:` on the element it styles is fine (`has-[>img]:pt-0`), and so is a single `group-has-[…]/name:` (it ends at the element's own class). To style a part from what its container holds, put the rule on the part with a variant ending in `&` (`[[data-slot=input-group]:has(>[data-align=inline-end])>&]:pe-…`), have the container set a custom property the part reads, or have the component set a `data-*` attribute. Stacked or negated forms (`not-has-`, `group-x:group-has-`) count as ancestor `:has()`. `bun run perf page` fails when an insert restyles more than a seventh of the page, and `bun run perf rules --compare` proves a rewritten rule computes the same styles as `HEAD`.
+6. **`:has()` stays on the subject, or the rule ends at a class.** In a rule whose `:has()` sits on an ancestor, the browser restyles, on every insert anywhere in the document, every element its last compound could match: `>:first-child` or `*` is the whole page, `[data-slot=…]` half of it, `input` every input. A `has-[…]:` on the element it styles is fine (`has-[>img]:pt-0`), and so is a single `group-has-[…]/name:` (it ends at the element's own class). To style a part from what its container holds, put the rule on the part with a variant ending in `&` (`[[data-slot=input-group]:has(>[data-align=inline-end])>&]:pe-…`), have the container set a custom property the part reads, or have the component set a `data-*` attribute. Stacked or negated forms (`not-has-`, `group-x:group-has-`) count as ancestor `:has()`. `bun run perf page` fails when an insert restyles more than a thirtieth of the page, and `bun run perf rules --compare` proves a rewritten rule computes the same styles as `HEAD`.
 
 ## Behaviour
 
@@ -258,12 +258,12 @@ Every corner comes from a radius role (`registry/fabricator/radius.ts`), never `
 
 ### Typography and weight
 
-Use the semantic pairs in `registry/fabricator/type-scale.ts`. On web apply `type-action`, `type-label`, `type-input`, `type-body`, `type-helper`, `type-caption`, `type-mark`, `type-subtitle`, `type-title`, `type-page`, `type-lead` or `type-metric`. Component style maps use the underlying size and leading utilities so a consumer can replace either with `className`. Apply native text classes to the text leaf or its TextStyle context.
+Use the ten styles in `registry/fabricator/type-scale.ts`: headings `h1`–`h6` and text `lg`, `base`, `sm`, `xs`. A style map sets one style's three variables together, `text-(length:--type-<style>-size) leading-(--type-<style>-leading)`, plus `tracking-(--type-<style>-tracking)` on headings and `lg`, so a consumer can replace any of them with `className`. On web, `type-<style>` sets all three. Text outside a component is the `text` item's `Text`. Apply native text classes to the text leaf or its TextStyle context.
 
-A default action is 14/18 at 500. A field label is 14/20, a helper 13/19 and a caption 12/16. Reserve the mark role for supplementary information. Use 16/22 for a group title, 20/26 for a dialog heading and 26/32 for an app page title, all at 600. Document sizes stay independent of density. See [DESIGN.md](DESIGN.md#typography) for the full table.
+Labels, field values, buttons, menu rows and table cells are `base` (15/22 at the default density); actions add 500. Descriptions, helpers and captions are `sm` (13/18). Badges, counters and fine print are `xs` (12/16). Card and group titles are `h4` (17/24), dialog and sheet titles `h3` (20/26), page titles and headline numbers `h1` (30/36), all at 600. Document sizes stay independent of density. See [DESIGN.md](DESIGN.md#typography) for the full table.
 
-- **Hover changes colour (muted → foreground) and icon stroke (the size's `--density-icon-stroke-<step>` → a quarter unit heavier); weight changes only for persistent state** (checked, selected, open). Reserve room for the widest state. Use `weight-normal|medium|semibold|bold` with `transition-[font-weight,font-variation-settings]` (`weight-normal data-checked:weight-semibold`).
-- Text inputs are `text-base md:text-(length:--type-input-size) md:leading-(--type-input-leading)` so iOS doesn't zoom into them.
+- **Hover changes colour (muted → foreground) and icon stroke (the size's `--density-icon-stroke-<step>` → a quarter unit heavier); weight changes only for persistent state** (checked, selected, open). Reserve room for the widest state. Use `font-normal data-checked:font-semibold` with `transition-[font-weight]`; the `weight-*` utilities are the same weights.
+- Text inputs are `text-base md:text-(length:--type-base-size) md:leading-(--type-base-leading)` so iOS doesn't zoom into them below 16px.
 - Figures that update or sit in columns use `tabular-nums`. `text-box-trim` centres text optically in fixed-height controls. Sentence case, no tracking on labels.
 
 ### Motion
@@ -289,9 +289,22 @@ By role, never milliseconds. Every animation belongs to a role whose tokens the 
 - Ease-out for what enters or leaves, ease-in-out for what moves, plain `ease` for colour. Exits are about 30% quicker (`duration-<role>-exit`). Popups grow from their trigger (`origin-(--transform-origin)`), dialogs from the centre, nothing from below 0.9.
 - Animate `transform` and `opacity`. Widths animate only where deliberate (panels, Search), on the move timing.
 - Springs never drive what overshooting would break: a closing gap would overlap and a chevron would wobble.
-- Reduced motion keeps fades and drops slides, zooms, blur and the press; the foundations handle it when you use the roles.
+- Reduce Motion is `data-motion="off"` for the whole page: every role is 0ms and scripted motion shows its last frame. The foundations do it when you use the roles, so write no `motion-reduce:` or `motion-safe:` class. A loading indicator is the exception, because a still one looks frozen: Spinner, Progress's sweep and the loader's trace keep going, timed by `--motion-essential-scale`, and only the theme's `off` stops them.
+- Scripts ask `lib/motion-policy` (`isMotionStill(element)`, `useMotionPolicy()`, `getScrollBehavior(element)`), never `matchMedia`; native ones ask `native/lib/motion-policy`, which `useMotion` already does.
 - A menu popup runs `useMenuStagger` (`menu-stagger`) as a ref, so its rows, labels and rules come in as one sequence instead of one per group; on React Native the content is a `MenuStaggerScope` and each row a `MenuStaggerView`. `motion-press` scales on `:active` alone, because Base UI's `data-pressed` also marks a toggle that is on and the trigger of an open menu.
 - An arbitrary transition uses `calc(var(--motion-<role>) * var(--motion-scale, 1))`.
+
+### Performance
+
+A component must not cost the page anything it isn't showing. `__tests__/performance-usage.test.ts` fails on the first three.
+
+- **Move with `translate`, `scale`, `rotate` and `opacity`.** A fill that grows is a full-width bar moved into its track (`meter-fill`, driven by `--meter-fill`). Animate a size only where the content has to move with it, and never write `transition-all`.
+- **One frame loop.** Scripted motion runs on `startFrames({ read, write }, element)` from `lib/frame-scheduler`: every read before any write, and nothing while the element is off screen or the tab is hidden. A CSS loop on SVG parts or custom properties takes `pauseUnseen` as its ref, since browsers keep restyling those off screen.
+- **One listener per signal.** Settings come from `motion-policy` and `network`, whose stores share one listener for the page.
+- **Never put a descendant `:has()` on the page's own boxes** (the shell, the sidebar wrapper, `:root`, `body`), and never write a bare `in-[:has(…)]`. The browser keeps one list for every `:has()` rule, so one such rule makes every insert on the page check all of them. `:has(> child)` or a `data-*` attribute costs nothing.
+- **Don't write a live value into an inherited custom property** high in the tree: everything under it is restyled. Set it on the element that reads it.
+- **Lite mode.** `useNetwork().lite` is true on a slow or metered connection. Fetch nothing nobody asked for: no preload, no autoplay. Repeated images are `loading="lazy" decoding="async"`.
+- **Lists:** rows subscribe to what they draw (`tracked-store`), not to a context that changes on every keystroke.
 
 ### Fluid hover
 
@@ -318,7 +331,7 @@ const mergedRef = useMergedRef(fluid.attach, ref)
 - The container's rule makes it `relative isolate`; the overlays sit under the items. It gets `data-fluid-hover`; the lit item gets `data-fluid-hover-active`.
 - Items keep a fallback hover and drop it inside a fluid container: `data-highlighted:bg-hover in-data-[fluid-hover]:data-highlighted:bg-transparent`. The lit item: `data-fluid-hover-active:text-foreground data-fluid-hover-active:[&_svg]:stroke-2`.
 - One container per group: split a list at its separators so the highlight never crosses groups. A submenu has its own.
-- Disabled items are skipped. Reduced motion keeps the fades and drops the travel.
+- Disabled items are skipped. Reduce Motion drops the travel and the fades.
 - The overlays land on the item's layout box to the subpixel (`refineRect`) and take its corner, so an item whose corner differs (a size that pins a density) puts that density on the container, and an outlined item's overlay keeps a transparent border and `bg-clip-padding` so the fill meets the border's inner curve. Items that scale while held drop the press scale inside the container (`[--motion-press-scale:1]`), because the overlays don't scale.
 - A menu popup that can open submenus also merges `useSubmenuAim()` (`shared/hooks/use-submenu-aim.ts`) into the same ref, so the rows the pointer crosses on its way to an open submenu don't take over. It works through the trigger's `aria-controls`.
 
@@ -375,7 +388,7 @@ Read [`registry/native/README.md`][native-readme] before writing native source. 
 - `focus-visible:` ring placeholders on every interactive element; `aria-invalid:` styling on every form control; forms use `Field` / `FieldGroup` with `data-invalid`.
 - Every control has a name: icon-only buttons an `aria-label`, sliders and switches a label, overlays a title (`sr-only` if hidden). Charts have a table for screen readers.
 - Colour never carries meaning alone: pair it with an icon, a sign or text.
-- Motion honours `prefers-reduced-motion` through the motion roles or `motion-safe:` / `motion-reduce:`.
+- Motion honours `prefers-reduced-motion` through the motion roles and the motion policy. `prefers-reduced-transparency` turns every backdrop blur off; a see-through surface gives itself a solid fill for it.
 - Native: `role`, `aria-checked`, `aria-expanded` and friends on every part; `accessibilityLabel` on a `Pressable` with no text; VoiceOver and TalkBack checked on devices.
 
 ## Examples, blocks and the site
@@ -383,7 +396,7 @@ Read [`registry/native/README.md`][native-readme] before writing native source. 
 - Colour from semantic tokens (`bg-primary`, `text-muted-foreground`); one class covers light and dark. A variant first, then tokens, then new CSS variables. `className` on library components is for layout.
 - Gaps through flex and grid; `size-10` for equal sides; `truncate` for one-line overflow; `cn()` for conditional classes.
 - Items sit in their group (`SelectGroup`, `CommandGroup`, …). Dialog, Sheet and Drawer always have a Title. Cards use Header, Title, Description, Content and Footer. Use `Alert`, `Empty`, `Skeleton`, `Badge` and `Avatar` (`src` and `alt`, which gives the initials) for their roles.
-- Loading buttons: `Spinner` + `data-icon` + `disabled`. Loading text: `shimmer`. Scroll edges: `scroll-fade`. Toasts: `toast`. Overlays manage their own stacking.
+- Loading buttons: `Spinner` + `data-icon` + `disabled`. Loading text: `motion-shimmer`. Scroll edges: `scroll-fade`. Toasts: `toast`. Overlays manage their own stacking.
 - Examples show every variant, size and state (disabled, invalid, loading, controlled, open from state) with real content from the Fabricator identity (`scripts/rebrand.ts`), and follow [`DESIGN.md`](DESIGN.md).
 - Screen blocks (`registry/fabricator/shared/blocks/<name>/`) use the same Base UI components as the docs. A form disables its controls while it submits with a disabled `<fieldset className="contents">`, so one attribute covers every control.
 
@@ -402,7 +415,7 @@ The site renders the Fabricator style, so it shows what `add` installs.
 - **Compiled loop** (source changes, docs pages): `scripts/build-fabricator.sh [base|all]` in `apps/web` rebuilds `styles/*-fabricator` under a lock, safe with parallel workers.
 - **Native:** `bun run registry:native --check <names>` compiles without writing; `bun run demo react-native:ios` runs the explorer.
 - If the dev server can't resolve a generated file that exists, stop it, delete `apps/web/.next/dev`, restart. Every style folder the site renders needs an `@source` line in `app/globals.css`.
-- **Cost:** `bun run perf [fixture…] --compare` mounts each fixture in headless Chrome with production React and prints commits, renders, restyled elements, script, style and layout time next to `HEAD`'s, then runs each fixture's budget. Fixtures live in `registry/fabricator/__tests__/perf/` (`<name>.fixture.tsx` with `<name>.perf.mjs`); `stylesheet = true` compiles the real Fabricator CSS for one. A change made for speed lands with a fixture that shows it, and a budget that fails if it regresses.
+- **Cost:** `bun run --cwd apps/web perf [fixture…] --compare` mounts each fixture in headless Chrome with production React and prints commits, renders, restyled elements, script, style and layout time next to `HEAD`'s, then runs each fixture's budget. Fixtures live in `registry/fabricator/__tests__/perf/` (`<name>.fixture.tsx` with `<name>.perf.mjs`); `stylesheet = true` compiles the real Fabricator CSS for one. A change made for speed lands with a fixture that shows it, and a budget that fails if it regresses.
 - Check light and dark, each density and motion speed the change affects, keyboard only, a phone width and a wide desktop. Recapture visible changes: `bun run registry:capture --force && bun run pages:capture` in `apps/web`, dev server running.
 
 ## Known deviations

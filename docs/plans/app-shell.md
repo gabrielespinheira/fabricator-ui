@@ -1,6 +1,6 @@
 # App Shell: plan
 
-Status: built (2026-11-03) on `feat/app-shell`, with the recommended answer to every decision in §10. §12 records where the build departed from this plan.
+Status: built (2026-11-03) on `feat/app-shell`, with the recommended answer to every decision in §10. §12 records where the build departed from this plan. Since 2026-12-18 the shell is inset-only and its setup options are cut to a few: see [`app-shell-revamp.md`](app-shell-revamp.md).
 
 The App Shell is the frame an application lives in: a sidebar with an organization switcher, grouped and collapsible navigation and a profile menu; a main area with a header and breadcrumb; an optional tab strip; an optional right panel; and the adaptations each platform needs (mobile web, Electron, Tauri, React Native).
 

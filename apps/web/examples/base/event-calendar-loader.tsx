@@ -11,9 +11,9 @@ import {
   CardTitle,
 } from "@/styles/base-fabricator/ui/card"
 import {
-  EventCalendar,
   type CalendarEvent,
   type CalendarSource,
+  EventCalendar,
   type EventCalendarLoadRequest,
 } from "@/styles/base-fabricator/ui/event-calendar"
 import { Spinner } from "@/styles/base-fabricator/ui/spinner"
@@ -90,7 +90,11 @@ function fetchMonth(start: Date, signal: AbortSignal) {
     )
     signal.addEventListener("abort", () => {
       clearTimeout(timer)
-      reject(signal.reason)
+      reject(
+        signal.reason instanceof Error
+          ? signal.reason
+          : new DOMException("Aborted", "AbortError")
+      )
     })
   })
 }

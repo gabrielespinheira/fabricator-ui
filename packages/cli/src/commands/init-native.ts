@@ -3,6 +3,7 @@ import { spawn } from "node:child_process"
 import { highlight, logger } from "../utils/logger"
 import {
   isExpoProject,
+  NATIVE_FONT_NOTE,
   readPackageJson,
   writeNativeSetup,
 } from "../utils/native"
@@ -93,6 +94,7 @@ export async function initNative(
       )
     }
   }
+  if (setup.needsFontConfig) logger.warn(NATIVE_FONT_NOTE)
   if (setup.hasCustomMetro) {
     logger.warn(
       `${highlight.info("metro.config.js")} exists, so it was left alone. Wrap its export in ${highlight.info("withUniwindConfig")} from ${highlight.info("uniwind/metro")}, with cssEntryFile "./${setup.cssEntry}".`

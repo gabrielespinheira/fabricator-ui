@@ -11,6 +11,7 @@ import { ChatInputButton } from "@/registry/bases/__base__/ui/chat-input"
 import {
   ModelPicker,
   ModelPickerBack,
+  modelPickerContentVariants,
   ModelPickerEffort,
   ModelPickerEffortMeter,
   ModelPickerGroup,
@@ -20,7 +21,6 @@ import {
   ModelPickerItemMeta,
   ModelPickerItemName,
   ModelPickerViewTrigger,
-  modelPickerContentVariants,
 } from "@/registry/bases/__base__/ui/model-picker"
 import {
   Popover,

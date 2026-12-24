@@ -346,3 +346,21 @@ describe("the bounce role", () => {
     )
   })
 })
+
+describe("MOTION_CSS for copy-in projects", () => {
+  // The copy-in CSS writer reads an `&` rule under an at-rule as part of the
+  // query: `@media (prefers-reduced-motion:where(...))`, which fails the build.
+  it("nests no & rule directly under an at-rule", () => {
+    const nested: string[] = []
+    const walk = (node: unknown, parent: string) => {
+      if (!node || typeof node !== "object") return
+      for (const [key, value] of Object.entries(node)) {
+        if (key.startsWith("&") && /^@(media|supports|container)/.test(parent))
+          nested.push(`${parent} > ${key}`)
+        walk(value, key)
+      }
+    }
+    walk(MOTION_CSS, "")
+    expect(nested).toEqual([])
+  })
+})

@@ -1,7 +1,7 @@
 import {
+  type AudioPlayer,
   createAudioPlayer,
   setAudioModeAsync,
-  type AudioPlayer,
 } from "expo-audio"
 import { File, Paths } from "expo-file-system"
 import * as Haptics from "expo-haptics"
@@ -13,9 +13,9 @@ import {
   SOUND_DEFINITIONS,
 } from "@/registry/fabricator/shared/lib/sound-recipes"
 import {
-  getGesture,
   type FeedbackName,
   type FeedbackOptions,
+  getGesture,
 } from "@/registry/native/lib/feedback"
 import {
   encodeWav,

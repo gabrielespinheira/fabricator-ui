@@ -14,10 +14,12 @@ import { Toaster } from "@/styles/base-fabricator/ui/toast"
 import type { DemoPreview } from "./explorer-model"
 import { keepInDemo, RenderDemo } from "./render-demo"
 import { useSettings } from "./settings"
+import { useMobileViewport } from "./use-explorer"
 
 /** One full-page demo with nothing around it: what a DemoFrame loads. */
 function Preview({ preview }: { preview: DemoPreview }) {
   const [settings, , density] = useSettings()
+  useMobileViewport()
   const demo = (preview.kind === "block" ? blocks : demos).find(
     (entry) => entry.id === preview.id
   )

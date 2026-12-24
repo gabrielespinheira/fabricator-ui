@@ -1,48 +1,342 @@
 ---
-title: AppShellPanel
-description: A secondary column that docks when there is room and adapts to smaller shell widths.
+title: Right Panel
+description: The column beside the page, for an inspector, a review, one record or the tools a person keeps open. Views, sections, a way back, expand and a footer.
 ---
 
-<ComponentPreview
-  name="app-shell-panel-example"
-  type="frame"
-  previewClassName="h-52"
-/>
+<ComponentPreview name="app-shell-panel-review" type="frame" />
 
-`AppShellPanel` is the shell's inspector, details pane, or other secondary surface. Place it directly in [App Shell](/docs/components/app-shell), next to [AppShellMain](/docs/app-shell/main). Each panel has a stable `id` used by its [trigger](/docs/app-shell/panel-trigger) and by saved layout state.
+`AppShellPanel` is the shell's second column. It docks beside the page where there's room, floats as a sheet where there isn't, and opens as a drawer on phones. You write its content once. Place it directly in [App Shell](/docs/components/app-shell), next to `AppShellMain`; `side="left"` puts it between the sidebar and the page.
+
+## Pick a shape
+
+Start from what the panel holds. The parts combine, so a panel can grow from one row of this table into the next.
+
+| The panel holds                          | Build it with                                                                      | Example                                   |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------- |
+| Facts about the page that's open         | `AppShellPanelContent` with an `AppShellPanelSection` per topic                    | [Inspector](#inspector)                   |
+| Two to four kinds of thing               | `views`, `AppShellPanelTabs` and an `AppShellPanelView` each                       | [Review](#review)                         |
+| One of those things, opened from its row | A view with a `parent`, and `AppShellPanelBack`                                    | [Review](#review)                         |
+| The row picked in a list or a table      | `useShellPanel(id).setOpen(true)` on the row, and `onOpenChange` to clear the pick | [Record](#record-from-a-list)             |
+| Tools or files people open and close     | A [Tab Strip](/docs/components/tab-strip) in `AppShellPanelHeader`                 | [Tools](#tools-in-tabs)                   |
+| A chat about the page                    | A message list in the body and a composer in `AppShellPanelFooter`                 | [Chat Input](/docs/components/chat-input) |
+
+Two rules keep a panel easy to read. Give it one job: a second subject is a second view, never a second column. And keep a page's main action on the page, because a panel can be closed.
 
 ## Usage
 
-Install `app-shell` and import the panel parts from `@/components/ui/app-shell`. Use [AppShellPanelContent](/docs/app-shell/panel-content) for one body. For multiple views, declare them on the panel and give each [AppShellPanelView](/docs/app-shell/panel-view) a matching value.
+```bash
+npx fabcli@latest add app-shell
+```
+
+```tsx
+import {
+  AppShell,
+  AppShellHeader,
+  AppShellMain,
+  AppShellPanel,
+  AppShellPanelClose,
+  AppShellPanelContent,
+  AppShellPanelHeader,
+  AppShellPanelSection,
+  AppShellPanelTitle,
+  AppShellPanelTrigger,
+} from "@/components/ui/app-shell"
+```
+
+```tsx
+<AppShell>
+  <AppShellMain>
+    <AppShellHeader>
+      <span className="flex-1">Deployments</span>
+      <AppShellPanelTrigger panel="deployment" />
+    </AppShellHeader>
+    {/* … */}
+  </AppShellMain>
+  <AppShellPanel id="deployment" label="Deployment">
+    <AppShellPanelHeader>
+      <AppShellPanelTitle />
+      <AppShellPanelClose />
+    </AppShellPanelHeader>
+    <AppShellPanelContent>
+      <AppShellPanelSection label="Details">{details}</AppShellPanelSection>
+    </AppShellPanelContent>
+  </AppShellPanel>
+</AppShell>
+```
+
+The `id` ties the panel to its triggers, its hook and its saved state. The `label` names it for assistive tech, for its tooltip and as the title of its sheet.
+
+## Composition
+
+```text
+AppShellPanel                 id, label, views, widths
+├── AppShellPanelHeader       stays in place
+│   ├── AppShellPanelBack     a view with a parent: the way back and its name
+│   ├── AppShellPanelTabs     the other views, as tabs
+│   │   (or AppShellPanelTitle, or a TabStrip)
+│   ├── AppShellPanelExpand   optional: the page's room, and back
+│   └── AppShellPanelClose    last
+├── AppShellPanelContent      the scrolling body of a panel without views
+│   └── AppShellPanelSection  a heading, its actions, and content that can fold
+├── AppShellPanelView         the scrolling body of one view
+└── AppShellPanelFooter       stays in place: the main action or a composer
+```
+
+Only the body scrolls. Write the parts in this order and leave out the ones you don't need.
+
+## Examples
+
+### Inspector
+
+Facts about the page, grouped in sections. A section takes small controls at the end of its heading, and `collapsible` lets people fold the long one. The action that applies to the whole panel sits in the footer.
+
+<ComponentPreview name="app-shell-panel-inspector" type="frame" />
+
+### Review
+
+Three views as tabs with counts, and a fourth that opens from a row. Pick one under Files: the tabs give way to a back button and the file's name, and the footer, tied to Files, steps out. Expand gives the diff the page's room.
+
+<ComponentPreview name="app-shell-panel-review" type="frame" />
+
+### Record from a list
+
+A row opens the panel with its record, and the row stays lit while the panel shows. There's no toggle, because an empty panel has nothing to say.
+
+<ComponentPreview name="app-shell-panel-record" type="frame" />
+
+### Tools in tabs
+
+Two strips of tabs side by side: sessions in the main column and tools in the panel. The plus opens a menu of what the panel can hold. Tab shortcuts go to the panel's strip while focus is in the panel, and to the page's strip otherwise.
+
+<ComponentPreview name="app-shell-panel-workbench" type="frame" />
+
+## Open and close
+
+`AppShellPanelTrigger panel="deployment"` toggles the panel from anywhere in the shell. Put it last in the main column's top row, the header or a tab row above it. It then stays in the same spot on screen to open and close a docked right panel, and `AppShellPanelClose` steps aside in its favour. Sheets, the whole-screen panel and an expanded panel keep their own close button in that same spot.
+
+- **By shortcut.** A right panel toggles with <Kbd>⌘\\</Kbd> (<Kbd>Ctrl+\\</Kbd> outside Apple platforms), also while typing in a field. `shortcut` changes it and `shortcut={null}` turns it off. Give each panel its own if two sit on the right.
+- **From code.** `useShellPanel(id)` opens, closes and switches it, from any component in the shell. See [Control it from code](#control-it-from-code).
+- **On its own.** A window too narrow to dock the panel closes it, and so does dragging its edge well past the minimum. `onOpenChange` hears every one of these, so clear a picked record there and nowhere else.
+
+A toggle for a panel with nothing to show is a dead end. Leave the trigger out when only a row can fill the panel.
+
+## Header
+
+`AppShellPanelHeader` is the fixed top row. It lines up with the page's own header.
+
+- `AppShellPanelTitle` shows the panel's `label`, or the name of the view that's open. Pass children for a name from your data, such as the record's. Long titles truncate.
+- `AppShellPanelClose` goes last. Its name comes from the panel's label.
+- Put one or two icon buttons (`variant="ghost" size="icon-sm"`) before Expand and Close. The rest go in a menu.
+
+In a desktop window the header moves the window. Its buttons, links, fields and tabs stay clickable; mark any other control you add with `data-no-drag`.
+
+## Views
+
+Declare the views on the panel and give each a body with the same `value`. `AppShellPanelTabs` draws the tabs.
 
 ```tsx
 <AppShellPanel
-  id="inspector"
-  label="Inspector"
+  id="review"
+  label="Review"
   views={[
-    { value: "details", label: "Details" },
-    { value: "activity", label: "Activity" },
+    { value: "changes", label: "Changes", icon: FileDiffIcon, badge: 3 },
+    { value: "checks", label: "Checks", icon: CircleCheckIcon },
   ]}
 >
   <AppShellPanelHeader>
     <AppShellPanelTabs />
     <AppShellPanelClose />
   </AppShellPanelHeader>
-  <AppShellPanelView value="details">{details}</AppShellPanelView>
-  <AppShellPanelView value="activity">{activity}</AppShellPanelView>
+  <AppShellPanelView value="changes">{changes}</AppShellPanelView>
+  <AppShellPanelView value="checks">{checks}</AppShellPanelView>
 </AppShellPanel>
 ```
 
-## API reference
+- Give every view an icon. Below a 360px panel the tabs show their icons alone, and the label stays as the accessible name.
+- `badge` is a count or a short label beside the name.
+- A view's `shortcut` shows it. Pressing it again closes the panel.
+- `AppShellPanelTrigger` with a `view` picks one view, as an editor's activity bar does: pass the view's icon and an `aria-label`, and put one trigger per view in the tab row. The panel's header then needs a title instead of tabs.
 
-| Prop                                   | Purpose                                                                            |
-| -------------------------------------- | ---------------------------------------------------------------------------------- |
-| `id`, `label`                          | Required panel identity and accessible name.                                       |
-| `side`                                 | `"left"` or `"right"`. Defaults to `"right"`.                                      |
-| `views`                                | Entries with `value`, `label`, optional `icon`, and optional `shortcut`.           |
-| `defaultView`, `defaultOpen`           | Initial view and visibility. Defaults to the first view and closed.                |
-| `defaultWidth`, `minWidth`, `maxWidth` | Default docked width and bounds. Defaults to 320, 240, and 640.                    |
-| `mobile`                               | `"drawer"` (default), `"swap"` for a full-screen view, or `"none"`.                |
-| `shortcut`                             | Web toggle shortcut. Defaults to `mod+\\` on the right. Pass `null` to disable it. |
+### Open one thing from a list
 
-On web a docked panel can be resized using its edge. On React Native the width props set its bounds, and panels use touch controls. Use `useShellPanel(id)` inside the shell for custom controls. `reveal(view)` opens a specific view, while `select(view)` toggles it when already visible.
+A view with a `parent` opens from another view: a file from its changes, a run from its history. It has no tab. While it shows, `AppShellPanelBack` takes the tabs' place with the way back and a title.
+
+```tsx
+const { reveal } = useShellPanel("review")
+
+<AppShellPanel
+  id="review"
+  label="Review"
+  views={[
+    { value: "changes", label: "Changes" },
+    { value: "file", label: "File", parent: "changes" },
+  ]}
+>
+  <AppShellPanelHeader>
+    <AppShellPanelBack>{file.name}</AppShellPanelBack>
+    <AppShellPanelTabs />
+    <AppShellPanelClose />
+  </AppShellPanelHeader>
+  <AppShellPanelView value="changes">
+    <ChangeList onOpen={(file) => { setFile(file); reveal("file") }} />
+  </AppShellPanelView>
+  <AppShellPanelView value="file">{diff}</AppShellPanelView>
+</AppShellPanel>
+```
+
+Focus follows: to the back button when a row opens the view, and to the tab on the way back. A panel saved while a child view was open comes back on its parent, since the picked row isn't part of the saved layout. Keep it to one level. When the thing needs a page of its own, link to that page.
+
+## Body
+
+`AppShellPanelContent` is the scrolling body of a panel without views, and `AppShellPanelView` is the scrolling body of one view. Use one or the other. Neither adds padding to the sides, so a list, a tree or a diff can run edge to edge. Sections bring their own; for anything else use `px-4`, or `px-2` around rows that have their own padding.
+
+## Sections
+
+`AppShellPanelSection` is a heading with its content, spaced to line up with the panel's title.
+
+```tsx
+<AppShellPanelSection
+  label="Domains"
+  collapsible
+  actions={
+    <Button variant="ghost" size="icon-xs" aria-label="Add domain">
+      <PlusIcon />
+    </Button>
+  }
+>
+  <DomainList />
+</AppShellPanelSection>
+```
+
+`collapsible` turns the heading into a toggle. Use it for long sections people skip, and leave the short ones open. `open` and `onOpenChange` control it, so you can save which sections someone keeps closed.
+
+## Footer
+
+`AppShellPanelFooter` stays under the scrolling body. Use it for the action that belongs to the whole panel, or for a composer. In a panel with views, `view="changes"` ties the footer to one of them.
+
+## Expand
+
+`AppShellPanelExpand` gives the panel the page's room, and gives it back. The sidebar stays. The page stays mounted with its scroll position and drafts, and can't be reached until the panel shrinks. Closing the panel shrinks it too. Add it when the content deserves width at times: a diff, a preview, a terminal. On phones it draws nothing, because the panel is already as large as it gets.
+
+## Tabs people open
+
+Views are fixed: you write them. When people open and close what the panel holds, use a [Tab Strip](/docs/components/tab-strip) in the header with a single `AppShellPanelContent` below it.
+
+```tsx
+<AppShellPanelHeader>
+  <TabStrip {...tabs.stripProps} panelId="tool-content" className="flex-1">
+    <TabStripList aria-label="Tools">{/* a TabStripTab each */}</TabStripList>
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<TabStripNew aria-label="Open a tool" />} />
+      <DropdownMenuContent align="start">{/* what it can open */}</DropdownMenuContent>
+    </DropdownMenu>
+  </TabStrip>
+  <AppShellPanelExpand />
+  <AppShellPanelClose />
+</AppShellPanelHeader>
+<AppShellPanelContent id="tool-content" role="tabpanel" aria-label={active.title}>
+  {active.body}
+</AppShellPanelContent>
+```
+
+## Widths and phones
+
+- **Docked.** The panel docks while the page keeps `minMainWidth` (520px, set on `AppShell`). Drag its inner edge, or focus the edge and use the arrow keys (<Kbd>Shift</Kbd> for bigger steps), <Kbd>Home</Kbd> and <Kbd>End</Kbd>. Double-click resets the width.
+- **Floating.** Without that room it opens as a sheet over the page. A floating panel starts closed.
+- **Phones.** `mobile` picks a bottom `drawer` (the default), `swap` (the panel becomes the screen, for a list and its detail) or `none`.
+
+| The panel holds         | `defaultWidth` | `maxWidth`  |
+| ----------------------- | -------------- | ----------- |
+| Details and settings    | 320            | 640         |
+| A list and one item     | 400            | 720         |
+| A chat                  | 400            | 640         |
+| A diff, a preview, code | 420 to 560     | 760 or more |
+
+Open state, view and width are saved with the [shell's layout](/docs/components/app-shell#saving-the-layout). Only a docked panel saves that it's open, so opening it on a phone never changes the desktop.
+
+## Control it from code
+
+```tsx
+const review = useShellPanel("review")
+
+review.setOpen(true)
+review.toggle()
+review.reveal("checks") // shows it, never closes
+review.select("checks") // shows it, or closes the panel if it's already showing
+review.setExpanded(true) // opens it if needed, with the page's room
+```
+
+It also returns `open`, `view`, `rootView` (the tab a child view belongs to), `isExpanded`, `width` and `isFloating`.
+
+## API Reference
+
+### AppShellPanel
+
+| Prop           | Type                                                    | Default                              |
+| -------------- | ------------------------------------------------------- | ------------------------------------ |
+| `id`           | `string`                                                | -                                    |
+| `label`        | `string`                                                | -                                    |
+| `side`         | `"left" \| "right"`                                     | `"right"`                            |
+| `views`        | `{ value, label, icon?, badge?, shortcut?, parent? }[]` | `[]`                                 |
+| `defaultOpen`  | `boolean`                                               | `false`                              |
+| `defaultView`  | `string`                                                | first view                           |
+| `defaultWidth` | `number`                                                | `320`                                |
+| `minWidth`     | `number`                                                | `240`                                |
+| `maxWidth`     | `number`                                                | `640`                                |
+| `mobile`       | `"drawer" \| "swap" \| "none"`                          | `"drawer"`                           |
+| `shortcut`     | `string \| null`                                        | `"mod+\\"` on the right, else `null` |
+| `onOpenChange` | `(open: boolean) => void`                               | -                                    |
+| `onViewChange` | `(view: string) => void`                                | -                                    |
+
+### AppShellPanelTrigger
+
+Also takes Button props.
+
+| Prop    | Type     | Default |
+| ------- | -------- | ------- |
+| `panel` | `string` | -       |
+| `view`  | `string` | -       |
+
+### AppShellPanelSection
+
+| Prop           | Type                      | Default |
+| -------------- | ------------------------- | ------- |
+| `label`        | `React.ReactNode`         | -       |
+| `actions`      | `React.ReactNode`         | -       |
+| `collapsible`  | `boolean`                 | `false` |
+| `defaultOpen`  | `boolean`                 | `true`  |
+| `open`         | `boolean`                 | -       |
+| `onOpenChange` | `(open: boolean) => void` | -       |
+
+### Other parts
+
+| Part                   | Takes                                                                      |
+| ---------------------- | -------------------------------------------------------------------------- |
+| `AppShellPanelHeader`  | `<div>` props                                                              |
+| `AppShellPanelTitle`   | `<h2>` props. Children default to the open view's name, or the panel's     |
+| `AppShellPanelBack`    | Button props. Children are the title beside it. Draws only in a child view |
+| `AppShellPanelTabs`    | `TabsList` props. Draws nothing in a child view                            |
+| `AppShellPanelExpand`  | Button props. Children replace the icon                                    |
+| `AppShellPanelClose`   | Button props. Children replace the icon                                    |
+| `AppShellPanelContent` | `<div>` props                                                              |
+| `AppShellPanelView`    | `TabsContent` props and the view's `value`                                 |
+| `AppShellPanelFooter`  | `<div>` props and `view`                                                   |
+
+### Data attributes
+
+| Attribute                             | Values                                                       |
+| ------------------------------------- | ------------------------------------------------------------ |
+| `data-slot="app-shell-panel"`         | `data-state`, `data-side`, `data-placement`, `data-expanded` |
+| `data-slot="app-shell-panel-trigger"` | `data-state`, `data-view`                                    |
+| `data-slot="app-shell-panel-section"` | `data-open`, `data-closed`                                   |
+| `data-aside` on the main column       | an expanded panel has its room                               |
+
+## Accessibility
+
+- A docked panel is an `aside` named by its `label`. A floating one is a modal sheet or drawer with that title.
+- The trigger has `aria-expanded` and `aria-controls`, and its tooltip names the shortcut.
+- <Kbd>F6</Kbd> moves focus between the sidebar, the page and open panels. Tabs
+  in a panel are part of the panel, so they aren't a stop of their own.
+- The edge is a `separator` with its value, minimum and maximum, resizable from the keyboard.
+- Each section is a region named by its heading, and a collapsible heading is a button with `aria-expanded`.
+- While a panel is expanded the page behind it is `inert`, so Tab never lands on something hidden.

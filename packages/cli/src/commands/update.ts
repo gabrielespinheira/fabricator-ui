@@ -110,6 +110,13 @@ function describePackage(status: PackageStatus) {
   }
 }
 
+/** Components a package app ejected (`fabricator.ejected`), which an update leaves alone. */
+export function readEjected(directory: string) {
+  const manifest = readPackageJson(directory) as
+    { fabricator?: { ejected?: Record<string, string> } } | undefined
+  return Object.entries(manifest?.fabricator?.ejected ?? {})
+}
+
 function printPlan(
   root: string,
   statuses: PackageStatus[],
@@ -125,6 +132,13 @@ function printPlan(
       logger.log(
         `  ${status.name} ${describePackage(status)}${where(status.directory)}`
       )
+    for (const directory of new Set(statuses.map((status) => status.directory)))
+      for (const [name, version] of readEjected(directory))
+        logger.log(
+          highlight.dim(
+            `  ${name} stays as ejected from ${version}${where(directory)}: update its file yourself, or eject it again with --force.`
+          )
+        )
   }
   for (const { directory, items } of components) {
     logger.log(`${highlight.bold("Components")}${where(directory)}`)
@@ -139,7 +153,7 @@ function printPlan(
 function warnIfCliOutdated(latest: string | undefined) {
   if (!latest || !isOlderVersion(pkg.version, latest)) return
   logger.warn(
-    `This is fabricator-ui ${pkg.version}; ${latest} is out. Run ${highlight.info("npx fabricator-ui@latest update")} for its fixes and agent skill.`
+    `This is Fabricator UI's CLI ${pkg.version}; ${latest} is out. Run ${highlight.info("npx fabcli@latest update")} for its fixes and agent skill.`
   )
 }
 
@@ -167,7 +181,7 @@ async function update(names: string[], options: UpdateOptions) {
     requireComponentsJson(cwd)
   if (checks.length === 0 && componentFolders.length === 0) {
     throw new Error(
-      `No Fabricator UI packages or components in ${cwd}. Run fabricator-ui init first, or pass -c <path>.`
+      `No Fabricator UI packages or components in ${cwd}. Run fabcli init first, or pass -c <path>.`
     )
   }
 

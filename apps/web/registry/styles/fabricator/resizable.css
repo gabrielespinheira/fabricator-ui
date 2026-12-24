@@ -8,16 +8,18 @@
      moves. Only opacity and colour change, which Reduce Motion keeps.
      `gutter` swaps the line for a transparent gap, for panels that hold cards;
      the bar still shows in it when the handle is used, inset by the 4px the
-     panels pad their cards with. */
+     panels pad their cards with. The bar is odd (3px) over the 1px line and
+     even (4px) in the gap, so it centres on whole pixels in both. Margins centre it, not a transform,
+     so it rounds with the grip when a drag stops between pixels. */
 .cn-resizable-handle {
-  @apply bg-border transition-colors duration-feedback ease-feedback after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity after:duration-feedback after:ease-feedback aria-[orientation=horizontal]:h-px aria-[orientation=horizontal]:w-full aria-[orientation=horizontal]:after:inset-x-0 aria-[orientation=horizontal]:after:top-1/2 aria-[orientation=horizontal]:after:h-0.75 aria-[orientation=horizontal]:after:-translate-y-1/2 aria-[orientation=vertical]:w-px aria-[orientation=vertical]:after:inset-y-0 aria-[orientation=vertical]:after:left-1/2 aria-[orientation=vertical]:after:w-0.75 aria-[orientation=vertical]:after:-translate-x-1/2 data-[separator=active]:after:opacity-100 data-[separator=focus]:after:opacity-100 data-[separator=hover]:after:opacity-40 data-[variant=gutter]:bg-transparent data-[variant=gutter]:aria-[orientation=horizontal]:h-(--density-8) data-[variant=gutter]:aria-[orientation=horizontal]:after:inset-x-1 data-[variant=gutter]:aria-[orientation=vertical]:w-(--density-8) data-[variant=gutter]:aria-[orientation=vertical]:after:inset-y-1;
+  @apply bg-border transition-colors duration-feedback ease-feedback after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity after:duration-feedback after:ease-feedback aria-[orientation=horizontal]:h-px aria-[orientation=horizontal]:w-full aria-[orientation=horizontal]:after:inset-x-0 aria-[orientation=horizontal]:after:-inset-y-1 aria-[orientation=horizontal]:after:my-auto aria-[orientation=horizontal]:after:h-0.75 aria-[orientation=vertical]:w-px aria-[orientation=vertical]:after:-inset-x-1 aria-[orientation=vertical]:after:inset-y-0 aria-[orientation=vertical]:after:mx-auto aria-[orientation=vertical]:after:w-0.75 data-[separator=active]:after:opacity-100 data-[separator=focus]:after:opacity-100 data-[separator=hover]:after:opacity-40 data-[variant=gutter]:bg-transparent data-[variant=gutter]:aria-[orientation=horizontal]:h-(--density-8) data-[variant=gutter]:aria-[orientation=horizontal]:after:inset-x-1 data-[variant=gutter]:aria-[orientation=horizontal]:after:h-1 data-[variant=gutter]:aria-[orientation=vertical]:w-(--density-8) data-[variant=gutter]:aria-[orientation=vertical]:after:inset-y-1 data-[variant=gutter]:aria-[orientation=vertical]:after:w-1;
 }
 
-/* A knob on the line, 8 by 24px along it in either orientation: the
-     background colour framed by a border-colour hairline with a soft shadow,
-     like the slider's thumb. Hover tints the hairline with the primary role;
-     dragging and keyboard focus fill the knob with it. A disabled handle
-     keeps its line and fades the knob. */
+/* The grip is a short piece of that bar, 24px long and as thick, left showing
+     at rest in the muted text colour. Using the handle turns it the primary
+     role, so it reads as the bar growing out of it rather than as a second
+     part. Solid, so the line doesn't show through. A disabled handle keeps its
+     line and fades the grip. */
 .cn-resizable-handle-icon {
-  @apply h-6 w-2 rounded-full bg-background shadow-xs ring-1 ring-border transition-[background-color,box-shadow] duration-feedback ease-feedback group-aria-[orientation=horizontal]/resizable-handle:h-2 group-aria-[orientation=horizontal]/resizable-handle:w-6 group-data-[separator=active]/resizable-handle:bg-primary group-data-[separator=active]/resizable-handle:ring-primary group-data-[separator=disabled]/resizable-handle:opacity-50 group-data-[separator=focus]/resizable-handle:bg-primary group-data-[separator=focus]/resizable-handle:ring-primary group-data-[separator=hover]/resizable-handle:ring-primary/40;
+  @apply h-6 w-0.75 rounded-full bg-muted-foreground transition-colors duration-feedback ease-feedback group-aria-[orientation=horizontal]/resizable-handle:h-0.75 group-aria-[orientation=horizontal]/resizable-handle:w-6 group-data-[separator=active]/resizable-handle:bg-primary group-data-[separator=disabled]/resizable-handle:opacity-50 group-data-[separator=focus]/resizable-handle:bg-primary group-data-[separator=hover]/resizable-handle:bg-primary group-data-[variant=gutter]/resizable-handle:group-aria-[orientation=horizontal]/resizable-handle:h-1 group-data-[variant=gutter]/resizable-handle:group-aria-[orientation=vertical]/resizable-handle:w-1;
 }

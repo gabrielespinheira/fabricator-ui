@@ -3,8 +3,8 @@
 import { cn } from "cn"
 
 import {
-  isEndAligned,
   type AssistantArtifactColumn,
+  isEndAligned,
 } from "@/registry/bases/__base__/blocks/assistant-01/lib/assistant-artifact-model"
 import {
   TableHead,

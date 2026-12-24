@@ -20,10 +20,10 @@ import { cn } from "cn"
 
 import { type CanvasSide } from "@/registry/bases/__base__/lib/canvas-geometry"
 import {
-  getPortKey,
   type CanvasData,
   type CanvasHandleKind,
   type CanvasNodeStatus as CanvasRunStatus,
+  getPortKey,
 } from "@/registry/bases/__base__/lib/canvas-model"
 import { getPaletteVariables } from "@/registry/bases/__base__/lib/palette-model"
 import {

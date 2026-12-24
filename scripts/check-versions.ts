@@ -4,7 +4,7 @@
 // format's). `/release` writes all of them in its version commit; this check fails a pull request
 // that leaves one behind, and a `release/v*` branch whose version was never bumped.
 //
-//   bun run release:check     (CI passes the pull request's branch in RELEASE_BRANCH)
+//   bun scripts/check-versions.ts     (CI passes the pull request's branch in RELEASE_BRANCH)
 import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 

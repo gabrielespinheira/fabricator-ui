@@ -13,6 +13,7 @@ import {
 import {
   Questionnaire,
   QuestionnaireActions,
+  type QuestionnaireAnswers,
   QuestionnaireChoice,
   QuestionnaireChoiceDescription,
   QuestionnaireChoices,
@@ -28,7 +29,6 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
   useQuestionnaire,
-  type QuestionnaireAnswers,
 } from "@/registry/native/ui/questionnaire"
 import { Text } from "@/registry/native/ui/text"
 

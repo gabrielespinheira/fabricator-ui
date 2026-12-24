@@ -5,7 +5,7 @@
 }
 
 .cn-segmented-meter-header {
-  @apply gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-segmented-meter-label {
@@ -25,11 +25,11 @@
 /* A part is its share of the bar in its series colour. A new size springs
      on the soft spring and the parts after it slide over. */
 .cn-segmented-meter-segment {
-  @apply w-(--segment-share) bg-(--segment-color) transition-[width] duration-soft-spring ease-soft-spring motion-reduce:transition-none;
+  @apply w-(--segment-share) bg-(--segment-color) transition-[width] duration-soft-spring ease-soft-spring;
 }
 
 .cn-segmented-meter-legend {
-  @apply gap-x-(--density-16) gap-y-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply gap-x-(--density-16) gap-y-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-segmented-meter-legend-item {

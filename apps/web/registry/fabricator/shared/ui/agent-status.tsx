@@ -9,10 +9,10 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
+  type AgentStatus,
   formatAgentDuration,
   isAgentStatusSettled,
   shouldFoldOnSettle,
-  type AgentStatus,
 } from "@/registry/bases/__base__/lib/agent-status-model"
 import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
@@ -332,12 +332,23 @@ function AgentDisclosureChevron({
 function AgentDisclosurePanel({
   className,
   children,
+  ref,
   ...props
 }: React.ComponentProps<"div">) {
   const { isOpen, triggerId, panelId, panelRef } = useAgentDisclosure()
+  // The disclosure keeps its own ref to the panel (the fold's timing and
+  // focus read it) alongside any ref a part built on it passes.
+  const setRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      panelRef.current = node
+      if (typeof ref === "function") ref(node)
+      else if (ref) ref.current = node
+    },
+    [panelRef, ref]
+  )
   return (
     <div
-      ref={panelRef}
+      ref={setRef}
       id={panelId}
       role="region"
       aria-labelledby={triggerId}

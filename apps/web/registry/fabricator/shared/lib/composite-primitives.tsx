@@ -14,8 +14,8 @@ import {
   CountryPicker,
   NumberSteps,
   PasswordToggle,
-  TextareaGrip,
   type PhoneOptions,
+  TextareaGrip,
 } from "@/registry/bases/__base__/lib/composite-input"
 import {
   changeSelection,
@@ -1361,8 +1361,7 @@ type ToggleProps = ChoiceProps & {
   value?: string
 }
 type Option =
-  | string
-  | { label: React.ReactNode; value: string; disabled?: boolean }
+  string | { label: React.ReactNode; value: string; disabled?: boolean }
 type RadioProps = ChoiceProps & {
   type: "radio"
   ref?: React.Ref<HTMLDivElement>

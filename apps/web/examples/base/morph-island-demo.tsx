@@ -94,7 +94,7 @@ export function MorphIslandDemo() {
           </svg>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="font-medium">Uploading</span>
-            <span className="text-xs text-muted-foreground">
+            <span className="type-xs text-muted-foreground">
               motion-kit.zip
             </span>
           </span>
@@ -105,8 +105,8 @@ export function MorphIslandDemo() {
         <MorphIslandContent value="call" className="w-84 py-4">
           <Avatar className="size-12" alt="Maya Collins" />
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-base font-semibold">Maya Collins</span>
-            <span className="text-xs text-muted-foreground">Incoming call</span>
+            <span className="type-base font-semibold">Maya Collins</span>
+            <span className="type-xs text-muted-foreground">Incoming call</span>
           </span>
           <Button
             variant="secondary"

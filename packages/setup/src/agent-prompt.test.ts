@@ -10,6 +10,8 @@ import {
 
 const setup = (changes: Partial<ProjectSetup> = {}): ProjectSetup => ({
   ...DEFAULT_PROJECT_SETUP,
+  // These describe copy-in; the package default has its own cases.
+  distribution: "source",
   ...changes,
 })
 const prompt = (
@@ -33,14 +35,16 @@ describe("getAgentPrompt", () => {
   })
 
   it("writes every command for the package manager", () => {
-    const npm = prompt({}, "npm")
-    expect(npm).toContain("`npx fabricator-ui@latest doctor`")
+    // Bun's tooling and runner install with Bun, whatever the page's tab says.
+    const withoutBun = { tooling: "biome", runner: "turborepo" } as const
+    const npm = prompt(withoutBun, "npm")
+    expect(npm).toContain("`npx fabcli@latest doctor`")
     expect(npm).toContain("`npm run build`")
     expect(npm).toContain("`npm run dev`")
     expect(npm).not.toContain("bun")
 
-    const pnpm = prompt({}, "pnpm")
-    expect(pnpm).toContain("`pnpm dlx fabricator-ui@latest doctor`")
+    const pnpm = prompt(withoutBun, "pnpm")
+    expect(pnpm).toContain("`pnpm dlx fabcli@latest doctor`")
     expect(pnpm).toContain("`pnpm run build`")
     expect(pnpm).toContain("`pnpm dev`")
 
@@ -48,6 +52,16 @@ describe("getAgentPrompt", () => {
     const bun = prompt({}, "bun")
     expect(bun).toContain("`bun run build`")
     expect(bun).toContain("`bun dev`")
+  })
+
+  it("installs with Bun when Bun lints or runs the tasks", () => {
+    for (const changes of [{}, { runner: "turborepo" as const }]) {
+      const npm = prompt(changes, "npm")
+      expect(npm).toContain(formatCommand(toCliArgs(setup(changes)), "bun"))
+      expect(npm).toContain("`bun run build`")
+      expect(npm).not.toContain("npx ")
+    }
+    expect(prompt({ project: "existing" }, "npm")).toContain("npx ")
   })
 
   it("tells it how to recover from a failed step", () => {
@@ -76,7 +90,8 @@ describe("getAgentPrompt", () => {
     expect(monorepo).toContain("Rust")
     expect(monorepo).toContain("Xcode or Android Studio")
     expect(monorepo).toContain("Don't install anything without asking me")
-    expect(prompt()).not.toContain("without asking")
+    expect(prompt()).toContain("Bun 1.5.0 or later")
+    expect(prompt({ project: "existing" })).not.toContain("without asking")
   })
 
   it("lists how to start every app, without the cd", () => {
@@ -94,9 +109,7 @@ describe("getAgentPrompt", () => {
 
   it("has an agent the setup doesn't name add itself", () => {
     const unnamed = prompt({ assistants: [] })
-    expect(unnamed).toContain(
-      "`bunx --bun fabricator-ui@latest agents add <you>`"
-    )
+    expect(unnamed).toContain("`bunx --bun fabcli@latest agents add <you>`")
     for (const assistant of [
       "claude",
       "cursor",

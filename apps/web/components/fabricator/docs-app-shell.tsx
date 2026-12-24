@@ -10,8 +10,8 @@ import { siteConfig } from "@/lib/config"
 import {
   ADVANCED_REFERENCE_PATH,
   APP_SHELL_REFERENCE_PATH,
-  getDocsExplorerGroups,
   type ExplorerPage,
+  getDocsExplorerGroups,
 } from "@/lib/docs-explorer"
 import { countComponentPages } from "@/lib/docs-overview"
 import type { DocsScope } from "@/lib/docs-scope"
@@ -20,10 +20,10 @@ import { getDocsNavIcon } from "@/lib/explorer-icons"
 import { getReleaseBadgeFromLabel } from "@/lib/release-badges"
 import type { source } from "@/lib/source"
 import { CommandMenu } from "@/components/command-menu"
-import { SiteSettingsMenu } from "@/components/fabricator/site-settings"
 import { AppShellContent } from "@/styles/base-fabricator/ui/app-shell"
 import { OptionShell } from "@/app/(view)/app-shell/_components/option-shell"
 import {
+  DOCS_EXPLORER_PARTS,
   explorerParsers,
   getDocsExplorerOptions,
 } from "@/app/(view)/desktop/_lib/explorer-options"
@@ -89,6 +89,7 @@ export function DocsAppShell({
       </React.Suspense>
       <OptionShell
         options={options}
+        parts={DOCS_EXPLORER_PARTS}
         storageKey={composite ? "composite-explorer" : "docs-explorer"}
         groups={groups}
         navLabel={composite ? "Composite documentation" : "Documentation"}
@@ -138,8 +139,6 @@ export function DocsAppShell({
             {brand}
           </Link>
         }
-        rootCrumb={brand}
-        crumbs={[{ label: title }]}
         pageTitle={title}
         tabStrip={null}
         panelId="details"
@@ -166,15 +165,10 @@ export function DocsAppShell({
                 <span>{componentPageCount} component pages</span>
               </>
             )}
-            <div className="ms-auto">
-              <SiteSettingsMenu size="icon-sm" />
-            </div>
           </>
         }
       >
-        <AppShellContent
-          size={isWideDocsPage(pathname) ? "lg" : options.contentSize}
-        >
+        <AppShellContent size={isWideDocsPage(pathname) ? "lg" : "md"}>
           {children}
         </AppShellContent>
       </OptionShell>

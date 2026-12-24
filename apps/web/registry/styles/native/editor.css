@@ -81,11 +81,11 @@
      the keyboard bar, so the icons read over the page. Full foreground when
      on or pressed; the icon's stroke follows, 1.5 then 2. */
 .cn-editor-toolbar-button-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-muted-foreground;
 }
 
 .cn-editor-keyboard-bar-button-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground/80;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground/80;
 }
 
 .cn-editor-toolbar-button-text-on {
@@ -131,7 +131,7 @@
 
 /* The shortcut sits at the row's end, after the label's own width. */
 .cn-editor-block-type-shortcut {
-  @apply ms-auto ps-(--density-16) font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply ms-auto ps-(--density-16) font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Code: the text view draws a code block on Syntax Highlight's panel
@@ -152,7 +152,7 @@
 }
 
 .cn-editor-code-language {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-editor-code-copy {
@@ -168,7 +168,7 @@
 }
 
 .cn-editor-code-language-id {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Tables edit in a sheet on phones and tablets: a tap on the drawn grid
@@ -226,7 +226,7 @@
 }
 
 .cn-editor-footer-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-editor-word-count {

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  type ChatInputMention,
   findChatInputMentionAt,
   getChatInputFolder,
   removeChatInputMentionCut,
   snapChatInputCaret,
   splitChatInputParts,
-  type ChatInputMention,
 } from "./chat-input-mentions-model"
 
 const file: ChatInputMention = {

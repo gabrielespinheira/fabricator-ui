@@ -12,6 +12,8 @@ type Size = {
   gzipBytes: number
   cssBytes?: number
   cssGzipBytes?: number
+  /** Chunks the component imports on demand, on top of the first load. */
+  lazyGzipBytes: number
 }
 
 const composite = Bun.argv.includes("--composite")
@@ -35,32 +37,58 @@ for (const [name, entry] of Object.entries(manifest.exports)) {
 // A root-only baseline would miss a regression in tree shaking for named imports.
 if (composite) entries.set("Timeline", "consumer.tsx")
 
-async function getBundle(name: string, entry: string) {
-  const file = path.join(directory, entry)
-  // The stylesheet is already minified by the package compiler.
-  if (entry.endsWith(".css")) return { output: Bun.file(file), styles: [] }
+/** The compiled stylesheet is one minified file: nothing to bundle. */
+async function getStylesheetSize(entry: string): Promise<Size> {
+  const css = await Bun.file(path.join(directory, entry)).bytes()
+  return {
+    minifiedBytes: css.length,
+    gzipBytes: gzipSync(css).length,
+    lazyGzipBytes: 0,
+  }
+}
+
+async function getSize(name: string, entry: string): Promise<Size> {
   const { outputs } = await Bun.build({
-    entrypoints: [file],
+    entrypoints: [path.join(directory, entry)],
     target: "browser",
     minify: true,
+    splitting: true,
     // Every app includes React. Measure the component and the additional code it brings.
     external: ["react", "react/*", "react-dom", "react-dom/*"],
     define: { "process.env.NODE_ENV": '"production"' },
   })
   const output = outputs.find(({ kind }) => kind === "entry-point")
   if (!output) throw new Error(`${manifest.name} ${name} has no bundled entry`)
-  return { output, styles: outputs.filter(({ path }) => path.endsWith(".css")) }
-}
-
-for (const [name, entry] of entries) {
-  const { output, styles } = await getBundle(name, entry)
-  const code = new Uint8Array(await output.arrayBuffer())
+  // What a page downloads to run the component: its entry and the chunks that
+  // imports statically. The rest arrive when something asks for them.
+  const scripts = new Map(
+    await Promise.all(
+      outputs
+        .filter(({ path }) => path.endsWith(".js"))
+        .map(
+          async (file) => [path.basename(file.path), await file.text()] as const
+        )
+    )
+  )
+  const initial = new Set([path.basename(output.path)])
+  for (const file of initial)
+    for (const [, chunk] of (scripts.get(file) ?? "").matchAll(
+      /(?:\bfrom|\bimport)\s*"\.\/([^"]+\.js)"/g
+    ))
+      if (chunk && scripts.has(chunk)) initial.add(chunk)
+  const code = [...initial].map((file) => scripts.get(file)).join("\n")
+  const lazyGzipBytes = [...scripts]
+    .filter(([file]) => !initial.has(file))
+    .reduce((sum, [, script]) => sum + gzipSync(script).length, 0)
   const size: Size = {
-    minifiedBytes: code.length,
+    minifiedBytes: Buffer.byteLength(code),
     gzipBytes: gzipSync(code).length,
+    lazyGzipBytes,
   }
-  // React imports CSS per module. Composite measures styles.css as its own entry.
+  // The CSS an app ships for this import: the shared base and each imported file's own.
+  // Composite measures styles.css as its own entry.
   if (!composite) {
+    const styles = outputs.filter(({ path }) => path.endsWith(".css"))
     const css = Buffer.concat(
       await Promise.all(
         styles.map(async (file) => Buffer.from(await file.arrayBuffer()))
@@ -69,6 +97,13 @@ for (const [name, entry] of entries) {
     size.cssBytes = css.length
     size.cssGzipBytes = gzipSync(css).length
   }
+  return size
+}
+
+for (const [name, entry] of entries) {
+  const size = entry.endsWith(".css")
+    ? await getStylesheetSize(entry)
+    : await getSize(name, entry)
   measured[name] = size
 
   const limit = previous[name]
@@ -83,6 +118,7 @@ for (const [name, entry] of entries) {
     "gzipBytes",
     "cssBytes",
     "cssGzipBytes",
+    "lazyGzipBytes",
   ] as const) {
     if (size[metric] === undefined) continue
     if (limit[metric] === undefined) {

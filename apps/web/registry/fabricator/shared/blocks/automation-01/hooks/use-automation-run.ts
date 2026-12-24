@@ -3,11 +3,11 @@
 import * as React from "react"
 
 import {
+  type AutomationChoices,
+  type AutomationRun,
   getRunDuration,
   getRunPath,
   readStep,
-  type AutomationChoices,
-  type AutomationRun,
 } from "@/registry/bases/__base__/blocks/automation-01/lib/automation-model"
 import {
   type CanvasEdge,

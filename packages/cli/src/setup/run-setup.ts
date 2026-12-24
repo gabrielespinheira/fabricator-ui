@@ -1,6 +1,7 @@
 // Runs a plan: one line per step, child output in a log file, and the log's tail
 // when something fails.
 
+import { execFileSync } from "node:child_process"
 import { mkdtempSync, readFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
@@ -8,12 +9,15 @@ import { spinner } from "@clack/prompts"
 import {
   getNextSteps,
   getPrerequisites,
+  getSetupPackageManager,
   getTauriMobileSetupError,
+  MIN_BUN_VERSION,
+  needsBun,
   normalizeProjectSetup,
-  planSetup,
-  projectName,
   type PackageManager,
+  planSetup,
   type PlanStep,
+  projectName,
   type ProjectSetup,
 } from "@fabricator-ui/setup"
 
@@ -21,7 +25,7 @@ import { highlight, logger } from "../utils/logger"
 import { getBaseUrl } from "../utils/urls"
 import { findPackageTarget } from "./package-install"
 import { checkPackageScaffold } from "./package-scaffold"
-import { INTERACTIVE_STEPS, STEPS, type SetupContext } from "./steps"
+import { INTERACTIVE_STEPS, type SetupContext, STEPS } from "./steps"
 
 export type RunOptions = {
   cwd: string
@@ -70,7 +74,10 @@ function printFailure(step: PlanStep, error: unknown, logFile: string) {
   logger.log("Run the same command again to pick up where it stopped.")
 }
 
-function printSummary(context: SetupContext) {
+function printSummary(
+  context: SetupContext,
+  packageTarget: "web" | "expo" | undefined
+) {
   const { setup, packageManager, notes } = context
   logger.break()
   logger.success(`${projectName(setup)} is ready.`)
@@ -87,7 +94,7 @@ function printSummary(context: SetupContext) {
     logger.log("One thing left for you:")
     for (const note of notes) logger.log(`  ${note}`)
   }
-  const next = getNextSteps(setup, packageManager)
+  const next = getNextSteps(setup, packageManager, packageTarget)
   if (next.length > 0) {
     logger.break()
     logger.log("Next:")
@@ -97,15 +104,48 @@ function printSummary(context: SetupContext) {
   }
 }
 
+function isAtLeast(version: string, minimum: string) {
+  const parts = (value: string) =>
+    value
+      .split("-")[0]!
+      .split(".")
+      .map((part) => Number(part) || 0)
+  const [have, need] = [parts(version), parts(minimum)]
+  for (let index = 0; index < need.length; index++) {
+    const diff = (have[index] ?? 0) - need[index]!
+    if (diff !== 0) return diff > 0
+  }
+  return true
+}
+
+/** Bun's tooling and runner call `bun lint`, which Bun 1.5 added. */
+export function getBunError(readVersion: () => string) {
+  let version: string
+  try {
+    version = readVersion().trim()
+  } catch {
+    version = ""
+  }
+  if (version && isAtLeast(version, MIN_BUN_VERSION)) return undefined
+  const found = version
+    ? `This machine has Bun ${version}.`
+    : "Bun isn't installed."
+  return `This project lints, formats and runs its tasks with Bun, which needs Bun ${MIN_BUN_VERSION} or later. ${found} Install it from https://bun.com/docs/installation, or choose --tooling biome --runner turborepo.`
+}
+
 /** Runs a setup. Sets a failing exit code instead of throwing. */
 export async function runSetup(rawSetup: ProjectSetup, options: RunOptions) {
   const issue = getTauriMobileSetupError(rawSetup)
   if (issue) throw new Error(issue)
   const setup = normalizeProjectSetup(rawSetup)
   const steps = planSetup(setup)
-  const { cwd, packageManager, json } = options
+  const { cwd, json } = options
+  // Bun's tools need Bun, so the project installs with it whatever ran the CLI.
+  const packageManager = getSetupPackageManager(setup, options.packageManager)
+  let packageTarget: "web" | "expo" | undefined
   if (setup.distribution === "package") {
-    if (setup.project === "existing") findPackageTarget(cwd)
+    if (setup.project === "existing")
+      packageTarget = findPackageTarget(cwd) === "expo" ? "expo" : "web"
     else checkPackageScaffold(getPaths(setup, cwd).root, projectName(setup))
   }
 
@@ -116,6 +156,16 @@ export async function runSetup(rawSetup: ProjectSetup, options: RunOptions) {
       printPlan(steps)
     }
     return
+  }
+
+  if (needsBun(setup)) {
+    const bunError = getBunError(() =>
+      execFileSync("bun", ["--version"], { encoding: "utf8" })
+    )
+    if (bunError) throw new Error(bunError)
+    if (options.packageManager !== "bun" && !json) {
+      logger.info("Installing with Bun, which runs this project's tooling.")
+    }
   }
 
   const logFile = path.join(
@@ -184,7 +234,7 @@ export async function runSetup(rawSetup: ProjectSetup, options: RunOptions) {
           steps: results,
           notes: context.notes,
           prerequisites: getPrerequisites(setup),
-          nextSteps: getNextSteps(setup, packageManager),
+          nextSteps: getNextSteps(setup, packageManager, packageTarget),
           logFile,
         },
         null,
@@ -193,5 +243,5 @@ export async function runSetup(rawSetup: ProjectSetup, options: RunOptions) {
     )
     return
   }
-  printSummary(context)
+  printSummary(context, packageTarget)
 }

@@ -10,12 +10,12 @@ import {
   getPropertyType,
   getPropertyTypeName,
   groupPropertyTypes,
+  type PropertyDefinition,
   readNumberSetting,
   readSetting,
   readSwitchSetting,
   resolveProperty,
   writeSetting,
-  type PropertyDefinition,
 } from "./property-types"
 
 const budget: PropertyDefinition = {

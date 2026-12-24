@@ -13,7 +13,7 @@
      that meets the screen is square, the free edge the surface corner. Vaul's,
      kept for drawers installed before Base UI. */
 .cn-drawer-content {
-  @apply flex h-auto flex-col bg-surface-3 text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground shadow-surface-3 data-[vaul-drawer-direction=bottom]:rounded-t-(--radius-surface) data-[vaul-drawer-direction=left]:rounded-r-(--radius-surface) data-[vaul-drawer-direction=right]:rounded-l-(--radius-surface) data-[vaul-drawer-direction=top]:rounded-b-(--radius-surface) md:data-[vaul-drawer-direction=bottom]:mx-auto md:data-[vaul-drawer-direction=bottom]:max-w-xl md:data-[vaul-drawer-direction=top]:mx-auto md:data-[vaul-drawer-direction=top]:max-w-xl;
+  @apply flex h-auto flex-col bg-surface-3 text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground shadow-surface-3 data-[vaul-drawer-direction=bottom]:rounded-t-(--radius-surface) data-[vaul-drawer-direction=left]:rounded-r-(--radius-surface) data-[vaul-drawer-direction=right]:rounded-l-(--radius-surface) data-[vaul-drawer-direction=top]:rounded-b-(--radius-surface) md:data-[vaul-drawer-direction=bottom]:mx-auto md:data-[vaul-drawer-direction=bottom]:max-w-xl md:data-[vaul-drawer-direction=top]:mx-auto md:data-[vaul-drawer-direction=top]:max-w-xl;
 }
 
 /* Panel: surface 3 whose shadow ring is the edge (no border), floating
@@ -22,7 +22,7 @@
      0. Padding keeps the content out of the safe areas past the edges it
      meets, less the inset it already clears. */
 .cn-drawer-popup {
-  @apply rounded-(--radius-panel) bg-surface-3 text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground shadow-surface-3 duration-sheet! ease-drawer! [--drawer-edge-radius:min(var(--radius-panel),calc(var(--drawer-inset,0.5rem)*100))] not-data-[swipe-direction=down]:pt-[max(0px,calc(env(safe-area-inset-top)-var(--drawer-inset,0.5rem)))] not-data-[swipe-direction=left]:pr-[max(0px,calc(env(safe-area-inset-right)-var(--drawer-inset,0.5rem)))] not-data-[swipe-direction=right]:pl-[max(0px,calc(env(safe-area-inset-left)-var(--drawer-inset,0.5rem)))] not-data-[swipe-direction=up]:pb-[max(0px,calc(env(safe-area-inset-bottom)-var(--drawer-inset,0.5rem)))] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*var(--motion-sheet-exit)*var(--motion-scale,1))]! data-nested-drawer-swiping:duration-0! data-ending-style:data-nested-drawer-swiping:duration-[calc(var(--drawer-swipe-strength)*var(--motion-sheet-exit)*var(--motion-scale,1))]! data-swiping:duration-0! data-ending-style:data-swiping:duration-[calc(var(--drawer-swipe-strength)*var(--motion-sheet-exit)*var(--motion-scale,1))]! data-[swipe-direction=down]:rounded-b-(--drawer-edge-radius) data-[swipe-direction=left]:rounded-l-(--drawer-edge-radius) data-[swipe-direction=right]:rounded-r-(--drawer-edge-radius) data-[swipe-direction=up]:rounded-t-(--drawer-edge-radius) md:data-[swipe-axis=y]:inset-x-(--drawer-inset,0.5rem) md:data-[swipe-axis=y]:mx-auto md:data-[swipe-axis=y]:max-w-xl;
+  @apply rounded-(--radius-panel) bg-surface-3 text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground shadow-surface-3 duration-sheet! ease-drawer! [--drawer-edge-radius:min(var(--radius-panel),calc(var(--drawer-inset,0.5rem)*100))] not-data-[swipe-direction=down]:pt-[max(0px,calc(env(safe-area-inset-top)-var(--drawer-inset,0.5rem)))] not-data-[swipe-direction=left]:pr-[max(0px,calc(env(safe-area-inset-right)-var(--drawer-inset,0.5rem)))] not-data-[swipe-direction=right]:pl-[max(0px,calc(env(safe-area-inset-left)-var(--drawer-inset,0.5rem)))] not-data-[swipe-direction=up]:pb-[max(0px,calc(env(safe-area-inset-bottom)-var(--drawer-inset,0.5rem)))] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*var(--motion-sheet-exit)*var(--motion-scale,1))]! data-nested-drawer-swiping:duration-0! data-ending-style:data-nested-drawer-swiping:duration-[calc(var(--drawer-swipe-strength)*var(--motion-sheet-exit)*var(--motion-scale,1))]! data-swiping:duration-0! data-ending-style:data-swiping:duration-[calc(var(--drawer-swipe-strength)*var(--motion-sheet-exit)*var(--motion-scale,1))]! data-[swipe-direction=down]:rounded-b-(--drawer-edge-radius) data-[swipe-direction=left]:rounded-l-(--drawer-edge-radius) data-[swipe-direction=right]:rounded-r-(--drawer-edge-radius) data-[swipe-direction=up]:rounded-t-(--drawer-edge-radius) md:data-[swipe-axis=y]:inset-x-(--drawer-inset,0.5rem) md:data-[swipe-axis=y]:mx-auto md:data-[swipe-axis=y]:max-w-xl;
 }
 
 /* The panel's content fades while a nested drawer covers it, on the
@@ -44,11 +44,11 @@
 }
 
 .cn-drawer-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-balance wrap-anywhere text-foreground;
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere text-foreground;
 }
 
 .cn-drawer-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-drawer-footer {

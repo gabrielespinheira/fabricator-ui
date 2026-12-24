@@ -1,9 +1,96 @@
 /* MARK: Text */
 
-/* The body text: Inter in foreground at the default text size. React Native
+/* The body text: the base style in foreground. React Native
      doesn't inherit, so every Text carries it and controls override through
      TextStyle. font-medium and font-semibold pick the same 500 and 600 cuts
      as the website. */
 .cn-text {
-  @apply font-sans text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
+}
+
+/* The shared text styles, as on the website. h1–h4 take the heading family
+     and their style's tracking, in points at the style's size; h5 and h6 are
+     the body and small sizes, semibold. */
+.cn-text-h1 {
+  @apply font-heading text-(length:--type-h1-size) leading-(--type-h1-leading) font-semibold tracking-(--type-h1-tracking);
+}
+
+.cn-text-h2 {
+  @apply font-heading text-(length:--type-h2-size) leading-(--type-h2-leading) font-semibold tracking-(--type-h2-tracking);
+}
+
+.cn-text-h3 {
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking);
+}
+
+.cn-text-h4 {
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking);
+}
+
+.cn-text-h5 {
+  @apply text-(length:--type-h5-size) leading-(--type-h5-leading) font-semibold tracking-(--type-h5-tracking);
+}
+
+.cn-text-h6 {
+  @apply text-(length:--type-h6-size) leading-(--type-h6-leading) font-semibold tracking-(--type-h6-tracking);
+}
+
+.cn-text-lg {
+  @apply text-(length:--type-lg-size) leading-(--type-lg-leading) font-normal tracking-(--type-lg-tracking);
+}
+
+.cn-text-base {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal;
+}
+
+.cn-text-sm {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal;
+}
+
+.cn-text-xs {
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-normal;
+}
+
+.cn-text-tone-default {
+  @apply text-foreground;
+}
+
+.cn-text-tone-muted {
+  @apply text-muted-foreground;
+}
+
+.cn-text-tone-info {
+  @apply text-info-text;
+}
+
+.cn-text-tone-success {
+  @apply text-success-text;
+}
+
+.cn-text-tone-warning {
+  @apply text-warning-text;
+}
+
+.cn-text-tone-destructive {
+  @apply text-destructive-text;
+}
+
+.cn-text-weight-regular {
+  @apply font-normal;
+}
+
+.cn-text-weight-medium {
+  @apply font-medium;
+}
+
+.cn-text-weight-semibold {
+  @apply font-semibold;
+}
+
+.cn-text-weight-bold {
+  @apply font-bold;
+}
+
+.cn-text-tabular {
+  @apply tabular-nums;
 }

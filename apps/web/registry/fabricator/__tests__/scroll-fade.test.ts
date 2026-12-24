@@ -244,8 +244,8 @@ describe("edge-blur", () => {
     const css = await build(["edge-blur-t", "edge-blur-e"])
     const top = rulesFor(css, "edge-blur-t").join("")
     expect(top.match(/(?<!-webkit-)backdrop-filter: blur/g)).toHaveLength(10)
-    expect(top).toContain("& > :nth-child(10)")
-    expect(top).not.toContain("& > :nth-child(11)")
+    expect(top).toContain("& > span:nth-child(10)")
+    expect(top).not.toContain("& > span:nth-child(11)")
     // Cut at the band, a blur mirrors its edge into a streak; the band clips
     // a longer one instead, and stays square (a rounded clip drops the blur).
     expect(top).toContain("overflow: hidden")

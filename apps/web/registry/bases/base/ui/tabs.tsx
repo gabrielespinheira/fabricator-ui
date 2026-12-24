@@ -8,9 +8,11 @@ import { cn } from "cn"
 import {
   FluidHoverHighlight,
   FluidHoverSelection,
+  measureOnMount,
   useFluidHover,
   useMergedRef,
 } from "@/registry/bases/base/lib/fluid-hover"
+import { getScrollBehavior } from "@/registry/bases/base/lib/motion-policy"
 import { getRevealScroll } from "@/registry/bases/base/lib/scroll-reveal-model"
 
 // Fabricator override of the upstream tabs: the list is a fluid hover
@@ -74,21 +76,20 @@ function useRevealSelectedTab() {
         { start: tab.offsetLeft, size: tab.offsetWidth },
         { scroll: list.scrollLeft, size: list.clientWidth }
       )
-      if (left !== null) list.scrollTo({ left, behavior })
+      if (left !== null) return () => list.scrollTo({ left, behavior })
     }
-    reveal("instant")
+    const cancelReveal = measureOnMount(() => reveal("instant"))
     const observer = new MutationObserver(() =>
-      reveal(
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth"
-      )
+      reveal(getScrollBehavior(list))?.()
     )
     observer.observe(list, {
       subtree: true,
       attributeFilter: ["aria-selected"],
     })
-    return () => observer.disconnect()
+    return () => {
+      cancelReveal()
+      observer.disconnect()
+    }
   }, [])
 }
 
@@ -166,7 +167,7 @@ function TabsTrigger({
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "cn-tabs-trigger relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center whitespace-nowrap text-foreground/65 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-tabs-trigger relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center whitespace-nowrap text-foreground/65 transition group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
         "data-active:bg-background data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground",
         className
       )}

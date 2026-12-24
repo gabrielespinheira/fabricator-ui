@@ -51,14 +51,14 @@ Drawer
 
 The sketch shows an excerpt. Copy code always returns the complete selected step, including imports and local state. Publish code only after the actual source compiles.
 
-| Step | Visible change | What the reader can try |
-| --- | --- | --- |
-| Surface | A raised panel on the page | Compare a transparent layout parent with levels 0, 3 and 5. |
-| Content | Text, icon button, scrollable body and a raised footer | Change the document length. See why a second Surface is useful. |
-| Float | The panel docks to the bottom of the preview | Switch between the bottom and right edges. Keep the page itself stationary. |
-| Fade | The scene behind the panel dims | Adjust backdrop strength without fading the document. |
-| Resize | A grip changes panel height or width | Drag or use the keyboard. Switch edges and observe the axis change. |
-| Motion | Opening and closing now have a transition | Replay a slide or fade, then try instant motion. The backdrop still dims. |
+| Step    | Visible change                                         | What the reader can try                                                     |
+| ------- | ------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Surface | A raised panel on the page                             | Compare a transparent layout parent with levels 0, 3 and 5.                 |
+| Content | Text, icon button, scrollable body and a raised footer | Change the document length. See why a second Surface is useful.             |
+| Float   | The panel docks to the bottom of the preview           | Switch between the bottom and right edges. Keep the page itself stationary. |
+| Fade    | The scene behind the panel dims                        | Adjust backdrop strength without fading the document.                       |
+| Resize  | A grip changes panel height or width                   | Drag or use the keyboard. Switch edges and observe the axis change.         |
+| Motion  | Opening and closing now have a transition              | Replay a slide or fade, then try instant motion. The backdrop still dims.   |
 
 Highlight the changed lines and explain one consequence per step. Selecting a step must actually remove later pieces from the rendered tree and code. Use the same drawer source as the Examples page. Keep Agree local, show a brief acknowledgement and offer Reset. Frame viewport-bound examples using the existing preview frame pattern. Trap neither the site nor the reader inside a demo.
 
@@ -113,32 +113,32 @@ These are proposed teaching targets for implementation. Existing source takes pr
 
 ### Primitives
 
-| Page | Properties and parts to cover | Live lesson |
-| --- | --- | --- |
-| Surface | Level, flex or grid layout, direction, alignment, gap, padding, shape and radius | Turn one layout into a card and a nested footer. Show transparent layout versus level 0. |
-| Group | Stable item IDs, selection mode, controlled or default selection, disabled items, orientation and change events | Build tabs from Button and Surface using itemId and panelFor. Keep the installed Tabs component in the page controls. Keep the layout on Surface. |
-| Text | Semantic heading or paragraph, typography role, emphasis, editable value, draft change, commit and cancel | Change an item's title, cancel with Escape, then commit. Preserve the heading level while changing the type role. |
-| Icon | Fabricator icon, size, supported style, inherited color and accessible name | Compare automatic and explicit strokes across icon sizes. Use a named root import. |
-| Image | Source, alternative text, dimensions, aspect ratio, fit, focal point, loading and fallback | Crop the same local image two ways, then show a broken source. Explain responsive web and optional Next Image settings separately. |
-| Button | Variant, size, disabled, press, href and child content | Compare a local action with a real link. Show the rendered semantics and an icon-only button. |
-| Input | Type, value, change event, multiline, disabled, invalid, accessible label and start/end slots | Add a search icon and a clear button. Show why clearing keeps the editing focus. |
+| Page    | Properties and parts to cover                                                                                   | Live lesson                                                                                                                                       |
+| ------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Surface | Level, flex or grid layout, direction, alignment, gap, padding, shape and radius                                | Turn one layout into a card and a nested footer. Show transparent layout versus level 0.                                                          |
+| Group   | Stable item IDs, selection mode, controlled or default selection, disabled items, orientation and change events | Build tabs from Button and Surface using itemId and panelFor. Keep the installed Tabs component in the page controls. Keep the layout on Surface. |
+| Text    | Semantic heading or paragraph, typography role, emphasis, editable value, draft change, commit and cancel       | Change an item's title, cancel with Escape, then commit. Preserve the heading level while changing the type role.                                 |
+| Icon    | Fabricator icon, size, supported style, inherited color and accessible name                                     | Compare automatic and explicit strokes across icon sizes. Use a named root import.                                                                |
+| Image   | Source, alternative text, dimensions, aspect ratio, fit, focal point, loading and fallback                      | Crop the same local image two ways, then show a broken source. Explain responsive web and optional Next Image settings separately.                |
+| Button  | Variant, size, disabled, press, href and child content                                                          | Compare a local action with a real link. Show the rendered semantics and an icon-only button.                                                     |
+| Input   | Type, value, change event, multiline, disabled, invalid, accessible label and start/end slots                   | Add a search icon and a clear button. Show why clearing keeps the editing focus.                                                                  |
 
 Composite defaults to Squircle. A Surface passes its shape to descendants and subtracts its padding from nested corners. A primitive can override its own shape. Use the [existing shape roles and presets](../../apps/web/registry/fabricator/radius.ts). Group is logical and must not introduce a layout box. Give children a stable identity independently of an input's editable value or a button's form value.
 
 ### Traits
 
-| Page | Properties and parts to cover | Live lesson |
-| --- | --- | --- |
-| Float | Reference, placement, offset, bounds, collision handling and open state | Anchor a hint near an edge, then dock a panel to the preview viewport. Show how moving the anchor changes placement. |
-| Motion | Speed, motion role, entry and exit, text effect, splitting and sequencing | Apply inherited speed to a group, reveal text by word and switch a panel from slide to fade. |
-| Drag | Axis, bounds, handle, disabled, start, move, end and cancel | Move a note freely, then lock it to one axis. Escape restores its position. |
-| Drop | Accepted payload, target ID, over state, rejection and drop event | Move a sample card into a valid lane. Explain why a second lane rejects it. Include a button alternative. |
-| Sort | Group, item IDs, axis, handle, move policy and move event | Reorder saved views, keep one fixed and move an inactive item without activating it. Sort means manual order here. |
-| Scroll | Axis, viewport constraints, overflow, scrollbar and position events | Compare a horizontal strip with a vertical document. Reveal a focused item without scrolling the page. |
-| Fade | Edge mask or backdrop, edges, extent, strength and overflow awareness | Fade the ends of a scroller, then dim a drawer's background. Keep foreground content legible and interactive. |
-| Resize | Axis, handle, minimum, maximum, snap points, value and change events | Resize a split pane by pointer and keyboard. Change the bounds and show the size clamping. |
-| Swipe | Direction, threshold, completion, cancellation and disabled state | Reveal an action or advance a slide. Recover from a partial swipe and offer explicit buttons. |
-| ContextMenu | Target ID, actions, labels, disabled and destructive actions, open and action events | Open the same menu on two different rows by pointer, keyboard or touch. Demonstrate targeting without selecting. |
+| Page        | Properties and parts to cover                                                        | Live lesson                                                                                                          |
+| ----------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Float       | Reference, placement, offset, bounds, collision handling and open state              | Anchor a hint near an edge, then dock a panel to the preview viewport. Show how moving the anchor changes placement. |
+| Motion      | Speed, motion role, entry and exit, text effect, splitting and sequencing            | Apply inherited speed to a group, reveal text by word and switch a panel from slide to fade.                         |
+| Drag        | Axis, bounds, handle, disabled, start, move, end and cancel                          | Move a note freely, then lock it to one axis. Escape restores its position.                                          |
+| Drop        | Accepted payload, target ID, over state, rejection and drop event                    | Move a sample card into a valid lane. Explain why a second lane rejects it. Include a button alternative.            |
+| Sort        | Group, item IDs, axis, handle, move policy and move event                            | Reorder saved views, keep one fixed and move an inactive item without activating it. Sort means manual order here.   |
+| Scroll      | Axis, viewport constraints, overflow, scrollbar and position events                  | Compare a horizontal strip with a vertical document. Reveal a focused item without scrolling the page.               |
+| Fade        | Edge mask or backdrop, edges, extent, strength and overflow awareness                | Fade the ends of a scroller, then dim a drawer's background. Keep foreground content legible and interactive.        |
+| Resize      | Axis, handle, minimum, maximum, snap points, value and change events                 | Resize a split pane by pointer and keyboard. Change the bounds and show the size clamping.                           |
+| Swipe       | Direction, threshold, completion, cancellation and disabled state                    | Reveal an action or advance a slide. Recover from a partial swipe and offer explicit buttons.                        |
+| ContextMenu | Target ID, actions, labels, disabled and destructive actions, open and action events | Open the same menu on two different rows by pointer, keyboard or touch. Demonstrate targeting without selecting.     |
 
 Motion consumes [foundation speeds and springs](../../apps/web/registry/fabricator/motion.ts) and reuses [Text Motion](../../apps/web/registry/fabricator/shared/ui/text-motion.tsx). The existing speeds are smooth, default, snappy and instant. Local overrides must respect reduced motion. Fade sets the mask or dimming. Motion changes it over time. Float positions content. Focus, modal isolation and dismissal still belong to the relevant accessible interaction.
 
@@ -146,16 +146,16 @@ Motion consumes [foundation speeds and springs](../../apps/web/registry/fabricat
 
 Each example page starts with the finished result, a comparison with the original and a short explanation of what is reproduced. Follow with the assembly steps, the full source, a list of linked primitives and Traits, one variation and a link to the production component. State what is intentionally omitted next to the code.
 
-| Example and original | Allowed pieces for the main idea | What to reproduce and where to stop |
-| --- | --- | --- |
-| [Avatar](../../apps/web/content/docs/components/avatar.mdx) | Image, Surface, Text | Portrait, shape and initials fallback. Leave out group overflow. |
-| [Card](../../apps/web/content/docs/components/card.mdx) | Surface, Image, Text, Icon, Button | A project preview with title, metadata and action. Compare layout and elevation independently. |
-| [Search input](../../apps/web/content/docs/components/input-group.mdx) | Input, Icon, Button | Leading icon, typing and clear action. No remote search. |
-| [Tooltip](../../apps/web/content/docs/components/tooltip.mdx) | Button, Float, Surface, Text, Motion | A named hint on hover and focus with Escape dismissal. Link to Tooltip for full timing and pointer travel. |
-| [Tab strip](../../apps/web/content/docs/components/tab-strip.mdx) | Surface, Group, Button, Text, Icon, Scroll, Sort, ContextMenu, Motion | A row of locally selectable saved views with reordering and a menu. Use pressed buttons unless real tab and panel semantics are implemented. Omit document lifecycle. |
-| [Drawer](../../apps/web/content/docs/components/drawer.mdx) | Surface, Text, Button, Icon, Float, Fade, Scroll, Resize, Motion | The framed opening lesson. Keep it a contained, non-modal panel with a close action. Explain the production Drawer’s focus and dismissal guarantees. |
-| [Carousel](../../apps/web/content/docs/components/carousel.mdx) | Group, Surface, Image, Button, Icon, Swipe, Motion | One picture at a time with previous and next actions, bounded swiping and a current position. Omit autoplay and infinite looping. |
-| [Kanban](../../apps/web/content/docs/components/kanban.mdx) | Surface, Group, Text, Button, Drag, Drop, Scroll | Two lanes, a movable card, a rejected drop and an equivalent move button. Omit the board engine and persistence. |
+| Example and original                                                   | Allowed pieces for the main idea                                      | What to reproduce and where to stop                                                                                                                                   |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Avatar](../../apps/web/content/docs/components/avatar.mdx)            | Image, Surface, Text                                                  | Portrait, shape and initials fallback. Leave out group overflow.                                                                                                      |
+| [Card](../../apps/web/content/docs/components/card.mdx)                | Surface, Image, Text, Icon, Button                                    | A project preview with title, metadata and action. Compare layout and elevation independently.                                                                        |
+| [Search input](../../apps/web/content/docs/components/input-group.mdx) | Input, Icon, Button                                                   | Leading icon, typing and clear action. No remote search.                                                                                                              |
+| [Tooltip](../../apps/web/content/docs/components/tooltip.mdx)          | Button, Float, Surface, Text, Motion                                  | A named hint on hover and focus with Escape dismissal. Link to Tooltip for full timing and pointer travel.                                                            |
+| [Tab strip](../../apps/web/content/docs/components/tab-strip.mdx)      | Surface, Group, Button, Text, Icon, Scroll, Sort, ContextMenu, Motion | A row of locally selectable saved views with reordering and a menu. Use pressed buttons unless real tab and panel semantics are implemented. Omit document lifecycle. |
+| [Drawer](../../apps/web/content/docs/components/drawer.mdx)            | Surface, Text, Button, Icon, Float, Fade, Scroll, Resize, Motion      | The framed opening lesson. Keep it a contained, non-modal panel with a close action. Explain the production Drawer’s focus and dismissal guarantees.                  |
+| [Carousel](../../apps/web/content/docs/components/carousel.mdx)        | Group, Surface, Image, Button, Icon, Swipe, Motion                    | One picture at a time with previous and next actions, bounded swiping and a current position. Omit autoplay and infinite looping.                                     |
+| [Kanban](../../apps/web/content/docs/components/kanban.mdx)            | Surface, Group, Text, Button, Drag, Drop, Scroll                      | Two lanes, a movable card, a rejected drop and an equivalent move button. Omit the board engine and persistence.                                                      |
 
 **Enforce the constraint in code.** Restrict the example source to the seven primitives, ten Traits, React state, local fixture data and Fabricator icon assets. Allow only the documented parts of those APIs. No raw layout elements, direct gesture libraries, prebuilt target components, CSS replicas or local helper components that hide a forbidden import. Check imports and JSX through the TypeScript syntax tree, including aliases and local re-exports. Keep the comparison original, controls and preview frame outside that boundary. The installed pieces may reuse existing low-level engines internally.
 
@@ -180,14 +180,14 @@ Start each increment with a failing test for the next observable behavior. Keep 
 
 ### 3. Deliver in reviewable increments
 
-| Order | Deliverable | Exit check |
-| --- | --- | --- |
-| 1 | Contract inventory and Card slice | A copied example compiles in a clean project and matches the preview. |
-| 2 | Website layout, docs hierarchy and shared source controls | Test deep links, mobile navigation, pagination, copy and reset with the slice. |
-| 3 | Remaining primitives, Avatar and Search input | All seven primitives have examples, tested props and accessible names. |
-| 4 | Float, Fade, Motion, Scroll and Resize with Tooltip and Drawer | The opening lesson runs in its frame and respects reduced motion and keyboard input. |
-| 5 | Drag, Drop, Sort, Swipe and ContextMenu with Tab strip, Carousel and Kanban | Gesture conflicts, cancellation and keyboard alternatives pass. All 17 pieces appear in the recreations. |
-| 6 | Full references, Examples index, header link and release checks | All 27 docs pages and the public showcase are reachable, tested and cross-linked. |
+| Order | Deliverable                                                                 | Exit check                                                                                               |
+| ----- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 1     | Contract inventory and Card slice                                           | A copied example compiles in a clean project and matches the preview.                                    |
+| 2     | Website layout, docs hierarchy and shared source controls                   | Test deep links, mobile navigation, pagination, copy and reset with the slice.                           |
+| 3     | Remaining primitives, Avatar and Search input                               | All seven primitives have examples, tested props and accessible names.                                   |
+| 4     | Float, Fade, Motion, Scroll and Resize with Tooltip and Drawer              | The opening lesson runs in its frame and respects reduced motion and keyboard input.                     |
+| 5     | Drag, Drop, Sort, Swipe and ContextMenu with Tab strip, Carousel and Kanban | Gesture conflicts, cancellation and keyboard alternatives pass. All 17 pieces appear in the recreations. |
+| 6     | Full references, Examples index, header link and release checks             | All 27 docs pages and the public showcase are reachable, tested and cross-linked.                        |
 
 ### 4. Handle failures and verify the release
 

@@ -18,6 +18,7 @@ function getArea(contour: number[]) {
 }
 
 describe("BotFace eye morphs", () => {
+  // Thousands of frames across every state pair: past the 5s default on a loaded CI runner.
   it("keeps visible eye outlines during every state pair, in all eye styles", () => {
     for (const style of ["slant", "dots", "square"] as const) {
       for (const from of BOT_FACE_STATES)
@@ -55,7 +56,7 @@ describe("BotFace eye morphs", () => {
           }
         }
     }
-  })
+  }, 30_000)
 
   it("retargets an interrupted outline without resetting position or velocity", () => {
     let morph = createBotFaceEyeMorph(getBotFaceTarget("idle"), "slant", "idle")

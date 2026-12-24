@@ -10,6 +10,7 @@ import {
 import {
   AtSignIcon,
   DollarSignIcon,
+  type LucideIcon,
   PaperclipIcon,
   PlusIcon,
   ShieldCheckIcon,
@@ -18,9 +19,7 @@ import {
   SlashIcon,
   TargetIcon,
   WandSparklesIcon,
-  WaypointsIcon,
   ZapIcon,
-  type LucideIcon,
 } from "lucide-react"
 import { useMicrophone } from "voice-glow"
 
@@ -30,20 +29,20 @@ import {
   ChatInputAttachment,
   ChatInputAttachments,
   ChatInputButton,
+  type ChatInputCommand,
   ChatInputCommands,
   ChatInputContextMeter,
   ChatInputFooter,
   ChatInputMic,
+  type ChatInputMicActivity,
   ChatInputOption,
   ChatInputOptions,
+  type ChatInputStatus,
   ChatInputSubmit,
   ChatInputTextarea,
   ChatInputTools,
   formatTokenCount,
   useChatInputAttachments,
-  type ChatInputCommand,
-  type ChatInputMicActivity,
-  type ChatInputStatus,
 } from "@/styles/base-fabricator/ui/chat-input"
 import {
   DropdownMenu,
@@ -56,6 +55,7 @@ import {
 import {
   ModelPicker,
   ModelPickerBack,
+  modelPickerContentVariants,
   ModelPickerEffort,
   ModelPickerEffortMeter,
   ModelPickerGroup,
@@ -64,11 +64,8 @@ import {
   ModelPickerItem,
   ModelPickerItemMeta,
   ModelPickerItemName,
-  ModelPickerRoute,
-  ModelPickerRoutes,
   ModelPickerSetting,
   ModelPickerViewTrigger,
-  modelPickerContentVariants,
 } from "@/styles/base-fabricator/ui/model-picker"
 import {
   Popover,
@@ -91,7 +88,7 @@ type Provider = {
   models: Model[]
 }
 
-// Each provider's current models, as their docs list them (November 2026).
+// Each provider's current models, as their docs list them (December 2026).
 const PROVIDERS: Provider[] = [
   {
     id: "anthropic",
@@ -99,9 +96,9 @@ const PROVIDERS: Provider[] = [
     icon: ClaudeIcon,
     models: [
       {
-        id: "claude-fable-5-1",
-        label: "Claude Fable 5.1",
-        short: "Fable 5.1",
+        id: "claude-fable-5-2",
+        label: "Claude Fable 5.2",
+        short: "Fable 5.2",
         context: "1M",
       },
       {
@@ -131,15 +128,15 @@ const PROVIDERS: Provider[] = [
     icon: OpenaiIcon,
     models: [
       {
-        id: "gpt-6-astra",
-        label: "GPT-6 Astra",
-        short: "GPT-6 Astra",
+        id: "gpt-6.3-astra",
+        label: "GPT-6.3 Astra",
+        short: "GPT-6.3 Astra",
         context: "1.05M",
       },
       {
-        id: "gpt-6.1-sol",
-        label: "GPT-6.1 Sol",
-        short: "GPT-6.1 Sol",
+        id: "gpt-6.2-sol",
+        label: "GPT-6.2 Sol",
+        short: "GPT-6.2 Sol",
         context: "1.05M",
       },
       {
@@ -287,7 +284,6 @@ export function ChatInputDemo() {
   const [activity, setActivity] =
     React.useState<ChatInputMicActivity>("listening")
   const [modelId, setModelId] = React.useState("claude-opus-5-5")
-  const [isAuto, setAuto] = React.useState(false)
   const [effort, setEffort] = React.useState<string | null>("high")
   const [permission, setPermission] = React.useState("edit")
   const [view, setView] = React.useState<SettingsView>("settings")
@@ -306,9 +302,7 @@ export function ChatInputDemo() {
   }, [])
   const current = findModel(modelId)
   const Permission = PERMISSIONS[permission] ?? PERMISSIONS.ask
-  const ModelIcon = isAuto
-    ? WaypointsIcon
-    : (current?.provider.icon ?? ClaudeIcon)
+  const ModelIcon = current?.provider.icon ?? ClaudeIcon
 
   // + starts a mention: the sigil goes at the end of the draft and focus
   // returns to the field, so a / opens the commands and skills right away.
@@ -455,17 +449,15 @@ export function ChatInputDemo() {
               <PopoverTrigger
                 render={
                   <ChatInputButton
-                    aria-label={`Session settings: ${isAuto ? "Auto" : `${current?.model.label}, ${effortLabel} effort`}, ${Permission.label}`}
+                    aria-label={`Session settings: ${current?.model.label}, ${effortLabel} effort, ${Permission.label}`}
                   />
                 }
               >
                 <ModelIcon color="brand" />
                 <span className="text-foreground @max-md/chat-input:hidden">
-                  {isAuto ? "Auto" : current?.model.short}
+                  {current?.model.short}
                 </span>
-                {!isAuto && (
-                  <ModelPickerEffortMeter levels={EFFORTS} value={effort} />
-                )}
+                <ModelPickerEffortMeter levels={EFFORTS} value={effort} />
               </PopoverTrigger>
               <PopoverContent
                 aria-label="Session settings"
@@ -480,19 +472,6 @@ export function ChatInputDemo() {
                   // Short enough to open above the pill in a low window.
                   <ModelPicker className="max-h-80">
                     {header("Select model")}
-                    <ModelPickerRoutes>
-                      <ModelPickerRoute
-                        selected={isAuto}
-                        caption="Picks the model and effort for each message"
-                        onClick={() => {
-                          setAuto(true)
-                          setView("settings")
-                        }}
-                      >
-                        <WaypointsIcon />
-                        Auto
-                      </ModelPickerRoute>
-                    </ModelPickerRoutes>
                     {PROVIDERS.map((provider) => (
                       <ModelPickerGroup key={provider.id}>
                         <ModelPickerGroupLabel>
@@ -502,10 +481,9 @@ export function ChatInputDemo() {
                         {provider.models.map((model) => (
                           <ModelPickerItem
                             key={model.id}
-                            selected={!isAuto && model.id === modelId}
+                            selected={model.id === modelId}
                             onClick={() => {
                               setModelId(model.id)
-                              setAuto(false)
                               setView("settings")
                             }}
                           >
@@ -548,7 +526,7 @@ export function ChatInputDemo() {
                 ) : view === "context" ? (
                   <ModelPicker>
                     {header("Context")}
-                    <div className="grid gap-3 px-2 pb-2 text-sm">
+                    <div className="grid gap-3 px-2 pb-2 type-sm">
                       <p className="text-muted-foreground">
                         {formatTokenCount(CONTEXT.used)} of{" "}
                         {formatTokenCount(CONTEXT.window)} tokens used. Older
@@ -580,30 +558,19 @@ export function ChatInputDemo() {
                   </ModelPicker>
                 ) : (
                   <ModelPicker>
-                    {isAuto ? (
-                      <ModelPickerHeader>
+                    {current && (
+                      <ModelPickerEffort
+                        levels={EFFORTS}
+                        value={effort}
+                        onValueChange={setEffort}
+                      >
                         <ModelPickerViewTrigger
                           onClick={() => setView("models")}
                         >
-                          <WaypointsIcon />
-                          <span>Auto</span>
+                          <current.provider.icon color="brand" />
+                          <span>{current.model.label}</span>
                         </ModelPickerViewTrigger>
-                      </ModelPickerHeader>
-                    ) : (
-                      current && (
-                        <ModelPickerEffort
-                          levels={EFFORTS}
-                          value={effort}
-                          onValueChange={setEffort}
-                        >
-                          <ModelPickerViewTrigger
-                            onClick={() => setView("models")}
-                          >
-                            <current.provider.icon color="brand" />
-                            <span>{current.model.label}</span>
-                          </ModelPickerViewTrigger>
-                        </ModelPickerEffort>
-                      )
+                      </ModelPickerEffort>
                     )}
                     <ModelPickerSetting label="Permissions">
                       <ModelPickerViewTrigger

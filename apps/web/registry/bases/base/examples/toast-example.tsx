@@ -64,7 +64,7 @@ function ToastWithAction() {
 
 function ToastPromise() {
   function showToast() {
-    toast.promise(
+    void toast.promise(
       new Promise<{ name: string }>((resolve) => {
         window.setTimeout(() => resolve({ name: "Event" }), 2000)
       }),

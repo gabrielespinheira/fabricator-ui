@@ -14,11 +14,11 @@ import {
 import { cn } from "cn"
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio"
 import {
+  type AccessibilityActionEvent,
   Image,
+  type LayoutChangeEvent,
   Pressable,
   View,
-  type AccessibilityActionEvent,
-  type LayoutChangeEvent,
 } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
@@ -35,12 +35,12 @@ import { useCSSVariable, useResolveClassNames } from "uniwind"
 
 import {
   AUDIO_PLAYER_RATES,
+  type AudioPlayerVariant,
   formatAudioRate,
   getAudioTimeLabels,
   getAudioWaveformBarCount,
   getAudioWaveformBars,
   getNextAudioRate,
-  type AudioPlayerVariant,
 } from "@/registry/fabricator/shared/lib/audio-player-model"
 import {
   clampVideoTime,
@@ -59,6 +59,7 @@ import {
   useSurfaceAnimation,
 } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
+import { useNetwork } from "@/registry/native/lib/network"
 import { Spinner } from "@/registry/native/ui/spinner"
 import { Text, TextClassContext, TextStyle } from "@/registry/native/ui/text"
 
@@ -111,10 +112,15 @@ function toKnownDuration(duration: number) {
 }
 
 function AudioPlayer(props: AudioPlayerProps) {
+  // Nothing to fetch until someone presses play.
+  const { lite: isLite } = useNetwork()
+  const preload = isLite ? "none" : props.preload
   return (
     <AudioPlayerAdapter
-      key={props.preload === "none" ? props.src : undefined}
+      key={preload === "none" ? props.src : undefined}
       {...props}
+      preload={preload}
+      autoPlay={props.autoPlay && !isLite}
     />
   )
 }

@@ -7,13 +7,6 @@
 import { hierarchy, treemap, treemapSquarify } from "d3-hierarchy"
 
 import {
-  estimateTextWidth,
-  formatChartNumber,
-  formatChartPercent,
-  getChartPaint,
-  interpolateNumber,
-  readChartNumber,
-  readChartText,
   type ChartConfig,
   type ChartDatum,
   type ChartPaint,
@@ -22,6 +15,13 @@ import {
   type ChartSize,
   type ChartTableData,
   type ChartTooltipContent,
+  estimateTextWidth,
+  formatChartNumber,
+  formatChartPercent,
+  getChartPaint,
+  interpolateNumber,
+  readChartNumber,
+  readChartText,
 } from "./chart-model"
 
 type TreemapRect = { x: number; y: number; width: number; height: number }

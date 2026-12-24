@@ -29,8 +29,8 @@ export function getPagesFromFolder(folder: PageTreeFolder): PageTreePage[] {
       const section = compositeSections.find((group) =>
         page.url.startsWith(compositeRoot + "/" + group.id + "/")
       )
-      return section
-        ? { ...page, name: page.name + " · " + section.label }
+      return section && typeof page.name === "string"
+        ? { ...page, name: `${page.name} · ${section.label}` }
         : page
     })
   }

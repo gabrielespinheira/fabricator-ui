@@ -31,13 +31,13 @@
 }
 
 .cn-candlestick-chart-last-label {
-  @apply fill-background text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium tabular-nums select-none;
+  @apply fill-background text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium tabular-nums select-none;
 }
 
 /* The optional key for the up and down colours: a static row, since a
      direction can't be hidden. */
 .cn-candlestick-chart-legend {
-  @apply gap-x-(--density-12) gap-y-0.5 text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply gap-x-(--density-12) gap-y-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-candlestick-chart-legend-item {

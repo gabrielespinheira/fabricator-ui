@@ -26,7 +26,7 @@ function SteppedSlider({
 
   return (
     <div className="flex items-center gap-4">
-      <span className="w-8 shrink-0 text-end text-sm text-muted-foreground tabular-nums">
+      <span className="w-8 shrink-0 text-end type-sm text-muted-foreground tabular-nums">
         {value[0]}
       </span>
       <Slider

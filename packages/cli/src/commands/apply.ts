@@ -75,7 +75,7 @@ export async function apply(
   const cwd = resolveCwd(rawOptions.cwd)
   if (getPackageOnlyDirectory(cwd)) {
     logger.log(
-      "Customize the package with CSS variables in your app stylesheet or run init --distribution package --look <values>."
+      "Customize the package with CSS variables in your app stylesheet or set its theme with init --distribution package --primary <colour> (see init --help)."
     )
     return
   }

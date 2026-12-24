@@ -10,10 +10,10 @@ import {
 import {
   ToolCall,
   ToolCallApproval,
+  type ToolCallApprovalState,
   ToolCallArguments,
   ToolCallPhrase,
   ToolCallTarget,
-  type ToolCallApprovalState,
 } from "@/styles/base-fabricator/ui/tool-call"
 
 type Answer = ToolCallApprovalState | undefined

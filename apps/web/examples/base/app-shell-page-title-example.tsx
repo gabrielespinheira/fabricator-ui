@@ -26,7 +26,7 @@ export function AppShellPageTitleExample() {
           aria-label="Launch plan"
         >
           <AppShellPageTitle>Launch plan</AppShellPageTitle>
-          <p className="min-h-64 text-sm text-muted-foreground">
+          <p className="min-h-64 type-sm text-muted-foreground">
             Design review on May 12.
           </p>
         </AppShellContent>

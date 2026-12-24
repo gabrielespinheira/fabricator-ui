@@ -27,7 +27,7 @@
 
 /* The share label's size, read by the plot to fit it inside the slice. */
 .cn-chart-slice-label {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading);
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading);
 }
 
 /* The label sits on a card-coloured pill, read as its fill, so its

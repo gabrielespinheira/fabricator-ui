@@ -35,6 +35,7 @@ import {
   SidebarInset,
   SidebarProvider,
 } from "@/registry/native/ui/sidebar"
+import { Spinner } from "@/registry/native/ui/spinner"
 import { Text } from "@/registry/native/ui/text"
 
 const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 }
@@ -131,6 +132,67 @@ const GROUPS: AppNavGroup[] = [
   },
 ]
 
+const THREADS: AppNavGroup[] = [
+  {
+    id: "threads",
+    label: "Threads",
+    limit: 3,
+    items: [
+      {
+        id: "handle",
+        label: "Fix the resize handle",
+        description: "Running the browser tests",
+        badge: "running",
+      },
+      {
+        id: "changelog",
+        label: "Write the changelog",
+        description: "Waiting for your answer",
+        status: "unread",
+        badge: "4m",
+      },
+      {
+        id: "invoices",
+        label: "Apply credit to invoices",
+        description: "Opened a pull request",
+        badge: "1h",
+      },
+      {
+        id: "faster-search",
+        label: "Speed up search",
+        description: "Cut the first result to 80ms",
+        badge: "3h",
+      },
+      {
+        id: "status-icons",
+        label: "Redraw the status icons",
+        description: "Exported 24 icons",
+        badge: "1d",
+      },
+    ],
+  },
+  {
+    id: "archived-threads",
+    label: "Archived",
+    items: [],
+    empty: "Threads you archive wait here for 30 days.",
+  },
+]
+
+function Threads() {
+  const [activeId, setActiveId] = React.useState("changelog")
+  return (
+    <AppNav
+      groups={THREADS}
+      activeId={activeId}
+      onNavigate={(item) => setActiveId(item.id)}
+      renderBadge={(item) =>
+        item.badge === "running" ? <Spinner aria-label="Running" /> : item.badge
+      }
+    />
+  )
+}
+
 function Frame({ children }: { children: React.ReactNode }) {
   return (
     <SafeAreaInsetsContext value={NO_INSETS}>
@@ -212,6 +274,21 @@ function AppNavExample() {
               </SidebarContent>
             </Sidebar>
             <Status item="Website" />
+          </SidebarProvider>
+        </Frame>
+      </Example>
+      <Example
+        title="Threads: two lines, a limit and an empty group"
+        className="p-0"
+      >
+        <Frame>
+          <SidebarProvider isMobile={false}>
+            <Sidebar collapsible="none">
+              <SidebarContent>
+                <Threads />
+              </SidebarContent>
+            </Sidebar>
+            <SidebarInset />
           </SidebarProvider>
         </Frame>
       </Example>

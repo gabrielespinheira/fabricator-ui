@@ -41,7 +41,7 @@ describe("the React Native example's explorer", () => {
     const names = getExplorerDemoNames()
     expect(names).toContain("button")
     expect(names).toContain("stepper")
-    expect(names).not.toContain("text")
+    expect(names).toContain("text")
     expect(names).not.toContain("sonner")
     expect(new Set(names).size).toBe(names.length)
   })
@@ -62,7 +62,7 @@ describe("the React Native example's explorer", () => {
 describe("the React Native example's details panel", () => {
   it("installs a component with the CLI", () => {
     expect(getComponentInstallCommand("button")).toBe(
-      "npx fabricator-ui@latest add button"
+      "npx fabcli@latest add button"
     )
   })
 

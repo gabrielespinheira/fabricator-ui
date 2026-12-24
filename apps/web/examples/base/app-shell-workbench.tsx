@@ -103,11 +103,14 @@ export function AppShellWorkbench() {
   const [titles, setTitles] = React.useState(INITIAL_TABS)
 
   return (
+    // A file tree has no fixed top places for a bottom bar: phones open the
+    // sidebar from the header's toggle, revealed from the left.
     <AppShell
       storageKey="app-shell-workbench"
       storage={null}
       peek="hover"
       defaultOpen={false}
+      mobileNav="sidebar"
     >
       <Sidebar variant="inset">
         <SidebarHeader className="flex-row items-center">
@@ -182,7 +185,7 @@ export function AppShellWorkbench() {
         <AppShellContent
           id="workbench-content"
           role="tabpanel"
-          className="flex items-center justify-center p-6 text-sm text-muted-foreground"
+          className="flex items-center justify-center p-6 type-sm text-muted-foreground"
         >
           {tabs.activeId ? titles[tabs.activeId]?.title : "No open tabs"}
         </AppShellContent>

@@ -8,12 +8,12 @@ import {
 } from "@clack/prompts"
 
 import {
+  type ComponentsJson,
   getCatalogStyle,
   getRemovedBase,
   getRemovedBaseMessage,
   hasRegistry,
   readComponentsJson,
-  type ComponentsJson,
 } from "../utils/config"
 import { highlight, logger } from "../utils/logger"
 import { NAMESPACE, rewriteNames, toAbsoluteAddresses } from "../utils/names"
@@ -31,7 +31,7 @@ export function requireComponentsJson(cwd: string): ComponentsJson {
       `No ${highlight.info("components.json")} found in ${highlight.info(cwd)}.`
     )
     logger.log(
-      `  Run ${highlight.info("fabricator-ui init")} first, or pass ${highlight.info("-c <path>")}.`
+      `  Run ${highlight.info("fabcli init")} first, or pass ${highlight.info("-c <path>")}.`
     )
     process.exit(1)
   }
@@ -74,7 +74,9 @@ export async function fetchCatalog(
   try {
     response = await fetch(url, { headers: { accept: "application/json" } })
   } catch (error) {
-    throw new Error(`Could not reach ${url}: ${(error as Error).message}`)
+    throw new Error(`Could not reach ${url}: ${(error as Error).message}`, {
+      cause: error,
+    })
   }
   if (!response.ok) {
     throw new Error(

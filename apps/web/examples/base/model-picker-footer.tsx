@@ -11,6 +11,7 @@ import { ChevronDownIcon } from "lucide-react"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   ModelPicker,
+  modelPickerContentVariants,
   ModelPickerEffort,
   ModelPickerEffortMeter,
   ModelPickerFooter,
@@ -18,7 +19,6 @@ import {
   ModelPickerGroupLabel,
   ModelPickerItem,
   ModelPickerItemName,
-  modelPickerContentVariants,
 } from "@/styles/base-fabricator/ui/model-picker"
 import {
   Popover,
@@ -46,7 +46,7 @@ const PROVIDERS = [
     label: "OpenAI",
     icon: OpenaiIcon,
     models: [
-      { id: "gpt-6.1-sol", label: "GPT-6.1 Sol", short: "GPT-6.1 Sol" },
+      { id: "gpt-6.2-sol", label: "GPT-6.2 Sol", short: "GPT-6.2 Sol" },
       { id: "gpt-6-luna", label: "GPT-6 Luna", short: "GPT-6 Luna" },
     ],
   },
@@ -117,7 +117,7 @@ export function ModelPickerFooterDemo() {
               value={effort}
               onValueChange={setEffort}
             >
-              <span className="text-sm font-medium text-foreground">
+              <span className="type-sm font-medium text-foreground">
                 Effort
               </span>
             </ModelPickerEffort>

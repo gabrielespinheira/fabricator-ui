@@ -25,18 +25,18 @@ import {
   useIsChangingPlan,
 } from "@/registry/bases/__base__/blocks/billing-01/hooks/use-billing-view"
 import {
-  getSampleState,
-  SAMPLE_NOW,
   type BillingInvoiceRecord,
   type BillingSample,
+  getSampleState,
+  SAMPLE_NOW,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import {
+  type BillingEstimate,
   formatDay,
   formatMoney,
   getBillingLead,
   getPlan,
   toEstimateDiff,
-  type BillingEstimate,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 import {
   AppShell,

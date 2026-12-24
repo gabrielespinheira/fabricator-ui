@@ -1,0 +1,16 @@
+{
+  "provider": "mixed",
+  "status": ["ready"],
+  "snapshots": [
+    {
+      "id": "m3",
+      "role": "assistant",
+      "parts": [
+        { "type": "reasoning", "text": "", "state": "done", "providerMetadata": { "anthropic": { "redactedData": "EuoBCoYBGAIiQ…" } } },
+        { "type": "reasoning", "text": "", "state": "done", "providerMetadata": { "openai": { "itemId": "rs_2", "reasoningEncryptedContent": "gAAAAAB…" } } },
+        { "type": "reasoning", "text": "", "state": "done", "providerMetadata": { "xai": { "reasoningEncryptedContent": "enc…" } } },
+        { "type": "text", "text": "Done.", "state": "done" }
+      ]
+    }
+  ]
+}

@@ -301,6 +301,7 @@ export const chartItems: Registry["items"] = [
       "uniwind@^1.14.1",
     ],
     registryDependencies: [
+      "@fabricator/network",
       "@fabricator/chart-kit",
       "@fabricator/motion",
       "@fabricator/text",

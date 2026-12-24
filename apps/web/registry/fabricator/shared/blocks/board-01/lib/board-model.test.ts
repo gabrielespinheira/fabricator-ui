@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { BOARD_PROPERTIES, createBoardProjects } from "./board-data"
 import {
+  type BoardTicket,
   countOpenTickets,
   createFilters,
   describeChange,
@@ -17,7 +18,6 @@ import {
   recordChanges,
   setTicketValue,
   toggleMember,
-  type BoardTicket,
 } from "./board-model"
 
 const NOW = new Date(2026, 10, 25, 12).getTime()

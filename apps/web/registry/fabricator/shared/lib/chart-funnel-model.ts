@@ -5,14 +5,6 @@
 // the encoding, and each stage's value sits on a pill of the card.
 
 import {
-  estimateTextWidth,
-  formatChartNumber,
-  formatChartPercent,
-  getChartPaint,
-  interpolateNumber,
-  MISSING_VALUE,
-  readChartNumber,
-  readChartText,
   type ChartColor,
   type ChartConfig,
   type ChartDatum,
@@ -21,6 +13,14 @@ import {
   type ChartSize,
   type ChartTableData,
   type ChartTooltipContent,
+  estimateTextWidth,
+  formatChartNumber,
+  formatChartPercent,
+  getChartPaint,
+  interpolateNumber,
+  MISSING_VALUE,
+  readChartNumber,
+  readChartText,
 } from "./chart-model"
 
 type FunnelOrientation = "vertical" | "horizontal"
@@ -441,13 +441,7 @@ function blendStage<TDatum extends ChartDatum>(
 ): FunnelStage<TDatum> {
   const blend = (
     key:
-      | "start"
-      | "flatEnd"
-      | "end"
-      | "center"
-      | "size"
-      | "nextSize"
-      | "opacity"
+      "start" | "flatEnd" | "end" | "center" | "size" | "nextSize" | "opacity"
   ) => interpolateNumber(from[key], to[key], progress)
   return {
     ...to,

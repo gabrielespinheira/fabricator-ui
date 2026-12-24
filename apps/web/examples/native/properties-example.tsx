@@ -6,10 +6,10 @@ import { Button } from "@/registry/native/ui/button"
 import {
   definePropertyType,
   PropertyAdd,
+  type PropertyDefinition,
   PropertyList,
   PropertyManager,
   PropertyTypesProvider,
-  type PropertyDefinition,
 } from "@/registry/native/ui/properties"
 
 const initialProperties: PropertyDefinition[] = [

@@ -4,13 +4,16 @@ import { describe, expect, it } from "vitest"
 
 import { FABRICATOR_EXCLUDED_ITEMS } from "../registry"
 
+// The web app's folder, so the test runs from any working directory.
+const WEB = path.resolve(import.meta.dirname, "../../..")
+
 // Every Fabricator style map and source times its motion with the motion
 // roles (registry/fabricator/motion.ts): `motion-<surface>` utilities,
 // `duration-<role>`, `delay-<role>` and `ease-<curve>`. Milliseconds, literal
 // curves, hard-coded zooms and the retired tier names would ignore the speed
 // a project picks, so they fail here. New components follow the same rule.
 
-const ROOT = path.join(process.cwd(), "registry")
+const ROOT = path.join(WEB, "registry")
 
 const RULES: [string, RegExp][] = [
   [

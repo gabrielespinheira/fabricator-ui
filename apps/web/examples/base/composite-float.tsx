@@ -4,11 +4,11 @@ import * as React from "react"
 import { BellIcon, CheckIcon, XIcon } from "@fabricator-ui/icons"
 
 import {
-  Surface,
-  Image,
-  Float,
   Button,
+  Float,
   Icon,
+  Image,
+  Surface,
   Text,
 } from "@/styles/base-fabricator/lib/composite"
 
