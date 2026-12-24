@@ -1093,8 +1093,10 @@
   @apply w-[3px] rounded-full bg-primary data-[variant=cover]:bg-white;
 }
 
+/* An audio that can't play says so over its seek bar and times, which keep
+     their room out of sight, so the player stays one size. */
 .cn-audio-player-timeline {
-  @apply gap-(--density-4);
+  @apply gap-(--density-4) data-[status=error]:opacity-0;
 }
 
 /* The seek bar. With `peaks` it's the file's waveform: rounded bars in
@@ -1135,7 +1137,7 @@
 }
 
 .cn-audio-player-time {
-  @apply data-[status=error]:hidden data-[variant=compact]:min-w-[4ch] data-[variant=compact]:justify-end;
+  @apply data-[variant=compact]:min-w-[4ch] data-[variant=compact]:justify-end data-[variant=compact]:data-[status=error]:hidden;
 }
 
 .cn-audio-player-time-text {
@@ -1194,7 +1196,7 @@
 }
 
 .cn-audio-player-error {
-  @apply h-(--density-32) gap-(--density-8) data-[variant=compact]:h-(--density-28);
+  @apply gap-(--density-8) data-[variant=compact]:h-(--density-28);
 }
 
 .cn-audio-player-error-icon {
@@ -7386,10 +7388,9 @@
   @apply z-10;
 }
 
-/* The range and the key: small and grey, under the grid. It holds its line
-     before the data. */
+/* The range and the key: small and grey, under the grid. */
 .cn-heat-calendar-footer {
-  @apply min-h-(--type-sm-leading) gap-x-(--density-12) gap-y-(--density-4);
+  @apply gap-x-(--density-12) gap-y-(--density-4);
 }
 
 .cn-heat-calendar-footer-text {

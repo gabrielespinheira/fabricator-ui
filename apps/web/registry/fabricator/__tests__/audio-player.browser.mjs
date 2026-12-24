@@ -1,6 +1,6 @@
 // Audio Player in a real browser, on every base: play and pause, the
-// keyboard, the speed button, seeking on the waveform, the error state, and
-// reduced motion stopping the waveform's rise and the equalizer.
+// keyboard, the speed button, seeking on the waveform, the error state and the
+// room it keeps, and reduced motion stopping the waveform's rise and the equalizer.
 //
 // Run with the dev server up: node registry/fabricator/__tests__/audio-player.browser.mjs
 import assert from "node:assert/strict"
@@ -36,6 +36,20 @@ const waitForStatus = (page, value) =>
     {},
     PLAYER,
     value
+  )
+
+/** How far the page moved by itself since it was sent, by Chrome's score. */
+const layoutShift = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let score = 0
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries())
+            if (!entry.hadRecentInput) score += entry.value
+        }).observe({ type: "layout-shift", buffered: true })
+        setTimeout(() => resolve(score), 100)
+      })
   )
 
 try {
@@ -167,6 +181,11 @@ try {
       { waitUntil: "networkidle2" }
     )
     await waitForStatus(page, "error")
+    assert.equal(
+      await layoutShift(page),
+      0,
+      `${base}: the message takes the seek bar's place`
+    )
     assert.equal(
       await page.$eval(
         '[role="alert"][data-slot="audio-player-error"]',

@@ -107,3 +107,10 @@ export function CalendarAppWeekStrip({
     </div>
   )
 }
+
+/** The strip's room on a phone until the date is known, which a server can't. */
+export function CalendarAppWeekStripRoom() {
+  return (
+    <div className="h-[calc(var(--density-36)+5*var(--density-4)+var(--type-xs-size)*var(--type-xs-leading))] shrink-0 md:hidden" />
+  )
+}

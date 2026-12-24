@@ -197,7 +197,7 @@ How loud each is: [states.md](states.md#how-loud).
 | `chat-input`       | The composer: attachments, commands, mentions, context meter, queue, voice, stop               |
 | `model-picker`     | Choosing a model and its effort                                                                |
 | `questionnaire`    | An assistant's clarifying questions, in the composer's place                                   |
-| `bot-face`         | An assistant's identity and state                                                              |
+| `bot-face`         | An assistant's identity, acting out 26 states and gestures; `useBotFaceState`                  |
 | `tool-call`        | A tool the agent ran: status, live duration, streaming output; `ToolCallGroup`                 |
 | `tool-approval`    | Asking before a tool runs: allow once, always (scoped), deny; risky tools hold                 |
 | `todo-list`        | An agent's plan: tasks moving ring to spinner to check, "2 of 5", folds when done              |

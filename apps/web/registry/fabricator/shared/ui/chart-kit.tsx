@@ -59,7 +59,7 @@ function useChartSize<TElement extends HTMLElement>() {
     return () => observer.disconnect()
   }, [])
 
-  return { ref, size: measure?.size ?? null, fontSize: measure?.fontSize ?? 11 }
+  return { ref, size: measure?.size ?? null, fontSize: measure?.fontSize ?? 12 }
 }
 
 // --- Motion --------------------------------------------------------------------

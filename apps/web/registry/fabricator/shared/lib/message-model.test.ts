@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   getMessageTextSegments,
+  hasMoreLines,
   isMessageTextClipped,
   MESSAGE_TEXT_MAX_LINES,
 } from "./message-model"
@@ -120,6 +121,22 @@ describe("getMessageTextSegments", () => {
         ],
       })
     ).toEqual([{ type: "text", text: "a b" }])
+  })
+})
+
+describe("hasMoreLines", () => {
+  const log = (lines: number) =>
+    getMessageTextSegments({ text: Array(lines).fill("ok").join("\n") })
+
+  it("counts the text's own line breaks", () => {
+    expect(hasMoreLines(log(12), 12)).toBe(false)
+    expect(hasMoreLines(log(13), 12)).toBe(true)
+  })
+
+  it("ignores blank lines at the end, which aren't worth unfolding", () => {
+    expect(
+      hasMoreLines([{ type: "text", text: `ok${"\n".repeat(20)}` }], 12)
+    ).toBe(false)
   })
 })
 

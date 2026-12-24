@@ -216,13 +216,14 @@ function EventCalendarFrame<TData>({
   const [announcement, setAnnouncement] = React.useState("")
   const { setCompact } = calendar
 
-  React.useEffect(() => {
+  // Before the first paint: a phone would otherwise draw the wide layout
+  // first and swap it.
+  React.useLayoutEffect(() => {
     const element = rootRef.current
     if (!element) return
-    const observer = new ResizeObserver(([entry]) => {
-      if (!entry) return
-      setCompact(entry.contentRect.width < COMPACT_WIDTH)
-    })
+    const measure = () => setCompact(element.clientWidth < COMPACT_WIDTH)
+    measure()
+    const observer = new ResizeObserver(measure)
     observer.observe(element)
     return () => observer.disconnect()
   }, [rootRef, setCompact])

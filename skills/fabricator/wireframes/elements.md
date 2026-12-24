@@ -2314,13 +2314,15 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### bot-face
 
-- `<fab-bot-face>` `shape` "blob" | "burst" | "circle" | "clover" | "droplet" | "flower" | "heart" | "hexagon" | "pentagon" | "pill" | "square" | "squircle" | "star" | "triangle", `color` json, `eyes` "dots" | "slant" | "square", `size` "default" | "lg" | "sm", `state` "awaiting-permission" | "error" | "happy" | "idle" | "listening" | "questioning" | "sad" | "speaking" | "thinking" | "working", `animated` boolean, `blink` boolean, `follow-pointer` boolean, `gaze` json. No children.
+- `<fab-bot-face>` `shape` "blob" | "burst" | "circle" | "clover" | "droplet" | "flower" | "heart" | "hexagon" | "pentagon" | "pill" | "square" | "squircle" | "star" | "triangle", `color` json, `eyes` "dots" | "pill" | "round" | "slant" | "square", `size` "default" | "lg" | "sm" | "xl", `state` "angry" | "awaiting-permission" | "bored" | "celebrating" | "confused" | "error" | "happy" | "idle" | "laughing" | "listening" | "love" | "proud" | "questioning" | "reading" | "sad" | "scared" | "searching" | "shy" | "skeptical" | "sleeping" | "speaking" | "surprised" | "thinking" | "waiting" | "working" | "writing", `animated` boolean, `energy` "calm" | "default" | "playful", `blink` boolean, `follow-pointer` boolean, `gaze` json, `actions-ref` json. No children.
 
 ```html
-<div class="flex flex-wrap items-center gap-6">
+<div class="flex flex-wrap items-center justify-center gap-6">
   <fab-bot-face eyes="slant" color="violet" aria-label="Slanted eyes"></fab-bot-face>
   <fab-bot-face eyes="dots" shape="pill" color="teal" aria-label="Dot eyes"></fab-bot-face>
   <fab-bot-face eyes="square" shape="hexagon" color="orange" aria-label="Square eyes"></fab-bot-face>
+  <fab-bot-face eyes="pill" shape="circle" color="blue" aria-label="Pill eyes"></fab-bot-face>
+  <fab-bot-face eyes="round" shape="flower" color="pink" aria-label="Round eyes"></fab-bot-face>
 </div>
 ```
 
@@ -2472,7 +2474,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### mcp-app
 
-- `<fab-mcp-app>` `resource` json (required), `tool` json, `tools` json, `partial-input` json, `input` json, `result` json, `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `error` string, `sandbox` string, `title` string.
+- `<fab-mcp-app>` `resource` json (required), `tool` json, `tools` json, `partial-input` json, `input` json, `result` json, `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `error` string, `sandbox` string, `title` string, `initial-height` number.
 
 ### message
 
@@ -3205,7 +3207,7 @@ import { Markdown } from "@/components/ui/markdown"
 - `<fab-resource-timeline-header>`
 - `<fab-resource-timeline-navigation>` `timeline` json.
 - `<fab-resource-timeline-settings>` `timeline` json.
-- `<fab-resource-timeline-skeleton>` `tiers` number.
+- `<fab-resource-timeline-skeleton>` `tiers` number, `compact-tiers` number.
 - `<fab-resource-timeline-title>` `timeline` json.
 - `<fab-resource-timeline-today>` `timeline` json, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `render` slot, `native-button` boolean, `loading` boolean, `focusable-when-disabled` boolean.
 - `<fab-resource-timeline-view-select>` `timeline` json.

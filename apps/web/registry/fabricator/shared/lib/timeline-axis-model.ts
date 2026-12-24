@@ -107,6 +107,11 @@ function getUnit(view: TimelineView, unit: TimelineUnit | undefined) {
   return unit ?? "hour"
 }
 
+/** A week zoomed out, or on a phone, gives each day one slot. */
+function getWeekUnit(zoom: number, isCompact: boolean): TimelineUnit {
+  return zoom < (isCompact ? 1.5 : 1) ? "day" : "hour"
+}
+
 function getDays({
   view,
   date,
@@ -512,6 +517,7 @@ export {
   getPeriodStart,
   getSnapSteps,
   getSnapUnits,
+  getWeekUnit,
   moveAxisTime,
   snapAxisTime,
   TimelineAxisError,

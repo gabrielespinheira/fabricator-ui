@@ -199,7 +199,7 @@ export const NATIVE_DIFFERENCES: Record<
   attachment: SAME,
   "bot-face": {
     tier: "touch",
-    note: "The same ten `state` expressions, geometry and `useBotFaceState` session hook run on native. Idle gaze follows touches on the face rather than a window pointer. Reanimated retains the pose and blink phase across state changes and pauses when the app is inactive. Reduce Motion, motion-off, instant and `animated={false}` keep the selected expression still. See the web BotFace page for the state and normalized session API; use visible status text and real approval controls alongside the face.",
+    note: "The same states, gestures, `energy`, `voiceLevel` and `useBotFaceState` session hook, drawn by the same engine on the UI thread. An idle face watches a touch on it rather than a window pointer, and a press squeezes it. It pauses while the app is in the background. Reduce Motion, motion-off, instant and `animated={false}` show the still version of the state. Keep visible status text and real approval controls beside the face.",
   },
   avatar: SAME,
   badge: SAME,

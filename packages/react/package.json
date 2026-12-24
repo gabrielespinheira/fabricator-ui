@@ -587,9 +587,25 @@
       "types": "./dist/lib/blueprint-model.d.ts",
       "default": "./dist/lib/blueprint-model.js"
     },
+    "./lib/bot-face-acting": {
+      "types": "./dist/lib/bot-face-acting.d.ts",
+      "default": "./dist/lib/bot-face-acting.js"
+    },
+    "./lib/bot-face-body": {
+      "types": "./dist/lib/bot-face-body.d.ts",
+      "default": "./dist/lib/bot-face-body.js"
+    },
+    "./lib/bot-face-contour": {
+      "types": "./dist/lib/bot-face-contour.d.ts",
+      "default": "./dist/lib/bot-face-contour.js"
+    },
     "./lib/bot-face-eye-morph": {
       "types": "./dist/lib/bot-face-eye-morph.d.ts",
       "default": "./dist/lib/bot-face-eye-morph.js"
+    },
+    "./lib/bot-face-marks": {
+      "types": "./dist/lib/bot-face-marks.d.ts",
+      "default": "./dist/lib/bot-face-marks.js"
     },
     "./lib/bot-face-model": {
       "types": "./dist/lib/bot-face-model.d.ts",

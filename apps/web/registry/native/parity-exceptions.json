@@ -3183,5 +3183,12 @@
     "name": "markdown-image",
     "reason": "The web Markdown's image, a client part of its own because Markdown renders in Server Components. React Native draws the same image inside Markdown, checked as markdown.",
     "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "prop",
+    "name": "compactTiers",
+    "reason": "The website's server draws the placeholder before anything knows its width, so it carries the header's height for a phone too. A native app has no server drawing, and its timeline measures itself as it mounts.",
+    "date": "2026-12-24"
   }
 ]

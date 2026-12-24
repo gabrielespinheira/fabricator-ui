@@ -149,7 +149,7 @@ type ThreadContextValue = {
   /** The composer's draft, for suggestions that fill it and queued messages taken back. */
   composerRef: React.RefObject<ChatInputApi | null>
   /** Where the composer sits while there are no messages; set by ThreadEmpty. */
-  setEmptyPlacement: (placement: "center" | "bottom" | null) => void
+  setEmptyPlacement: (placement: ThreadEmptyPlacement | null) => void
   components?: readonly ChatComponentItem[]
   /** Reference chips in the composer, by mention id, for the text they send. */
   references: React.RefObject<Map<string, Omit<ChatReference, "kind" | "id">>>
@@ -294,9 +294,11 @@ function Thread({
   const references = React.useRef(
     new Map<string, Omit<ChatReference, "kind" | "id">>()
   )
-  const [emptyPlacement, setEmptyPlacement] = React.useState<
-    "center" | "bottom" | null
-  >(null)
+  // ThreadEmpty says where the composer goes once it mounts. Read from the
+  // children until then, or a thread drawn on the server moves its composer.
+  const [emptyPlacement, setEmptyPlacement] = React.useState(() =>
+    children == null ? "center" : findEmptyPlacement(children)
+  )
   const [panel, setPanel] = React.useState<string>()
   const [pip, setPip] = React.useState<string>()
   const panelReturn = React.useRef<HTMLElement | null>(null)
@@ -610,6 +612,30 @@ function ThreadScrollButton({
 
 // ── Empty ───────────────────────────────────────────────────────────────────
 
+type ThreadEmptyPlacement = "center" | "bottom"
+
+/** The placement a ThreadEmpty among these elements asks for, if there is one. */
+function findEmptyPlacement(
+  children: React.ReactNode
+): ThreadEmptyPlacement | null {
+  for (const child of React.Children.toArray(children)) {
+    if (
+      !React.isValidElement<{
+        placement?: ThreadEmptyPlacement
+        children?: React.ReactNode
+      }>(child)
+    ) {
+      continue
+    }
+    const placement =
+      child.type === ThreadEmpty
+        ? (child.props.placement ?? "center")
+        : findEmptyPlacement(child.props.children)
+    if (placement) return placement
+  }
+  return null
+}
+
 function ThreadEmpty({
   className,
   children,
@@ -617,7 +643,7 @@ function ThreadEmpty({
   ...props
 }: React.ComponentProps<"div"> & {
   /** `center` puts the composer in the middle until the first message. */
-  placement?: "center" | "bottom"
+  placement?: ThreadEmptyPlacement
 }) {
   const { setEmptyPlacement } = useThreadContext("ThreadEmpty")
   const controller = useThreadController("ThreadEmpty")
@@ -1253,9 +1279,9 @@ function ThreadAssistantMessage({
           ))}
         {live ? (
           // The actions' room, so the text doesn't jump when the reply ends.
-          <MessageFooter aria-hidden>
-            <MessageActions />
-          </MessageFooter>
+          // No MessageFooter: its style asks :has() of the message, and each
+          // token would restyle all of it.
+          <MessageActions aria-hidden />
         ) : (
           <MessageFooter reveal={isLast ? "always" : "hover"}>
             <MessageActions>

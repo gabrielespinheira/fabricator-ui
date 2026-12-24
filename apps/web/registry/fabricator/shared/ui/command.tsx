@@ -74,6 +74,17 @@ function useCommandState() {
   return React.use(CommandContext)
 }
 
+const subscribeNever = () => () => {}
+
+/** False on the server and while hydrating, where cmdk has counted no rows yet. */
+function useIsCounted() {
+  return React.useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false
+  )
+}
+
 /** True while a part declared at the root should hide because a page is open. */
 function useHiddenByPage() {
   const state = useCommandState()
@@ -551,12 +562,15 @@ function CommandEmpty({
   description?: React.ReactNode
 }) {
   const state = useCommandState()
+  const isCounted = useIsCounted()
   if (state?.loading) return null
   return (
     <CommandPrimitive.Empty
       data-slot="command-empty"
+      data-uncounted={isCounted ? undefined : ""}
       className={cn(
-        "cn-command-empty flex flex-col items-center text-center",
+        // Uncounted, a menu isn't empty when rows come after the message.
+        "cn-command-empty flex flex-col items-center text-center data-uncounted:has-[~[data-slot=command-group],~[data-slot=command-item]]:hidden",
         className
       )}
       {...props}

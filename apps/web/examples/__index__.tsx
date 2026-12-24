@@ -357,9 +357,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bot-face-demo",
       filePath: "examples/base/bot-face-demo.tsx",
     },
+    "bot-face-expressions": {
+      name: "bot-face-expressions",
+      filePath: "examples/base/bot-face-expressions.tsx",
+    },
     "bot-face-eyes": {
       name: "bot-face-eyes",
       filePath: "examples/base/bot-face-eyes.tsx",
+    },
+    "bot-face-gestures": {
+      name: "bot-face-gestures",
+      filePath: "examples/base/bot-face-gestures.tsx",
+    },
+    "bot-face-session": {
+      name: "bot-face-session",
+      filePath: "examples/base/bot-face-session.tsx",
     },
     "bot-face-sizes": {
       name: "bot-face-sizes",
@@ -368,6 +380,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "bot-face-states": {
       name: "bot-face-states",
       filePath: "examples/base/bot-face-states.tsx",
+    },
+    "bot-face-voice": {
+      name: "bot-face-voice",
+      filePath: "examples/base/bot-face-voice.tsx",
     },
     "bottom-nav-accessory": {
       name: "bottom-nav-accessory",
@@ -3873,9 +3889,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bot-face-demo",
       filePath: "examples/__styles__/base-fabricator/bot-face-demo.tsx",
     },
+    "bot-face-expressions": {
+      name: "bot-face-expressions",
+      filePath: "examples/__styles__/base-fabricator/bot-face-expressions.tsx",
+    },
     "bot-face-eyes": {
       name: "bot-face-eyes",
       filePath: "examples/__styles__/base-fabricator/bot-face-eyes.tsx",
+    },
+    "bot-face-gestures": {
+      name: "bot-face-gestures",
+      filePath: "examples/__styles__/base-fabricator/bot-face-gestures.tsx",
+    },
+    "bot-face-session": {
+      name: "bot-face-session",
+      filePath: "examples/__styles__/base-fabricator/bot-face-session.tsx",
     },
     "bot-face-sizes": {
       name: "bot-face-sizes",
@@ -3884,6 +3912,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "bot-face-states": {
       name: "bot-face-states",
       filePath: "examples/__styles__/base-fabricator/bot-face-states.tsx",
+    },
+    "bot-face-voice": {
+      name: "bot-face-voice",
+      filePath: "examples/__styles__/base-fabricator/bot-face-voice.tsx",
     },
     "bottom-nav-accessory": {
       name: "bottom-nav-accessory",

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   getHeatCalendarIndexAt,
   getHeatCalendarModel,
+  getHeatCalendarRoom,
   getHeatCalendarStep,
   getHeatCalendarTable,
   getHeatCalendarThresholds,
@@ -359,5 +360,31 @@ describe("interpolateHeatCells", () => {
       range: { start: "2027-01-01", end: "2027-01-03" },
     })
     expect(interpolateHeatCells(before.cells, later.cells, 0.5)).toBeNull()
+  })
+})
+
+describe("getHeatCalendarRoom", () => {
+  /** What a browser makes of the CSS in a box this wide. */
+  function measure(css: string, width: number) {
+    const script = css
+      .replaceAll("100%", String(width))
+      .replaceAll("px", "")
+      .replace("calc", "")
+      .replace("round(down, ", "roundDown(")
+    return new Function("clamp", "roundDown", `return ${script}`)(
+      (min: number, value: number, max: number) =>
+        Math.max(min, Math.min(value, max)),
+      (value: number, step: number) => Math.floor(value / step) * step
+    ) as number
+  }
+
+  it("is the height the calendar gets once its width is known", () => {
+    const range = { start: "2026-01-01", end: "2026-12-31" }
+    const room = getHeatCalendarRoom(model({ range }))
+    for (let width = 280; width <= 1400; width += 7) {
+      expect(measure(room, width)).toBe(
+        model({ range, size: { width, height: 0 } }).height
+      )
+    }
   })
 })

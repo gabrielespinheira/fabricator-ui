@@ -142,20 +142,18 @@ export function BotFaceDemo() {
         aria-label="Eye style"
         className="flex flex-wrap justify-center gap-2"
       >
-        {(["slant", "dots", "square"] as const).map((value) => (
-          <Button
-            key={value}
-            variant={eyes === value ? "secondary" : "outline"}
-            aria-pressed={eyes === value}
-            onClick={() => setEyes(value)}
-          >
-            {value === "slant"
-              ? "Slanted"
-              : value === "dots"
-                ? "Dots"
-                : "Squares"}
-          </Button>
-        ))}
+        {(["slant", "dots", "square", "pill", "round"] as const).map(
+          (value) => (
+            <Button
+              key={value}
+              variant={eyes === value ? "secondary" : "outline"}
+              aria-pressed={eyes === value}
+              onClick={() => setEyes(value)}
+            >
+              {value.charAt(0).toUpperCase() + value.slice(1)}
+            </Button>
+          )
+        )}
         <Button
           variant="outline"
           aria-pressed={!animated}

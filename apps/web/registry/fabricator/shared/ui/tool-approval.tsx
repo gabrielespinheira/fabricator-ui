@@ -40,11 +40,9 @@ const DEFAULT_SCOPES: readonly ToolApprovalScope[] = [
   { id: "project", label: "In this project" },
 ]
 
-const BADGES: Partial<
-  Record<
-    ToolApprovalStatus,
-    { label: string; variant: React.ComponentProps<typeof Badge>["variant"] }
-  >
+const BADGES: Record<
+  Exclude<ToolApprovalStatus, "approved" | "denied">,
+  { label: string; variant: React.ComponentProps<typeof Badge>["variant"] }
 > = {
   pending: { label: "Needs approval", variant: "warning" },
   approving: { label: "Approving", variant: "secondary" },
@@ -199,11 +197,14 @@ function ToolApproval({
     )
   }
 
-  const badge =
-    isHighRisk && status === "pending"
-      ? { label: riskLabel, variant: "error" as const }
-      : BADGES[status]
   const isClosed = status === "expired" || status === "error"
+  const asking = isHighRisk
+    ? { label: riskLabel, variant: "error" as const }
+    : BADGES.pending
+  // Asking and approving share the room of the longer badge: a shorter one
+  // would give the title a line back, and the card would jump under the press.
+  const badges = isClosed ? [BADGES[status]] : [asking, BADGES.approving]
+  const badge = badges[isBusy ? 1 : 0]
 
   return (
     <div
@@ -248,14 +249,22 @@ function ToolApproval({
           <span className="cn-tool-approval-queue shrink-0 tabular-nums">
             {index} of {total}
           </span>
-        ) : badge ? (
-          <Badge
-            variant={badge.variant}
-            className="cn-tool-approval-badge shrink-0"
-          >
-            {badge.label}
-          </Badge>
-        ) : null}
+        ) : (
+          <span className="cn-tool-approval-badge grid shrink-0 justify-items-end">
+            {badges.map((each) => (
+              <Badge
+                key={each.label}
+                variant={each.variant}
+                className={cn(
+                  "col-start-1 row-start-1",
+                  each !== badge && "invisible"
+                )}
+              >
+                {each.label}
+              </Badge>
+            ))}
+          </span>
+        )}
       </div>
       {children ? (
         <div

@@ -6,6 +6,7 @@ new:
   - resource-timeline
   - /docs/app-shell/panel
 updated:
+  - bot-face
   - button
   - /docs/components/app-shell
   - /docs/components/sidebar
@@ -16,6 +17,7 @@ updated:
   - /docs/components/select
   - /docs/components/slider
   - /docs/components/event-calendar
+  - mcp-app
   - /docs/foundations/motion
   - /docs/foundations/theme
 ---
@@ -46,6 +48,19 @@ updated:
 
 ## Updated components
 
+### BotFace
+
+**BotFace acts now.** It used to hold one expression and sway a little. It has a body with weight, eyes that move first and a head that follows them, and more to say. The shapes, the colors and every prop are the ones it had. On the web and React Native. See [BotFace](/docs/components/bot-face).
+
+- **26 states, up from ten.** For the work: `searching`, `reading`, `writing`, `waiting` and `sleeping` join `thinking`, `working` and the rest. For how it goes: `celebrating`, `love`, `laughing`, `proud`, `surprised`, `confused`, `skeptical`, `bored`, `shy`, `scared` and `angry`.
+- **Movement that doesn't loop.** Each state has several moves, played in a shuffled order with uneven pauses. Two faces on a page never move in step, and a face interrupted halfway carries its speed into the next state.
+- **Gestures.** `actionsRef` plays one over any state: `greet`, `nod`, `wink`, `hop`, `spin` and six more. A press squeezes the face, and four in a hurry make it dizzy.
+- **Voice.** `voiceLevel` takes the function you give Chat Input, and the body moves with the voice it hears or speaks in.
+- **More of its own character.** `energy` sets how far the body acts, from `calm` to `playful`. `eyes` adds `pill` and `round`, and `size` adds `xl`, 192px.
+- **Sessions.** `useBotFaceState` takes `searching`, `reading`, `writing` and `waiting` as activities. A run that succeeds is cheered for 1.8 seconds, up from 0.75.
+
+With Reduce Motion, each state is a still drawing that reads without moving. The face can now reach a quarter of its size past its box, for a hop or a question mark, so check that nothing around it clips.
+
 ### Button
 
 `loading` shows that a button's work is running, at the size the button already had. The label is hidden rather than removed, and a spinner sits over it, so Cancel doesn't slide under the pointer. The button ignores presses and keeps its focus until the work ends. It works on the web and React Native. `Spinner` now comes with Button: 5 KB gzipped, once, for an app that had no spinner yet. See [Loading](/docs/components/button#loading).
@@ -61,6 +76,7 @@ A `Spinner` beside a label that turns into "Saving…" made the same button 19px
 A wait no longer changes the size of any component, on the web and React Native. What moved, and what it does now:
 
 - **Charts** hold their legend and list from `config` before the first data, and a skeleton fills the plot. A Donut Chart used to grow 96px when its data arrived, and an Instrument Dial appeared out of nothing. Status Bar and Heat Calendar keep the lines under them.
+- **Tool Approval** keeps its size on a phone while it approves. "Approving" is shorter than "Needs approval", so the title took one line fewer and the card shrank under the press.
 - **Buttons inside components** keep their width: Allow once in Tool Approval, "Load earlier messages", Load more in Kanban, and Bottom Nav actions. Kanban's Add button stays in the header while a page of cards loads.
 - **Context Window, Citation and Todo List** open at the size of what they are waiting for. Context Window used to double in height.
 - **Tab Strip** shows loading and errors in the icon's place, or after the title when a tab has no icon.
@@ -69,7 +85,20 @@ A wait no longer changes the size of any component, on the web and React Native.
 - **Thread** keeps room for a reply's actions while it streams, and **Record View** for its cover while the record loads.
 - **Images** in Markdown hold a 16:9 place until they load. Chain of Thought crops its pictures to 16:9; pressing one opens all of it.
 - **Command** takes `loading={false}` as well as `true`: a field that may load keeps the spinner's room from the start.
+- **Audio Player** says a file can't be played in the seek bar's place, at the height it had.
 - **App Shell** no longer sends a section that is still streaming in back to its fallback. It did so once on every load, to the page and to panels.
+
+On a page rendered by a server, what arrives first now matches what the page draws once it runs:
+
+- **Event Calendar and Resource Timeline** open in the layout they keep. A phone used to get the desktop toolbar first, and events moved as they found their places.
+- **Thread** puts its composer where the greeting asks, in the middle or at the bottom, and **Message** folds a pasted log from the start.
+- **Command** keeps its "No results" message out of a menu that has rows.
+- **Heat Calendar** opens at its final height, and a long **Kanban** title stays on one line.
+- **Blocks:** `agent-01` goes straight to the conversation when it opens on a prompt, without its greeting. `mail-01` and `calendar-app-01` hold their phone layout from the start.
+
+### MCP App
+
+`initialHeight` is the height a page's frame opens at, on the web and React Native. Pass it when you know how tall your pages are, and nothing under them moves as they load. Without it the frame opens at 160px, as before. See [MCP App](/docs/components/mcp-app).
 
 ### Event Calendar
 
@@ -156,3 +185,11 @@ Measured in Chrome on a page of about 3,150 elements with the App Shell, against
 - **Images** in Citation, Thread, Chain of Thought, Attachment and Audio Player load when they come near the screen.
 
 On React Native, Attachment's pinch and pan and Image Compare's divider run on the UI thread, Combobox and Multi Select rows stay as they are while you type, Data Table no longer renders while it scrolls through rows it has, and Signal Map redraws its signals without its map.
+
+## Breaking changes
+
+**BotFace's drawing helpers are new.** `BotFace`, its props and `useBotFaceState` work as before. This matters only if you import from the `lib/bot-face-*` files yourself:
+
+- `lib/bot-face-motion` drops `getBotFaceTarget`, `stepBotFacePlayback`, `BotFacePlayback`, `getBotFaceBlinkOpening`, `getBotFaceEyeContours`, `getBotFaceEyeGeometry`, `getBotFaceEyePath`, `BOT_FACE_GAZE_TRAVEL` and `BOT_FACE_MAX_TILT`. `createBotFaceMotion` and `stepBotFaceMotion` take other arguments, and `drawBotFace` turns a motion into paths.
+- `lib/bot-face-model` drops `getBotFaceIdleGaze` and `getBotFaceBlink`. The motion looks about and blinks on its own.
+- `lib/bot-face-eye-morph` drops `getBotFaceMorphedEyePath`, and works on contours in place of paths.

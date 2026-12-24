@@ -30,7 +30,7 @@ export const contentItems: Registry["items"] = [
     type: "registry:ui",
     title: "BotFace",
     description:
-      "An assistant face with ten fluid expressions, agent session mapping, fourteen silhouettes and subtle touch-following eyes.",
+      "An assistant's face that acts out what it is doing and feeling: twenty-six states, fourteen silhouettes, gestures, and eyes that follow a touch.",
     dependencies: [
       "cn",
       "class-variance-authority",
@@ -44,7 +44,11 @@ export const contentItems: Registry["items"] = [
       { path: "lib/bot-face-model.ts", type: "registry:lib" },
       { path: "lib/color-model.ts", type: "registry:lib" },
       { path: "lib/bot-face-motion.ts", type: "registry:lib" },
+      { path: "lib/bot-face-acting.ts", type: "registry:lib" },
+      { path: "lib/bot-face-body.ts", type: "registry:lib" },
+      { path: "lib/bot-face-contour.ts", type: "registry:lib" },
       { path: "lib/bot-face-eye-morph.ts", type: "registry:lib" },
+      { path: "lib/bot-face-marks.ts", type: "registry:lib" },
       { path: "lib/bot-face-session.ts", type: "registry:lib" },
       { path: "hooks/use-bot-face-state.ts", type: "registry:hook" },
     ],

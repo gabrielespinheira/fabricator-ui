@@ -3,20 +3,16 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { type GestureResponderEvent, View } from "react-native"
 import Animated, {
+  runOnUI,
   useAnimatedProps,
   useAnimatedStyle,
-  useDerivedValue,
   useFrameCallback,
   useSharedValue,
 } from "react-native-reanimated"
 import Svg, { Path } from "react-native-svg"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
 
-import {
-  createBotFaceEyeMorph,
-  getBotFaceMorphedEyePath,
-  stepBotFaceEyeMorph,
-} from "@/registry/fabricator/shared/lib/bot-face-eye-morph"
+import { BOT_FACE_EYE_EDGE } from "@/registry/fabricator/shared/lib/bot-face-eye-morph"
 import {
   BOT_FACE_SIZES,
   type BotFaceColor,
@@ -25,21 +21,24 @@ import {
   type BotFaceShape,
   type BotFaceSize,
   clampBotFaceGaze,
-  getBotFaceBlink,
   getBotFaceCustomColors,
   getBotFaceGaze,
-  getBotFacePath,
   getBotFacePhase,
   isBotFaceNamedColor,
 } from "@/registry/fabricator/shared/lib/bot-face-model"
 import {
-  BOT_FACE_GAZE_TRAVEL,
+  BOT_FACE_ENERGY,
+  type BotFaceEnergy,
+  type BotFaceGesture,
   type BotFaceState,
   createBotFaceMotion,
-  getBotFaceBlinkOpening,
-  getBotFaceTarget,
+  drawBotFace,
+  getBotFaceFigure,
+  getBotFacePace,
+  hasBotFaceVoice,
+  playBotFaceGesture,
+  pokeBotFace,
   stepBotFaceMotion,
-  stepBotFacePlayback,
 } from "@/registry/fabricator/shared/lib/bot-face-motion"
 import { useMotion } from "@/registry/native/lib/motion"
 import { useAppActive } from "@/registry/native/lib/motion-policy"
@@ -83,6 +82,20 @@ function getBotFaceEyeToken(color: BotFaceColor) {
   return "--background"
 }
 
+// An Svg clips to its own bounds, so the ones that draw past the face are
+// larger than it by three tenths on every side. Its size props win over `style`.
+const ROOMY = {
+  viewBox: "-30 -30 160 160",
+  width: "160%",
+  height: "160%",
+  style: { position: "absolute", left: "-30%", top: "-30%" },
+} as const
+
+type BotFaceActions = {
+  /** Plays a gesture once, over whatever the state is doing. */
+  play: (gesture: BotFaceGesture) => void
+}
+
 type BotFaceProps = Omit<React.ComponentProps<typeof View>, "children"> & {
   shape?: BotFaceShape
   color?: BotFaceColor
@@ -90,9 +103,14 @@ type BotFaceProps = Omit<React.ComponentProps<typeof View>, "children"> & {
   size?: BotFaceSize
   state?: BotFaceState
   animated?: boolean
+  /** How much the body acts. The expression reads the same at each. */
+  energy?: BotFaceEnergy
   blink?: boolean
   followPointer?: boolean
   gaze?: BotFaceGaze
+  /** The loudness, 0 to 1, of the voice it speaks with or hears, read every frame. */
+  voiceLevel?: () => number
+  actionsRef?: React.Ref<BotFaceActions>
 }
 
 function BotFace({
@@ -103,14 +121,19 @@ function BotFace({
   size = "default",
   state = "idle",
   animated = true,
+  energy = "default",
   blink = true,
   followPointer = true,
   gaze,
+  voiceLevel,
+  actionsRef,
   style,
   "aria-label": ariaLabel,
   accessibilityLabel,
   onTouchStart,
   onTouchMove,
+  onTouchEnd,
+  onTouchCancel,
   onLayout,
   ...props
 }: BotFaceProps) {
@@ -123,84 +146,90 @@ function BotFace({
   const isActive = useAppActive()
   const isAnimated =
     animated && !move.isReduced && !move.isOff && Number(speed) !== 3
+  const pace = getBotFacePace(move.enterMs, settle.enterMs)
   const classes = cn(
     "relative shrink-0",
     botFaceVariants({ color: namedColor }),
     className
   )
   const resolved = useResolveClassNames(classes)
-  const eyeColor = useCSSVariable(getBotFaceEyeToken(color))
+  const eyeToken = useCSSVariable(getBotFaceEyeToken(color))
+  const fill =
+    customColor?.fill ??
+    (typeof resolved.color === "string" ? resolved.color : undefined)
+  const eyeFill =
+    customColor?.eyes ?? (typeof eyeToken === "string" ? eyeToken : undefined)
   const dimension = BOT_FACE_SIZES[size]
   const width = useSharedValue<number>(dimension)
   const height = useSharedValue<number>(dimension)
-  const phase = getBotFacePhase(React.useId())
-  const clock = useSharedValue(0)
-  const targetX = useSharedValue(0)
-  const targetY = useSharedValue(0)
-  const touchUntil = useSharedValue(0)
-  const motion = useSharedValue(createBotFaceMotion(state))
-  const playback = useSharedValue({ state, elapsed: 0 })
-  const opening = useSharedValue(1)
-  const controlledX = gaze?.x
-  const controlledY = gaze?.y
-  const [initial] = React.useState(() =>
-    createBotFaceEyeMorph(getBotFaceTarget(state), eyes, state)
+  const seed = getBotFacePhase(React.useId())
+  const figure = React.useMemo(
+    () => getBotFaceFigure(shape, eyes),
+    [shape, eyes]
   )
-  const eyeMorph = useSharedValue(initial)
+  const [initial] = React.useState(() => {
+    const motion = createBotFaceMotion(state, figure, seed)
+    return { motion, frame: drawBotFace(motion, { figure, blink }) }
+  })
+  const motion = useSharedValue(initial.motion)
+  const frame = useSharedValue(initial.frame)
+  const isPressed = useSharedValue(false)
+  // Where a touch is, and until when the face looks at it.
+  const touch = useSharedValue({ x: 0, y: 0, until: 0 })
+  const gazeX = gaze?.x
+  const gazeY = gaze?.y
+
+  // The app's loudness, handed to the UI thread while it matters.
+  const level = useSharedValue<number | null>(null)
+  const readLevel = React.useEffectEvent(() =>
+    Math.min(1, Math.max(0, voiceLevel?.() ?? 0))
+  )
+  const isVoiced =
+    voiceLevel !== undefined && isAnimated && isActive && hasBotFaceVoice(state)
+  React.useEffect(() => {
+    if (!isVoiced) return
+    let request = requestAnimationFrame(function read() {
+      level.set(readLevel())
+      request = requestAnimationFrame(read)
+    })
+    return () => {
+      cancelAnimationFrame(request)
+      level.set(null)
+    }
+  }, [isVoiced, level])
 
   React.useEffect(() => {
     if (isAnimated) return
-    const target = {
-      ...getBotFaceTarget(state),
-      gazeX: 0,
-      gazeY: 0,
-      tilt: 0,
-      pitch: 0,
-      yaw: 0,
-    }
-    motion.set(stepBotFaceMotion(motion.get(), target, 0, 0, 0))
-    eyeMorph.set(createBotFaceEyeMorph(target, eyes, state))
-    opening.set(1)
-  }, [isAnimated, state, eyes, motion, eyeMorph, opening])
+    const still = createBotFaceMotion(state, figure, seed)
+    // Drawing writes to the rig, which the UI thread owns once it is set.
+    frame.set(drawBotFace(still, { figure, blink: false }))
+    motion.set(still)
+  }, [isAnimated, state, figure, seed, motion, frame])
 
-  const frameCallback = useFrameCallback((frame) => {
-    const delta = Math.min(frame.timeSincePreviousFrame ?? 0, 64)
-    const elapsed = clock.get() + delta
-    clock.set(elapsed)
-    const gesture = stepBotFacePlayback(playback.get(), state, delta)
-    playback.set(gesture)
-    const target = getBotFaceTarget(
+  const frameCallback = useFrameCallback((info) => {
+    const face = motion.get()
+    const { x, y, until } = touch.get()
+    const input = {
       state,
-      gesture.elapsed + (state === "idle" ? phase : 0)
+      figure,
+      energy: BOT_FACE_ENERGY[energy],
+      blink,
+      attention:
+        gazeX !== undefined && gazeY !== undefined
+          ? clampBotFaceGaze({ x: gazeX, y: gazeY })
+          : state === "idle" && face.clock < until
+            ? { x, y }
+            : null,
+      level: level.get(),
+      isPressed: isPressed.get(),
+    }
+    // The face lives on the UI thread and moves on in place.
+    stepBotFaceMotion(
+      face,
+      input,
+      Math.min(info.timeSincePreviousFrame ?? 0, 64) * pace
     )
-    const attention =
-      controlledX !== undefined && controlledY !== undefined
-        ? clampBotFaceGaze({ x: controlledX, y: controlledY })
-        : state === "idle" && followPointer && elapsed < touchUntil.get()
-          ? { x: targetX.get(), y: targetY.get() }
-          : { x: target.gazeX, y: target.gazeY }
-    target.gazeX = attention.x
-    target.gazeY = attention.y
-    eyeMorph.set(
-      stepBotFaceEyeMorph(
-        eyeMorph.get(),
-        target,
-        eyes,
-        state,
-        delta,
-        (move.enterMs + settle.enterMs) / 2
-      )
-    )
-    motion.set(
-      stepBotFaceMotion(
-        motion.get(),
-        target,
-        delta,
-        move.enterMs,
-        settle.enterMs
-      )
-    )
-    opening.set(getBotFaceBlink(elapsed + phase, blink))
+    frame.set(drawBotFace(face, input))
   }, false)
 
   React.useEffect(() => {
@@ -208,67 +237,86 @@ function BotFace({
     return () => frameCallback.setActive(false)
   }, [frameCallback, isAnimated, isActive])
 
-  const pose = useDerivedValue(() =>
-    isAnimated
-      ? motion.get().pose
-      : {
-          ...getBotFaceTarget(state),
-          gazeX: 0,
-          gazeY: 0,
-          tilt: 0,
-          pitch: 0,
-          yaw: 0,
-        }
+  React.useImperativeHandle(
+    actionsRef,
+    () => ({
+      play: (gesture) => {
+        if (!isAnimated) return
+        runOnUI(() => {
+          "worklet"
+          playBotFaceGesture(motion.get(), gesture)
+        })()
+      },
+    }),
+    [isAnimated, motion]
   )
-  const bodyStyle = useAnimatedStyle(() => ({
-    transform: [
-      { rotate: `${pose.get().tilt}deg` },
-      { rotateX: `${pose.get().pitch}deg` },
-      { rotateY: `${pose.get().yaw}deg` },
-    ],
+
+  const bodyStyle = useAnimatedStyle(() => {
+    const [a, b, c, d, x, y] = frame.get().body
+    return {
+      transform: [
+        {
+          matrix: [
+            a,
+            b,
+            0,
+            0,
+            c,
+            d,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            (x * width.get()) / 100,
+            (y * height.get()) / 100,
+            0,
+            1,
+          ],
+        },
+      ],
+    }
+  })
+  const turnStyle = useAnimatedStyle(() => {
+    const { turn, middle } = frame.get()
+    const x = ((middle.x - 50) * width.get()) / 100
+    const y = ((middle.y - 50) * height.get()) / 100
+    return {
+      transform: [
+        { translateX: x },
+        { translateY: y },
+        { rotate: `${turn}deg` },
+        { translateX: -x },
+        { translateY: -y },
+      ],
+    }
+  })
+  const shapeProps = useAnimatedProps(() => ({ d: frame.get().shape }))
+  const markProps = useAnimatedProps(() => ({ d: frame.get().mark }))
+  const cheekProps = useAnimatedProps(() => ({
+    d: frame.get().cheeks,
+    fillOpacity: frame.get().cheekOpacity,
   }))
-  const gazeStyle = useAnimatedStyle(() => ({
-    transform: [
-      {
-        translateX:
-          (pose.get().gazeX * width.get() * BOT_FACE_GAZE_TRAVEL) / 100,
-      },
-      {
-        translateY:
-          (pose.get().gazeY * height.get() * BOT_FACE_GAZE_TRAVEL) / 100,
-      },
-    ],
-  }))
-  const blinkStyle = useAnimatedStyle(() => ({
-    transform: [
-      {
-        scaleY: isAnimated
-          ? getBotFaceBlinkOpening(pose.get(), opening.get())
-          : 1,
-      },
-    ],
-  }))
-  const renderedEyes = useDerivedValue(() =>
-    isAnimated
-      ? eyeMorph.get()
-      : createBotFaceEyeMorph(getBotFaceTarget(state), eyes, state)
-  )
-  const leftProps = useAnimatedProps(() => ({
-    d: getBotFaceMorphedEyePath(renderedEyes.get(), "left"),
-  }))
-  const rightProps = useAnimatedProps(() => ({
-    d: getBotFaceMorphedEyePath(renderedEyes.get(), "right"),
-  }))
-  const lookAtTouch = (event: GestureResponderEvent) => {
+  const leftProps = useAnimatedProps(() => ({ d: frame.get().left }))
+  const rightProps = useAnimatedProps(() => ({ d: frame.get().right }))
+  const glintProps = useAnimatedProps(() => ({ d: frame.get().glints }))
+
+  const lookAtTouch = (event: GestureResponderEvent, isPress: boolean) => {
     if (!followPointer || !isAnimated) return
-    const next = getBotFaceGaze(
+    const { x, y } = getBotFaceGaze(
       event.nativeEvent.locationX,
       event.nativeEvent.locationY,
       { x: 0, y: 0, width: width.get(), height: height.get() }
     )
-    targetX.set(next.x)
-    targetY.set(next.y)
-    touchUntil.set(clock.get() + 1400)
+    runOnUI(() => {
+      "worklet"
+      const face = motion.get()
+      touch.set({ x, y, until: face.clock + 1400 })
+      if (!isPress) return
+      isPressed.set(true)
+      pokeBotFace(face)
+    })()
   }
 
   return (
@@ -292,68 +340,83 @@ function BotFace({
         onLayout?.(event)
       }}
       onTouchStart={(event) => {
-        lookAtTouch(event)
+        lookAtTouch(event, true)
         onTouchStart?.(event)
       }}
       onTouchMove={(event) => {
-        lookAtTouch(event)
+        lookAtTouch(event, false)
         onTouchMove?.(event)
+      }}
+      onTouchEnd={(event) => {
+        isPressed.set(false)
+        onTouchEnd?.(event)
+      }}
+      onTouchCancel={(event) => {
+        isPressed.set(false)
+        onTouchCancel?.(event)
       }}
       {...props}
     >
+      <Svg data-slot="bot-face-mark" pointerEvents="none" {...ROOMY}>
+        <AnimatedPath
+          d={initial.frame.mark}
+          fill={fill}
+          animatedProps={markProps}
+        />
+      </Svg>
       <Animated.View
         data-slot="bot-face-body"
         pointerEvents="none"
         className="absolute inset-0"
         style={bodyStyle}
       >
-        <Svg
-          data-slot="bot-face-shape"
-          viewBox="0 0 100 100"
-          width="100%"
-          height="100%"
-          style={{ position: "absolute" }}
-        >
-          <Path
-            d={getBotFacePath(shape)}
-            fill={
-              customColor?.fill ??
-              (typeof resolved.color === "string" ? resolved.color : undefined)
-            }
-          />
-        </Svg>
-        <Animated.View
-          data-slot="bot-face-gaze"
-          className="absolute inset-0"
-          style={gazeStyle}
-        >
-          <Animated.View
-            data-slot="bot-face-eyes"
-            className="absolute inset-0"
-            style={blinkStyle}
-          >
-            <Svg
-              viewBox="0 0 100 100"
-              width="100%"
-              height="100%"
-              fill={
-                customColor?.eyes ??
-                (typeof eyeColor === "string" ? eyeColor : undefined)
-              }
-            >
-              <AnimatedPath
-                data-slot="bot-face-eye"
-                d={getBotFaceMorphedEyePath(initial, "left")}
-                animatedProps={leftProps}
-              />
-              <AnimatedPath
-                data-slot="bot-face-eye"
-                d={getBotFaceMorphedEyePath(initial, "right")}
-                animatedProps={rightProps}
-              />
-            </Svg>
-          </Animated.View>
+        <Animated.View className="absolute inset-0" style={turnStyle}>
+          <Svg data-slot="bot-face-shape" {...ROOMY}>
+            <AnimatedPath
+              d={initial.frame.shape}
+              fill={fill}
+              animatedProps={shapeProps}
+            />
+          </Svg>
         </Animated.View>
+        <View data-slot="bot-face-gaze" className="absolute inset-0">
+          <Svg
+            data-slot="bot-face-eyes"
+            viewBox="0 0 100 100"
+            width="100%"
+            height="100%"
+          >
+            <AnimatedPath
+              d={initial.frame.cheeks}
+              fill={eyeFill}
+              fillOpacity={initial.frame.cheekOpacity}
+              animatedProps={cheekProps}
+            />
+            <AnimatedPath
+              data-slot="bot-face-eye"
+              d={initial.frame.left}
+              fill={eyeFill}
+              stroke={eyeFill}
+              strokeWidth={BOT_FACE_EYE_EDGE * 2}
+              strokeLinejoin="round"
+              animatedProps={leftProps}
+            />
+            <AnimatedPath
+              data-slot="bot-face-eye"
+              d={initial.frame.right}
+              fill={eyeFill}
+              stroke={eyeFill}
+              strokeWidth={BOT_FACE_EYE_EDGE * 2}
+              strokeLinejoin="round"
+              animatedProps={rightProps}
+            />
+            <AnimatedPath
+              d={initial.frame.glints}
+              fill={fill}
+              animatedProps={glintProps}
+            />
+          </Svg>
+        </View>
       </Animated.View>
     </View>
   )
@@ -361,11 +424,14 @@ function BotFace({
 
 export {
   BotFace,
+  type BotFaceActions,
   type BotFaceProps,
   type BotFaceShape,
   type BotFaceColor,
+  type BotFaceEnergy,
   type BotFaceEyes,
   type BotFaceSize,
   type BotFaceGaze,
+  type BotFaceGesture,
   type BotFaceState,
 }

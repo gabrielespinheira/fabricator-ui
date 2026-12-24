@@ -214,14 +214,15 @@
 
 /* MARK: Loading */
 
-/* The header's room over the rows, one tier or two and its hairline, so the
-     first row is where the placeholder was. */
 .cn-resource-timeline-skeleton {
-  @apply bg-(--event-calendar-surface) pt-[calc(var(--density-36)+1px)] data-[tiers=2]:pt-[calc(var(--density-28)+var(--density-36)+1px)];
+  @apply @container/timeline-skeleton bg-(--event-calendar-surface);
 }
 
+/* Over the first row, the header's room: one tier or two and its hairline, so
+     the first resource is where the placeholder was. The timeline is compact
+     under 640px, and a server can't measure that. */
 .cn-resource-timeline-skeleton-row {
-  @apply h-(--density-36) border-t border-border/60 px-(--density-12);
+  @apply h-(--density-36) border-t border-border/60 px-(--density-12) first:mt-[calc(var(--density-36)+1px)] @max-[640px]/timeline-skeleton:in-data-[compact-tiers=2]:first:mt-[calc(var(--density-28)+var(--density-36)+1px)] @min-[640px]/timeline-skeleton:in-data-[tiers=2]:first:mt-[calc(var(--density-28)+var(--density-36)+1px)];
 }
 
 .cn-resource-timeline-skeleton-line {

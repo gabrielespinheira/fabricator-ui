@@ -146,14 +146,15 @@ Behaviour CSS can't express (fluid hover, a sliding selection, density on a port
 A loading state never changes a component's size: nothing beside it moves, and the next press lands where it was aimed.
 
 - **Hide, don't remove.** What a wait covers keeps its place at `opacity-0`, and a `Spinner` sits over it in an absolute box. `Button` does it for `loading`, so compose `Button` before drawing your own.
-- **One label.** Never "Saving…" for "Save": two words have two widths, and `aria-busy` already says it.
+- **One label.** Never "Saving…" for "Save": two words have two widths, and `aria-busy` already says it. A status that has to change its word keeps the room of its longest one, or on a phone the title beside it gains or loses a line.
 - **A slot is there before it is needed.** A mark, a count or an action that comes with a state keeps its room in the others (`invisible`, or an empty slot of its size).
 - **First data takes its room from what is known:** a chart's legend from `config`, a calendar from its range, a cover from having been passed. Where nothing says, one `Skeleton` at the usual size. A stand-in is `aria-hidden` or `inert`, with one status that names the wait.
 - **The name is `loading`,** with `data-loading` and `aria-busy` on the part that waits. Focus stays where it was.
 - **Content may grow, a wait may not.** A failure that opens or results that arrive are content.
+- **The server's drawing is the first state.** What a component learns once it runs (its width, how many rows match, where it scrolls) is read from what it was given or worked out in CSS. Where neither can say, it stays `visibility: hidden` until it's known, and is never drawn in one place and then another.
 - **What frames a page changes no context as it starts.** React drops the HTML of a section still streaming in when a context above it changes, and shows its fallback again. What a frame learns once it mounts (its size, its scroll element) goes through a `tracked-store`, and a value it rebuilds is memoized.
 
-`bun run --cwd apps/web perf loading` measures each component in every state of its wait and fails when one moves by half a pixel, and streams a page into each frame. A new loading state adds its case to `loading.fixture.tsx`.
+`bun run --cwd apps/web perf loading` measures each component in every state of its wait, starting with what the server draws, in its own room and in a phone card's 280px, and fails when one moves by half a pixel. It also streams a page into each frame. A new loading state adds its case to `loading.fixture.tsx`.
 
 ## Logic lives in models
 

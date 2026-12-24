@@ -1054,8 +1054,10 @@
   @apply w-[3px] rounded-full bg-primary group-data-[variant=cover]/audio-player:bg-white;
 }
 
+/* An audio that can't play says so over its seek bar and times, which keep
+     their room out of sight, so the player stays one size. */
 .cn-audio-player-timeline {
-  @apply gap-(--density-4);
+  @apply gap-(--density-4) group-data-[status=error]/audio-player:invisible;
 }
 
 /* The seek bar. With `peaks` it's the file's waveform: rounded bars in
@@ -1101,7 +1103,7 @@
 }
 
 .cn-audio-player-time {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground group-data-[status=error]/audio-player:hidden group-data-[variant=compact]/audio-player:min-w-[4ch] group-data-[variant=compact]/audio-player:text-end;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground group-data-[variant=compact]/audio-player:min-w-[4ch] group-data-[variant=compact]/audio-player:text-end group-data-[variant=compact]/audio-player:group-data-[status=error]/audio-player:hidden;
 }
 
 .cn-audio-player-bar {
@@ -1166,7 +1168,7 @@
 }
 
 .cn-audio-player-error {
-  @apply h-(--density-32) gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground group-data-[variant=compact]/audio-player:h-(--density-28) [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:text-destructive;
+  @apply visible gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground group-data-[variant=compact]/audio-player:h-(--density-28) [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:text-destructive;
 }
 
 /* MARK: Avatar */
@@ -3683,7 +3685,7 @@
 /* Headings: 12px medium captions, a step in from the rows' edge and 4px
      above them; groups after the first take their room above. */
 .cn-command-group {
-  @apply overflow-hidden text-foreground not-first:mt-(--density-4) **:[[cmdk-group-heading]]:flex **:[[cmdk-group-heading]]:h-(--density-32) **:[[cmdk-group-heading]]:items-center **:[[cmdk-group-heading]]:px-(--density-8) **:[[cmdk-group-heading]]:text-(length:--type-sm-size) **:[[cmdk-group-heading]]:leading-(--type-sm-leading) **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground;
+  @apply overflow-hidden text-foreground **:[[cmdk-group-heading]]:flex **:[[cmdk-group-heading]]:h-(--density-32) **:[[cmdk-group-heading]]:items-center **:[[cmdk-group-heading]]:px-(--density-8) **:[[cmdk-group-heading]]:text-(length:--type-sm-size) **:[[cmdk-group-heading]]:leading-(--type-sm-leading) **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground [[data-slot=command-group]~&]:mt-(--density-4);
 }
 
 .cn-command-separator {
@@ -7194,10 +7196,9 @@
   @apply transition-[fill-opacity] duration-glide ease-enter;
 }
 
-/* The range and the key: small and grey, under the grid. It holds its line
-     before the data. */
+/* The range and the key: small and grey, under the grid. */
 .cn-heat-calendar-footer {
-  @apply min-h-[1lh] gap-x-(--density-12) gap-y-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
+  @apply gap-x-(--density-12) gap-y-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-heat-calendar-key {
@@ -7986,7 +7987,7 @@
 }
 
 .cn-kanban-toolbar-title {
-  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere text-foreground @max-2xl/kanban-toolbar:text-(length:--type-h4-size) @max-2xl/kanban-toolbar:leading-(--type-h4-leading);
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground @max-2xl/kanban-toolbar:text-(length:--type-h4-size) @max-2xl/kanban-toolbar:leading-(--type-h4-leading);
 }
 
 .cn-kanban-toolbar-end {
@@ -10899,14 +10900,15 @@
 
 /* MARK: Loading */
 
-/* The header's room over the rows, one tier or two and its hairline, so the
-     first row is where the placeholder was. */
 .cn-resource-timeline-skeleton {
-  @apply bg-(--event-calendar-surface) pt-[calc(var(--density-36)+1px)] data-[tiers=2]:pt-[calc(var(--density-28)+var(--density-36)+1px)];
+  @apply @container/timeline-skeleton bg-(--event-calendar-surface);
 }
 
+/* Over the first row, the header's room: one tier or two and its hairline, so
+     the first resource is where the placeholder was. The timeline is compact
+     under 640px, and a server can't measure that. */
 .cn-resource-timeline-skeleton-row {
-  @apply h-(--density-36) border-t border-border/60 px-(--density-12);
+  @apply h-(--density-36) border-t border-border/60 px-(--density-12) first:mt-[calc(var(--density-36)+1px)] @max-[640px]/timeline-skeleton:in-data-[compact-tiers=2]:first:mt-[calc(var(--density-28)+var(--density-36)+1px)] @min-[640px]/timeline-skeleton:in-data-[tiers=2]:first:mt-[calc(var(--density-28)+var(--density-36)+1px)];
 }
 
 .cn-resource-timeline-skeleton-line {

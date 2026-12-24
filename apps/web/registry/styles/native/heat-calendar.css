@@ -44,10 +44,9 @@
   @apply z-10;
 }
 
-/* The range and the key: small and grey, under the grid. It holds its line
-     before the data. */
+/* The range and the key: small and grey, under the grid. */
 .cn-heat-calendar-footer {
-  @apply min-h-(--type-sm-leading) gap-x-(--density-12) gap-y-(--density-4);
+  @apply gap-x-(--density-12) gap-y-(--density-4);
 }
 
 .cn-heat-calendar-footer-text {

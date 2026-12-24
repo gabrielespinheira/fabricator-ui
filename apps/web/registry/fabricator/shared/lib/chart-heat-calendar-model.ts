@@ -90,6 +90,7 @@ export type HeatCalendarModel = {
   overflows: boolean
   monthLabels: { label: string; x: number }[]
   weekdayLabels: { label: string; y: number }[]
+  /** While awaiting, only the room its own label will take: keep it unseen. */
   rangeLabel: string
   /** Tooltips name the year when the range is longer than one. */
   showsYear: boolean
@@ -287,9 +288,10 @@ function getEmptyModel(
 
 /**
  * Where a year of days ends while nothing says where it will: a Wednesday, so
- * the year spans 53 weeks, as it does from six days in seven.
+ * the year spans 53 weeks, as it does from six days in seven, and in November,
+ * so its label is about as long as the one to come.
  */
-const AWAITED_END = new Date(Date.UTC(2025, 11, 31))
+const AWAITED_END = new Date(Date.UTC(2025, 10, 12))
 
 export function getHeatCalendarModel<TDatum extends ChartDatum>({
   data,
@@ -446,13 +448,26 @@ export function getHeatCalendarModel<TDatum extends ChartDatum>({
     weekdayLabels: weekdayNames.flatMap((label, row) =>
       label ? [{ label, y: top + row * step + cellSize / 2 }] : []
     ),
-    rangeLabel: isAwaiting
-      ? ""
-      : `${rangeFormat.format(start)} – ${rangeFormat.format(end)}`,
+    rangeLabel: `${rangeFormat.format(start)} – ${rangeFormat.format(end)}`,
     showsYear: dayCount > 366,
     weekStartsOn,
     isAwaiting,
   }
+}
+
+/**
+ * The model's height as CSS, from the width of the box it stands in. A server
+ * doesn't know that width, so this holds the room until it's measured.
+ */
+export function getHeatCalendarRoom({
+  columns,
+  gap,
+  gutter,
+  top,
+}: HeatCalendarModel) {
+  const beside = gutter + INSET * 2 + gap * (columns - 1)
+  const cell = `clamp(${HEAT_CELL_MIN}px, round(down, (100% - ${beside}px) / ${columns}, 1px), ${HEAT_CELL_MAX}px)`
+  return `calc(${top + gap * 6 + INSET}px + 7 * ${cell})`
 }
 
 function readCellDate(cell: HeatCell) {

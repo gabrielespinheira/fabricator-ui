@@ -32,8 +32,8 @@ export function ComponentPreview({
   previewClassName?: string
   /** Breaks out of the prose into the docs column, for big components. */
   wide?: boolean
-  /** A frame as tall as its demo, unscaled (type="frame"). */
-  fit?: boolean
+  /** A frame as tall as its demo, unscaled; a number is the height it opens at (type="frame"). */
+  fit?: boolean | number
   caption?: string
 }) {
   if (type === "block") {

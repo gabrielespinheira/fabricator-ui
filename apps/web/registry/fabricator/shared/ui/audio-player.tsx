@@ -383,11 +383,14 @@ function AudioPlayer({
   const volumeLevel = getVideoVolumeLevel(state.volume, state.isMuted)
   const hasError = status === "error"
 
-  const seek = hasError ? (
+  const error = hasError ? (
     <div
       data-slot="audio-player-error"
       role="alert"
-      className="cn-audio-player-error flex min-w-0 flex-1 items-center"
+      className={cn(
+        "cn-audio-player-error flex min-w-0 items-center",
+        isCompact ? "flex-1" : "absolute inset-0"
+      )}
     >
       <IconPlaceholder
         lucide="AlertCircleIcon"
@@ -398,7 +401,8 @@ function AudioPlayer({
       />
       <span className="truncate">This audio can&apos;t be played.</span>
     </div>
-  ) : (
+  ) : null
+  const seek = (
     <AudioPlayerSeek
       seekRef={seekRef}
       audioRef={audioRef}
@@ -474,7 +478,7 @@ function AudioPlayer({
       {isCompact ? (
         <>
           {play}
-          {seek}
+          {error ?? seek}
           <span
             data-slot="audio-player-time"
             className="cn-audio-player-time tabular-nums"
@@ -553,8 +557,9 @@ function AudioPlayer({
           </div>
           <div
             data-slot="audio-player-timeline"
-            className="cn-audio-player-timeline flex flex-col *:flex-none"
+            className="cn-audio-player-timeline relative flex flex-col *:flex-none"
           >
+            {error}
             {seek}
             <div
               data-slot="audio-player-time"

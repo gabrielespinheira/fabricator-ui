@@ -44,6 +44,7 @@ import {
 import {
   createTimelineAxis,
   getPeriodStart,
+  getWeekUnit,
   type TimelineView,
 } from "@/registry/bases/__base__/lib/timeline-axis-model"
 
@@ -216,8 +217,7 @@ function useResourceTimeline<TData = unknown, TResource = unknown>(
 
   // --- Axis -----------------------------------------------------------------
 
-  // A week zoomed out, or on a phone, gives each day one slot.
-  const unit = view === "week" && zoom < (isCompact ? 1.5 : 1) ? "day" : "hour"
+  const unit = view === "week" ? getWeekUnit(zoom, isCompact) : "hour"
   const firstHour = options.visibleHours?.start ?? 0
   const lastHour = options.visibleHours?.end ?? 24
   // The axis keeps its identity inside a period, so picking another day of

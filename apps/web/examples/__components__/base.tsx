@@ -712,12 +712,36 @@ export const Components: Record<string, any> = {
       ) || "bot-face-demo"
     return { default: mod.default || mod[exportName] }
   }),
+  "bot-face-expressions": React.lazy(async () => {
+    const mod = await import("@/examples/base/bot-face-expressions")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "bot-face-expressions"
+    return { default: mod.default || mod[exportName] }
+  }),
   "bot-face-eyes": React.lazy(async () => {
     const mod = await import("@/examples/base/bot-face-eyes")
     const exportName =
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "bot-face-eyes"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "bot-face-gestures": React.lazy(async () => {
+    const mod = await import("@/examples/base/bot-face-gestures")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "bot-face-gestures"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "bot-face-session": React.lazy(async () => {
+    const mod = await import("@/examples/base/bot-face-session")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "bot-face-session"
     return { default: mod.default || mod[exportName] }
   }),
   "bot-face-sizes": React.lazy(async () => {
@@ -734,6 +758,14 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "bot-face-states"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "bot-face-voice": React.lazy(async () => {
+    const mod = await import("@/examples/base/bot-face-voice")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "bot-face-voice"
     return { default: mod.default || mod[exportName] }
   }),
   "bottom-nav-accessory": React.lazy(async () => {

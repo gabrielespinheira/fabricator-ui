@@ -15,7 +15,10 @@ import {
 } from "@/registry/bases/__base__/blocks/calendar-app-01/components/calendar-app-event-panel"
 import { CalendarAppHeader } from "@/registry/bases/__base__/blocks/calendar-app-01/components/calendar-app-header"
 import { CalendarAppSidebar } from "@/registry/bases/__base__/blocks/calendar-app-01/components/calendar-app-sidebar"
-import { CalendarAppWeekStrip } from "@/registry/bases/__base__/blocks/calendar-app-01/components/calendar-app-week-strip"
+import {
+  CalendarAppWeekStrip,
+  CalendarAppWeekStripRoom,
+} from "@/registry/bases/__base__/blocks/calendar-app-01/components/calendar-app-week-strip"
 import { useCalendarAppNow } from "@/registry/bases/__base__/blocks/calendar-app-01/hooks/use-calendar-app-now"
 import {
   CALENDAR_APP_CALENDARS,
@@ -340,6 +343,7 @@ function CalendarApp() {
           onCreate={createEvent}
         />
         <AppShellContent className="flex flex-col overflow-hidden">
+          {now ? null : <CalendarAppWeekStripRoom />}
           {isStrip && now ? (
             <CalendarAppWeekStrip
               date={calendar.date}

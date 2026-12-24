@@ -433,13 +433,16 @@ function AudioPlayerTimeline({
   const [seekTime, setSeekTime] = React.useState<number | null>(null)
   const time = seekTime ?? playback.currentTime
   const times = getAudioTimeLabels({ status, time, duration })
-  const seek = hasError ? (
+  const error = hasError ? (
     <View
       data-slot="audio-player-error"
       data-variant={variant}
       role="alert"
       accessible
-      className="cn-audio-player-error min-w-0 flex-1 flex-row items-center"
+      className={cn(
+        "cn-audio-player-error min-w-0 flex-row items-center",
+        variant === "compact" ? "flex-1" : "absolute inset-0"
+      )}
     >
       <TextStyle className="cn-audio-player-error-icon">
         <AlertCircleIcon />
@@ -448,7 +451,8 @@ function AudioPlayerTimeline({
         This audio can&apos;t be played.
       </Text>
     </View>
-  ) : (
+  ) : null
+  const seek = (
     <AudioPlayerSeek
       time={time}
       duration={duration}
@@ -477,7 +481,7 @@ function AudioPlayerTimeline({
 
   return variant === "compact" ? (
     <>
-      {seek}
+      {error ?? seek}
       <View
         data-slot="audio-player-time"
         data-variant={variant}
@@ -493,31 +497,39 @@ function AudioPlayerTimeline({
       </View>
     </>
   ) : (
-    <View
-      data-slot="audio-player-timeline"
-      className="cn-audio-player-timeline"
-    >
-      {seek}
+    <View>
       <View
-        data-slot="audio-player-time"
-        data-variant={variant}
+        data-slot="audio-player-timeline"
         data-status={status}
-        className="cn-audio-player-time flex-row justify-between"
+        // Out of sight, it keeps its room, so the player stays one size.
+        accessibilityElementsHidden={hasError}
+        importantForAccessibility={hasError ? "no-hide-descendants" : "auto"}
+        pointerEvents={hasError ? "none" : "auto"}
+        className="cn-audio-player-timeline"
       >
-        <Text
-          data-slot="audio-player-time-current"
-          className="cn-audio-player-time-text tabular-nums"
+        {seek}
+        <View
+          data-slot="audio-player-time"
+          data-variant={variant}
+          data-status={status}
+          className="cn-audio-player-time flex-row justify-between"
         >
-          {times.current}
-        </Text>
-        <Text
-          data-slot="audio-player-time-remaining"
-          accessibilityLabel={`Remaining ${times.remaining}`}
-          className="cn-audio-player-time-text tabular-nums"
-        >
-          {times.remaining}
-        </Text>
+          <Text
+            data-slot="audio-player-time-current"
+            className="cn-audio-player-time-text tabular-nums"
+          >
+            {times.current}
+          </Text>
+          <Text
+            data-slot="audio-player-time-remaining"
+            accessibilityLabel={`Remaining ${times.remaining}`}
+            className="cn-audio-player-time-text tabular-nums"
+          >
+            {times.remaining}
+          </Text>
+        </View>
       </View>
+      {error}
     </View>
   )
 }

@@ -28,6 +28,7 @@ import {
 } from "@/registry/bases/__base__/ui/citation"
 import {
   Command,
+  CommandEmpty,
   CommandGroup,
   CommandInput,
   CommandItem,
@@ -66,6 +67,7 @@ import {
 import { InstrumentDial } from "@/registry/bases/__base__/ui/instrument-dial"
 import { Kanban } from "@/registry/bases/__base__/ui/kanban"
 import { Markdown } from "@/registry/bases/__base__/ui/markdown"
+import { MessageText } from "@/registry/bases/__base__/ui/message"
 import { MessageScrollerHistory } from "@/registry/bases/__base__/ui/message-scroller"
 import { PieChart } from "@/registry/bases/__base__/ui/pie-chart"
 import { RadialChart } from "@/registry/bases/__base__/ui/radial-chart"
@@ -87,6 +89,8 @@ import {
 import { TestResults } from "@/registry/bases/__base__/ui/test-results"
 import {
   Thread,
+  ThreadComposer,
+  ThreadEmpty,
   ThreadHistory,
   ThreadMessages,
   ThreadViewport,
@@ -104,8 +108,8 @@ type Case = {
   width?: number
   /** Parts that keep their own place too, not just the case as a whole. */
   parts?: string
-  /** Its stand-ins have a shape of their own: only where they start counts. */
-  hasStandIns?: boolean
+  /** Its parts change shape on purpose: only where they start counts. */
+  onlyStarts?: boolean
   states: States
 }
 
@@ -158,6 +162,23 @@ const VALUES = {
   file: null,
   views: 10,
 }
+
+const tabs: States = Object.fromEntries(
+  [undefined, "loading", "error"].map((status) => [
+    status ?? "ready",
+    <TabStrip key="tabs" value="a" onValueChange={noop} onClose={noop}>
+      <TabStripList aria-label="Files">
+        <TabStripTab value="a" status={status as "loading" | undefined}>
+          README.md
+        </TabStripTab>
+        <TabStripTab value="b" icon={<Icon />} status={status as never}>
+          Docs
+        </TabStripTab>
+        <TabStripTab value="c">Notes</TabStripTab>
+      </TabStripList>
+    </TabStrip>,
+  ])
+)
 
 const controls: Record<string, Case> = {
   Button: {
@@ -277,23 +298,15 @@ const controls: Record<string, Case> = {
   },
   "Tab Strip": {
     width: 520,
-    parts: "[data-slot=tab-strip-tab], [data-slot=tab-strip-title]",
-    states: Object.fromEntries(
-      [undefined, "loading", "error"].map((status) => [
-        status ?? "ready",
-        <TabStrip key="tabs" value="a" onValueChange={noop} onClose={noop}>
-          <TabStripList aria-label="Files">
-            <TabStripTab value="a" status={status as "loading" | undefined}>
-              README.md
-            </TabStripTab>
-            <TabStripTab value="b" icon={<Icon />} status={status as never}>
-              Docs
-            </TabStripTab>
-            <TabStripTab value="c">Notes</TabStripTab>
-          </TabStripList>
-        </TabStrip>,
-      ])
-    ),
+    parts: "[data-slot=tab-strip-tab]",
+    states: tabs,
+  },
+  // In a tight tab without an icon, the title's end makes way for the status.
+  "Tab Strip titles": {
+    width: 520,
+    parts: "[data-slot=tab-strip-title]",
+    onlyStarts: true,
+    states: tabs,
   },
 }
 
@@ -416,7 +429,7 @@ const timeline = (defaultView: "day" | "week"): Case => ({
   width: 900,
   parts:
     "[data-slot=resource-timeline-skeleton] > *, [data-slot=resource-timeline-resource]",
-  hasStandIns: true,
+  onlyStarts: true,
   states: arrives((isWaiting) => (
     <ResourceTimeline
       className="h-96 w-full"
@@ -700,6 +713,25 @@ function Conversation({
   )
 }
 
+const APPROVAL_PARTS =
+  "[data-slot=tool-approval-header] > *, [data-slot=tool-approval-actions] button"
+const approves = (
+  props: Partial<React.ComponentProps<typeof ToolApproval>>
+): States =>
+  Object.fromEntries(
+    (["pending", "approving"] as const).map((status) => [
+      status,
+      <ToolApproval
+        key="approval"
+        status={status}
+        tool="web.fetch"
+        onApprove={noop}
+        onDeny={noop}
+        {...props}
+      />,
+    ])
+  )
+
 const assistant: Record<string, Case> = {
   "Thread, a reply ends": {
     width: 560,
@@ -736,22 +768,18 @@ const assistant: Record<string, Case> = {
   },
   "Tool Approval": {
     width: 560,
-    parts: "[data-slot=tool-approval-actions] button",
-    states: Object.fromEntries(
-      (["pending", "approving"] as const).map((status) => [
-        status,
-        <ToolApproval
-          key="approval"
-          status={status}
-          tool="web.fetch"
-          placement="composer"
-          scopes={[{ id: "chat", label: "In this chat" }]}
-          onApprove={noop}
-          onAlwaysAllow={noop}
-          onDeny={noop}
-        />,
-      ])
-    ),
+    parts: APPROVAL_PARTS,
+    states: approves({
+      placement: "composer",
+      scopes: [{ id: "chat", label: "In this chat" }],
+      onAlwaysAllow: noop,
+    }),
+  },
+  // Its badge is the shorter one here.
+  "Tool Approval, a risk": {
+    width: 560,
+    parts: APPROVAL_PARTS,
+    states: approves({ risk: "high", riskLabel: "Risky" }),
   },
   "Tool Call output": {
     width: 560,
@@ -853,6 +881,106 @@ const cases: Record<string, Case> = {
   ...assistant,
 }
 
+// MARK: First drawing
+
+// The first state anyone sees is the server's drawing, before the page runs.
+// Every case above is measured there too. These have no wait of their own, but
+// something they only know once they run: which rows match, whether a text
+// folds, where the composer goes.
+
+const PLANS = [{ id: "free" }, { id: "pro" }, { id: "business" }]
+const LOG = Array.from({ length: 30 }, (_, line) => `Step ${line} done`)
+
+const drawings: Record<string, Case> = {
+  "A menu with rows": {
+    width: 320,
+    parts: "[data-slot=command-item]",
+    states: {
+      drawn: (
+        <Command>
+          <CommandInput />
+          <CommandList>
+            <CommandEmpty />
+            <CommandGroup heading="Plans">
+              {PLANS.map(({ id }) => (
+                <CommandItem key={id}>{id}</CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      ),
+    },
+  },
+  "A menu without rows": {
+    width: 320,
+    parts: "[data-slot=command-empty]",
+    states: {
+      drawn: (
+        <Command>
+          <CommandInput />
+          <CommandList>
+            <CommandEmpty>Start typing to search</CommandEmpty>
+          </CommandList>
+        </Command>
+      ),
+    },
+  },
+  "A pasted log": {
+    width: 480,
+    states: { drawn: <MessageText>{LOG.join("\n")}</MessageText> },
+  },
+  "A thread that greets": {
+    width: 480,
+    parts: "[data-slot=thread-composer]",
+    states: { drawn: <Greeting placement="center" /> },
+  },
+  "A thread that greets at the bottom": {
+    width: 480,
+    parts: "[data-slot=thread-composer]",
+    states: { drawn: <Greeting placement="bottom" /> },
+  },
+}
+
+function Greeting({ placement }: { placement: "center" | "bottom" }) {
+  return (
+    <Thread
+      style={{ height: 420 }}
+      controller={
+        { messages: [], status: "ready", send: noop } as unknown as Parameters<
+          typeof Thread
+        >[0]["controller"]
+      }
+    >
+      <ThreadViewport>
+        <ThreadEmpty placement={placement} />
+        <ThreadMessages />
+      </ThreadViewport>
+      <ThreadComposer />
+    </Thread>
+  )
+}
+
+/** A case's boxes as the server drew it, and once the page runs. */
+async function draw(name: string, isNarrow: boolean) {
+  const item = cases[name] ?? drawings[name]
+  const page = (
+    <Stage width={isNarrow ? NARROW : item.width}>
+      {Object.values(item.states)[0]}
+    </Stage>
+  )
+  const container = document.createElement("div")
+  document.body.append(container)
+  container.innerHTML = renderToString(page)
+  // What waits out of sight for its place, such as a canvas node or a thread
+  // that opens at its end, hasn't been seen anywhere yet.
+  const drawn = readBoxes(item, true)
+  const running = hydrateRoot(container, page)
+  const runs = await settle(item)
+  running.unmount()
+  container.remove()
+  return { "the server's drawing": drawn, "what runs": runs }
+}
+
 // MARK: Streaming
 
 // A page arrives with a section whose data is still on its way. If a context
@@ -927,24 +1055,42 @@ async function streamsInto(name: string) {
   return isKept
 }
 
-let setCurrent: (current: { name: string; state: string } | null) => void = noop
+// The room a card has on a phone. A label that changes beside a title can take
+// a line from it here, and nowhere wider.
+const NARROW = 280
+
+type Current = { name: string; state: string; width?: number }
+
+let setCurrent: (current: Current | null) => void = noop
 
 function Page() {
-  const [current, set] = React.useState<{ name: string; state: string } | null>(
-    null
-  )
+  const [current, set] = React.useState<Current | null>(null)
   setCurrent = set
   if (!current) return null
   const { width, states } = cases[current.name]
   return (
+    <Stage key={current.name} width={current.width ?? width}>
+      {states[current.state]}
+    </Stage>
+  )
+}
+
+/** A case with something beside it and under it, which it could push. */
+function Stage({
+  width,
+  children,
+}: {
+  width: number | undefined
+  children: React.ReactNode
+}) {
+  return (
     <div style={{ padding: 24 }}>
       <div style={{ display: "flex", alignItems: "flex-start" }}>
         <div
-          key={current.name}
           data-case=""
           style={{ width: width ?? "max-content", flexShrink: 0 }}
         >
-          {states[current.state]}
+          {children}
         </div>
         <button type="button" data-beside="">
           Cancel
@@ -963,7 +1109,7 @@ function getBox(element: Element) {
 }
 
 /** What may not move: the case, what stands beside and under it, its parts. */
-function readBoxes({ parts, hasStandIns }: Case) {
+function readBoxes({ parts, onlyStarts }: Case, onlySeen = false) {
   const [itself, beside, below] = ["case", "beside", "below"].map((name) =>
     document.querySelector(`[data-${name}]`)
   )
@@ -979,8 +1125,10 @@ function readBoxes({ parts, hasStandIns }: Case) {
   }
   // By place, so a stand-in is measured against what arrives there.
   found.forEach((element, index) => {
+    if (onlySeen && !element.checkVisibility({ visibilityProperty: true }))
+      return
     const box = getBox(element)
-    boxes[`part ${index + 1}`] = hasStandIns ? { x: box.x, y: box.y } : box
+    boxes[`part ${index + 1}`] = onlyStarts ? { x: box.x, y: box.y } : box
   })
   return { boxes, isMissingParts: Boolean(parts) && found.length === 0 }
 }
@@ -1001,14 +1149,18 @@ async function settle(item: Case) {
 
 Object.assign(window.__perf, {
   names: Object.keys(cases),
+  drawings: [...Object.keys(cases), ...Object.keys(drawings)],
+  isWide: (name: string) =>
+    ((cases[name] ?? drawings[name]).width ?? 0) > NARROW,
+  draw,
   frames: Object.keys(frames),
   streamsInto,
   /** The boxes of a case in each of its states, in order. */
-  read: async (name: string) => {
+  read: async (name: string, isNarrow: boolean) => {
     const item = cases[name]
     const seen: Record<string, Awaited<ReturnType<typeof settle>>> = {}
     for (const state of Object.keys(item.states)) {
-      setCurrent({ name, state })
+      setCurrent({ name, state, width: isNarrow ? NARROW : undefined })
       seen[state] = await settle(item)
     }
     setCurrent(null)

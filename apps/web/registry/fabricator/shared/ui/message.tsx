@@ -10,6 +10,7 @@ import {
 } from "@/registry/bases/__base__/lib/mention-model"
 import {
   getMessageTextSegments,
+  hasMoreLines,
   isMessageTextClipped,
   MESSAGE_TEXT_MAX_LINES,
   type MessageMentionData,
@@ -354,7 +355,6 @@ function MessageText({
 }) {
   const bodyId = React.useId()
   const bodyRef = React.useRef<HTMLDivElement>(null)
-  const [isClipped, setClipped] = React.useState(false)
   const [isExpanded, setExpanded] = React.useState(false)
   const canFold = maxLines !== false && maxLines > 0
   const sigilKey = mentions?.join(" ")
@@ -367,6 +367,9 @@ function MessageText({
         isKnownMention,
       }),
     [children, parts, sigilKey, isKnownMention]
+  )
+  const [isClipped, setClipped] = React.useState(() =>
+    hasMoreLines(segments, maxLines || Infinity)
   )
 
   // Decided before paint, so the fold and its button never jump in. A width

@@ -43,8 +43,10 @@
   @apply w-[3px] rounded-full bg-primary group-data-[variant=cover]/audio-player:bg-white;
 }
 
+/* An audio that can't play says so over its seek bar and times, which keep
+     their room out of sight, so the player stays one size. */
 .cn-audio-player-timeline {
-  @apply gap-(--density-4);
+  @apply gap-(--density-4) group-data-[status=error]/audio-player:invisible;
 }
 
 /* The seek bar. With `peaks` it's the file's waveform: rounded bars in
@@ -90,7 +92,7 @@
 }
 
 .cn-audio-player-time {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground group-data-[status=error]/audio-player:hidden group-data-[variant=compact]/audio-player:min-w-[4ch] group-data-[variant=compact]/audio-player:text-end;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground group-data-[variant=compact]/audio-player:min-w-[4ch] group-data-[variant=compact]/audio-player:text-end group-data-[variant=compact]/audio-player:group-data-[status=error]/audio-player:hidden;
 }
 
 .cn-audio-player-bar {
@@ -155,5 +157,5 @@
 }
 
 .cn-audio-player-error {
-  @apply h-(--density-32) gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground group-data-[variant=compact]/audio-player:h-(--density-28) [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:text-destructive;
+  @apply visible gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground group-data-[variant=compact]/audio-player:h-(--density-28) [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:text-destructive;
 }

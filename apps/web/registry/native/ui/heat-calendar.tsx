@@ -504,10 +504,19 @@ function HeatCalendar<TDatum extends ChartDatum>({
           className="cn-heat-calendar-footer flex-row flex-wrap items-center justify-between"
           style={{ maxWidth: model.gutter + model.width }}
         >
+          {/* Unseen until it's true, but there: in a narrow card the key goes
+              under it, and would jump down once it came. */}
           <Text
             data-slot="heat-calendar-range"
             numberOfLines={1}
-            className="cn-heat-calendar-footer-text"
+            accessibilityElementsHidden={model.isAwaiting}
+            importantForAccessibility={
+              model.isAwaiting ? "no-hide-descendants" : "auto"
+            }
+            className={cn(
+              "cn-heat-calendar-footer-text",
+              model.isAwaiting && "opacity-0"
+            )}
           >
             {model.rangeLabel}
           </Text>

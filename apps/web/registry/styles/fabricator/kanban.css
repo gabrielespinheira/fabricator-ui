@@ -25,7 +25,7 @@
 }
 
 .cn-kanban-toolbar-title {
-  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere text-foreground @max-2xl/kanban-toolbar:text-(length:--type-h4-size) @max-2xl/kanban-toolbar:leading-(--type-h4-leading);
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground @max-2xl/kanban-toolbar:text-(length:--type-h4-size) @max-2xl/kanban-toolbar:leading-(--type-h4-leading);
 }
 
 .cn-kanban-toolbar-end {
