@@ -4,6 +4,7 @@
 const WIDE_COMPONENTS: ReadonlySet<string> = new Set([
   "event-calendar",
   "kanban",
+  "resource-timeline",
 ])
 
 const COMPONENT_PAGE = /^\/docs\/components\/([a-z0-9-]+)$/

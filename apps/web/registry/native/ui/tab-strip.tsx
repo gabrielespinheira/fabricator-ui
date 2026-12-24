@@ -640,18 +640,19 @@ function TabStripTab({
       onLayout?.(event)
     },
   })
-  const [iconToken, actionIconToken, closeIconToken, padToken] = useCSSVariable(
+  const [iconToken, pinnedIconToken, closeIconToken, padToken] = useCSSVariable(
     [
-      "--density-icon-14",
       "--density-icon-16",
+      "--density-icon-18",
       "--density-icon-12",
       "--density-4",
     ]
   )
-  const actionIconSize = parseNumber(actionIconToken, 16)
   // A 12pt cross, about the title's cap height, as on the website.
   const closeIconSize = parseNumber(closeIconToken, 12)
-  const iconSize = pinned ? actionIconSize : parseNumber(iconToken, 14)
+  const iconSize = pinned
+    ? parseNumber(pinnedIconToken, 18)
+    : parseNumber(iconToken, 16)
   // A press takes the strip's whole height. The list scrolls, so it clips any
   // reach past its own edges.
   const tabSlop = parseNumber(padToken, 4)
@@ -949,8 +950,7 @@ function CompactTab({
   label: string
 }) {
   const feedback = useFeedback()
-  const [iconToken] = useCSSVariable(["--density-icon-14"])
-  const iconSize = parseNumber(iconToken, 14)
+  const iconSize = parseNumber(useCSSVariable("--density-icon-16"), 16)
   const order = strip.getTabs()
   const index = order.findIndex((tab) => tab.value === strip.value)
   const tab = order[index]

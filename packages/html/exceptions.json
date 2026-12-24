@@ -15,6 +15,11 @@
       "name": "fabricator-root",
       "reason": "The app-wide theme wrapper. A page sets its theme with <html data-look> or ?look=, which the runtime applies itself.",
       "reviewed": "2026-12-18"
+    },
+    {
+      "name": "controls",
+      "reason": "ControlNumber, ControlSwitch and ControlCheckbox would take the tags of the parts properties already bundles. Settle one owner per tag, or new names, before bundling it.",
+      "reviewed": "2026-12-24"
     }
   ],
   "withoutExamples": [
@@ -167,6 +172,11 @@
       "name": "record-view",
       "reason": "Every example needs React state, hooks or event handlers.",
       "reviewed": "2026-12-08"
+    },
+    {
+      "name": "resource-timeline",
+      "reason": "Every example needs React state, hooks or event handlers, or passes functions, which HTML attributes can't hold.",
+      "reviewed": "2026-12-24"
     },
     {
       "name": "sankey-chart",

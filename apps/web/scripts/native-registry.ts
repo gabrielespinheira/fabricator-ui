@@ -139,6 +139,8 @@ const SHARED_LIB_FILES = [
   "record-view-model",
   "event-calendar-recurrence",
   "event-calendar-loader",
+  "timeline-axis-model",
+  "resource-timeline-model",
   "chart-model",
   "chart-cartesian-model",
   "chart-line-model",
@@ -163,13 +165,20 @@ const SHARED_LIB_FILES = [
   "text-motion-model",
   "blueprint-model",
   "carousel-nav-model",
+  "tracked-store",
+  "controls-model",
+  "control-gradient-model",
+  "control-motion-model",
 ] as const
 
 // React-only hooks the website and native share, from shared/hooks.
 const SHARED_HOOK_FILES = [
   "use-data-table",
   "use-canvas",
+  "use-controls",
   "use-event-calendar",
+  "use-event-store",
+  "use-resource-timeline",
   "use-bot-face-state",
   "use-kanban",
   "use-kanban-pages",

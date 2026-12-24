@@ -2,6 +2,8 @@
 title: Unreleased
 description: Components do far less work on a busy page, Reduce Motion makes them still, and a slow connection loads media only when someone asks for it.
 new:
+  - controls
+  - resource-timeline
   - /docs/app-shell/panel
 updated:
   - /docs/components/app-shell
@@ -11,11 +13,41 @@ updated:
   - /docs/components/resizable
   - /docs/components/dropdown-menu
   - /docs/components/select
+  - /docs/components/slider
+  - /docs/components/event-calendar
   - /docs/foundations/motion
   - /docs/foundations/theme
 ---
 
+## New components
+
+### Controls
+
+`npx fabcli@latest add controls` adds the settings panel of a design tool, an editor or a playground, on the web and React Native: values that apply as they change, on one compact grid. See [Controls](/docs/components/controls).
+
+- **A control for each kind of value.** Numbers, ranges, angles, vectors, sides and corners, segments and selects, colors, gradients and fills, images and files, easings, springs and transitions. Give one a `label` and it's a row; put a few in a `Control` and they share it.
+- **Numbers the way design tools do them.** Drag the label to change one, type `320/2`, step with the arrows, <kbd>⇧</kbd> for ten and <kbd>⌥</kbd> for a tenth. <kbd>Esc</kbd> puts the value back.
+- **Nested settings.** `ControlObject` opens a shadow or a border from its row, `ControlList` adds, reorders and removes effects, and `ControlVariable` ties a value to a design token.
+- **What changed, and what disagrees.** A dot marks a value that left its default and resets it. `MIXED` stands for a selection whose values differ.
+- **A store of its own.** `useControlsStore` holds the values outside React's tree. A drag renders the row it moves and the components that read that value, in a panel of 200 rows as in one of five.
+- **Your own controls, or none.** `useControl` joins any element to the panel, and `ControlsFields` draws one from data.
+
+### Resource Timeline
+
+`npx fabcli@latest add resource-timeline` adds a scheduler with rooms, people or machines down the side and time across, on the web and React Native. The grid is our own, with no paid licence behind it. See [Resource Timeline](/docs/components/resource-timeline).
+
+- **Move work between rows.** Drag an event to another time or another resource, drag its end to change its length, or drag free time to create one. Hold to pick up on a touch screen.
+- **Rules that explain themselves.** `allowOverlap={false}` keeps a room to one booking, and `canDrop` holds your own rule. A refused drop turns red and says why.
+- **Rows for real structures.** Columns, groups, nested resources that fold into a summary, and a row for unassigned events.
+- **One set of events with the Event Calendar.** Pass one `useEventStore` to both, and an edit in either shows in the other, with one undo history.
+- **Large timelines.** 1,000 resources and 100,000 events render in about 140ms, and a drag does no React work until the drop.
+- **A room booking app.** `npx fabcli@latest add resource-timeline-01` adds a screen with filters for seats and equipment, who is free now, and your own week in a calendar.
+
 ## Updated components
+
+### Event Calendar
+
+Event Calendar takes a `store` from `useEventStore`, to share its events with a [Resource Timeline](/docs/components/resource-timeline). Events take `resourceIds`. In day view, a narrow calendar shortens its title to "Dec 24, 2026".
 
 ### App Shell
 
@@ -38,7 +70,11 @@ Rows and groups cover the lists apps fill with data. An item takes a `descriptio
 
 Rows keep the icon column when another row in the group has a status dot, so their labels line up.
 
+Row labels are 1px smaller and their leading icons 2px larger, in Sidebar and in App Nav: a 14px label beside a 20px icon at the default density. Group labels and badges keep their size. The icons use a new step of the density scale, `--density-icon-20`, so update the foundations along with a copied-in sidebar.
+
 ### Tab Strip
+
+Tab labels are 1px smaller and their icons 2px larger: a 14px label beside a 16px icon, or 18px on a pinned tab.
 
 A strip in a panel's header and one in the page can be on screen together. The tab shortcuts go to the panel's strip while focus is in the panel, and to the page's strip otherwise.
 
@@ -67,6 +103,10 @@ The grip is now a short piece of the bar that appears when the handle is used, i
 A long Select keeps its highlight and its selected row in place while the list scrolls. The highlight used to stay behind, sit between two rows or light the wrong one, and arrow keys could push the popup out of line with its scroll arrows. The arrows now also show when the popup opens beside the trigger, and a row reached with the keyboard stops clear of them.
 
 The list inside `SelectContent` is now the part that scrolls, with `data-slot="select-list"`, and it carries the padding `SelectContent` had.
+
+### Slider
+
+On React Native, a screen reader reads the value itself. It used to round 1.2 down to 1 and read it as a percentage.
 
 ### Reduced transparency
 

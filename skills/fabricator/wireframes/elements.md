@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.13.1: 799 elements from 135 components, and 49 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.13.1: 804 elements from 136 components, and 50 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -3050,23 +3050,12 @@ export function Notes() {
 
 ### event-calendar
 
-- `<fab-event-calendar>` `events` json, `default-events` json, `calendars` json, `view` "agenda" | "day" | "days" | "month" | "week", `default-view` "agenda" | "day" | "days" | "month" | "week", `views` json, `days` number, `date` json, `default-date` json, `settings` json, `default-settings` json, `time-zone` string, `locale` string, `business-hours` json, `continuous` boolean, `editable` boolean, `calendar` json, `variant` "card" | "flat", `size` "default" | "lg" | "sm", `full-calendar` json, `shortcuts` boolean.
+- `<fab-event-calendar>` `events` json, `default-events` json, `calendars` json, `time-zone` string, `editable` boolean, `store` json, `view` "agenda" | "day" | "days" | "month" | "week", `default-view` "agenda" | "day" | "days" | "month" | "week", `views` json, `days` number, `date` json, `default-date` json, `settings` json, `default-settings` json, `locale` string, `business-hours` json, `continuous` boolean, `calendar` json, `variant` "card" | "flat", `size` "default" | "lg" | "sm", `full-calendar` json, `shortcuts` boolean.
 - `<fab-event-calendar-agenda>` `calendar` json (required), `empty` slot.
 - `<fab-event-calendar-content>`
-- `<fab-event-calendar-create-button>` `calendar` json, `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
 - `<fab-event-calendar-empty>`
 - `<fab-event-calendar-engine>` `calendar` json (required), `draft` json, `preview` json, `full-calendar` json.
-- `<fab-event-calendar-event>` `event` json (required), `color` json (required), `time-text` string, `variant` "block" | "dot" | "row", `is-short` boolean, `is-past` boolean, `is-pending` boolean, `is-selected` boolean, `is-dragging` boolean, `is-draft` boolean, `calendar-name` string.
-- `<fab-event-calendar-event-details>` `event` json (required).
-- `<fab-event-calendar-event-form>` `event` json (required), `is-new` boolean, `is-quick` boolean.
 - `<fab-event-calendar-header>`
-- `<fab-event-calendar-mini-month>` `calendar` json.
-- `<fab-event-calendar-navigation>` `calendar` json.
-- `<fab-event-calendar-settings>` `calendar` json.
-- `<fab-event-calendar-sources>` `calendar` json.
-- `<fab-event-calendar-title>` `calendar` json.
-- `<fab-event-calendar-today>` `calendar` json, `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
-- `<fab-event-calendar-view-select>` `calendar` json.
 
 ### file-tree
 
@@ -3202,6 +3191,25 @@ import { Markdown } from "@/components/ui/markdown"
 - `<fab-record-view-state>` `state` "error" | "loading" | "missing" | "ready".
 - `<fab-record-view-title>` `title` string (required).
 
+### resource-timeline
+
+- `<fab-resource-timeline>` `events` json, `default-events` json, `calendars` json, `time-zone` string, `editable` boolean, `resources` json, `store` json, `columns` json, `collapsed` json, `default-collapsed` json, `view` "day" | "month" | "week", `default-view` "day" | "month" | "week", `views` json, `date` json, `default-date` json, `settings` json, `default-settings` json, `locale` string, `business-hours` json, `visible-hours` json, `zoom` number, `default-zoom` number, `max-lanes` number, `allow-overlap` boolean, `color-by` "calendar" | "resource", `unassigned` boolean, `resource-label` string, `timeline` json, `variant` "card" | "flat", `size` "default" | "lg" | "sm", `shortcuts` boolean.
+- `<fab-resource-timeline-axis-header>` `axis` json (required), `columns` json (required), `widths` json (required), `settings` json (required), `slot` number (required), `direction` number (required), `from` number (required), `to` number (required), `now` number (required).
+- `<fab-resource-timeline-content>`
+- `<fab-resource-timeline-create-button>` `timeline` json, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `render` slot, `native-button` boolean, `focusable-when-disabled` boolean.
+- `<fab-resource-timeline-drag-preview>`
+- `<fab-resource-timeline-empty>`
+- `<fab-resource-timeline-event>` `event` json (required), `color` json (required), `format` json (required), `from` number (required), `to` number (required), `lane` number, `resource-id` string, `resource-title` string, `calendar-name` string, `starts-before` boolean, `ends-after` boolean, `is-editable` boolean, `is-past` boolean, `is-pending` boolean, `is-selected` boolean, `is-lifted` boolean, `is-draft` boolean, `is-blocked` boolean.
+- `<fab-resource-timeline-grid>` `timeline` json (required), `menu-gate-ref` json (required).
+- `<fab-resource-timeline-header>`
+- `<fab-resource-timeline-navigation>` `timeline` json.
+- `<fab-resource-timeline-settings>` `timeline` json.
+- `<fab-resource-timeline-skeleton>`
+- `<fab-resource-timeline-title>` `timeline` json.
+- `<fab-resource-timeline-today>` `timeline` json, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `render` slot, `native-button` boolean, `focusable-when-disabled` boolean.
+- `<fab-resource-timeline-view-select>` `timeline` json.
+- `<fab-timeline-row>` `id` string (required), `row` json (required), `index` number (required), `layout` json (required), `shared` json (required), `top` number (required), `height` number (required), `from` number (required), `to` number (required), `washes` json, `cursor` number, `cursor-label` string, `pinned-id` string, `lifted-id` string, `selected-id` string.
+
 ### syntax-highlight
 
 - `<fab-syntax-highlight>` `variant` "default" | "plain" | "well", `code` string (required), `tokenized-lines` json, `language` string, `filename` string.
@@ -3244,7 +3252,7 @@ export function Badge({
 
 - `<fab-text-motion>` `effect` json, `loop` json, `by` "character" | "line" | "text" | "word", `from` "center" | "edges" | "end" | "random" | "start", `trigger` "mount" | "view".
 - `<fab-text-motion-group>` `trigger` "mount" | "view".
-- `<fab-text-motion-rotate>` `effect` json, `by` "character" | "line" | "text" | "word", `from` "center" | "edges" | "end" | "random" | "start", `texts` json (required), `interval` number, `trigger` "mount" | "view". No children.
+- `<fab-text-motion-rotate>` `from` "center" | "edges" | "end" | "random" | "start", `effect` json, `by` "character" | "line" | "text" | "word", `texts` json (required), `interval` number, `trigger` "mount" | "view". No children.
 
 ```html
 <div class="flex flex-col items-center gap-6">
@@ -3299,6 +3307,7 @@ Whole screens with their own content: `<fab-block name="…"></fab-block>`.
 - `messenger-01`: Messenger
 - `onboarding-01`: Onboarding
 - `preview-03`: Preview 03
+- `resource-timeline-01`: Room booking
 - `settings-01`: Settings
 - `sidebar-01`: Sidebar 01
 - `sidebar-02`: Sidebar 02

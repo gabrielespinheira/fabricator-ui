@@ -108,7 +108,7 @@ export function DocsAppShell({
               }
               className={
                 isNested
-                  ? "data-[sidebar=menu-sub-button]:ps-[calc(var(--density-20)+(var(--density-icon-16)+var(--density-8))*var(--sidebar-menu-depth,1))]"
+                  ? "data-[sidebar=menu-sub-button]:ps-[calc(var(--density-20)+(var(--density-icon-18)+var(--density-8))*var(--sidebar-menu-depth,1))]"
                   : undefined
               }
             />

@@ -18,6 +18,7 @@ import {
   isOccurrence,
   parseRecurrence,
   queryEventIndex,
+  updateEventIndex,
 } from "@/registry/fabricator/shared/lib/event-calendar-recurrence"
 
 const LISBON = "Europe/Lisbon"
@@ -619,5 +620,64 @@ describe("the event index", () => {
       (event) => event.id
     )
     expect(ids).toContain("quarter")
+  })
+})
+
+describe("updateEventIndex", () => {
+  const make = (id: string, day: number, days = 0): CalendarEvent => ({
+    id,
+    title: id,
+    start: `2026-03-${String(day).padStart(2, "0")}T10:00:00`,
+    end: `2026-03-${String(day + days).padStart(2, "0")}T11:00:00`,
+  })
+  const events = Array.from({ length: 40 }, (_, index) =>
+    make(`e${index}`, 1 + (index % 20), index % 9 === 0 ? 8 : 0)
+  )
+  const range = {
+    start: new Date("2026-03-01T00:00:00"),
+    end: new Date("2026-04-01T00:00:00"),
+  }
+  const ids = (list: CalendarEvent[]) =>
+    list.map((event) => `${event.id}@${event.start}`).sort()
+
+  it("keeps the index of a new list with the same events", () => {
+    const index = createEventIndex(events)
+    expect(updateEventIndex(index, [...events])).toBe(index)
+  })
+
+  it.each([
+    [
+      "a move",
+      (list: CalendarEvent[]) =>
+        list.map((item) => (item.id === "e7" ? make("e7", 25) : item)),
+    ],
+    [
+      "a long event made short",
+      (list: CalendarEvent[]) =>
+        list.map((item) => (item.id === "e9" ? make("e9", 2) : item)),
+    ],
+    [
+      "deletes",
+      (list: CalendarEvent[]) =>
+        list.filter((item) => !["e0", "e5", "e39"].includes(item.id)),
+    ],
+    ["a create", (list: CalendarEvent[]) => [...list, make("new", 3)]],
+    [
+      "a new series",
+      (list: CalendarEvent[]) => [
+        ...list,
+        { ...make("daily", 1), recurrence: "RRULE:FREQ=DAILY;COUNT=3" },
+      ],
+    ],
+    ["another order", (list: CalendarEvent[]) => [...list].reverse()],
+    ["another list", () => [make("other", 4)]],
+  ])("finds what a rebuild finds after %s", (_, edit) => {
+    const next = edit(events)
+    const updated = updateEventIndex(createEventIndex(events), next)
+    expect(ids(queryEventIndex(updated, range))).toEqual(
+      ids(queryEventIndex(createEventIndex(next), range))
+    )
+    const starts = updated.short.map((entry) => entry.start)
+    expect(starts).toEqual([...starts].sort((a, b) => a - b))
   })
 })

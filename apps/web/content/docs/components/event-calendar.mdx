@@ -41,13 +41,13 @@ npx fabcli@latest add event-calendar
 <Step>Install the following dependencies:</Step>
 
 ```bash
-npm install @fullcalendar/react temporal-polyfill @date-fns/tz date-fns
+npm install @fullcalendar/react temporal-polyfill @tanstack/react-virtual @date-fns/tz date-fns
 ```
 
 <Step>
-  Add Button, Calendar, Checkbox, Context Menu, Date Picker, Density, Dialog,
-  Drawer, Empty, Field, Input, Kbd, Popover, Radio Group, Select, Switch,
-  Textarea, Time Input and Toast.
+  Add Button, Calendar, Checkbox, Combobox, Context Menu, Date Picker, Density,
+  Dialog, Drawer, Empty, Field, Input, Kbd, Popover, Radio Group, Select,
+  Switch, Textarea, Time Input and Toast.
 </Step>
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -68,6 +68,11 @@ npm install @fullcalendar/react temporal-polyfill @date-fns/tz date-fns
 />
 
 <ComponentSource
+  src="styles/base-fabricator/hooks/use-event-store.ts"
+  title="hooks/use-event-store.ts"
+/>
+
+<ComponentSource
   src="styles/base-fabricator/hooks/use-event-calendar.ts"
   title="hooks/use-event-calendar.ts"
 />
@@ -75,6 +80,11 @@ npm install @fullcalendar/react temporal-polyfill @date-fns/tz date-fns
 <ComponentSource
   src="styles/base-fabricator/ui/event-calendar-event.tsx"
   title="components/ui/event-calendar-event.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/event-calendar-panels.tsx"
+  title="components/ui/event-calendar-panels.tsx"
 />
 
 <ComponentSource
@@ -247,7 +257,9 @@ Keep the function stable (defined outside the component or memoized), since Full
 
 `fullCalendar` takes any [FullCalendar option](https://fullcalendar.io/docs) and merges it last. It's the way to add FullCalendar plugins, such as `@fullcalendar/icalendar`, or a view the calendar doesn't offer. It exists on the web only.
 
-FullCalendar's Premium plugins (timelines, resource views, print) are not part of Event Calendar and need a licence of their own: AGPLv3 for open-source projects, commercial otherwise. With a licence, pass the plugins and your `schedulerLicenseKey` through `fullCalendar`.
+For rooms, people or machines down the side and time across, use the [Resource Timeline](/docs/components/resource-timeline). It's part of Fabricator UI, needs no licence and shares its events with this calendar.
+
+FullCalendar's Premium plugins are not part of Event Calendar and need a licence of their own: AGPLv3 for open-source projects, commercial otherwise. With a licence, pass the plugins and your `schedulerLicenseKey` through `fullCalendar`.
 
 ## Composition
 
@@ -317,6 +329,7 @@ About 100,000 events over ten years, 28 a day, from a stand-in server that answe
 | `defaultEvents`               | `CalendarEvent[]`                                      | -                              | A list the calendar keeps                              |
 | `load`                        | `({ start, end, signal }) => Promise<CalendarEvent[]>` | -                              | Events by month, instead of a list                     |
 | `onEventChange`               | `(change) => unknown`                                  | -                              | Every change; a returned promise keeps it pending      |
+| `store`                       | `EventStore`                                           | -                              | Events shared with a Resource Timeline                 |
 | `onEventOpen`                 | `(event) => boolean \| void`                           | -                              | Return `false` to open events yourself                 |
 | `onRangeChange`               | `({ start, end, view }) => void`                       | -                              | After the visible range changes                        |
 | `calendars`                   | `CalendarSource[]`                                     | `[]`                           | Sources with a colour, visibility and editability      |
@@ -363,6 +376,7 @@ The controller also drives the calendar from code: `next()`, `previous()`, `toda
 | `status`                            | `"confirmed" \| "tentative" \| "cancelled"` | Tentative is outlined; cancelled is hidden |
 | `editable`                          | `boolean`                                   | Overrides the calendar's                   |
 | `location`, `description`           | `string`                                    |                                            |
+| `resourceIds`                       | `string[]`                                  | The rows it sits on in a Resource Timeline |
 | `data`                              | `TData`                                     | Your own fields, typed through the generic |
 
 ### Data attributes

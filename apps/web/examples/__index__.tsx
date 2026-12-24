@@ -1065,6 +1065,54 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "context-window-states",
       filePath: "examples/base/context-window-states.tsx",
     },
+    "controls-choices": {
+      name: "controls-choices",
+      filePath: "examples/base/controls-choices.tsx",
+    },
+    "controls-color": {
+      name: "controls-color",
+      filePath: "examples/base/controls-color.tsx",
+    },
+    "controls-custom": {
+      name: "controls-custom",
+      filePath: "examples/base/controls-custom.tsx",
+    },
+    "controls-example": {
+      name: "controls-example",
+      filePath: "examples/base/controls-example.tsx",
+    },
+    "controls-mixed": {
+      name: "controls-mixed",
+      filePath: "examples/base/controls-mixed.tsx",
+    },
+    "controls-motion": {
+      name: "controls-motion",
+      filePath: "examples/base/controls-motion.tsx",
+    },
+    "controls-numbers": {
+      name: "controls-numbers",
+      filePath: "examples/base/controls-numbers.tsx",
+    },
+    "controls-objects": {
+      name: "controls-objects",
+      filePath: "examples/base/controls-objects.tsx",
+    },
+    "controls-panel": {
+      name: "controls-panel",
+      filePath: "examples/base/controls-panel.tsx",
+    },
+    "controls-schema": {
+      name: "controls-schema",
+      filePath: "examples/base/controls-schema.tsx",
+    },
+    "controls-sizes": {
+      name: "controls-sizes",
+      filePath: "examples/base/controls-sizes.tsx",
+    },
+    "controls-states": {
+      name: "controls-states",
+      filePath: "examples/base/controls-states.tsx",
+    },
     "data-picker-with-dropdowns": {
       name: "data-picker-with-dropdowns",
       filePath: "examples/base/data-picker-with-dropdowns.tsx",
@@ -2488,6 +2536,30 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "resizable-vertical": {
       name: "resizable-vertical",
       filePath: "examples/base/resizable-vertical.tsx",
+    },
+    "resource-timeline-calendar": {
+      name: "resource-timeline-calendar",
+      filePath: "examples/base/resource-timeline-calendar.tsx",
+    },
+    "resource-timeline-custom-event": {
+      name: "resource-timeline-custom-event",
+      filePath: "examples/base/resource-timeline-custom-event.tsx",
+    },
+    "resource-timeline-demo": {
+      name: "resource-timeline-demo",
+      filePath: "examples/base/resource-timeline-demo.tsx",
+    },
+    "resource-timeline-loader": {
+      name: "resource-timeline-loader",
+      filePath: "examples/base/resource-timeline-loader.tsx",
+    },
+    "resource-timeline-nested": {
+      name: "resource-timeline-nested",
+      filePath: "examples/base/resource-timeline-nested.tsx",
+    },
+    "resource-timeline-rules": {
+      name: "resource-timeline-rules",
+      filePath: "examples/base/resource-timeline-rules.tsx",
     },
     "sankey-chart-budget": {
       name: "sankey-chart-budget",
@@ -4540,6 +4612,54 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "context-window-states",
       filePath: "examples/__styles__/base-fabricator/context-window-states.tsx",
     },
+    "controls-choices": {
+      name: "controls-choices",
+      filePath: "examples/__styles__/base-fabricator/controls-choices.tsx",
+    },
+    "controls-color": {
+      name: "controls-color",
+      filePath: "examples/__styles__/base-fabricator/controls-color.tsx",
+    },
+    "controls-custom": {
+      name: "controls-custom",
+      filePath: "examples/__styles__/base-fabricator/controls-custom.tsx",
+    },
+    "controls-example": {
+      name: "controls-example",
+      filePath: "examples/__styles__/base-fabricator/controls-example.tsx",
+    },
+    "controls-mixed": {
+      name: "controls-mixed",
+      filePath: "examples/__styles__/base-fabricator/controls-mixed.tsx",
+    },
+    "controls-motion": {
+      name: "controls-motion",
+      filePath: "examples/__styles__/base-fabricator/controls-motion.tsx",
+    },
+    "controls-numbers": {
+      name: "controls-numbers",
+      filePath: "examples/__styles__/base-fabricator/controls-numbers.tsx",
+    },
+    "controls-objects": {
+      name: "controls-objects",
+      filePath: "examples/__styles__/base-fabricator/controls-objects.tsx",
+    },
+    "controls-panel": {
+      name: "controls-panel",
+      filePath: "examples/__styles__/base-fabricator/controls-panel.tsx",
+    },
+    "controls-schema": {
+      name: "controls-schema",
+      filePath: "examples/__styles__/base-fabricator/controls-schema.tsx",
+    },
+    "controls-sizes": {
+      name: "controls-sizes",
+      filePath: "examples/__styles__/base-fabricator/controls-sizes.tsx",
+    },
+    "controls-states": {
+      name: "controls-states",
+      filePath: "examples/__styles__/base-fabricator/controls-states.tsx",
+    },
     "data-picker-with-dropdowns": {
       name: "data-picker-with-dropdowns",
       filePath:
@@ -6028,6 +6148,36 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "resizable-vertical": {
       name: "resizable-vertical",
       filePath: "examples/__styles__/base-fabricator/resizable-vertical.tsx",
+    },
+    "resource-timeline-calendar": {
+      name: "resource-timeline-calendar",
+      filePath:
+        "examples/__styles__/base-fabricator/resource-timeline-calendar.tsx",
+    },
+    "resource-timeline-custom-event": {
+      name: "resource-timeline-custom-event",
+      filePath:
+        "examples/__styles__/base-fabricator/resource-timeline-custom-event.tsx",
+    },
+    "resource-timeline-demo": {
+      name: "resource-timeline-demo",
+      filePath:
+        "examples/__styles__/base-fabricator/resource-timeline-demo.tsx",
+    },
+    "resource-timeline-loader": {
+      name: "resource-timeline-loader",
+      filePath:
+        "examples/__styles__/base-fabricator/resource-timeline-loader.tsx",
+    },
+    "resource-timeline-nested": {
+      name: "resource-timeline-nested",
+      filePath:
+        "examples/__styles__/base-fabricator/resource-timeline-nested.tsx",
+    },
+    "resource-timeline-rules": {
+      name: "resource-timeline-rules",
+      filePath:
+        "examples/__styles__/base-fabricator/resource-timeline-rules.tsx",
     },
     "sankey-chart-budget": {
       name: "sankey-chart-budget",

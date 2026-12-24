@@ -92,6 +92,7 @@ const shards: Record<
       "board-01",
       "automation-01",
       "calendar-app-01",
+      "resource-timeline-01",
       "settings-01",
       "members-01",
       "billing-01",

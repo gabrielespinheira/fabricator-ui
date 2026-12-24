@@ -145,61 +145,61 @@ export function transformPackageSource(
     ts.forEachChild(node, visitClassExpression)
   }
 
-  function visit(node: ts.Node) {
-    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
-      const specifier = node.moduleSpecifier
-      if (specifier && ts.isStringLiteral(specifier)) {
-        const target = specifier.text
-        if (target.startsWith("@/")) {
-          const prefix =
-            platform === "web"
-              ? "@/registry/base-fabricator/"
-              : "@/registry/native/"
-          const local = target.startsWith(prefix)
-            ? target.slice(prefix.length)
-            : target
-          if (
-            ![".ts", ".tsx"].some((extension) =>
-              files.has(`${local}${extension}`)
-            )
-          ) {
-            throw new Error(
-              `${filename} has an unresolved registry import ${target}`
-            )
-          }
-          const relative = path.posix.relative(
-            path.posix.dirname(filename),
-            local
-          )
-          const entry = relative.startsWith(".") ? relative : `./${relative}`
-          replace(
-            specifier,
-            JSON.stringify(platform === "web" ? `${entry}.js` : entry)
-          )
-        } else if (target.startsWith(".")) {
-          const local = path.posix.join(path.posix.dirname(filename), target)
-          if (
-            ![".ts", ".tsx"].some((extension) =>
-              files.has(`${local}${extension}`)
-            )
-          ) {
-            if (!/\.(?:css|js)$/.test(target))
-              throw new Error(
-                `${filename} has an unresolved relative import ${target}`
-              )
-          } else if (platform === "web") {
-            replace(specifier, JSON.stringify(`${target}.js`))
-          }
-        } else {
-          dependencies.add(
-            target
-              .split("/")
-              .slice(0, target.startsWith("@") ? 2 : 1)
-              .join("/")
-          )
-        }
+  /** Points an import, static or `import()`, at the packaged file. */
+  function rewriteSpecifier(specifier: ts.StringLiteral) {
+    const target = specifier.text
+    if (target.startsWith("@/")) {
+      const prefix =
+        platform === "web"
+          ? "@/registry/base-fabricator/"
+          : "@/registry/native/"
+      const local = target.startsWith(prefix)
+        ? target.slice(prefix.length)
+        : target
+      if (
+        ![".ts", ".tsx"].some((extension) => files.has(`${local}${extension}`))
+      ) {
+        throw new Error(
+          `${filename} has an unresolved registry import ${target}`
+        )
       }
+      const relative = path.posix.relative(path.posix.dirname(filename), local)
+      const entry = relative.startsWith(".") ? relative : `./${relative}`
+      replace(
+        specifier,
+        JSON.stringify(platform === "web" ? `${entry}.js` : entry)
+      )
+    } else if (target.startsWith(".")) {
+      const local = path.posix.join(path.posix.dirname(filename), target)
+      if (
+        ![".ts", ".tsx"].some((extension) => files.has(`${local}${extension}`))
+      ) {
+        if (!/\.(?:css|js)$/.test(target))
+          throw new Error(
+            `${filename} has an unresolved relative import ${target}`
+          )
+      } else if (platform === "web") {
+        replace(specifier, JSON.stringify(`${target}.js`))
+      }
+    } else {
+      dependencies.add(
+        target
+          .split("/")
+          .slice(0, target.startsWith("@") ? 2 : 1)
+          .join("/")
+      )
     }
+  }
+
+  function visit(node: ts.Node) {
+    const specifier =
+      ts.isImportDeclaration(node) || ts.isExportDeclaration(node)
+        ? node.moduleSpecifier
+        : ts.isCallExpression(node) &&
+            node.expression.kind === ts.SyntaxKind.ImportKeyword
+          ? node.arguments[0]
+          : undefined
+    if (specifier && ts.isStringLiteral(specifier)) rewriteSpecifier(specifier)
     if (
       platform === "web" &&
       ts.isJsxAttribute(node) &&

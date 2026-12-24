@@ -39,6 +39,7 @@ export const NATIVE_EXAMPLES: Record<string, () => React.ComponentType> = {
   "composition-chart": () => require("@/examples/native/composition-chart-example").CompositionChartExample,
   "context-menu": () => require("@/examples/native/context-menu-example").ContextMenuExample,
   "context-window": () => require("@/examples/native/context-window-example").ContextWindowExample,
+  "controls": () => require("@/examples/native/controls-example").ControlsExample,
   "data-table": () => require("@/examples/native/data-table-example").DataTableExample,
   "date-picker": () => require("@/examples/native/date-picker-example").DatePickerExample,
   "delta": () => require("@/examples/native/delta-example").DeltaExample,
@@ -97,6 +98,7 @@ export const NATIVE_EXAMPLES: Record<string, () => React.ComponentType> = {
   "reasoning": () => require("@/examples/native/reasoning-example").ReasoningExample,
   "record-view": () => require("@/examples/native/record-view-example").RecordViewExample,
   "resizable": () => require("@/examples/native/resizable-example").ResizableExample,
+  "resource-timeline": () => require("@/examples/native/resource-timeline-example").ResourceTimelineExample,
   "sankey-chart": () => require("@/examples/native/sankey-chart-example").SankeyChartExample,
   "scroll-area": () => require("@/examples/native/scroll-area-example").ScrollAreaExample,
   "segmented-meter": () => require("@/examples/native/segmented-meter-example").SegmentedMeterExample,
@@ -181,6 +183,7 @@ export const NATIVE_TITLES: Record<string, string> = {
   "composition-chart": "Composition Chart",
   "context-menu": "Context Menu",
   "context-window": "Context Window",
+  "controls": "Controls",
   "data-table": "Data Table",
   "date-picker": "Date Picker",
   "delta": "Delta",
@@ -239,6 +242,7 @@ export const NATIVE_TITLES: Record<string, string> = {
   "reasoning": "Reasoning",
   "record-view": "Record View",
   "resizable": "Resizable",
+  "resource-timeline": "Resource Timeline",
   "sankey-chart": "Sankey Chart",
   "scroll-area": "Scroll",
   "segmented-meter": "Segmented Meter",
@@ -282,6 +286,8 @@ export const NATIVE_TITLES: Record<string, string> = {
 
 /** Demos new or updated in a recent release: the docs sidebar's badges. */
 export const NATIVE_RELEASES: Record<string, "new" | "updated"> = {
+  "controls": "new",
+  "resource-timeline": "new",
 }
 
 /** Icons new in a recent release, as `ui:`, `brands:` or `files:` keys. */
@@ -347,6 +353,12 @@ export const NATIVE_REFERENCES: Record<string, { slug: string; title: string; de
     { slug: "feedback", title: "KanbanSelectionBar and Notices", description: "Place bulk actions and board feedback around the card area.", url: "/docs/advanced/kanban/feedback" },
     { slug: "toolbar", title: "KanbanToolbar and Controls", description: "Compose search, filter, grouping, sorting, and view options.", url: "/docs/advanced/kanban/toolbar" },
     { slug: "controller", title: "useKanban", description: "Connect records, column grouping, and optimistic edits to one board controller.", url: "/docs/advanced/kanban/controller" },
+  ],
+  "resource-timeline": [
+    { slug: "content", title: "ResourceTimelineContent and Empty", description: "Mount the grid and know when its empty state shows.", url: "/docs/advanced/resource-timeline/content" },
+    { slug: "events", title: "ResourceTimelineEvent and Rules", description: "Customize bars, and decide what a drop may do.", url: "/docs/advanced/resource-timeline/events" },
+    { slug: "navigation", title: "ResourceTimelineHeader and Navigation", description: "Arrange the title, date controls, view picker, settings and creation button.", url: "/docs/advanced/resource-timeline/navigation" },
+    { slug: "controller", title: "useResourceTimeline and useEventStore", description: "Share dates, rows, zoom and events across a composed timeline.", url: "/docs/advanced/resource-timeline/controller" },
   ],
   "syntax-highlight": [
     { slug: "content", title: "SyntaxHighlightContent", description: "Control line numbering, line marks, diff indicators, and wrapping.", url: "/docs/advanced/syntax-highlight/content" },

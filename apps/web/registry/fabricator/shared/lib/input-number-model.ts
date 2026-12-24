@@ -333,6 +333,7 @@ export {
   readNumberInputLimit,
   readNumberInputStep,
   readNumberInputValue,
+  roundToPrecision,
   type NumberInputFormat,
   type NumberInputRange,
   type NumberInputState,

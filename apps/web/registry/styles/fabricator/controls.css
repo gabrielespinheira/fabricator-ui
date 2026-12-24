@@ -1,0 +1,479 @@
+/* MARK: Controls */
+
+/* The panel has no frame of its own: it fills a Card, a Sidebar or an App
+     Shell panel. Size sm is compact for a mouse only; a finger gets the
+     regional density, whose rows are tall enough to hit. The gutter is a
+     column before the labels for each row's action, and nothing without
+     `gutter`. Nothing in a row scales while pressed: its neighbours would
+     look like they moved. The inset is the panel's side padding: rows, titles
+     and bars each keep it, so a row works with no group around it and anything
+     else can reach the edges. */
+.cn-controls {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground [--controls-inset:var(--density-12)] [--motion-press-scale:1] data-gutter:[--controls-gutter:var(--density-24)] data-[size=lg]:density-spacious pointer-fine:data-[size=sm]:density-compact;
+}
+
+.cn-controls-header {
+  @apply min-h-(--density-48) gap-(--density-8) px-(--controls-inset);
+}
+
+.cn-controls-title {
+  @apply font-heading font-semibold text-foreground;
+}
+
+.cn-controls-actions {
+  @apply -me-(--density-4) gap-(--density-2);
+}
+
+/* The bar lines up with the rows' edges; the panels under it bring their own
+     padding. */
+.cn-controls-tabs {
+  @apply min-h-0 flex-auto gap-0;
+}
+
+.cn-controls-tabs-bar {
+  @apply px-(--controls-inset) pb-(--density-8);
+}
+
+.cn-controls-tabs-panel {
+  @apply min-h-0 min-w-0 flex-auto overflow-y-auto overscroll-contain;
+}
+
+/* What scrolls when the panel has a height of its own. */
+.cn-controls-body {
+  @apply min-h-0 flex-auto overflow-y-auto overscroll-contain;
+}
+
+.cn-controls-search {
+  @apply px-(--controls-inset) pb-(--density-8) pointer-fine:[&_input]:text-(length:--type-base-size);
+}
+
+.cn-controls-empty {
+  @apply px-(--controls-inset) py-(--density-24) text-center text-muted-foreground;
+}
+
+.cn-controls-footer {
+  @apply justify-end gap-(--density-4) border-t border-border/60 px-(--controls-inset) py-(--density-8) [[data-slot=control]+&]:mt-(--density-8);
+}
+
+/* MARK: Control Group */
+
+/* Groups part with a hairline, drawn on the second one so the first sits
+     flush with whatever is over it. */
+.cn-control-group {
+  @apply pb-(--density-8) not-first:border-t not-first:border-border/60 [[data-slot=control]+&]:mt-(--density-8);
+}
+
+.cn-control-group-header {
+  @apply min-h-(--density-40) gap-(--density-4) px-(--controls-inset);
+}
+
+.cn-control-group-heading {
+  @apply font-medium text-foreground;
+}
+
+/* The chevron ends the line, so the titles of every group start where the
+     labels do, whether they fold or not. */
+.cn-control-group-trigger {
+  @apply min-h-(--density-28) cursor-pointer gap-(--density-4) rounded-(--radius-inner) font-medium text-foreground focus-visible:ring-1 focus-visible:ring-ring;
+}
+
+.cn-control-group-chevron {
+  @apply size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground transition-[rotate] duration-move ease-move in-data-panel-open:rotate-90 rtl:-scale-x-100;
+}
+
+.cn-control-group-actions {
+  @apply -me-(--density-4) gap-(--density-2);
+}
+
+.cn-control-group-content {
+  @apply min-w-0;
+}
+
+.cn-control-group-empty {
+  @apply px-(--controls-inset) py-(--density-4) text-muted-foreground;
+}
+
+.cn-control-separator {
+  @apply mx-(--controls-inset) my-(--density-6) h-px border-0 bg-border/60;
+}
+
+/* MARK: Control */
+
+/* Every row is its own small grid of the same three tracks, so labels and
+     controls line up down the whole panel with nothing measured and nothing
+     shared to lay out again when one row changes. Under 15rem the label goes
+     over its control. Half the gap sits over a row and half under it; the
+     first and last of a run without a group keep off the panel's edge. */
+.cn-control {
+  @apply grid-cols-[var(--controls-gutter,0px)_minmax(0,var(--controls-label-width,36%))_minmax(0,1fr)] items-start px-(--controls-inset) py-[calc(var(--density-6)/2)] [:is([data-slot=controls],[data-slot=controls-body],[data-slot=controls-tabs-panel])>&:last-child]:mb-(--density-8) [[data-slot=controls]>&:first-child]:mt-(--density-8);
+}
+
+.cn-control-action {
+  @apply col-start-1 row-start-1 -ms-(--density-4) h-(--density-36) text-muted-foreground;
+}
+
+/* The label is as tall as a control, so it stays on the first line of a tall
+     one. A number's label is dragged sideways to change it; up and down still
+     scrolls the page under a finger. */
+.cn-control-label {
+  @apply col-start-2 row-start-1 h-(--density-36) touch-pan-y gap-(--density-4) pe-(--density-8) text-muted-foreground transition-colors duration-feedback ease-feedback group-data-invalid/control:text-destructive-text group-data-modified/control:text-foreground group-data-[layout=stacked]/control:col-span-2 group-data-[layout=stacked]/control:h-(--density-28) group-data-disabled/control:opacity-50 data-scrub:cursor-ew-resize data-scrub:hover:text-foreground data-scrubbing:text-foreground @max-[15rem]/controls:col-span-2 @max-[15rem]/controls:h-(--density-28);
+}
+
+/* A changed value's dot after the label, and the button that puts it back:
+     pointed at or focused, the dot turns into the reset arrow in place. Its
+     target reaches past it, since a dot is small to hit. */
+.cn-control-reset {
+  @apply size-(--density-16) cursor-pointer rounded-full text-foreground after:absolute after:-inset-1.5 hover:[&>[data-slot=control-reset-dot]]:opacity-0 focus-visible:[&>[data-slot=control-reset-dot]]:opacity-0 [&>svg]:absolute [&>svg]:size-(--density-icon-12) [&>svg]:[stroke-width:var(--density-icon-stroke-12)] [&>svg]:opacity-0 hover:[&>svg]:opacity-100 focus-visible:[&>svg]:opacity-100;
+}
+
+.cn-control-reset-dot {
+  @apply size-1.5 rounded-full bg-primary;
+}
+
+.cn-control-content {
+  @apply col-start-3 row-start-1 min-h-(--density-36) gap-(--density-6) group-data-[layout=stacked]/control:col-span-2 group-data-[layout=stacked]/control:col-start-2 group-data-[layout=stacked]/control:row-start-2 group-data-disabled/control:cursor-not-allowed @max-[15rem]/controls:col-span-2 @max-[15rem]/controls:col-start-2 @max-[15rem]/controls:row-start-2;
+}
+
+.cn-control-actions {
+  @apply gap-(--density-2);
+}
+
+.cn-control-description {
+  @apply col-start-3 pt-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground group-data-[layout=stacked]/control:col-span-2 group-data-[layout=stacked]/control:col-start-2 @max-[15rem]/controls:col-span-2 @max-[15rem]/controls:col-start-2;
+}
+
+.cn-control-error {
+  @apply col-start-3 pt-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-destructive-text group-data-[layout=stacked]/control:col-span-2 group-data-[layout=stacked]/control:col-start-2 @max-[15rem]/controls:col-span-2 @max-[15rem]/controls:col-start-2;
+}
+
+.cn-control-skeleton {
+  @apply h-(--density-36) flex-1 rounded-(--radius-control);
+}
+
+/* MARK: Control Field */
+
+/* The frame of every control. Filled is a step over whatever is underneath,
+     so a column of them reads as values and not as a form; outline is the
+     Input's hairline. Focus is the Input's: no fill, a neutral ring. */
+.cn-control-field {
+  @apply h-(--density-36) rounded-(--radius-control) bg-hover text-(length:--type-base-size) leading-(--type-base-leading) transition-[color,background-color,box-shadow] duration-feedback ease-feedback ring-inset focus-within:bg-transparent focus-within:ring-1 focus-within:ring-foreground/25 hover:not-focus-within:bg-active data-invalid:ring-1 data-invalid:ring-destructive/50 data-[variant=outline]:bg-transparent data-[variant=outline]:ring-1 data-[variant=outline]:ring-border data-[variant=outline]:focus-within:ring-foreground/25 data-[variant=outline]:hover:not-focus-within:bg-muted/50 data-disabled:opacity-50 data-disabled:hover:bg-hover;
+}
+
+/* 16px for a finger, so iOS doesn't zoom into the field. */
+.cn-control-input {
+  @apply h-full bg-transparent px-(--density-8) text-[length:inherit] leading-[inherit] text-foreground tabular-nums placeholder:text-muted-foreground disabled:cursor-not-allowed pointer-coarse:text-base [[data-slot=control-prefix]+&]:ps-(--density-2);
+}
+
+/* A letter or an icon as wide as the field is tall, less its padding: the
+     place to grab. */
+.cn-control-prefix {
+  @apply min-w-(--density-24) ps-(--density-4) text-muted-foreground data-scrub:cursor-ew-resize data-scrub:touch-pan-y data-scrub:hover:text-foreground data-scrubbing:text-foreground [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+}
+
+/* After an input it takes over the input's own end padding, so a narrow field
+     shows a digit more. */
+.cn-control-unit {
+  @apply pe-(--density-8) text-muted-foreground tabular-nums [[data-slot=control-input]+&]:-ms-(--density-6);
+}
+
+/* MARK: Control Number */
+
+/* Beside a slider or another number the field is as wide as four digits and
+     a unit; the slider takes what is left. */
+.cn-control-number {
+  @apply data-narrow:w-16 data-narrow:flex-none pointer-coarse:data-[narrow=unit]:w-20;
+}
+
+/* A slider whose selection doesn't agree has nowhere to put its thumb. */
+.cn-control-slider {
+  @apply data-mixed:[&_[data-slot=slider-range]]:opacity-0 data-mixed:[&_[data-slot=slider-thumb]]:opacity-0;
+}
+
+.cn-control-steppers {
+  @apply p-0.5;
+}
+
+.cn-control-steppers-stacked {
+  @apply me-(--density-4) h-full w-(--density-20) py-0.5;
+}
+
+.cn-control-stepper {
+  @apply h-full cursor-pointer rounded-(--radius-inner) text-muted-foreground transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground active:bg-active disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+}
+
+/* A dial the size of a control, its hand turning around the centre. */
+.cn-control-dial {
+  @apply size-(--density-36) flex-none cursor-grab rounded-full active:cursor-grabbing;
+}
+
+.cn-control-dial-hand {
+  @apply absolute inset-0 before:absolute before:start-1/2 before:top-(--density-4) before:h-(--density-8) before:w-0.5 before:-translate-x-1/2 before:rounded-full before:bg-foreground data-mixed:opacity-0 rtl:before:translate-x-1/2;
+}
+
+/* MARK: Control Segmented */
+
+/* Equal columns, so the thumb is one column wide and moves by whole columns:
+     its place comes from the index, with nothing measured. */
+.cn-control-segmented {
+  @apply h-(--density-36) grid-cols-[repeat(var(--control-segments),minmax(0,1fr))] rounded-(--radius-control) bg-hover p-0.5 text-(length:--type-base-size) leading-(--type-base-leading) data-invalid:ring-1 data-invalid:ring-destructive/50 data-invalid:ring-inset data-[variant=outline]:bg-transparent data-[variant=outline]:ring-1 data-[variant=outline]:ring-border data-[variant=outline]:ring-inset data-disabled:opacity-50;
+}
+
+/* The raised pill of Tabs, on the same spring as every other selection. */
+.cn-control-segment-thumb {
+  @apply inset-y-0.5 start-0.5 w-[calc((100%-4px)/var(--control-segments))] translate-x-[calc(var(--control-segment)*100%)] rounded-[calc(var(--radius-control)-2px)] bg-surface-4 shadow-surface-4 transition-[translate,opacity] duration-move ease-move data-empty:opacity-0 rtl:-translate-x-[calc(var(--control-segment)*100%)] dark:bg-foreground/14;
+}
+
+.cn-control-segment {
+  @apply rounded-[calc(var(--radius-control)-2px)] px-(--density-6) text-muted-foreground transition-colors duration-feedback ease-feedback hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring data-checked:text-foreground data-disabled:pointer-events-none data-disabled:opacity-40 [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+}
+
+/* Several at once: each lit segment draws its own fill. */
+.cn-control-segment-multiple {
+  @apply data-pressed:bg-surface-4 data-pressed:text-foreground data-pressed:shadow-surface-4 dark:data-pressed:bg-foreground/14;
+}
+
+/* MARK: Control Menus */
+
+/* Select's trigger in the panel's frame. Its value is one line of text here, so
+     a long one ends in an ellipsis. */
+.cn-control-select {
+  @apply h-(--density-36) bg-hover px-(--density-8) ring-transparent hover:bg-active focus-visible:ring-ring aria-expanded:bg-active *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate data-[variant=outline]:bg-transparent data-[variant=outline]:ring-border data-[variant=outline]:hover:bg-muted/50;
+}
+
+.cn-control-size-mode {
+  @apply w-18 flex-none pointer-coarse:w-20;
+}
+
+/* A control that opens something: the field's frame as a button. */
+.cn-control-trigger {
+  @apply h-(--density-36) cursor-pointer gap-(--density-8) rounded-(--radius-control) bg-hover px-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-foreground transition-[color,background-color,box-shadow] duration-feedback ease-feedback ring-inset hover:bg-active focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 has-[>[data-slot=control-mark]]:ps-(--density-6) has-[>[data-slot=control-swatch]]:ps-(--density-6) aria-expanded:bg-active data-invalid:ring-1 data-invalid:ring-destructive/50 data-[variant=outline]:bg-transparent data-[variant=outline]:ring-1 data-[variant=outline]:ring-border data-[variant=outline]:hover:bg-muted/50 [&>svg]:size-(--density-icon-14) [&>svg]:shrink-0 [&>svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg]:text-muted-foreground;
+}
+
+/* A trigger and the × that removes what it opens, in one frame. */
+.cn-control-removable {
+  @apply [&>[data-slot=control-clear]]:absolute [&>[data-slot=control-clear]]:end-0 has-[>[data-slot=control-clear]]:[&>[data-slot=control-trigger]]:pe-(--density-28);
+}
+
+.cn-control-trigger-text {
+  @apply data-empty:text-muted-foreground data-failed:text-destructive-text;
+}
+
+/* Menus open outside the panel, so they are told its size. */
+.cn-control-menu {
+  @apply data-[size=lg]:density-spacious pointer-fine:data-[size=sm]:density-compact;
+}
+
+.cn-control-combobox {
+  @apply min-w-56;
+}
+
+/* An icon's own small tile, before an object's or an item's name. */
+.cn-control-mark {
+  @apply size-(--density-20) rounded-(--radius-mark) bg-foreground text-background data-[slot=control-curve-mark]:bg-transparent data-[slot=control-curve-mark]:text-foreground [&_svg]:size-(--density-icon-12) [&_svg]:[stroke-width:var(--density-icon-stroke-12)] [&_svg.size-full]:size-full;
+}
+
+/* MARK: Control Popup */
+
+/* Opens beside the panel, as wide as one, on the panel's grid and density. */
+.cn-control-popup {
+  @apply w-68 gap-(--density-8) p-(--density-12) data-[size=lg]:density-spacious pointer-fine:data-[size=sm]:density-compact;
+}
+
+.cn-control-popup-title {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium tracking-normal;
+}
+
+.cn-control-popup-content {
+  @apply -my-[calc(var(--density-6)/2)] [--controls-gutter:0px] [--controls-inset:0px] [&>:not([data-slot=control])]:my-[calc(var(--density-6)/2)];
+}
+
+/* MARK: Control Text */
+
+.cn-control-textarea-field {
+  @apply h-auto min-h-(--density-36);
+}
+
+.cn-control-textarea {
+  @apply max-h-48 bg-transparent px-(--density-8) py-[calc((var(--density-36)-1lh)/2)] text-[length:inherit] leading-snug text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed pointer-coarse:text-base;
+}
+
+.cn-control-value {
+  @apply gap-(--density-8) text-foreground tabular-nums;
+}
+
+.cn-control-value-history {
+  @apply h-(--density-16) text-muted-foreground [&_polyline]:[stroke-width:1.25];
+}
+
+.cn-control-button {
+  @apply h-(--density-36) cursor-pointer gap-(--density-6) rounded-(--radius-control) bg-hover px-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground transition-[color,background-color,box-shadow] duration-feedback ease-feedback hover:bg-active focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50 data-[variant=destructive]:text-destructive-text data-[variant=destructive]:hover:bg-destructive/10 [&_svg]:size-(--density-icon-14) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+}
+
+/* A small button beside a control: link, sides, a variable. Its hit area
+     reaches 24px however dense the panel is. */
+.cn-control-icon-button {
+  @apply h-(--density-36) w-(--density-28) cursor-pointer rounded-(--radius-inner) text-muted-foreground transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-expanded:bg-hover aria-expanded:text-foreground aria-pressed:text-foreground [&_svg]:size-(--density-icon-14) [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+}
+
+.cn-control-clear {
+  @apply me-(--density-4) size-(--density-20) cursor-pointer rounded-(--radius-mark) text-muted-foreground transition-colors duration-feedback ease-feedback after:absolute after:-inset-1 hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring [&_svg]:size-(--density-icon-12) [&_svg]:[stroke-width:var(--density-icon-stroke-12)];
+}
+
+/* MARK: Control Layout */
+
+.cn-control-point {
+  @apply gap-(--density-6);
+}
+
+.cn-control-point-fields {
+  @apply gap-(--density-6) *:flex-none;
+}
+
+/* The pad is as tall as the two fields beside it. */
+.cn-control-pad {
+  @apply h-auto flex-1 cursor-crosshair overflow-hidden bg-[linear-gradient(var(--border),var(--border)),linear-gradient(var(--border),var(--border))] bg-size-[1px_100%,100%_1px] bg-center bg-no-repeat focus-within:bg-hover hover:not-focus-within:bg-active;
+}
+
+.cn-control-pad-thumb {
+  @apply size-(--density-12) -translate-1/2 rounded-full bg-foreground ring-2 ring-background data-mixed:opacity-0;
+}
+
+.cn-control-quad {
+  @apply gap-(--density-6);
+}
+
+.cn-control-quad-fields {
+  @apply gap-(--density-6);
+}
+
+/* Nine places on a box, a dot in each: the chosen one is a bar. */
+.cn-control-alignment {
+  @apply h-18 max-w-28 p-(--density-4);
+}
+
+.cn-control-alignment-place {
+  @apply size-full cursor-pointer rounded-(--radius-mark) text-muted-foreground transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none aria-checked:text-foreground;
+}
+
+/* The chosen place grows a bar over its dot. */
+.cn-control-alignment-dot {
+  @apply relative size-0.75 rounded-full bg-current after:absolute after:inset-x-[-4.5px] after:inset-y-[-0.5px] after:scale-x-25 after:rounded-full after:bg-current after:opacity-0 after:transition-[scale,opacity] after:duration-feedback after:ease-feedback in-aria-checked:after:scale-x-100 in-aria-checked:after:opacity-100;
+}
+
+/* MARK: Control Color */
+
+/* Checks behind the color, so its opacity shows. An empty swatch is crossed
+     out; a mixed one shows more than one color. */
+.cn-control-swatch {
+  @apply size-(--density-20) rounded-(--radius-mark) bg-[repeating-conic-gradient(color-mix(in_oklab,var(--foreground)_14%,transparent)_0_25%,transparent_0_50%)] bg-size-[8px_8px] before:absolute before:inset-0 before:[background:var(--control-swatch)] after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-foreground/15 after:ring-inset data-empty:bg-none data-empty:before:[background:linear-gradient(to_top_right,transparent_calc(50%-0.75px),var(--destructive)_calc(50%-0.75px)_calc(50%+0.75px),transparent_calc(50%+0.75px))] data-mixed:before:[background:linear-gradient(135deg,var(--muted-foreground)_50%,var(--border)_50%)];
+}
+
+.cn-control-swatch-trigger {
+  @apply h-full cursor-pointer rounded-s-(--radius-control) ps-(--density-6) focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none;
+}
+
+.cn-control-color {
+  @apply data-disabled:opacity-50;
+}
+
+.cn-control-picker {
+  @apply w-full! gap-(--density-10);
+}
+
+/* As tall as the picker that takes its place, so the popup doesn't grow. */
+.cn-control-picker-loading {
+  @apply h-72 w-full rounded-(--radius-control);
+}
+
+.cn-control-gradient-toolbar {
+  @apply gap-(--density-6);
+}
+
+.cn-control-gradient-bar {
+  @apply h-(--density-28) cursor-copy rounded-(--radius-control) bg-[repeating-conic-gradient(color-mix(in_oklab,var(--foreground)_14%,transparent)_0_25%,transparent_0_50%)] bg-size-[8px_8px] before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:[background:var(--control-swatch)];
+}
+
+.cn-control-gradient-stop {
+  @apply top-1/2 h-[calc(var(--density-28)+4px)] w-3 -translate-1/2 cursor-ew-resize rounded-(--radius-mark) border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.3),0_1px_3px_rgb(0_0_0/0.3)] [background:var(--control-swatch)] after:absolute after:-inset-x-1.5 after:inset-y-0 focus-visible:shadow-[0_0_0_2px_var(--ring)] data-selected:z-10 data-selected:shadow-[0_0_0_1.5px_var(--foreground)] data-selected:focus-visible:shadow-[0_0_0_2px_var(--ring)];
+}
+
+/* MARK: Control File */
+
+.cn-control-file {
+  @apply data-over:bg-active data-over:ring-1 data-over:ring-ring;
+}
+
+.cn-control-file-trigger {
+  @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) ps-(--density-8) text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none has-[>img]:ps-(--density-6) [&>svg]:size-(--density-icon-14) [&>svg]:shrink-0 [&>svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg]:text-muted-foreground;
+}
+
+.cn-control-image-thumb {
+  @apply size-(--density-20) rounded-(--radius-mark) bg-hover;
+}
+
+.cn-control-retry {
+  @apply me-(--density-4) h-(--density-24) cursor-pointer rounded-(--radius-mark) px-(--density-6) font-medium text-foreground hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring;
+}
+
+/* MARK: Control Motion */
+
+/* Inside it the curve keeps room for an overshoot, and the box keeps room for
+     a handle at its edge. */
+.cn-control-curve {
+  @apply aspect-[6/5] w-full overflow-hidden rounded-(--radius-control) bg-hover;
+}
+
+.cn-control-curve-plot {
+  @apply inset-x-(--density-14) inset-y-(--density-10);
+}
+
+.cn-control-spring-curve {
+  @apply aspect-[5/2];
+}
+
+.cn-control-curve-guide {
+  @apply stroke-border;
+}
+
+.cn-control-curve-arm {
+  @apply stroke-muted-foreground/60;
+}
+
+.cn-control-curve-line {
+  @apply stroke-foreground [stroke-width:2] [stroke-linecap:round] [stroke-linejoin:round];
+}
+
+.cn-control-curve-handle {
+  @apply size-(--density-14) -translate-1/2 cursor-grab rounded-full bg-foreground ring-2 ring-background after:absolute after:-inset-2 focus-visible:ring-ring active:cursor-grabbing;
+}
+
+.cn-control-curve-caption {
+  @apply end-(--density-8) bottom-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
+}
+
+.cn-control-mark-line {
+  @apply stroke-current [stroke-width:1.5] [stroke-linecap:round] [stroke-linejoin:round];
+}
+
+/* MARK: Control List */
+
+.cn-control-list {
+  @apply gap-(--density-6);
+}
+
+.cn-control-list-items {
+  @apply gap-(--density-6);
+}
+
+/* Dragged, an item lifts onto a raised surface. */
+.cn-control-list-item {
+  @apply rounded-(--radius-control) data-dragging:z-10 data-dragging:bg-surface-6 data-dragging:shadow-surface-6;
+}
+
+.cn-control-add {
+  @apply h-(--density-36) cursor-pointer gap-(--density-6) rounded-(--radius-control) px-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground ring-1 ring-border/60 transition-colors duration-feedback ease-feedback ring-inset hover:bg-hover hover:text-foreground focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-(--density-icon-14) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+}
+
+.cn-control-variable {
+  @apply gap-(--density-8) ps-(--density-6);
+}

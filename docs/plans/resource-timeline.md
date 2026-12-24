@@ -1,6 +1,6 @@
 # Resource Timeline: plan
 
-Status: proposed on 2026-12-10. Nothing is built. §17 lists the decisions that need your call, §18 what wasn't verified.
+Status: built on the web and React Native (2026-12-24), not released. §19 lists what the build changed against this plan, what was measured and what is left.
 
 A Fabricator-exclusive `resource-timeline` item in the Advanced group: resources (rooms, people, machines) down the side, time across, events as bars. Day, Week and Month scales, nested and grouped resources, resource columns, drag to create, move, resize and reassign, recurring events, time zones, a range loader, virtual rows and a default UI that works from two props. It runs on the Event Calendar's event type, change contract, loader, recurrence and editing panels, so one list of events, one `onEventChange` handler and one undo stack can feed a calendar and a timeline side by side.
 
@@ -566,6 +566,41 @@ Alternative: the next release branch, which ties the timeline to that release's 
 - Whether `lib/sortable.tsx`'s `useDraggable` could carry a free two-axis drag with snapping. D9 assumes our own adapter is simpler; Phase 0 can overturn it.
 - Legend List with a pinned column and a pinned header driven by shared values on Android.
 - The feature lists of FullCalendar Premium, Bryntum and DHTMLX beyond what their public pages say; none was read for this plan.
+
+---
+
+## 19. What was built (2026-12-24)
+
+**Changed against the plan**
+
+- Base UI only: Radix and React Aria left the library before the build.
+- Web and native in one release (decision 4), on the current branch (decision 6).
+- Native draws rows with its own windowing instead of Legend List: names and time are two scroll views that share one vertical scroll, and rows mount in steps.
+- Native resizes by holding within 18 points of an event's end, as the native Event Calendar does, instead of handles on a selected bar.
+- Native has no right-to-left layout: nothing in the native tree mirrors yet.
+- The bench is a fixture of the repo's own (`bun run perf resource-timeline`), not a script in `tmp/`.
+- The block's calendar shows your bookings read-only, so every change passes the timeline's rules. The shared store has its own docs example.
+
+**Measured** on the web in headless Chrome, a production bundle, 1,000 resources and 100,000 events:
+
+| Scenario          | Target           | Result                                             |
+| ----------------- | ---------------- | -------------------------------------------------- |
+| First render      | ≤ 120ms          | 138ms of script, at five times the planned rows    |
+| Vertical fling    | No blank rows    | 0 blank frames of 40, worst frame 19ms             |
+| Horizontal scroll | ≤ 16ms per frame | 0 blank frames of 40, worst frame 18ms, no renders |
+| Drag, 40 moves    | ≤ 16ms per frame | No React commits, 5ms of script in all             |
+| Next day          | ≤ 80ms           | 13ms of script                                     |
+| Expand all        | ≤ 100ms          | 5ms of script                                      |
+| Drop              | ≤ 50ms           | 27ms of script                                     |
+
+**Seen working:** iPhone and iPad simulators in light and dark, an Android emulator in dark (opening, moving, creating).
+
+**Left**
+
+- Real phones, and frame rates in a release build. The native checks ran on simulators with a development build.
+- Android flings and sideways scrolling, and light mode there.
+- Safari and Firefox.
+- The block's React Native screen, under a dated exception.
 
 ---
 

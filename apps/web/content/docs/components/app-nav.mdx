@@ -115,7 +115,7 @@ The current page decides the active item: the item whose `href` or `prefixes` ma
 
 ## Nesting
 
-`children` nest to any depth. Each level sits 16px further in, with 14px icons and muted labels; a hairline under the parent's icon shows while you point at the list.
+`children` nest to any depth. Each level starts under its parent's label, with the same 20px icons and muted labels; a hairline under the parent's icon shows while you point at the list.
 
 - **Opening.** A row with children swaps its icon for a chevron while it is hovered or focused (always on touch, and when it has no icon). The chevron opens and closes the row; the row itself still goes to its page. A row without an `href` opens and closes on click. Open rows are remembered in `preferences.open`.
 - **The current page.** Its top-level row is raised, as the page's own row is when it sits at the top; a nested page's row sits on a quieter wash.

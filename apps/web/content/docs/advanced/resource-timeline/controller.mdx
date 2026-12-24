@@ -1,0 +1,39 @@
+---
+title: "useResourceTimeline and useEventStore"
+description: "Share dates, rows, zoom and events across a composed timeline."
+---
+
+Create one controller for the timeline and any controls beside it. Pass it to `ResourceTimeline` and to each part outside it as `timeline`.
+
+```tsx
+const timeline = useResourceTimeline({ resources, events, onEventChange })
+
+return (
+  <>
+    <Button onClick={timeline.collapseAll}>Collapse all</Button>
+    <ResourceTimelineCreateButton timeline={timeline} />
+    <ResourceTimeline timeline={timeline} />
+  </>
+)
+```
+
+The controller drives the timeline from code: `next()`, `previous()`, `today()`, `goTo(date)`, `setView(view)`, `setZoom(zoom)`, `toggleRow(key)`, `expandAll()`, `collapseAll()`, `createEvent(event)`, `updateEvent(event, next)`, `deleteEvent(event)`, `undo()`, `redo()` and `refetch()`. `getConflict(event)` returns why an event can't sit where it is, or `undefined`.
+
+`createEvent` and `updateEvent` write without asking the rules, so call `getConflict` first when your own control changes an event.
+
+## Share events with an Event Calendar
+
+`useEventStore` holds the events, pending saves and undo history without a view. Two components on one store load each month once and undo in one order.
+
+```tsx
+const store = useEventStore({ load: loadShifts, onEventChange: saveChange })
+
+return (
+  <>
+    <ResourceTimeline store={store} resources={people} />
+    <EventCalendar store={store} />
+  </>
+)
+```
+
+Each component keeps its own date and view. To move them together, control `date` on both.

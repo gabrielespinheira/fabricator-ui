@@ -2630,6 +2630,126 @@ export const Components: Record<string, any> = {
       ) || "context-window-states"
     return { default: mod.default || mod[exportName] }
   }),
+  "controls-choices": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/controls-choices"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "controls-choices"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "controls-color": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/controls-color"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "controls-color"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "controls-custom": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/controls-custom"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "controls-custom"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "controls-example": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/controls-example"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "controls-example"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "controls-mixed": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/controls-mixed"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "controls-mixed"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "controls-motion": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/controls-motion"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "controls-motion"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "controls-numbers": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/controls-numbers"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "controls-numbers"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "controls-objects": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/controls-objects"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "controls-objects"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "controls-panel": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/controls-panel"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "controls-panel"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "controls-schema": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/controls-schema"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "controls-schema"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "controls-sizes": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/controls-sizes"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "controls-sizes"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "controls-states": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/controls-states"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "controls-states"
+    return { default: mod.default || mod[exportName] }
+  }),
   "data-picker-with-dropdowns": React.lazy(async () => {
     const mod = await import(
       "@/examples/__styles__/base-fabricator/data-picker-with-dropdowns"
@@ -6152,6 +6272,66 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "resizable-vertical"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "resource-timeline-calendar": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/resource-timeline-calendar"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "resource-timeline-calendar"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "resource-timeline-custom-event": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/resource-timeline-custom-event"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "resource-timeline-custom-event"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "resource-timeline-demo": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/resource-timeline-demo"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "resource-timeline-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "resource-timeline-loader": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/resource-timeline-loader"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "resource-timeline-loader"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "resource-timeline-nested": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/resource-timeline-nested"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "resource-timeline-nested"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "resource-timeline-rules": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/resource-timeline-rules"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "resource-timeline-rules"
     return { default: mod.default || mod[exportName] }
   }),
   "sankey-chart-budget": React.lazy(async () => {
