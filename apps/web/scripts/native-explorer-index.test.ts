@@ -136,13 +136,13 @@ describe("the native explorer's catalog", () => {
       [
         {
           url: "/docs/app-shell/header",
-          title: "AppShellHeader",
+          title: "Header",
           description: "The header row.",
         },
         {
-          url: "/docs/app-shell/main",
-          title: "AppShellMain",
-          description: "The main column.",
+          url: "/docs/app-shell/panel",
+          title: "Right Panel",
+          description: "The column beside the page.",
         },
         {
           url: "/docs/advanced/kanban/card",
@@ -156,20 +156,20 @@ describe("the native explorer's catalog", () => {
         },
       ],
       new Set(["app-shell", "kanban"]),
-      [{ title: "Unreleased", new: ["/docs/app-shell/main"], updated: [] }]
+      [{ title: "Unreleased", new: ["/docs/app-shell/panel"], updated: [] }]
     )
     expect(references).toEqual({
       "app-shell": [
         {
-          slug: "main",
-          title: "AppShellMain",
-          description: "The main column.",
-          url: "/docs/app-shell/main",
+          slug: "panel",
+          title: "Right Panel",
+          description: "The column beside the page.",
+          url: "/docs/app-shell/panel",
           release: "new",
         },
         {
           slug: "header",
-          title: "AppShellHeader",
+          title: "Header",
           description: "The header row.",
           url: "/docs/app-shell/header",
         },

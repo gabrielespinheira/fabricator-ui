@@ -223,27 +223,11 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 
 ## App Shell references
 
-- [AppShellBottomBar](https://fabricator.sharphaw.com/docs/app-shell/bottom-bar.md): A page's own bottom bar on phones, which takes the tabs' place while the page is open.
-- [AppShellBottomNavItem](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav-item.md): A tab of the phone's bottom bar, a place in the app, with an optional badge.
-- [AppShellBottomNavMore](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav-more.md): An opt-in More tab for the bottom bar that opens the sidebar too, beside the header's toggle.
-- [AppShellBottomNav](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav.md): The phone's bottom bar of app destinations, drawn once by the shell for the whole app.
-- [AppShellBreadcrumb](https://fabricator.sharphaw.com/docs/app-shell/breadcrumb.md): A responsive navigation trail that can take over the page title as the content scrolls.
-- [AppShellContent](https://fabricator.sharphaw.com/docs/app-shell/content.md): The main page scroller, with optional reading widths and scroll state shared with the header.
-- [AppShellHeaderActions](https://fabricator.sharphaw.com/docs/app-shell/header-actions.md): Responsive page actions, an optional primary action, and a menu for page options.
-- [AppShellHeader](https://fabricator.sharphaw.com/docs/app-shell/header.md): The fixed header row of the shell's main column, with an optional sidebar toggle.
-- [IconSlot](https://fabricator.sharphaw.com/docs/app-shell/icon-slot.md): A renderer for an icon passed as a component or an element in a shell configuration.
-- [AppShellMain](https://fabricator.sharphaw.com/docs/app-shell/main.md): The main column of the shell and the place to arrange header, tabs, content, and bottom navigation.
-- [AppShellPageTitle](https://fabricator.sharphaw.com/docs/app-shell/page-title.md): The page heading that hands its text to the header after it scrolls out of view.
-- [AppShellPanelClose](https://fabricator.sharphaw.com/docs/app-shell/panel-close.md): An accessible close control for the panel that contains it.
-- [AppShellPanelContent](https://fabricator.sharphaw.com/docs/app-shell/panel-content.md): The scrolling body of a shell panel with a single view.
-- [AppShellPanelHeader](https://fabricator.sharphaw.com/docs/app-shell/panel-header.md): The fixed top row inside a shell panel for a title, view tabs, or controls.
-- [AppShellPanelTabs](https://fabricator.sharphaw.com/docs/app-shell/panel-tabs.md): The tab list generated from a shell panel's declared views.
-- [AppShellPanelTitle](https://fabricator.sharphaw.com/docs/app-shell/panel-title.md): A visible heading within a shell panel header.
-- [AppShellPanelTrigger](https://fabricator.sharphaw.com/docs/app-shell/panel-trigger.md): A button that toggles a registered shell panel or selects one of its views.
-- [AppShellPanelView](https://fabricator.sharphaw.com/docs/app-shell/panel-view.md): A scrolling body keyed to one of a shell panel's declared views.
-- [AppShellPanel](https://fabricator.sharphaw.com/docs/app-shell/panel.md): A secondary column that docks when there is room and adapts to smaller shell widths.
-- [AppShellStatusBar](https://fabricator.sharphaw.com/docs/app-shell/status-bar.md): The optional status row along the bottom edge of the shell frame.
-- [AppShellTitlebar](https://fabricator.sharphaw.com/docs/app-shell/titlebar.md): A full-width top row for window chrome or a tab strip that spans the frame.
+- [Right Panel](https://fabricator.sharphaw.com/docs/app-shell/panel.md): The column beside the page, for an inspector, a review, one record or the tools a person keeps open. Views, sections, a way back, expand and a footer.
+- [Header](https://fabricator.sharphaw.com/docs/app-shell/header.md): The fixed row above the page. The sidebar toggle, the page's title or breadcrumb, its actions and the panel's toggle.
+- [Main Column](https://fabricator.sharphaw.com/docs/app-shell/main.md): The column the page lives in. The scroller and its widths, the page title, the rows around it and the status bar below.
+- [Phone Navigation](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav.md): The bar at the bottom of the screen on phones. Tabs for the app's places, a page's own actions, and the sidebar behind it.
+- [Desktop Window](https://fabricator.sharphaw.com/docs/app-shell/titlebar.md): The shell in an Electron or Tauri window. The traffic lights, a titlebar row, drag regions and the window's material behind the sidebar.
 
 ## Blocks
 

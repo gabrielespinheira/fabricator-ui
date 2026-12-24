@@ -2378,6 +2378,7 @@ export const fabricatorItems = [
       "sidebar",
       "breadcrumb",
       "button",
+      "collapsible",
       "drawer",
       "dropdown-menu",
       "kbd",

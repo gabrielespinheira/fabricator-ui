@@ -13,7 +13,7 @@ import {
 
 export default function ResizableCards() {
   return (
-    <ResizablePanelGroup orientation="horizontal" className="h-72 max-w-xl">
+    <ResizablePanelGroup orientation="horizontal" className="h-60 max-w-xl">
       <ResizablePanel defaultSize="40%" minSize="30%" className="p-1">
         <Card className="h-full">
           <CardHeader>

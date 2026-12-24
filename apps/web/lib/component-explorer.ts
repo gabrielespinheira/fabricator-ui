@@ -9,6 +9,7 @@ import {
   COMPONENT_GROUPS,
   type ComponentGroup,
   getComponentHierarchy,
+  orderAppShellPages,
   orderComponentPages,
 } from "./component-groups"
 import { RELEASE_BADGE_LABELS, type ReleaseBadge } from "./release-badges"
@@ -153,14 +154,21 @@ export function getExplorerNavGroups<TIcon>(
         ? { ...row, children: [...nested, ...(row.children ?? [])] }
         : row
     })
-    children.push(...(overview?.children ?? []))
+    // The shell's own pages (its panel, its header) sit among the components
+    // that fill it.
+    const nested = overview?.children?.length
+      ? orderAppShellPages(
+          [...children, ...overview.children],
+          (row) => row.id.split("/").at(-1) ?? ""
+        )
+      : children
     return {
       id: getGroupNavId(label),
       label,
       icon: icons.groups[label],
       badge: entries.length,
       ...(overview && { href: overview.href }),
-      ...(children.length && { children }),
+      ...(nested.length && { children: nested }),
     }
   })
   return [

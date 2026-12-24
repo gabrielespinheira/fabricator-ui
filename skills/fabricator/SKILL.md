@@ -118,16 +118,17 @@ Design references (the first six carry most of the quality):
 
 Recipes are working code, checked in a running app at phone and desktop widths in both themes. Change the content; keep the layout classes.
 
-| Building                                                 | Start from                                   |
-| -------------------------------------------------------- | -------------------------------------------- |
-| The app's frame, its navigation, or a page's place in it | [recipes/app-shell.md](recipes/app-shell.md) |
-| A dashboard, overview or page of cards                   | [recipes/dashboard.md](recipes/dashboard.md) |
-| A meter, object, connection or plan card                 | [recipes/cards.md](recipes/cards.md)         |
-| A list of records with filters, selection, detail        | [recipes/list.md](recipes/list.md)           |
-| Something with many settings before it goes live         | [recipes/setup.md](recipes/setup.md)         |
-| A settings page                                          | [recipes/settings.md](recipes/settings.md)   |
-| A small create or edit overlay                           | [recipes/create.md](recipes/create.md)       |
-| Card states, limits, offline, jobs, partial success      | [recipes/states.md](recipes/states.md)       |
+| Building                                                       | Start from                                               |
+| -------------------------------------------------------------- | -------------------------------------------------------- |
+| The app's frame, its navigation, or a page's place in it       | [recipes/app-shell.md](recipes/app-shell.md)             |
+| A sidebar of threads or files, a right panel, tabs people open | [recipes/app-shell-parts.md](recipes/app-shell-parts.md) |
+| A dashboard, overview or page of cards                         | [recipes/dashboard.md](recipes/dashboard.md)             |
+| A meter, object, connection or plan card                       | [recipes/cards.md](recipes/cards.md)                     |
+| A list of records with filters, selection, detail              | [recipes/list.md](recipes/list.md)                       |
+| Something with many settings before it goes live               | [recipes/setup.md](recipes/setup.md)                     |
+| A settings page                                                | [recipes/settings.md](recipes/settings.md)               |
+| A small create or edit overlay                                 | [recipes/create.md](recipes/create.md)                   |
+| Card states, limits, offline, jobs, partial success            | [recipes/states.md](recipes/states.md)                   |
 
 API rules settle how code is written. Installed source and the docs page (`docs <name>`, or the page's `.md` URL) settle any difference.
 

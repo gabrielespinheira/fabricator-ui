@@ -27,6 +27,27 @@
   @apply size-(--density-icon-18);
 }
 
+/* A row with a second line: the pair is as tall as its text, centred in the
+     large row. The row trims a plain label to its cap height, which would
+     clip these two. */
+.cn-app-nav-text {
+  @apply py-0! [text-box:normal]!;
+}
+
+.cn-app-nav-description {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* The end of a group cut short: quieter than the pages above it, and gone on
+     the rail, where a row is its icon. */
+.cn-app-nav-more {
+  @apply group-data-[collapsible=icon]:hidden [&>[data-sidebar=menu-button]]:not-hover:not-data-fluid-hover-active:text-muted-foreground;
+}
+
+.cn-app-nav-empty {
+  @apply px-(--density-8) py-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground group-data-[collapsible=icon]:hidden;
+}
+
 /* The rail's menu marks the page it holds. */
 .cn-app-nav-menu {
   @apply min-w-48 [&_[data-current]]:bg-active [&_[data-current]]:text-foreground;

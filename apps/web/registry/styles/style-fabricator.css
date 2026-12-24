@@ -234,6 +234,27 @@
   @apply size-(--density-icon-18);
 }
 
+/* A row with a second line: the pair is as tall as its text, centred in the
+     large row. The row trims a plain label to its cap height, which would
+     clip these two. */
+.cn-app-nav-text {
+  @apply py-0! [text-box:normal]!;
+}
+
+.cn-app-nav-description {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* The end of a group cut short: quieter than the pages above it, and gone on
+     the rail, where a row is its icon. */
+.cn-app-nav-more {
+  @apply group-data-[collapsible=icon]:hidden [&>[data-sidebar=menu-button]]:not-hover:not-data-fluid-hover-active:text-muted-foreground;
+}
+
+.cn-app-nav-empty {
+  @apply px-(--density-8) py-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground group-data-[collapsible=icon]:hidden;
+}
+
 /* The rail's menu marks the page it holds. */
 .cn-app-nav-menu {
   @apply min-w-48 [&_[data-current]]:bg-active [&_[data-current]]:text-foreground;
@@ -381,7 +402,7 @@
      reads it then) the page's big parts hold it still: without that, one
      toggle restyles the whole page. */
 .cn-app-shell-body {
-  @apply relative [--app-shell-sidebar-gap:0px] has-[>[data-slot=app-shell-status-bar]]:[--app-shell-status-bar-height:calc(var(--density-36)*var(--app-shell-wide))] has-[>[data-slot=sidebar][data-variant=inset]]:bg-transparent data-reveal:bg-transparent md:has-[>[data-slot=sidebar]:not([data-collapsible=offcanvas],[data-collapsible=icon],[data-peeking])]:[--app-shell-sidebar-gap:var(--sidebar-width)] md:has-[>[data-slot=sidebar][data-collapsible=icon]]:[--app-shell-sidebar-gap:var(--sidebar-width-icon)] [&_[data-variant=inset]_[data-slot=sidebar-rail]]:after:top-(--density-8) [&_[data-variant=inset]_[data-slot=sidebar-rail]]:after:bottom-[max(var(--density-8),var(--app-shell-status-bar-height))] group-data-size/app-shell:[&>:not([data-slot=app-shell-status-bar],[data-slot=sidebar-inset])]:[--app-shell-sidebar-gap:0px];
+  @apply relative [--app-shell-sidebar-gap:0px] has-[>[data-slot=app-shell-status-bar]]:[--app-shell-status-bar-height:calc(var(--density-36)*var(--app-shell-wide))] has-[>[data-slot=sidebar][data-variant=inset]]:bg-transparent data-reveal:bg-transparent md:has-[>[data-slot=sidebar]:not([data-collapsible=offcanvas],[data-collapsible=icon],[data-peeking])]:[--app-shell-sidebar-gap:var(--sidebar-width)] md:has-[>[data-slot=sidebar][data-collapsible=icon]]:[--app-shell-sidebar-gap:var(--sidebar-width-icon)] [&_[data-variant=inset]_[data-slot=sidebar-rail]]:after:top-(--density-8) [&_[data-variant=inset]_[data-slot=sidebar-rail]]:after:bottom-[max(var(--density-8),var(--app-shell-status-bar-height))] group-data-size/app-shell:[&>:not([data-slot=app-shell-status-bar],[data-slot=sidebar-inset],[data-expanded])]:[--app-shell-sidebar-gap:0px];
 }
 
 /* Match the inset main column's top margin at desktop widths. */
@@ -407,9 +428,13 @@
      --background is that surface, so anything painting bg-background
      matches the plane it sits on. The pinned panel toggle crosses the card
      edge. Keep both axes visible there because WebKit clips the toggle when
-     only the horizontal axis is visible. The content owns vertical scrolling. */
+     only the horizontal axis is visible. The content owns vertical scrolling.
+     An expanded panel takes the column's room: the two trade their share of
+     the row on one timing, and the column keeps only the gutter it starts
+     with. The page fades out at once and comes back once there is room to
+     read it. */
 .cn-app-shell-main {
-  @apply isolate mb-(--app-shell-status-bar-height) bg-(--app-shell-main) [--background:var(--app-shell-main)] data-pinned-toggle:z-1 data-pinned-toggle:overflow-visible md:peer-data-[variant=inset]:me-(--density-8) md:peer-data-[variant=inset]:mt-(--density-8) md:peer-data-[variant=inset]:mb-[max(var(--density-8),var(--app-shell-status-bar-height))] md:peer-data-[variant=inset]:rounded-(--app-shell-card-radius) md:peer-data-[variant=inset]:bg-(--app-shell-main) md:peer-data-[variant=inset]:shadow-(--app-shell-card-shadow)! md:peer-data-[variant=inset]:peer-data-[state=collapsed]:peer-not-data-[collapsible=icon]:ms-(--density-8);
+  @apply isolate mb-(--app-shell-status-bar-height) bg-(--app-shell-main) transition-[flex-grow,margin,opacity] duration-move ease-move [--background:var(--app-shell-main)] group-not-data-size/app-shell:transition-none data-aside:me-0! data-aside:opacity-0 data-aside:shadow-none! data-aside:duration-move data-pinned-toggle:z-1 data-pinned-toggle:overflow-visible md:peer-data-[variant=inset]:me-(--density-8) md:peer-data-[variant=inset]:mt-(--density-8) md:peer-data-[variant=inset]:mb-[max(var(--density-8),var(--app-shell-status-bar-height))] md:peer-data-[variant=inset]:rounded-(--app-shell-card-radius) md:peer-data-[variant=inset]:bg-(--app-shell-main) md:peer-data-[variant=inset]:shadow-(--app-shell-card-shadow)! md:peer-data-[variant=inset]:peer-data-[state=collapsed]:peer-not-data-[collapsible=icon]:ms-(--density-8);
 }
 
 /* The header: 48px, a hairline once the content scrolls. Its text starts
@@ -503,7 +528,7 @@
      (shadow-surface-3); otherwise a hairline parts them. On phones, `swap`
      makes the panel the screen. */
 .cn-app-shell-panel {
-  @apply mb-(--app-shell-status-bar-height) border-border bg-(--app-shell-panel) transition-[width,margin,border-width,box-shadow] duration-move ease-move [--background:var(--app-shell-panel)] group-not-data-size/app-shell:transition-none group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:my-(--density-8) group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:mb-[max(var(--density-8),var(--app-shell-status-bar-height))] group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:rounded-(--app-shell-card-radius) group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:border-0 group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:shadow-(--app-shell-card-shadow) data-[placement=swap]:border-0 group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:data-open:me-[calc(var(--density-8)*var(--app-shell-panel-fit))] data-[placement=inline]:data-open:data-[side=left]:border-e-[length:calc(1px*var(--app-shell-panel-fit))] group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:data-[placement=inline]:data-open:data-[side=left]:border-e-0 data-[placement=inline]:data-open:data-[side=right]:border-s-[length:calc(1px*var(--app-shell-panel-fit))] group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:data-[placement=inline]:data-open:data-[side=right]:border-s-0 data-closed:duration-move-exit data-closed:ease-exit group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:data-closed:shadow-none;
+  @apply mb-(--app-shell-status-bar-height) border-border bg-(--app-shell-panel) transition-[width,flex-grow,margin,border-width,box-shadow] duration-move ease-move [--background:var(--app-shell-panel)] group-not-data-size/app-shell:transition-none group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:my-(--density-8) group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:mb-[max(var(--density-8),var(--app-shell-status-bar-height))] group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:rounded-(--app-shell-card-radius) group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:border-0 group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:shadow-(--app-shell-card-shadow) data-[placement=swap]:border-0 group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:data-open:me-[calc(var(--density-8)*var(--app-shell-panel-fit))] data-[placement=inline]:data-open:data-[side=left]:border-e-[length:calc(1px*var(--app-shell-panel-fit))] group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:data-[placement=inline]:data-open:data-[side=left]:border-e-0 data-[placement=inline]:data-open:data-[side=right]:border-s-[length:calc(1px*var(--app-shell-panel-fit))] group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:data-[placement=inline]:data-open:data-[side=right]:border-s-0 data-closed:duration-move-exit data-closed:ease-exit group-has-[>[data-slot=sidebar][data-variant=inset]]/sidebar-wrapper:data-closed:shadow-none;
 }
 
 .cn-app-shell-panel-inner {
@@ -511,7 +536,7 @@
 }
 
 .cn-app-shell-panel-sheet {
-  @apply w-(--app-shell-panel-width) max-w-[calc(100%-var(--density-48))] [--background:var(--surface-3)] sm:max-w-[calc(100%-var(--density-48))];
+  @apply w-(--app-shell-panel-width) max-w-[calc(100%-var(--density-48))] [--background:var(--surface-3)] data-expanded:w-full sm:max-w-[calc(100%-var(--density-48))];
 }
 
 .cn-app-shell-panel-drawer {
@@ -529,10 +554,11 @@
 
 /* A docked panel's header leaves room for the toggle pinned over its end.
      It has the main header's height and hairline, so a button at its end sits
-     where the main header's did. A sheet from the edge has no card gutter, so
+     where the main header's did. Expanded beside a collapsed sidebar, it has
+     the window's top start corner, so it starts after the controls there. A sheet from the edge has no card gutter, so
      beside an inset sidebar it takes that distance itself. */
 .cn-app-shell-panel-header {
-  @apply h-(--density-48) gap-(--density-6) border-b border-transparent ps-[calc(var(--app-shell-control-inset,calc((var(--density-48)-1.75rem)/2))-var(--app-shell-row-offset,0px)+(1.75rem-var(--density-icon-16))/2)] pe-[var(--app-shell-control-inset,calc((var(--density-48)-1.75rem)/2))] pt-px in-data-beside-inset:mt-(--density-8) in-data-beside-inset:pe-[calc((var(--density-48)-1.75rem)/2+var(--density-8))] in-data-[placement=inline]:pe-[calc(var(--app-shell-control-inset)+var(--app-shell-panel-trigger-room))];
+  @apply h-(--density-48) gap-(--density-6) border-b border-transparent ps-[calc(var(--app-shell-control-inset,calc((var(--density-48)-1.75rem)/2))-var(--app-shell-row-offset,0px)+(1.75rem-var(--density-icon-16))/2)] pe-[var(--app-shell-control-inset,calc((var(--density-48)-1.75rem)/2))] pt-px in-data-beside-inset:mt-(--density-8) in-data-beside-inset:pe-[calc((var(--density-48)-1.75rem)/2+var(--density-8))] in-data-[placement=inline]:pe-[calc(var(--app-shell-control-inset)+var(--app-shell-panel-trigger-room))] has-[>[data-slot=app-shell-panel-back]:first-child]:ps-(--app-shell-control-inset,calc((var(--density-48)-1.75rem)/2)) has-[>[data-slot=tab-strip]:first-child]:ps-0 md:in-data-expanded:in-[[data-window-controls]:not([data-titlebar],[data-sidebar-expanded])]:ps-[max(var(--density-12),calc(var(--app-shell-window-toggle-end)-var(--app-shell-sidebar-gap)))];
 }
 
 .cn-app-shell-panel-title {
@@ -556,6 +582,22 @@
   @apply @max-[22.5rem]/app-shell-panel:in-data-icon:sr-only;
 }
 
+/* A count after the tab's name, muted until its tab is the one showing. */
+.cn-app-shell-panel-tab-badge {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) weight-normal text-muted-foreground;
+}
+
+/* The arrow keeps its box on the header's edge and the name starts right
+     after it, as in a phone's navigation bar. */
+.cn-app-shell-panel-back {
+  @apply -me-(--density-2);
+}
+
+/* Beside the close button it is the same quiet icon. */
+.cn-app-shell-panel-expand {
+  @apply ms-auto [&+[data-slot=app-shell-panel-close]]:ms-0;
+}
+
 .cn-app-shell-panel-view {
   @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
@@ -568,6 +610,44 @@
      panel's own button steps aside. */
 .cn-app-shell-panel-close {
   @apply ms-auto in-data-[placement=inline]:in-data-pinned-toggle:hidden;
+}
+
+/* A named part of the body, on the header title's inset. It spaces itself:
+     8px under the panel's header, 24px between one section's content and the
+     next one's name, and clear of the home indicator at the end. A folded
+     section keeps its name and gives back the room below it. */
+.cn-app-shell-panel-section {
+  @apply px-(--density-16) pt-(--density-8) pb-(--density-16) last:pb-[max(var(--density-24),env(safe-area-inset-bottom))] data-closed:pb-0;
+}
+
+.cn-app-shell-panel-section-header {
+  @apply min-h-(--density-24) gap-(--density-8);
+}
+
+.cn-app-shell-panel-section-label {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) weight-normal text-muted-foreground;
+}
+
+/* The heading as a toggle, with the sidebar group's chevron: right after the
+     name and turned down while open. */
+.cn-app-shell-panel-section-toggle {
+  @apply -mx-(--density-4) max-w-full gap-0.5 rounded-(--radius-inner) px-(--density-4) py-(--density-2) ring-ring transition-colors duration-feedback outline-none hover:text-foreground focus-visible:ring-1 [&>svg]:size-(--density-icon-14) [&>svg]:shrink-0 [&>svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg]:transition-transform [&>svg]:duration-feedback [&>svg]:ease-feedback aria-expanded:[&>svg]:rotate-90;
+}
+
+/* Icon buttons end on the content's edge by their glyph, not their box. A
+     badge or a count ends on it as it is. */
+.cn-app-shell-panel-section-actions {
+  @apply gap-(--density-2) [&>button:last-child]:-me-(--density-6);
+}
+
+.cn-app-shell-panel-section-content {
+  @apply gap-(--density-8) pt-(--density-8);
+}
+
+/* Under the body on the same surface, with no line: the body scrolls out
+     behind it. Its controls share the row evenly spaced from the start. */
+.cn-app-shell-panel-footer {
+  @apply gap-(--density-8) px-(--density-16) pt-(--density-12) pb-[max(var(--density-16),env(safe-area-inset-bottom))];
 }
 
 /* The toggle keeps its spot: as a docked panel opens, the main column gives
@@ -10053,18 +10133,20 @@
      moves. Only opacity and colour change, which Reduce Motion keeps.
      `gutter` swaps the line for a transparent gap, for panels that hold cards;
      the bar still shows in it when the handle is used, inset by the 4px the
-     panels pad their cards with. */
+     panels pad their cards with. The bar is odd (3px) over the 1px line and
+     even (4px) in the gap, so it centres on whole pixels in both. Margins centre it, not a transform,
+     so it rounds with the grip when a drag stops between pixels. */
 .cn-resizable-handle {
-  @apply bg-border transition-colors duration-feedback ease-feedback after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity after:duration-feedback after:ease-feedback aria-[orientation=horizontal]:h-px aria-[orientation=horizontal]:w-full aria-[orientation=horizontal]:after:inset-x-0 aria-[orientation=horizontal]:after:top-1/2 aria-[orientation=horizontal]:after:h-0.75 aria-[orientation=horizontal]:after:-translate-y-1/2 aria-[orientation=vertical]:w-px aria-[orientation=vertical]:after:inset-y-0 aria-[orientation=vertical]:after:left-1/2 aria-[orientation=vertical]:after:w-0.75 aria-[orientation=vertical]:after:-translate-x-1/2 data-[separator=active]:after:opacity-100 data-[separator=focus]:after:opacity-100 data-[separator=hover]:after:opacity-40 data-[variant=gutter]:bg-transparent data-[variant=gutter]:aria-[orientation=horizontal]:h-(--density-8) data-[variant=gutter]:aria-[orientation=horizontal]:after:inset-x-1 data-[variant=gutter]:aria-[orientation=vertical]:w-(--density-8) data-[variant=gutter]:aria-[orientation=vertical]:after:inset-y-1;
+  @apply bg-border transition-colors duration-feedback ease-feedback after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity after:duration-feedback after:ease-feedback aria-[orientation=horizontal]:h-px aria-[orientation=horizontal]:w-full aria-[orientation=horizontal]:after:inset-x-0 aria-[orientation=horizontal]:after:-inset-y-1 aria-[orientation=horizontal]:after:my-auto aria-[orientation=horizontal]:after:h-0.75 aria-[orientation=vertical]:w-px aria-[orientation=vertical]:after:-inset-x-1 aria-[orientation=vertical]:after:inset-y-0 aria-[orientation=vertical]:after:mx-auto aria-[orientation=vertical]:after:w-0.75 data-[separator=active]:after:opacity-100 data-[separator=focus]:after:opacity-100 data-[separator=hover]:after:opacity-40 data-[variant=gutter]:bg-transparent data-[variant=gutter]:aria-[orientation=horizontal]:h-(--density-8) data-[variant=gutter]:aria-[orientation=horizontal]:after:inset-x-1 data-[variant=gutter]:aria-[orientation=horizontal]:after:h-1 data-[variant=gutter]:aria-[orientation=vertical]:w-(--density-8) data-[variant=gutter]:aria-[orientation=vertical]:after:inset-y-1 data-[variant=gutter]:aria-[orientation=vertical]:after:w-1;
 }
 
-/* A knob on the line, 8 by 24px along it in either orientation: the
-     background colour framed by a border-colour hairline with a soft shadow,
-     like the slider's thumb. Hover tints the hairline with the primary role;
-     dragging and keyboard focus fill the knob with it. A disabled handle
-     keeps its line and fades the knob. */
+/* The grip is a short piece of that bar, 24px long and as thick, left showing
+     at rest in the muted text colour. Using the handle turns it the primary
+     role, so it reads as the bar growing out of it rather than as a second
+     part. Solid, so the line doesn't show through. A disabled handle keeps its
+     line and fades the grip. */
 .cn-resizable-handle-icon {
-  @apply h-6 w-2 rounded-full bg-background shadow-xs ring-1 ring-border transition-[background-color,box-shadow] duration-feedback ease-feedback group-aria-[orientation=horizontal]/resizable-handle:h-2 group-aria-[orientation=horizontal]/resizable-handle:w-6 group-data-[separator=active]/resizable-handle:bg-primary group-data-[separator=active]/resizable-handle:ring-primary group-data-[separator=disabled]/resizable-handle:opacity-50 group-data-[separator=focus]/resizable-handle:bg-primary group-data-[separator=focus]/resizable-handle:ring-primary group-data-[separator=hover]/resizable-handle:ring-primary/40;
+  @apply h-6 w-0.75 rounded-full bg-muted-foreground transition-colors duration-feedback ease-feedback group-aria-[orientation=horizontal]/resizable-handle:h-0.75 group-aria-[orientation=horizontal]/resizable-handle:w-6 group-data-[separator=active]/resizable-handle:bg-primary group-data-[separator=disabled]/resizable-handle:opacity-50 group-data-[separator=focus]/resizable-handle:bg-primary group-data-[separator=hover]/resizable-handle:bg-primary group-data-[variant=gutter]/resizable-handle:group-aria-[orientation=horizontal]/resizable-handle:h-1 group-data-[variant=gutter]/resizable-handle:group-aria-[orientation=vertical]/resizable-handle:w-1;
 }
 
 /* MARK: Sankey Chart */

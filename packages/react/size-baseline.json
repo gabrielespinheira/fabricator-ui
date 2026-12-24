@@ -849,8 +849,8 @@
       "lazyGzipBytes": 0
     },
     "./lib/app-shell-model": {
-      "minifiedBytes": 13596,
-      "gzipBytes": 5332,
+      "minifiedBytes": 14307,
+      "gzipBytes": 5580,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0

@@ -8,6 +8,26 @@ component: true
 
 Tab Strip shows the documents a person has open: pages, files, sessions, anything your app opens side by side. The tabs are your data: pass the active one as `value` and update it in `onValueChange`. `useTabStripState` keeps that data for you, with pinned and preview tabs, the most recent tab, and a reopen stack.
 
+## Tabs, Tab Strip or the sidebar
+
+| Use                                        | When                                                                              |
+| ------------------------------------------ | --------------------------------------------------------------------------------- |
+| **Tab Strip**                              | People open and close what's in it: documents, sessions, terminals, browser pages |
+| [Tabs](/docs/components/tabs)              | You decide what's in it: two to six views of one thing                            |
+| [Panel views](/docs/app-shell/panel#views) | The same, inside a right panel                                                    |
+| [App Nav](/docs/components/app-nav)        | The app's places, or more things than fit in a row                                |
+
+## Where it goes
+
+- **Above the header**, first in `AppShellMain`: each tab is a page of its own, with its own header. See [In a workbench](#in-a-workbench).
+- **In the header's place**: the tab's title is the page's title, so a header would say it twice. Put the panel's toggle at the end of the row.
+- **In a right panel's header**: the panel holds tools or files people open. See [In a right panel](#in-a-right-panel).
+- **In the titlebar**: the tabs belong to the window. See [In a titlebar](#in-a-titlebar).
+
+An app can have a strip in the page and another in the panel. The panel's strip answers the tab shortcuts while focus is in the panel, and the page's strip answers them the rest of the time.
+
+## Behaviour
+
 The active tab's pill slides from tab to tab, and a hover highlight glides along the strip. The close button's slot is always there, so titles never reflow when it appears.
 
 Tab Strip is part of the Fabricator style. Inside an [App Shell](/docs/components/app-shell) it also registers the usual tab shortcuts.
@@ -97,6 +117,18 @@ const tabs = useTabStripState({ defaultState })
 
 ## Examples
 
+### Open one of several kinds
+
+When a new tab can be more than one thing, wrap `TabStripNew` in a menu. Give each tab an id that says what it is, such as `terminal:2`, so the state stays a plain list of strings.
+
+<ComponentPreview name="tab-strip-launcher" />
+
+### In a right panel
+
+The strip in `AppShellPanelHeader`, beside Expand and Close, with a second strip of sessions in the page.
+
+<ComponentPreview name="app-shell-panel-workbench" type="frame" />
+
 ### In a workbench
 
 The strip above the content of an App Shell, with the shortcuts on.
@@ -123,7 +155,7 @@ The strip in an `AppShellTitlebar` row of a desktop window.
 
 ## Shortcuts
 
-Inside an App Shell (`shortcuts={false}` turns them off). In a browser, the keys the browser keeps get the second column; in a desktop app the first applies.
+Inside an App Shell (`shortcuts={false}` turns them off). With two strips on screen, the one in a panel answers while focus is in that panel. In a browser, the keys the browser keeps get the second column; in a desktop app the first applies.
 
 | Action            | Desktop                                                            | Browser                                    |
 | ----------------- | ------------------------------------------------------------------ | ------------------------------------------ |

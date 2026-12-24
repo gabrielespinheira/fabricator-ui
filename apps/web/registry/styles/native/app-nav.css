@@ -24,6 +24,14 @@
   @apply size-(--density-icon-18);
 }
 
+.cn-app-nav-description {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-app-nav-empty {
+  @apply px-(--density-8) py-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
 /* Where a badge has no room, a dot on the icon. */
 .cn-app-nav-rail-badge {
   @apply top-1.5 right-1.5 size-1.5 rounded-full bg-primary;

@@ -25,7 +25,7 @@ describe("the Components directory", () => {
     )
     expect(badged.sort()).toEqual(listed.sort())
   })
-  it("groups every component in docs order and sorts each group by title", () => {
+  it("groups every component in docs order and sorts each group as the docs do", () => {
     const components = getExplorerComponents([
       "tabs",
       "switch",
@@ -49,8 +49,8 @@ describe("the Components directory", () => {
     ])
     expect(sections[1]?.data.map((component) => component.slug)).toEqual([
       "app-shell",
-      "app-nav",
       "sidebar",
+      "app-nav",
     ])
     expect(sections[2]?.data.map((item) => item.slug)).toEqual(["switch"])
     expect(sections.flatMap((section) => section.data)).toHaveLength(

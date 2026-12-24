@@ -89,18 +89,27 @@ const groups: AppNavGroup[] = [
 
 ## The model
 
-| Field (item) | What it does                                                                                             |
-| ------------ | -------------------------------------------------------------------------------------------------------- |
-| `href`       | The row links to it. Items with `children` and no `href` toggle instead.                                 |
-| `match`      | `exact: true` matches only the item's own path; `prefixes` adds paths it owns.                           |
-| `icon`       | A component, shown in the row and in the collapsed rail.                                                 |
-| `badge`      | A count or a short label on the row's trailing edge.                                                     |
-| `status`     | `active` and `unread` draw a filled dot, `idle` a ring.                                                  |
-| `children`   | Items under this one, nested to any depth; the sub-tree opens on its own when it holds the current page. |
-| `actions`    | The row's menu entries (`{ id, label, icon?, shortcut?, destructive?, separatorBefore?, onSelect }`).    |
-| `mobile`     | `"tab"` puts the item in `AppNavBottomBar` on phones.                                                    |
+| Field (item)  | What it does                                                                                             |
+| ------------- | -------------------------------------------------------------------------------------------------------- |
+| `href`        | The row links to it. Items with `children` and no `href` toggle instead.                                 |
+| `match`       | `exact: true` matches only the item's own path; `prefixes` adds paths it owns.                           |
+| `icon`        | A component, shown in the row and in the collapsed rail.                                                 |
+| `description` | A second, quieter line under the label: what a thread is doing, who owns a project.                      |
+| `badge`       | A count or a short label on the row's trailing edge. `renderBadge` draws anything else there.            |
+| `status`      | `active` and `unread` draw a filled dot in the icon's place, `idle` a ring.                              |
+| `children`    | Items under this one, nested to any depth; the sub-tree opens on its own when it holds the current page. |
+| `actions`     | The row's menu entries (`{ id, label, icon?, shortcut?, destructive?, separatorBefore?, onSelect }`).    |
+| `mobile`      | `"tab"` puts the item in `AppNavBottomBar` on phones.                                                    |
 
-Groups take `label`, `collapsible`, `defaultOpen`, `reorderable` and `actions` (shown as buttons in the group's header).
+| Field (group)                | What it does                                                                            |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| `label`                      | The group's heading. Leave it out for the first group.                                  |
+| `collapsible`, `defaultOpen` | The heading folds the group.                                                            |
+| `actions`                    | Buttons in the heading, such as New project.                                            |
+| `limit`                      | Shows this many rows, with Show more for the rest. The current page's row always shows. |
+| `empty`                      | One line in place of the rows when there are none. The label and its actions stay.      |
+| `loading`                    | Placeholder rows until the first items arrive.                                          |
+| `reorderable`                | People can drag its rows into their own order.                                          |
 
 The current page decides the active item: the item whose `href` or `prefixes` match the longest part of `pathname` wins. Pass `activeId` to set it yourself.
 
@@ -110,11 +119,51 @@ The current page decides the active item: the item whose `href` or `prefixes` ma
 
 - **Opening.** A row with children swaps its icon for a chevron while it is hovered or focused (always on touch, and when it has no icon). The chevron opens and closes the row; the row itself still goes to its page. A row without an `href` opens and closes on click. Open rows are remembered in `preferences.open`.
 - **The current page.** Its top-level row is raised, as the page's own row is when it sits at the top; a nested page's row sits on a quieter wash.
-- **Icons.** A row without an `icon` keeps the icon column when a sibling has one, so labels line up.
+- **Icons.** A row without an `icon` keeps the icon column when a sibling has an icon or a status dot, so labels line up.
 
 `getNavPath(groups, id)` in the model returns an item and its ancestors, for breadcrumbs.
 
+## Long and empty groups
+
+A group fed by data has more states than its rows. Say each one on the group:
+
+```tsx
+const groups: AppNavGroup[] = [
+  {
+    id: "threads",
+    label: "Threads",
+    items: threads ?? [],
+    loading: threads === undefined,
+    limit: 8,
+    empty: "Start a thread and it shows up here.",
+  },
+]
+```
+
+`limit` keeps one long group from pushing the others out of view. Write `empty` as what to do next.
+
+## Draw the row's end
+
+`renderBadge` replaces the badge with an element: a spinner while an agent runs, a person's avatar, a status icon. Return `item.badge` for the rows that keep theirs.
+
+```tsx
+<AppNav
+  groups={groups}
+  renderBadge={(item) =>
+    runningIds.has(item.id) ? <Spinner aria-label="Running" /> : item.badge
+  }
+/>
+```
+
+For a row that's different all the way through, write it with [Sidebar](/docs/components/sidebar#composition) parts in a `SidebarGroup` beside `AppNav`.
+
 ## Examples
+
+### Threads
+
+Two-line rows with statuses, a spinner at the end of the one that runs, a limited group and an empty one.
+
+<ComponentPreview name="sidebar-threads" type="frame" />
 
 ### In an App Shell
 
@@ -173,6 +222,7 @@ Also takes the props of a `<nav>`.
 | `defaultPreferences`  | `NavPreferences`                        | empty           |
 | `onPreferencesChange` | `(preferences: NavPreferences) => void` | -               |
 | `renderLink`          | `(item) => React.ReactElement`          | an `<a>`        |
+| `renderBadge`         | `(item) => React.ReactNode`             | `item.badge`    |
 | `onNavigate`          | `(item) => void`                        | -               |
 | `customizable`        | `boolean`                               | `false`         |
 | `pinnedLabel`         | `string`                                | `"Pinned"`      |

@@ -37,7 +37,7 @@ export function DropdownMenuDemo() {
       <DropdownMenuTrigger render={<Button variant="outline" />}>
         Open
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-52" align="start">
+      <DropdownMenuContent className="min-w-52" align="start">
         <DropdownMenuGroup>
           <DropdownMenuLabel>My Account</DropdownMenuLabel>
           <DropdownMenuItem>

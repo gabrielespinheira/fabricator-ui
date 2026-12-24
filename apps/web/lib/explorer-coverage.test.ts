@@ -17,7 +17,7 @@ const appShellDocs = new URL("../content/docs/app-shell/", import.meta.url)
 
 describe("cross-platform explorer coverage", () => {
   it.each(["fabricator/shared", "native"])(
-    "lists a reference for every %s App Shell component export",
+    "documents every %s App Shell component export on an App Shell page",
     (tree) => {
       const source = readFileSync(
         new URL(`../registry/${tree}/ui/app-shell.tsx`, import.meta.url),
@@ -41,29 +41,35 @@ describe("cross-platform explorer coverage", () => {
         .map(({ name }) => name.text)
         .filter((name) => name !== "AppShell")
 
-      const pages = readdirSync(appShellDocs)
-        .filter((file) => file.endsWith(".mdx"))
-        .map((file) => ({
-          url: `/docs/app-shell/${file.slice(0, -4)}`,
-          title:
-            /^title: (.+)$/m.exec(
-              readFileSync(new URL(file, appShellDocs), "utf8")
-            )?.[1] ?? "",
-        }))
-      const appShell = getDocsExplorerGroups([
-        { url: "/docs/components/app-shell", title: "App Shell" },
-        ...pages,
-      ])
-        .find((group) => group.id === "components")
-        ?.items.find((item) => item.id === "group-app-shell")
-      expect(appShell?.children?.map((item) => item.label).sort()).toEqual(
-        exports.sort()
-      )
-      expect(appShell?.children?.map((item) => item.href).sort()).toEqual(
-        pages.map((page) => page.url).sort()
-      )
+      const pages = [
+        new URL("../content/docs/components/app-shell.mdx", import.meta.url),
+        ...readdirSync(appShellDocs)
+          .filter((file) => file.endsWith(".mdx"))
+          .map((file) => new URL(file, appShellDocs)),
+      ].map((file) => readFileSync(file, "utf8"))
+      expect(
+        exports.filter(
+          (name) =>
+            !pages.some((page) => new RegExp(`\\b${name}\\b`).test(page))
+        )
+      ).toEqual([])
     }
   )
+
+  it("lists every App Shell page under the component", () => {
+    const urls = readdirSync(appShellDocs)
+      .filter((file) => file.endsWith(".mdx"))
+      .map((file) => `/docs/app-shell/${file.slice(0, -4)}`)
+    const appShell = getDocsExplorerGroups([
+      { url: "/docs/components/app-shell", title: "App Shell" },
+      ...urls.map((url) => ({ url, title: url })),
+    ])
+      .find((group) => group.id === "components")
+      ?.items.find((item) => item.id === "group-app-shell")
+    expect(appShell?.children?.map((item) => item.href).sort()).toEqual(
+      urls.sort()
+    )
+  })
 
   it("lists every component page in the page tree used by the command menu", () => {
     const directory = new URL("../content/docs/components/", import.meta.url)

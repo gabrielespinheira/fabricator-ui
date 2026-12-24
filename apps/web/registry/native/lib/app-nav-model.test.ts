@@ -52,6 +52,15 @@ describe("hasIconColumn", () => {
     ).toBe(true)
   })
 
+  it("keeps it for a status dot, which only top-level rows draw", () => {
+    const threads: NavItem<string>[] = [
+      { id: "a", label: "A", status: "unread" },
+      { id: "b", label: "B" },
+    ]
+    expect(hasIconColumn(threads)).toBe(true)
+    expect(hasIconColumn(threads, false)).toBe(false)
+  })
+
   it("drops it when no row uses it", () => {
     expect(hasIconColumn(groups[1]?.items ?? [])).toBe(false)
   })

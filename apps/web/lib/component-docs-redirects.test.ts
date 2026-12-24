@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match"
 import { describe, expect, it } from "vitest"
@@ -110,5 +110,38 @@ describe("component docs redirects", () => {
     expect(redirect(`/docs/components/native/${name}`)?.destination).toBe(
       destination
     )
+  })
+
+  it.each([
+    ["panel-tabs", "panel#views"],
+    ["panel-trigger", "panel#open-and-close"],
+    ["panel-header", "panel#header"],
+    ["panel-content", "panel#body"],
+    ["breadcrumb", "header#breadcrumb"],
+    ["header-actions", "header#actions"],
+    ["content", "main#content"],
+    ["page-title", "main#page-title"],
+    ["status-bar", "main#status-bar"],
+    ["icon-slot", "main#icons-in-your-own-parts"],
+    ["bottom-nav-item", "bottom-nav#tabs"],
+    ["bottom-nav-more", "bottom-nav#more"],
+    ["bottom-bar", "bottom-nav#a-page-with-its-own-bar"],
+  ])("sends App Shell's old %s page to its section, %s", (part, to) => {
+    expect(redirect(`/docs/app-shell/${part}`)).toEqual({
+      destination: `/docs/app-shell/${to}`,
+      permanent: true,
+    })
+    const [page = "", anchor] = to.split("#")
+    expect(redirect(`/docs/app-shell/${part}.md`)?.destination).toBe(
+      `/docs/app-shell/${page}.md`
+    )
+    expect(redirect(`/docs/app-shell/${page}`)).toBeNull()
+    const headings = readFileSync(
+      path.join(WEB, `content/docs/app-shell/${page}.mdx`),
+      "utf8"
+    ).matchAll(/^#{2,3} (.+)$/gm)
+    expect(
+      [...headings].map(([, text]) => text?.toLowerCase().replaceAll(" ", "-"))
+    ).toContain(anchor)
   })
 })

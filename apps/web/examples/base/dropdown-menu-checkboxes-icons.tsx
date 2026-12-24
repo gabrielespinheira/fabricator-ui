@@ -25,7 +25,7 @@ export function DropdownMenuCheckboxesIcons() {
       <DropdownMenuTrigger render={<Button variant="outline" />}>
         Notifications
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-48">
+      <DropdownMenuContent className="min-w-48">
         <DropdownMenuGroup>
           <DropdownMenuLabel>Notification Preferences</DropdownMenuLabel>
           <DropdownMenuCheckboxItem

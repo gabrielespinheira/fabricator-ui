@@ -1,7 +1,15 @@
 ---
 title: Unreleased
 description: Components do far less work on a busy page, Reduce Motion makes them still, and a slow connection loads media only when someone asks for it.
+new:
+  - /docs/app-shell/panel
 updated:
+  - /docs/components/app-shell
+  - /docs/components/sidebar
+  - /docs/components/app-nav
+  - /docs/components/tab-strip
+  - /docs/components/resizable
+  - /docs/components/dropdown-menu
   - /docs/components/select
   - /docs/foundations/motion
   - /docs/foundations/theme
@@ -9,11 +17,50 @@ updated:
 
 ## Updated components
 
+### App Shell
+
+**A right panel can now hold a whole workflow.** New parts, on the web and React Native:
+
+- `AppShellPanelSection`: a heading with its own actions, and content that can fold.
+- `AppShellPanelFooter`: a row that stays under the scrolling body, for the panel's action or a composer. `view` ties it to one view.
+- `AppShellPanelBack`: the way out of a view opened from a row. Give the view a `parent`, and it opens without a tab.
+- `AppShellPanelExpand`: gives the panel the page's room, and gives it back. The page keeps its scroll and drafts.
+
+A view takes a `badge`. `AppShellPanel` takes `onOpenChange` and `onViewChange`, and `useShellPanel` adds `rootView`, `isExpanded` and `setExpanded`. `AppShellPanelTitle` shows the panel's label or the open view's name when it has no children.
+
+`useShellShortcut` takes `when`, which decides at the key press whether a shortcut answers.
+
+On React Native, the view tabs of a side sheet narrower than 360pt show their icons alone, as they do on the web. An expanded panel shows the names again.
+
+### App Nav
+
+Rows and groups cover the lists apps fill with data. An item takes a `description` for a second line, and `renderBadge` draws the row's end: a spinner, an avatar, an icon. A group takes `limit` (Show more, with the open row always in view), `empty` and `loading`.
+
+Rows keep the icon column when another row in the group has a status dot, so their labels line up.
+
+### Tab Strip
+
+A strip in a panel's header and one in the page can be on screen together. The tab shortcuts go to the panel's strip while focus is in the panel, and to the page's strip otherwise.
+
+### App Shell docs
+
+The App Shell's pages follow the frame instead of its exports: [Sidebar](/docs/components/sidebar), [Right Panel](/docs/app-shell/panel) and [Tab Strip](/docs/components/tab-strip) first, then Header, Main Column, Phone Navigation and Desktop Window. Each says which shape to pick, with a live example for it. The 16 pages that covered one part each redirect to their sections. The agent skill has the same compositions as recipes.
+
 ### Reduce Motion
 
 **With the system's Reduce Motion on, components are now still.** They used to keep their fades. Popups, dialogs and toasts appear and leave at once, and charts, Text Motion and streamed replies show their final state, as with `data-motion="off"`. The setting is followed while the page is open, on the web and on React Native. Spinner, Progress without a value and the loader's outline keep moving, because a still loading indicator looks frozen; `data-motion="off"` stops them too.
 
 `useMotionPolicy()` from `lib/motion-policy` answers the same question for your own motion. See [Motion](/docs/foundations/motion#reduced-motion).
+
+### Dropdown Menu
+
+A row in Dropdown Menu never breaks onto a second line. The popup used to take its trigger's width, so a small button wrapped its longer actions. It now grows to its widest row, and is still at least as wide as the trigger. A menu with a fixed `w-*` keeps it: change it to `min-w-*` if its labels are longer. A row meant to hold a paragraph takes `whitespace-normal`.
+
+### Resizable
+
+`ResizablePanelGroup` takes a height or width from `className`. The library's inline 100% used to win, so a group with `h-60` shrank to its content.
+
+The grip is now a short piece of the bar that appears when the handle is used, in place of an outlined knob. In a gutter both are 4px, so they sit on whole pixels.
 
 ### Select
 

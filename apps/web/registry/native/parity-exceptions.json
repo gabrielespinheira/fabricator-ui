@@ -2637,5 +2637,26 @@
     "name": "cn-text-tone-inherit",
     "reason": "The website sets `color: inherit`. React Native has no cascade: `tone=\"inherit\"` adds no colour class, so the text keeps the colour its control passes down through TextStyle.",
     "date": "2026-12-21"
+  },
+  {
+    "item": "app-nav",
+    "kind": "placeholder",
+    "name": "cn-app-nav-text",
+    "reason": "The website trims a row's label to its cap height, and this lifts the trim for a row with a second line. Native text has no trim to lift.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "app-nav",
+    "kind": "placeholder",
+    "name": "cn-app-nav-more",
+    "reason": "It mutes the row until a pointer is over it and hides it on the icon rail. Native has no hover and leaves the row out on the rail in the component.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "tab-strip",
+    "kind": "slot",
+    "name": "app-shell-panel",
+    "reason": "The website looks for the panel around a strip to decide which strip answers a tab shortcut. React Native has no global key events.",
+    "date": "2026-12-24"
   }
 ]

@@ -1,10 +1,10 @@
 # App Shell
 
-The frame an app lives in, and the one part of a product every screen depends on. It starts small on purpose: an inset sidebar, the page's title in the header, and on phones a bottom bar for the main places beside a header toggle that slides the sidebar in from the left. Everything else (a breadcrumb, header actions, panels, a status bar, a reorderable sidebar) is a part you add when the product needs it. Adapt it by composing its primitives: they already handle phones, tablets, focus, shortcuts, resizing, saved layout and desktop windows, and each of those depends on the parts being where the shell expects them. Code for everything here is in [recipes/app-shell.md](recipes/app-shell.md); props are in the docs pages (`/docs/components/<base>/app-shell.md` and `/docs/app-shell/<part>.md`).
+The frame an app lives in, and the one part of a product every screen depends on. It starts small on purpose: an inset sidebar, the page's title in the header, and on phones a bottom bar for the main places beside a header toggle that slides the sidebar in from the left. Everything else (a breadcrumb, header actions, panels, a status bar, a reorderable sidebar) is a part you add when the product needs it. Adapt it by composing its primitives: they already handle phones, tablets, focus, shortcuts, resizing, saved layout and desktop windows, and each of those depends on the parts being where the shell expects them. The frame's code is in [recipes/app-shell.md](recipes/app-shell.md), and complete sidebars, right panels and tab strips are in [recipes/app-shell-parts.md](recipes/app-shell-parts.md). Props are in the docs: `/docs/components/app-shell.md` for the shell, then `/docs/components/sidebar.md`, `/docs/app-shell/panel.md` and `/docs/components/tab-strip.md` for the three parts that vary most, and `header`, `main`, `bottom-nav` and `titlebar` under `/docs/app-shell/`.
 
 ## Contents
 
-[The structure](#the-structure) · [What breaks it](#what-breaks-it) · [Design the frame from the product](#design-the-frame-from-the-product) · [The sidebar](#the-sidebar) · [The header](#the-header) · [Panels](#panels) · [Phone navigation](#phone-navigation) · [Pages and routes](#pages-and-routes) · [Responsive and desktop](#responsive-and-desktop) · [Look](#look) · [Changing a shell that exists](#changing-a-shell-that-exists)
+[The structure](#the-structure) · [What breaks it](#what-breaks-it) · [Design the frame from the product](#design-the-frame-from-the-product) · [The sidebar](#the-sidebar) · [The header](#the-header) · [The right panel](#panels) · [Tab strips](#tab-strips) · [Phone navigation](#phone-navigation) · [Pages and routes](#pages-and-routes) · [Responsive and desktop](#responsive-and-desktop) · [Look](#look) · [Changing a shell that exists](#changing-a-shell-that-exists)
 
 ## The structure
 
@@ -20,6 +20,10 @@ AppShell                       one per app, in the root layout, never remounted
 │   ├── AppNavBottomBar        phones: tabs, search; last in AppShellMain
 │   └── AppShellBottomBar      optional: a page's own actions in the phone bar
 ├── AppShellPanel              optional, right by default
+│   ├── AppShellPanelHeader    Back, Tabs or Title (or a TabStrip), Expand, Close, in that order
+│   ├── AppShellPanelContent   the only scroller; AppShellPanelSection per topic
+│   │   (or AppShellPanelView) one per view, when the panel has views
+│   └── AppShellPanelFooter    optional: the panel's action or a composer
 └── AppShellStatusBar          optional, last
 titlebar={<AppShellTitlebar/>} a prop of AppShell: a row over sidebar and main
 ```
@@ -52,6 +56,9 @@ None of these throws or logs. Most look right at one width and wrong at another.
 | A trigger for a panel the page doesn't render                               | A button that does nothing                                                                                                                                              | Render them together                                                                                                        |
 | A right panel's trigger anywhere but last in its row                        | It jumps when the panel opens                                                                                                                                           | Last, in the top row                                                                                                        |
 | Two panels open on one side                                                 | They dock without counting each other and leave the page about 160px at 1280; the pinned trigger of one sits on the other's header and takes the close button from both | One panel a side ([Panels](#panels))                                                                                        |
+| A `div` around a panel's header, body or footer                             | The body stops scrolling and the footer leaves the screen                                                                                                               | Direct children of `AppShellPanel`                                                                                          |
+| Padding on `AppShellPanelContent` around `AppShellPanelSection`s            | The sections' text sits further in than the panel's title                                                                                                               | Sections pad themselves; pad the content only when it has none                                                              |
+| `AppShellPanelContent` in a panel with `views`                              | It shows under every view, and two bodies share the height                                                                                                              | An `AppShellPanelView` per view                                                                                             |
 | State kept inside a panel                                                   | Lost when the panel changes from docked to sheet to drawer                                                                                                              | State above the panel                                                                                                       |
 | `--background` set on the shell, or a background on a part                  | Parts read different planes                                                                                                                                             | `--app-shell-frame`, `--app-shell-main`, `--app-shell-panel`                                                                |
 
@@ -63,7 +70,7 @@ Decide from what people do, in this order.
 
 1. **What do they switch between?** Places in the product become sidebar items; several organizations become a `WorkspaceSwitcher`; several open documents become a `TabStrip`; views of one thing stay in the page as `Tabs`.
 2. **What do they make?** Their own things (projects, channels, boards) become groups of their own, from data, with a create action in the group's label.
-3. **What stays open beside the work?** Details, comments, an inspector: a right panel. A list they pick from while reading: two panes of the main column, so the panel is free for context.
+3. **What stays open beside the work?** Details, comments, an inspector, tools: a right panel, in one of its [shapes](#panels). A list they pick from while reading: two panes of the main column, so the panel is free for context.
 4. **What is true of the whole workspace all the time?** Sync, branch, environment, connection: the status bar. Nothing: no status bar.
 5. **How many hours a day?** All day: resizable, peek, shortcuts, customizable order. Now and then: a fixed sidebar with labels.
 6. **How do they get around on a phone?** Pick the pattern in [Phone navigation](#phone-navigation) before ordering the sidebar: the tabs are the places people reach for first.
@@ -71,9 +78,10 @@ Decide from what people do, in this order.
 | Product                              | Sidebar                                                           | Top                                 | Beside                                                                            | Phones                                      | Extras                           |
 | ------------------------------------ | ----------------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------- | -------------------------------- |
 | SaaS admin, dashboard                | `icon` rail; switcher, search, 5 to 7 items, settings last        | Breadcrumb, actions                 | Details panel where a page needs one                                              | Bar and sidebar                             |                                  |
+| Agents, assistants with tools        | Threads with search, status and age; `limit` per group            | `TabStrip` of sessions, or a title  | Tools in tabs: browser, terminal, changes, with Expand                            | Sidebar only                                | A spinner where a thread runs    |
 | Queue: inbox, support, approvals     | `icon` rail; queues with counts                                   | Breadcrumb, filters in the page     | List and open item as two panes of the page; the customer or the rules in a panel | Bar and sidebar, the busiest queues as tabs | Shortcuts to act and advance     |
 | Editor, IDE, design tool             | `offcanvas` with `peek="hover"`, or a `FileTree` in it            | `TabStrip` above the header         | Inspector with `views`, triggers in the tab row                                   | Sidebar only                                | Status bar, compact, snappy      |
-| Chat, assistant                      | Conversations as a data group, newest first, create in the header | Conversation title, model           | Sources or artifacts panel                                                        | Sidebar only                                | `AppShellContent` without a size |
+| Chat                                 | Conversations as a data group, newest first, create in the header | Conversation title, model           | Sources or artifacts panel                                                        | Sidebar only                                | `AppShellContent` without a size |
 | Operations, monitoring               | `icon` rail, closed                                               | Environment in the header           | Incident panel                                                                    | Bar and sidebar                             | Status bar with "Live"           |
 | Settings, admin area                 | The same sidebar, its groups swapped, with a way back             | Breadcrumb                          | None                                                                              | The app's                                   | `size="sm"`                      |
 | Onboarding, checkout, a focused flow | None; `AppShellHeader trigger="never"`, or outside the shell      | A way out                           | None                                                                              | None                                        |                                  |
@@ -91,15 +99,19 @@ From top to bottom: identity (`WorkspaceSwitcher`, or a product mark), the toggl
 - **Ids are permanent and unique** across groups and items. Saved order, pins and open groups are stored by them, so derive them from records, never from position or label.
 - **The current page is found by path:** the longest `href` or `match.prefixes` wins. `match: { exact: true }` on Home. A section whose pages live elsewhere lists them in `prefixes`. A detail page lights its list without doing anything.
 - **Order:** what is used most first; their own things in their own group; settings and help last, in a group without a label. Five to seven items before the first label.
+- **What it holds decides its shape.** Places: `AppNav` groups. Conversations or runs: search and create in the header, one group with descriptions, statuses and a `limit`. Files: a `FileTree`. Several of these: `Tabs` in the header with a `SidebarContent` per view. Code for each: [recipes/app-shell-parts.md](recipes/app-shell-parts.md#threads-sidebar).
 - **Rows:** an icon and one or two words, sentence case. A count only when it asks for something. Give every row of a group an icon or none, never a mix.
-- **`status` replaces the icon.** `unread`, `active` and `idle` draw a dot in the icon column and show only on rows without an icon. Use it for a whole group (`idle` for the quiet ones): a row with neither starts at the edge, out of line with the rest. With icons, use `badge`.
+- **`status` replaces the icon.** `unread`, `active` and `idle` draw a dot in the icon column, on rows without an icon. The other rows keep the column, so labels line up. With icons, use `badge`.
+- **Second line:** `description` says what a row is doing or who has it. Use it for conversations and runs, never for places.
+- **Row's end:** `renderBadge` puts an element where the badge goes: a `Spinner` while it runs, an `Avatar`, a check. Return `item.badge` for the rest. Reach for custom markup only when a row differs all the way through.
 - **Row actions** go in `actions` (rename, archive, then `destructive` with `separatorBefore`); a group's create button goes in the group's `actions`.
 - **Their own arrangement** is opt-in, for products people shape over months of daily use: `reorderable` groups, `customizable` with `AppNavCustomize`, one `preferences` value stored per person and read back with `parseNavPreferences`. Leave it off otherwise; the shell never turns it on.
 - **A section with its own navigation** (settings, a project's admin) swaps the groups by path, with a row back as the first group and a `key` per set. The frame, the switcher and the account stay.
 - **Two levels** are `children`. A third means a page with `Tabs`, or a panel.
 - **Anything custom** composes the same parts: `SidebarGroup` > `SidebarGroupLabel` + `SidebarGroupContent` > `SidebarMenu` > `SidebarMenuItem` > `SidebarMenuButton icon tooltip`. Search, a usage meter, a checklist, a promotion go in the header or the footer, not between groups. Hide what a rail can't hold with `group-data-[collapsible=icon]:hidden`.
-- **Loading:** the frame, the switcher and the search are real at once; only rows that come from data are `SidebarMenuSkeleton showIcon`, as many as usual.
-- **Empty:** a data group with nothing keeps its label and its create action.
+- **Loading:** the frame, the switcher and the search are real at once. A group that waits for data takes `loading`, which draws its rows as placeholders until the first ones arrive.
+- **Empty:** a data group with nothing takes `empty`, one line that says what to do next. Its label and its create action stay. Leave a group out of the data when the person can't fill it.
+- **Long:** `limit` shows the first rows with Show more, and always the open one, so one long group never pushes the others out of view.
 
 | `collapsible` | For                                    | Collapsed                                                                                                        |
 | ------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -128,17 +140,50 @@ Inside the shell the sidebar is always inset: the main column and the panels are
 
 ## Panels
 
-Something secondary that a person keeps open while working. A task with an end is a `Dialog` or a `Sheet`.
+Something secondary that a person keeps open while working. A task with an end is a `Dialog` or a `Sheet`. Pick the shape from what the panel holds; the code for each is in [recipes/app-shell-parts.md](recipes/app-shell-parts.md#inspector).
 
+| The panel holds                        | Shape                                                                                                 |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Facts about what's open                | `AppShellPanelContent` with an `AppShellPanelSection` per topic                                       |
+| Two to four kinds of thing             | `views`, `AppShellPanelTabs`, an `AppShellPanelView` each                                             |
+| One of those things, opened from a row | A view with a `parent`, and `AppShellPanelBack` in the header. One level; deeper is a page            |
+| The row picked in a table              | `useShellPanel(id).setOpen(true)` on the row, `onOpenChange` to clear it, no trigger, `mobile="swap"` |
+| Tools or files people open and close   | A `TabStrip` in the header, one `AppShellPanelContent` below                                          |
+| A chat about the page                  | The messages in the body, the composer in `AppShellPanelFooter`                                       |
+
+- **The header reads left to right:** where you are (Back, Tabs, Title or a `TabStrip`), at most two icon buttons, then `AppShellPanelExpand`, then `AppShellPanelClose`. The rest is a menu.
+- **Sections** are a heading, its small `actions` and content. `collapsible` is for the long ones at the end. No cards inside a panel, and no separators: the headings and the space do that work.
+- **The footer** holds the one action that's about the whole panel. With views, `view="files"` ties it to its own. A page's main action stays on the page, since a panel can be closed.
+- **Expand** gives the panel the page's room and gives it back, for a diff, a preview or a terminal. The page keeps its scroll and drafts. A panel of facts doesn't need it.
+- **Views carry an icon** (below 360px the tabs show icons alone) and, when it helps to choose, a `badge` count. Three short names fit at 400px.
 - **`id` is a role,** not a record: `details`, `thread`, `inspector`. Open state, width and view are saved under it, so one id per role keeps a person's choice across records, and a different id means a different panel. Saved values beat `defaultOpen` and `defaultWidth` from then on.
 - **The record is state above:** the URL or the page holds which one is open; the panel renders it, and an `Empty` when there is none.
-- **Opening from the page:** `useShellPanel("details").setOpen(true)`; `reveal(view)` shows a view, `select(view)` toggles it, as an activity bar does.
-- **One body:** `AppShellPanelHeader` (title, close) and `AppShellPanelContent`. **Several views:** `views` on the panel, `AppShellPanelTabs` in the header, one `AppShellPanelView` each.
+- **From code:** `useShellPanel("details")` has `setOpen`, `toggle`, `reveal(view)` (shows a view), `select(view)` (toggles it, as an activity bar does) and `setExpanded`. `onOpenChange` and `onViewChange` on the panel hear every change, whatever made it. Never mirror the panel's open state in your own.
 - **Anything floating starts closed** and doesn't save that it was opened, so a phone never opens on a drawer. What the page is about therefore never lives only in a panel: a left panel of threads is missing on a phone, and a conversation in a right panel leaves a tablet with a bare list. Reading and answering happen in the main column, split by a container query ([recipes/app-shell.md](recipes/app-shell.md#a-queue)); the panel holds what helps.
 - **`mobile`:** `drawer` for details and filters, `swap` for a record opened from a table, `none` for what has another home on phones. A `swap` panel covers the page, so its header starts with a way back: `<AppShellPanelClose aria-label="Back to customers"><ArrowLeftIcon /></AppShellPanelClose>`, in place of the sidebar glyph it draws by default.
-- **Widths:** 320 for details, 280 for a list, 420 to 560 for something read, with `minWidth` and `maxWidth`. Floating, it is 384px at most. A panel docks while the page keeps 520px, else it floats; `minMainWidth` on `AppShell` moves that line for the whole product.
-- **One panel a side.** What two would hold is one panel with `views`. When two must exist, one is `defaultOpen`, the top row has that one's trigger only, the other opens from what it belongs to and closes from inside, and 1280 is looked at with both open.
+- **Widths:** 320 for details, 400 for a list and one item or a chat, 420 to 560 for code, a diff or a preview, with `maxWidth` to match. Floating, it is 384px at most until it's expanded. A panel docks while the page keeps 520px, else it floats; `minMainWidth` on `AppShell` moves that line for the whole product.
+- **One panel a side.** What two would hold is one panel with `views` or tabs. When two must exist, one is `defaultOpen`, the top row has that one's trigger only, the other opens from what it belongs to and closes from inside, and 1280 is looked at with both open.
 - **One shortcut each.** The right panel owns ⌘\; another gets its own or `null`.
+
+## Tab strips
+
+`TabStrip` is for what people open and close: documents, sessions, terminals. Views you decide on are `Tabs`, or a panel's `views`. Places are the sidebar. If nothing can be closed, it isn't a tab strip.
+
+| Where                             | When                                                              |
+| --------------------------------- | ----------------------------------------------------------------- |
+| In `AppShellHeader`, as the title | The tab names the page. The panel's trigger stays last in the row |
+| A row above `AppShellHeader`      | Each open document has a header of its own: a breadcrumb, actions |
+| In `AppShellPanelHeader`          | The panel holds tools or files                                    |
+| In `AppShellTitlebar`             | A desktop window whose tabs span the sidebar as well              |
+
+- **Keep the state above the strip** with `useTabStripState`, and render from `state.tabs`. Ids are strings that say what they are (`file:src/a.ts`, `terminal:2`), so the list can be saved with `storage` and `storageKey`.
+- **Opening** from a list is a preview (`open(id, { preview: true })`), which the next one replaces; a double click or an edit keeps it. A document that's already open is shown, never opened twice.
+- **More than one kind** of tab: the plus opens a menu, `<DropdownMenuTrigger render={<TabStripNew />} />`, and `onNew` opens the usual kind for ⌘T.
+- **Status** on the tab: `loading`, `dirty`, `error`, `waiting`. Closing a dirty tab asks first, in your `onClose`.
+- **The page and the panel can each have a strip.** The one in the panel answers the shortcuts while focus is in it.
+- **The URL follows the active tab** with `replace`, so Back moves through pages.
+- **The last tab closed** leaves something to do: what was open before, or how to open one.
+- Phones have no room for a strip of documents: show the current one and let the sidebar switch.
 
 ## Phone navigation
 

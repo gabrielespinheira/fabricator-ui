@@ -1,19 +1,38 @@
 ---
-title: AppShellTitlebar
-description: A full-width top row for window chrome or a tab strip that spans the frame.
+title: Desktop Window
+description: The shell in an Electron or Tauri window. The traffic lights, a titlebar row, drag regions and the window's material behind the sidebar.
 ---
 
-<ComponentPreview
-  name="app-shell-titlebar-example"
-  type="frame"
-  previewClassName="h-32"
-/>
+<ComponentPreview name="app-shell-desktop" type="frame" />
 
-Pass `AppShellTitlebar` through the [App Shell](/docs/components/app-shell)'s `titlebar` prop. This puts the row above the sidebar and main column. Use [AppShellMain](/docs/app-shell/main) for tabs that should move with the main column.
+The preview draws the native controls and the material. In a real window they're the system's.
 
 ## Usage
 
-Install `app-shell` and import `AppShellTitlebar` from `@/components/ui/app-shell`.
+The `window` prop tells the shell where the native window controls are. The shell never imports Electron or Tauri: pass what your app's window was created with.
+
+```tsx
+<AppShell
+  window={{
+    controls: isMac ? "macos" : "overlay",
+    isFullscreen,
+    trafficLights: { x: 16, y: 23 },
+    isTranslucent: true,
+  }}
+  storage={createLocalStorage()}
+>
+```
+
+- **The sidebar toggle.** The shell puts it in the window's top band, after the traffic lights on macOS, and keeps it there while the sidebar collapses. The header's own toggle only shows on phones. With an `AppShellTitlebar` row, the toggle sits in that row, which is as tall as the lights need: 40px at `{ x: 16, y: 13 }`, 60px at `{ x: 16, y: 23 }`. Electron can move them while running (`setWindowButtonPosition`); Tauri sets them when it creates the window.
+- **Insets.** The sidebar's top band holds the lights and the toggle; its header starts below them. While the sidebar is collapsed, the first row of the main column starts after the toggle. On macOS the first rows of the main column and the panels centre on the lights: at `{ x: 16, y: 23 }` they are 44px tall in the inset cards. With the overlay, the shell adds an empty titlebar row unless you pass your own, as tall as the window buttons and clear of them, using the Window Controls Overlay's `env(titlebar-area-*)`. In fullscreen both insets and that row go away.
+- **Glass.** `isTranslucent` turns the frame and the sidebar transparent, so the window's material (macOS vibrancy, Windows Mica) shows through them; the main column and the panels stay opaque cards. Make the page transparent too (`html, body { background: transparent }`). On phone widths the frame keeps its surface.
+- **Drag regions.** The titlebar, the headers, the tab strip and the sidebar header move the window. Their buttons, links, fields and tabs stay clickable; mark anything else with `data-no-drag`. A collapsed off-canvas sidebar gives up its region, because Electron ignores opacity and clipping. Electron also lets a drag region later in the document cancel an earlier `no-drag`, so a control you float over a later region needs that spot given back after it; the pinned panel toggle has this built in, and so does anything portalled outside the shell, such as dialogs and menus.
+
+The inset sidebar with off-canvas collapse matches a macOS app best. With `collapsible="icon"`, the rail widens to keep the traffic lights on it.
+
+## A row across the window
+
+`AppShellTitlebar` is a row above the sidebar and the main column. Pass it as the shell's `titlebar`, usually around a [Tab Strip](/docs/components/tab-strip) that belongs to the window and not to the page.
 
 ```tsx
 <AppShell titlebar={<AppShellTitlebar>{tabStrip}</AppShellTitlebar>}>
@@ -23,8 +42,58 @@ Install `app-shell` and import `AppShellTitlebar` from `@/components/ui/app-shel
 </AppShell>
 ```
 
-## API reference
+<ComponentPreview
+  name="app-shell-titlebar-example"
+  type="frame"
+  previewClassName="h-32"
+/>
 
-The row takes `header` props on web and `View` props on React Native. In Electron and Tauri, the web titlebar opts into window dragging. Give custom interactive children `data-no-drag` for Electron. Use [the desktop window setup](/docs/components/app-shell#desktop-apps) to configure the native controls.
+For tabs that move with the page, put the strip in [AppShellMain](/docs/app-shell/main) above the header.
 
-On React Native the row accounts for the top safe area.
+## One layout for the browser and the app
+
+A project created with `--desktop` finds its window at runtime, so one layout serves a browser and a desktop app. `useDesktopWindow` comes with the `desktop-window` item, which reads Electron's preload bridge and Tauri's internals:
+
+```tsx
+const { shellWindow } = useDesktopWindow({ hasTitlebar: false })
+
+<AppShell window={shellWindow} storage={createLocalStorage()}>
+```
+
+## Electron
+
+Hide the title bar, keep the native controls, and put a material behind the page:
+
+```js title="main.js"
+new BrowserWindow({
+  titleBarStyle: "hiddenInset",
+  trafficLightPosition: { x: 16, y: 23 },
+  vibrancy: "sidebar",
+  visualEffectState: "followWindow",
+  backgroundColor: "#00000000",
+  ...(process.platform !== "darwin"
+    ? { titleBarOverlay: true, backgroundMaterial: "mica" }
+    : {}),
+})
+```
+
+The material follows the system's appearance; set `nativeTheme.themeSource` to your app's theme so a dark app gets the dark material.
+
+## Tauri
+
+On macOS, set `titleBarStyle` to `Overlay` and `hiddenTitle` to `true` to put the native traffic lights over the App Shell. Allow dragging with `core:window:allow-start-dragging`. Allow `core:window:allow-set-theme` so `useDesktopWindow` can match the native window material to the page theme. For the glass, set `"transparent": true` and `"windowEffects": { "effects": ["sidebar"] }` (`["mica"]` on Windows) in the window config. Drag regions carry `data-tauri-drag-region`. Tauri applies it to the element itself and not to its children, so only the empty parts of a bar move the window.
+
+## API Reference
+
+### AppShell
+
+| Prop       | Type              | Default |
+| ---------- | ----------------- | ------- |
+| `window`   | `AppShellWindow`  | -       |
+| `titlebar` | `React.ReactNode` | -       |
+
+`AppShellWindow` is `{ controls: "none" | "macos" | "overlay"; isFullscreen?: boolean; trafficLights?: { x: number; y: number }; overlayWidth?: number; isTranslucent?: boolean }`.
+
+### AppShellTitlebar
+
+Takes the props of a `<header>`. It moves the window; mark a custom control in it with `data-no-drag`.

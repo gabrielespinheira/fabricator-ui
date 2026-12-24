@@ -1,20 +1,49 @@
 ---
 title: App Shell
-description: The frame an app lives in. A sidebar, a main column with a header, panels that dock or float, one shortcut registry, and the native window of desktop apps.
+description: The frame an app lives in. A sidebar, a main column, a right panel, tabs, one shortcut registry, and the native window of desktop apps.
 component: true
 ---
 
 <ComponentPreview name="app-shell-demo" type="frame" />
 
-App Shell puts the parts of an app's frame together: an inset [Sidebar](/docs/components/sidebar) on one side, a main column with a header and the page, and on phones a [Bottom Nav](/docs/components/bottom-nav). A breadcrumb, header actions, side panels and a status bar are parts you add when the app's pages need them. It adapts to the room it has, so the same shell works in a browser, on a phone, and inside an Electron or Tauri window.
+App Shell puts the parts of an app's frame together and keeps them working at every width, in a browser, on a phone, and inside an Electron or Tauri window. It starts small: an inset sidebar, a page title in the header and the page. Three parts then make one app's frame different from another's, and each has its own page:
 
-Its layout follows its own width, not the viewport's. A shell in a split desktop window or a docs preview behaves like one in a full browser window of the same size.
-
-The behaviour (navigation matching, tab state, panel placement, shortcuts, resizing, breadcrumbs) lives in `lib/app-shell-model.ts`. That file has no DOM or React imports, so a React Native app can share it.
+- **[Sidebar](/docs/components/sidebar)**: where people go. Places, threads, files, or several of them behind tabs.
+- **[Right Panel](/docs/app-shell/panel)**: what they need beside the page. Details, a review, a record, tools.
+- **[Tab Strip](/docs/components/tab-strip)**: what they have open, in the page or in the panel.
 
 Try every option on one screen in the [App Shell playground](/app-shell).
 
-App Shell is part of the Fabricator style. [App Nav](/docs/components/app-nav), [Tab Strip](/docs/components/tab-strip), [Workspace Switcher](/docs/components/workspace-switcher) and [User Menu](/docs/components/user-menu) fill it.
+## Anatomy
+
+Every region below carries the name of the part that draws it. Leave a part out and the rest take its room.
+
+<ComponentPreview name="app-shell-anatomy" type="frame" />
+
+| Part        | What it does                                                        | Read                                                                                                                                                                         |
+| ----------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sidebar     | Navigation, resizable and collapsible                               | [Sidebar](/docs/components/sidebar), [App Nav](/docs/components/app-nav), [Workspace Switcher](/docs/components/workspace-switcher), [User Menu](/docs/components/user-menu) |
+| Main column | The page: its scroller, its widths, its title                       | [Main Column](/docs/app-shell/main)                                                                                                                                          |
+| Header      | The page's name, its actions, the panel's toggle                    | [Header](/docs/app-shell/header)                                                                                                                                             |
+| Tab strip   | Documents, files or sessions people open and close                  | [Tab Strip](/docs/components/tab-strip)                                                                                                                                      |
+| Right panel | A second column that docks, floats as a sheet, or opens as a drawer | [Right Panel](/docs/app-shell/panel)                                                                                                                                         |
+| Status bar  | What's true of the whole workspace                                  | [Main Column](/docs/app-shell/main#status-bar)                                                                                                                               |
+| Bottom bar  | The main places on phones, or one page's actions                    | [Phone Navigation](/docs/app-shell/bottom-nav)                                                                                                                               |
+| Titlebar    | The native window's controls and a row across it                    | [Desktop Window](/docs/app-shell/titlebar)                                                                                                                                   |
+
+## Pick a frame
+
+Choose by what people do most, then add parts as the app needs them.
+
+| The app is about                          | Sidebar                                                                     | Main column                              | Right panel                                                               |
+| ----------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------- |
+| **Pages and records**: a CRM, an admin    | [App Nav](/docs/components/app-nav) groups, three to seven places each      | A header and a list or a dashboard       | [The record picked in the list](/docs/app-shell/panel#record-from-a-list) |
+| **Conversations**: agents, chat, support  | [Threads](/docs/components/sidebar#threads) with search, status and age     | One thread and its composer              | [Tools in tabs](/docs/app-shell/panel#tools-in-tabs)                      |
+| **Files**: an editor, a workspace         | [Views behind tabs](/docs/components/sidebar#views): files, search, changes | A tab strip above the editor, status bar | Views picked from the tab row, as in the [Workbench](#workbench)          |
+| **Decisions**: a review, an inbox, triage | A short nav with counts                                                     | The thing to decide on                   | [A review](/docs/app-shell/panel#review) with its action in the footer    |
+| **One canvas**: a design tool, a player   | Collapsed to icons, or none                                                 | The canvas, full width                   | [An inspector](/docs/app-shell/panel#inspector) of the selection          |
+
+A small app needs a sidebar and a header. Add a panel when people keep leaving a page to look something up, and tabs when they go back and forth between the same few things.
 
 ## Installation
 
@@ -101,89 +130,31 @@ import { Sidebar, SidebarContent } from "@/components/ui/sidebar"
 </AppShell>
 ```
 
-That is the whole default: the sidebar, the page's title in the header, and on phones a bottom bar for the main places beside a header toggle that slides the sidebar in from the left. [Add to the header](#add-to-the-header), [panels](#panels) and a [status bar](#status-bar) when the app needs them.
+That is the whole default: the sidebar, the page's title in the header, and on phones a bottom bar for the main places. Add a [right panel](/docs/app-shell/panel), a [tab strip](/docs/components/tab-strip), a [breadcrumb and actions](/docs/app-shell/header) or a [status bar](/docs/app-shell/main#status-bar) when the app needs them.
 
 ## Composition
 
 ```text
-AppShell                      SidebarProvider + the shell: layout, panels, shortcuts, window
+AppShell                      SidebarProvider and the shell: layout, panels, shortcuts, window
 ├── Sidebar                   WorkspaceSwitcher, AppNav, UserMenu go inside
-├── AppShellMain              the main column (SidebarInset)
-│   ├── TabStrip              optional: document tabs above the header
-│   ├── AppShellHeader        sidebar trigger and the page's title
+├── AppShellMain              the main column
+│   ├── TabStrip              optional: tabs above the header
+│   ├── AppShellHeader        the sidebar's toggle and the page's title
 │   │   ├── AppShellBreadcrumb    optional: the way up, in the title's place
-│   │   ├── AppShellHeaderActions optional: the page's actions, at the end
-│   │   └── AppShellPanelTrigger  optional: opens a panel
+│   │   ├── AppShellHeaderActions optional: the page's actions
+│   │   └── AppShellPanelTrigger  optional: toggles a panel
 │   ├── AppShellContent       the only scroller; holds AppShellPageTitle
-│   ├── AppShellBottomNav     the phone's bottom bar (or AppNavBottomBar from the App Nav)
-│   └── AppShellBottomBar     optional: a page's own actions in that bar
+│   └── AppNavBottomBar       the phone's bar (or AppShellBottomNav, AppShellBottomBar)
 ├── AppShellPanel             optional: a side column; several are allowed
-│   ├── AppShellPanelHeader   AppShellPanelTabs, AppShellPanelTitle, AppShellPanelClose
-│   └── AppShellPanelView     one per view (or AppShellPanelContent without views)
-└── AppShellStatusBar         optional: a row on the frame under the main column and the panels
+│   ├── AppShellPanelHeader   Back, Tabs or Title, Expand, Close
+│   ├── AppShellPanelContent  the body, in AppShellPanelSections (or an AppShellPanelView per view)
+│   └── AppShellPanelFooter   the panel's action or composer
+└── AppShellStatusBar         optional: a row under the main column and the panels
 ```
 
-`AppShell` takes the Sidebar's provider props (`defaultOpen`, `open`, `onOpenChange`, `persist`, `shortcut`, `peek`, `widthMobile`, `mobileSidebar`) and passes them on, and `mobileNav` picks how phones get around. The shell lays out around an inset sidebar, so it draws its Sidebar inset whatever `variant` it's given. The Sidebar keeps its own API, flush and floating looks included, and still works without a shell.
+`AppShell` takes the Sidebar's provider props (`defaultOpen`, `open`, `onOpenChange`, `persist`, `shortcut`, `peek`, `widthMobile`, `mobileSidebar`) and passes them on. The shell lays out around an inset sidebar, so it draws its Sidebar inset whatever `variant` it's given. The Sidebar keeps its own API and still works without a shell.
 
-## Customize the shell
-
-Install `app-shell` for the wrapper and its frame parts. Sidebar is included. Install [App Nav](/docs/components/app-nav), [Tab Strip](/docs/components/tab-strip), [Workspace Switcher](/docs/components/workspace-switcher), and [User Menu](/docs/components/user-menu) by name wherever your app needs them.
-
-| To change                           | Use                                                                                                                                                           |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sidebar groups and rows             | [App Nav](/docs/components/app-nav#the-model) for data-driven groups, or [Sidebar](/docs/components/sidebar) for custom markup                                |
-| Page rows and tab placement         | [AppShellMain](/docs/app-shell/main), [AppShellHeader](/docs/app-shell/header), and [AppShellTitlebar](/docs/app-shell/titlebar)                              |
-| Page width and scroll behavior      | [AppShellContent](/docs/app-shell/content) and [AppShellPageTitle](/docs/app-shell/page-title)                                                                |
-| Header navigation and actions       | [AppShellBreadcrumb](/docs/app-shell/breadcrumb) and [AppShellHeaderActions](/docs/app-shell/header-actions)                                                  |
-| Inspectors and details              | [AppShellPanel](/docs/app-shell/panel) and [AppShellPanelTrigger](/docs/app-shell/panel-trigger)                                                              |
-| Phone destinations and page actions | [AppShellBottomNav](/docs/app-shell/bottom-nav), [AppShellBottomBar](/docs/app-shell/bottom-bar) and [AppShellBottomNavMore](/docs/app-shell/bottom-nav-more) |
-| Workspace status                    | [AppShellStatusBar](/docs/app-shell/status-bar)                                                                                                               |
-
-### Group sidebar items by app data
-
-Pass each collection as a group. Use `collapsible` to turn a group label into a toggle, and keep group and item IDs stable as the data changes. For a custom row, compose `SidebarGroup`, `SidebarGroupLabel`, and the menu parts directly.
-
-```tsx
-import { AppNav, type AppNavGroup } from "@/components/ui/app-nav"
-import { Sidebar, SidebarContent } from "@/components/ui/sidebar"
-
-type Project = { id: string; name: string; isArchived: boolean }
-
-export function ProjectSidebar({
-  projects,
-  pathname,
-}: {
-  projects: Project[]
-  pathname: string
-}) {
-  const groups: AppNavGroup[] = [
-    { id: "active", label: "Active projects", isArchived: false },
-    { id: "archived", label: "Archived projects", isArchived: true },
-  ].map(({ id, label, isArchived }) => ({
-    id,
-    label,
-    collapsible: true,
-    defaultOpen: !isArchived,
-    items: projects
-      .filter((project) => project.isArchived === isArchived)
-      .map((project) => ({
-        id: project.id,
-        label: project.name,
-        href: `/projects/${project.id}`,
-      })),
-  }))
-
-  return (
-    <Sidebar>
-      <SidebarContent>
-        <AppNav groups={groups} pathname={pathname} />
-      </SidebarContent>
-    </Sidebar>
-  )
-}
-```
-
-Mount this sidebar inside `AppShell` or wrap it in `SidebarProvider` for standalone use. App Nav, Workspace Switcher, and User Menu use that sidebar context. Tab Strip can render on its own and gets shell-level shortcuts when mounted inside `AppShell`.
+Anything that isn't one of these parts is yours: a sibling of `AppShellContent` stays in place while the page scrolls, and a child of it scrolls.
 
 ## Examples
 
@@ -195,7 +166,7 @@ A tab strip above the content, a panel whose views are picked from triggers in t
 
 ### Desktop app
 
-An Electron or Tauri window laid out like a native macOS app: the sidebar toggle beside the traffic lights, tabs in the main card's top row, and the window's material showing through the sidebar. On Windows and Linux the window buttons get a titlebar row of their own, and in fullscreen both the insets and that row go away. The preview draws the native controls and the material; in a real window they are the system's.
+An Electron or Tauri window laid out like a native macOS app, with the tabs in the main card's top row and the window's material behind the sidebar. See [Desktop Window](/docs/app-shell/titlebar).
 
 <ComponentPreview name="app-shell-desktop" type="frame" />
 
@@ -212,14 +183,7 @@ The sidebar follows the viewport. At 768px and above it can expand, collapse to 
 
 ### Phone navigation
 
-On phones the app is reached from a [Bottom Nav](/docs/components/bottom-nav) at the bottom of the screen. Place an `AppNavBottomBar` from [App Nav](/docs/components/app-nav) after `AppShellContent`: it takes the items marked `mobile: "tab"`, or the first four top-level items with icons. The shell draws one bar for the whole app, so it stays put between pages, and a page's [AppShellBottomBar](/docs/app-shell/bottom-bar) swaps its own actions in while it shows. The bar and the sidebar are independent: the header's toggle opens and closes the sidebar on phones whether or not the bar shows, and the bar only switches between its tabs. Pick one of two patterns from the app's navigation:
-
-| Pattern                   | When                                                                    | Write                                                     |
-| ------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------- |
-| Bar and sidebar (default) | Three to five places people switch between, and more in the sidebar     | `<AppNavBottomBar groups={groups} pathname={pathname} />` |
-| Sidebar only              | No fixed top places: a file tree, docs, threads, or a long list of them | `mobileNav="sidebar"` on `AppShell`, and no bar           |
-
-Places past the fifth tab stay in the sidebar. `more` adds a More tab that opens the sidebar too, for apps that want it under the thumb; the header's toggle stays either way. In every pattern the sidebar comes in from its side: by default the page moves aside and shrinks to show the sidebar behind it, with the page still in view at the edge. `mobileSidebar="sheet"` slides the sidebar over the page instead.
+On phones a bar at the bottom of the screen holds the main places, and the sidebar slides in from its side. [Phone Navigation](/docs/app-shell/bottom-nav) covers when to use the bar, the sidebar or both, and how a page brings its own bar.
 
 ## Surfaces
 
@@ -245,126 +209,6 @@ Inside the main column and the panels, `--background` is their surface, so anyth
 >
 ```
 
-## Content width
-
-`size` on `AppShellContent` centres the page in a column and gives it the page's padding, and the scrollbar stays at the edge of the main column. Set it per page, or from a setting your app offers.
-
-```tsx
-<AppShellContent size="md">
-  <AppShellPageTitle>Q4 launch</AppShellPageTitle>
-</AppShellContent>
-```
-
-| `size`       | Width  | For                                  |
-| ------------ | ------ | ------------------------------------ |
-| `sm`         | 672px  | Forms, settings, single-column flows |
-| `md`         | 896px  | Most pages                           |
-| `lg`         | 1152px | Dense pages and dashboards           |
-| _(left out)_ | Full   | Tables, boards, editors, chat        |
-
-For another width, set `--app-shell-content-width` on it along with a `size`. On a width narrower than the column, the page fills it.
-
-## Panels
-
-`AppShellPanel` is a side column with its own state. Give it an `id`, a `label` and, optionally, `views`.
-
-- **Placement.** It docks beside the main column while there is room, and floats as a sheet when there isn't. On phones, `mobile` picks a bottom `drawer` (the default), `swap` (the panel becomes the screen, for list and detail layouts) or `none`.
-- **Views.** `AppShellPanelTabs` renders the `views` as tabs; each `AppShellPanelView` shows one. Below a 360px panel a tab with an icon shows its icon only.
-- **Triggers.** `AppShellPanelTrigger panel="inspector"` toggles it. Put it last in the main column's top row, the header or a tab row above it, so it lines up with the panel's header: it stays in the same spot on screen to open and close a docked right panel, sitting over the end of the panel's header while it's open, and `AppShellPanelClose` steps aside in its favour. Sheets and the whole-screen panel keep their close button, in that same spot. With `view`, the trigger shows that view, and pressing it again while that view shows closes the panel, as an editor's activity bar does.
-- **Resize.** Drag the panel's inner edge, or focus it and use the arrow keys (<Kbd>Shift</Kbd> for bigger steps), <Kbd>Home</Kbd> and <Kbd>End</Kbd>. Double-click resets the width. Dragging well past the minimum closes the panel.
-- **Shortcuts.** A right panel toggles with <Kbd>⌘\\</Kbd> (<Kbd>Ctrl+\\</Kbd> outside Apple platforms), also while typing in a field. `shortcut` changes it, and `shortcut={null}` turns it off; give each panel its own if two sit on the right. Each view's `shortcut` shows it.
-- **State.** Open, view and width are saved. A floating panel starts closed and its open state isn't saved, so opening it on a phone never changes the docked preference.
-
-Control a panel from anywhere in the shell with `useShellPanel(id)`:
-
-```tsx
-const inspector = useShellPanel("inspector")
-
-inspector.toggle()
-inspector.select("activity") // shows it, or closes the panel if it is already showing
-inspector.reveal("activity") // shows it, never closes
-```
-
-## Status bar
-
-`AppShellStatusBar` goes in `AppShell`, after the main column and the panels. It is a 36px row on the frame, below the main column and the panels and beside the sidebar, so it sits on the glass in a translucent desktop window. The main column and the panels end above it, and its start follows the sidebar as it collapses. Fill it with ghost `size="sm"` buttons for things people act on (a branch, a sync) and plain text for the rest; push a group to the end with `ms-auto`. Phones hide it.
-
-```tsx
-<AppShellStatusBar>
-  <Button variant="ghost" size="sm" aria-label="Branch: main">
-    <GitBranchIcon data-icon="inline-start" />
-    main
-  </Button>
-  <span className="ms-auto">4 open</span>
-</AppShellStatusBar>
-```
-
-## Add to the header
-
-The header starts with the sidebar trigger and the page's title. Add the rest when the app's pages need it, each in its place:
-
-| Add              | Where                                     | Write                                                                         |
-| ---------------- | ----------------------------------------- | ----------------------------------------------------------------------------- |
-| A breadcrumb     | In the title's place                      | `<AppShellBreadcrumb items={crumbs} />`, with `AppShellPageTitle` in the page |
-| Actions          | At the end, after the title or breadcrumb | `<AppShellHeaderActions actions={…} primaryAction={…} />`                     |
-| A panel's toggle | Last                                      | `<AppShellPanelTrigger panel="details" />`, with an `AppShellPanel`           |
-| Document tabs    | In the title's place, or a row above      | `<TabStrip />` from [Tab Strip](/docs/components/tab-strip)                   |
-
-- `AppShellHeader` shows the sidebar trigger while the sidebar is collapsed, or on a phone while the bottom bar isn't showing its tabs (`trigger="always"` or `"never"` to choose), and draws a hairline once the content scrolls.
-- `AppShellBreadcrumb` takes `items`, the current page last. Past `maxItems` (4) the middle folds into a menu. On phones only the current page shows, and it opens a menu of its parents.
-- Put the page's heading in `AppShellPageTitle`. When it scrolls out of view, the header shows it in the breadcrumb's place.
-- `AppShellHeaderActions` describes actions once: buttons from tablets up, one menu on phones, where `primaryAction` becomes the bottom bar's tinted button. The same menu can hold the page's own settings: see [Page menu](#page-menu).
-- Pass `renderLink` to use your router's link: it returns the link element, without children.
-
-```tsx
-<AppShellBreadcrumb
-  items={crumbs}
-  renderLink={(item) => <Link href={item.href ?? "/"} />}
-/>
-```
-
-`getBreadcrumbsFromPath(pathname, { labels, rootLabel, skip })` in the model derives crumbs from the path for pages that pass none.
-
-## Page menu
-
-The header's ellipsis can hold the page's own menu: what belongs to the whole page rather than to one card, such as what the page shows, how often it refreshes, sharing and export, and the page's settings. Pass its items as `menu`. The ellipsis then stays on every width, named by `menuLabel` ("Page options" by default). On phones the header's actions join it as its first group, so the header never shows two.
-
-<ComponentPreview name="app-shell-page-menu" type="frame" />
-
-```tsx
-<AppShellHeaderActions
-  actions={[{ id: "share", label: "Share", icon: ShareIcon, onSelect: share }]}
-  menuLabel="Dashboard options"
-  menu={
-    <>
-      <DropdownMenuGroup>
-        <DropdownMenuLabel>View</DropdownMenuLabel>
-        <DropdownMenuCheckboxItem
-          checked={isComparing}
-          onCheckedChange={setIsComparing}
-        >
-          <HistoryIcon />
-          Compare with previous period
-        </DropdownMenuCheckboxItem>
-      </DropdownMenuGroup>
-      <DropdownMenuSeparator />
-      <DropdownMenuGroup>
-        <DropdownMenuItem onClick={() => setIsSettingsOpen(true)}>
-          <SlidersHorizontalIcon />
-          Dashboard settings…
-        </DropdownMenuItem>
-      </DropdownMenuGroup>
-    </>
-  }
-/>
-```
-
-- Order the groups: what the page shows (toggles, and sub-menus for choices of more than two), then sharing and export, then the page's settings and resets, with anything destructive last in its own group.
-- Checkbox and radio items keep the menu open, so several settings can change at once; actions close it.
-- A setting that needs a field (a name, a currency, a target) opens a `Sheet` from an item ending in "…".
-- Give every row an icon, or none, so the labels share one edge.
-- The menu fits its longest row, never narrower than 224px.
-
 ## Shortcuts
 
 The shell has one keyboard listener. Parts register their shortcuts with it, and so can you:
@@ -378,6 +222,7 @@ useShellShortcut({ id: "issues.new", keys: "c", label: "New issue" }, () =>
 - `mod` is <Kbd>⌘</Kbd> on Apple platforms and <Kbd>Ctrl</Kbd> elsewhere. Letters and named keys are matched by their physical position, so they survive keyboard layouts; symbols like <Kbd>\\</Kbd> by what they type, because layouts move them.
 - Shortcuts don't fire while typing in a field unless `allowInInputs` is set.
 - `webKeys` replaces `keys` in a browser, for keys the browser keeps (<Kbd>⌘T</Kbd>, <Kbd>⌘W</Kbd>, <Kbd>⌘1</Kbd>…<Kbd>⌘9</Kbd>). `webKeys: null` turns a shortcut off in a browser. On desktop (with the `window` prop) `keys` apply.
+- `when` decides at the key press whether this shortcut answers. If it returns `false` the next one with the same keys is asked, so two tab strips can share <Kbd>⌘W</Kbd>.
 - `useShellShortcuts()` lists every registered shortcut with its label, for a command palette, and `useShortcutLabel()` formats one for a tooltip.
 - `shortcutScope="focus"` answers keys only while focus is inside the shell, for a shell embedded in a page.
 - <Kbd>F6</Kbd> and <Kbd>⇧F6</Kbd> move focus between the sidebar, the tab
@@ -417,57 +262,11 @@ export default async function Layout({
 
 Pass `storage={createLocalStorage()}` for apps without a server (Electron, Tauri, a Vite single-page app), your own `{ get, set }` adapter for anything else, or `null` to save nothing. Saved values are read leniently: anything malformed is dropped.
 
-## Desktop apps
+## The model
 
-The `window` prop tells the shell where the native window controls are. The shell never imports Electron or Tauri: pass what your app's window was created with.
+The behaviour (navigation matching, tab state, panel placement, shortcuts, resizing, breadcrumbs) lives in `lib/app-shell-model.ts`. That file has no DOM or React imports, so a React Native app shares it.
 
-```tsx
-<AppShell
-  window={{
-    controls: isMac ? "macos" : "overlay",
-    isFullscreen,
-    trafficLights: { x: 16, y: 23 },
-    isTranslucent: true,
-  }}
-  storage={createLocalStorage()}
->
-```
-
-- **The sidebar toggle.** The shell puts it in the window's top band, after the traffic lights on macOS, and keeps it there while the sidebar collapses. The header's own toggle only shows on phones. With an `AppShellTitlebar` row, the toggle sits in that row, which is as tall as the lights need: 40px at `{ x: 16, y: 13 }`, 60px at `{ x: 16, y: 23 }`. Electron can move them while running (`setWindowButtonPosition`); Tauri sets them when it creates the window.
-- **Insets.** The sidebar's top band holds the lights and the toggle; its header starts below them. While the sidebar is collapsed, the first row of the main column starts after the toggle. On macOS the first rows of the main column and the panels centre on the lights: at `{ x: 16, y: 23 }` they are 44px tall in the inset cards. With the overlay, the shell adds an empty titlebar row unless you pass your own, as tall as the window buttons and clear of them, using the Window Controls Overlay's `env(titlebar-area-*)`. In fullscreen both insets and that row go away.
-- **Glass.** `isTranslucent` turns the frame and the sidebar transparent, so the window's material (macOS vibrancy, Windows Mica) shows through them; the main column and the panels stay opaque cards. Make the page transparent too (`html, body { background: transparent }`). On phone widths the frame keeps its surface.
-- **Drag regions.** The titlebar, the headers, the tab strip and the sidebar header move the window. Their buttons, links, fields and tabs stay clickable; mark anything else with `data-no-drag`. A collapsed off-canvas sidebar gives up its region, because Electron ignores opacity and clipping. Electron also lets a drag region later in the document cancel an earlier `no-drag`, so a control you float over a later region needs that spot given back after it; the pinned panel toggle has this built in, and so does anything portalled outside the shell, such as dialogs and menus.
-
-The inset sidebar with off-canvas collapse matches a macOS app best. With `collapsible="icon"`, the rail widens to keep the traffic lights on it.
-
-A project created with `--desktop` finds its window at runtime, so one layout serves a browser and a desktop app. `useDesktopWindow` comes with the `desktop-window` item, which reads Electron's preload bridge and Tauri's internals:
-
-```tsx
-const { shellWindow } = useDesktopWindow({ hasTitlebar: false })
-
-<AppShell window={shellWindow} storage={createLocalStorage()}>
-```
-
-**Electron.** Hide the title bar, keep the native controls, and put a material behind the page:
-
-```js title="main.js"
-new BrowserWindow({
-  titleBarStyle: "hiddenInset",
-  trafficLightPosition: { x: 16, y: 23 },
-  vibrancy: "sidebar",
-  visualEffectState: "followWindow",
-  backgroundColor: "#00000000",
-  ...(process.platform !== "darwin"
-    ? { titleBarOverlay: true, backgroundMaterial: "mica" }
-    : {}),
-})
-```
-
-The material follows the system's appearance; set `nativeTheme.themeSource` to your app's theme so a dark app gets the dark material.
-
-**Tauri.** On macOS, set `titleBarStyle` to `Overlay` and `hiddenTitle` to `true` to put the native traffic lights over the App Shell. Allow dragging with `core:window:allow-start-dragging`. Allow `core:window:allow-set-theme` so `useDesktopWindow` can match the native window material to the page theme. For the glass, set `"transparent": true` and `"windowEffects": { "effects": ["sidebar"] }` (`["mica"]` on Windows) in the window config. Drag regions carry `data-tauri-drag-region`. Tauri applies it to the element itself and not to its children, so only the empty parts of a bar move the window.
-
-## React Native
+### In a React Native app
 
 Native apps share the model, not the components. `lib/app-shell-model.ts` installs into an Expo project as it is, and holds:
 
@@ -503,64 +302,12 @@ Also takes the Sidebar provider's props and the props of a `<div>`.
 
 `AppShellWindow` is `{ controls: "none" | "macos" | "overlay"; isFullscreen?: boolean; trafficLights?: { x: number; y: number }; overlayWidth?: number; isTranslucent?: boolean }`.
 
-### AppShellPanel
-
-| Prop           | Type                                   | Default                              |
-| -------------- | -------------------------------------- | ------------------------------------ |
-| `id`           | `string`                               | -                                    |
-| `label`        | `string`                               | -                                    |
-| `side`         | `"left" \| "right"`                    | `"right"`                            |
-| `views`        | `{ value, label, icon?, shortcut? }[]` | `[]`                                 |
-| `defaultOpen`  | `boolean`                              | `false`                              |
-| `defaultView`  | `string`                               | first view                           |
-| `defaultWidth` | `number`                               | `320`                                |
-| `minWidth`     | `number`                               | `240`                                |
-| `maxWidth`     | `number`                               | `640`                                |
-| `mobile`       | `"drawer" \| "swap" \| "none"`         | `"drawer"`                           |
-| `shortcut`     | `string \| null`                       | `"mod+\\"` on the right, else `null` |
-
-### AppShellHeader
-
-| Prop      | Type                            | Default  |
-| --------- | ------------------------------- | -------- |
-| `trigger` | `"auto" \| "always" \| "never"` | `"auto"` |
-
-### AppShellBreadcrumb
-
-| Prop         | Type                            | Default  |
-| ------------ | ------------------------------- | -------- |
-| `items`      | `{ label, href?, onSelect? }[]` | -        |
-| `maxItems`   | `number`                        | `4`      |
-| `renderLink` | `(item) => React.ReactElement`  | an `<a>` |
-
-### AppShellHeaderActions
-
-| Prop            | Type                                                     | Default          |
-| --------------- | -------------------------------------------------------- | ---------------- |
-| `actions`       | `{ id, label, icon?, onSelect, shortcut?, disabled? }[]` | `[]`             |
-| `primaryAction` | the same shape                                           | -                |
-| `menu`          | `React.ReactNode`: the page menu's groups and items      | -                |
-| `menuLabel`     | `string`: the name of the menu's ellipsis button         | `"Page options"` |
-
-### AppShellContent
-
-| Prop   | Type                   | Default        |
-| ------ | ---------------------- | -------------- |
-| `size` | `"sm" \| "md" \| "lg"` | - (full width) |
-
-### AppShellPanelTrigger
-
-| Prop    | Type     | Default |
-| ------- | -------- | ------- |
-| `panel` | `string` | -       |
-| `view`  | `string` | -       |
-
 ### Hooks
 
 | Hook                             | Returns                                                                                |
 | -------------------------------- | -------------------------------------------------------------------------------------- |
 | `useAppShell()`                  | `size` (`"phone" \| "tablet" \| "desktop" \| null`), `width`, `isDesktop`, `platform`… |
-| `useShellPanel(id)`              | `open`, `view`, `width`, `setOpen`, `toggle`, `select`, `reveal`                       |
+| `useShellPanel(id)`              | the [panel's state and controls](/docs/app-shell/panel#control-it-from-code)           |
 | `useShellShortcut(shortcut, fn)` | registers a shortcut while mounted                                                     |
 | `useShellShortcuts()`            | `{ id, label, keys }[]`                                                                |
 | `useShortcutLabel({ keys })`     | `"⇧⌘T"` or `"Ctrl+Shift+T"`                                                            |

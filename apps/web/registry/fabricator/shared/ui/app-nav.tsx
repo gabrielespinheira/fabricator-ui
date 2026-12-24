@@ -31,6 +31,7 @@ import {
   getActiveNavItem,
   getBottomNavTabs,
   getCustomizableNavGroups,
+  getLimitedNavItems,
   getNavList,
   getNavRailLabel,
   getPinnedNavItems,
@@ -103,6 +104,7 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSkeleton,
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
@@ -124,6 +126,11 @@ type AppNavRenderLink = (item: AppNavItem) => React.ReactElement
 const renderAnchor: AppNavRenderLink = (item) => (
   <a href={item.href}>{item.label}</a>
 )
+
+/** What a row shows at its end, where its badge goes. */
+type AppNavRenderBadge = (item: AppNavItem) => React.ReactNode
+
+const renderItemBadge: AppNavRenderBadge = (item) => item.badge
 
 type LinkProps = { children?: React.ReactNode }
 
@@ -256,15 +263,22 @@ type AppNavContextValue = {
   updatePreferences: (next: NavPreferences) => void
   activeId: string | null
   renderLink: AppNavRenderLink
+  renderBadge: AppNavRenderBadge
   onNavigate?: (item: AppNavItem) => void
   customizable: boolean
   move: (id: string, toParentId: string, toIndex: number) => void
 }
 
-/** Whether a list keeps an icon column: a row has an icon or children. */
-function hasIconColumn(items: AppNavItem[]) {
+/**
+ * Whether a list keeps an icon column: a row has an icon, children or, at the
+ * top level, a status dot.
+ */
+function hasIconColumn(items: AppNavItem[], isTopLevel = true) {
   return items.some(
-    (item) => item.icon !== undefined || (item.children?.length ?? 0) > 0
+    (item) =>
+      item.icon !== undefined ||
+      (item.children?.length ?? 0) > 0 ||
+      (isTopLevel && item.status !== undefined)
   )
 }
 
@@ -325,6 +339,7 @@ function AppNav({
   defaultPreferences = EMPTY_NAV_PREFERENCES,
   onPreferencesChange,
   renderLink = renderAnchor,
+  renderBadge = renderItemBadge,
   onNavigate,
   customizable = false,
   pinnedLabel = "Pinned",
@@ -341,6 +356,13 @@ function AppNav({
   defaultPreferences?: NavPreferences
   onPreferencesChange?: (preferences: NavPreferences) => void
   renderLink?: AppNavRenderLink
+  /**
+   * Draws a row's end, where its badge goes: a spinner while an agent runs, a
+   * person's avatar, a status icon. Return `item.badge` for the rows that keep
+   * theirs and null for none. Define it outside the component, or memoize it,
+   * so the rows render only when they change.
+   */
+  renderBadge?: AppNavRenderBadge
   /** Called when a link row is clicked; the mobile sheet closes by itself. */
   onNavigate?: (item: AppNavItem) => void
   /** Adds Pin and Hide to every row's menu. */
@@ -407,6 +429,7 @@ function AppNav({
       updatePreferences,
       activeId,
       renderLink: renderRowLink,
+      renderBadge,
       onNavigate: navigate,
       customizable,
       move,
@@ -418,6 +441,7 @@ function AppNav({
       updatePreferences,
       activeId,
       renderRowLink,
+      renderBadge,
       navigate,
       customizable,
       move,
@@ -533,10 +557,21 @@ function renderGroupActions(actions: AppNavAction[]) {
   )
 }
 
+/** Placeholder rows for a group whose items are on their way. */
+const LOADING_ROWS = 3
+
 function AppNavGroupSection({ group }: { group: AppNavGroup }) {
   const hasIcons = hasIconColumn(group.items)
-  const { preferences, updatePreferences } = useAppNav()
+  const { preferences, updatePreferences, activeId } = useAppNav()
   const isOpen = preferences.open[group.id] ?? group.defaultOpen ?? true
+  const [isExpanded, setIsExpanded] = React.useState(false)
+  const { items, hiddenCount, isLimited } = getLimitedNavItems({
+    items: group.items,
+    limit: group.limit,
+    isExpanded,
+    activeId,
+  })
+  const isEmpty = items.length === 0
 
   return (
     <SidebarGroup
@@ -553,20 +588,56 @@ function AppNavGroupSection({ group }: { group: AppNavGroup }) {
         group.actions.length > 0 &&
         renderGroupActions(group.actions)}
       <SidebarGroupContent>
-        <SidebarMenu>
-          {group.items.map((item, index) => (
+        <SidebarMenu aria-busy={group.loading || undefined}>
+          {items.map((item) => (
             <AppNavRow
               key={item.id}
               item={item}
               parentId={group.id}
-              index={index}
+              // Its place in the whole group: a row kept in view past the
+              // limit still moves from where it is.
+              index={group.items.indexOf(item)}
               count={group.items.length}
               depth={0}
               reorderable={group.reorderable ?? false}
               hasIconColumn={hasIcons}
             />
           ))}
+          {group.loading &&
+            isEmpty &&
+            Array.from({ length: LOADING_ROWS }, (_, index) => (
+              <SidebarMenuItem key={index} aria-hidden>
+                <SidebarMenuSkeleton />
+              </SidebarMenuItem>
+            ))}
+          {isLimited && (
+            <SidebarMenuItem
+              data-slot="app-nav-more"
+              className="cn-app-nav-more"
+            >
+              <SidebarMenuButton
+                aria-expanded={isExpanded}
+                onClick={() => setIsExpanded(!isExpanded)}
+              >
+                {hasIcons && (
+                  <span
+                    aria-hidden
+                    data-slot="sidebar-menu-icon"
+                    className="cn-app-nav-icon-space shrink-0"
+                  />
+                )}
+                <span>
+                  {isExpanded ? "Show less" : `Show ${hiddenCount} more`}
+                </span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
         </SidebarMenu>
+        {group.empty && isEmpty && !group.loading && (
+          <p data-slot="app-nav-empty" className="cn-app-nav-empty">
+            {group.empty}
+          </p>
+        )}
       </SidebarGroupContent>
     </SidebarGroup>
   )
@@ -793,7 +864,8 @@ function AppNavRailItems({ item }: { item: AppNavItem }) {
  * rows that lose or gain the selection, and a rail drag draws none.
  */
 function AppNavRow(props: AppNavRowProps) {
-  const { activeId, preferences, renderLink, customizable } = useAppNav()
+  const { activeId, preferences, renderLink, renderBadge, customizable } =
+    useAppNav()
   const isCurrent = props.item.id === activeId
   return (
     <AppNavRowView
@@ -802,6 +874,7 @@ function AppNavRow(props: AppNavRowProps) {
       holdsActive={!isCurrent && containsNavItem(props.item, activeId)}
       openPreference={preferences.open[props.item.id]}
       renderLink={renderLink}
+      renderBadge={renderBadge}
       customizable={customizable}
     />
   )
@@ -820,6 +893,7 @@ const AppNavRowView = React.memo(function AppNavRowView({
   holdsActive,
   openPreference,
   renderLink,
+  renderBadge,
   customizable,
 }: AppNavRowProps & {
   isCurrent: boolean
@@ -828,6 +902,7 @@ const AppNavRowView = React.memo(function AppNavRowView({
   /** The saved choice to show or hide its children, when one was made. */
   openPreference: boolean | undefined
   renderLink: AppNavRenderLink
+  renderBadge: AppNavRenderBadge
   customizable: boolean
 }) {
   const { navigate, setOpen: setItemOpen, move } = useAppNavActions()
@@ -853,7 +928,7 @@ const AppNavRowView = React.memo(function AppNavRowView({
     canChangeGroup: isTopLevel,
   }
   const children = item.children ?? []
-  const hasChildIcons = hasIconColumn(children)
+  const hasChildIcons = hasIconColumn(children, false)
   const hasChildren = children.length > 0
   // An explicit choice wins; otherwise open by default or to show the page.
   const isOpen =
@@ -902,19 +977,36 @@ const AppNavRowView = React.memo(function AppNavRowView({
   // Without an icon, the row keeps the column when its siblings use it.
   const iconElement = React.isValidElement(item.icon) ? item.icon : null
   const iconComponent = React.isValidElement(item.icon) ? undefined : item.icon
+  const hasDot = isTopLevel && item.status !== undefined
+  const keepsIconSpace =
+    item.icon === undefined && !hasDot && (keepsIconColumn || hasChildren)
   const content = (
     <>
       {iconElement}
-      {item.icon === undefined && (keepsIconColumn || hasChildren) && (
+      {keepsIconSpace && (
         <span
           aria-hidden
           data-slot="sidebar-menu-icon"
           className="cn-app-nav-icon-space shrink-0"
         />
       )}
-      <span>{item.label}</span>
+      {isTopLevel && item.description ? (
+        <span className="cn-app-nav-text flex min-w-0 flex-1 flex-col">
+          <span className="truncate">{item.label}</span>
+          <span
+            data-slot="app-nav-description"
+            className="cn-app-nav-description truncate"
+          >
+            {item.description}
+          </span>
+        </span>
+      ) : (
+        <span>{item.label}</span>
+      )}
     </>
   )
+  const badge = renderBadge(item)
+  const hasBadge = badge !== undefined && badge !== null && badge !== false
 
   const button = isTopLevel ? (
     <SidebarMenuButton
@@ -927,6 +1019,7 @@ const AppNavRowView = React.memo(function AppNavRowView({
         !item.href && hasChildren && !hasRailMenu ? isOpen : undefined
       }
       icon={iconComponent}
+      size={item.description ? "lg" : "default"}
       status={item.status}
       tooltip={getNavRailLabel(item)}
       disabled={item.disabled}
@@ -958,7 +1051,7 @@ const AppNavRowView = React.memo(function AppNavRowView({
       ref={attach}
       data-slot="app-nav-item"
       data-dragging={isDragging ? "" : undefined}
-      data-badge={item.badge !== undefined ? "" : undefined}
+      data-badge={hasBadge ? "" : undefined}
       className="cn-app-nav-item"
     >
       {hasRailMenu ? (
@@ -1002,9 +1095,7 @@ const AppNavRowView = React.memo(function AppNavRowView({
           <RowChevron />
         </button>
       )}
-      {item.badge !== undefined && (
-        <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
-      )}
+      {hasBadge && <SidebarMenuBadge>{badge}</SidebarMenuBadge>}
       {hasEntries && (
         <SidebarMenuActions showOnHover data-sortable-ignore="">
           <DropdownMenu>
@@ -1355,5 +1446,6 @@ export {
   type AppNavGroup,
   type AppNavIcon,
   type AppNavItem,
+  type AppNavRenderBadge,
   type AppNavRenderLink,
 }

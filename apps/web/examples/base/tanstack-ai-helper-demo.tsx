@@ -210,7 +210,7 @@ export function TanStackAiHelperDemo() {
                     <DropdownMenuContent
                       align="start"
                       side="top"
-                      className="w-44"
+                      className="min-w-44"
                     >
                       <DropdownMenuItem>
                         <PaperclipIcon />

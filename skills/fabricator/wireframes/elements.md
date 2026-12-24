@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.13.1: 795 elements from 135 components, and 49 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.13.1: 799 elements from 135 components, and 49 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -116,7 +116,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
     <fab-button slot="render" variant="outline"></fab-button>
     Open
   </fab-dropdown-menu-trigger>
-  <fab-dropdown-menu-content class="w-52" align="start">
+  <fab-dropdown-menu-content class="min-w-52" align="start">
     <fab-dropdown-menu-group>
       <fab-dropdown-menu-label>My Account</fab-dropdown-menu-label>
       <fab-dropdown-menu-item>
@@ -239,26 +239,14 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-resizable-panel-group>` `id` string, `default-layout` json, `disable-cursor` boolean, `disabled` boolean, `element-ref` json, `group-ref` json, `resize-preview-mode` "panel" | "separator", `resize-target-minimum-size` json, `snap-behavior` "on-drag" | "on-release", `orientation` "horizontal" | "vertical".
 
 ```html
-<fab-resizable-panel-group orientation="horizontal" class="max-w-sm rounded-lg border">
-  <fab-resizable-panel default-size="50%">
-    <div class="flex h-[200px] items-center justify-center p-6">
-      <span class="font-semibold">One</span>
-    </div>
-  </fab-resizable-panel>
+<fab-resizable-panel-group orientation="horizontal" class="h-60 max-w-md rounded-(--radius-surface) bg-card shadow-surface-2">
+  <fab-resizable-panel default-size="40%" min-size="20%" class="flex items-center justify-center p-4 type-base font-medium">Inbox</fab-resizable-panel>
   <fab-resizable-handle with-handle></fab-resizable-handle>
-  <fab-resizable-panel default-size="50%">
+  <fab-resizable-panel default-size="60%" min-size="20%">
     <fab-resizable-panel-group orientation="vertical">
-      <fab-resizable-panel default-size="25%">
-        <div class="flex h-full items-center justify-center p-6">
-          <span class="font-semibold">Two</span>
-        </div>
-      </fab-resizable-panel>
+      <fab-resizable-panel default-size="60%" min-size="20%" class="flex items-center justify-center p-4 type-base font-medium">Q3 invoice</fab-resizable-panel>
       <fab-resizable-handle with-handle></fab-resizable-handle>
-      <fab-resizable-panel default-size="75%">
-        <div class="flex h-full items-center justify-center p-6">
-          <span class="font-semibold">Three</span>
-        </div>
-      </fab-resizable-panel>
+      <fab-resizable-panel default-size="40%" min-size="20%" class="flex items-center justify-center p-4 type-base font-medium">Reply</fab-resizable-panel>
     </fab-resizable-panel-group>
   </fab-resizable-panel>
 </fab-resizable-panel-group>
@@ -537,9 +525,13 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-app-shell-main>`
 - `<fab-app-shell-page-title>`
 - `<fab-app-shell-panel>` `id` string (required), `label` string (required), `side` "left" | "right", `views` json, `default-open` boolean, `default-view` string, `default-width` number, `min-width` number, `max-width` number, `mobile` "drawer" | "none" | "swap", `shortcut` string.
-- `<fab-app-shell-panel-close>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs". No children.
+- `<fab-app-shell-panel-back>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
+- `<fab-app-shell-panel-close>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
 - `<fab-app-shell-panel-content>`
+- `<fab-app-shell-panel-expand>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
+- `<fab-app-shell-panel-footer>` `view` string.
 - `<fab-app-shell-panel-header>`
+- `<fab-app-shell-panel-section>` `label` slot (required), `actions` slot, `collapsible` boolean, `open` boolean, `default-open` boolean.
 - `<fab-app-shell-panel-tabs>` `activate-on-focus` boolean, `loop-focus` boolean, `render` slot, `variant` "default" | "line" | "subtle".
 - `<fab-app-shell-panel-title>`
 - `<fab-app-shell-panel-trigger>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `panel` string (required), `view` string.
@@ -1558,7 +1550,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
       <fab-button slot="render" variant="outline" size="icon"></fab-button>
       <fab-icon name="chevron-down" data-icon="inline-end"></fab-icon>
     </fab-dropdown-menu-trigger>
-    <fab-dropdown-menu-content align="end" class="w-44">
+    <fab-dropdown-menu-content align="end" class="min-w-44">
       <fab-dropdown-menu-group>
         <fab-dropdown-menu-item>
           <fab-icon name="volume-off"></fab-icon>
