@@ -1,12 +1,17 @@
 import type {
   AnimatedCatalogEntry,
   BrandCatalogEntry,
+  EmojiCatalogEntry,
   FileCatalogEntry,
   OutlineCatalogEntry,
 } from "@fabricator-ui/icons/catalog"
 import { describe, expect, it } from "vitest"
 
-import { filterByCategory, getCategoryOptions } from "@/lib/icon-explorer"
+import {
+  filterByCategory,
+  getCategoryOptions,
+  toComponentName,
+} from "@/lib/icon-explorer"
 
 import {
   buildSvgMarkup,
@@ -15,7 +20,6 @@ import {
   getInstallCommand,
   getJsxSnippet,
   getPackages,
-  toComponentName,
   toReactAttributes,
 } from "./icons"
 
@@ -91,6 +95,33 @@ describe("getIconDescription", () => {
   })
 })
 
+describe("emoji", () => {
+  const brazil: EmojiCatalogEntry = {
+    name: "flag-brazil",
+    set: "emoji",
+    emoji: "🇧🇷",
+    title: "flag: Brazil",
+    group: "Flags",
+    tags: ["BR"],
+  }
+
+  it("are used by their character, without stroke or colour props", () => {
+    expect(getImportLine(brazil)).toBe(
+      'import { Emoji } from "@fabricator-ui/icons/emoji"'
+    )
+    expect(
+      getJsxSnippet(brazil, { size: 32, strokeWidth: 1, brandColor: true })
+    ).toBe('<Emoji emoji="🇧🇷" size={32} />')
+    expect(getPackages("emoji")).toEqual(["@fabricator-ui/icons"])
+  })
+
+  it("are described by their Unicode name", () => {
+    expect(getIconDescription(brazil)).toBe(
+      "Fabricator’s “flag: Brazil” emoji."
+    )
+  })
+})
+
 describe("animated icons", () => {
   it("import from their own entry, under the same name", () => {
     expect(getImportLine(animatedBell)).toBe(
@@ -137,7 +168,12 @@ describe("snippets", () => {
   })
 
   it("names components the way the package exports them", () => {
-    expect(toComponentName("arrow-up-0-1")).toBe("ArrowUp01Icon")
+    expect(toComponentName({ name: "arrow-up-0-1", set: "outline" })).toBe(
+      "ArrowUp01Icon"
+    )
+    expect(toComponentName({ name: "rocket", set: "emoji" })).toBe(
+      "RocketEmoji"
+    )
   })
 
   it("imports outline icons and brands from their own entries", () => {

@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BotFace materials · Fabricator UI</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light;
+        --surface: #fff;
+        --fg: #1a1a1b;
+        --muted: #646469;
+        --line: #e7e7e8;
+        --well: #f5f5f6;
+        --chip: #fff;
+        --pick: #126a45;
+      }
+      :root.dark {
+        color-scheme: dark;
+        --surface: #141415;
+        --fg: #f6f6f7;
+        --muted: #b1b1b6;
+        --line: #333335;
+        --well: #252528;
+        --chip: #353537;
+        --pick: #71dea9;
+      }
+      body {
+        margin: 0;
+        color: var(--fg);
+        background: var(--surface);
+        font:
+          14px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        max-width: 1080px;
+        padding: 32px 32px 24px;
+        margin: auto;
+      }
+      header,
+      footer,
+      .tools,
+      .reactions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(23px, 3vw, 30px);
+        letter-spacing: -0.04em;
+        font-weight: 650;
+      }
+      h2 {
+        font-size: 15px;
+        letter-spacing: -0.02em;
+        font-weight: 610;
+      }
+      p,
+      small,
+      footer {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      small {
+        display: block;
+        margin-top: 3px;
+      }
+      button,
+      select {
+        font:
+          500 13px -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        color: inherit;
+        cursor: pointer;
+        padding: 0 10px;
+        height: 34px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button:hover,
+      select:hover {
+        background: var(--well);
+      }
+      button[aria-pressed="true"] {
+        color: var(--surface);
+        background: var(--fg);
+      }
+      :focus-visible {
+        outline: 2px solid #347aff;
+        outline-offset: 3px;
+      }
+      #sheet {
+        margin: 24px 0 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 21% repeat(4, 1fr) 16%;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        min-height: 144px;
+        padding: 14px 0;
+      }
+      .row:first-child {
+        min-height: 70px;
+      }
+      .art {
+        display: grid;
+        place-items: center;
+      }
+      .art svg {
+        max-width: 95%;
+        height: auto;
+      }
+      .origin .art {
+        gap: 4px;
+      }
+      .origin span {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .message {
+        position: relative;
+        justify-self: end;
+        padding-bottom: 18px;
+      }
+      .bubble {
+        padding: 9px 14px;
+        letter-spacing: -0.015em;
+        border-radius: 15px;
+        background: var(--well);
+      }
+      .reactions {
+        position: absolute;
+        left: 12px;
+        bottom: 0;
+        background: var(--chip);
+        border-radius: 99px;
+        gap: 3px;
+        padding: 0 6px;
+        height: 24px;
+        box-shadow:
+          0 0 0 1px #0000000a,
+          0 1px 3px #00000012,
+          0 3px 8px #0000000b;
+      }
+      .row:first-child p {
+        justify-self: end;
+      }
+      .pick {
+        color: var(--pick);
+        font-weight: 550;
+      }
+      @media (max-width: 780px) {
+        main {
+          padding: 18px 16px;
+        }
+        .row {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 14px 0;
+          padding: 16px 0;
+        }
+        h2 {
+          font-size: 14px;
+        }
+        .row > div:first-child {
+          grid-column: 1/3;
+          grid-row: 1;
+        }
+        .row .message,
+        .row:first-child p {
+          grid-column: 3/5;
+          grid-row: 1;
+        }
+        .bubble {
+          font-size: 12px;
+          padding: 7px 10px;
+        }
+        .origin span {
+          display: none;
+        }
+        .origin {
+          gap: 8px;
+        }
+        #sheet {
+          margin-top: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Fabricator UI Emojis</h1>
+          <p>BotFace · Three studies in colour and light</p>
+        </div>
+        <div class="tools">
+          <label
+            >Size
+            <select id="size">
+              <option>14 px</option>
+              <option>16 px</option>
+              <option>18 px</option>
+              <option>24 px</option>
+              <option>48 px</option>
+              <option>72 px</option>
+              <option selected>104 px</option>
+            </select></label
+          >
+          <button id="shadows" aria-pressed="true">Cast shadows</button
+          ><button id="dark" aria-pressed="false">Dark</button>
+        </div>
+      </header>
+      <div id="sheet"></div>
+      <footer>
+        <span
+          >Reactions stay at 16 px. Cast shadows switch off at 18 px and
+          below.</span
+        ><span>Compare at 14–104 px</span>
+      </footer>
+    </main>
+    <script>
+      // The same BotFace paths as directions.html. Each instance owns its paint IDs.
+      const styles = [
+        ["Flat", "BotFace reference"],
+        ["A · Satin", "Soft colour transitions"],
+        ["B · Clay", "Rounded edges, inset eyes"],
+        ["C · Glass", "Reflections and rim light"],
+      ]
+      const labels = ["Grinning face", "Holding back tears", "Robot", "Rocket"]
+      const forms = [
+        "M50 8C64 -3 76 6 76 22C96 17 105 34 91 49C109 64 94 85 77 79C78 100 54 105 46 89C29 105 8 89 17 72C-4 68 -3 44 14 39C5 19 27 4 41 17Q44 10 50 8Z",
+        "M41 5C48 1 53 4 59 8C77 20 95 40 95 61C95 83 76 97 52 95C24 93 5 76 7 54C9 37 27 13 41 5Z",
+        "M50 21C84 21 90 29 90 56S84 90 50 90 10 83 10 56 16 21 50 21Z",
+        "M28 34Q48 8 88 6Q95 6 94 13Q90 54 63 72Q55 78 50 73L27 50Q20 44 28 34Z",
+      ]
+      const fins =
+        "M31 22L20 35 6 34Q1 33 6 29L13 23Q18 19 31 22ZM78 69L65 80 66 94Q67 99 71 94L77 87Q81 82 78 69Z"
+      const tail = "M17 57L39 79Q41 81 36 84L6 95Q3 96 4 92L13 60Q14 55 17 57Z"
+      const bases = ["#ffcf4a", "#91cef9", "#67e5c1", "#ff795b"]
+      const colours = [
+        ["#fff7b5", "#ffdc48", "#ffb21f", "#ea6517", "#aa3608"],
+        ["#dcffff", "#8edcff", "#55abff", "#6654ec", "#30279a"],
+        ["#d9fff0", "#72f2cc", "#32d8ba", "#038b9d", "#00436c"],
+        ["#ffe4bf", "#ff9c6a", "#ff553e", "#d92962", "#910f41"],
+      ]
+      const shadows = document.getElementById("shadows")
+      shadows.onclick = () => {
+        shadows.setAttribute(
+          "aria-pressed",
+          shadows.getAttribute("aria-pressed") !== "true"
+        )
+        render()
+      }
+      let serial = 0
+      function icon(style, i, px, dark) {
+        const small = px <= 18,
+          clay = style === 2,
+          glass = style === 3
+        let defs = ""
+        const uid = "bf" + serial++ + "-"
+        const url = (name) => "url(#" + uid + name + ")"
+        function gradient(name, coords, stops) {
+          const tag = coords.startsWith("cx")
+            ? "radialGradient"
+            : "linearGradient"
+          defs +=
+            `<${tag} id="${uid + name}" ${coords}>` +
+            stops
+              .map(
+                ([offset, paint, opacity = 1]) =>
+                  `<stop offset="${offset}" stop-color="${paint}" stop-opacity="${opacity}"/>`
+              )
+              .join("") +
+            `</${tag}>`
+          return url(name)
+        }
+        const path = (d, c) => `<path d="${d}" fill="${c}"/>`
+        const line = (d, c, w) =>
+          `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`
+        const dot = (x, y, r, c) =>
+          `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
+        const group = (t, xml) => `<g transform="${t}">${xml}</g>`
+        const twin = (xml) => xml + group("translate(100 0) scale(-1 1)", xml)
+        const [light, mid, base, shade, rim] = colours[i]
+        const vert = 'x1="0" x2="0" y1="0" y2="1"'
+        const flatInk = dark ? "#fffaf0" : "#20231f"
+        const darkInk = ["#3c1a14", "#10244e", "#082f37", "#491223"][i]
+        const metal =
+          style > 1 && !small
+            ? gradient("metal", vert, [
+                [0, dark ? "#fff" : "#6c7484"],
+                [0.48, dark ? "#dadfea" : "#353849"],
+                [1, dark ? "#98a6bf" : "#151425"],
+              ])
+            : flatInk
+        const behind =
+          i === 2
+            ? line("M50 34V17Q50 11 44 11H31M7 55H93", metal, 9)
+            : i === 3
+              ? path(fins, metal) +
+                path(
+                  tail,
+                  style
+                    ? gradient("burn", 'x1=".8" y1=".1" x2=".15" y2=".87"', [
+                        [0, "#fff392"],
+                        [0.45, "#ffca23"],
+                        [1, "#ff6515"],
+                      ])
+                    : bases[0]
+                )
+              : ""
+        const form = forms[i]
+        let surface = bases[i]
+        if (style === 1)
+          surface = gradient("body", 'x1=".25" y1=".03" x2=".72" y2="1"', [
+            [0, light],
+            [0.38, mid],
+            [0.76, base],
+            [1, shade],
+          ])
+        if (clay)
+          surface = gradient("body", 'cx=".31" cy=".21" r=".85"', [
+            [0, light],
+            [0.44, mid],
+            [0.79, base],
+            [1, shade],
+          ])
+        if (glass)
+          surface = gradient("body", 'cx=".48" cy=".82" r=".81"', [
+            [0, light],
+            [0.29, mid],
+            [0.72, base],
+            [1, shade],
+          ])
+        let canvas = path(form, surface)
+        // Subtract a shifted blur of the silhouette to illuminate only the inside rim.
+        if (style > 1 && !small) {
+          let layers = ""
+          const inset = (x, y, blur, colour, alpha) => {
+            layers += `<feGaussianBlur in="SourceAlpha" stdDeviation="${blur}"/><feOffset dx="${x}" dy="${y}"/><feComposite in="SourceAlpha" operator="out" result="edge"/><feFlood flood-color="${colour}" flood-opacity="${alpha}"/><feComposite in2="edge" operator="in"/><feComposite in2="paint" operator="over" result="paint"/>`
+          }
+          inset(-2, -4, 5, rim, clay ? 0.37 : 0.72)
+          inset(2, 3, clay ? 4 : 2.5, "#ffffff", clay ? 0.64 : 0.84)
+          if (glass) inset(-1, -1.7, 1.3, light, 0.98)
+          defs += `<filter id="${uid}bevel" color-interpolation-filters="sRGB"><feOffset in="SourceGraphic" result="paint"/>${layers}</filter>`
+          canvas = `<g filter="${url("bevel")}">${canvas}</g>`
+        }
+        if (glass && !small) {
+          const shine = gradient("shine", vert, [
+            [0, "#fff", 0.92],
+            [0.7, "#fff", 0.16],
+            [1, "#fff", 0.035],
+          ])
+          const glints = [
+            "M18 29C15 16 27 10 39 20Q44 24 48 16C58 2 72 8 71 23Q70 29 65 29Q41 28 21 41Q14 44 18 29Z",
+            "M23 32Q28 22 43 10Q49 6 56 11Q70 22 72 28Q47 23 25 40Q17 44 23 32Z",
+            "M17 44Q17 26 45 26H60Q79 26 82 37C62 33 40 38 23 49Q17 53 17 44Z",
+            "M34 35Q54 13 84 11Q90 11 85 15Q57 24 40 43Q29 49 34 35Z",
+          ]
+          canvas += path(glints[i], shine)
+          if (px >= 40)
+            canvas += line(
+              [
+                "M23 22q3-5 10-2",
+                "M34 25l9-10",
+                "M25 35q4-3 12-3",
+                "M45 28q6-5 13-8",
+              ][i],
+              "#fff",
+              3.9
+            )
+        }
+        const ink =
+          style === 0
+            ? "#20231f"
+            : style === 1 || small
+              ? darkInk
+              : gradient("ink", vert, [
+                  [0, "#130f20"],
+                  [0.62, darkInk],
+                  [1, glass ? "#534559" : darkInk],
+                ])
+        function face(c) {
+          if (i === 0)
+            return (
+              line("M36 36l-4 11M67 36l-4 11", c, small ? 12 : 10) +
+              path("M33 60Q32 57 36 57H64Q68 57 67 60Q63 74 50 74T33 60Z", c)
+            )
+          if (i === 1)
+            return (
+              twin(
+                line("M23 38l12-6", c, small ? 8 : 6) +
+                  line("M33 51l-3 10", c, 11)
+              ) + line("M42 73q8 6 16 0", c, small ? 7 : 6)
+            )
+          if (i === 2) return line("M36 47l-5 17M69 47l-5 17", c, 12)
+          return group(
+            "rotate(45 62 39)",
+            line("M55 33l-3 10M72 33l-3 10", c, small ? 10 : 7)
+          )
+        }
+        if (style > 1 && !small)
+          canvas += `<g opacity=".72" transform="translate(0 1.75)">${face(light)}</g>`
+        canvas += face(ink)
+        if (i === 1)
+          canvas += twin(
+            dot(
+              28,
+              66,
+              small ? 7 : 5,
+              style > 1 && !small
+                ? gradient("tear", 'cx=".3" cy=".2" r=".9"', [
+                    [0, "white"],
+                    [0.45, "#eaffff"],
+                    [1, "#7be0ff"],
+                  ])
+                : "#fffaf0"
+            )
+          )
+        if (glass && px >= 32)
+          canvas += [
+            dot(36, 34, 1.65, "white") + dot(67, 34, 1.65, "white"),
+            dot(32, 49, 1.7, "white") + dot(66, 49, 1.7, "white"),
+            dot(36, 45, 2, "white") + dot(69, 45, 2, "white"),
+            "",
+          ][i]
+        let art = behind + canvas
+        if (
+          style > 0 &&
+          !small &&
+          shadows.getAttribute("aria-pressed") === "true"
+        ) {
+          defs += `<filter id="${uid}shadow" x="-35%" y="-35%" width="170%" height="180%" color-interpolation-filters="sRGB"><feDropShadow dx=".8" dy="${style === 1 ? 2 : 3.1}" stdDeviation="${style === 1 ? 1.5 : 2.6}" flood-color="${dark ? "#000" : rim}" flood-opacity="${dark ? 0.45 : style === 1 ? 0.14 : 0.24}"/></filter>`
+          art = `<g filter="${url("shadow")}">${art}</g>`
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 100 100" overflow="visible" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${labels[i]}"><defs>${defs}</defs>${art}</svg>`
+      }
+      const dark = document.getElementById("dark")
+      const size = document.getElementById("size")
+      function render() {
+        const night = document.documentElement.classList.contains("dark")
+        const px = parseInt(size.value)
+        shadows.disabled = px <= 18
+        document.getElementById("sheet").innerHTML = styles
+          .map(
+            ([name, detail], s) =>
+              `<section class="row ${s ? "" : "origin"}">
+  <div><h2>${name}</h2><small>${detail}</small></div>
+  ${labels.map((n, i) => `<div class="art">${icon(s, i, s ? px : Math.min(px, 48), night)}${s ? "" : "<span>" + n + "</span>"}</div>`).join("")}
+  ${s ? `<div class="message"><div class="bubble">We shipped!</div><div class="reactions">${labels.map((_, i) => icon(s, i, 16, night)).join("")}</div></div>` : "<p>Message reactions</p>"}
+ </section>`
+          )
+          .join("")
+      }
+      size.onchange = render
+      dark.onclick = () => {
+        dark.setAttribute(
+          "aria-pressed",
+          document.documentElement.classList.toggle("dark")
+        )
+        render()
+      }
+      render()
+    </script>
+  </body>
+</html>

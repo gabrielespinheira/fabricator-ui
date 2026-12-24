@@ -1,3 +1,5 @@
+import { Emoji } from "@fabricator-ui/icons/emoji"
+
 import {
   MessageBubble,
   MessageBubbleContent,
@@ -24,8 +26,12 @@ export function MessageBubbleGroupDemo() {
         </MessageBubble>
         <MessageBubble align="end">
           <MessageBubbleContent>Find the bug and fix it.</MessageBubbleContent>
-          <MessageReactions aria-label="Reactions: eyes" align="start">
-            <span>👀</span>
+          <MessageReactions
+            align="start"
+            role="img"
+            aria-label="Reactions: eyes"
+          >
+            <Emoji emoji="👀" />
           </MessageReactions>
         </MessageBubble>
       </MessageBubbleGroup>

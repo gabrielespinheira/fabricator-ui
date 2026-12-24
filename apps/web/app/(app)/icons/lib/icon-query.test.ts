@@ -25,6 +25,7 @@ describe("icon preview links", () => {
     "fill",
     "duotone",
     "animated",
+    "emoji",
     "brands",
     "files",
   ] as const)("keeps a selected %s icon in the All tab", (iconSet) => {

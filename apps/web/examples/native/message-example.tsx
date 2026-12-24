@@ -4,6 +4,7 @@ import {
   FileTextIcon,
   ScanSearchIcon,
 } from "@fabricator-ui/icons-react-native"
+import { Emoji } from "@fabricator-ui/icons-react-native/emoji"
 import { FileTypeIcon } from "@fabricator-ui/icons-react-native/files"
 import { Pressable } from "react-native"
 
@@ -340,16 +341,21 @@ function MessageExample() {
           </MessageBubbleContent>
           <MessageReactions
             align="start"
+            accessible
             role="img"
             aria-label="Reactions: thumbs up"
           >
-            <Text>👍</Text>
+            <Emoji emoji="👍" />
           </MessageReactions>
         </MessageBubble>
         <MessageBubble variant="muted">
           <MessageBubbleContent>Bold.</MessageBubbleContent>
-          <MessageReactions role="img" aria-label="Reactions: eyes, and 2 more">
-            <Text>👀</Text>
+          <MessageReactions
+            accessible
+            role="img"
+            aria-label="Reactions: eyes, and 2 more"
+          >
+            <Emoji emoji="👀" />
             <Text>+2</Text>
           </MessageReactions>
         </MessageBubble>
@@ -360,10 +366,11 @@ function MessageExample() {
           <MessageReactions
             side="top"
             align="start"
+            accessible
             role="img"
             aria-label="Reactions: party"
           >
-            <Text>🎉</Text>
+            <Emoji emoji="🎉" />
           </MessageReactions>
         </MessageBubble>
         <MessageBubble>
@@ -373,10 +380,11 @@ function MessageExample() {
           <MessageReactions
             side="bottom"
             align="end"
+            accessible
             role="img"
             aria-label="Reactions: clap"
           >
-            <Text>👏</Text>
+            <Emoji emoji="👏" />
           </MessageReactions>
         </MessageBubble>
       </Example>

@@ -1,3 +1,5 @@
+import { Emoji } from "@fabricator-ui/icons/emoji"
+
 import { Markdown } from "@/components/markdown"
 import {
   MessageBubble,
@@ -23,7 +25,7 @@ export function MessageBubbleVariantsDemo() {
           This one is muted, the quietest fill.
         </MessageBubbleContent>
         <MessageReactions role="img" aria-label="Reaction: thumbs up">
-          <span>👍</span>
+          <Emoji emoji="👍" />
         </MessageReactions>
       </MessageBubble>
       <MessageBubble variant="tinted" align="end">
@@ -41,7 +43,7 @@ export function MessageBubbleVariantsDemo() {
           Or a destructive variant with a reaction.
         </MessageBubbleContent>
         <MessageReactions role="img" aria-label="Reaction: fire">
-          <span>🔥</span>
+          <Emoji emoji="🔥" />
         </MessageReactions>
       </MessageBubble>
       <MessageBubble variant="ghost">

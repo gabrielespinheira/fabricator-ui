@@ -31,6 +31,17 @@ describe("static outputs", () => {
     }
   })
 
+  it("writes one SVG per emoji and lists it in emoji.json", () => {
+    const listed = JSON.parse(
+      fs.readFileSync(path.join(root, "emoji.json"), "utf8")
+    ) as { emoji: string; name: string }[]
+    expect(fs.readdirSync(path.join(root, "emoji")).sort()).toEqual(
+      listed.map(({ name }) => `${name}.svg`).sort()
+    )
+    expect(listed).toHaveLength(1914)
+    expect(listed.find(({ emoji }) => emoji === "🚀")?.name).toBe("rocket")
+  })
+
   it("put one symbol per icon in the sprite", () => {
     const sprite = fs.readFileSync(path.join(root, "sprite.svg"), "utf8")
     expect(sprite.match(/<symbol /g)).toHaveLength(outline.length)

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Emoji } from "@fabricator-ui/icons/emoji"
 import { cn } from "cn"
 
 import {
@@ -244,7 +245,7 @@ export function MessengerMessageMenu({
                   onClick={() => onReact(emoji)}
                   className="size-(--density-36) justify-center px-0 text-(length:--type-h3-size) leading-(--type-h3-leading) text-foreground"
                 >
-                  {emoji}
+                  <Emoji aria-hidden emoji={emoji} className="size-5" />
                 </ContextMenuItem>
               ))}
             </ContextMenuGroup>
@@ -323,7 +324,7 @@ export function MessengerMessageToolbar({
                 }}
                 className="text-(length:--type-h3-size) leading-(--type-h3-leading) text-foreground"
               >
-                {emoji}
+                <Emoji aria-hidden emoji={emoji} className="size-5" />
               </Button>
             ))}
           </PopoverContent>

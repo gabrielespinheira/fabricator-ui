@@ -1,10 +1,11 @@
 {
   "name": "@fabricator-ui/icons-static",
   "version": "0.13.1",
-  "description": "Fabricator Icons as SVG files, a sprite, JSON data and SVG strings, plus a PNG exporter for desktop apps.",
+  "description": "Fabricator Icons and Emoji as SVG files, a sprite, JSON data and SVG strings, plus a PNG exporter for desktop apps.",
   "keywords": [
     "brand-icons",
     "duotone",
+    "emoji",
     "fabricator-ui",
     "icons",
     "sprite",
@@ -38,7 +39,9 @@
     "files",
     "files-sprite.svg",
     "fill",
-    "duotone"
+    "duotone",
+    "emoji",
+    "emoji.json"
   ],
   "type": "module",
   "sideEffects": false,
@@ -156,7 +159,9 @@
         "types": "./dist/cjs/svg.d.ts",
         "default": "./dist/cjs/svg.js"
       }
-    }
+    },
+    "./emoji/*.svg": "./emoji/*.svg",
+    "./emoji.json": "./emoji.json"
   },
   "publishConfig": {
     "access": "public"

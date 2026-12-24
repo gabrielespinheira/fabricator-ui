@@ -20,6 +20,7 @@ npm install @fabricator-ui/icons-static
 | `sprite.svg`, `brands-sprite.svg`       | Every icon or mark as a `<symbol>`            |
 | `icon-nodes.json`, `brand-nodes.json`   | Shapes per icon; brand art, colours and scale |
 | `tags.json`                             | Search tags per outline icon                  |
+| `emoji/<name>.svg`, `emoji.json`        | Fabricator Emoji and their index              |
 | `@fabricator-ui/icons-static/nodes`     | The same shape data as typed modules          |
 
 ## SVG strings
@@ -34,6 +35,21 @@ element.innerHTML = House
 ```
 
 Names and aliases follow the Fabricator catalog and are exported in PascalCase.
+
+## Emoji
+
+[Fabricator Emoji](/docs/icons/emoji) as files. Each one is a flat SVG with no ids, gradients or fonts:
+
+```ts
+import emojis from "@fabricator-ui/icons-static/emoji.json"
+
+const key = (text: string) => text.replaceAll("\uFE0F", "")
+const files = new Map(emojis.map(({ emoji, name }) => [key(emoji), name]))
+
+files.get(key("🚀")) // "rocket", at emoji/rocket.svg
+```
+
+`U+FE0F` is a variation selector that some keyboards leave out, so compare without it.
 
 ## Sprite
 

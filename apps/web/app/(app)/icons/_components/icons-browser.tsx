@@ -10,11 +10,13 @@ import { useQueryStates } from "nuqs"
 
 import {
   filterByCategory,
+  type GalleryEntry,
   getCategoryOptions,
   getIconReleaseKey,
   hasStrokeWidth,
   ICON_TAB_LABELS,
   ICON_TABS,
+  searchGallery,
 } from "@/lib/icon-explorer"
 import { RELEASE_BADGE_LABELS } from "@/lib/release-badges"
 import { Badge } from "@/styles/base-fabricator/ui/badge"
@@ -61,6 +63,8 @@ import {
 
 type Library = {
   catalog: typeof Catalog
+  /** Every set's entries, in the order of All. */
+  entries: GalleryEntry[]
   icons: Map<string, LoadedIcon>
   categoryTitles: Map<string, string>
 }
@@ -179,7 +183,10 @@ function joinLibrary(
   }
   categoryTitles.set("files", "Files")
   categoryTitles.set("folders", "Folders")
-  return { catalog, icons, categoryTitles }
+  for (const entry of catalog.emojiCatalog)
+    icons.set(key("emoji", entry.name), { set: "emoji", entry })
+  const entries = [...catalog.catalog, ...catalog.emojiCatalog]
+  return { catalog, entries, icons, categoryTitles }
 }
 
 /** The catalog and the shape data load on this page only, in their own chunks. */
@@ -224,7 +231,7 @@ const IconCell = React.memo(function IconCell({
   const [preview, setPreview] = React.useState<"idle" | "playing" | "played">(
     "idle"
   )
-  const name = icon.set === "brands" ? icon.entry.title : icon.entry.name
+  const name = "title" in icon.entry ? icon.entry.title : icon.entry.name
   const label = showSet ? `${name}, ${ICON_TAB_LABELS[icon.set]}` : name
   const recipe = icon.set === "animated" ? icon.entry.motion : undefined
   const animationEvents = recipe
@@ -317,7 +324,7 @@ export function IconsBrowser({ newIcons }: { newIcons: string[] }) {
 
   const results = React.useMemo(() => {
     if (!library) return []
-    const matches = library.catalog.searchIcons(params.q, { set: catalogSet })
+    const matches = searchGallery(library.catalog, params.q, catalogSet)
     return filterByCategory(matches, params.category).flatMap((entry) => {
       const icon = library.icons.get(key(entry.set, entry.name))
       return icon ? [icon] : []
@@ -333,7 +340,7 @@ export function IconsBrowser({ newIcons }: { newIcons: string[] }) {
     () =>
       library
         ? getCategoryOptions(
-            library.catalog.catalog,
+            library.entries,
             library.catalog.outlineCategories,
             catalogSet
           )
@@ -399,6 +406,7 @@ export function IconsBrowser({ newIcons }: { newIcons: string[] }) {
     animated,
     tooltip,
   ])
+  const nouns = catalogSet === "emoji" ? "emoji" : "icons"
   // The slider repaints the full grid through one inherited value.
   const gridStyle: React.CSSProperties & { "--icon-grid-stroke": number } = {
     "--icon-grid-stroke": params.stroke,
@@ -440,16 +448,16 @@ export function IconsBrowser({ newIcons }: { newIcons: string[] }) {
             role="status"
           >
             <Spinner />
-            <span className="sr-only">Loading icons</span>
+            <span className="sr-only">Loading {nouns}</span>
           </div>
         ) : results.length === 0 ? (
           <Empty className="py-16">
             <EmptyHeader>
-              <EmptyTitle>No icons found</EmptyTitle>
+              <EmptyTitle>No {nouns} found</EmptyTitle>
               <EmptyDescription className="[overflow-wrap:anywhere]">
                 {search
                   ? `No results for “${search}”.`
-                  : "No icons match the selected filter."}
+                  : `No ${nouns} match the selected filter.`}
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
@@ -472,7 +480,7 @@ export function IconsBrowser({ newIcons }: { newIcons: string[] }) {
                 aria-live="polite"
               >
                 {results.length.toLocaleString("en")}{" "}
-                {results.length === 1 ? "icon" : "icons"}
+                {results.length === 1 && nouns === "icons" ? "icon" : nouns}
               </p>
               {pageCount > 1 && (
                 <Pagination

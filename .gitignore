@@ -82,11 +82,13 @@ __screenshots__
 /packages/icons-static/files/
 /packages/icons-static/fill/
 /packages/icons-static/duotone/
+/packages/icons-static/emoji/
 /packages/icons-static/*sprite.svg
 /packages/icons-static/icon-nodes.json
 /packages/icons-static/icon-scales.json
 /packages/icons-static/brand-nodes.json
 /packages/icons-static/tags.json
+/packages/icons-static/emoji.json
 
 # Expo (continuous native generation)
 /demos/react-native/.expo/

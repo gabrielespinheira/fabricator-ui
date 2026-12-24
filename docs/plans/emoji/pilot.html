@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Colour fill · Fabricator UI Emojis</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light;
+        --surface: #fff;
+        --fg: #19191b;
+        --muted: #656569;
+        --well: #f6f6f7;
+        --line: #e6e6e8;
+      }
+      :root.dark {
+        color-scheme: dark;
+        --surface: #141415;
+        --fg: #fafafa;
+        --muted: #aaaab1;
+        --well: #252526;
+        --line: #333335;
+      }
+      body {
+        margin: 0;
+        color: var(--fg);
+        background: var(--surface);
+        font:
+          14px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        max-width: 970px;
+        margin: auto;
+        padding: 32px;
+      }
+      h1,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(23px, 3vw, 30px);
+        letter-spacing: -0.04em;
+        font-weight: 650;
+      }
+      p,
+      small,
+      footer {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      header,
+      footer,
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+      }
+      button,
+      select {
+        font:
+          500 13px -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        color: inherit;
+        cursor: pointer;
+        padding: 0 10px;
+        height: 34px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+      }
+      button:hover,
+      select:hover,
+      a:hover {
+        background: var(--well);
+      }
+      button[aria-pressed="true"] {
+        color: var(--surface);
+        background: var(--fg);
+      }
+      :focus-visible {
+        outline: 2px solid #347aff;
+        outline-offset: 3px;
+      }
+      #pilot,
+      #strip {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        justify-items: center;
+        align-items: center;
+      }
+      #pilot {
+        border-block: 1px solid var(--line);
+        margin: 24px 0 16px;
+        padding: 12px 0;
+        gap: 4px 0;
+      }
+      a {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 12px 0;
+        gap: 10px;
+        border-radius: 12px;
+        text-decoration: none;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+      }
+      #strip {
+        grid-template-columns: repeat(24, 1fr);
+        gap: 10px 0;
+        background: var(--well);
+        padding: 14px 10px;
+        border-radius: 12px;
+        margin: 12px 0;
+      }
+      @media (max-width: 740px) {
+        main {
+          padding: 18px 14px;
+        }
+        #pilot {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        #strip {
+          grid-template-columns: repeat(12, 1fr);
+        }
+        small {
+          font-size: 11px;
+          min-height: 2.9em;
+        }
+        a {
+          padding: 6px 0;
+          gap: 4px;
+        }
+        #pilot {
+          margin: 16px 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Fabricator UI Emojis</h1>
+          <p>Colour fill · 24 SVGs</p>
+        </div>
+        <div class="tools">
+          <label
+            >Size
+            <select id="size">
+              <option>14 px</option>
+              <option>16 px</option>
+              <option>18 px</option>
+              <option>24 px</option>
+              <option>48 px</option>
+              <option selected>64 px</option>
+            </select></label
+          >
+          <button id="dark" aria-pressed="false">Dark</button>
+        </div>
+      </header>
+      <div id="pilot"></div>
+      <footer>
+        <span>Reaction size · 16 px</span
+        ><span>Select an emoji to download its SVG.</span>
+      </footer>
+      <div id="strip" aria-hidden="true"></div>
+    </main>
+    <script>
+      const files = [
+        "grinning-face",
+        "tears-of-joy",
+        "heart-eyes",
+        "holding-back-tears",
+        "open-mouth",
+        "loudly-crying",
+        "eyes",
+        "red-heart",
+        "broken-heart",
+        "heart-on-fire",
+        "robot",
+        "fire",
+        "thumbs-up",
+        "clapping-hands",
+        "folded-hands",
+        "heart-hands",
+        "party-popper",
+        "rocket",
+        "cat",
+        "pizza",
+        "technologist",
+        "keycap-1",
+        "portugal",
+        "england",
+      ]
+      const labels = [
+        "Grinning",
+        "Tears of joy",
+        "Heart eyes",
+        "Holding back tears",
+        "Open mouth",
+        "Loudly crying",
+        "Eyes",
+        "Red heart",
+        "Broken heart",
+        "Heart on fire",
+        "Robot",
+        "Fire",
+        "Thumbs up",
+        "Clapping",
+        "Folded hands",
+        "Heart hands",
+        "Party popper",
+        "Rocket",
+        "Cat",
+        "Pizza",
+        "Technologist",
+        "Keycap 1",
+        "Portugal",
+        "England",
+      ]
+      const size = document.getElementById("size")
+      const theme = document.getElementById("dark")
+      function render() {
+        const pixels = parseInt(size.value)
+        document.getElementById("pilot").innerHTML = files
+          .map(
+            (file, i) =>
+              `<a href="pilot/${file}.svg" download><img src="pilot/${file}.svg" width="${pixels}" height="${pixels}" alt=""><small>${labels[i]}</small></a>`
+          )
+          .join("")
+      }
+      document.getElementById("strip").innerHTML = files
+        .map(
+          (file) =>
+            `<img src="pilot/${file}.svg" width="16" height="16" alt="">`
+        )
+        .join("")
+      size.onchange = render
+      theme.onclick = () =>
+        theme.setAttribute(
+          "aria-pressed",
+          document.documentElement.classList.toggle("dark")
+        )
+      render()
+    </script>
+  </body>
+</html>

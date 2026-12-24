@@ -662,6 +662,7 @@ export const blocks: Registry["items"] = [
     title: "Sidebar 10",
     description: "A sidebar in a popover.",
     type: "registry:block",
+    dependencies: ["@fabricator-ui/icons"],
     registryDependencies: [
       "sidebar",
       "breadcrumb",
@@ -808,6 +809,7 @@ export const blocks: Registry["items"] = [
     title: "Sidebar 15",
     description: "A left and right sidebar.",
     type: "registry:block",
+    dependencies: ["@fabricator-ui/icons"],
     registryDependencies: [
       "sidebar",
       "breadcrumb",

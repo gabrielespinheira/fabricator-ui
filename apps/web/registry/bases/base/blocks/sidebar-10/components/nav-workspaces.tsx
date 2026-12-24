@@ -1,5 +1,7 @@
 "use client"
 
+import { Emoji } from "@fabricator-ui/icons/emoji"
+
 import {
   Collapsible,
   CollapsibleContent,
@@ -24,10 +26,10 @@ export function NavWorkspaces({
 }: {
   workspaces: {
     name: string
-    emoji: React.ReactNode
+    emoji: string
     pages: {
       name: string
-      emoji: React.ReactNode
+      emoji: string
     }[]
   }[]
 }) {
@@ -40,7 +42,7 @@ export function NavWorkspaces({
             <Collapsible key={workspace.name}>
               <SidebarMenuItem>
                 <SidebarMenuButton render={<a href="#" />}>
-                  <span>{workspace.emoji}</span>
+                  <Emoji emoji={workspace.emoji} aria-hidden />
                   <span>{workspace.name}</span>
                 </SidebarMenuButton>
                 <SidebarMenuAction
@@ -70,7 +72,7 @@ export function NavWorkspaces({
                     {workspace.pages.map((page) => (
                       <SidebarMenuSubItem key={page.name}>
                         <SidebarMenuSubButton render={<a href="#" />}>
-                          <span>{page.emoji}</span>
+                          <Emoji emoji={page.emoji} aria-hidden />
                           <span>{page.name}</span>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>

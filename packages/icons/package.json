@@ -1,10 +1,11 @@
 {
   "name": "@fabricator-ui/icons",
   "version": "0.13.1",
-  "description": "Fabricator UI's rounded icon library for React, with Outline, Fill, Duotone and Animated icons, brand marks and file icons.",
+  "description": "Fabricator UI's rounded icon library for React, with Outline, Fill, Duotone and Animated icons, brand marks, file icons and emoji.",
   "keywords": [
     "brand-icons",
     "duotone",
+    "emoji",
     "fabricator-ui",
     "icons",
     "react",
@@ -180,6 +181,26 @@
       "require": {
         "types": "./dist/cjs/create-animated-icon.d.ts",
         "default": "./dist/cjs/create-animated-icon.js"
+      }
+    },
+    "./emoji": {
+      "import": {
+        "types": "./dist/esm/emoji.d.ts",
+        "default": "./dist/esm/emoji.js"
+      },
+      "require": {
+        "types": "./dist/cjs/emoji.d.ts",
+        "default": "./dist/cjs/emoji.js"
+      }
+    },
+    "./emoji/*": {
+      "import": {
+        "types": "./dist/esm/generated/emoji/*.d.ts",
+        "default": "./dist/esm/generated/emoji/*.js"
+      },
+      "require": {
+        "types": "./dist/cjs/generated/emoji/*.d.ts",
+        "default": "./dist/cjs/generated/emoji/*.js"
       }
     }
   },

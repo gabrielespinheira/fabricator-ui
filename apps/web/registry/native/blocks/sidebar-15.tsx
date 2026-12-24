@@ -23,6 +23,7 @@ import {
   TerminalIcon,
   Trash2Icon,
 } from "@fabricator-ui/icons-react-native"
+import { Emoji } from "@fabricator-ui/icons-react-native/emoji"
 import { ScrollView, useWindowDimensions, View } from "react-native"
 
 import {
@@ -69,7 +70,7 @@ import {
   useSidebarCollapse,
   useSidebarPortal,
 } from "@/registry/native/ui/sidebar"
-import { Text, TextStyle } from "@/registry/native/ui/text"
+import { TextStyle } from "@/registry/native/ui/text"
 import { UserMenu } from "@/registry/native/ui/user-menu"
 import { WorkspaceSwitcher } from "@/registry/native/ui/workspace-switcher"
 
@@ -192,7 +193,7 @@ function NavFavorites({ navigate }: { navigate: (title: string) => void }) {
         {data.favorites.map((item) => (
           <SidebarMenuItem key={item.name}>
             <SidebarMenuButton
-              icon={<Text>{item.emoji}</Text>}
+              icon={<Emoji emoji={item.emoji} aria-hidden />}
               onPress={() => navigate(item.name)}
             >
               {item.name}
@@ -260,7 +261,7 @@ function WorkspaceRow({
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        icon={<Text>{workspace.emoji}</Text>}
+        icon={<Emoji emoji={workspace.emoji} aria-hidden />}
         onPress={() => navigate(workspace.name)}
       >
         {workspace.name}
@@ -284,7 +285,7 @@ function WorkspaceRow({
         {workspace.pages.map((page) => (
           <SidebarMenuSubItem key={page.name}>
             <SidebarMenuSubButton
-              icon={<Text>{page.emoji}</Text>}
+              icon={<Emoji emoji={page.emoji} aria-hidden />}
               onPress={() => navigate(page.name)}
             >
               {page.name}

@@ -6,6 +6,21 @@ export type IconTag =
 
 export type IconElement = [tag: IconTag, attributes: Record<string, string>]
 
+/** An emoji's shape, or a group that moves the shapes inside it. */
+export type EmojiElement =
+  | [tag: IconTag, attributes: Record<string, string>, children?: undefined]
+  | [tag: "g", attributes: Record<string, string>, children: EmojiElement[]]
+
+/** One Fabricator Emoji: solid colours on a 24 × 24 box. */
+export type EmojiData = {
+  name: string
+  /** The character it draws. */
+  emoji: string
+  /** Its Unicode name, which assistive technology reads. */
+  title: string
+  node: EmojiElement[]
+}
+
 /** UI icons share the same geometry format across renderers. */
 export type IconData = {
   name: string
@@ -178,3 +193,16 @@ export type FileCatalogEntry = Omit<OutlineCatalogEntry, "set"> & {
 }
 
 export type IconSet = CatalogEntry["set"]
+
+/** An emoji's metadata. Emoji are found by character too, so they have a search of their own. */
+export type EmojiCatalogEntry = {
+  name: string
+  set: "emoji"
+  /** The fully qualified Unicode sequence. */
+  emoji: string
+  /** The Unicode name. */
+  title: string
+  /** The keyboard's group, such as "Food & Drink". */
+  group: string
+  tags: string[]
+}

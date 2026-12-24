@@ -1,6 +1,6 @@
 # @fabricator-ui/icons-react-native
 
-The [Fabricator UI](https://fabricator.sharphaw.com) icon library for React Native and Expo, with rounded Outline, Fill and Duotone icons, brand marks and file icons drawn with `react-native-svg`. Browse the [Fabricator catalog](https://fabricator.sharphaw.com/icons).
+The [Fabricator UI](https://fabricator.sharphaw.com) icon library for React Native and Expo, with rounded Outline, Fill and Duotone icons, brand marks, file icons and emoji drawn with `react-native-svg`. Browse the [Fabricator catalog](https://fabricator.sharphaw.com/icons).
 
 ```sh
 npx expo install @fabricator-ui/icons-react-native react-native-svg
@@ -36,6 +36,17 @@ import { FileTypeIcon, FileTypescriptIcon } from "@fabricator-ui/icons-react-nat
 ```
 
 249 file and folder drawings from Charmed Icons (MIT), default size 16px. `getFileIconName` and `getFolderIconName` expose the case-insensitive filename associations. Colours follow the device scheme, or `IconProvider`’s `colorScheme`.
+
+## Emoji
+
+```tsx
+import { Emoji, ThumbsUpEmoji } from "@fabricator-ui/icons-react-native/emoji"
+
+<Emoji emoji="🚀" size={16} />
+<ThumbsUpEmoji aria-hidden />
+```
+
+Fabricator Emoji covers all 1,914 emoji in Unicode 17, without the skin-tone variants. `Emoji` draws a character; one without a drawing, such as a skin tone, shows as the system draws it. Each emoji is also a component named after its Unicode name: 😂 face with tears of joy is `FaceWithTearsOfJoyEmoji`. An emoji reads as its Unicode name to assistive technology until you pass `aria-label` or `aria-hidden`. `size` defaults to the `IconProvider`’s. Single modules such as `@fabricator-ui/icons-react-native/emoji/rocket` keep the rest out of a Metro bundle.
 
 ## Licence
 

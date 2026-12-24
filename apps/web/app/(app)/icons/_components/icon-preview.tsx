@@ -3,16 +3,23 @@ import { BrandIcon, type BrandIconData } from "@fabricator-ui/icons/brands"
 import type {
   AnimatedCatalogEntry,
   BrandCatalogEntry,
+  EmojiCatalogEntry,
   FileCatalogEntry,
   OutlineCatalogEntry,
   VariantCatalogEntry,
 } from "@fabricator-ui/icons/catalog"
+import { Emoji } from "@fabricator-ui/icons/emoji"
 import { FileIcon, type FileIconData } from "@fabricator-ui/icons/files"
 
 import type { PreviewIcon } from "../lib/icons"
 
 /** An icon with its catalog entry, its React data and its SVG source data. */
 export type LoadedIcon =
+  | {
+      /** `Emoji` loads the drawing itself, from the character. */
+      set: "emoji"
+      entry: EmojiCatalogEntry
+    }
   | {
       set: "files"
       entry: FileCatalogEntry
@@ -59,6 +66,8 @@ export function IconPreview({
   brandColor,
   className,
 }: { icon: LoadedIcon; className?: string } & PreviewOptions) {
+  if (icon.set === "emoji")
+    return <Emoji emoji={icon.entry.emoji} size={size} className={className} />
   if (icon.set === "files")
     return <FileIcon data={icon.data} size={size} className={className} />
   if (icon.set !== "brands") {
