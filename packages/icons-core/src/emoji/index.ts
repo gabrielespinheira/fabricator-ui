@@ -41,6 +41,9 @@ export const EMOJI_CATALOG = path.join(EMOJI_SOURCES, "unicode-17.json")
 const catalogSchema = z.array(
   z.tuple([z.string(), z.string(), z.string(), z.string()])
 )
+/** Unicode's English search keywords by emoji, less the words in its name. */
+export const EMOJI_KEYWORDS = path.join(EMOJI_SOURCES, "keywords.json")
+const keywordsSchema = z.record(z.string(), z.array(z.string()))
 
 export type Emoji = {
   /** The fully qualified Unicode sequence. */
@@ -51,6 +54,8 @@ export type Emoji = {
   title: string
   group: string
   subgroup: string
+  /** Words people search it by, besides its name. */
+  keywords: string[]
   /** The drawing, in the notation `draw.ts` compiles. */
   source: string
 }
@@ -89,6 +94,9 @@ export function loadEmojis(): Emoji[] {
   const catalog = catalogSchema.parse(
     JSON.parse(fs.readFileSync(EMOJI_CATALOG, "utf8"))
   )
+  const keywords = keywordsSchema.parse(
+    JSON.parse(fs.readFileSync(EMOJI_KEYWORDS, "utf8"))
+  )
   const problems: string[] = []
   const drawings = new Map<string, string>()
   for (const [module, entries] of Object.entries(MODULES))
@@ -110,7 +118,17 @@ export function loadEmojis(): Emoji[] {
       problems.push(`${emoji} ${title} has no drawing`)
       return []
     }
-    return [{ emoji, name, title, group, subgroup, source }]
+    return [
+      {
+        emoji,
+        name,
+        title,
+        group,
+        subgroup,
+        keywords: keywords[emoji] ?? [],
+        source,
+      },
+    ]
   })
   for (const key of drawings.keys())
     problems.push(`${key} is not in the Unicode list`)

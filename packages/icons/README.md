@@ -99,7 +99,7 @@ import { Emoji, ThumbsUpEmoji } from "@fabricator-ui/icons/emoji"
 <ThumbsUpEmoji aria-hidden />
 ```
 
-Fabricator Emoji covers all 1,914 emoji in Unicode 17, without the skin-tone variants. `Emoji` draws a character and loads its drawing on demand; a character without one, such as a skin tone, shows as the system draws it. Each emoji is also a component named after its Unicode name (😂 face with tears of joy is `FaceWithTearsOfJoyEmoji`), about 800 B min+gzip, React excluded. An emoji reads as its Unicode name to assistive technology until you pass `aria-label` or `aria-hidden`.
+Fabricator Emoji covers all 1,914 emoji in Unicode 17, without the skin-tone variants. `Emoji` draws a character and loads its drawing on demand; a character without one, such as a skin tone, shows as the system draws it. Each emoji is also a component named after its Unicode name (😂 face with tears of joy is `FaceWithTearsOfJoyEmoji`), about 800 B min+gzip, React excluded. An emoji reads as its Unicode name to assistive technology until you pass `aria-label` or `aria-hidden`. `searchEmojis` in `@fabricator-ui/icons/catalog` finds them by name, keyword or character.
 
 ## Licence
 

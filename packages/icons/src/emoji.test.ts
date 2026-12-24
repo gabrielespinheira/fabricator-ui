@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { prerender } from "react-dom/static"
 import { describe, expect, it } from "vitest"
 
+import { emojiCatalog, searchEmojis } from "./catalog"
 import {
   createEmoji,
   Emoji,
@@ -28,6 +29,19 @@ describe("emoji entry", () => {
     )
     expect(names).toHaveLength(1914)
     expect(FirstPlaceMedalEmoji.displayName).toBe("FirstPlaceMedalEmoji")
+  })
+})
+
+describe("emoji catalog", () => {
+  it("lists what `Emoji` draws, in the same order", () => {
+    expect(
+      emojiCatalog.map(({ emoji }) => emoji.replaceAll("\uFE0F", "")).join(" ")
+    ).toBe(emojiCharacters)
+  })
+
+  it("finds an emoji by a word its name doesn't have", () => {
+    const names = searchEmojis("lol").map(({ name }) => name)
+    expect(names).toContain("face-with-tears-of-joy")
   })
 })
 

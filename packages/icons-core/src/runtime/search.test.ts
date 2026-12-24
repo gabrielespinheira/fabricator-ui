@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { searchCatalog } from "./search"
-import type { CatalogEntry } from "./types"
+import { searchCatalog, searchEmojiCatalog } from "./search"
+import type { CatalogEntry, EmojiCatalogEntry } from "./types"
 
 const entries: CatalogEntry[] = [
   {
@@ -60,5 +60,46 @@ describe("searchCatalog", () => {
 
   it("keeps to one set when asked", () => {
     expect(searchCatalog(entries, "x", { set: "outline" })).toHaveLength(1)
+  })
+})
+
+describe("searchEmojiCatalog", () => {
+  const emojis: EmojiCatalogEntry[] = [
+    {
+      name: "thumbs-up",
+      set: "emoji",
+      emoji: "👍",
+      title: "thumbs up",
+      group: "People & Body",
+      tags: ["like", "yes", "red"],
+    },
+    {
+      name: "red-heart",
+      set: "emoji",
+      emoji: "❤️",
+      title: "red heart",
+      group: "Smileys & Emotion",
+      tags: ["love"],
+    },
+  ]
+  const find = (query: string) =>
+    searchEmojiCatalog(emojis, query).map((entry) => entry.name)
+
+  it.each([
+    ["the character", "👍", ["thumbs-up"]],
+    ["a skin tone", "👍🏽", ["thumbs-up"]],
+    ["the character without its variation selector", "❤", ["red-heart"]],
+    ["name", "Thumbs up", ["thumbs-up"]],
+    ["names before keywords", "red", ["red-heart", "thumbs-up"]],
+    ["a later word of the name", "up", ["thumbs-up"]],
+    ["nothing for the middle of a word", "humb", []],
+    ["keyword", "love", ["red-heart"]],
+    ["an accented word", "lové", ["red-heart"]],
+    ["a word of the group", "people", ["thumbs-up"]],
+    ["nothing for part of a group's word", "smile", []],
+    ["nothing for another character", "🚀", []],
+    ["everything for an empty query", " ", ["thumbs-up", "red-heart"]],
+  ])("finds %s", (_, query, names) => {
+    expect(find(query)).toEqual(names)
   })
 })

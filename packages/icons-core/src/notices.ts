@@ -45,8 +45,8 @@ export function licenseText({ animated = false, emoji = false } = {}) {
 ---
 
 The emoji drawings are original Fabricator artwork under the MIT licence above.
-Their names and groups come from the Unicode emoji data, under the Unicode
-licence:
+Their names, groups and search keywords come from the Unicode emoji data and
+CLDR, under the Unicode licence:
 
 ${fs.readFileSync(path.join(EMOJI_SOURCES, "LICENSE"), "utf8").trim()}
 `

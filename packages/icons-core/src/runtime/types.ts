@@ -193,3 +193,16 @@ export type FileCatalogEntry = Omit<OutlineCatalogEntry, "set"> & {
 }
 
 export type IconSet = CatalogEntry["set"]
+
+/** An emoji's metadata. Emoji are found by character too, so they have a search of their own. */
+export type EmojiCatalogEntry = {
+  name: string
+  set: "emoji"
+  /** The fully qualified Unicode sequence. */
+  emoji: string
+  /** The Unicode name. */
+  title: string
+  /** The keyboard's group, such as "Food & Drink". */
+  group: string
+  tags: string[]
+}

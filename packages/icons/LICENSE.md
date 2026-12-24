@@ -87,8 +87,8 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 ---
 
 The emoji drawings are original Fabricator artwork under the MIT licence above.
-Their names and groups come from the Unicode emoji data, under the Unicode
-licence:
+Their names, groups and search keywords come from the Unicode emoji data and
+CLDR, under the Unicode licence:
 
 UNICODE LICENSE V3
 

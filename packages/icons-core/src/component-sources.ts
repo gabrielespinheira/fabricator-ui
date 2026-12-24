@@ -1,4 +1,5 @@
 import { loadBrands } from "./brands"
+import { loadEmojis } from "./emoji"
 import { buildEmojiComponentSources } from "./emoji-component-sources"
 import { buildFileComponentSources } from "./file-component-sources"
 import { loadFileIcons } from "./file-icons"
@@ -14,6 +15,7 @@ import { renderGradientMarkup } from "./runtime/gradients"
 import type {
   AnimatedCatalogEntry,
   BrandCatalogEntry,
+  EmojiCatalogEntry,
   OutlineCatalogEntry,
 } from "./runtime/types"
 import { renderSvgInline } from "./svg"
@@ -205,7 +207,17 @@ function catalogData(icons: UiIcon[], brands: BrandIcon[], animated: boolean) {
       .filter(([, id]) => id === name || `${id}-open` === name)
       .map(([association]) => association),
   }))
-  return withGeneratedHeader(`import type { AnimatedCatalogEntry, BrandCatalogEntry, FileCatalogEntry, IconCategory, OutlineCatalogEntry } from "./runtime/types.js"
+  const emoji = loadEmojis().map(
+    ({ name, emoji, title, group, keywords }): EmojiCatalogEntry => ({
+      name,
+      set: "emoji",
+      emoji,
+      title,
+      group,
+      tags: keywords,
+    })
+  )
+  return withGeneratedHeader(`import type { AnimatedCatalogEntry, BrandCatalogEntry, EmojiCatalogEntry, FileCatalogEntry, IconCategory, OutlineCatalogEntry } from "./runtime/types.js"
 
 export const outlineCategories: IconCategory[] = ${JSON.stringify(readCategoryTitles())}
 
@@ -216,6 +228,8 @@ export const brandCatalog: BrandCatalogEntry[] = ${JSON.stringify(brand)}
 export const animatedCatalog: AnimatedCatalogEntry[] = ${JSON.stringify(moving)}
 
 export const fileCatalog: FileCatalogEntry[] = ${JSON.stringify(fileEntries)}
+
+export const emojiCatalog: EmojiCatalogEntry[] = ${JSON.stringify(emoji)}
 `)
 }
 
