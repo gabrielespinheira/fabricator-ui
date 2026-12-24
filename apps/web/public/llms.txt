@@ -206,6 +206,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Audio Player](https://fabricator.sharphaw.com/docs/components/audio-player.md): An audio file on a card with its waveform, skip, speed and volume, a cover variant for music and a compact one for voice messages.
 - [Bottom Nav](https://fabricator.sharphaw.com/docs/components/bottom-nav.md): A phone app's bottom bar that adapts to the page: tabs, a search that splits off, capsules of actions and an accessory.
 - [Canvas](https://fabricator.sharphaw.com/docs/components/canvas.md): An infinite, zoomable surface of nodes and connections for workflow editors, diagrams and node-based tools, on React Flow.
+- [Controls](https://fabricator.sharphaw.com/docs/components/controls.md): A settings panel for design tools, editors and playgrounds: numbers you scrub, colors, gradients, easings, objects and lists on one grid, with search, reset and mixed values.
 - [Data Table](https://fabricator.sharphaw.com/docs/components/data-table.md): Typed columns, sorting, Notion-style filters, cells that edit in place, and ten thousand rows that load as you scroll, on TanStack Table.
 - [Device](https://fabricator.sharphaw.com/docs/components/device.md): A device around anything you want to show. Safari, Chrome and Windows windows, and an iPhone, iPad and Android phone drawn in their real proportions.
 - [Rich Text Editor](https://fabricator.sharphaw.com/docs/components/editor.md): A rich text editor whose value is Markdown.
@@ -217,33 +218,18 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
   - [Record View](https://fabricator.sharphaw.com/docs/components/record-view.md): One record beside, over or instead of the screen it was opened from.
 - [Markdown](https://fabricator.sharphaw.com/docs/components/markdown.md): Markdown drawn with the document typography the Editor uses.
 - [Morph Island](https://fabricator.sharphaw.com/docs/components/morph-island.md): One pill that morphs between live activities, such as a timer, an upload or a call.
+- [Resource Timeline](https://fabricator.sharphaw.com/docs/components/resource-timeline.md): A scheduler with rooms, people or machines down the side and time across, with drag between rows, overlap rules, nested rows and events shared with the Event Calendar.
 - [Syntax Highlight](https://fabricator.sharphaw.com/docs/components/syntax-highlight.md): Code coloured by the foundations' syntax tokens, in over 30 languages.
 - [Text Motion](https://fabricator.sharphaw.com/docs/components/text-motion.md): Text that plays in by character, word or line, with effects you combine, loops, sequences and rotating words, timed by the motion roles.
 - [Video Player](https://fabricator.sharphaw.com/docs/components/video-player.md): A video with its own controls over the picture, and a compact variant for cards and feeds.
 
 ## App Shell references
 
-- [AppShellBottomBar](https://fabricator.sharphaw.com/docs/app-shell/bottom-bar.md): A page's own bottom bar on phones, which takes the tabs' place while the page is open.
-- [AppShellBottomNavItem](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav-item.md): A tab of the phone's bottom bar, a place in the app, with an optional badge.
-- [AppShellBottomNavMore](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav-more.md): An opt-in More tab for the bottom bar that opens the sidebar too, beside the header's toggle.
-- [AppShellBottomNav](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav.md): The phone's bottom bar of app destinations, drawn once by the shell for the whole app.
-- [AppShellBreadcrumb](https://fabricator.sharphaw.com/docs/app-shell/breadcrumb.md): A responsive navigation trail that can take over the page title as the content scrolls.
-- [AppShellContent](https://fabricator.sharphaw.com/docs/app-shell/content.md): The main page scroller, with optional reading widths and scroll state shared with the header.
-- [AppShellHeaderActions](https://fabricator.sharphaw.com/docs/app-shell/header-actions.md): Responsive page actions, an optional primary action, and a menu for page options.
-- [AppShellHeader](https://fabricator.sharphaw.com/docs/app-shell/header.md): The fixed header row of the shell's main column, with an optional sidebar toggle.
-- [IconSlot](https://fabricator.sharphaw.com/docs/app-shell/icon-slot.md): A renderer for an icon passed as a component or an element in a shell configuration.
-- [AppShellMain](https://fabricator.sharphaw.com/docs/app-shell/main.md): The main column of the shell and the place to arrange header, tabs, content, and bottom navigation.
-- [AppShellPageTitle](https://fabricator.sharphaw.com/docs/app-shell/page-title.md): The page heading that hands its text to the header after it scrolls out of view.
-- [AppShellPanelClose](https://fabricator.sharphaw.com/docs/app-shell/panel-close.md): An accessible close control for the panel that contains it.
-- [AppShellPanelContent](https://fabricator.sharphaw.com/docs/app-shell/panel-content.md): The scrolling body of a shell panel with a single view.
-- [AppShellPanelHeader](https://fabricator.sharphaw.com/docs/app-shell/panel-header.md): The fixed top row inside a shell panel for a title, view tabs, or controls.
-- [AppShellPanelTabs](https://fabricator.sharphaw.com/docs/app-shell/panel-tabs.md): The tab list generated from a shell panel's declared views.
-- [AppShellPanelTitle](https://fabricator.sharphaw.com/docs/app-shell/panel-title.md): A visible heading within a shell panel header.
-- [AppShellPanelTrigger](https://fabricator.sharphaw.com/docs/app-shell/panel-trigger.md): A button that toggles a registered shell panel or selects one of its views.
-- [AppShellPanelView](https://fabricator.sharphaw.com/docs/app-shell/panel-view.md): A scrolling body keyed to one of a shell panel's declared views.
-- [AppShellPanel](https://fabricator.sharphaw.com/docs/app-shell/panel.md): A secondary column that docks when there is room and adapts to smaller shell widths.
-- [AppShellStatusBar](https://fabricator.sharphaw.com/docs/app-shell/status-bar.md): The optional status row along the bottom edge of the shell frame.
-- [AppShellTitlebar](https://fabricator.sharphaw.com/docs/app-shell/titlebar.md): A full-width top row for window chrome or a tab strip that spans the frame.
+- [Right Panel](https://fabricator.sharphaw.com/docs/app-shell/panel.md): The column beside the page, for an inspector, a review, one record or the tools a person keeps open. Views, sections, a way back, expand and a footer.
+- [Header](https://fabricator.sharphaw.com/docs/app-shell/header.md): The fixed row above the page. The sidebar toggle, the page's title or breadcrumb, its actions and the panel's toggle.
+- [Main Column](https://fabricator.sharphaw.com/docs/app-shell/main.md): The column the page lives in. The scroller and its widths, the page title, the rows around it and the status bar below.
+- [Phone Navigation](https://fabricator.sharphaw.com/docs/app-shell/bottom-nav.md): The bar at the bottom of the screen on phones. Tabs for the app's places, a page's own actions, and the sidebar behind it.
+- [Desktop Window](https://fabricator.sharphaw.com/docs/app-shell/titlebar.md): The shell in an Electron or Tauri window. The traffic lights, a titlebar row, drag regions and the window's material behind the sidebar.
 
 ## Blocks
 
@@ -258,6 +244,7 @@ Whole screens built from the components, installed as a page with its parts: `np
 - `messenger-01`: a messaging app with conversations, a transcript with reactions and attachments, and a contact panel.
 - `mail-01`: an email app with folders, labels, a searchable inbox with bulk actions, a thread view with replies and a compose form.
 - `calendar-app-01`: a calendar app on Event Calendar with calendars to show or hide and event details.
+- `resource-timeline-01`: a room booking app on Resource Timeline with seat and equipment filters, who is free now, bookings that can't overlap and your week in a calendar.
 - `settings-01`, `members-01`, `billing-01`: workspace settings that save as they change, a team page with roles, invitations and seats, and a plan and billing page with usage and invoices.
 - `onboarding-01`: a first run of one decision per step, with a preview that changes with each answer.
 - `app-shell-01` to `app-shell-05`: App Shell starters, shown on the [App Shell](https://fabricator.sharphaw.com/docs/components/app-shell.md) page: a workspace app, a workbench, a classic SaaS layout, a desktop window and a mobile-first app.
@@ -323,6 +310,10 @@ Whole screens built from the components, installed as a page with its parts: `np
 - [useKanban](https://fabricator.sharphaw.com/docs/advanced/kanban/controller.md): Connect records, column grouping, and optimistic edits to one board controller.
 - [KanbanSelectionBar and Notices](https://fabricator.sharphaw.com/docs/advanced/kanban/feedback.md): Place bulk actions and board feedback around the card area.
 - [KanbanToolbar and Controls](https://fabricator.sharphaw.com/docs/advanced/kanban/toolbar.md): Compose search, filter, grouping, sorting, and view options.
+- [ResourceTimelineContent and Empty](https://fabricator.sharphaw.com/docs/advanced/resource-timeline/content.md): Mount the grid and know when its empty state shows.
+- [useResourceTimeline and useEventStore](https://fabricator.sharphaw.com/docs/advanced/resource-timeline/controller.md): Share dates, rows, zoom and events across a composed timeline.
+- [ResourceTimelineEvent and Rules](https://fabricator.sharphaw.com/docs/advanced/resource-timeline/events.md): Customize bars, and decide what a drop may do.
+- [ResourceTimelineHeader and Navigation](https://fabricator.sharphaw.com/docs/advanced/resource-timeline/navigation.md): Arrange the title, date controls, view picker, settings and creation button.
 - [SyntaxHighlightContent](https://fabricator.sharphaw.com/docs/advanced/syntax-highlight/content.md): Control line numbering, line marks, diff indicators, and wrapping.
 - [SyntaxHighlightCopy and Hook](https://fabricator.sharphaw.com/docs/advanced/syntax-highlight/copy.md): Copy raw source or build a control that reads the same syntax context.
 - [SyntaxHighlightHeader](https://fabricator.sharphaw.com/docs/advanced/syntax-highlight/header.md): Compose file metadata, a language label, and a copy control.

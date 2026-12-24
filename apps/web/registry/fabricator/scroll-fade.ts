@@ -323,7 +323,7 @@ function toSurfaceFadeUtility(edge: Edge): CssObject {
 // `corner-shape`), and inside a filtered or masked ancestor it paints the
 // content sharp over the blur. Plain bands draw the same in every context.
 //
-// The strip is a container with ten empty children, the bands, lightest
+// The strip is a container with ten empty spans, the bands, lightest
 // to strongest. Neither the strip nor a band may hold another blur, and the
 // strip takes no opacity, filter or mask, which would cut the bands off from
 // what is behind them. Each band clips a longer blur on its ::before, and
@@ -410,7 +410,9 @@ function toEdgeBlurUtility(edge: Edge): CssObject {
         const radius = `calc(${BLUR_RADIUS} * ${share})`
         const blur = `blur(${radius})`
         return [
-          `& > :nth-child(${index + 1})`,
+          // The tag matters: without one, the browser tests these forty
+          // rules against every element on the page, not every span.
+          `& > span:nth-child(${index + 1})`,
           {
             position: "absolute",
             ...band,

@@ -50,11 +50,9 @@ const DEFAULT_SCOPES: readonly ToolApprovalScope[] = [
   { id: "project", label: "In this project" },
 ]
 
-const BADGES: Partial<
-  Record<
-    ToolApprovalStatus,
-    { label: string; variant: React.ComponentProps<typeof Badge>["variant"] }
-  >
+const BADGES: Record<
+  Exclude<ToolApprovalStatus, "approved" | "denied">,
+  { label: string; variant: React.ComponentProps<typeof Badge>["variant"] }
 > = {
   pending: { label: "Needs approval", variant: "warning" },
   approving: { label: "Approving", variant: "secondary" },
@@ -167,11 +165,14 @@ function ToolApproval({
     )
   }
 
-  const badge =
-    isHighRisk && status === "pending"
-      ? { label: riskLabel, variant: "error" as const }
-      : BADGES[status]
   const isClosed = status === "expired" || status === "error"
+  const asking = isHighRisk
+    ? { label: riskLabel, variant: "error" as const }
+    : BADGES.pending
+  // Asking and approving share the room of the longer badge: a shorter one
+  // would give the title a line back, and the card would jump under the press.
+  const badges = isClosed ? [BADGES[status]] : [asking, BADGES.approving]
+  const badge = badges[isBusy ? 1 : 0]
 
   return (
     <View
@@ -212,11 +213,21 @@ function ToolApproval({
           <Text className="cn-tool-approval-queue shrink-0">
             {index} of {total}
           </Text>
-        ) : badge ? (
-          <Badge variant={badge.variant} className="cn-tool-approval-badge">
-            {badge.label}
-          </Badge>
-        ) : null}
+        ) : (
+          <View className="cn-tool-approval-badge shrink-0 items-end">
+            {badges.map((each) => (
+              <View
+                key={each.label}
+                aria-hidden={each !== badge}
+                className={cn(
+                  each !== badge && "h-0 overflow-hidden opacity-0"
+                )}
+              >
+                <Badge variant={each.variant}>{each.label}</Badge>
+              </View>
+            ))}
+          </View>
+        )}
       </View>
       {children ? (
         <View data-slot="tool-approval-body" className="cn-tool-approval-body">
@@ -248,10 +259,10 @@ function ToolApproval({
               <Button
                 data-slot="tool-approval-allow"
                 size="sm"
-                disabled={isBusy}
+                loading={isBusy}
                 onPress={onApprove}
               >
-                {isBusy ? "Allowing" : "Allow once"}
+                Allow once
               </Button>
             )}
             {onApproveAll && total !== undefined && total > 1 ? (

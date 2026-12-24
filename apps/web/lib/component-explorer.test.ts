@@ -123,7 +123,13 @@ describe("getExplorerNavGroups", () => {
       icons,
       {
         referencesByComponent: new Map([
-          ["app-shell", [{ id: "main", label: "AppShellMain" }]],
+          [
+            "app-shell",
+            [
+              { id: "/docs/app-shell/panel", label: "Right Panel" },
+              { id: "/docs/app-shell/main", label: "Main Column" },
+            ],
+          ],
         ]),
       }
     )
@@ -133,7 +139,12 @@ describe("getExplorerNavGroups", () => {
         label: "App Shell",
         href: "/components/app-shell",
         badge: 3,
-        children: [{ id: "app-nav" }, { id: "sidebar" }, { id: "main" }],
+        children: [
+          { id: "sidebar" },
+          { id: "/docs/app-shell/panel" },
+          { id: "/docs/app-shell/main" },
+          { id: "app-nav" },
+        ],
       },
     ])
   })

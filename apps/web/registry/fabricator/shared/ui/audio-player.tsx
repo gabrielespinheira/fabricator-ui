@@ -19,6 +19,7 @@ import {
   updateMediaClock,
   watchMediaProgress,
 } from "@/registry/bases/__base__/lib/media-progress"
+import { useNetwork } from "@/registry/bases/__base__/lib/network"
 import {
   clampVideoTime,
   formatVideoTime,
@@ -127,10 +128,6 @@ const AUDIO_PLAYER_STYLES = `
 }
 [data-motion="off"] [data-slot="audio-player-equalizer-bar"],
 [data-motion="off"] [data-slot="audio-player-waveform-bar"] { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="audio-player-equalizer-bar"],
-  [data-slot="audio-player-waveform-bar"] { animation: none; }
-}
 `
 
 function readAudioState(audio: HTMLAudioElement) {
@@ -167,6 +164,8 @@ function AudioPlayer({
   ...props
 }: AudioPlayerProps) {
   usePointerFocus()
+  // Nothing to fetch until someone presses play.
+  const { lite: isLite } = useNetwork()
   const audioRef = React.useRef<HTMLAudioElement>(null)
   const seekRef = React.useRef<HTMLDivElement>(null)
   const volumeReadoutTimer =
@@ -384,11 +383,14 @@ function AudioPlayer({
   const volumeLevel = getVideoVolumeLevel(state.volume, state.isMuted)
   const hasError = status === "error"
 
-  const seek = hasError ? (
+  const error = hasError ? (
     <div
       data-slot="audio-player-error"
       role="alert"
-      className="cn-audio-player-error flex min-w-0 flex-1 items-center"
+      className={cn(
+        "cn-audio-player-error flex min-w-0 items-center",
+        isCompact ? "flex-1" : "absolute inset-0"
+      )}
     >
       <IconPlaceholder
         lucide="AlertCircleIcon"
@@ -399,7 +401,8 @@ function AudioPlayer({
       />
       <span className="truncate">This audio can&apos;t be played.</span>
     </div>
-  ) : (
+  ) : null
+  const seek = (
     <AudioPlayerSeek
       seekRef={seekRef}
       audioRef={audioRef}
@@ -466,16 +469,16 @@ function AudioPlayer({
         ref={audioRef}
         data-slot="audio-player-audio"
         src={src}
-        autoPlay={autoPlay}
+        autoPlay={autoPlay && !isLite}
         muted={muted}
         loop={loop}
-        preload={preload}
+        preload={isLite ? "none" : preload}
       />
 
       {isCompact ? (
         <>
           {play}
-          {seek}
+          {error ?? seek}
           <span
             data-slot="audio-player-time"
             className="cn-audio-player-time tabular-nums"
@@ -498,6 +501,8 @@ function AudioPlayer({
               {artwork ? (
                 <img
                   data-slot="audio-player-artwork-image"
+                  loading="lazy"
+                  decoding="async"
                   src={artwork}
                   alt=""
                   className="pointer-events-none size-full object-cover"
@@ -552,8 +557,9 @@ function AudioPlayer({
           </div>
           <div
             data-slot="audio-player-timeline"
-            className="cn-audio-player-timeline flex flex-col *:flex-none"
+            className="cn-audio-player-timeline relative flex flex-col *:flex-none"
           >
+            {error}
             {seek}
             <div
               data-slot="audio-player-time"

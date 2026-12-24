@@ -117,5 +117,5 @@
 }
 
 .cn-input-search-clear {
-  @apply animate-in text-muted-foreground duration-feedback ease-enter fade-in-0 zoom-in-75 hover:text-foreground motion-reduce:zoom-in-100;
+  @apply animate-in text-muted-foreground duration-feedback ease-enter fade-in-0 zoom-in-75 hover:text-foreground;
 }

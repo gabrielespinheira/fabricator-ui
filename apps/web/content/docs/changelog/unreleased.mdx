@@ -1,13 +1,54 @@
 ---
 title: Unreleased
-description: Fabricator Emoji, 1,914 flat emoji for React, React Native and SVG.
+description: Fabricator Emoji draws 1,914 flat emoji on every platform, components do far less work on a busy page, a loading state never changes a component's size, Reduce Motion makes them still, and a slow connection loads media only when someone asks for it.
 new:
+  - controls
+  - resource-timeline
+  - /docs/app-shell/panel
   - /docs/icons/emoji
 updated:
+  - bot-face
+  - button
+  - /docs/components/app-shell
+  - /docs/components/sidebar
+  - /docs/components/app-nav
+  - /docs/components/tab-strip
+  - /docs/components/resizable
+  - /docs/components/dropdown-menu
+  - /docs/components/select
+  - /docs/components/slider
+  - /docs/components/event-calendar
+  - mcp-app
+  - message
+  - /docs/foundations/motion
+  - /docs/foundations/theme
   - /docs/icons/react
   - /docs/icons/static
-  - message
 ---
+
+## New components
+
+### Controls
+
+`npx fabcli@latest add controls` adds the settings panel of a design tool, an editor or a playground, on the web and React Native: values that apply as they change, on one compact grid. See [Controls](/docs/components/controls).
+
+- **A control for each kind of value.** Numbers, ranges, angles, vectors, sides and corners, segments and selects, colors, gradients and fills, images and files, easings, springs and transitions. Give one a `label` and it's a row; put a few in a `Control` and they share it.
+- **Numbers the way design tools do them.** Drag the label to change one, type `320/2`, step with the arrows, <kbd>⇧</kbd> for ten and <kbd>⌥</kbd> for a tenth. <kbd>Esc</kbd> puts the value back.
+- **Nested settings.** `ControlObject` opens a shadow or a border from its row, `ControlList` adds, reorders and removes effects, and `ControlVariable` ties a value to a design token.
+- **What changed, and what disagrees.** A dot marks a value that left its default and resets it. `MIXED` stands for a selection whose values differ.
+- **A store of its own.** `useControlsStore` holds the values outside React's tree. A drag renders the row it moves and the components that read that value, in a panel of 200 rows as in one of five.
+- **Your own controls, or none.** `useControl` joins any element to the panel, and `ControlsFields` draws one from data.
+
+### Resource Timeline
+
+`npx fabcli@latest add resource-timeline` adds a scheduler with rooms, people or machines down the side and time across, on the web and React Native. The grid is our own, with no paid licence behind it. See [Resource Timeline](/docs/components/resource-timeline).
+
+- **Move work between rows.** Drag an event to another time or another resource, drag its end to change its length, or drag free time to create one. Hold to pick up on a touch screen.
+- **Rules that explain themselves.** `allowOverlap={false}` keeps a room to one booking, and `canDrop` holds your own rule. A refused drop turns red and says why.
+- **Rows for real structures.** Columns, groups, nested resources that fold into a summary, and a row for unassigned events.
+- **One set of events with the Event Calendar.** Pass one `useEventStore` to both, and an edit in either shows in the other, with one undo history.
+- **Large timelines.** 1,000 resources and 100,000 events render in about 140ms, and a drag does no React work until the drop.
+- **A room booking app.** `npx fabcli@latest add resource-timeline-01` adds a screen with filters for seats and equipment, who is free now, and your own week in a calendar.
 
 ## Fabricator Emoji
 
@@ -23,8 +64,156 @@ import { Emoji } from "@fabricator-ui/icons/emoji"
 - **Named emoji.** Both entries also export a component per emoji, such as `ThumbsUpEmoji`, which adds about 800 bytes to a web bundle.
 - **Files.** `@fabricator-ui/icons-static` has them as `emoji/<name>.svg`, and `emoji.json` maps every character to its file.
 - **Search.** `searchEmojis` in `@fabricator-ui/icons/catalog` finds emoji by name, keyword or character. The [icon gallery](/icons?set=emoji) has an Emoji tab with the whole set to search, preview, copy and download.
+- **In blocks.** `messenger-01`, `sidebar-10` and `sidebar-15` draw their emoji with `Emoji`, on the web and React Native.
 
-## Emoji in components
+## Updated components
 
-- [Message](/docs/components/message#reactions) sizes emoji and icons placed straight in `MessageReactions`, at 16px in the default density. An icon with its own `size-*` class keeps it.
-- `messenger-01`, `sidebar-10` and `sidebar-15` draw their emoji with `Emoji`, on the web and React Native.
+### BotFace
+
+**BotFace acts now.** It used to hold one expression and sway a little. It has a body with weight, eyes that move first and a head that follows them, and more to say. The shapes, the colors and every prop are the ones it had. On the web and React Native. See [BotFace](/docs/components/bot-face).
+
+- **26 states, up from ten.** For the work: `searching`, `reading`, `writing`, `waiting` and `sleeping` join `thinking`, `working` and the rest. For how it goes: `celebrating`, `love`, `laughing`, `proud`, `surprised`, `confused`, `skeptical`, `bored`, `shy`, `scared` and `angry`.
+- **Movement that doesn't loop.** Each state has several moves, played in a shuffled order with uneven pauses. Two faces on a page never move in step, and a face interrupted halfway carries its speed into the next state.
+- **Gestures.** `actionsRef` plays one over any state: `greet`, `nod`, `wink`, `hop`, `spin` and six more. A press squeezes the face, and four in a hurry make it dizzy.
+- **Voice.** `voiceLevel` takes the function you give Chat Input, and the body moves with the voice it hears or speaks in.
+- **More of its own character.** `energy` sets how far the body acts, from `calm` to `playful`. `eyes` adds `pill` and `round`, and `size` adds `xl`, 192px.
+- **Sessions.** `useBotFaceState` takes `searching`, `reading`, `writing` and `waiting` as activities. A run that succeeds is cheered for 1.8 seconds, up from 0.75.
+
+With Reduce Motion, each state is a still drawing that reads without moving. The face can now reach a quarter of its size past its box, for a hop or a question mark, so check that nothing around it clips.
+
+### Button
+
+`loading` shows that a button's work is running, at the size the button already had. The label is hidden rather than removed, and a spinner sits over it, so Cancel doesn't slide under the pointer. The button ignores presses and keeps its focus until the work ends. It works on the web and React Native. `Spinner` now comes with Button: 5 KB gzipped, once, for an app that had no spinner yet. See [Loading](/docs/components/button#loading).
+
+```tsx
+<Button loading={isSaving}>Save changes</Button>
+```
+
+A `Spinner` beside a label that turns into "Saving…" made the same button 19px narrower. Every block and example now uses `loading` and keeps one label.
+
+### Loading states
+
+A wait no longer changes the size of any component, on the web and React Native. What moved, and what it does now:
+
+- **Charts** hold their legend and list from `config` before the first data, and a skeleton fills the plot. A Donut Chart used to grow 96px when its data arrived, and an Instrument Dial appeared out of nothing. Status Bar and Heat Calendar keep the lines under them.
+- **Tool Approval** keeps its size on a phone while it approves. "Approving" is shorter than "Needs approval", so the title took one line fewer and the card shrank under the press.
+- **Buttons inside components** keep their width: Allow once in Tool Approval, "Load earlier messages", Load more in Kanban, and Bottom Nav actions. Kanban's Add button stays in the header while a page of cards loads.
+- **Context Window, Citation and Todo List** open at the size of what they are waiting for. Context Window used to double in height.
+- **Tab Strip** shows loading and errors in the icon's place, or after the title when a tab has no icon.
+- **File Upload** gives the percentage, the bar and the buttons places of their own. Replace is there during the upload, not only after it.
+- **Test Results, Tool Call, Image Generation and Canvas** nodes stay one size as their status changes. Give a Canvas node that hasn't run `status="idle"`.
+- **Thread** keeps room for a reply's actions while it streams, and **Record View** for its cover while the record loads.
+- **Images** in Markdown hold a 16:9 place until they load. Chain of Thought crops its pictures to 16:9; pressing one opens all of it.
+- **Command** takes `loading={false}` as well as `true`: a field that may load keeps the spinner's room from the start.
+- **Audio Player** says a file can't be played in the seek bar's place, at the height it had.
+- **App Shell** no longer sends a section that is still streaming in back to its fallback. It did so once on every load, to the page and to panels.
+
+On a page rendered by a server, what arrives first now matches what the page draws once it runs:
+
+- **Event Calendar and Resource Timeline** open in the layout they keep. A phone used to get the desktop toolbar first, and events moved as they found their places.
+- **Thread** puts its composer where the greeting asks, in the middle or at the bottom, and **Message** folds a pasted log from the start.
+- **Command** keeps its "No results" message out of a menu that has rows.
+- **Heat Calendar** opens at its final height, and a long **Kanban** title stays on one line.
+- **Blocks:** `agent-01` goes straight to the conversation when it opens on a prompt, without its greeting. `mail-01` and `calendar-app-01` hold their phone layout from the start.
+
+### Message
+
+[Message](/docs/components/message#reactions) sizes emoji and icons placed straight in `MessageReactions`, at 16px in the default density. An icon with its own `size-*` class keeps it.
+
+### MCP App
+
+`initialHeight` is the height a page's frame opens at, on the web and React Native. Pass it when you know how tall your pages are, and nothing under them moves as they load. Without it the frame opens at 160px, as before. See [MCP App](/docs/components/mcp-app).
+
+### Event Calendar
+
+Event Calendar takes a `store` from `useEventStore`, to share its events with a [Resource Timeline](/docs/components/resource-timeline). Events take `resourceIds`. In day view, a narrow calendar shortens its title to "Dec 24, 2026".
+
+### App Shell
+
+**A right panel can now hold a whole workflow.** New parts, on the web and React Native:
+
+- `AppShellPanelSection`: a heading with its own actions, and content that can fold.
+- `AppShellPanelFooter`: a row that stays under the scrolling body, for the panel's action or a composer. `view` ties it to one view.
+- `AppShellPanelBack`: the way out of a view opened from a row. Give the view a `parent`, and it opens without a tab.
+- `AppShellPanelExpand`: gives the panel the page's room, and gives it back. The page keeps its scroll and drafts.
+
+A view takes a `badge`. `AppShellPanel` takes `onOpenChange` and `onViewChange`, and `useShellPanel` adds `rootView`, `isExpanded` and `setExpanded`. `AppShellPanelTitle` shows the panel's label or the open view's name when it has no children.
+
+`useShellShortcut` takes `when`, which decides at the key press whether a shortcut answers.
+
+On React Native, the view tabs of a side sheet narrower than 360pt show their icons alone, as they do on the web. An expanded panel shows the names again.
+
+### App Nav
+
+Rows and groups cover the lists apps fill with data. An item takes a `description` for a second line, and `renderBadge` draws the row's end: a spinner, an avatar, an icon. A group takes `limit` (Show more, with the open row always in view), `empty` and `loading`.
+
+Rows keep the icon column when another row in the group has a status dot, so their labels line up.
+
+Row labels are 1px smaller and their leading icons 2px larger, in Sidebar and in App Nav: a 14px label beside a 20px icon at the default density. Group labels and badges keep their size. The icons use a new step of the density scale, `--density-icon-20`, so update the foundations along with a copied-in sidebar.
+
+### Tab Strip
+
+Tab labels are 1px smaller and their icons 2px larger: a 14px label beside a 16px icon, or 18px on a pinned tab.
+
+A strip in a panel's header and one in the page can be on screen together. The tab shortcuts go to the panel's strip while focus is in the panel, and to the page's strip otherwise.
+
+### App Shell docs
+
+The App Shell's pages follow the frame instead of its exports: [Sidebar](/docs/components/sidebar), [Right Panel](/docs/app-shell/panel) and [Tab Strip](/docs/components/tab-strip) first, then Header, Main Column, Phone Navigation and Desktop Window. Each says which shape to pick, with a live example for it. The 16 pages that covered one part each redirect to their sections. The agent skill has the same compositions as recipes.
+
+### Reduce Motion
+
+**With the system's Reduce Motion on, components are now still.** They used to keep their fades. Popups, dialogs and toasts appear and leave at once, and charts, Text Motion and streamed replies show their final state, as with `data-motion="off"`. The setting is followed while the page is open, on the web and on React Native. Spinner, Progress without a value and the loader's outline keep moving, because a still loading indicator looks frozen; `data-motion="off"` stops them too.
+
+`useMotionPolicy()` from `lib/motion-policy` answers the same question for your own motion. See [Motion](/docs/foundations/motion#reduced-motion).
+
+### Dropdown Menu
+
+A row in Dropdown Menu never breaks onto a second line. The popup used to take its trigger's width, so a small button wrapped its longer actions. It now grows to its widest row, and is still at least as wide as the trigger. A menu with a fixed `w-*` keeps it: change it to `min-w-*` if its labels are longer. A row meant to hold a paragraph takes `whitespace-normal`.
+
+### Resizable
+
+`ResizablePanelGroup` takes a height or width from `className`. The library's inline 100% used to win, so a group with `h-60` shrank to its content.
+
+The grip is now a short piece of the bar that appears when the handle is used, in place of an outlined knob. In a gutter both are 4px, so they sit on whole pixels.
+
+### Select
+
+A long Select keeps its highlight and its selected row in place while the list scrolls. The highlight used to stay behind, sit between two rows or light the wrong one, and arrow keys could push the popup out of line with its scroll arrows. The arrows now also show when the popup opens beside the trigger, and a row reached with the keyboard stops clear of them.
+
+The list inside `SelectContent` is now the part that scrolls, with `data-slot="select-list"`, and it carries the padding `SelectContent` had.
+
+### Slider
+
+On React Native, a screen reader reads the value itself. It used to round 1.2 down to 1 and read it as a percentage.
+
+### Reduced transparency
+
+With `prefers-reduced-transparency: reduce`, menus, bars and media players draw a solid surface in place of their backdrop blur.
+
+### Slow connections
+
+`FabricatorRoot` takes `network`: `auto` (the default), `full` or `lite`. In lite mode Video Player and Audio Player load nothing until someone presses play, and Signal Map stops sending signals on its own. `auto` follows the browser's data saver and connection speed, which only Chromium reports; React Native apps pass what they know. See [Theme](/docs/foundations/theme#network).
+
+### Performance
+
+Measured in Chrome on a page of about 3,150 elements with the App Shell, against 0.13.1:
+
+- **Adding to a page** restyles 67 elements where it restyled 806, about 0.7ms instead of 14ms. Every message, row and popup pays this.
+- **Toggling the sidebar** lays the page out in 11ms, down from 101ms.
+- **Opening a tooltip** restyles 35 elements, down from 322.
+- **Citation, File Tree, File Diff, Thread and Chain of Thought** are about 100 KB (gzip) smaller to load. Rarer file icons load when they are first shown.
+- **Scroll Area** mounts its edge blur when there is something to scroll to.
+- **Progress, Todo List, Artifact, Properties and Image Generation** fill their bars with a transform instead of a width.
+- **Bot Face, Signal Map, Instrument Dial, Text Motion, Image Compare and Spinner** stop while they are off screen or the tab is hidden.
+- **Images** in Citation, Thread, Chain of Thought, Attachment and Audio Player load when they come near the screen.
+
+On React Native, Attachment's pinch and pan and Image Compare's divider run on the UI thread, Combobox and Multi Select rows stay as they are while you type, Data Table no longer renders while it scrolls through rows it has, and Signal Map redraws its signals without its map.
+
+## Breaking changes
+
+**BotFace's drawing helpers are new.** `BotFace`, its props and `useBotFaceState` work as before. This matters only if you import from the `lib/bot-face-*` files yourself:
+
+- `lib/bot-face-motion` drops `getBotFaceTarget`, `stepBotFacePlayback`, `BotFacePlayback`, `getBotFaceBlinkOpening`, `getBotFaceEyeContours`, `getBotFaceEyeGeometry`, `getBotFaceEyePath`, `BOT_FACE_GAZE_TRAVEL` and `BOT_FACE_MAX_TILT`. `createBotFaceMotion` and `stepBotFaceMotion` take other arguments, and `drawBotFace` turns a motion into paths.
+- `lib/bot-face-model` drops `getBotFaceIdleGaze` and `getBotFaceBlink`. The motion looks about and blinks on its own.
+- `lib/bot-face-eye-morph` drops `getBotFaceMorphedEyePath`, and works on contours in place of paths.

@@ -25,7 +25,7 @@
 /* A part is its share of the bar in its series colour. A new size springs
      on the soft spring and the parts after it slide over. */
 .cn-segmented-meter-segment {
-  @apply w-(--segment-share) bg-(--segment-color) transition-[width] duration-soft-spring ease-soft-spring motion-reduce:transition-none;
+  @apply w-(--segment-share) bg-(--segment-color) transition-[width] duration-soft-spring ease-soft-spring;
 }
 
 .cn-segmented-meter-legend {

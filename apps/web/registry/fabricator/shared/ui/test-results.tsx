@@ -270,18 +270,17 @@ function TestResults({
             className="cn-test-results-body flex flex-col"
           >
             <TestResultsBar counts={counts} />
-            {status === "running" && currentTest ? (
+            {status === "running" ? (
               <div
                 data-slot="test-results-current"
                 className="cn-test-results-current flex items-center"
               >
                 <AgentStatusIcon status="running" label="" />
                 <span className="min-w-0 motion-shimmer truncate">
-                  {currentTest}
+                  {currentTest ?? "Running tests"}
                 </span>
               </div>
-            ) : null}
-            {status === "running" ? null : (
+            ) : (
               <div className="cn-test-results-toolbar flex flex-wrap items-center">
                 <TestResultsFilterGroup
                   value={filter}

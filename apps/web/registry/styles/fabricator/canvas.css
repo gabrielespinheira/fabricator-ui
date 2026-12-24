@@ -134,7 +134,7 @@
      of the move timing; reduced motion keeps them still. A connection
      waiting on the server fades. */
 .cn-canvas-edge {
-  @apply fill-none stroke-foreground/50 [stroke-width:1.5] transition-[stroke,opacity] duration-feedback ease-feedback data-animated:[stroke-dasharray:6_4] data-pending:opacity-60 motion-safe:data-animated:animate-[dashdraw_calc(var(--motion-move)*var(--motion-scale,1)*3)_linear_infinite] motion-reduce:data-animated:animate-none dark:stroke-foreground/40 data-selected:stroke-foreground;
+  @apply fill-none stroke-foreground/50 [stroke-width:1.5] transition-[stroke,opacity] duration-feedback ease-feedback data-animated:[stroke-dasharray:6_4] data-pending:opacity-60 motion-safe:data-animated:animate-[dashdraw_calc(var(--motion-move)*var(--motion-scale,1)*3)_linear_infinite] dark:stroke-foreground/40 data-selected:stroke-foreground;
 }
 
 /* An open arrowhead in the line's colour. */

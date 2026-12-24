@@ -49,7 +49,7 @@
 }
 
 .cn-todo-list-progress-fill {
-  @apply rounded-full bg-primary transition-[width] duration-move ease-move motion-reduce:transition-none;
+  @apply meter-fill rounded-full bg-primary transition-[translate] duration-move ease-move;
 }
 
 .cn-todo-list-progress-track {
@@ -57,7 +57,7 @@
 }
 
 .cn-todo-list-progress-pie {
-  @apply stroke-current transition-[stroke-dasharray] duration-move ease-move motion-reduce:transition-none;
+  @apply stroke-current transition-[stroke-dasharray] duration-move ease-move;
 }
 
 /* The tasks under a hairline, 4px inside the card so each row's fill sits
@@ -74,7 +74,7 @@
 /* A row per task. The task the agent is on is lit; the light moves on as
      it ticks tasks off. Marks keep to the first line's centre. */
 .cn-todo-list-item {
-  @apply min-h-(--density-32) gap-(--density-8) rounded-(--agent-card-row-radius) px-(--density-8) py-(--density-6) transition-colors duration-move ease-move data-current:bg-hover *:data-[slot=agent-status-icon]:h-lh motion-reduce:transition-none;
+  @apply min-h-(--density-32) gap-(--density-8) rounded-(--agent-card-row-radius) px-(--density-8) py-(--density-6) transition-colors duration-move ease-move data-current:bg-hover *:data-[slot=agent-status-icon]:h-lh;
 }
 
 .cn-todo-list-text {
@@ -84,14 +84,14 @@
 /* Each new mark pops in as the task changes, so the ring, spinner and check
      read as one mark changing; a check lands on the pop spring. */
 .cn-todo-list-mark {
-  @apply animate-in duration-move ease-move fade-in-0 zoom-in-75 data-[status=success]:duration-pop-spring data-[status=success]:ease-pop-spring motion-reduce:zoom-in-100;
+  @apply animate-in duration-move ease-move fade-in-0 zoom-in-75 data-[status=success]:duration-pop-spring data-[status=success]:ease-pop-spring;
 }
 
 /* Done tasks step back to grey without a line through them; a line means
      cancelled. Names wrap, never truncate; when a new wording rewraps, the
      height eases on the move timing (useHeightTransition). */
 .cn-todo-list-content {
-  @apply overflow-hidden text-pretty text-foreground transition-[color,height] duration-move ease-move in-data-[task=cancelled]:text-muted-foreground in-data-[task=cancelled]:line-through in-data-[task=cancelled]:decoration-foreground/30 in-data-[task=completed]:text-muted-foreground motion-reduce:transition-none;
+  @apply overflow-hidden text-pretty text-foreground transition-[color,height] duration-move ease-move in-data-[task=cancelled]:text-muted-foreground in-data-[task=cancelled]:line-through in-data-[task=cancelled]:decoration-foreground/30 in-data-[task=completed]:text-muted-foreground;
 }
 
 /* The reason under the task's name, such as why it failed. */

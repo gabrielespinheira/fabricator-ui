@@ -219,7 +219,7 @@ function CandlestickChart<TDatum extends ChartDatum>({
       <View
         ref={plotRef}
         data-slot="chart-plot"
-        data-loading={loading}
+        data-loading={loading && !isEmpty}
         onLayout={onLayout}
         className="cn-chart-plot relative min-h-0 flex-1"
       >
@@ -351,7 +351,7 @@ function CandlestickChart<TDatum extends ChartDatum>({
             bottom={plot.y + plot.height}
           />
         )}
-        {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+        {isEmpty && <ChartEmpty loading={loading}>{empty}</ChartEmpty>}
         {tooltip && size && content && anchor && (
           <ChartTooltip
             content={content}

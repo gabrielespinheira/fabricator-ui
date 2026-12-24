@@ -28,24 +28,19 @@ export function parseNumber(value: unknown, fallback: number) {
 }
 
 /** Reduce Motion keeps the fade and drops the travel and the zoom. */
-export function getSurfaceFrom(
-  options: {
-    scale?: number
-    translateX?: number
-    translateY?: number
-    /** Off for a surface that only slides, as a toast does. */
-    hasFade?: boolean
-  },
-  isReduced: boolean
-) {
-  return isReduced
-    ? { opacity: 0, scale: 1, translateX: 0, translateY: 0 }
-    : {
-        opacity: options.hasFade === false ? 1 : 0,
-        scale: options.scale ?? 1,
-        translateX: options.translateX ?? 0,
-        translateY: options.translateY ?? 0,
-      }
+export function getSurfaceFrom(options: {
+  scale?: number
+  translateX?: number
+  translateY?: number
+  /** Off for a surface that only slides, as a toast does. */
+  hasFade?: boolean
+}) {
+  return {
+    opacity: options.hasFade === false ? 1 : 0,
+    scale: options.scale ?? 1,
+    translateX: options.translateX ?? 0,
+    translateY: options.translateY ?? 0,
+  }
 }
 
 const OPPOSITE_SIDE: Record<SurfaceSide, string> = {

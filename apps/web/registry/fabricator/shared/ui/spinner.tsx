@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { pauseUnseen } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   getSpinnerAnimationName,
   getSpinnerDots,
@@ -168,6 +169,9 @@ function Spinner({
   )
   const compact = useCompactSpinner(element)
   const look = useSpinnerLook(element, variant !== undefined)
+  React.useEffect(() => {
+    if (animated && element.current) return pauseUnseen(element.current)
+  }, [animated])
   return (
     <>
       <style href="fabricator-spinner" precedence="components">

@@ -16,6 +16,7 @@ import {
   getHoldOutcome,
   isHoldKey,
 } from "@/registry/bases/__base__/lib/hold-button-model"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import { resolveSpringTransition } from "@/registry/bases/__base__/lib/spring-model"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
@@ -45,7 +46,7 @@ const COMPLETE_MS = 1600
 // A short sideways shake on the fade spring's time: the hold didn't count.
 function shake(element: HTMLElement | null) {
   if (!element) return
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  if (isMotionReduced()) return
   const style = getComputedStyle(element)
   const timing = resolveSpringTransition(
     style.getPropertyValue("--motion-spring-fade-duration"),

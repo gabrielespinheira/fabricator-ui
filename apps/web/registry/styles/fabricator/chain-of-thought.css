@@ -117,8 +117,10 @@
   @apply block overflow-hidden rounded-(--radius-card) outline-none focus-visible:ring-2 focus-visible:ring-ring;
 }
 
+/* One 16:9 frame before and after the picture loads, cropped to fill it; the
+     link opens the whole picture. */
 .cn-chain-of-thought-image-media {
-  @apply block h-auto w-full bg-muted object-cover;
+  @apply block aspect-video w-full bg-muted object-cover;
 }
 
 .cn-chain-of-thought-image-caption {

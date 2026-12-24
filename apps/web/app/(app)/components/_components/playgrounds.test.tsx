@@ -113,6 +113,23 @@ describe.each(Object.keys(PLAYGROUNDS))("the %s playground", (slug) => {
       ).toEqual(options.filter((option) => !skipped.includes(option)).sort())
     }
   })
+
+  // A value at its default is left out of the example, so a switch that starts
+  // on has to be the component's own default, or always written.
+  it("shows what a switch that starts on turns on", () => {
+    const playground = PLAYGROUNDS[slug]
+    const file = path.join(UI, `${slug}.tsx`)
+    if (!playground || !fs.existsSync(file)) return
+    const source = fs.readFileSync(file, "utf8")
+    for (const control of playground.controls) {
+      if (control.type !== "boolean" || !control.defaultValue) continue
+      if (control.isAlwaysWritten) continue
+      if (!source.includes(`${control.name}?: boolean`)) continue
+      expect(source, `${slug} ${control.name}`).toContain(
+        `${control.name} = true`
+      )
+    }
+  })
 })
 
 describe("playground code", () => {

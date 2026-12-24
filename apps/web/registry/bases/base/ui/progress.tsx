@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import { Progress as ProgressPrimitive } from "@base-ui/react/progress"
 import { cn } from "cn"
 
@@ -44,7 +45,22 @@ function ProgressIndicator({
   return (
     <ProgressPrimitive.Indicator
       data-slot="progress-indicator"
-      className={cn("cn-progress-indicator h-full transition-all", className)}
+      className={cn("cn-progress-indicator h-full", className)}
+      // Base UI says the share as a width; the fill slides to it instead.
+      render={({ style, ...indicator }, { status }) => (
+        <div
+          {...indicator}
+          style={
+            status === "indeterminate"
+              ? style
+              : ({
+                  ...style,
+                  width: undefined,
+                  "--meter-fill": style?.width,
+                } as React.CSSProperties)
+          }
+        />
+      )}
       {...props}
     />
   )

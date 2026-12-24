@@ -1,54 +1,112 @@
 ---
-title: AppShellMain
-description: The main column of the shell and the place to arrange header, tabs, content, and bottom navigation.
+title: Main Column
+description: The column the page lives in. The scroller and its widths, the page title, the rows around it and the status bar below.
 ---
 
 <ComponentPreview
-  name="app-shell-main-example"
+  name="app-shell-content-example"
   type="frame"
-  previewClassName="h-48"
+  previewClassName="h-112"
 />
 
-`AppShellMain` gives the main column the inset or floating layout of its sibling [Sidebar](/docs/components/sidebar). Place it directly inside [App Shell](/docs/components/app-shell), alongside the sidebar and any [panels](/docs/app-shell/panel).
+`AppShellMain` is the card beside the sidebar. It holds the rows that stay in place and one `AppShellContent`, the only part that scrolls.
 
 ## Usage
 
-Install `app-shell` and import its frame parts from `@/components/ui/app-shell`. Keep the header and tab rows outside [AppShellContent](/docs/app-shell/content) so they stay in place while the page scrolls.
+```tsx
+<AppShell>
+  <Sidebar />
+  <AppShellMain>
+    <AppShellHeader>…</AppShellHeader>
+    <AppShellContent size="md">
+      <AppShellPageTitle>Q4 launch</AppShellPageTitle>
+      {children}
+    </AppShellContent>
+  </AppShellMain>
+</AppShell>
+```
+
+Keep one shell mounted in the root layout and change what's inside `AppShellContent` with the route. Anything that shouldn't scroll (the header, a [Tab Strip](/docs/components/tab-strip), a filter bar, a composer) is a sibling of the content, above or below it.
+
+## Content
+
+`size` centres the page in a column and gives it the page's padding. The scrollbar stays at the edge of the main column.
+
+| `size`       | Width  | For                                  |
+| ------------ | ------ | ------------------------------------ |
+| `sm`         | 672px  | Forms, settings, single-column flows |
+| `md`         | 896px  | Most pages                           |
+| `lg`         | 1152px | Dense pages and dashboards           |
+| _(left out)_ | Full   | Tables, boards, editors, chat        |
+
+For another width, set `--app-shell-content-width` along with a `size`. Load data inside the content, so the frame is on screen before the page is.
+
+## Page title
+
+`AppShellPageTitle` renders the page's heading and tells the header when it scrolls out of view. The header then shows it in the place of its [breadcrumb](/docs/app-shell/header#breadcrumb).
+
+<ComponentPreview
+  name="app-shell-page-title-example"
+  type="frame"
+  previewClassName="h-56"
+/>
+
+## Status bar
+
+`AppShellStatusBar` goes in `AppShell`, after the main column and the panels. It's a 36px row on the frame that follows the sidebar as it collapses. Use it for what's true of the whole workspace: a branch, a sync, a connection. A page's own state belongs on the page. Phones hide it.
 
 ```tsx
-import type { ReactNode } from "react"
+<AppShellStatusBar>
+  <Button variant="ghost" size="sm" aria-label="Branch: main">
+    <GitBranchIcon data-icon="inline-start" />
+    main
+  </Button>
+  <span className="ms-auto">4 open</span>
+</AppShellStatusBar>
+```
 
-import {
-  AppShell,
-  AppShellContent,
-  AppShellHeader,
-  AppShellMain,
-} from "@/components/ui/app-shell"
+Ghost `size="sm"` buttons are for things people act on, plain text for the rest, and `ms-auto` pushes a group to the end.
 
-export function DocumentLayout({
-  tabStrip,
-  tabsAboveHeader,
-  children,
+<ComponentPreview
+  name="app-shell-status-bar-example"
+  type="frame"
+  previewClassName="h-32"
+/>
+
+## Icons in your own parts
+
+The shell takes an icon as a component (`InboxIcon`) or as an element (`<Avatar />`). `IconSlot` renders either, so a part you write can take the same prop.
+
+```tsx
+import { type IconLike, IconSlot } from "@/components/ui/app-shell"
+
+export function ProjectLabel({
+  icon,
+  label,
 }: {
-  tabStrip: ReactNode
-  tabsAboveHeader: boolean
-  children: ReactNode
+  icon?: IconLike
+  label: string
 }) {
   return (
-    <AppShell>
-      <AppShellMain>
-        {tabsAboveHeader && tabStrip}
-        <AppShellHeader trigger="never">Documents</AppShellHeader>
-        {!tabsAboveHeader && tabStrip}
-        <AppShellContent>{children}</AppShellContent>
-      </AppShellMain>
-    </AppShell>
+    <span className="flex items-center gap-2">
+      <IconSlot icon={icon} />
+      {label}
+    </span>
   )
 }
 ```
 
-Pass a rendered [Tab Strip](/docs/components/tab-strip) as `tabStrip`. Keep the active tab and document state in the caller so moving the strip between rows preserves the selection. For a strip across the full frame, use [AppShellTitlebar](/docs/app-shell/titlebar).
+## API Reference
 
-## API reference
+| Part                | Takes                                                                 |
+| ------------------- | --------------------------------------------------------------------- |
+| `AppShellMain`      | `SidebarInset` props. It's the page's `main` landmark                 |
+| `AppShellContent`   | `size` (`"sm" \| "md" \| "lg"`, full width without) and `<div>` props |
+| `AppShellPageTitle` | `<h1>` props                                                          |
+| `AppShellStatusBar` | `<footer>` props                                                      |
+| `IconSlot`          | `icon`, a component or an element. Draws nothing without one          |
 
-`AppShellMain` forwards props to `SidebarInset`. It provides the main landmark on web. On React Native it also applies safe-area layout where needed and hosts the header's floating primary action.
+## Accessibility
+
+- The shell's "Skip to content" link lands on `AppShellContent`, which takes focus.
+- While the page's title stands in for the breadcrumb, the hidden trail is `aria-hidden`.

@@ -5,7 +5,11 @@ import type {
 
 import { formatChangelogDate, sortNewestFirst } from "./changelog-order"
 import { getExplorerNavGroups } from "./component-explorer"
-import { getComponentGroup, isComponentPage } from "./component-groups"
+import {
+  getComponentGroup,
+  isComponentPage,
+  orderAppShellPages,
+} from "./component-groups"
 import { RELEASE_BADGE_LABELS, type ReleaseBadge } from "./release-badges"
 
 /**
@@ -22,29 +26,6 @@ export type ExplorerPage = {
 const CHANGELOG_URL = "/docs/changelog"
 export const APP_SHELL_REFERENCE_PATH = "/docs/app-shell/"
 export const ADVANCED_REFERENCE_PATH = "/docs/advanced/"
-const APP_SHELL_REFERENCES = [
-  "main",
-  "header",
-  "breadcrumb",
-  "header-actions",
-  "content",
-  "page-title",
-  "panel",
-  "panel-trigger",
-  "panel-header",
-  "panel-title",
-  "panel-tabs",
-  "panel-close",
-  "panel-content",
-  "panel-view",
-  "bottom-nav",
-  "bottom-nav-item",
-  "bottom-nav-more",
-  "bottom-bar",
-  "status-bar",
-  "titlebar",
-  "icon-slot",
-]
 
 // A section lists its pages in prefix order. A page under one of its
 // `parents` (a framework guide) nests under that page.
@@ -82,9 +63,9 @@ const GUIDE_SECTIONS: {
 ]
 
 /**
- * The reference pages each component's sidebar row nests: App Shell's parts in
- * the order a shell is built, and Advanced references by title. The React
- * Native demo's sidebar lists the same.
+ * The reference pages each component's sidebar row nests: App Shell's regions
+ * in the shell's order, and Advanced references by title. The React Native
+ * demo's sidebar lists the same.
  */
 export function getComponentReferences<Page extends ExplorerPage>(
   pages: Page[]
@@ -98,13 +79,12 @@ export function getComponentReferences<Page extends ExplorerPage>(
   for (const list of references.values()) {
     list.sort((a, b) => a.title.localeCompare(b.title))
   }
-  const byUrl = new Map(pages.map((page) => [page.url, page]))
   references.set(
     "app-shell",
-    APP_SHELL_REFERENCES.flatMap((slug) => {
-      const page = byUrl.get(APP_SHELL_REFERENCE_PATH + slug)
-      return page ? [page] : []
-    })
+    orderAppShellPages(
+      pages.filter((page) => page.url.startsWith(APP_SHELL_REFERENCE_PATH)),
+      (page) => page.url.slice(APP_SHELL_REFERENCE_PATH.length)
+    )
   )
   return references
 }

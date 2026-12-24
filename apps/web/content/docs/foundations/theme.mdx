@@ -65,6 +65,18 @@ export default function RootLayout({
 
 `getThemeAttributes` puts the theme on `<html>` while the server renders, so the first paint already has it. In a Vite app, `FabricatorRoot` alone is enough. Leave `colorScheme` out if another library, such as `next-themes`, sets the `dark` class.
 
+## Network
+
+`FabricatorRoot` also takes `network`. `auto`, the default, turns lite mode on when the browser's data saver is on or the connection is 3G or slower, which only Chromium browsers report. `lite` and `full` set it yourself:
+
+```tsx
+<FabricatorRoot theme={theme} network={prefersLessData ? "lite" : "auto"}>
+```
+
+In lite mode the video and audio players load nothing until someone presses play, and Signal Map stops sending signals on its own. The layout doesn't change. Your own components can follow it with `useNetwork().lite` from `lib/network`, and CSS with `[data-network="lite"]`.
+
+React Native doesn't report a metered connection, so `auto` is `full` there. Pass `lite` when your app knows better.
+
 React Native takes the same theme:
 
 ```tsx title="src/app/_layout.tsx"

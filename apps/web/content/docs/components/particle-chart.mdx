@@ -165,4 +165,4 @@ All other props go to the root `<div>`.
 - The plot is a slider named after `label` ("Visits by channel: inspect values"). Tab to it, then the arrow keys step through the bars, Home and End jump, Escape lets go, and Enter or Space bursts the inspected pile. Its value text reads the bar's name and value.
 - Every value is also in a table hidden from sight.
 - The canvas is hidden from assistive technology; the values and names are text.
-- `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives.
+- `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives. Before the first data, a skeleton fills the plot, so nothing moves when it lands.

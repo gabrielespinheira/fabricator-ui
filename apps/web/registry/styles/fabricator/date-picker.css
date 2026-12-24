@@ -85,7 +85,7 @@
 /* Twelve cells in four rows. A new page slides in from the side it came
      from, on the move timing. */
 .cn-date-picker-grid {
-  @apply animate-in gap-1 duration-move ease-move fade-in-0 data-[direction=next]:slide-in-from-right-2 data-[direction=previous]:slide-in-from-left-2 motion-reduce:animate-none;
+  @apply animate-in gap-1 duration-move ease-move fade-in-0 data-[direction=next]:slide-in-from-right-2 data-[direction=previous]:slide-in-from-left-2;
 }
 
 /* Menu cells: muted at rest, lit by the gliding highlight; the chosen cell

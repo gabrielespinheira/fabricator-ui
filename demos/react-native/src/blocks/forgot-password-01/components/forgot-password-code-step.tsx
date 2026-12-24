@@ -26,7 +26,6 @@ import {
   InputOTPSlot,
   REGEXP_ONLY_DIGITS,
 } from "@/registry/native/ui/input-otp"
-import { Spinner } from "@/registry/native/ui/spinner"
 import { Text } from "@/registry/native/ui/text"
 
 import { TextLink } from "./forgot-password-frame"
@@ -175,12 +174,11 @@ export function ForgotPasswordCodeStep({
       </Field>
       <Button
         className="w-full"
+        loading={isVerifying}
         disabled={isBusy}
-        accessibilityState={{ busy: isVerifying }}
         onPress={() => void verify(code)}
       >
-        {isVerifying ? <Spinner /> : null}
-        <Text>{isVerifying ? "Verifying…" : "Verify code"}</Text>
+        <Text>Verify code</Text>
       </Button>
     </FieldGroup>
   )

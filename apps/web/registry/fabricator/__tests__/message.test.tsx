@@ -97,6 +97,16 @@ describe("MessageText", () => {
     expect(markup).not.toContain('data-slot="message-mention"')
   })
 
+  it("folds a pasted log from the server's drawing on", () => {
+    const log = Array.from({ length: 30 }, (_, line) => `Step ${line}`)
+    expect(render(<MessageText>{log.join("\n")}</MessageText>)).toContain(
+      "Show more"
+    )
+    expect(
+      render(<MessageText>{log.slice(0, 3).join("\n")}</MessageText>)
+    ).not.toContain("Show more")
+  })
+
   it("draws the mentions its sigils find as chips", () => {
     const markup = render(
       <MessageText mentions={["@", "/"]}>

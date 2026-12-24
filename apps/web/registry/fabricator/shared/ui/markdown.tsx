@@ -28,6 +28,7 @@ import {
   getMentionName,
   splitMentions,
 } from "@/registry/bases/__base__/lib/mention-model"
+import { MarkdownImage } from "@/registry/bases/__base__/ui/markdown-image"
 import {
   SyntaxHighlight,
   SyntaxHighlightContent,
@@ -40,8 +41,9 @@ import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // Markdown drawn with the Document typography the Editor uses, so a preview
 // looks like what was written. It parses with the Editor's own parser and
-// renders plain semantic HTML, with no hooks, so it works in Server
-// Components as well as on the client.
+// renders plain semantic HTML, with no hooks of its own, so it works in Server
+// Components as well as on the client. What needs state (an image waiting to
+// load, a code block's Copy) is a client part.
 //
 // While `streaming`, the unfinished end is repaired so blocks never reflow,
 // and the newest words fade in as they arrive (each keeps its key, so a word
@@ -480,7 +482,7 @@ function MarkdownBlock({
     case "divider":
       return <hr data-slot="markdown-divider" className="cn-markdown-divider" />
     case "image": {
-      const Image = components?.img ?? "img"
+      const Image = components?.img ?? MarkdownImage
       return (
         <Image
           data-slot="markdown-image"

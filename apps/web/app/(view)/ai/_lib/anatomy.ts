@@ -59,7 +59,7 @@ export const ANATOMY: Readonly<Record<string, AnatomyPart>> = {
   "app-shell-content": {
     name: "AppShellContent",
     role: "The page's body; here, all of it is the Thread",
-    href: "/docs/app-shell/content",
+    href: "/docs/app-shell/main#content",
     lesson: "shell",
   },
   "app-shell-panel": {

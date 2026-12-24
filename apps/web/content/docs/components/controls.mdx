@@ -1,0 +1,423 @@
+---
+title: Controls
+description: The settings panel of a design tool, an editor or a playground, built from controls that share one grid and one store.
+component: true
+---
+
+<ComponentPreview name="controls-example" previewClassName="h-auto" />
+
+Drag a number's label sideways to change it. Press a color, a shadow or a transition to open what's behind it. A dot marks a value that left its default, and pressing the dot puts it back.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabcli@latest add controls
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Add Button, Checkbox, Collapsible, Color Picker, Combobox, Dropdown Menu,
+  Input, Input Group, Popover, Select, Skeleton, Slider, Spinner, Switch and
+  Tabs.
+</Step>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/controls-model.ts"
+  title="lib/controls-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/hooks/use-controls.ts"
+  title="hooks/use-controls.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/control.tsx"
+  title="components/ui/control.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/controls.tsx"
+  title="components/ui/controls.tsx"
+/>
+
+<Step>
+  Copy the rest of the files the same way: `lib/control-gradient-model.ts`,
+  `lib/control-motion-model.ts`, `hooks/use-scrub.ts`, `ui/control-number.tsx`,
+  `ui/control-layout.tsx`, `ui/control-choice.tsx`, `ui/control-text.tsx`,
+  `ui/control-color.tsx`, `ui/control-file.tsx`, `ui/control-motion.tsx`,
+  `ui/control-list.tsx` and `ui/controls-fields.tsx`.
+</Step>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  ControlColor,
+  ControlGroup,
+  ControlNumber,
+  Controls,
+  useControlsStore,
+  useControlValues,
+} from "@/components/ui/controls"
+```
+
+```tsx
+const store = useControlsStore({ width: 320, radius: 12, fill: "#4f46e5" })
+
+<Controls store={store}>
+  <ControlGroup title="Card">
+    <ControlNumber name="width" label="Width" min={0} unit="px" />
+    <ControlNumber name="radius" label="Radius" min={0} max={64} slider />
+    <ControlColor name="fill" label="Fill" />
+  </ControlGroup>
+</Controls>
+<Card store={store} />
+```
+
+`name` says which value a control edits, and `label` gives it a row. The panel has no frame of its own: put it in a Card, a Sidebar or an App Shell panel.
+
+Use [Field](./field) for a form people fill in and submit, and [Properties](./properties) for a record's typed values. Controls is for settings that apply as they change.
+
+## Reading the values
+
+Pick where the values live by who else needs them.
+
+```tsx
+// The panel keeps them. Save as edits end.
+<Controls defaultValues={defaults} onValuesCommitted={(values) => save(values)}>
+
+// A store, read outside the panel. Each reader renders for its own value.
+const store = useControlsStore(defaults)
+const width = useControlValue("width", store)
+const values = useControlValues(store)
+
+// Your own state.
+<Controls values={values} defaultValues={defaults} onValuesChange={setValues}>
+```
+
+Prefer a store when a canvas or a preview follows the panel: the component that owns the panel doesn't render while someone drags. `store.subscribe(path, listener)` reaches code outside React, such as a WebGL scene.
+
+`onValuesChange` runs on every change, each frame of a drag included. `onValuesCommitted` runs once, when an edit ends: a drag's release, Enter, blur or a choice. Use it for undo and for saving. Both take the values and a `{ name, value, previousValue }`.
+
+## Composition
+
+```text
+Controls                          data-slot="controls"
+├── ControlsHeader                data-slot="controls-header"
+│   ├── ControlsTitle             data-slot="controls-title"
+│   └── ControlsActions           data-slot="controls-actions"
+│       └── ControlsReset         data-slot="controls-reset"
+├── ControlsSearch                data-slot="controls-search"
+├── ControlsTabs                  data-slot="controls-tabs"
+│   └── ControlsTabsPanel         data-slot="controls-tabs-panel"
+├── ControlsBody                  data-slot="controls-body"
+│   ├── ControlGroup              data-slot="control-group"
+│   │   ├── ControlNumber         data-slot="control"
+│   │   ├── Control               data-slot="control"
+│   │   │   ├── ControlSelect
+│   │   │   └── ControlNumber
+│   │   └── ControlSeparator      data-slot="control-separator"
+│   └── ControlsEmpty             data-slot="controls-empty"
+└── ControlsFooter                data-slot="controls-footer"
+    └── ControlsCopy              data-slot="controls-copy"
+```
+
+Every part is optional. A control with a `label` draws its own row; one without it is only the control, to put next to others in a `Control`:
+
+```tsx
+<Control label="Font" names={["weight", "size"]}>
+  <ControlSelect name="weight" aria-label="Weight" options={weights} />
+  <ControlNumber name="size" aria-label="Size" min={10} max={32} />
+</Control>
+```
+
+`names` tells the row which values its dot and its reset are about.
+
+## Controls
+
+### Numbers
+
+<ComponentPreview name="controls-numbers" previewClassName="h-auto" />
+
+| Control          | Value                                            | For                                           |
+| ---------------- | ------------------------------------------------ | --------------------------------------------- |
+| `ControlNumber`  | `number`                                         | Any number; `slider`, `steppers` and `prefix` |
+| `ControlSlider`  | `number`                                         | A range people feel more than they know       |
+| `ControlRange`   | `[from, to]`                                     | Two ends of one track                         |
+| `ControlAngle`   | degrees                                          | A rotation, on a dial                         |
+| `ControlVector`  | `{ x, y }`, or your `axes`                       | Position, scale; `linkable` keeps proportions |
+| `ControlPoint`   | `{ x, y }`                                       | An origin or a focal point, on a pad          |
+| `ControlSize`    | `number \| "hug" \| "fill"`                      | A width or height                             |
+| `ControlSides`   | `{ top, right, bottom, left }`                   | Padding and margin: one, two or four fields   |
+| `ControlCorners` | `{ topLeft, topRight, bottomRight, bottomLeft }` | Radius: one field or four                     |
+
+A field takes arithmetic (`50*2+5`) and units (`12px`). It keeps what is typed to itself until Enter or blur, so the page never sees the "1" of "120".
+
+### Choices
+
+<ComponentPreview name="controls-choices" previewClassName="h-auto" />
+
+| Control            | Value                                           | For                                             |
+| ------------------ | ----------------------------------------------- | ----------------------------------------------- |
+| `ControlSegmented` | `string`, or `string[]` with `multiple`         | Two to four options                             |
+| `ControlSelect`    | `string`                                        | Five and more; groups take `{ label, options }` |
+| `ControlCombobox`  | `string`                                        | A long list, with search                        |
+| `ControlBoolean`   | `boolean`                                       | Yes or No, side by side                         |
+| `ControlSwitch`    | `boolean`                                       | On or off                                       |
+| `ControlCheckbox`  | `boolean`                                       | A detail of the row above                       |
+| `ControlAlignment` | `{ x, y }` of `"start"`, `"center"` and `"end"` | Where content sits in its box                   |
+
+An option is a string or `{ value, label, icon, disabled }`. With an icon, a segment shows the icon and says its label.
+
+### Color, fill and files
+
+<ComponentPreview name="controls-color" previewClassName="h-auto" />
+
+| Control           | Value                                                                                         | For                          |
+| ----------------- | --------------------------------------------------------------------------------------------- | ---------------------------- |
+| `ControlColor`    | hex, with alpha when it has one                                                               | One color                    |
+| `ControlGradient` | `{ type, angle, stops }`                                                                      | Linear, radial and conic     |
+| `ControlFill`     | `{ type: "solid", color }`, `{ type: "gradient", gradient }` or `{ type: "image", src, fit }` | Any of the three             |
+| `ControlImage`    | an address                                                                                    | A picture, picked or dropped |
+| `ControlFile`     | `{ name, size, url }`                                                                         | A font, a model, a sound     |
+
+`clearable` adds an × that sets the value to `null`. `onUpload(file)` stores a file and returns its address; the row shows the upload, and Retry when it fails. Without it the value is an address that lives as long as the page.
+
+The [Color Picker](./color-picker) isn't part of the first load. It downloads when someone points at a swatch or focuses it.
+
+### Motion
+
+<ComponentPreview name="controls-motion" previewClassName="h-auto" />
+
+| Control             | Value                                                                                               |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| `ControlEasing`     | `[x1, y1, x2, y2]`                                                                                  |
+| `ControlSpring`     | `{ stiffness, damping, mass }`                                                                      |
+| `ControlTransition` | `{ type: "ease", ease, duration, delay }` or `{ type: "spring", spring, delay }`; times are seconds |
+
+### Text, figures and actions
+
+| Control           | Value              | For                                            |
+| ----------------- | ------------------ | ---------------------------------------------- |
+| `ControlText`     | `string`           | One line, with a `prefix` and a `suffix`       |
+| `ControlTextarea` | `string`           | Two lines, or `rows`; it grows with its text   |
+| `ControlValue`    | anything, `format` | A figure to read; `history` draws a line       |
+| `ControlButton`   | -                  | An action: Play, Randomize; `pending` holds it |
+
+### Objects, lists and variables
+
+<ComponentPreview name="controls-objects" previewClassName="h-auto" />
+
+`ControlObject` puts several settings behind one row. The controls inside name their values from the object, so `x` is `shadow.x`. With `createValue` the row starts as Add and gets an ×.
+
+```tsx
+<ControlObject
+  name="shadow"
+  label="Shadow"
+  summary={({ x, y, blur }) => `${x}, ${y}, ${blur}`}
+  createValue={() => ({ color: "#00000040", x: 0, y: 8, blur: 16 })}
+>
+  <ControlColor name="color" label="Color" />
+  <ControlVector label="Offset" name="offset" />
+  <ControlNumber name="blur" label="Blur" min={0} />
+</ControlObject>
+```
+
+`ControlList` does the same for an array, with items to add, open, reorder and remove. Drag an item, or move it with <kbd>⌥⇧↑</kbd> and <kbd>⌥⇧↓</kbd>. `getItemLabel`, `getItemIcon`, `createItem` and `max` describe the items; `children` may be a function of the item.
+
+`ControlVariable` lets a value follow a variable. The value is then `{ variable: name }`, and `resolveControlVariables(values, variables)` turns the values into plain ones.
+
+## Examples
+
+### Panel
+
+A header and a footer that stay, tabs, and a search that reads labels, group titles and `keywords`. A `ControlsBody` scrolls when the panel has a height.
+
+<ComponentPreview name="controls-panel" previewClassName="h-auto" />
+
+### Conditions
+
+`when` shows a row only while other values allow it. The hidden value stays.
+
+```tsx
+<ControlNumber name="blur" label="Blur" when="shadow" />
+<ControlSwitch name="isRepeated" label="Repeat" when={{ trigger: "Scroll" }} />
+<ControlNumber name="gap" label="Gap" when={{ layout: ["Row", "Grid"] }} />
+<ControlNumber name="max" label="Max" when={(values) => values.min > 0} />
+```
+
+### Mixed selections
+
+`MIXED` is the value of a selection that doesn't agree. `mergeControlValues(selected)` finds the values it shares and marks the rest. Setting a mixed value gives it to every item.
+
+<ComponentPreview name="controls-mixed" previewClassName="h-auto" />
+
+### States
+
+<ComponentPreview name="controls-states" previewClassName="h-auto" />
+
+`loading` puts a skeleton in each value's place, so every row keeps its height and its label. `error` and `description` go under a control and are read with it.
+
+### Sizes and outline
+
+`size="sm"` is the default and is compact with a mouse only: a finger gets rows tall enough to hit. `variant="outline"` draws a hairline around each control.
+
+<ComponentPreview name="controls-sizes" previewClassName="h-auto" />
+
+### Your own control
+
+`useControl` joins any element to the panel. Read `value`, call `setValue` while it changes and `commit` when the edit ends, or `choose` for both at once. `ControlField` is the frame the other controls sit in.
+
+<ComponentPreview name="controls-custom" previewClassName="h-auto" />
+
+### From data
+
+`ControlsFields` draws the same controls from an array, for settings an app doesn't write by hand: a plugin's, a block's, or a model's from a server. It has a file of its own, because it brings every control with it.
+
+```tsx
+import {
+  type ControlsField,
+  ControlsFields,
+} from "@/components/ui/controls-fields"
+```
+
+<ComponentPreview name="controls-schema" previewClassName="h-auto" />
+
+## API Reference
+
+### Controls
+
+| Prop                | Type                        | Default    | What it does                                       |
+| ------------------- | --------------------------- | ---------- | -------------------------------------------------- |
+| `store`             | `ControlsStore`             | -          | From `useControlsStore` or `createControlsStore`   |
+| `values`            | `object`                    | -          | The values, when a parent holds them               |
+| `defaultValues`     | `object`                    | -          | The first values, and what Reset goes back to      |
+| `onValuesChange`    | `(values, change) => void`  | -          | Every change                                       |
+| `onValuesCommitted` | `(values, change) => void`  | -          | The end of each edit                               |
+| `size`              | `"sm" \| "default" \| "lg"` | `"sm"`     | Touch never gets compact rows                      |
+| `variant`           | `"filled" \| "outline"`     | `"filled"` |                                                    |
+| `labelWidth`        | `string`                    | 36%        | The width of the labels, as CSS                    |
+| `gutter`            | `boolean`                   | `false`    | Keeps a column before the labels for each `action` |
+| `disabled`          | `boolean`                   | `false`    |                                                    |
+| `readOnly`          | `boolean`                   | `false`    |                                                    |
+| `loading`           | `boolean`                   | `false`    |                                                    |
+
+### Every row
+
+`Control` takes these, and so does every value control.
+
+| Prop                   | Type                           | What it does                                         |
+| ---------------------- | ------------------------------ | ---------------------------------------------------- |
+| `name`                 | `string`                       | The value it edits, or a path such as `shadow.x`     |
+| `label`                | `ReactNode`                    | Gives a value control its row                        |
+| `description`, `error` | `ReactNode`                    | A line under the control                             |
+| `action`               | `ReactNode`                    | A small button in the gutter, such as an eye         |
+| `actions`              | `ReactNode`                    | Buttons after the control                            |
+| `layout`               | `"inline" \| "stacked"`        | The label beside its control or over it              |
+| `when`                 | `string \| object \| function` | See [Conditions](#conditions)                        |
+| `keywords`             | `string[]`                     | Other words the search finds the row by              |
+| `names`                | `string[]`                     | The values of a row that holds several               |
+| `modified`, `onReset`  | `boolean`, `() => void`        | The dot and what it does, for values outside a panel |
+| `disabled`, `readOnly` | `boolean`                      |                                                      |
+
+### Every value control
+
+A control works without a panel too, as any input does.
+
+| Prop               | Type                        | What it does                             |
+| ------------------ | --------------------------- | ---------------------------------------- |
+| `value`            | `T \| typeof MIXED \| null` | The value, for a control outside a panel |
+| `defaultValue`     | `T`                         |                                          |
+| `onValueChange`    | `(value) => void`           | Every change                             |
+| `onValueCommitted` | `(value) => void`           | The end of each edit                     |
+
+### ControlNumber
+
+| Prop         | Type                            | Default  | What it does                                                   |
+| ------------ | ------------------------------- | -------- | -------------------------------------------------------------- |
+| `min`, `max` | `number`                        | -        |                                                                |
+| `step`       | `number`                        | `1`      |                                                                |
+| `largeStep`  | `number`                        | 10 steps | With Shift                                                     |
+| `smallStep`  | `number`                        | 0.1 step | With Alt                                                       |
+| `precision`  | `number`                        | -        | Decimals shown                                                 |
+| `unit`       | `string`                        | -        | `px`, `%`, `°`                                                 |
+| `prefix`     | `ReactNode`                     | -        | A letter or an icon in the field; drag it instead of the label |
+| `steppers`   | `"split" \| "stacked" \| false` | `false`  | Minus and plus beside the field, or chevrons in it             |
+| `slider`     | `boolean`                       | `false`  | Needs `min` and `max`                                          |
+
+### ControlGroup
+
+| Prop                                  | Type        | Default | What it does                                    |
+| ------------------------------------- | ----------- | ------- | ----------------------------------------------- |
+| `title`                               | `ReactNode` | -       |                                                 |
+| `collapsible`                         | `boolean`   | `false` | A search opens the groups it finds something in |
+| `open`, `defaultOpen`, `onOpenChange` |             | `true`  |                                                 |
+| `actions`                             | `ReactNode` | -       | Buttons at the end of the title                 |
+| `empty`                               | `ReactNode` | -       | What a group without rows says                  |
+
+### Hooks and helpers
+
+| Name                                         | What it does                                                        |
+| -------------------------------------------- | ------------------------------------------------------------------- |
+| `useControlsStore(defaults)`                 | A store: `get`, `set`, `commit`, `reset`, `isModified`, `subscribe` |
+| `useControlValue(name, store?)`              | One value; renders when it changes                                  |
+| `useControlValues(store?)`                   | Every value                                                         |
+| `useControls()`                              | The store of the panel around                                       |
+| `useControl({ name })`                       | For [your own control](#your-own-control)                           |
+| `mergeControlValues(items)`                  | One set of values for a selection                                   |
+| `resolveControlVariables(values, variables)` | Values with their variables filled in                               |
+
+## Keyboard and pointer
+
+| Input                                 | What it does                                               |
+| ------------------------------------- | ---------------------------------------------------------- |
+| Drag a number's label or prefix       | Changes it; <kbd>⇧</kbd> goes faster, <kbd>⌥</kbd> finer   |
+| <kbd>↑</kbd> <kbd>↓</kbd>             | One step; ten with <kbd>⇧</kbd>, a tenth with <kbd>⌥</kbd> |
+| <kbd>Enter</kbd>                      | Keeps the value and selects it, to type the next one       |
+| <kbd>Esc</kbd>                        | Puts back the value, in a field and during a drag          |
+| <kbd>⌥⇧↑</kbd> <kbd>⌥⇧↓</kbd>         | Moves a list's item                                        |
+| <kbd>Enter</kbd> on a gradient's stop | Adds one after it; <kbd>Delete</kbd> removes it            |
+
+A mouse drag locks the pointer, so it never runs into the edge of the screen. On touch, dragging a label sideways changes the number and dragging up or down scrolls the panel.
+
+## Accessibility
+
+- A row's label names its control, and a group's title names the group. Fields that share a row add their own name: "Offset X".
+- A number is a spinbutton with its value, limits and unit. Every value a drag can set can also be typed.
+- A segmented control is a radio group with one tab stop. The gradient's stops and the curve's handles are sliders that move with the arrow keys.
+- The pad and the dial are hidden from assistive technology. The fields beside them do the same.
+- The dot is a button named after its row: "Reset Width".
+- The first <kbd>Esc</kbd> belongs to an edited field, the next one closes the popup it's in.
+- A search announces when nothing matches.
+
+## Performance
+
+- A change renders the row it belongs to. With 200 rows, a drag renders one row a frame.
+- Pointer moves are gathered and applied once a frame.
+- Rows compare their props by content, so a parent that holds the values can render without drawing the rows that didn't change, and `options` can be written inline.
+- A popup's content isn't rendered until it opens.
+- Import only what you use: `@fab-js/react/control-number` brings the number controls and no color picker.

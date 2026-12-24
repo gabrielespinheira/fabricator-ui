@@ -3,7 +3,7 @@ title: "Canvas nodes"
 description: "Build node components from the node parts, with status, colour, problems, notes, groups and placeholders."
 ---
 
-<ComponentPreview name="canvas-schema" type="frame" fit wide />
+<ComponentPreview name="canvas-schema" type="frame" fit={440} wide />
 
 A node component receives `CanvasNodeProps`: the node's `id`, `type`, `data`, `selected`, `dragging`, `isConnectable`, `status` and `invalid`. Draw it with `CanvasNode` and its parts, so it takes the Fabricator look, the focus and selection rings and the run states without any classes of your own.
 
@@ -38,7 +38,7 @@ function StepNode({ data }: CanvasNodeProps<StepData>) {
 - `CanvasNodeFooter` shows the node's `invalid` message when it has no children.
 - `CanvasNodeToolbar` floats over the selected node. `CanvasNodeResizer` adds grips to resize it.
 - `color` on the node tints its icon tile from the palette (`blue`, `purple`, `green`… or a role).
-- `status` is the run state; `running` shows a spinner and colours the ring with the info role, `error`, `warning` and `success` their roles, and `skipped` dims the node.
+- `status` is the run state; `running` shows a spinner and colours the ring with the info role, `error`, `warning` and `success` their roles, and `skipped` dims the node. Give a node that will run `idle` from the start: it shows nothing and holds the mark's room, so the node doesn't widen when the run reaches it.
 
 The built-in types are `default` (title, description, icon), `note` (text on a warm tint), `group` (a frame other nodes sit in; give children `parentId` and `extent: "parent"`) and `placeholder` (a dashed slot for a step not chosen yet). Your `nodeTypes` merge over them.
 

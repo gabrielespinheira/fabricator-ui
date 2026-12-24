@@ -131,7 +131,7 @@ ToolCallGroup            data-slot="tool-call-group"
 
 ### States
 
-Waiting, running with progress and Stop, done, failed, cancelled and denied. Running work shows a spinner in the icon's place and settles back to the tool's icon. A call without a body is a single row. `maxLines` keeps the last lines of a long output, where a failure says why, with a button that shows the rest.
+Waiting, running with progress and Stop, done, failed, cancelled and denied. Running work shows a spinner in the icon's place and settles back to the tool's icon. An output that hasn't printed yet holds its first line. A call without a body is a single row. `maxLines` keeps the last lines of a long output, where a failure says why, with a button that shows the rest.
 
 <ComponentPreview name="tool-call-states" previewClassName="h-auto" />
 

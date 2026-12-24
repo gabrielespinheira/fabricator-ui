@@ -30,7 +30,8 @@ describe("HeatCalendar", () => {
     expect(markup).toContain('<th scope="row">Tue, Nov 3, 2026</th><td>12</td>')
     expect(markup.match(/<th scope="row">/g)).toHaveLength(7)
     expect(markup).toContain("Nov 2 – Nov 8")
-    expect(markup).toMatch(/data-slot="chart-plot"[^>]*style="height:\d+px"/)
+    // A server doesn't know the width, so CSS works the height out from it.
+    expect(markup).toMatch(/style="padding-top:calc\([^"]*100%/)
   })
 
   it("shows the empty content without data", () => {

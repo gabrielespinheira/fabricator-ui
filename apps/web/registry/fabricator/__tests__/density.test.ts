@@ -36,7 +36,7 @@ describe("densities", () => {
 
   it("never draws a component's own icon under 16px", () => {
     for (const name of DENSITY_NAMES) {
-      for (const step of [16, 18] as const) {
+      for (const step of [16, 18, 20] as const) {
         expect(DENSITIES[name].icon[step]).toBeGreaterThanOrEqual(
           DENSITY_ICON_MIN
         )
@@ -114,6 +114,12 @@ describe("list icons", () => {
   it("sizes the icons of a card's list a step above interface icons", () => {
     expect(DENSITY_NAMES.map((name) => DENSITIES[name].icon[18])).toEqual([
       16, 18, 20,
+    ])
+  })
+
+  it("leads sidebar rows a step above a card's list", () => {
+    expect(DENSITY_NAMES.map((name) => DENSITIES[name].icon[20])).toEqual([
+      18, 20, 22,
     ])
   })
 })

@@ -80,6 +80,8 @@ type McpAppProps = Omit<
   sandbox?: string
   /** The frame's accessible name. */
   title?: string
+  /** How tall the page is, when you know it, so it loads at that height; 160 until it says. */
+  initialHeight?: number
   onCallTool?: McpAppBridgeOptions["onCallTool"]
   onReadResource?: McpAppBridgeOptions["onReadResource"]
   /** What the page wants to say in the chat. Thread drafts it. */
@@ -139,6 +141,7 @@ function McpApp({
   error,
   sandbox,
   title = "App",
+  initialHeight = INITIAL_HEIGHT,
   onCallTool,
   onReadResource,
   onMessage,
@@ -153,7 +156,7 @@ function McpApp({
   const exitRef = React.useRef<HTMLButtonElement>(null)
   const bridgeRef = React.useRef<McpAppBridge | null>(null)
   const [phase, setPhase] = React.useState<McpAppPhase>("loading")
-  const [height, setHeight] = React.useState(INITIAL_HEIGHT)
+  const [height, setHeight] = React.useState(initialHeight)
   const [display, setDisplay] = React.useState<McpAppDisplayMode>("inline")
   const [link, setLink] = React.useState<{
     url: string
@@ -470,6 +473,8 @@ type McpAppComponentOptions = {
   callTool?: McpAppProps["onCallTool"]
   readResource?: McpAppProps["onReadResource"]
   onModelContext?: McpAppProps["onModelContext"]
+  /** How tall the server's pages are, when you know it, so they load at that height. */
+  initialHeight?: number
   sandbox?: string
 }
 
@@ -594,6 +599,7 @@ function mcpAppComponent(options: McpAppComponentOptions): ChatComponentItem {
               onCallTool={options.callTool}
               onReadResource={options.readResource}
               onModelContext={options.onModelContext}
+              initialHeight={options.initialHeight}
               onMessage={
                 props.draft ? ({ text }) => props.draft?.(text) : undefined
               }

@@ -21,7 +21,15 @@
 
 /* The icon column of a row without an icon. */
 .cn-app-nav-icon-space {
-  @apply size-(--density-icon-18);
+  @apply size-(--density-icon-20);
+}
+
+.cn-app-nav-description {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-app-nav-empty {
+  @apply px-(--density-8) py-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Where a badge has no room, a dot on the icon. */

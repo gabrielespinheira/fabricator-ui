@@ -1,5 +1,6 @@
 import { cn } from "cn"
 
+import { BillingLoadable } from "@/registry/bases/__base__/blocks/billing-01/components/billing-controls"
 import {
   BILLING_PEOPLE,
   SAMPLE_NOW,
@@ -33,7 +34,6 @@ import {
   CardValueCaption,
 } from "@/registry/bases/__base__/ui/card"
 import { Progress } from "@/registry/bases/__base__/ui/progress"
-import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 function LevelBadge({ forecast }: { forecast: BillingForecast }) {
@@ -76,28 +76,28 @@ function UsageCard({
     <Card className="flex-1">
       <CardHeader>
         <CardTitle>{label}</CardTitle>
-        {!isLoading && badge && <CardAction>{badge}</CardAction>}
-      </CardHeader>
-      <CardContent className="flex flex-1 flex-col justify-between gap-(--density-12)">
-        {isLoading ? (
-          <Skeleton
-            role="status"
-            aria-busy
-            aria-label={`Loading ${label.toLowerCase()}`}
-            className="h-20"
-          />
-        ) : (
-          <>
-            <CardValue>
-              {value}
-              <CardValueCaption>of {limit}</CardValueCaption>
-            </CardValue>
-            <Progress value={percent} aria-label={label} />
-            <div className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground">
-              {children}
-            </div>
-          </>
+        {badge && (
+          // Takes room in the header, so it holds its place while it waits.
+          <CardAction className={cn(isLoading && "invisible")}>
+            {badge}
+          </CardAction>
         )}
+      </CardHeader>
+      <CardContent className="flex flex-1 flex-col">
+        <BillingLoadable
+          isLoading={isLoading}
+          label={label.toLowerCase()}
+          className="flex flex-1 flex-col justify-between gap-(--density-12)"
+        >
+          <CardValue>
+            {value}
+            <CardValueCaption>of {limit}</CardValueCaption>
+          </CardValue>
+          <Progress value={percent} aria-label={label} />
+          <div className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground">
+            {children}
+          </div>
+        </BillingLoadable>
       </CardContent>
     </Card>
   )

@@ -160,6 +160,8 @@ Declare every page next to the root's groups, inside `CommandList`. Groups, rows
 
 Pass `loading` to `Command` while results are on their way: the search shows a spinner, `CommandLoading` draws skeleton rows and `CommandEmpty` waits until the results land. Set `shouldFilter={false}` when the server filters.
 
+Pass a boolean, `false` included, on a search that loads: the field then keeps the spinner's room, and the text in it has one width.
+
 <ComponentPreview name="command-async" />
 
 ## Actions with shortcuts

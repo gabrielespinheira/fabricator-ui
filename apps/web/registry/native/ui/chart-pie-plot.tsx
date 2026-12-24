@@ -26,6 +26,8 @@ import {
   formatChartPercent,
 } from "@/registry/fabricator/shared/lib/chart-model"
 import {
+  getAwaitedPieListRows,
+  getAwaitedPieSeries,
   getDonutCenterFontSize,
   getPieChartModel,
   getPieListRows,
@@ -350,14 +352,21 @@ function ChartPiePlot<TDatum extends ChartDatum>({
     () => getPieParts({ data, nameKey, valueKey, config }),
     [data, nameKey, valueKey, config]
   )
+  const isEmpty = parts.length === 0
+  // Before the first data the legend and the list take their room from the
+  // parts the config names.
+  const isAwaiting = isEmpty && loading
   const partConfig = React.useMemo(
     () =>
-      Object.fromEntries(parts.map((part) => [part.id, { label: part.label }])),
-    [parts]
+      isAwaiting
+        ? config
+        : Object.fromEntries(
+            parts.map((part) => [part.id, { label: part.label }])
+          ),
+    [isAwaiting, config, parts]
   )
   const { hidden, toggle, spotlight, setSpotlight } =
     useChartLegendState(partConfig)
-  const colors = useChartColors(parts.map((part) => part.paint))
 
   const model = React.useMemo(
     () =>
@@ -427,12 +436,20 @@ function ChartPiePlot<TDatum extends ChartDatum>({
 
   const isDonut = variant === "donut"
   const showTooltip = tooltip ?? !isDonut
-  const isEmpty = parts.length === 0
   const canLift = model.slices.length > 1
-  const hasList = isDonut && list && parts.length > 0
+  const series = isAwaiting ? getAwaitedPieSeries(config) : getPieSeries(model)
+  const hasSeveral = series.length > 1 || (isAwaiting && series.length === 0)
+  const hasList = isDonut && list && (!isEmpty || isAwaiting)
   const layout = hasList && width >= ROW_WIDTH ? "row" : "column"
-  const showLegend = legend ?? (!hasList && parts.length > 1)
-  const listRows = hasList ? getPieListRows(model, formatValue) : []
+  const showLegend = legend ?? (!hasList && hasSeveral)
+  const listRows = !hasList
+    ? []
+    : isAwaiting
+      ? getAwaitedPieListRows(series)
+      : getPieListRows(model, formatValue)
+  const colors = useChartColors(
+    [...series, ...listRows].map((item) => item.paint)
+  )
   const centerTexts = [
     format(model.total, valueKey),
     ...model.slices.map((slice) => format(slice.value, valueKey)),
@@ -461,7 +478,7 @@ function ChartPiePlot<TDatum extends ChartDatum>({
           data-slot="chart-plot"
           data-variant={variant}
           data-layout={layout}
-          data-loading={loading}
+          data-loading={loading && !isEmpty}
           onLayout={(event) => {
             const next = event.nativeEvent.layout
             setSize((current) =>
@@ -555,7 +572,11 @@ function ChartPiePlot<TDatum extends ChartDatum>({
               })}
             </View>
           )}
-          {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+          {isEmpty && (
+            <ChartEmpty loading={loading} className="rounded-full">
+              {empty}
+            </ChartEmpty>
+          )}
           {showTooltip && size && content && anchor && (
             <ChartTooltip
               content={content}
@@ -586,6 +607,10 @@ function ChartPiePlot<TDatum extends ChartDatum>({
             data-slot="donut-chart-list"
             data-layout={layout}
             accessibilityLabel={label}
+            accessibilityElementsHidden={isAwaiting}
+            importantForAccessibility={
+              isAwaiting ? "no-hide-descendants" : "auto"
+            }
             className="cn-donut-chart-list flex-col"
           >
             {listRows.map((row) => (
@@ -593,6 +618,7 @@ function ChartPiePlot<TDatum extends ChartDatum>({
                 key={row.id}
                 data-slot="donut-chart-list-item"
                 data-active={row.id === highlighted}
+                disabled={isAwaiting}
                 accessibilityLabel={`${row.label}: ${row.value}, ${row.shareText}`}
                 className="cn-donut-chart-list-item flex-col"
                 onPressIn={() => setSpotlight(row.id)}
@@ -645,7 +671,7 @@ function ChartPiePlot<TDatum extends ChartDatum>({
       {showLegend && (
         <ChartLegend
           className="justify-center"
-          series={getPieSeries(model)}
+          series={series}
           hidden={hidden}
           onToggle={toggle}
           onSpotlight={setSpotlight}

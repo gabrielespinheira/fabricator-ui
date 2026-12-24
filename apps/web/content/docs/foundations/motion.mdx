@@ -160,4 +160,22 @@ The earlier names keep working: `duration-fast`, `duration-moderate` and `durati
 
 ## Reduced motion
 
-Reduced motion means fewer and gentler animations, not none. With `prefers-reduced-motion: reduce`, components keep their fades and drop their slides, zooms, blur and press, and Fluid Hover jumps instead of travelling. It applies at every speed.
+With `prefers-reduced-motion: reduce`, components are still, as they are with `data-motion="off"`: popups, dialogs and toasts appear and leave at once, Fluid Hover jumps, and charts, Text Motion and streamed replies show their final state. It applies at every speed, follows the setting while the page is open, and works the same on React Native.
+
+Loading indicators are the exception, because a still one looks frozen. Spinner, Progress without a value and the loader's outline keep moving; `data-motion="off"` stops those too.
+
+Your own motion can ask the same question:
+
+```tsx
+import { useMotionPolicy } from "@/lib/motion-policy"
+
+const { still, hidden } = useMotionPolicy()
+```
+
+## Reduced transparency
+
+With `prefers-reduced-transparency: reduce`, menus, bars and players on the web draw a solid surface instead of blurring what is behind them.
+
+## Off screen
+
+Scripted loops, such as Bot Face, Signal Map and Instrument Dial, and the Spinner's patterns stop while they are off screen or the tab is hidden, and pick up where they left off.

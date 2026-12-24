@@ -211,6 +211,8 @@ function CitationPreview({
         >
           <Skeleton className="cn-citation-preview-skeleton-site" />
           <Skeleton className="cn-citation-preview-skeleton-title" />
+          <Skeleton className="cn-citation-preview-skeleton-snippet" />
+          <Skeleton className="cn-citation-preview-skeleton-open" />
         </View>
       ) : (
         <>
@@ -287,7 +289,7 @@ function Citation({ index }: { index: number }) {
  * first and "+N", one mark whose preview pages through them all.
  */
 function CitationGroup({ indexes }: { indexes: number[] }) {
-  const { sources } = useCitations("CitationGroup")
+  const { sources, isLoading } = useCitations("CitationGroup")
   const { shown, hidden } = getCitationGroup(indexes)
   if (hidden.length === 0) {
     return (
@@ -304,7 +306,7 @@ function CitationGroup({ indexes }: { indexes: number[] }) {
       <CitationMark
         indexes={indexes}
         label={getMarkLabel(indexes)}
-        state={sources[first - 1] ? "ready" : "missing"}
+        state={sources[first - 1] ? "ready" : isLoading ? "loading" : "missing"}
         isFolded
       >
         {`${first} +${hidden.length}`}
@@ -319,17 +321,21 @@ function Citations({ className }: { className?: string }) {
     useCitations("Citations")
   if (isLoading && sources.length === 0) {
     return (
-      <View
+      // The button it turns into, so the row under it stays where it is.
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled
         role="status"
         data-slot="citations"
-        className={cn("cn-citations cn-citations-loading", className)}
+        className={cn("cn-citations disabled:opacity-100", className)}
       >
         <View className="cn-citations-stack">
           <Skeleton className="cn-citations-skeleton" />
           <Skeleton className="cn-citations-skeleton" />
         </View>
         <Text className="cn-citations-label">Finding sources</Text>
-      </View>
+      </Button>
     )
   }
   if (sources.length === 0) return null

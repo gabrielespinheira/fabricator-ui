@@ -9,7 +9,7 @@ links:
 <ComponentPreview
   name="canvas-demo"
   type="frame"
-  fit
+  fit={560}
   previewClassName="px-4 py-6 md:px-8"
   wide
 />
@@ -174,7 +174,7 @@ const nodeTypes = { prompt: PromptNode }
 
 Define `nodeTypes` outside the component, so it keeps one identity. A handle's `produces` and `accepts` are value types: a connection lands only where they match, and the line turns red over a handle that can't take it. `max` caps how many connections a handle takes. Add `validateConnection` for a rule of your own; return a string and it's the reason shown.
 
-Set `status` on a node (`running`, `success`, `warning`, `error`, `skipped`) to show a run, `color` for its icon tile, and `invalid` for a problem the footer reads out. Notes (`type: "note"`), groups (`type: "group"`) and placeholders (`type: "placeholder"`) are built in.
+Set `status` on a node (`running`, `success`, `warning`, `error`, `skipped`) to show a run, and `idle` on one that hasn't started, which holds the mark's room so the node keeps its width when it does. Set `color` for its icon tile, and `invalid` for a problem the footer reads out. Notes (`type: "note"`), groups (`type: "group"`) and placeholders (`type: "placeholder"`) are built in.
 
 ## Modes
 
@@ -212,37 +212,37 @@ Without children, a canvas in edit or view mode shows the controls and the minim
 
 Default nodes top to bottom with labelled branches. Right-click the empty canvas and choose Tidy up to arrange it with [Canvas Layout](#automatic-layout).
 
-<ComponentPreview name="canvas-flowchart" type="frame" fit wide />
+<ComponentPreview name="canvas-flowchart" type="frame" fit={520} wide />
 
 ### Database schema
 
 A handle on each key column, so relations join the exact columns.
 
-<ComponentPreview name="canvas-schema" type="frame" fit wide />
+<ComponentPreview name="canvas-schema" type="frame" fit={440} wide />
 
 ### Run status
 
 A run sets one node's status at a time, and the edge into the running step flows. A failure stops the run.
 
-<ComponentPreview name="canvas-pipeline-status" type="frame" fit wide />
+<ComponentPreview name="canvas-pipeline-status" type="frame" fit={384} wide />
 
 ### Connection rules
 
 No loops, a rule of the canvas's own, and a server that refuses every connection into Archive: the line lands, waits, then goes back with a toast.
 
-<ComponentPreview name="canvas-validation" type="frame" fit wide />
+<ComponentPreview name="canvas-validation" type="frame" fit={384} wide />
 
 ### Groups
 
 Nodes inside a group move with it. Select nodes and press ⌘G to group them, ⇧⌘G to ungroup.
 
-<ComponentPreview name="canvas-subflows" type="frame" fit wide />
+<ComponentPreview name="canvas-subflows" type="frame" fit={384} wide />
 
 ### Read-only
 
 An org chart in view mode: drag to pan, select to read, nothing changes.
 
-<ComponentPreview name="canvas-readonly" type="frame" fit wide />
+<ComponentPreview name="canvas-readonly" type="frame" fit={480} wide />
 
 ### In a page
 
@@ -254,15 +254,15 @@ A static diagram, the way it sits in docs or on a website.
 
 The app holds the graph; the outline beside it is the same graph as a list.
 
-<ComponentPreview name="canvas-controlled" type="frame" fit wide />
+<ComponentPreview name="canvas-controlled" type="frame" fit={384} wide />
 
 ### Empty, loading and error
 
-<ComponentPreview name="canvas-states" type="frame" fit wide />
+<ComponentPreview name="canvas-states" type="frame" fit={424} wide />
 
 ### A thousand nodes
 
-<ComponentPreview name="canvas-large" type="frame" fit wide />
+<ComponentPreview name="canvas-large" type="frame" fit={520} wide />
 
 ## Automatic layout
 

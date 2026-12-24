@@ -38,6 +38,10 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "engine",
     note: "Hold an event to pick it up, then drag it to move it or drag an edge to resize it: it shows the times it will drop at and ticks at each step. The native scheduler renders `renderDraftNotice` in the quick-create form. The web engine options in `fullCalendar` and direct FullCalendar API access are web-only.",
   },
+  "resource-timeline": {
+    tier: "touch",
+    note: "Hold an event to pick it up, or hold near its end to change its length. Tap free time to create, hold and drag to draw a longer event, and pinch to zoom. A label beside the event shows its new times and why a drop is refused. The right-click menu, keyboard shortcuts, column resizing and right-to-left layout are web-only; VoiceOver's actions on an event cover moving, resizing and deleting it.",
+  },
   properties: {
     tier: "touch",
     note: "Property editing and file actions use native controls. Import the public parts from `properties`. The web editor helper files are bundled differently.",
@@ -143,6 +147,10 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "touch",
     note: "A press, or an iPad pointer resting on it, lifts the files out and tips the front open; `open` holds it, as hover and focus do on the website. `onPress` makes the tile a button. `color` takes a palette name, a role, hex, rgb(), hsl() or oklch(); the website also reads named CSS colours. Glass has no blur behind it, so its front is denser to frost the files. Text on the cover is the text colour rather than the folder colour's text token, and badges on it keep their own look instead of turning frosted pills. `size` sets the tile's width; its text follows the device's density.",
   },
+  controls: {
+    tier: "touch",
+    note: "Drag a label sideways to change its number, and pull away from the row to take small steps. A changed value shows a reset button after its label. Colors, gradients, curves, objects and list items open in a sheet on a phone and a popover on a tablet. Hold a list item to reorder it. `ControlImage`, `ControlFile` and `ControlFill` take `onPick`, which opens a picker your app provides and returns `{ uri, name, size }`; `accept` is ignored. Give `Controls` a bounded height and put the rows in `ControlsBody` to scroll them.",
+  },
   canvas: {
     tier: "engine",
     note: "The `reactFlow` options are web-only. Native uses its own engine: one finger pans, two pinch, a node drags on touch and its edges follow, a long press opens the menu a right click does, and Connect to… and Find a node open in sheets. Library items are added with a press rather than dragged. A dragged node snaps to its neighbours and the grid when it lands, without live guide lines, and a running edge keeps its dashes still. VoiceOver and TalkBack reach open, the menu, connect, delete and a nudge each way as actions. `reactFlow` and `edgeTypes` are web only.",
@@ -191,7 +199,7 @@ export const NATIVE_DIFFERENCES: Record<
   attachment: SAME,
   "bot-face": {
     tier: "touch",
-    note: "The same ten `state` expressions, geometry and `useBotFaceState` session hook run on native. Idle gaze follows touches on the face rather than a window pointer. Reanimated retains the pose and blink phase across state changes and pauses when the app is inactive. Reduce Motion, motion-off, instant and `animated={false}` keep the selected expression still. See the web BotFace page for the state and normalized session API; use visible status text and real approval controls alongside the face.",
+    note: "The same states, gestures, `energy`, `voiceLevel` and `useBotFaceState` session hook, drawn by the same engine on the UI thread. An idle face watches a touch on it rather than a window pointer, and a press squeezes it. It pauses while the app is in the background. Reduce Motion, motion-off, instant and `animated={false}` show the still version of the state. Keep visible status text and real approval controls beside the face.",
   },
   avatar: SAME,
   badge: SAME,

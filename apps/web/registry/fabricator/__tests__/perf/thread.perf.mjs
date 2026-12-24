@@ -135,8 +135,17 @@ export async function run(session) {
   await typeWhileStreaming(session, "long")
 }
 
+// Elements restyled each time a token or a key changes the page. A rule that
+// asks `:has()` of the message restyles all of it, and adds half as many again.
+const RESTYLED_PER_PASS = 28
+
 export function check(results) {
   const failures = []
+  for (const [name, { restyled, styleRecalcs }] of Object.entries(results)) {
+    const perPass = Math.round(restyled / styleRecalcs)
+    if (perPass > RESTYLED_PER_PASS)
+      failures.push(`${name} restyles ${perPass} elements at a time`)
+  }
   const empty = results["empty: type while a reply streams"]
   const long = results["long: type while a reply streams"]
   if (long.longTasks > 0)

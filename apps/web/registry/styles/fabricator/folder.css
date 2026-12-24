@@ -39,7 +39,7 @@
      perspective is long, so the tilt barely widens its top edge past the
      back. */
 .cn-folder-variant-glass {
-  @apply [--folder-drop:4%] [--folder-perspective:1000cqw] [--folder-tilt:-14deg] [&_[data-slot=folder-back]]:inset-x-0 [&_[data-slot=folder-back]]:bottom-[1%] [&_[data-slot=folder-front]]:bg-[linear-gradient(to_bottom,color-mix(in_oklab,var(--folder-front-top)_45%,transparent),color-mix(in_oklab,var(--folder-front)_92%,transparent)_80%)] [&_[data-slot=folder-front]]:backdrop-blur-[4cqw] dark:[&_[data-slot=folder-front]]:bg-[linear-gradient(to_bottom,color-mix(in_oklab,var(--folder-front-top)_64%,transparent),color-mix(in_oklab,var(--folder-front)_94%,transparent)_80%)] [&_[data-slot=folder-lining]]:visible [&_[data-slot=folder-lining]]:bg-(--folder-front);
+  @apply [--folder-drop:4%] [--folder-perspective:1000cqw] [--folder-tilt:-14deg] [&_[data-slot=folder-back]]:inset-x-0 [&_[data-slot=folder-back]]:bottom-[1%] [&_[data-slot=folder-front]]:bg-[linear-gradient(to_bottom,color-mix(in_oklab,var(--folder-front-top)_45%,transparent),color-mix(in_oklab,var(--folder-front)_92%,transparent)_80%)] [&_[data-slot=folder-front]]:backdrop-blur-[4cqw] dark:[&_[data-slot=folder-front]]:bg-[linear-gradient(to_bottom,color-mix(in_oklab,var(--folder-front-top)_64%,transparent),color-mix(in_oklab,var(--folder-front)_94%,transparent)_80%)] [&_[data-slot=folder-lining]]:visible [&_[data-slot=folder-lining]]:bg-(--folder-front) [&_[data-slot=folder-front]]:[@media(prefers-reduced-transparency:reduce)]:bg-(--folder-front);
 }
 
 /* Tiles of 120, 180 and 240px at their density: small for dense grids,
@@ -74,7 +74,7 @@
      stands, so the glass shows a lit interior instead of the dark back,
      which read as a hole at its sides and tab. */
 .cn-folder-lining {
-  @apply invisible origin-bottom [transform:perspective(var(--folder-perspective,320cqw))_translateY(calc(var(--folder-open)*var(--folder-drop,0%)))_rotateX(calc(var(--folder-open)*var(--folder-tilt,-24deg)))] transition-transform duration-[calc(var(--folder-front-duration)*var(--motion-scale,1))] ease-move motion-reduce:transition-none;
+  @apply invisible origin-bottom [transform:perspective(var(--folder-perspective,320cqw))_translateY(calc(var(--folder-open)*var(--folder-drop,0%)))_rotateX(calc(var(--folder-open)*var(--folder-tilt,-24deg)))] transition-transform duration-[calc(var(--folder-front-duration)*var(--motion-scale,1))] ease-move;
 }
 
 /* The files stand between the back and the front, which lies above them
@@ -89,7 +89,7 @@
      lower than the one in front, open lifted and fanned from its foot like a
      hand of cards. A picture fills its sheet. */
 .cn-folder-file {
-  @apply top-[10%] left-[27%] aspect-[3/4] w-[46%] origin-bottom [translate:calc((var(--folder-file-x)+var(--folder-file-dx)*var(--folder-open))*100%)_calc((var(--folder-file-y)+var(--folder-file-dy)*var(--folder-open))*100%)] [rotate:calc((var(--folder-file-rotate)+var(--folder-file-drotate)*var(--folder-open))*1deg)] rounded-[2.5cqw] bg-(--folder-paper) shadow-[0_0_0_1px_var(--folder-edge),0_0.5cqw_2cqw_color-mix(in_oklab,black_8%,transparent)] transition-[translate,rotate] delay-[calc(var(--folder-file-index)*var(--folder-stagger)*var(--motion-feedback)*0.5*var(--motion-scale,1))] duration-[calc(var(--folder-files-duration)*var(--motion-scale,1))] ease-(--folder-files-ease) motion-reduce:transition-none [&_img]:size-full [&_img]:object-cover;
+  @apply top-[10%] left-[27%] aspect-[3/4] w-[46%] origin-bottom [translate:calc((var(--folder-file-x)+var(--folder-file-dx)*var(--folder-open))*100%)_calc((var(--folder-file-y)+var(--folder-file-dy)*var(--folder-open))*100%)] [rotate:calc((var(--folder-file-rotate)+var(--folder-file-drotate)*var(--folder-open))*1deg)] rounded-[2.5cqw] bg-(--folder-paper) shadow-[0_0_0_1px_var(--folder-edge),0_0.5cqw_2cqw_color-mix(in_oklab,black_8%,transparent)] transition-[translate,rotate] delay-[calc(var(--folder-file-index)*var(--folder-stagger)*var(--motion-feedback)*0.5*var(--motion-scale,1))] duration-[calc(var(--folder-files-duration)*var(--motion-scale,1))] ease-(--folder-files-ease) [&_img]:size-full [&_img]:object-cover;
 }
 
 /* A blank sheet: a heading and four lines of text, in a faint tint of
@@ -102,7 +102,7 @@
      perspective, on the move timing: 24deg, or the variant's --folder-tilt
      and --folder-drop. */
 .cn-folder-front {
-  @apply z-10 origin-bottom [transform:perspective(var(--folder-perspective,320cqw))_translateY(calc(var(--folder-open)*var(--folder-drop,0%)))_rotateX(calc(var(--folder-open)*var(--folder-tilt,-24deg)))] transition-transform duration-[calc(var(--folder-front-duration)*var(--motion-scale,1))] ease-move motion-reduce:transition-none;
+  @apply z-10 origin-bottom [transform:perspective(var(--folder-perspective,320cqw))_translateY(calc(var(--folder-open)*var(--folder-drop,0%)))_rotateX(calc(var(--folder-open)*var(--folder-tilt,-24deg)))] transition-transform duration-[calc(var(--folder-front-duration)*var(--motion-scale,1))] ease-move;
 }
 
 /* The front's ring, the faint edge every surface has. Half the stroke
@@ -116,7 +116,7 @@
      and a group's avatars are ringed in the front's colour instead of the
      page's. Icons take the density's icon size. */
 .cn-folder-cover {
-  @apply z-20 origin-bottom [transform:perspective(var(--folder-perspective,320cqw))_translateY(calc(var(--folder-open)*var(--folder-drop,0%)))_rotateX(calc(var(--folder-open)*var(--folder-tilt,-24deg)))] gap-[3cqw] p-[5cqw] text-(--folder-ink) transition-transform duration-[calc(var(--folder-front-duration)*var(--motion-scale,1))] ease-move motion-reduce:transition-none [&_[data-slot=avatar-group]>[data-slot=avatar]]:ring-(--folder-front) [&_[data-slot=badge]]:bg-[color-mix(in_oklab,var(--surface-5)_70%,transparent)] [&_[data-slot=badge]]:text-inherit [&_[data-slot=badge]]:shadow-[0_0_0_1px_var(--folder-edge)] [&_[data-slot=badge]]:backdrop-blur-sm [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply z-20 origin-bottom [transform:perspective(var(--folder-perspective,320cqw))_translateY(calc(var(--folder-open)*var(--folder-drop,0%)))_rotateX(calc(var(--folder-open)*var(--folder-tilt,-24deg)))] gap-[3cqw] p-[5cqw] text-(--folder-ink) transition-transform duration-[calc(var(--folder-front-duration)*var(--motion-scale,1))] ease-move [&_[data-slot=avatar-group]>[data-slot=avatar]]:ring-(--folder-front) [&_[data-slot=badge]]:bg-[color-mix(in_oklab,var(--surface-5)_70%,transparent)] [&_[data-slot=badge]]:text-inherit [&_[data-slot=badge]]:shadow-[0_0_0_1px_var(--folder-edge)] [&_[data-slot=badge]]:backdrop-blur-sm [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 /* The name, one line, truncated. A link or button in it stretches over

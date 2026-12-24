@@ -12,7 +12,7 @@
 // 28px compact and 44px spacious; `px-(--density-16)`, `gap-(--density-6)`,
 // `text-(length:--density-text-13)` and `size-(--density-icon-16)` work the
 // same way, except that a component's own icons are never drawn under 16px:
-// `--density-icon-16` and `-18` are floored there (the extra-small Button,
+// `--density-icon-16` and up are floored there (the extra-small Button,
 // a fixed 24px floor, pins its own at 14px). The small steps may go
 // below it, for auxiliary icons that serve something else: `--density-icon-14`
 // beside a label (a trailing chevron, a reply's actions, a row's remove) and
@@ -49,7 +49,7 @@ export const DENSITY_SPACE_STEPS = [
 export const DENSITY_TEXT_STEPS = [11, 12, 13, 14, 16, 24, 32] as const
 
 /** Icon sizes, named by their default size in px. */
-export const DENSITY_ICON_STEPS = [12, 14, 16, 18] as const
+export const DENSITY_ICON_STEPS = [12, 14, 16, 18, 20] as const
 
 /**
  * The smallest icon a component draws for itself (`--density-icon-16` and up),
@@ -97,7 +97,7 @@ export const DENSITIES: Record<DensityName, Density> = {
       48: 40,
     },
     text: { 11: 11, 12: 12, 13: 12, 14: 13, 16: 15, 24: 20, 32: 28 },
-    icon: { 12: 12, 14: 12, 16: 16, 18: 16 },
+    icon: { 12: 12, 14: 12, 16: 16, 18: 16, 20: 18 },
   },
   // 36px controls, 15px text: Fabricator's own sizes.
   default: {
@@ -121,7 +121,7 @@ export const DENSITIES: Record<DensityName, Density> = {
       48: 48,
     },
     text: { 11: 11, 12: 12, 13: 13, 14: 14, 16: 16, 24: 24, 32: 32 },
-    icon: { 12: 12, 14: 14, 16: 16, 18: 18 },
+    icon: { 12: 12, 14: 14, 16: 16, 18: 18, 20: 20 },
   },
   // About a fifth larger: 44px controls (the touch target size), iOS's 17px
   // body text, 18px icons.
@@ -146,7 +146,7 @@ export const DENSITIES: Record<DensityName, Density> = {
       48: 56,
     },
     text: { 11: 12, 12: 13, 13: 15, 14: 16, 16: 18, 24: 28, 32: 36 },
-    icon: { 12: 14, 14: 16, 16: 18, 18: 20 },
+    icon: { 12: 14, 14: 16, 16: 18, 18: 20, 20: 22 },
   },
 }
 

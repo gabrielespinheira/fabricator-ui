@@ -190,9 +190,14 @@ function TextStyle({
 }
 
 /** Children as React Native can draw them: every bare string in a `Text`. */
-function renderTextChildren(children: React.ReactNode) {
+function renderTextChildren(
+  children: React.ReactNode,
+  props?: Pick<TextProps, "className" | "lines">
+) {
   return wrapTextChildren(children, (text, key) => (
-    <Text key={key}>{text}</Text>
+    <Text key={key} {...props}>
+      {text}
+    </Text>
   ))
 }
 

@@ -167,7 +167,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["spinner"],
       files: [
         {
           path: "styles/base-fabricator/ui/button.tsx",
@@ -256,7 +256,12 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "carousel-model", "carousel-nav-model"],
+      registryDependencies: [
+        "button",
+        "carousel-model",
+        "carousel-nav-model",
+        "motion-policy",
+      ],
       files: [
         {
           path: "styles/base-fabricator/ui/carousel.tsx",
@@ -362,6 +367,7 @@ export const Index: Record<string, Record<string, any>> = {
         "keyboard",
         "skeleton",
         "spinner",
+        "motion-policy",
       ],
       files: [
         {
@@ -1009,7 +1015,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["spinner-model"],
+      registryDependencies: ["motion-policy", "spinner-model"],
       files: [
         {
           path: "styles/base-fabricator/ui/spinner.tsx",
@@ -1076,7 +1082,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["fluid-hover", "scroll-reveal"],
+      registryDependencies: ["fluid-hover", "scroll-reveal", "motion-policy"],
       files: [
         {
           path: "styles/base-fabricator/ui/tabs.tsx",
@@ -1288,6 +1294,7 @@ export const Index: Record<string, Record<string, any>> = {
         "spinner",
         "use-render",
         "video-player",
+        "motion-policy",
       ],
       files: [
         {
@@ -1307,8 +1314,8 @@ export const Index: Record<string, Record<string, any>> = {
       registryDependencies: [
         "badge",
         "button",
-        "spinner",
         "message-scroller-controls-model",
+        "motion-policy",
       ],
       files: [
         {
@@ -1486,7 +1493,6 @@ export const Index: Record<string, Record<string, any>> = {
         "input",
         "input-group",
         "alert",
-        "spinner",
       ],
       files: [
         {
@@ -1535,7 +1541,6 @@ export const Index: Record<string, Record<string, any>> = {
         "input",
         "input-group",
         "alert",
-        "spinner",
       ],
       files: [
         {
@@ -1595,7 +1600,6 @@ export const Index: Record<string, Record<string, any>> = {
         "input-group",
         "input-otp",
         "alert",
-        "spinner",
       ],
       files: [
         {
@@ -1798,7 +1802,6 @@ export const Index: Record<string, Record<string, any>> = {
         "field",
         "input",
         "button",
-        "spinner",
         "fluid-hover",
       ],
       files: [
@@ -2619,6 +2622,55 @@ export const Index: Record<string, Record<string, any>> = {
       categories: ["calendar"],
       meta: { fabricator: true },
     },
+    "resource-timeline-01": {
+      name: "resource-timeline-01",
+      title: "Room booking",
+      description:
+        "A room booking app: every room and its day on a resource timeline, filters for seats and equipment, who is free now, bookings that can't overlap, and your own week in a calendar.",
+      type: "registry:block",
+      registryDependencies: [
+        "app-shell",
+        "event-calendar",
+        "resource-timeline",
+        "sidebar",
+        "user-menu",
+        "button",
+        "checkbox",
+        "dropdown-menu",
+        "empty",
+        "field",
+        "toggle-group",
+      ],
+      files: [
+        {
+          path: "styles/base-fabricator/blocks/resource-timeline-01/page.tsx",
+          type: "registry:page",
+          target: "app/rooms/page.tsx",
+        },
+        {
+          path: "styles/base-fabricator/blocks/resource-timeline-01/components/room-booking-header.tsx",
+          type: "registry:component",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/resource-timeline-01/components/room-booking-sidebar.tsx",
+          type: "registry:component",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/resource-timeline-01/lib/room-booking-model.ts",
+          type: "registry:lib",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/resource-timeline-01/lib/room-bookings.ts",
+          type: "registry:lib",
+          target: "",
+        },
+      ],
+      categories: ["calendar"],
+      meta: { fabricator: true },
+    },
     "settings-01": {
       name: "settings-01",
       title: "Settings",
@@ -2798,7 +2850,6 @@ export const Index: Record<string, Record<string, any>> = {
         "alert",
         "empty",
         "skeleton",
-        "spinner",
       ],
       files: [
         {

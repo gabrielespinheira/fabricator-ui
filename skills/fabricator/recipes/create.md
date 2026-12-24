@@ -69,9 +69,8 @@ The form has an `id` so the footer's submit works from outside it. The failure s
   footer={
     <>
       <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-      <Button type="submit" form="new-project" disabled={!name.trim() || isTaken || isPending}>
-        {isPending && <Spinner data-icon="inline-start" />}
-        {isPending ? "Creating…" : "Create project"}
+      <Button type="submit" form="new-project" disabled={!name.trim() || isTaken} loading={isPending}>
+        Create project
       </Button>
     </>
   }

@@ -34,7 +34,6 @@ import Animated, {
   ReduceMotion,
   type SharedValue,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated"
@@ -126,6 +125,7 @@ import {
   usePressScale,
   useSurfaceAnimation,
 } from "@/registry/native/lib/motion"
+import { useReducedMotion } from "@/registry/native/lib/motion-policy"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { NO_LAYOUT } from "@/registry/native/lib/overlay-model"
 import { PressWash } from "@/registry/native/lib/press-wash"

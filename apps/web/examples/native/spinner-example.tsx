@@ -60,13 +60,9 @@ function SpinnerExample() {
         <Spinner className="text-muted-foreground" />
       </Example>
       <Example title="In a button" className="flex-row flex-wrap items-center">
-        <Button disabled>
-          <Spinner />
-          Saving
-        </Button>
-        <Button variant="outline" disabled>
-          <Spinner />
-          Loading
+        <Button loading>Save</Button>
+        <Button variant="outline" loading>
+          Load more
         </Button>
       </Example>
       <Example title="In a badge">

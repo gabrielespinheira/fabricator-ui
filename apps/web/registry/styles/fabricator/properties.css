@@ -209,7 +209,7 @@
 }
 
 .cn-properties-bar-fill {
-  @apply rounded-full bg-foreground/70 transition-[width] duration-move ease-move;
+  @apply meter-fill rounded-full bg-foreground/70 transition-[translate] duration-move ease-move;
 }
 
 .cn-properties-swatch {
@@ -269,7 +269,7 @@
 
 /* A play mark over a video's frame, so it isn't read as a picture. */
 .cn-properties-file-play {
-  @apply size-(--density-20) rounded-full bg-black/55 text-white backdrop-blur-sm [&_svg]:size-2.5;
+  @apply size-(--density-20) rounded-full bg-black/55 text-white backdrop-blur-sm [&_svg]:size-2.5 [@media(prefers-reduced-transparency:reduce)]:bg-black/80;
 }
 
 .cn-properties-file-tile {

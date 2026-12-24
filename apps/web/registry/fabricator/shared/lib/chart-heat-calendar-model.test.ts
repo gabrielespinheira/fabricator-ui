@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   getHeatCalendarIndexAt,
   getHeatCalendarModel,
+  getHeatCalendarRoom,
   getHeatCalendarStep,
   getHeatCalendarTable,
   getHeatCalendarThresholds,
@@ -76,6 +77,24 @@ describe("getHeatCalendarModel", () => {
     expect(cells[0].id).toBe("2025-11-17")
     expect(cells.at(-1)?.id).toBe("2026-11-15")
     expect(columns).toBe(52)
+  })
+
+  it("holds a year of empty days while the first data is on its way", () => {
+    const awaited = model({ awaits: true })
+    // Six days in seven end a year mid-week, one column past its 52 weeks.
+    const loaded = model({ data: [...data, { date: "2026-11-18", value: 2 }] })
+    expect(awaited.columns).toBe(loaded.columns)
+    expect(awaited.cells).toHaveLength(loaded.cells.length)
+    expect(awaited.height).toBe(loaded.height)
+    expect(awaited.isAwaiting).toBe(true)
+    expect(model().cells).toHaveLength(0)
+  })
+
+  it("holds the days of its range while the data is on its way", () => {
+    const range = { start: "2026-10-01", end: "2026-11-15" }
+    const awaited = model({ awaits: true, range })
+    expect(awaited.cells).toHaveLength(model({ data, range }).cells.length)
+    expect(awaited.isAwaiting).toBe(false)
   })
 
   it("puts weeks in columns and weekdays in rows, Monday first", () => {
@@ -341,5 +360,31 @@ describe("interpolateHeatCells", () => {
       range: { start: "2027-01-01", end: "2027-01-03" },
     })
     expect(interpolateHeatCells(before.cells, later.cells, 0.5)).toBeNull()
+  })
+})
+
+describe("getHeatCalendarRoom", () => {
+  /** What a browser makes of the CSS in a box this wide. */
+  function measure(css: string, width: number) {
+    const script = css
+      .replaceAll("100%", String(width))
+      .replaceAll("px", "")
+      .replace("calc", "")
+      .replace("round(down, ", "roundDown(")
+    return new Function("clamp", "roundDown", `return ${script}`)(
+      (min: number, value: number, max: number) =>
+        Math.max(min, Math.min(value, max)),
+      (value: number, step: number) => Math.floor(value / step) * step
+    ) as number
+  }
+
+  it("is the height the calendar gets once its width is known", () => {
+    const range = { start: "2026-01-01", end: "2026-12-31" }
+    const room = getHeatCalendarRoom(model({ range }))
+    for (let width = 280; width <= 1400; width += 7) {
+      expect(measure(room, width)).toBe(
+        model({ range, size: { width, height: 0 } }).height
+      )
+    }
   })
 })

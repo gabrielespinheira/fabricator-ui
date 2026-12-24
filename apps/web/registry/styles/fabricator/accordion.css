@@ -20,7 +20,7 @@
      so it never dips into an overlap. Hovering an open card tints it on the
      feedback timing; closed rows have the fluid highlight instead. */
 .cn-accordion-item {
-  @apply rounded-(--radius-surface) bg-foreground/6 p-(--density-4) transition-[margin,border-radius,background-color] [transition-duration:calc(var(--motion-bounce-exit)*var(--motion-scale,1)),calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] [transition-timing-function:var(--motion-ease-enter),var(--motion-ease-bounce),var(--motion-ease-feedback)] data-gap:mt-(--density-8) data-gap:[transition-duration:calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] data-gap:[transition-timing-function:var(--motion-ease-bounce),var(--motion-ease-bounce),var(--motion-ease-feedback)] data-joined-bottom:rounded-b-none data-joined-top:rounded-t-none motion-reduce:transition-[background-color] [&:is([data-open],[data-state=open],[data-expanded])]:hover:bg-foreground/9;
+  @apply rounded-(--radius-surface) bg-foreground/6 p-(--density-4) transition-[margin,border-radius,background-color] [transition-duration:calc(var(--motion-bounce-exit)*var(--motion-scale,1)),calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] [transition-timing-function:var(--motion-ease-enter),var(--motion-ease-bounce),var(--motion-ease-feedback)] data-gap:mt-(--density-8) data-gap:[transition-duration:calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] data-gap:[transition-timing-function:var(--motion-ease-bounce),var(--motion-ease-bounce),var(--motion-ease-feedback)] data-joined-bottom:rounded-b-none data-joined-top:rounded-t-none [&:is([data-open],[data-state=open],[data-expanded])]:hover:bg-foreground/9;
 }
 
 /* Triggers: the control corner rows inside the card, subtitle medium in foreground/80 at
@@ -34,17 +34,17 @@
      when open, on the move timing: a spring would wobble it (the second, "up"
      chevron of the source is never shown). Its weight stays steady. */
 .cn-accordion-trigger-icon {
-  @apply -rotate-90 [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground transition-[rotate,color] duration-move ease-move group-hover/accordion-trigger:text-foreground group-aria-expanded/accordion-trigger:rotate-0 group-aria-expanded/accordion-trigger:text-foreground group-aria-expanded/accordion-trigger:not-[[data-slot=accordion-trigger-icon]~*]:inline-block group-data-fluid-hover-active/accordion-trigger:text-foreground motion-reduce:transition-colors rtl:rotate-90 group-aria-expanded/accordion-trigger:[[data-slot=accordion-trigger-icon]~&]:hidden;
+  @apply -rotate-90 [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground transition-[rotate,color] duration-move ease-move group-hover/accordion-trigger:text-foreground group-aria-expanded/accordion-trigger:rotate-0 group-aria-expanded/accordion-trigger:text-foreground group-aria-expanded/accordion-trigger:not-[[data-slot=accordion-trigger-icon]~*]:inline-block group-data-fluid-hover-active/accordion-trigger:text-foreground rtl:rotate-90 group-aria-expanded/accordion-trigger:[[data-slot=accordion-trigger-icon]~&]:hidden;
 }
 
 /* The panel springs open and shut on the bounce role. Its text is
      foreground/65: muted-foreground misses AA on the light tile (4.0:1). */
 .cn-accordion-content {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground/65 motion-bounce motion-reduce:animate-none data-open:animate-accordion-down data-closed:animate-accordion-up;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground/65 motion-bounce data-open:animate-accordion-down data-closed:animate-accordion-up;
 }
 
 /* Its text fades in from a slight blur as the panel opens, and back out as
      it closes. Reduced motion keeps the fade. */
 .cn-accordion-content-inner {
-  @apply px-(--density-12) pt-0 pb-(--density-12) duration-disclosure ease-enter in-[[data-slot=accordion-item]:is([data-open],[data-state=open],[data-expanded])]:animate-in in-[[data-slot=accordion-item]:is([data-open],[data-state=open],[data-expanded])]:blur-in-xs in-[[data-slot=accordion-item]:is([data-open],[data-state=open],[data-expanded])]:fade-in in-[[data-slot=accordion-item]:not([data-open],[data-state=open],[data-expanded])]:animate-out in-[[data-slot=accordion-item]:not([data-open],[data-state=open],[data-expanded])]:blur-out-xs in-[[data-slot=accordion-item]:not([data-open],[data-state=open],[data-expanded])]:fade-out motion-reduce:blur-in-[0px] motion-reduce:blur-out-[0px];
+  @apply px-(--density-12) pt-0 pb-(--density-12) duration-disclosure ease-enter in-[[data-slot=accordion-item]:is([data-open],[data-state=open],[data-expanded])]:animate-in in-[[data-slot=accordion-item]:is([data-open],[data-state=open],[data-expanded])]:blur-in-xs in-[[data-slot=accordion-item]:is([data-open],[data-state=open],[data-expanded])]:fade-in in-[[data-slot=accordion-item]:not([data-open],[data-state=open],[data-expanded])]:animate-out in-[[data-slot=accordion-item]:not([data-open],[data-state=open],[data-expanded])]:blur-out-xs in-[[data-slot=accordion-item]:not([data-open],[data-state=open],[data-expanded])]:fade-out;
 }

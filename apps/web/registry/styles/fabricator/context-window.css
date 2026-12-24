@@ -56,7 +56,7 @@
 }
 
 .cn-context-window-segment {
-  @apply w-(--context-share) shrink-0 bg-(--context-color) transition-[width] duration-move ease-move motion-reduce:transition-none;
+  @apply w-(--context-share) shrink-0 bg-(--context-color) transition-[width] duration-move ease-move;
 }
 
 /* MARK: Categories */
@@ -92,7 +92,7 @@
 }
 
 .cn-context-window-chevron {
-  @apply size-(--density-icon-12) shrink-0 [stroke-width:var(--density-icon-stroke-12)] text-muted-foreground transition-transform duration-move ease-move motion-reduce:transition-none data-open:rotate-180;
+  @apply size-(--density-icon-12) shrink-0 [stroke-width:var(--density-icon-stroke-12)] text-muted-foreground transition-transform duration-move ease-move data-open:rotate-180;
 }
 
 /* Files under their category, indented past the dot. */
@@ -120,28 +120,32 @@
 
 /* MARK: Loading */
 
-.cn-context-window-loading {
-  @apply flex flex-col gap-(--density-8);
+/* Over a figure's own line, as tall as its digits. */
+.cn-context-window-skeleton {
+  @apply inset-x-0 inset-y-[0.3em];
 }
 
-.cn-context-window-skeleton-total {
-  @apply h-(--density-20) w-32;
-}
-
+/* The bar's own size, round as it is. */
 .cn-context-window-skeleton-bar {
-  @apply h-2 w-full;
+  @apply h-2 w-full rounded-full;
 }
 
 /* MARK: Footer */
 
 /* What's left on the start side, then Clear and Compact. Compact is the
-     panel's one action and fills once the window is nearly full. */
+     panel's one action and fills once the window is nearly full. With an
+     action the row holds a small button's height, so one that comes with a
+     compaction, or leaves with it, moves nothing. */
 .cn-context-window-footer {
-  @apply flex items-center gap-(--density-6) border-t border-border pt-(--density-10);
+  @apply flex items-center gap-(--density-6) border-t border-border pt-(--density-10) data-actions:min-h-[calc(var(--density-28)+var(--density-10)+1px)];
+}
+
+.cn-context-window-footer-start {
+  @apply me-auto flex min-w-0 items-center gap-(--density-6);
 }
 
 .cn-context-window-footer-label {
-  @apply me-auto text-muted-foreground tabular-nums;
+  @apply text-muted-foreground tabular-nums;
 }
 
 .cn-context-window-spinner {

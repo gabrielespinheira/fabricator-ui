@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  getAwaitedDialParts,
   getDialColumnWidth,
   getDialFraction,
   getDialLayout,
@@ -21,6 +22,24 @@ const data = [
   { name: "Latency", value: 182, max: 400 },
   { name: "Requests", value: null },
 ]
+
+describe("getAwaitedDialParts", () => {
+  it("holds a dial, with no reading, for each one the config names", () => {
+    const config = {
+      Uptime: { label: "Uptime" },
+      Latency: { label: "p95 latency" },
+    }
+    const parts = getAwaitedDialParts({ config, max: 400 })
+    expect(parts.map((part) => [part.label, part.value, part.max])).toEqual([
+      ["Uptime", null, 400],
+      ["p95 latency", null, 400],
+    ])
+  })
+
+  it("holds one dial when none is named", () => {
+    expect(getAwaitedDialParts({})).toHaveLength(1)
+  })
+})
 
 describe("getDialParts", () => {
   it("reads one dial per row with its scale", () => {

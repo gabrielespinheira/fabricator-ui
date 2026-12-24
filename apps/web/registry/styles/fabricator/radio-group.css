@@ -14,7 +14,7 @@
      is here, on the control's own class: on the field, ending at `[role]`
      behind `:has()`, it restyled every element with a role on any insert. */
 .cn-radio-group-item {
-  @apply flex size-[calc(var(--density-icon-16)+2px)] cursor-pointer items-center justify-center rounded-full border-[1.5px]! border-foreground/25 bg-transparent transition-[border-color,box-shadow,scale] duration-feedback ease-feedback group-has-[:focus-visible]/field-label:ring-0 hover:border-foreground/45 focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-90 aria-invalid:border-destructive motion-reduce:transition-none motion-reduce:active:scale-100 data-checked:border-primary data-checked:hover:border-primary aria-invalid:data-checked:border-destructive [[data-slot=field][data-orientation=horizontal]:has(>[data-slot=field-content])>&[role=radio]]:mt-px @md/field-group:[[data-slot=field][data-orientation=responsive]:has(>[data-slot=field-content])>&[role=radio]]:mt-px;
+  @apply flex size-[calc(var(--density-icon-16)+2px)] cursor-pointer items-center justify-center rounded-full border-[1.5px]! border-foreground/25 bg-transparent transition-[border-color,box-shadow,scale] duration-feedback ease-feedback group-has-[:focus-visible]/field-label:ring-0 hover:border-foreground/45 focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-90 aria-invalid:border-destructive motion-reduce:active:scale-100 data-checked:border-primary data-checked:hover:border-primary aria-invalid:data-checked:border-destructive [[data-slot=field][data-orientation=horizontal]:has(>[data-slot=field-content])>&[role=radio]]:mt-px @md/field-group:[[data-slot=field][data-orientation=responsive]:has(>[data-slot=field-content])>&[role=radio]]:mt-px;
 }
 
 /* Stays mounted. Picking another radio glides the dot over from the one it
@@ -23,7 +23,7 @@
      pick scales the dot in on the same timing; a cleared value scales it out
      on the feedback exit. Reduced motion: no transition. */
 .cn-radio-group-indicator {
-  @apply flex size-full scale-0 items-center justify-center opacity-0 transition-[opacity,scale,translate] duration-feedback-exit ease-exit data-gliding:transition-none motion-reduce:transition-none data-checked:scale-100 data-checked:opacity-100 data-checked:duration-move data-checked:ease-enter;
+  @apply flex size-full scale-0 items-center justify-center opacity-0 transition-[opacity,scale,translate] duration-feedback-exit ease-exit data-gliding:transition-none data-checked:scale-100 data-checked:opacity-100 data-checked:duration-move data-checked:ease-enter;
 }
 
 .cn-radio-group-indicator-icon {

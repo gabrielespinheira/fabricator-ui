@@ -36,6 +36,7 @@ export const BLOCK_SCREENS: Readonly<Record<string, () => BlockScreen>> = {
 export const PENDING_BLOCKS: readonly string[] = [
   "onboarding-01",
   "board-01",
+  "resource-timeline-01",
   "automation-01",
   "agent-01",
   "copilot-01",

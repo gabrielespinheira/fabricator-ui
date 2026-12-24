@@ -1,0 +1,212 @@
+/* MARK: Resource Timeline */
+
+/* Root: the Event Calendar's frame, header and panels, whose classes it
+     carries, over a grid of its own. */
+.cn-resource-timeline {
+  @apply min-h-0;
+}
+
+/* Grid: names beside a scroller of time, under a header that follows it. */
+.cn-resource-timeline-grid {
+  @apply bg-transparent;
+}
+
+.cn-resource-timeline-axis {
+  @apply border-b border-border/60;
+}
+
+.cn-resource-timeline-corner {
+  @apply border-e border-border/60;
+}
+
+.cn-resource-timeline-column {
+  @apply h-(--density-36) px-(--density-12);
+}
+
+.cn-resource-timeline-column-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
+}
+
+/* The days over a week's hours, or the weeks over days. */
+.cn-resource-timeline-group-tier {
+  @apply h-(--density-28) border-b border-border/60;
+}
+
+.cn-resource-timeline-group {
+  @apply border-border/60 data-[first=false]:border-s;
+}
+
+.cn-resource-timeline-group-label {
+  @apply px-(--density-8);
+}
+
+.cn-resource-timeline-group-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
+}
+
+.cn-resource-timeline-tick-tier {
+  @apply h-(--density-36);
+}
+
+/* An hour's label starts at its line; a day's is centred over its column. */
+.cn-resource-timeline-tick {
+  @apply data-[unit=day]:justify-center data-[unit=day]:gap-(--density-4) data-[unit=hour]:px-(--density-8);
+}
+
+.cn-resource-timeline-tick-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums data-[today=true]:font-semibold data-[today=true]:text-primary-text data-[unit=day]:text-foreground data-[weekend=true]:text-muted-foreground;
+}
+
+.cn-resource-timeline-tick-weekday {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[today=true]:text-primary-text;
+}
+
+/* Under the rows: a hairline per slot, stronger where a day starts, and a
+     wash over time outside working hours. */
+.cn-resource-timeline-line {
+  @apply w-px bg-border/40 data-[major=true]:bg-border;
+}
+
+.cn-resource-timeline-wash {
+  @apply bg-foreground/[0.035];
+}
+
+.cn-resource-timeline-wash-all {
+  @apply bg-foreground/[0.035];
+}
+
+.cn-resource-timeline-now {
+  @apply w-px bg-destructive;
+}
+
+/* MARK: Rows */
+
+.cn-resource-timeline-backdrop {
+  @apply border-e border-border/60;
+}
+
+.cn-resource-timeline-area {
+  @apply border-b border-border/60 active:bg-active data-[kind=group]:bg-hover;
+}
+
+.cn-resource-timeline-resource {
+  @apply gap-(--density-6) pe-(--density-6);
+}
+
+/* As wide as a chevron. */
+.cn-resource-timeline-toggle-space {
+  @apply w-(--density-icon-14);
+}
+
+.cn-resource-timeline-resource-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground data-[disabled=true]:text-muted-foreground data-[kind=group]:font-medium;
+}
+
+.cn-resource-timeline-cell {
+  @apply px-(--density-12);
+}
+
+.cn-resource-timeline-cell-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
+}
+
+.cn-resource-timeline-resource-dot {
+  @apply size-(--density-8) rounded-full;
+}
+
+.cn-resource-timeline-lane {
+  @apply border-b border-border/60 data-[kind=group]:bg-hover;
+}
+
+/* When a closed row's children are busy: a quiet band through its middle. */
+.cn-resource-timeline-summary {
+  @apply top-1/2 -mt-[3px] h-1.5 rounded-full bg-foreground/15;
+}
+
+/* MARK: Events */
+
+/* A bar is the calendar's chip laid along time; its colours come from the
+     event. A cut end is square: the event goes on. */
+.cn-resource-timeline-event {
+  @apply corner-curve rounded-(--radius-mark) data-[after=true]:rounded-e-none data-[before=true]:rounded-s-none data-[blocked=true]:bg-destructive data-[draft=true]:shadow-surface-3 data-[lifted=true]:opacity-40 data-[pending=true]:opacity-60 data-[selected=true]:shadow-surface-3;
+}
+
+/* Its colour, over the surface: the bar itself stays opaque. */
+.cn-resource-timeline-event-fill {
+  @apply corner-curve rounded-(--radius-mark) data-[solid=false]:data-[status=tentative]:border;
+}
+
+.cn-resource-timeline-event-content {
+  @apply px-(--density-8);
+}
+
+.cn-resource-timeline-event-content-still {
+  @apply px-(--density-8);
+}
+
+/* One line tall: a time that wraps under the title is out of sight. */
+.cn-resource-timeline-event-label {
+  @apply h-(--type-sm-leading) gap-x-(--density-6);
+}
+
+.cn-resource-timeline-event-title {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground data-[blocked=true]:text-destructive-foreground;
+}
+
+.cn-resource-timeline-event-time {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground tabular-nums data-[blocked=true]:text-destructive-foreground;
+}
+
+.cn-resource-timeline-drag-preview {
+  @apply shadow-surface-4;
+}
+
+/* The time a drag would drop at, clear of the finger. */
+.cn-resource-timeline-drag-label {
+  @apply corner-curve rounded-(--radius-mark) bg-foreground px-(--density-8) shadow-surface-4;
+}
+
+.cn-resource-timeline-drag-label-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-background tabular-nums;
+}
+
+/* "+2 more": the events past a row's last lane. */
+.cn-resource-timeline-more {
+  @apply corner-curve rounded-(--radius-mark) bg-active px-(--density-8);
+}
+
+.cn-resource-timeline-more-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
+}
+
+.cn-resource-timeline-more-list {
+  @apply w-80 gap-0 p-(--density-4);
+}
+
+.cn-resource-timeline-more-item {
+  @apply corner-curve min-h-(--density-36) gap-(--density-8) rounded-(--radius-inner) px-(--density-8) active:bg-active;
+}
+
+.cn-resource-timeline-more-title {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
+}
+
+.cn-resource-timeline-more-time {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
+}
+
+/* MARK: Loading */
+
+/* The header's room over the rows, one tier or two and its hairline, so the
+     first row is where the placeholder was. */
+.cn-resource-timeline-skeleton {
+  @apply pt-[calc(var(--density-36)+1px)] data-[tiers=2]:pt-[calc(var(--density-28)+var(--density-36)+1px)];
+}
+
+.cn-resource-timeline-skeleton-row {
+  @apply h-(--density-36) border-t border-border/60 px-(--density-12);
+}
+
+.cn-resource-timeline-skeleton-line {
+  @apply h-(--density-10) rounded-full;
+}

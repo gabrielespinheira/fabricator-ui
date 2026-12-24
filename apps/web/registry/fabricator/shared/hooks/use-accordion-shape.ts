@@ -33,8 +33,7 @@ function applyAccordionShape(root: HTMLElement) {
  * the panel.
  */
 function useAccordionShape<T extends HTMLElement>() {
-  const [root, setRoot] = React.useState<T | null>(null)
-  React.useLayoutEffect(() => {
+  return React.useCallback((root: T | null) => {
     if (!root) return
     applyAccordionShape(root)
     const observer = new MutationObserver(() => applyAccordionShape(root))
@@ -45,8 +44,7 @@ function useAccordionShape<T extends HTMLElement>() {
       attributeFilter: OPEN_ATTRIBUTES,
     })
     return () => observer.disconnect()
-  }, [root])
-  return setRoot
+  }, [])
 }
 
 export { useAccordionShape }

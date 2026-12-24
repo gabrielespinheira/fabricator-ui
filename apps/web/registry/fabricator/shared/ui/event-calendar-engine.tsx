@@ -52,6 +52,7 @@ import {
   resolveEventColor,
   setEventTimes,
 } from "@/registry/bases/__base__/lib/event-calendar-model"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import { useDensity } from "@/registry/bases/__base__/ui/density"
 import {
   EventCalendarEvent,
@@ -609,10 +610,7 @@ function useContinuity({
       const current = state.current
       cancelAnimationFrame(current.frame)
       const from = current.offset
-      const reduce = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches
-      if (reduce || Math.abs(target - from) < 1) {
+      if (isMotionReduced() || Math.abs(target - from) < 1) {
         setOffset(target)
         commit(toColumns(target))
         return
@@ -925,6 +923,49 @@ function findScroller(element: HTMLElement) {
   return null
 }
 
+// Frames FullCalendar gets to settle before the grid shows as it is.
+const SETTLE_FRAMES = 10
+
+/**
+ * FullCalendar lays itself out over its first frames: the hours from midnight
+ * under an empty all-day row, then the scroll to the working day and the row at
+ * its events' height. The grid stays out of sight until two frames agree, so it
+ * opens in place instead of jumping there.
+ */
+function useSettledGrid(engineRef: React.RefObject<HTMLDivElement | null>) {
+  React.useLayoutEffect(() => {
+    const engine = engineRef.current
+    if (!engine) return
+    let frame = 0
+    let count = 0
+    let previous: string | undefined
+    const settle = () => {
+      const lane = engine.querySelector<HTMLElement>(
+        "[data-event-calendar-day]"
+      )
+      const scroller = lane && findScroller(lane)
+      // FullCalendar hides an event until it has a place for it.
+      const unplaced = engine.querySelectorAll(
+        '[role="listitem"][style*="visibility: hidden"]'
+      ).length
+      const layout = `${unplaced} ${scroller?.clientHeight} ${scroller?.scrollTop}`
+      count += 1
+      if (layout === previous || count === SETTLE_FRAMES) {
+        engine.style.visibility = ""
+        return
+      }
+      previous = layout
+      frame = requestAnimationFrame(settle)
+    }
+    engine.style.visibility = "hidden"
+    frame = requestAnimationFrame(settle)
+    return () => {
+      cancelAnimationFrame(frame)
+      engine.style.visibility = ""
+    }
+  }, [engineRef])
+}
+
 type DragCreateOptions = {
   engineRef: React.RefObject<HTMLDivElement | null>
   previewRef: React.RefObject<CreatePreviewHandle | null>
@@ -1172,6 +1213,7 @@ function EventCalendarEngine<TData>({
     pendingIds,
   } = calendar
   const engineRef = React.useRef<HTMLDivElement>(null)
+  useSettledGrid(engineRef)
   const { isContinuous, columns, range } = calendar
   const buffer = getContinuityBuffer(columns)
   const continuousWindow = React.useMemo(

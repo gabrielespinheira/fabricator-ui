@@ -167,7 +167,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["spinner"],
       files: [
         {
           path: "registry/bases/base/ui/button.tsx",
@@ -256,7 +256,12 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["button", "carousel-model", "carousel-nav-model"],
+      registryDependencies: [
+        "button",
+        "carousel-model",
+        "carousel-nav-model",
+        "motion-policy",
+      ],
       files: [
         {
           path: "registry/bases/base/ui/carousel.tsx",
@@ -384,6 +389,7 @@ export const Index: Record<string, Record<string, any>> = {
         "keyboard",
         "skeleton",
         "spinner",
+        "motion-policy",
       ],
       files: [
         {
@@ -1054,7 +1060,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["spinner-model"],
+      registryDependencies: ["motion-policy", "spinner-model"],
       files: [
         {
           path: "registry/bases/base/ui/spinner.tsx",
@@ -1121,7 +1127,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["fluid-hover", "scroll-reveal"],
+      registryDependencies: ["fluid-hover", "scroll-reveal", "motion-policy"],
       files: [
         {
           path: "registry/bases/base/ui/tabs.tsx",
@@ -1355,6 +1361,7 @@ export const Index: Record<string, Record<string, any>> = {
         "spinner",
         "use-render",
         "video-player",
+        "motion-policy",
       ],
       files: [
         {
@@ -1374,8 +1381,8 @@ export const Index: Record<string, Record<string, any>> = {
       registryDependencies: [
         "badge",
         "button",
-        "spinner",
         "message-scroller-controls-model",
+        "motion-policy",
       ],
       files: [
         {

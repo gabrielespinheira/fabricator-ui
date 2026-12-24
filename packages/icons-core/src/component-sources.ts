@@ -332,7 +332,10 @@ export const ${componentName} = ${factory}({ outline, fill, duotone }, ${JSON.st
 }
 
 export type ComponentSourceOptions = {
-  /** Lazy imports for DynamicIcon and Emoji. Native bundles hold every emoji. */
+  /**
+   * Lazy-import maps for DynamicIcon, Emoji and FileTypeIcon's rarer icons.
+   * Without them, a native bundle holds every emoji.
+   */
   dynamic: boolean
   /** The catalog of names, tags and provenance. */
   catalog: boolean
@@ -355,7 +358,7 @@ export function buildComponentSources({
   const brands = loadBrands()
   const duotone = icons.map((icon) => icon.duotone)
   const files = new Map<string, string>()
-  for (const [name, source] of buildFileComponentSources())
+  for (const [name, source] of buildFileComponentSources({ dynamic }))
     files.set(name, source)
   for (const [name, source] of buildEmojiComponentSources({
     lazy: dynamic,

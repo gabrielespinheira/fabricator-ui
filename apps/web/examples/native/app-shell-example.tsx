@@ -38,15 +38,20 @@ import {
   AppShellMain,
   AppShellPageTitle,
   AppShellPanel,
+  AppShellPanelBack,
   AppShellPanelClose,
   AppShellPanelContent,
+  AppShellPanelExpand,
+  AppShellPanelFooter,
   AppShellPanelHeader,
+  AppShellPanelSection,
   AppShellPanelTabs,
   AppShellPanelTitle,
   AppShellPanelTrigger,
   AppShellPanelView,
   AppShellStatusBar,
   AppShellTitlebar,
+  useShellPanel,
 } from "@/registry/native/ui/app-shell"
 import { Button } from "@/registry/native/ui/button"
 import {
@@ -114,9 +119,18 @@ const GROUPS: AppNavGroup[] = [
 
 const VIEWS = [
   { value: "details", label: "Details", icon: InfoIcon },
-  { value: "activity", label: "Activity", icon: ActivityIcon },
+  { value: "activity", label: "Activity", icon: ActivityIcon, badge: 2 },
   { value: "comments", label: "Comments", icon: MessageSquareIcon },
+  // Opened from a row under Activity, so it has a way back and no tab.
+  { value: "event", label: "Event", parent: "activity" },
 ]
+
+const FACTS = [
+  { label: "Owner", value: "Maya Chen" },
+  { label: "Due", value: "12 Dec" },
+]
+
+const EVENTS = ["Maya moved the launch date", "Daniel added the brief"]
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
@@ -126,6 +140,91 @@ function Frame({ children }: { children: React.ReactNode }) {
         {children}
       </View>
     </SafeAreaInsetsContext>
+  )
+}
+
+function DetailsPanel({ mobile }: { mobile: PanelMobile }) {
+  const { reveal } = useShellPanel("details")
+  const [event, setEvent] = React.useState(EVENTS[0])
+  return (
+    <AppShellPanel
+      id="details"
+      label="Details"
+      side="right"
+      views={VIEWS}
+      defaultOpen
+      defaultView="details"
+      defaultWidth={320}
+      minWidth={240}
+      maxWidth={480}
+      mobile={mobile}
+      shortcut="mod+\"
+    >
+      <AppShellPanelHeader>
+        <AppShellPanelBack>{event}</AppShellPanelBack>
+        <AppShellPanelTabs />
+        <AppShellPanelExpand />
+        <AppShellPanelClose />
+      </AppShellPanelHeader>
+      <AppShellPanelView value="details">
+        <AppShellPanelSection label="Project">
+          {FACTS.map(({ label, value }) => (
+            <View key={label} className="flex-row gap-4">
+              <Text className="w-16 text-muted-foreground">{label}</Text>
+              <Text className="flex-1">{value}</Text>
+            </View>
+          ))}
+        </AppShellPanelSection>
+        <AppShellPanelSection
+          label="Links"
+          collapsible
+          actions={
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              accessibilityLabel="Add a link"
+            >
+              <PlusIcon />
+            </Button>
+          }
+        >
+          <Text>Brief</Text>
+          <Text>Design file</Text>
+        </AppShellPanelSection>
+      </AppShellPanelView>
+      <AppShellPanelView value="activity">
+        {/* The rows' pressed surface sits outside the text, which lines up with
+            the header's tabs. */}
+        <View className="px-(--density-8)">
+          {EVENTS.map((name) => (
+            <Button
+              key={name}
+              variant="ghost"
+              className="justify-start px-(--density-8)"
+              onPress={() => {
+                setEvent(name)
+                reveal("event")
+              }}
+            >
+              {name}
+            </Button>
+          ))}
+        </View>
+      </AppShellPanelView>
+      <AppShellPanelView value="event">
+        <Text className="px-(--density-16) py-2">Yesterday at 16:20.</Text>
+      </AppShellPanelView>
+      <AppShellPanelView value="comments">
+        <Text className="px-(--density-16) py-2 text-muted-foreground">
+          No comments yet.
+        </Text>
+      </AppShellPanelView>
+      <AppShellPanelFooter view="details">
+        <Button variant="outline" className="flex-1">
+          Archive project
+        </Button>
+      </AppShellPanelFooter>
+    </AppShellPanel>
   )
 }
 
@@ -236,36 +335,10 @@ function Shell({
           onNavigate={navigate}
         />
       </AppShellMain>
-      <AppShellPanel
-        id="details"
-        label="Details"
-        side="right"
-        views={VIEWS}
-        defaultOpen
-        defaultView="details"
-        defaultWidth={320}
-        minWidth={240}
-        maxWidth={480}
-        mobile={mobile}
-        shortcut="mod+\"
-      >
-        <AppShellPanelHeader>
-          <AppShellPanelTabs />
-          <AppShellPanelClose />
-        </AppShellPanelHeader>
-        <AppShellPanelView value="details">
-          <Text className="p-4">The page's details.</Text>
-        </AppShellPanelView>
-        <AppShellPanelView value="activity">
-          <Text className="p-4">Nothing new today.</Text>
-        </AppShellPanelView>
-        <AppShellPanelView value="comments">
-          <Text className="p-4">No comments yet.</Text>
-        </AppShellPanelView>
-      </AppShellPanel>
+      <DetailsPanel mobile={mobile} />
       <AppShellPanel id="outline" label="Outline" side="left" mobile="none">
         <AppShellPanelHeader>
-          <AppShellPanelTitle>Outline</AppShellPanelTitle>
+          <AppShellPanelTitle />
           <AppShellPanelClose />
         </AppShellPanelHeader>
         <AppShellPanelContent>

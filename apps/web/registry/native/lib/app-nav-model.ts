@@ -13,10 +13,19 @@ import {
   type NavPreferences,
 } from "@/registry/fabricator/shared/lib/app-shell-model"
 
-/** Whether a list keeps an icon column: a row has an icon or children. */
-export function hasIconColumn<TIcon>(items: NavItem<TIcon>[]) {
+/**
+ * Whether a list keeps an icon column: a row has an icon, children or, at the
+ * top level, a status dot.
+ */
+export function hasIconColumn<TIcon>(
+  items: NavItem<TIcon>[],
+  isTopLevel = true
+) {
   return items.some(
-    (item) => item.icon !== undefined || (item.children?.length ?? 0) > 0
+    (item) =>
+      item.icon !== undefined ||
+      (item.children?.length ?? 0) > 0 ||
+      (isTopLevel && item.status !== undefined)
   )
 }
 

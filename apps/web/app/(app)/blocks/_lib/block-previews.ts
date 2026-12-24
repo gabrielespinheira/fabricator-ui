@@ -25,6 +25,8 @@ import messenger01Dark from "@/public/blocks/messenger-01-dark.webp"
 import messenger01Light from "@/public/blocks/messenger-01-light.webp"
 import onboarding01Dark from "@/public/blocks/onboarding-01-dark.webp"
 import onboarding01Light from "@/public/blocks/onboarding-01-light.webp"
+import resourceTimeline01Dark from "@/public/blocks/resource-timeline-01-dark.webp"
+import resourceTimeline01Light from "@/public/blocks/resource-timeline-01-light.webp"
 import settings01Dark from "@/public/blocks/settings-01-dark.webp"
 import settings01Light from "@/public/blocks/settings-01-light.webp"
 import signIn01Dark from "@/public/blocks/sign-in-01-dark.webp"
@@ -60,6 +62,10 @@ export const blockPreviews: Partial<Record<string, BlockPreviews>> = {
   "members-01": { light: members01Light, dark: members01Dark },
   "messenger-01": { light: messenger01Light, dark: messenger01Dark },
   "onboarding-01": { light: onboarding01Light, dark: onboarding01Dark },
+  "resource-timeline-01": {
+    light: resourceTimeline01Light,
+    dark: resourceTimeline01Dark,
+  },
   "settings-01": { light: settings01Light, dark: settings01Dark },
   "sign-in-01": { light: signIn01Light, dark: signIn01Dark },
   "sign-up-01": { light: signUp01Light, dark: signUp01Dark },

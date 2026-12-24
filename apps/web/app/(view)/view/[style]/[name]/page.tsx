@@ -30,6 +30,7 @@ const FRAME_EXAMPLE_PREFIXES = [
   "workspace-switcher-",
   "user-menu-",
   "event-calendar-",
+  "resource-timeline-",
   "kanban-",
   "canvas-",
 ]

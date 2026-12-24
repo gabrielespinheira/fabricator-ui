@@ -19,6 +19,7 @@ import {
   getTooltipPosition,
   parseCubicBezier,
 } from "@/registry/bases/__base__/lib/chart-model"
+import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 
 // The parts every chart is drawn with: its measured plot, the motion it reads
 // from the theme, the tooltip, the legend, the axes and gridlines, the
@@ -58,7 +59,7 @@ function useChartSize<TElement extends HTMLElement>() {
     return () => observer.disconnect()
   }, [])
 
-  return { ref, size: measure?.size ?? null, fontSize: measure?.fontSize ?? 11 }
+  return { ref, size: measure?.size ?? null, fontSize: measure?.fontSize ?? 12 }
 }
 
 // --- Motion --------------------------------------------------------------------
@@ -75,7 +76,7 @@ const EASE_FALLBACK = getCubicBezier([0.23, 1, 0.32, 1])
  * turns it off.
  */
 function readChartTiming(element: Element, role: ChartMotionRole): ChartTiming {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (isMotionReduced()) {
     return { duration: 0, easing: EASE_FALLBACK }
   }
   const style = getComputedStyle(element)
@@ -132,7 +133,7 @@ function useChartReveal(
     if (!element || hasStarted.current) return
     // Reduce Motion: no sweep or growth. The chart is drawn at once and the
     // plot's SVG fades in instead (cn-chart-plot's motion-reduce rule).
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (isMotionReduced()) {
       hasStarted.current = true
       onProgress(1)
       return
@@ -799,8 +800,8 @@ const ChartDataTable = React.memo(function ChartDataTable({
 /** What a chart shows with no data: the `empty` content, or a quiet line. */
 /**
  * A minimal chart's first and last labels under the plot, in place of an
- * axis: the range the marks cover. Hidden from screen readers, which read
- * every label in the data table.
+ * axis: the range the marks cover, and its line before the data. Hidden from
+ * screen readers, which read every label in the data table.
  */
 function ChartEnds({
   labels,
@@ -809,26 +810,35 @@ function ChartEnds({
   labels: readonly string[]
   className?: string
 }) {
-  if (labels.length === 0) return null
   return (
     <div
       aria-hidden
       data-slot="chart-ends"
       className={cn("cn-chart-ends flex justify-between", className)}
     >
-      <span>{labels[0]}</span>
+      <span>{labels[0] ?? "\u00a0"}</span>
       {labels.length > 1 && <span>{labels.at(-1)}</span>}
     </div>
   )
 }
 
+/** A plot with nothing to draw: why, or a placeholder until its first data is in. */
 function ChartEmpty({
+  loading = false,
   children,
   className,
 }: {
+  loading?: boolean
   children?: React.ReactNode
   className?: string
 }) {
+  if (loading)
+    return (
+      <Skeleton
+        data-slot="chart-skeleton"
+        className={cn("absolute inset-0", className)}
+      />
+    )
   return (
     <div
       data-slot="chart-empty"
@@ -849,6 +859,7 @@ export type {
   ChartDatum,
   ChartSeriesConfig,
 } from "@/registry/bases/__base__/lib/chart-model"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 
 export {
   ChartAxis,

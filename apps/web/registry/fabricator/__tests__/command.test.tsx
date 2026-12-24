@@ -163,6 +163,18 @@ describe.each([["base", BaseCommand]] as const)(
       expect(html).toMatch(/data-slot="command"[^>]*aria-busy="true"/)
     })
 
+    it("marks its empty state uncounted on the server, so rows can hide it", () => {
+      const html = renderToStaticMarkup(
+        <Command>
+          <CommandList>
+            <CommandEmpty>No results</CommandEmpty>
+            <CommandItem>Dark</CommandItem>
+          </CommandList>
+        </Command>
+      )
+      expect(html).toMatch(/data-slot="command-empty"[^>]*data-uncounted=""/)
+    })
+
     it("renders no loading rows when idle", () => {
       const html = renderToStaticMarkup(
         <Command>

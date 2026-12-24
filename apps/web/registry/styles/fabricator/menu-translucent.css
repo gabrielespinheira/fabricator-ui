@@ -5,5 +5,5 @@
      their bg-hover highlight, which is itself translucent, and fluid hover
      containers keep the single gliding highlight. */
 .cn-menu-translucent {
-  @apply relative bg-surface-3/80 before:pointer-events-none before:absolute before:inset-0 before:-z-20 before:rounded-[inherit] before:backdrop-blur-xl before:backdrop-saturate-150;
+  @apply relative bg-surface-3/80 before:pointer-events-none before:absolute before:inset-0 before:-z-20 before:rounded-[inherit] before:backdrop-blur-xl before:backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:bg-surface-3;
 }

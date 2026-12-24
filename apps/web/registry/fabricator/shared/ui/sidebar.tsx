@@ -493,7 +493,7 @@ function SidebarProvider({
               } as React.CSSProperties
             }
             className={cn(
-              "cn-sidebar-wrapper group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar",
+              "cn-sidebar-wrapper group/sidebar-wrapper flex min-h-svh w-full has-[>[data-slot=sidebar][data-variant=inset]]:bg-sidebar",
               className
             )}
             {...props}
@@ -1741,7 +1741,7 @@ function SidebarMenuDot({ dot }: { dot: "filled" | "ring" }) {
   return (
     <span
       data-slot="sidebar-menu-dot"
-      className="flex size-(--density-icon-18) shrink-0 items-center justify-center"
+      className="flex size-(--density-icon-20) shrink-0 items-center justify-center"
     >
       <span data-dot={dot} className="cn-sidebar-menu-dot rounded-full" />
     </span>

@@ -104,6 +104,15 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
           "--scrollbar-track": "var(--background)",
         },
       },
+      // The system's Reduce Transparency: no surface blurs what is behind
+      // it. The ones that leaned on the blur to be read turn solid in their
+      // style maps.
+      "@media (prefers-reduced-transparency: reduce)": {
+        "[data-slot], [data-slot]::before, [data-slot] > span::before": {
+          "-webkit-backdrop-filter": "none !important",
+          "backdrop-filter": "none !important",
+        },
+      },
       // Forced colours (Windows contrast themes) drop every box-shadow, so
       // shadow rings, focus rings and tinted fills vanish. Draw edges with
       // outlines in system colours instead. `!important` in the base layer
@@ -114,6 +123,12 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
         "[data-slot=button], [data-slot=toggle], [data-slot=tabs-trigger]": {
           outline: "1px solid ButtonText !important",
           "outline-offset": "-1px !important",
+        },
+        // A loading button hides its label with a clear text fill, which
+        // forced colours would paint over.
+        "[data-loading]:has(> [data-slot=button-spinner])": {
+          "forced-color-adjust": "none !important",
+          "background-color": "ButtonFace !important",
         },
         // Fills that carry state keep their meaning in system colours.
         "[data-slot=tabs-trigger]:is([data-active], [data-state=active], [data-selected]), [data-slot=toggle]:is([data-pressed], [data-state=on], [data-selected]), :is([role=option], [role^=menuitem]):is([data-highlighted], [data-focused])":
@@ -155,23 +170,6 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
           "outline-offset": "2px !important",
         },
       },
-      // Reduced motion: fewer and gentler, not none. Enter/exit animations
-      // keep their fades and drop slides, zooms, blur and the press.
-      // `!important` in the base layer beats the motion utilities and the
-      // speed switches, whatever speed is set.
-      "@media (prefers-reduced-motion: reduce)": {
-        "*, ::before, ::after": {
-          "--tw-enter-translate-x": "0 !important",
-          "--tw-enter-translate-y": "0 !important",
-          "--tw-exit-translate-x": "0 !important",
-          "--tw-exit-translate-y": "0 !important",
-          "--tw-enter-scale": "1 !important",
-          "--tw-exit-scale": "1 !important",
-          "--tw-enter-blur": "0 !important",
-          "--tw-exit-blur": "0 !important",
-          "--motion-press-scale": "1 !important",
-        },
-      },
       // The look's corner shape for every element (radius.ts).
       ...RADIUS_BASE_CSS,
     },
@@ -205,6 +203,16 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
     "@keyframes fabricator-progress-sweep": {
       from: { translate: "calc(-100% * var(--progress-sweep, 1)) 0" },
       to: { translate: "calc(100cqi * var(--progress-sweep, 1)) 0" },
+    },
+    // A meter's fill: as wide as its track, pulled back by what is missing
+    // (--meter-fill is the share, a percentage), so a new value slides on the
+    // compositor instead of laying the bar out at every frame. The track clips
+    // it, so it needs its own corners and overflow-hidden.
+    "@utility meter-fill": {
+      width: "100%",
+      translate:
+        "calc((var(--meter-fill, 0%) - 100%) * var(--meter-direction, 1)) 0",
+      '&:where([dir="rtl"], [dir="rtl"] *)': { "--meter-direction": "-1" },
     },
     "@utility scrollbar-hide": {
       "-ms-overflow-style": "none",

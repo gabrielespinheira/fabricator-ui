@@ -11,7 +11,9 @@ export function AppShellStatusBarExample() {
       <AppShellMain>
         <AppShellContent className="p-4">Launch notes</AppShellContent>
       </AppShellMain>
-      <AppShellStatusBar className="px-4">All changes saved</AppShellStatusBar>
+      <AppShellStatusBar>
+        <span>All changes saved</span>
+      </AppShellStatusBar>
     </AppShell>
   )
 }

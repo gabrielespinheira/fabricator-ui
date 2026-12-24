@@ -29,6 +29,7 @@ import {
   zoomAttachmentView,
 } from "@/registry/bases/__base__/lib/attachment-model"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import { mergeProps, useRender } from "@/registry/bases/__base__/lib/use-render"
 import { AudioPlayer } from "@/registry/bases/__base__/ui/audio-player"
 import { Button } from "@/registry/bases/__base__/ui/button"
@@ -336,6 +337,7 @@ function AttachmentDrawn({
             src={file.thumbnail ?? file.src}
             alt={label}
             draggable={false}
+            loading="lazy"
             decoding="async"
           />
         </AttachmentMedia>
@@ -723,7 +725,7 @@ function isOnScreen(rect: DOMRect) {
 }
 
 function readMotion(element: Element, token: "enter" | "exit") {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null
+  if (isMotionReduced()) return null
   const style = getComputedStyle(element)
   const duration = getAttachmentDuration(
     style.getPropertyValue(
@@ -1614,6 +1616,8 @@ function AttachmentPreviewStrip({
               <img
                 src={picture}
                 alt=""
+                loading="lazy"
+                decoding="async"
                 draggable={false}
                 className="size-full object-cover"
               />

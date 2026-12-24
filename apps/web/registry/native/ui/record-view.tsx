@@ -132,6 +132,9 @@ function RecordView({
           <RecordViewBody>
             <DrawerTitle className="sr-only">{title}</DrawerTitle>
             {state === "ready" && cover}
+            {state === "loading" && cover ? (
+              <Skeleton className="cn-record-view-cover rounded-none" />
+            ) : null}
             <View className="cn-record-view-content">
               {state !== "missing" && state !== "error" && (
                 <RecordViewTitle

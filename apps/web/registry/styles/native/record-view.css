@@ -83,12 +83,14 @@
   @apply gap-(--density-8) px-(--density-16) pt-(--density-8) pb-(--density-16);
 }
 
+/* Rows on the properties' own pitch, so the fields land where they were
+     drawn. */
 .cn-record-view-state {
-  @apply gap-(--density-12) pt-(--density-4);
+  @apply gap-px;
 }
 
 .cn-record-view-skeleton {
-  @apply gap-(--density-24);
+  @apply h-(--density-32) gap-(--density-24);
 }
 
 .cn-record-view-skeleton-label {

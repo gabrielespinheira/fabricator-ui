@@ -89,7 +89,7 @@ const SHAPES: Record<DialShape, ShapeDefaults> = {
  * down to 45° below the centre, plus a sliver for the round caps. */
 const ARC_DEPTH = 1 + Math.SQRT1_2 + 0.03
 /** How many tick opacities the trail is drawn in: one path per step. */
-const TRAIL_STEPS = 8
+export const TRAIL_STEPS = 8
 /** A live reading drifts at most this share of its scale. */
 const LIVE_AMOUNT = 0.02
 
@@ -149,6 +149,31 @@ export function getDialParts<TDatum extends ChartDatum>({
       valueKey,
     }
   })
+}
+
+/** The dials to expect before any arrives: the ones the config names, else one. */
+export function getAwaitedDialParts({
+  valueKey = "value",
+  min = 0,
+  max = 100,
+  config = {},
+}: {
+  valueKey?: string
+  min?: number
+  max?: number
+  config?: ChartConfig
+}): DialPart[] {
+  const names = Object.keys(config)
+  return (names.length > 0 ? names : [""]).map((name, row) => ({
+    id: name,
+    label: config[name]?.label ?? "\u00a0",
+    paint: getChartPaint(config[name]?.color, 0),
+    value: null,
+    min,
+    max,
+    row,
+    valueKey,
+  }))
 }
 
 /** A value's place on its scale, pinned to the ends. */

@@ -27,6 +27,7 @@ import {
   splitTokensAtRanges,
   toSplitRows,
 } from "@/registry/bases/__base__/lib/file-diff-model"
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   getCriticalSpring,
   isSpringAtRest,
@@ -616,10 +617,7 @@ function useFollowEnd(ref: React.RefObject<HTMLElement | null>) {
       style.getPropertyValue("--motion-spring-follow"),
       style.getPropertyValue("--motion-scale")
     )
-    if (
-      !spring ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    if (!spring || isMotionReduced()) {
       element.scrollTop = getEnd()
       return
     }

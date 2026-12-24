@@ -16,10 +16,9 @@ import {
 } from "@/registry/bases/__base__/lib/tool-approval-model"
 import { useControllable } from "@/registry/bases/__base__/ui/agent-status"
 import { Badge } from "@/registry/bases/__base__/ui/badge"
-import { buttonVariants } from "@/registry/bases/__base__/ui/button"
+import { Button, buttonVariants } from "@/registry/bases/__base__/ui/button"
 import { HoldButton } from "@/registry/bases/__base__/ui/hold-button"
 import { Kbd } from "@/registry/bases/__base__/ui/kbd"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import {
   SyntaxHighlight,
   SyntaxHighlightContent,
@@ -41,11 +40,9 @@ const DEFAULT_SCOPES: readonly ToolApprovalScope[] = [
   { id: "project", label: "In this project" },
 ]
 
-const BADGES: Partial<
-  Record<
-    ToolApprovalStatus,
-    { label: string; variant: React.ComponentProps<typeof Badge>["variant"] }
-  >
+const BADGES: Record<
+  Exclude<ToolApprovalStatus, "approved" | "denied">,
+  { label: string; variant: React.ComponentProps<typeof Badge>["variant"] }
 > = {
   pending: { label: "Needs approval", variant: "warning" },
   approving: { label: "Approving", variant: "secondary" },
@@ -200,11 +197,14 @@ function ToolApproval({
     )
   }
 
-  const badge =
-    isHighRisk && status === "pending"
-      ? { label: riskLabel, variant: "error" as const }
-      : BADGES[status]
   const isClosed = status === "expired" || status === "error"
+  const asking = isHighRisk
+    ? { label: riskLabel, variant: "error" as const }
+    : BADGES.pending
+  // Asking and approving share the room of the longer badge: a shorter one
+  // would give the title a line back, and the card would jump under the press.
+  const badges = isClosed ? [BADGES[status]] : [asking, BADGES.approving]
+  const badge = badges[isBusy ? 1 : 0]
 
   return (
     <div
@@ -249,14 +249,22 @@ function ToolApproval({
           <span className="cn-tool-approval-queue shrink-0 tabular-nums">
             {index} of {total}
           </span>
-        ) : badge ? (
-          <Badge
-            variant={badge.variant}
-            className="cn-tool-approval-badge shrink-0"
-          >
-            {badge.label}
-          </Badge>
-        ) : null}
+        ) : (
+          <span className="cn-tool-approval-badge grid shrink-0 justify-items-end">
+            {badges.map((each) => (
+              <Badge
+                key={each.label}
+                variant={each.variant}
+                className={cn(
+                  "col-start-1 row-start-1",
+                  each !== badge && "invisible"
+                )}
+              >
+                {each.label}
+              </Badge>
+            ))}
+          </span>
+        )}
       </div>
       {children ? (
         <div
@@ -292,22 +300,20 @@ function ToolApproval({
                 Hold to allow
               </HoldButton>
             ) : (
-              <button
+              <Button
                 ref={allowRef}
-                type="button"
                 data-slot="tool-approval-allow"
-                disabled={isBusy}
-                className={cn(buttonVariants({ size: "sm" }))}
+                size="sm"
+                loading={isBusy}
                 onClick={onApprove}
               >
-                {isBusy ? <Spinner data-icon="inline-start" /> : null}
-                {isBusy ? "Allowing" : "Allow once"}
-                {isComposer && !isBusy ? (
+                Allow once
+                {isComposer ? (
                   <Kbd className="cn-tool-approval-kbd" data-icon="inline-end">
                     ↵
                   </Kbd>
                 ) : null}
-              </button>
+              </Button>
             )}
             {onApproveAll && total !== undefined && total > 1 ? (
               <button

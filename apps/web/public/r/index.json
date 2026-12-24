@@ -86,7 +86,8 @@
       "keyboard",
       "spinner",
       "use-render",
-      "video-player"
+      "video-player",
+      "motion-policy"
     ],
     "files": [
       {
@@ -156,6 +157,7 @@
   {
     "name": "button",
     "type": "registry:ui",
+    "registryDependencies": ["spinner"],
     "files": [
       {
         "path": "ui/button.tsx",
@@ -239,7 +241,12 @@
         "type": "registry:ui"
       }
     ],
-    "registryDependencies": ["button", "carousel-model", "carousel-nav-model"],
+    "registryDependencies": [
+      "button",
+      "carousel-model",
+      "carousel-nav-model",
+      "motion-policy"
+    ],
     "dependencies": ["embla-carousel-react"],
     "meta": {
       "links": {
@@ -347,7 +354,8 @@
       "kbd",
       "keyboard",
       "skeleton",
-      "spinner"
+      "spinner",
+      "motion-policy"
     ],
     "files": [
       {
@@ -710,8 +718,8 @@
     "registryDependencies": [
       "badge",
       "button",
-      "spinner",
-      "message-scroller-controls-model"
+      "message-scroller-controls-model",
+      "motion-policy"
     ],
     "files": [
       {
@@ -1054,7 +1062,7 @@
   {
     "name": "spinner",
     "type": "registry:ui",
-    "registryDependencies": ["spinner-model"],
+    "registryDependencies": ["motion-policy", "spinner-model"],
     "files": [
       {
         "path": "ui/spinner.tsx",
@@ -1111,7 +1119,7 @@
   {
     "name": "tabs",
     "type": "registry:ui",
-    "registryDependencies": ["fluid-hover", "scroll-reveal"],
+    "registryDependencies": ["fluid-hover", "scroll-reveal", "motion-policy"],
     "files": [
       {
         "path": "ui/tabs.tsx",

@@ -30,7 +30,8 @@
 
 /* Keep the blur from sampling the page through the frame's corners.
    The mask finishes the fade alone at the rim. Each band is clipped
-   independently, so its inset also shrinks when the strip is narrow. */
+   independently, so its inset also shrinks when the strip is narrow.
+   A strip mounts with its edge already showing, so its bands start clear. */
 .cn-scroll-area-blur {
-  @apply [--_blur-inset:min(40%,calc(var(--edge-blur-radius)*3))] [--edge-blur-radius:var(--_scroll-blur-radius)] [--edge-blur-size:var(--_scroll-blur-size)] data-[edge=bottom]:edge-blur-b data-[edge=end]:edge-blur-e data-[edge=start]:edge-blur-s data-[edge=top]:edge-blur-t data-[edge=bottom]:[&>span::before]:bottom-(--_blur-inset)! data-[edge=end]:[&>span::before]:[inset-inline-end:var(--_blur-inset)]! data-[edge=start]:[&>span::before]:[inset-inline-start:var(--_blur-inset)]! data-[edge=top]:[&>span::before]:top-(--_blur-inset)!;
+  @apply [--_blur-inset:min(40%,calc(var(--edge-blur-radius)*3))] [--edge-blur-radius:var(--_scroll-blur-radius)] [--edge-blur-size:var(--_scroll-blur-size)] data-[edge=bottom]:edge-blur-b data-[edge=end]:edge-blur-e data-[edge=start]:edge-blur-s data-[edge=top]:edge-blur-t data-[edge=bottom]:[&>span::before]:bottom-(--_blur-inset)! data-[edge=end]:[&>span::before]:[inset-inline-end:var(--_blur-inset)]! data-[edge=start]:[&>span::before]:[inset-inline-start:var(--_blur-inset)]! data-[edge=top]:[&>span::before]:top-(--_blur-inset)! [&>span::before]:starting:opacity-0;
 }

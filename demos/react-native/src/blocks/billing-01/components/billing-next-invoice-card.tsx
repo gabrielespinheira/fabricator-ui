@@ -39,11 +39,11 @@ import {
   FieldLabel,
   FieldTitle,
 } from "@/registry/native/ui/field"
-import { Skeleton } from "@/registry/native/ui/skeleton"
 import { Text } from "@/registry/native/ui/text"
 
 import {
   BillingExtraRunsChoice,
+  BillingLoadable,
   BillingSeatsField,
   BillingWell,
 } from "./billing-controls"
@@ -88,7 +88,7 @@ export function BillingNextInvoiceCard({
   const { daysLeft } = getProration(account, SAMPLE_NOW)
   const isEnding = account.status === "canceled"
   const isTooFew = draft.seats < account.people
-  const canTry = canManage && !account.scheduled && !isEnding && !isLoading
+  const canTry = canManage && !account.scheduled && !isEnding
   const seatsHelp =
     draft.seats <= account.people
       ? `${account.people} people have one, so this is the fewest.`
@@ -112,18 +112,7 @@ export function BillingNextInvoiceCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-1 gap-(--density-16)">
-        {isLoading ? (
-          <View
-            accessible
-            role="progressbar"
-            aria-busy
-            accessibilityLabel="Loading the next invoice"
-            className="min-h-112 flex-1"
-          >
-            <Skeleton className="flex-1" />
-          </View>
-        ) : null}
-        {!isLoading && isEnding ? (
+        {isEnding ? (
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon">
@@ -136,14 +125,15 @@ export function BillingNextInvoiceCard({
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
-        ) : null}
-        {!isLoading && !isEnding ? (
-          <BillingInvoiceLines
-            label="Next invoice"
-            invoice={diff.next}
-            before={diff.hasChanged ? diff.current : undefined}
-          />
-        ) : null}
+        ) : (
+          <BillingLoadable isLoading={isLoading} label="the next invoice">
+            <BillingInvoiceLines
+              label="Next invoice"
+              invoice={diff.next}
+              before={diff.hasChanged ? diff.current : undefined}
+            />
+          </BillingLoadable>
+        )}
         {canTry ? (
           <BillingWell
             className={cn(
@@ -159,6 +149,7 @@ export function BillingNextInvoiceCard({
                 value={draft.seats}
                 min={account.people}
                 max={limits.seats ?? undefined}
+                isDisabled={isLoading}
                 onValueChange={(seats) => onDraftChange({ ...draft, seats })}
               />
               <FieldDescription className="text-foreground/70">
@@ -170,6 +161,7 @@ export function BillingNextInvoiceCard({
               <BillingExtraRunsChoice
                 label={`At ${formatCount(limits.runs)} runs`}
                 value={draft.extraRuns}
+                isDisabled={isLoading}
                 onValueChange={(extraRuns) =>
                   onDraftChange({ ...draft, extraRuns })
                 }

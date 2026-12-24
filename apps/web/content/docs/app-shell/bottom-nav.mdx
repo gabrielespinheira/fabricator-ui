@@ -1,6 +1,6 @@
 ---
-title: AppShellBottomNav
-description: The phone's bottom bar of app destinations, drawn once by the shell for the whole app.
+title: Phone Navigation
+description: The bar at the bottom of the screen on phones. Tabs for the app's places, a page's own actions, and the sidebar behind it.
 ---
 
 <ComponentPreview
@@ -9,13 +9,22 @@ description: The phone's bottom bar of app destinations, drawn once by the shell
   previewClassName="h-48"
 />
 
-`AppShellBottomNav` is how phones get around the app. It's the default since `mobileNav="bottom"` is. It stands apart from the sidebar, which the header's toggle reveals from the left; an [AppShellBottomNavMore](/docs/app-shell/bottom-nav-more) adds a second way in from the bar. Place it in [AppShellMain](/docs/app-shell/main) after [AppShellContent](/docs/app-shell/content). To build the bar from the sidebar's navigation, use `AppNavBottomBar` from [App Nav](/docs/components/app-nav).
+On phones the sidebar slides in from its side, and `AppShellBottomNav` keeps the main places under the thumb. The two are independent: the header's toggle opens the sidebar whether or not the bar shows. `AppNavBottomBar` from [App Nav](/docs/components/app-nav#on-phones) builds the bar from the sidebar's own navigation. Write this one by hand when the bar holds something else.
 
-The shell draws one bar for the whole app, whatever renders the declaration, so the bar stays put between pages. A page that brings an [AppShellBottomBar](/docs/app-shell/bottom-bar) reshapes it, and the header's primary action joins it as a tinted button at its trailing end. The page's end scrolls clear of the bar, and the page fades under a floating one.
+The shell draws one bar for the whole app, whatever renders it, so the bar stays put between pages.
+
+## Pick a pattern
+
+| Pattern                   | When                                                                    | Write                                                     |
+| ------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------- |
+| Bar and sidebar (default) | Three to five places people switch between, and more in the sidebar     | `<AppNavBottomBar groups={groups} pathname={pathname} />` |
+| Sidebar only              | No fixed top places: a file tree, docs, threads, or a long list of them | `mobileNav="sidebar"` on `AppShell`, and no bar           |
+
+By default the page moves aside and shrinks to show the sidebar behind it. `mobileSidebar="sheet"` on `AppShell` slides the sidebar over the page instead.
 
 ## Usage
 
-Install `app-shell` and import `AppShellBottomNav`, `AppShellBottomNavItem` and `AppShellBottomNavMore` from `@/components/ui/app-shell`.
+Place the bar in `AppShellMain`, after `AppShellContent`. Its children are [Bottom Nav](/docs/components/bottom-nav) parts.
 
 ```tsx
 <AppShellBottomNav aria-label="Workspace" minimize="scroll">
@@ -25,21 +34,88 @@ Install `app-shell` and import `AppShellBottomNav`, `AppShellBottomNavItem` and 
     icon={FolderIcon}
     isActive={pathname === "/projects"}
   />
-  <AppShellBottomNavMore />
   <BottomNavSearch onValueChange={setQuery} />
 </AppShellBottomNav>
 ```
 
-## API reference
+## Tabs
+
+`AppShellBottomNavItem` is a place in the app. Derive `isActive` from your router. The current tab opens to show its name, and pressing it again scrolls its page to the top.
+
+- `badge` marks the icon: `true` draws a dot, a number a count (99+ past 99).
+- `render` takes your router's link.
+- `onReselect` runs when the current tab is pressed again, in place of the scroll to the top.
+
+## More
+
+`AppShellBottomNavMore` adds a tab that opens the sidebar, for apps that want it under the thumb. The header keeps its toggle either way. `AppNavBottomBar` adds one when you pass `more`.
+
+<ComponentPreview
+  name="app-shell-bottom-nav-more-example"
+  type="frame"
+  previewClassName="h-72"
+/>
+
+## A page with its own bar
+
+Some pages need their actions under the thumb more than they need the tabs: a detail page's favourite and share, a selection's bulk actions, a flow's Continue. Render `AppShellBottomBar` in that page and the shell's bar reshapes into it, then back when the page closes.
+
+<ComponentPreview
+  name="app-shell-bottom-bar-example"
+  type="frame"
+  previewClassName="h-48"
+/>
+
+```tsx
+<AppShellBottomBar aria-label="Project actions">
+  <BottomNavAction icon={<ArrowLeftIcon />} label="Back" onClick={goBack} />
+  <BottomNavSpacer />
+  <BottomNavGroup>
+    <BottomNavAction icon={<StarIcon />} label="Favourite" />
+    <BottomNavAction icon={<ShareIcon />} label="Share" />
+  </BottomNavGroup>
+</AppShellBottomBar>
+```
+
+- While a page's bar is open, the header's primary action leaves it. Give the bar the page's main action as a `prominent` `BottomNavAction`.
+- Render it in the main column. A panel with `mobile="swap"` covers the page and the bar with it, so put that screen's actions in the panel's [footer](/docs/app-shell/panel#footer).
+
+## API Reference
+
+### AppShellBottomNav
 
 | Prop       | Type                              | Default    |
 | ---------- | --------------------------------- | ---------- |
 | `labels`   | `"active" \| "always" \| "never"` | `"active"` |
 | `minimize` | `"never" \| "scroll"`             | `"never"`  |
 
-- The bar floats as capsules over the page, the current tab's name beside its icon. `labels="always"` sets every name under its icon, `never` none.
-- `minimize="scroll"` folds the tabs into the current one while the page scrolls down, and brings them back on a scroll up or a press of the folded tab.
-- Children are [Bottom Nav](/docs/components/bottom-nav) parts: tabs, a `BottomNavSearch`, a `BottomNavAccessory`. The bar is a `nav` named `"Main"` by default, and hides at tablet widths.
-- `mobileNav="sidebar"` on `AppShell` keeps the sidebar as the phone's only menu, behind the header's toggle. See [Phone navigation](/docs/components/app-shell#phone-navigation) for when to use the bar, the drawer or both.
+`labels="always"` sets every name under its icon. `minimize="scroll"` folds the tabs into the current one while the page scrolls down, and brings them back on a scroll up or a press.
 
-React Native takes the same props and draws the same floating bar.
+### AppShellBottomNavItem
+
+| Prop         | Type                | Default |
+| ------------ | ------------------- | ------- |
+| `label`      | `string`            | -       |
+| `icon`       | `IconLike`          | -       |
+| `isActive`   | `boolean`           | `false` |
+| `badge`      | `boolean \| number` | -       |
+| `onReselect` | `() => void`        | -       |
+
+### AppShellBottomNavMore
+
+| Prop     | Type       | Default     |
+| -------- | ---------- | ----------- |
+| `label`  | `string`   | `"More"`    |
+| `icon`   | `IconLike` | an ellipsis |
+| `active` | `boolean`  | -           |
+
+`active` lights the tab for a page no other tab holds.
+
+### AppShellBottomBar
+
+Takes `labels`, as the nav does, and the props of a `<nav>`.
+
+## Accessibility
+
+- The tabs are a `nav` named "Main" and a page's bar one named "Page actions". Pass `aria-label` to change either.
+- The page's end scrolls clear of the bar, and both bars hide at tablet widths.

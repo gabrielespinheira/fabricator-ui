@@ -223,6 +223,29 @@ export function getPanelFrame({
 }
 
 /**
+ * An expanded panel's width: the main column's room and its own. The sidebar
+ * and any other docked panel keep theirs, and the cards keep their gutters.
+ */
+export function getExpandedPanelWidth({
+  shellWidth,
+  sidebarWidth,
+  otherPanelsWidth,
+  gutter,
+  isCard,
+}: {
+  /** The shell's width between its safe areas. */
+  shellWidth: number
+  sidebarWidth: number
+  otherPanelsWidth: number
+  gutter: number
+  isCard: boolean
+}) {
+  // Beside a sidebar the card starts at the sidebar's edge, else a gutter in.
+  const gutters = isCard ? gutter * (sidebarWidth > 0 ? 1 : 2) : 0
+  return Math.max(0, shellWidth - sidebarWidth - otherPanelsWidth - gutters)
+}
+
+/**
  * The status bar's band: its row, plus half the home indicator's space. The indicator
  * sits at the window's middle and the bar's text at its ends, so they don't meet, and
  * a full inset would strand the text at the top of an empty band. The text is centred

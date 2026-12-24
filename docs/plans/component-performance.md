@@ -1,5 +1,7 @@
 # Component performance
 
+> Superseded by [`performance-2.md`](performance-2.md), which carries its open items over.
+
 Make every Fabricator UI component cheap enough that the library is never the slow part of an app, on the web (Base UI first, then Radix and React Aria) and on React Native. Nothing here changes a pixel, a timing curve, a prop or a `data-slot`: it changes how much work a component does to mount, to re-render, to follow a pointer and to hold ten thousand rows.
 
 This plan comes from a source audit of the whole registry on 2026-12-10 (v0.11.0). It extends the two earlier passes: the Data Table work in [`data-table.md`](data-table.md) and `perf(registry): reduce repeated work across web and native components` (5ef36d1c).

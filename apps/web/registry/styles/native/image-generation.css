@@ -114,9 +114,10 @@
   @apply gap-(--density-2);
 }
 
-/* The caption size, the label in medium weight over the prompt. */
+/* The caption size, the label in medium weight over the prompt. A line that
+     offers Stop keeps that button's height once the work is over. */
 .cn-image-generation-status-row {
-  @apply gap-(--density-6);
+  @apply gap-(--density-6) data-[cancelable=true]:min-h-6 md:data-[cancelable=true]:min-h-7;
 }
 
 .cn-image-generation-status-icon {

@@ -22,7 +22,6 @@ import {
   FieldLabel,
 } from "@/registry/native/ui/field"
 import { Input } from "@/registry/native/ui/input"
-import { Spinner } from "@/registry/native/ui/spinner"
 import { Text } from "@/registry/native/ui/text"
 
 import { TextLink } from "./sign-up-frame"
@@ -187,14 +186,11 @@ export function SignUpForm({
       ) : null}
       <Button
         className="mt-(--density-16) w-full"
+        loading={pending === "email"}
         disabled={isPending}
-        accessibilityState={{ busy: pending === "email" }}
         onPress={() => void submit()}
       >
-        {pending === "email" ? <Spinner /> : null}
-        <Text>
-          {pending === "email" ? "Creating account…" : "Create account"}
-        </Text>
+        <Text>Create account</Text>
       </Button>
     </FieldGroup>
   )

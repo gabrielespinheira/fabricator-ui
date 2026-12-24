@@ -131,6 +131,7 @@ import {
   Heading6Icon as FabricatorHeading6Icon,
   HelpCircle as FabricatorHelpCircle,
   HelpCircleIcon as FabricatorHelpCircleIcon,
+  HexagonIcon as FabricatorHexagonIcon,
   HistoryIcon as FabricatorHistoryIcon,
   HomeIcon as FabricatorHomeIcon,
   HourglassIcon as FabricatorHourglassIcon,
@@ -252,6 +253,7 @@ import {
   SplitIcon as FabricatorSplitIcon,
   SquareCheckIcon as FabricatorSquareCheckIcon,
   SquareCodeIcon as FabricatorSquareCodeIcon,
+  SquareDashedIcon as FabricatorSquareDashedIcon,
   SquareIcon as FabricatorSquareIcon,
   SquarePenIcon as FabricatorSquarePenIcon,
   SquareTerminalIcon as FabricatorSquareTerminalIcon,
@@ -283,6 +285,7 @@ import {
   UnderlineIcon as FabricatorUnderlineIcon,
   Undo2Icon as FabricatorUndo2Icon,
   UngroupIcon as FabricatorUngroupIcon,
+  UnlinkIcon as FabricatorUnlinkIcon,
   UploadIcon as FabricatorUploadIcon,
   UserCheckIcon as FabricatorUserCheckIcon,
   UserIcon as FabricatorUserIcon,
@@ -1197,6 +1200,13 @@ export const HelpCircleIcon = createSiteIcon(FabricatorHelpCircleIcon, {
   phosphor: "QuestionIcon",
   remixicon: "RiQuestionLine",
 })
+export const HexagonIcon = createSiteIcon(FabricatorHexagonIcon, {
+  lucide: "HexagonIcon",
+  tabler: "IconHexagon",
+  hugeicons: "HexagonIcon",
+  phosphor: "HexagonIcon",
+  remixicon: "RiHexagonLine",
+})
 export const HistoryIcon = createSiteIcon(FabricatorHistoryIcon, {
   lucide: "HistoryIcon",
   tabler: "IconHistory",
@@ -2025,6 +2035,13 @@ export const SquareCodeIcon = createSiteIcon(FabricatorSquareCodeIcon, {
   phosphor: "CodeBlockIcon",
   remixicon: "RiCodeBoxLine",
 })
+export const SquareDashedIcon = createSiteIcon(FabricatorSquareDashedIcon, {
+  lucide: "SquareDashedIcon",
+  tabler: "IconBorderSides",
+  hugeicons: "DashedLine01Icon",
+  phosphor: "SelectionIcon",
+  remixicon: "RiShapeLine",
+})
 export const SquareIcon = createSiteIcon(FabricatorSquareIcon, {
   lucide: "SquareIcon",
   tabler: "IconSquare",
@@ -2226,6 +2243,13 @@ export const UngroupIcon = createSiteIcon(FabricatorUngroupIcon, {
   hugeicons: "UngroupItemsIcon",
   phosphor: "SelectionSlashIcon",
   remixicon: "RiFolderReduceLine",
+})
+export const UnlinkIcon = createSiteIcon(FabricatorUnlinkIcon, {
+  lucide: "UnlinkIcon",
+  tabler: "IconUnlink",
+  hugeicons: "Unlink01Icon",
+  phosphor: "LinkBreakIcon",
+  remixicon: "RiLinkUnlink",
 })
 export const UploadIcon = createSiteIcon(FabricatorUploadIcon, {
   lucide: "UploadIcon",

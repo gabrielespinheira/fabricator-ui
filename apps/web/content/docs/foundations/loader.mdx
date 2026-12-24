@@ -49,6 +49,7 @@ A loading state is only as good as its last frame: if the content is a different
 
 - **What is known stays real.** The card's title and description, a stat's label, field labels and buttons render from the start. Only the content areas that wait are placeholders, and a button that can't act yet is `disabled`, not a placeholder.
 - **The box has the size.** Every region that waits has a set height or minimum height (the chart's height, the rows' total, a stat's value area), so the placeholder and the content fill the same box.
+- **A control waits at its own size.** `loading` on a [Button](/docs/components/button#loading) hides the label under the spinner and never swaps one for the other. Everything else that takes `loading` keeps its size too: charts hold the plot and the legend, a control panel its rows, a tab its title's place.
 - **One block per box.** The content area becomes one `Skeleton` that fills it (`size-full`), or one per row at the row height. Never a mosaic of text bars, avatar circles and badge pills: text and names take their size from the content, so the page shifts when a line wraps or a name is longer.
 
 ```tsx
@@ -215,9 +216,9 @@ If the content's size changes while it plays (a container settling, the data lan
 
 One sketch lasts 2.3 times the reveal role: 1.6s at the default speed, 2.3s smooth and 1.1s snappy. The frame draws in the first 40%, the parts by 75%, and the content then fades in through a 3px blur while the drawing clears. In a group, each Blueprint starts 7% of a sketch after the one before. `instant` and `off` show the content at once, and `--motion-scale` stretches every time.
 
-Reduce Motion skips the drawing and fades the content in. Without JavaScript, the content shows as it is.
+Reduce Motion skips the drawing and shows the content at once. Without JavaScript, the content shows as it is.
 
-The loaders' pen draws both sides of a placeholder's outline from the top centre to the bottom, the way Blueprint draws its frame, then erases them the same way: one trace every three reveals (2.1s at the default speed), on the soft in-out curve. A project's speed and `data-motion` retime it, and `off` holds it still. Under Reduce Motion the outline stays and the pen stops; the skeleton stops pulsing.
+The loaders' pen draws both sides of a placeholder's outline from the top centre to the bottom, the way Blueprint draws its frame, then erases them the same way: one trace every three reveals (2.1s at the default speed), on the soft in-out curve. A project's speed and `data-motion` retime it, and `off` holds it still. Under Reduce Motion the pen keeps drawing, so loading doesn't look stuck, and the skeleton stops pulsing.
 
 ### API Reference
 

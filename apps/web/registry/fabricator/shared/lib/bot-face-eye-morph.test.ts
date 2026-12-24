@@ -1,173 +1,181 @@
 import { describe, expect, it } from "vitest"
 
+import { CONTOUR_POINTS } from "./bot-face-contour"
 import {
+  type BotFaceEyeMorph,
+  type BotFaceGlyph,
   createBotFaceEyeMorph,
-  getBotFaceMorphedEyePath,
+  getBotFaceEyeContour,
   stepBotFaceEyeMorph,
 } from "./bot-face-eye-morph"
-import { BOT_FACE_STATES, getBotFaceTarget } from "./bot-face-motion"
+import { BOT_FACE_EYES } from "./bot-face-model"
 
-function getArea(contour: number[]) {
+const GLYPHS: BotFaceGlyph[] = [
+  "eye",
+  "soft",
+  "round",
+  "dot",
+  "smile",
+  "sleep",
+  "star",
+  "heart",
+  "cross",
+  "squint",
+]
+const SIDES = [-1, 1] as const
+
+/** Positive for an outline that runs clockwise. */
+function getArea(contour: readonly number[]) {
   let area = 0
   for (let index = 0; index < contour.length; index += 2) {
     const next = (index + 2) % contour.length
     area +=
-      contour[index] * contour[next + 1] - contour[next] * contour[index + 1]
+      contour[index]! * contour[next + 1]! -
+      contour[next]! * contour[index + 1]!
   }
-  return Math.abs(area) / 2
+  return area / 2
 }
 
+/** The outline as it is drawn: where it is going, and what is left to go. */
+function getOutline(morph: BotFaceEyeMorph, side: -1 | 1) {
+  return getBotFaceEyeContour(morph.glyph, morph.eyes, side).map(
+    (value, index) => value + morph.offset[index]!
+  )
+}
+
+/** How far the first outline is from the second, wherever each one starts. */
+function getGap(outline: number[], other: number[]) {
+  let gap = 0
+  for (let index = 0; index < outline.length; index += 2) {
+    let nearest = Infinity
+    for (let near = 0; near < other.length; near += 2)
+      nearest = Math.min(
+        nearest,
+        Math.hypot(
+          outline[index]! - other[near]!,
+          outline[index + 1]! - other[near + 1]!
+        )
+      )
+    gap = Math.max(gap, nearest)
+  }
+  return gap
+}
+
+/** The same points, starting further round. */
+const turnRound = (values: readonly number[], turn: number) => [
+  ...values.slice(turn),
+  ...values.slice(0, turn),
+]
+
+describe("BotFace eye outlines", () => {
+  it("have the same points, the same way round, so any two can meet", () => {
+    for (const side of SIDES)
+      for (const eyes of BOT_FACE_EYES)
+        for (const glyph of GLYPHS) {
+          const outline = getBotFaceEyeContour(glyph, eyes, side)
+          expect(outline, glyph).toHaveLength(CONTOUR_POINTS * 2)
+          expect(outline.every(Number.isFinite), glyph).toBe(true)
+          expect(getArea(outline), glyph).toBeGreaterThan(5)
+        }
+  })
+
+  it("mirror a squint, and nothing else", () => {
+    for (const glyph of GLYPHS)
+      expect(
+        getBotFaceEyeContour(glyph, "slant", -1) ===
+          getBotFaceEyeContour(glyph, "slant", 1),
+        glyph
+      ).toBe(glyph !== "squint")
+  })
+})
+
 describe("BotFace eye morphs", () => {
-  // Thousands of frames across every state pair: past the 5s default on a loaded CI runner.
-  it("keeps visible eye outlines during every state pair, in all eye styles", () => {
-    for (const style of ["slant", "dots", "square"] as const) {
-      for (const from of BOT_FACE_STATES)
-        for (const to of BOT_FACE_STATES) {
-          let morph = createBotFaceEyeMorph(
-            getBotFaceTarget(from, 850),
-            style,
-            from
-          )
-          const target = getBotFaceTarget(to)
-          for (let frame = 0; frame < 24; frame++) {
-            const previous = morph
-            morph = stepBotFaceEyeMorph(
-              morph,
-              target,
-              style,
-              to,
-              1000 / 60,
-              315
-            )
-            for (const part of [0, 3]) {
-              expect(
-                getArea(morph.contours[part]),
-                `${style} ${from} → ${to}`
-              ).toBeGreaterThan(3)
-              expect(morph.contours[part].every(Number.isFinite)).toBe(true)
-              expect(
-                Math.max(
-                  ...morph.contours[part].map((value, index) =>
-                    Math.abs(value - previous.contours[part][index])
-                  )
-                )
-              ).toBeLessThan(4.5)
-            }
+  it("never lose an eye on the way from one to another", () => {
+    for (const side of SIDES)
+      for (const from of GLYPHS)
+        for (const to of GLYPHS) {
+          const morph = createBotFaceEyeMorph(from, "slant")
+          let last = getOutline(morph, side)
+          for (let frame = 0; frame < 40; frame++) {
+            stepBotFaceEyeMorph(morph, to, "slant", side, 1000 / 60)
+            const outline = getOutline(morph, side)
+            expect(getArea(outline), `${from} to ${to}`).toBeGreaterThan(4)
+            expect(getGap(outline, last), `${from} to ${to}`).toBeLessThan(4.5)
+            last = outline
           }
         }
-    }
-  }, 30_000)
+  })
 
-  it("retargets an interrupted outline without resetting position or velocity", () => {
-    let morph = createBotFaceEyeMorph(getBotFaceTarget("idle"), "slant", "idle")
-    for (let frame = 0; frame < 7; frame++)
-      morph = stepBotFaceEyeMorph(
-        morph,
-        getBotFaceTarget("questioning"),
-        "slant",
-        "questioning",
-        16,
-        315
+  it("bend straight into the next outline, and never twist", () => {
+    for (const side of SIDES)
+      for (const eyes of BOT_FACE_EYES)
+        for (const from of GLYPHS)
+          for (const to of GLYPHS) {
+            if (from === to) continue
+            const morph = createBotFaceEyeMorph(from, eyes)
+            stepBotFaceEyeMorph(morph, to, eyes, side, 0)
+            const outline = getOutline(morph, side)
+            const goal = getBotFaceEyeContour(to, eyes, side)
+            const getTrip = (points: number[]) =>
+              points.reduce(
+                (sum, value, index) => sum + (value - goal[index]!) ** 2,
+                0
+              )
+            const trips = Array.from({ length: CONTOUR_POINTS }, (_, turn) =>
+              getTrip(turnRound(outline, turn * 2))
+            )
+            expect(
+              getTrip(outline),
+              `${eyes}: ${from} to ${to}`
+            ).toBeLessThanOrEqual(Math.min(...trips) + 1e-9)
+          }
+  })
+
+  it("turn round halfway without a jump, and keep their speed", () => {
+    const morph = createBotFaceEyeMorph("eye", "slant")
+    for (let frame = 0; frame < 2; frame++)
+      stepBotFaceEyeMorph(morph, "star", "slant", -1, 1000 / 60)
+    const before = getOutline(morph, -1)
+    const velocity = morph.velocity.slice()
+    expect(velocity.some((value) => Math.abs(value) > 0.01)).toBe(true)
+    stepBotFaceEyeMorph(morph, "cross", "dots", -1, 0)
+    const after = getOutline(morph, -1)
+    expect(getGap(after, before)).toBeLessThan(1e-9)
+    // Each point brings its own speed along.
+    const start = Array.from({ length: CONTOUR_POINTS }, (_, turn) => turn * 2)
+    const turn = start.find((at) =>
+      turnRound(before, at).every(
+        (value, index) => Math.abs(value - after[index]!) < 1e-9
       )
-    const interrupted = stepBotFaceEyeMorph(
-      morph,
-      getBotFaceTarget("error"),
-      "slant",
-      "error",
-      0,
-      315
     )
-    expect(interrupted).toBe(morph)
-    expect(
-      interrupted.velocity.flat().some((value) => Math.abs(value) > 0.001)
-    ).toBe(true)
-    expect(getBotFaceMorphedEyePath(interrupted, "left")).toBe(
-      getBotFaceMorphedEyePath(morph, "left")
+    expect(turn).toBeDefined()
+    turnRound(velocity, turn!).forEach((value, index) =>
+      expect(morph.velocity[index]).toBeCloseTo(value, 9)
     )
   })
 
-  it("keeps thinking eyes visible when interrupted at different gesture phases", () => {
-    for (const elapsed of [425, 850, 1275, 2550]) {
-      let morph = createBotFaceEyeMorph(
-        getBotFaceTarget("thinking", elapsed),
-        "dots",
-        "thinking"
-      )
-      for (let frame = 0; frame < 40; frame++) {
-        morph = stepBotFaceEyeMorph(
-          morph,
-          getBotFaceTarget("speaking", frame * 16),
-          "dots",
-          "speaking",
-          16,
-          315
-        )
-        expect(getArea(morph.contours[0])).toBeGreaterThan(8)
-        expect(getArea(morph.contours[3])).toBeGreaterThan(8)
-      }
+  it("arrive at the same outline at 60 and 120 frames a second", () => {
+    const run = (rate: number) => {
+      const morph = createBotFaceEyeMorph("eye", "square")
+      for (let frame = 0; frame < rate / 5; frame++)
+        stepBotFaceEyeMorph(morph, "heart", "square", 1, 1000 / rate)
+      return morph.offset
     }
-  })
-
-  it("has equivalent fixed-target results at 60 and 120Hz", () => {
-    function sample(rate: number) {
-      let morph = createBotFaceEyeMorph(
-        getBotFaceTarget("idle"),
-        "square",
-        "idle"
-      )
-      for (let frame = 0; frame < rate; frame++)
-        morph = stepBotFaceEyeMorph(
-          morph,
-          getBotFaceTarget("questioning"),
-          "square",
-          "questioning",
-          1000 / rate,
-          315
-        )
-      return morph.contours.flat()
-    }
-    const slow = sample(60)
-    const fast = sample(120)
-    slow.forEach((value, index) => expect(value).toBeCloseTo(fast[index], 8))
-  })
-
-  it("settles exactly when motion is disabled and keeps path topology stable", () => {
-    const before = createBotFaceEyeMorph(
-      getBotFaceTarget("idle"),
-      "dots",
-      "idle"
+    const fast = run(120)
+    run(60).forEach((value, index) =>
+      expect(value).toBeCloseTo(fast[index]!, 8)
     )
-    for (const state of BOT_FACE_STATES) {
-      const target = getBotFaceTarget(state)
-      const still = stepBotFaceEyeMorph(before, target, "dots", state, 16, 0)
-      expect(still.contours).toEqual(
-        createBotFaceEyeMorph(target, "dots", state).contours
-      )
-      expect(still.velocity.flat().every((value) => value === 0)).toBe(true)
-      expect(getBotFaceMorphedEyePath(still, "left").match(/[A-Z]/g)).toEqual(
-        getBotFaceMorphedEyePath(before, "left").match(/[A-Z]/g)
-      )
-    }
   })
 
-  it("preserves visible outlines when states and eye styles interrupt rapidly", () => {
-    let morph = createBotFaceEyeMorph(getBotFaceTarget("idle"), "slant", "idle")
-    const styles = ["slant", "dots", "square"] as const
-    for (let frame = 0; frame < 360; frame++) {
-      const state =
-        BOT_FACE_STATES[Math.floor(frame / 4) % BOT_FACE_STATES.length]
-      const style = styles[Math.floor(frame / 12) % styles.length]
-      morph = stepBotFaceEyeMorph(
-        morph,
-        getBotFaceTarget(state, (frame % 4) * 16),
-        style,
-        state,
-        16,
-        315
-      )
-      for (const part of [0, 3])
-        expect(getArea(morph.contours[part])).toBeGreaterThan(3)
-      expect(morph.contours.flat().every(Number.isFinite)).toBe(true)
-    }
+  it("come to rest on the outline itself", () => {
+    const morph = createBotFaceEyeMorph("eye", "slant")
+    stepBotFaceEyeMorph(morph, "eye", "round", -1, 1000 / 60)
+    expect(morph.isSettled).toBe(false)
+    for (let frame = 0; frame < 120; frame++)
+      stepBotFaceEyeMorph(morph, "eye", "round", -1, 1000 / 60)
+    expect(morph.isSettled).toBe(true)
+    expect(getOutline(morph, -1)).toEqual(
+      getBotFaceEyeContour("eye", "round", -1)
+    )
   })
 })

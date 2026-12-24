@@ -148,7 +148,7 @@
      surface unless it's the picture flying to or from its tile. Reduced
      motion only fades. */
 .cn-attachment-preview-media {
-  @apply p-(--density-16) transition-[transform,opacity] duration-move ease-move motion-dialog [--tw-enter-scale:1]! in-data-ending-style:not-data-flying:opacity-0 in-data-gesturing:transition-none in-data-starting-style:not-data-origin:opacity-0 data-direction:animate-in data-direction:fade-in-0 data-[direction=next]:slide-in-from-right-6 data-[direction=previous]:slide-in-from-left-6 motion-reduce:transition-none md:px-[calc(var(--density-48)+var(--density-24))];
+  @apply p-(--density-16) transition-[transform,opacity] duration-move ease-move motion-dialog [--tw-enter-scale:1]! in-data-ending-style:not-data-flying:opacity-0 in-data-gesturing:transition-none in-data-starting-style:not-data-origin:opacity-0 data-direction:animate-in data-direction:fade-in-0 data-[direction=next]:slide-in-from-right-6 data-[direction=previous]:slide-in-from-left-6 md:px-[calc(var(--density-48)+var(--density-24))];
 }
 
 /* The picture at its fitted size, scaled and moved by the view. Zoom steps
@@ -156,7 +156,7 @@
      cursor says a click zooms in at the point. A drawing sits on a faint
      checkerboard so its transparent parts read. */
 .cn-attachment-preview-image {
-  @apply cursor-zoom-in rounded-(--radius-surface) opacity-0 transition-[transform,opacity] duration-move ease-move will-change-transform in-data-gesturing:transition-[opacity] in-data-zoomed:cursor-grab in-data-zoomed:in-data-gesturing:cursor-grabbing data-loaded:opacity-100 data-[kind=svg]:bg-[repeating-conic-gradient(var(--color-hover)_0_25%,transparent_0_50%)] data-[kind=svg]:bg-size-[var(--density-16)_var(--density-16)] motion-reduce:transition-[opacity];
+  @apply cursor-zoom-in rounded-(--radius-surface) opacity-0 transition-[transform,opacity] duration-move ease-move will-change-transform in-data-gesturing:transition-[opacity] in-data-zoomed:cursor-grab in-data-zoomed:in-data-gesturing:cursor-grabbing data-loaded:opacity-100 data-[kind=svg]:bg-[repeating-conic-gradient(var(--color-hover)_0_25%,transparent_0_50%)] data-[kind=svg]:bg-size-[var(--density-16)_var(--density-16)];
 }
 
 .cn-attachment-preview-spinner {

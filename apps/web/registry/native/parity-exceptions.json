@@ -763,35 +763,35 @@
     "date": "2026-11-14"
   },
   {
-    "item": "event-calendar",
+    "item": "event-calendar-panels",
     "kind": "slot",
     "name": "event-calendar-event-menu",
     "reason": "On a touch screen a long press picks an editable event up to move it (the engine's gesture), so its menu's actions live in the details sheet and in VoiceOver's actions on the event.",
     "date": "2026-11-14"
   },
   {
-    "item": "event-calendar",
+    "item": "event-calendar-panels",
     "kind": "slot",
     "name": "event-calendar-shortcuts",
     "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
     "date": "2026-11-14"
   },
   {
-    "item": "event-calendar",
+    "item": "event-calendar-panels",
     "kind": "placeholder",
     "name": "cn-event-calendar-shortcuts",
     "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
     "date": "2026-11-14"
   },
   {
-    "item": "event-calendar",
+    "item": "event-calendar-panels",
     "kind": "placeholder",
     "name": "cn-event-calendar-shortcuts-label",
     "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
     "date": "2026-11-14"
   },
   {
-    "item": "event-calendar",
+    "item": "event-calendar-panels",
     "kind": "placeholder",
     "name": "cn-event-calendar-shortcuts-list",
     "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
@@ -1216,6 +1216,13 @@
     "name": "messenger-01",
     "reason": "New web chat block. Chat Input has no native version yet (see PLATFORMS.md), so the native port waits for it.",
     "date": "2026-11-17"
+  },
+  {
+    "item": "resource-timeline-01",
+    "kind": "component",
+    "name": "resource-timeline-01",
+    "reason": "New web booking block. The native Resource Timeline and Event Calendar it needs exist; its React Native screen is still to be built.",
+    "date": "2026-12-24"
   },
   {
     "item": "calendar-app-01",
@@ -2233,6 +2240,272 @@
     "date": "2026-12-12"
   },
   {
+    "item": "event-calendar-event",
+    "kind": "demo",
+    "name": "examples/native/event-calendar-panels-example.tsx",
+    "reason": "The panels are the parts Event Calendar and Resource Timeline share, with no page of their own on either platform; both components' demos show them.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "event-calendar-panels",
+    "kind": "demo",
+    "name": "examples/native/event-calendar-panels-example.tsx",
+    "reason": "The panels are the parts Event Calendar and Resource Timeline share, with no page of their own on either platform; both components' demos show them.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "event-calendar-panels",
+    "kind": "export",
+    "name": "EventCalendarEventMenu",
+    "reason": "The right-click menu, whose actions live in the details sheet and in VoiceOver's actions on native, where a long press picks an event up.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "event-calendar-panels",
+    "kind": "export",
+    "name": "TEXT_FIELDS",
+    "reason": "A helper for the page's key and focus handling, which React Native has no counterpart for.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "event-calendar-panels",
+    "kind": "export",
+    "name": "findEventElement",
+    "reason": "A helper for the page's key and focus handling, which React Native has no counterpart for.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "event-calendar-panels",
+    "kind": "export",
+    "name": "describeEventTime",
+    "reason": "Writes the live region's text while an event is dragged; native shows the times on a label beside the event and speaks the result.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "event-calendar-panels",
+    "kind": "prop",
+    "name": "panelSide",
+    "reason": "Picks the side of the event a popover opens on; native opens details in a sheet on phones and lets the popover place itself on tablets.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "event-calendar-panels",
+    "kind": "prop",
+    "name": "shortcuts",
+    "reason": "React Native views get no key events, so the calendar has no keyboard shortcuts on native yet, nor their help dialog.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-drag",
+    "kind": "slot",
+    "name": "resource-timeline-drag-preview",
+    "reason": "Native draws the preview with the timeline's own event component, which carries these parts in resource-timeline-event.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-drag",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-event",
+    "reason": "Native draws the preview with the timeline's own event component, which carries these parts in resource-timeline-event.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-drag",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-event-content",
+    "reason": "Native draws the preview with the timeline's own event component, which carries these parts in resource-timeline-event.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-drag",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-event-label",
+    "reason": "Native draws the preview with the timeline's own event component, which carries these parts in resource-timeline-event.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-drag",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-event-time",
+    "reason": "Native draws the preview with the timeline's own event component, which carries these parts in resource-timeline-event.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-drag",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-event-title",
+    "reason": "Native draws the preview with the timeline's own event component, which carries these parts in resource-timeline-event.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-event",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-event-edge",
+    "reason": "A pointer's resize handle. On touch, holding within 18 points of an event's end picks up that end instead of the event, so no handle is drawn.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "prop",
+    "name": "menuGateRef",
+    "reason": "Wiring between the grid and the right-click menu, which native has no counterpart for.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "prop",
+    "name": "onMenuTarget",
+    "reason": "Wiring between the grid and the right-click menu, which native has no counterpart for.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "prop",
+    "name": "onEdit",
+    "reason": "Opens the form from the keyboard; native opens it from the details sheet and from VoiceOver's actions.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "slot",
+    "name": "resource-timeline-more-list",
+    "reason": "Drawn by the native resource-timeline-row, which carries it there.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-more-item",
+    "reason": "Drawn by the native resource-timeline-row, which carries it there.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-more-list",
+    "reason": "Drawn by the native resource-timeline-row, which carries it there.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-more-time",
+    "reason": "Drawn by the native resource-timeline-row, which carries it there.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-resource-dot",
+    "reason": "Drawn by the native resource-timeline-row, which carries it there.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-wash",
+    "reason": "Drawn by the native resource-timeline-row, which carries it there.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-body",
+    "reason": "Layout of the website's single scroller, where sticky cells hold the names. Native nests a horizontal scroll view of time beside a fixed column of names.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-canvas",
+    "reason": "Layout of the website's single scroller, where sticky cells hold the names. Native nests a horizontal scroll view of time beside a fixed column of names.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-lines",
+    "reason": "Layout of the website's single scroller, where sticky cells hold the names. Native nests a horizontal scroll view of time beside a fixed column of names.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-grid",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-probe",
+    "reason": "The website measures density tokens from this hidden element; native reads them from the theme.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "export",
+    "name": "TimelineRow",
+    "reason": "The website draws names and time in one row element. Native draws them in separate scroll views, as TimelineNames and TimelineLane.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "export",
+    "name": "getStretchStyle",
+    "reason": "A CSS calculation over the slot width; native positions events in points.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-bars",
+    "reason": "Layout of the website's single row element; native draws the name and the time of a row in separate scroll views.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-row",
+    "reason": "Layout of the website's single row element; native draws the name and the time of a row in separate scroll views.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-cursor",
+    "reason": "The keyboard cursor. React Native views get no key events.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-event-content",
+    "reason": "A summary bar's text. Native draws a parent row's summary as a plain bar.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-event-label",
+    "reason": "A summary bar's text. Native draws a parent row's summary as a plain bar.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-toggle",
+    "reason": "On native the whole name is the toggle, so its chevron is a plain icon, not a button.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "placeholder",
+    "name": "cn-resource-timeline-toggle-icon",
+    "reason": "On native the whole name is the toggle, so its chevron is a plain icon, not a button.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-header",
+    "kind": "component",
+    "name": "resource-timeline-header",
+    "reason": "The website's two tiers of time headings, in a file of their own. Native draws them inside resource-timeline-grid, which moves them with the scroll on the UI thread.",
+    "date": "2026-12-24"
+  },
+  {
     "item": "drawer",
     "kind": "look",
     "name": "drawer-inset",
@@ -2637,5 +2910,285 @@
     "name": "cn-text-tone-inherit",
     "reason": "The website sets `color: inherit`. React Native has no cascade: `tone=\"inherit\"` adds no colour class, so the text keeps the colour its control passes down through TextStyle.",
     "date": "2026-12-21"
+  },
+  {
+    "item": "app-nav",
+    "kind": "placeholder",
+    "name": "cn-app-nav-text",
+    "reason": "The website trims a row's label to its cap height, and this lifts the trim for a row with a second line. Native text has no trim to lift.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "app-nav",
+    "kind": "placeholder",
+    "name": "cn-app-nav-more",
+    "reason": "It mutes the row until a pointer is over it and hides it on the icon rail. Native has no hover and leaves the row out on the rail in the component.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "tab-strip",
+    "kind": "slot",
+    "name": "app-shell-panel",
+    "reason": "The website looks for the panel around a strip to decide which strip answers a tab shortcut. React Native has no global key events.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control",
+    "kind": "prop",
+    "name": "labelProps",
+    "reason": "Internal to the website's file: the props its label and control hand to a `for`/`id` pair. A native label focuses its control through FieldContext, so there are none.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control",
+    "kind": "prop",
+    "name": "row",
+    "reason": "Internal to the website's file: the props its label and control hand to a `for`/`id` pair. A native label focuses its control through FieldContext, so there are none.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control",
+    "kind": "slot",
+    "name": "control-reset-dot",
+    "reason": "The website's dot turns into the reset arrow under a pointer. A finger has no hover, so the arrow itself marks a changed value.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control",
+    "kind": "placeholder",
+    "name": "cn-control-reset-dot",
+    "reason": "The style of the dot that a pointer turns into the reset arrow. Native shows the arrow.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "prop",
+    "name": "label",
+    "reason": "Declared again in the website's color file for its own × and image row. Native imports both from control-file, where they are declared.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "prop",
+    "name": "onUpload",
+    "reason": "Declared again in the website's color file for its own × and image row. Native imports both from control-file, where they are declared.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "slot",
+    "name": "control-clear",
+    "reason": "Drawn by the shared ControlClear, ControlInput and ControlUnit, which carry the slot in their own files.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "slot",
+    "name": "control-input",
+    "reason": "Drawn by the shared ControlClear, ControlInput and ControlUnit, which carry the slot in their own files.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "slot",
+    "name": "control-unit",
+    "reason": "Drawn by the shared ControlClear, ControlInput and ControlUnit, which carry the slot in their own files.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "placeholder",
+    "name": "cn-control-clear",
+    "reason": "Styled by the shared ControlClear, ControlInput and ControlUnit in their own files.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "placeholder",
+    "name": "cn-control-input",
+    "reason": "Styled by the shared ControlClear, ControlInput and ControlUnit in their own files.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "placeholder",
+    "name": "cn-control-unit",
+    "reason": "Styled by the shared ControlClear, ControlInput and ControlUnit in their own files.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "placeholder",
+    "name": "cn-control-color",
+    "reason": "The website dims the disabled color field here. Every native field dims in ControlField.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-color",
+    "kind": "placeholder",
+    "name": "cn-control-picker-loading",
+    "reason": "Holds the picker's height while the website loads its code. A native bundle already has it.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-file",
+    "kind": "placeholder",
+    "name": "cn-control-unit",
+    "reason": "A file's size is drawn by the shared ControlUnit, which carries the class.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-layout",
+    "kind": "placeholder",
+    "name": "cn-control-menu",
+    "reason": "Gives the website's menu the panel's density. Native Select reads density from context.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-list",
+    "kind": "slot",
+    "name": "control-clear",
+    "reason": "Drawn by the shared ControlClear, which carries the slot in control-file.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-list",
+    "kind": "placeholder",
+    "name": "cn-control-clear",
+    "reason": "Styled by the shared ControlClear in control-file.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-list",
+    "kind": "placeholder",
+    "name": "cn-control-group-empty",
+    "reason": "An empty list's line has its own class on native, since a Text takes its type from it.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-list",
+    "kind": "placeholder",
+    "name": "cn-control-menu",
+    "reason": "Gives the website's menu the panel's density. Native DropdownMenu reads density from context.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-motion",
+    "kind": "placeholder",
+    "name": "cn-control-curve-arm",
+    "reason": "Strokes of the curve. React Native SVG shapes take no class, so they are set as props from the same theme colors.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-motion",
+    "kind": "placeholder",
+    "name": "cn-control-curve-guide",
+    "reason": "Strokes of the curve. React Native SVG shapes take no class, so they are set as props from the same theme colors.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-motion",
+    "kind": "placeholder",
+    "name": "cn-control-curve-line",
+    "reason": "Strokes of the curve. React Native SVG shapes take no class, so they are set as props from the same theme colors.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-motion",
+    "kind": "placeholder",
+    "name": "cn-control-mark-line",
+    "reason": "Strokes of the curve. React Native SVG shapes take no class, so they are set as props from the same theme colors.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-motion",
+    "kind": "placeholder",
+    "name": "cn-control-mark",
+    "reason": "The small curve in a closed control has its own class on native, without the icon tile's fill to undo.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-number",
+    "kind": "slot",
+    "name": "control-input",
+    "reason": "Drawn by the shared ControlInput and ControlUnit, which carry the slot in control-text.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-number",
+    "kind": "slot",
+    "name": "control-unit",
+    "reason": "Drawn by the shared ControlInput and ControlUnit, which carry the slot in control-text.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-number",
+    "kind": "placeholder",
+    "name": "cn-control-input",
+    "reason": "Styled by the shared ControlInput and ControlUnit in control-text.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-number",
+    "kind": "placeholder",
+    "name": "cn-control-unit",
+    "reason": "Styled by the shared ControlInput and ControlUnit in control-text.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "button",
+    "kind": "slot",
+    "name": "button-spinner",
+    "reason": "Drawn by LabelSpinner in lib/loading-label, which every native control that loads in its label's place shares. It carries the slot.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "button",
+    "kind": "placeholder",
+    "name": "cn-button-spinner",
+    "reason": "The class fades the website's spinner in. LabelSpinner fades it in with Reanimated, on the look's feedback motion.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-text",
+    "kind": "slot",
+    "name": "button-spinner",
+    "reason": "Drawn by LabelSpinner in lib/loading-label, which every native control that loads in its label's place shares. It carries the slot.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-text",
+    "kind": "placeholder",
+    "name": "cn-button-spinner",
+    "reason": "The class fades the website's spinner in. LabelSpinner fades it in with Reanimated, on the look's feedback motion.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-file",
+    "kind": "placeholder",
+    "name": "cn-control-file-mark",
+    "reason": "The class sizes the icon in the mark's place. Native icons take their size and stroke as props, from useMarkIcon.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "context-window",
+    "kind": "placeholder",
+    "name": "cn-context-window-skeleton",
+    "reason": "The website lays a bar over a figure's own hidden text. React Native can't place a view over part of a Text, so each bar has its figure's size: cn-context-window-skeleton-total, -label and -value.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "markdown-image",
+    "kind": "component",
+    "name": "markdown-image",
+    "reason": "The web Markdown's image, a client part of its own because Markdown renders in Server Components. React Native draws the same image inside Markdown, checked as markdown.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "resource-timeline-row",
+    "kind": "prop",
+    "name": "compactTiers",
+    "reason": "The website's server draws the placeholder before anything knows its width, so it carries the header's height for a phone too. A native app has no server drawing, and its timeline measures itself as it mounts.",
+    "date": "2026-12-24"
   }
 ]

@@ -85,7 +85,7 @@ A screen has a budget of emphasis, and the calm look comes from spending little 
 
 Most of what makes a screen feel finished is already in the components. Use it; never rebuild it.
 
-- **Motion:** hover fades, presses that give, gliding highlights, sliding selections, popups that grow from their trigger, charts that draw in and morph. One speed per region (`data-motion`) retimes it all, and reduced motion is handled.
+- **Motion:** hover fades, presses that give, gliding highlights, sliding selections, popups that grow from their trigger, charts that draw in and morph. One speed per region (`data-motion`) retimes it all, and reduced motion is handled. On a slow or metered connection, players wait for a press before they load.
 - **Fluid hover:** one gliding highlight in menus, selects, tabs, toggle groups, the sidebar, accordions, table rows and the file tree, never a hover colour per row.
 - **Density:** one setting (`DensityProvider`) sizes every control, row, icon, text and gap.
 - **Colour roles and surfaces:** primary, secondary and four statuses tested for contrast in both themes; a ladder of surfaces with their own shadow and edge.
@@ -581,8 +581,9 @@ The library covers most of what a product needs, so a screen is mostly a matter 
 - **Actions:** `Button`, `ButtonGroup`, `Toggle`; `Toolbar` for the commands on what's in view (formatting over a document, zoom over a canvas, find, a selection's actions), raised over content, `ghost` in a card or header, `inverted` for a selection bar; `DropdownMenu`, `ContextMenu`; `Command` in a `CommandDialog`; `HoldButton` for one action worth a second thought without a dialog, `SlideToConfirm` for a commit on a touch screen.
 - **Overlays:** `Dialog`, `AlertDialog`, `Sheet`, `Drawer` on phones, `Popover`, `HoverCard`, `Tooltip`.
 - **Frame:** `AppShell`, `AppNav`, `Sidebar`, `TabStrip`, `WorkspaceSwitcher`, `UserMenu`, `ThemeToggle` for light and dark in a header, `NavigationMenu` on websites, `Breadcrumb`, `Pagination`, `PreviewRail`, `Stepper` for a flow done in steps, `BottomNav` for a phone's bar of tabs, search and page actions (the App Shell places it as `AppNavBottomBar` and `AppShellBottomBar`).
-- **Records:** `Card`, `ItemGroup`, `Table`, `DataTable`, `EventCalendar`, `FileTree`, `Folder`, `Badge`, `Avatar`, `AvatarGroup`, `Kbd`, `SyntaxHighlight`.
+- **Records:** `Card`, `ItemGroup`, `Table`, `DataTable`, `EventCalendar` for when, `ResourceTimeline` for who or what and when (rooms, shifts, machines), `FileTree`, `Folder`, `Badge`, `Avatar`, `AvatarGroup`, `Kbd`, `SyntaxHighlight`.
 - **Graphs:** `Canvas` for things people connect and arrange: workflow editors, flowcharts, schemas, maps of a system; `mode="view"` to explore one, `mode="static"` for a diagram in a page.
+- **Settings that apply as they change:** `Controls` for the panel beside a canvas, an editor or a playground: `ControlNumber`, `ControlSelect`, `ControlColor`, `ControlSides`, `ControlTransition` and more on one compact grid. A form people submit stays `Field`; an account or workspace setting stays a `Field` with a `Switch`.
 - **Charts:** [Choosing a widget](#choosing-a-widget), plus `PieChart`, `RadarChart`, `Treemap`, `CandlestickChart`, `BumpChart`, `SankeyChart`.
 - **Feedback and structure:** `Alert`, toasts, `Progress`, `SegmentedMeter` for one limit split into parts, `MorphIsland` for one live activity, `PasswordStrength` under a new password, `Trace` for lines of work with status outside a chat (a deploy, a sync), `Spinner`, `Skeleton`, `Empty`, `Accordion`, `Collapsible`, `Resizable`, `Scroll`.
 - **Media and chat:** `AudioPlayer`, `VideoPlayer`, `ImageCompare`, `Device` for a screenshot, video or live demo shown in a browser, window or phone, `AspectRatio`, `Carousel`; `Thread`, `ChainOfThought`, `Reasoning`, `Artifact` and chat components, `McpApp`, `MessageScroller`, `Message` (with `MessageBubble`, `MessageText`), `MessageResponse`, `Attachment`, `Marker`, `ChatInput`, `ModelPicker`, `Questionnaire`, `BotFace`.
@@ -628,7 +629,7 @@ The library covers most of what a product needs, so a screen is mostly a matter 
 - **An agent's work sits in a `ChainOfThought` above the answer.** It narrates while the agent works ("Reading chat-input.tsx") and sums up after ("Worked for 2m 14s · read 4 files"). A reasoning model's thinking alone is one `Reasoning` line. Approvals and questions wait in the composer's place.
 - **What the agent makes for the person to use is a chat component**: poster takes, a film, a proposal, pinned above the answer in its own frame or an `Artifact`. It keeps its versions, opens in a panel or full screen, and talks back with reference chips. Third-party UI belongs in a sandboxed frame, never in the app's own components: an MCP server's UI is an `McpApp`.
 - **The transcript** is a `MessageScroller`: the person's messages as `MessageText` in bubbles at the end edge, the assistant's replies as `MessageResponse` (Markdown, no bubble, the row's width), files as `Attachment`s, day markers as `Marker`s.
-- **The composer is a `ChatInput`** docked under the transcript, with the `ModelPicker` and send at its end. Clarifying questions are a `Questionnaire` in its place; an assistant's identity is a `BotFace`.
+- **The composer is a `ChatInput`** docked under the transcript, with the `ModelPicker` and send at its end. Clarifying questions are a `Questionnaire` in its place; an assistant's identity is a `BotFace`, with its `state` driven by the session (`useBotFaceState`) and its feelings kept for moments that earn one. One acts at a time: a face repeated beside every message is `animated={false}`.
 - **Mentions are chips on both sides.** Files, skills, artifacts and cards the person picked in the composer, and the ones the reply names, draw as the composer's tinted chips; pass the composer's `mentions` and `isKnownMention` to both. A long paste folds past 12 lines behind Show more.
 - **A reply streams as `MessageResponse` with `streaming`**: "Thinking…" until the first token, a caret after it. Its `MessageActions` (copy, retry, rating, "2 / 2") appear once it's done: always on the last reply, on hover or focus above it.
 - **Inside the chain, each piece of work is a line** until it needs an answer: `ToolCall` for what it ran, `FileDiff` and `TestResults` for what it changed and checked, a lifted `TodoList` for its plan, and a `ToolApproval` in the composer's place when it needs a yes.
@@ -651,7 +652,7 @@ The cursor says what a press will do, on the web and in desktop windows. Compone
 
 Start from the closest pattern, install its block when there is one, and remove what the product doesn't need.
 
-- **Blocks:** `app-shell-01` (workspace app with a Details panel), `app-shell-02` (workbench with document tabs and a status bar), `app-shell-03` (classic SaaS: team switcher on top, the person's menu at the bottom, an icon rail), `app-shell-04` (desktop app in a translucent window), `app-shell-05` (mobile first: a bottom bar with search, and a selection whose actions take the bar), the screens `sign-in-01`, `sign-up-01`, `forgot-password-01`, `finance-01` (a dashboard), `assistant-01` (AI chat), `messenger-01`, `mail-01`, `calendar-app-01` and `board-01` (a ticket board), `login-01` … `login-05`, `signup-01` … `signup-05`, `sidebar-01` … `sidebar-16`. The App Shell blocks fill their content with placeholders; build the content from this guide and the skill's recipes, or from the screen blocks, which are finished pages.
+- **Blocks:** `app-shell-01` (workspace app with a Details panel), `app-shell-02` (workbench with document tabs and a status bar), `app-shell-03` (classic SaaS: team switcher on top, the person's menu at the bottom, an icon rail), `app-shell-04` (desktop app in a translucent window), `app-shell-05` (mobile first: a bottom bar with search, and a selection whose actions take the bar), the screens `sign-in-01`, `sign-up-01`, `forgot-password-01`, `finance-01` (a dashboard), `assistant-01` (AI chat), `messenger-01`, `mail-01`, `calendar-app-01`, `resource-timeline-01` (room booking) and `board-01` (a ticket board), `login-01` … `login-05`, `signup-01` … `signup-05`, `sidebar-01` … `sidebar-16`. The App Shell blocks fill their content with placeholders; build the content from this guide and the skill's recipes, or from the screen blocks, which are finished pages.
 - **Pick by what the screen is about:** the state of things ([Dashboards](#dashboards)); many records ([List](#list)); one record ([Detail](#detail)); a queue ([List and detail](#list-and-detail)); preferences ([Settings](#settings)); one record to make or change ([Create and edit](#create-and-edit)); something to configure before it goes live ([Setup](#setup)); a long task ([Multi-step flow](#multi-step-flow)); a product feature ([SaaS features](#saas-features)); open documents ([Workbench](#workbench)); one document ([Document](#document)); a conversation ([Chat](#chat)); getting in ([Sign in](#sign-in-and-sign-up)); selling the product ([Website](#website)).
 
 ### List
@@ -772,16 +773,16 @@ The layout is settled before the data arrives. Everything whose size is already 
 
 ### Choosing the indicator
 
-| Waiting for                                     | Show                                                                     |
-| ----------------------------------------------- | ------------------------------------------------------------------------ |
-| The first data of a page or a region            | One `Skeleton` filling each card's content area, or one per row          |
-| New data for what is on screen (period, filter) | The current content, dimmed (a chart's `loading`, `DataTable`'s bar)     |
-| The result of an action (save, send, invite)    | The result at once when it can be undone; else a `Spinner` in the button |
-| Work of known length (import, upload, export)   | `Progress` with words: "Importing 240 of 1,200 rows"                     |
-| Work whose length a value will soon give        | Indeterminate `Progress` (no value) until it does; else a `Spinner`      |
-| Text being written (an assistant, a summary)    | Shimmering status text, then the text streaming in                       |
-| An image, a map, a video                        | Its `AspectRatio` box on the muted fill until it loads                   |
-| Under about 300ms                               | Nothing                                                                  |
+| Waiting for                                     | Show                                                                  |
+| ----------------------------------------------- | --------------------------------------------------------------------- |
+| The first data of a page or a region            | One `Skeleton` filling each card's content area, or one per row       |
+| New data for what is on screen (period, filter) | The current content, dimmed (a chart's `loading`, `DataTable`'s bar)  |
+| The result of an action (save, send, invite)    | The result at once when it can be undone; else the button's `loading` |
+| Work of known length (import, upload, export)   | `Progress` with words: "Importing 240 of 1,200 rows"                  |
+| Work whose length a value will soon give        | Indeterminate `Progress` (no value) until it does; else a `Spinner`   |
+| Text being written (an assistant, a summary)    | Shimmering status text, then the text streaming in                    |
+| An image, a map, a video                        | Its `AspectRatio` box on the muted fill until it loads                |
+| Under about 300ms                               | Nothing                                                               |
 
 The project's [loader](https://fabricator.sharphaw.com/docs/foundations/loader) decides how every placeholder looks: `skeleton` (the default, a quiet pulse) for product screens, `blueprint` for websites and showcases that should feel built in front of you: the placeholders of base components (buttons, inputs, lines of text) are traced by a pen, while layout placeholders keep the quiet block. `Blueprint` likewise sketches a component's controls, not its containers. Set it once with the look (`loader=blueprint`) and, where one region differs, with `data-loader` on its container; one view uses one loader.
 
@@ -817,8 +818,9 @@ A skeleton fills a box whose size is settled before the data arrives (a card, a 
 ### Nothing moves under the pointer
 
 - **Controls stay where they were aimed.** No button appears, disappears or moves once the page has drawn; one that may become usable waits disabled in its place.
+- **A wait never changes a control's size.** While its work runs, a button's label hides in place and a `Spinner` sits over it (`loading`). The label isn't swapped for the spinner, which shrinks the button, or for "Saving…", which grows it: either way Cancel slides under a pointer that was aimed elsewhere.
 - **A press changes what it opens.** What it opens or adds grows below or beside it at once. Data it fetches fills a box already there, with the previous result dimmed until then.
-- **Values keep their width.** Numbers, counters, timers and relative times use tabular figures, and a value that gains digits ends its line. A button whose label changes ("Save" → "Saving…", "Copy" → "Copied") is sized for the longer one, and its spinner takes the icon's place.
+- **Values keep their width.** Numbers, counters, timers and relative times use tabular figures, and a value that gains digits ends its line. A label that changes ("Copy" → "Copied") is sized for the longer one, and its check takes the icon's place.
 - **Hover changes colour,** never weight, border width or padding.
 - **Panels of different heights** (tabs, segments) sit in a region with a set height, or end the page.
 

@@ -714,23 +714,30 @@ function ToastClose({
   )
 }
 
+// One turn of the website's animate-spin.
+const SPIN_MS = 1000
+
 function ToastSpinner() {
-  const motion = useMotion("sheet")
+  const shouldSpin = !useMotion("sheet").isLoaderOff
   const rotation = useSharedValue(0)
-  const shouldSpin = !motion.isOff && !motion.isReduced
-  // One turn takes as long as the website's animate-spin at the default speed.
-  const duration = motion.enterMs * 2.5
   React.useEffect(() => {
     if (!shouldSpin) return
     rotation.value = withRepeat(
-      withTiming(360, { duration, easing: Easing.linear }),
-      -1
+      withTiming(360, {
+        duration: SPIN_MS,
+        easing: Easing.linear,
+        reduceMotion: ReduceMotion.Never,
+      }),
+      -1,
+      false,
+      undefined,
+      ReduceMotion.Never
     )
     return () => {
       cancelAnimation(rotation)
       rotation.value = 0
     }
-  }, [duration, rotation, shouldSpin])
+  }, [rotation, shouldSpin])
   const style = useAnimatedStyle(() => ({
     transform: [{ rotate: `${rotation.value}deg` }],
   }))

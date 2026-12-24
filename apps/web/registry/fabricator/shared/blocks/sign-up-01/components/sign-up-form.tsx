@@ -23,7 +23,6 @@ import {
   FieldLabel,
 } from "@/registry/bases/__base__/ui/field"
 import { Input } from "@/registry/bases/__base__/ui/input"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 const FIELDS = ["name", "email", "password"] as const
@@ -192,9 +191,12 @@ export function SignUpForm({
               <AlertDescription>{failure.message}</AlertDescription>
             </Alert>
           )}
-          <Button type="submit" className="mt-(--density-16) w-full">
-            {pending === "email" && <Spinner data-icon="inline-start" />}
-            {pending === "email" ? "Creating account…" : "Create account"}
+          <Button
+            type="submit"
+            className="mt-(--density-16) w-full"
+            loading={pending === "email"}
+          >
+            Create account
           </Button>
         </FieldGroup>
       </fieldset>

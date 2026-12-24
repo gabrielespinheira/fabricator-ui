@@ -1,22 +1,19 @@
 {
   "version": 1,
   "git": {
-    "development": "main"
+    "development": "next"
   },
   "apps": {
     "dev": {
       "dev": "dev"
     }
   },
-  "checks": {
-    "lint": "check"
-  },
   "sandbox": {
     "default": true
   },
   "workflow": {
     "ci": {
-      "kinds": ["lint", "typecheck", "test", "build"]
+      "kinds": ["format", "lint", "typecheck", "test", "build"]
     }
   }
 }

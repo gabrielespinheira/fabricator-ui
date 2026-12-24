@@ -165,8 +165,8 @@
   @apply min-w-0;
 }
 
-/* Rows: 30pt, gap-2, the control corner, 13pt: the label at foreground/80 and an
-     18pt icon, stroke 2, muted at rest. The lit row turns foreground; the active row is foreground on a
+/* Rows: 30pt, gap-2, the control corner, 1pt under the base size: the label at foreground/80 and a
+     20pt icon, muted at rest. The lit row turns foreground; the active row is foreground on a
      raised bg-active. The menu's highlight and selection paint those fills, so a
      row paints them itself only outside a menu, and while a drag has the selection
      hidden. On the rail a row is a 32pt square with only its icon. */
@@ -195,11 +195,11 @@
 }
 
 .cn-sidebar-menu-button-text {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-foreground/80;
+  @apply text-[length:calc(var(--type-base-size)-1px)] leading-(--type-base-leading) font-normal text-foreground/80;
 }
 
 .cn-sidebar-menu-button-text-size-sm {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
+  @apply text-[length:calc(var(--type-sm-size)-1px)] leading-(--type-sm-leading);
 }
 
 /* The active row and the lit one. */
@@ -222,7 +222,7 @@
 /* Status dots sit in the icon column: filled or ring, muted at rest and
      foreground/60 when the row is active. */
 .cn-sidebar-menu-dot-slot {
-  @apply size-(--density-icon-18);
+  @apply size-(--density-icon-20);
 }
 
 .cn-sidebar-menu-dot {
@@ -265,7 +265,7 @@
 }
 
 .cn-sidebar-menu-skeleton-icon {
-  @apply corner-curve size-(--density-icon-18) rounded-(--radius-inner);
+  @apply corner-curve size-(--density-icon-20) rounded-(--radius-inner);
 }
 
 .cn-sidebar-menu-skeleton-text {
@@ -279,7 +279,7 @@
 }
 
 /* Nested rows: 30pt (24pt small), 2pt apart, each level 16pt further in, the
-     top-level rows' 18pt icons. Muted at rest; the lit one turns foreground, under the same highlight as
+     top-level rows' 20pt icons. Muted at rest; the lit one turns foreground, under the same highlight as
      the top-level rows. The current one sits on a quiet wash (half the hover fill)
      instead of the raised selection, which marks its top-level row. */
 .cn-sidebar-menu-sub-button {
@@ -287,11 +287,11 @@
 }
 
 .cn-sidebar-menu-sub-button-text {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-muted-foreground;
+  @apply text-[length:calc(var(--type-base-size)-1px)] leading-(--type-base-leading) font-normal text-muted-foreground;
 }
 
 .cn-sidebar-menu-sub-button-text-size-sm {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
+  @apply text-[length:calc(var(--type-sm-size)-1px)] leading-(--type-sm-leading);
 }
 
 /* The current row and the lit one. */

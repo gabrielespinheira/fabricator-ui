@@ -81,11 +81,11 @@
 }
 
 .cn-data-table-sort-type {
-  @apply transition-[opacity,scale] duration-move ease-move in-data-direction:scale-50 in-data-direction:opacity-0 motion-reduce:transition-none;
+  @apply transition-[opacity,scale] duration-move ease-move in-data-direction:scale-50 in-data-direction:opacity-0;
 }
 
 .cn-data-table-sort-arrow {
-  @apply scale-50 text-foreground opacity-0 transition-[opacity,scale,rotate] duration-move ease-move in-data-direction:scale-100 in-data-direction:opacity-100 in-data-[direction=desc]:rotate-180 motion-reduce:transition-none;
+  @apply scale-50 text-foreground opacity-0 transition-[opacity,scale,rotate] duration-move ease-move in-data-direction:scale-100 in-data-direction:opacity-100 in-data-[direction=desc]:rotate-180;
 }
 
 .cn-data-table-sort-index {
@@ -216,7 +216,7 @@
      border in dark. It rises over the table's bottom edge, above the
      footer, on the move timing. */
 .cn-data-table-selection-bar {
-  @apply bottom-(--density-12) gap-(--density-8) rounded-(--radius-surface) bg-(--data-table-ink) p-(--density-4) ps-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-(--data-table-paper) shadow-surface-6 transition-[opacity,translate,scale] duration-move ease-enter [--active:color-mix(in_oklab,var(--data-table-paper)_18%,transparent)] [--border:color-mix(in_oklab,var(--data-table-paper)_20%,transparent)] [--foreground:var(--data-table-paper)] [--hover:color-mix(in_oklab,var(--data-table-paper)_12%,transparent)] [--muted-foreground:color-mix(in_oklab,var(--data-table-paper)_72%,transparent)] in-data-footer:bottom-[calc(var(--density-36)+var(--density-12))] data-[state=closed]:pointer-events-none data-[state=closed]:translate-y-2 data-[state=closed]:scale-95 data-[state=closed]:opacity-0 data-[state=closed]:duration-move-exit data-[state=closed]:ease-exit motion-reduce:transition-none dark:border dark:border-border dark:bg-surface-6 dark:text-foreground dark:[--active:inherit] dark:[--border:inherit] dark:[--foreground:inherit] dark:[--hover:inherit] dark:[--muted-foreground:inherit];
+  @apply bottom-(--density-12) gap-(--density-8) rounded-(--radius-surface) bg-(--data-table-ink) p-(--density-4) ps-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-(--data-table-paper) shadow-surface-6 transition-[opacity,translate,scale] duration-move ease-enter [--active:color-mix(in_oklab,var(--data-table-paper)_18%,transparent)] [--border:color-mix(in_oklab,var(--data-table-paper)_20%,transparent)] [--foreground:var(--data-table-paper)] [--hover:color-mix(in_oklab,var(--data-table-paper)_12%,transparent)] [--muted-foreground:color-mix(in_oklab,var(--data-table-paper)_72%,transparent)] in-data-footer:bottom-[calc(var(--density-36)+var(--density-12))] data-[state=closed]:pointer-events-none data-[state=closed]:translate-y-2 data-[state=closed]:scale-95 data-[state=closed]:opacity-0 data-[state=closed]:duration-move-exit data-[state=closed]:ease-exit dark:border dark:border-border dark:bg-surface-6 dark:text-foreground dark:[--active:inherit] dark:[--border:inherit] dark:[--foreground:inherit] dark:[--hover:inherit] dark:[--muted-foreground:inherit];
 }
 
 .cn-data-table-selection-count {

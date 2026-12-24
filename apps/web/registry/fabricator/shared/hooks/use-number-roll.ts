@@ -6,6 +6,7 @@
 // changes it too, and is left alone. Reduce Motion and motion off skip it.
 import * as React from "react"
 
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import { getNumberRollDirection } from "@/registry/bases/__base__/lib/number-roll-model"
 import { resolveSpringTransition } from "@/registry/bases/__base__/lib/spring-model"
 
@@ -15,7 +16,7 @@ const TYPING_WINDOW_MS = 80
 const ROLL_DISTANCE = "40%"
 
 function roll(input: HTMLInputElement, direction: "up" | "down") {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  if (isMotionReduced()) return
   const style = getComputedStyle(input)
   const timing = resolveSpringTransition(
     style.getPropertyValue("--motion-spring-soft-duration"),

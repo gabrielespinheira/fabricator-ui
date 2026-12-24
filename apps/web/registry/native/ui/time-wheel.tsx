@@ -9,7 +9,6 @@ import Animated, {
   runOnUI,
   type SharedValue,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withSpring,
   withTiming,
@@ -176,9 +175,9 @@ function TimeWheelColumn({
     () => getWheelGeometry(height, rowHeight),
     [height, rowHeight]
   )
-  const { isReduced, springs } = useMotionSprings()
+  const { springs } = useMotionSprings()
   // As on the website: reduced motion, or motion off, lays the rows flat.
-  const isFlat = isReduced || springs === null
+  const isFlat = springs === null
   // Placing a row eases onto it; a flick that runs out of rows bounces.
   const settleSprings = React.useMemo(() => {
     if (!springs) return null

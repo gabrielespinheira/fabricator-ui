@@ -16,7 +16,6 @@ import {
   FieldTitle,
 } from "@/registry/native/ui/field"
 import { toast } from "@/registry/native/ui/sonner"
-import { Spinner } from "@/registry/native/ui/spinner"
 import { Text } from "@/registry/native/ui/text"
 
 import { SignUpHeading, TextLink } from "./sign-up-frame"
@@ -116,12 +115,10 @@ export function SignUpCheckEmail({
           <Button
             variant={inbox ? "outline" : "default"}
             className="w-full"
-            disabled={isChecking}
-            accessibilityState={{ busy: isChecking }}
+            loading={isChecking}
             onPress={() => void check()}
           >
-            {isChecking ? <Spinner /> : null}
-            <Text>{isChecking ? "Checking…" : "Continue"}</Text>
+            <Text>Continue</Text>
           </Button>
         </View>
       </FieldGroup>

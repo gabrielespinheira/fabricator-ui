@@ -11,6 +11,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   createRectMotion,
   type EdgeRect,
@@ -49,6 +50,28 @@ export type FluidHoverOptions = {
 
 const DEFAULT_DISABLED = '[data-disabled], [aria-disabled="true"], :disabled'
 const ACTIVE_ATTR = "data-fluid-hover-active"
+
+// What a container measures as it mounts, run together once the commit is in
+// the page and before it paints: every read, then every write. Measured one by
+// one, a page of tabs lays itself out again for each list.
+type MountRead = () => (() => void) | void
+let mountReads = new Set<MountRead>()
+
+/** Queues a read whose returned write runs after every other queued read. */
+export function measureOnMount(read: MountRead) {
+  if (mountReads.size === 0) {
+    queueMicrotask(() => {
+      const reads = mountReads
+      mountReads = new Set()
+      const writes = Array.from(reads, (run) => run())
+      for (const write of writes) write?.()
+    })
+  }
+  mountReads.add(read)
+  return () => {
+    mountReads.delete(read)
+  }
+}
 
 function sameRect(a: Rect | null, b: Rect | null) {
   return (
@@ -296,21 +319,6 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
   // a query plus a `closest` per item. Any change the observer sees, and each
   // new pointer session, drops the list.
   const itemList = React.useRef<HTMLElement[] | null>(null)
-  // The container often mounts later than the component (popups render in a
-  // portal only while open), so observers attach when it actually mounts.
-  const [container, setContainer] = React.useState<T | null>(null)
-  const attach = React.useCallback((element: T | null) => {
-    containerRef.current = element
-    itemList.current = null
-    if (!element) {
-      // The popup unmounted: a fresh open starts outside the pointer session.
-      pointerInside.current = false
-      litRef.current?.removeAttribute(ACTIVE_ATTR)
-      litRef.current = null
-    }
-    setContainer(element)
-  }, [])
-
   // Items that belong to this container, not to a nested fluid container
   // (a submenu rendered inside it, or portalled content).
   const ownItems = React.useCallback((selector: string) => {
@@ -382,7 +390,8 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
     [hover]
   )
 
-  const syncSelection = React.useCallback(() => {
+  // Reads where the selection is, and returns the write that shows it.
+  const readSelection = React.useCallback(() => {
     const container = containerRef.current
     if (!container || !selected) return
     const element = ownItems(selected)[0] ?? null
@@ -390,16 +399,22 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
       element && element.offsetParent !== null
         ? measureOverlay(element, container)
         : null
-    selection.set((current) => {
-      if (sameRect(current.rect, rect)) return current
-      return {
-        rect,
-        session: current.session,
-        // Slide between selected items; snap when one first appears.
-        animate: current.rect !== null && rect !== null,
-      }
-    })
+    return () =>
+      selection.set((current) => {
+        if (sameRect(current.rect, rect)) return current
+        return {
+          rect,
+          session: current.session,
+          // Slide between selected items; snap when one first appears.
+          animate: current.rect !== null && rect !== null,
+        }
+      })
   }, [selected, ownItems, selection])
+
+  const syncSelection = React.useCallback(
+    () => readSelection()?.(),
+    [readSelection]
+  )
 
   const syncHighlighted = React.useCallback(() => {
     if (!containerRef.current || !highlighted || pointerInside.current) return
@@ -407,79 +422,114 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
   }, [highlighted, light, ownItems])
 
   // Selection and keyboard highlight follow the primitive's attributes.
-  React.useEffect(() => {
-    if (!container) return
-    syncSelection()
-    syncHighlighted()
-    const observer = new MutationObserver(() => {
-      itemList.current = null
-      syncSelection()
-      syncHighlighted()
-      // A lit item that left, or turned disabled (an accordion item that
-      // opened), goes dark.
-      if (
-        litRef.current &&
-        (!litRef.current.isConnected || litRef.current.matches(disabled))
-      )
-        light(null)
-    })
-    observer.observe(container, {
-      subtree: true,
-      childList: true,
-      attributes: true,
-      attributeFilter: [
-        "data-highlighted",
-        "data-focused",
-        "data-selected",
-        "data-checked",
-        "data-active",
-        "data-state",
-        "data-pressed",
-        "aria-selected",
-        "aria-checked",
-        "aria-pressed",
-        "aria-current",
-        "data-disabled",
-        "data-popup-open",
-        "aria-expanded",
-      ],
-    })
-    // Keyboard focus moves the highlight too (e.g. tabs, where arrow keys
-    // move focus without changing any attribute), when the pointer is away.
-    const onFocusIn = (event: FocusEvent) => {
-      if (pointerInside.current) return
-      const target = event.target as HTMLElement
-      const item = target.closest<HTMLElement>(items)
-      if (
-        item &&
-        item.closest("[data-fluid-hover]") === container &&
-        !item.matches(disabled) &&
-        target.matches(":focus-visible")
-      ) {
-        light(item)
+  // The container often mounts later than the component (popups render in a
+  // portal only while open), so observers attach with its ref.
+  const observe = React.useCallback(
+    (container: T) => {
+      const cancelRead = measureOnMount(() => {
+        const showSelection = readSelection()
+        return () => {
+          showSelection?.()
+          syncHighlighted()
+        }
+      })
+      const observer = new MutationObserver(() => {
+        itemList.current = null
+        syncSelection()
+        syncHighlighted()
+        // A lit item that left, or turned disabled (an accordion item that
+        // opened), goes dark.
+        if (
+          litRef.current &&
+          (!litRef.current.isConnected || litRef.current.matches(disabled))
+        )
+          light(null)
+      })
+      observer.observe(container, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: [
+          "data-highlighted",
+          "data-focused",
+          "data-selected",
+          "data-checked",
+          "data-active",
+          "data-state",
+          "data-pressed",
+          "aria-selected",
+          "aria-checked",
+          "aria-pressed",
+          "aria-current",
+          "data-disabled",
+          "data-popup-open",
+          "aria-expanded",
+        ],
+      })
+      // Keyboard focus moves the highlight too (e.g. tabs, where arrow keys
+      // move focus without changing any attribute), when the pointer is away.
+      const onFocusIn = (event: FocusEvent) => {
+        if (pointerInside.current) return
+        const target = event.target as HTMLElement
+        const item = target.closest<HTMLElement>(items)
+        if (
+          item &&
+          item.closest("[data-fluid-hover]") === container &&
+          !item.matches(disabled) &&
+          target.matches(":focus-visible")
+        ) {
+          light(item)
+        }
       }
-    }
-    const onFocusOut = (event: FocusEvent) => {
-      if (pointerInside.current) return
-      if (container.contains(event.relatedTarget as Node | null)) return
-      light(null)
-      syncHighlighted()
-    }
-    container.addEventListener("focusin", onFocusIn)
-    container.addEventListener("focusout", onFocusOut)
-    const resize = new ResizeObserver(() => {
-      syncSelection()
-      if (!litRef.current) return
-      light(litRef.current.matches(disabled) ? null : litRef.current)
-    })
-    resize.observe(container)
-    return () => {
-      observer.disconnect()
-      resize.disconnect()
-      container.removeEventListener("focusin", onFocusIn)
-      container.removeEventListener("focusout", onFocusOut)
-    }
-  }, [container, items, disabled, light, syncSelection, syncHighlighted])
+      const onFocusOut = (event: FocusEvent) => {
+        if (pointerInside.current) return
+        if (container.contains(event.relatedTarget as Node | null)) return
+        light(null)
+        syncHighlighted()
+      }
+      container.addEventListener("focusin", onFocusIn)
+      container.addEventListener("focusout", onFocusOut)
+      // The first report is the size it mounted with, already measured.
+      let isFirst = true
+      const resize = new ResizeObserver(() => {
+        if (isFirst) {
+          isFirst = false
+          return
+        }
+        syncSelection()
+        if (!litRef.current) return
+        light(litRef.current.matches(disabled) ? null : litRef.current)
+      })
+      resize.observe(container)
+      return () => {
+        cancelRead()
+        observer.disconnect()
+        resize.disconnect()
+        container.removeEventListener("focusin", onFocusIn)
+        container.removeEventListener("focusout", onFocusOut)
+      }
+    },
+    [items, disabled, light, readSelection, syncSelection, syncHighlighted]
+  )
+
+  const detach = React.useRef<(() => void) | null>(null)
+  const attach = React.useCallback(
+    (element: T | null) => {
+      detach.current?.()
+      detach.current = null
+      containerRef.current = element
+      itemList.current = null
+      if (element) {
+        detach.current = observe(element)
+        return
+      }
+      // The popup unmounted: a fresh open starts outside the pointer session.
+      pointerInside.current = false
+      litRef.current?.removeAttribute(ACTIVE_ATTR)
+      litRef.current = null
+    },
+    [observe]
+  )
 
   React.useEffect(
     () => () => {
@@ -601,7 +651,7 @@ function drawOverlay(element: HTMLElement, rect: Rect) {
 // The lead and trail springs as the region sets them; null jumps instead:
 // motion off, or Reduce Motion, which keeps the fade and drops the travel.
 function readEdgeSprings(element: HTMLElement) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null
+  if (isMotionReduced()) return null
   const style = getComputedStyle(element)
   const scale = style.getPropertyValue("--motion-scale")
   const lead = resolveSpring(

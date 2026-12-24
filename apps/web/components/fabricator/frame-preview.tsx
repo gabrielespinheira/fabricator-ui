@@ -19,7 +19,7 @@ const isFrameHeight = (data: unknown): data is { height: number } =>
   "height" in data &&
   typeof data.height === "number"
 
-// Until a fitted demo reports its height.
+// Until a fitted demo reports its height, when `fit` doesn't say.
 const FIT_FALLBACK_HEIGHT = 900
 
 // A page that never says it's ready (an error, an old build) still shows
@@ -35,7 +35,8 @@ const READY_FALLBACK_MS = 3000
 // `fit` is for a responsive demo that needs a document of its own, as the
 // Event Calendar does: every insert in the docs page restyles all of it, a
 // frame restyles only the demo. It renders at the frame's width, unscaled,
-// as tall as the demo says it is.
+// as tall as the demo says it is. A number is the height it opens at, so the
+// page below keeps its place while the demo loads.
 //
 // `placeholder` covers the frame, in the same scaled box, until the page
 // inside says it has hydrated (FrameReady), then fades out, so the preview
@@ -52,7 +53,7 @@ export function FramePreview({
   title: string
   minWidth?: number
   scaleFrom?: number
-  fit?: boolean
+  fit?: boolean | number
   placeholder?: React.ReactNode
 }) {
   const ref = React.useRef<HTMLDivElement>(null)
@@ -152,7 +153,10 @@ export function FramePreview({
         title={title}
         loading="lazy"
         className="block w-full bg-background"
-        style={{ height: height ?? FIT_FALLBACK_HEIGHT }}
+        style={{
+          height:
+            height ?? (typeof fit === "number" ? fit : FIT_FALLBACK_HEIGHT),
+        }}
       />
     )
   }

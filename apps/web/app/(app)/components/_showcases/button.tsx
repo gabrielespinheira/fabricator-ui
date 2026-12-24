@@ -4,7 +4,6 @@ import * as React from "react"
 
 import { ArrowRightIcon, PlusIcon, Trash2Icon } from "@/lib/site-icons"
 import { Button } from "@/styles/base-fabricator/ui/button"
-import { Spinner } from "@/styles/base-fabricator/ui/spinner"
 
 export function ButtonShowcase() {
   const [isPublishing, setIsPublishing] = React.useState(false)
@@ -31,14 +30,13 @@ export function ButtonShowcase() {
         </Button>
       </div>
       <Button
-        disabled={isPublishing}
+        loading={isPublishing}
         onClick={() => {
           setIsPublishing(true)
           setTimeout(() => setIsPublishing(false), 1600)
         }}
       >
-        {isPublishing && <Spinner data-icon="inline-start" />}
-        {isPublishing ? "Publishing" : "Publish"}
+        Publish
       </Button>
     </div>
   )

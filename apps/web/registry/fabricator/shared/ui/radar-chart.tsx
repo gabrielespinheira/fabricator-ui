@@ -247,7 +247,7 @@ function RadarChart<TDatum extends ChartDatum>({
               ))}
           </svg>
         )}
-        {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+        {isEmpty && <ChartEmpty loading={loading}>{empty}</ChartEmpty>}
         {tooltip && size && content && shownIndex !== null && (
           <ChartTooltip
             content={content}

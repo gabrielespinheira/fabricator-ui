@@ -13,7 +13,8 @@
 // - One context menu for the strip: pin, rename, move, close variants,
 //   reopen, plus each tab's own actions.
 // - Inside an AppShell it registers ⌘T, ⌘W, ⇧⌘T, ⌃Tab, ⇧⌘[ / ⇧⌘] and
-//   ⌘1–9, with browser-safe alternatives on the web.
+//   ⌘1–9, with browser-safe alternatives on the web. A strip in a side panel
+//   answers them while focus is in that panel, the page's strip otherwise.
 import * as React from "react"
 import { cn } from "cn"
 
@@ -275,6 +276,21 @@ function TabStrip({
   )
 }
 
+const STRIP = '[data-slot="tab-strip"]'
+const PANEL = '[data-slot="app-shell-panel"], [data-app-shell-panel]'
+
+/**
+ * Whether a strip takes a key press, when the page and a side panel each have
+ * one: the panel's while focus is in the panel, the page's everywhere else.
+ */
+function ownsShortcut(strip: HTMLElement | null, target: EventTarget | null) {
+  if (!strip) return false
+  const node = target instanceof Element ? target : null
+  const panel = strip.closest(PANEL)
+  if (panel) return node !== null && panel.contains(node)
+  return !node?.closest(PANEL)?.querySelector(STRIP)
+}
+
 function ShortcutBinding({
   shortcut,
   enabled = true,
@@ -284,7 +300,19 @@ function ShortcutBinding({
   enabled?: boolean
   onPress: () => void
 }) {
-  useShellShortcut({ ...shortcut, enabled }, onPress)
+  const { listRef } = useTabStrip()
+  useShellShortcut(
+    {
+      ...shortcut,
+      enabled,
+      when: (event) =>
+        ownsShortcut(
+          listRef.current?.closest<HTMLElement>(STRIP) ?? null,
+          event.target
+        ),
+    },
+    onPress
+  )
   return null
 }
 
@@ -744,6 +772,9 @@ function TabStripTab({
     disabled: !strip.onReorder || isRenaming,
   })
   const tabId = `${React.useId()}-tab`
+  // Loading and errors take the icon's place. A tab without one shows them
+  // after its title, which stays where it was.
+  const isIconFirst = pinned || icon !== undefined
 
   const { registerTab } = strip
   React.useLayoutEffect(
@@ -832,13 +863,14 @@ function TabStripTab({
       onKeyDown={handleKeyDown}
       className="cn-tab-strip-trigger flex min-w-0 flex-1 items-center outline-none"
     >
-      <TabStatusIcon status={status} icon={icon} />
+      {isIconFirst && <TabStatusIcon status={status} icon={icon} />}
       <span
         data-slot="tab-strip-title"
         className={cn("cn-tab-strip-title truncate", pinned && "sr-only")}
       >
         {children}
       </span>
+      {!isIconFirst && <TabStatusIcon status={status} />}
       {status === "waiting" && (
         <span data-slot="tab-strip-waiting" className="cn-tab-strip-waiting" />
       )}

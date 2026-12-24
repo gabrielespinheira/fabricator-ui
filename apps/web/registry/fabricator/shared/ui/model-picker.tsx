@@ -14,6 +14,7 @@ import {
   getModelPickerRowIndex,
   getModelPickerTypeaheadIndex,
 } from "@/registry/bases/__base__/lib/model-picker-model"
+import { pauseUnseen } from "@/registry/bases/__base__/lib/motion-policy"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // The model switcher's panel: an effort slider for the model in use, Auto
@@ -798,6 +799,7 @@ const ModelPickerEffortMeter = React.memo(function ModelPickerEffortMeter({
       <ModelPickerStyles />
       <span
         aria-hidden
+        ref={pauseUnseen}
         data-slot="model-picker-effort-meter-bars"
         className="cn-model-picker-effort-meter-bars relative flex items-end"
       >

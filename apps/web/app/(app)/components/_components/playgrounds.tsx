@@ -882,6 +882,12 @@ export const PLAYGROUNDS: Record<string, Playground> = {
         options: ["none", "start", "end", "only"],
         defaultValue: "none",
       },
+      {
+        type: "boolean",
+        name: "loading",
+        label: "Loading",
+        defaultValue: false,
+      },
       disabled,
     ],
     render: (props, values) => {
@@ -890,6 +896,7 @@ export const PLAYGROUNDS: Record<string, Playground> = {
           <Button
             variant={props.variant}
             size={ICON_SIZES[values.size]}
+            loading={props.loading}
             disabled={props.disabled}
             aria-label="Add"
           >
@@ -901,6 +908,7 @@ export const PLAYGROUNDS: Record<string, Playground> = {
         <Button
           variant={props.variant}
           size={props.size}
+          loading={props.loading}
           disabled={props.disabled}
         >
           {values.icon === "start" ? (
@@ -2943,30 +2951,58 @@ export const PLAYGROUNDS: Record<string, Playground> = {
         name: "withHandle",
         label: "Grip",
         defaultValue: true,
+        isAlwaysWritten: true,
       },
     ],
-    render: (props, values) => (
-      <ResizablePanelGroup
-        key={values.orientation}
-        orientation={props.orientation}
-        className="h-56 max-w-md rounded-lg border"
-      >
-        <ResizablePanel defaultSize="40%" minSize="20%">
-          <div className="flex h-full items-center justify-center p-6 text-sm font-medium">
+    render: (props, values) =>
+      // A gutter parts cards, which bring their own surface; a line divides one.
+      values.variant === "gutter" ? (
+        <ResizablePanelGroup
+          key={values.orientation}
+          orientation={props.orientation}
+          className="h-60 max-w-md"
+        >
+          <ResizablePanel defaultSize="40%" minSize="20%" className="p-1">
+            <Card className="h-full items-center justify-center font-medium">
+              Inbox
+            </Card>
+          </ResizablePanel>
+          <ResizableHandle
+            variant={props.variant}
+            withHandle={props.withHandle}
+          />
+          <ResizablePanel defaultSize="60%" minSize="20%" className="p-1">
+            <Card className="h-full items-center justify-center font-medium">
+              Q3 invoice
+            </Card>
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      ) : (
+        <ResizablePanelGroup
+          key={values.orientation}
+          orientation={props.orientation}
+          className="h-60 max-w-md rounded-(--radius-surface) bg-card shadow-surface-2"
+        >
+          <ResizablePanel
+            defaultSize="40%"
+            minSize="20%"
+            className="flex items-center justify-center p-4 type-base font-medium"
+          >
             Inbox
-          </div>
-        </ResizablePanel>
-        <ResizableHandle
-          variant={props.variant}
-          withHandle={props.withHandle}
-        />
-        <ResizablePanel defaultSize="60%" minSize="20%">
-          <div className="flex h-full items-center justify-center p-6 text-sm font-medium">
+          </ResizablePanel>
+          <ResizableHandle
+            variant={props.variant}
+            withHandle={props.withHandle}
+          />
+          <ResizablePanel
+            defaultSize="60%"
+            minSize="20%"
+            className="flex items-center justify-center p-4 type-base font-medium"
+          >
             Q3 invoice
-          </div>
-        </ResizablePanel>
-      </ResizablePanelGroup>
-    ),
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      ),
   }),
 
   "scroll-area": definePlayground({

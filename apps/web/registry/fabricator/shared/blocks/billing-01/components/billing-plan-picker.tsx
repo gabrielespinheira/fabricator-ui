@@ -50,7 +50,6 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/registry/bases/__base__/ui/item"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 const PAY_TIME = 1200
@@ -479,9 +478,8 @@ export function BillingPlanPicker({
               disabled={change.kind === "none" || isBlocked}
               className="flex flex-col"
             >
-              <Button onClick={() => setConfirming(true)}>
-                {isPaying && <Spinner data-icon="inline-start" />}
-                {isPaying ? "Paying…" : summary.action}
+              <Button loading={isPaying} onClick={() => setConfirming(true)}>
+                {summary.action}
               </Button>
             </fieldset>
             <Button variant="ghost" onClick={onCancel}>

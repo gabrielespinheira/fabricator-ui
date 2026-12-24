@@ -13,7 +13,7 @@
      in the pill, so Pill makes a capsule around a round send, and 10px in
      the large card around its 32px buttons (radius.ts). */
 .cn-chat-input {
-  @apply rounded-(--chat-input-radius) bg-surface-3 text-foreground shadow-surface-3 transition-[height,box-shadow] duration-move ease-move [--chat-input-control-radius:min(var(--radius-wrap),var(--density-36)/2)] [--chat-input-inset:var(--density-8)] [--chat-input-radius:calc(var(--chat-input-control-radius)+var(--chat-input-inset))] focus-within:shadow-surface-4 in-data-[slot=card]:bg-surface-4 in-data-[slot=card]:shadow-surface-4 in-data-[slot=card]:focus-within:shadow-surface-5 has-[[data-slot=chat-input-textarea]:focus-visible]:ring-1 has-[[data-slot=chat-input-textarea]:focus-visible]:ring-foreground/10 has-[[data-slot=chat-input-textarea][aria-invalid=true]]:ring-1 has-[[data-slot=chat-input-textarea][aria-invalid=true]]:ring-destructive/50 data-[layout=large]:[--chat-input-control-radius:min(var(--radius-wrap),var(--density-32)/2)] data-[layout=large]:[--chat-input-inset:var(--density-10)] motion-reduce:transition-[box-shadow] data-disabled:cursor-not-allowed data-disabled:opacity-60;
+  @apply rounded-(--chat-input-radius) bg-surface-3 text-foreground shadow-surface-3 transition-[height,box-shadow] duration-move ease-move [--chat-input-control-radius:min(var(--radius-wrap),var(--density-36)/2)] [--chat-input-inset:var(--density-8)] [--chat-input-radius:calc(var(--chat-input-control-radius)+var(--chat-input-inset))] focus-within:shadow-surface-4 in-data-[slot=card]:bg-surface-4 in-data-[slot=card]:shadow-surface-4 in-data-[slot=card]:focus-within:shadow-surface-5 has-[[data-slot=chat-input-textarea]:focus-visible]:ring-1 has-[[data-slot=chat-input-textarea]:focus-visible]:ring-foreground/10 has-[[data-slot=chat-input-textarea][aria-invalid=true]]:ring-1 has-[[data-slot=chat-input-textarea][aria-invalid=true]]:ring-destructive/50 data-[layout=large]:[--chat-input-control-radius:min(var(--radius-wrap),var(--density-32)/2)] data-[layout=large]:[--chat-input-inset:var(--density-10)] data-disabled:cursor-not-allowed data-disabled:opacity-60;
 }
 
 .cn-chat-input-content {
@@ -28,7 +28,7 @@
 /* "Drop to attach": the card's surface over everything, with the focus
      ring as its edge, drawn inside so the card's clip keeps it. */
 .cn-chat-input-drop {
-  @apply animate-in gap-(--density-8) rounded-[inherit] bg-surface-3/95 text-(length:--type-base-size) leading-(--type-base-leading) text-foreground ring-1 ring-focus-ring duration-feedback ease-feedback fade-in-0 ring-inset in-data-[slot=card]:bg-surface-4/95 motion-reduce:animate-none [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+  @apply animate-in gap-(--density-8) rounded-[inherit] bg-surface-3/95 text-(length:--type-base-size) leading-(--type-base-leading) text-foreground ring-1 ring-focus-ring duration-feedback ease-feedback fade-in-0 ring-inset in-data-[slot=card]:bg-surface-4/95 [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 /* Voice chat's glow is voice-glow's VoiceBeam with its own colours and
@@ -47,7 +47,7 @@
 }
 
 .cn-chat-input-attachment {
-  @apply animate-in duration-move ease-enter fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none;
+  @apply animate-in duration-move ease-enter fade-in-0 slide-in-from-bottom-1;
 }
 
 /* Each tile is an Attachment, so it has Attachment's look: a 56px picture
@@ -115,11 +115,11 @@
 /* Pill: the groups sit beside the field, 8px from the pill's edge; the
      row under a stacked draft slides in. */
 .cn-chat-input-tools {
-  @apply gap-(--density-4) group-data-[layout=default]/chat-input:py-(--density-8) group-data-[layout=default]/chat-input:ps-(--density-8) group-data-[layout=default]/chat-input:group-data-stacked/chat-input:animate-in group-data-[layout=default]/chat-input:group-data-stacked/chat-input:duration-move group-data-[layout=default]/chat-input:group-data-stacked/chat-input:ease-enter group-data-[layout=default]/chat-input:group-data-stacked/chat-input:fade-in-0 group-data-[layout=default]/chat-input:group-data-stacked/chat-input:slide-in-from-top-1 motion-reduce:animate-none;
+  @apply gap-(--density-4) group-data-[layout=default]/chat-input:py-(--density-8) group-data-[layout=default]/chat-input:ps-(--density-8) group-data-[layout=default]/chat-input:group-data-stacked/chat-input:animate-in group-data-[layout=default]/chat-input:group-data-stacked/chat-input:duration-move group-data-[layout=default]/chat-input:group-data-stacked/chat-input:ease-enter group-data-[layout=default]/chat-input:group-data-stacked/chat-input:fade-in-0 group-data-[layout=default]/chat-input:group-data-stacked/chat-input:slide-in-from-top-1;
 }
 
 .cn-chat-input-actions {
-  @apply gap-(--density-4) group-data-[layout=default]/chat-input:p-(--density-8) group-data-[layout=default]/chat-input:group-data-stacked/chat-input:animate-in group-data-[layout=default]/chat-input:group-data-stacked/chat-input:duration-move group-data-[layout=default]/chat-input:group-data-stacked/chat-input:ease-enter group-data-[layout=default]/chat-input:group-data-stacked/chat-input:fade-in-0 group-data-[layout=default]/chat-input:group-data-stacked/chat-input:slide-in-from-top-1 motion-reduce:animate-none;
+  @apply gap-(--density-4) group-data-[layout=default]/chat-input:p-(--density-8) group-data-[layout=default]/chat-input:group-data-stacked/chat-input:animate-in group-data-[layout=default]/chat-input:group-data-stacked/chat-input:duration-move group-data-[layout=default]/chat-input:group-data-stacked/chat-input:ease-enter group-data-[layout=default]/chat-input:group-data-stacked/chat-input:fade-in-0 group-data-[layout=default]/chat-input:group-data-stacked/chat-input:slide-in-from-top-1;
 }
 
 /* The build puts these rules before Button's own classes, so the ones
@@ -236,7 +236,7 @@
      floating 8px above it, rising in on the popup timing. A caption row
      names it and the keys; rows are 36px menu rows, muted until active. */
 .cn-chat-input-commands {
-  @apply mb-(--density-8) animate-in rounded-(--radius-surface) bg-surface-5 text-(length:--type-base-size) leading-(--type-base-leading) text-foreground shadow-surface-5 duration-popup ease-enter fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none;
+  @apply mb-(--density-8) animate-in rounded-(--radius-surface) bg-surface-5 text-(length:--type-base-size) leading-(--type-base-leading) text-foreground shadow-surface-5 duration-popup ease-enter fade-in-0 slide-in-from-bottom-1;
 }
 
 .cn-chat-input-commands-header {
@@ -334,7 +334,7 @@
      ChatInputTrays, through its padding). They rise into place on the move
      timing. */
 .cn-chat-input-tray {
-  @apply -mb-(--density-16) animate-in rounded-t-(--radius-wrap) px-(--density-4) pt-(--density-4) pb-(--density-20) ring-1 ring-border/60 duration-move ease-enter fade-in-0 slide-in-from-bottom-2 data-[level=1]:mx-(--density-20) data-[level=1]:bg-surface-2 data-[level=2]:mx-(--density-28) data-[level=2]:bg-surface-1 data-[level=3]:mx-(--density-36) data-[level=3]:bg-surface-1 motion-reduce:animate-none data-[level=1]:[&:has(~[data-slot=chat-input][data-layout=default])]:mx-(--density-24) data-[level=2]:[&:has(~[data-slot=chat-input][data-layout=default])]:mx-(--density-32) data-[level=3]:[&:has(~[data-slot=chat-input][data-layout=default])]:mx-(--density-40);
+  @apply -mb-(--density-16) animate-in rounded-t-(--radius-wrap) px-(--density-4) pt-(--density-4) pb-(--density-20) ring-1 ring-border/60 duration-move ease-enter fade-in-0 slide-in-from-bottom-2 data-[level=1]:mx-(--density-20) data-[level=1]:bg-surface-2 data-[level=2]:mx-(--density-28) data-[level=2]:bg-surface-1 data-[level=3]:mx-(--density-36) data-[level=3]:bg-surface-1 data-[level=1]:[&:has(~[data-slot=chat-input][data-layout=default])]:mx-(--density-24) data-[level=2]:[&:has(~[data-slot=chat-input][data-layout=default])]:mx-(--density-32) data-[level=3]:[&:has(~[data-slot=chat-input][data-layout=default])]:mx-(--density-40);
 }
 
 /* A folding stack: 4px more inset before the pill, as loose trays get. */
@@ -381,5 +381,5 @@
 }
 
 .cn-chat-input-tray-content {
-  @apply animate-in px-(--density-8) pt-0.5 pb-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) duration-disclosure ease-enter fade-in-0 motion-reduce:animate-none;
+  @apply animate-in px-(--density-8) pt-0.5 pb-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) duration-disclosure ease-enter fade-in-0;
 }

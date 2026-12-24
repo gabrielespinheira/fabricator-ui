@@ -70,6 +70,7 @@ import {
   splitChatInputMentions,
 } from "@/registry/bases/__base__/lib/chat-input-model"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
+import { isMotionStill } from "@/registry/bases/__base__/lib/motion-policy"
 import {
   Attachment,
   AttachmentPreview,
@@ -205,7 +206,7 @@ function useRotatingPlaceholder(phrases: readonly string[], isActive: boolean) {
 
   React.useEffect(() => {
     if (!isTurning) return
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
+    if (isMotionStill(document.documentElement)) return
     let swap: ReturnType<typeof setTimeout> | undefined
     const turn = setInterval(() => {
       setFading(true)
@@ -243,7 +244,7 @@ function useRotatingPlaceholderAttribute(
   React.useEffect(() => {
     const field = fieldRef.current
     if (!isTurning || !field) return
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
+    if (isMotionStill(document.documentElement)) return
     // Back from a draft, the turns go on from the phrase showing.
     let index = Math.max(0, phrasesRef.current.indexOf(field.placeholder))
     let swap: ReturnType<typeof setTimeout> | undefined

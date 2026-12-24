@@ -29,7 +29,6 @@ import {
 } from "@/registry/bases/__base__/ui/chain-of-thought"
 import { type ChatComponentProps } from "@/registry/bases/__base__/ui/chat-component"
 import { MessageResponse } from "@/registry/bases/__base__/ui/message-response"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import {
   Thread,
   ThreadAssistantMessage,
@@ -105,10 +104,10 @@ function AssistantSignInComponent({ input, status }: ChatComponentProps) {
           variant="outline"
           size="sm"
           className="ms-(--density-4) shrink-0 pointer-coarse:ms-auto pointer-coarse:min-h-11"
-          disabled={isConnecting || controller.status !== "ready"}
+          loading={isConnecting}
+          disabled={controller.status !== "ready"}
           onClick={() => controller.continue?.(message.id)}
         >
-          {isConnecting && <Spinner data-icon="inline-start" />}
           Connect {service}
         </Button>
       )}

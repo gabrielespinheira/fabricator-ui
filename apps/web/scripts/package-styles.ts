@@ -47,14 +47,6 @@ function variables(values: Record<string, string>) {
 
 function getFoundations() {
   const { "@layer base": base, ...foundations } = FABRICATOR_FOUNDATIONS.css
-  const reducedMotion =
-    typeof base === "object"
-      ? base["@media (prefers-reduced-motion: reduce)"]
-      : undefined
-  const motion =
-    typeof reducedMotion === "object"
-      ? reducedMotion["*, ::before, ::after"]
-      : undefined
   const rules = Object.fromEntries(
     Object.entries(foundations).filter(([key]) => !key.startsWith("@utility"))
   )
@@ -64,7 +56,7 @@ function getFoundations() {
     ),
     "@utility cn-rtl-flip": { "&:dir(rtl)": { scale: "-1 1" } },
   }
-  return { base, motion, rules, utilities }
+  return { base, rules, utilities }
 }
 
 /** The `@theme inline` that maps Tailwind's namespaces onto Fabricator's tokens. */
@@ -116,7 +108,7 @@ async function compileStyles(input: string[], candidates: string[]) {
 /** The tokens, modes and resets, without utilities. Without `pageBase`, it resets only the package's own elements. */
 function baseRules(options: { pageBase?: CssObject } = {}) {
   const { cssVars } = FABRICATOR_FOUNDATIONS
-  const { base, motion, rules } = getFoundations()
+  const { base, rules } = getFoundations()
   const scope = `:where([class^="${PACKAGE_CLASS_PREFIX}:"], [class*=" ${PACKAGE_CLASS_PREFIX}:"])`
   const pageBase =
     options.pageBase && typeof base === "object"
@@ -157,11 +149,6 @@ function baseRules(options: { pageBase?: CssObject } = {}) {
             padding: "0",
             background: "transparent",
           },
-          ...(typeof motion === "object" && {
-            "@media (prefers-reduced-motion: reduce)": {
-              [`${scope}, ${scope}::before, ${scope}::after`]: motion,
-            },
-          }),
         }),
         ...rules,
         // Typefaces (data-font, data-font-heading).
@@ -307,10 +294,18 @@ function layerName(prefix: string, index: number) {
   return `${prefix}${index.toString(36)}`
 }
 
+// A utility this many files use ships once, in the base. A copy in every file
+// would match every element that uses it once per loaded file: `flex` alone sat
+// in 133 of them, and mounting tabs in an app with every component loaded cost
+// four times the style work. Lower, and a small app downloads utilities it
+// never draws, for little: at twelve it pays 3 KB (gzip), a full app saves 9.
+const SHARED_BY = 12
+
 /**
  * The package's stylesheets. `base` holds the tokens, modes, resets, theme
- * variables, keyframes and registered properties once; each source file gets
- * only its own utilities, so an app's CSS follows the components it imports.
+ * variables, keyframes, registered properties and the widely shared utilities
+ * once; each source file gets the rest of its own utilities, so an app's CSS
+ * follows the components it imports.
  *
  * Files load in whatever order an app imports them, and a rule repeated in a
  * later file would beat one it should lose to (`hidden` over `md:block`). So
@@ -367,9 +362,15 @@ export async function buildPackageStylesheets(
     ruleOf.set(candidate, css)
   })
 
-  const stylesheets = new Map<string, string>()
-  for (const [file, candidates] of files) {
-    const own = new Set(candidates)
+  const uses = new Map<string, number>()
+  for (const candidates of files.values())
+    for (const candidate of new Set(candidates))
+      uses.set(candidate, (uses.get(candidate) ?? 0) + 1)
+  const isInBase = (candidate: string) =>
+    (uses.get(candidate) ?? 0) >= SHARED_BY
+
+  /** The layered rules for these candidates, or "" when none has any. */
+  const toLayeredCss = (own: ReadonlySet<string>) => {
     const blocks: string[] = []
     let current = ""
     let body: string[] = []
@@ -384,11 +385,18 @@ export async function buildPackageStylesheets(
       body.push(ruleOf.get(candidate) ?? "")
     }
     if (body.length) blocks.push(`@layer ${current}{${body.join("\n")}}`)
-    if (blocks.length === 0) continue
-    const css = optimize(`@layer components{${blocks.join("\n")}}`, {
+    if (blocks.length === 0) return ""
+    return optimize(`@layer components{${blocks.join("\n")}}`, {
       minify: true,
     }).code
-    stylesheets.set(file, `${CSS_LAYER_ORDER}\n${css}`)
+  }
+
+  const stylesheets = new Map<string, string>()
+  for (const [file, candidates] of files) {
+    const css = toLayeredCss(
+      new Set(candidates.filter((candidate) => !isInBase(candidate)))
+    )
+    if (css) stylesheets.set(file, `${CSS_LAYER_ORDER}\n${css}`)
   }
 
   const shared = splitTopLevel(await buildPackageStyles(all)).filter(isShared)
@@ -410,6 +418,7 @@ export async function buildPackageStylesheets(
       `@layer components{@layer ${layers.join(",")};}`,
       ...shared,
       ...rest,
+      toLayeredCss(new Set(all.filter(isInBase))),
     ].join("\n"),
     files: stylesheets,
     layers: layers.length,

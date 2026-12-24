@@ -156,9 +156,7 @@ function CommandMenu() {
                 })
               }
             >
-              <span className="line-clamp-1 min-w-0">
-                {getTrimmedMessageText(message)}
-              </span>
+              <span className="truncate">{getTrimmedMessageText(message)}</span>
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>

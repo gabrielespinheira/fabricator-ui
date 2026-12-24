@@ -8,18 +8,22 @@ export function ResizableVertical() {
   return (
     <ResizablePanelGroup
       orientation="vertical"
-      className="min-h-[200px] max-w-sm rounded-lg border"
+      className="h-60 max-w-md rounded-(--radius-surface) bg-card shadow-surface-2"
     >
-      <ResizablePanel defaultSize="25%">
-        <div className="flex h-full items-center justify-center p-6">
-          <span className="font-semibold">Header</span>
-        </div>
+      <ResizablePanel
+        defaultSize="60%"
+        minSize="20%"
+        className="flex items-center justify-center p-4 type-base font-medium"
+      >
+        Q3 invoice
       </ResizablePanel>
       <ResizableHandle withHandle />
-      <ResizablePanel defaultSize="75%">
-        <div className="flex h-full items-center justify-center p-6">
-          <span className="font-semibold">Content</span>
-        </div>
+      <ResizablePanel
+        defaultSize="40%"
+        minSize="20%"
+        className="flex items-center justify-center p-4 type-base font-medium"
+      >
+        Reply
       </ResizablePanel>
     </ResizablePanelGroup>
   )

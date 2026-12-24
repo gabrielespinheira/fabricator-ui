@@ -80,6 +80,10 @@ ResizablePanelGroup
 └── ResizablePanel
 ```
 
+## Size
+
+The group fills its parent. Give it a height or width of its own with `className`, such as `h-60 max-w-md`.
+
 ## Vertical
 
 Use `orientation="vertical"` for vertical resizing.
@@ -88,11 +92,11 @@ Use `orientation="vertical"` for vertical resizing.
 
 ## Handle
 
-Use the `withHandle` prop on `ResizableHandle` to show a grip on the line. It reads as something to drag in either orientation.
+Use the `withHandle` prop on `ResizableHandle` to show a grip on the line, so it reads as something to drag before anyone points at it.
 
 <ComponentPreview name="resizable-handle" />
 
-The handle answers before it moves: hovering it fades in a bar in the primary colour, and dragging it or focusing it with the keyboard fills the bar and the grip. Only colour and opacity change, so Reduce Motion keeps the feedback.
+The handle answers before it moves: hovering it fades in a bar in the primary colour, and dragging it or focusing it with the keyboard fills the bar. The grip is a short piece of that bar, left showing at rest. Only colour and opacity change, so Reduce Motion keeps the feedback.
 
 ## Cards
 

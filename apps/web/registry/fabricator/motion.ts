@@ -426,6 +426,12 @@ export const MOTION_THEME: Record<string, string> = {
     ])
   ),
   "ease-settle": "var(--motion-ease-settle)",
+  // Tailwind's pulse at the page's speed, and its spin, which only marks
+  // loading, at the loaders' own.
+  "animate-pulse":
+    "pulse calc(2s * var(--motion-scale, 1)) cubic-bezier(0.4, 0, 0.6, 1) infinite",
+  "animate-spin":
+    "spin calc(1s * var(--motion-essential-scale, 1)) linear infinite",
   // The old spring curves, now the entrance curve.
   "ease-spring": "var(--motion-ease-enter)",
   "ease-spring-bounce": "var(--motion-ease-enter)",
@@ -528,6 +534,17 @@ const vars = (entries: Record<string, string>) =>
     Object.entries(entries).map(([name, value]) => [`--${name}`, value])
   )
 
+// Every element that sets a motion token for what is inside it.
+const MOTION_SCOPES = ':root, [data-motion], [style*="--motion-scale"]'
+
+const important = (entries: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(entries).map(([name, value]) => [
+      name,
+      `${value} !important`,
+    ])
+  )
+
 /**
  * Speed switches and the motion utilities, in the shape of a registry item's
  * `css` field. The speed selectors are one notch more specific than :root, so
@@ -540,7 +557,23 @@ export const MOTION_CSS: CssObject = {
       vars(toMotionVars(MOTION_SPEEDS[name])),
     ])
   ),
-  ':root[data-motion="off"], [data-motion="off"]': STILL,
+  ':root[data-motion="off"], [data-motion="off"]': {
+    ...STILL,
+    "--motion-essential-scale": "0",
+    // Set where the loader is, usually :root, so a still region inside a
+    // moving page has to say it again.
+    "--loader-animation": "none",
+    "--loader-trace": "none",
+  },
+  // Reduce Motion is `data-motion="off"` for the whole page, whatever speed a
+  // region asks for: nothing fades, slides or loops. Loading indicators keep
+  // moving, since a still spinner reads as a frozen page: they multiply their
+  // duration by --motion-essential-scale, which only the app's own "off"
+  // sets to 0.
+  "@media (prefers-reduced-motion: reduce)": {
+    ":root": { "--motion-essential-scale": "1" },
+    [MOTION_SCOPES]: important(STILL),
+  },
   // Tooltips skip their animation once one is open, or when they open on
   // focus: Base UI marks those with data-instant, Radix with instant-open.
   "@utility motion-tooltip": {

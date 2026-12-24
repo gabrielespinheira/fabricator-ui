@@ -344,7 +344,7 @@ function ChartBarPlot<TDatum extends ChartDatum>({
             />
           </svg>
         )}
-        {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+        {isEmpty && <ChartEmpty loading={loading}>{empty}</ChartEmpty>}
         {tooltip && size && content && anchor && (
           <ChartTooltip
             content={content}
@@ -372,7 +372,9 @@ function ChartBarPlot<TDatum extends ChartDatum>({
           />
         )}
       </div>
-      {minimal && isVertical && !isEmpty && <ChartEnds labels={model.labels} />}
+      {minimal && isVertical && (!isEmpty || loading) && (
+        <ChartEnds labels={model.labels} />
+      )}
       {renderLegend
         ? renderLegend({
             series: allSeries,

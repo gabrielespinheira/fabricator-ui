@@ -6,7 +6,7 @@
      70%, since muted grey falls under 4.5:1 on the pill at this size. Sources still loading pulse, and
      a mark whose source isn't in the list is dimmed. */
 .cn-citation {
-  @apply mx-[0.1em] inline-flex h-[1.4em] min-w-[1.4em] items-center justify-center gap-[0.15em] rounded-full bg-hover px-[0.4em] align-[0.12em] text-[0.75em] leading-none font-medium text-foreground/70 tabular-nums no-underline transition-colors duration-feedback ease-feedback hover:bg-active hover:text-foreground data-[state=loading]:animate-pulse data-[state=missing]:opacity-55 motion-reduce:data-[state=loading]:animate-none;
+  @apply mx-[0.1em] inline-flex h-[1.4em] min-w-[1.4em] items-center justify-center gap-[0.15em] rounded-full bg-hover px-[0.4em] align-[0.12em] text-[0.75em] leading-none font-medium text-foreground/70 tabular-nums no-underline transition-colors duration-feedback ease-feedback hover:bg-active hover:text-foreground data-[state=loading]:animate-pulse data-[state=missing]:opacity-55;
 }
 
 .cn-citation-group {
@@ -57,16 +57,26 @@
   @apply mt-(--density-2);
 }
 
+/* The source as it will read: the site, its title, two lines of the page
+     and the link, each as tall as its own lines. */
 .cn-citation-preview-loading {
-  @apply flex w-full flex-col gap-(--density-8);
+  @apply flex w-full flex-col gap-(--density-6);
 }
 
 .cn-citation-preview-skeleton-site {
-  @apply h-3 w-24;
+  @apply h-[1lh] w-24 text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-citation-preview-skeleton-title {
-  @apply h-4 w-full;
+  @apply h-[1lh] w-4/5;
+}
+
+.cn-citation-preview-skeleton-snippet {
+  @apply h-[2lh] w-full;
+}
+
+.cn-citation-preview-skeleton-open {
+  @apply mt-(--density-2) h-6 w-16;
 }
 
 /* MARK: Favicon */
@@ -112,7 +122,7 @@
 /* MARK: List */
 
 .cn-citation-list-wrap {
-  @apply flex animate-in flex-col items-start gap-(--density-2) duration-popup ease-enter fade-in-0 slide-in-from-top-1 motion-reduce:slide-in-from-top-0;
+  @apply flex animate-in flex-col items-start gap-(--density-2) duration-popup ease-enter fade-in-0 slide-in-from-top-1;
 }
 
 /* Numbered rows, the number in tabular figures so titles line up. */

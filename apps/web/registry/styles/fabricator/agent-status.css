@@ -30,7 +30,7 @@
 /* The chevron turns over on the move timing as its own trigger opens. It
      serves a caption-size header, so it takes the smallest icon step. */
 .cn-agent-disclosure-chevron {
-  @apply size-(--density-icon-12) [stroke-width:var(--density-icon-stroke-12)] text-muted-foreground transition-transform duration-move ease-move in-aria-expanded:rotate-180 motion-reduce:transition-none;
+  @apply size-(--density-icon-12) [stroke-width:var(--density-icon-stroke-12)] text-muted-foreground transition-transform duration-move ease-move in-aria-expanded:rotate-180;
 }
 
 /* The body grows from no height by its grid row, so streaming content
@@ -39,7 +39,7 @@
      arrives open (a step that fails as it lands, a call that asks) grows in
      the same way instead of appearing at full height. */
 .cn-agent-disclosure-panel {
-  @apply grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-disclosure-exit ease-exit motion-reduce:transition-none data-open:grid-rows-[1fr] data-open:opacity-100 data-open:duration-disclosure data-open:ease-enter data-open:starting:grid-rows-[0fr] data-open:starting:opacity-0;
+  @apply grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-disclosure-exit ease-exit data-open:grid-rows-[1fr] data-open:opacity-100 data-open:duration-disclosure data-open:ease-enter data-open:starting:grid-rows-[0fr] data-open:starting:opacity-0;
 }
 
 .cn-agent-disclosure-panel-inner {

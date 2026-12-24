@@ -181,7 +181,7 @@ function TodoList({
             className="cn-todo-list-items flex flex-col"
           >
             {planning
-              ? ["70%", "52%"].map((width) => (
+              ? ["70%", "52%", "61%"].map((width) => (
                   <li
                     key={width}
                     aria-hidden
@@ -284,7 +284,7 @@ function TodoListProgress({
       ) : (
         <span
           className="cn-todo-list-progress-fill block h-full"
-          style={{ width: `${share}%` }}
+          style={{ "--meter-fill": `${share}%` } as React.CSSProperties}
         />
       )}
     </div>

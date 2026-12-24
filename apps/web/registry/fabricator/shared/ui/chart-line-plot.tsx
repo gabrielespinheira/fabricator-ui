@@ -349,7 +349,7 @@ function ChartLinePlot<TDatum extends ChartDatum>({
               ))}
           </svg>
         )}
-        {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+        {isEmpty && <ChartEmpty loading={loading}>{empty}</ChartEmpty>}
         {tooltip && size && content && anchor && (
           <ChartTooltip
             content={content}
@@ -375,7 +375,7 @@ function ChartLinePlot<TDatum extends ChartDatum>({
           />
         )}
       </div>
-      {minimal && data.length > 0 && <ChartEnds labels={model.labels} />}
+      {minimal && (!isEmpty || loading) && <ChartEnds labels={model.labels} />}
       {showLegend && (
         <ChartLegend
           series={allSeries}

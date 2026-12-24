@@ -38,7 +38,6 @@ import {
 } from "@/registry/bases/__base__/ui/file-upload"
 import { Input } from "@/registry/bases/__base__/ui/input"
 import { Markdown } from "@/registry/bases/__base__/ui/markdown"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024
 const FORMATS = [
@@ -251,9 +250,9 @@ export function MailCompose({
               <Button
                 type="submit"
                 aria-keyshortcuts="Meta+Enter Control+Enter"
+                loading={isSending}
               >
-                {isSending && <Spinner data-icon="inline-start" />}
-                {isSending ? "Sending…" : "Send"}
+                Send
               </Button>
             </div>
           </fieldset>

@@ -237,28 +237,33 @@ const STATUS_ICONS: Record<
   ),
 }
 
-/** The node's run state as an icon; colour never carries it alone. */
+/**
+ * The node's run state as an icon; colour never carries it alone. An idle node
+ * keeps the icon's room, so a run doesn't widen it and move its handles; one
+ * without a status never runs and draws nothing.
+ */
 function CanvasNodeStatus({
   className,
   ...props
 }: React.ComponentProps<"span">) {
   const node = useCanvasNode()
   const { labels } = useCanvasContext("CanvasNodeStatus")
-  const status = node.status ?? "idle"
-  if (status === "idle") return null
+  const { status } = node
+  if (status === undefined) return null
+  const isIdle = status === "idle"
   return (
     <span
       data-slot="canvas-node-status"
       data-status={status}
-      role="img"
-      aria-label={labels.status[status]}
+      role={isIdle ? undefined : "img"}
+      aria-label={isIdle ? undefined : labels.status[status]}
       className={cn(
         "cn-canvas-node-status flex shrink-0 items-center justify-center",
         className
       )}
       {...props}
     >
-      {status === "running" ? (
+      {isIdle ? null : status === "running" ? (
         <Spinner variant="ring" aria-hidden />
       ) : (
         STATUS_ICONS[status]

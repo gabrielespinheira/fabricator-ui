@@ -34,8 +34,9 @@ import {
   CardValueCaption,
 } from "@/registry/native/ui/card"
 import { Progress } from "@/registry/native/ui/progress"
-import { Skeleton } from "@/registry/native/ui/skeleton"
 import { Text } from "@/registry/native/ui/text"
+
+import { BillingLoadable } from "./billing-controls"
 
 function LevelBadge({ forecast }: { forecast: BillingForecast }) {
   if (forecast.level === "ok") return null
@@ -101,30 +102,33 @@ function UsageCard({
         >
           {label}
         </CardTitle>
-        {!isLoading && badge ? <CardAction>{badge}</CardAction> : null}
-      </CardHeader>
-      <CardContent className="flex-1 justify-between gap-(--density-12)">
-        {isLoading ? (
-          <View
-            accessible
-            role="progressbar"
-            aria-busy
-            accessibilityLabel={`Loading ${label.toLowerCase()}`}
+        {badge ? (
+          // Takes room in the header, so it holds its place while it waits.
+          <CardAction
+            aria-hidden={isLoading}
+            pointerEvents={isLoading ? "none" : "auto"}
+            className={cn(isLoading && "opacity-0")}
           >
-            <Skeleton className="h-20" />
-          </View>
-        ) : (
-          <>
-            <CardValue>
-              {value}
-              <CardValueCaption>of {limit}</CardValueCaption>
-            </CardValue>
-            <Progress value={percent} accessibilityLabel={label} />
-            <Text variant="sm" tone="muted">
-              {children}
-            </Text>
-          </>
-        )}
+            {badge}
+          </CardAction>
+        ) : null}
+      </CardHeader>
+      <CardContent className="flex-1">
+        <BillingLoadable
+          isLoading={isLoading}
+          label={label.toLowerCase()}
+          className="flex-1"
+          contentClassName="flex-1 justify-between gap-(--density-12)"
+        >
+          <CardValue>
+            {value}
+            <CardValueCaption>of {limit}</CardValueCaption>
+          </CardValue>
+          <Progress value={percent} accessibilityLabel={label} />
+          <Text variant="sm" tone="muted">
+            {children}
+          </Text>
+        </BillingLoadable>
       </CardContent>
     </Card>
   )

@@ -1,0 +1,230 @@
+/* MARK: Resource Timeline */
+
+/* Root: the Event Calendar's frame, header and panels, whose classes it
+     carries, over a grid of its own. The names' inset and the step a nested
+     row moves in are set here for the rows and the header's corner. */
+.cn-resource-timeline {
+  @apply [--resource-timeline-indent:var(--density-16)] [--resource-timeline-inset:var(--density-12)];
+}
+
+/* Grid: one scroller for names and time. The browser pans it on touch;
+     a held finger lifts an event instead. Its focus ring is the cursor's. */
+.cn-resource-timeline-grid {
+  @apply touch-pan-x touch-pan-y [scrollbar-width:thin] overscroll-x-contain bg-(--event-calendar-surface) text-(length:--type-sm-size) leading-(--type-sm-leading) outline-none not-data-ready:invisible;
+}
+
+/* The sizes the grid counts in, read back once in pixels: a slot of a day's
+     hours (64), a week's (48), a week's days (96) or a month's (40); a lane
+     (a 24 bar and 4 under it); a row's room above and below its lanes (8
+     together); a group's header (32). */
+.cn-resource-timeline-probe {
+  @apply h-(--density-28) w-(--density-48) pt-(--density-8) pb-(--density-32) data-[unit=day]:w-(--density-40) data-[view=day]:w-[calc(var(--density-32)*2)] data-[view=week]:data-[unit=day]:w-[calc(var(--density-48)*2)];
+}
+
+.cn-resource-timeline-canvas {
+  @apply w-[calc(var(--resource-timeline-area)+var(--resource-timeline-slot)*var(--resource-timeline-size))];
+}
+
+/* Header: opaque, over the rows and the names, with a hairline under it. */
+.cn-resource-timeline-axis {
+  @apply border-b border-border/60 bg-(--event-calendar-surface);
+}
+
+.cn-resource-timeline-corner {
+  @apply w-(--resource-timeline-area) border-e border-border/60 bg-(--event-calendar-surface);
+}
+
+.cn-resource-timeline-column {
+  @apply h-(--density-36) px-(--resource-timeline-inset) font-medium text-muted-foreground;
+}
+
+/* A column's edge: a 9px strip over the hairline, shown when pointed at,
+     dragged or focused. */
+.cn-resource-timeline-resizer {
+  @apply -me-1 w-2 outline-none after:absolute after:inset-y-(--density-8) after:start-1/2 after:w-0.5 after:-translate-x-1/2 after:rounded-full after:bg-border after:opacity-0 after:transition-opacity after:duration-feedback after:ease-feedback hover:after:opacity-100 focus-visible:after:bg-ring focus-visible:after:opacity-100 active:after:bg-ring active:after:opacity-100 rtl:after:translate-x-1/2;
+}
+
+.cn-resource-timeline-ticks {
+  @apply w-[calc(var(--resource-timeline-slot)*var(--resource-timeline-size))];
+}
+
+/* The days over a week's hours, or the weeks over days. Their names stay in
+     view while their time does. */
+.cn-resource-timeline-group-tier {
+  @apply h-(--density-28) border-b border-border/60;
+}
+
+.cn-resource-timeline-group {
+  @apply border-s border-border/60 px-(--density-8) font-medium text-foreground first:border-s-0;
+}
+
+.cn-resource-timeline-tick-tier {
+  @apply h-(--density-36);
+}
+
+/* An hour's label starts at its line; a day's is centred over its column.
+     Today takes the primary text colour, as in the calendar. */
+.cn-resource-timeline-tick {
+  @apply px-(--density-8) text-muted-foreground tabular-nums data-today:font-semibold data-today:text-primary-text data-[unit=day]:justify-center data-[unit=day]:gap-(--density-4) data-[unit=day]:px-0 data-[unit=day]:text-foreground data-[unit=day]:data-weekend:text-muted-foreground;
+}
+
+.cn-resource-timeline-tick-weekday {
+  @apply font-normal text-muted-foreground in-data-today:text-primary-text;
+}
+
+/* Under the rows: a hairline per slot, stronger where a day starts, and a
+     wash over time outside working hours, fainter than a hovered row. */
+.cn-resource-timeline-lines {
+  @apply start-(--resource-timeline-area) w-[calc(var(--resource-timeline-slot)*var(--resource-timeline-size))];
+}
+
+.cn-resource-timeline-line {
+  @apply w-px bg-border/40 data-major:bg-border;
+}
+
+.cn-resource-timeline-wash {
+  @apply bg-foreground/[0.035];
+}
+
+/* Now: the calendar's destructive line, under the names. */
+.cn-resource-timeline-now {
+  @apply z-[5] w-px bg-destructive;
+}
+
+/* MARK: Rows */
+
+.cn-resource-timeline-row {
+  @apply data-[kind=group]:font-medium;
+}
+
+/* The names' column where rows run out, so no line crosses it. */
+.cn-resource-timeline-backdrop {
+  @apply w-(--resource-timeline-area) border-e border-border/60 bg-(--event-calendar-surface);
+}
+
+/* Names and columns stay put over the bars, so they are opaque; pointing at
+     a row tints them. */
+.cn-resource-timeline-area {
+  @apply w-(--resource-timeline-area) cursor-default border-e border-b border-border/60 bg-(--event-calendar-surface) bg-[image:linear-gradient(var(--resource-timeline-tint,transparent),var(--resource-timeline-tint,transparent))] group-hover/timeline-row:[--resource-timeline-tint:var(--hover)] group-data-[kind=group]/timeline-row:[--resource-timeline-tint:var(--hover)];
+}
+
+.cn-resource-timeline-cell {
+  @apply gap-(--density-6) px-(--resource-timeline-inset) text-muted-foreground tabular-nums;
+}
+
+.cn-resource-timeline-resource {
+  @apply text-foreground group-data-read-only/timeline-row:text-muted-foreground;
+}
+
+/* The chevron sits before the name and keeps a 24 target. */
+.cn-resource-timeline-toggle {
+  @apply -ms-(--density-6) -me-(--density-2) size-(--density-24) rounded-(--radius-inner) text-muted-foreground transition-colors duration-feedback ease-feedback hover:bg-hover hover:text-foreground;
+}
+
+/* What the chevron takes, for the names beside it. */
+.cn-resource-timeline-toggle-space {
+  @apply -ms-(--density-6) -me-(--density-2) w-(--density-24);
+}
+
+.cn-resource-timeline-toggle-icon {
+  @apply size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)]! transition-transform duration-move ease-move in-data-expanded:rotate-90 rtl:-scale-x-100;
+}
+
+.cn-resource-timeline-resource-dot {
+  @apply size-(--density-8) rounded-full bg-(--event-calendar-fill-light) dark:bg-(--event-calendar-fill-dark);
+}
+
+.cn-resource-timeline-lane {
+  @apply w-[calc(var(--resource-timeline-slot)*var(--resource-timeline-size))] border-b border-border/60 [contain:layout_style] group-data-[kind=group]/timeline-row:bg-hover;
+}
+
+.cn-resource-timeline-bars {
+  @apply top-[calc(var(--resource-timeline-row-padding)/2)];
+}
+
+/* The keyboard's place: a ring on the name or the slot, while the grid has
+     keyboard focus. */
+.cn-resource-timeline-cursor {
+  @apply rounded-(--radius-inner) ring-2 ring-ring ring-inset not-in-[[role=treegrid]:focus-visible]:hidden;
+}
+
+.cn-resource-timeline-resource {
+  @apply in-[[role=treegrid]:focus-visible]:data-cursor:rounded-(--radius-inner) in-[[role=treegrid]:focus-visible]:data-cursor:ring-2 in-[[role=treegrid]:focus-visible]:data-cursor:ring-ring in-[[role=treegrid]:focus-visible]:data-cursor:ring-inset;
+}
+
+/* When a closed row's children are busy: a quiet band along the bottom. */
+.cn-resource-timeline-summary {
+  @apply top-[calc(var(--resource-timeline-lane)/2-3px)] h-1.5 rounded-full bg-foreground/15 group-data-[kind=group]/timeline-row:top-[calc(var(--density-32)/2-var(--resource-timeline-row-padding)/2-3px)];
+}
+
+/* MARK: Events */
+
+/* A bar is the calendar's chip laid along time: the same fill, text and
+     washes, 24 tall with 4 under it. Its name stays at the edge of the view
+     while the bar scrolls past. A cut end is square: the event goes on. */
+.cn-resource-timeline-event {
+  @apply h-[calc(var(--resource-timeline-lane)-var(--density-4))] min-w-1.5 cursor-pointer rounded-(--radius-mark) bg-[color-mix(in_srgb,var(--event-calendar-fill)_var(--event-calendar-wash),var(--event-calendar-surface,var(--background)))] text-(length:--type-sm-size) leading-(--type-sm-leading) text-(--event-calendar-text) outline-none [--event-calendar-fill:var(--event-calendar-fill-light)] [--event-calendar-foreground:var(--event-calendar-foreground-light)] [--event-calendar-text:var(--event-calendar-text-light)] [--event-calendar-wash:22%] hover:[--event-calendar-wash:26%] focus-visible:z-[2] focus-visible:ring-2 focus-visible:ring-ring data-blocked:bg-destructive data-blocked:text-destructive-foreground data-draft:shadow-surface-3 data-ends-after:rounded-e-none data-lifted:opacity-40 data-past:[--event-calendar-wash:12%] data-pending:cursor-progress data-pending:opacity-60 data-solid:not-data-blocked:bg-(--event-calendar-fill) data-solid:not-data-blocked:text-(--event-calendar-foreground) data-starts-before:rounded-s-none data-[status=tentative]:not-data-solid:bg-(--event-calendar-surface) data-[status=tentative]:not-data-solid:ring-1 data-[status=tentative]:not-data-solid:ring-(--event-calendar-fill)/50 data-[status=tentative]:not-data-solid:ring-inset dark:[--event-calendar-fill:var(--event-calendar-fill-dark)] dark:[--event-calendar-foreground:var(--event-calendar-foreground-dark)] dark:[--event-calendar-text:var(--event-calendar-text-dark)] dark:[--event-calendar-wash:32%] dark:hover:[--event-calendar-wash:36%] dark:data-past:[--event-calendar-wash:18%] data-selected:z-[1] data-selected:shadow-surface-3 data-selected:ring-2 data-selected:ring-(--event-calendar-surface);
+}
+
+.cn-resource-timeline-event-content {
+  @apply start-(--resource-timeline-area) gap-x-(--density-6) px-(--density-8);
+}
+
+/* The title comes first. A time that doesn't fit beside it wraps to a line
+     the bar has no room for, so it shows whole or not at all. */
+.cn-resource-timeline-event-label {
+  @apply h-[1lh] max-w-full gap-x-(--density-6) overflow-hidden;
+}
+
+.cn-resource-timeline-event-title {
+  @apply max-w-full font-medium;
+}
+
+.cn-resource-timeline-event-time {
+  @apply font-normal whitespace-nowrap tabular-nums;
+}
+
+/* An end that can be dragged: an 8px strip, a grip while pointed at. */
+.cn-resource-timeline-event-edge {
+  @apply w-2 max-w-[33%] cursor-ew-resize after:absolute after:inset-y-(--density-6) after:start-1/2 after:w-0.5 after:-translate-x-1/2 after:rounded-full after:bg-current after:opacity-0 after:transition-opacity after:duration-feedback after:ease-feedback group-hover/timeline-event:after:opacity-50 pointer-coarse:w-4;
+}
+
+/* The copy under the pointer: lifted, solid, above its neighbours and under
+     the names. */
+.cn-resource-timeline-drag-preview {
+  @apply z-10 min-w-1.5 shadow-surface-4;
+}
+
+/* "+2 more": the events past a row's last lane. */
+.cn-resource-timeline-more {
+  @apply h-[calc(var(--resource-timeline-lane)-var(--density-4))] cursor-pointer rounded-(--radius-mark) bg-[color-mix(in_oklab,var(--event-calendar-surface),var(--foreground)_8%)] text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground outline-none hover:bg-[color-mix(in_oklab,var(--event-calendar-surface),var(--foreground)_12%)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring;
+}
+
+.cn-resource-timeline-more-list {
+  @apply flex max-h-72 w-72 flex-col gap-px overflow-y-auto p-(--density-4);
+}
+
+.cn-resource-timeline-more-item {
+  @apply gap-(--density-8) rounded-(--radius-inner) px-(--density-8) py-(--density-6) text-start text-(length:--type-sm-size) leading-(--type-sm-leading) outline-none hover:bg-hover focus-visible:bg-hover;
+}
+
+.cn-resource-timeline-more-time {
+  @apply text-muted-foreground tabular-nums;
+}
+
+/* MARK: Loading */
+
+.cn-resource-timeline-skeleton {
+  @apply @container/timeline-skeleton bg-(--event-calendar-surface);
+}
+
+/* Over the first row, the header's room: one tier or two and its hairline, so
+     the first resource is where the placeholder was. The timeline is compact
+     under 640px, and a server can't measure that. */
+.cn-resource-timeline-skeleton-row {
+  @apply h-(--density-36) border-t border-border/60 px-(--density-12) first:mt-[calc(var(--density-36)+1px)] @max-[640px]/timeline-skeleton:in-data-[compact-tiers=2]:first:mt-[calc(var(--density-28)+var(--density-36)+1px)] @min-[640px]/timeline-skeleton:in-data-[tiers=2]:first:mt-[calc(var(--density-28)+var(--density-36)+1px)];
+}
+
+.cn-resource-timeline-skeleton-line {
+  @apply h-(--density-10) animate-pulse rounded-full bg-hover;
+}

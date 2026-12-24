@@ -30,6 +30,7 @@ import {
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
   ReduceMotion,
+  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -932,74 +933,73 @@ function AttachmentPreviewBody({
     swipe.value = 0
   }, [entry?.id, scale, x, y, swipe])
 
-  const start = React.useRef({ view: ATTACHMENT_FIT, focus: { x: 0, y: 0 } })
-  const toCentre = (point: { x: number; y: number }) => ({
-    x: point.x - gutter - stage.width / 2,
-    y: point.y - gutter - stage.height / 2,
-  })
+  const startView = useSharedValue(ATTACHMENT_FIT)
+  const startFocus = useSharedValue({ x: 0, y: 0 })
+  const toCentre = (point: { x: number; y: number }) => {
+    "worklet"
+    return {
+      x: point.x - gutter - stage.width / 2,
+      y: point.y - gutter - stage.height / 2,
+    }
+  }
+  // Letting go settles here too, so nothing waits for React; the state behind
+  // the buttons and the label follows.
+  const settleHere = () => {
+    "worklet"
+    const next = clampAttachmentView(
+      { scale: scale.get(), x: x.get(), y: y.get() },
+      content,
+      stage
+    )
+    scale.set(withTiming(next.scale, timing))
+    x.set(withTiming(next.x, timing))
+    y.set(withTiming(next.y, timing))
+    runOnJS(setView)(next)
+  }
 
   const pinch = Gesture.Pinch()
-    .runOnJS(true)
     .enabled(isZoomable)
     .onStart((event) => {
-      start.current = {
-        view: { scale: scale.value, x: x.value, y: y.value },
-        focus: toCentre({ x: event.focalX, y: event.focalY }),
-      }
+      startView.set({ scale: scale.get(), x: x.get(), y: y.get() })
+      startFocus.set(toCentre({ x: event.focalX, y: event.focalY }))
     })
     .onUpdate((event) => {
+      const from = startView.get()
       const next = zoomAttachmentView(
-        start.current.view,
-        start.current.view.scale * event.scale,
-        start.current.focus,
+        from,
+        from.scale * event.scale,
+        startFocus.get(),
         content,
         stage
       )
-      scale.value = Math.max(start.current.view.scale * event.scale, 0.8)
-      x.value = next.x
-      y.value = next.y
+      scale.set(Math.max(from.scale * event.scale, 0.8))
+      x.set(next.x)
+      y.set(next.y)
     })
-    .onEnd(() => {
-      settle(
-        clampAttachmentView(
-          { scale: scale.value, x: x.value, y: y.value },
-          content,
-          stage
-        )
-      )
-    })
+    .onEnd(settleHere)
 
   const pan = Gesture.Pan()
-    .runOnJS(true)
     .maxPointers(1)
     .minDistance(8)
     .onStart(() => {
-      start.current = {
-        view: { scale: scale.value, x: x.value, y: y.value },
-        focus: { x: 0, y: 0 },
-      }
+      startView.set({ scale: scale.get(), x: x.get(), y: y.get() })
     })
     .onUpdate((event) => {
-      if (start.current.view.scale > 1) {
-        x.value = start.current.view.x + event.translationX
-        y.value = start.current.view.y + event.translationY
+      const from = startView.get()
+      if (from.scale > 1) {
+        x.set(from.x + event.translationX)
+        y.set(from.y + event.translationY)
         return
       }
       // At fit a sideways drag pages, resisting past either end.
       const isEnd =
         (event.translationX > 0 && index === 0) ||
         (event.translationX < 0 && index === count - 1)
-      swipe.value = isEnd ? event.translationX / 3 : event.translationX
+      swipe.set(isEnd ? event.translationX / 3 : event.translationX)
     })
     .onEnd((event) => {
-      if (start.current.view.scale > 1) {
-        settle(
-          clampAttachmentView(
-            { scale: scale.value, x: x.value, y: y.value },
-            content,
-            stage
-          )
-        )
+      if (startView.get().scale > 1) {
+        settleHere()
         return
       }
       const move = getAttachmentSwipe({
@@ -1008,8 +1008,8 @@ function AttachmentPreviewBody({
         velocity: event.velocityX / 1000,
         width: stage.width,
       })
-      swipe.value = withTiming(0, timing)
-      if (move) go(move)
+      swipe.set(withTiming(0, timing))
+      if (move) runOnJS(go)(move)
     })
 
   const doubleTap = Gesture.Tap()

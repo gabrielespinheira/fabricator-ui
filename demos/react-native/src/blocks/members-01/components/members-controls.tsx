@@ -75,7 +75,6 @@ import {
   SelectValue,
 } from "@/registry/native/ui/select"
 import { toast } from "@/registry/native/ui/sonner"
-import { Spinner } from "@/registry/native/ui/spinner"
 import {
   Tabs,
   TabsContent,
@@ -95,8 +94,7 @@ export function MembersButton({
   isPending?: boolean
 }) {
   return (
-    <Button disabled={isDisabled || isPending} aria-busy={isPending} {...props}>
-      {isPending ? <Spinner /> : null}
+    <Button disabled={isDisabled} loading={isPending} {...props}>
       {children}
     </Button>
   )

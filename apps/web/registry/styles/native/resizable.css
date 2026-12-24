@@ -16,17 +16,19 @@
   @apply bg-border data-[orientation=horizontal]:h-full data-[orientation=horizontal]:w-px data-[orientation=vertical]:h-px data-[orientation=vertical]:w-full data-[variant=gutter]:bg-transparent;
 }
 
-/* The website's 3pt bar over the line, in the primary role while dragging. */
+/* The website's bar over the line, 3pt on it and 4pt in a gutter, in the
+     primary role while dragging. */
 .cn-resizable-handle-highlight {
-  @apply data-[orientation=horizontal]:h-full data-[orientation=horizontal]:w-0.75 data-[orientation=vertical]:h-0.75 data-[orientation=vertical]:w-full;
+  @apply data-[orientation=horizontal]:h-full data-[orientation=horizontal]:w-0.75 data-[orientation=vertical]:h-0.75 data-[orientation=vertical]:w-full data-[variant=gutter]:data-[orientation=horizontal]:w-1 data-[variant=gutter]:data-[orientation=vertical]:h-1;
 }
 
 .cn-resizable-handle-fill {
   @apply rounded-full bg-primary;
 }
 
-/* A knob on the line, 8 by 24pt along it: the background colour framed by a
-     border-colour hairline, filled with the primary role while dragging. */
+/* The grip is a short piece of that bar, 24pt long and as thick, left showing
+     at rest in the muted text colour and filled with the primary role while
+     dragging. */
 .cn-resizable-handle-icon {
-  @apply rounded-full border border-border bg-background shadow-xs data-[disabled=true]:opacity-50 data-[dragging=true]:border-primary data-[orientation=horizontal]:h-6 data-[orientation=horizontal]:w-2 data-[orientation=vertical]:h-2 data-[orientation=vertical]:w-6;
+  @apply rounded-full bg-muted-foreground data-[disabled=true]:opacity-50 data-[orientation=horizontal]:h-6 data-[orientation=horizontal]:w-0.75 data-[orientation=vertical]:h-0.75 data-[orientation=vertical]:w-6 data-[variant=gutter]:data-[orientation=horizontal]:w-1 data-[variant=gutter]:data-[orientation=vertical]:h-1;
 }

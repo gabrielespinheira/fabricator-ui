@@ -57,7 +57,7 @@
 /* Each icon turns in from a quarter turn back and pops to size on the pop
      spring, so the check lands with a bounce. Reduced motion only fades. */
 .cn-syntax-highlight-copy-icon {
-  @apply animate-in duration-pop-spring ease-pop-spring fade-in-0 zoom-in-75 -spin-in-30 motion-reduce:zoom-in-100 motion-reduce:spin-in-0;
+  @apply animate-in duration-pop-spring ease-pop-spring fade-in-0 zoom-in-75 -spin-in-30;
 }
 
 /* The code scrolls both ways inside the panel and fades at the top and
@@ -97,7 +97,7 @@
      It remounts with each character, so its delay restarts. Under reduced
      motion it appears without the fade or the breath. */
 .cn-syntax-highlight-caret {
-  @apply ms-px inline-block h-[1.1em] w-[0.55em] animate-pulse bg-foreground/50 align-text-bottom opacity-100 transition-opacity delay-reveal duration-[calc(var(--motion-reveal)*var(--motion-scale,1)/2)] ease-feedback [animation-delay:calc(var(--motion-reveal)*var(--motion-scale,1)*1.5)] motion-reduce:animate-none motion-reduce:duration-0 starting:opacity-0;
+  @apply ms-px inline-block h-[1.1em] w-[0.55em] animate-pulse bg-foreground/50 align-text-bottom opacity-100 transition-opacity delay-reveal duration-[calc(var(--motion-reveal)*var(--motion-scale,1)/2)] ease-feedback [animation-delay:calc(var(--motion-reveal)*var(--motion-scale,1)*1.5)] starting:opacity-0;
 }
 
 /* MARK: Syntax Highlight tokens */

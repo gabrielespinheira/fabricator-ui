@@ -335,6 +335,7 @@ function ResizableHandle({
         <View
           pointerEvents="none"
           data-orientation={group.orientation}
+          data-variant={variant}
           className="cn-resizable-handle-highlight absolute"
         >
           <StateFill isOn={isDragging} className="cn-resizable-handle-fill" />
@@ -343,6 +344,7 @@ function ResizableHandle({
           <View
             data-slot="resizable-handle-icon"
             data-orientation={group.orientation}
+            data-variant={variant}
             data-dragging={isDragging}
             data-disabled={isDisabled}
             pointerEvents="none"

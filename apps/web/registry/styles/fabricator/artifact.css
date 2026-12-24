@@ -45,11 +45,11 @@
 }
 
 .cn-artifact-progress {
-  @apply h-(--density-2) bg-foreground/10;
+  @apply h-(--density-2) overflow-hidden bg-foreground/10;
 }
 
 .cn-artifact-progress-bar {
-  @apply bg-primary transition-[width] duration-move ease-move motion-reduce:transition-none;
+  @apply meter-fill bg-primary transition-[translate] duration-move ease-move;
 }
 
 .cn-artifact-footer {

@@ -64,10 +64,17 @@ export function getBotFaceCustomColors(color: string) {
     eyes: blackContrast >= whiteContrast ? "#000000" : "#ffffff",
   }
 }
-export type BotFaceEyes = "slant" | "dots" | "square"
-export type BotFaceSize = "sm" | "default" | "lg"
+export const BOT_FACE_EYES = [
+  "slant",
+  "dots",
+  "square",
+  "pill",
+  "round",
+] as const
+export type BotFaceEyes = (typeof BOT_FACE_EYES)[number]
 export type BotFaceGaze = { x: number; y: number }
-export const BOT_FACE_SIZES = { sm: 40, default: 80, lg: 120 } as const
+export const BOT_FACE_SIZES = { sm: 40, default: 80, lg: 120, xl: 192 } as const
+export type BotFaceSize = keyof typeof BOT_FACE_SIZES
 
 const PATHS: Record<BotFaceShape, string> = {
   circle:
@@ -97,6 +104,47 @@ const PATHS: Record<BotFaceShape, string> = {
 export function getBotFacePath(shape: BotFaceShape) {
   return PATHS[shape]
 }
+
+/**
+ * The body a silhouette stands for. `x` and `y` are its middle, `width`,
+ * `height` and `depth` the solid its face wraps round, all in viewBox units
+ * from that middle. After `turn` degrees the silhouette looks the same again.
+ */
+export type BotFaceForm = {
+  x: number
+  y: number
+  width: number
+  height: number
+  depth: number
+  turn: number
+}
+const FORMS: Record<BotFaceShape, [...number[]]> = {
+  circle: [50, 50, 45, 45, 45, 90],
+  blob: [50, 50, 39, 38, 34, 360],
+  square: [50, 50, 44, 44, 36, 90],
+  star: [50, 50, 36, 34, 28, 90],
+  clover: [51, 50, 39, 38, 32, 90],
+  heart: [50, 46, 38, 32, 30, 360],
+  flower: [51, 52, 40, 39, 34, 60],
+  droplet: [51, 55, 42, 40, 38, 360],
+  pill: [50, 50, 44, 34, 34, 180],
+  triangle: [50, 59, 36, 32, 29, 120],
+  pentagon: [50, 51, 41, 41, 35, 72],
+  burst: [51, 51, 35, 34, 29, 45],
+  hexagon: [50, 50, 44, 42, 36, 60],
+  squircle: [50, 50, 45, 45, 38, 90],
+}
+export function getBotFaceForm(shape: BotFaceShape): BotFaceForm {
+  const [x, y, width, height, depth, turn] = FORMS[shape]
+  return {
+    x: x!,
+    y: y!,
+    width: width!,
+    height: height!,
+    depth: depth!,
+    turn: turn!,
+  }
+}
 export function clampBotFaceGaze({ x, y }: BotFaceGaze): BotFaceGaze {
   "worklet"
   const length = Math.max(1, Math.hypot(x, y))
@@ -113,32 +161,7 @@ export function getBotFaceGaze(
     y: (y - bounds.y - bounds.height / 2) / (bounds.height * 1.5),
   })
 }
-const GLANCES: readonly BotFaceGaze[] = [
-  { x: 0, y: 0 },
-  { x: 0.55, y: -0.25 },
-  { x: 0, y: 0 },
-  { x: -0.5, y: 0.2 },
-  { x: -0.25, y: -0.4 },
-  { x: 0, y: 0 },
-  { x: 0.35, y: 0.3 },
-]
-export function getBotFaceIdleGaze(elapsed: number): BotFaceGaze {
-  "worklet"
-  return (
-    GLANCES[Math.floor(Math.max(0, elapsed) / 2400) % GLANCES.length] ?? {
-      x: 0,
-      y: 0,
-    }
-  )
-}
-export function getBotFaceBlink(elapsed: number, blink = true) {
-  "worklet"
-  const phase = ((elapsed % 4700) + 4700) % 4700
-  if (!blink || phase < 3200 || phase > 3380) return 1
-  return Math.max(0.08, Math.abs(phase - 3280) / (phase < 3280 ? 80 : 100))
-}
-
-/** Stable per-instance offsets keep a group of assistants from blinking in unison. */
+/** A stable number for each face, so a group never moves or blinks in unison. */
 export function getBotFacePhase(id: string) {
   let hash = 0
   for (const character of id)

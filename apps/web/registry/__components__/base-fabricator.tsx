@@ -642,6 +642,16 @@ export const Components: Record<string, any> = {
       ) || "calendar-app-01"
     return { default: mod.default || mod[exportName] }
   }),
+  "resource-timeline-01": React.lazy(async () => {
+    const mod = await import(
+      "@/styles/base-fabricator/blocks/resource-timeline-01/page"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "resource-timeline-01"
+    return { default: mod.default || mod[exportName] }
+  }),
   "settings-01": React.lazy(async () => {
     const mod = await import("@/styles/base-fabricator/blocks/settings-01/page")
     const exportName =

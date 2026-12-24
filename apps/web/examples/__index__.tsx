@@ -85,6 +85,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "app-nav-demo",
       filePath: "examples/base/app-nav-demo.tsx",
     },
+    "app-shell-anatomy": {
+      name: "app-shell-anatomy",
+      filePath: "examples/base/app-shell-anatomy.tsx",
+    },
     "app-shell-bottom-bar-example": {
       name: "app-shell-bottom-bar-example",
       filePath: "examples/base/app-shell-bottom-bar-example.tsx",
@@ -92,10 +96,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "app-shell-bottom-nav-example": {
       name: "app-shell-bottom-nav-example",
       filePath: "examples/base/app-shell-bottom-nav-example.tsx",
-    },
-    "app-shell-bottom-nav-item-example": {
-      name: "app-shell-bottom-nav-item-example",
-      filePath: "examples/base/app-shell-bottom-nav-item-example.tsx",
     },
     "app-shell-bottom-nav-more-example": {
       name: "app-shell-bottom-nav-more-example",
@@ -121,14 +121,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "app-shell-header-actions-example",
       filePath: "examples/base/app-shell-header-actions-example.tsx",
     },
-    "app-shell-header-example": {
-      name: "app-shell-header-example",
-      filePath: "examples/base/app-shell-header-example.tsx",
-    },
-    "app-shell-main-example": {
-      name: "app-shell-main-example",
-      filePath: "examples/base/app-shell-main-example.tsx",
-    },
     "app-shell-page-menu": {
       name: "app-shell-page-menu",
       filePath: "examples/base/app-shell-page-menu.tsx",
@@ -137,37 +129,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "app-shell-page-title-example",
       filePath: "examples/base/app-shell-page-title-example.tsx",
     },
-    "app-shell-panel-close-example": {
-      name: "app-shell-panel-close-example",
-      filePath: "examples/base/app-shell-panel-close-example.tsx",
+    "app-shell-panel-inspector": {
+      name: "app-shell-panel-inspector",
+      filePath: "examples/base/app-shell-panel-inspector.tsx",
     },
-    "app-shell-panel-content-example": {
-      name: "app-shell-panel-content-example",
-      filePath: "examples/base/app-shell-panel-content-example.tsx",
+    "app-shell-panel-record": {
+      name: "app-shell-panel-record",
+      filePath: "examples/base/app-shell-panel-record.tsx",
     },
-    "app-shell-panel-example": {
-      name: "app-shell-panel-example",
-      filePath: "examples/base/app-shell-panel-example.tsx",
+    "app-shell-panel-review": {
+      name: "app-shell-panel-review",
+      filePath: "examples/base/app-shell-panel-review.tsx",
     },
-    "app-shell-panel-header-example": {
-      name: "app-shell-panel-header-example",
-      filePath: "examples/base/app-shell-panel-header-example.tsx",
-    },
-    "app-shell-panel-tabs-example": {
-      name: "app-shell-panel-tabs-example",
-      filePath: "examples/base/app-shell-panel-tabs-example.tsx",
-    },
-    "app-shell-panel-title-example": {
-      name: "app-shell-panel-title-example",
-      filePath: "examples/base/app-shell-panel-title-example.tsx",
-    },
-    "app-shell-panel-trigger-example": {
-      name: "app-shell-panel-trigger-example",
-      filePath: "examples/base/app-shell-panel-trigger-example.tsx",
-    },
-    "app-shell-panel-view-example": {
-      name: "app-shell-panel-view-example",
-      filePath: "examples/base/app-shell-panel-view-example.tsx",
+    "app-shell-panel-workbench": {
+      name: "app-shell-panel-workbench",
+      filePath: "examples/base/app-shell-panel-workbench.tsx",
     },
     "app-shell-status-bar-example": {
       name: "app-shell-status-bar-example",
@@ -381,9 +357,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bot-face-demo",
       filePath: "examples/base/bot-face-demo.tsx",
     },
+    "bot-face-expressions": {
+      name: "bot-face-expressions",
+      filePath: "examples/base/bot-face-expressions.tsx",
+    },
     "bot-face-eyes": {
       name: "bot-face-eyes",
       filePath: "examples/base/bot-face-eyes.tsx",
+    },
+    "bot-face-gestures": {
+      name: "bot-face-gestures",
+      filePath: "examples/base/bot-face-gestures.tsx",
+    },
+    "bot-face-session": {
+      name: "bot-face-session",
+      filePath: "examples/base/bot-face-session.tsx",
     },
     "bot-face-sizes": {
       name: "bot-face-sizes",
@@ -392,6 +380,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "bot-face-states": {
       name: "bot-face-states",
       filePath: "examples/base/bot-face-states.tsx",
+    },
+    "bot-face-voice": {
+      name: "bot-face-voice",
+      filePath: "examples/base/bot-face-voice.tsx",
     },
     "bottom-nav-accessory": {
       name: "bottom-nav-accessory",
@@ -1089,6 +1081,54 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "context-window-states",
       filePath: "examples/base/context-window-states.tsx",
     },
+    "controls-choices": {
+      name: "controls-choices",
+      filePath: "examples/base/controls-choices.tsx",
+    },
+    "controls-color": {
+      name: "controls-color",
+      filePath: "examples/base/controls-color.tsx",
+    },
+    "controls-custom": {
+      name: "controls-custom",
+      filePath: "examples/base/controls-custom.tsx",
+    },
+    "controls-example": {
+      name: "controls-example",
+      filePath: "examples/base/controls-example.tsx",
+    },
+    "controls-mixed": {
+      name: "controls-mixed",
+      filePath: "examples/base/controls-mixed.tsx",
+    },
+    "controls-motion": {
+      name: "controls-motion",
+      filePath: "examples/base/controls-motion.tsx",
+    },
+    "controls-numbers": {
+      name: "controls-numbers",
+      filePath: "examples/base/controls-numbers.tsx",
+    },
+    "controls-objects": {
+      name: "controls-objects",
+      filePath: "examples/base/controls-objects.tsx",
+    },
+    "controls-panel": {
+      name: "controls-panel",
+      filePath: "examples/base/controls-panel.tsx",
+    },
+    "controls-schema": {
+      name: "controls-schema",
+      filePath: "examples/base/controls-schema.tsx",
+    },
+    "controls-sizes": {
+      name: "controls-sizes",
+      filePath: "examples/base/controls-sizes.tsx",
+    },
+    "controls-states": {
+      name: "controls-states",
+      filePath: "examples/base/controls-states.tsx",
+    },
     "data-picker-with-dropdowns": {
       name: "data-picker-with-dropdowns",
       filePath: "examples/base/data-picker-with-dropdowns.tsx",
@@ -1592,10 +1632,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "hover-card-sides": {
       name: "hover-card-sides",
       filePath: "examples/base/hover-card-sides.tsx",
-    },
-    "icon-slot-example": {
-      name: "icon-slot-example",
-      filePath: "examples/base/icon-slot-example.tsx",
     },
     "image-compare-controlled": {
       name: "image-compare-controlled",
@@ -2517,6 +2553,30 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "resizable-vertical",
       filePath: "examples/base/resizable-vertical.tsx",
     },
+    "resource-timeline-calendar": {
+      name: "resource-timeline-calendar",
+      filePath: "examples/base/resource-timeline-calendar.tsx",
+    },
+    "resource-timeline-custom-event": {
+      name: "resource-timeline-custom-event",
+      filePath: "examples/base/resource-timeline-custom-event.tsx",
+    },
+    "resource-timeline-demo": {
+      name: "resource-timeline-demo",
+      filePath: "examples/base/resource-timeline-demo.tsx",
+    },
+    "resource-timeline-loader": {
+      name: "resource-timeline-loader",
+      filePath: "examples/base/resource-timeline-loader.tsx",
+    },
+    "resource-timeline-nested": {
+      name: "resource-timeline-nested",
+      filePath: "examples/base/resource-timeline-nested.tsx",
+    },
+    "resource-timeline-rules": {
+      name: "resource-timeline-rules",
+      filePath: "examples/base/resource-timeline-rules.tsx",
+    },
     "sankey-chart-budget": {
       name: "sankey-chart-budget",
       filePath: "examples/base/sankey-chart-budget.tsx",
@@ -2741,6 +2801,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "sidebar-status",
       filePath: "examples/base/sidebar-status.tsx",
     },
+    "sidebar-threads": {
+      name: "sidebar-threads",
+      filePath: "examples/base/sidebar-threads.tsx",
+    },
+    "sidebar-views": {
+      name: "sidebar-views",
+      filePath: "examples/base/sidebar-views.tsx",
+    },
     "signal-map-actions": {
       name: "signal-map-actions",
       filePath: "examples/base/signal-map-actions.tsx",
@@ -2960,6 +3028,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "tab-strip-demo": {
       name: "tab-strip-demo",
       filePath: "examples/base/tab-strip-demo.tsx",
+    },
+    "tab-strip-launcher": {
+      name: "tab-strip-launcher",
+      filePath: "examples/base/tab-strip-launcher.tsx",
     },
     "table-actions": {
       name: "table-actions",
@@ -3529,6 +3601,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "app-nav-demo",
       filePath: "examples/__styles__/base-fabricator/app-nav-demo.tsx",
     },
+    "app-shell-anatomy": {
+      name: "app-shell-anatomy",
+      filePath: "examples/__styles__/base-fabricator/app-shell-anatomy.tsx",
+    },
     "app-shell-bottom-bar-example": {
       name: "app-shell-bottom-bar-example",
       filePath:
@@ -3538,11 +3614,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "app-shell-bottom-nav-example",
       filePath:
         "examples/__styles__/base-fabricator/app-shell-bottom-nav-example.tsx",
-    },
-    "app-shell-bottom-nav-item-example": {
-      name: "app-shell-bottom-nav-item-example",
-      filePath:
-        "examples/__styles__/base-fabricator/app-shell-bottom-nav-item-example.tsx",
     },
     "app-shell-bottom-nav-more-example": {
       name: "app-shell-bottom-nav-more-example",
@@ -3572,16 +3643,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/base-fabricator/app-shell-header-actions-example.tsx",
     },
-    "app-shell-header-example": {
-      name: "app-shell-header-example",
-      filePath:
-        "examples/__styles__/base-fabricator/app-shell-header-example.tsx",
-    },
-    "app-shell-main-example": {
-      name: "app-shell-main-example",
-      filePath:
-        "examples/__styles__/base-fabricator/app-shell-main-example.tsx",
-    },
     "app-shell-page-menu": {
       name: "app-shell-page-menu",
       filePath: "examples/__styles__/base-fabricator/app-shell-page-menu.tsx",
@@ -3591,45 +3652,25 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/base-fabricator/app-shell-page-title-example.tsx",
     },
-    "app-shell-panel-close-example": {
-      name: "app-shell-panel-close-example",
+    "app-shell-panel-inspector": {
+      name: "app-shell-panel-inspector",
       filePath:
-        "examples/__styles__/base-fabricator/app-shell-panel-close-example.tsx",
+        "examples/__styles__/base-fabricator/app-shell-panel-inspector.tsx",
     },
-    "app-shell-panel-content-example": {
-      name: "app-shell-panel-content-example",
+    "app-shell-panel-record": {
+      name: "app-shell-panel-record",
       filePath:
-        "examples/__styles__/base-fabricator/app-shell-panel-content-example.tsx",
+        "examples/__styles__/base-fabricator/app-shell-panel-record.tsx",
     },
-    "app-shell-panel-example": {
-      name: "app-shell-panel-example",
+    "app-shell-panel-review": {
+      name: "app-shell-panel-review",
       filePath:
-        "examples/__styles__/base-fabricator/app-shell-panel-example.tsx",
+        "examples/__styles__/base-fabricator/app-shell-panel-review.tsx",
     },
-    "app-shell-panel-header-example": {
-      name: "app-shell-panel-header-example",
+    "app-shell-panel-workbench": {
+      name: "app-shell-panel-workbench",
       filePath:
-        "examples/__styles__/base-fabricator/app-shell-panel-header-example.tsx",
-    },
-    "app-shell-panel-tabs-example": {
-      name: "app-shell-panel-tabs-example",
-      filePath:
-        "examples/__styles__/base-fabricator/app-shell-panel-tabs-example.tsx",
-    },
-    "app-shell-panel-title-example": {
-      name: "app-shell-panel-title-example",
-      filePath:
-        "examples/__styles__/base-fabricator/app-shell-panel-title-example.tsx",
-    },
-    "app-shell-panel-trigger-example": {
-      name: "app-shell-panel-trigger-example",
-      filePath:
-        "examples/__styles__/base-fabricator/app-shell-panel-trigger-example.tsx",
-    },
-    "app-shell-panel-view-example": {
-      name: "app-shell-panel-view-example",
-      filePath:
-        "examples/__styles__/base-fabricator/app-shell-panel-view-example.tsx",
+        "examples/__styles__/base-fabricator/app-shell-panel-workbench.tsx",
     },
     "app-shell-status-bar-example": {
       name: "app-shell-status-bar-example",
@@ -3848,9 +3889,21 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "bot-face-demo",
       filePath: "examples/__styles__/base-fabricator/bot-face-demo.tsx",
     },
+    "bot-face-expressions": {
+      name: "bot-face-expressions",
+      filePath: "examples/__styles__/base-fabricator/bot-face-expressions.tsx",
+    },
     "bot-face-eyes": {
       name: "bot-face-eyes",
       filePath: "examples/__styles__/base-fabricator/bot-face-eyes.tsx",
+    },
+    "bot-face-gestures": {
+      name: "bot-face-gestures",
+      filePath: "examples/__styles__/base-fabricator/bot-face-gestures.tsx",
+    },
+    "bot-face-session": {
+      name: "bot-face-session",
+      filePath: "examples/__styles__/base-fabricator/bot-face-session.tsx",
     },
     "bot-face-sizes": {
       name: "bot-face-sizes",
@@ -3859,6 +3912,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "bot-face-states": {
       name: "bot-face-states",
       filePath: "examples/__styles__/base-fabricator/bot-face-states.tsx",
+    },
+    "bot-face-voice": {
+      name: "bot-face-voice",
+      filePath: "examples/__styles__/base-fabricator/bot-face-voice.tsx",
     },
     "bottom-nav-accessory": {
       name: "bottom-nav-accessory",
@@ -4587,6 +4644,54 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "context-window-states",
       filePath: "examples/__styles__/base-fabricator/context-window-states.tsx",
     },
+    "controls-choices": {
+      name: "controls-choices",
+      filePath: "examples/__styles__/base-fabricator/controls-choices.tsx",
+    },
+    "controls-color": {
+      name: "controls-color",
+      filePath: "examples/__styles__/base-fabricator/controls-color.tsx",
+    },
+    "controls-custom": {
+      name: "controls-custom",
+      filePath: "examples/__styles__/base-fabricator/controls-custom.tsx",
+    },
+    "controls-example": {
+      name: "controls-example",
+      filePath: "examples/__styles__/base-fabricator/controls-example.tsx",
+    },
+    "controls-mixed": {
+      name: "controls-mixed",
+      filePath: "examples/__styles__/base-fabricator/controls-mixed.tsx",
+    },
+    "controls-motion": {
+      name: "controls-motion",
+      filePath: "examples/__styles__/base-fabricator/controls-motion.tsx",
+    },
+    "controls-numbers": {
+      name: "controls-numbers",
+      filePath: "examples/__styles__/base-fabricator/controls-numbers.tsx",
+    },
+    "controls-objects": {
+      name: "controls-objects",
+      filePath: "examples/__styles__/base-fabricator/controls-objects.tsx",
+    },
+    "controls-panel": {
+      name: "controls-panel",
+      filePath: "examples/__styles__/base-fabricator/controls-panel.tsx",
+    },
+    "controls-schema": {
+      name: "controls-schema",
+      filePath: "examples/__styles__/base-fabricator/controls-schema.tsx",
+    },
+    "controls-sizes": {
+      name: "controls-sizes",
+      filePath: "examples/__styles__/base-fabricator/controls-sizes.tsx",
+    },
+    "controls-states": {
+      name: "controls-states",
+      filePath: "examples/__styles__/base-fabricator/controls-states.tsx",
+    },
     "data-picker-with-dropdowns": {
       name: "data-picker-with-dropdowns",
       filePath:
@@ -5105,10 +5210,6 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "hover-card-sides": {
       name: "hover-card-sides",
       filePath: "examples/__styles__/base-fabricator/hover-card-sides.tsx",
-    },
-    "icon-slot-example": {
-      name: "icon-slot-example",
-      filePath: "examples/__styles__/base-fabricator/icon-slot-example.tsx",
     },
     "image-compare-controlled": {
       name: "image-compare-controlled",
@@ -6080,6 +6181,36 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "resizable-vertical",
       filePath: "examples/__styles__/base-fabricator/resizable-vertical.tsx",
     },
+    "resource-timeline-calendar": {
+      name: "resource-timeline-calendar",
+      filePath:
+        "examples/__styles__/base-fabricator/resource-timeline-calendar.tsx",
+    },
+    "resource-timeline-custom-event": {
+      name: "resource-timeline-custom-event",
+      filePath:
+        "examples/__styles__/base-fabricator/resource-timeline-custom-event.tsx",
+    },
+    "resource-timeline-demo": {
+      name: "resource-timeline-demo",
+      filePath:
+        "examples/__styles__/base-fabricator/resource-timeline-demo.tsx",
+    },
+    "resource-timeline-loader": {
+      name: "resource-timeline-loader",
+      filePath:
+        "examples/__styles__/base-fabricator/resource-timeline-loader.tsx",
+    },
+    "resource-timeline-nested": {
+      name: "resource-timeline-nested",
+      filePath:
+        "examples/__styles__/base-fabricator/resource-timeline-nested.tsx",
+    },
+    "resource-timeline-rules": {
+      name: "resource-timeline-rules",
+      filePath:
+        "examples/__styles__/base-fabricator/resource-timeline-rules.tsx",
+    },
     "sankey-chart-budget": {
       name: "sankey-chart-budget",
       filePath: "examples/__styles__/base-fabricator/sankey-chart-budget.tsx",
@@ -6307,6 +6438,14 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "sidebar-status": {
       name: "sidebar-status",
       filePath: "examples/__styles__/base-fabricator/sidebar-status.tsx",
+    },
+    "sidebar-threads": {
+      name: "sidebar-threads",
+      filePath: "examples/__styles__/base-fabricator/sidebar-threads.tsx",
+    },
+    "sidebar-views": {
+      name: "sidebar-views",
+      filePath: "examples/__styles__/base-fabricator/sidebar-views.tsx",
     },
     "signal-map-actions": {
       name: "signal-map-actions",
@@ -6537,6 +6676,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "tab-strip-demo": {
       name: "tab-strip-demo",
       filePath: "examples/__styles__/base-fabricator/tab-strip-demo.tsx",
+    },
+    "tab-strip-launcher": {
+      name: "tab-strip-launcher",
+      filePath: "examples/__styles__/base-fabricator/tab-strip-launcher.tsx",
     },
     "table-actions": {
       name: "table-actions",

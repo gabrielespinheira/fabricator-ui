@@ -11,6 +11,8 @@ import {
   formatChartPercent,
 } from "@/registry/bases/__base__/lib/chart-model"
 import {
+  getAwaitedPieListRows,
+  getAwaitedPieSeries,
   getDonutCenterFontSize,
   getDonutListBarClip,
   getPieChartModel,
@@ -116,10 +118,18 @@ function ChartPiePlot<TDatum extends ChartDatum>({
     () => getPieParts({ data, nameKey, valueKey, config }),
     [data, nameKey, valueKey, config]
   )
+  const isEmpty = parts.length === 0
+  // Before the first data the legend and the list take their room from the
+  // parts the config names.
+  const isAwaiting = isEmpty && loading
   const partConfig = React.useMemo(
     () =>
-      Object.fromEntries(parts.map((part) => [part.id, { label: part.label }])),
-    [parts]
+      isAwaiting
+        ? config
+        : Object.fromEntries(
+            parts.map((part) => [part.id, { label: part.label }])
+          ),
+    [isAwaiting, config, parts]
   )
   const { hidden, toggle, spotlight, setSpotlight } =
     useChartLegendState(partConfig)
@@ -204,11 +214,16 @@ function ChartPiePlot<TDatum extends ChartDatum>({
 
   const isDonut = variant === "donut"
   const showTooltip = tooltip ?? !isDonut
-  const isEmpty = parts.length === 0
   const canLift = model.slices.length > 1
-  const hasList = isDonut && list && parts.length > 0
-  const showLegend = legend ?? (!hasList && parts.length > 1)
-  const listRows = hasList ? getPieListRows(model, formatValue) : []
+  const series = isAwaiting ? getAwaitedPieSeries(config) : getPieSeries(model)
+  const hasSeveral = series.length > 1 || (isAwaiting && series.length === 0)
+  const hasList = isDonut && list && (!isEmpty || isAwaiting)
+  const showLegend = legend ?? (!hasList && hasSeveral)
+  const listRows = !hasList
+    ? []
+    : isAwaiting
+      ? getAwaitedPieListRows(series)
+      : getPieListRows(model, formatValue)
   const centerTexts = [
     format(model.total, valueKey),
     ...model.slices.map((slice) => format(slice.value, valueKey)),
@@ -345,7 +360,11 @@ function ChartPiePlot<TDatum extends ChartDatum>({
               ))}
             </div>
           )}
-          {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+          {isEmpty && (
+            <ChartEmpty loading={loading} className="rounded-full">
+              {empty}
+            </ChartEmpty>
+          )}
           {showTooltip && size && content && anchor && (
             <ChartTooltip
               content={content}
@@ -375,6 +394,7 @@ function ChartPiePlot<TDatum extends ChartDatum>({
           <ul
             data-slot="donut-chart-list"
             aria-label={label}
+            aria-hidden={isAwaiting || undefined}
             className="cn-donut-chart-list flex flex-col"
             onPointerLeave={() => setSpotlight(null)}
           >
@@ -383,7 +403,7 @@ function ChartPiePlot<TDatum extends ChartDatum>({
               return (
                 <li
                   key={row.id}
-                  tabIndex={0}
+                  tabIndex={isAwaiting ? undefined : 0}
                   data-slot="donut-chart-list-item"
                   data-active={row.id === highlighted || undefined}
                   className="cn-donut-chart-list-item flex flex-col outline-none"
@@ -438,7 +458,7 @@ function ChartPiePlot<TDatum extends ChartDatum>({
       {showLegend && (
         <ChartLegend
           className="justify-center"
-          series={getPieSeries(model)}
+          series={series}
           hidden={hidden}
           onToggle={toggle}
           onSpotlight={setSpotlight}

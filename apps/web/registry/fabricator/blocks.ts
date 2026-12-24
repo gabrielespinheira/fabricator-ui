@@ -64,14 +64,7 @@ export const fabricatorBlocks = [
       "A sign-in page: email and password with a show toggle, Google and Apple with the last one used marked, errors in the form and a link to sign up.",
     categories: ["authentication"],
     target: "app/sign-in/page.tsx",
-    registryDependencies: [
-      "button",
-      "field",
-      "input",
-      "input-group",
-      "alert",
-      "spinner",
-    ],
+    registryDependencies: ["button", "field", "input", "input-group", "alert"],
     dependencies: ["@fabricator-ui/icons"],
     files: [
       "components/sign-in-form.tsx",
@@ -88,14 +81,7 @@ export const fabricatorBlocks = [
       "A sign-up page: name, work email and password rules that update as you type, Google and Apple, then a check-your-email screen.",
     categories: ["authentication"],
     target: "app/sign-up/page.tsx",
-    registryDependencies: [
-      "button",
-      "field",
-      "input",
-      "input-group",
-      "alert",
-      "spinner",
-    ],
+    registryDependencies: ["button", "field", "input", "input-group", "alert"],
     dependencies: ["@fabricator-ui/icons"],
     files: [
       "components/sign-up-form.tsx",
@@ -121,7 +107,6 @@ export const fabricatorBlocks = [
       "input-group",
       "input-otp",
       "alert",
-      "spinner",
     ],
     files: [
       "components/forgot-password-flow.tsx",
@@ -217,7 +202,6 @@ export const fabricatorBlocks = [
       "field",
       "input",
       "button",
-      "spinner",
       "fluid-hover",
     ],
     dependencies: ["@fabricator-ui/icons"],
@@ -570,6 +554,33 @@ export const fabricatorBlocks = [
     ],
   },
   {
+    name: "resource-timeline-01",
+    title: "Room booking",
+    description:
+      "A room booking app: every room and its day on a resource timeline, filters for seats and equipment, who is free now, bookings that can't overlap, and your own week in a calendar.",
+    categories: ["calendar"],
+    target: "app/rooms/page.tsx",
+    registryDependencies: [
+      "app-shell",
+      "event-calendar",
+      "resource-timeline",
+      "sidebar",
+      "user-menu",
+      "button",
+      "checkbox",
+      "dropdown-menu",
+      "empty",
+      "field",
+      "toggle-group",
+    ],
+    files: [
+      "components/room-booking-header.tsx",
+      "components/room-booking-sidebar.tsx",
+      "lib/room-booking-model.ts",
+      "lib/room-bookings.ts",
+    ],
+  },
+  {
     name: "settings-01",
     title: "Settings",
     description:
@@ -663,7 +674,6 @@ export const fabricatorBlocks = [
       "alert",
       "empty",
       "skeleton",
-      "spinner",
     ],
     files: [
       "components/members-avatar.tsx",

@@ -157,6 +157,7 @@ export const navigationItems: Registry["items"] = [
       "@fabricator/bottom-nav",
       "@fabricator/breadcrumb",
       "@fabricator/button",
+      "@fabricator/collapsible",
       "@fabricator/density",
       "@fabricator/drawer",
       "@fabricator/dropdown-menu",
