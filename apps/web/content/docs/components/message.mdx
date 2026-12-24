@@ -267,7 +267,7 @@ Turn a bubble into a link or button with the `render` prop on `MessageBubbleCont
 
 Use `MessageReactions` inside a bubble to show reactions or quick actions on its edge. `side` picks the top or bottom edge and `align` the end it sits at. Reactions overlap the bubble edge, so leave vertical space between rows.
 
-The reactions below are [Fabricator Emoji](/docs/icons/emoji), which look the same on every platform. A character in a `<span>` works too.
+The reactions below are [Emoji](/docs/icons/emoji), which look the same on every platform. A character in a `<span>` works too.
 
 <ComponentPreview
   name="message-reactions"
@@ -390,8 +390,8 @@ A screen reader reads each emoji with no context, and a counter like `+8` reads 
   role="img"
   aria-label="Reactions: thumbs up, fire, and 8 more"
 >
-  <ThumbsUpEmoji />
-  <FireEmoji />
+  <Emoji emoji="👍" />
+  <Emoji emoji="🔥" />
   <span>+8</span>
 </MessageReactions>
 ```

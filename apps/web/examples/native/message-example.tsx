@@ -4,12 +4,7 @@ import {
   FileTextIcon,
   ScanSearchIcon,
 } from "@fabricator-ui/icons-react-native"
-import {
-  ClappingHandsEmoji,
-  EyesEmoji,
-  PartyPopperEmoji,
-  ThumbsUpEmoji,
-} from "@fabricator-ui/icons-react-native/emoji"
+import { Emoji } from "@fabricator-ui/icons-react-native/emoji"
 import { FileTypeIcon } from "@fabricator-ui/icons-react-native/files"
 import { Pressable } from "react-native"
 
@@ -350,7 +345,7 @@ function MessageExample() {
             role="img"
             aria-label="Reactions: thumbs up"
           >
-            <ThumbsUpEmoji />
+            <Emoji emoji="👍" />
           </MessageReactions>
         </MessageBubble>
         <MessageBubble variant="muted">
@@ -360,7 +355,7 @@ function MessageExample() {
             role="img"
             aria-label="Reactions: eyes, and 2 more"
           >
-            <EyesEmoji />
+            <Emoji emoji="👀" />
             <Text>+2</Text>
           </MessageReactions>
         </MessageBubble>
@@ -375,7 +370,7 @@ function MessageExample() {
             role="img"
             aria-label="Reactions: party"
           >
-            <PartyPopperEmoji />
+            <Emoji emoji="🎉" />
           </MessageReactions>
         </MessageBubble>
         <MessageBubble>
@@ -389,7 +384,7 @@ function MessageExample() {
             role="img"
             aria-label="Reactions: clap"
           >
-            <ClappingHandsEmoji />
+            <Emoji emoji="👏" />
           </MessageReactions>
         </MessageBubble>
       </Example>

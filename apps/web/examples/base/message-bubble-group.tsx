@@ -1,4 +1,4 @@
-import { EyesEmoji } from "@fabricator-ui/icons/emoji"
+import { Emoji } from "@fabricator-ui/icons/emoji"
 
 import {
   MessageBubble,
@@ -31,7 +31,7 @@ export function MessageBubbleGroupDemo() {
             role="img"
             aria-label="Reactions: eyes"
           >
-            <EyesEmoji />
+            <Emoji emoji="👀" />
           </MessageReactions>
         </MessageBubble>
       </MessageBubbleGroup>

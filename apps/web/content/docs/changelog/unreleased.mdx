@@ -13,13 +13,16 @@ updated:
 Original flat drawings for all 1,914 emoji in Unicode 17, without the skin-tone variants. They read from 14px up on light and dark, and look the same on every platform. See [Emoji](/docs/icons/emoji).
 
 ```tsx
-import { ThumbsUpEmoji } from "@fabricator-ui/icons/emoji"
+import { Emoji } from "@fabricator-ui/icons/emoji"
+
+;<Emoji emoji="🚀" size={20} />
 ```
 
-- **React and React Native.** `@fabricator-ui/icons/emoji` and `@fabricator-ui/icons-react-native/emoji` export a component per emoji. An imported emoji adds about 800 bytes to a web bundle.
+- **`Emoji`** draws any emoji from its character, with the same props on React and React Native (`@fabricator-ui/icons-react-native/emoji`). On the web it loads drawings on demand. A character without a drawing, such as a skin tone, shows as the system draws it.
+- **Named emoji.** Both entries also export a component per emoji, such as `ThumbsUpEmoji`, which adds about 800 bytes to a web bundle.
 - **Files.** `@fabricator-ui/icons-static` has them as `emoji/<name>.svg`, and `emoji.json` maps every character to its file.
 
-## Reactions in messages
+## Emoji in components
 
 - [Message](/docs/components/message#reactions) sizes emoji and icons placed straight in `MessageReactions`, at 16px in the default density. An icon with its own `size-*` class keeps it.
-- `messenger-01` draws its quick reactions with Fabricator Emoji. A reaction it has no drawing for shows as its character.
+- `messenger-01`, `sidebar-10` and `sidebar-15` draw their emoji with `Emoji`, on the web and React Native.
