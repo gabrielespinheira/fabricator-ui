@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { MessengerEmoji } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-emoji"
 import {
   MoreIcon,
   ReactIcon,
@@ -244,7 +245,7 @@ export function MessengerMessageMenu({
                   onClick={() => onReact(emoji)}
                   className="size-(--density-36) justify-center px-0 text-(length:--type-title-size) leading-(--type-title-leading) text-foreground"
                 >
-                  {emoji}
+                  <MessengerEmoji emoji={emoji} className="size-5" />
                 </ContextMenuItem>
               ))}
             </ContextMenuGroup>
@@ -323,7 +324,7 @@ export function MessengerMessageToolbar({
                 }}
                 className="text-(length:--type-title-size) leading-(--type-title-leading) text-foreground"
               >
-                {emoji}
+                <MessengerEmoji emoji={emoji} className="size-5" />
               </Button>
             ))}
           </PopoverContent>

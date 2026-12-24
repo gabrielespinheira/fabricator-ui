@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import { NATIVE_RELEASES } from "../../../../apps/web/examples/native/__index__"
 import {
   COMPONENTS_HREF,
   getComponentSections,
@@ -15,12 +16,15 @@ describe("the Components directory", () => {
     ])
   })
   it("badges the components the changelog marks new or updated", () => {
-    const releases = new Set(
-      getExplorerComponents(getExplorerDemoNames()).map(
-        (component) => component.release
+    const names = getExplorerDemoNames()
+    const badged = getExplorerComponents(names)
+      .filter((component) => component.release)
+      .map((component) => [component.slug, component.release])
+    expect(Object.fromEntries(badged)).toEqual(
+      Object.fromEntries(
+        Object.entries(NATIVE_RELEASES).filter(([name]) => names.includes(name))
       )
     )
-    expect(releases).toEqual(new Set([undefined, "new", "updated"]))
   })
   it("groups every component in docs order and sorts each group by title", () => {
     const components = getExplorerComponents([

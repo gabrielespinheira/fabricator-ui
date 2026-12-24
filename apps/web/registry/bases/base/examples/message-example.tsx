@@ -1,6 +1,12 @@
 "use client"
 
 import * as React from "react"
+import {
+  EyesEmoji,
+  FaceWithOpenMouthEmoji,
+  FireEmoji,
+  ThumbsUpEmoji,
+} from "@fabricator-ui/icons/emoji"
 import type { UIMessage } from "ai"
 import { toast } from "sonner"
 
@@ -1083,7 +1089,7 @@ function MessageBubbleWithReactions() {
             role="img"
             aria-label="Reaction: thumbs up"
           >
-            <span>👍</span>
+            <ThumbsUpEmoji />
           </MessageReactions>
         </MessageBubble>
         <MessageBubble variant="secondary" align="end">
@@ -1097,8 +1103,8 @@ function MessageBubbleWithReactions() {
             role="img"
             aria-label="Reactions: thumbs up, surprised"
           >
-            <span>👍</span>
-            <span>😮</span>
+            <ThumbsUpEmoji />
+            <FaceWithOpenMouthEmoji />
           </MessageReactions>
         </MessageBubble>
         <MessageBubble variant="tinted">
@@ -1112,10 +1118,10 @@ function MessageBubbleWithReactions() {
             role="img"
             aria-label="Reactions: thumbs up, surprised, fire, eyes, and 8 more"
           >
-            <span>👍</span>
-            <span>😮</span>
-            <span>🔥</span>
-            <span>👀</span>
+            <ThumbsUpEmoji />
+            <FaceWithOpenMouthEmoji />
+            <FireEmoji />
+            <EyesEmoji />
             <span>+8</span>
           </MessageReactions>
         </MessageBubble>
@@ -1132,7 +1138,7 @@ function MessageBubbleWithReactions() {
             role="img"
             aria-label="Reaction: fire"
           >
-            <span>🔥</span>
+            <FireEmoji />
           </MessageReactions>
         </MessageBubble>
         <MessageBubble variant="secondary">
@@ -1146,10 +1152,10 @@ function MessageBubbleWithReactions() {
             role="img"
             aria-label="Reactions: thumbs up, surprised, fire, eyes"
           >
-            <span>👍</span>
-            <span>😮</span>
-            <span>🔥</span>
-            <span>👀</span>
+            <ThumbsUpEmoji />
+            <FaceWithOpenMouthEmoji />
+            <FireEmoji />
+            <EyesEmoji />
           </MessageReactions>
         </MessageBubble>
         <Marker variant="separator">
@@ -1165,7 +1171,7 @@ function MessageBubbleWithReactions() {
             role="img"
             aria-label="Reaction: fire"
           >
-            <span>🔥</span>
+            <FireEmoji />
           </MessageReactions>
         </MessageBubble>
         <MessageBubble variant="secondary">
@@ -1179,10 +1185,10 @@ function MessageBubbleWithReactions() {
             role="img"
             aria-label="Reactions: thumbs up, surprised, fire, eyes"
           >
-            <span>👍</span>
-            <span>😮</span>
-            <span>🔥</span>
-            <span>👀</span>
+            <ThumbsUpEmoji />
+            <FaceWithOpenMouthEmoji />
+            <FireEmoji />
+            <EyesEmoji />
           </MessageReactions>
         </MessageBubble>
         <Marker variant="separator">
@@ -1198,7 +1204,7 @@ function MessageBubbleWithReactions() {
             role="img"
             aria-label="Reaction: thumbs up"
           >
-            <span>👍</span>
+            <ThumbsUpEmoji />
           </MessageReactions>
         </MessageBubble>
         <MessageBubble variant="muted">
@@ -1212,10 +1218,10 @@ function MessageBubbleWithReactions() {
             aria-label="Reactions: thumbs up, surprised, fire, eyes"
             className="px-1.5 py-0.5"
           >
-            <span>👍</span>
-            <span>😮</span>
-            <span>🔥</span>
-            <span>👀</span>
+            <ThumbsUpEmoji />
+            <FaceWithOpenMouthEmoji />
+            <FireEmoji />
+            <EyesEmoji />
           </MessageReactions>
         </MessageBubble>
       </div>

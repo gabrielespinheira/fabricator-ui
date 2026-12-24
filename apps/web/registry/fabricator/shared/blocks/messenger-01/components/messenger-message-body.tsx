@@ -1,6 +1,7 @@
 import { FileTypeIcon } from "@fabricator-ui/icons/files"
 import { cn } from "cn"
 
+import { MessengerEmoji } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-emoji"
 import {
   describeBody,
   describeFile,
@@ -64,7 +65,7 @@ function Reactions({
           className="rounded-full text-foreground"
         >
           <span className="sr-only">{describeReaction(reaction, people)}</span>
-          <span aria-hidden>{reaction.emoji}</span>
+          <MessengerEmoji emoji={reaction.emoji} className="size-4" />
           {reaction.personIds.length > 1 && (
             <span aria-hidden className="tabular-nums">
               {reaction.personIds.length}

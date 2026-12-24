@@ -298,6 +298,7 @@ export const fabricatorBlocks = [
       "components/messenger-conversation-header.tsx",
       "components/messenger-conversation-list.tsx",
       "components/messenger-details.tsx",
+      "components/messenger-emoji.tsx",
       "components/messenger-icons.tsx",
       "components/messenger-message.tsx",
       "components/messenger-message-body.tsx",

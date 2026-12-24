@@ -7872,7 +7872,7 @@
 
 /* Reactions on a bubble edge: a small raised pill on surface 3 (the shadow ring is its edge). */
 .cn-message-reactions {
-  @apply h-(--density-24) shrink-0 gap-0.5 rounded-full bg-surface-3 px-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) shadow-surface-3 has-[button]:p-0.5;
+  @apply h-(--density-24) shrink-0 gap-0.5 rounded-full bg-surface-3 px-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) shadow-surface-3 has-[button]:p-0.5 [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 .cn-message-reactions-side-top {

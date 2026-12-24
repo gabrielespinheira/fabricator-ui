@@ -1,5 +1,11 @@
 import { Example, ExampleWrapper } from "@/examples/native/example"
 import { CopyIcon, FileTextIcon } from "@fabricator-ui/icons-react-native"
+import {
+  ClappingHandsEmoji,
+  EyesEmoji,
+  PartyPopperEmoji,
+  ThumbsUpEmoji,
+} from "@fabricator-ui/icons-react-native/emoji"
 import { Pressable } from "react-native"
 
 import {
@@ -234,16 +240,21 @@ function MessageExample() {
           </MessageBubbleContent>
           <MessageReactions
             align="start"
+            accessible
             role="img"
             aria-label="Reactions: thumbs up"
           >
-            <Text>👍</Text>
+            <ThumbsUpEmoji />
           </MessageReactions>
         </MessageBubble>
         <MessageBubble variant="muted">
           <MessageBubbleContent>Bold.</MessageBubbleContent>
-          <MessageReactions role="img" aria-label="Reactions: eyes, and 2 more">
-            <Text>👀</Text>
+          <MessageReactions
+            accessible
+            role="img"
+            aria-label="Reactions: eyes, and 2 more"
+          >
+            <EyesEmoji />
             <Text>+2</Text>
           </MessageReactions>
         </MessageBubble>
@@ -254,10 +265,11 @@ function MessageExample() {
           <MessageReactions
             side="top"
             align="start"
+            accessible
             role="img"
             aria-label="Reactions: party"
           >
-            <Text>🎉</Text>
+            <PartyPopperEmoji />
           </MessageReactions>
         </MessageBubble>
         <MessageBubble>
@@ -267,10 +279,11 @@ function MessageExample() {
           <MessageReactions
             side="bottom"
             align="end"
+            accessible
             role="img"
             aria-label="Reactions: clap"
           >
-            <Text>👏</Text>
+            <ClappingHandsEmoji />
           </MessageReactions>
         </MessageBubble>
       </Example>

@@ -1,5 +1,13 @@
 "use client"
 
+import {
+  ClappingHandsEmoji,
+  EyesEmoji,
+  FaceWithOpenMouthEmoji,
+  PartyPopperEmoji,
+  RocketEmoji,
+  ThumbsUpEmoji,
+} from "@fabricator-ui/icons/emoji"
 import { toast } from "sonner"
 
 import { Button } from "@/styles/base-fabricator/ui/button"
@@ -21,8 +29,8 @@ export function MessageReactionsDemo() {
           role="img"
           aria-label="Reactions: thumbs up, surprised"
         >
-          <span>👍</span>
-          <span>😮</span>
+          <ThumbsUpEmoji />
+          <FaceWithOpenMouthEmoji />
         </MessageReactions>
       </MessageBubble>
       <MessageBubble variant="muted">
@@ -34,8 +42,8 @@ export function MessageReactionsDemo() {
           role="img"
           aria-label="Reactions: eyes, rocket, and 2 more"
         >
-          <span>👀</span>
-          <span>🚀</span>
+          <EyesEmoji />
+          <RocketEmoji />
           <span>+2</span>
         </MessageReactions>
       </MessageBubble>
@@ -49,8 +57,8 @@ export function MessageReactionsDemo() {
           role="img"
           aria-label="Reactions: party popper, clapping hands"
         >
-          <span>🎉</span>
-          <span>👏</span>
+          <PartyPopperEmoji />
+          <ClappingHandsEmoji />
         </MessageReactions>
       </MessageBubble>
       <MessageBubble variant="destructive">

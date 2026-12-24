@@ -1999,6 +1999,11 @@ export const Index: Record<string, Record<string, any>> = {
           target: "",
         },
         {
+          path: "styles/base-fabricator/blocks/messenger-01/components/messenger-emoji.tsx",
+          type: "registry:component",
+          target: "",
+        },
+        {
           path: "styles/base-fabricator/blocks/messenger-01/components/messenger-icons.tsx",
           type: "registry:component",
           target: "",

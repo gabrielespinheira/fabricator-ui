@@ -1,5 +1,9 @@
 "use client"
 
+import {
+  PartyPopperEmoji,
+  type EmojiComponent,
+} from "@fabricator-ui/icons/emoji"
 import { ReplyIcon, SmileIcon } from "lucide-react"
 
 import { Marker, MarkerContent } from "@/styles/base-fabricator/ui/marker"
@@ -25,7 +29,7 @@ type Run = {
   dateTime: string
   receipt?: string
   bubbles: string[]
-  reaction?: { emoji: string; label: string }
+  reaction?: { Emoji: EmojiComponent; label: string }
 }
 
 const RUNS: Run[] = [
@@ -56,7 +60,7 @@ const RUNS: Run[] = [
     time: "9:44 AM",
     dateTime: "2026-12-13T09:44",
     bubbles: ["There it is. The new checkout feels so much faster."],
-    reaction: { emoji: "🎉", label: "Reactions: party popper" },
+    reaction: { Emoji: PartyPopperEmoji, label: "Reactions: party popper" },
   },
 ]
 
@@ -100,7 +104,7 @@ export function MessageDemo() {
                         role="img"
                         aria-label={run.reaction.label}
                       >
-                        <span>{run.reaction.emoji}</span>
+                        <run.reaction.Emoji />
                       </MessageReactions>
                     )}
                   </MessageBubble>

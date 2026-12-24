@@ -105,7 +105,9 @@ with `bg-muted` / `bg-primary` and hand-managed corners.
 
 `MessageReactions` renders the reaction cluster. `side` (`top` | `bottom`) and
 `align` (`start` | `end`) position it against the bubble. Don't lay reactions out
-with absolutely-positioned `Badge`s.
+with absolutely-positioned `Badge`s. Draw emoji with `@fabricator-ui/icons/emoji`
+(`@fabricator-ui/icons-react-native/emoji` on React Native), which looks the same on
+every platform; fall back to the character for an emoji you don't map.
 
 **Incorrect:**
 
@@ -121,7 +123,8 @@ with absolutely-positioned `Badge`s.
 <MessageBubble variant="default" align="end">
   <MessageBubbleContent>{text}</MessageBubbleContent>
   <MessageReactions side="bottom" align="end">
-    <Badge variant="secondary">👍 2</Badge>
+    <ThumbsUpEmoji aria-label="2 thumbs up" />
+    <span aria-hidden>2</span>
   </MessageReactions>
 </MessageBubble>
 ```
