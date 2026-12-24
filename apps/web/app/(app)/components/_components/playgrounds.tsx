@@ -882,6 +882,12 @@ export const PLAYGROUNDS: Record<string, Playground> = {
         options: ["none", "start", "end", "only"],
         defaultValue: "none",
       },
+      {
+        type: "boolean",
+        name: "loading",
+        label: "Loading",
+        defaultValue: false,
+      },
       disabled,
     ],
     render: (props, values) => {
@@ -890,6 +896,7 @@ export const PLAYGROUNDS: Record<string, Playground> = {
           <Button
             variant={props.variant}
             size={ICON_SIZES[values.size]}
+            loading={props.loading}
             disabled={props.disabled}
             aria-label="Add"
           >
@@ -901,6 +908,7 @@ export const PLAYGROUNDS: Record<string, Playground> = {
         <Button
           variant={props.variant}
           size={props.size}
+          loading={props.loading}
           disabled={props.disabled}
         >
           {values.icon === "start" ? (

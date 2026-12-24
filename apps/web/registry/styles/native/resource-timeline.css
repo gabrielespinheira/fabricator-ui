@@ -197,8 +197,10 @@
 
 /* MARK: Loading */
 
+/* The header's room over the rows, one tier or two and its hairline, so the
+     first row is where the placeholder was. */
 .cn-resource-timeline-skeleton {
-  @apply pt-(--density-36);
+  @apply pt-[calc(var(--density-36)+1px)] data-[tiers=2]:pt-[calc(var(--density-28)+var(--density-36)+1px)];
 }
 
 .cn-resource-timeline-skeleton-row {

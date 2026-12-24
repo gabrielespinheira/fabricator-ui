@@ -248,10 +248,10 @@ function ToolApproval({
               <Button
                 data-slot="tool-approval-allow"
                 size="sm"
-                disabled={isBusy}
+                loading={isBusy}
                 onPress={onApprove}
               >
-                {isBusy ? "Allowing" : "Allow once"}
+                Allow once
               </Button>
             )}
             {onApproveAll && total !== undefined && total > 1 ? (

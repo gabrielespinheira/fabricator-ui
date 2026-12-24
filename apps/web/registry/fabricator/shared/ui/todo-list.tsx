@@ -181,7 +181,7 @@ function TodoList({
             className="cn-todo-list-items flex flex-col"
           >
             {planning
-              ? ["70%", "52%"].map((width) => (
+              ? ["70%", "52%", "61%"].map((width) => (
                   <li
                     key={width}
                     aria-hidden

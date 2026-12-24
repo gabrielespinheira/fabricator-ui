@@ -137,14 +137,15 @@ function Control({
             onPointerEnter={(event) =>
               event.currentTarget.toggleAttribute(
                 "data-scrub",
-                scrub.current !== null
+                !isLoading && scrub.current !== null
               )
             }
-            onPointerDown={onScrub}
+            onPointerDown={isLoading ? undefined : onScrub}
             onClick={(event) => {
               if (
-                event.target instanceof Element &&
-                event.target.closest("button")
+                isLoading ||
+                (event.target instanceof Element &&
+                  event.target.closest("button"))
               )
                 return
               activateControl(event.currentTarget)
@@ -184,7 +185,21 @@ function Control({
           data-slot="control-content"
           className="cn-control-content flex min-w-0 items-center"
         >
-          {isLoading ? <Skeleton className="cn-control-skeleton" /> : children}
+          {isLoading ? (
+            // The control itself holds the row's size, however tall it is,
+            // so the ones under it stay where they are.
+            <div
+              inert
+              className="cn-control-loading relative flex min-w-0 flex-1 items-center"
+            >
+              <div className="cn-control-loading-field invisible flex min-w-0 flex-1 items-center">
+                {children}
+              </div>
+              <Skeleton className="cn-control-skeleton absolute inset-0" />
+            </div>
+          ) : (
+            children
+          )}
           {actions ? (
             <div
               data-slot="control-actions"

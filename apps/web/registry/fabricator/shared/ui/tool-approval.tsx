@@ -16,10 +16,9 @@ import {
 } from "@/registry/bases/__base__/lib/tool-approval-model"
 import { useControllable } from "@/registry/bases/__base__/ui/agent-status"
 import { Badge } from "@/registry/bases/__base__/ui/badge"
-import { buttonVariants } from "@/registry/bases/__base__/ui/button"
+import { Button, buttonVariants } from "@/registry/bases/__base__/ui/button"
 import { HoldButton } from "@/registry/bases/__base__/ui/hold-button"
 import { Kbd } from "@/registry/bases/__base__/ui/kbd"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import {
   SyntaxHighlight,
   SyntaxHighlightContent,
@@ -292,22 +291,20 @@ function ToolApproval({
                 Hold to allow
               </HoldButton>
             ) : (
-              <button
+              <Button
                 ref={allowRef}
-                type="button"
                 data-slot="tool-approval-allow"
-                disabled={isBusy}
-                className={cn(buttonVariants({ size: "sm" }))}
+                size="sm"
+                loading={isBusy}
                 onClick={onApprove}
               >
-                {isBusy ? <Spinner data-icon="inline-start" /> : null}
-                {isBusy ? "Allowing" : "Allow once"}
-                {isComposer && !isBusy ? (
+                Allow once
+                {isComposer ? (
                   <Kbd className="cn-tool-approval-kbd" data-icon="inline-end">
                     ↵
                   </Kbd>
                 ) : null}
-              </button>
+              </Button>
             )}
             {onApproveAll && total !== undefined && total > 1 ? (
               <button

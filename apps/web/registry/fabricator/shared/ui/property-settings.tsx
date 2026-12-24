@@ -912,22 +912,24 @@ function PropertyTypePanel({
               ? `${failed} of ${preview.values.length + failed} values can’t become ${getPropertyTypeName(preview.property.type, types).toLowerCase()}. Fix them first.`
               : `All ${preview.values.length} values convert.`}
           </p>
-          <fieldset disabled={isSaving} className="contents">
-            <div className="cn-properties-form-row flex">
-              <fieldset disabled={failed > 0} className="contents">
-                <Button size="sm" onClick={() => void convert(preview)}>
-                  {isSaving ? "Changing…" : "Change type"}
-                </Button>
-              </fieldset>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setPreview(null)}
-              >
-                Cancel
-              </Button>
-            </div>
-          </fieldset>
+          <div className="cn-properties-form-row flex">
+            <Button
+              size="sm"
+              loading={isSaving}
+              disabled={failed > 0}
+              onClick={() => void convert(preview)}
+            >
+              Change type
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={isSaving}
+              onClick={() => setPreview(null)}
+            >
+              Cancel
+            </Button>
+          </div>
         </div>
       )}
       {error && (

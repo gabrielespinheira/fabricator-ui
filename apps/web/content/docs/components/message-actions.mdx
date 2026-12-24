@@ -82,7 +82,7 @@ import {
 </Message>
 ```
 
-Show the row once a reply is done, not while it streams. Give the last reply `reveal="always"` and the ones above it `reveal="hover"`, so a long conversation isn't striped with buttons.
+Show the row once a reply is done, not while it streams. Until then, render an empty `MessageActions` in a `MessageFooter` with `aria-hidden`: it is as tall as the row, so the text doesn't jump when the buttons arrive. [Thread](/docs/components/thread) does it for you. Give the last reply `reveal="always"` and the ones above it `reveal="hover"`, so a long conversation isn't striped with buttons.
 
 ## With Message
 

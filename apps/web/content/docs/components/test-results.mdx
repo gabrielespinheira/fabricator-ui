@@ -78,7 +78,7 @@ import { TestResults } from "@/components/ui/test-results"
 />
 ```
 
-`suites` is a list of suites, each with its tests. Pass the latest list as tests finish; tests not run yet are `pending`. `lib/test-results-model` reads the reports test runners write: `parseJUnitXml` for JUnit XML (Bun, Jest, pytest, Go and most CI), and `parseVitestJson` for Vitest's and Jest's JSON. Both throw `InvalidTestReportError` on text of another shape. A failure's location is read from its stack when not given.
+`suites` is a list of suites, each with its tests. Pass the latest list as tests finish; tests not run yet are `pending`. The line with the running test is as tall as the filter that replaces it, so the suites under it stay put when the run ends. `lib/test-results-model` reads the reports test runners write: `parseJUnitXml` for JUnit XML (Bun, Jest, pytest, Go and most CI), and `parseVitestJson` for Vitest's and Jest's JSON. Both throw `InvalidTestReportError` on text of another shape. A failure's location is read from its stack when not given.
 
 ## Composition
 

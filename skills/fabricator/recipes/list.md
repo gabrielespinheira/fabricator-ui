@@ -148,12 +148,12 @@ The negative margin lets the row's wash bleed past the page's edge while its tex
             onCheckedChange={selectAll}
           />
         </TableHead>
-        <TableHead>Customer</TableHead>
-        <TableHead className="hidden @lg:table-cell">Status</TableHead>
-        <TableHead className="hidden @3xl:table-cell">Owner</TableHead>
-        <TableHead className="hidden @2xl:table-cell">Last seen</TableHead>
-        <TableHead className="text-end">MRR</TableHead>
-        <TableHead className="w-10"><span className="sr-only">Actions</span></TableHead>
+        <TableHead className="w-full min-w-36">Customer</TableHead>
+        <TableHead className="hidden min-w-28 @lg:table-cell">Status</TableHead>
+        <TableHead className="hidden min-w-44 @3xl:table-cell">Owner</TableHead>
+        <TableHead className="hidden min-w-32 @2xl:table-cell">Last seen</TableHead>
+        <TableHead className="min-w-24 text-end">MRR</TableHead>
+        <TableHead className="w-13 min-w-13"><span className="sr-only">Actions</span></TableHead>
       </TableRow>
     </TableHeader>
     <TableBody>
@@ -264,20 +264,32 @@ function StatusMark({ status }: { status: keyof typeof STATUS }) {
 
 ## Body states
 
+While the first rows load, the table is already there: its real header, then one block per row at the row's height. The heads carry each column's width, so the titles stay where they are when the rows arrive.
+
 ```tsx
-if (isLoading)
-  return (
-    <div
-      role="status"
-      aria-busy
-      aria-label="Loading customers"
-      className="flex flex-col gap-(--density-8)"
-    >
-      {Array.from({ length: 8 }, (_, index) => (
-        <Skeleton key={index} className="h-(--density-48)" />
+<div aria-busy className="-mx-(--density-12)">
+  <span role="status" className="sr-only">
+    Loading customers
+  </span>
+  <Table inert>
+    <CustomersHeader />
+    <TableBody className="[--table-stripe:transparent]">
+      {Array.from({ length: PAGE_SIZE }, (_, index) => (
+        <TableRow key={index}>
+          <TableCell colSpan={7}>
+            {/* Two lines while the status sits under the name, then the avatar. */}
+            <Skeleton className="h-[calc(2lh+var(--density-4))] @lg:h-(--density-32)" />
+          </TableCell>
+        </TableRow>
       ))}
-    </div>
-  )
+    </TableBody>
+  </Table>
+</div>
+```
+
+The other states replace the table:
+
+```tsx
 if (error)
   return (
     <Alert variant="error">

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { cn } from "cn"
 
 import {
   BILLING_SAMPLES,
@@ -79,6 +80,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/registry/bases/__base__/ui/sheet"
+import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 import {
   TableHead,
   TableHeader,
@@ -162,15 +164,18 @@ export function BillingIntervalChoice({
 export function BillingExtraRunsChoice({
   labelledBy,
   value,
+  isDisabled,
   onValueChange,
 }: {
   labelledBy: string
   value: BillingExtraRuns
+  isDisabled?: boolean
   onValueChange: (extraRuns: BillingExtraRuns) => void
 }) {
   return (
     <ToggleGroup
       aria-labelledby={labelledBy}
+      disabled={isDisabled}
       size="sm"
       spacing={0}
       className="w-full bg-foreground/[0.05]"
@@ -202,6 +207,7 @@ export function BillingSeatsField({
   value,
   min,
   max,
+  isDisabled,
   onValueChange,
 }: {
   id: string
@@ -210,6 +216,7 @@ export function BillingSeatsField({
   value: number
   min: number
   max?: number
+  isDisabled?: boolean
   onValueChange: (seats: number) => void
 }) {
   return (
@@ -219,6 +226,7 @@ export function BillingSeatsField({
       value={value}
       min={min}
       max={max}
+      disabled={isDisabled}
       decrementLabel="Fewer seats"
       incrementLabel="More seats"
       aria-labelledby={labelledBy}
@@ -485,6 +493,41 @@ export function BillingPageMenu({
         ))}
       </DropdownMenuRadioGroup>
     </>
+  )
+}
+
+/**
+ * What a card waits for. The content is laid out from the start and hidden
+ * under one block while it loads, so the card is as tall before the data as
+ * after it, at every width.
+ */
+export function BillingLoadable({
+  isLoading,
+  label,
+  className,
+  children,
+}: {
+  isLoading: boolean
+  /** Names the wait: "invoices" is announced as "Loading invoices". */
+  label: string
+  className?: string
+  children: React.ReactNode
+}) {
+  return (
+    <div
+      aria-busy={isLoading || undefined}
+      className={cn("relative", isLoading && "invisible", className)}
+    >
+      {children}
+      {isLoading && (
+        <>
+          <span role="status" className="visible sr-only">
+            Loading {label}
+          </span>
+          <Skeleton className="visible absolute inset-0" />
+        </>
+      )}
+    </div>
   )
 }
 

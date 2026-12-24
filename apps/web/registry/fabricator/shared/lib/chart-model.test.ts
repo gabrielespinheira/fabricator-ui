@@ -6,6 +6,7 @@ import {
   estimateTextWidth,
   formatChartNumber,
   formatChartPercent,
+  getAwaitedSeries,
   getAxisFormatter,
   getChartPaint,
   getChartSeries,
@@ -54,6 +55,23 @@ describe("getChartPaint", () => {
     expect(getChartPaint("oklch(0.6 0.1 200)", 0)).toEqual({
       value: "oklch(0.6 0.1 200)",
     })
+  })
+})
+
+describe("getAwaitedSeries", () => {
+  it("lists the series the data will bring, with a colour only once it is known", () => {
+    const config = {
+      free: { label: "Free" },
+      paid: { label: "Paid", color: "success" },
+    }
+    const awaited = getAwaitedSeries(config)
+    const names = (series: { key: string; label: string }[]) =>
+      series.map(({ key, label }) => [key, label])
+    expect(names(awaited)).toEqual(names(getChartSeries(config)))
+    expect(awaited.map(({ paint }) => paint)).toEqual([
+      { token: "muted" },
+      { token: "success" },
+    ])
   })
 })
 

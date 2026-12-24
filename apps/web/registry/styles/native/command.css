@@ -55,7 +55,7 @@
 }
 
 .cn-command-input-spinner {
-  @apply text-muted-foreground;
+  @apply size-(--density-icon-16) items-center justify-center text-muted-foreground;
 }
 
 /* The list is divided from the search row. Its height follows its rows on

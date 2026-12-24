@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.13.1: 804 elements from 136 components, and 50 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.13.1: 805 elements from 136 components, and 50 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -48,7 +48,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### button
 
-- `<fab-button>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
+- `<fab-button>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `loading` boolean.
 
 ```html
 <div class="flex flex-wrap items-center gap-2 md:flex-row">
@@ -525,16 +525,16 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-app-shell-main>`
 - `<fab-app-shell-page-title>`
 - `<fab-app-shell-panel>` `id` string (required), `label` string (required), `side` "left" | "right", `views` json, `default-open` boolean, `default-view` string, `default-width` number, `min-width` number, `max-width` number, `mobile` "drawer" | "none" | "swap", `shortcut` string.
-- `<fab-app-shell-panel-back>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
-- `<fab-app-shell-panel-close>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
+- `<fab-app-shell-panel-back>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `loading` boolean.
+- `<fab-app-shell-panel-close>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `loading` boolean.
 - `<fab-app-shell-panel-content>`
-- `<fab-app-shell-panel-expand>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
+- `<fab-app-shell-panel-expand>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `loading` boolean.
 - `<fab-app-shell-panel-footer>` `view` string.
 - `<fab-app-shell-panel-header>`
 - `<fab-app-shell-panel-section>` `label` slot (required), `actions` slot, `collapsible` boolean, `open` boolean, `default-open` boolean.
 - `<fab-app-shell-panel-tabs>` `activate-on-focus` boolean, `loop-focus` boolean, `render` slot, `variant` "default" | "line" | "subtle".
 - `<fab-app-shell-panel-title>`
-- `<fab-app-shell-panel-trigger>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `panel` string (required), `view` string.
+- `<fab-app-shell-panel-trigger>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `loading` boolean, `panel` string (required), `view` string.
 - `<fab-app-shell-panel-view>` `value` string (required), `keep-mounted` boolean, `render` slot.
 - `<fab-app-shell-panel-view-option>` `value` string (required), `keep-mounted` boolean, `render` slot.
 - `<fab-app-shell-status-bar>`
@@ -579,7 +579,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-sidebar-rail>`
 - `<fab-sidebar-separator>` `orientation` "horizontal" | "vertical", `render` slot.
 - `<fab-sidebar-toggle-icon>` `open` boolean (required), `side` "left" | "right" (required).
-- `<fab-sidebar-trigger>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs". No children.
+- `<fab-sidebar-trigger>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `loading` boolean. No children.
 
 ```html
 <fab-sidebar-provider>
@@ -623,13 +623,13 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 - `<fab-tab-strip>` `value` string (required), `panel-id` string, `size` "default" | "sm", `shortcuts` boolean.
 - `<fab-tab-strip-list>`
-- `<fab-tab-strip-new>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
-- `<fab-tab-strip-overflow>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
+- `<fab-tab-strip-new>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `loading` boolean.
+- `<fab-tab-strip-overflow>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `loading` boolean.
 - `<fab-tab-strip-tab>` `value` string (required), `title` string, `pinned` boolean, `preview` boolean, `status` "dirty" | "error" | "loading" | "waiting", `icon` slot, `closable` boolean, `actions` json.
 
 ### theme-toggle
 
-- `<fab-theme-toggle>` `disabled` boolean, `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `render` slot, `native-button` boolean, `focusable-when-disabled` boolean, `theme` "dark" | "light" (required), `transition` "blinds" | "circle" | "diamond" | "fade" | "hexagon" | "none" | "rectangle" | "square" | "triangle" | "wipe", `blur` boolean, `variant` "blinds" | "circle" | "circle-blur" | "diamond" | "fade" | "hexagon" | "none" | "rectangle" | "square" | "triangle" | "wipe", `start` "bottom-left" | "bottom-right" | "bottom-up" | "center" | "top-left" | "top-right" | "trigger", `button-variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `labels` json.
+- `<fab-theme-toggle>` `disabled` boolean, `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `render` slot, `native-button` boolean, `loading` boolean, `focusable-when-disabled` boolean, `theme` "dark" | "light" (required), `transition` "blinds" | "circle" | "diamond" | "fade" | "hexagon" | "none" | "rectangle" | "square" | "triangle" | "wipe", `blur` boolean, `variant` "blinds" | "circle" | "circle-blur" | "diamond" | "fade" | "hexagon" | "none" | "rectangle" | "square" | "triangle" | "wipe", `start` "bottom-left" | "bottom-right" | "bottom-up" | "center" | "top-left" | "top-right" | "trigger", `button-variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `labels` json.
 
 ### user-menu
 
@@ -691,7 +691,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 ### alert-dialog
 
 - `<fab-alert-dialog>` `actions-ref` json, `handle` json, `open` boolean, `default-open` boolean, `trigger-id` string, `default-trigger-id` string.
-- `<fab-alert-dialog-action>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
+- `<fab-alert-dialog-action>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `loading` boolean.
 - `<fab-alert-dialog-cancel>` `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
 - `<fab-alert-dialog-content>` `initial-focus` json, `final-focus` json, `render` slot, `size` "default" | "sm".
 - `<fab-alert-dialog-description>` `render` slot.
@@ -830,8 +830,8 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-carousel-content>`
 - `<fab-carousel-dots>`
 - `<fab-carousel-item>`
-- `<fab-carousel-next>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
-- `<fab-carousel-previous>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
+- `<fab-carousel-next>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `loading` boolean.
+- `<fab-carousel-previous>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `loading` boolean.
 
 ### collapsible
 
@@ -1804,7 +1804,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 - `<fab-input-group>`
 - `<fab-input-group-addon>` `align` "block-end" | "block-start" | "inline-end" | "inline-start".
-- `<fab-input-group-button>` `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `render` slot, `native-button` boolean, `focusable-when-disabled` boolean, `size` "icon-sm" | "icon-xs" | "sm" | "xs", `type` "button" | "reset" | "submit".
+- `<fab-input-group-button>` `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `render` slot, `native-button` boolean, `loading` boolean, `focusable-when-disabled` boolean, `size` "icon-sm" | "icon-xs" | "sm" | "xs", `type` "button" | "reset" | "submit".
 - `<fab-input-group-input>` `data-native-number` boolean. No children.
 - `<fab-input-group-text>`
 - `<fab-input-group-textarea>` No children.
@@ -2206,7 +2206,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 ### artifact
 
 - `<fab-artifact>` `status` "cancelled" | "error" | "pending" | "running" | "skipped" | "success" | "warning", `size` json, `aspect-ratio` string, `display` "fullscreen" | "inline" | "panel" | "pip", `displays` json, `progress` json, `error` json, `approval` "approved" | "denied" | "requested", `artifact` json, `title` string, `id` string, `definition` json, `respond` json, `input` json, `input-complete` boolean, `name` string, `server` string, `output` json, `invalid` string, `text` string, `send` json, `draft` json, `set-playing` json.
-- `<fab-artifact-action>` `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `render` slot, `native-button` boolean, `focusable-when-disabled` boolean, `label` string (required).
+- `<fab-artifact-action>` `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `render` slot, `native-button` boolean, `loading` boolean, `focusable-when-disabled` boolean, `label` string (required).
 - `<fab-artifact-actions>`
 - `<fab-artifact-content>` No children.
 - `<fab-artifact-description>` No children.
@@ -2274,7 +2274,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 ### attachment
 
 - `<fab-attachment>` `size` "default" | "sm" | "xs", `orientation` "horizontal" | "vertical", `state` "done" | "error" | "idle" | "processing" | "uploading", `file` json.
-- `<fab-attachment-action>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs".
+- `<fab-attachment-action>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `loading` boolean.
 - `<fab-attachment-actions>`
 - `<fab-attachment-content>`
 - `<fab-attachment-description>`
@@ -2666,7 +2666,7 @@ const total = round(applyTax(sum(cart.items), cart.region))
 - `<fab-thread-queue>` `level` number, `trays` slot.
 - `<fab-thread-request>`
 - `<fab-thread-scroll-button>` `render` slot, `behavior` "auto" | "instant" | "smooth", `direction` "end" | "start", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `unread-count` number.
-- `<fab-thread-suggestion>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `prompt` string (required), `fill` boolean.
+- `<fab-thread-suggestion>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `loading` boolean, `prompt` string (required), `fill` boolean.
 - `<fab-thread-suggestions>` `suggestions` json.
 - `<fab-thread-system-message>`
 - `<fab-thread-user-message>` `align` "end" | "start", `size` "default" | "lg" | "sm".
@@ -3150,6 +3150,7 @@ export function Notes() {
 
 - `<fab-markdown>` `size` "default" | "lg" | "sm", `components` json, `mentions` json, `syntax` json, `streaming` boolean.
 - `<fab-markdown-block>` `block` json (required), `components` json, `is-streaming-end` boolean.
+- `<fab-markdown-image>`
 - `<fab-markdown-inline>` `runs` json (required), `components` json, `is-streaming-end` boolean.
 - `<fab-markdown-task-check>`
 
@@ -3196,7 +3197,7 @@ import { Markdown } from "@/components/ui/markdown"
 - `<fab-resource-timeline>` `events` json, `default-events` json, `calendars` json, `time-zone` string, `editable` boolean, `resources` json, `store` json, `columns` json, `collapsed` json, `default-collapsed` json, `view` "day" | "month" | "week", `default-view` "day" | "month" | "week", `views` json, `date` json, `default-date` json, `settings` json, `default-settings` json, `locale` string, `business-hours` json, `visible-hours` json, `zoom` number, `default-zoom` number, `max-lanes` number, `allow-overlap` boolean, `color-by` "calendar" | "resource", `unassigned` boolean, `resource-label` string, `timeline` json, `variant` "card" | "flat", `size` "default" | "lg" | "sm", `shortcuts` boolean.
 - `<fab-resource-timeline-axis-header>` `axis` json (required), `columns` json (required), `widths` json (required), `settings` json (required), `slot` number (required), `direction` number (required), `from` number (required), `to` number (required), `now` number (required).
 - `<fab-resource-timeline-content>`
-- `<fab-resource-timeline-create-button>` `timeline` json, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `render` slot, `native-button` boolean, `focusable-when-disabled` boolean.
+- `<fab-resource-timeline-create-button>` `timeline` json, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `render` slot, `native-button` boolean, `loading` boolean, `focusable-when-disabled` boolean.
 - `<fab-resource-timeline-drag-preview>`
 - `<fab-resource-timeline-empty>`
 - `<fab-resource-timeline-event>` `event` json (required), `color` json (required), `format` json (required), `from` number (required), `to` number (required), `lane` number, `resource-id` string, `resource-title` string, `calendar-name` string, `starts-before` boolean, `ends-after` boolean, `is-editable` boolean, `is-past` boolean, `is-pending` boolean, `is-selected` boolean, `is-lifted` boolean, `is-draft` boolean, `is-blocked` boolean.
@@ -3204,9 +3205,9 @@ import { Markdown } from "@/components/ui/markdown"
 - `<fab-resource-timeline-header>`
 - `<fab-resource-timeline-navigation>` `timeline` json.
 - `<fab-resource-timeline-settings>` `timeline` json.
-- `<fab-resource-timeline-skeleton>`
+- `<fab-resource-timeline-skeleton>` `tiers` number.
 - `<fab-resource-timeline-title>` `timeline` json.
-- `<fab-resource-timeline-today>` `timeline` json, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `render` slot, `native-button` boolean, `focusable-when-disabled` boolean.
+- `<fab-resource-timeline-today>` `timeline` json, `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `render` slot, `native-button` boolean, `loading` boolean, `focusable-when-disabled` boolean.
 - `<fab-resource-timeline-view-select>` `timeline` json.
 - `<fab-timeline-row>` `id` string (required), `row` json (required), `index` number (required), `layout` json (required), `shared` json (required), `top` number (required), `height` number (required), `from` number (required), `to` number (required), `washes` json, `cursor` number, `cursor-label` string, `pinned-id` string, `lifted-id` string, `selected-id` string.
 

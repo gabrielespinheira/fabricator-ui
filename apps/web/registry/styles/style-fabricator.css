@@ -1678,9 +1678,17 @@
      Colour changes run on the feedback timing; pressed is a background step
      plus the press scale (motion-press; joined groups stay flat). Focus is a
      1px blue ring with no halo; outline icons follow the density and gain a quarter unit on
-     hover or while the button's popup is open. */
+     hover or while the button's popup is open. As it starts to load, the label
+     fades out on the same timing. */
 .cn-button {
-  @apply motion-press cursor-pointer rounded-(--radius-control) border border-transparent text-(length:--type-base-size) leading-(--type-base-leading) font-medium duration-feedback ease-feedback focus-visible:ring-1 focus-visible:ring-ring aria-disabled:cursor-not-allowed aria-invalid:ring-1 aria-invalid:ring-destructive/50 [&_svg]:transition-[stroke-width] [&_svg]:duration-feedback [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] hover:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] aria-expanded:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] [&_svg[data-icon=inline-end]:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-14) [&_svg[data-icon=inline-end]:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-14)] hover:[&_svg[data-icon=inline-end]:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-14)+0.25)] aria-expanded:[&_svg[data-icon=inline-end]:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-14)+0.25)];
+  @apply motion-press cursor-pointer rounded-(--radius-control) border border-transparent text-(length:--type-base-size) leading-(--type-base-leading) font-medium duration-feedback ease-feedback focus-visible:ring-1 focus-visible:ring-ring aria-disabled:cursor-not-allowed aria-invalid:ring-1 aria-invalid:ring-destructive/50 data-loading:transition-[color,background-color,border-color,opacity,box-shadow,scale,-webkit-text-fill-color] [&_svg]:transition-[stroke-width] [&_svg]:duration-feedback [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] hover:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] aria-expanded:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] [&_svg[data-icon=inline-end]:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-14) [&_svg[data-icon=inline-end]:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-14)] hover:[&_svg[data-icon=inline-end]:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-14)+0.25)] aria-expanded:[&_svg[data-icon=inline-end]:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-14)+0.25)] data-loading:[&>*]:transition-opacity;
+}
+
+/* The spinner a loading button shows on the label's centre: its icon's size,
+     in its colour. It fades in as the label fades out; once the work ends
+     they swap back at once, so the answer never waits for motion. */
+.cn-button-spinner {
+  @apply animate-in duration-feedback ease-feedback fade-in-0;
 }
 
 /* The primary role's fill (the foreground colour while primary is
@@ -2486,8 +2494,10 @@
   @apply block overflow-hidden rounded-(--radius-card) outline-none focus-visible:ring-2 focus-visible:ring-ring;
 }
 
+/* One 16:9 frame before and after the picture loads, cropped to fill it; the
+     link opens the whole picture. */
 .cn-chain-of-thought-image-media {
-  @apply block h-auto w-full bg-muted object-cover;
+  @apply block aspect-video w-full bg-muted object-cover;
 }
 
 .cn-chain-of-thought-image-caption {
@@ -2517,10 +2527,12 @@
 
 /* The plot: its font size is the axis labels', which the layout measures
      against. While loading it dims to half, whichever the loader: a plot is
-     layout, and the blueprint loader is for controls. Under Reduce Motion
-     its SVG fades in on mount: the draw-in without the sweep. */
+     layout, and the blueprint loader is for controls. Before its first data
+     a skeleton fills it at full strength, or its own empty marks do
+     (data-awaiting), pulsing as one. Under Reduce Motion its SVG fades in on
+     mount: the draw-in without the sweep. */
 .cn-chart-plot {
-  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) transition-opacity duration-feedback ease-feedback in-data-loading:opacity-50;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) transition-opacity duration-feedback ease-feedback in-data-loading:opacity-50 has-[>[data-slot=chart-skeleton]]:opacity-100 data-awaiting:animate-(--loader-animation) data-awaiting:opacity-100;
 }
 
 /* A series dims while another is spotlit from the legend. One being
@@ -2634,15 +2646,16 @@
   @apply max-w-60 leading-snug text-muted-foreground;
 }
 
-/* The legend: a wrapping row of toggles. A hidden series keeps its place,
-     greyed with a hollow key. */
 /* A minimal chart's range under the plot: the axis labels' size and grey. */
 .cn-chart-ends {
   @apply pt-(--density-8) text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground tabular-nums;
 }
 
+/* The legend: a wrapping row of toggles. A hidden series keeps its place,
+     greyed with a hollow key. Named by data that hasn't arrived, it keeps
+     the room of one line. */
 .cn-chart-legend {
-  @apply gap-x-(--density-4) gap-y-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading);
+  @apply min-h-(--density-24) gap-x-(--density-4) gap-y-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-chart-legend-item {
@@ -3218,16 +3231,26 @@
   @apply mt-(--density-2);
 }
 
+/* The source as it will read: the site, its title, two lines of the page
+     and the link, each as tall as its own lines. */
 .cn-citation-preview-loading {
-  @apply flex w-full flex-col gap-(--density-8);
+  @apply flex w-full flex-col gap-(--density-6);
 }
 
 .cn-citation-preview-skeleton-site {
-  @apply h-3 w-24;
+  @apply h-[1lh] w-24 text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-citation-preview-skeleton-title {
-  @apply h-4 w-full;
+  @apply h-[1lh] w-4/5;
+}
+
+.cn-citation-preview-skeleton-snippet {
+  @apply h-[2lh] w-full;
+}
+
+.cn-citation-preview-skeleton-open {
+  @apply mt-(--density-2) h-6 w-16;
 }
 
 /* MARK: Favicon */
@@ -3354,9 +3377,11 @@
 }
 
 /* The eyedropper and the two sliders: the eyedropper picks a whole color,
-     so it leads the row as a quiet icon, the sliders fill the rest. */
+     so it leads the row as a quiet icon, the sliders fill the rest. Not every
+     browser has one, and none has on the server, so the row keeps its height
+     and nothing under it moves when it turns up. */
 .cn-color-picker-tools {
-  @apply gap-(--density-8);
+  @apply gap-(--density-8) data-eyedropper:min-h-(--density-36);
 }
 
 .cn-color-picker-sliders {
@@ -3933,28 +3958,32 @@
 
 /* MARK: Loading */
 
-.cn-context-window-loading {
-  @apply flex flex-col gap-(--density-8);
+/* Over a figure's own line, as tall as its digits. */
+.cn-context-window-skeleton {
+  @apply inset-x-0 inset-y-[0.3em];
 }
 
-.cn-context-window-skeleton-total {
-  @apply h-(--density-20) w-32;
-}
-
+/* The bar's own size, round as it is. */
 .cn-context-window-skeleton-bar {
-  @apply h-2 w-full;
+  @apply h-2 w-full rounded-full;
 }
 
 /* MARK: Footer */
 
 /* What's left on the start side, then Clear and Compact. Compact is the
-     panel's one action and fills once the window is nearly full. */
+     panel's one action and fills once the window is nearly full. With an
+     action the row holds a small button's height, so one that comes with a
+     compaction, or leaves with it, moves nothing. */
 .cn-context-window-footer {
-  @apply flex items-center gap-(--density-6) border-t border-border pt-(--density-10);
+  @apply flex items-center gap-(--density-6) border-t border-border pt-(--density-10) data-actions:min-h-[calc(var(--density-28)+var(--density-10)+1px)];
+}
+
+.cn-context-window-footer-start {
+  @apply me-auto flex min-w-0 items-center gap-(--density-6);
 }
 
 .cn-context-window-footer-label {
-  @apply me-auto text-muted-foreground tabular-nums;
+  @apply text-muted-foreground tabular-nums;
 }
 
 .cn-context-window-spinner {
@@ -4113,8 +4142,17 @@
   @apply col-start-3 pt-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-destructive-text group-data-[layout=stacked]/control:col-span-2 group-data-[layout=stacked]/control:col-start-2 @max-[15rem]/controls:col-span-2 @max-[15rem]/controls:col-start-2;
 }
 
+/* A row on its way: the control unseen in its own size, under a skeleton. */
+.cn-control-loading {
+  @apply min-h-(--density-36);
+}
+
+.cn-control-loading-field {
+  @apply gap-(--density-6);
+}
+
 .cn-control-skeleton {
-  @apply h-(--density-36) flex-1 rounded-(--radius-control);
+  @apply rounded-(--radius-control);
 }
 
 /* MARK: Control Field */
@@ -4261,7 +4299,7 @@
 }
 
 .cn-control-textarea {
-  @apply max-h-48 bg-transparent px-(--density-8) py-[calc((var(--density-36)-1lh)/2)] text-[length:inherit] leading-snug text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed pointer-coarse:text-base;
+  @apply max-h-48 min-h-[calc((var(--control-rows)-1)*1lh+var(--density-36))] bg-transparent px-(--density-8) py-[calc((var(--density-36)-1lh)/2)] text-[length:inherit] leading-snug text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed pointer-coarse:text-base;
 }
 
 .cn-control-value {
@@ -4273,7 +4311,7 @@
 }
 
 .cn-control-button {
-  @apply h-(--density-36) cursor-pointer gap-(--density-6) rounded-(--radius-control) bg-hover px-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground transition-[color,background-color,box-shadow] duration-feedback ease-feedback hover:bg-active focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50 data-[variant=destructive]:text-destructive-text data-[variant=destructive]:hover:bg-destructive/10 [&_svg]:size-(--density-icon-14) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+  @apply h-(--density-36) cursor-pointer gap-(--density-6) rounded-(--radius-control) bg-hover px-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground transition-[color,background-color,box-shadow] duration-feedback ease-feedback hover:bg-active focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50 data-loading:transition-[color,background-color,box-shadow,-webkit-text-fill-color] data-[variant=destructive]:text-destructive-text data-[variant=destructive]:hover:bg-destructive/10 [&_svg]:size-(--density-icon-14) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-14)] data-loading:[&>*]:transition-opacity;
 }
 
 /* A small button beside a control: link, sides, a variable. Its hit area
@@ -4347,9 +4385,11 @@
   @apply w-full! gap-(--density-10);
 }
 
-/* As tall as the picker that takes its place, so the popup doesn't grow. */
+/* As tall as the picker that takes its place, so the popup opens at its size:
+     the plane is 8:5, then come the tools, the fields and the gaps before
+     them. The picker is compact here, and so are these. */
 .cn-control-picker-loading {
-  @apply h-72 w-full rounded-(--radius-control);
+  @apply box-content h-[calc(var(--density-36)+var(--density-32)+var(--density-10)*2)] w-full rounded-(--radius-control) pt-[62.5%] density-compact;
 }
 
 .cn-control-gradient-toolbar {
@@ -4371,7 +4411,11 @@
 }
 
 .cn-control-file-trigger {
-  @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) ps-(--density-8) text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none has-[>img]:ps-(--density-6) [&>svg]:size-(--density-icon-14) [&>svg]:shrink-0 [&>svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg]:text-muted-foreground;
+  @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) ps-(--density-8) text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none has-[img]:ps-(--density-6);
+}
+
+.cn-control-file-mark {
+  @apply [&_svg]:size-(--density-icon-14) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg]:text-muted-foreground;
 }
 
 .cn-control-image-thumb {
@@ -6747,8 +6791,10 @@
   @apply size-(--density-icon-16) rounded-(--radius-mark) object-cover;
 }
 
+/* The ring, the icon and the picture share one 16px place, so an upload that
+     finishes doesn't move the name. */
 .cn-file-upload-chip-icon {
-  @apply text-muted-foreground group-data-[status=error]/file-upload-chip:text-destructive-text group-data-[status=rejected]/file-upload-chip:text-destructive-text [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg:not([class*='size-'])]:size-(--density-icon-14);
+  @apply size-(--density-icon-16) justify-center text-muted-foreground group-data-[status=error]/file-upload-chip:text-destructive-text group-data-[status=rejected]/file-upload-chip:text-destructive-text [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg:not([class*='size-'])]:size-(--density-icon-14);
 }
 
 .cn-file-upload-chip-name {
@@ -6903,7 +6949,7 @@
 
 /* A field chip's upload: a ring that fills in place of its icon. */
 .cn-file-upload-chip-progress {
-  @apply size-(--density-icon-14) stroke-current text-foreground [&_circle]:transition-[stroke-dasharray] [&_circle]:duration-move [&_circle]:ease-move;
+  @apply size-(--density-icon-16) stroke-current text-foreground [&_circle]:transition-[stroke-dasharray] [&_circle]:duration-move [&_circle]:ease-move;
 }
 
 /* MARK: Fluid Hover */
@@ -7148,9 +7194,10 @@
   @apply transition-[fill-opacity] duration-glide ease-enter;
 }
 
-/* The range and the key: small and grey, under the grid. */
+/* The range and the key: small and grey, under the grid. It holds its line
+     before the data. */
 .cn-heat-calendar-footer {
-  @apply gap-x-(--density-12) gap-y-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
+  @apply min-h-[1lh] gap-x-(--density-12) gap-y-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-heat-calendar-key {
@@ -7370,17 +7417,19 @@
   @apply gap-(--density-2);
 }
 
-/* The caption size, the label in medium weight over the prompt. */
+/* The caption size, the label in medium weight over the prompt. A line that
+     offers Stop keeps that button's height once the work is over. */
 .cn-image-generation-status-row {
-  @apply gap-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
+  @apply gap-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground data-cancelable:min-h-6;
 }
 
 .cn-image-generation-status-label {
   @apply font-medium;
 }
 
+/* The queue's mark, the size of the status icon it turns into. */
 .cn-image-generation-status-icon {
-  @apply size-(--density-icon-14) shrink-0 [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground;
+  @apply size-(--density-icon-16) shrink-0 [stroke-width:var(--density-icon-stroke-16)] text-muted-foreground;
 }
 
 .cn-image-generation-status-meta {
@@ -8439,8 +8488,10 @@
   @apply my-[0.5em] border-border;
 }
 
+/* A picture still loading holds the column's width at 16:9; `auto` hands over
+     to its own ratio as soon as the browser reads it. */
 .cn-markdown-image {
-  @apply h-auto max-w-full rounded-(--radius-control);
+  @apply h-auto max-w-full rounded-(--radius-control) data-loading:aspect-[auto_16/9] data-loading:w-full data-loading:bg-muted;
 }
 
 .cn-markdown-list {
@@ -8618,9 +8669,10 @@
      in a message at the end). A `hover` row keeps its place and waits for
      the pointer or the focus on its Message, or a tap on touch, the same
      way a `hover` Message Footer does: in at once, out after a feedback
-     beat, held while a menu from one of its buttons is open. */
+     beat, held while a menu from one of its buttons is open. An empty row is
+     as tall as an action, so a reply can hold its place while it streams. */
 .cn-message-actions {
-  @apply -ms-(--density-8) flex flex-wrap items-center gap-(--density-2) text-(length:--type-base-size) leading-(--type-base-leading) transition-opacity duration-feedback ease-feedback [--message-action-icon-stroke:var(--density-icon-stroke-16)] [--message-action-icon:var(--density-icon-16)] [--message-action-size:var(--density-32)] group-data-[align=end]/message:ms-0 group-data-[align=end]/message:-me-(--density-8) data-[reveal=hover]:opacity-0 data-[reveal=hover]:delay-feedback data-[reveal=hover]:group-focus-within/message:opacity-100 data-[reveal=hover]:group-focus-within/message:delay-0 data-[reveal=hover]:group-hover/message:opacity-100 data-[reveal=hover]:group-hover/message:delay-0 data-[reveal=hover]:group-data-revealed/message:opacity-100 data-[reveal=hover]:group-data-revealed/message:delay-0 data-[reveal=hover]:focus-within:opacity-100 data-[reveal=hover]:focus-within:delay-0 data-[reveal=hover]:has-aria-expanded:opacity-100 data-[reveal=hover]:has-aria-expanded:delay-0 pointer-coarse:-ms-(--density-8) group-data-[align=end]/message:pointer-coarse:ms-0 group-data-[align=end]/message:pointer-coarse:-me-(--density-8) data-[reveal=hover]:pointer-coarse:pointer-events-none data-[reveal=hover]:pointer-coarse:group-data-revealed/message:pointer-events-auto;
+  @apply -ms-(--density-8) flex min-h-(--message-action-size) flex-wrap items-center gap-(--density-2) text-(length:--type-base-size) leading-(--type-base-leading) transition-opacity duration-feedback ease-feedback [--message-action-icon-stroke:var(--density-icon-stroke-16)] [--message-action-icon:var(--density-icon-16)] [--message-action-size:var(--density-32)] group-data-[align=end]/message:ms-0 group-data-[align=end]/message:-me-(--density-8) data-[reveal=hover]:opacity-0 data-[reveal=hover]:delay-feedback data-[reveal=hover]:group-focus-within/message:opacity-100 data-[reveal=hover]:group-focus-within/message:delay-0 data-[reveal=hover]:group-hover/message:opacity-100 data-[reveal=hover]:group-hover/message:delay-0 data-[reveal=hover]:group-data-revealed/message:opacity-100 data-[reveal=hover]:group-data-revealed/message:delay-0 data-[reveal=hover]:focus-within:opacity-100 data-[reveal=hover]:focus-within:delay-0 data-[reveal=hover]:has-aria-expanded:opacity-100 data-[reveal=hover]:has-aria-expanded:delay-0 pointer-coarse:-ms-(--density-8) pointer-coarse:min-h-(--density-48) group-data-[align=end]/message:pointer-coarse:ms-0 group-data-[align=end]/message:pointer-coarse:-me-(--density-8) data-[reveal=hover]:pointer-coarse:pointer-events-none data-[reveal=hover]:pointer-coarse:group-data-revealed/message:pointer-events-auto;
 }
 
 /* Muted until hovered, so the reply stays the loudest thing. A pressed
@@ -10575,12 +10627,14 @@
   @apply gap-(--density-8) px-(--density-20) pt-(--density-8) pb-(--density-20);
 }
 
+/* Rows on the properties' own pitch, so the fields land where they were
+     drawn. */
 .cn-record-view-state {
-  @apply gap-(--density-12) pt-(--density-4);
+  @apply gap-px;
 }
 
 .cn-record-view-skeleton {
-  @apply gap-(--density-24);
+  @apply h-(--density-32) gap-(--density-24);
 }
 
 .cn-record-view-skeleton-label {
@@ -10845,8 +10899,10 @@
 
 /* MARK: Loading */
 
+/* The header's room over the rows, one tier or two and its hairline, so the
+     first row is where the placeholder was. */
 .cn-resource-timeline-skeleton {
-  @apply bg-(--event-calendar-surface) pt-(--density-36);
+  @apply bg-(--event-calendar-surface) pt-[calc(var(--density-36)+1px)] data-[tiers=2]:pt-[calc(var(--density-28)+var(--density-36)+1px)];
 }
 
 .cn-resource-timeline-skeleton-row {
@@ -11589,18 +11645,19 @@
 }
 
 /* The first and last day and the uptime: small and grey, tabular so the
-     share doesn't shift as it changes. */
+     share doesn't shift as it changes. It holds its line before the data. */
 .cn-status-bar-footer {
-  @apply gap-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
+  @apply min-h-[1lh] gap-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-status-bar-uptime {
   @apply font-medium text-foreground;
 }
 
-/* Every status shown, by name: colour never names a status alone. */
+/* Every status shown, by name: colour never names a status alone. Which ones
+     is up to the data, so it holds one line until then. */
 .cn-status-bar-legend {
-  @apply gap-x-(--density-12) gap-y-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply min-h-[1lh] gap-x-(--density-12) gap-y-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-status-bar-legend-item {
@@ -12272,8 +12329,10 @@
   @apply transition-[width] duration-move ease-move data-[test=failed]:bg-destructive data-[test=passed]:bg-success data-[test=skipped]:bg-warning;
 }
 
+/* The test running now, as tall as the filter that takes its place once the
+     run ends, so the suites under it stay put. */
 .cn-test-results-current {
-  @apply gap-(--density-8) text-muted-foreground;
+  @apply min-h-(--density-28) gap-(--density-8) text-muted-foreground;
 }
 
 .cn-test-results-toolbar {
@@ -12574,9 +12633,10 @@
   @apply -mx-(--density-8) px-(--density-8);
 }
 
-/* History sits above the first message. */
+/* History sits above the first message, as tall as Message Scroller's, so a
+     load that fails doesn't move the messages. */
 .cn-thread-history {
-  @apply flex items-center justify-center gap-(--density-8) pt-(--density-8) text-(length:--type-sm-size) text-muted-foreground;
+  @apply flex min-h-(--density-48) items-center justify-center gap-(--density-8) pt-(--density-8) text-(length:--type-sm-size) text-muted-foreground;
 }
 
 /* The jump to the end floats just above the composer. */
@@ -13406,7 +13466,7 @@
      well's height for one line and its 16px inset, so the first line replaces
      it in place with its caret where the note's was. */
 .cn-tool-call-output-waiting {
-  @apply min-h-[calc(var(--type-sm-leading)+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground [--shimmer-color:var(--foreground)];
+  @apply min-h-[calc(1lh+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground [--shimmer-color:var(--foreground)];
 }
 
 /* Syntax Highlight's streaming caret, before there is a line to hold it. */

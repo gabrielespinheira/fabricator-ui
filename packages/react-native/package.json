@@ -246,6 +246,7 @@
     "./lib/input-type-model": "./dist/lib/input-type-model.ts",
     "./lib/kanban-drag": "./dist/lib/kanban-drag.tsx",
     "./lib/kanban-model": "./dist/lib/kanban-model.ts",
+    "./lib/loading-label": "./dist/lib/loading-label.tsx",
     "./lib/local-thread": "./dist/lib/local-thread.ts",
     "./lib/markdown-parse": "./dist/lib/markdown-parse.ts",
     "./lib/markdown-serialize": "./dist/lib/markdown-serialize.ts",

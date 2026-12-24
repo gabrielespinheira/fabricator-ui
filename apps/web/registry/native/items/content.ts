@@ -944,6 +944,7 @@ export const contentItems: Registry["items"] = [
     ],
     registryDependencies: [
       "@fabricator/button",
+      "@fabricator/density",
       "@fabricator/skeleton",
       "@fabricator/spinner",
       "@fabricator/text",
@@ -969,7 +970,11 @@ export const contentItems: Registry["items"] = [
       "cn",
       "expo-clipboard",
     ],
-    registryDependencies: ["@fabricator/button", "@fabricator/text"],
+    registryDependencies: [
+      "@fabricator/button",
+      "@fabricator/density",
+      "@fabricator/text",
+    ],
     files: [
       { path: "ui/message-actions.tsx", type: "registry:ui" },
       { path: "lib/message-actions-model.ts", type: "registry:lib" },
@@ -1073,7 +1078,10 @@ export const contentItems: Registry["items"] = [
       "@fabricator/spinner-model",
       "@fabricator/text",
     ],
-    files: [{ path: "ui/spinner.tsx", type: "registry:ui" }],
+    files: [
+      { path: "ui/spinner.tsx", type: "registry:ui" },
+      { path: "lib/loading-label.tsx", type: "registry:lib" },
+    ],
     meta: docs("spinner"),
   },
   {

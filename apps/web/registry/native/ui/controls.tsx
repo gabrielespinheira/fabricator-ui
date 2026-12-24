@@ -360,7 +360,8 @@ function ControlsReset({
     (current) => current.isModified(),
     undefined
   )
-  const isLocked = useControlsContext()?.isDisabled ?? false
+  const panel = useControlsContext()
+  const isLocked = panel?.isDisabled || panel?.isLoading
   return (
     <Button
       data-slot="controls-reset"

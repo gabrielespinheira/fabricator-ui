@@ -44,6 +44,7 @@ import {
   summarizeUploads,
   type UploadFile,
 } from "@/registry/fabricator/shared/lib/file-upload-model"
+import { SwapLabel } from "@/registry/native/lib/loading-label"
 import { Attachment, AttachmentMedia } from "@/registry/native/ui/attachment"
 import { Button } from "@/registry/native/ui/button"
 import { Text, TextStyle } from "@/registry/native/ui/text"
@@ -592,9 +593,13 @@ function AreaMeta({
                 style={{ width: `${progress ?? 0}%` }}
               />
             </View>
-            <Text className="tabular-nums">
-              {progress === null ? "Starting" : `${progress}%`}
-            </Text>
+            {/* The room "100%" takes, so the bar beside it stays put; the
+                longer word runs past it. */}
+            <View className="w-9">
+              <Text numberOfLines={1} className="w-16 tabular-nums">
+                {progress === null ? "Starting" : `${progress}%`}
+              </Text>
+            </View>
           </>
         ) : message ? (
           <Text numberOfLines={1}>{message}</Text>
@@ -671,7 +676,13 @@ function AreaRemove({
         rejection ? dismissRejection(rejection.id) : removeFile(file)
       }
     >
-      {withText ? <Text>{action}</Text> : <XIcon />}
+      {!withText ? (
+        <XIcon />
+      ) : action === "Dismiss" ? (
+        <Text>{action}</Text>
+      ) : (
+        <SwapLabel labels={["Cancel", "Remove"]} value={action} />
+      )}
     </Button>
   )
 }
@@ -756,7 +767,6 @@ function AreaSingle({
   const { openPicker, isDisabled, canPick } = useFileUpload()
   const { status, progress, message, image } = useAreaRow(file, rejection)
   const failed = status === "error" || status === "rejected"
-  const isSettled = status === "idle" || status === "success"
   return (
     <View
       data-slot="file-upload-area-single"
@@ -818,8 +828,11 @@ function AreaSingle({
           data-slot="file-upload-area-actions"
           className="cn-file-upload-area-actions flex-row items-center justify-center"
         >
-          {status === "error" ? <AreaRetry file={file} withText /> : null}
-          {isSettled || rejection ? (
+          {/* Replace is there while the file uploads too, so the button under
+              the finger stays put when the upload finishes. */}
+          {status === "error" ? (
+            <AreaRetry file={file} withText />
+          ) : (
             <Button
               data-slot="file-upload-area-replace"
               variant="outline"
@@ -830,7 +843,7 @@ function AreaSingle({
             >
               <Text>{rejection ? "Choose another" : "Replace"}</Text>
             </Button>
-          ) : null}
+          )}
           <AreaRemove
             file={file}
             status={status}

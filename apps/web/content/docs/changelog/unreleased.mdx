@@ -1,11 +1,12 @@
 ---
 title: Unreleased
-description: Components do far less work on a busy page, Reduce Motion makes them still, and a slow connection loads media only when someone asks for it.
+description: Components do far less work on a busy page, a loading state never changes a component's size, Reduce Motion makes them still, and a slow connection loads media only when someone asks for it.
 new:
   - controls
   - resource-timeline
   - /docs/app-shell/panel
 updated:
+  - button
   - /docs/components/app-shell
   - /docs/components/sidebar
   - /docs/components/app-nav
@@ -44,6 +45,31 @@ updated:
 - **A room booking app.** `npx fabcli@latest add resource-timeline-01` adds a screen with filters for seats and equipment, who is free now, and your own week in a calendar.
 
 ## Updated components
+
+### Button
+
+`loading` shows that a button's work is running, at the size the button already had. The label is hidden rather than removed, and a spinner sits over it, so Cancel doesn't slide under the pointer. The button ignores presses and keeps its focus until the work ends. It works on the web and React Native. `Spinner` now comes with Button: 5 KB gzipped, once, for an app that had no spinner yet. See [Loading](/docs/components/button#loading).
+
+```tsx
+<Button loading={isSaving}>Save changes</Button>
+```
+
+A `Spinner` beside a label that turns into "Saving…" made the same button 19px narrower. Every block and example now uses `loading` and keeps one label.
+
+### Loading states
+
+A wait no longer changes the size of any component, on the web and React Native. What moved, and what it does now:
+
+- **Charts** hold their legend and list from `config` before the first data, and a skeleton fills the plot. A Donut Chart used to grow 96px when its data arrived, and an Instrument Dial appeared out of nothing. Status Bar and Heat Calendar keep the lines under them.
+- **Buttons inside components** keep their width: Allow once in Tool Approval, "Load earlier messages", Load more in Kanban, and Bottom Nav actions. Kanban's Add button stays in the header while a page of cards loads.
+- **Context Window, Citation and Todo List** open at the size of what they are waiting for. Context Window used to double in height.
+- **Tab Strip** shows loading and errors in the icon's place, or after the title when a tab has no icon.
+- **File Upload** gives the percentage, the bar and the buttons places of their own. Replace is there during the upload, not only after it.
+- **Test Results, Tool Call, Image Generation and Canvas** nodes stay one size as their status changes. Give a Canvas node that hasn't run `status="idle"`.
+- **Thread** keeps room for a reply's actions while it streams, and **Record View** for its cover while the record loads.
+- **Images** in Markdown hold a 16:9 place until they load. Chain of Thought crops its pictures to 16:9; pressing one opens all of it.
+- **Command** takes `loading={false}` as well as `true`: a field that may load keeps the spinner's room from the start.
+- **App Shell** no longer sends a section that is still streaming in back to its fallback. It did so once on every load, to the page and to panels.
 
 ### Event Calendar
 

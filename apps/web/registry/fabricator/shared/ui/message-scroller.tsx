@@ -21,7 +21,6 @@ import {
 import { useMotionPolicy } from "@/registry/bases/__base__/lib/motion-policy"
 import { Badge } from "@/registry/bases/__base__/ui/badge"
 import { Button } from "@/registry/bases/__base__/ui/button"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // How close to the end counts as at the end, as the primitive measures it.
@@ -451,25 +450,19 @@ function MessageScrollerHistory({
           <Button
             variant="ghost"
             size="sm"
-            aria-disabled={loading || undefined}
-            onClick={() => {
-              if (!loading) onLoad?.()
-            }}
+            loading={loading}
+            onClick={() => onLoad?.()}
             className="cn-message-scroller-history-button"
           >
-            {loading ? (
-              <Spinner aria-hidden data-icon="inline-start" />
-            ) : (
-              <IconPlaceholder
-                lucide="ArrowUpIcon"
-                tabler="IconArrowUp"
-                hugeicons="ArrowUp02Icon"
-                phosphor="ArrowUpIcon"
-                remixicon="RiArrowUpLine"
-                data-icon="inline-start"
-              />
-            )}
-            {loading ? "Loading earlier messages" : "Load earlier messages"}
+            <IconPlaceholder
+              lucide="ArrowUpIcon"
+              tabler="IconArrowUp"
+              hugeicons="ArrowUp02Icon"
+              phosphor="ArrowUpIcon"
+              remixicon="RiArrowUpLine"
+              data-icon="inline-start"
+            />
+            Load earlier messages
           </Button>
           <span role="status" className="sr-only">
             {loading ? "Loading earlier messages" : ""}

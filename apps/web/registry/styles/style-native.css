@@ -2817,7 +2817,8 @@
 /* MARK: Chart Kit */
 
 /* The plot: its font size is the axis labels', which the layout measures
-     against. Dimmed while loading. */
+     against. What it draws dims while loading; before the first data a
+     skeleton fills it, or its own empty marks do. */
 .cn-chart-plot {
   @apply text-(length:--type-xs-size) leading-(--type-xs-leading) data-[loading=true]:opacity-50;
 }
@@ -2913,8 +2914,10 @@
   @apply max-w-60 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
+/* The legend: a wrapping row of toggles. Named by data that hasn't arrived,
+     it keeps the room of one line. */
 .cn-chart-legend {
-  @apply gap-x-(--density-4);
+  @apply min-h-(--density-32) gap-x-(--density-4);
 }
 
 /* Each toggle keeps a 32pt row; a hidden series greys out with a hollow
@@ -3667,16 +3670,26 @@
   @apply mt-(--density-2);
 }
 
+/* The source as it will read: the site, its title, two lines of the page
+     and the link, each as tall as its own lines. */
 .cn-citation-preview-loading {
-  @apply w-full gap-(--density-8);
+  @apply w-full gap-(--density-6);
 }
 
 .cn-citation-preview-skeleton-site {
-  @apply h-3 w-24;
+  @apply h-(--type-sm-leading) w-24;
 }
 
 .cn-citation-preview-skeleton-title {
-  @apply h-4 w-full;
+  @apply h-(--type-base-leading) w-4/5;
+}
+
+.cn-citation-preview-skeleton-snippet {
+  @apply h-[calc(var(--type-base-leading)*2)] w-full;
+}
+
+.cn-citation-preview-skeleton-open {
+  @apply mt-(--density-2) h-6 w-16 md:h-7;
 }
 
 /* MARK: Favicon */
@@ -3702,10 +3715,6 @@
 
 .cn-citations {
   @apply -ms-(--density-8) self-start;
-}
-
-.cn-citations-loading {
-  @apply ms-0 flex-row items-center gap-(--density-6);
 }
 
 /* Favicons overlap, each ringed in the background colour. */
@@ -4036,7 +4045,7 @@
 }
 
 .cn-command-input-spinner {
-  @apply text-muted-foreground;
+  @apply size-(--density-icon-16) items-center justify-center text-muted-foreground;
 }
 
 /* The list is divided from the search row. Its height follows its rows on
@@ -4413,16 +4422,26 @@
 
 /* MARK: Loading */
 
-.cn-context-window-loading {
-  @apply flex-col gap-(--density-8);
+/* Bars where the figures and names will be, each inside the line it stands
+     for, so the panel is as tall loading as loaded. */
+.cn-context-window-skeleton-summary {
+  @apply h-(--type-h3-leading);
 }
 
 .cn-context-window-skeleton-total {
-  @apply h-(--density-20) w-32;
+  @apply h-(--density-16) w-32;
+}
+
+.cn-context-window-skeleton-label {
+  @apply h-(--density-12) w-20;
+}
+
+.cn-context-window-skeleton-value {
+  @apply h-(--density-12) w-10;
 }
 
 .cn-context-window-skeleton-bar {
-  @apply h-2 w-full;
+  @apply h-2 w-full rounded-full;
 }
 
 /* MARK: Footer */
@@ -4431,8 +4450,12 @@
   @apply flex-row items-center gap-(--density-6) border-t border-border pt-(--density-10);
 }
 
+.cn-context-window-footer-start {
+  @apply me-auto min-w-0 shrink flex-row items-center gap-(--density-6);
+}
+
 .cn-context-window-footer-label {
-  @apply me-auto shrink text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
+  @apply shrink text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-context-window-spinner {
@@ -4585,8 +4608,17 @@
   @apply gap-(--density-2);
 }
 
+/* A row on its way: the control unseen in its own size, under a skeleton. */
+.cn-control-loading {
+  @apply min-h-(--density-36);
+}
+
+.cn-control-loading-field {
+  @apply gap-(--density-6);
+}
+
 .cn-control-skeleton {
-  @apply h-(--density-36) rounded-(--radius-control);
+  @apply rounded-(--radius-control);
 }
 
 .cn-control-description {
@@ -7354,9 +7386,10 @@
   @apply z-10;
 }
 
-/* The range and the key: small and grey, under the grid. */
+/* The range and the key: small and grey, under the grid. It holds its line
+     before the data. */
 .cn-heat-calendar-footer {
-  @apply gap-x-(--density-12) gap-y-(--density-4);
+  @apply min-h-(--type-sm-leading) gap-x-(--density-12) gap-y-(--density-4);
 }
 
 .cn-heat-calendar-footer-text {
@@ -7629,9 +7662,10 @@
   @apply gap-(--density-2);
 }
 
-/* The caption size, the label in medium weight over the prompt. */
+/* The caption size, the label in medium weight over the prompt. A line that
+     offers Stop keeps that button's height once the work is over. */
 .cn-image-generation-status-row {
-  @apply gap-(--density-6);
+  @apply gap-(--density-6) data-[cancelable=true]:min-h-6 md:data-[cancelable=true]:min-h-7;
 }
 
 .cn-image-generation-status-icon {
@@ -10920,12 +10954,14 @@
   @apply gap-(--density-8) px-(--density-16) pt-(--density-8) pb-(--density-16);
 }
 
+/* Rows on the properties' own pitch, so the fields land where they were
+     drawn. */
 .cn-record-view-state {
-  @apply gap-(--density-12) pt-(--density-4);
+  @apply gap-px;
 }
 
 .cn-record-view-skeleton {
-  @apply gap-(--density-24);
+  @apply h-(--density-32) gap-(--density-24);
 }
 
 .cn-record-view-skeleton-label {
@@ -11186,8 +11222,10 @@
 
 /* MARK: Loading */
 
+/* The header's room over the rows, one tier or two and its hairline, so the
+     first row is where the placeholder was. */
 .cn-resource-timeline-skeleton {
-  @apply pt-(--density-36);
+  @apply pt-[calc(var(--density-36)+1px)] data-[tiers=2]:pt-[calc(var(--density-28)+var(--density-36)+1px)];
 }
 
 .cn-resource-timeline-skeleton-row {
@@ -12020,8 +12058,9 @@
   @apply z-10;
 }
 
+/* The dates and the uptime hold their line before the data. */
 .cn-status-bar-footer {
-  @apply gap-(--density-8);
+  @apply min-h-(--type-sm-leading) gap-(--density-8);
 }
 
 /* The first and last day: small and grey, tabular. */
@@ -12034,9 +12073,10 @@
   @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground tabular-nums;
 }
 
-/* Every status shown, by name: colour never names a status alone. */
+/* Every status shown, by name: colour never names a status alone. Which ones
+     is up to the data, so it holds one line until then. */
 .cn-status-bar-legend {
-  @apply gap-x-(--density-12) gap-y-(--density-4);
+  @apply min-h-(--type-sm-leading) gap-x-(--density-12) gap-y-(--density-4);
 }
 
 .cn-status-bar-legend-item {
@@ -12804,8 +12844,10 @@
   @apply data-[test=failed]:bg-destructive data-[test=passed]:bg-success data-[test=skipped]:bg-warning;
 }
 
+/* The test running now, as tall as the filter that takes its place once the
+     run ends, so the suites under it stay put. */
 .cn-test-results-current {
-  @apply gap-(--density-8);
+  @apply min-h-(--density-28) gap-(--density-8);
 }
 
 .cn-test-results-current-text {

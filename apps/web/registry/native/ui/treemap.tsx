@@ -9,6 +9,7 @@ import {
   type ChartActive,
   type ChartConfig,
   type ChartDatum,
+  getAwaitedSeries,
   getStaggeredProgress,
 } from "@/registry/fabricator/shared/lib/chart-model"
 import {
@@ -125,9 +126,15 @@ function Treemap<TDatum extends ChartDatum>({
   const nameText = readText(useResolveClassNames(treemapCellNameStyle()))
   const valueText = readText(useResolveClassNames(treemapCellValueStyle()))
 
+  // Before the first data the legend takes its room from the groups the
+  // config names.
+  const isAwaiting = loading && data.length === 0
   const groups = React.useMemo(
-    () => getTreemapGroups(data, config, nameField),
-    [data, config, nameField]
+    () =>
+      isAwaiting
+        ? getAwaitedSeries(config ?? {})
+        : getTreemapGroups(data, config, nameField),
+    [isAwaiting, data, config, nameField]
   )
   const groupConfig = React.useMemo<ChartConfig>(
     () =>
@@ -199,7 +206,8 @@ function Treemap<TDatum extends ChartDatum>({
   }
 
   const isEmpty = model.cells.length === 0
-  const showLegend = legend ?? groups.length > 1
+  const showLegend =
+    legend ?? (groups.length > 1 || (isAwaiting && groups.length === 0))
   const drawnActive = activeCell
     ? (cells.find((cell) => cell.id === activeCell.id) ?? activeCell)
     : null
@@ -221,7 +229,7 @@ function Treemap<TDatum extends ChartDatum>({
       <View
         ref={plotRef}
         data-slot="chart-plot"
-        data-loading={loading}
+        data-loading={loading && !isEmpty}
         onLayout={onLayout}
         className="cn-chart-plot relative min-h-0 flex-1"
       >
@@ -306,7 +314,7 @@ function Treemap<TDatum extends ChartDatum>({
             </Svg>
           </ChartRevealFade>
         )}
-        {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+        {isEmpty && <ChartEmpty loading={loading}>{empty}</ChartEmpty>}
         {tooltip && size && content && anchor && (
           <ChartTooltip
             content={content}

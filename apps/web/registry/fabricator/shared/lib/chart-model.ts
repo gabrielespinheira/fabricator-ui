@@ -122,6 +122,20 @@ export function getChartSeries(
     .filter((series) => !hidden.has(series.key))
 }
 
+/** The key of a series whose colour the data has yet to decide. */
+const AWAITED_PAINT: ChartPaint = { token: "muted" }
+
+/**
+ * What a chart whose data names its series shows until that data is in: the
+ * ones the config names. The rest of the palette goes by the data's order, so
+ * a series without a colour of its own stays grey.
+ */
+export function getAwaitedSeries(config: ChartConfig): ChartSeries[] {
+  return getChartSeries(config).map((series) =>
+    config[series.key]?.color ? series : { ...series, paint: AWAITED_PAINT }
+  )
+}
+
 /** A finite number from a datum's field, or null for a gap. */
 export function readChartNumber(datum: ChartDatum, key: string) {
   const value = datum[key]

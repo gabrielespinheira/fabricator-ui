@@ -151,6 +151,31 @@ export function getDialParts<TDatum extends ChartDatum>({
   })
 }
 
+/** The dials to expect before any arrives: the ones the config names, else one. */
+export function getAwaitedDialParts({
+  valueKey = "value",
+  min = 0,
+  max = 100,
+  config = {},
+}: {
+  valueKey?: string
+  min?: number
+  max?: number
+  config?: ChartConfig
+}): DialPart[] {
+  const names = Object.keys(config)
+  return (names.length > 0 ? names : [""]).map((name, row) => ({
+    id: name,
+    label: config[name]?.label ?? "\u00a0",
+    paint: getChartPaint(config[name]?.color, 0),
+    value: null,
+    min,
+    max,
+    row,
+    valueKey,
+  }))
+}
+
 /** A value's place on its scale, pinned to the ends. */
 export function getDialFraction(value: number, min: number, max: number) {
   if (!(max > min)) return 0

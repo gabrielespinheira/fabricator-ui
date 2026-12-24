@@ -224,7 +224,7 @@ The [Color Picker](./color-picker) isn't part of the first load. It downloads wh
 | Control           | Value              | For                                            |
 | ----------------- | ------------------ | ---------------------------------------------- |
 | `ControlText`     | `string`           | One line, with a `prefix` and a `suffix`       |
-| `ControlTextarea` | `string`           | Several lines; it grows with its text          |
+| `ControlTextarea` | `string`           | Two lines, or `rows`; it grows with its text   |
 | `ControlValue`    | anything, `format` | A figure to read; `history` draws a line       |
 | `ControlButton`   | -                  | An action: Play, Randomize; `pending` holds it |
 
@@ -280,7 +280,7 @@ A header and a footer that stay, tabs, and a search that reads labels, group tit
 
 <ComponentPreview name="controls-states" previewClassName="h-auto" />
 
-`loading` holds every row's height with a skeleton. `error` and `description` go under a control and are read with it.
+`loading` puts a skeleton in each value's place, so every row keeps its height and its label. `error` and `description` go under a control and are read with it.
 
 ### Sizes and outline
 

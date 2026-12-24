@@ -40,7 +40,6 @@ import {
 import { useSurfaceColor } from "@/registry/native/lib/surface-color"
 import { Badge } from "@/registry/native/ui/badge"
 import { Button } from "@/registry/native/ui/button"
-import { Spinner } from "@/registry/native/ui/spinner"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 // The website's parts on an inverted FlatList: the newest message is offset 0,
@@ -657,20 +656,16 @@ function MessageScrollerHistoryRow({
           <Button
             variant="ghost"
             size="sm"
+            loading={loading}
             className="cn-message-scroller-history-button"
-            aria-busy={loading}
             accessibilityLabel={
               loading ? "Loading earlier messages" : "Load earlier messages"
             }
             accessibilityLiveRegion="polite"
-            onPress={() => {
-              if (!loading) onLoad?.()
-            }}
+            onPress={() => onLoad?.()}
           >
-            {loading ? <Spinner aria-hidden /> : <ArrowUpIcon aria-hidden />}
-            <Text>
-              {loading ? "Loading earlier messages" : "Load earlier messages"}
-            </Text>
+            <ArrowUpIcon aria-hidden />
+            <Text>Load earlier messages</Text>
           </Button>
         </TextStyle>
       )}

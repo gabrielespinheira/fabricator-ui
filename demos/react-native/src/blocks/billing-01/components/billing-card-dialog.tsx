@@ -172,11 +172,7 @@ export function BillingCardDialog({
               Cancel
             </Button>
             <BillingButton isPending={isSaving} onPress={submit}>
-              {isSaving
-                ? "Checking…"
-                : amountDue
-                  ? `Pay ${amountDue}`
-                  : "Save card"}
+              {amountDue ? `Pay ${amountDue}` : "Save card"}
             </BillingButton>
           </>
         )

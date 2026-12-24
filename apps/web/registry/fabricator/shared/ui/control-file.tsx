@@ -4,6 +4,7 @@
 // row shows the upload, its failure and a way to try again; without it the
 // value is an address that lives as long as the page.
 import * as React from "react"
+import { cn } from "cn"
 
 import {
   type ControlValueProps,
@@ -151,7 +152,16 @@ function FilePicker({
         className="cn-control-file-trigger flex min-w-0 flex-1 items-center self-stretch text-start outline-none"
         onClick={() => input.current?.click()}
       >
-        {isUploading ? <Spinner /> : mark}
+        {/* The spinner takes the mark's place in the mark's own room. */}
+        <span
+          data-slot="control-file-mark"
+          className="cn-control-file-mark relative flex shrink-0"
+        >
+          <span className={cn("contents", isUploading && "invisible")}>
+            {mark}
+          </span>
+          {isUploading ? <Spinner className="absolute inset-0 m-auto" /> : null}
+        </span>
         <span
           data-empty={name || isUploading ? undefined : ""}
           data-failed={hasFailed || undefined}

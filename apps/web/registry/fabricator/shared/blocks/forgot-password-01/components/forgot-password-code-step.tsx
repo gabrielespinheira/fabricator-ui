@@ -28,7 +28,6 @@ import {
   InputOTPSeparator,
   InputOTPSlot,
 } from "@/registry/bases/__base__/ui/input-otp"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 
 const SLOT_GROUPS = [
   [0, 1, 2],
@@ -181,9 +180,8 @@ export function ForgotPasswordCodeStep({
               )}
             </div>
           </Field>
-          <Button type="submit" className="w-full">
-            {isVerifying && <Spinner data-icon="inline-start" />}
-            {isVerifying ? "Verifying…" : "Verify code"}
+          <Button type="submit" className="w-full" loading={isVerifying}>
+            Verify code
           </Button>
         </FieldGroup>
       </fieldset>

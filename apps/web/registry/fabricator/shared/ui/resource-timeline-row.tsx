@@ -289,14 +289,19 @@ const TimelineRow = React.memo(
   ResourceTimelineRowInner
 ) as typeof ResourceTimelineRowInner
 
-/** Rows of placeholder text while the resources load. */
+/** Rows of placeholder text while the resources load, where the rows will be. */
 function ResourceTimelineSkeleton({
+  tiers = 1,
   className,
   ...props
-}: React.ComponentProps<"div">) {
+}: React.ComponentProps<"div"> & {
+  /** The lines of the time header the rows start under. */
+  tiers?: 1 | 2
+}) {
   return (
     <div
       data-slot="resource-timeline-skeleton"
+      data-tiers={tiers}
       role="status"
       aria-label="Loading"
       className={cn(

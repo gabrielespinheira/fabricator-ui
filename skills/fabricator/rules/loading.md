@@ -16,23 +16,24 @@ The rule behind all of it: the layout is settled before the data arrives, everyt
 
 ## Choosing the indicator
 
-| Waiting for                        | Show                                                                     |
-| ---------------------------------- | ------------------------------------------------------------------------ |
-| The first data of a page or region | One `Skeleton` filling each card's content area, or one per row          |
-| New data for what is on screen     | The current content, dimmed                                              |
-| The result of an action            | The result at once when it can be undone; else a `Spinner` in the button |
-| Work of known length               | `Progress` with words: "Importing 240 of 1,200 rows"                     |
-| Text being written                 | `motion-shimmer` text, then the text streaming in                        |
-| An image, a map, a video           | Its `AspectRatio` box until it loads                                     |
-| Under about 300ms                  | Nothing                                                                  |
+| Waiting for                        | Show                                                                    |
+| ---------------------------------- | ----------------------------------------------------------------------- |
+| The first data of a page or region | One `Skeleton` filling each card's content area, or one per row         |
+| New data for what is on screen     | The current content, dimmed                                             |
+| The result of an action            | The result at once when it can be undone; else the `Button`'s `loading` |
+| Work of known length               | `Progress` with words: "Importing 240 of 1,200 rows"                    |
+| Text being written                 | `motion-shimmer` text, then the text streaming in                       |
+| An image, a map, a video           | Its `AspectRatio` box until it loads                                    |
+| Under about 300ms                  | Nothing                                                                 |
 
 ## What the components already do
 
 - `Skeleton` is the hover fill with a slow pulse. Use it as one block filling a box whose size is settled: a card's content area at its set height or `min-h-*`, a stat card's value area, a list or table row at the row height, a whole card in a grid of cards. Don't build placeholders from text bars, avatar circles or badge pills; real text wraps and names vary, so they shift when the content lands.
-- Charts take `loading`: the plot keeps its size, dims while new data is on the way, sets `aria-busy`, and shows its `empty` message only once loading is over. Use it for the first load too, instead of swapping the chart for a skeleton.
+- `Button` takes `loading`: its label hides in place and a `Spinner` sits over it, so the button keeps its width, its focus and its neighbours, and a press does nothing. Leave the label as it is; "Save" turning into "Saving…" has two widths. The same holds for every component with a wait of its own: pass its `loading` (or `pending`, or a status) rather than drawing a spinner beside it.
+- Charts take `loading`: the plot, the legend and the list keep their size, the drawing dims while new data is on the way, `aria-busy` is set, and the `empty` message shows only once loading is over. Use it for the first load too, with the same `config`: a skeleton fills the plot and the legend takes its room from the names in `config`.
 - `DataTable` draws skeleton rows when it has none, and a thin shimmering bar over the rows it has while it refreshes. With a loader, rows not loaded yet are skeleton rows in their place, so the scroll never changes length.
 - Shimmering text is the `motion-shimmer` utility ("Thinking…", "Saving draft…"): one glint at one pace on any line, timed by the motion speed. `shimmer` from `shadcn/tailwind.css` still works, but its sweep speeds up on long lines.
-- `Spinner` goes in the control that started the wait; `Progress` for work of known length.
+- `Spinner` on its own goes in a control you build yourself, over what it covers, which keeps its place at `opacity-0`. `Progress` is for work of known length.
 
 ## Next.js
 
@@ -49,7 +50,7 @@ The rule behind all of it: the layout is settled before the data arrives, everyt
 - Changes to what is already on screen (a period, a filter, a tab) run in a transition (`useTransition`): the current view stays, marked pending, while the next one prepares. Never let them fall back to a skeleton.
 - Search as you type defers its results (`useDeferredValue`), so the list doesn't blank between keystrokes.
 - Quick, reversible actions (toggle, rename, reorder, add a row) show their result at once (`useOptimistic`) and roll back with an error toast if the server refuses.
-- A pending button keeps its width: reserve the longer of its two labels, and let the spinner take the icon's place.
+- Give the pending flag to the button that started it: `<Button loading={isPending}>Save changes</Button>`.
 
 ## Data
 

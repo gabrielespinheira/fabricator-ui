@@ -1039,7 +1039,12 @@ function ThreadAssistantMessage({
           ) : (
             body
           ))}
-        {!live ? (
+        {live ? (
+          // The actions' room, so the text doesn't jump when the reply ends.
+          <MessageFooter aria-hidden>
+            <MessageActions />
+          </MessageFooter>
+        ) : (
           <MessageFooter reveal={isLast ? "always" : "hover"}>
             <MessageActions>
               {run.status === "cancelled" ? (
@@ -1075,7 +1080,7 @@ function ThreadAssistantMessage({
               ) : null}
             </MessageActions>
           </MessageFooter>
-        ) : null}
+        )}
       </MessageContent>
     </Message>
   )

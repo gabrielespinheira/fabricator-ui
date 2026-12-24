@@ -72,8 +72,10 @@
   @apply my-[0.5em] border-border;
 }
 
+/* A picture still loading holds the column's width at 16:9; `auto` hands over
+     to its own ratio as soon as the browser reads it. */
 .cn-markdown-image {
-  @apply h-auto max-w-full rounded-(--radius-control);
+  @apply h-auto max-w-full rounded-(--radius-control) data-loading:aspect-[auto_16/9] data-loading:w-full data-loading:bg-muted;
 }
 
 .cn-markdown-list {

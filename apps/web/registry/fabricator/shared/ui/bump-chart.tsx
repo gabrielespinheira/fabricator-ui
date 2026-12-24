@@ -406,7 +406,7 @@ function BumpChart<TDatum extends ChartDatum>({
             })}
           </svg>
         )}
-        {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+        {isEmpty && <ChartEmpty loading={loading}>{empty}</ChartEmpty>}
         {tooltip && size && content && anchor && (
           <ChartTooltip
             content={content}

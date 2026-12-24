@@ -46,7 +46,8 @@ type CommandPageMeta = { title?: string; icon?: React.ReactNode }
 
 type CommandState = {
   pages: readonly string[]
-  loading: boolean
+  /** Undefined for a menu that never loads. */
+  loading: boolean | undefined
   selectedPage: string | undefined
   openPage: (page: string, opener?: string) => void
   goBack: () => void
@@ -101,7 +102,7 @@ function Command({
   pages: pagesProp,
   defaultPages,
   onPagesChange,
-  loading = false,
+  loading,
   value: valueProp,
   defaultValue,
   onValueChange,
@@ -414,14 +415,16 @@ function CommandInput({
           )}
           {...props}
         />
-        {state?.loading ? (
+        {/* A menu that loads keeps the spinner's place, so the text you type
+            doesn't lose and regain it on every search. */}
+        {state?.loading === undefined ? null : (
           <span
             data-slot="command-input-spinner"
             className="cn-command-input-spinner grid shrink-0 place-items-center"
           >
-            <Spinner aria-hidden />
+            {state.loading ? <Spinner aria-hidden /> : null}
           </span>
-        ) : null}
+        )}
       </div>
     </div>
   )

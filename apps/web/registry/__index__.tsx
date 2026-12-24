@@ -167,7 +167,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["spinner"],
       files: [
         {
           path: "styles/base-fabricator/ui/button.tsx",
@@ -1314,7 +1314,6 @@ export const Index: Record<string, Record<string, any>> = {
       registryDependencies: [
         "badge",
         "button",
-        "spinner",
         "message-scroller-controls-model",
         "motion-policy",
       ],
@@ -1494,7 +1493,6 @@ export const Index: Record<string, Record<string, any>> = {
         "input",
         "input-group",
         "alert",
-        "spinner",
       ],
       files: [
         {
@@ -1543,7 +1541,6 @@ export const Index: Record<string, Record<string, any>> = {
         "input",
         "input-group",
         "alert",
-        "spinner",
       ],
       files: [
         {
@@ -1603,7 +1600,6 @@ export const Index: Record<string, Record<string, any>> = {
         "input-group",
         "input-otp",
         "alert",
-        "spinner",
       ],
       files: [
         {
@@ -1806,7 +1802,6 @@ export const Index: Record<string, Record<string, any>> = {
         "field",
         "input",
         "button",
-        "spinner",
         "fluid-hover",
       ],
       files: [
@@ -2855,7 +2850,6 @@ export const Index: Record<string, Record<string, any>> = {
         "alert",
         "empty",
         "skeleton",
-        "spinner",
       ],
       files: [
         {

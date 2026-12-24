@@ -12,6 +12,7 @@ import {
   useControl,
 } from "@/registry/fabricator/shared/hooks/use-controls"
 import { useFieldControl } from "@/registry/native/lib/field-model"
+import { hideChild, LabelSpinner } from "@/registry/native/lib/loading-label"
 import { usePressScale } from "@/registry/native/lib/motion"
 import { PressWash } from "@/registry/native/lib/press-wash"
 import {
@@ -21,7 +22,6 @@ import {
   type ControlRowOptions,
   renderInRow,
 } from "@/registry/native/ui/control"
-import { Spinner } from "@/registry/native/ui/spinner"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 /** A row's name and a control's own: "Offset, X". */
@@ -281,7 +281,7 @@ type ControlButtonProps = Omit<
   "children"
 > &
   Omit<ControlRowOptions, "onReset" | "modified" | "names"> & {
-    /** Holds the button and shows a spinner while its work runs. */
+    /** Its work is running: a spinner takes the label's place. */
     pending?: boolean
     variant?: "default" | "destructive"
     children?: React.ReactNode
@@ -324,6 +324,7 @@ function ControlButton({
         disabled={disabled || pending}
         className={cn(
           "cn-control-button relative min-w-0 flex-1 flex-row items-center justify-center overflow-hidden disabled:opacity-50",
+          pending && "disabled:opacity-100",
           className
         )}
         onPressIn={press.onPressIn}
@@ -348,8 +349,13 @@ function ControlButtonLabel({
 }: Pick<ControlButtonProps, "variant" | "pending" | "children">) {
   const content = (
     <>
-      {pending ? <Spinner /> : null}
-      {renderTextChildren(children)}
+      {renderTextChildren(
+        React.Children.map(children, (child) =>
+          pending ? hideChild(child) : child
+        ),
+        pending ? { className: "opacity-0" } : undefined
+      )}
+      {pending ? <LabelSpinner /> : null}
     </>
   )
   return variant === "destructive" ? (

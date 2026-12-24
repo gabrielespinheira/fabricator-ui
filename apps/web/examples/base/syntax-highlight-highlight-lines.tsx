@@ -7,13 +7,13 @@ import {
   SyntaxHighlightTitle,
 } from "@/styles/base-fabricator/ui/syntax-highlight"
 
-const code = `import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
+const code = `import { useTransition } from "react"
+import { Button } from "@/components/ui/button"
 
-export function SaveButton({ isSaving }: { isSaving: boolean }) {
+export function SaveButton({ onSave }: { onSave: () => Promise<void> }) {
+  const [isSaving, startSaving] = useTransition()
   return (
-    <Button disabled={isSaving}>
-      {isSaving ? <Spinner data-icon="inline-start" /> : null}
+    <Button loading={isSaving} onClick={() => startSaving(onSave)}>
       Save changes
     </Button>
   )
@@ -31,7 +31,7 @@ export function SyntaxHighlightHighlightLines() {
         <SyntaxHighlightTitle />
         <SyntaxHighlightCopy />
       </SyntaxHighlightHeader>
-      <SyntaxHighlightContent showLineNumbers highlightLines={[2, [6, 7]]} />
+      <SyntaxHighlightContent showLineNumbers highlightLines={[2, [7, 9]]} />
     </SyntaxHighlight>
   )
 }

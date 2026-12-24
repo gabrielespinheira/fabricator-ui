@@ -7,6 +7,7 @@ import {
   type ChartActive,
   type ChartConfig,
   type ChartDatum,
+  getAwaitedSeries,
   getStaggeredProgress,
 } from "@/registry/bases/__base__/lib/chart-model"
 import {
@@ -107,10 +108,18 @@ function RadialChart<TDatum extends ChartDatum>({
     () => getRadialParts({ data, nameKey, valueKey, config }),
     [data, nameKey, valueKey, config]
   )
+  const isEmpty = parts.length === 0
+  // Before the first data the legend takes its room from the rings the config
+  // names.
+  const isAwaiting = isEmpty && loading
   const partConfig = React.useMemo(
     () =>
-      Object.fromEntries(parts.map((part) => [part.id, { label: part.label }])),
-    [parts]
+      isAwaiting
+        ? config
+        : Object.fromEntries(
+            parts.map((part) => [part.id, { label: part.label }])
+          ),
+    [isAwaiting, config, parts]
   )
   const { hidden, toggle, spotlight, setSpotlight } =
     useChartLegendState(partConfig)
@@ -177,8 +186,9 @@ function RadialChart<TDatum extends ChartDatum>({
     )
   }
 
-  const isEmpty = parts.length === 0
-  const showLegend = legend ?? parts.length > 1
+  const series = isAwaiting ? getAwaitedSeries(config) : getRadialSeries(model)
+  const showLegend =
+    legend ?? (series.length > 1 || (isAwaiting && series.length === 0))
   // A ring as it is drawn now: tweened, and swept as far as the draw-in has
   // taken it. Null while it is leaving or not drawn.
   const getDrawnRing = (id: string | undefined) => {
@@ -293,7 +303,14 @@ function RadialChart<TDatum extends ChartDatum>({
             {centerText}
           </div>
         )}
-        {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+        {isEmpty && (
+          <ChartEmpty
+            loading={loading}
+            className={isHalf ? "rounded-t-full" : "rounded-full"}
+          >
+            {empty}
+          </ChartEmpty>
+        )}
         {tooltip && size && content && anchor && (
           <ChartTooltip
             content={content}
@@ -322,7 +339,7 @@ function RadialChart<TDatum extends ChartDatum>({
       {showLegend && (
         <ChartLegend
           className="justify-center"
-          series={getRadialSeries(model)}
+          series={series}
           hidden={hidden}
           onToggle={toggle}
           onSpotlight={setSpotlight}

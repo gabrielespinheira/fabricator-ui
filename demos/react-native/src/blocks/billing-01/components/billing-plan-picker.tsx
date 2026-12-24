@@ -549,7 +549,7 @@ export function BillingPlanPicker({
                 isPending={isPaying}
                 onPress={() => setConfirming(true)}
               >
-                {isPaying ? "Paying…" : summary.action}
+                {summary.action}
               </BillingButton>
               <Button variant="ghost" disabled={isPaying} onPress={onCancel}>
                 Back to billing

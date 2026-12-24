@@ -189,7 +189,7 @@ export function MembersInviteDialog({
                 )
               }
             >
-              {isSending ? "Sending" : "Try again"}
+              Try again
             </MembersButton>
           </>
         }
@@ -232,7 +232,7 @@ export function MembersInviteDialog({
             isDisabled={ready.length === 0}
             isPending={isSending}
           >
-            {getSendLabel({ count: ready.length, seatsToAdd, isSending })}
+            {getSendLabel({ count: ready.length, seatsToAdd })}
           </MembersButton>
         </>
       }
@@ -341,13 +341,10 @@ function merge(
 function getSendLabel({
   count,
   seatsToAdd,
-  isSending,
 }: {
   count: number
   seatsToAdd: number
-  isSending: boolean
 }) {
-  if (isSending) return "Sending"
   if (count === 0) return "Send invitations"
   return seatsToAdd > 0
     ? `Add ${pluralize(seatsToAdd, "seat")} and send ${count}`

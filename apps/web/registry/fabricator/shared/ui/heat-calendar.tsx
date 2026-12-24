@@ -239,6 +239,7 @@ function HeatCalendar<TDatum extends ChartDatum>({
 
   const stableRange = useStableRange(range)
   const stableThresholds = useStableThresholds(thresholds)
+  const awaits = loading && data.length === 0
   const model = React.useMemo(
     () =>
       getHeatCalendarModel({
@@ -251,6 +252,7 @@ function HeatCalendar<TDatum extends ChartDatum>({
         color,
         size: size ?? FALLBACK_SIZE,
         fontSize,
+        awaits,
       }),
     [
       data,
@@ -262,6 +264,7 @@ function HeatCalendar<TDatum extends ChartDatum>({
       color,
       size,
       fontSize,
+      awaits,
     ]
   )
   const dataVersion = React.useMemo(
@@ -273,6 +276,7 @@ function HeatCalendar<TDatum extends ChartDatum>({
       weekStartsOn,
       stableThresholds,
       color,
+      awaits,
     }),
     [
       data,
@@ -282,6 +286,7 @@ function HeatCalendar<TDatum extends ChartDatum>({
       weekStartsOn,
       stableThresholds,
       color,
+      awaits,
     ]
   )
   const cells = useChartTween(
@@ -381,6 +386,7 @@ function HeatCalendar<TDatum extends ChartDatum>({
         ref={plotRef}
         data-slot="chart-plot"
         data-empty={isEmpty || undefined}
+        data-awaiting={model.isAwaiting || undefined}
         className="cn-chart-plot cn-heat-calendar-plot relative flex"
         style={isEmpty ? undefined : { height: model.height }}
       >
@@ -484,20 +490,22 @@ function HeatCalendar<TDatum extends ChartDatum>({
                   )}
                 </svg>
               )}
-              <ChartInspector
-                label={label}
-                count={model.cells.length}
-                active={activeCell?.index ?? null}
-                onActiveChange={inspect}
-                getIndexAt={(point) => getHeatCalendarIndexAt(model, point)}
-                getStep={getHeatCalendarStep}
-                valueText={activeCell ? content?.title : undefined}
-                className="touch-manipulation"
-              />
+              {!model.isAwaiting && (
+                <ChartInspector
+                  label={label}
+                  count={model.cells.length}
+                  active={activeCell?.index ?? null}
+                  onActiveChange={inspect}
+                  getIndexAt={(point) => getHeatCalendarIndexAt(model, point)}
+                  getStep={getHeatCalendarStep}
+                  valueText={activeCell ? content?.title : undefined}
+                  className="touch-manipulation"
+                />
+              )}
             </div>
           </div>
         )}
-        {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+        {isEmpty && <ChartEmpty loading={loading}>{empty}</ChartEmpty>}
         {tooltip && size && content && anchor && (
           <ChartTooltip
             content={content}

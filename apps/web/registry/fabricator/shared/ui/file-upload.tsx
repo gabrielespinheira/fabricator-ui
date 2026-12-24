@@ -958,7 +958,8 @@ function AreaMeta({
               style={{ transform: `scaleX(${(progress ?? 0) / 100})` }}
             />
           </span>
-          <span className="shrink-0 tabular-nums">
+          {/* The room "100%" takes, so the bar beside it stays put. */}
+          <span className="w-[5ch] shrink-0 text-start whitespace-nowrap tabular-nums">
             {progress === null ? "Starting" : `${progress}%`}
           </span>
         </>
@@ -1041,7 +1042,10 @@ function AreaRemove({
   file: File
   status: AreaRowStatus
   rejection?: FileUploadRejection
-  /** A labelled outline button, for the single file's actions. */
+  /**
+   * A labelled outline button, for the single file's actions. Cancel and
+   * Remove take the same room.
+   */
   withText?: boolean
 }) {
   const { removeFile, dismissRejection, isDisabled } = useFileUpload()
@@ -1069,7 +1073,22 @@ function AreaRemove({
           : removeFile(file, { moveFocus: true })
       }
     >
-      {withText ? action : <CloseGlyph />}
+      {!withText ? (
+        <CloseGlyph />
+      ) : rejection ? (
+        action
+      ) : (
+        <span className="grid *:[grid-area:1/1]">
+          {["Cancel", "Remove"].map((label) => (
+            <span
+              key={label}
+              className={label === action ? undefined : "invisible"}
+            >
+              {label}
+            </span>
+          ))}
+        </span>
+      )}
     </button>
   )
 }
@@ -1155,7 +1174,6 @@ function AreaSingle({
 }) {
   const { openPicker, isDisabled } = useFileUpload()
   const { status, progress, message, url } = useAreaRow(file, rejection)
-  const isSettled = status === "idle" || status === "success"
 
   return (
     <div
@@ -1208,8 +1226,11 @@ function AreaSingle({
           data-slot="file-upload-area-actions"
           className="cn-file-upload-area-actions flex shrink-0 items-center"
         >
-          {status === "error" && <AreaRetry file={file} label="Retry" />}
-          {(isSettled || status === "rejected") && (
+          {/* Replace is there while the file uploads too, so the button under
+              the pointer stays put when the upload finishes. */}
+          {status === "error" ? (
+            <AreaRetry file={file} label="Retry" />
+          ) : (
             <button
               type="button"
               disabled={isDisabled}

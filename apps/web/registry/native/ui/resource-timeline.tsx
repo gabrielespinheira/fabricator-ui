@@ -30,7 +30,10 @@ import {
   type ResourceTimelineRow,
   type TimelineResource,
 } from "@/registry/fabricator/shared/lib/resource-timeline-model"
-import { type TimelineView } from "@/registry/fabricator/shared/lib/timeline-axis-model"
+import {
+  getHeaderGroups,
+  type TimelineView,
+} from "@/registry/fabricator/shared/lib/timeline-axis-model"
 import { Button } from "@/registry/native/ui/button"
 import { type Density, DensityProvider } from "@/registry/native/ui/density"
 import {
@@ -470,7 +473,14 @@ function ResourceTimelineContent({
         </View>
       ) : null}
       {timeline.isLoadingResources ? (
-        <ResourceTimelineSkeleton />
+        <ResourceTimelineSkeleton
+          tiers={
+            getHeaderGroups(timeline.axis, timeline.settings.showWeekNumbers)
+              .length > 0
+              ? 2
+              : 1
+          }
+        />
       ) : timeline.rows.length === 0 ? (
         <ResourceTimelineEmpty />
       ) : (

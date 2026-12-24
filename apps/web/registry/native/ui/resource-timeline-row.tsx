@@ -434,14 +434,20 @@ const TimelineLane = React.memo(TimelineLaneInner) as typeof TimelineLaneInner
 
 // --- Loading -----------------------------------------------------------------
 
-/** Rows of placeholder text while the resources load. */
+/** Rows of placeholder text while the resources load, where the rows will be. */
 function ResourceTimelineSkeleton({
+  tiers = 1,
   className,
   ...props
-}: React.ComponentProps<typeof View>) {
+}: React.ComponentProps<typeof View> & {
+  /** The lines of the time header the rows start under. */
+  tiers?: 1 | 2
+}) {
   return (
     <View
       data-slot="resource-timeline-skeleton"
+      // As text: the styles compare it with one.
+      data-tiers={String(tiers)}
       accessible
       accessibilityLabel="Loading"
       className={cn(

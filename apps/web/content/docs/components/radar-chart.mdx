@@ -181,4 +181,4 @@ All other props go to the root `<div>`.
 - Every value is also in a table hidden from sight, a row per axis and a column per series.
 - With two or more series the legend always shows, so no series is told apart by colour alone. Its items are toggle buttons with `aria-pressed`.
 - Text never takes a series colour: axis names and values stay in the text colours, beside a coloured key.
-- `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives.
+- `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives. Before the first data, a skeleton fills the plot and the legend takes its room from `config`, so nothing moves when it lands.

@@ -186,7 +186,7 @@ function TodoList({
             nestedScrollEnabled
           >
             {planning
-              ? ["70%" as const, "52%" as const].map((width) => (
+              ? (["70%", "52%", "61%"] as const).map((width) => (
                   <View
                     key={width}
                     aria-hidden

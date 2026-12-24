@@ -74,8 +74,10 @@
   @apply data-[test=failed]:bg-destructive data-[test=passed]:bg-success data-[test=skipped]:bg-warning;
 }
 
+/* The test running now, as tall as the filter that takes its place once the
+     run ends, so the suites under it stay put. */
 .cn-test-results-current {
-  @apply gap-(--density-8);
+  @apply min-h-(--density-28) gap-(--density-8);
 }
 
 .cn-test-results-current-text {

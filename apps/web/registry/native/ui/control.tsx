@@ -227,7 +227,7 @@ function ControlLabel({
   width: DimensionValue
   scrub: React.RefObject<ControlScrub | null>
   canScrub: boolean
-  onPress: () => void
+  onPress: (() => void) | undefined
   onReset: (() => void) | undefined
   children: React.ReactNode
 }) {
@@ -361,8 +361,8 @@ function Control({
                 isRead={isLabelRead}
                 width={labelWidth}
                 scrub={scrub}
-                canScrub={canScrub}
-                onPress={field.activate}
+                canScrub={canScrub && !isLoading}
+                onPress={isLoading ? undefined : field.activate}
                 onReset={
                   canReset
                     ? () => {
@@ -386,7 +386,19 @@ function Control({
                 className="cn-control-content flex-row items-center"
               >
                 {isLoading ? (
-                  <Skeleton className="cn-control-skeleton flex-1" />
+                  // The control itself holds the row's size, however tall it
+                  // is, so the ones under it stay where they are.
+                  <View
+                    pointerEvents="none"
+                    aria-hidden
+                    importantForAccessibility="no-hide-descendants"
+                    className="cn-control-loading min-w-0 flex-1 flex-row items-center"
+                  >
+                    <View className="cn-control-loading-field min-w-0 flex-1 flex-row items-center opacity-0">
+                      {renderTextChildren(children)}
+                    </View>
+                    <Skeleton className="cn-control-skeleton absolute inset-0" />
+                  </View>
                 ) : (
                   renderTextChildren(children)
                 )}

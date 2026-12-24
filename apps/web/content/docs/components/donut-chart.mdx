@@ -177,4 +177,4 @@ All other props go to the root `<div>`.
 - The list is a list named after `label`, and each row can take focus, which spotlights its slice as pointing at it does.
 - Every row is also in a table hidden from sight, with its value and share, folded rows included. The centre is hidden from screen readers, since the table and the list already hold its numbers.
 - Text never takes a slice's colour: the centre and the list stay in the text colours, beside a coloured key.
-- `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives.
+- `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives. Before the first data, a skeleton fills the plot and the legend or the list takes its rows from `config`, so nothing moves when it lands.

@@ -146,8 +146,17 @@
   @apply col-start-3 pt-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-destructive-text group-data-[layout=stacked]/control:col-span-2 group-data-[layout=stacked]/control:col-start-2 @max-[15rem]/controls:col-span-2 @max-[15rem]/controls:col-start-2;
 }
 
+/* A row on its way: the control unseen in its own size, under a skeleton. */
+.cn-control-loading {
+  @apply min-h-(--density-36);
+}
+
+.cn-control-loading-field {
+  @apply gap-(--density-6);
+}
+
 .cn-control-skeleton {
-  @apply h-(--density-36) flex-1 rounded-(--radius-control);
+  @apply rounded-(--radius-control);
 }
 
 /* MARK: Control Field */
@@ -294,7 +303,7 @@
 }
 
 .cn-control-textarea {
-  @apply max-h-48 bg-transparent px-(--density-8) py-[calc((var(--density-36)-1lh)/2)] text-[length:inherit] leading-snug text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed pointer-coarse:text-base;
+  @apply max-h-48 min-h-[calc((var(--control-rows)-1)*1lh+var(--density-36))] bg-transparent px-(--density-8) py-[calc((var(--density-36)-1lh)/2)] text-[length:inherit] leading-snug text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed pointer-coarse:text-base;
 }
 
 .cn-control-value {
@@ -306,7 +315,7 @@
 }
 
 .cn-control-button {
-  @apply h-(--density-36) cursor-pointer gap-(--density-6) rounded-(--radius-control) bg-hover px-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground transition-[color,background-color,box-shadow] duration-feedback ease-feedback hover:bg-active focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50 data-[variant=destructive]:text-destructive-text data-[variant=destructive]:hover:bg-destructive/10 [&_svg]:size-(--density-icon-14) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-14)];
+  @apply h-(--density-36) cursor-pointer gap-(--density-6) rounded-(--radius-control) bg-hover px-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground transition-[color,background-color,box-shadow] duration-feedback ease-feedback hover:bg-active focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50 data-loading:transition-[color,background-color,box-shadow,-webkit-text-fill-color] data-[variant=destructive]:text-destructive-text data-[variant=destructive]:hover:bg-destructive/10 [&_svg]:size-(--density-icon-14) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-14)] data-loading:[&>*]:transition-opacity;
 }
 
 /* A small button beside a control: link, sides, a variable. Its hit area
@@ -380,9 +389,11 @@
   @apply w-full! gap-(--density-10);
 }
 
-/* As tall as the picker that takes its place, so the popup doesn't grow. */
+/* As tall as the picker that takes its place, so the popup opens at its size:
+     the plane is 8:5, then come the tools, the fields and the gaps before
+     them. The picker is compact here, and so are these. */
 .cn-control-picker-loading {
-  @apply h-72 w-full rounded-(--radius-control);
+  @apply box-content h-[calc(var(--density-36)+var(--density-32)+var(--density-10)*2)] w-full rounded-(--radius-control) pt-[62.5%] density-compact;
 }
 
 .cn-control-gradient-toolbar {
@@ -404,7 +415,11 @@
 }
 
 .cn-control-file-trigger {
-  @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) ps-(--density-8) text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none has-[>img]:ps-(--density-6) [&>svg]:size-(--density-icon-14) [&>svg]:shrink-0 [&>svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg]:text-muted-foreground;
+  @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) ps-(--density-8) text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none has-[img]:ps-(--density-6);
+}
+
+.cn-control-file-mark {
+  @apply [&_svg]:size-(--density-icon-14) [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg]:text-muted-foreground;
 }
 
 .cn-control-image-thumb {

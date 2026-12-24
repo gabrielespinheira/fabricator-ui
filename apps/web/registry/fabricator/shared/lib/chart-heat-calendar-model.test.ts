@@ -78,6 +78,24 @@ describe("getHeatCalendarModel", () => {
     expect(columns).toBe(52)
   })
 
+  it("holds a year of empty days while the first data is on its way", () => {
+    const awaited = model({ awaits: true })
+    // Six days in seven end a year mid-week, one column past its 52 weeks.
+    const loaded = model({ data: [...data, { date: "2026-11-18", value: 2 }] })
+    expect(awaited.columns).toBe(loaded.columns)
+    expect(awaited.cells).toHaveLength(loaded.cells.length)
+    expect(awaited.height).toBe(loaded.height)
+    expect(awaited.isAwaiting).toBe(true)
+    expect(model().cells).toHaveLength(0)
+  })
+
+  it("holds the days of its range while the data is on its way", () => {
+    const range = { start: "2026-10-01", end: "2026-11-15" }
+    const awaited = model({ awaits: true, range })
+    expect(awaited.cells).toHaveLength(model({ data, range }).cells.length)
+    expect(awaited.isAwaiting).toBe(false)
+  })
+
   it("puts weeks in columns and weekdays in rows, Monday first", () => {
     const { cells } = model({ data })
     // 2025-11-17 is a Monday, 2026-11-15 a Sunday.

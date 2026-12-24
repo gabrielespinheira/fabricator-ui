@@ -22,7 +22,6 @@ import {
   FieldLabel,
 } from "@/registry/native/ui/field"
 import { Input } from "@/registry/native/ui/input"
-import { Spinner } from "@/registry/native/ui/spinner"
 import { Text } from "@/registry/native/ui/text"
 
 import { TextLink } from "./sign-in-frame"
@@ -152,12 +151,11 @@ export function SignInForm({
       ) : null}
       <Button
         className="w-full"
+        loading={pending === "email"}
         disabled={isPending}
-        accessibilityState={{ busy: pending === "email" }}
         onPress={() => void submit()}
       >
-        {pending === "email" ? <Spinner /> : null}
-        <Text>{pending === "email" ? "Signing in…" : "Sign in"}</Text>
+        <Text>Sign in</Text>
       </Button>
     </FieldGroup>
   )

@@ -373,9 +373,16 @@ type AppShellScrollValue = {
   setBottomClearance: (clearance: number) => void
 }
 
-const AppShellScrollContext = React.createContext<AppShellScrollValue | null>(
-  null
-)
+// A store too, though little here changes often: the content's element and id
+// arrive right after the shell mounts. As a context value they would reach
+// every section still streaming into the page, and React would drop the HTML
+// the server sent for it and show its fallback again.
+const AppShellScrollContext =
+  React.createContext<TrackedStore<AppShellScrollValue> | null>(null)
+
+function useOptionalAppShellScroll() {
+  return useTracked(React.useContext(AppShellScrollContext))
+}
 
 function useAppShell() {
   const context = useOptionalAppShell()
@@ -394,7 +401,7 @@ function useAppShellStore() {
 }
 
 function useAppShellScroll() {
-  const context = React.useContext(AppShellScrollContext)
+  const context = useOptionalAppShellScroll()
   if (!context) {
     throw new Error("App Shell parts must be used within an AppShell.")
   }
@@ -1180,31 +1187,28 @@ function AppShell({
   )
 }
 
+function createScrollStore() {
+  const update = (change: Partial<AppShellScrollValue>): void =>
+    store.set({ ...store.get(), ...change })
+  const store = createTrackedStore<AppShellScrollValue>({
+    contentTarget: null,
+    setContentTarget: (contentTarget) => update({ contentTarget }),
+    isScrolled: false,
+    setIsScrolled: (isScrolled) => update({ isScrolled }),
+    scrollRoot: null,
+    setScrollRoot: (scrollRoot) => update({ scrollRoot }),
+    pageTitle: null,
+    setPageTitle: (pageTitle) => update({ pageTitle }),
+    bottomClearance: 0,
+    setBottomClearance: (bottomClearance) => update({ bottomClearance }),
+  })
+  return store
+}
+
 function AppShellScrollProvider({ children }: { children: React.ReactNode }) {
-  const [contentTarget, setContentTarget] = React.useState<string | null>(null)
-  const [isScrolled, setIsScrolled] = React.useState(false)
-  const [scrollRoot, setScrollRoot] = React.useState<HTMLDivElement | null>(
-    null
-  )
-  const [pageTitle, setPageTitle] = React.useState<React.ReactNode | null>(null)
-  const [bottomClearance, setBottomClearance] = React.useState(0)
-  const value = React.useMemo(
-    () => ({
-      contentTarget,
-      setContentTarget,
-      isScrolled,
-      setIsScrolled,
-      scrollRoot,
-      setScrollRoot,
-      pageTitle,
-      setPageTitle,
-      bottomClearance,
-      setBottomClearance,
-    }),
-    [contentTarget, isScrolled, scrollRoot, pageTitle, bottomClearance]
-  )
+  const [store] = React.useState(createScrollStore)
   return (
-    <AppShellScrollContext.Provider value={value}>
+    <AppShellScrollContext.Provider value={store}>
       {children}
     </AppShellScrollContext.Provider>
   )
@@ -2108,7 +2112,7 @@ function BottomBarSurface({
   primary: AppShellAction | null
 }) {
   const shell = useOptionalAppShell()
-  const scroll = React.use(AppShellScrollContext)
+  const scroll = useOptionalAppShellScroll()
   const { openMobile } = useSidebar()
   const barRef = React.useRef<HTMLDivElement>(null)
   const navRef = React.useRef<HTMLElement>(null)
@@ -2235,7 +2239,7 @@ BottomBarPrimary.bottomNavPart = "action" as const
 
 /** Scrolls the page back to its top, as pressing the current tab again does. */
 function useScrollToTop() {
-  const scroll = React.use(AppShellScrollContext)
+  const scroll = useOptionalAppShellScroll()
   const scrollRoot = scroll?.scrollRoot ?? null
   return React.useCallback(() => {
     if (!scrollRoot) return
@@ -2397,6 +2401,7 @@ function usePanel() {
 }
 
 const NO_PARENTS: PanelViewParents = {}
+const NO_VIEWS: AppShellPanelView[] = []
 
 function getPanelDomId(id: string) {
   return `app-shell-panel-${id}`
@@ -2419,6 +2424,23 @@ function usePanelControl(id: string, defaults: PanelState) {
   const isExpanded = open && shell.expandedPanel === id
   const rootView = getRootPanelView(config?.parents ?? NO_PARENTS, saved.view)
   const { updatePanel, setPanelExpanded } = shell
+  const actions = React.useMemo(
+    () => ({
+      setOpen: (next: boolean) =>
+        updatePanel(id, (panel) => ({ ...panel, open: next })),
+      toggle: () =>
+        updatePanel(id, (panel) => ({ ...panel, open: !panel.open })),
+      /** Shows a view; selecting the view already showing closes the panel. */
+      select: (view: string) =>
+        updatePanel(id, (panel) => selectPanelView(panel, view)),
+      /** Shows a view, opening the panel. Never closes it. */
+      reveal: (view: string) =>
+        updatePanel(id, (panel) => revealPanelView(panel, view)),
+      /** Gives the panel the main column's room, opening it, or gives it back. */
+      setExpanded: (next: boolean) => setPanelExpanded(id, next),
+    }),
+    [id, updatePanel, setPanelExpanded]
+  )
   return React.useMemo(
     () => ({
       open,
@@ -2433,18 +2455,7 @@ function usePanelControl(id: string, defaults: PanelState) {
       side: config?.side ?? null,
       isFloating,
       domId: getPanelDomId(id),
-      setOpen: (next: boolean) =>
-        updatePanel(id, (panel) => ({ ...panel, open: next })),
-      toggle: () =>
-        updatePanel(id, (panel) => ({ ...panel, open: !panel.open })),
-      /** Shows a view; selecting the view already showing closes the panel. */
-      select: (view: string) =>
-        updatePanel(id, (panel) => selectPanelView(panel, view)),
-      /** Shows a view, opening the panel. Never closes it. */
-      reveal: (view: string) =>
-        updatePanel(id, (panel) => revealPanelView(panel, view)),
-      /** Gives the panel the main column's room, opening it, or gives it back. */
-      setExpanded: (next: boolean) => setPanelExpanded(id, next),
+      ...actions,
     }),
     [
       id,
@@ -2452,13 +2463,12 @@ function usePanelControl(id: string, defaults: PanelState) {
       saved.view,
       rootView,
       isExpanded,
-      setPanelExpanded,
       width,
       config?.label,
       config?.shortcut,
       config?.side,
       isFloating,
-      updatePanel,
+      actions,
     ]
   )
 }
@@ -2620,7 +2630,7 @@ function AppShellPanel({
   id,
   label,
   side,
-  views = [],
+  views = NO_VIEWS,
   defaultOpen,
   defaultView,
   defaultWidth,
@@ -2716,12 +2726,13 @@ function AppShellPanel({
 
   // Floating panels never inherit the docked preference, even for the
   // first commit after measuring (before setFloating has run).
-  const panel: PanelState = {
-    open:
-      placement === "inline" ? control.open : (shell.floatingOpen[id] ?? false),
-    view: control.view ?? defaults.view,
-    width: panelWidth,
-  }
+  const isOpen =
+    placement === "inline" ? control.open : (shell.floatingOpen[id] ?? false)
+  const viewValue = control.view ?? defaults.view
+  const panel = React.useMemo<PanelState>(
+    () => ({ open: isOpen, view: viewValue, width: panelWidth }),
+    [isOpen, viewValue, panelWidth]
+  )
   const isMeasured = shell.size !== null
   useChangeReport(panel.open, isMeasured, onOpenChange)
   useChangeReport(panel.view, isMeasured, (view) => {
@@ -2751,26 +2762,47 @@ function AppShellPanel({
     return () => setCovering(id, false)
   }, [setCovering, id, isCovering])
 
-  const contextValue: PanelContextValue = {
-    id,
-    domId: control.domId,
-    label,
-    side: config.side,
-    views,
-    placement: placement ?? "drawer",
-    panel,
-    view: views.find((entry) => entry.value === panel.view),
-    isExpanded,
-    setExpanded,
-    minWidth: config.minWidth,
-    maxWidth: config.maxWidth,
-    defaultWidth: defaults.width,
-    setOpen: control.setOpen,
-    setWidth: (width) =>
-      shell.updatePanel(id, (current) => ({ ...current, width })),
-    reveal: control.reveal,
-    elementRef,
-  }
+  // The panel renders again once the shell is measured. The same value then,
+  // or its content still streaming in would go back to its fallback.
+  const { domId, setOpen, reveal } = control
+  const { updatePanel } = shell
+  const contextValue = React.useMemo<PanelContextValue>(
+    () => ({
+      id,
+      domId,
+      label,
+      side: config.side,
+      views,
+      placement: placement ?? "drawer",
+      panel,
+      view: views.find((entry) => entry.value === panel.view),
+      isExpanded,
+      setExpanded,
+      minWidth: config.minWidth,
+      maxWidth: config.maxWidth,
+      defaultWidth: defaults.width,
+      setOpen,
+      setWidth: (width) =>
+        updatePanel(id, (current) => ({ ...current, width })),
+      reveal,
+      elementRef,
+    }),
+    [
+      id,
+      domId,
+      label,
+      config,
+      views,
+      placement,
+      panel,
+      isExpanded,
+      setExpanded,
+      defaults,
+      setOpen,
+      updatePanel,
+      reveal,
+    ]
+  )
 
   const content =
     views.length > 0 ? (

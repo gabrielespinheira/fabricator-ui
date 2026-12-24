@@ -632,6 +632,9 @@ function TabStripTab({
   const title = titleProp ?? getText(children)
   const closable = (closableProp ?? !pinned) && strip.onClose !== undefined
   const isRenaming = strip.renaming === tabValue
+  // Loading and errors take the icon's place. A tab without one shows them
+  // after its title, which stays where it was.
+  const isIconFirst = pinned || icon !== undefined
   const { isLit, rowProps } = useFluidRow({
     itemKey: tabValue,
     onLayout: (event) => {
@@ -717,7 +720,9 @@ function TabStripTab({
           onPressIn={rowProps.onPressIn}
           onPressOut={rowProps.onPressOut}
         >
-          <TabStatusIcon status={status} icon={icon} size={iconSize} />
+          {isIconFirst && (
+            <TabStatusIcon status={status} icon={icon} size={iconSize} />
+          )}
           {pinned ? null : (
             <Text
               data-slot="tab-strip-title"
@@ -729,6 +734,7 @@ function TabStripTab({
               {children}
             </Text>
           )}
+          {!isIconFirst && <TabStatusIcon status={status} size={iconSize} />}
           {status === "waiting" && (
             <View
               data-slot="tab-strip-waiting"

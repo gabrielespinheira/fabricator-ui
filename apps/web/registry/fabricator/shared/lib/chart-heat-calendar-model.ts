@@ -94,6 +94,8 @@ export type HeatCalendarModel = {
   /** Tooltips name the year when the range is longer than one. */
   showsYear: boolean
   weekStartsOn: 0 | 1
+  /** The days stand in for data on its way, so none of them has a date to read. */
+  isAwaiting: boolean
 }
 
 /** The hue's opacity per level: the lowest clears 2:1 on the surface. */
@@ -279,8 +281,15 @@ function getEmptyModel(
     rangeLabel: "",
     showsYear: false,
     weekStartsOn,
+    isAwaiting: false,
   }
 }
+
+/**
+ * Where a year of days ends while nothing says where it will: a Wednesday, so
+ * the year spans 53 weeks, as it does from six days in seven.
+ */
+const AWAITED_END = new Date(Date.UTC(2025, 11, 31))
 
 export function getHeatCalendarModel<TDatum extends ChartDatum>({
   data,
@@ -294,6 +303,7 @@ export function getHeatCalendarModel<TDatum extends ChartDatum>({
   fontSize,
   minCell = HEAT_CELL_MIN,
   maxCell = HEAT_CELL_MAX,
+  awaits = false,
 }: {
   data: readonly TDatum[]
   dateKey?: string
@@ -306,6 +316,8 @@ export function getHeatCalendarModel<TDatum extends ChartDatum>({
   fontSize: number
   minCell?: number
   maxCell?: number
+  /** Lays out a year of empty days when there is neither data nor a range. */
+  awaits?: boolean
 }): HeatCalendarModel {
   const paint = getChartPaint(color, 0)
   const totals = new Map<string, number>()
@@ -321,7 +333,12 @@ export function getHeatCalendarModel<TDatum extends ChartDatum>({
     if (value !== null) totals.set(key, (totals.get(key) ?? 0) + value)
   })
 
-  const end = range ? readHeatCalendarDate(range.end) : latest
+  const isAwaiting = awaits && !range && !latest
+  const end = range
+    ? readHeatCalendarDate(range.end)
+    : isAwaiting
+      ? AWAITED_END
+      : latest
   const start = range
     ? readHeatCalendarDate(range.start)
     : end && addDays(end, -(52 * 7 - 1), { in: UTC })
@@ -416,20 +433,25 @@ export function getHeatCalendarModel<TDatum extends ChartDatum>({
     width,
     height,
     overflows: gutter + width > size.width,
-    monthLabels: getMonthLabels({
-      firstWeek,
-      start,
-      columns,
-      step,
-      width: INSET + gridWidth,
-      fontSize,
-    }),
+    monthLabels: isAwaiting
+      ? []
+      : getMonthLabels({
+          firstWeek,
+          start,
+          columns,
+          step,
+          width: INSET + gridWidth,
+          fontSize,
+        }),
     weekdayLabels: weekdayNames.flatMap((label, row) =>
       label ? [{ label, y: top + row * step + cellSize / 2 }] : []
     ),
-    rangeLabel: `${rangeFormat.format(start)} – ${rangeFormat.format(end)}`,
+    rangeLabel: isAwaiting
+      ? ""
+      : `${rangeFormat.format(start)} – ${rangeFormat.format(end)}`,
     showsYear: dayCount > 366,
     weekStartsOn,
+    isAwaiting,
   }
 }
 
@@ -466,7 +488,7 @@ export function getHeatCalendarTable(
 ): ChartTableData {
   return {
     columns: ["Value"],
-    rows: model.cells.map((cell) => ({
+    rows: (model.isAwaiting ? [] : model.cells).map((cell) => ({
       header: WEEKDAY_DAY_YEAR.format(readCellDate(cell)),
       cells: [
         cell.value === null ? MISSING_VALUE : formatValue(cell.value, valueKey),

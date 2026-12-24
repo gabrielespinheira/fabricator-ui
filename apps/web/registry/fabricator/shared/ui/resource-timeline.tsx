@@ -32,7 +32,10 @@ import {
   type ResourceTimelineRow,
   type TimelineResource,
 } from "@/registry/bases/__base__/lib/resource-timeline-model"
-import { type TimelineView } from "@/registry/bases/__base__/lib/timeline-axis-model"
+import {
+  getHeaderGroups,
+  type TimelineView,
+} from "@/registry/bases/__base__/lib/timeline-axis-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
   ContextMenu,
@@ -570,7 +573,14 @@ function ResourceTimelineContent({
         </div>
       ) : null}
       {!isMounted || timeline.isLoadingResources ? (
-        <ResourceTimelineSkeleton />
+        <ResourceTimelineSkeleton
+          tiers={
+            getHeaderGroups(timeline.axis, timeline.settings.showWeekNumbers)
+              .length > 0
+              ? 2
+              : 1
+          }
+        />
       ) : timeline.rows.length === 0 ? (
         <ResourceTimelineEmpty />
       ) : (

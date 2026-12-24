@@ -25,7 +25,7 @@ A component's look has one written spec: its style map. Each rule opens with a c
 4. **The region decides the size and speed.** A component never fixes its density or motion; it follows `data-density` and `data-motion` from the nearest ancestor, portals included.
 5. **Behaviour is pure and shared.** Logic (positions, parsing, selection, scales) lives in a tested model shared by React web and React Native. Rendering code wires it to events.
 6. **Built-in, never per use.** Fluid hover, sliding selection, the press, focus, sounds and haptics come from the component, so the people using it write none of them.
-7. **Every state, every input.** Hover, focus, pressed, open, selected, disabled, invalid, loading, empty, long content; pointer, keyboard, touch and screen reader.
+7. **Every state, every input.** Hover, focus, pressed, open, selected, disabled, invalid, loading ([at one size](#waiting)), empty, long content; pointer, keyboard, touch and screen reader.
 8. **The same on every platform.** React Native matches the web API. A gap is recorded, never silent.
 9. **Small API.** Compose parts before adding props; no option without a use; names follow Base UI (`value`, `onValueChange`, `defaultValue`, `disabled`, `render`).
 
@@ -140,6 +140,20 @@ Behaviour CSS can't express (fluid hover, a sliding selection, density on a port
 2. Style through placeholders, not inline classes.
 3. Import Fabricator libs with `@/registry/bases/base/lib/…` (`@/registry/bases/__base__/…` in `shared/`).
 4. A new registry dependency goes on the item's declaration (`registry/bases/base/ui/_registry.ts`, or `registry/fabricator/registry.ts` for a Fabricator item).
+
+### Waiting
+
+A loading state never changes a component's size: nothing beside it moves, and the next press lands where it was aimed.
+
+- **Hide, don't remove.** What a wait covers keeps its place at `opacity-0`, and a `Spinner` sits over it in an absolute box. `Button` does it for `loading`, so compose `Button` before drawing your own.
+- **One label.** Never "Saving…" for "Save": two words have two widths, and `aria-busy` already says it.
+- **A slot is there before it is needed.** A mark, a count or an action that comes with a state keeps its room in the others (`invisible`, or an empty slot of its size).
+- **First data takes its room from what is known:** a chart's legend from `config`, a calendar from its range, a cover from having been passed. Where nothing says, one `Skeleton` at the usual size. A stand-in is `aria-hidden` or `inert`, with one status that names the wait.
+- **The name is `loading`,** with `data-loading` and `aria-busy` on the part that waits. Focus stays where it was.
+- **Content may grow, a wait may not.** A failure that opens or results that arrive are content.
+- **What frames a page changes no context as it starts.** React drops the HTML of a section still streaming in when a context above it changes, and shows its fallback again. What a frame learns once it mounts (its size, its scroll element) goes through a `tracked-store`, and a value it rebuilds is memoized.
+
+`bun run --cwd apps/web perf loading` measures each component in every state of its wait and fails when one moves by half a pixel, and streams a page into each frame. A new loading state adds its case to `loading.fixture.tsx`.
 
 ## Logic lives in models
 
@@ -397,7 +411,7 @@ Read [`registry/native/README.md`][native-readme] before writing native source. 
 - Colour from semantic tokens (`bg-primary`, `text-muted-foreground`); one class covers light and dark. A variant first, then tokens, then new CSS variables. `className` on library components is for layout.
 - Gaps through flex and grid; `size-10` for equal sides; `truncate` for one-line overflow; `cn()` for conditional classes.
 - Items sit in their group (`SelectGroup`, `CommandGroup`, …). Dialog, Sheet and Drawer always have a Title. Cards use Header, Title, Description, Content and Footer. Use `Alert`, `Empty`, `Skeleton`, `Badge` and `Avatar` (`src` and `alt`, which gives the initials) for their roles.
-- Loading buttons: `Spinner` + `data-icon` + `disabled`. Loading text: `motion-shimmer`. Scroll edges: `scroll-fade`. Toasts: `toast`. Overlays manage their own stacking.
+- Loading buttons: `loading` on `Button`, the label unchanged. Loading text: `motion-shimmer`. Scroll edges: `scroll-fade`. Toasts: `toast`. Overlays manage their own stacking.
 - Examples show every variant, size and state (disabled, invalid, loading, controlled, open from state) with real content from the Fabricator identity (`scripts/rebrand.ts`), and follow [`DESIGN.md`](DESIGN.md).
 - Screen blocks (`registry/fabricator/shared/blocks/<name>/`) use the same Base UI components as the docs. A form disables its controls while it submits with a disabled `<fieldset className="contents">`, so one attribute covers every control.
 

@@ -114,17 +114,19 @@
   @apply gap-(--density-2);
 }
 
-/* The caption size, the label in medium weight over the prompt. */
+/* The caption size, the label in medium weight over the prompt. A line that
+     offers Stop keeps that button's height once the work is over. */
 .cn-image-generation-status-row {
-  @apply gap-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
+  @apply gap-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground data-cancelable:min-h-6;
 }
 
 .cn-image-generation-status-label {
   @apply font-medium;
 }
 
+/* The queue's mark, the size of the status icon it turns into. */
 .cn-image-generation-status-icon {
-  @apply size-(--density-icon-14) shrink-0 [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground;
+  @apply size-(--density-icon-16) shrink-0 [stroke-width:var(--density-icon-stroke-16)] text-muted-foreground;
 }
 
 .cn-image-generation-status-meta {

@@ -124,6 +124,12 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
           outline: "1px solid ButtonText !important",
           "outline-offset": "-1px !important",
         },
+        // A loading button hides its label with a clear text fill, which
+        // forced colours would paint over.
+        "[data-loading]:has(> [data-slot=button-spinner])": {
+          "forced-color-adjust": "none !important",
+          "background-color": "ButtonFace !important",
+        },
         // Fills that carry state keep their meaning in system colours.
         "[data-slot=tabs-trigger]:is([data-active], [data-state=active], [data-selected]), [data-slot=toggle]:is([data-pressed], [data-state=on], [data-selected]), :is([role=option], [role^=menuitem]):is([data-highlighted], [data-focused])":
           {

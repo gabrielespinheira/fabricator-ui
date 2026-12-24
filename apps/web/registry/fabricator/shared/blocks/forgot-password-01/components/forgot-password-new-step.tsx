@@ -12,7 +12,6 @@ import {
 import { Alert, AlertDescription } from "@/registry/bases/__base__/ui/alert"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { FieldGroup } from "@/registry/bases/__base__/ui/field"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 export function ForgotPasswordNewStep({
@@ -95,9 +94,8 @@ export function ForgotPasswordNewStep({
               <AlertDescription>{failure.message}</AlertDescription>
             </Alert>
           )}
-          <Button type="submit" className="w-full">
-            {isSaving && <Spinner data-icon="inline-start" />}
-            {isSaving ? "Updating password…" : "Update password"}
+          <Button type="submit" className="w-full" loading={isSaving}>
+            Update password
           </Button>
         </FieldGroup>
       </fieldset>

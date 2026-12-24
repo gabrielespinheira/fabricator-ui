@@ -773,16 +773,16 @@ The layout is settled before the data arrives. Everything whose size is already 
 
 ### Choosing the indicator
 
-| Waiting for                                     | Show                                                                     |
-| ----------------------------------------------- | ------------------------------------------------------------------------ |
-| The first data of a page or a region            | One `Skeleton` filling each card's content area, or one per row          |
-| New data for what is on screen (period, filter) | The current content, dimmed (a chart's `loading`, `DataTable`'s bar)     |
-| The result of an action (save, send, invite)    | The result at once when it can be undone; else a `Spinner` in the button |
-| Work of known length (import, upload, export)   | `Progress` with words: "Importing 240 of 1,200 rows"                     |
-| Work whose length a value will soon give        | Indeterminate `Progress` (no value) until it does; else a `Spinner`      |
-| Text being written (an assistant, a summary)    | Shimmering status text, then the text streaming in                       |
-| An image, a map, a video                        | Its `AspectRatio` box on the muted fill until it loads                   |
-| Under about 300ms                               | Nothing                                                                  |
+| Waiting for                                     | Show                                                                  |
+| ----------------------------------------------- | --------------------------------------------------------------------- |
+| The first data of a page or a region            | One `Skeleton` filling each card's content area, or one per row       |
+| New data for what is on screen (period, filter) | The current content, dimmed (a chart's `loading`, `DataTable`'s bar)  |
+| The result of an action (save, send, invite)    | The result at once when it can be undone; else the button's `loading` |
+| Work of known length (import, upload, export)   | `Progress` with words: "Importing 240 of 1,200 rows"                  |
+| Work whose length a value will soon give        | Indeterminate `Progress` (no value) until it does; else a `Spinner`   |
+| Text being written (an assistant, a summary)    | Shimmering status text, then the text streaming in                    |
+| An image, a map, a video                        | Its `AspectRatio` box on the muted fill until it loads                |
+| Under about 300ms                               | Nothing                                                               |
 
 The project's [loader](https://fabricator.sharphaw.com/docs/foundations/loader) decides how every placeholder looks: `skeleton` (the default, a quiet pulse) for product screens, `blueprint` for websites and showcases that should feel built in front of you: the placeholders of base components (buttons, inputs, lines of text) are traced by a pen, while layout placeholders keep the quiet block. `Blueprint` likewise sketches a component's controls, not its containers. Set it once with the look (`loader=blueprint`) and, where one region differs, with `data-loader` on its container; one view uses one loader.
 
@@ -818,8 +818,9 @@ A skeleton fills a box whose size is settled before the data arrives (a card, a 
 ### Nothing moves under the pointer
 
 - **Controls stay where they were aimed.** No button appears, disappears or moves once the page has drawn; one that may become usable waits disabled in its place.
+- **A wait never changes a control's size.** While its work runs, a button's label hides in place and a `Spinner` sits over it (`loading`). The label isn't swapped for the spinner, which shrinks the button, or for "Saving…", which grows it: either way Cancel slides under a pointer that was aimed elsewhere.
 - **A press changes what it opens.** What it opens or adds grows below or beside it at once. Data it fetches fills a box already there, with the previous result dimmed until then.
-- **Values keep their width.** Numbers, counters, timers and relative times use tabular figures, and a value that gains digits ends its line. A button whose label changes ("Save" → "Saving…", "Copy" → "Copied") is sized for the longer one, and its spinner takes the icon's place.
+- **Values keep their width.** Numbers, counters, timers and relative times use tabular figures, and a value that gains digits ends its line. A label that changes ("Copy" → "Copied") is sized for the longer one, and its check takes the icon's place.
 - **Hover changes colour,** never weight, border width or padding.
 - **Panels of different heights** (tabs, segments) sit in a region with a set height, or end the page.
 

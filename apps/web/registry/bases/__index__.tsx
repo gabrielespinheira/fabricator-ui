@@ -167,7 +167,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: undefined,
+      registryDependencies: ["spinner"],
       files: [
         {
           path: "registry/bases/base/ui/button.tsx",
@@ -1381,7 +1381,6 @@ export const Index: Record<string, Record<string, any>> = {
       registryDependencies: [
         "badge",
         "button",
-        "spinner",
         "message-scroller-controls-model",
         "motion-policy",
       ],

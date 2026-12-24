@@ -764,6 +764,10 @@ html.dark {
       outline: 1px solid ButtonText !important;
       outline-offset: -1px !important;
     }
+    [data-loading]:has(> [data-slot=button-spinner]) {
+      forced-color-adjust: none !important;
+      background-color: ButtonFace !important;
+    }
     [data-slot=tabs-trigger]:is([data-active], [data-state=active], [data-selected]), [data-slot=toggle]:is([data-pressed], [data-state=on], [data-selected]), :is([role=option], [role^=menuitem]):is([data-highlighted], [data-focused]) {
       forced-color-adjust: none !important;
       background-color: SelectedItem !important;

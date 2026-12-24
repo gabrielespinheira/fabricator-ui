@@ -19,6 +19,7 @@ import {
   getTooltipPosition,
   parseCubicBezier,
 } from "@/registry/bases/__base__/lib/chart-model"
+import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 
 // The parts every chart is drawn with: its measured plot, the motion it reads
 // from the theme, the tooltip, the legend, the axes and gridlines, the
@@ -799,8 +800,8 @@ const ChartDataTable = React.memo(function ChartDataTable({
 /** What a chart shows with no data: the `empty` content, or a quiet line. */
 /**
  * A minimal chart's first and last labels under the plot, in place of an
- * axis: the range the marks cover. Hidden from screen readers, which read
- * every label in the data table.
+ * axis: the range the marks cover, and its line before the data. Hidden from
+ * screen readers, which read every label in the data table.
  */
 function ChartEnds({
   labels,
@@ -809,26 +810,35 @@ function ChartEnds({
   labels: readonly string[]
   className?: string
 }) {
-  if (labels.length === 0) return null
   return (
     <div
       aria-hidden
       data-slot="chart-ends"
       className={cn("cn-chart-ends flex justify-between", className)}
     >
-      <span>{labels[0]}</span>
+      <span>{labels[0] ?? "\u00a0"}</span>
       {labels.length > 1 && <span>{labels.at(-1)}</span>}
     </div>
   )
 }
 
+/** A plot with nothing to draw: why, or a placeholder until its first data is in. */
 function ChartEmpty({
+  loading = false,
   children,
   className,
 }: {
+  loading?: boolean
   children?: React.ReactNode
   className?: string
 }) {
+  if (loading)
+    return (
+      <Skeleton
+        data-slot="chart-skeleton"
+        className={cn("absolute inset-0", className)}
+      />
+    )
   return (
     <div
       data-slot="chart-empty"

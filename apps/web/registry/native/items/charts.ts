@@ -26,6 +26,7 @@ export const chartItems: Registry["items"] = [
     registryDependencies: [
       "@fabricator/feedback",
       "@fabricator/motion",
+      "@fabricator/skeleton",
       "@fabricator/text",
     ],
     files: [

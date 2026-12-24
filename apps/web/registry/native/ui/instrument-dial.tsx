@@ -8,6 +8,7 @@ import { useCSSVariable, useResolveClassNames } from "uniwind"
 import {
   type DialPart,
   type DialShape,
+  getAwaitedDialParts,
   getDialColumnWidth,
   getDialFraction,
   getDialLayout,
@@ -207,6 +208,8 @@ function InstrumentDialItem({
   animate,
   colors,
   width,
+  isLoading,
+  isAwaiting,
 }: {
   part: DialPart
   order: number
@@ -222,6 +225,9 @@ function InstrumentDialItem({
   animate: boolean
   colors: Record<string, string>
   width: number | undefined
+  isLoading: boolean
+  /** Stands in for a dial on its way: a blank scale, without a reading. */
+  isAwaiting: boolean
 }) {
   const { fontFamily } = useResolveClassNames("font-sans")
   const { onLayout, size, fontSize } = useChartSize()
@@ -266,7 +272,9 @@ function InstrumentDialItem({
   return (
     <View
       data-slot="instrument-dial-item"
-      accessible
+      accessible={!isAwaiting}
+      accessibilityElementsHidden={isAwaiting}
+      importantForAccessibility={isAwaiting ? "no-hide-descendants" : "auto"}
       accessibilityRole="progressbar"
       accessibilityLabel={part.label}
       accessibilityValue={{
@@ -281,6 +289,7 @@ function InstrumentDialItem({
       <View
         data-slot="chart-plot"
         data-shape={shape}
+        data-loading={isLoading && !isAwaiting}
         onLayout={onLayout}
         className="cn-chart-plot cn-instrument-dial-plot relative"
       >
@@ -352,7 +361,7 @@ function InstrumentDialItem({
             )}
           </Svg>
         )}
-        {layout && (
+        {layout && !isAwaiting && (
           <View
             data-slot="instrument-dial-value"
             pointerEvents="none"
@@ -429,9 +438,13 @@ function InstrumentDial<TDatum extends ChartDatum>({
       }),
     [data, nameKey, valueKey, min, max, minKey, maxKey, config]
   )
-  const colors = useChartColors(parts.map((part) => part.paint))
-  const column = useDialColumnWidth(parts.length)
   const isEmpty = parts.length === 0
+  const isAwaiting = isEmpty && loading
+  const dials = isAwaiting
+    ? getAwaitedDialParts({ valueKey, min, max, config })
+    : parts
+  const colors = useChartColors(dials.map((part) => part.paint))
+  const column = useDialColumnWidth(dials.length)
 
   return (
     <View
@@ -447,7 +460,7 @@ function InstrumentDial<TDatum extends ChartDatum>({
       }}
       {...props}
     >
-      {parts.map((part, order) => (
+      {dials.map((part, order) => (
         <InstrumentDialItem
           key={part.id}
           part={part}
@@ -464,9 +477,11 @@ function InstrumentDial<TDatum extends ChartDatum>({
           animate={animate}
           colors={colors}
           width={column.width}
+          isLoading={loading}
+          isAwaiting={isAwaiting}
         />
       ))}
-      {isEmpty && !loading && (
+      {isEmpty && !isAwaiting && (
         <View className="cn-instrument-dial-empty relative">
           <ChartEmpty>{empty}</ChartEmpty>
         </View>

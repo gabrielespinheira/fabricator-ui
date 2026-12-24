@@ -228,6 +228,7 @@ function HeatCalendar<TDatum extends ChartDatum>({
 
   const stableRange = useStableRange(range)
   const stableThresholds = useStableThresholds(thresholds)
+  const awaits = loading && data.length === 0
   const model = React.useMemo(
     () =>
       getHeatCalendarModel({
@@ -241,6 +242,7 @@ function HeatCalendar<TDatum extends ChartDatum>({
         size: size ?? FALLBACK_SIZE,
         fontSize,
         minCell: MIN_CELL,
+        awaits,
       }),
     [
       data,
@@ -252,6 +254,7 @@ function HeatCalendar<TDatum extends ChartDatum>({
       color,
       size,
       fontSize,
+      awaits,
     ]
   )
   const colors = useChartColors([model.paint])
@@ -265,6 +268,7 @@ function HeatCalendar<TDatum extends ChartDatum>({
       weekStartsOn,
       stableThresholds,
       color,
+      awaits,
     }),
     [
       data,
@@ -274,6 +278,7 @@ function HeatCalendar<TDatum extends ChartDatum>({
       weekStartsOn,
       stableThresholds,
       color,
+      awaits,
     ]
   )
   const plotRef = React.useRef<React.ComponentRef<typeof View>>(null)
@@ -357,7 +362,7 @@ function HeatCalendar<TDatum extends ChartDatum>({
       <View
         ref={plotRef}
         data-slot="chart-plot"
-        data-loading={loading}
+        data-loading={loading && !isEmpty && !model.isAwaiting}
         data-empty={isEmpty}
         onLayout={onLayout}
         className="cn-chart-plot cn-heat-calendar-plot relative flex-row"
@@ -469,19 +474,21 @@ function HeatCalendar<TDatum extends ChartDatum>({
                   color={paint}
                 />
               )}
-              <ChartInspector
-                label={label}
-                count={model.cells.length}
-                active={activeCell?.index ?? null}
-                onActiveChange={inspect}
-                getIndexAt={(point) => getHeatCalendarIndexAt(model, point)}
-                scrub="hold"
-                valueText={content?.title}
-              />
+              {!model.isAwaiting && (
+                <ChartInspector
+                  label={label}
+                  count={model.cells.length}
+                  active={activeCell?.index ?? null}
+                  onActiveChange={inspect}
+                  getIndexAt={(point) => getHeatCalendarIndexAt(model, point)}
+                  scrub="hold"
+                  valueText={content?.title}
+                />
+              )}
             </View>
           </ScrollView>
         )}
-        {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+        {isEmpty && <ChartEmpty loading={loading}>{empty}</ChartEmpty>}
         {tooltip && size && content && anchor && (
           <ChartTooltip
             content={content}

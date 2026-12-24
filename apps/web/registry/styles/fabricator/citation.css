@@ -57,16 +57,26 @@
   @apply mt-(--density-2);
 }
 
+/* The source as it will read: the site, its title, two lines of the page
+     and the link, each as tall as its own lines. */
 .cn-citation-preview-loading {
-  @apply flex w-full flex-col gap-(--density-8);
+  @apply flex w-full flex-col gap-(--density-6);
 }
 
 .cn-citation-preview-skeleton-site {
-  @apply h-3 w-24;
+  @apply h-[1lh] w-24 text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-citation-preview-skeleton-title {
-  @apply h-4 w-full;
+  @apply h-[1lh] w-4/5;
+}
+
+.cn-citation-preview-skeleton-snippet {
+  @apply h-[2lh] w-full;
+}
+
+.cn-citation-preview-skeleton-open {
+  @apply mt-(--density-2) h-6 w-16;
 }
 
 /* MARK: Favicon */

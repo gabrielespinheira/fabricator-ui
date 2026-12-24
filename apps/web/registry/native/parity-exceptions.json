@@ -3134,5 +3134,54 @@
     "name": "cn-control-unit",
     "reason": "Styled by the shared ControlInput and ControlUnit in control-text.",
     "date": "2026-12-24"
+  },
+  {
+    "item": "button",
+    "kind": "slot",
+    "name": "button-spinner",
+    "reason": "Drawn by LabelSpinner in lib/loading-label, which every native control that loads in its label's place shares. It carries the slot.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "button",
+    "kind": "placeholder",
+    "name": "cn-button-spinner",
+    "reason": "The class fades the website's spinner in. LabelSpinner fades it in with Reanimated, on the look's feedback motion.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-text",
+    "kind": "slot",
+    "name": "button-spinner",
+    "reason": "Drawn by LabelSpinner in lib/loading-label, which every native control that loads in its label's place shares. It carries the slot.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-text",
+    "kind": "placeholder",
+    "name": "cn-button-spinner",
+    "reason": "The class fades the website's spinner in. LabelSpinner fades it in with Reanimated, on the look's feedback motion.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "control-file",
+    "kind": "placeholder",
+    "name": "cn-control-file-mark",
+    "reason": "The class sizes the icon in the mark's place. Native icons take their size and stroke as props, from useMarkIcon.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "context-window",
+    "kind": "placeholder",
+    "name": "cn-context-window-skeleton",
+    "reason": "The website lays a bar over a figure's own hidden text. React Native can't place a view over part of a Text, so each bar has its figure's size: cn-context-window-skeleton-total, -label and -value.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "markdown-image",
+    "kind": "component",
+    "name": "markdown-image",
+    "reason": "The web Markdown's image, a client part of its own because Markdown renders in Server Components. React Native draws the same image inside Markdown, checked as markdown.",
+    "date": "2026-12-24"
   }
 ]

@@ -40,6 +40,7 @@ import {
 } from "@/registry/fabricator/shared/lib/chart-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { useMotion } from "@/registry/native/lib/motion"
+import { Skeleton } from "@/registry/native/ui/skeleton"
 import { Text } from "@/registry/native/ui/text"
 
 // The parts every chart is drawn with on React Native, under the website's
@@ -1175,7 +1176,7 @@ function ChartDataTable(_props: { label: string; table: ChartTableData }) {
 
 /**
  * A minimal chart's first and last labels under the plot, in place of an
- * axis: the range the marks cover.
+ * axis: the range the marks cover, and its line before the data.
  */
 function ChartEnds({
   labels,
@@ -1184,14 +1185,13 @@ function ChartEnds({
   labels: readonly string[]
   className?: string
 }) {
-  if (labels.length === 0) return null
   return (
     <View
       data-slot="chart-ends"
       aria-hidden
       className={cn("cn-chart-ends flex-row justify-between", className)}
     >
-      <Text className="cn-chart-ends-text">{labels[0]}</Text>
+      <Text className="cn-chart-ends-text">{labels[0] ?? "\u00a0"}</Text>
       {labels.length > 1 && (
         <Text className="cn-chart-ends-text">{labels.at(-1)}</Text>
       )}
@@ -1199,13 +1199,23 @@ function ChartEnds({
   )
 }
 
+/** A plot with nothing to draw: why, or a placeholder until its first data is in. */
 function ChartEmpty({
+  loading = false,
   children,
   className,
 }: {
+  loading?: boolean
   children?: React.ReactNode
   className?: string
 }) {
+  if (loading)
+    return (
+      <Skeleton
+        data-slot="chart-skeleton"
+        className={cn("absolute inset-0", className)}
+      />
+    )
   return (
     <View
       data-slot="chart-empty"

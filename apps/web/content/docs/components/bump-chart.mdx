@@ -178,4 +178,4 @@ All other props go to the root `<div>`.
 - Every rank is also in a table hidden from sight, so a screen reader can read the data without inspecting it.
 - With two or more series the legend always shows, so no series is told apart by colour alone. Its items are toggle buttons with `aria-pressed`, and each one's name includes the latest rank.
 - Moves are written as arrows with a number, never as colour.
-- `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives.
+- `loading` sets `aria-busy` on the root and dims the last drawing until new data arrives. Before the first data, a skeleton fills the plot and the legend takes its room from `config`, so nothing moves when it lands.

@@ -720,7 +720,6 @@ export const fabricatorItems = [
       "dropdown-menu",
       "hold-button",
       "kbd",
-      "spinner",
       "syntax-highlight",
     ],
     files: [
@@ -1644,7 +1643,7 @@ export const fabricatorItems = [
     // to the linear scale. Pinned: the model relies on its tick rules.
     dependencies: ["d3-scale@^4.0.3"],
     devDependencies: ["@types/d3-scale@^4.0.9"],
-    registryDependencies: ["motion-policy"],
+    registryDependencies: ["motion-policy", "skeleton"],
     files: [
       { path: "ui/chart-kit.tsx", type: "registry:ui" },
       { path: "lib/chart-model.ts", type: "registry:lib" },
@@ -2137,6 +2136,7 @@ export const fabricatorItems = [
     registryDependencies: ["syntax-highlight"],
     files: [
       { path: "ui/markdown.tsx", type: "registry:ui" },
+      { path: "ui/markdown-image.tsx", type: "registry:ui" },
       { path: "lib/editor-model.ts", type: "registry:lib" },
       { path: "lib/markdown-parse.ts", type: "registry:lib" },
       { path: "lib/markdown-tree.ts", type: "registry:lib" },

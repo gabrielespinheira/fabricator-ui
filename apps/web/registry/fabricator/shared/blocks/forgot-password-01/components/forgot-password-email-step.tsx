@@ -17,7 +17,6 @@ import {
   FieldLabel,
 } from "@/registry/bases/__base__/ui/field"
 import { Input } from "@/registry/bases/__base__/ui/input"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 export function ForgotPasswordEmailStep({
@@ -119,9 +118,8 @@ export function ForgotPasswordEmailStep({
               <AlertDescription>{failure.message}</AlertDescription>
             </Alert>
           )}
-          <Button type="submit" className="w-full">
-            {isSending && <Spinner data-icon="inline-start" />}
-            {isSending ? "Sending code…" : "Send code"}
+          <Button type="submit" className="w-full" loading={isSending}>
+            Send code
           </Button>
         </FieldGroup>
       </fieldset>

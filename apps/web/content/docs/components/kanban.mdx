@@ -124,7 +124,7 @@ A move names its neighbours (`afterId`, `beforeId`) instead of an index, so it h
   wide
 />
 
-Supply `load({ columnId, cursor, limit, signal })` and return `{ items, nextCursor, total }`. Use `null` for the final cursor. Memoize the loader and change `queryKey` when the server-side query changes. Each column keeps its own cursor, loads the next page as it nears the end, and retries on its own. `paging="button"` waits for a press.
+Supply `load({ columnId, cursor, limit, signal })` and return `{ items, nextCursor, total }`. Use `null` for the final cursor. Memoize the loader and change `queryKey` when the server-side query changes. Each column keeps its own cursor, loads the next page as it nears the end, and retries on its own. `paging="button"` waits for a press, and the button shows the load without changing size.
 
 Reactive sources can pass a `ReadonlyMap<string, KanbanPage<Item>>` as `pages` and handle `onLoadMore` and `onRetry`. Publish updated items from the save callback before it resolves.
 

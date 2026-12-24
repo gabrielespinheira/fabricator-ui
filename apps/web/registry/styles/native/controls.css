@@ -140,8 +140,17 @@
   @apply gap-(--density-2);
 }
 
+/* A row on its way: the control unseen in its own size, under a skeleton. */
+.cn-control-loading {
+  @apply min-h-(--density-36);
+}
+
+.cn-control-loading-field {
+  @apply gap-(--density-6);
+}
+
 .cn-control-skeleton {
-  @apply h-(--density-36) rounded-(--radius-control);
+  @apply rounded-(--radius-control);
 }
 
 .cn-control-description {

@@ -1207,6 +1207,10 @@
       "types": "./dist/ui/markdown.d.ts",
       "default": "./dist/ui/markdown.js"
     },
+    "./markdown-image": {
+      "types": "./dist/ui/markdown-image.d.ts",
+      "default": "./dist/ui/markdown-image.js"
+    },
     "./marker": {
       "types": "./dist/ui/marker.d.ts",
       "default": "./dist/ui/marker.js"

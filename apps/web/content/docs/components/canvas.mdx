@@ -174,7 +174,7 @@ const nodeTypes = { prompt: PromptNode }
 
 Define `nodeTypes` outside the component, so it keeps one identity. A handle's `produces` and `accepts` are value types: a connection lands only where they match, and the line turns red over a handle that can't take it. `max` caps how many connections a handle takes. Add `validateConnection` for a rule of your own; return a string and it's the reason shown.
 
-Set `status` on a node (`running`, `success`, `warning`, `error`, `skipped`) to show a run, `color` for its icon tile, and `invalid` for a problem the footer reads out. Notes (`type: "note"`), groups (`type: "group"`) and placeholders (`type: "placeholder"`) are built in.
+Set `status` on a node (`running`, `success`, `warning`, `error`, `skipped`) to show a run, and `idle` on one that hasn't started, which holds the mark's room so the node keeps its width when it does. Set `color` for its icon tile, and `invalid` for a problem the footer reads out. Notes (`type: "note"`), groups (`type: "group"`) and placeholders (`type: "placeholder"`) are built in.
 
 ## Modes
 

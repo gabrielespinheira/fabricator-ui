@@ -3,7 +3,7 @@
 // way to try again.
 import * as React from "react"
 import { FileIcon, ImageIcon, XIcon } from "@fabricator-ui/icons-react-native"
-import { Image, Pressable } from "react-native"
+import { Image, Pressable, View } from "react-native"
 
 import {
   type ControlValueProps,
@@ -15,13 +15,13 @@ import {
 } from "@/registry/fabricator/shared/lib/controls-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { useMarkIcon } from "@/registry/native/lib/icon-stroke"
+import { LabelSpinner } from "@/registry/native/lib/loading-label"
 import {
   ControlField,
   type ControlRowOptions,
   renderInRow,
 } from "@/registry/native/ui/control"
 import { ControlUnit } from "@/registry/native/ui/control-text"
-import { Spinner } from "@/registry/native/ui/spinner"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
 /** What a picker answers with, as expo-document-picker's assets are. */
@@ -118,6 +118,7 @@ function FilePicker({
   onClear,
 }: FilePickerProps) {
   const feedback = useFeedback()
+  const icon = useMarkIcon()
   const canEdit = !control.isDisabled && !control.isReadOnly
   const isUploading = state.status === "uploading"
   const hasFailed = state.status === "failed"
@@ -152,7 +153,14 @@ function FilePicker({
         className="cn-control-file-trigger min-w-0 flex-1 flex-row items-center self-stretch"
         onPress={() => void pick()}
       >
-        {isUploading ? <Spinner /> : mark}
+        {/* The spinner takes the mark's place in the mark's own room. */}
+        <View
+          data-slot="control-file-mark"
+          className="shrink-0 items-center justify-center"
+        >
+          <View className={isUploading ? "opacity-0" : undefined}>{mark}</View>
+          {isUploading ? <LabelSpinner size={icon.size} /> : null}
+        </View>
         <Text
           data-empty={!name && !isUploading && !hasFailed}
           data-failed={hasFailed}

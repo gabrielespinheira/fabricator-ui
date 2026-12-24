@@ -32,9 +32,11 @@
 }
 
 /* The eyedropper and the two sliders: the eyedropper picks a whole color,
-     so it leads the row as a quiet icon, the sliders fill the rest. */
+     so it leads the row as a quiet icon, the sliders fill the rest. Not every
+     browser has one, and none has on the server, so the row keeps its height
+     and nothing under it moves when it turns up. */
 .cn-color-picker-tools {
-  @apply gap-(--density-8);
+  @apply gap-(--density-8) data-eyedropper:min-h-(--density-36);
 }
 
 .cn-color-picker-sliders {
