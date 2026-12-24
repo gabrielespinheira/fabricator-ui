@@ -125,6 +125,14 @@ const INVOICES: BillingInvoiceRecord[] = [
   toRecord("AC-1024", "2026-07-01", "paid", [toSeatLine(11)]),
 ]
 
+/**
+ * What the invoices table is sized by until the real ones arrive: a page of
+ * rows of the usual length, which nobody sees or hears.
+ */
+export const PLACEHOLDER_INVOICES: BillingInvoiceRecord[] = [1, 2, 3, 4, 5].map(
+  (index) => toRecord(`AC-100${index}`, "2026-11-01", "paid", [toSeatLine(10)])
+)
+
 const STATE: BillingState = {
   role: "owner",
   isLoading: false,

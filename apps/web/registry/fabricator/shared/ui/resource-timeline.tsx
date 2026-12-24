@@ -32,7 +32,13 @@ import {
   type ResourceTimelineRow,
   type TimelineResource,
 } from "@/registry/bases/__base__/lib/resource-timeline-model"
-import { type TimelineView } from "@/registry/bases/__base__/lib/timeline-axis-model"
+import {
+  createTimelineAxis,
+  getHeaderGroups,
+  getWeekUnit,
+  type TimelineAxis,
+  type TimelineView,
+} from "@/registry/bases/__base__/lib/timeline-axis-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
   ContextMenu,
@@ -284,12 +290,14 @@ function ResourceTimelineFrame<TData, TResource>({
   const { rootRef, setFormOpen, setHelpOpen } = panels
   const { refusal, setCompact } = timeline
 
-  React.useEffect(() => {
+  // Before the first paint: a phone would otherwise draw the wide layout
+  // first and swap it.
+  React.useLayoutEffect(() => {
     const element = rootRef.current
     if (!element) return
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setCompact(entry.contentRect.width < COMPACT_WIDTH)
-    })
+    const measure = () => setCompact(element.clientWidth < COMPACT_WIDTH)
+    measure()
+    const observer = new ResizeObserver(measure)
     observer.observe(element)
     return () => observer.disconnect()
   }, [rootRef, setCompact])
@@ -520,6 +528,31 @@ function ResourceTimelineHeader({
 
 // --- Content -----------------------------------------------------------------
 
+/** The lines of the time header, and those it has once it's compact. */
+function getHeaderTiers<TData, TResource>({
+  axis,
+  locale,
+  settings,
+  view,
+  zoom,
+}: ResourceTimelineController<TData, TResource>) {
+  const count = (each: TimelineAxis) =>
+    getHeaderGroups(each, settings.showWeekNumbers).length > 0 ? 2 : 1
+  const unit = view === "week" ? getWeekUnit(zoom, true) : axis.unit
+  const compact =
+    unit === axis.unit
+      ? axis
+      : createTimelineAxis({
+          ...settings,
+          view,
+          unit,
+          locale,
+          date: new Date(axis.start),
+          timeZone: axis.timeZone,
+        })
+  return { tiers: count(axis), compactTiers: count(compact) } as const
+}
+
 function ResourceTimelineContent({
   className,
   ...props
@@ -570,7 +603,7 @@ function ResourceTimelineContent({
         </div>
       ) : null}
       {!isMounted || timeline.isLoadingResources ? (
-        <ResourceTimelineSkeleton />
+        <ResourceTimelineSkeleton {...getHeaderTiers(timeline)} />
       ) : timeline.rows.length === 0 ? (
         <ResourceTimelineEmpty />
       ) : (

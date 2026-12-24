@@ -28,6 +28,7 @@ import {
   type Person,
   type TeamRow,
 } from "@/registry/bases/__base__/blocks/members-01/lib/members-model"
+import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 import {
   Table,
   TableBody,
@@ -36,13 +37,22 @@ import {
 } from "@/registry/bases/__base__/ui/table"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
+// Each as wide as what it holds and the name takes the rest, so the titles
+// stay put when the rows arrive.
 const COLUMNS: MembersColumn[] = [
-  { label: "Name" },
-  { label: "Role", className: "hidden @lg/members:table-cell" },
-  { label: "Teams", className: "hidden @4xl/members:table-cell" },
-  { label: "Last active", className: "hidden @2xl/members:table-cell" },
-  { label: "Two-factor", className: "hidden @3xl/members:table-cell" },
-  { label: "Actions", isHidden: true, className: "w-10" },
+  { label: "Name", className: "w-full" },
+  { label: "Role", className: "hidden min-w-28 @lg/members:table-cell" },
+  { label: "Teams", className: "hidden min-w-40 @4xl/members:table-cell" },
+  {
+    label: "Last active",
+    className: "hidden min-w-36 @2xl/members:table-cell",
+  },
+  { label: "Two-factor", className: "hidden min-w-31 @3xl/members:table-cell" },
+  {
+    label: "Actions",
+    isHidden: true,
+    className: "w-13 min-w-13 pointer-coarse:min-w-16",
+  },
 ]
 
 export type MembersTableProps = {
@@ -77,6 +87,37 @@ export function MembersTable({ rows, ...props }: MembersTableProps) {
           ))}
         </TableBody>
       </Table>
+    </div>
+  )
+}
+
+/**
+ * The table while its people load: the real titles, then a block in each row,
+ * as tall as the name and the address it stands for.
+ */
+export function MembersTableSkeleton({ rows }: { rows: number }) {
+  return (
+    <div aria-busy>
+      <span role="status" className="sr-only">
+        Loading members
+      </span>
+      <div inert className="-mx-(--density-12)">
+        <Table>
+          <MembersTableHeader
+            columns={COLUMNS}
+            className="max-@lg/members:sr-only"
+          />
+          <TableBody className="[--table-stripe:transparent]">
+            {Array.from({ length: rows }, (_, index) => (
+              <TableRow key={index}>
+                <TableCell colSpan={COLUMNS.length}>
+                  <Skeleton className="h-[calc(1lh+var(--density-2)+var(--type-sm-size)*var(--type-sm-leading))] min-h-(--density-40) pointer-coarse:min-h-(--density-48)" />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   )
 }

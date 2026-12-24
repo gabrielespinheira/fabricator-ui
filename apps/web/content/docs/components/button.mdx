@@ -118,11 +118,23 @@ Use the `rounded-full` class to make the button rounded.
 
 <ComponentPreview name="button-rounded" />
 
-## Spinner
+## Loading
 
-Render a `<Spinner />` component inside the button to show a loading state. Remember to add the `data-icon="inline-start"` or `data-icon="inline-end"` attribute to the spinner for the correct spacing.
+Pass `loading` while the button's work runs. The label is hidden, not removed, and a spinner sits over it, so the button is one size before, during and after, and nothing beside it moves.
 
 <ComponentPreview name="button-spinner" />
+
+```tsx
+<Button loading={isSaving} onClick={save}>
+  Save changes
+</Button>
+```
+
+- Keep one label. "Save changes" that turns into "Saving…" has two widths; the spinner and `aria-busy` already say it is running.
+- It ignores presses while it loads, and keeps its focus, so a keyboard user doesn't lose their place.
+- With `render`, pass the label as the `Button`'s children. A label inside the element you render leaves no place for the spinner.
+
+An element that wears `buttonVariants` gets the same look from `data-loading` and a `<Spinner data-slot="button-spinner" className="absolute inset-0 m-auto" />` beside its label.
 
 ## Button Group
 
@@ -148,3 +160,4 @@ The `Button` component is a wrapper around the `button` element that adds a vari
 | --------- | ------------------------------------------------------------------------------------ | ----------- |
 | `variant` | `"default" \| "outline" \| "ghost" \| "destructive" \| "secondary" \| "link"`        | `"default"` |
 | `size`    | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"default"` |
+| `loading` | `boolean`                                                                            | `false`     |

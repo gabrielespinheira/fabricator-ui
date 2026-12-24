@@ -2,7 +2,7 @@ import { BotFace } from "@/styles/base-fabricator/ui/bot-face"
 
 export function BotFaceSizes() {
   return (
-    <div className="flex items-end gap-6">
+    <div className="flex flex-wrap items-end justify-center gap-6">
       <BotFace size="sm" color="violet" aria-label="Small assistant" />
       <BotFace color="info" shape="circle" aria-label="Default assistant" />
       <BotFace
@@ -10,6 +10,12 @@ export function BotFaceSizes() {
         color="success"
         shape="flower"
         aria-label="Large assistant"
+      />
+      <BotFace
+        size="xl"
+        color="amber"
+        shape="blob"
+        aria-label="Extra large assistant"
       />
     </div>
   )

@@ -3,10 +3,8 @@ import { describe, expect, it } from "vitest"
 import {
   BOT_FACE_COLORS,
   BOT_FACE_SHAPES,
-  getBotFaceBlink,
   getBotFaceCustomColors,
   getBotFaceGaze,
-  getBotFaceIdleGaze,
   getBotFacePath,
   getBotFacePhase,
   isBotFaceNamedColor,
@@ -100,33 +98,14 @@ describe("BotFace gaze", () => {
       getBotFaceGaze(150, 100, { x: 50, y: 50, width: 100, height: 100 }).x
     ).toBeGreaterThan(0)
   })
-
-  it("gives idle glances pauses and bounded, varied directions", () => {
-    const first = getBotFaceIdleGaze(0)
-    expect(getBotFaceIdleGaze(500)).toEqual(first)
-    expect(getBotFaceIdleGaze(4000)).not.toEqual(first)
-    for (let time = 0; time < 30000; time += 100) {
-      const gaze = getBotFaceIdleGaze(time)
-      expect(Math.hypot(gaze.x, gaze.y)).toBeLessThanOrEqual(0.8)
-    }
-  })
 })
 
-describe("BotFace blink", () => {
-  it("stably staggers each instance's blink and glance phase", () => {
-    expect(getBotFacePhase("assistant-a")).toBe(getBotFacePhase("assistant-a"))
-    expect(getBotFacePhase("assistant-a")).not.toBe(
-      getBotFacePhase("assistant-b")
-    )
-    expect(getBotFacePhase("assistant-a")).toBeGreaterThanOrEqual(0)
-    expect(getBotFacePhase("assistant-a")).toBeLessThan(4700)
-  })
-  it("starts open, closes briefly, and opens again", () => {
-    expect(getBotFaceBlink(0)).toBe(1)
-    expect(getBotFaceBlink(3280)).toBeLessThan(0.15)
-    expect(getBotFaceBlink(3500)).toBe(1)
-    expect(getBotFaceBlink(4000, false)).toBe(1)
-  })
+it("gives each face a number of its own that never changes", () => {
+  expect(getBotFacePhase("assistant-a")).toBe(getBotFacePhase("assistant-a"))
+  expect(getBotFacePhase("assistant-a")).not.toBe(
+    getBotFacePhase("assistant-b")
+  )
+  expect(getBotFacePhase("assistant-a")).toBeGreaterThanOrEqual(0)
 })
 
 it("provides distinct closed geometry for all fourteen silhouettes", () => {

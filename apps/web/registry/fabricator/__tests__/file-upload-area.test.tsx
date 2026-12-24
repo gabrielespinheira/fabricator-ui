@@ -94,7 +94,13 @@ describe("FileUploadArea", () => {
       /data-slot="file-upload-area-single"[^>]*data-status="idle"[^>]*data-preview="file"/
     )
     expect(html).toContain(">Replace<")
-    expect(html).toMatch(/aria-label="Remove brief.pdf"[^>]*>Remove</)
+    // One button holds the room of both its words, so an upload that starts
+    // or ends never resizes it. Only the word for the moment shows.
+    const remove = html.match(
+      /aria-label="Remove brief.pdf"[^>]*>(.*?)<\/button>/
+    )?.[1]
+    expect(remove).toMatch(/<span class="invisible">Cancel<\/span>/)
+    expect(remove).toMatch(/<span>Remove<\/span>/)
   })
 
   it("keeps the box and its buttons disabled with the root", () => {

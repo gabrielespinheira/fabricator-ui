@@ -209,6 +209,8 @@ export default function McpAppDemo() {
             input={{ service: "web" }}
             result={result}
             status="success"
+            // The page's height, so the card opens at it.
+            initialHeight={244}
             onCallTool={async () => {
               const next = tick + 1
               setTick(next)

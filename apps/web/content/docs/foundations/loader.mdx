@@ -49,6 +49,7 @@ A loading state is only as good as its last frame: if the content is a different
 
 - **What is known stays real.** The card's title and description, a stat's label, field labels and buttons render from the start. Only the content areas that wait are placeholders, and a button that can't act yet is `disabled`, not a placeholder.
 - **The box has the size.** Every region that waits has a set height or minimum height (the chart's height, the rows' total, a stat's value area), so the placeholder and the content fill the same box.
+- **A control waits at its own size.** `loading` on a [Button](/docs/components/button#loading) hides the label under the spinner and never swaps one for the other. Everything else that takes `loading` keeps its size too: charts hold the plot and the legend, a control panel its rows, a tab its title's place.
 - **One block per box.** The content area becomes one `Skeleton` that fills it (`size-full`), or one per row at the row height. Never a mosaic of text bars, avatar circles and badge pills: text and names take their size from the content, so the page shifts when a line wraps or a name is longer.
 
 ```tsx

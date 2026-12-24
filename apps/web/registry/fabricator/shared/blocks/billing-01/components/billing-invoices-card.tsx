@@ -3,10 +3,12 @@ import { cn } from "cn"
 import {
   BillingIconButton,
   BillingInvoiceTableHeader,
+  BillingLoadable,
 } from "@/registry/bases/__base__/blocks/billing-01/components/billing-controls"
 import { BillingInvoiceStatusBadge } from "@/registry/bases/__base__/blocks/billing-01/components/billing-invoice-status"
 import {
   type BillingInvoiceRecord,
+  PLACEHOLDER_INVOICES,
   SAMPLE_NOW,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-data"
 import {
@@ -28,7 +30,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/registry/bases/__base__/ui/empty"
-import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 import {
   Table,
   TableBody,
@@ -51,23 +52,14 @@ export function BillingInvoicesCard({
   onDownload: (invoice: BillingInvoiceRecord) => void
   className?: string
 }) {
+  const rows = isLoading ? PLACEHOLDER_INVOICES : invoices
   return (
     <Card className={cn("@container/invoices", className)}>
       <CardHeader>
         <CardTitle>Invoices</CardTitle>
         <CardDescription>Newest first</CardDescription>
       </CardHeader>
-      {isLoading && (
-        <CardContent>
-          <Skeleton
-            role="status"
-            aria-busy
-            aria-label="Loading invoices"
-            className="h-60"
-          />
-        </CardContent>
-      )}
-      {!isLoading && invoices.length === 0 && (
+      {rows.length === 0 ? (
         <CardContent className="flex flex-1">
           <Empty>
             <EmptyHeader>
@@ -87,58 +79,59 @@ export function BillingInvoicesCard({
             </EmptyHeader>
           </Empty>
         </CardContent>
-      )}
-      {!isLoading && invoices.length > 0 && (
+      ) : (
         <CardContent className="-mb-[calc(var(--card-spacing)-var(--density-8))] px-(--density-8)">
-          <Table
-            aria-label="Invoices"
-            className="[&_tr>*:first-child]:ps-[calc(var(--card-spacing)-var(--density-8))] [&_tr>*:last-child]:pe-[calc(var(--card-spacing)-var(--density-6)-var(--density-8))]"
-          >
-            <BillingInvoiceTableHeader />
-            <TableBody>
-              {invoices.map((invoice) => (
-                <TableRow key={invoice.id}>
-                  <TableCell className="text-foreground">
-                    <Button
-                      variant="link"
-                      className="-ms-px h-auto px-0 py-(--density-4)"
-                      aria-label={`${formatDay(invoice.date, SAMPLE_NOW)}, invoice ${invoice.id}`}
-                      onClick={() => onOpen(invoice)}
-                    >
-                      {formatDay(invoice.date, SAMPLE_NOW)}
-                    </Button>
-                    {/* A narrow card moves the status under the date. */}
-                    <div className="@sm/invoices:hidden">
+          <BillingLoadable isLoading={isLoading} label="invoices">
+            <Table
+              aria-label="Invoices"
+              className="[&_tr>*:first-child]:ps-[calc(var(--card-spacing)-var(--density-8))] [&_tr>*:last-child]:pe-[calc(var(--card-spacing)-var(--density-6)-var(--density-8))]"
+            >
+              <BillingInvoiceTableHeader />
+              <TableBody>
+                {rows.map((invoice) => (
+                  <TableRow key={invoice.id}>
+                    <TableCell className="text-foreground">
+                      <Button
+                        variant="link"
+                        className="-ms-px h-auto px-0 py-(--density-4)"
+                        aria-label={`${formatDay(invoice.date, SAMPLE_NOW)}, invoice ${invoice.id}`}
+                        onClick={() => onOpen(invoice)}
+                      >
+                        {formatDay(invoice.date, SAMPLE_NOW)}
+                      </Button>
+                      {/* A narrow card moves the status under the date. */}
+                      <div className="@sm/invoices:hidden">
+                        <BillingInvoiceStatusBadge status={invoice.status} />
+                      </div>
+                    </TableCell>
+                    <TableCell className="hidden tabular-nums @lg/invoices:table-cell">
+                      {invoice.id}
+                    </TableCell>
+                    <TableCell className="hidden @sm/invoices:table-cell">
                       <BillingInvoiceStatusBadge status={invoice.status} />
-                    </div>
-                  </TableCell>
-                  <TableCell className="hidden tabular-nums @lg/invoices:table-cell">
-                    {invoice.id}
-                  </TableCell>
-                  <TableCell className="hidden @sm/invoices:table-cell">
-                    <BillingInvoiceStatusBadge status={invoice.status} />
-                  </TableCell>
-                  <TableCell className="text-end text-foreground tabular-nums">
-                    {formatMoney(invoice.total)}
-                  </TableCell>
-                  <TableCell>
-                    <BillingIconButton
-                      label={`Download ${invoice.id}`}
-                      onClick={() => onDownload(invoice)}
-                    >
-                      <IconPlaceholder
-                        lucide="DownloadIcon"
-                        tabler="IconDownload"
-                        hugeicons="Download01Icon"
-                        phosphor="DownloadIcon"
-                        remixicon="RiDownloadLine"
-                      />
-                    </BillingIconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                    </TableCell>
+                    <TableCell className="text-end text-foreground tabular-nums">
+                      {formatMoney(invoice.total)}
+                    </TableCell>
+                    <TableCell>
+                      <BillingIconButton
+                        label={`Download ${invoice.id}`}
+                        onClick={() => onDownload(invoice)}
+                      >
+                        <IconPlaceholder
+                          lucide="DownloadIcon"
+                          tabler="IconDownload"
+                          hugeicons="Download01Icon"
+                          phosphor="DownloadIcon"
+                          remixicon="RiDownloadLine"
+                        />
+                      </BillingIconButton>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </BillingLoadable>
         </CardContent>
       )}
     </Card>

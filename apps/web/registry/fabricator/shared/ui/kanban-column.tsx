@@ -117,8 +117,8 @@ function KanbanColumn<Item>({
   // Until the first page lands, the column can't know how many it holds.
   const isCounting =
     !!isLoading && items.length === 0 && page?.total === undefined
-  const canAdd =
-    !column.isLocked && (onAddCard ? true : board.canCreate) && !isLoading
+  const isAddable = !column.isLocked && (onAddCard ? true : board.canCreate)
+  const canAdd = isAddable && !isLoading
   function add(end: "start" | "end") {
     if (onAddCard) onAddCard(column.id, laneId)
     else onComposingChange?.(end)
@@ -207,7 +207,8 @@ function KanbanColumn<Item>({
         }
         isBlocked={!!target?.blocked}
         addLabel={addLabel}
-        onAdd={hasHeaderAdd && canAdd ? () => add("start") : undefined}
+        onAdd={hasHeaderAdd && isAddable ? () => add("start") : undefined}
+        isAddDisabled={!canAdd}
         onCollapse={() => setCollapsed(true)}
         actions={getColumnActions?.(column) ?? []}
       />
@@ -251,6 +252,7 @@ function KanbanColumnHeader<Item>({
   isBlocked,
   addLabel,
   onAdd,
+  isAddDisabled,
   onCollapse,
   actions,
 }: {
@@ -266,6 +268,8 @@ function KanbanColumnHeader<Item>({
   isBlocked: boolean
   addLabel: string
   onAdd?: () => void
+  /** While a page loads: the button stays, so the menu beside it doesn't move. */
+  isAddDisabled: boolean
   onCollapse: () => void
   actions: readonly ControlMenuItem[]
 }) {
@@ -572,6 +576,8 @@ function KanbanColumnHeader<Item>({
             size="icon-xs"
             variant="ghost"
             aria-label={`${addLabel} in ${column.name}`}
+            disabled={isAddDisabled}
+            focusableWhenDisabled
             className="cn-kanban-column-more"
             onClick={onAdd}
           >
@@ -706,6 +712,8 @@ function KanbanColumnBody<Item>({
     page !== undefined &&
     page.error === undefined &&
     page.nextCursor !== null
+  const isPagedByButton = paging === "button"
+  const isLoadingMore = isLoading && items.length > 0
   const isVirtual = items.length > VIRTUAL_FROM
   const { getId } = board
   const keepMounted = [drag?.id, tabStopId, renderers.openId].flatMap((id) =>
@@ -891,20 +899,22 @@ function KanbanColumnBody<Item>({
             column={column}
             isEmpty={items.length === 0}
             isLoading={isLoading}
+            hasButton={isPagedByButton}
             isFiltered={isFiltered}
             error={page?.error}
             hasRoom={!!target}
             isAddShown={isAdding === "end" || canAdd}
           />
-          {hasMore && paging === "scroll" && (
+          {hasMore && !isPagedByButton && (
             <KanbanMoreSentinel
               viewport={viewport}
               onReach={() => board.loadMore(column.id)}
             />
           )}
-          {hasMore && paging === "button" && (
+          {(hasMore || isLoadingMore) && isPagedByButton && (
             <Button
               variant="ghost"
+              loading={isLoadingMore}
               className="cn-kanban-add w-full"
               onClick={() => board.loadMore(column.id)}
             >
@@ -1000,6 +1010,7 @@ function KanbanColumnState<Item>({
   column,
   isEmpty,
   isLoading,
+  hasButton,
   isFiltered,
   error,
   hasRoom,
@@ -1009,11 +1020,19 @@ function KanbanColumnState<Item>({
   column: KanbanColumnDefinition
   isEmpty: boolean
   isLoading: boolean
+  /** "Load more" shows the wait for the next page itself. */
+  hasButton: boolean
   isFiltered: boolean
   error: unknown
   hasRoom: boolean
   isAddShown: boolean
 }) {
+  if (isLoading && hasButton && !isEmpty)
+    return (
+      <span role="status" className="sr-only">
+        Loading more cards…
+      </span>
+    )
   if (isLoading)
     return (
       <div

@@ -17,7 +17,6 @@ import {
   FieldLabel,
 } from "@/registry/native/ui/field"
 import { Input } from "@/registry/native/ui/input"
-import { Spinner } from "@/registry/native/ui/spinner"
 import { Text } from "@/registry/native/ui/text"
 
 export function ForgotPasswordEmailStep({
@@ -111,12 +110,10 @@ export function ForgotPasswordEmailStep({
       ) : null}
       <Button
         className="w-full"
-        disabled={isSending}
-        accessibilityState={{ busy: isSending }}
+        loading={isSending}
         onPress={() => void submit()}
       >
-        {isSending ? <Spinner /> : null}
-        <Text>{isSending ? "Sending code…" : "Send code"}</Text>
+        <Text>Send code</Text>
       </Button>
     </FieldGroup>
   )

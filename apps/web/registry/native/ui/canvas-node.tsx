@@ -222,7 +222,11 @@ function CanvasNodeFooter({
   )
 }
 
-/** The node's run state as an icon; colour never carries it alone. */
+/**
+ * The node's run state as an icon; colour never carries it alone. An idle node
+ * keeps the icon's room, so a run doesn't widen it and move its handles; one
+ * without a status never runs and draws nothing.
+ */
 function CanvasNodeStatus({
   className,
   ...props
@@ -231,14 +235,15 @@ function CanvasNodeStatus({
   const { labels } = useCanvasContext("CanvasNodeStatus")
   const [iconToken] = useCSSVariable(["--density-icon-16"])
   const size = parseNumber(iconToken, 16)
-  const status = node.status ?? "idle"
-  if (status === "idle") return null
+  const { status } = node
+  if (status === undefined) return null
+  const isIdle = status === "idle"
   return (
     <View
       data-slot="canvas-node-status"
       data-status={status}
-      accessibilityRole="image"
-      accessibilityLabel={labels.status[status]}
+      accessibilityRole={isIdle ? undefined : "image"}
+      accessibilityLabel={isIdle ? undefined : labels.status[status]}
       className={cn(
         "cn-canvas-node-status items-center justify-center",
         className
@@ -246,7 +251,7 @@ function CanvasNodeStatus({
       {...props}
     >
       <TextStyle className="cn-canvas-node-status-text" data-status={status}>
-        {status === "running" ? (
+        {isIdle ? null : status === "running" ? (
           <Spinner variant="ring" />
         ) : status === "success" ? (
           <CircleCheckIcon size={size} />

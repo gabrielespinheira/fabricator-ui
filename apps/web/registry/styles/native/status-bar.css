@@ -22,8 +22,9 @@
   @apply z-10;
 }
 
+/* The dates and the uptime hold their line before the data. */
 .cn-status-bar-footer {
-  @apply gap-(--density-8);
+  @apply min-h-(--type-sm-leading) gap-(--density-8);
 }
 
 /* The first and last day: small and grey, tabular. */
@@ -36,9 +37,10 @@
   @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground tabular-nums;
 }
 
-/* Every status shown, by name: colour never names a status alone. */
+/* Every status shown, by name: colour never names a status alone. Which ones
+     is up to the data, so it holds one line until then. */
 .cn-status-bar-legend {
-  @apply gap-x-(--density-12) gap-y-(--density-4);
+  @apply min-h-(--type-sm-leading) gap-x-(--density-12) gap-y-(--density-4);
 }
 
 .cn-status-bar-legend-item {

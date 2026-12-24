@@ -1606,8 +1606,9 @@ function KanbanColumn<Item>({
     page !== undefined &&
     page.error === undefined &&
     page.nextCursor !== null
-  const canAdd =
-    !column.isLocked && (onAddCard ? true : board.canCreate) && !isLoading
+  const isLoadingMore = !!isLoading && items.length > 0
+  const isAddable = !column.isLocked && (onAddCard ? true : board.canCreate)
+  const canAdd = isAddable && !isLoading
   const add = () => {
     if (onAddCard) onAddCard(column.id, laneId)
     else onComposingChange?.(true)
@@ -1732,10 +1733,12 @@ function KanbanColumn<Item>({
           >
             <EllipsisIcon />
           </KanbanSheetButton>
-          {hasHeaderAdd && canAdd && (
+          {/* It stays while a page loads, so the menu beside it doesn't move. */}
+          {hasHeaderAdd && isAddable && (
             <Button
               size="icon-xs"
               variant="ghost"
+              disabled={!canAdd}
               accessibilityLabel={`${addLabel} in ${column.name}`}
               onPress={add}
             >
@@ -1812,7 +1815,9 @@ function KanbanColumn<Item>({
                       className="cn-kanban-drop-slot"
                     />
                   )}
-                  {isLoading && items.length > 0 && <KanbanCardSkeleton />}
+                  {isLoadingMore && paging !== "button" && (
+                    <KanbanCardSkeleton />
+                  )}
                   {page?.error !== undefined && (
                     <View
                       data-slot="kanban-column-error"
@@ -1835,9 +1840,10 @@ function KanbanColumn<Item>({
                       </Button>
                     </View>
                   )}
-                  {hasMore && paging === "button" && (
+                  {(hasMore || isLoadingMore) && paging === "button" && (
                     <Button
                       variant="ghost"
+                      loading={isLoadingMore}
                       className="cn-kanban-add justify-start"
                       onPress={() => board.loadMore(column.id)}
                     >

@@ -1,20 +1,16 @@
 import { Button } from "@/styles/base-fabricator/ui/button"
-import { Spinner } from "@/styles/base-fabricator/ui/spinner"
 
 export function SpinnerButton() {
   return (
     <div className="flex flex-col items-center gap-4">
-      <Button disabled size="sm">
-        <Spinner data-icon="inline-start" />
-        Loading...
+      <Button loading size="sm">
+        Load more
       </Button>
-      <Button variant="outline" disabled size="sm">
-        <Spinner data-icon="inline-start" />
-        Please wait
+      <Button variant="outline" loading size="sm">
+        Sign in
       </Button>
-      <Button variant="secondary" disabled size="sm">
-        <Spinner data-icon="inline-start" />
-        Processing
+      <Button variant="secondary" loading size="sm">
+        Upload files
       </Button>
     </div>
   )

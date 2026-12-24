@@ -78,6 +78,7 @@ export const formItems: Registry["items"] = [
     registryDependencies: [
       "@fabricator/attachment",
       "@fabricator/button",
+      "@fabricator/spinner",
       "@fabricator/text",
     ],
     files: [

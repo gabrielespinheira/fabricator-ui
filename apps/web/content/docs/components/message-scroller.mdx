@@ -218,7 +218,7 @@ The count caps at 99+, and the button's label says it to screen readers ("Scroll
 
 ## Loading Earlier Messages
 
-`MessageScrollerHistory` sits above the transcript. It shows a button that loads earlier messages, and with `autoLoad` (the default) it calls `onLoad` on its own as the reader scrolls within a screen of the start. While `loading`, the button waits with a spinner, keeps focus and announces the load. When `hasMore` turns false it shows its children instead, such as a marker for the start of the conversation, or nothing.
+`MessageScrollerHistory` sits above the transcript. It shows a button that loads earlier messages, and with `autoLoad` (the default) it calls `onLoad` on its own as the reader scrolls within a screen of the start. While `loading`, the button shows a spinner over its label, so the row keeps its size, and it keeps focus and announces the load. When `hasMore` turns false it shows its children instead, such as a marker for the start of the conversation, or nothing.
 
 ```tsx
 <MessageScrollerViewport>

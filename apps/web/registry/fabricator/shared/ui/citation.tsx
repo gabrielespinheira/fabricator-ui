@@ -256,6 +256,8 @@ function CitationPreview({ indexes }: { indexes: readonly number[] }) {
         <div className="cn-citation-preview-loading" aria-busy="true">
           <Skeleton className="cn-citation-preview-skeleton-site" />
           <Skeleton className="cn-citation-preview-skeleton-title" />
+          <Skeleton className="cn-citation-preview-skeleton-snippet" />
+          <Skeleton className="cn-citation-preview-skeleton-open" />
           <span className="sr-only">Loading source</span>
         </div>
       ) : (
@@ -301,7 +303,7 @@ function Citation({ index }: { index: number }) {
  * first and "+N", one mark whose preview pages through them all.
  */
 function CitationGroup({ indexes }: { indexes: number[] }) {
-  const { sources, listId, select } = useCitations("CitationGroup")
+  const { sources, isLoading, listId, select } = useCitations("CitationGroup")
   const { shown, hidden } = getCitationGroup(indexes)
   const [first] = shown
   if (hidden.length === 0 || first === undefined) {
@@ -320,7 +322,11 @@ function CitationGroup({ indexes }: { indexes: number[] }) {
           href: `#${listId}-${first}`,
           className: citationClassName(),
           data: {
-            "data-state": sources[first - 1] ? "ready" : "missing",
+            "data-state": sources[first - 1]
+              ? "ready"
+              : isLoading
+                ? "loading"
+                : "missing",
             "data-folded": true,
           },
           onSelect: () => select(first),
@@ -353,11 +359,16 @@ function Citations({ className, ...props }: React.ComponentProps<"button">) {
     useCitations("Citations")
   if (isLoading && sources.length === 0) {
     return (
+      // The button it turns into, so the row under it stays where it is.
       <div
         role="status"
         data-slot="citations"
         data-state="loading"
-        className={cn("cn-citations", className)}
+        className={cn(
+          buttonVariants({ variant: "ghost", size: "sm" }),
+          "cn-citations pointer-events-none",
+          className
+        )}
       >
         <span className="cn-citations-stack" aria-hidden="true">
           <Skeleton className="cn-citations-skeleton" />

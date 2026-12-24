@@ -2,11 +2,11 @@
 // EVENT_CALENDAR_BASE names another base's build to check.
 //
 // Checks the Event Calendar demo: axe on the calendar in light and dark at
-// desktop and phone widths, opening an event, creating one by dragging,
-// moving one with the keyboard, the view shortcuts, the 100,000-event
-// loader demo's month navigation, and that its agenda draws only the days on
-// screen. Timings come from a development build and are reported, not
-// asserted.
+// desktop and phone widths, that it opens where it stays, opening an event,
+// creating one by dragging, moving one with the keyboard, the view shortcuts,
+// the 100,000-event loader demo's month navigation, and that its agenda draws
+// only the days on screen. Timings come from a development build and are
+// reported, not asserted.
 import assert from "node:assert/strict"
 import { existsSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
@@ -30,7 +30,13 @@ const browser = await puppeteer.launch({ executablePath, headless: true })
 const ROOT = '[data-slot="event-calendar"]'
 const CHIP = '[data-slot="event-calendar-event"]'
 const TODAY = '::-p-aria([name="Today"][role="button"])'
-const results = { base, axe: {}, selectedEventContrast: {}, timings: {} }
+const results = {
+  base,
+  axe: {},
+  layoutShift: {},
+  selectedEventContrast: {},
+  timings: {},
+}
 
 async function open(name, { width, height, dark = false }) {
   const page = await browser.newPage()
@@ -45,6 +51,20 @@ async function open(name, { width, height, dark = false }) {
   await page.waitForSelector(CHIP, { timeout: 60_000 })
   return page
 }
+
+/** How far the page moved by itself since it was sent, by Chrome's score. */
+const layoutShift = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let score = 0
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries())
+            if (!entry.hadRecentInput) score += entry.value
+        }).observe({ type: "layout-shift", buffered: true })
+        setTimeout(() => resolve(score), 100)
+      })
+  )
 
 /** Serious and critical axe violations inside the calendar. */
 async function runAxe(page) {
@@ -125,6 +145,7 @@ for (const dark of [false, true]) {
       0,
       `${key}: chips composite without backdrop blur`
     )
+    results.layoutShift[key] = await layoutShift(page)
     results.axe[key] = await runAxe(page)
     if (label === "desktop") {
       const retro = await eventHandle(page, "Retro")
@@ -360,3 +381,5 @@ await browser.close()
 console.log(JSON.stringify(results, null, 2))
 const violations = Object.values(results.axe).flat()
 assert.deepEqual(violations, [], "axe found serious or critical violations")
+for (const [key, score] of Object.entries(results.layoutShift))
+  assert.ok(score < 0.01, `${key}: the calendar moved ${score} as it opened`)

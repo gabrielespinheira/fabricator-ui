@@ -77,8 +77,10 @@
   @apply size-(--density-icon-16) rounded-(--radius-mark) object-cover;
 }
 
+/* The ring, the icon and the picture share one 16px place, so an upload that
+     finishes doesn't move the name. */
 .cn-file-upload-chip-icon {
-  @apply text-muted-foreground group-data-[status=error]/file-upload-chip:text-destructive-text group-data-[status=rejected]/file-upload-chip:text-destructive-text [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg:not([class*='size-'])]:size-(--density-icon-14);
+  @apply size-(--density-icon-16) justify-center text-muted-foreground group-data-[status=error]/file-upload-chip:text-destructive-text group-data-[status=rejected]/file-upload-chip:text-destructive-text [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg:not([class*='size-'])]:size-(--density-icon-14);
 }
 
 .cn-file-upload-chip-name {
@@ -233,5 +235,5 @@
 
 /* A field chip's upload: a ring that fills in place of its icon. */
 .cn-file-upload-chip-progress {
-  @apply size-(--density-icon-14) stroke-current text-foreground [&_circle]:transition-[stroke-dasharray] [&_circle]:duration-move [&_circle]:ease-move;
+  @apply size-(--density-icon-16) stroke-current text-foreground [&_circle]:transition-[stroke-dasharray] [&_circle]:duration-move [&_circle]:ease-move;
 }

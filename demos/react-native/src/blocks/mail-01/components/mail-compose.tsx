@@ -37,7 +37,6 @@ import {
 import { FileUpload } from "@/registry/native/ui/file-upload"
 import { Input } from "@/registry/native/ui/input"
 import { Markdown } from "@/registry/native/ui/markdown"
-import { Spinner } from "@/registry/native/ui/spinner"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 import { Textarea } from "@/registry/native/ui/textarea"
 
@@ -295,9 +294,8 @@ export function MailCompose({
           >
             Discard
           </Button>
-          <Button disabled={isSending} onPress={() => void submit()}>
-            {isSending ? <Spinner /> : null}
-            {isSending ? "Sending…" : "Send"}
+          <Button loading={isSending} onPress={() => void submit()}>
+            Send
           </Button>
         </View>
       </FileUpload>

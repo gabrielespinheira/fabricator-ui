@@ -5,8 +5,9 @@
 // with a part per category in the chart series colours and the free space
 // as the track. The list under it is the legend: a category that holds
 // files opens to them, each removable. Clear and Compact end the panel;
-// Compact fills once the window is nearly full. It sits in a Popover from
-// the composer's meter or inline in a settings sheet.
+// Compact fills once the window is nearly full. The first load and a
+// compaction hold every line of it, so nothing moves when they end. It sits
+// in a Popover from the composer's meter or inline in a settings sheet.
 import * as React from "react"
 import { cn } from "cn"
 
@@ -16,14 +17,62 @@ import {
   formatContextTokens,
   getContextUsage,
 } from "@/registry/bases/__base__/lib/context-window-model"
-import { buttonVariants } from "@/registry/bases/__base__/ui/button"
+import { Button, buttonVariants } from "@/registry/bases/__base__/ui/button"
 import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
+// The rows the first load holds when no category is known yet.
+const LOADING_LABELS = ["System prompt", "Tools", "Files", "Conversation"]
+
+/** A figure that isn't in yet: the line it will take, with a bar in its place. */
+function ContextWindowSkeleton({ children }: { children: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative inline-block text-transparent select-none"
+    >
+      {children}
+      <Skeleton className="cn-context-window-skeleton absolute" />
+    </span>
+  )
+}
+
 /** A category's series colour, in order, as Segmented Meter's parts take. */
 function getSeriesColor(index: number) {
   return { "--context-color": `var(--chart-series-${(index % 8) + 1})` }
+}
+
+/** A category's row before its count is in, or before its name is. */
+function ContextWindowLoadingCategory({
+  label,
+  index,
+  isNamed,
+}: {
+  label: string
+  index: number
+  isNamed: boolean
+}) {
+  return (
+    <li
+      className="cn-context-window-category"
+      style={getSeriesColor(index) as React.CSSProperties}
+    >
+      <div className="cn-context-window-category-row">
+        <span aria-hidden="true" className="cn-context-window-dot" />
+        <span className="cn-context-window-category-label">
+          {isNamed ? (
+            label
+          ) : (
+            <ContextWindowSkeleton>{label}</ContextWindowSkeleton>
+          )}
+        </span>
+        <span className="cn-context-window-category-value">
+          <ContextWindowSkeleton>000K</ContextWindowSkeleton>
+        </span>
+      </div>
+    </li>
+  )
 }
 
 function ContextWindowCategory({
@@ -148,10 +197,13 @@ function ContextWindow({
   const titleId = React.useId()
   const usage = getContextUsage(categories, limit)
   const isNearlyFull = usage.level !== "calm"
-  // Tokens left, once the first usage is in and the limit is known.
-  const left = loading ? undefined : usage.free
+  // Tokens left, once the limit is known. Compacting, the work takes its place.
+  const left = usage.free
   const hasFooter =
-    onClear !== undefined || onCompact !== undefined || left !== undefined
+    compacting ||
+    onClear !== undefined ||
+    onCompact !== undefined ||
+    left !== undefined
 
   return (
     // A named group, not a section: several panels on a page would be
@@ -173,11 +225,43 @@ function ContextWindow({
       </div>
 
       {loading ? (
-        <div className="cn-context-window-loading">
-          <Skeleton className="cn-context-window-skeleton-total" />
+        <>
+          <div className="cn-context-window-summary">
+            <div className="cn-context-window-total">
+              <span className="cn-context-window-used">
+                <ContextWindowSkeleton>000K / 000K</ContextWindowSkeleton>
+              </span>
+            </div>
+            <span className="cn-context-window-percent">
+              <ContextWindowSkeleton>00%</ContextWindowSkeleton>
+            </span>
+            <span className="sr-only">Loading context usage</span>
+          </div>
           <Skeleton className="cn-context-window-skeleton-bar" />
-          <span className="sr-only">Loading context usage</span>
-        </div>
+          <ul
+            aria-label="Categories"
+            aria-hidden={categories.length === 0 || undefined}
+            className="cn-context-window-categories"
+          >
+            {categories.length > 0
+              ? categories.map((category, index) => (
+                  <ContextWindowLoadingCategory
+                    key={category.id}
+                    label={category.label}
+                    index={index}
+                    isNamed
+                  />
+                ))
+              : LOADING_LABELS.map((label, index) => (
+                  <ContextWindowLoadingCategory
+                    key={label}
+                    label={label}
+                    index={index}
+                    isNamed={false}
+                  />
+                ))}
+          </ul>
+        </>
       ) : limit === undefined ? (
         <div className="cn-context-window-summary">
           <p className="cn-context-window-total">
@@ -246,65 +330,75 @@ function ContextWindow({
         </ul>
       )}
 
-      {compacting ? (
-        <div role="status" className="cn-context-window-footer">
-          <Spinner className="cn-context-window-spinner" />
-          <span className="cn-context-window-footer-label">
-            Summarising older turns
-          </span>
-          {onCancelCompact && (
-            <button
-              type="button"
-              className={cn(
-                buttonVariants({ variant: "ghost", size: "sm" }),
-                "cn-context-window-action"
-              )}
-              onClick={onCancelCompact}
-            >
-              Cancel
-            </button>
-          )}
-        </div>
-      ) : (
-        hasFooter && (
-          <div className="cn-context-window-footer">
-            {left !== undefined && (
+      {hasFooter && (
+        <div
+          data-actions={
+            onClear || onCompact || onCancelCompact ? true : undefined
+          }
+          className="cn-context-window-footer"
+        >
+          <div className="cn-context-window-footer-start">
+            {compacting ? (
+              <>
+                {/* Without a Compact button to turn, it leads the line. */}
+                {!onCompact && (
+                  <Spinner aria-hidden className="cn-context-window-spinner" />
+                )}
+                <span className="cn-context-window-footer-label">
+                  Summarising
+                </span>
+                {onCancelCompact && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="cn-context-window-action"
+                    onClick={onCancelCompact}
+                  >
+                    Cancel
+                  </Button>
+                )}
+              </>
+            ) : left !== undefined ? (
               <span className="cn-context-window-footer-label">
-                {formatContextTokens(left)} left
+                {loading ? (
+                  <ContextWindowSkeleton>000K left</ContextWindowSkeleton>
+                ) : (
+                  `${formatContextTokens(left)} left`
+                )}
               </span>
-            )}
-            {onClear && (
-              <button
-                type="button"
-                disabled={loading}
-                className={cn(
-                  buttonVariants({ variant: "ghost", size: "sm" }),
-                  "cn-context-window-action"
-                )}
-                onClick={onClear}
-              >
-                Clear
-              </button>
-            )}
-            {onCompact && (
-              <button
-                type="button"
-                disabled={loading}
-                className={cn(
-                  buttonVariants({
-                    variant: isNearlyFull ? "default" : "outline",
-                    size: "sm",
-                  }),
-                  "cn-context-window-action"
-                )}
-                onClick={onCompact}
-              >
-                Compact
-              </button>
-            )}
+            ) : null}
           </div>
-        )
+          {/* Clear and Compact keep their places, and Cancel comes in beside
+              the line it ends: under the pointer, the second click of a double
+              click would land on whatever had moved there. */}
+          {onClear && !(compacting && onCancelCompact) ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={loading || compacting}
+              className="cn-context-window-action"
+              onClick={onClear}
+            >
+              Clear
+            </Button>
+          ) : null}
+          {onCompact ? (
+            <Button
+              variant={isNearlyFull ? "default" : "outline"}
+              size="sm"
+              disabled={loading}
+              loading={compacting}
+              className="cn-context-window-action"
+              onClick={onCompact}
+            >
+              Compact
+            </Button>
+          ) : null}
+        </div>
       )}
+      <span role="status" className="sr-only">
+        {compacting ? "Summarising older turns" : ""}
+      </span>
     </div>
   )
 }

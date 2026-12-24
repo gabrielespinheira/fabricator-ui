@@ -668,10 +668,11 @@ function PropertyTypePanel({
           <View className="cn-properties-form-row flex-row">
             <Button
               size="sm"
-              disabled={isSaving || failed > 0}
+              loading={isSaving}
+              disabled={failed > 0}
               onPress={() => void convert(preview)}
             >
-              {isSaving ? "Changing…" : "Change type"}
+              Change type
             </Button>
             <Button
               size="sm"

@@ -190,4 +190,4 @@ All other props go to the root `<div>`.
 - The root is a group named after `label`, and each dial is a [meter](https://www.w3.org/WAI/ARIA/apg/patterns/meter/) named after its dial, with its scale as `aria-valuemin` and `aria-valuemax` and its value text reading the value against the scale ("182 ms of 400 ms").
 - Screen readers get the real reading: the drift of `live` and the needle's swing are for sight only.
 - Colour never carries the reading alone: the number is always in the readout and the needle points at it.
-- `loading` sets `aria-busy` on the root and dims the dials until new data arrives.
+- `loading` sets `aria-busy` on the root and dims the dials until new data arrives. Before the first data it draws a dial with no needle for each one in `config`, or a single one.

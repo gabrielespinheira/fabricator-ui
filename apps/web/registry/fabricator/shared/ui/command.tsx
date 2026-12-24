@@ -46,7 +46,8 @@ type CommandPageMeta = { title?: string; icon?: React.ReactNode }
 
 type CommandState = {
   pages: readonly string[]
-  loading: boolean
+  /** Undefined for a menu that never loads. */
+  loading: boolean | undefined
   selectedPage: string | undefined
   openPage: (page: string, opener?: string) => void
   goBack: () => void
@@ -71,6 +72,17 @@ const CommandDialogContext = React.createContext<{
 
 function useCommandState() {
   return React.use(CommandContext)
+}
+
+const subscribeNever = () => () => {}
+
+/** False on the server and while hydrating, where cmdk has counted no rows yet. */
+function useIsCounted() {
+  return React.useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false
+  )
 }
 
 /** True while a part declared at the root should hide because a page is open. */
@@ -101,7 +113,7 @@ function Command({
   pages: pagesProp,
   defaultPages,
   onPagesChange,
-  loading = false,
+  loading,
   value: valueProp,
   defaultValue,
   onValueChange,
@@ -414,14 +426,16 @@ function CommandInput({
           )}
           {...props}
         />
-        {state?.loading ? (
+        {/* A menu that loads keeps the spinner's place, so the text you type
+            doesn't lose and regain it on every search. */}
+        {state?.loading === undefined ? null : (
           <span
             data-slot="command-input-spinner"
             className="cn-command-input-spinner grid shrink-0 place-items-center"
           >
-            <Spinner aria-hidden />
+            {state.loading ? <Spinner aria-hidden /> : null}
           </span>
-        ) : null}
+        )}
       </div>
     </div>
   )
@@ -548,12 +562,15 @@ function CommandEmpty({
   description?: React.ReactNode
 }) {
   const state = useCommandState()
+  const isCounted = useIsCounted()
   if (state?.loading) return null
   return (
     <CommandPrimitive.Empty
       data-slot="command-empty"
+      data-uncounted={isCounted ? undefined : ""}
       className={cn(
-        "cn-command-empty flex flex-col items-center text-center",
+        // Uncounted, a menu isn't empty when rows come after the message.
+        "cn-command-empty flex flex-col items-center text-center data-uncounted:has-[~[data-slot=command-group],~[data-slot=command-item]]:hidden",
         className
       )}
       {...props}

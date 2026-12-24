@@ -423,7 +423,9 @@ function useControlRow({
     (store) => paths.some((entry) => store.isModified(entry)),
     modified === undefined ? paths : NO_PATHS
   )
-  const isModified = modified ?? isChanged
+  // Values on their way haven't changed from anything yet.
+  const isLoading = panel?.isLoading ?? false
+  const isModified = !isLoading && (modified ?? isChanged)
   const reset =
     onReset ??
     (panel && paths.length > 0
@@ -478,7 +480,7 @@ function useControlRow({
     /** Its `when` holds. */
     isWanted,
     isModified,
-    isLoading: panel?.isLoading ?? false,
+    isLoading,
     reset,
     /** The number the label drags, if the row has one. */
     scrub,

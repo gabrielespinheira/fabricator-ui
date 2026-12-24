@@ -8,7 +8,7 @@
 - Toast notifications use `toast`
 - Dialog, Sheet, and Drawer always need a Title
 - Card structure
-- Button has no isPending or isLoading prop
+- Button takes `loading`
 - Tabs and short single choices
 - Avatar always has a fallback: `alt` (initials) or `fallback`
 - AppNav and other links
@@ -164,18 +164,26 @@ Use the parts that match the content: headings in `CardHeader`, body in `CardCon
 
 ---
 
-## Button has no isPending or isLoading prop
+## Button takes `loading`
 
-Compose with `Spinner` + `data-icon` + `disabled`:
+Never swap a button's label for a spinner or a longer word: the button changes width and what stands beside it moves under the pointer.
+
+**Incorrect:**
 
 ```tsx
-<Button disabled>
-  <Spinner data-icon="inline-start" />
-  Saving…
+<Button disabled={isSaving}>
+  {isSaving && <Spinner data-icon="inline-start" />}
+  {isSaving ? "Saving…" : "Save changes"}
 </Button>
 ```
 
-The button keeps the width of its longer label, and the spinner takes the icon's place.
+**Correct:**
+
+```tsx
+<Button loading={isSaving}>Save changes</Button>
+```
+
+The label hides in place and the spinner sits over it, so the button is one size before, during and after. It ignores presses and keeps its focus while it loads; `disabled` is only for a button that can't be used yet. With `render`, the label is the `Button`'s child, not the rendered element's.
 
 ---
 

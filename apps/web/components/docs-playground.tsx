@@ -31,21 +31,52 @@ import {
  * for: the live component, its props to change under it, and the code for
  * what's shown, followed by the page's own demo in a real scenario. The
  * playgrounds load on the server too, so the page arrives drawn and hydrates
- * in place. Until then, or if one can't render, only the demo shows.
+ * in place. Until then an empty frame holds its room above the demo; if one
+ * can't render, only the demo shows.
  */
 export function DocsPlayground({
   slug,
+  controlCount,
   fallback,
 }: {
   slug: string
+  /** How many rows of controls to hold a place for. */
+  controlCount: number
   fallback: React.ReactNode
 }) {
   return (
-    <React.Suspense fallback={fallback}>
+    <React.Suspense
+      fallback={
+        <>
+          <PlaygroundPlace controlCount={controlCount} />
+          {fallback}
+        </>
+      }
+    >
       <PlaygroundBoundary fallback={fallback}>
         <DocsPlaygroundBody slug={slug} fallback={fallback} />
       </PlaygroundBoundary>
     </React.Suspense>
+  )
+}
+
+/**
+ * The playground's frame before it arrives: its bar, the least its example
+ * takes and a row per control, two to a row from tablets up, so the page
+ * below keeps its place.
+ */
+function PlaygroundPlace({ controlCount }: { controlCount: number }) {
+  return (
+    <div
+      aria-hidden
+      className="mt-4 mb-12 h-[calc(363px+var(--rows)*40px)] rounded-xl border sm:h-[calc(363px+var(--paired-rows)*40px)]"
+      style={
+        {
+          "--rows": controlCount,
+          "--paired-rows": Math.ceil(controlCount / 2),
+        } as React.CSSProperties
+      }
+    />
   )
 }
 

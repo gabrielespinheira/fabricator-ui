@@ -40,7 +40,6 @@ import { useIsMobile } from "@/registry/bases/__base__/hooks/use-mobile"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import { FieldError } from "@/registry/bases/__base__/ui/field"
 import { Kbd } from "@/registry/bases/__base__/ui/kbd"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 
 // A new owner goes from sign-up to a useful workspace in under two minutes,
 // mostly by choosing. The signature is the workspace itself, beside the
@@ -55,16 +54,13 @@ const OPTIONAL_STEPS: OnboardingStep[] = ["connect", "invite"]
 
 function getContinueLabel({
   isReview,
-  isCreating,
   editing,
 }: {
   isReview: boolean
-  isCreating: boolean
   editing: OnboardingQuestion | null
 }) {
   if (!isReview) return "Continue"
-  if (editing) return "Done"
-  return isCreating ? "Creating…" : "Create workspace"
+  return editing ? "Done" : "Create workspace"
 }
 
 function getCopy(step: OnboardingStep, answers: OnboardingAnswers) {
@@ -302,17 +298,12 @@ export default function OnboardingPage() {
                       Skip for now
                     </Button>
                   )}
-                  <fieldset disabled={isCreating} className="contents">
-                    <Button type="submit">
-                      {isCreating && <Spinner data-icon="inline-start" />}
-                      {getContinueLabel({ isReview, isCreating, editing })}
-                      {!isCreating && (
-                        <Kbd className="bg-primary-foreground/15 text-primary-foreground pointer-coarse:hidden">
-                          ↵
-                        </Kbd>
-                      )}
-                    </Button>
-                  </fieldset>
+                  <Button type="submit" loading={isCreating}>
+                    {getContinueLabel({ isReview, editing })}
+                    <Kbd className="bg-primary-foreground/15 text-primary-foreground pointer-coarse:hidden">
+                      ↵
+                    </Kbd>
+                  </Button>
                 </span>
               </div>
             )}

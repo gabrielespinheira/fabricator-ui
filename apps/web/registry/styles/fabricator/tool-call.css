@@ -159,7 +159,7 @@
      well's height for one line and its 16px inset, so the first line replaces
      it in place with its caret where the note's was. */
 .cn-tool-call-output-waiting {
-  @apply min-h-[calc(var(--type-sm-leading)+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground [--shimmer-color:var(--foreground)];
+  @apply min-h-[calc(1lh+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground [--shimmer-color:var(--foreground)];
 }
 
 /* Syntax Highlight's streaming caret, before there is a line to hold it. */

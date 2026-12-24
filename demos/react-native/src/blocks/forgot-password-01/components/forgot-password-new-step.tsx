@@ -11,7 +11,6 @@ import { Alert, AlertDescription } from "@/registry/native/ui/alert"
 import { Button } from "@/registry/native/ui/button"
 import { FieldGroup } from "@/registry/native/ui/field"
 import type { InputGroupInput } from "@/registry/native/ui/input-group"
-import { Spinner } from "@/registry/native/ui/spinner"
 import { Text } from "@/registry/native/ui/text"
 
 import { ForgotPasswordField } from "./forgot-password-field"
@@ -83,12 +82,10 @@ export function ForgotPasswordNewStep({
       ) : null}
       <Button
         className="w-full"
-        disabled={isSaving}
-        accessibilityState={{ busy: isSaving }}
+        loading={isSaving}
         onPress={() => void submit()}
       >
-        {isSaving ? <Spinner /> : null}
-        <Text>{isSaving ? "Updating password…" : "Update password"}</Text>
+        <Text>Update password</Text>
       </Button>
     </FieldGroup>
   )

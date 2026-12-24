@@ -12,7 +12,6 @@ import {
 } from "@/registry/bases/__base__/blocks/sign-up-01/lib/sign-up-form-model"
 import { Alert, AlertDescription } from "@/registry/bases/__base__/ui/alert"
 import { Button } from "@/registry/bases/__base__/ui/button"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 const providers = [
@@ -83,17 +82,12 @@ export function SignUpProviders({
               type="button"
               variant="outline"
               className="min-w-0"
+              loading={pending === id}
               data-provider={id}
               onClick={() => void select(id)}
             >
-              {pending === id ? (
-                <Spinner data-icon="inline-start" />
-              ) : (
-                <Icon color="brand" data-icon="inline-start" />
-              )}
-              {pending === id
-                ? `Opening ${PROVIDER_NAMES[id]}…`
-                : PROVIDER_NAMES[id]}
+              <Icon color="brand" data-icon="inline-start" />
+              {PROVIDER_NAMES[id]}
             </Button>
           ))}
         </div>

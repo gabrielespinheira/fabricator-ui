@@ -45,7 +45,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "BotFace",
     description:
-      "An assistant face with ten fluid expressions, agent session mapping, fourteen silhouettes and subtle gaze tracking.",
+      "An assistant's face that acts out what it is doing and feeling: twenty-six states, fourteen silhouettes, gestures, and eyes that follow the pointer.",
     dependencies: ["cn", "class-variance-authority"],
     registryDependencies: ["frame-scheduler", "motion-policy"],
     files: [
@@ -53,7 +53,11 @@ export const fabricatorItems = [
       { path: "lib/bot-face-model.ts", type: "registry:lib" },
       { path: "lib/color-model.ts", type: "registry:lib" },
       { path: "lib/bot-face-motion.ts", type: "registry:lib" },
+      { path: "lib/bot-face-acting.ts", type: "registry:lib" },
+      { path: "lib/bot-face-body.ts", type: "registry:lib" },
+      { path: "lib/bot-face-contour.ts", type: "registry:lib" },
       { path: "lib/bot-face-eye-morph.ts", type: "registry:lib" },
+      { path: "lib/bot-face-marks.ts", type: "registry:lib" },
       { path: "lib/bot-face-session.ts", type: "registry:lib" },
       { path: "hooks/use-bot-face-state.ts", type: "registry:hook" },
     ],
@@ -721,7 +725,6 @@ export const fabricatorItems = [
       "dropdown-menu",
       "hold-button",
       "kbd",
-      "spinner",
       "syntax-highlight",
     ],
     files: [
@@ -1645,7 +1648,7 @@ export const fabricatorItems = [
     // to the linear scale. Pinned: the model relies on its tick rules.
     dependencies: ["d3-scale@^4.0.3"],
     devDependencies: ["@types/d3-scale@^4.0.9"],
-    registryDependencies: ["motion-policy"],
+    registryDependencies: ["motion-policy", "skeleton"],
     files: [
       { path: "ui/chart-kit.tsx", type: "registry:ui" },
       { path: "lib/chart-model.ts", type: "registry:lib" },
@@ -2138,6 +2141,7 @@ export const fabricatorItems = [
     registryDependencies: ["syntax-highlight"],
     files: [
       { path: "ui/markdown.tsx", type: "registry:ui" },
+      { path: "ui/markdown-image.tsx", type: "registry:ui" },
       { path: "lib/editor-model.ts", type: "registry:lib" },
       { path: "lib/markdown-parse.ts", type: "registry:lib" },
       { path: "lib/markdown-tree.ts", type: "registry:lib" },

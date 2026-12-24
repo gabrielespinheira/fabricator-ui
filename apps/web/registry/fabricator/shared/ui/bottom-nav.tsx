@@ -797,7 +797,8 @@ BottomNavGroup.bottomNavPart = "group" as const
 /**
  * A command in the bar. Icon only by default, named by `label`; `showLabel`
  * makes it a text button. `prominent` tints it as the page's primary
- * action: one per bar. `pending` holds a spinner in the icon's place.
+ * action: one per bar. `pending` holds a spinner in the icon's place, or the
+ * label's without one, at the same size.
  * Compose a menu trigger or a link with `render`.
  */
 function BottomNavAction({
@@ -824,6 +825,9 @@ function BottomNavAction({
   // holds what the badge shows.
   const count = getBottomNavBadge(badge)
   const name = count?.kind === "count" ? `${label} ${count.text}` : label
+  // With no icon to stand in for, the spinner takes the label's place, and
+  // the label keeps its room.
+  const isLabelHidden = pending && !icon
   return useRender({
     defaultTagName: "button",
     render,
@@ -839,7 +843,7 @@ function BottomNavAction({
         ),
         children: (
           <>
-            {(icon || pending) && (
+            {icon && (
               <span
                 data-slot="bottom-nav-action-icon"
                 aria-hidden
@@ -849,7 +853,12 @@ function BottomNavAction({
                 <BottomNavBadgeMark badge={badge} />
               </span>
             )}
-            {showLabel && <span>{label}</span>}
+            {showLabel && (
+              <span className={cn(isLabelHidden && "opacity-0")}>{label}</span>
+            )}
+            {isLabelHidden && (
+              <Spinner aria-hidden className="absolute inset-0 m-auto" />
+            )}
             <BottomNavBadgeText badge={badge} />
           </>
         ),

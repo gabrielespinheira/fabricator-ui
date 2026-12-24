@@ -772,6 +772,9 @@ function TabStripTab({
     disabled: !strip.onReorder || isRenaming,
   })
   const tabId = `${React.useId()}-tab`
+  // Loading and errors take the icon's place. A tab without one shows them
+  // after its title, which stays where it was.
+  const isIconFirst = pinned || icon !== undefined
 
   const { registerTab } = strip
   React.useLayoutEffect(
@@ -860,13 +863,14 @@ function TabStripTab({
       onKeyDown={handleKeyDown}
       className="cn-tab-strip-trigger flex min-w-0 flex-1 items-center outline-none"
     >
-      <TabStatusIcon status={status} icon={icon} />
+      {isIconFirst && <TabStatusIcon status={status} icon={icon} />}
       <span
         data-slot="tab-strip-title"
         className={cn("cn-tab-strip-title truncate", pinned && "sr-only")}
       >
         {children}
       </span>
+      {!isIconFirst && <TabStatusIcon status={status} />}
       {status === "waiting" && (
         <span data-slot="tab-strip-waiting" className="cn-tab-strip-waiting" />
       )}

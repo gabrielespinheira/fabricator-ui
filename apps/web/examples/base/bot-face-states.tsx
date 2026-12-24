@@ -4,8 +4,11 @@ import * as React from "react"
 
 import {
   BotFace,
+  type BotFaceActions,
   type BotFaceColor,
+  type BotFaceEnergy,
   type BotFaceEyes,
+  type BotFaceGesture,
   type BotFaceShape,
   type BotFaceState,
 } from "@/styles/base-fabricator/ui/bot-face"
@@ -19,6 +22,11 @@ import {
   SyntaxHighlightIcon,
   SyntaxHighlightTitle,
 } from "@/styles/base-fabricator/ui/syntax-highlight"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/styles/base-fabricator/ui/tooltip"
 
 const shapes = [
   "circle",
@@ -49,26 +57,141 @@ const paletteColors = [
   "green",
   "teal",
 ] as const
-
-const states: { value: BotFaceState; label: string }[] = [
+const eyeStyles: { value: BotFaceEyes; label: string }[] = [
+  { value: "slant", label: "Slanted" },
+  { value: "dots", label: "Dots" },
+  { value: "square", label: "Squares" },
+  { value: "pill", label: "Pills" },
+  { value: "round", label: "Round" },
+]
+const energies: { value: BotFaceEnergy; label: string }[] = [
+  { value: "calm", label: "Calm" },
+  { value: "default", label: "Default" },
+  { value: "playful", label: "Playful" },
+]
+type State = { value: BotFaceState; label: string }
+const work: State[] = [
   { value: "idle", label: "Idle" },
   { value: "listening", label: "Listening" },
   { value: "thinking", label: "Thinking" },
+  { value: "searching", label: "Searching" },
+  { value: "reading", label: "Reading" },
+  { value: "writing", label: "Writing" },
   { value: "working", label: "Working" },
   { value: "speaking", label: "Speaking" },
-  { value: "happy", label: "Happy" },
-  { value: "sad", label: "Sad" },
+  { value: "waiting", label: "Waiting" },
   { value: "questioning", label: "Questioning" },
-  { value: "awaiting-permission", label: "Permission" },
+  { value: "awaiting-permission", label: "Awaiting permission" },
   { value: "error", label: "Error" },
+  { value: "sleeping", label: "Sleeping" },
 ]
+const feelings: State[] = [
+  { value: "happy", label: "Happy" },
+  { value: "celebrating", label: "Celebrating" },
+  { value: "love", label: "Love" },
+  { value: "laughing", label: "Laughing" },
+  { value: "proud", label: "Proud" },
+  { value: "surprised", label: "Surprised" },
+  { value: "confused", label: "Confused" },
+  { value: "skeptical", label: "Skeptical" },
+  { value: "bored", label: "Bored" },
+  { value: "shy", label: "Shy" },
+  { value: "sad", label: "Sad" },
+  { value: "scared", label: "Scared" },
+  { value: "angry", label: "Angry" },
+]
+const gestures: { value: BotFaceGesture; label: string }[] = [
+  { value: "greet", label: "Greet" },
+  { value: "nod", label: "Nod" },
+  { value: "shake", label: "Shake" },
+  { value: "wink", label: "Wink" },
+  { value: "blink", label: "Blink" },
+  { value: "hop", label: "Hop" },
+  { value: "spin", label: "Spin" },
+  { value: "wiggle", label: "Wiggle" },
+  { value: "squish", label: "Squish" },
+  { value: "startle", label: "Startle" },
+  { value: "dizzy", label: "Dizzy" },
+]
+const small = { width: 24, height: 24 }
+
+type Look = {
+  shape: BotFaceShape
+  color: BotFaceColor
+  eyes: BotFaceEyes
+}
+
+function Option({
+  title,
+  label,
+  className,
+  children,
+}: {
+  title: string
+  label: string
+  className: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <span className="type-xs font-medium text-muted-foreground">{title}</span>
+      <div role="group" aria-label={label} className={className}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function StateButton({
+  state,
+  look,
+  isSelected,
+  onSelect,
+}: {
+  state: State
+  look: Look
+  isSelected: boolean
+  onSelect: (state: BotFaceState) => void
+}) {
+  const [isHovered, setHovered] = React.useState(false)
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            size="icon"
+            className="w-full"
+            variant={isSelected ? "secondary" : "ghost"}
+            aria-label={state.label}
+            aria-pressed={isSelected}
+            onClick={() => onSelect(state.value)}
+            onPointerEnter={() => setHovered(true)}
+            onPointerLeave={() => setHovered(false)}
+          />
+        }
+      >
+        <BotFace
+          {...look}
+          state={state.value}
+          animated={isHovered}
+          followPointer={false}
+          style={small}
+        />
+      </TooltipTrigger>
+      <TooltipContent>{state.label}</TooltipContent>
+    </Tooltip>
+  )
+}
+
 export function BotFaceStates() {
   const [shape, setShape] = React.useState<BotFaceShape>("squircle")
   const [color, setColor] = React.useState<BotFaceColor>("violet")
   const [customColor, setCustomColor] = React.useState<`#${string}`>("#8b5cf6")
-  const [state, setState] = React.useState<BotFaceState>("idle")
   const [eyes, setEyes] = React.useState<BotFaceEyes>("slant")
-  const label = states.find((item) => item.value === state)?.label
+  const [energy, setEnergy] = React.useState<BotFaceEnergy>("default")
+  const [state, setState] = React.useState<BotFaceState>("idle")
+  const face = React.useRef<BotFaceActions>(null)
+  const look = { shape, color, eyes }
   const configuration = [
     'import { BotFace } from "@/components/ui/bot-face"',
     "",
@@ -77,7 +200,8 @@ export function BotFaceStates() {
     `  color="${color}"`,
     `  eyes="${eyes}"`,
     `  state="${state}"`,
-    '  size="lg"',
+    ...(energy === "default" ? [] : [`  energy="${energy}"`]),
+    '  size="xl"',
     "/>",
   ].join("\n")
 
@@ -86,17 +210,17 @@ export function BotFaceStates() {
       data-testid="bot-face-playground"
       className="flex w-full max-w-3xl flex-col items-center gap-8 p-4 sm:p-6"
     >
-      <div className="flex flex-col items-center gap-4">
+      <div className="flex flex-col items-center gap-6 pt-6">
         <BotFace
           data-testid="bot-face-preview"
+          {...look}
           state={state}
-          eyes={eyes}
-          shape={shape}
-          size="lg"
-          color={color}
+          energy={energy}
+          size="xl"
+          actionsRef={face}
         />
         <p role="status" className="type-sm text-muted-foreground">
-          {label}
+          {[...work, ...feelings].find((item) => item.value === state)?.label}
         </p>
       </div>
       <div className="grid w-full gap-8 sm:grid-cols-2">
@@ -106,44 +230,34 @@ export function BotFaceStates() {
           className="flex min-w-0 flex-col gap-5"
         >
           <p className="type-sm font-medium">Appearance</p>
-          <div className="flex w-full flex-col gap-2">
-            <span className="type-xs font-medium text-muted-foreground">
-              Shape
-            </span>
-            <div
-              role="group"
-              aria-label="Face shape"
-              className="grid grid-cols-7 gap-1"
-            >
-              {shapes.map((value) => (
-                <Button
-                  key={value}
-                  size="icon"
-                  className="w-full"
-                  variant={shape === value ? "secondary" : "ghost"}
-                  aria-label={`Use ${value} shape`}
-                  aria-pressed={shape === value}
-                  onClick={() => setShape(value)}
-                >
-                  <BotFace
-                    shape={value}
-                    color={color}
-                    eyes={eyes}
-                    state={state}
-                    style={{ width: 24, height: 24 }}
-                    animated={false}
-                  />
-                </Button>
-              ))}
-            </div>
-          </div>
-          <div className="flex w-full flex-col gap-2">
-            <span className="type-xs font-medium text-muted-foreground">
-              Color
-            </span>
-            <div
-              role="group"
-              aria-label="Face color"
+          <Option
+            title="Shape"
+            label="Face shape"
+            className="grid grid-cols-7 gap-1"
+          >
+            {shapes.map((value) => (
+              <Button
+                key={value}
+                size="icon"
+                className="w-full"
+                variant={shape === value ? "secondary" : "ghost"}
+                aria-label={`Use ${value} shape`}
+                aria-pressed={shape === value}
+                onClick={() => setShape(value)}
+              >
+                <BotFace
+                  {...look}
+                  shape={value}
+                  animated={false}
+                  style={small}
+                />
+              </Button>
+            ))}
+          </Option>
+          <div className="flex flex-col gap-2">
+            <Option
+              title="Color"
+              label="Face color"
               className="grid grid-cols-6 gap-1"
             >
               {paletteColors.map((value) => (
@@ -157,15 +271,14 @@ export function BotFaceStates() {
                   onClick={() => setColor(value)}
                 >
                   <BotFace
-                    shape="circle"
+                    {...look}
                     color={value}
-                    eyes="dots"
-                    style={{ width: 24, height: 24 }}
                     animated={false}
+                    style={small}
                   />
                 </Button>
               ))}
-            </div>
+            </Option>
             <ColorPickerPopover
               triggerLabel="Custom"
               triggerClassName="w-full justify-between"
@@ -180,54 +293,96 @@ export function BotFaceStates() {
               }}
             />
           </div>
-          <div className="flex flex-col gap-2">
-            <span className="type-xs font-medium text-muted-foreground">
-              Eyes
-            </span>
-            <div
-              role="group"
-              aria-label="Eye style"
-              className="grid grid-cols-3 gap-2"
-            >
-              {(["slant", "dots", "square"] as const).map((value) => (
-                <Button
-                  key={value}
-                  variant={eyes === value ? "secondary" : "outline"}
-                  aria-pressed={eyes === value}
-                  onClick={() => setEyes(value)}
-                >
-                  {value === "slant"
-                    ? "Slanted"
-                    : value === "dots"
-                      ? "Dots"
-                      : "Squares"}
-                </Button>
-              ))}
-            </div>
-          </div>
+          <Option
+            title="Eyes"
+            label="Eye style"
+            className="grid grid-cols-5 gap-1"
+          >
+            {eyeStyles.map(({ value, label }) => (
+              <Button
+                key={value}
+                size="icon"
+                className="w-full"
+                variant={eyes === value ? "secondary" : "ghost"}
+                aria-label={label}
+                aria-pressed={eyes === value}
+                onClick={() => setEyes(value)}
+              >
+                <BotFace
+                  {...look}
+                  eyes={value}
+                  animated={false}
+                  style={small}
+                />
+              </Button>
+            ))}
+          </Option>
+          <Option
+            title="Energy"
+            label="Energy"
+            className="grid grid-cols-3 gap-1"
+          >
+            {energies.map(({ value, label }) => (
+              <Button
+                key={value}
+                size="sm"
+                variant={energy === value ? "secondary" : "ghost"}
+                aria-pressed={energy === value}
+                onClick={() => setEnergy(value)}
+              >
+                {label}
+              </Button>
+            ))}
+          </Option>
         </section>
         <section
           aria-label="Agent state"
           data-testid="bot-face-state-controls"
-          className="flex min-w-0 flex-col gap-5 border-t pt-6 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6"
+          className="flex min-w-0 flex-col gap-5 max-sm:order-first sm:border-l sm:pl-6"
         >
           <p className="type-sm font-medium">Agent state</p>
-          <div
-            role="group"
-            aria-label="Assistant state"
-            className="grid grid-cols-2 gap-1"
-          >
-            {states.map((item) => (
-              <Button
+          <Option title="Work" label="Work" className="grid grid-cols-7 gap-1">
+            {work.map((item) => (
+              <StateButton
                 key={item.value}
-                variant={state === item.value ? "secondary" : "ghost"}
-                aria-pressed={state === item.value}
-                onClick={() => setState(item.value)}
+                state={item}
+                look={look}
+                isSelected={state === item.value}
+                onSelect={setState}
+              />
+            ))}
+          </Option>
+          <Option
+            title="Feelings"
+            label="Feelings"
+            className="grid grid-cols-7 gap-1"
+          >
+            {feelings.map((item) => (
+              <StateButton
+                key={item.value}
+                state={item}
+                look={look}
+                isSelected={state === item.value}
+                onSelect={setState}
+              />
+            ))}
+          </Option>
+          <Option
+            title="Gestures"
+            label="Gestures"
+            className="flex flex-wrap gap-1"
+          >
+            {gestures.map(({ value, label }) => (
+              <Button
+                key={value}
+                size="sm"
+                variant="outline"
+                onClick={() => face.current?.play(value)}
               >
-                {item.label}
+                {label}
               </Button>
             ))}
-          </div>
+          </Option>
         </section>
       </div>
       <SyntaxHighlight

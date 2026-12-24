@@ -77,8 +77,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/registry/native/ui/sheet"
+import { Skeleton } from "@/registry/native/ui/skeleton"
 import { toast } from "@/registry/native/ui/sonner"
-import { Spinner } from "@/registry/native/ui/spinner"
 import { Text } from "@/registry/native/ui/text"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/native/ui/toggle-group"
 import {
@@ -98,12 +98,7 @@ export function BillingButton({
   isPending?: boolean
 }) {
   return (
-    <Button
-      disabled={isDisabled || isPending}
-      aria-busy={isPending || undefined}
-      {...props}
-    >
-      {isPending ? <Spinner /> : null}
+    <Button disabled={isDisabled} loading={isPending} {...props}>
       {children}
     </Button>
   )
@@ -171,15 +166,18 @@ export function BillingIntervalChoice({
 export function BillingExtraRunsChoice({
   label,
   value,
+  isDisabled,
   onValueChange,
 }: {
   label: string
   value: BillingExtraRuns
+  isDisabled?: boolean
   onValueChange: (extraRuns: BillingExtraRuns) => void
 }) {
   return (
     <ToggleGroup
       accessibilityLabel={label}
+      disabled={isDisabled}
       size="sm"
       spacing={0}
       className="w-full bg-foreground/5"
@@ -209,6 +207,7 @@ export function BillingSeatsField({
   value,
   min,
   max,
+  isDisabled,
   onValueChange,
 }: {
   label: string
@@ -216,6 +215,7 @@ export function BillingSeatsField({
   value: number
   min: number
   max?: number
+  isDisabled?: boolean
   onValueChange: (seats: number) => void
 }) {
   return (
@@ -226,6 +226,7 @@ export function BillingSeatsField({
       value={value}
       min={min}
       max={max}
+      disabled={isDisabled}
       decrementLabel="Fewer seats"
       incrementLabel="More seats"
       onValueChange={(next) => onValueChange(next ?? min)}
@@ -520,6 +521,49 @@ export function BillingPageMenu({
         </DropdownMenuRadioGroup>
       </DropdownMenuGroup>
     </>
+  )
+}
+
+/**
+ * What a card waits for. The content is laid out from the start and hidden
+ * under one block while it loads, so the card is as tall before the data as
+ * after it, at every width and text size.
+ */
+export function BillingLoadable({
+  isLoading,
+  label,
+  className,
+  contentClassName,
+  children,
+}: {
+  isLoading: boolean
+  /** Names the wait: "invoices" is announced as "Loading invoices". */
+  label: string
+  className?: string
+  contentClassName?: string
+  children: React.ReactNode
+}) {
+  return (
+    <View className={className}>
+      <View
+        aria-hidden={isLoading}
+        pointerEvents={isLoading ? "none" : "auto"}
+        className={cn(contentClassName, isLoading && "opacity-0")}
+      >
+        {children}
+      </View>
+      {isLoading ? (
+        <View
+          accessible
+          role="progressbar"
+          aria-busy
+          accessibilityLabel={`Loading ${label}`}
+          className="absolute inset-0"
+        >
+          <Skeleton className="flex-1" />
+        </View>
+      ) : null}
+    </View>
   )
 }
 

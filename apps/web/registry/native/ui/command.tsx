@@ -71,7 +71,8 @@ type CommandState = {
   selectedValue: string | undefined
   setSelectedValue: (value: string) => void
   pages: readonly string[]
-  loading: boolean
+  /** Undefined for a menu that never loads. */
+  loading: boolean | undefined
   openPage: (page: string, opener?: string) => void
   goBack: () => void
   getPageMeta: (page: string) => CommandPageMeta | undefined
@@ -129,7 +130,7 @@ function Command({
   pages: pagesProp,
   defaultPages,
   onPagesChange,
-  loading = false,
+  loading,
   loop: _loop,
   disablePointerSelection: _disablePointerSelection,
   vimBindings: _vimBindings,
@@ -393,14 +394,16 @@ function CommandInput({
           className={cn("cn-command-input min-w-0 flex-1", className)}
           {...props}
         />
-        {state.loading ? (
+        {/* A menu that loads keeps the spinner's place, so the text you type
+            doesn't lose and regain it on every search. */}
+        {state.loading === undefined ? null : (
           <View
             data-slot="command-input-spinner"
             className="cn-command-input-spinner"
           >
-            <Spinner aria-hidden />
+            {state.loading ? <Spinner aria-hidden /> : null}
           </View>
-        ) : null}
+        )}
       </View>
     </View>
   )

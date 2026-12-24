@@ -53,6 +53,8 @@ export function ContextWindowStates() {
           limit={200_000}
           categories={FULL}
           compacting
+          onClear={() => {}}
+          onCompact={() => {}}
           onCancelCompact={() => {}}
         />
       </Panel>

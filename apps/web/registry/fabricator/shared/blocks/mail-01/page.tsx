@@ -930,8 +930,12 @@ function Mail() {
 export default function MailPage() {
   const isMobile = useIsMobile()
   return (
-    // Rows and controls the size of a thumb on a phone.
-    <DensityProvider density={isMobile ? "spacious" : "default"}>
+    // Rows and controls the size of a thumb on a phone. The class says so too,
+    // for the server's drawing, which can't know it's a phone.
+    <DensityProvider
+      density={isMobile ? "spacious" : "default"}
+      className="max-md:density-spacious!"
+    >
       <AppShell storageKey="mail-01-start" minMainWidth={400}>
         <Mail />
       </AppShell>

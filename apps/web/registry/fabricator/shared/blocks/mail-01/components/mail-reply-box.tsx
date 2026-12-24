@@ -23,7 +23,6 @@ import {
   InputGroupTextarea,
 } from "@/registry/bases/__base__/ui/input-group"
 import { Kbd } from "@/registry/bases/__base__/ui/kbd"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024
 
@@ -206,17 +205,15 @@ export function MailReplyBox({
               <Kbd className="ms-auto me-(--density-4) in-data-[size=phone]:hidden">
                 {sendKeys}
               </Kbd>
-              <fieldset disabled={isSending} className="contents">
-                <InputGroupButton
-                  type="submit"
-                  variant="default"
-                  size="sm"
-                  className="in-data-[size=phone]:ms-auto"
-                >
-                  {isSending && <Spinner data-icon="inline-start" />}
-                  {isSending ? "Sending…" : "Send"}
-                </InputGroupButton>
-              </fieldset>
+              <InputGroupButton
+                type="submit"
+                variant="default"
+                size="sm"
+                className="in-data-[size=phone]:ms-auto"
+                loading={isSending}
+              >
+                Send
+              </InputGroupButton>
             </InputGroupAddon>
           ) : (
             <InputGroupAddon align="inline-end" className="gap-0">

@@ -363,19 +363,23 @@ export function MailThreadList({
 
 const SKELETON_ROWS = 8
 
-/** The list while an account's mail loads, at the size its rows will have. */
+/**
+ * The list while an account's mail loads: a block in each row's place. A row
+ * is two lines of text, three on a phone, and its padding.
+ */
 export function MailThreadListSkeleton() {
   return (
-    <div
-      role="status"
-      aria-label="Loading mail"
-      className="flex flex-col gap-(--density-8) px-(--density-10) py-(--density-4)"
-    >
+    <div className="flex flex-col gap-px text-(length:--type-base-size) leading-(--type-base-leading)">
+      <span role="status" className="sr-only">
+        Loading mail
+      </span>
       {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-        <Skeleton
+        <div
           key={index}
-          className="h-(--density-48) rounded-(--radius-control)"
-        />
+          className="h-[calc(2lh+var(--density-2)+var(--density-8)*2)] shrink-0 px-(--density-10) py-(--density-4) in-data-[size=phone]:h-[calc(3lh+var(--density-2)+var(--density-8)*2)]"
+        >
+          <Skeleton className="h-full rounded-(--radius-control)" />
+        </div>
       ))}
     </div>
   )

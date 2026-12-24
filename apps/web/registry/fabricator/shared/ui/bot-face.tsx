@@ -4,11 +4,7 @@ import * as React from "react"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 
-import {
-  createBotFaceEyeMorph,
-  getBotFaceMorphedEyePath,
-  stepBotFaceEyeMorph,
-} from "@/registry/bases/__base__/lib/bot-face-eye-morph"
+import { BOT_FACE_EYE_EDGE } from "@/registry/bases/__base__/lib/bot-face-eye-morph"
 import {
   BOT_FACE_SIZES,
   type BotFaceColor,
@@ -17,22 +13,25 @@ import {
   type BotFaceShape,
   type BotFaceSize,
   clampBotFaceGaze,
-  getBotFaceBlink,
   getBotFaceCustomColors,
   getBotFaceGaze,
-  getBotFacePath,
   getBotFacePhase,
   isBotFaceNamedColor,
 } from "@/registry/bases/__base__/lib/bot-face-model"
 import {
-  BOT_FACE_GAZE_TRAVEL,
-  type BotFacePose,
+  BOT_FACE_ENERGY,
+  type BotFaceEnergy,
+  type BotFaceFrame,
+  type BotFaceGesture,
   type BotFaceState,
   createBotFaceMotion,
-  getBotFaceBlinkOpening,
-  getBotFaceTarget,
+  drawBotFace,
+  getBotFaceFigure,
+  getBotFacePace,
+  hasBotFaceVoice,
+  playBotFaceGesture,
+  pokeBotFace,
   stepBotFaceMotion,
-  stepBotFacePlayback,
 } from "@/registry/bases/__base__/lib/bot-face-motion"
 import {
   type Frame,
@@ -45,10 +44,11 @@ import {
 
 // Where the pointer is, for every face on the page. One set of listeners: a
 // roster of faces would otherwise add seven each. `version` moves whenever a
-// face's place in the viewport may have.
+// face's place in the viewport may have. A pointer that rests loses their
+// attention, and they go back to a life of their own.
 const facePointer = {
   point: null as { x: number; y: number } | null,
-  touchedAt: -Infinity,
+  watchedUntil: -Infinity,
   version: 0,
 }
 let faceCount = 0
@@ -61,8 +61,8 @@ function trackFacePointer() {
     const passive = { passive: true, signal }
     const move = (event: PointerEvent) => {
       facePointer.point = { x: event.clientX, y: event.clientY }
-      facePointer.touchedAt =
-        event.pointerType === "mouse" ? Infinity : performance.now()
+      facePointer.watchedUntil =
+        performance.now() + (event.pointerType === "mouse" ? 2400 : 1400)
       facePointer.version += 1
     }
     const leave = () => {
@@ -124,6 +124,24 @@ function getBotFaceEyeToken(color: BotFaceColor) {
   return "--background"
 }
 
+/** `grain` is the smallest change worth drawing, in hundredths of the face. */
+function getBodyTransform(body: BotFaceFrame["body"], grain = 0.01) {
+  const [a, b, c, d, x, y] = body
+  const snap = (value: number, step: number) =>
+    (Math.round(value / step) * step).toFixed(4)
+  const matrix = [a, b, c, d].map((value) => snap(value, grain / 50)).join(",")
+  return `translate(${snap(x, grain)}%,${snap(y, grain)}%) matrix(${matrix},0,0)`
+}
+
+function getTurn({ turn, middle }: BotFaceFrame) {
+  return `rotate(${turn.toFixed(2)} ${middle.x.toFixed(2)} ${middle.y.toFixed(2)})`
+}
+
+type BotFaceActions = {
+  /** Plays a gesture once, over whatever the state is doing. */
+  play: (gesture: BotFaceGesture) => void
+}
+
 type BotFaceProps = Omit<React.ComponentProps<"span">, "color" | "children"> & {
   shape?: BotFaceShape
   color?: BotFaceColor
@@ -131,9 +149,14 @@ type BotFaceProps = Omit<React.ComponentProps<"span">, "color" | "children"> & {
   size?: BotFaceSize
   state?: BotFaceState
   animated?: boolean
+  /** How much the body acts. The expression reads the same at each. */
+  energy?: BotFaceEnergy
   blink?: boolean
   followPointer?: boolean
   gaze?: BotFaceGaze
+  /** The loudness, 0 to 1, of the voice it speaks with or hears, read every frame. */
+  voiceLevel?: () => number
+  actionsRef?: React.Ref<BotFaceActions>
 }
 
 function BotFace({
@@ -144,9 +167,12 @@ function BotFace({
   size = "default",
   state = "idle",
   animated = true,
+  energy = "default",
   blink = true,
   followPointer = true,
   gaze,
+  voiceLevel,
+  actionsRef,
   style,
   ref,
   "aria-label": label,
@@ -154,168 +180,177 @@ function BotFace({
 }: BotFaceProps) {
   const namedColor = isBotFaceNamedColor(color) ? color : undefined
   const customColor = namedColor ? undefined : getBotFaceCustomColors(color)
-  const phase = getBotFacePhase(React.useId())
+  const eyeColor = customColor?.eyes ?? `var(${getBotFaceEyeToken(color)})`
+  const seed = getBotFacePhase(React.useId())
+  const figure = React.useMemo(
+    () => getBotFaceFigure(shape, eyes),
+    [shape, eyes]
+  )
   const root = React.useRef<HTMLSpanElement>(null)
-  const face = React.useRef<HTMLSpanElement>(null)
-  const eyeGroup = React.useRef<HTMLSpanElement>(null)
-  const eyelids = React.useRef<HTMLSpanElement>(null)
+  const body = React.useRef<HTMLSpanElement>(null)
+  const silhouette = React.useRef<SVGPathElement>(null)
+  const mark = React.useRef<SVGPathElement>(null)
+  const cheeks = React.useRef<SVGPathElement>(null)
   const leftEye = React.useRef<SVGPathElement>(null)
   const rightEye = React.useRef<SVGPathElement>(null)
-  // React owns the initial SVG; the adapter owns subsequent poses, including
-  // interrupted ones. Rendering a new state's d here would jump before a frame.
-  const [initial] = React.useState(() =>
-    createBotFaceEyeMorph(getBotFaceTarget(state), eyes, state)
-  )
-  const eyeMorph = React.useRef(initial)
-  const motion = React.useRef(createBotFaceMotion(state))
-  const clock = React.useRef(0)
-  const playback = React.useRef({ state, elapsed: 0 })
-  const controller = React.useRef<{ sync: () => void } | null>(null)
-  const gazeX = gaze?.x
-  const gazeY = gaze?.y
+  const glints = React.useRef<SVGPathElement>(null)
+  // React owns the first drawing; the effect owns every one after it, including
+  // interrupted ones. Rendering a new state here would jump before a frame.
+  const [initial] = React.useState(() => {
+    const motion = createBotFaceMotion(state, figure, seed)
+    return { motion, frame: drawBotFace(motion, { figure, blink }) }
+  })
+  const controller = React.useRef<{
+    sync: () => void
+    play: (gesture: BotFaceGesture) => void
+  } | null>(null)
   const readInputs = React.useEffectEvent(() => ({
     state,
-    eyes,
+    figure,
     animated,
     blink,
     followPointer,
-    gazeX,
-    gazeY,
+    energy: BOT_FACE_ENERGY[energy],
+    gaze: gaze ? clampBotFaceGaze(gaze) : null,
   }))
+  const readLevel = React.useEffectEvent(() =>
+    voiceLevel && hasBotFaceVoice(state)
+      ? Math.min(1, Math.max(0, voiceLevel()))
+      : null
+  )
+
+  React.useImperativeHandle(
+    actionsRef,
+    () => ({ play: (gesture) => controller.current?.play(gesture) }),
+    []
+  )
 
   React.useEffect(() => {
     const element = root.current
-    const body = face.current
-    const pupils = eyeGroup.current
-    const lids = eyelids.current
-    const left = leftEye.current
-    const right = rightEye.current
-    if (!element || !body || !pupils || !lids || !left || !right) return
+    const nodes = [body, silhouette, mark, cheeks, leftEye, rightEye, glints]
+    if (!element || nodes.some((node) => !node.current)) return
+    let { motion } = initial
     let stopFrames: (() => void) | null = null
-    let moveDuration = 0
-    let settleDuration = 0
-    let isMotionEnabled = false
+    let isPressed = false
+    let pace = 1
+    let grain = 0.01
     let bounds: DOMRect | null = null
     let measuredAt = -1
     // What is on screen, so a face holding still writes nothing.
-    const painted: string[] = []
-    const write = (index: number, value: string, apply: () => void) => {
-      if (painted[index] === value) return
-      painted[index] = value
+    const painted = new Map<string, string>()
+    const write = (key: string, value: string, apply: () => void) => {
+      if (painted.get(key) === value) return
+      painted.set(key, value)
       apply()
     }
-    const paint = (pose: BotFacePose, opening: number) => {
-      const turn = `rotate(${pose.tilt.toFixed(2)}deg) rotateX(${pose.pitch.toFixed(2)}deg) rotateY(${pose.yaw.toFixed(2)}deg)`
-      const look = `translate(${(pose.gazeX * BOT_FACE_GAZE_TRAVEL).toFixed(2)}%, ${(pose.gazeY * BOT_FACE_GAZE_TRAVEL).toFixed(2)}%)`
-      const lid = `scaleY(${getBotFaceBlinkOpening(pose, opening).toFixed(3)})`
-      const leftPath = getBotFaceMorphedEyePath(eyeMorph.current, "left")
-      const rightPath = getBotFaceMorphedEyePath(eyeMorph.current, "right")
-      write(0, turn, () => (body.style.transform = turn))
-      write(1, look, () => (pupils.style.transform = look))
-      write(2, lid, () => (lids.style.transform = lid))
-      write(3, leftPath, () => left.setAttribute("d", leftPath))
-      write(4, rightPath, () => right.setAttribute("d", rightPath))
+    const draw = (
+      name: string,
+      node: React.RefObject<SVGPathElement | null>,
+      path: string
+    ) => write(name, path, () => node.current?.setAttribute("d", path))
+    const paint = () => {
+      const frame = drawBotFace(motion, readInputs())
+      const transform = getBodyTransform(frame.body, grain)
+      write("body", transform, () => {
+        if (body.current) body.current.style.transform = transform
+      })
+      const turn = getTurn(frame)
+      write("turn", turn, () =>
+        silhouette.current?.setAttribute("transform", turn)
+      )
+      const opacity = frame.cheekOpacity.toFixed(3)
+      write("blush", opacity, () =>
+        cheeks.current?.setAttribute("opacity", opacity)
+      )
+      draw("shape", silhouette, frame.shape)
+      draw("mark", mark, frame.mark)
+      draw("cheeks", cheeks, frame.cheeks)
+      draw("left", leftEye, frame.left)
+      draw("right", rightEye, frame.right)
+      draw("glints", glints, frame.glints)
     }
-    const getPointer = (inputs: ReturnType<typeof readInputs>, now: number) => {
-      const { point, touchedAt } = facePointer
-      return inputs.state === "idle" &&
-        inputs.followPointer &&
-        point &&
-        now - touchedAt < 1400
-        ? point
-        : null
-    }
+    const isWatching = (inputs: ReturnType<typeof readInputs>, now: number) =>
+      inputs.state === "idle" &&
+      inputs.followPointer &&
+      facePointer.point !== null &&
+      now < facePointer.watchedUntil
     // The face's place matters only while its eyes follow the pointer, and
     // changes only when something scrolled, resized or moved it.
     const read = ({ now }: Frame) => {
-      if (measuredAt === facePointer.version || !getPointer(readInputs(), now))
+      if (measuredAt === facePointer.version || !isWatching(readInputs(), now))
         return
       measuredAt = facePointer.version
       bounds = element.getBoundingClientRect()
     }
-    const draw = ({ now, delta: sinceLast }: Frame) => {
+    const step = ({ now, delta }: Frame) => {
       const inputs = readInputs()
-      const delta = Math.min(sinceLast, 64)
-      clock.current += delta
-      const elapsed = clock.current + phase
-      playback.current = stepBotFacePlayback(
-        playback.current,
-        inputs.state,
-        delta
-      )
-      const gestureTime =
-        playback.current.elapsed + (inputs.state === "idle" ? phase : 0)
-      const target = getBotFaceTarget(inputs.state, gestureTime)
-      const pointer = getPointer(inputs, now)
+      const { point } = facePointer
       const attention =
-        inputs.gazeX !== undefined && inputs.gazeY !== undefined
-          ? clampBotFaceGaze({ x: inputs.gazeX, y: inputs.gazeY })
-          : pointer && bounds
-            ? getBotFaceGaze(pointer.x, pointer.y, bounds)
-            : { x: target.gazeX, y: target.gazeY }
-      target.gazeX = attention.x
-      target.gazeY = attention.y
-      eyeMorph.current = stepBotFaceEyeMorph(
-        eyeMorph.current,
-        target,
-        inputs.eyes,
-        inputs.state,
-        delta,
-        (moveDuration + settleDuration) / 2
+        inputs.gaze ??
+        (point && bounds && isWatching(inputs, now)
+          ? getBotFaceGaze(point.x, point.y, bounds)
+          : null)
+      stepBotFaceMotion(
+        motion,
+        { ...inputs, attention, level: readLevel(), isPressed },
+        Math.min(delta, 64) * pace
       )
-      motion.current = stepBotFaceMotion(
-        motion.current,
-        target,
-        delta,
-        moveDuration,
-        settleDuration
-      )
-      paint(motion.current.pose, getBotFaceBlink(elapsed, inputs.blink))
+      paint()
     }
-    const sync = () => {
-      const inputs = readInputs()
+    // The look's timing where the face stands. False when it asks for none.
+    const readMotion = () => {
       const computed = getComputedStyle(element)
-      const parseDuration = (role: string) => {
+      const readDuration = (role: string) => {
         const value = computed.getPropertyValue(`--motion-${role}`).trim()
         return Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000)
       }
       const scale = Number.parseFloat(
         computed.getPropertyValue("--motion-scale")
       )
-      moveDuration = parseDuration("move") * scale
-      settleDuration = parseDuration("settle") * scale
-      isMotionEnabled =
-        inputs.animated &&
-        !isMotionReduced() &&
-        scale > 0 &&
-        computed.getPropertyValue("--motion-speed").trim() !== "3"
-      if (!isMotionEnabled) {
-        stopFrames?.()
-        stopFrames = null
-        const target = {
-          ...getBotFaceTarget(inputs.state),
-          gazeX: 0,
-          gazeY: 0,
-          tilt: 0,
-          pitch: 0,
-          yaw: 0,
-        }
-        motion.current = stepBotFaceMotion(motion.current, target, 0, 0, 0)
-        eyeMorph.current = stepBotFaceEyeMorph(
-          eyeMorph.current,
-          target,
-          inputs.eyes,
-          inputs.state,
-          0,
-          0
-        )
-        paint(target, 1)
+      pace = getBotFacePace(
+        readDuration("move") * scale,
+        readDuration("settle") * scale
+      )
+      // A twentieth of a pixel: less than anyone sees, and it lets a slow
+      // breath skip most frames.
+      grain = 5 / (Number.parseFloat(computed.width) || 80)
+      return (
+        scale > 0 && computed.getPropertyValue("--motion-speed").trim() !== "3"
+      )
+    }
+    const sync = () => {
+      const inputs = readInputs()
+      if (inputs.animated && !isMotionReduced() && readMotion()) {
+        // Runs only while the face is on screen in a visible page.
+        stopFrames ??= startFrames({ read, write: step }, element)
         return
       }
-      // Runs only while the face is on screen in a visible page.
-      stopFrames ??= startFrames({ read, write: draw }, element)
+      stopFrames?.()
+      stopFrames = null
+      motion = createBotFaceMotion(inputs.state, inputs.figure, seed)
+      paint()
     }
-    controller.current = { sync }
+    const play = (gesture: BotFaceGesture) => {
+      if (stopFrames) playBotFaceGesture(motion, gesture)
+    }
+    controller.current = { sync, play }
+
+    const listeners = new AbortController()
+    const { signal } = listeners
+    element.addEventListener(
+      "pointerdown",
+      () => {
+        if (!stopFrames || !readInputs().followPointer) return
+        isPressed = true
+        pokeBotFace(motion)
+      },
+      { passive: true, signal }
+    )
+    const release = () => {
+      isPressed = false
+    }
+    window.addEventListener("pointerup", release, { signal })
+    window.addEventListener("pointercancel", release, { signal })
     const unsubscribe = subscribeToMotionScopes(sync)
     const releasePointer = trackFacePointer()
     sync()
@@ -323,14 +358,15 @@ function BotFace({
       controller.current = null
       stopFrames?.()
       stopFrames = null
+      listeners.abort()
       unsubscribe()
       releasePointer()
     }
-  }, [phase])
+  }, [initial, seed])
 
   React.useLayoutEffect(() => {
     controller.current?.sync()
-  }, [state, eyes, animated, blink, followPointer, gazeX, gazeY])
+  }, [state, figure, animated, size])
 
   return (
     <span
@@ -362,48 +398,65 @@ function BotFace({
       }}
       {...props}
     >
+      <svg
+        data-slot="bot-face-mark"
+        viewBox="0 0 100 100"
+        fill="currentColor"
+        className="pointer-events-none absolute inset-0 size-full overflow-visible"
+        aria-hidden="true"
+      >
+        <path ref={mark} d={initial.frame.mark} />
+      </svg>
       <span
-        ref={face}
+        ref={body}
         data-slot="bot-face-body"
         className="absolute inset-0 block"
+        style={{ transform: getBodyTransform(initial.frame.body) }}
       >
         <svg
           data-slot="bot-face-shape"
           viewBox="0 0 100 100"
           fill="currentColor"
-          className="absolute inset-0 size-full"
+          className="absolute inset-0 size-full overflow-visible"
           aria-hidden="true"
         >
-          <path d={getBotFacePath(shape)} />
+          <path
+            ref={silhouette}
+            d={initial.frame.shape}
+            transform={getTurn(initial.frame)}
+          />
         </svg>
-        <span
-          ref={eyeGroup}
-          data-slot="bot-face-gaze"
-          className="absolute inset-0 block"
-        >
-          <span
-            ref={eyelids}
+        <span data-slot="bot-face-gaze" className="absolute inset-0 block">
+          <svg
             data-slot="bot-face-eyes"
-            className="absolute inset-0 block origin-center"
+            viewBox="0 0 100 100"
+            fill={eyeColor}
+            className="size-full overflow-visible"
+            aria-hidden="true"
           >
-            <svg
-              viewBox="0 0 100 100"
-              className="size-full"
-              fill={customColor?.eyes ?? `var(${getBotFaceEyeToken(color)})`}
-              aria-hidden="true"
+            <path
+              ref={cheeks}
+              d={initial.frame.cheeks}
+              opacity={initial.frame.cheekOpacity.toFixed(3)}
+            />
+            <g
+              stroke={eyeColor}
+              strokeWidth={BOT_FACE_EYE_EDGE * 2}
+              strokeLinejoin="round"
             >
               <path
                 ref={leftEye}
                 data-slot="bot-face-eye"
-                d={getBotFaceMorphedEyePath(initial, "left")}
+                d={initial.frame.left}
               />
               <path
                 ref={rightEye}
                 data-slot="bot-face-eye"
-                d={getBotFaceMorphedEyePath(initial, "right")}
+                d={initial.frame.right}
               />
-            </svg>
-          </span>
+            </g>
+            <path ref={glints} fill="currentColor" d={initial.frame.glints} />
+          </svg>
         </span>
       </span>
     </span>
@@ -412,11 +465,14 @@ function BotFace({
 
 export {
   BotFace,
+  type BotFaceActions,
   type BotFaceProps,
   type BotFaceShape,
   type BotFaceColor,
+  type BotFaceEnergy,
   type BotFaceEyes,
   type BotFaceSize,
   type BotFaceGaze,
+  type BotFaceGesture,
   type BotFaceState,
 }

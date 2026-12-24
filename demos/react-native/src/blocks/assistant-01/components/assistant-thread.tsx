@@ -32,7 +32,6 @@ import {
 } from "@/registry/native/ui/chain-of-thought"
 import { type ChatComponentProps } from "@/registry/native/ui/chat-component"
 import { MessageResponse } from "@/registry/native/ui/message-response"
-import { Spinner } from "@/registry/native/ui/spinner"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 import {
   Thread,
@@ -109,10 +108,10 @@ function AssistantSignInComponent({ input, status }: ChatComponentProps) {
           variant="outline"
           size="sm"
           className="ms-auto shrink-0"
-          disabled={isConnecting || controller.status !== "ready"}
+          loading={isConnecting}
+          disabled={controller.status !== "ready"}
           onPress={() => controller.continue?.(message.id)}
         >
-          {isConnecting ? <Spinner /> : null}
           Connect {service}
         </Button>
       ) : null}

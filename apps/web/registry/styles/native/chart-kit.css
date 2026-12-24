@@ -1,7 +1,8 @@
 /* MARK: Chart Kit */
 
 /* The plot: its font size is the axis labels', which the layout measures
-     against. Dimmed while loading. */
+     against. What it draws dims while loading; before the first data a
+     skeleton fills it, or its own empty marks do. */
 .cn-chart-plot {
   @apply text-(length:--type-xs-size) leading-(--type-xs-leading) data-[loading=true]:opacity-50;
 }
@@ -97,8 +98,10 @@
   @apply max-w-60 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
+/* The legend: a wrapping row of toggles. Named by data that hasn't arrived,
+     it keeps the room of one line. */
 .cn-chart-legend {
-  @apply gap-x-(--density-4);
+  @apply min-h-(--density-32) gap-x-(--density-4);
 }
 
 /* Each toggle keeps a 32pt row; a hidden series greys out with a hollow

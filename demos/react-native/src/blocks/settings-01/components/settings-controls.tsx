@@ -50,7 +50,6 @@ import {
 } from "@/registry/native/ui/select"
 import { Slider } from "@/registry/native/ui/slider"
 import { toast } from "@/registry/native/ui/sonner"
-import { Spinner } from "@/registry/native/ui/spinner"
 import { Switch } from "@/registry/native/ui/switch"
 import { Text } from "@/registry/native/ui/text"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/native/ui/toggle-group"
@@ -73,8 +72,7 @@ export function SettingsButton({
   isPending?: boolean
 }) {
   return (
-    <Button disabled={isDisabled || isPending} aria-busy={isPending} {...props}>
-      {isPending ? <Spinner /> : null}
+    <Button disabled={isDisabled} loading={isPending} {...props}>
       {children}
     </Button>
   )

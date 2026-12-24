@@ -157,6 +157,7 @@
   {
     "name": "button",
     "type": "registry:ui",
+    "registryDependencies": ["spinner"],
     "files": [
       {
         "path": "ui/button.tsx",
@@ -717,7 +718,6 @@
     "registryDependencies": [
       "badge",
       "button",
-      "spinner",
       "message-scroller-controls-model",
       "motion-policy"
     ],

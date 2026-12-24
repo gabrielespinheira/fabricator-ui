@@ -62,7 +62,7 @@ const UPDATES: AcpUpdate[] = [
         path: "src/button.tsx",
         oldText: "<button {...props} />",
         newText:
-          "<button aria-busy={pending} {...props}>\n  {pending ? <Spinner /> : children}\n</button>",
+          "<Button loading={pending} {...props}>\n  {children}\n</Button>",
       },
     ],
   },

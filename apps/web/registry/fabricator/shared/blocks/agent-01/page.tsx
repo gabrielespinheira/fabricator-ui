@@ -288,6 +288,7 @@ function AgentSessionView({
             <AgentThread
               controller={thread}
               repository={session.repository}
+              isOpening={opening !== undefined && !hasMessages}
               trays={trays}
               composer={(composer) => (
                 <AgentComposer

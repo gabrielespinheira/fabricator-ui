@@ -47,6 +47,7 @@ import {
   useFluidRow,
 } from "@/registry/native/lib/fluid-hover"
 import { getEmphasisStroke } from "@/registry/native/lib/icon-stroke"
+import { LabelSpinner } from "@/registry/native/lib/loading-label"
 import { useMotion, useMotionSprings } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
@@ -1003,7 +1004,8 @@ BottomNavGroup.bottomNavPart = "group" as const
 /**
  * A command in the bar. Icon only by default, named by `label`; `showLabel`
  * makes it a text button. `prominent` tints it as the screen's primary
- * action: one per bar. `pending` holds a spinner in the icon's place.
+ * action: one per bar. `pending` holds a spinner in the icon's place, or the
+ * label's without one, at the same size.
  * Compose a menu trigger with `render` or `asChild`.
  */
 function BottomNavAction({
@@ -1040,11 +1042,14 @@ function BottomNavAction({
   const iconSize = parseNumber(iconStep, 18)
   const view = getBottomNavBadge(badge)
   const isDisabled = Boolean(disabled) || pending
+  // With no icon to stand in for, the spinner takes the label's place, and
+  // the label keeps its room.
+  const isLabelHidden = pending && !icon
   const content = (
     <TextStyle
       className={prominent ? "text-primary-foreground" : "text-foreground"}
     >
-      {(icon || pending) && (
+      {icon && (
         <View
           data-slot="bottom-nav-action-icon"
           importantForAccessibility="no-hide-descendants"
@@ -1064,10 +1069,17 @@ function BottomNavAction({
         </View>
       )}
       {showLabel && (
-        <Text className="cn-bottom-nav-action-label" numberOfLines={1}>
+        <Text
+          className={cn(
+            "cn-bottom-nav-action-label",
+            isLabelHidden && "opacity-0"
+          )}
+          numberOfLines={1}
+        >
           {label}
         </Text>
       )}
+      {isLabelHidden && <LabelSpinner />}
     </TextStyle>
   )
   const shared = {

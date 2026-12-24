@@ -1,6 +1,6 @@
 ---
 title: BotFace
-description: A calm assistant face with ten fluid expressions and agent session states.
+description: An assistant's face that acts out what it is doing and how it feels, with twenty-six states, gestures and a look of its own.
 component: true
 ---
 
@@ -24,20 +24,60 @@ import { BotFace } from "@/components/ui/bot-face"
 
 BotFace belongs in an assistant avatar, an empty conversation or a voice interface. It is a decorative image by default. Give it `aria-label` when it conveys identity; put it inside a named Button if it performs an action.
 
-## Agent states
+## States
 
-`state` changes the expression while keeping the selected silhouette, colour and size. The selected eye style shapes ordinary expressions and waveform caps; thinking, questioning and error morph the eyes into their own symbols. The ten states are `idle`, `listening`, `thinking`, `working`, `speaking`, `happy`, `sad`, `questioning`, `awaiting-permission` and `error`.
+<ComponentPreview name="bot-face-expressions" previewClassName="h-auto py-8" />
+
+`state` says what the assistant is doing or how it feels. The face keeps its shape, colour, eyes and size, and acts out the rest with its whole body.
 
 ```tsx
-<BotFace state="working" color="violet" aria-label="Assistant working" />
+<BotFace state="searching" color="violet" aria-label="Assistant searching" />
 <BotFace state="awaiting-permission" aria-label="Waiting for permission" />
 ```
 
-Use `questioning` when the assistant needs an answer and `awaiting-permission` when a manual approval is pending. `speaking` means audio playback; text generation uses `working`. `sad` is an explicit emotion, separate from a failed run. Denying a request or stopping a task does not make the assistant sad.
+### Work
 
-### Connect an agent session
+| State                 | Use it when                            | What it does                                                   |
+| --------------------- | -------------------------------------- | -------------------------------------------------------------- |
+| `idle`                | There is nothing to do                 | Breathes, looks about, stretches, and watches the pointer      |
+| `listening`           | The microphone is on                   | Leans towards the voice and nods along                         |
+| `thinking`            | It plans, or no output has arrived yet | Looks up while a thought rises                                 |
+| `searching`           | It looks something up                  | One eye grows like a lens and leads the head round corners     |
+| `reading`             | It takes in a page or a file           | Its eyes step along a line, then start the next                |
+| `writing`             | Text is streaming                      | Taps along and leaves a line behind it                         |
+| `working`             | A tool is running                      | Turns its shape a notch at a time, like a gear                 |
+| `speaking`            | Audio is playing                       | Stretches with every syllable                                  |
+| `waiting`             | A service or another agent holds it up | Keeps a ball in the air                                        |
+| `questioning`         | It needs an answer                     | Tips its head and raises one eye, beside a question mark       |
+| `awaiting-permission` | It needs a yes or a no                 | Stands on its toes and makes big eyes                          |
+| `error`               | The run failed                         | Crossed eyes, knocked out of true, with a glitch now and then  |
+| `sleeping`            | It is off, or has been idle for long   | Breathes slowly, a z with each breath, and twitches in a dream |
 
-The optional hook maps a normalized snapshot into a stable expression. It holds through brief busy/idle gaps, shows questions, permissions and failures immediately, and acknowledges successful completion once. The component has no agent SDK dependency.
+### Feelings
+
+| State         | Use it when                       | What it does                                            |
+| ------------- | --------------------------------- | ------------------------------------------------------- |
+| `happy`       | A run succeeded                   | Hops, turns once and sways with a smile                 |
+| `celebrating` | Something big is done             | Leaps, spins and throws confetti cut from its own shape |
+| `love`        | Someone liked its work            | Its heart beats, and now and then it turns into one     |
+| `laughing`    | Someone made a joke               | Shakes from the belly with its eyes squeezed shut       |
+| `proud`       | It shows what it made             | Chest out, chin up, eyes closed                         |
+| `surprised`   | A result is not what it expected  | Jumps, and its outline bursts for a moment              |
+| `confused`    | A request makes no sense          | One small eye and one large, and they can't agree which |
+| `skeptical`   | A source looks doubtful           | Narrows one eye and looks sideways                      |
+| `bored`       | Nothing has happened for a while  | Rolls its eyes and sighs                                |
+| `shy`         | It is praised, or meets someone   | Turns away and steals a look                            |
+| `sad`         | The moment asks for sympathy      | Droops, looks down and sighs                            |
+| `scared`      | It is about to do something risky | Goes small and stiff, and shakes                        |
+| `angry`       | The scene calls for it            | Swells and lets off steam                               |
+
+Drive the work states from real session facts, and keep the feelings for moments that earn one. `speaking` means audio playback; streaming text is `writing`. A failed run is an `error`, not `sad`, and denying a request or stopping a task makes the assistant neither.
+
+## Agent sessions
+
+<ComponentPreview name="bot-face-session" previewClassName="h-auto py-8" />
+
+The optional hook maps a normalized snapshot into a stable expression. It holds through brief busy/idle gaps, shows questions, permissions and failures immediately, and cheers once for a run that succeeds. The component has no agent SDK dependency.
 
 ```tsx
 import {
@@ -53,27 +93,54 @@ function AssistantStatus({ snapshot }: { snapshot: BotFaceSessionSnapshot }) {
 
 Type `snapshot` as `BotFaceSessionSnapshot`, exported from the hook:
 
-| Field                | Values or meaning                                                |
-| -------------------- | ---------------------------------------------------------------- |
-| `sessionId`          | Conversation identity; changing it clears old presentation holds |
-| `runId`              | Current run identity                                             |
-| `revision`           | Monotonically increasing across runs within the conversation     |
-| `lifecycle`          | `idle`, `running`, `paused`, `cancelled`, `failed`, `succeeded`  |
-| `activity`           | `idle`, `thinking`, `working`, `listening`, `speaking`           |
-| `pendingPermissions` | Number of unresolved requests requiring manual approval          |
-| `pendingQuestions`   | Number of unresolved questions requiring an answer               |
+| Field                | Values or meaning                                                                                    |
+| -------------------- | ---------------------------------------------------------------------------------------------------- |
+| `sessionId`          | Conversation identity; changing it clears old presentation holds                                     |
+| `runId`              | Current run identity                                                                                 |
+| `revision`           | Monotonically increasing across runs within the conversation                                         |
+| `lifecycle`          | `idle`, `running`, `paused`, `cancelled`, `failed`, `succeeded`                                      |
+| `activity`           | `idle`, `thinking`, `searching`, `reading`, `writing`, `working`, `waiting`, `listening`, `speaking` |
+| `pendingPermissions` | Number of unresolved requests requiring manual approval                                              |
+| `pendingQuestions`   | Number of unresolved questions requiring an answer                                                   |
 
 Terminal outcomes clear obsolete blockers. During a run, permissions take priority over questions, which take priority over activity. Only explicit successful run completion produces a brief `happy` expression. Lower revisions are ignored, and duplicate completion updates do not replay it. Assign revisions at the session boundary and discard events belonging to older runs there.
 
-With the AI SDK, map `submitted` to thinking and `streaming` to working unless actual microphone/playback activity is present. Count current tool parts in `approval-requested` only when `part.approval.isAutomatic` is false or absent. Do not count historical tool parts, automatically resolved approvals or already answered requests. Transport `ready` does not prove a successful run; use the application's explicit lifecycle outcome. The adapter keeps transport I/O and external validation in the application.
+With the AI SDK, map `submitted` to thinking and `streaming` to writing, and a running tool call to what it does: searching, reading or working. Use listening and speaking only for real microphone and playback activity. Count current tool parts in `approval-requested` only when `part.approval.isAutomatic` is false or absent. Do not count historical tool parts, automatically resolved approvals or already answered requests. Transport `ready` does not prove a successful run; use the application's explicit lifecycle outcome. The adapter keeps transport I/O and external validation in the application.
 
 The hook returns a visual state. Keep status text, permission controls and live announcements tied to actual session facts so presentation holds never delay an actionable request.
 
+## Gestures
+
+<ComponentPreview name="bot-face-gestures" previewClassName="h-auto py-8" />
+
+A gesture plays once over whatever the state is doing, and then the face carries on. Play one through `actionsRef` when something happens that is not a state: a hello when the conversation opens, a nod when a message arrives.
+
+```tsx
+const face = React.useRef<BotFaceActions>(null)
+
+<BotFace actionsRef={face} aria-label="Fabricator assistant" />
+<Button onClick={() => face.current?.play("greet")}>Say hello</Button>
+```
+
+The gestures are `nod`, `shake`, `blink`, `wink`, `hop`, `spin`, `wiggle`, `greet`, `squish`, `startle` and `dizzy`. One played together with a state change takes the place of that state's entrance.
+
+The face also answers to touch: it squeezes under a press, and four presses in a hurry make it dizzy.
+
+## Voice
+
+<ComponentPreview name="bot-face-voice" previewClassName="h-auto py-8" />
+
+While it is `listening` or `speaking`, the body moves with the voice. Pass `voiceLevel`, a function that returns the loudness now, from 0 to 1. It is the same getter [Chat Input](/docs/components/chat-input) takes, and the face reads it every frame without rendering again. Without one, `speaking` makes up a voice of its own.
+
+```tsx
+<BotFace state="speaking" voiceLevel={() => player.getLevel()} />
+```
+
 ## Shapes and colours
 
-The main playground groups shape, colour and eyes on the left, with states on the right. Both groups control the same face and stack on a phone. Switching a state retains the selected appearance. Choose from eleven named colours, including `gray`, or open **Custom** to use the Color Picker. The configuration block follows the current options and copies the matching component code. Theme roles remain available through the component’s `color` prop.
+The playground groups shape, colour, eyes and energy on the left, with states and gestures on the right. Both groups control the same face and stack on a phone. Switching a state retains the selected appearance. Choose from eleven named colours, including `gray`, or open **Custom** to use the Color Picker. The configuration block follows the current options and copies the matching component code. Theme roles remain available through the component’s `color` prop.
 
-The fourteen shapes are `circle`, `blob`, `square`, `star`, `clover`, `heart`, `flower`, `droplet`, `pill`, `triangle`, `pentagon`, `burst`, `hexagon` and `squircle`.
+The fourteen shapes are `circle`, `blob`, `square`, `star`, `clover`, `heart`, `flower`, `droplet`, `pill`, `triangle`, `pentagon`, `burst`, `hexagon` and `squircle`. Each is a soft solid with its own depth: the face turns inside it, and it squashes, stretches and spins as one.
 
 The theme roles `primary`, `secondary`, `info`, `success`, `warning` and `destructive` follow the project's look. `neutral` uses the foreground. The fixed `gray` palette colour uses a medium gray in each theme. Named hues `blue`, `indigo`, `violet`, `pink`, `red`, `orange`, `amber`, `green` and `teal` use Fabricator's primary colour presets, including their light and dark fills and contrasting eyes. Use status roles when the face communicates a status.
 
@@ -91,36 +158,34 @@ The theme roles `primary`, `secondary`, `info`, `success`, `warning` and `destru
 
 <ComponentPreview name="bot-face-sizes" />
 
-`sm`, `default` and `lg` are 40, 80 and 120 respectively. For an avatar that must fit another size, set width and height through `style`.
+`sm`, `default`, `lg` and `xl` are 40, 80, 120 and 192 pixels. For an avatar that must fit another size, set width and height through `style`. A jump, a thought or a question mark reaches up to a quarter of the size past the box, so leave room around the face or keep `overflow` visible.
 
 ## Eyes
 
 <ComponentPreview name="bot-face-eyes" />
 
-`slant` gives the reference's two rounded, slanted eyes. `dots` and `square` offer quieter alternatives.
+`slant` gives the two rounded, slanted eyes the face is known for. `dots`, `square`, `pill` and `round` change its character. An emotion with eyes of its own, such as a smile, stars or crosses, morphs from the style you chose and back to it.
+
+## Energy
+
+`energy` sets how far the body acts: `calm` for a dense product screen, `playful` for an empty state or a first run. The eyes tell the same story at each.
+
+```tsx
+<BotFace energy="calm" size="sm" state="working" />
+<BotFace energy="playful" size="xl" />
+```
 
 ## Motion
 
-The body keeps its layout position and size. Gaze moves within 6% of the face dimension. Body turns stay within 6 degrees, with small head nods (up to 14 degrees of pitch) and side turns (up to 12 degrees of yaw). These rotations change the projected silhouette without translating or scaling the component. Idle follows the pointer on web/desktop or a touch on native; active states direct their own attention. Explicit `gaze` takes priority. It does not request device sensor access.
+The eyes move first, the head follows them, and the body settles last. Every part is a spring, so a new state picks the face up from wherever it is, at the speed it is moving, and never passes through a neutral pose.
 
-| State                 | Eye and body gesture                                                   |
-| --------------------- | ---------------------------------------------------------------------- |
-| `idle`                | Quiet glances and periodic blinks                                      |
-| `listening`           | Two agreement nods. The eyes lead and the head follows                 |
-| `thinking`            | Held upper-corner glances with staggered eye lifts and focused squints |
-| `working`             | Focused eye scans with a coordinated side-to-side turn of the shape    |
-| `speaking`            | Six independently animated sound-wave bars                             |
-| `happy`               | Rising smile arcs with a gentle tilt back                              |
-| `sad`                 | Downcast lids and a slow head droop                                    |
-| `questioning`         | An eye with a lid curl that grows, eases, and lets one eye lead        |
-| `awaiting-permission` | Paired eye raises and a small expectant head lift                      |
-| `error`               | Crossed eyes with a slow settling lean                                 |
+- **Each state has several moves.** They play in a shuffled order, mirrored now and then, with a pause between them that is never the same twice. Two faces on a page never move or blink in step.
+- **A state begins by what came before it.** The face wakes up when it was asleep, nods when it gets its answer, and jumps when it is surprised.
+- **It blinks like a person:** more while it talks, less while it reads, and now and then twice.
+- **Idle watches the pointer** on web and desktop, or a touch on native. When the pointer rests, the face goes back to a life of its own. Other states direct their own attention. Explicit `gaze` takes priority over both.
+- **The speed follows the look.** A region's motion speed sets the pace of the whole face. It pauses off screen, in a hidden tab and while a native app is in the background.
 
-All states use the same two persistent SVG paths. Questioning keeps the eye body and bends a short curl from the upper corner. The curl eases between a softer eye and a clearer question, and one eye leads the other. Thinking uses the selected eye shape, holding an upward glance before a quicker shift to the opposite corner. A staggered lift and squint gives the eyes a quiet processing rhythm. Thinking and questioning blink naturally. Waveform and crossed eyes stay open while the blink clock continues in the background.
-
-A gesture starts when its state is entered and continues through repeated session updates. Inside a state the shape holds, then moves, with one eye ahead of the other. State changes morph the visible eye outlines, matching perimeter points and preserving each point’s position and velocity. The eyes settle first and the head follows. Wave bars split from and merge into the eye edges. The eyes keep their SVG nodes and blink clock, including when a transition is interrupted; no neutral reset is inserted. Motion pauses offscreen on web and while the app is inactive on native. Fabricator move/settle timings follow the region’s speed setting.
-
-`followPointer={false}` keeps idle motion and blinking while disabling pointer/touch tracking. `blink={false}` keeps the eyes open. `gaze={{ x: 0.6, y: -0.2 }}` controls the direction, with both axes normalized to -1…1 and clamped to an ellipse. `animated={false}`, Reduce Motion and the Fabricator motion-off or instant setting show a still version of the selected expression, with centred gaze, a level body and no blinking. Static expressions remain readable.
+`followPointer={false}` keeps idle motion and blinking while disabling pointer and touch tracking. `blink={false}` keeps the eyes open. `gaze={{ x: 0.6, y: -0.2 }}` controls the direction, with both axes normalized to -1…1 and clamped to an ellipse. `animated={false}`, Reduce Motion and the Fabricator motion-off or instant setting show a still version of the selected state, with its mark and no blinking, and gestures do nothing. Every state stays readable without motion.
 
 ```tsx
 <BotFace color="info" shape="pill" eyes="dots" blink={false} />
@@ -130,23 +195,28 @@ A gesture starts when its state is entered and continues through repeated sessio
 
 ## API Reference
 
-| Prop            | Type                            | Default                         |
-| --------------- | ------------------------------- | ------------------------------- |
-| `shape`         | `BotFaceShape`                  | `"squircle"`                    |
-| `color`         | `BotFaceColor`                  | `"primary"`                     |
-| `eyes`          | `"slant" \| "dots" \| "square"` | `"slant"`                       |
-| `size`          | `"sm" \| "default" \| "lg"`     | `"default"`                     |
-| `state`         | `BotFaceState`                  | `"idle"`                        |
-| `animated`      | `boolean`                       | `true`                          |
-| `blink`         | `boolean`                       | `true`                          |
-| `followPointer` | `boolean`                       | `true`                          |
-| `gaze`          | `{ x: number; y: number }`      | Idle or pointer/touch direction |
+| Prop            | Type                                                 | Default                         |
+| --------------- | ---------------------------------------------------- | ------------------------------- |
+| `shape`         | `BotFaceShape`                                       | `"squircle"`                    |
+| `color`         | `BotFaceColor`                                       | `"primary"`                     |
+| `eyes`          | `"slant" \| "dots" \| "square" \| "pill" \| "round"` | `"slant"`                       |
+| `size`          | `"sm" \| "default" \| "lg" \| "xl"`                  | `"default"`                     |
+| `state`         | `BotFaceState`                                       | `"idle"`                        |
+| `energy`        | `"calm" \| "default" \| "playful"`                   | `"default"`                     |
+| `animated`      | `boolean`                                            | `true`                          |
+| `blink`         | `boolean`                                            | `true`                          |
+| `followPointer` | `boolean`                                            | `true`                          |
+| `gaze`          | `{ x: number; y: number }`                           | Idle or pointer/touch direction |
+| `voiceLevel`    | `() => number`                                       | A made-up voice while speaking  |
+| `actionsRef`    | `React.Ref<BotFaceActions>`                          |                                 |
 
-Web renders a `span`; native renders a `View`. Both accept their platform's element props and `ref`, and export `BotFaceProps`, `BotFaceShape`, `BotFaceColor`, `BotFaceEyes`, `BotFaceSize` `BotFaceGaze` and `BotFaceState`.
+`BotFaceActions` has one method, `play(gesture: BotFaceGesture)`.
+
+Web renders a `span`; native renders a `View`. Both accept their platform's element props and `ref`, and export `BotFaceProps`, `BotFaceActions`, `BotFaceShape`, `BotFaceColor`, `BotFaceEnergy`, `BotFaceEyes`, `BotFaceSize`, `BotFaceGaze`, `BotFaceGesture` and `BotFaceState`.
 
 ### Data attributes
 
-`data-slot` values are `bot-face`, `bot-face-body`, `bot-face-shape`, `bot-face-gaze` `bot-face-eyes` and `bot-face-eye`. The root exposes `data-shape`, `data-color`, `data-eyes`, `data-size` `data-state` and `data-animated`.
+`data-slot` values are `bot-face`, `bot-face-mark`, `bot-face-body`, `bot-face-shape`, `bot-face-gaze`, `bot-face-eyes` and `bot-face-eye`. The root exposes `data-shape`, `data-color`, `data-eyes`, `data-size`, `data-state` and `data-animated`.
 
 ## Accessibility
 

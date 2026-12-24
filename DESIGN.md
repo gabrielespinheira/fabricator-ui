@@ -629,7 +629,7 @@ The library covers most of what a product needs, so a screen is mostly a matter 
 - **An agent's work sits in a `ChainOfThought` above the answer.** It narrates while the agent works ("Reading chat-input.tsx") and sums up after ("Worked for 2m 14s · read 4 files"). A reasoning model's thinking alone is one `Reasoning` line. Approvals and questions wait in the composer's place.
 - **What the agent makes for the person to use is a chat component**: poster takes, a film, a proposal, pinned above the answer in its own frame or an `Artifact`. It keeps its versions, opens in a panel or full screen, and talks back with reference chips. Third-party UI belongs in a sandboxed frame, never in the app's own components: an MCP server's UI is an `McpApp`.
 - **The transcript** is a `MessageScroller`: the person's messages as `MessageText` in bubbles at the end edge, the assistant's replies as `MessageResponse` (Markdown, no bubble, the row's width), files as `Attachment`s, day markers as `Marker`s.
-- **The composer is a `ChatInput`** docked under the transcript, with the `ModelPicker` and send at its end. Clarifying questions are a `Questionnaire` in its place; an assistant's identity is a `BotFace`.
+- **The composer is a `ChatInput`** docked under the transcript, with the `ModelPicker` and send at its end. Clarifying questions are a `Questionnaire` in its place; an assistant's identity is a `BotFace`, with its `state` driven by the session (`useBotFaceState`) and its feelings kept for moments that earn one. One acts at a time: a face repeated beside every message is `animated={false}`.
 - **Mentions are chips on both sides.** Files, skills, artifacts and cards the person picked in the composer, and the ones the reply names, draw as the composer's tinted chips; pass the composer's `mentions` and `isKnownMention` to both. A long paste folds past 12 lines behind Show more.
 - **A reply streams as `MessageResponse` with `streaming`**: "Thinking…" until the first token, a caret after it. Its `MessageActions` (copy, retry, rating, "2 / 2") appear once it's done: always on the last reply, on hover or focus above it.
 - **Inside the chain, each piece of work is a line** until it needs an answer: `ToolCall` for what it ran, `FileDiff` and `TestResults` for what it changed and checked, a lifted `TodoList` for its plan, and a `ToolApproval` in the composer's place when it needs a yes.
@@ -773,16 +773,16 @@ The layout is settled before the data arrives. Everything whose size is already 
 
 ### Choosing the indicator
 
-| Waiting for                                     | Show                                                                     |
-| ----------------------------------------------- | ------------------------------------------------------------------------ |
-| The first data of a page or a region            | One `Skeleton` filling each card's content area, or one per row          |
-| New data for what is on screen (period, filter) | The current content, dimmed (a chart's `loading`, `DataTable`'s bar)     |
-| The result of an action (save, send, invite)    | The result at once when it can be undone; else a `Spinner` in the button |
-| Work of known length (import, upload, export)   | `Progress` with words: "Importing 240 of 1,200 rows"                     |
-| Work whose length a value will soon give        | Indeterminate `Progress` (no value) until it does; else a `Spinner`      |
-| Text being written (an assistant, a summary)    | Shimmering status text, then the text streaming in                       |
-| An image, a map, a video                        | Its `AspectRatio` box on the muted fill until it loads                   |
-| Under about 300ms                               | Nothing                                                                  |
+| Waiting for                                     | Show                                                                  |
+| ----------------------------------------------- | --------------------------------------------------------------------- |
+| The first data of a page or a region            | One `Skeleton` filling each card's content area, or one per row       |
+| New data for what is on screen (period, filter) | The current content, dimmed (a chart's `loading`, `DataTable`'s bar)  |
+| The result of an action (save, send, invite)    | The result at once when it can be undone; else the button's `loading` |
+| Work of known length (import, upload, export)   | `Progress` with words: "Importing 240 of 1,200 rows"                  |
+| Work whose length a value will soon give        | Indeterminate `Progress` (no value) until it does; else a `Spinner`   |
+| Text being written (an assistant, a summary)    | Shimmering status text, then the text streaming in                    |
+| An image, a map, a video                        | Its `AspectRatio` box on the muted fill until it loads                |
+| Under about 300ms                               | Nothing                                                               |
 
 The project's [loader](https://fabricator.sharphaw.com/docs/foundations/loader) decides how every placeholder looks: `skeleton` (the default, a quiet pulse) for product screens, `blueprint` for websites and showcases that should feel built in front of you: the placeholders of base components (buttons, inputs, lines of text) are traced by a pen, while layout placeholders keep the quiet block. `Blueprint` likewise sketches a component's controls, not its containers. Set it once with the look (`loader=blueprint`) and, where one region differs, with `data-loader` on its container; one view uses one loader.
 
@@ -818,8 +818,9 @@ A skeleton fills a box whose size is settled before the data arrives (a card, a 
 ### Nothing moves under the pointer
 
 - **Controls stay where they were aimed.** No button appears, disappears or moves once the page has drawn; one that may become usable waits disabled in its place.
+- **A wait never changes a control's size.** While its work runs, a button's label hides in place and a `Spinner` sits over it (`loading`). The label isn't swapped for the spinner, which shrinks the button, or for "Saving…", which grows it: either way Cancel slides under a pointer that was aimed elsewhere.
 - **A press changes what it opens.** What it opens or adds grows below or beside it at once. Data it fetches fills a box already there, with the previous result dimmed until then.
-- **Values keep their width.** Numbers, counters, timers and relative times use tabular figures, and a value that gains digits ends its line. A button whose label changes ("Save" → "Saving…", "Copy" → "Copied") is sized for the longer one, and its spinner takes the icon's place.
+- **Values keep their width.** Numbers, counters, timers and relative times use tabular figures, and a value that gains digits ends its line. A label that changes ("Copy" → "Copied") is sized for the longer one, and its check takes the icon's place.
 - **Hover changes colour,** never weight, border width or padding.
 - **Panels of different heights** (tabs, segments) sit in a region with a set height, or end the page.
 

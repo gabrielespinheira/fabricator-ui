@@ -779,7 +779,6 @@ export const dataItems: Registry["items"] = [
       "@fabricator/button",
       "@fabricator/motion",
       "@fabricator/render",
-      "@fabricator/spinner",
       "@fabricator/text",
     ],
     files: [

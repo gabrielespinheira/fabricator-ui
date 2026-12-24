@@ -27,9 +27,10 @@
   @apply -mx-(--density-8) px-(--density-8);
 }
 
-/* History sits above the first message. */
+/* History sits above the first message, as tall as Message Scroller's, so a
+     load that fails doesn't move the messages. */
 .cn-thread-history {
-  @apply flex items-center justify-center gap-(--density-8) pt-(--density-8) text-(length:--type-sm-size) text-muted-foreground;
+  @apply flex min-h-(--density-48) items-center justify-center gap-(--density-8) pt-(--density-8) text-(length:--type-sm-size) text-muted-foreground;
 }
 
 /* The jump to the end floats just above the composer. */

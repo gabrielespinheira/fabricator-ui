@@ -300,20 +300,26 @@ export function MailThreadList({
 
 const SKELETON_ROWS = 8
 
-/** The list while an account's mail loads, at the size its rows will have. */
+/**
+ * The list while an account's mail loads: a block in each row's place. The
+ * row's lines are there and empty, so it is as tall as they are at any text
+ * size.
+ */
 export function MailThreadListSkeleton() {
+  const { size } = useAppShell()
   return (
     <View
       accessible
       role="progressbar"
       accessibilityLabel="Loading mail"
-      className="gap-(--density-8) px-(--density-10) py-(--density-4)"
+      className="gap-px"
     >
       {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-        <Skeleton
-          key={index}
-          className="h-(--density-48) rounded-(--radius-control)"
-        />
+        <View key={index} className="gap-(--density-2) py-(--density-8)">
+          <Text> </Text>
+          <Text>{size === "phone" ? " \n " : " "}</Text>
+          <Skeleton className="absolute inset-x-(--density-10) inset-y-(--density-4) rounded-(--radius-control)" />
+        </View>
       ))}
     </View>
   )

@@ -19,7 +19,6 @@ import {
   FieldGroup,
   FieldTitle,
 } from "@/registry/bases/__base__/ui/field"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // Shown after the account exists: the link in the email confirms it, often on
@@ -126,17 +125,15 @@ export function SignUpCheckEmail({
               />
             </a>
           )}
-          <fieldset disabled={isChecking} className="contents">
-            <Button
-              type="button"
-              variant={inbox ? "outline" : "default"}
-              className="w-full"
-              onClick={() => void check()}
-            >
-              {isChecking && <Spinner data-icon="inline-start" />}
-              {isChecking ? "Checking…" : "Continue"}
-            </Button>
-          </fieldset>
+          <Button
+            type="button"
+            variant={inbox ? "outline" : "default"}
+            className="w-full"
+            loading={isChecking}
+            onClick={() => void check()}
+          >
+            Continue
+          </Button>
         </div>
       </FieldGroup>
     </>

@@ -528,7 +528,7 @@ function ParticleChart<TDatum extends ChartDatum>({
               </React.Fragment>
             )
           })}
-        {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+        {isEmpty && <ChartEmpty loading={loading}>{empty}</ChartEmpty>}
         {!isEmpty && layout && (
           <ChartInspector
             label={label}

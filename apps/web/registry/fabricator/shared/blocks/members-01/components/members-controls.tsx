@@ -70,7 +70,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/registry/bases/__base__/ui/select"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import {
   TableHead,
   TableHeader,
@@ -98,8 +97,7 @@ export function MembersButton({
   isPending?: boolean
 }) {
   return (
-    <Button disabled={isDisabled || isPending} {...props}>
-      {isPending && <Spinner data-icon="inline-start" />}
+    <Button disabled={isDisabled} loading={isPending} {...props}>
       {children}
     </Button>
   )

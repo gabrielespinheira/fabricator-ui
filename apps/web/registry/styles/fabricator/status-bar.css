@@ -36,18 +36,19 @@
 }
 
 /* The first and last day and the uptime: small and grey, tabular so the
-     share doesn't shift as it changes. */
+     share doesn't shift as it changes. It holds its line before the data. */
 .cn-status-bar-footer {
-  @apply gap-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
+  @apply min-h-[1lh] gap-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-status-bar-uptime {
   @apply font-medium text-foreground;
 }
 
-/* Every status shown, by name: colour never names a status alone. */
+/* Every status shown, by name: colour never names a status alone. Which ones
+     is up to the data, so it holds one line until then. */
 .cn-status-bar-legend {
-  @apply gap-x-(--density-12) gap-y-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply min-h-[1lh] gap-x-(--density-12) gap-y-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-status-bar-legend-item {

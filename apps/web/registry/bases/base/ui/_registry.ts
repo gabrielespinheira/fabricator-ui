@@ -131,6 +131,7 @@ export const ui: Registry["items"] = [
   {
     name: "button",
     type: "registry:ui",
+    registryDependencies: ["spinner"],
     files: [
       {
         path: "ui/button.tsx",
@@ -1155,7 +1156,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     registryDependencies: [
       "badge",
       "button",
-      "spinner",
       "message-scroller-controls-model",
       "motion-policy",
     ],

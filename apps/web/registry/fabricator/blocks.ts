@@ -64,14 +64,7 @@ export const fabricatorBlocks = [
       "A sign-in page: email and password with a show toggle, Google and Apple with the last one used marked, errors in the form and a link to sign up.",
     categories: ["authentication"],
     target: "app/sign-in/page.tsx",
-    registryDependencies: [
-      "button",
-      "field",
-      "input",
-      "input-group",
-      "alert",
-      "spinner",
-    ],
+    registryDependencies: ["button", "field", "input", "input-group", "alert"],
     dependencies: ["@fabricator-ui/icons"],
     files: [
       "components/sign-in-form.tsx",
@@ -88,14 +81,7 @@ export const fabricatorBlocks = [
       "A sign-up page: name, work email and password rules that update as you type, Google and Apple, then a check-your-email screen.",
     categories: ["authentication"],
     target: "app/sign-up/page.tsx",
-    registryDependencies: [
-      "button",
-      "field",
-      "input",
-      "input-group",
-      "alert",
-      "spinner",
-    ],
+    registryDependencies: ["button", "field", "input", "input-group", "alert"],
     dependencies: ["@fabricator-ui/icons"],
     files: [
       "components/sign-up-form.tsx",
@@ -121,7 +107,6 @@ export const fabricatorBlocks = [
       "input-group",
       "input-otp",
       "alert",
-      "spinner",
     ],
     files: [
       "components/forgot-password-flow.tsx",
@@ -217,7 +202,6 @@ export const fabricatorBlocks = [
       "field",
       "input",
       "button",
-      "spinner",
       "fluid-hover",
     ],
     dependencies: ["@fabricator-ui/icons"],
@@ -690,7 +674,6 @@ export const fabricatorBlocks = [
       "alert",
       "empty",
       "skeleton",
-      "spinner",
     ],
     files: [
       "components/members-avatar.tsx",

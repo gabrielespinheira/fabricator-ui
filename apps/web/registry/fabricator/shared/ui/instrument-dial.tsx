@@ -6,6 +6,7 @@ import { cn } from "cn"
 import {
   type DialPart,
   type DialShape,
+  getAwaitedDialParts,
   getDialFraction,
   getDialLayout,
   getDialNeedle,
@@ -208,6 +209,7 @@ function InstrumentDialItem({
   live,
   formatValue,
   animate,
+  isAwaiting,
 }: {
   part: DialPart
   order: number
@@ -221,6 +223,8 @@ function InstrumentDialItem({
   live: boolean
   formatValue?: (value: number, key: string) => string
   animate: boolean
+  /** Stands in for a dial on its way: a blank scale, without a reading. */
+  isAwaiting: boolean
 }) {
   const { ref, size, fontSize } = useChartSize<HTMLDivElement>()
   const layout = React.useMemo(
@@ -288,12 +292,16 @@ function InstrumentDialItem({
 
   return (
     <div
-      role="meter"
-      aria-label={part.label}
-      aria-valuemin={part.min}
-      aria-valuemax={part.max}
-      aria-valuenow={part.value ?? undefined}
-      aria-valuetext={getDialValueText(part, formatValue)}
+      {...(isAwaiting
+        ? { "aria-hidden": true }
+        : {
+            role: "meter",
+            "aria-label": part.label,
+            "aria-valuemin": part.min,
+            "aria-valuemax": part.max,
+            "aria-valuenow": part.value ?? undefined,
+            "aria-valuetext": getDialValueText(part, formatValue),
+          })}
       data-slot="instrument-dial-item"
       className="cn-instrument-dial-item flex min-w-0 flex-col items-center"
     >
@@ -301,6 +309,7 @@ function InstrumentDialItem({
         ref={ref}
         data-slot="chart-plot"
         data-shape={shape}
+        data-awaiting={isAwaiting || undefined}
         className="cn-chart-plot cn-instrument-dial-plot relative"
       >
         {layout && (
@@ -358,7 +367,7 @@ function InstrumentDialItem({
             )}
           </svg>
         )}
-        {layout && (
+        {layout && !isAwaiting && (
           <div
             ref={readoutRef}
             aria-hidden
@@ -424,6 +433,10 @@ function InstrumentDial<TDatum extends ChartDatum>({
     [data, nameKey, valueKey, min, max, minKey, maxKey, config]
   )
   const isEmpty = parts.length === 0
+  const isAwaiting = isEmpty && loading
+  const dials = isAwaiting
+    ? getAwaitedDialParts({ valueKey, min, max, config })
+    : parts
 
   return (
     <div
@@ -436,7 +449,7 @@ function InstrumentDial<TDatum extends ChartDatum>({
       className={cn("cn-instrument-dial relative", className)}
       {...props}
     >
-      {parts.map((part, order) => (
+      {dials.map((part, order) => (
         <InstrumentDialItem
           key={part.id}
           part={part}
@@ -451,9 +464,10 @@ function InstrumentDial<TDatum extends ChartDatum>({
           live={live}
           formatValue={formatValue}
           animate={animate}
+          isAwaiting={isAwaiting}
         />
       ))}
-      {isEmpty && !loading && (
+      {isEmpty && !isAwaiting && (
         <div className="cn-instrument-dial-empty relative">
           <ChartEmpty>{empty}</ChartEmpty>
         </div>

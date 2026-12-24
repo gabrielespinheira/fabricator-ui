@@ -12,7 +12,6 @@ import {
 } from "@/registry/bases/__base__/blocks/sign-up-01/lib/sign-up-form-model"
 import { Alert, AlertDescription } from "@/registry/native/ui/alert"
 import { Button } from "@/registry/native/ui/button"
-import { Spinner } from "@/registry/native/ui/spinner"
 import { Text } from "@/registry/native/ui/text"
 
 const providers = [
@@ -63,15 +62,13 @@ export function SignUpProviders({
             key={id}
             variant="outline"
             className="min-w-0 flex-1"
+            loading={pending === id}
             disabled={pending !== undefined}
-            accessibilityState={{ busy: pending === id }}
             onPress={() => void select(id)}
           >
-            {pending === id ? <Spinner /> : <Icon color="brand" />}
+            <Icon color="brand" />
             <Text lines={1} className="shrink">
-              {pending === id
-                ? `Opening ${PROVIDER_NAMES[id]}…`
-                : PROVIDER_NAMES[id]}
+              {PROVIDER_NAMES[id]}
             </Text>
           </Button>
         ))}

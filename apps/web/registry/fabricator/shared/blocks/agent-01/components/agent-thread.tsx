@@ -74,12 +74,15 @@ function AgentThreadComposer({
 export function AgentThread({
   controller,
   repository,
+  isOpening,
   trays,
   composer,
 }: {
   controller: ThreadController
   /** Named in a new session's greeting. */
   repository: string
+  /** The session opens on a prompt about to be sent, so nothing greets. */
+  isOpening: boolean
   /** The goal and background task trays, furthest back first. */
   trays: React.ReactNode
   composer: (thread: ThreadComposerProps) => React.ReactNode
@@ -92,13 +95,15 @@ export function AgentThread({
       className="[--thread-surface:var(--color-background)]"
     >
       <ThreadViewport className="max-w-(--agent-column) gap-(--density-24) px-(--agent-gutter) pt-(--density-24)">
-        <ThreadEmpty>
-          <h2 className="text-center font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) weight-semibold">
-            What should we work on in{" "}
-            <span className="font-mono">{repository}</span>?
-          </h2>
-          <ThreadSuggestions suggestions={SUGGESTIONS} />
-        </ThreadEmpty>
+        {isOpening ? null : (
+          <ThreadEmpty>
+            <h2 className="text-center font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) weight-semibold">
+              What should we work on in{" "}
+              <span className="font-mono">{repository}</span>?
+            </h2>
+            <ThreadSuggestions suggestions={SUGGESTIONS} />
+          </ThreadEmpty>
+        )}
         <ThreadMessages />
       </ThreadViewport>
       <ThreadComposer

@@ -7,7 +7,16 @@ export type BotFaceSessionSnapshot = {
   revision: number
   lifecycle:
     "idle" | "running" | "paused" | "cancelled" | "failed" | "succeeded"
-  activity: "idle" | "thinking" | "working" | "listening" | "speaking"
+  activity:
+    | "idle"
+    | "thinking"
+    | "searching"
+    | "reading"
+    | "writing"
+    | "working"
+    | "waiting"
+    | "listening"
+    | "speaking"
   /** Only unresolved requests requiring a person's action. */
   pendingPermissions: number
   pendingQuestions: number
@@ -22,7 +31,8 @@ export type BotFaceSession = {
 }
 
 const ACTIVITY_HOLD = 250
-const COMPLETION_HOLD = 750
+// Long enough for the cheer that greets a finished run to land.
+const COMPLETION_HOLD = 1800
 
 export function getBotFaceState(
   snapshot: BotFaceSessionSnapshot
@@ -54,13 +64,19 @@ export function createBotFaceSession(
   }
 }
 
+const BUSY: BotFaceState[] = [
+  "thinking",
+  "searching",
+  "reading",
+  "writing",
+  "working",
+  "waiting",
+  "listening",
+  "speaking",
+]
+
 function isBusy(state: BotFaceState) {
-  return (
-    state === "thinking" ||
-    state === "working" ||
-    state === "speaking" ||
-    state === "listening"
-  )
+  return BUSY.includes(state)
 }
 
 /** Pure presentation policy; stale transport events cannot resurrect a run. */

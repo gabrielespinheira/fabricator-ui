@@ -2,7 +2,7 @@ import * as React from "react"
 import { ChevronDownIcon, XIcon } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
-import { Pressable, View } from "react-native"
+import { AccessibilityInfo, Pressable, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import {
@@ -13,6 +13,7 @@ import {
 } from "@/registry/fabricator/shared/lib/context-window-model"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { Button } from "@/registry/native/ui/button"
+import { useControlSize } from "@/registry/native/ui/density"
 import { Skeleton } from "@/registry/native/ui/skeleton"
 import { Spinner } from "@/registry/native/ui/spinner"
 import { Text, TextStyle } from "@/registry/native/ui/text"
@@ -37,6 +38,37 @@ const USED_CLASS_NAMES = {
   calm: cva("cn-context-window-used"),
   high: cva("cn-context-window-used cn-context-window-used-high"),
   full: cva("cn-context-window-used cn-context-window-used-full"),
+}
+
+// The rows the first load holds when no category is known yet.
+const LOADING_LABELS = ["System prompt", "Tools", "Files", "Conversation"]
+
+/** A category's row before its count is in, or before its name is. */
+function ContextWindowLoadingCategory({
+  label,
+  color,
+}: {
+  label: string | undefined
+  color: string | undefined
+}) {
+  return (
+    <View className="cn-context-window-category">
+      <View className="cn-context-window-category-row">
+        <View
+          className="cn-context-window-dot"
+          style={{ backgroundColor: color }}
+        />
+        {label ? (
+          <Text numberOfLines={1} className="cn-context-window-category-label">
+            {label}
+          </Text>
+        ) : (
+          <Skeleton className="cn-context-window-skeleton-label me-auto" />
+        )}
+        <Skeleton className="cn-context-window-skeleton-value" />
+      </View>
+    </View>
+  )
 }
 
 function ContextWindowCategory({
@@ -164,11 +196,20 @@ function ContextWindow({
 }: ContextWindowProps) {
   const usage = getContextUsage(categories, limit)
   const colors = useCSSVariable(SERIES_TOKENS)
+  const { height: actionHeight } = useControlSize("sm")
   const isNearlyFull = usage.level !== "calm"
-  // Tokens left, once the first usage is in and the limit is known.
-  const left = loading ? undefined : usage.free
+  // Tokens left, once the limit is known. Compacting, the work takes its place.
+  const left = usage.free
   const hasFooter =
-    onClear !== undefined || onCompact !== undefined || left !== undefined
+    compacting ||
+    onClear !== undefined ||
+    onCompact !== undefined ||
+    left !== undefined
+
+  React.useEffect(() => {
+    if (!compacting) return
+    AccessibilityInfo.announceForAccessibility("Summarising older turns")
+  }, [compacting])
 
   return (
     <View
@@ -190,14 +231,28 @@ function ContextWindow({
       </View>
 
       {loading ? (
-        <View
-          accessible
-          accessibilityLabel="Loading context usage"
-          className="cn-context-window-loading"
-        >
-          <Skeleton className="cn-context-window-skeleton-total" />
+        <>
+          <View
+            accessible
+            accessibilityLabel="Loading context usage"
+            className="cn-context-window-skeleton-summary flex-row items-center justify-between"
+          >
+            <Skeleton className="cn-context-window-skeleton-total" />
+            <Skeleton className="cn-context-window-skeleton-value" />
+          </View>
           <Skeleton className="cn-context-window-skeleton-bar" />
-        </View>
+          <View className="cn-context-window-categories">
+            {(categories.length > 0 ? categories : LOADING_LABELS).map(
+              (row, index) => (
+                <ContextWindowLoadingCategory
+                  key={typeof row === "string" ? row : row.id}
+                  label={typeof row === "string" ? undefined : row.label}
+                  color={getSeriesColor(colors, index)}
+                />
+              )
+            )}
+          </View>
+        </>
       ) : limit === undefined ? (
         <View className="cn-context-window-summary">
           <Text className="cn-context-window-total">
@@ -270,58 +325,73 @@ function ContextWindow({
         </View>
       )}
 
-      {compacting ? (
-        <View
-          accessibilityLiveRegion="polite"
-          className="cn-context-window-footer"
-        >
-          <Spinner className="cn-context-window-spinner" aria-hidden />
-          <Text className="cn-context-window-footer-label">
-            Summarising older turns
-          </Text>
-          {onCancelCompact && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="cn-context-window-action"
-              onPress={onCancelCompact}
-            >
-              Cancel
-            </Button>
-          )}
-        </View>
-      ) : (
-        hasFooter && (
-          <View className="cn-context-window-footer">
-            {left !== undefined && (
+      {hasFooter && (
+        <View className="cn-context-window-footer">
+          <View
+            className="cn-context-window-footer-start"
+            // With an action the row is a small button's height, so one that
+            // comes with a compaction, or leaves with it, moves nothing.
+            style={
+              onClear || onCompact || onCancelCompact
+                ? { minHeight: actionHeight }
+                : undefined
+            }
+          >
+            {compacting ? (
+              <>
+                {/* Without a Compact button to turn, it leads the line. */}
+                {!onCompact && (
+                  <Spinner className="cn-context-window-spinner" aria-hidden />
+                )}
+                <Text className="cn-context-window-footer-label">
+                  Summarising
+                </Text>
+                {onCancelCompact && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="cn-context-window-action"
+                    onPress={onCancelCompact}
+                  >
+                    Cancel
+                  </Button>
+                )}
+              </>
+            ) : left === undefined ? null : loading ? (
+              <Skeleton className="cn-context-window-skeleton-label" />
+            ) : (
               <Text className="cn-context-window-footer-label">
                 {formatContextTokens(left)} left
               </Text>
             )}
-            {onClear && (
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={loading}
-                className="cn-context-window-action"
-                onPress={onClear}
-              >
-                Clear
-              </Button>
-            )}
-            {onCompact && (
-              <Button
-                variant={isNearlyFull ? "default" : "outline"}
-                size="sm"
-                disabled={loading}
-                className="cn-context-window-action"
-                onPress={onCompact}
-              >
-                Compact
-              </Button>
-            )}
           </View>
-        )
+          {/* Clear and Compact keep their places, and Cancel comes in beside
+              the line it ends: under the finger, the second tap of a double
+              tap would land on whatever had moved there. */}
+          {onClear && !(compacting && onCancelCompact) ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={loading || compacting}
+              className="cn-context-window-action"
+              onPress={onClear}
+            >
+              Clear
+            </Button>
+          ) : null}
+          {onCompact ? (
+            <Button
+              variant={isNearlyFull ? "default" : "outline"}
+              size="sm"
+              disabled={loading}
+              loading={compacting}
+              className="cn-context-window-action"
+              onPress={onCompact}
+            >
+              Compact
+            </Button>
+          ) : null}
+        </View>
       )}
     </View>
   )

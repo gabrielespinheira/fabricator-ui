@@ -189,7 +189,7 @@ function RadarChart<TDatum extends ChartDatum>({
       <View
         ref={plotRef}
         data-slot="chart-plot"
-        data-loading={loading}
+        data-loading={loading && !isEmpty}
         onLayout={onLayout}
         className="cn-chart-plot relative min-h-0 w-full flex-1"
       >
@@ -287,7 +287,7 @@ function RadarChart<TDatum extends ChartDatum>({
               color={getChartColor(item.paint, colors)}
             />
           ))}
-        {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+        {isEmpty && <ChartEmpty loading={loading}>{empty}</ChartEmpty>}
         {tooltip && size && content && activeIndex !== null && (
           <ChartTooltip
             content={content}

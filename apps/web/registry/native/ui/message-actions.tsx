@@ -25,6 +25,7 @@ import {
 } from "@/registry/fabricator/shared/lib/message-actions-model"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { Button } from "@/registry/native/ui/button"
+import { useControlSize } from "@/registry/native/ui/density"
 import { Text, TextClassContext, TextStyle } from "@/registry/native/ui/text"
 
 // Message Actions, as the website's: a row of quiet icon buttons under a
@@ -36,11 +37,15 @@ type MessageActionsReveal = "always" | "hover"
 function MessageActions({
   reveal = "always",
   className,
+  style,
   ...props
 }: React.ComponentProps<typeof View> & {
   /** Kept for the website's API: touch has no hover, so the row always shows. */
   reveal?: MessageActionsReveal
 }) {
+  // An empty row is as tall as an action, so a reply can hold its place while
+  // it streams.
+  const { height } = useControlSize("sm")
   return (
     <View
       role="group"
@@ -48,6 +53,7 @@ function MessageActions({
       data-slot="message-actions"
       data-reveal={reveal}
       className={cn("cn-message-actions", className)}
+      style={[{ minHeight: height }, style]}
       {...props}
     />
   )

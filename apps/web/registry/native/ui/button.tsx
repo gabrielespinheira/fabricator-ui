@@ -12,7 +12,9 @@ import {
   useFeedback,
 } from "@/registry/native/lib/feedback"
 import { getEmphasisStroke } from "@/registry/native/lib/icon-stroke"
+import { hideChild, LabelSpinner } from "@/registry/native/lib/loading-label"
 import { usePressScale } from "@/registry/native/lib/motion"
+import { getTextContent } from "@/registry/native/lib/overlay-model"
 import { PressWash } from "@/registry/native/lib/press-wash"
 import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { DensityScope, useControlSize } from "@/registry/native/ui/density"
@@ -131,27 +133,44 @@ type ButtonVariant = VariantProps<typeof buttonVariants>["variant"]
 const ButtonJoinedContext = React.createContext(false)
 
 /**
- * A trailing icon (`data-icon="inline-end"`) shows direction or opens a menu,
- * so it draws a step smaller than the icon that names the action, as on the
- * website.
+ * The label as the button draws it: every bare string in a `Text`, hidden
+ * while its spinner shows. A trailing icon (`data-icon="inline-end"`) shows
+ * direction or opens a menu, so it draws a step smaller than the icon that
+ * names the action, as on the website.
  */
-function withTrailingIconStep(
+function renderLabel(
   children: React.ReactNode,
-  size: number,
-  isLifted: boolean
-) {
-  return React.Children.map(children, (child) =>
-    React.isValidElement<{ "data-icon"?: unknown }>(child) &&
-    child.props["data-icon"] === "inline-end" ? (
-      <IconProvider
-        size={size}
-        strokeWidth={isLifted ? getEmphasisStroke(size) : undefined}
-      >
-        {child}
-      </IconProvider>
-    ) : (
-      child
-    )
+  options: { trailingIconSize: number; isLifted: boolean; isHidden: boolean }
+): React.ReactNode[] {
+  const { trailingIconSize, isLifted, isHidden } = options
+  return renderTextChildren(
+    React.Children.map(children, (child) => {
+      if (
+        !React.isValidElement<{
+          "data-icon"?: unknown
+          children?: React.ReactNode
+        }>(child)
+      ) {
+        return child
+      }
+      if (child.type === React.Fragment) {
+        return renderLabel(child.props.children, options)
+      }
+      const drawn = isHidden ? hideChild(child) : child
+      return child.props["data-icon"] === "inline-end" ? (
+        <IconProvider
+          size={trailingIconSize}
+          strokeWidth={
+            isLifted ? getEmphasisStroke(trailingIconSize) : undefined
+          }
+        >
+          {drawn}
+        </IconProvider>
+      ) : (
+        drawn
+      )
+    }),
+    isHidden ? { className: "opacity-0" } : undefined
   )
 }
 
@@ -181,6 +200,7 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  loading = false,
   render,
   asChild,
   children,
@@ -197,6 +217,11 @@ function Button({
   RenderProps & {
     className?: string
     children?: React.ReactNode
+    /**
+     * Its work is running: a spinner takes the label's place, the button keeps
+     * its size, and a press does nothing.
+     */
+    loading?: boolean
     /** For a button drawn with other corners, so the pressed wash matches them. */
     washClassName?: string
     /** Another sound in place of the button's, or `none`, as on the website. */
@@ -221,6 +246,12 @@ function Button({
   const isXs = resolvedSize === "xs" || resolvedSize === "icon-xs"
   const iconSize = isXs ? control.xs.icon : control.icon
   const trailingIconSize = isXs ? control.xs.smallIcon : control.smallIcon
+  // The element drawn in the button's place, and the label wherever it sits:
+  // `asChild` brings both as one child, and `render` can hold its own.
+  const slot = asChild ? (children as RenderProps["render"]) : render
+  const content = asChild
+    ? slot?.props.children
+    : (children ?? slot?.props.children)
   const shared = {
     "data-slot": "button",
     role: "button" as const,
@@ -233,7 +264,7 @@ function Button({
       ),
     className: cn(buttonVariants({ variant, size, className })),
     onPress: (event: GestureResponderEvent) => {
-      if (props.disabled || props["aria-disabled"]) return
+      if (loading || props.disabled || props["aria-disabled"]) return
       if (sound === "none") silenceSurfaceFeedback()
       else {
         feedback(sound ?? getButtonFeedback(variant), { explicit: !!sound })
@@ -241,16 +272,36 @@ function Button({
       onPress?.(event)
     },
     ...props,
+    // Still a press target while it loads: turned off, it would hand the press
+    // to what's behind it. Screen readers skip hidden text, so it's named here.
+    ...(loading
+      ? {
+          "data-loading": true,
+          "aria-label":
+            props["aria-label"] ??
+            props.accessibilityLabel ??
+            (getTextContent(content) || undefined),
+          accessibilityState: {
+            ...props.accessibilityState,
+            disabled: true,
+            busy: true,
+          },
+          disabled: false,
+          onLongPress: undefined,
+        }
+      : undefined),
   }
+  const label = renderLabel(content, {
+    trailingIconSize,
+    isLifted,
+    isHidden: loading,
+  })
+  if (loading) label.push(<LabelSpinner key="spinner" size={iconSize} />)
   // `render` takes the label as its children, and a bare string can't be drawn.
   const slotted = renderSlot(
-    { render, asChild },
+    { render: slot },
     shared,
-    render && children !== undefined
-      ? renderTextChildren(
-          withTrailingIconStep(children, trailingIconSize, isLifted)
-        )
-      : children
+    loading || (!asChild && children !== undefined) ? label : undefined
   )
   return (
     <DensityScope density={control.density}>
@@ -272,6 +323,7 @@ function Button({
               {...shared}
               style={[pressStyle, style]}
               onPressIn={(event) => {
+                if (loading) return
                 press.onPressIn()
                 setIsPressedIn(true)
                 onPressIn?.(event)
@@ -290,9 +342,7 @@ function Button({
                   washClassName
                 )}
               />
-              {renderTextChildren(
-                withTrailingIconStep(children, trailingIconSize, isLifted)
-              )}
+              {label}
             </AnimatedPressable>
           )}
         </IconProvider>

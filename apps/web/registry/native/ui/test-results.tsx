@@ -305,7 +305,7 @@ function TestResults({
         <AgentDisclosurePanel>
           <View data-slot="test-results-body" className="cn-test-results-body">
             <TestResultsBar counts={counts} />
-            {status === "running" && currentTest ? (
+            {status === "running" ? (
               <View
                 data-slot="test-results-current"
                 className="cn-test-results-current flex-row items-center"
@@ -316,12 +316,11 @@ function TestResults({
                     numberOfLines={1}
                     className="cn-test-results-current-text"
                   >
-                    {currentTest}
+                    {currentTest ?? "Running tests"}
                   </Text>
                 </Animated.View>
               </View>
-            ) : null}
-            {status === "running" ? null : (
+            ) : (
               <View className="cn-test-results-toolbar flex-row flex-wrap items-center">
                 <TestResultsFilterGroup
                   value={filter}

@@ -2,6 +2,7 @@
 
 // Text, a read-only figure and a button, at a Controls panel's size.
 import * as React from "react"
+import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cn } from "cn"
 
 import {
@@ -145,6 +146,8 @@ function TextareaField({
         data-slot="control-input"
         className="cn-control-textarea field-sizing-content min-w-0 flex-1 resize-none outline-none"
         rows={rows}
+        // A field that sizes to its content ignores `rows`.
+        style={{ "--control-rows": rows } as React.CSSProperties}
         value={control.value ?? ""}
         placeholder={control.isMixed ? "Mixed" : placeholder}
         maxLength={maxLength}
@@ -245,7 +248,7 @@ function ValueField({
 
 type ControlButtonProps = React.ComponentProps<"button"> &
   Omit<ControlRowOptions, "onReset" | "modified" | "names"> & {
-    /** Holds the button and shows a spinner while its work runs. */
+    /** Its work is running: a spinner takes the label's place. */
     pending?: boolean
     variant?: "default" | "destructive"
   }
@@ -279,21 +282,28 @@ function ControlButton({
       when={when}
       disabled={disabled}
     >
-      <button
-        type="button"
+      <ButtonPrimitive
         data-slot="control-button"
         data-variant={variant}
+        data-loading={pending || undefined}
         aria-busy={pending || undefined}
         disabled={disabled || pending}
+        focusableWhenDisabled={pending}
+        // The label keeps its room but not its ink, as a loading Button's.
         className={cn(
-          "cn-control-button inline-flex min-w-0 flex-1 items-center justify-center outline-none select-none disabled:pointer-events-none",
+          "cn-control-button inline-flex min-w-0 flex-1 items-center justify-center outline-none select-none disabled:pointer-events-none data-loading:relative data-loading:cursor-default data-loading:[-webkit-text-fill-color:transparent] data-loading:[&>:not([data-slot=button-spinner])]:opacity-0",
           className
         )}
         {...props}
       >
-        {pending ? <Spinner /> : null}
         {children}
-      </button>
+        {pending ? (
+          <Spinner
+            data-slot="button-spinner"
+            className="cn-button-spinner absolute inset-0 m-auto"
+          />
+        ) : null}
+      </ButtonPrimitive>
     </Control>
   )
 }

@@ -1150,7 +1150,7 @@ function ParticleChart<TDatum extends ChartDatum>({
     >
       <View
         data-slot="chart-plot"
-        data-loading={loading}
+        data-loading={loading && !isEmpty}
         onLayout={onLayout}
         className="cn-chart-plot cn-particle-chart-plot relative w-full"
       >
@@ -1277,7 +1277,7 @@ function ParticleChart<TDatum extends ChartDatum>({
               </Text>
             </View>
           ))}
-        {isEmpty && !loading && <ChartEmpty>{empty}</ChartEmpty>}
+        {isEmpty && <ChartEmpty loading={loading}>{empty}</ChartEmpty>}
         {!isEmpty && layout && (
           <ChartInspector
             label={label}

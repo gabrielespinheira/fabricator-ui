@@ -23,7 +23,6 @@ import {
   FieldLabel,
 } from "@/registry/bases/__base__/ui/field"
 import { Input } from "@/registry/bases/__base__/ui/input"
-import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 export function SignInForm({
@@ -161,9 +160,12 @@ export function SignInForm({
               <AlertDescription>{failure.message}</AlertDescription>
             </Alert>
           )}
-          <Button type="submit" className="w-full">
-            {pending === "email" && <Spinner data-icon="inline-start" />}
-            {pending === "email" ? "Signing in…" : "Sign in"}
+          <Button
+            type="submit"
+            className="w-full"
+            loading={pending === "email"}
+          >
+            Sign in
           </Button>
         </FieldGroup>
       </fieldset>

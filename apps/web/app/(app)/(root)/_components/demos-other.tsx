@@ -37,7 +37,6 @@ import {
   ProgressLabel,
   ProgressValue,
 } from "@/styles/base-fabricator/ui/progress"
-import { Spinner } from "@/styles/base-fabricator/ui/spinner"
 import {
   Table,
   TableBody,
@@ -263,14 +262,13 @@ export function ButtonDemo() {
       </div>
       <Button
         variant="secondary"
-        disabled={loading}
+        loading={loading}
         onClick={() => {
           setLoading(true)
           setTimeout(() => setLoading(false), 1600)
         }}
       >
-        {loading && <Spinner data-icon="inline-start" />}
-        {loading ? "Publishing" : "Publish"}
+        Publish
       </Button>
     </div>
   )

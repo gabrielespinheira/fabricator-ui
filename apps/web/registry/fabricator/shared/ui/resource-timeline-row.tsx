@@ -289,14 +289,23 @@ const TimelineRow = React.memo(
   ResourceTimelineRowInner
 ) as typeof ResourceTimelineRowInner
 
-/** Rows of placeholder text while the resources load. */
+/** Rows of placeholder text while the resources load, where the rows will be. */
 function ResourceTimelineSkeleton({
+  tiers = 1,
+  compactTiers = tiers,
   className,
   ...props
-}: React.ComponentProps<"div">) {
+}: React.ComponentProps<"div"> & {
+  /** The lines of the time header the rows start under. */
+  tiers?: 1 | 2
+  /** The same once it's narrow. A server draws both widths at once. */
+  compactTiers?: 1 | 2
+}) {
   return (
     <div
       data-slot="resource-timeline-skeleton"
+      data-tiers={tiers}
+      data-compact-tiers={compactTiers}
       role="status"
       aria-label="Loading"
       className={cn(

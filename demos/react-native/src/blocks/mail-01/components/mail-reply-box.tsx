@@ -10,7 +10,6 @@ import {
   InputGroupButton,
   InputGroupTextarea,
 } from "@/registry/native/ui/input-group"
-import { Spinner } from "@/registry/native/ui/spinner"
 import { Text } from "@/registry/native/ui/text"
 
 import {
@@ -208,12 +207,11 @@ export function MailReplyBox({
             <InputGroupButton
               variant="default"
               size="sm"
-              disabled={isSending}
+              loading={isSending}
               onPress={() => void submit()}
               className="ms-auto"
             >
-              {isSending ? <Spinner /> : null}
-              {isSending ? "Sending…" : "Send"}
+              Send
             </InputGroupButton>
           </InputGroupAddon>
         ) : (
