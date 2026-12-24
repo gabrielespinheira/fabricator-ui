@@ -3,7 +3,7 @@ import type { Point } from "@/registry/bases/__base__/lib/composite-model"
 
 /** Elements Tab can reach, unless something hides them. */
 export const FOCUSABLE =
-  'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+  'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, iframe, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"], [tabindex="-1"]), [tabindex]:not([tabindex="-1"])'
 
 /** Whether it is an element. `instanceof` would deny one in another window. */
 export function isElement(

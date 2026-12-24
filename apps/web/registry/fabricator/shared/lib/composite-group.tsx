@@ -30,11 +30,10 @@ import {
 } from "@/registry/bases/__base__/lib/fluid-hover"
 import { createTrackedStore } from "@/registry/bases/__base__/lib/tracked-store"
 
-type OneChoice<Id> = {
+type OneChoice<Id extends string> = {
   /** The itemId that is on. Null for none. */
-  value?: string | null
-  defaultValue?: string
-  onValueChange?: (id: Id) => void
+  value?: Id | null
+  defaultValue?: string | null
 }
 
 type Roving = {
@@ -42,35 +41,42 @@ type Roving = {
   roving?: boolean
 }
 
-// Every member says something about allowEmpty, so that TypeScript can tell the
-// two single ones apart and types a handler written in place.
-type Choices =
-  | (OneChoice<string> & Roving & { selection: "single"; allowEmpty?: false })
-  | (OneChoice<string | null> &
+// The type of `value` is the handler's too, so that it can be the setter of a
+// state that holds "list" or "board".
+type Choices<Id extends string, CanBeEmpty extends boolean> =
+  | (OneChoice<Id> &
       Roving & {
         selection: "single"
-        /** Pressing the choice again clears it. */
-        allowEmpty: true
+        /** Pressing the choice again clears it, which reports null. */
+        allowEmpty?: CanBeEmpty
+        onValueChange?: (id: true extends CanBeEmpty ? Id | null : Id) => void
       })
   | (Roving & {
       selection: "multiple"
-      allowEmpty?: undefined
-      value?: readonly string[]
+      value?: readonly Id[]
       defaultValue?: readonly string[]
-      onValueChange?: (ids: string[]) => void
+      onValueChange?: (ids: Id[]) => void
       /** The fewest and the most that can be on. */
       min?: number
       max?: number
     })
-  | (OneChoice<string> & {
+  | (OneChoice<Id> & {
       selection: "tabs"
-      allowEmpty?: undefined
+      onValueChange?: (id: Id) => void
       /** Automatic selects a tab as soon as it receives focus. */
       activation?: "manual" | "automatic"
     })
-  | { selection?: undefined; allowEmpty?: undefined }
+  | {
+      selection?: undefined
+      value?: undefined
+      defaultValue?: undefined
+      onValueChange?: undefined
+    }
 
-export type GroupProps = Choices & { children: React.ReactNode }
+export type GroupProps<
+  Id extends string = string,
+  CanBeEmpty extends boolean = boolean,
+> = Choices<Id, CanBeEmpty> & { children: React.ReactNode }
 
 /** The same for every selection. */
 type SelectionOptions = SelectionLimits & {
@@ -88,18 +94,21 @@ const TAB_LIST = '[role="tablist"]'
  * Shares one selection between the Buttons and Surfaces inside it that have an
  * itemId. It renders no element, so the layout and its role stay yours.
  */
-export function Group(props: GroupProps) {
+export function Group<
+  Id extends string = string,
+  CanBeEmpty extends boolean = false,
+>(props: GroupProps<Id, CanBeEmpty>) {
   const {
     children,
     defaultValue,
     roving = true,
     onValueChange,
     ...options
-  }: Omit<SelectionOptions, "onValueChange"> & {
+  } = props as Omit<SelectionOptions, "onValueChange"> & {
     children: React.ReactNode
     defaultValue?: SelectionOptions["value"]
     onValueChange?(value: string | string[] | null): void
-  } = props
+  }
   const { selection, value } = options
   const prefix = React.useId()
   const [group] = React.useState(() =>
@@ -245,15 +254,16 @@ function createSelection(initial: ReadonlySet<string>) {
     update(next: SelectionOptions) {
       if (next.selection !== options.selection) isSettled = false
       options = next
-      if (next.value !== undefined) {
-        const selected = toSelected(next.value, next.selection)
-        if (!isSameSelection(selected, store.get().selected)) {
-          isSettled = false
-          store.set({
-            selected,
-            stop: next.selection === "tabs" ? undefined : store.get().stop,
-          })
-        }
+      const { selected, stop } = store.get()
+      // Without a value of the app's, a selection of one keeps the first.
+      const value = next.value === undefined ? [...selected] : next.value
+      const wanted = toSelected(value, next.selection)
+      if (!isSameSelection(wanted, selected)) {
+        isSettled = false
+        store.set({
+          selected: wanted,
+          stop: next.selection === "tabs" ? undefined : stop,
+        })
       }
       settle()
     },

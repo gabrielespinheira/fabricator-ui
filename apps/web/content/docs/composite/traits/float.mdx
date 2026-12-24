@@ -57,7 +57,7 @@ For a hint, pass the trigger element or a ref to it as `relativeTo`. The floatin
 
 For an in-page panel, use a positioned parent. Viewport placement uses a portal. Pass `onDismiss` to close the layer on Escape or a press outside it. When layers stack, only the most recently opened one answers Escape, and a dialog around it stays open. Add `trapFocus` for a panel that should hold the keyboard. When the layer closes, focus returns to the reference, or to the element that had it before. Float adds no role, so give a panel its role and name yourself, or use the existing Drawer.
 
-When [Motion](/composite/docs/traits/motion) keeps a closed layer mounted for its exit, you can leave `onDismiss` set. A layer whose content is closing or gone doesn't answer. Pass `trapFocus={open}`, so the layer takes the focus each time it opens.
+When [Motion](/composite/docs/traits/motion) keeps a closed layer mounted for its exit, you can leave `onDismiss` set. A layer whose content is closing, hidden or gone doesn't answer, whether or not a Fade with `visible={open}` stays beside it. Pass `trapFocus={open}`, so the layer takes the focus each time it opens.
 
 ## Combine with
 

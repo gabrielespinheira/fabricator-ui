@@ -4,7 +4,10 @@ import * as React from "react"
 import { cn } from "cn"
 
 import { isRtl, toTranslate } from "@/registry/bases/__base__/lib/composite-dom"
-import type { ElementProps } from "@/registry/bases/__base__/lib/composite-frame"
+import {
+  type ElementProps,
+  getSetProps,
+} from "@/registry/bases/__base__/lib/composite-frame"
 import {
   type Axis,
   getSwipeDirection,
@@ -118,9 +121,10 @@ export function Swipe({
     if (!element) return
     element.toggleAttribute("data-swiping", swiping)
     if (follow)
-      element.style.translate = toTranslate(
-        axis === "x" ? { x: offset, y: 0 } : { x: 0, y: offset }
-      )
+      element.style.translate =
+        toTranslate(axis === "x" ? { x: offset, y: 0 } : { x: 0, y: offset }) ||
+        // At rest, the app's own is back.
+        String(style?.translate ?? "")
     store.set({ offset, swiping })
   }
   React.useLayoutEffect(() => {
@@ -219,6 +223,6 @@ export function Swipe({
     render,
     defaultTagName: "div",
     ref: [node, ref ?? null],
-    props: mergeProps<"div">(own, props),
+    props: mergeProps<"div">(own, getSetProps(props)),
   })
 }

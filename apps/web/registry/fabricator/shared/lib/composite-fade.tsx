@@ -55,6 +55,8 @@ export function Fade({
       {...props}
       ref={ref as React.Ref<HTMLDivElement>}
       data-state={visible ? "open" : "closed"}
+      // So that a Float knows it shows nothing.
+      inert={!visible || props.inert}
       onClick={(event) => {
         props.onClick?.(event)
         if (visible && !event.defaultPrevented) onPress?.()

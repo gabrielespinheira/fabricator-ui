@@ -289,10 +289,25 @@ scenario(
     await t.drag("[title=drag]", { x: 20 })
     await t.drag("[title=sort] > :first-child", { y: 40 })
     await t.drag("[title=swipe]", { x: 60 })
+    await t.drag("[title=resize] [role=separator]", { x: -20 })
+    const grip = "[title=sort] [data-slot=composite-sort-handle]"
+    for (const part of [
+      "[title=drag]",
+      grip,
+      "[title=resize] [role=separator]",
+    ]) {
+      await t.focus(part)
+      await t.key("ArrowRight", "ArrowDown")
+    }
     deepEqual(await t.log(), [
       ["down", "drag"],
       ["down", "sort"],
       ["down", "swipe"],
+      ["down", "resize"],
+      ...["drag", "drag", "sort", "sort", "resize", "resize"].map((name) => [
+        "key",
+        name,
+      ]),
     ])
   }
 )
@@ -1141,6 +1156,7 @@ const letter = file("letter.pdf")
 scenario("files", "a press and a key open the picker", async (t) => {
   await t.pick(() => t.click(ZONE), [beach])
   await t.heard("Added beach.png")
+  equal((await t.log("click")).length, 1, "one press is one click")
   equal(await t.text("#count"), "1")
   const ring = () => t.style(ZONE, "boxShadow")
   const plain = await ring()
@@ -2528,6 +2544,32 @@ scenario(
 )
 
 scenario(
+  "float, closed",
+  "it leaves Escape alone until it is open",
+  async (t) => {
+    await t.focus("#own")
+    await t.key("Escape")
+    await t.focus("[data-slot=composite-sort-handle]")
+    await t.key(" ", "ArrowDown", "Escape")
+    await t.heard("a returned to its place")
+    await t.mouse.click(400, 400)
+    deepEqual(await t.log(), [["own", "Escape"]])
+    await t.click("#open")
+    equal(await t.focused(), "more")
+    await t.key("Tab")
+    equal(await t.focused(), "editor")
+    await t.key("Tab")
+    equal(await t.focused(), "more", "text to edit is the last stop")
+    await t.key("Escape")
+    deepEqual(await t.log("dismiss"), [["escape"]])
+    equal(await t.focused(), "open")
+    // On its way out it is closed as well.
+    await t.key("Escape")
+    equal((await t.log("dismiss")).length, 1)
+  }
+)
+
+scenario(
   "float with a tip",
   "it is as wide as its anchor, starts with it and points at it",
   async (t) => {
@@ -2894,6 +2936,20 @@ scenario("menus, long words", "a phone shows a row's end", async (t) => {
   deepEqual(await check(), [true, true, true])
   await t.page.setViewport({ width: 1000, height: 800 })
 })
+scenario("menus", "one turned off while it is open says so", async (t) => {
+  await t.click(item("a"), { button: "right" })
+  await t.until(() => document.querySelector("[role=menu]"))
+  await t.act("setOff", true)
+  await t.until(() => !document.querySelector("[role=menu]"))
+  deepEqual(await t.log(), [
+    ["menu", true, "a"],
+    ["menu", false, "a"],
+  ])
+  await t.act("setOff", false)
+  await t.wait(100)
+  equal(await t.count("[role=menu]"), 0)
+})
+
 scenario("menus, off", "a menu that is off stays closed", async (t) => {
   await t.click(item("a"), { button: "right" })
   await t.wait(200)
@@ -3650,6 +3706,38 @@ scenario(
     for (const [tag, size, wanted] of sizes) equal(size, wanted, tag)
   }
 )
+
+scenario("tight", "words, fields and lists give way first", async (t) => {
+  const parts = await t.page.$$eval("[data-whole]", (nodes) =>
+    nodes.map((node) => {
+      const size = () => {
+        const { width, height } = node.getBoundingClientRect()
+        return `${Math.round(width)}x${Math.round(height)}`
+      }
+      const given = size()
+      node.style.flex = "none"
+      const wanted = size()
+      node.style.flex = ""
+      return [node.outerHTML.slice(0, 80), given, wanted]
+    })
+  )
+  for (const [part, given, wanted] of parts) equal(given, wanted, part)
+  const spills = await t.page.$$eval("[data-tight] > *", (nodes) =>
+    nodes
+      .filter((node) => {
+        const part = node.getBoundingClientRect()
+        const row = node.parentElement.getBoundingClientRect()
+        return part.right > row.right + 1 || part.bottom > row.bottom + 1
+      })
+      .map((node) => node.outerHTML.slice(0, 80))
+  )
+  deepEqual(spills, [], "nothing sticks out")
+  const isCut = ([length, size]) => length > size
+  ok(isCut(await t.get("#cut", (it) => [it.scrollWidth, it.clientWidth])))
+  for (const list of ["#list", "#deep"])
+    ok(isCut(await t.get(list, (it) => [it.scrollHeight, it.clientHeight])))
+  ok((await t.place("#narrow")).width > 60, "a field stays of use")
+})
 
 // --- Everything at once -----------------------------------------------------
 

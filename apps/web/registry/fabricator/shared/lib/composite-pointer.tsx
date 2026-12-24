@@ -48,6 +48,8 @@ export type PointerOptions = {
   handle?: string
   /** Parts that keep their own press. */
   ignore?: string
+  /** Counts travel in the part's own pixels, for one that changes size. */
+  isSizing?: boolean
   /** Also given the element that was pressed. */
   onStart?: (move: PointerMove, target: Element) => void
   /** Measures, before anything on the page draws this frame. */
@@ -240,7 +242,7 @@ function createPointer() {
         !element.contains(target)
       )
         return
-      const { handle, ignore, hold } = options
+      const { handle, ignore, hold, isSizing } = options
       const grip = handle ? target.closest(handle) : element
       if (!grip || !element.contains(grip)) return
       const part = ignore ? target.closest(ignore) : null
@@ -256,7 +258,7 @@ function createPointer() {
         grip,
         origin: getPoint(nativeEvent),
         point: getPoint(nativeEvent),
-        scale: getScale(getParentBox(element)),
+        scale: getScale(isSizing ? element : getParentBox(element)),
         scrollers: getScrollers(element),
         scrolled: ZERO,
         isStarted: false,

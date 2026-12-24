@@ -21,6 +21,7 @@ import {
   usePointer,
 } from "@/registry/bases/__base__/lib/composite-pointer"
 import { useMergedRef } from "@/registry/bases/__base__/lib/fluid-hover"
+import { mergeProps } from "@/registry/bases/__base__/lib/use-render"
 
 type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right"
 type Size = { width: number; height: number }
@@ -67,6 +68,8 @@ export type ResizeProps = ElementProps<"defaultValue" | "onResize"> & {
         collapsedSize?: undefined
       })
   )
+
+const HANDLE = '[data-slot="composite-resize-handle"]'
 
 function toSize(value: number | Size): Size {
   return typeof value === "number" ? { width: value, height: value } : value
@@ -244,6 +247,8 @@ export function Resize(props: ResizeProps) {
   const onPointerDown = usePointer({
     axis: axis === "both" ? undefined : axis,
     disabled,
+    handle: HANDLE,
+    isSizing: true,
     onStart() {
       const base = getShown(size)
       held.current = { from: size, base, at: base }
@@ -273,8 +278,13 @@ export function Resize(props: ResizeProps) {
     },
   })
 
+  /** Whether an event is for the grip, and the app has nothing against it. */
+  function isOnGrip({ defaultPrevented, target }: React.SyntheticEvent) {
+    return !defaultPrevented && target === grip.current
+  }
   function onKeyDown(event: React.KeyboardEvent) {
-    if (held.current || event.altKey || event.ctrlKey || event.metaKey) return
+    if (!isOnGrip(event) || held.current) return
+    if (event.altKey || event.ctrlKey || event.metaKey) return
     if (event.key === "Enter" && collapsedSize !== undefined) {
       event.preventDefault()
       const isCollapsed = getValue(size) === collapsedSize
@@ -315,7 +325,17 @@ export function Resize(props: ResizeProps) {
   return (
     <div
       data-slot="composite-resize"
-      {...rest}
+      // On the panel and not on its grip, so that an app's own are first.
+      {...mergeProps<"div">(
+        {
+          onPointerDown,
+          onKeyDown,
+          onDoubleClick(event) {
+            if (!disabled && isOnGrip(event)) commit(start, size)
+          },
+        },
+        rest
+      )}
       ref={merged}
       data-collapsed={
         collapsedSize !== undefined && getValue(size) === collapsedSize
@@ -349,9 +369,6 @@ export function Resize(props: ResizeProps) {
           aria-valuemax={getValue(max)}
           {...getValueProps(size)}
           {...ownTouch(isBoth ? undefined : hasWidth ? "x" : "y")}
-          onPointerDown={onPointerDown}
-          onDoubleClick={() => commit(start, size)}
-          onKeyDown={onKeyDown}
           className={cn(
             "group/grip absolute z-10 grid touch-none place-items-center rounded-(--radius-control) text-foreground/50 transition-colors duration-feedback ease-feedback outline-none select-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring data-resizing:text-foreground",
             // A finger needs more room than the grip shows.

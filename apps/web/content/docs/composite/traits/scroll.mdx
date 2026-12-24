@@ -62,7 +62,7 @@ Scroll to the end and press **Back to top**. Read the element from `event.curren
 
 ## Composition notes
 
-For a horizontal toolbar, use `axis="x"`. Its items keep their width, whether they are the children or sit in one row inside. Add `shrink` to one that may narrow. A vertical mouse wheel scrolls the strip sideways when nothing around it scrolls vertically, such as in an app shell with a fixed height. On a page that scrolls, the wheel stays with the page. Set `wheel` to take it anyway. The wheel passes on at either end.
+For a horizontal toolbar, use `axis="x"`. Its items keep their width, whether they are the children or sit in one row inside. Add `shrink` to one that may narrow. A vertical mouse wheel scrolls the strip sideways when nothing around it scrolls vertically, such as in an app shell with a fixed height. On a page that scrolls, the wheel stays with the page. Set `wheel` to take it anyway, or `wheel={false}` to leave it alone. React can't cancel a wheel event, so `preventDefault()` in `onWheel` has no effect. The wheel passes on at either end.
 
 A viewport takes the focus only while there is more to see, so keyboard users can scroll it. A named one gets `role="region"` too. An unnamed one that holds a button or a link leaves the focus to that. Scroll accepts div attributes. Read offsets in `onScroll` from `event.currentTarget`.
 

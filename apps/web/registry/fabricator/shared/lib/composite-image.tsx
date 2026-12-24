@@ -4,9 +4,9 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
+  Frame,
   type ShapeName,
   toElement,
-  useShape,
 } from "@/registry/bases/__base__/lib/composite-frame"
 import { useMergedRef } from "@/registry/bases/__base__/lib/fluid-hover"
 
@@ -34,7 +34,7 @@ const LATE = 100
 
 // A frame up to this wide, such as an avatar, fits any page. A cap in percent
 // would have a row count it as nothing and squeeze it beside long words, in a
-// link or a Trait too.
+// link or a Trait too. The columns of a grid can be narrower still.
 const SMALL = 96
 
 /** A `width` or `height` as CSS reads it: a plain number counts pixels. */
@@ -64,7 +64,8 @@ function Source({
   ref,
   ...props
 }: ImageProps) {
-  const curve = useShape(shape)
+  const surface = React.useContext(Frame)
+  const curve = shape ?? surface.shape
   const [hasFailed, setFailed] = React.useState(false)
   // Loading is drawn on the element, so a page of images settles without a
   // render each. React writes `data-loading` once and never again.
@@ -89,15 +90,16 @@ function Source({
   const measures: Record<string, number | string | undefined> = {
     "--composite-width": toLength(width),
     "--composite-height": toLength(height),
-    aspectRatio: frame,
+    "--composite-ratio": frame,
   }
   const box = cn(
     // Hidden, or the words for a photo that failed would stretch its box.
     "overflow-hidden",
-    Number(width) <= SMALL ? "max-w-none" : "max-w-full",
+    Number(width) <= SMALL && !surface.hasColumns ? "max-w-none" : "max-w-full",
     // As classes, so that the app's own win. A row neither squeezes a photo
     // with a width nor, thanks to `fit`, stretches its height.
     width !== undefined && "w-(--composite-width) shrink-0",
+    frame !== undefined && "aspect-(--composite-ratio)",
     frame !== undefined && (width !== undefined || height === undefined)
       ? "h-fit"
       : height !== undefined && "h-(--composite-height)",

@@ -20,7 +20,10 @@ import {
   isElement,
   isRtl,
 } from "@/registry/bases/__base__/lib/composite-dom"
-import type { ElementProps } from "@/registry/bases/__base__/lib/composite-frame"
+import {
+  type ElementProps,
+  getSetProps,
+} from "@/registry/bases/__base__/lib/composite-frame"
 import {
   isRaised,
   land,
@@ -56,6 +59,7 @@ import {
   type TrackedStore,
   useTrackedSelector,
 } from "@/registry/bases/__base__/lib/tracked-store"
+import { mergeProps } from "@/registry/bases/__base__/lib/use-render"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 type SortState = {
@@ -69,18 +73,18 @@ type SortState = {
   handle: React.ReactNode
 }
 
-type RowProps = {
+type RowProps<Id extends string = string> = {
   /** Where the grip goes. "custom" hands it to children, "none" leaves Alt+Shift+arrows. */
   handle?: "inside" | "outside" | "custom" | "none"
   trigger?: "handle" | "item"
   renderHandle?: (state: Omit<SortState, "handle">) => React.ReactNode
   handleClassName?: string
-  children: (id: string, state: SortState) => React.ReactNode
+  children: (id: Id, state: SortState) => React.ReactNode
 }
 
-export type SortProps = ElementProps &
-  RowProps & {
-    items: readonly string[]
+export type SortProps<Id extends string = string> = ElementProps &
+  RowProps<Id> & {
+    items: readonly Id[]
     axis?: SortAxis
     columns?: number
     bounds?: "parent" | "none"
@@ -92,15 +96,16 @@ export type SortProps = ElementProps &
     type?: string
     /** Let an item leave the list for a Drop target, such as another lane. */
     transfer?: boolean
-    getLabel?: (id: string) => string
-    onMove: (order: string[], detail: ReturnType<typeof getMoveDetail>) => void
+    getLabel?: (id: Id) => string
+    onMove: (order: Id[], detail: ReturnType<typeof getMoveDetail>) => void
   }
 
 /** The item someone has hold of. */
 type Held = { id: string; by: "pointer" | "keyboard" }
 
 const HANDLE = '[data-slot="composite-sort-handle"]'
-const ITEM = '[data-slot="composite-sort-item"]:not([data-fixed])'
+const ROW = '[data-slot="composite-sort-item"]'
+const ITEM = ROW + ":not([data-fixed])"
 
 const shortcuts = {
   x: "ArrowLeft ArrowRight",
@@ -126,7 +131,11 @@ function getCell(row: HTMLElement): Cell {
 }
 
 /** A list, a strip or a grid people rearrange by hand or from the keyboard. */
-export function Sort({
+export function Sort<Id extends string>(props: SortProps<Id>) {
+  return <List {...(props as unknown as SortProps)} />
+}
+
+function List({
   items,
   axis = "y",
   columns = 3,
@@ -174,17 +183,17 @@ export function Sort({
 
   /** Moves for an arrow key along the list. */
   function step(id: string, event: React.KeyboardEvent<HTMLElement>) {
-    const { key, currentTarget } = event
-    if (!list.current || !shortcuts[axis].split(" ").includes(key)) return
+    const { key, currentTarget: root } = event
+    if (!shortcuts[axis].split(" ").includes(key)) return
     event.preventDefault()
     event.stopPropagation()
-    const rows = getRows(list.current)
+    const rows = getRows(root)
     const to = getSortTarget(
       key,
       items.indexOf(id),
       items.length,
       (index) => getCell(rows[index]!),
-      { axis, rtl: isRtl(currentTarget) }
+      { axis, rtl: isRtl(root) }
     )
     if (to !== undefined) glide(() => move(id, to))
   }
@@ -202,6 +211,34 @@ export function Sort({
     if (!isSameOrder(before, items))
       glide(() => onMove(before, getMoveDetail(items, before, id)))
     announce(messages.cancelled(getLabel(id)))
+  }
+  // On the list and not on each grip, so that an app's own handler is first.
+  function onKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+    const { key, altKey, target, currentTarget: root } = event
+    if (event.defaultPrevented || !isElement(target)) return
+    const row = getRows(root).find((other) => other.contains(target))
+    const id = row?.dataset.compositeId
+    if (id === undefined || disabled || fixed.includes(id)) return
+    const isGrip = target.closest(HANDLE)?.closest(ROW) === row
+    const { id: heldId, by } = held.get() ?? {}
+    const isGrabbed = heldId === id && by === "keyboard"
+    if (isGrip && (key === " " || key === "Enter")) {
+      event.preventDefault()
+      // A key held down picks the item up once, and doesn't drop it.
+      if (event.repeat) return
+      if (isGrabbed) release(id, true)
+      else grab(id)
+    } else if (isGrabbed && key === "Escape") {
+      event.preventDefault()
+      event.stopPropagation()
+      release(id, false)
+    } else if (!event.ctrlKey && !event.metaKey && altKey === event.shiftKey) {
+      // With both, it moves from any control in the item, for lists without a
+      // grip. A field keeps the keys that move its caret.
+      const field = target.closest(FIELDS)
+      const isCaretKey = !field?.matches("input") || /Left|Right/.test(key)
+      if (isGrip || (altKey && !(field && isCaretKey))) step(id, event)
+    }
   }
   React.useEffect(() => {
     // One that can't move any more isn't held either.
@@ -234,14 +271,10 @@ export function Sort({
       role={
         props["aria-label"] || props["aria-labelledby"] ? "group" : undefined
       }
-      {...props}
+      {...mergeProps<"div">({ onPointerDown, onKeyDown }, getSetProps(props))}
       ref={merged}
       data-axis={axis}
       data-disabled={disabled ? "" : undefined}
-      onPointerDown={(event) => {
-        props.onPointerDown?.(event)
-        onPointerDown(event)
-      }}
       style={{ "--composite-columns": width, ...style } as React.CSSProperties}
       className={cn(
         "gap-(--density-4)",
@@ -267,9 +300,7 @@ export function Sort({
           isLocked={disabled || pinned.has(id)}
           isPiece={transfer}
           held={held}
-          onGrab={grab}
-          onRelease={release}
-          onStep={step}
+          onLeave={() => release(id, true)}
         >
           {children}
         </SortItem>
@@ -558,9 +589,7 @@ function SortItem({
   isLocked,
   isPiece,
   held,
-  onGrab,
-  onRelease,
-  onStep,
+  onLeave,
   handle = "outside",
   handleClassName,
   trigger,
@@ -577,9 +606,8 @@ function SortItem({
   /** Whether it can leave the list. */
   isPiece: boolean
   held: TrackedStore<Held | undefined>
-  onGrab: (id: string) => void
-  onRelease: (id: string, isKept: boolean) => void
-  onStep: (id: string, event: React.KeyboardEvent<HTMLElement>) => void
+  /** The focus went elsewhere while the keyboard held it. */
+  onLeave: () => void
 }) {
   const messages = useMessages()
   const by = useTrackedSelector(held, (now) =>
@@ -629,25 +657,7 @@ function SortItem({
         isGrabbed && "ring-1 ring-ring",
         handleClassName
       )}
-      onKeyDown={(event) => {
-        const { key, ctrlKey, metaKey, altKey, shiftKey, repeat } = event
-        if (key === " " || key === "Enter") {
-          event.preventDefault()
-          // A key held down picks the item up once, and doesn't drop it.
-          if (repeat) return
-          if (isGrabbed) onRelease(id, true)
-          else onGrab(id)
-        } else if (key === "Escape" && isGrabbed) {
-          event.preventDefault()
-          event.stopPropagation()
-          onRelease(id, false)
-        } else if (!ctrlKey && !metaKey && altKey === shiftKey) {
-          onStep(id, event)
-        }
-      }}
-      onBlur={() => {
-        if (isGrabbed) onRelease(id, true)
-      }}
+      onBlur={isGrabbed ? onLeave : undefined}
     >
       {renderHandle ? renderHandle(state) : <GripIcon />}
     </button>
@@ -661,15 +671,6 @@ function SortItem({
       data-dragging={isDragging ? "" : undefined}
       data-grabbed={isGrabbed ? "" : undefined}
       {...(isWhole && ownTouch())}
-      onKeyDown={(event) => {
-        // Reorder from any control in the item, for lists without a grip.
-        const { key, altKey, shiftKey, target, currentTarget } = event
-        if (isLocked || !altKey || !shiftKey || !isElement(target)) return
-        const field = target.closest(FIELDS)
-        const isCaretKey = !field?.matches("input") || /Left|Right/.test(key)
-        if (currentTarget.contains(target) && !(field && isCaretKey))
-          onStep(id, event)
-      }}
       className={cn(
         // The timing of its glides. No property of its own has a transition.
         "relative flex min-w-0 shrink-0 items-center gap-(--density-4) transition-none duration-move ease-move",

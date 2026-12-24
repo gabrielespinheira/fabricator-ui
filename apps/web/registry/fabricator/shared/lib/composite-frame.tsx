@@ -21,6 +21,16 @@ export type ElementProps<Own extends PropertyKey = never> = Omit<
   Own | "children" | "className" | `onDrag${string}` | `onDrop${string}`
 > & { ref?: React.Ref<HTMLElement> }
 
+/**
+ * Without the props an app left undefined, as a component that passes its own
+ * on does. They would take the place of the Trait's.
+ */
+export function getSetProps<T extends object>(props: T) {
+  return Object.fromEntries(
+    Object.entries(props).filter(([, value]) => value !== undefined)
+  ) as T
+}
+
 export type ShapeName = "rounded" | "squircle" | "pill"
 
 /** Geometry a Float hands to the first Surface it paints, so the arrow shares its fill. */
@@ -38,6 +48,8 @@ export type FrameValue = {
   /** The same distance added by a Float, in pixels. */
   offset: number
   inverted: boolean
+  /** Whether the nearest Surface is a grid, whose columns set every width. */
+  hasColumns?: boolean
   arrow?: FloatArrow
 }
 

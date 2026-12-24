@@ -24,10 +24,14 @@ import {
   getParentBox,
   getScale,
   getTranslate,
+  isElement,
   isRtl,
   toTranslate,
 } from "@/registry/bases/__base__/lib/composite-dom"
-import type { ElementProps } from "@/registry/bases/__base__/lib/composite-frame"
+import {
+  type ElementProps,
+  getSetProps,
+} from "@/registry/bases/__base__/lib/composite-frame"
 import {
   land,
   lift,
@@ -124,6 +128,18 @@ export function Drag(props: DragProps) {
 
 const HANDLE = "[data-composite-drag-handle]"
 
+/** Whether a key is for the piece itself, or for the part that stands in for it. */
+function isOwnKey(event: React.KeyboardEvent, hasHandle = false) {
+  const { target, currentTarget: piece } = event
+  if (event.defaultPrevented) return false
+  if (!hasHandle) return target === piece
+  return (
+    isElement(target) &&
+    target.matches(HANDLE) &&
+    target.closest('[data-slot="composite-drag"]') === piece
+  )
+}
+
 /** What both kinds render: the wrapper, or its handle, and the live content. */
 function usePiece(
   {
@@ -172,7 +188,6 @@ function usePiece(
         tabIndex: 0,
         "aria-description": instructions,
         ...ownTouch(axis),
-        ...keys,
       }
   const handleProps = {
     "data-composite-drag-handle": "",
@@ -192,7 +207,9 @@ function usePiece(
   const own = {
     "data-slot": "composite-drag",
     "data-dragging": isDragging ? "" : undefined,
+    // On the piece and not on its handle, so that an app's own are first.
     onPointerDown,
+    ...(!disabled && keys),
     ...(!handle && {
       "aria-roledescription": messages.draggable,
       // An element of yours, such as a list item, keeps its own role. The
@@ -243,7 +260,7 @@ function usePiece(
     render,
     defaultTagName: "div",
     ref: [node, ref ?? null],
-    props: mergeProps<"div">(own, props),
+    props: mergeProps<"div">(own, getSetProps(props)),
   })
 }
 
@@ -422,8 +439,7 @@ function FreeDrag({
       if (
         !element ||
         held.current ||
-        event.defaultPrevented ||
-        event.target !== event.currentTarget ||
+        !isOwnKey(event, handle) ||
         event.altKey ||
         event.ctrlKey ||
         event.metaKey ||
@@ -669,13 +685,7 @@ function TransferDrag({ id, type, ...piece }: TransferDragProps) {
     onBlur: putBack,
     onKeyDown(event) {
       const element = node.current
-      if (
-        !element ||
-        held.current ||
-        event.defaultPrevented ||
-        event.target !== event.currentTarget
-      )
-        return
+      if (!element || held.current || !isOwnKey(event, handle)) return
       const current = picked.current
       const isPress = event.key === " " || event.key === "Enter"
       if (isPress) {

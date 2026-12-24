@@ -70,6 +70,7 @@ export function FileTarget({
   const messages = useMessages()
   const id = React.useId()
   const input = React.useRef<HTMLInputElement>(null)
+  const isOpening = React.useRef(false)
   const leaving = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const [own, setOwn] = React.useState(none)
   const [isOver, setOver] = React.useState(false)
@@ -120,9 +121,12 @@ export function FileTarget({
             // A control in the zone, such as one that removes a file, keeps
             // its press. So does a layer opened from inside it.
             const control = target.closest(FOCUSABLE + ", label")
-            if (!zone.contains(target) || zone.contains(control)) return
+            const isTaken = control !== zone && zone.contains(control)
+            if (!zone.contains(target) || isTaken) return
+            isOpening.current = true
             input.current?.focus({ preventScroll: true })
             input.current?.click()
+            isOpening.current = false
           },
         },
         props
@@ -167,6 +171,10 @@ export function FileTarget({
         accept={accept}
         multiple={multiple}
         disabled={disabled}
+        onClick={(event) => {
+          // The zone has just heard of this press. One from the keyboard is new.
+          if (isOpening.current) event.stopPropagation()
+        }}
         onChange={(event) => {
           add(Array.from(event.currentTarget.files ?? []))
           // So that picking the same file again counts.

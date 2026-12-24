@@ -224,8 +224,15 @@ function Attributes() {
     ref: (node: HTMLElement | null) => node?.setAttribute("data-ref", name),
     title: name,
     style: { outlineOffset: 7 },
+    // As a component that passes its own props on does.
+    role: undefined,
+    tabIndex: undefined,
     onPointerDown(event: React.PointerEvent) {
       record("down", name)
+      if (isRefused) event.preventDefault()
+    },
+    onKeyDown(event: React.KeyboardEvent) {
+      record("key", name)
       if (isRefused) event.preventDefault()
     },
   })
@@ -698,6 +705,7 @@ function Files({
       multiple={multiple}
       disabled={disabled}
       value={held ? files : undefined}
+      onClick={multiple ? undefined : () => record("click")}
       onFiles={(next) => {
         setFiles(next)
         record("files", ...next.map(({ name }) => name))
@@ -1262,6 +1270,54 @@ function AnchoredFloat(
   )
 }
 
+/** A drawer that stays mounted while it is closed, and parts that use Escape. */
+function ClosedFloat() {
+  const [open, setOpen] = React.useState(false)
+  const [items, setItems] = React.useState(["a", "b"])
+  return (
+    <>
+      <Button id="open" onPress={() => setOpen(true)}>
+        Open
+      </Button>
+      <button
+        type="button"
+        id="own"
+        onKeyDown={(event) => record("own", event.key)}
+      >
+        Own
+      </button>
+      <Sort items={items} onMove={setItems}>
+        {(id) => <Surface style={{ height: 30 }}>{id}</Surface>}
+      </Sort>
+      <Float
+        relativeTo="viewport"
+        placement="right"
+        trapFocus={open}
+        onDismiss={(reason) => {
+          record("dismiss", reason)
+          setOpen(false)
+        }}
+      >
+        <Fade visible={open} />
+        <Motion visible={open} enter="slide" exit="slide">
+          <Surface level={5} padding={3}>
+            <details>
+              <summary id="more">More</summary>
+              Words
+            </details>
+            <div id="editor" contentEditable suppressContentEditableWarning>
+              Notes
+            </div>
+          </Surface>
+        </Motion>
+      </Float>
+      <Float relativeTo="viewport" placement="left" hidden onDismiss={on("no")}>
+        <Surface>Hidden</Surface>
+      </Float>
+    </>
+  )
+}
+
 /** A tip on something that scrolls out of its list. */
 function ScrolledFloat() {
   const anchor = React.useRef<HTMLButtonElement>(null)
@@ -1444,8 +1500,10 @@ function InDrawer({ swipeDirection }: { swipeDirection?: "down" | "right" }) {
 
 // --- Menus ------------------------------------------------------------------
 
-function Menus({ disabled }: { disabled?: boolean }) {
+function Menus({ disabled = false }: { disabled?: boolean }) {
   const [editing, setEditing] = React.useState<string>()
+  const [isOff, setOff] = React.useState(disabled)
+  useAct("setOff", (next) => setOff(Boolean(next)))
   const actions: MenuAction[] = [
     { label: "Rename", icon: Glyph, onPress: setEditing },
     { label: "Open", onPress: on("open"), shortcut: "⌘O" },
@@ -1483,7 +1541,7 @@ function Menus({ disabled }: { disabled?: boolean }) {
     <div style={{ padding: 40 }}>
       <ContextMenu
         actions={(id) => (id === "none" ? [] : actions)}
-        disabled={disabled}
+        disabled={isOff}
         onOpenChange={(isOpen, id) => record("menu", isOpen, id)}
       >
         <Surface direction="row" gap={2}>
@@ -1926,6 +1984,7 @@ function Frames() {
     ["200x150", { width: 800, height: 600 }],
     ["200x150", { width: 800, height: 600, className: "w-full" }],
     ["32x32", { width: 800, height: 600, className: "size-8" }],
+    ["120x120", { width: 120, height: 60, className: "aspect-square" }],
     ["200x50", { width: "100%", height: 50 }],
   ]
   return (
@@ -1936,6 +1995,13 @@ function Frames() {
           <Image alt="" fallback="N" {...props} data-size={size} />
         </React.Fragment>
       ))}
+      <Surface columns={8}>
+        <Image alt="" src={wide} width={40} height={40} data-size="25x25" />
+        <Image alt="" fallback="N" width={40} height={40} data-size="25x25" />
+        <a href="#ana">
+          <Image alt="" src={wide} width={40} height={40} data-size="25x25" />
+        </a>
+      </Surface>
       <Surface direction="row">
         <Image alt="" src={wide} width={40} height={40} data-size="40x40" />
         <Image alt="" fallback="N" width={40} height={40} data-size="40x40" />
@@ -1949,6 +2015,62 @@ function Frames() {
         <Text>
           {LONG} {LONG}
         </Text>
+      </Surface>
+    </div>
+  )
+}
+
+/** Rows short of width and panels short of height: something has to give way. */
+function Tight() {
+  const row = { direction: "row", align: "center", gap: 2 } as const
+  const lines = Array.from({ length: 20 }, (_, index) => (
+    <Text as="p" key={index}>
+      Line {index}
+    </Text>
+  ))
+  return (
+    <div style={{ width: 280 }}>
+      <Surface {...row} data-tight>
+        <Image alt="" src={PIXEL} width={40} height={40} data-whole />
+        <Text>{LONG}</Text>
+        <Button size="icon" aria-label="More" data-whole>
+          <Icon icon={Glyph} />
+        </Button>
+      </Surface>
+      <Surface {...row} data-tight>
+        <Icon icon={Glyph} data-whole />
+        <Text truncate id="cut">
+          {LONG} {LONG}
+        </Text>
+        <Button data-whole>Save it</Button>
+      </Surface>
+      <Surface {...row} data-tight>
+        <Text>A label of its own</Text>
+        <Input label="Field" id="narrow" />
+        <Input type="switch" label="On" hideLabel data-whole />
+      </Surface>
+      <Surface {...row} data-tight>
+        <Surface level={2} padding={2} data-whole>
+          <Text>New</Text>
+        </Surface>
+        <Surface grow>
+          <Text>
+            {LONG} {LONG}
+          </Text>
+        </Surface>
+      </Surface>
+      <Surface style={{ height: 200 }} data-tight>
+        <Text data-whole>Above</Text>
+        <Scroll id="list">{lines}</Scroll>
+        <Button data-whole>Below</Button>
+      </Surface>
+      <Surface style={{ height: 200 }} data-tight>
+        <Text data-whole>Above</Text>
+        <Surface grow>
+          <Text data-whole>Above too</Text>
+          <Scroll id="deep">{lines}</Scroll>
+        </Surface>
+        <Button data-whole>Below</Button>
       </Surface>
     </div>
   )
@@ -2659,6 +2781,7 @@ export const scenes: Record<string, () => React.ReactNode> = {
     <AnchoredFloat placement="right" at={{ left: "auto", right: 10 }} />
   ),
   "float, trapped": () => <AnchoredFloat trapFocus />,
+  "float, closed": () => <ClosedFloat />,
   "float with a tip": () => (
     <AnchoredFloat
       arrow
@@ -2705,6 +2828,7 @@ export const scenes: Record<string, () => React.ReactNode> = {
   choices: () => <Choices />,
   pictures: () => <Pictures />,
   frames: () => <Frames />,
+  tight: () => <Tight />,
   "tabs with items in a panel": () => <PanelWithItems />,
   "layers from inside": () => <LayersFromInside />,
   "covered target": () => <CoveredTarget />,

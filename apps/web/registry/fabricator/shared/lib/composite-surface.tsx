@@ -187,9 +187,10 @@ function Layer({
   const hasInset = Number.isFinite(ownInset)
   const innerInset = inset + (hasInset ? ownInset : 0)
   const inverted = invert !== parent.inverted
+  const hasColumns = Boolean(columns)
   const frame = React.useMemo(
-    () => ({ shape: curve, inset: innerInset, offset, inverted }),
-    [curve, innerInset, offset, inverted]
+    () => ({ shape: curve, inset: innerInset, offset, inverted, hasColumns }),
+    [curve, innerInset, offset, inverted, hasColumns]
   )
 
   const isRow = direction === "row"

@@ -99,7 +99,7 @@ export function ProjectTitle() {
 }
 ```
 
-A part passes `className`, `style`, `ref`, `id`, `data-*`, ARIA attributes and events on to its element. In a Drag, `id` starts a [transfer](#drag) instead. Icon takes no `ref`, and Group, ContextMenu and Menu draw nothing of their own to put attributes on.
+A part passes `className`, `style`, `ref`, `id`, `data-*`, ARIA attributes and events on to its element. In a Drag, `id` starts a [transfer](#drag) instead. Tabs and their panels take the ids that link them, and a checkbox or switch gives its `id` to the input a label points at. Icon takes no `ref`, and Group, ContextMenu and Menu draw nothing of their own to put attributes on.
 
 In a framework with Server Components, the parts render from either side. Put hooks, event callbacks, render functions and DOM references in a client component. Pass serializable records across the server boundary. The examples below are separate modules.
 
@@ -129,6 +129,8 @@ A Surface renders a `div`, or the element named by `as` (`section`, `article`, `
 
 Put `.dark` on the document root for dark mode. Use `invert` for a local contrast change, such as a tooltip. The inverted palette follows the theme's color seeds, such as `--primary-hue`, so a color your CSS sets by hand, such as `--primary: tomato`, doesn't reach it. The enclosing density, tint and motion settings still apply. Surface, Image, Button and the Input editor accept a `shape`. Prefer `padding` over unrelated CSS padding when nesting them so Composite can subtract the inset from the inner radius. Your classes win over the props, so `className="md:grid-cols-3"` changes `columns` from that breakpoint.
 
+In a row short of width, a Text and a field give way first. Icons, icon Buttons, switches and an Image with a `width` never do. Surfaces and Traits side by side share the loss, so set `grow` on the one with the words, which then takes what the others leave. In a column with a set height, a Scroll gives way first. When it sits deeper, set `grow` on each Surface down to it.
+
 ### Group
 
 [Group reference](apps/web/content/docs/composite/primitives/group.mdx) · Selection shared by identified Buttons.
@@ -142,7 +144,7 @@ Group provides context without adding a layout box. Use a Surface for the row or
 | `"tabs"`     | Select one Button and associate it with a panel. A sliding indicator follows the selected tab. Focus and activation are separate unless `activation="automatic"`. |
 
 - Use stable, unique strings for `Button itemId`. A React `key` identifies a rendered sibling. A form `value` is submitted data. Neither supplies `itemId`.
-- A `"single"` or `"tabs"` Group takes and reports one ID, and `value={null}` means none. A `"multiple"` Group takes and reports an array. Choose `defaultValue="design"` for local state or `value` with `onValueChange` for controlled state. With `allowEmpty` the callback can receive `null`.
+- A `"single"` or `"tabs"` Group takes and reports one ID, and `value={null}` means none. A `"multiple"` Group takes and reports an array. Choose `defaultValue="design"` for local state or `value` with `onValueChange` for controlled state. With `allowEmpty` the callback can receive `null`. The callback's IDs have the type of `value`. An ID stays selected while its item is off the page, so clear it from a controlled value when the item is deleted.
 - In tabs mode, render one named `Surface role="tablist"` and one `Surface panelFor` per tab. Uncontrolled tabs fall back to the first enabled tab. Controlled tabs call `onValueChange` with the first enabled tab when the selected one disappears. Render an empty state if no tab remains.
 - Buttons in a Group are `ghost` unless they set a `variant`, so the selected one stands out.
 - Arrow keys move focus among enabled items with one tab stop. Turn this off for single and multiple Groups with `roving={false}`. Home and End jump to the ends. Enter or Space activates. A tablist with `direction="column"` is vertical for assistive technology too.
@@ -169,7 +171,7 @@ Icons are decorative by default. Give a standalone meaningful image a `label`. F
 
 [Image reference](apps/web/content/docs/composite/primitives/image.mdx) · A responsive HTML image.
 
-Supply `src` and required `alt` (`alt=""` for decoration). Reserve space using `width` and `height` or a CSS aspect `ratio` such as `"16 / 9"`. That frame holds whatever the photo's own shape, shrinks in proportion on a narrow page and gives way to your classes. In a row, an image with a `width` keeps it beside long words. One that only a class sizes needs `shrink-0`, and so does a Surface around an image. `fit` defaults to `"cover"`. Set `position` to control cropping and `shape` for local corners. Forward `srcSet`, `sizes` and `loading` as needed. Your image pipeline generates the candidates.
+Supply `src` and required `alt` (`alt=""` for decoration). Reserve space using `width` and `height` or a CSS aspect `ratio` such as `"16 / 9"`. That frame holds whatever the photo's own shape, shrinks in proportion on a narrow page and gives way to your classes. In a row, an image with a `width` keeps it beside long words. One that only a class sizes needs `shrink-0`, and so does a Surface around an image. In a Surface with `columns`, it shrinks with its column. `fit` defaults to `"cover"`. Set `position` to control cropping and `shape` for local corners. Forward `srcSet`, `sizes` and `loading` as needed. Your image pipeline generates the candidates.
 
 `onError` receives the image event. A supplied `fallback` replaces a failed or missing image inside a box with the same size, shape and name, so pass only its contents, such as initials. Without one, the `alt` text shows in the same box. A muted placeholder fills the box while the image loads, and a late image fades in. Changing `src`, `srcSet` or `sizes` starts a fresh attempt. Images inside Drag, Swipe and Sort are not natively draggable.
 
@@ -207,7 +209,7 @@ A whole number that starts with `+` or `00`, typed, pasted or filled in by the b
 
 ## Traits
 
-A Trait can act on its own wrapper, provide context to descendants, or ask you to render each item. Check the child contract before combining Traits. In particular, Sort takes a render function, Fade stands on its own, and Drag acts on its entire child region. An event handler you pass to a Trait runs first, and `event.preventDefault()` in it refuses the gesture.
+A Trait can act on its own wrapper, provide context to descendants, or ask you to render each item. Check the child contract before combining Traits. In particular, Sort takes a render function, Fade stands on its own, and Drag acts on its entire child region. An event handler you pass to a Trait runs first, and `event.preventDefault()` in it refuses the gesture. The wheel is the exception, because React can't cancel it: pass `wheel={false}` to a Scroll instead.
 
 ### Float
 
@@ -223,7 +225,7 @@ A Trait can act on its own wrapper, provide context to descendants, or ask you t
 
 Put a Surface **inside** Float to paint the layer. Choose its level explicitly. Portals keep the local shape and an inverted theme. Anchored layers take `arrow` to point at the reference, `matchWidth` to be at least as wide, and expose `--float-available-width`, `--float-available-height` and `--float-anchor-width` for sizing. `layer` sets the stacking order.
 
-`onDismiss(reason)` reports Escape or a press outside the layer and its reference. Only the most recently opened layer answers Escape, and a dialog around it stays open. `trapFocus` keeps Tab inside the layer, focuses it on open and returns focus on close. When a Motion inside hides the content, leave `onDismiss` set, because a closed layer doesn't answer, and pass `trapFocus={open}`. The feature still decides when to open and how to label the content.
+`onDismiss(reason)` reports Escape or a press outside the layer and its reference, while the layer shows something. Only the most recently opened layer answers Escape, and a dialog around it stays open. `trapFocus` keeps Tab inside the layer, focuses it on open and returns focus on close. When a Motion inside hides the content, leave `onDismiss` set, because a closed layer doesn't answer, and pass `trapFocus={open}`. The feature still decides when to open and how to label the content.
 
 ### Motion
 

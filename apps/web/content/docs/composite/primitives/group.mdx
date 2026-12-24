@@ -46,7 +46,7 @@ Choose more than one delivery channel, then change the frequency. Each Group use
 | --------------------- | ------------------------------------ | -------- | ---------------------------------------------------------------------------------------------- |
 | `selection`           | single, multiple or tabs             | unset    | Share selected Button IDs or connect tab triggers to their panels.                             |
 | `value, defaultValue` | string, or string array for multiple | none     | Use value for controlled selection or defaultValue to initialize. `value={null}` selects none. |
-| `onValueChange`       | function                             | unset    | Receives the selected ID after a press, or every selected ID for multiple.                     |
+| `onValueChange`       | function                             | unset    | Receives the selected ID after a press, or every selected ID for multiple. Typed as `value`.   |
 | `allowEmpty`          | boolean                              | false    | Single only. Pressing the selected item clears the selection and reports `null`.               |
 | `min, max`            | number                               | unset    | Multiple only. Stop a press from going below or above this many selected IDs.                  |
 | `activation`          | manual or automatic                  | manual   | Tabs only. Automatic selects a tab as soon as the arrow keys focus it.                         |
@@ -61,7 +61,7 @@ Wrap the buttons and panels in one `<Group selection="tabs">`. Group adds no lay
 
 Use `defaultValue="Design"` to choose an initial tab. An uncontrolled group falls back to the first enabled tab when the selected one disappears or becomes disabled. A controlled group asks for the same repair once through `onValueChange`. Set `direction="row"` on the tablist for a horizontal strip. A column tablist is vertical and uses Up and Down. Set `activation="automatic"` when showing a panel is cheap and it should follow focus.
 
-For a controlled filter, pass `value` and update it from `onValueChange`. Single selection reports the ID that was pressed. Pressing it again leaves it selected without another change event, unless you set `allowEmpty`, which reports `null`. Pass `value={null}` to start with none. Multiple selection toggles the pressed ID within `min` and `max` and reports the whole array. A nested Group starts its own selection. Clear obsolete IDs from the controlled value when deleting items.
+For a controlled filter, pass `value` and update it from `onValueChange`. Single selection reports the ID that was pressed. Pressing it again leaves it selected without another change event, unless you set `allowEmpty`, which reports `null`. Pass `value={null}` to start with none. Multiple selection toggles the pressed ID within `min` and `max` and reports the whole array. A nested Group starts its own selection. An ID stays selected while its item is off the page, as in a filtered list, and counts towards `min` and `max`. When people can delete items, control the value and clear their IDs from it.
 
 Buttons in a Group are `ghost` unless you set a `variant`, so the selected one stands out.
 

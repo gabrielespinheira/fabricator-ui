@@ -39,7 +39,7 @@ export function CoverPhoto() {
 
 ## Recover from a failed photo
 
-Press **Simulate failure**, then **Retry photo**. A fixed-size Surface holds the portrait and its fallback in the same space. Changing `src`, `srcSet` or `sizes` starts a fresh attempt. Give the fallback its own accessible name.
+Press **Simulate failure**, then **Retry photo**. A fixed-size Surface holds the portrait and its fallback in the same space. Changing `src`, `srcSet` or `sizes` starts a fresh attempt. The fallback keeps the name in `alt`.
 
 <CompositeLesson id="image" example />
 
@@ -64,9 +64,9 @@ Press **Simulate failure**, then **Retry photo**. A fixed-size Surface holds the
 
 For an avatar, reserve a square with `width` and `height` and supply initials as `fallback`. The fallback also covers a missing `src`, such as a person without a photo. For a cover, provide a wide `ratio` and responsive `srcSet` and `sizes`. The browser chooses the file. Resizing and encoding stay with your image pipeline.
 
-An image with a `width` keeps it beside long words in a row. Up to 96 pixels, that also holds inside a link or a Trait. Give a Surface around it `className="shrink-0"`, because a Surface makes room for its neighbours. An image that only a class sizes, such as `className="size-10"`, needs `shrink-0` too.
+An image with a `width` keeps it beside long words in a row. Up to 96 pixels, that also holds inside a link or a Trait. In a grid, a Surface with `columns` shrinks it with its column. In a narrow column of your own, add `className="max-w-full"`. Give a Surface around it `className="shrink-0"`, because a Surface makes room for its neighbours. An image that only a class sizes, such as `className="size-10"`, needs `shrink-0` too.
 
-Your classes win over both props, so `width={800} height={600} className="w-full"` fills its column at 4:3.
+Your classes win over all three, so `width={800} height={600} className="w-full"` fills its column at 4:3.
 
 While the file loads, the frame shows a muted fill. The photo fades in once it arrives. An image the browser already cached appears without the fade.
 

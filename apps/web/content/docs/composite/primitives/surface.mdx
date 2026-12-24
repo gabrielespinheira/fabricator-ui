@@ -78,6 +78,10 @@ Corners follow your [theme](/docs/foundations/theme). Set `shape` on a Surface t
 
 In a row that mixes words with pictures or controls, set `align="center"`, or `"start"` when the words can take several lines. Leave it unset for lanes and cards that share one height.
 
+When a row runs out of width, words and fields give way first. A Text wraps, or ends in an ellipsis with `truncate`, and a field narrows until it would stop being useful. Icons, icon buttons, switches and images with a `width` keep their size. Surfaces and traits side by side share the loss, so set `grow` on the one that holds the words. It then takes only what the others leave.
+
+When a column with a set height runs out of room, a [Scroll](/composite/docs/traits/scroll) in it gives way first, and what is above and below stays whole. If the Scroll sits deeper, set `grow` on each Surface on the way down to it.
+
 Your classes win over the props, responsive ones included. `<Surface columns={1} className="md:grid-cols-3">` shows one column on a phone and three from the `md` breakpoint.
 
 Omit `level` for transparent layout, which keeps the text color around it. A level also sets the text color that reads on its fill. Use `<Surface invert level={6}>` for a contrasting hint. Descendants inherit the local colors. A second inverted Surface inside it returns to the page theme. Density and motion stay unchanged. The inverted colors come from your [theme](/docs/foundations/theme). A color you set in CSS by hand, such as `--primary: tomato`, doesn't reach them.

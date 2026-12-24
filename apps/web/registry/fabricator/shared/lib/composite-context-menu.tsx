@@ -3,9 +3,14 @@
 // One menu for a whole region. The region is a plain element until something
 // asks for the menu, so a page of cards doesn't pay for menus nobody opens.
 import * as React from "react"
+import { cn } from "cn"
 import { flushSync } from "react-dom"
 
-import { FOCUSABLE, isMac } from "@/registry/bases/__base__/lib/composite-dom"
+import {
+  FOCUSABLE,
+  isElement,
+  isMac,
+} from "@/registry/bases/__base__/lib/composite-dom"
 import { usePopupScope } from "@/registry/bases/__base__/lib/composite-frame"
 import {
   getActions,
@@ -82,8 +87,17 @@ export function ContextMenu({
     origin: HTMLElement | null
   }>()
   const [isOpen, setOpen] = React.useState(false)
-  // Turned off while it is open, it doesn't open again on its own.
-  if (disabled && isOpen) setOpen(false)
+  function change(next: boolean) {
+    setOpen(next)
+    if (target) onOpenChange?.(next, target.id)
+  }
+  // Turned off while it is open, or left with nothing to offer.
+  const isOver =
+    isOpen &&
+    (disabled || !target || getActions(actions, target.id).length === 0)
+  React.useEffect(() => {
+    if (isOver) change(false)
+  })
 
   function show(event: React.MouseEvent<HTMLElement>) {
     const { target: element, currentTarget: region } = event
@@ -92,7 +106,7 @@ export function ContextMenu({
     if (
       disabled ||
       event.defaultPrevented ||
-      !(element instanceof Element) ||
+      !isElement(element) ||
       // From a popup opened inside, which React still counts as inside.
       !region.contains(element) ||
       element.closest(TEXT_FIELDS)
@@ -115,8 +129,11 @@ export function ContextMenu({
     <>
       <div
         data-slot="composite-context-menu"
-        className="contents [-webkit-touch-callout:none] pointer-coarse:select-none"
-        {...press}
+        className={cn(
+          "contents",
+          !disabled && "[-webkit-touch-callout:none] pointer-coarse:select-none"
+        )}
+        {...(!disabled && press)}
         onContextMenu={show}
         onKeyDown={(event) => {
           const { key, target: element } = event
@@ -128,7 +145,7 @@ export function ContextMenu({
             !isMac() ||
             event.defaultPrevented ||
             event.repeat ||
-            !(element instanceof Element)
+            !isElement(element)
           )
             return
           const { left, bottom, width } = element.getBoundingClientRect()
@@ -139,19 +156,14 @@ export function ContextMenu({
         {children}
       </div>
       {target && (
-        <ContextRoot
-          open={isOpen && !disabled}
-          onOpenChange={(next) => {
-            setOpen(next)
-            onOpenChange?.(next, target.id)
-          }}
-        >
+        <ContextRoot open={isOpen && !isOver} onOpenChange={change}>
           <ContextMenuTrigger ref={opener} hidden />
           <ContextMenuContent
             {...scope}
             className="max-w-(--available-width)"
             finalFocus={() => {
-              const { activeElement, body } = document
+              const { activeElement, body } =
+                opener.current?.ownerDocument ?? document
               // An action may have put it somewhere better, such as in a field.
               const isPlaced =
                 activeElement !== null &&
@@ -196,7 +208,7 @@ function useLongPress() {
       claimed.add(nativeEvent)
       const origin = { x: touch.clientX, y: touch.clientY }
       const timer = setTimeout(() => {
-        if (target instanceof Element && target.isConnected)
+        if (isElement(target) && target.isConnected)
           current.hasOpened = askForMenu(target, origin)
       }, LONG_PRESS)
       const current = { timer, origin, hasOpened: false }

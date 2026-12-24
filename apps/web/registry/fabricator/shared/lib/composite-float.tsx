@@ -98,17 +98,21 @@ const layers: Layer[] = []
 
 /**
  * Whether a layer shows anything. A Motion inside can keep a closed one
- * mounted: it is empty then, or inert on its way out.
+ * mounted: it is empty then, or inert on its way out. A Fade beside it is too.
  */
 function isOpen({ element }: Layer) {
+  // Test environments without layout don't have the method.
+  if (element.checkVisibility?.() === false || element.closest("[inert]"))
+    return false
   return [...element.childNodes].some(
-    (child) => !(isElement(child) && child.hasAttribute("inert"))
+    (child) => !(isElement(child) && child.matches("[inert], [hidden]"))
   )
 }
 
 function getStops(element: HTMLElement) {
   return [...element.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-    (stop) => stop.tabIndex >= 0 && isVisible(stop)
+    // Text people can edit is a stop, whatever its tabIndex says.
+    (stop) => (stop.tabIndex >= 0 || stop.isContentEditable) && isVisible(stop)
   )
 }
 
