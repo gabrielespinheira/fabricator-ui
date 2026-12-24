@@ -22,7 +22,7 @@ import {
 import {
   findCountry,
   formatPhone,
-  getWholeNumber,
+  isFromElsewhere,
   toE164,
 } from "@/registry/bases/__base__/lib/composite-model"
 import { useMergedRef } from "@/registry/bases/__base__/lib/fluid-hover"
@@ -62,26 +62,63 @@ type PhoneDetails = {
   countryCode?: string
 }
 
-type EditorProps = FieldProps &
+type EditorOptions = FieldProps & {
+  shape?: ShapeName
+  start?: React.ReactNode
+  end?: React.ReactNode
+  resizable?: boolean
+  label: string
+  size?: keyof typeof densities
+  value?: string
+  defaultValue?: string
+}
+
+type Replaced =
+  "children" | "value" | "defaultValue" | "onChange" | "type" | "size"
+
+/** The ref of a field that is a textarea at times. */
+type EitherRef = React.Ref<HTMLInputElement | HTMLTextAreaElement>
+
+type LineProps = EditorOptions &
+  Omit<React.InputHTMLAttributes<HTMLInputElement>, Replaced> & {
+    ref?: React.Ref<HTMLInputElement> | EitherRef
+    multiline?: false
+    onChange?: React.ChangeEventHandler<HTMLInputElement>
+  }
+
+type TextProps = LineProps & {
+  type?: Exclude<EditorType, "tel" | "textarea">
+  onValueChange?: (value: string) => void
+}
+
+type PhoneProps = LineProps &
+  PhoneOptions & {
+    type: "tel"
+    onValueChange?: (value: string, details: PhoneDetails) => void
+  }
+
+type AreaProps = EditorOptions &
+  Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, Replaced> & {
+    ref?: React.Ref<HTMLTextAreaElement> | EitherRef
+    onChange?: React.ChangeEventHandler<HTMLTextAreaElement>
+    onValueChange?: (value: string) => void
+  } & (
+    | { type: "textarea"; multiline?: boolean }
+    | { type?: undefined; multiline: true }
+  )
+
+/** Any of the three, as the editors below take them. */
+type EditorProps = EditorOptions &
   Omit<
     React.InputHTMLAttributes<HTMLInputElement> &
       React.TextareaHTMLAttributes<HTMLTextAreaElement>,
-    "children" | "value" | "defaultValue" | "onChange" | "type" | "size"
+    Replaced
   > & {
-    ref?: React.Ref<HTMLInputElement | HTMLTextAreaElement>
-    shape?: ShapeName
-    start?: React.ReactNode
-    end?: React.ReactNode
+    ref?: EitherRef
     multiline?: boolean
-    resizable?: boolean
-    label: string
-    size?: keyof typeof densities
-    value?: string
-    defaultValue?: string
-    /** Phone fields add the E.164 number and country code. */
-    onValueChange?: (value: string, details?: PhoneDetails) => void
-    onChange?: React.ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement>
     type?: EditorType
+    onChange?: React.ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement>
+    onValueChange?: (value: string) => void
   }
 
 type EditorType =
@@ -99,12 +136,20 @@ type EditorType =
   | "week"
   | "textarea"
 
-// The attributes go to the control, with the `onBlur` a form library needs.
+// The attributes go to the control, with the `onBlur` a form library needs. The
+// browser tells `onInvalid` to an input behind it, which only the form hears.
 type ChoiceProps = FieldProps &
   Omit<
     React.HTMLAttributes<HTMLElement>,
-    "autoFocus" | "children" | "defaultChecked" | "defaultValue" | "onChange"
+    | "autoFocus"
+    | "children"
+    | "defaultChecked"
+    | "defaultValue"
+    | "onChange"
+    | "onInvalid"
   > & {
+    /** Named, so that TypeScript tells a text field without a type apart. */
+    multiline?: undefined
     label: string
     name?: string
     form?: string
@@ -114,77 +159,90 @@ type ChoiceProps = FieldProps &
   }
 
 type ToggleProps = ChoiceProps & {
-  type: "switch" | "checkbox"
   ref?: React.Ref<HTMLElement>
   /** Keep the label for assistive technology and hide its text. */
   hideLabel?: boolean
   checked?: boolean
   defaultChecked?: boolean
-  indeterminate?: boolean
   onCheckedChange?: (checked: boolean) => void
   value?: string
-}
+} & (
+    | { type: "checkbox"; indeterminate?: boolean }
+    | { type: "switch"; indeterminate?: undefined }
+  )
 
 type Option =
   string | { label: React.ReactNode; value: string; disabled?: boolean }
 
-type RadioProps = ChoiceProps & {
-  type: "radio"
-  ref?: React.Ref<HTMLDivElement>
+// The type of `value` is the handler's too, so that it can be the setter of a
+// state that holds "day" or "week".
+type OptionProps<Value extends string> = ChoiceProps & {
   options: readonly Option[]
-  orientation?: "vertical" | "horizontal"
-  value?: string
+  value?: Value
   defaultValue?: string
-  onValueChange?: (value: string) => void
+  onValueChange?: (value: Value) => void
 }
 
-type SelectProps = ChoiceProps & {
+type RadioProps<Value extends string = string> = OptionProps<Value> & {
+  type: "radio"
+  ref?: React.Ref<HTMLDivElement>
+  orientation?: "vertical" | "horizontal"
+}
+
+type SelectProps<Value extends string = string> = OptionProps<Value> & {
   type: "select"
   ref?: React.Ref<HTMLButtonElement>
-  options: readonly Option[]
   autoFocus?: boolean
   placeholder?: string
   size?: "sm" | "default"
-  value?: string
-  defaultValue?: string
-  onValueChange?: (value: string) => void
 }
 
-export type InputProps =
-  (EditorProps & PhoneOptions) | ToggleProps | RadioProps | SelectProps
+export type InputProps<Value extends string = string> =
+  | TextProps
+  | PhoneProps
+  | AreaProps
+  | ToggleProps
+  | RadioProps<Value>
+  | SelectProps<Value>
 
 /** One field, by type: a text editor, a switch or checkbox, radios or a select. */
-export function Input(props: InputProps) {
-  if (props.type === "select") return <SelectField {...props} />
-  if (props.type === "radio") return <RadioField {...props} />
-  if (isToggle(props)) return <ToggleField {...props} />
+export function Input<Value extends string>(props: InputProps<Value>) {
+  if (props.type === "select")
+    return <SelectField {...(props as SelectProps)} />
+  if (props.type === "radio") return <RadioField {...(props as RadioProps)} />
+  if (props.type === "switch" || props.type === "checkbox")
+    return <ToggleField {...props} />
+  const editor = withoutPhone(props)
   if (props.multiline || props.type === "textarea")
-    return <Editor {...withoutPhone(props)} multiline />
-  if (props.type === "tel" && (props.mask || props.countryCodes?.length))
-    return <PhoneEditor {...props} />
-  if (props.type === "password")
-    return <PasswordEditor {...withoutPhone(props)} />
-  if (props.type === "number") return <NumberEditor {...withoutPhone(props)} />
-  return <Editor {...withoutPhone(props)} />
+    return <Editor {...editor} multiline />
+  if (props.type === "password") return <PasswordEditor {...editor} />
+  if (props.type === "number") return <NumberEditor {...editor} />
+  if (props.type !== "tel") return <Editor {...editor} />
+  if (props.mask || props.countryCodes)
+    return <PhoneEditor {...(props as PhoneEditorProps)} />
+  const { onValueChange } = props
+  return (
+    <Editor
+      {...editor}
+      onValueChange={(text) =>
+        onValueChange?.(text, { e164: toE164(undefined, text) })
+      }
+    />
+  )
 }
 
-function isToggle(
-  props: (EditorProps & PhoneOptions) | ToggleProps
-): props is ToggleProps {
-  return props.type === "switch" || props.type === "checkbox"
-}
-
-// Set on a field that is only sometimes a phone number.
-function withoutPhone({
-  mask,
-  countryCodes,
-  countryCode,
-  defaultCountryCode,
-  countryCodeName,
-  onCountryCodeChange,
-  ...props
-}: EditorProps & PhoneOptions): EditorProps {
-  return props
+// They stay set on a field that is only sometimes a phone number.
+function withoutPhone(props: TextProps | PhoneProps | AreaProps) {
+  const {
+    mask,
+    countryCodes,
+    countryCode,
+    defaultCountryCode,
+    countryCodeName,
+    onCountryCodeChange,
+    ...editor
+  } = props as EditorProps & PhoneOptions
+  return editor
 }
 
 // In a row, a field gives way before the words that name it, down to a width
@@ -205,7 +263,12 @@ function toOption(option: Option) {
 
 /** The hint and the error under a control, and the ids that link them to it. */
 function useField(
-  { description, error, invalid }: FieldProps,
+  {
+    description,
+    error,
+    invalid,
+    hidden,
+  }: FieldProps & Pick<React.HTMLAttributes<HTMLElement>, "hidden">,
   describedBy?: string
 ) {
   const id = React.useId()
@@ -222,6 +285,7 @@ function useField(
       return (
         <div
           data-slot="composite-field"
+          hidden={hidden}
           className={cn("flex w-full flex-col gap-(--density-6)", elastic)}
         >
           {control}
@@ -255,35 +319,65 @@ function useField(
 /** What a form counts as its own knows it, even from outside the form. */
 type Part = HTMLElement & { form?: HTMLFormElement | null }
 
-/** Runs with a reset of the form around a part. The ref goes on the part. */
-function useFormReset<T extends Part>(reset: () => void) {
+/** Runs after the form around a part, or the one it names, has been reset. */
+function useFormReset<T extends Part>(reset: () => void, form?: string) {
   const part = React.useRef<T>(null)
   const latest = React.useRef(reset)
   React.useEffect(() => {
     latest.current = reset
   })
   React.useEffect(() => {
-    const form = part.current?.form ?? part.current?.closest("form")
-    if (!form) return
+    const node = part.current
+    const owner = form
+      ? node?.ownerDocument.getElementById(form)
+      : (node?.form ?? node?.closest("form"))
+    if (!owner) return
     function onReset(event: Event) {
-      queueMicrotask(() => {
+      // Later, the app has had its say and the browser has reset the inputs.
+      setTimeout(() => {
         if (!event.defaultPrevented) latest.current()
       })
     }
-    form.addEventListener("reset", onReset)
-    return () => form.removeEventListener("reset", onReset)
-  }, [])
+    owner.addEventListener("reset", onReset)
+    return () => owner.removeEventListener("reset", onReset)
+  }, [form])
   return part
 }
 
+/** The choice of a control, held here unless the app holds it. */
+function useChoice<T, P extends Part>(
+  value: T | undefined,
+  defaultValue: T,
+  { ref, form }: { ref?: React.Ref<P>; form?: string }
+) {
+  // In an object of its own, so that every reset renders. The browser has
+  // reset the inputs that Base UI sends, and React then sets them again.
+  const [own, setOwn] = React.useState({ value: defaultValue })
+  const part = useFormReset<P>(() => setOwn({ value: defaultValue }), form)
+  return {
+    value: value ?? own.value,
+    choose(next: T) {
+      if (value === undefined) setOwn({ value: next })
+    },
+    part,
+    ref: useMergedRef(part, ref),
+  }
+}
+
 /**
- * A key that starts a control over from its default when its form resets. The
- * browser resets what the form sends, and Base UI would go on showing the rest.
+ * Focus that moves between the parts of one field, such as a button and the
+ * list it opens, never left the field.
  */
-function useResetKey<T extends Part>(ref?: React.Ref<T>) {
-  const [key, restart] = React.useReducer((count: number) => count + 1, 0)
-  const part = useFormReset<T>(restart)
-  return { key, ref: useMergedRef(part, ref) }
+function onLeaving(
+  handler: React.FocusEventHandler<HTMLElement> | undefined,
+  getParts: (field: Element) => (Element | null)[]
+) {
+  return (event: React.FocusEvent<HTMLElement>) => {
+    const other = event.relatedTarget
+    const parts = getParts(event.currentTarget)
+    if (isElement(other) && parts.some((part) => part?.contains(other))) return
+    handler?.(event)
+  }
 }
 
 function RadioField({
@@ -291,7 +385,11 @@ function RadioField({
   label,
   options,
   orientation = "vertical",
+  value,
+  defaultValue,
   onValueChange,
+  onFocus,
+  onBlur,
   description,
   error,
   invalid,
@@ -299,16 +397,17 @@ function RadioField({
   ref,
   ...group
 }: RadioProps) {
-  const reset = useResetKey(ref)
+  const choice = useChoice(value, defaultValue, { ref, form: group.form })
   const field = useField(
-    { description, error, invalid },
+    { description, error, invalid, hidden: group.hidden },
     group["aria-describedby"]
   )
   return field.wrap(
     <RadioGroup
       {...group}
-      key={reset.key}
-      ref={reset.ref}
+      ref={choice.ref}
+      // Without a choice it is null. Undefined would leave the value to Base UI.
+      value={choice.value ?? null}
       aria-label={label}
       aria-invalid={field.invalid}
       aria-describedby={field.describedBy}
@@ -318,8 +417,12 @@ function RadioField({
           "flex w-auto flex-row flex-wrap gap-(--density-16)",
         className
       )}
-      onValueChange={(value) => {
-        if (typeof value === "string") onValueChange?.(value)
+      onFocus={onLeaving(onFocus, (field) => [field])}
+      onBlur={onLeaving(onBlur, (field) => [field])}
+      onValueChange={(next) => {
+        if (typeof next !== "string") return
+        choice.choose(next)
+        onValueChange?.(next)
       }}
     >
       {options.map(toOption).map((option) => (
@@ -349,6 +452,8 @@ function SelectField({
   value,
   defaultValue,
   onValueChange,
+  onFocus,
+  onBlur,
   disabled,
   readOnly,
   required,
@@ -359,36 +464,40 @@ function SelectField({
   ref,
   ...trigger
 }: SelectProps) {
-  const reset = useResetKey(ref)
+  const choice = useChoice(value, defaultValue, { ref, form })
+  const popup = React.useRef<HTMLDivElement>(null)
   const field = useField(
-    { description, error, invalid },
+    { description, error, invalid, hidden: trigger.hidden },
     trigger["aria-describedby"]
   )
   const scope = usePopupScope()
   const items = options.map(toOption)
   // Words that don't fit end in an ellipsis. A label of several parts can't.
   const isText = items.every((option) => typeof option.label === "string")
+  const getParts = () => [choice.part.current, popup.current]
   return field.wrap(
     <Select
-      key={reset.key}
       name={name}
       form={form}
-      value={value}
-      defaultValue={defaultValue}
+      value={choice.value ?? null}
       disabled={disabled}
       readOnly={readOnly}
       required={required}
       items={items}
       onValueChange={(next) => {
-        if (typeof next === "string") onValueChange?.(next)
+        if (typeof next !== "string") return
+        choice.choose(next)
+        onValueChange?.(next)
       }}
     >
       <SelectTrigger
         {...trigger}
-        ref={reset.ref}
+        ref={choice.ref}
         aria-label={label}
         aria-invalid={field.invalid}
         aria-describedby={field.describedBy}
+        onFocus={onLeaving(onFocus, getParts)}
+        onBlur={onLeaving(onBlur, getParts)}
         className={cn(
           "min-h-(--density-36) w-full",
           elastic,
@@ -400,7 +509,11 @@ function SelectField({
       >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
-      <SelectContent {...scope}>
+      <SelectContent
+        {...scope}
+        ref={popup}
+        onBlur={onLeaving(onBlur, getParts)}
+      >
         {items.map((option) => (
           <SelectItem
             key={option.value}
@@ -422,7 +535,11 @@ function ToggleField({
   type,
   label,
   hideLabel,
+  checked,
+  defaultChecked = false,
+  indeterminate,
   onCheckedChange,
+  onClick,
   description,
   error,
   invalid,
@@ -431,36 +548,43 @@ function ToggleField({
   ref,
   ...toggle
 }: ToggleProps) {
-  const reset = useResetKey(ref)
+  const choice = useChoice(checked, defaultChecked, { ref, form: toggle.form })
   const field = useField(
-    { description, error, invalid },
+    { description, error, invalid, hidden: toggle.hidden },
     toggle["aria-describedby"]
   )
-  const Control = type === "switch" ? Switch : Checkbox
-  const control = (
-    <Control
-      {...toggle}
-      key={reset.key}
-      ref={reset.ref}
-      className={hideLabel ? className : undefined}
-      style={hideLabel ? style : undefined}
-      aria-label={hideLabel ? label : undefined}
-      aria-invalid={field.invalid}
-      aria-describedby={field.describedBy}
-      onCheckedChange={(checked) => onCheckedChange?.(checked)}
-    />
-  )
+  const props = {
+    ...toggle,
+    ref: choice.ref,
+    checked: choice.value,
+    "aria-invalid": field.invalid,
+    "aria-describedby": field.describedBy,
+    onCheckedChange(next: boolean) {
+      choice.choose(next)
+      onCheckedChange?.(next)
+    },
+    ...(hideLabel && { className, style, onClick, "aria-label": label }),
+  }
+  const control =
+    type === "switch" ? (
+      <Switch {...props} />
+    ) : (
+      <Checkbox {...props} indeterminate={indeterminate} />
+    )
   return field.wrap(
     hideLabel ? (
       control
     ) : (
       <label
         data-slot="composite-field-option"
+        hidden={toggle.hidden}
         className={cn(
           "inline-flex items-center gap-(--density-8) type-base has-disabled:cursor-not-allowed has-disabled:opacity-50",
           className
         )}
         style={style}
+        // The words press the control too.
+        onClick={toggle.disabled ? undefined : onClick}
       >
         {control}
         {toWords(label)}
@@ -522,6 +646,19 @@ function PasswordEditor(props: EditorProps) {
   )
 }
 
+type PhoneEditorProps = Omit<EditorProps, "onValueChange"> &
+  Pick<PhoneProps, keyof PhoneOptions | "onValueChange">
+
+/** The text of a phone field, and what is known of it. */
+type PhoneEntry = {
+  text: string
+  /** Of a text a person wrote: its E.164 form and the country it was for. */
+  e164?: string
+  country?: string
+  /** What the app gave as `value` since. */
+  held?: string
+}
+
 function PhoneEditor({
   mask,
   countryCodes,
@@ -534,27 +671,41 @@ function PhoneEditor({
   onChange,
   onValueChange,
   onCompositionEnd,
+  onBlur,
   start,
   ...props
-}: EditorProps & PhoneOptions) {
-  const [localCode, setCode] = React.useState(defaultCountryCode)
-  const [draft, setDraft] = React.useState(defaultValue)
+}: PhoneEditorProps) {
+  const [lastCode, setLastCode] = React.useState(defaultCountryCode)
+  const [entry, setEntry] = React.useState<PhoneEntry>({
+    text: value ?? defaultValue,
+    held: value,
+  })
   // What an input method is writing. Changing it would write it twice.
   const [composed, setComposed] = React.useState<string>()
   const input = useFormReset<HTMLInputElement>(() => {
-    setCode(defaultCountryCode)
-    setDraft(defaultValue)
+    setLastCode(defaultCountryCode)
+    setEntry({ text: defaultValue })
   })
-  const raw = value ?? draft
+  // An app keeps the text or its E.164 form, and gets back the text as it was
+  // written: "+" and "0" have no such form yet. Anything else is a new number.
+  if (value !== undefined && value !== entry.held) {
+    const isEntry =
+      entry.held === undefined && (value === entry.text || value === entry.e164)
+    setEntry(isEntry ? { ...entry, held: value } : { text: value, held: value })
+  }
   function getCountry(id: string | undefined) {
     return countryCodes?.find((option) => getCountryId(option) === id)
   }
-  // A stored number says where it is from.
+  const last = getCountry(lastCode)
   const country =
     getCountry(countryCode) ??
-    findCountry(raw, countryCodes, getCountry(localCode)) ??
-    getCountry(localCode) ??
+    getCountry(entry.country) ??
+    // A stored number says where it is from.
+    findCountry(entry.text, countryCodes, last) ??
+    last ??
     countryCodes?.[0]
+  // Without a handler, a country that is set can't change.
+  const isFixed = countryCode !== undefined && !onCountryCodeChange
   function format(
     text: string,
     from: Country | undefined,
@@ -562,7 +713,7 @@ function PhoneEditor({
   ) {
     return formatPhone(text, from?.mask ?? mask, { ...edit, code: from?.code })
   }
-  const display = format(raw, country).value
+  const display = format(entry.text, country).value
 
   function write(
     field: HTMLInputElement | HTMLTextAreaElement,
@@ -573,16 +724,25 @@ function PhoneEditor({
     field.setSelectionRange(caret, caret)
   }
   function change(text: string, from: Country | undefined) {
-    if (value === undefined) setDraft(text)
-    if (from && countryCode === undefined) setCode(getCountryId(from))
+    const id = from && getCountryId(from)
+    setEntry({ text, e164: toE164(from?.code, text), country: id })
+    if (id !== undefined) setLastCode(id)
   }
   function report(text: string, from: Country | undefined) {
-    // Still whole, so it isn't one of the country that is chosen.
-    const isAbroad = getWholeNumber(text) !== undefined
     onValueChange?.(text, {
       e164: toE164(from?.code, text),
-      countryCode: from && !isAbroad ? getCountryId(from) : undefined,
+      countryCode:
+        from && !isFromElsewhere(text, from.code)
+          ? getCountryId(from)
+          : undefined,
     })
+  }
+  function choose(next: Country | undefined) {
+    if (!next || next === country) return
+    const text = format(display, next).value
+    change(text, next)
+    onCountryCodeChange?.(getCountryId(next))
+    report(text, next)
   }
   return (
     <Editor
@@ -596,16 +756,15 @@ function PhoneEditor({
             <CountryPicker
               countries={countryCodes}
               country={country}
-              name={countryCodeName}
-              onChange={(id) => {
-                const next = getCountry(id)
-                const text = format(display, next).value
-                change(text, next)
-                onCountryCodeChange?.(id)
-                report(text, next)
-              }}
+              // A number from elsewhere has its own code, so none goes with it.
+              name={
+                isFromElsewhere(display, country.code)
+                  ? undefined
+                  : countryCodeName
+              }
+              onChange={(id) => choose(getCountry(id))}
               disabled={props.disabled}
-              readOnly={props.readOnly}
+              readOnly={props.readOnly || isFixed}
               form={props.form}
             />
           </>
@@ -616,13 +775,14 @@ function PhoneEditor({
       onChange={(event) => {
         const field = event.currentTarget
         const { isComposing, inputType } = event.nativeEvent as InputEvent
-        // Without a handler, a country that is set can't change.
-        const isFixed = countryCode !== undefined && !onCountryCodeChange
+        const caret = field.selectionStart ?? undefined
+        // A code can be typed in front of a number, whose digits are not part
+        // of it. Without a caret, the whole text came at once.
+        const typed = field.value.slice(0, caret || undefined)
         const next =
-          (!isFixed && findCountry(field.value, countryCodes, country)) ||
-          country
+          (!isFixed && findCountry(typed, countryCodes, country)) || country
         const text = format(field.value, next, {
-          caret: field.selectionStart ?? undefined,
+          caret,
           previous: display,
           deletion: inputType,
         })
@@ -645,6 +805,13 @@ function PhoneEditor({
         const caret = field.selectionStart ?? undefined
         write(field, format(field.value, country, { caret }))
         setComposed(undefined)
+      }}
+      onBlur={(
+        event: React.FocusEvent<HTMLInputElement & HTMLTextAreaElement>
+      ) => {
+        onBlur?.(event)
+        // A "+" put in front of its code made the number whole.
+        if (!isFixed) choose(findCountry(display, countryCodes, country))
       }}
     />
   )
@@ -693,6 +860,7 @@ function Editor({
   invalid,
   description,
   error,
+  hidden,
   className,
   style,
   ref,
@@ -701,7 +869,7 @@ function Editor({
   const curve = useShape(shape)
   const merged = useMergedRef(inputRef, ref)
   const field = useField(
-    { description, error, invalid },
+    { description, error, invalid, hidden },
     props["aria-describedby"]
   )
   const isNumber = type === "number"
@@ -751,6 +919,7 @@ function Editor({
     <InputGroup
       data-shape={shape}
       data-disabled={props.disabled || undefined}
+      hidden={hidden}
       className={cn(
         densities[size],
         elastic,

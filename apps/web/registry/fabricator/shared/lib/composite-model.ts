@@ -10,14 +10,27 @@ function getDigits(text: string) {
   })
 }
 
+const plus = /^\P{Nd}*[+\uff0b]/u
+
+/** Drops the 0 of "+44 (0)20 7946 0958", which only callers at home dial. */
+function withoutHomeZero(text: string) {
+  return plus.test(text) ? text.replace("(0)", "") : text
+}
+
 /**
  * The digits of a whole number, its calling code first. A national number has
  * no "+" before it, and one that starts with "00" is shorter.
  */
 export function getWholeNumber(text: string) {
-  const digits = getDigits(text)
-  if (/^\P{Nd}*[+\uff0b]/u.test(text)) return digits
+  const digits = getDigits(withoutHomeZero(text))
+  if (plus.test(text)) return digits
   if (/^00\d{9}/.test(digits)) return digits.slice(2)
+}
+
+/** Whether a text is a whole number with another calling code. */
+export function isFromElsewhere(text: string, code: string) {
+  const whole = getWholeNumber(text)
+  return whole !== undefined && !whole.startsWith(getDigits(code))
 }
 
 /** The country a whole number belongs to, if it is listed. */
@@ -48,7 +61,7 @@ export function findCountry<T extends { code: string }>(
  */
 export function formatPhone(
   input: string,
-  mask: string | undefined,
+  mask = "",
   options: {
     code?: string
     caret?: number
@@ -57,28 +70,44 @@ export function formatPhone(
   } = {}
 ) {
   const { caret: at = input.length, previous, deletion } = options
-  const code = getDigits(options.code ?? "")
-  const whole = getWholeNumber(input)
-  const isOwn = whole !== undefined && code !== "" && whole.startsWith(code)
-  let digits = getDigits(input)
-  let before = getDigits(input.slice(0, at)).length
-  if (whole !== undefined) {
-    const extra = digits.length - whole.length + (isOwn ? code.length : 0)
-    digits = digits.slice(extra)
-    before = Math.max(0, before - extra)
+  // A mask can write its calling code, as in `+1 (###) ###-####`. The rest of
+  // its digits stand for ones to type, like a `#`.
+  const head = /^[^#\d]*\+[\d\s]*/.exec(mask)?.[0] ?? ""
+  const pattern = head + mask.slice(head.length).replace(/\d/g, "#")
+  const code = getDigits(options.code ?? "") || getDigits(head)
+
+  /** The digits to group, and how many of them are before the caret. */
+  function read(text: string, position: number) {
+    const all = getDigits(withoutHomeZero(text))
+    const whole = getWholeNumber(text)
+    const isOwn =
+      whole !== undefined && (code ? whole.startsWith(code) : head !== "")
+    const start =
+      whole === undefined
+        ? 0
+        : all.length - whole.length + (isOwn ? code.length : 0)
+    const end = getDigits(withoutHomeZero(text.slice(0, position))).length
+    return {
+      digits: all.slice(start),
+      before: Math.max(0, end - start),
+      isOwn,
+      isForeign: whole !== undefined && !isOwn,
+    }
   }
+
+  const { isOwn, isForeign, ...typed } = read(input, at)
+  let { digits, before } = typed
   if (!mask) {
     if (!isOwn) return { value: input, caret: at }
     // Everything up to the code's last digit, and what set it apart.
-    let value = input
+    let value = withoutHomeZero(input)
     while (getDigits(value).length > digits.length) value = value.slice(1)
     value = value.replace(/^[^\p{Nd}(]+/u, "")
     return { value, caret: Math.max(0, value.length - input.length + at) }
   }
-  if (whole !== undefined && !isOwn)
-    return { value: "+" + digits, caret: before + 1 }
+  if (isForeign) return { value: "+" + digits, caret: before + 1 }
   // Backspacing over punctuation should delete a digit instead of restoring the separator.
-  if (previous && digits === getDigits(previous)) {
+  if (previous && digits === read(previous, 0).digits) {
     if (deletion === "deleteContentBackward" && before > 0) {
       digits = digits.slice(0, before - 1) + digits.slice(before)
       before--
@@ -90,9 +119,9 @@ export function formatPhone(
   let caret = 0
   let position = 0
   for (let i = 0; i < digits.length; i++) {
-    const slot = mask.indexOf("#", position)
+    const slot = pattern.indexOf("#", position)
     if (slot !== -1) {
-      value += mask.slice(position, slot)
+      value += pattern.slice(position, slot)
       position = slot + 1
     }
     value += digits[i]
@@ -123,7 +152,8 @@ const noTrunk = ["39", "225", "226", "229", "242", "378", "992"]
 /** A number as "+", calling code and digits, or "" while a part is missing. */
 export function toE164(code: string | undefined, text: string) {
   const whole = getWholeNumber(text)
-  if (whole !== undefined) return whole && "+" + whole
+  // A calling code has up to three digits, and they aren't a number yet.
+  if (whole !== undefined) return whole.length > 3 ? "+" + whole : ""
   const calling = getDigits(code ?? "")
   let digits = getDigits(text)
   if (!noTrunk.includes(calling))

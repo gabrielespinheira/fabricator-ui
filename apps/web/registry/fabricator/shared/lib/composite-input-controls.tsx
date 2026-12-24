@@ -64,7 +64,11 @@ export function CountryPicker({
       data-slot="composite-country-picker"
       className="relative flex h-(--density-24) items-center gap-(--density-4) rounded-(--radius-addon) tabular-nums has-focus-visible:ring-1 has-focus-visible:ring-ring"
     >
-      <span aria-hidden="true" dir="ltr">
+      <span
+        // The list below reads it out when there is one.
+        aria-hidden={!readOnly || undefined}
+        dir="ltr"
+      >
         {country.code}
       </span>
       {readOnly ? (

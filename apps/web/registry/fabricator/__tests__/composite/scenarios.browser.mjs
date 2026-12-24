@@ -3417,6 +3417,42 @@ scenario("phones", "a stored number goes back in", async (t) => {
   equal(await valueOf(t, "[name=default-country]"), "CA")
 })
 
+scenario("phones", "a code typed key by key stays as typed", async (t) => {
+  // The app keeps E.164 alone, which is empty until the number has begun.
+  const field = "[aria-label=Stored]"
+  for (const [first, ...rest] of ["001", "+1"]) {
+    await t.click(field)
+    await selectAll(t)
+    await t.type(first)
+    equal(await valueOf(t, field), first)
+    await t.type(rest.join("") + "4155550123")
+    equal(await valueOf(t, field), "(415) 555-0123")
+    deepEqual(await last(t, "stored"), [
+      { e164: "+14155550123", countryCode: "US" },
+    ])
+  }
+  await t.key("Home")
+  await t.type("+44")
+  await t.key("Tab")
+  equal(await valueOf(t, "[name=stored-country]"), "+44", "put in front")
+  equal(await valueOf(t, field), "4155550123")
+})
+
+scenario("phones", "one country, or a list that comes later", async (t) => {
+  const code = (label) =>
+    t.text(`[data-slot=input-group-addon]:has(~ [aria-label="${label}"])`)
+  equal(await t.count("select"), 3, "a country that is set has no menu")
+  ok((await code("One country")).includes("+351"))
+
+  await t.click("[aria-label=Later]")
+  await t.type("912345678")
+  await t.mark("[aria-label=Later]")
+  await t.act("load")
+  ok(await t.isMarked("[aria-label=Later]"))
+  equal(await t.focused(), "Later")
+  equal(await valueOf(t, "[aria-label=Later]"), "912 345 678")
+})
+
 scenario(
   "phones",
   "digits of any script, and a browser that fills",
@@ -3468,6 +3504,84 @@ scenario("phones", "an input method composes in peace", async (t) => {
   ])
   await t.type("4")
   equal(await valueOf(t, PHONE), "912 34")
+})
+
+scenario("choices", "a form elsewhere resets them in place", async (t) => {
+  const drawn = () =>
+    t.page.$$eval(
+      "[role=combobox], [role=radio], [role=checkbox], [role=switch]",
+      (nodes) =>
+        nodes
+          .filter((node) => node.checkVisibility())
+          .map((node) => node.ariaChecked ?? node.textContent)
+    )
+  const sent = () =>
+    t.get("form", (form) => Object.fromEntries(new FormData(form)))
+  const start = [await drawn(), await sent()]
+  deepEqual(start, [
+    ["free", "false", "false", "true", "false"],
+    { note: "", plan: "free", terms: "on" },
+  ])
+  await t.click("label::text=yearly")
+  await t.click("label::text=Terms")
+  await t.click("label::text=News")
+  await t.focus("[role=combobox]")
+  await t.key("Enter")
+  await t.until(() => document.querySelector("[role=option]"))
+  await t.wait(100)
+  await t.key("ArrowDown", "Enter")
+  await closed(t)
+  deepEqual(await sent(), {
+    note: "",
+    plan: "pro",
+    billing: "yearly",
+    news: "on",
+  })
+  await t.get("form", (form) => form.reset())
+  await t.wait(50)
+  deepEqual([await drawn(), await sent()], start)
+  equal(await t.focused(), "Plan", "the focus stays")
+})
+
+scenario("choices", "each tells of a visit once, and its words", async (t) => {
+  const told = async () => {
+    const log = await t.log()
+    await t.clearLog()
+    return log.map((entry) => entry.join(" "))
+  }
+  await t.click("[role=combobox]")
+  await t.until(() => document.querySelector("[role=option]"))
+  await t.wait(100)
+  deepEqual(
+    await told(),
+    ["focus plan", "click plan"],
+    "its list is part of it"
+  )
+  await t.click("[role=option]::text=pro")
+  await closed(t)
+  deepEqual(await told(), [])
+  await t.click("label::text=monthly")
+  await t.key("ArrowDown")
+  const moves = (await told()).filter((entry) => !entry.startsWith("click"))
+  deepEqual(moves, ["blur plan", "focus billing"])
+  await t.click("label::text=Terms")
+  await t.click("[name=note]")
+  deepEqual(await told(), [
+    "blur billing",
+    "click terms",
+    "focus terms",
+    "blur terms",
+  ])
+})
+
+scenario("choices", "a hidden field is hidden as a whole", async (t) => {
+  const left = await t.page.$$eval("#root *", (nodes) =>
+    nodes
+      .filter((node) => node.checkVisibility() && !node.childElementCount)
+      .map((node) => node.textContent.trim())
+      .filter(Boolean)
+  )
+  deepEqual(left, ["free", "monthly", "yearly", "Terms", "News"])
 })
 
 scenario("form", "hints and errors belong to their field", async (t) => {

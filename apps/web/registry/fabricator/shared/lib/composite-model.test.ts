@@ -243,6 +243,45 @@ it("keeps a number from another country whole", () => {
   expect(format("0044 7700 900123").value).toBe("+447700900123")
 })
 
+it("takes a mask that writes its calling code", () => {
+  /** Types at the end, one key at a time, as a field sees it. */
+  const type = (text: string, mask: string, code?: string) =>
+    Array.from(text).reduce(
+      (previous, key) =>
+        formatPhone(previous + key, mask, { code, previous }).value,
+      ""
+    )
+  const mask = "+1 (###) ###-####"
+  expect(type("4155550123", mask)).toBe("+1 (415) 555-0123")
+  expect(type("+14155550123", mask)).toBe("+1 (415) 555-0123")
+  expect(type("4155550123", mask, "+1")).toBe("+1 (415) 555-0123")
+  // A number with another code doesn't fit, so it stays whole.
+  expect(formatPhone("+351 912 345 678", mask).value).toBe("+351912345678")
+  // The last digit goes with all the mask wrote before it.
+  const back = { previous: "+1 (4", deletion: "deleteContentBackward" }
+  expect(formatPhone("+1 (", mask, back).value).toBe("")
+  // Its other digits are ones to type, not to repeat.
+  expect(type("11987654321", "(##) 9####-####")).toBe("(11) 98765-4321")
+  expect(type("02079460958", "0## #### ####")).toBe("020 7946 0958")
+  expect(type("+447700900123", "+## #### ######")).toBe("+44 7700 900123")
+})
+
+it("drops the 0 in brackets of a whole number", () => {
+  const text = "+44 (0)7700 900123"
+  expect(toE164(undefined, text)).toBe("+447700900123")
+  expect(formatPhone(text, "##### ######", { code: "+44" }).value).toBe(
+    "77009 00123"
+  )
+  expect(formatPhone(text, undefined, { code: "+44" }).value).toBe(
+    "7700 900123"
+  )
+  expect(formatPhone(text, "### ### ###", { code: "+351" }).value).toBe(
+    "+447700900123"
+  )
+  // Nobody's calling code is in front of this one.
+  expect(formatPhone("(0) 123", "### ###").value).toBe("012 3")
+})
+
 it("finds the country of a whole number", () => {
   const countries = [
     { id: "PT", code: "+351" },
@@ -438,7 +477,9 @@ it("writes an international number from a country code and national digits", () 
   // A whole number is one already, whichever country is chosen.
   expect(toE164("+351", "+44 7700 900123")).toBe("+447700900123")
   expect(toE164(undefined, "0044 7700 900123")).toBe("+447700900123")
-  expect(toE164("+351", "+")).toBe("")
+  // Up to three digits can all be the calling code.
+  for (const start of ["+", "+3", "+35", "+351"])
+    expect(toE164("+351", start)).toBe("")
   // Arabic, Persian, Hindi, full-width.
   for (const digits of [
     "٩١٢٣٤٥٦٧٨",

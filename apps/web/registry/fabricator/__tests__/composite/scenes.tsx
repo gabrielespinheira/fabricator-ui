@@ -1769,6 +1769,8 @@ const countries = [
 /** Phone numbers typed, pasted, filled in and stored. */
 function Phones() {
   const [stored, store] = React.useState("+447700900123")
+  const [loaded, setLoaded] = React.useState<typeof countries>([])
+  useAct("load", () => setLoaded(countries))
   const phone = { type: "tel", countryCodes: countries } as const
   return (
     <form className="flex flex-col gap-2">
@@ -1781,12 +1783,13 @@ function Phones() {
       />
       {/* The app keeps the whole number and nothing else. */}
       <Input
-        {...phone}
+        type="tel"
+        countryCodes={countries}
         label="Stored"
         countryCodeName="stored-country"
         value={stored}
         onValueChange={(value, details) => {
-          store(details?.e164 ?? value)
+          store(details.e164)
           record("stored", details)
         }}
       />
@@ -1809,8 +1812,47 @@ function Phones() {
         mask="### ### ###"
         onValueChange={on("mask")}
       />
+      <Input type="tel" label="Later" countryCodes={loaded} />
       <button type="reset">Reset</button>
     </form>
+  )
+}
+
+/** Choices next to the form they belong to, and what they tell the app. */
+function Choices() {
+  const told = (name: string) => ({
+    name,
+    form: "elsewhere",
+    onFocus: () => record("focus", name),
+    onBlur: () => record("blur", name),
+    onClick: () => record("click", name),
+  })
+  return (
+    <Surface gap={3} style={{ width: 320, padding: 20 }}>
+      <form id="elsewhere">
+        <Input label="Note" name="note" />
+      </form>
+      <Input
+        {...told("plan")}
+        type="select"
+        label="Plan"
+        defaultValue="free"
+        options={["free", "pro"]}
+      />
+      <Input
+        {...told("billing")}
+        type="radio"
+        label="Billing"
+        options={["monthly", "yearly"]}
+      />
+      <Input {...told("terms")} type="checkbox" label="Terms" defaultChecked />
+      <Input {...told("news")} type="switch" label="News" />
+      <Input type="text" label="Text" hidden description="Hint" />
+      <Input type="select" label="Select" hidden options={["a"]} />
+      <Input type="radio" label="Radio" hidden options={["b"]} />
+      <Input type="checkbox" label="Checkbox" hidden error="Wrong" />
+      <Input type="switch" label="Switch" hidden />
+    </Surface>
   )
 }
 
@@ -2660,6 +2702,7 @@ export const scenes: Record<string, () => React.ReactNode> = {
   fields: () => <Fields />,
   photos: () => <Photos />,
   phones: () => <Phones />,
+  choices: () => <Choices />,
   pictures: () => <Pictures />,
   frames: () => <Frames />,
   "tabs with items in a panel": () => <PanelWithItems />,
