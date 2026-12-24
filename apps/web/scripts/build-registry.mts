@@ -39,6 +39,10 @@ import { nativeItems } from "@/registry/native/_registry"
 import { siteStyles } from "@/registry/site-styles"
 
 import { buildNativeRegistry } from "./build-native-registry.mjs"
+import {
+  expandCvaPlaceholders,
+  expandLeftoverPlaceholders,
+} from "./native-registry"
 import { prepareRegistryFileForPublish } from "./registry-component-source"
 import { withRegistryLock } from "./registry-lock"
 import { isCommittedRegistryOutput } from "./registry-watch-model"
@@ -474,6 +478,7 @@ async function getTransformCacheHash() {
 async function getTransformImplementationHash() {
   const dependencyFiles = [
     fileURLToPath(import.meta.url),
+    fileURLToPath(new URL("./native-registry.ts", import.meta.url)),
     resolveFromScript("shadcn/utils"),
     path.resolve(process.cwd(), "../../bun.lock"),
   ]
@@ -697,7 +702,10 @@ async function getCachedStyledContent({
     }
   }
 
-  let transformedContent = await transformStyle(source, { styleMap })
+  let transformedContent = expandLeftoverPlaceholders(
+    await transformStyle(expandCvaPlaceholders(source, styleMap), { styleMap }),
+    styleMap
+  )
   transformedContent = transformedContent.replace(
     new RegExp(`@/registry/bases/${baseName}/`, "g"),
     `@/registry/${styleName}/`

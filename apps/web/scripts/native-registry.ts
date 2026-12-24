@@ -1,8 +1,15 @@
 // The pure parts of the native registry build, so they can be tested without
-// touching the file system. See build-native-registry.mts.
+// touching the file system. See build-native-registry.mts. The web build
+// (build-registry.mts) expands placeholders with the same functions.
 
 import { twMerge } from "cn"
-import { Node, Project, ScriptKind, type StringLiteral } from "ts-morph"
+import {
+  Node,
+  type NoSubstitutionTemplateLiteral,
+  Project,
+  ScriptKind,
+  type StringLiteral,
+} from "ts-morph"
 
 // The token modules, by their name in registry/fabricator. shadcn's CLI rewrites
 // imports by a file's last path segment, so an installed module can't share one
@@ -238,8 +245,16 @@ export function rewriteSharedImports(source: string) {
     )
 }
 
-// Literal markers shadcn's CLI resolves at install on the website's items.
 const PLACEHOLDER_PATTERN = /\bcn-[a-z][a-z0-9-]*/g
+
+/** Markers the CLI resolves when an item is installed, so a build keeps them. */
+const INSTALL_MARKERS = new Set([
+  "cn-font-heading",
+  "cn-logical-sides",
+  "cn-menu-target",
+  "cn-menu-translucent",
+  "cn-rtl-flip",
+])
 
 /** Every placeholder left in a source, sorted. */
 export function findPlaceholders(source: string) {
@@ -257,47 +272,88 @@ export function findUnstyledPlaceholders(
   return findPlaceholders(source).filter((name) => !(name in styleMap))
 }
 
+type Literal = StringLiteral | NoSubstitutionTemplateLiteral
+
+function isLiteral(node: Node | undefined): node is Literal {
+  return (
+    Node.isStringLiteral(node) || Node.isNoSubstitutionTemplateLiteral(node)
+  )
+}
+
+function parseComponent(source: string) {
+  return new Project({ useInMemoryFileSystem: true }).createSourceFile(
+    "component.tsx",
+    source,
+    { scriptKind: ScriptKind.TSX }
+  )
+}
+
+/** Swaps a literal's placeholders for their classes. Its own classes win. */
+function expandLiteral(literal: Literal, styleMap: Record<string, string>) {
+  const text = literal.getLiteralText()
+  const names = new Set(
+    text
+      .split(/\s+/)
+      .filter((name) => name in styleMap && !INSTALL_MARKERS.has(name))
+  )
+  if (names.size === 0) return
+  const expanded = [...names].map((name) => styleMap[name]).join(" ")
+  literal.setLiteralValue(
+    twMerge(expanded, text)
+      .split(/\s+/)
+      .filter((name) => !names.has(name))
+      .join(" ")
+  )
+}
+
 /**
  * Expands the placeholders in every `cva()` literal, its base and its
- * variants. shadcn's style transform expands a placeholder in the first cva
- * that names it and strips it from the rest of the file, which fits one cva
- * per part but blanks the native tree's groups of cvas, such as a lit and an
- * unlit class for one part.
+ * variants. Run it before shadcn's style transform, which expands a
+ * placeholder in the first cva that names it and strips it from the rest of
+ * the file: right for one cva per part, but it blanks parts that share a class,
+ * such as an input's two addons.
  */
 export function expandCvaPlaceholders(
   source: string,
   styleMap: Record<string, string>
 ) {
-  const file = new Project({ useInMemoryFileSystem: true }).createSourceFile(
-    "component.tsx",
-    source,
-    { scriptKind: ScriptKind.TSX }
-  )
-  const literals: StringLiteral[] = []
+  if (!source.includes("cva(")) return source
+  const file = parseComponent(source)
+  const literals: Literal[] = []
   file.forEachDescendant((node) => {
     if (!Node.isCallExpression(node)) return
     if (node.getExpression().getText() !== "cva") return
     const [base, config] = node.getArguments()
-    if (Node.isStringLiteral(base)) literals.push(base)
+    if (isLiteral(base)) literals.push(base)
     if (!Node.isObjectLiteralExpression(config)) return
     const variants = config.getProperty("variants")
     if (!Node.isPropertyAssignment(variants)) return
     variants.forEachDescendant((child) => {
-      if (Node.isStringLiteral(child)) literals.push(child)
+      if (isLiteral(child)) literals.push(child)
     })
   })
-  for (const literal of literals) {
-    const text = literal.getLiteralText()
-    const names = findPlaceholders(text)
-    if (names.length === 0) continue
-    const expanded = names.map((name) => styleMap[name]).join(" ")
-    literal.setLiteralValue(
-      twMerge(expanded, text)
-        .replace(PLACEHOLDER_PATTERN, "")
-        .replace(/\s+/g, " ")
-        .trim()
-    )
+  for (const literal of literals) expandLiteral(literal, styleMap)
+  return file.getFullText()
+}
+
+/**
+ * Expands, where it stands, each placeholder shadcn's style transform can't
+ * reach and leaves in place: one in a condition, in an object or in a prop
+ * other than `className`. Run it on what the transform returns.
+ */
+export function expandLeftoverPlaceholders(
+  compiled: string,
+  styleMap: Record<string, string>
+) {
+  if (!findPlaceholders(compiled).some((name) => name in styleMap)) {
+    return compiled
   }
+  const file = parseComponent(compiled)
+  const literals: Literal[] = []
+  file.forEachDescendant((node) => {
+    if (isLiteral(node)) literals.push(node)
+  })
+  for (const literal of literals) expandLiteral(literal, styleMap)
   return file.getFullText()
 }
 

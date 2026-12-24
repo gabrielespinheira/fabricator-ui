@@ -11805,8 +11805,9 @@
   @apply tabular-nums;
 }
 
+/* Without the second, a style's own wrapping would beat the first. */
 .cn-text-truncate {
-  @apply truncate;
+  @apply truncate text-nowrap;
 }
 
 .cn-text-clamp {
