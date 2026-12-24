@@ -2933,6 +2933,20 @@
     "date": "2026-12-24"
   },
   {
+    "item": "select",
+    "kind": "slot",
+    "name": "select-list",
+    "reason": "The website's list, which scrolls between the popup's arrows with the highlight inside it. The native list does the same in a ScrollView of its own, and a touch list has no arrows at its ends.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "select",
+    "kind": "placeholder",
+    "name": "cn-select-list",
+    "reason": "Pads the website's list and keeps the row a key moves to clear of the arrows. The native popup pads itself and has neither.",
+    "date": "2026-12-24"
+  },
+  {
     "item": "composite",
     "kind": "component",
     "name": "composite",
