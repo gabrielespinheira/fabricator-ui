@@ -98,10 +98,12 @@ export function IconBrowserToolbar({
   setParams: SetValues<typeof iconQueryParsers>
 }) {
   const { set, q, category, size, stroke, color } = params
+  const hasGroups = set === "brands" || set === "emoji"
+  const searchLabel = set === "emoji" ? "Search emoji" : "Search icons"
   const categoryItems = [
     {
       value: ALL,
-      label: set === "brands" ? "All groups" : "All categories",
+      label: hasGroups ? "All groups" : "All categories",
     },
     ...categories,
   ]
@@ -142,11 +144,11 @@ export function IconBrowserToolbar({
           onValueChange={(query) =>
             void setParams({ q: query || null, page: null })
           }
-          aria-label="Search icons"
-          placeholder="Search icons"
+          aria-label={searchLabel}
+          placeholder={searchLabel}
         />
         <FilterSelect
-          label={set === "brands" ? "Filter by group" : "Filter by category"}
+          label={hasGroups ? "Filter by group" : "Filter by category"}
           items={categoryItems}
           value={category ?? ALL}
           onChange={(value) =>

@@ -5,7 +5,7 @@ description: 1,914 flat emoji drawings for React, React Native and SVG, made to 
 
 <EmojiShowcase />
 
-Fabricator Emoji draws every emoji in Unicode 17, without the skin-tone variants. The drawings are original, flat and look the same on every platform, where the emoji a browser or phone draws differ from one system to the next.
+Fabricator Emoji draws every emoji in Unicode 17, without the skin-tone variants. The drawings are original, flat and look the same on every platform, where the emoji a browser or phone draws differ from one system to the next. [Browse the set](/icons?set=emoji).
 
 ## Usage
 
@@ -56,6 +56,18 @@ They take the same props without `emoji`, load with your code and render in Serv
 The name is the Unicode name with an `Emoji` suffix: 🚀 rocket is `RocketEmoji`, 😂 face with tears of joy is `FaceWithTearsOfJoyEmoji` and 🇧🇷 flag: Brazil is `FlagBrazilEmoji`. Your editor finds them by name and previews the drawing. The three medals spell their number out, as in `FirstPlaceMedalEmoji`.
 
 Metro bundles everything an entry exports unless tree shaking is on. To bundle only the emoji you use on React Native, import each from its own module, such as `@fabricator-ui/icons-react-native/emoji/rocket`, as a default export.
+
+## Search
+
+`searchEmojis` finds emoji by name, keyword and group, for a picker of your own. An emoji typed or pasted in finds itself, in any skin tone:
+
+```tsx
+import { searchEmojis } from "@fabricator-ui/icons/catalog"
+
+const results = searchEmojis("happy")
+```
+
+Each result has its `emoji`, `name`, `title`, `group` and `tags`, and an empty query returns the whole set in keyboard order. The keywords are Unicode's, in English. Import the catalog lazily: it lists every icon and emoji.
 
 ## In components
 

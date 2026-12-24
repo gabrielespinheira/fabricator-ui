@@ -1,4 +1,4 @@
-import type { CatalogEntry } from "@fabricator-ui/icons/catalog"
+import type { GalleryEntry } from "@/lib/icon-explorer"
 
 export const GRID_GAP = 8
 
@@ -17,6 +17,6 @@ export function getGridColumns(width: number, size: number) {
   return { columns, tile: (width - GRID_GAP * (columns - 1)) / columns }
 }
 
-export function getIconKey(entry: Pick<CatalogEntry, "set" | "name">) {
+export function getIconKey(entry: Pick<GalleryEntry, "set" | "name">) {
   return `${entry.set}:${entry.name}`
 }

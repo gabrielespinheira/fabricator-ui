@@ -6,40 +6,36 @@ import {
   prefixGradientFills,
   renderGradientMarkup,
 } from "@fabricator-ui/icons/brands"
-import type { CatalogEntry, IconSet } from "@fabricator-ui/icons/catalog"
 import {
   type FileIconData,
   type FilePalette,
   renderFileSvg,
 } from "@fabricator-ui/icons/files"
 
-import { hasStrokeWidth } from "@/lib/icon-explorer"
+import {
+  type GalleryEntry,
+  type GallerySet,
+  hasStrokeWidth,
+  toComponentName,
+} from "@/lib/icon-explorer"
 
 import { DEFAULT_STROKE_WIDTH } from "./icon-query"
 
 export const DEFAULT_SIZE = 24
 
-/** The four UI styles share one drawing's release entry. */
-/** `arrow-up-0-1` → `ArrowUp01Icon`, as the packages export it. */
-export function toComponentName(name: string) {
-  const pascal = name
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join("")
-  return `${pascal}Icon`
-}
-
-const IMPORT_PATHS: Record<IconSet, string> = {
+const IMPORT_PATHS: Record<GallerySet, string> = {
   outline: "@fabricator-ui/icons",
   brands: "@fabricator-ui/icons/brands",
   animated: "@fabricator-ui/icons/animated",
   fill: "@fabricator-ui/icons/fill",
   duotone: "@fabricator-ui/icons/duotone",
   files: "@fabricator-ui/icons/files",
+  emoji: "@fabricator-ui/icons/emoji",
 }
 
 /** One line on where an icon comes from, for its detail panel. */
-export function getIconDescription(entry: CatalogEntry) {
+export function getIconDescription(entry: GalleryEntry) {
+  if (entry.set === "emoji") return `Fabricator’s “${entry.title}” emoji.`
   if (entry.set === "files")
     return "Charmed Icons file and folder artwork, by Littensy (MIT)."
   if (entry.set === "brands") return `${entry.title}, a trademark of its owner.`
@@ -48,12 +44,17 @@ export function getIconDescription(entry: CatalogEntry) {
   return `Fabricator’s ${entry.name} icon in ${entry.set}.`
 }
 
-export function getImportLine(entry: CatalogEntry) {
-  return `import { ${toComponentName(entry.name)} } from "${IMPORT_PATHS[entry.set]}"`
+/** Any emoji comes from one component, which takes the character. */
+function getSnippetComponent(entry: GalleryEntry) {
+  return entry.set === "emoji" ? "Emoji" : toComponentName(entry)
+}
+
+export function getImportLine(entry: GalleryEntry) {
+  return `import { ${getSnippetComponent(entry)} } from "${IMPORT_PATHS[entry.set]}"`
 }
 
 /** What a set needs installed: only the animated icons use Motion. */
-export function getPackages(set: IconSet) {
+export function getPackages(set: GallerySet) {
   return set === "animated"
     ? ["@fabricator-ui/icons", "motion"]
     : ["@fabricator-ui/icons"]
@@ -67,17 +68,18 @@ export type SnippetOptions = {
 
 /** The JSX for an icon, with only the props that differ from the defaults. */
 export function getJsxSnippet(
-  entry: CatalogEntry,
+  entry: GalleryEntry,
   { size, strokeWidth, brandColor }: SnippetOptions
 ) {
   const props = [
+    entry.set === "emoji" && `emoji="${entry.emoji}"`,
     size !== (entry.set === "files" ? 16 : DEFAULT_SIZE) && `size={${size}}`,
     hasStrokeWidth(entry.set) &&
       strokeWidth !== DEFAULT_STROKE_WIDTH &&
       `strokeWidth={${strokeWidth}}`,
     entry.set === "brands" && brandColor && 'color="brand"',
   ].filter(Boolean)
-  return `<${[toComponentName(entry.name), ...props].join(" ")} />`
+  return `<${[getSnippetComponent(entry), ...props].join(" ")} />`
 }
 
 export type PreviewIcon =
@@ -140,6 +142,18 @@ export function buildSvgMarkup(
   const defs = renderGradientMarkup(art?.gradients, prefix)
   const node = prefixGradientFills(art?.node ?? data.node, defs ? prefix : "")
   return `<svg ${attributes({ ...box, viewBox, fill })}>${defs}${shapes(node)}</svg>`
+}
+
+/**
+ * The SVG of an emoji on the page, for copying and downloads: `Emoji` loads
+ * the drawing, so what it rendered is the only copy the gallery has.
+ */
+export function serializeEmoji(svg: SVGSVGElement, size: number) {
+  const copy = svg.cloneNode(true) as SVGSVGElement
+  for (const name of ["class", "role", "aria-label"]) copy.removeAttribute(name)
+  copy.setAttribute("width", String(size))
+  copy.setAttribute("height", String(size))
+  return new XMLSerializer().serializeToString(copy)
 }
 
 export type PackageManager = "npm" | "pnpm" | "yarn" | "bun"

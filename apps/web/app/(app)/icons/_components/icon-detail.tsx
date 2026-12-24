@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useTheme } from "next-themes"
 
+import { toComponentName } from "@/lib/icon-explorer"
 import {
   ArrowUpRightIcon,
   CheckIcon,
@@ -29,7 +30,7 @@ import {
   getImportLine,
   getJsxSnippet,
   getPackages,
-  toComponentName,
+  serializeEmoji,
 } from "../lib/icons"
 import { AnimatedIconView, type AnimatedRenderer } from "./animated-icon-view"
 import {
@@ -77,10 +78,22 @@ async function svgToPng(markup: string, pixels: number) {
   )
 }
 
-function CopyAction({ label, value }: { label: string; value: string }) {
+function CopyAction({
+  label,
+  getValue,
+  className,
+}: {
+  label: string
+  getValue: () => string
+  className?: string
+}) {
   const { isCopied, copyToClipboard } = useCopyToClipboard()
   return (
-    <Button variant="outline" onClick={() => void copyToClipboard(value)}>
+    <Button
+      variant="outline"
+      className={className}
+      onClick={() => void copyToClipboard(getValue())}
+    >
       {isCopied ? (
         <CheckIcon data-icon="inline-start" />
       ) : (
@@ -220,13 +233,13 @@ export function IconDetail({
   const { resolvedTheme } = useTheme()
   const scheme = resolvedTheme === "dark" ? "dark" : "light"
   const { entry } = icon
-  const title = entry.set === "brands" ? entry.title : entry.name
   const snippet = `${getImportLine(entry)}\n\n${getJsxSnippet(entry, options)}`
-  const svg = buildSvgMarkup(icon.source, {
-    ...options,
-    color: "currentColor",
-    scheme,
-  })
+  const getSvg = (size = options.size, color = "currentColor") => {
+    if (icon.set !== "emoji")
+      return buildSvgMarkup(icon.source, { ...options, size, color, scheme })
+    const drawing = previewRef.current?.querySelector("svg")
+    return drawing ? serializeEmoji(drawing, size) : ""
+  }
   const recipe = entry.set === "animated" ? entry.motion : undefined
 
   const downloadPng = async () => {
@@ -235,13 +248,8 @@ export function IconDetail({
     const color = previewRef.current
       ? getComputedStyle(previewRef.current).color
       : "#171717"
-    const markup = buildSvgMarkup(icon.source, {
-      ...options,
-      size: PNG_SIZE,
-      color,
-      scheme,
-    })
-    downloadBlob(await svgToPng(markup, PNG_SIZE), `${entry.name}.png`)
+    const png = await svgToPng(getSvg(PNG_SIZE, color), PNG_SIZE)
+    downloadBlob(png, `${entry.name}.png`)
   }
 
   return (
@@ -249,7 +257,7 @@ export function IconDetail({
       <DrawerHeader className="flex-row items-start justify-between gap-3 px-4 py-4 group-data-[swipe-axis=y]/drawer-popup:text-start sm:px-6">
         <div className="min-w-0 space-y-1">
           <DrawerTitle className="font-mono [overflow-wrap:anywhere]">
-            {toComponentName(entry.name)}
+            {toComponentName(entry)}
           </DrawerTitle>
           <DrawerDescription>{getIconDescription(entry)}</DrawerDescription>
         </div>
@@ -297,7 +305,11 @@ export function IconDetail({
               <code>{snippet}</code>
             </pre>
             <div className="grid grid-cols-2 gap-2">
-              <CopyAction label="Copy JSX" value={snippet} />
+              <CopyAction
+                label="Copy JSX"
+                getValue={() => snippet}
+                className={entry.set === "emoji" ? "col-span-2" : undefined}
+              />
               {entry.set === "animated" ? (
                 <Button
                   variant="outline"
@@ -308,12 +320,18 @@ export function IconDetail({
                 </Button>
               ) : (
                 <>
-                  <CopyAction label="Copy SVG" value={svg} />
+                  {entry.set === "emoji" && (
+                    <CopyAction
+                      label="Copy emoji"
+                      getValue={() => entry.emoji}
+                    />
+                  )}
+                  <CopyAction label="Copy SVG" getValue={() => getSvg()} />
                   <Button
                     variant="outline"
                     onClick={() =>
                       downloadBlob(
-                        new Blob([svg], { type: "image/svg+xml" }),
+                        new Blob([getSvg()], { type: "image/svg+xml" }),
                         `${entry.name}.svg`
                       )
                     }
@@ -345,13 +363,31 @@ export function IconDetail({
               </a>
             </Fact>
           )}
-          {entry.set !== "brands" ? (
+          {entry.set === "emoji" ? (
+            <>
+              <Fact label="Also exported as">
+                <code className="font-mono">{toComponentName(entry)}</code>
+              </Fact>
+              <Fact label="Unicode">
+                <code className="font-mono">
+                  {Array.from(
+                    entry.emoji,
+                    (character) =>
+                      `U+${character.codePointAt(0)?.toString(16).toUpperCase().padStart(4, "0")}`
+                  ).join(" ")}
+                </code>
+              </Fact>
+              <Fact label="Group">
+                <Badge variant="secondary">{entry.group}</Badge>
+              </Fact>
+            </>
+          ) : entry.set !== "brands" ? (
             <>
               {entry.aliases.length > 0 && (
                 <Fact label="Also exported as">
                   {entry.aliases.map((alias) => (
                     <code key={alias} className="font-mono">
-                      {toComponentName(alias)}
+                      {toComponentName({ ...entry, name: alias })}
                     </code>
                   ))}
                 </Fact>
@@ -389,7 +425,7 @@ export function IconDetail({
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 underline underline-offset-4"
                   >
-                    {title} brand guidelines
+                    {entry.title} brand guidelines
                     <ArrowUpRightIcon className="size-3.5" />
                   </a>
                 </Fact>
