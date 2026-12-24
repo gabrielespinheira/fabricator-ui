@@ -55,7 +55,7 @@ Items are objects in each folder's `_registry.ts`, typed `Registry["items"]` fro
 
 ## Build
 
-- **Pipeline:** placeholders + style map → `createStyleMap` / `transformStyle` from `shadcn/utils` → `shadcn build` (`apps/web/scripts/build-registry.mts`). The build also rewrites bare `registryDependencies` to `@fabricator/<name>` and points `meta.links` at this site.
+- **Pipeline:** placeholders + style map → `createStyleMap` / `transformStyle` from `shadcn/utils` → `shadcn build` (`apps/web/scripts/build-registry.mts`). `transformStyle` only reads a placeholder that is a direct argument of `cn()` or in the first `cva` naming it, so `scripts/native-registry.ts` expands the rest, for both trees. The build also rewrites bare `registryDependencies` to `@fabricator/<name>` and points `meta.links` at this site.
 - The web and native builds remove TypeScript and JSX comments from published `registry:ui` and `registry:component` files. Keep maintainer notes in the authored source and consumer-facing component documentation on the docs page.
 - **Full build** (canonical, formatted; before committing): `bun run registry:build`. It includes React Native and the React and Tauri explorer catalog.
 - **Targeted** (fast, iteration only; in `apps/web`): `bun run registry:build --examples | --indexes | --style <id|all> | --registry <id|all>`. Gitignored output is left unformatted; committed output is formatted as the full build does, so a targeted build leaves no diff of its own.
@@ -73,11 +73,13 @@ Items are objects in each folder's `_registry.ts`, typed `Registry["items"]` fro
 
 ## Composite library
 
-`bun run composite:build` generates `@fabricator-ui/composite` from the Base UI registry payload and its dependency tree. After a full registry build, CI uses `bun run --cwd apps/web composite:build`, `bun run --cwd apps/web composite:check` and `bun run --cwd apps/web composite:size`. The size budget covers the full module, the stylesheet and a sample using four named imports. Review changes before updating the baseline with `--update`. The package exposes the shared entry point and `./styles.css`. Keep internal dependencies private. Write utility strings in `className`, `cn` or `cva` so the package compiler can prefix them, including values stored in lookup tables.
+`composite` is one shared web `registry:lib` item. Its entry point is `lib/composite.tsx`, which only re-exports. Each Primitive and Trait has its own file beside it, so an app bundles the parts it imports. Keep the supporting files in the same declaration in `registry/fabricator/registry.ts`. Reuse the installed controls through namespaced dependencies.
 
-`composite` is one shared web `registry:lib` item. Its entry point is `lib/composite.tsx`. Keep the supporting files in the same declaration in `registry/fabricator/registry.ts`. Reuse the installed controls through namespaced dependencies. The Composite CSS in `registry/fabricator/composite-theme.ts` scopes inversion and corner roles to Composite primitives. Derive the roles from `radius.ts` and keep the site’s default shape independent. Emit those selectors through both the Composite registry item and the site foundations. Keep density, tint and motion inherited. The lessons live under `/composite/docs` and leave the component page set unchanged. Verify the copied library with Base UI.
+The React package builds it with the components, as `@fabricator-ui/react/composite`, and keeps the other files private (`scripts/package-catalog.ts`). `react:size` measures each part on its own. `packages/composite` is a hand-written re-export of that path, with no build of its own. Write utility strings in `className`, `cn` or `cva` so the package compiler can prefix them, including values stored in lookup tables. Look a value up outside `cn`, because the compiler prefixes every string inside it, keys included.
 
-As of 2026-12-12, Composite supports React web. An Expo port needs adapters for DOM pointer capture, floating anchors and native HTML editing.
+`bun run --cwd apps/web composite:test` drives the parts in headless Chrome from their source. CI runs it with `--package`, against the built package. `perf composite` holds their speed budgets. The Composite CSS in `registry/fabricator/composite-theme.ts` scopes inversion and corner roles to Composite primitives. Derive the roles from `radius.ts` and keep the site’s default shape independent. Emit those selectors through both the Composite registry item and the site foundations. Keep density, tint and motion inherited. The lessons live under `/composite/docs` and leave the component page set unchanged. Verify the copied library with Base UI.
+
+As of 2026-12-24, Composite supports React web. An Expo port needs adapters for DOM pointer capture, floating anchors and native HTML editing.
 
 ## Output
 

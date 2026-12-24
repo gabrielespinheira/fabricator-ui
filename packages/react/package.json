@@ -191,6 +191,10 @@
       "types": "./dist/ui/command.d.ts",
       "default": "./dist/ui/command.js"
     },
+    "./composite": {
+      "types": "./dist/lib/composite.d.ts",
+      "default": "./dist/lib/composite.js"
+    },
     "./composition-chart": {
       "types": "./dist/ui/composition-chart.d.ts",
       "default": "./dist/ui/composition-chart.js"
@@ -1447,6 +1451,7 @@
     "@dnd-kit/react": "0.5.3",
     "@fabricator-ui/icons": "workspace:*",
     "@fabricator-ui/theme": "workspace:*",
+    "@floating-ui/react-dom": "2.1.9",
     "@fullcalendar/react": "7.1.5",
     "@shadcn/react": "0.3.1",
     "@tanstack/react-table": "9.3.1",

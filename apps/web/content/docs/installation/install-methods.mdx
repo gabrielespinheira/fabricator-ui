@@ -52,6 +52,35 @@ npx fabcli@latest eject button
 
 The file lands in `components/ui/button.tsx`, keeps importing the rest from the package, and the CLI lists every import to point at it (`src/app.tsx:3  @fab-js/react/button → @/components/ui/button`). It changes nothing else, and `update` leaves ejected files alone. Components that use Button inside, such as Dialog, keep the package's Button.
 
+### Unit tests
+
+Each component imports its own CSS, so have Vitest transform the package. jsdom draws nothing, so stub the browser APIs it leaves out.
+
+```ts title="vitest.config.ts"
+import { defineConfig } from "vitest/config"
+
+export default defineConfig({
+  test: {
+    environment: "jsdom",
+    setupFiles: "./vitest.setup.ts",
+    server: { deps: { inline: [/@fab-js\//] } },
+  },
+})
+```
+
+```ts title="vitest.setup.ts"
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+Element.prototype.getAnimations ??= () => []
+Element.prototype.scrollIntoView ??= () => {}
+Document.prototype.elementsFromPoint ??= () => []
+```
+
+Tests can then press, type, choose, open menus and move [Composite](/composite/docs) parts from the keyboard. Anything that depends on where things are drawn, such as dropping with a pointer, needs a real browser.
+
 ## Copy into project
 
 Add `--distribution source` to `create` or `init`, then add components by name.

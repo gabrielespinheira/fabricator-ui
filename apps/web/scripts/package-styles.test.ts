@@ -10,6 +10,20 @@ it("applies text rendering inside React components without resetting the host do
   expect(css).not.toMatch(/html\s*\{[^}]*font-smoothing/)
 }, 30000)
 
+it("gives the package's own elements the look's curve and its contrast rules", async () => {
+  const css = await buildPackageStyles(["fab:flex"])
+  const own = `:where([class^=fab\\:],[class*=" fab:"])`
+  for (const rule of [
+    `${own},${own}:before,${own}:after{corner-shape:var(--corner-shape,round)}`,
+    `[data-slot]${own}>span:before{-webkit-backdrop-filter:none!important`,
+    `:is([role=option],[role^=menuitem])${own}{outline:none!important}`,
+    `:focus-visible${own}{outline-offset:2px!important;outline:2px solid highlight!important}`,
+    // Our slots are ours on any element.
+    `[data-slot=button],[data-slot=toggle],`,
+  ])
+    expect(css).toContain(rule)
+}, 30000)
+
 it("splits one stylesheet per file and keeps shared rules in the base", async () => {
   const { base, files } = await buildPackageStylesheets(
     new Map([

@@ -13,6 +13,7 @@ export const PACKAGE_SCOPE: PackageScope = "@fab-js"
 export const MIRRORED_PACKAGES = [
   "react",
   "react-native",
+  "composite",
   "theme",
   "icons",
   "icons-react-native",
@@ -78,7 +79,7 @@ export function toScopedName(name: string, scope: PackageScope) {
 export function toPackageScope(source: string, scope: PackageScope) {
   if (scope === "@fabricator-ui") return source
   return source.replace(
-    /(["'`])@fabricator-ui\/(react-native|react|theme|icons-react-native|icons)(?=["'`/])/g,
+    /(["'`])@fabricator-ui\/(react-native|react|composite|theme|icons-react-native|icons)(?=["'`/])/g,
     `$1${scope}/$2`
   )
 }

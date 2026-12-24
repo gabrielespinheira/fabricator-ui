@@ -2,7 +2,7 @@
 # Publish the npm packages registry items install, from this machine: each
 # version in packages/icons*/package.json and packages/editor-native/package.json
 # that isn't on npm yet, then the component packages (the theme before the
-# React, Composite and React Native packages that depend on it). `scripts/deploy.sh` runs this before it ships the site,
+# React and React Native packages that depend on it). `scripts/deploy.sh` runs this before it ships the site,
 # because `/init` installs @fabricator-ui/icons by default and the native
 # `editor` item installs @fabricator-ui/editor-native: the site must never go
 # live ahead of a package it installs.
@@ -50,10 +50,6 @@ for dir in packages/icons packages/icons-react-native packages/icons-static pack
     elif [ "$dir" = packages/react ]; then
       bun run --cwd ../../apps/web registry:build --registry base-fabricator
       bun run --cwd ../../apps/web react:build
-    elif [ "$dir" = packages/composite ]; then
-      bun run --cwd ../../apps/web registry:build --registry base-fabricator
-      bun run --cwd ../../apps/web composite:build
-      bun run --cwd ../../apps/web composite:check
     elif [ "$dir" = packages/react-native ]; then
       bun run --cwd ../../apps/web registry:native
       bun run --cwd ../../apps/web react-native:build

@@ -1,55 +1,49 @@
+import { readFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { gzipSync } from "node:zlib"
 
-import compositeManifest from "../../../packages/composite/package.json"
-import compositeBaseline from "../../../packages/composite/size-baseline.json"
-import reactManifest from "../../../packages/react/package.json"
-import reactBaseline from "../../../packages/react/size-baseline.json"
+import manifest from "../../../packages/react/package.json"
+import baseline from "../../../packages/react/size-baseline.json"
 
 type Size = {
   minifiedBytes: number
   gzipBytes: number
-  cssBytes?: number
-  cssGzipBytes?: number
+  cssBytes: number
+  cssGzipBytes: number
   /** Chunks the component imports on demand, on top of the first load. */
   lazyGzipBytes: number
 }
 
-const composite = Bun.argv.includes("--composite")
-const manifest = composite ? compositeManifest : reactManifest
-const baseline = composite ? compositeBaseline : reactBaseline
 const directory = fileURLToPath(
-  new URL(
-    composite ? "../../../packages/composite/" : "../../../packages/react/",
-    import.meta.url
-  )
+  new URL("../../../packages/react/", import.meta.url)
 )
 const baselineFile = path.join(directory, "size-baseline.json")
 const previous: Record<string, Partial<Size>> = baseline.exports
 const measured: Record<string, Size> = {}
 const failures: string[] = []
 
-const entries = new Map<string, string>()
-for (const [name, entry] of Object.entries(manifest.exports)) {
-  if (typeof entry !== "string") entries.set(name, entry.default)
-}
-// A root-only baseline would miss a regression in tree shaking for named imports.
-if (composite) entries.set("Timeline", "consumer.tsx")
+const entries = Object.entries(manifest.exports).flatMap(([name, entry]) => {
+  if (typeof entry === "string") return []
+  const file = path.join(directory, entry.default)
+  if (name !== "./composite") return [{ name, file }]
+  // An app imports a few parts from this one entry. Its total would hide a
+  // part that starts to bring the others with it, so each has a budget.
+  const parts = readFileSync(file, "utf8").matchAll(
+    /export \{ (\w+),? \} from "\.\/([\w-]+\.js)"/g
+  )
+  return [
+    { name, file },
+    ...[...parts].map(([, part, module]) => ({
+      name: `${name} ${part}`,
+      file: path.join(path.dirname(file), module),
+    })),
+  ]
+})
 
-/** The compiled stylesheet is one minified file: nothing to bundle. */
-async function getStylesheetSize(entry: string): Promise<Size> {
-  const css = await Bun.file(path.join(directory, entry)).bytes()
-  return {
-    minifiedBytes: css.length,
-    gzipBytes: gzipSync(css).length,
-    lazyGzipBytes: 0,
-  }
-}
-
-async function getSize(name: string, entry: string): Promise<Size> {
+for (const { name, file } of entries) {
   const { outputs } = await Bun.build({
-    entrypoints: [path.join(directory, entry)],
+    entrypoints: [file],
     target: "browser",
     minify: true,
     splitting: true,
@@ -58,7 +52,8 @@ async function getSize(name: string, entry: string): Promise<Size> {
     define: { "process.env.NODE_ENV": '"production"' },
   })
   const output = outputs.find(({ kind }) => kind === "entry-point")
-  if (!output) throw new Error(`${manifest.name} ${name} has no bundled entry`)
+  if (!output)
+    throw new Error(`React package export ${name} has no bundled entry`)
   // What a page downloads to run the component: its entry and the chunks that
   // imports statically. The rest arrive when something asks for them.
   const scripts = new Map(
@@ -80,36 +75,26 @@ async function getSize(name: string, entry: string): Promise<Size> {
   const lazyGzipBytes = [...scripts]
     .filter(([file]) => !initial.has(file))
     .reduce((sum, [, script]) => sum + gzipSync(script).length, 0)
-  const size: Size = {
+  // The CSS an app ships for this import: the shared base and each imported file's own.
+  const styles = outputs.filter(({ path }) => path.endsWith(".css"))
+  const css = Buffer.concat(
+    await Promise.all(
+      styles.map(async (file) => Buffer.from(await file.arrayBuffer()))
+    )
+  )
+  const size = {
     minifiedBytes: Buffer.byteLength(code),
     gzipBytes: gzipSync(code).length,
+    cssBytes: css.length,
+    cssGzipBytes: gzipSync(css).length,
     lazyGzipBytes,
   }
-  // The CSS an app ships for this import: the shared base and each imported file's own.
-  // Composite measures styles.css as its own entry.
-  if (!composite) {
-    const styles = outputs.filter(({ path }) => path.endsWith(".css"))
-    const css = Buffer.concat(
-      await Promise.all(
-        styles.map(async (file) => Buffer.from(await file.arrayBuffer()))
-      )
-    )
-    size.cssBytes = css.length
-    size.cssGzipBytes = gzipSync(css).length
-  }
-  return size
-}
-
-for (const [name, entry] of entries) {
-  const size = entry.endsWith(".css")
-    ? await getStylesheetSize(entry)
-    : await getSize(name, entry)
   measured[name] = size
 
   const limit = previous[name]
   if (!limit) {
     failures.push(
-      `${name} is new: run \`bun run --cwd apps/web ${composite ? "composite" : "react"}:size --update\` to record its size`
+      `${name} is new: run \`bun run --cwd apps/web react:size --update\` to record its size`
     )
     continue
   }
@@ -120,7 +105,6 @@ for (const [name, entry] of entries) {
     "cssGzipBytes",
     "lazyGzipBytes",
   ] as const) {
-    if (size[metric] === undefined) continue
     if (limit[metric] === undefined) {
       failures.push(
         `${name} ${metric} is missing from the package size baseline`
@@ -148,13 +132,9 @@ if (Bun.argv.includes("--update")) {
   }
   if (failures.length > 0) throw new Error(failures.join("\n"))
 }
-if (composite) {
-  console.table(measured)
-} else {
-  const rows = Object.values(measured)
-  console.log(
-    `${rows.length} exports; largest JS ${Math.max(...rows.map((size) => size.gzipBytes))} B gzip, largest CSS ${Math.max(...rows.map((size) => size.cssGzipBytes ?? 0))} B gzip`
-  )
-}
+const rows = Object.entries(measured)
+console.log(
+  `${rows.length} exports; largest JS ${Math.max(...rows.map(([, size]) => size.gzipBytes))} B gzip, largest CSS ${Math.max(...rows.map(([, size]) => size.cssGzipBytes))} B gzip`
+)
 if (failures.length === 0 && !Bun.argv.includes("--update"))
   console.log("Every export is within its size budget")

@@ -1,40 +1,43 @@
 {
   "name": "@fabricator-ui/composite",
   "version": "0.13.1",
-  "description": "Fabricator UI primitives and traits for React web, with compiled styles.",
+  "description": "Fabricator UI's primitives and traits for React web: the short import for @fabricator-ui/react/composite.",
   "license": "MIT",
+  "homepage": "https://fabricator.sharphaw.com/composite",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gabrielespinheira/fabricator-ui",
+    "directory": "packages/composite"
+  },
+  "bugs": {
+    "url": "https://github.com/gabrielespinheira/fabricator-ui/issues"
+  },
+  "keywords": [
+    "fabricator-ui",
+    "react",
+    "primitives",
+    "drag-and-drop",
+    "motion"
+  ],
   "type": "module",
   "files": [
-    "dist"
+    "index.js",
+    "index.d.ts"
   ],
-  "sideEffects": [
-    "**/*.css"
-  ],
+  "sideEffects": false,
   "publishConfig": {
     "access": "public"
   },
   "exports": {
     ".": {
-      "types": "./dist/lib/composite.d.ts",
-      "default": "./dist/lib/composite.js"
-    },
-    "./styles.css": {
-      "types": "./dist/styles.css.d.ts",
-      "default": "./dist/styles.css"
+      "types": "./index.d.ts",
+      "default": "./index.js"
     }
   },
-  "dependencies": {
-    "@base-ui/react": "1.9.0",
-    "@dnd-kit/abstract": "0.5.3",
-    "@dnd-kit/dom": "0.5.3",
-    "@dnd-kit/react": "0.5.3",
-    "@fabricator-ui/icons": "workspace:*",
-    "@floating-ui/react-dom": "2.1.9",
-    "class-variance-authority": "0.7.1",
-    "cn": "0.5.2"
-  },
   "peerDependencies": {
-    "react": ">=19.0.0",
-    "react-dom": ">=19.0.0"
+    "@fabricator-ui/react": "workspace:^"
+  },
+  "devDependencies": {
+    "@fabricator-ui/react": "workspace:*"
   }
 }

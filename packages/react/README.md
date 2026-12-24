@@ -25,6 +25,12 @@ Import the Base UI components you use by subpath.
 import { Button } from "@fabricator-ui/react/button"
 ```
 
+For an interface the library has no component for, compose it from the primitives and traits of [Composite](https://fabricator.sharphaw.com/composite/docs).
+
+```tsx
+import { Drag, Surface, Text } from "@fabricator-ui/react/composite"
+```
+
 Wrap the app once in `FabricatorRoot` with your theme: shape, density, motion, loader, fonts and colours, with the keys of [Get started](https://fabricator.sharphaw.com/create). Next.js also renders the theme's attributes on `<html>`, so the first paint has it.
 
 ```tsx

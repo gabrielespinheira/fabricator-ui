@@ -1,4 +1,4 @@
-// Builds @fabricator-ui/composite with one stylesheet or @fabricator-ui/react:
+// Builds @fabricator-ui/react from the Fabricator Icons registry payloads:
 // every component, hook and library item, as typed ESM with one stylesheet
 // per source file. Writes the manifest's exports and dependencies, so a new
 // or changed registry item reaches the package with `bun run react:build`.
@@ -11,8 +11,7 @@ import ts from "@typescript/typescript6"
 
 import { COMPOSITE_CSS } from "@/registry/fabricator/composite-theme"
 
-import compositeManifest from "../../../packages/composite/package.json" with { type: "json" }
-import reactManifest from "../../../packages/react/package.json" with { type: "json" }
+import manifest from "../../../packages/react/package.json" with { type: "json" }
 import web from "../package.json" with { type: "json" }
 import { getPageBase } from "./html-package/page-css"
 import {
@@ -26,7 +25,6 @@ import {
 } from "./package-class-check"
 import { readPackageRegistryFiles } from "./package-registry-files"
 import {
-  buildPackageStyles,
   buildPackageStylesheets,
   buildPackageTailwindTheme,
   CSS_LAYER_ORDER,
@@ -37,12 +35,7 @@ import { transformPackageSource } from "./react-package-source"
 const webRoot = path.resolve(import.meta.dirname, "..")
 const repo = path.resolve(webRoot, "../..")
 const registry = path.join(webRoot, "public/r/styles/icons-fabricator/base")
-const composite = Bun.argv.includes("--composite")
-const manifest = composite ? compositeManifest : reactManifest
-const packageRoot = path.join(
-  repo,
-  composite ? "packages/composite" : "packages/react"
-)
+const packageRoot = path.join(repo, "packages/react")
 const staged = path.join(packageRoot, ".dist-react-package")
 const source = path.join(staged, "src")
 const output = path.join(staged, "out")
@@ -73,7 +66,16 @@ function emitTypeScript(entries: string[]) {
     noUncheckedSideEffectImports: false,
     noEmitOnError: true,
   })
-  const result = program.emit()
+  const result = program.emit(undefined, (filename, content) =>
+    ts.sys.writeFile(
+      filename,
+      // Declarations name types only. An app that checks its libraries has no
+      // types for a stylesheet.
+      filename.endsWith(".d.ts")
+        ? content.replace(/^import ".*\.css";\n/gm, "")
+        : content
+    )
+  )
   if (result.emitSkipped) {
     throw new Error(
       ts.formatDiagnosticsWithColorAndContext(result.diagnostics, {
@@ -125,12 +127,7 @@ function installed(name: string) {
 
 await rm(staged, { recursive: true, force: true })
 try {
-  // Composite ships separately. Its supporting files are private.
-  const catalog = composite
-    ? ["composite"]
-    : (await readPackageCatalog(registry)).filter(
-        (name) => name !== "composite"
-      )
+  const catalog = await readPackageCatalog(registry)
   const files = await readPackageRegistryFiles(
     registry,
     "registry/base-fabricator/",
@@ -153,102 +150,73 @@ try {
   const unprefixed = await findUnprefixedClasses(transformed)
   if (unprefixed.size) throw new Error(formatUnprefixedClasses(unprefixed))
 
-  const stylesheets = composite
-    ? null
-    : await buildPackageStylesheets(candidates)
+  const stylesheets = await buildPackageStylesheets(
+    candidates,
+    // `invert` starts at a Surface, so only an app that loads it needs the
+    // second palette.
+    new Map([["lib/composite-surface.tsx", COMPOSITE_CSS]])
+  )
   const entries: string[] = []
   for (const [filename, content] of transformed) {
+    const stylesheet = stylesheets.files.get(filename)
     const entry = path.join(source, filename)
     await mkdir(path.dirname(entry), { recursive: true })
     await writeFile(
       entry,
-      stylesheets && candidates.get(filename)?.length
-        ? withStyles(filename, content, stylesheets.files.has(filename))
+      candidates.get(filename)?.length
+        ? withStyles(filename, content, Boolean(stylesheet))
         : content
     )
     entries.push(entry)
   }
-  if (composite) {
-    const declared = Object.keys(compositeManifest.dependencies)
-    for (const dependency of dependencies) {
-      if (!declared.includes(dependency))
-        throw new Error(`Undeclared dependency ${dependency}`)
-    }
-    for (const dependency of declared) {
-      if (!dependencies.has(dependency))
-        throw new Error(`Unused dependency ${dependency}`)
-    }
-    if (
-      Object.keys(compositeManifest.exports).sort().join() !== ".,./styles.css"
-    )
-      throw new Error("Composite must export only its root and stylesheet")
-  }
   emitTypeScript(entries)
-  if (stylesheets) {
-    await writeFile(path.join(output, BASE_STYLES), stylesheets.base)
+  await writeFile(path.join(output, BASE_STYLES), stylesheets.base)
+  await writeFile(
+    path.join(output, TAILWIND_THEME),
+    await buildPackageTailwindTheme()
+  )
+  await writeFile(
+    path.join(output, PAGE_BASE),
+    `${CSS_LAYER_ORDER}\n${renderCss({ "@layer base": getPageBase() })}\n`
+  )
+  for (const [filename, stylesheet] of stylesheets.files)
     await writeFile(
-      path.join(output, TAILWIND_THEME),
-      await buildPackageTailwindTheme()
+      path.join(output, filename.replace(/\.tsx?$/, ".css")),
+      stylesheet
     )
-    await writeFile(
-      path.join(output, PAGE_BASE),
-      `${CSS_LAYER_ORDER}\n${renderCss({ "@layer base": getPageBase() })}\n`
-    )
-    for (const [filename, stylesheet] of stylesheets.files)
-      await writeFile(
-        path.join(output, filename.replace(/\.tsx?$/, ".css")),
-        stylesheet
-      )
-
-    const exports: Record<string, unknown> = {}
-    for (const [subpath, filename] of [...subpaths].sort(([a], [b]) =>
-      a.localeCompare(b)
-    )) {
-      const built = filename.replace(/\.tsx?$/, "")
-      exports[subpath] = {
-        types: `./dist/${built}.d.ts`,
-        default: `./dist/${built}.js`,
-      }
-    }
-    exports[`./${BASE_STYLES}`] = `./dist/${BASE_STYLES}`
-    exports[`./${TAILWIND_THEME}`] = `./dist/${TAILWIND_THEME}`
-    exports[`./${PAGE_BASE}`] = `./dist/${PAGE_BASE}`
-    const nextManifest = {
-      ...manifest,
-      exports,
-      dependencies: Object.fromEntries(
-        [...dependencies].sort().map((name) => [name, dependencyVersion(name)])
-      ),
-    }
-    await writeFile(
-      path.join(packageRoot, "package.json"),
-      `${JSON.stringify(nextManifest, null, 2)}\n`
-    )
-  } else {
-    // Surface and scroll masks read --spacing. Let the app's theme win.
-    const all = [...new Set([...candidates.values()].flat())].sort()
-    const css = await buildPackageStyles(all, {
-      extraCss: {
-        "@layer theme": {
-          ":where(:root)": { "--spacing": "var(--fab-spacing, 0.25rem)" },
-        },
-        "@layer base": COMPOSITE_CSS,
-      },
-    })
-    await writeFile(path.join(output, BASE_STYLES), css)
-    // Strict consumers can import the stylesheet without a global *.css shim.
-    await writeFile(path.join(output, "styles.css.d.ts"), "export {}\n")
-  }
   for (const notice of ["LICENSE.md", "NOTICE.md"])
     await cp(path.join(repo, notice), path.join(output, notice))
+
+  const exports: Record<string, unknown> = {}
+  for (const [subpath, filename] of [...subpaths].sort(([a], [b]) =>
+    a.localeCompare(b)
+  )) {
+    const built = filename.replace(/\.tsx?$/, "")
+    exports[subpath] = {
+      types: `./dist/${built}.d.ts`,
+      default: `./dist/${built}.js`,
+    }
+  }
+  exports[`./${BASE_STYLES}`] = `./dist/${BASE_STYLES}`
+  exports[`./${TAILWIND_THEME}`] = `./dist/${TAILWIND_THEME}`
+  exports[`./${PAGE_BASE}`] = `./dist/${PAGE_BASE}`
+  const nextManifest = {
+    ...manifest,
+    exports,
+    dependencies: Object.fromEntries(
+      [...dependencies].sort().map((name) => [name, dependencyVersion(name)])
+    ),
+  }
+  await writeFile(
+    path.join(packageRoot, "package.json"),
+    `${JSON.stringify(nextManifest, null, 2)}\n`
+  )
 
   const dist = path.join(packageRoot, "dist")
   await rm(dist, { recursive: true, force: true })
   await rename(output, dist)
   console.log(
-    stylesheets
-      ? `Built ${manifest.name}: ${catalog.length} items, ${subpaths.size} exports, ${stylesheets.files.size} stylesheets in ${stylesheets.layers} layers`
-      : `Built ${manifest.name}`
+    `Built ${manifest.name}: ${catalog.length} items, ${subpaths.size} exports, ${stylesheets.files.size} stylesheets in ${stylesheets.layers} layers`
   )
 } finally {
   await rm(staged, { recursive: true, force: true })

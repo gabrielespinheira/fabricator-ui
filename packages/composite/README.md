@@ -1,18 +1,12 @@
 # Fabricator UI Composite
 
-Compose custom interfaces from seven primitives and ten traits. The package targets React 19 and React DOM 19 on the web.
+Seven primitives and ten traits for custom interfaces, on React 19 for the web. This package is a short name for `@fabricator-ui/react/composite`. Both paths share one copy of the code, the styles and the React contexts, so you can mix them.
 
 ```sh
-bun add @fabricator-ui/composite
+bun add @fabricator-ui/composite @fabricator-ui/react
 ```
 
-Import the compiled stylesheet once in your app entry or root layout.
-
-```ts
-import "@fabricator-ui/composite/styles.css"
-```
-
-Import the parts you use by name. This timeline lets you drag a marker, move it with the arrow keys or reset its position.
+Import the parts you use by name. Each one brings its own styles, with or without Tailwind. This timeline lets you drag a marker, move it with the arrow keys or reset its position.
 
 ```tsx
 "use client"
@@ -26,7 +20,12 @@ export function Timeline() {
     <Surface level={1} gap={3} padding={4}>
       <Scroll axis="x" aria-label="Timeline">
         <Surface style={{ minWidth: 640 }} padding={2}>
-          <Drag axis="x" label="Move marker" value={marker} onMove={setMarker}>
+          <Drag
+            axis="x"
+            label="Move marker"
+            value={marker}
+            onValueChange={setMarker}
+          >
             <Surface level={3} padding={2}>
               Marker
             </Surface>
@@ -39,25 +38,10 @@ export function Timeline() {
 }
 ```
 
-**Primitives** include Surface, Group, Text, Icon, Image, Button and Input.
+**Primitives** are Surface, Group, Text, Icon, Image, Button and Input.
 
-**Traits** include Float, Motion, Drag, Drop, Sort, Scroll, Fade, Resize, Swipe and ContextMenu. `Menu` opens ContextMenu actions from a button.
+**Traits** are Float, Motion, Drag, Drop, Sort, Scroll, Fade, Resize, Swipe and ContextMenu. `Menu` opens ContextMenu actions from a button.
 
-Wrap your app in `CompositeProvider` to route links through your framework's link component and to translate built-in labels and screen reader announcements.
+Wrap the app in `FabricatorRoot` from `@fabricator-ui/react` for your theme, and in `CompositeProvider` to route links through your framework's link component and to translate built-in labels and announcements.
 
-```tsx
-import Link from "next/link"
-import { CompositeProvider } from "@fabricator-ui/composite"
-
-export function Providers({ children }: { children: React.ReactNode }) {
-  return (
-    <CompositeProvider link={Link} messages={{ loading: "A carregar" }}>
-      {children}
-    </CompositeProvider>
-  )
-}
-```
-
-Use the `.dark` class on the document root for dark mode. Override the CSS variables in your own stylesheet. Composite ships its own compiled styles and works independently of `@fabricator-ui/react`. If you use both Button components in one file, alias the primitive with `import { Button as CompositeButton } from "@fabricator-ui/composite"`.
-
-See the [Composite docs](https://fabricator.sharphaw.com/composite/docs) for the full API, examples and the editable source option.
+See the [docs](https://fabricator.sharphaw.com/composite/docs) for every prop and a live example of each part.

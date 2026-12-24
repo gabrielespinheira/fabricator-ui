@@ -1,4 +1,5 @@
-// The web packages share the registry's tokens, foundations and utilities.
+// The compiled stylesheet of the npm distributions: @fabricator-ui/react and
+// @fabricator-ui/html. Same tokens, foundations and utilities as the registry.
 
 import { existsSync } from "node:fs"
 import { readFile } from "node:fs/promises"
@@ -22,6 +23,7 @@ import {
   TYPEFACE_CSS,
   TYPEFACE_FAMILIES,
 } from "@/registry/fabricator/package-fonts"
+import { RADIUS_BASE_CSS } from "@/registry/fabricator/radius"
 
 import { PACKAGE_CLASS_PREFIX } from "./react-package-source"
 
@@ -104,6 +106,39 @@ async function compileStyles(input: string[], candidates: string[]) {
   return optimize(compiler.build(candidates), { minify: true }).code
 }
 
+/** The page base's rules on the package's own elements only. Naming one of our slots is as good as the scope. */
+function toOwnElements(rules: CssObject, scope: string): CssObject {
+  return Object.fromEntries(
+    Object.entries(rules).map(([selector, value]) => {
+      const own = selector.split(/, (?![^(]*\))/).map((part) =>
+        /data-slot\W?=/.test(part)
+          ? part
+          : // The element comes first: `*`, or attributes and pseudo-classes.
+            part.replace(
+              /^(?:\*|(?:\[[^\]]+\]|:[\w-]+(?:\([^)]+\))?)*)/,
+              (element) => (element === "*" ? "" : element) + scope
+            )
+      )
+      return [own.join(", "), value]
+    })
+  )
+}
+
+/** What the page base does for more than the page: corners, contrast themes and Reduce Transparency. */
+function getOwnBase(base: CssObject | string | undefined, scope: string) {
+  const own = toOwnElements(RADIUS_BASE_CSS, scope)
+  for (const query of [
+    "@media (prefers-reduced-transparency: reduce)",
+    "@media (forced-colors: active)",
+  ]) {
+    const rules = typeof base === "object" ? base[query] : undefined
+    if (typeof rules !== "object")
+      throw new Error(`The foundations have no ${query}`)
+    own[query] = toOwnElements(rules, scope)
+  }
+  return own
+}
+
 /** The tokens, modes and resets, without utilities. Without `pageBase`, it resets only the package's own elements. */
 function baseRules(options: { pageBase?: CssObject } = {}) {
   const { cssVars } = FABRICATOR_FOUNDATIONS
@@ -148,6 +183,7 @@ function baseRules(options: { pageBase?: CssObject } = {}) {
             padding: "0",
             background: "transparent",
           },
+          ...getOwnBase(base, scope),
         }),
         ...rules,
         // Typefaces (data-font, data-font-heading).
@@ -163,7 +199,7 @@ function baseRules(options: { pageBase?: CssObject } = {}) {
  */
 export async function buildPackageStyles(
   candidates: string[],
-  options: { pageBase?: CssObject; extraCss?: CssObject } = {}
+  options: { pageBase?: CssObject } = {}
 ) {
   const { pageBase, css } = baseRules(options)
   const [theme, utilities, ...rest] = utilityImports()
@@ -175,7 +211,6 @@ export async function buildPackageStyles(
       utilities,
       ...rest,
       css,
-      options.extraCss ? renderCss(options.extraCss) : "",
       getUtilitiesCss(),
     ],
     candidates
@@ -312,10 +347,15 @@ const SHARED_BY = 12
  * every utility sits in a layer, `components.<layer>`, in Tailwind's own class
  * order; a layer holds rules that can't set the same property, and the base
  * declares the layers' order once.
+ *
+ * `ownCss` is what a file needs besides utilities. It joins the base layer.
  */
 export async function buildPackageStylesheets(
-  files: ReadonlyMap<string, readonly string[]>
+  files: ReadonlyMap<string, readonly string[]>,
+  ownCss: ReadonlyMap<string, CssObject> = new Map()
 ) {
+  for (const file of ownCss.keys())
+    if (!files.has(file)) throw new Error(`${file} has CSS but isn't packaged`)
   const all = [...new Set([...files.values()].flat())].sort()
   const system = await __unstable__loadDesignSystem(
     [...utilityImports(), getUtilitiesCss()].join("\n"),
@@ -393,9 +433,15 @@ export async function buildPackageStylesheets(
 
   const stylesheets = new Map<string, string>()
   for (const [file, candidates] of files) {
-    const css = toLayeredCss(
-      new Set(candidates.filter((candidate) => !isInBase(candidate)))
-    )
+    const own = ownCss.get(file)
+    const css = [
+      own
+        ? optimize(renderCss({ "@layer base": own }), { minify: true }).code
+        : "",
+      toLayeredCss(
+        new Set(candidates.filter((candidate) => !isInBase(candidate)))
+      ),
+    ].join("")
     if (css) stylesheets.set(file, `${CSS_LAYER_ORDER}\n${css}`)
   }
 
