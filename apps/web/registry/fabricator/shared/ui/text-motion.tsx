@@ -422,6 +422,9 @@ function TextMotionPieces({
       <span
         ref={innerRef}
         aria-hidden
+        // Only Latin text splits. On a right-to-left page its words, each a box
+        // of its own, would line up backwards.
+        dir={unit === "word" || unit === "character" ? "ltr" : undefined}
         data-slot="text-motion-pieces"
         data-state={state}
         data-grouped={isGrouped ? "" : undefined}
