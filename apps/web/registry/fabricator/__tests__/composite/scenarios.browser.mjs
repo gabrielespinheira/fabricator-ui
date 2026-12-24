@@ -3569,7 +3569,11 @@ scenario("choices", "a form elsewhere resets them in place", async (t) => {
       (nodes) =>
         nodes
           .filter((node) => node.checkVisibility())
-          .map((node) => node.ariaChecked ?? node.textContent)
+          .map(
+            (node) =>
+              node.ariaChecked ??
+              node.querySelector("[data-slot=select-value]").textContent
+          )
     )
   const sent = () =>
     t.get("form", (form) => Object.fromEntries(new FormData(form)))
@@ -3586,7 +3590,8 @@ scenario("choices", "a form elsewhere resets them in place", async (t) => {
   await t.until(() => document.querySelector("[role=option]"))
   await t.wait(100)
   await t.key("ArrowDown", "Enter")
-  await closed(t)
+  // The list keeps the focus until it has faded.
+  await t.until(() => document.activeElement.matches("[role=combobox]"))
   deepEqual(await sent(), {
     note: "",
     plan: "pro",
