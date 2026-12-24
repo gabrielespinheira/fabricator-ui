@@ -20,15 +20,21 @@
   @apply size-(--density-icon-14) [stroke-width:var(--density-icon-stroke-14)]! text-muted-foreground transition-colors duration-feedback;
 }
 
-/* Popup: surface 3 with its shadow ring (no border), the surface corner, p-1, on
-     the popup motion. The scrolling list inside is a fluid hover container
-     (Base UI: the popup; Radix: the viewport). */
+/* Popup: surface 3 with its shadow ring (no border) and the surface corner, on
+     the popup motion. */
 .cn-select-content {
-  @apply min-w-36 rounded-(--radius-surface) bg-surface-3 p-1 text-popover-foreground shadow-surface-3 motion-popup [--fluid-hover-radius:var(--radius-nested)] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
+  @apply min-w-36 rounded-(--radius-surface) bg-surface-3 text-popover-foreground shadow-surface-3 motion-popup [--fluid-hover-radius:var(--radius-nested)] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0;
 }
 
 .cn-select-content-logical {
   @apply motion-popup;
+}
+
+/* The list scrolls and is the fluid hover container. It scrolls a row clear of
+     the arrows (their icon and py-1), which lie over its first and last rows,
+     and 4px more: the chosen row is scrolled to while it still drops in. */
+.cn-select-list {
+  @apply scroll-py-[calc(var(--density-icon-16)+--spacing(3))] p-1;
 }
 
 .cn-select-label {

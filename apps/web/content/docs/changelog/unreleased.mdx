@@ -2,6 +2,7 @@
 title: Unreleased
 description: Components do far less work on a busy page, Reduce Motion makes them still, and a slow connection loads media only when someone asks for it.
 updated:
+  - /docs/components/select
   - /docs/foundations/motion
   - /docs/foundations/theme
 ---
@@ -13,6 +14,12 @@ updated:
 **With the system's Reduce Motion on, components are now still.** They used to keep their fades. Popups, dialogs and toasts appear and leave at once, and charts, Text Motion and streamed replies show their final state, as with `data-motion="off"`. The setting is followed while the page is open, on the web and on React Native. Spinner, Progress without a value and the loader's outline keep moving, because a still loading indicator looks frozen; `data-motion="off"` stops them too.
 
 `useMotionPolicy()` from `lib/motion-policy` answers the same question for your own motion. See [Motion](/docs/foundations/motion#reduced-motion).
+
+### Select
+
+A long Select keeps its highlight and its selected row in place while the list scrolls. The highlight used to stay behind, sit between two rows or light the wrong one, and arrow keys could push the popup out of line with its scroll arrows. The arrows now also show when the popup opens beside the trigger, and a row reached with the keyboard stops clear of them.
+
+The list inside `SelectContent` is now the part that scrolls, with `data-slot="select-list"`, and it carries the padding `SelectContent` had.
 
 ### Reduced transparency
 
