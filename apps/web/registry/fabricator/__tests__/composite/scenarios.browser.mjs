@@ -3696,6 +3696,28 @@ scenario("pictures", "a photo is cropped and tinted as asked", async (t) => {
   equal(await t.style(".glass", "backdropFilter"), "none")
 })
 
+scenario("private photo", "a blur without a tint still hides it", async (t) => {
+  // Chrome's styles say it is blurred whether or not it draws the blur.
+  await t.until(() =>
+    document.getAnimations().every((one) => one.playState === "finished")
+  )
+  const { point } = await t.place("#private")
+  const clip = { x: point.x - 40, y: point.y - 5, width: 80, height: 10 }
+  const shot = await t.page.screenshot({ clip, encoding: "base64" })
+  const spread = await t.page.evaluate(async (shot) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${shot}`
+    await image.decode()
+    const canvas = new OffscreenCanvas(image.width, image.height)
+    const context = canvas.getContext("2d")
+    context.drawImage(image, 0, 0)
+    const { data } = context.getImageData(0, 0, image.width, image.height)
+    const reds = data.filter((_, at) => at % 4 === 0)
+    return Math.max(...reds) - Math.min(...reds)
+  }, shot)
+  ok(spread < 60, `the stripes show: ${spread} apart`)
+})
+
 scenario(
   "frames",
   "a photo keeps the size it was given, and so does its fallback",

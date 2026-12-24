@@ -48,6 +48,9 @@ export function Fade({
       : undefined
   }
   const filter = blur > 0 ? "blur(" + blur + "px)" : undefined
+  // Chrome leaves out the blur of a part that paints nothing, such as one with
+  // no tint, inside two corners that aren't circular. A clear gradient paints.
+  const clear = filter && "linear-gradient(transparent, transparent)"
   return (
     <div
       data-slot="composite-fade"
@@ -71,7 +74,7 @@ export function Fade({
       )}
       style={{
         backgroundColor: from ? undefined : tint(1),
-        backgroundImage: gradient(ramp.map(tint)),
+        backgroundImage: gradient(ramp.map(tint)) ?? clear,
         backdropFilter: filter,
         WebkitBackdropFilter: filter,
         // A blur has no gradient of its own to follow.

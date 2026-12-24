@@ -1944,6 +1944,24 @@ function Pictures() {
   )
 }
 
+/** Stripes that only a blur turns grey, in a rounded photo in a rounded card. */
+function PrivatePhoto() {
+  const stripes = "repeating-linear-gradient(90deg, #000 0 4px, #fff 4px 8px)"
+  return (
+    <Surface className="w-90 overflow-hidden [corner-shape:superellipse(1.5)]">
+      <div className="isolate overflow-auto p-4">
+        <Surface
+          id="private"
+          className="relative h-48 w-80 overflow-hidden [corner-shape:superellipse(1.5)]"
+        >
+          <div className="size-full" style={{ backgroundImage: stripes }} />
+          <Fade blur={14} strength={0} />
+        </Surface>
+      </div>
+    </Surface>
+  )
+}
+
 function Photos() {
   const [src, setSrc] = React.useState(PIXEL)
   useAct("setSrc", (next) => setSrc(String(next)))
@@ -2827,6 +2845,7 @@ export const scenes: Record<string, () => React.ReactNode> = {
   phones: () => <Phones />,
   choices: () => <Choices />,
   pictures: () => <Pictures />,
+  "private photo": () => <PrivatePhoto />,
   frames: () => <Frames />,
   tight: () => <Tight />,
   "tabs with items in a panel": () => <PanelWithItems />,
