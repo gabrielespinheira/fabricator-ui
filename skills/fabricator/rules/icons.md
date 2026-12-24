@@ -69,6 +69,7 @@ Verify availability in the installed version; React Native exports must be check
 | Static outline             | `@fabricator-ui/icons`          | Named imports for known actions                                              |
 | Company mark               | `@fabricator-ui/icons/brands`   | Verified brand export; `color="brand"` only when brand colour is appropriate |
 | File type                  | `@fabricator-ui/icons/files`    | `FileTypeIcon` resolves a filename; inspect its props before use             |
+| Emoji                      | `@fabricator-ui/icons/emoji`    | `ThumbsUpEmoji`: the Unicode name plus `Emoji`; read aloud unless hidden     |
 | Icon name from stored data | `@fabricator-ui/icons/dynamic`  | `DynamicIcon` with a fallback for unknown names                              |
 | Icon picker/search         | `@fabricator-ui/icons/catalog`  | `searchIcons` searches names, aliases and tags                               |
 | Meaningful icon animation  | `@fabricator-ui/icons/animated` | Optional Motion peer; web only                                               |

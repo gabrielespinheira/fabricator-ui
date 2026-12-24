@@ -1,7 +1,7 @@
 {
   "name": "@fabricator-ui/icons-static",
   "version": "0.12.0",
-  "description": "Fabricator Icons as SVG files, a sprite, JSON data and SVG strings, plus a PNG exporter for desktop apps.",
+  "description": "Fabricator Icons and Emoji as SVG files, a sprite, JSON data and SVG strings, plus a PNG exporter for desktop apps.",
   "license": "MIT",
   "type": "module",
   "homepage": "https://fabricator.sharphaw.com/icons",
@@ -18,6 +18,7 @@
     "icons",
     "duotone",
     "brand-icons",
+    "emoji",
     "svg",
     "sprite"
   ],
@@ -67,6 +68,8 @@
     "./icon-scales.json": "./icon-scales.json",
     "./brand-nodes.json": "./brand-nodes.json",
     "./tags.json": "./tags.json",
+    "./emoji/*.svg": "./emoji/*.svg",
+    "./emoji.json": "./emoji.json",
     "./package.json": "./package.json",
     "./files": {
       "import": {
@@ -156,7 +159,9 @@
     "files",
     "files-sprite.svg",
     "fill",
-    "duotone"
+    "duotone",
+    "emoji",
+    "emoji.json"
   ],
   "publishConfig": {
     "access": "public"

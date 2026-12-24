@@ -1,4 +1,5 @@
 import { loadBrands } from "./brands"
+import { buildEmojiComponentSources } from "./emoji-component-sources"
 import { buildFileComponentSources } from "./file-component-sources"
 import { loadFileIcons } from "./file-icons"
 import { getExportNames } from "./names"
@@ -328,7 +329,8 @@ export type ComponentSourceOptions = {
 /**
  * The generated sources a component package compiles: one module per icon
  * and brand, the barrels, and the shared runtime. Each package supplies its
- * own create-icon.ts and brand-icon.ts, which the modules import.
+ * own create-icon.ts, brand-icon.ts, file-icon.ts and create-emoji.ts, which
+ * the modules import.
  */
 export function buildComponentSources({
   dynamic,
@@ -340,6 +342,8 @@ export function buildComponentSources({
   const duotone = icons.map((icon) => icon.duotone)
   const files = new Map<string, string>()
   for (const [name, source] of buildFileComponentSources())
+    files.set(name, source)
+  for (const [name, source] of buildEmojiComponentSources())
     files.set(name, source)
   for (const [file, content] of readRuntimeFiles())
     files.set(`runtime/${file}`, content)

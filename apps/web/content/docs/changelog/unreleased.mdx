@@ -1,0 +1,25 @@
+---
+title: Unreleased
+description: Fabricator Emoji, 1,914 flat emoji for React, React Native and SVG.
+new:
+  - /docs/icons/emoji
+updated:
+  - /docs/icons/static
+  - message
+---
+
+## Fabricator Emoji
+
+Original flat drawings for all 1,914 emoji in Unicode 17, without the skin-tone variants. They read from 14px up on light and dark, and look the same on every platform. See [Emoji](/docs/icons/emoji).
+
+```tsx
+import { ThumbsUpEmoji } from "@fabricator-ui/icons/emoji"
+```
+
+- **React and React Native.** `@fabricator-ui/icons/emoji` and `@fabricator-ui/icons-react-native/emoji` export a component per emoji. An imported emoji adds about 800 bytes to a web bundle.
+- **Files.** `@fabricator-ui/icons-static` has them as `emoji/<name>.svg`, and `emoji.json` maps every character to its file.
+
+## Reactions in messages
+
+- [Message](/docs/components/message#reactions) sizes emoji and icons placed straight in `MessageReactions`, at 16px in the default density. An icon with its own `size-*` class keeps it.
+- `messenger-01` draws its quick reactions with Fabricator Emoji. A reaction it has no drawing for shows as its character.

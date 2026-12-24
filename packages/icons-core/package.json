@@ -14,6 +14,7 @@
     "brands": "bun ./scripts/import-brands.ts",
     "check:icons": "bun ./scripts/check.ts",
     "sheet": "bun ./scripts/sheet.ts",
+    "emoji": "bun ./scripts/emoji-gallery.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "format:write": "vp fmt \"{src,scripts}/**/*.ts\" package.json tsconfig.json icons.lock.json CONTRIBUTING.md",

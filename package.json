@@ -43,6 +43,7 @@
     "icons:brands": "bun ./packages/icons-core/scripts/import-brands.ts",
     "icons:check": "bun ./packages/icons-core/scripts/check.ts",
     "icons:sheet": "bun ./packages/icons-core/scripts/sheet.ts",
+    "icons:emoji": "bun ./packages/icons-core/scripts/emoji-gallery.ts",
     "icons:files": "bun ./packages/icons-core/scripts/sync-files.ts",
     "lint:root": "vp lint scripts vite.config.ts",
     "format:root": "vp fmt --check scripts vite.config.ts package.json turbo.json .commitlintrc.json .github/workflows && bash scripts/check-style-format.sh"
