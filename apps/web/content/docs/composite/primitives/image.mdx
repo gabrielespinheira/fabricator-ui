@@ -9,7 +9,7 @@ Set Ratio to 1:1, then move the focal point from left to right. Cover crops to t
 
 ## Install
 
-[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+Composite comes with `@fab-js/react`. [Set it up](/composite/docs#install) once, then import the parts you use from `@fab-js/react/composite`.
 
 Replace the local photo paths with assets from your project.
 
@@ -18,7 +18,7 @@ Replace the local photo paths with assets from your project.
 Reserve space before the file arrives. Give the browser candidate widths with `srcSet` and describe the rendered width with `sizes`.
 
 ```tsx
-import { Image } from "@fabricator-ui/composite"
+import { Image } from "@fab-js/react/composite"
 
 export function CoverPhoto() {
   return (
@@ -45,24 +45,28 @@ Press **Simulate failure**, then **Retry photo**. A fixed-size Surface holds the
 
 ## Properties
 
-| Prop                     | Type                      | Default                | Effect                                                         |
-| ------------------------ | ------------------------- | ---------------------- | -------------------------------------------------------------- |
-| `src, alt`               | image URL and string      | alt required           | Describe the image or pass an empty alt for decoration.        |
-| `ratio`                  | string                    | intrinsic              | CSS aspect ratio.                                              |
-| `fit`                    | object-fit value          | cover                  | Choose how pixels fill the frame.                              |
-| `width, height`          | number                    | intrinsic              | Reserve image dimensions.                                      |
-| `srcSet, sizes, loading` | image attributes          | browser                | Select responsive candidates and a loading strategy.           |
-| `fallback`               | React node                | unset                  | Show in the image's box when the source is missing or fails.   |
-| `shape`                  | rounded, squircle or pill | squircle               | Override corners locally.                                      |
-| `position`               | CSS object position       | center                 | Choose the part that stays visible when cropped.               |
-| `onError`                | image event               | unset                  | Receive the native error before the fallback renders.          |
-| `onLoad`                 | image event               | unset                  | Receive the native load event.                                 |
-| `draggable`              | boolean                   | false inside a gesture | Native image dragging is off inside Drag, Swipe and Sort.      |
-| `ref, className, style`  | image attributes          | unset                  | Reach or style the image. Other image attributes pass through. |
+| Prop                     | Type                      | Default                | Effect                                                                                                               |
+| ------------------------ | ------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `src, alt`               | image URL and string      | alt required           | Describe the image or pass an empty alt for decoration.                                                              |
+| `ratio`                  | string or number          | intrinsic              | CSS aspect ratio, such as `16 / 9`. It wins over the shape of `width` and `height`.                                  |
+| `fit`                    | object-fit value          | cover                  | Choose how pixels fill the frame.                                                                                    |
+| `width, height`          | number                    | intrinsic              | The frame in pixels. It holds whatever the photo's own shape and shrinks in proportion on a narrow page.             |
+| `srcSet, sizes, loading` | image attributes          | browser                | Select responsive candidates and a loading strategy.                                                                 |
+| `fallback`               | React node                | unset                  | Show in the image's box when the source is missing or fails.                                                         |
+| `shape`                  | rounded, squircle or pill | theme                  | Override corners locally. Otherwise they follow the Surface around the image.                                        |
+| `position`               | CSS object position       | center                 | Choose the part that stays visible when cropped.                                                                     |
+| `onError`                | image event               | unset                  | Receive the native error before the fallback renders.                                                                |
+| `onLoad`                 | image event               | unset                  | Receive the native load event.                                                                                       |
+| `draggable`              | boolean                   | false inside a gesture | Native image dragging is off inside Drag, Swipe and Sort.                                                            |
+| `ref, className, style`  | image attributes          | unset                  | Reach or style the image. Other image attributes pass through, and an `id`, `data-*` or event stays on the fallback. |
 
 ## Composition notes
 
-For an avatar, reserve a square with `width` and `height` and supply initials as `fallback`. The fallback also covers a missing `src`, such as a person without a photo. For a cover, provide a wide `ratio` and responsive `srcSet` and `sizes`. The browser chooses the file. This adapter forwards image attributes and does no server-side encoding.
+For an avatar, reserve a square with `width` and `height` and supply initials as `fallback`. The fallback also covers a missing `src`, such as a person without a photo. For a cover, provide a wide `ratio` and responsive `srcSet` and `sizes`. The browser chooses the file. Resizing and encoding stay with your image pipeline.
+
+An image with a `width` keeps it beside long words in a row. Up to 96 pixels, that also holds inside a link or a Trait. Give a Surface around it `className="shrink-0"`, because a Surface makes room for its neighbours. An image that only a class sizes, such as `className="size-10"`, needs `shrink-0` too.
+
+Your classes win over both props, so `width={800} height={600} className="w-full"` fills its column at 4:3.
 
 While the file loads, the frame shows a muted fill. The photo fades in once it arrives. An image the browser already cached appears without the fade.
 

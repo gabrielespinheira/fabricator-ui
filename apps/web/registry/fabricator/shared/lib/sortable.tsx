@@ -26,7 +26,6 @@ import {
   PointerActivationConstraints,
   PointerSensor,
 } from "@dnd-kit/dom"
-import { RestrictToElement } from "@dnd-kit/dom/modifiers"
 import { DragDropProvider, DragOverlay, useDraggable } from "@dnd-kit/react"
 import { isSortable, useSortable } from "@dnd-kit/react/sortable"
 
@@ -131,52 +130,27 @@ const detectCrossedRow: CollisionDetector = ({ dragOperation, droppable }) => {
 
 function SortableProvider({
   axis,
-  boundsRef,
   onMove,
   onDraggingChange,
-  onDragMove,
-  onDrop,
   children,
 }: {
   /** Lock movement to one axis. */
   axis?: "x" | "y"
-  boundsRef?: React.RefObject<HTMLElement | null>
   /** Called once per drop that changed the order. */
   onMove: (move: SortableMove) => void
   onDraggingChange?: (isDragging: boolean) => void
-  /** The pointer during a drag, for targets outside the list. */
-  onDragMove?: (id: string, point: { x: number; y: number }) => void
-  /** Return true when something outside the list took the drop. */
-  onDrop?: (id: string, point: { x: number; y: number }) => boolean
   children: React.ReactNode
 }) {
-  const modifiers = React.useMemo(() => {
-    const directions = getAxisModifiers(axis)
-    if (!boundsRef) return directions
-    return [
-      ...directions,
-      RestrictToElement.configure({ element: () => boundsRef.current }),
-    ]
-  }, [axis, boundsRef])
   return (
     <DragDropProvider
       sensors={sensors}
       plugins={sortablePlugins}
-      modifiers={modifiers}
+      modifiers={getAxisModifiers(axis)}
       onDragStart={() => onDraggingChange?.(true)}
-      onDragMove={
-        onDragMove &&
-        (({ operation }) => {
-          if (operation.source)
-            onDragMove(String(operation.source.id), operation.position.current)
-        })
-      }
       onDragEnd={(event) => {
         onDraggingChange?.(false)
         const { source } = event.operation
         if (event.canceled || !source || !isSortable(source)) return
-        if (onDrop?.(String(source.id), event.operation.position.current))
-          return
         const move: SortableMove = {
           id: String(source.id),
           fromGroup: String(source.initialGroup ?? DEFAULT_GROUP),

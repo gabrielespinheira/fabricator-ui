@@ -59,6 +59,8 @@ async function main() {
     ...new Set([
       ...(await listComponents("registry/bases/base/ui")),
       ...(await listComponents("registry/fabricator/shared/ui")),
+      // A library of parts, so its files aren't among the components'.
+      "composite",
     ]),
   ]
     .filter((name) => !(name in FABRICATOR_EXCLUDED_ITEMS))

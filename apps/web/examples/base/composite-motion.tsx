@@ -27,7 +27,9 @@ export function CompositeMotion({
         effect={effect}
         by={by}
       >
-        <Text variant="title">Made in Lisbon</Text>
+        <Text as="h2" variant="h3">
+          Made in Lisbon
+        </Text>
       </Motion>
       <Button variant="outline" size="sm" onPress={() => replay(play + 1)}>
         Replay

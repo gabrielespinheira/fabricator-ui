@@ -15,8 +15,8 @@ export function SaveArticle() {
   return (
     <Surface level={3} direction="row" gap={6} align="center" padding={3}>
       <Surface gap={1}>
-        <Text variant="label">Field notes</Text>
-        <Text variant="caption" as="output">
+        <Text weight="medium">Field notes</Text>
+        <Text variant="sm" tone="muted" as="output">
           {saved ? "In reading list" : "6 min read"}
         </Text>
       </Surface>

@@ -23,7 +23,9 @@ function useTerms(extended: boolean) {
   const panel = (
     <Surface level={5} className="size-full" padding={5} gap={3}>
       <Surface direction="row" justify="space-between" align="center">
-        <Text variant="title">Usage terms</Text>
+        <Text as="h2" variant="h3">
+          Usage terms
+        </Text>
         <Button
           size="icon-sm"
           variant="ghost"
@@ -52,7 +54,7 @@ function useTerms(extended: boolean) {
         align="center"
         justify="space-between"
       >
-        <Text variant="caption" className="px-2">
+        <Text variant="sm" tone="muted" className="px-2">
           12 photos
         </Text>
         <Button
@@ -102,11 +104,7 @@ export function CompositeDrawer({
         </Button>
       )}
       <Fade visible={open} strength={strength} onPress={() => setOpen(false)} />
-      <Float
-        placement={edge}
-        gap={12}
-        onDismiss={open ? () => setOpen(false) : undefined}
-      >
+      <Float placement={edge} gap={12} onDismiss={() => setOpen(false)}>
         <Motion
           className={bottom ? "w-full" : "h-full"}
           speed={speed}

@@ -10,9 +10,14 @@ export function CompositeAvatar({
     <Image
       src={initials ? undefined : "/avatars/01.png"}
       alt="Ana Martins"
+      width={64}
+      height={64}
       shape={shape}
-      className="size-16"
-      fallback={<Text variant="title">AM</Text>}
+      fallback={
+        <Text as="span" variant="h3">
+          AM
+        </Text>
+      }
     />
   )
 }

@@ -3,6 +3,7 @@ import ts from "@typescript/typescript6"
 import { describe, expect, it } from "vitest"
 
 import {
+  compositePackage,
   compositeRoot,
   compositeSections,
   getCompositePath,
@@ -20,7 +21,7 @@ describe("Composite", () => {
     const source =
       'import { Surface } from "@/styles/base-fabricator/lib/composite"\nexport function Card({ level = 2 }: { level?: number } = {}) {\n  return <Surface level={level} />\n}'
     const result = getCompositeSource(source, { level: 5 })
-    expect(result).toContain('from "@fabricator-ui/composite"')
+    expect(result).toContain('from "@fab-js/react/composite"')
     expect(result).toContain("level = 5")
   })
   it("lists every reference once and gives only Examples a section page", () => {
@@ -56,14 +57,16 @@ describe("Composite", () => {
 })
 
 describe("Composite source", () => {
-  it("only updates the demo parameters and normalizes both generated imports", () => {
-    const source = `import { Surface } from "@/styles/ui-sdk-fabricator/lib/composite"
+  it("only updates the demo parameters and the imports", () => {
+    const source = `import { StarIcon } from "@fabricator-ui/icons"
+import { Surface } from "@/styles/base-fabricator/lib/composite"
 export function Demo({ level = 1 }: { level?: number } = {}) {
   const caption = "level = 1 "
   return <Surface level={level}>{caption}</Surface>
 }`
     const code = getCompositeSource(source, { level: 4 })
-    expect(code).toContain('from "@fabricator-ui/composite"')
+    expect(code).toContain('from "@fab-js/icons"')
+    expect(code).toContain(`from "${compositePackage}"`)
     expect(code).toContain("level = 4")
     expect(code).toContain('caption = "level = 1 "')
   })
@@ -85,7 +88,7 @@ export function Demo({ level = 1 }: { level?: number } = {}) {
         "utf8"
       )
       const code = getCompositeSource(source, {})
-      expect(code).toContain('from "@fabricator-ui/composite"')
+      expect(code).toContain(`from "${compositePackage}"`)
       expect(code).not.toContain("@/styles/")
       expect(code).toContain("export function")
     }

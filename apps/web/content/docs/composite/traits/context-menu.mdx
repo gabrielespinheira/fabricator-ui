@@ -9,7 +9,7 @@ Right-click a document, long press on touch or focus it and press Shift+F10. Eac
 
 ## Install
 
-[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+Composite comes with `@fab-js/react`. [Set it up](/composite/docs#install) once, then import the parts you use from `@fab-js/react/composite`.
 
 ## Basic usage
 
@@ -19,7 +19,7 @@ Use stable IDs when labels can change. One menu can serve several buttons withou
 "use client"
 
 import * as React from "react"
-import { Button, ContextMenu, Text } from "@fabricator-ui/composite"
+import { Button, ContextMenu, Text } from "@fab-js/react/composite"
 
 export function DocumentActions() {
   const [pinned, setPinned] = React.useState("")
@@ -56,7 +56,7 @@ import {
   type MenuAction,
   Surface,
   Text,
-} from "@fabricator-ui/composite"
+} from "@fab-js/react/composite"
 
 export function ReportRow({ onDelete }: { onDelete: (id: string) => void }) {
   const [starred, setStarred] = React.useState(false)
@@ -84,12 +84,12 @@ export function ReportRow({ onDelete }: { onDelete: (id: string) => void }) {
 
 ### ContextMenu
 
-| Prop           | Type                     | Default  | Effect                                                              |
-| -------------- | ------------------------ | -------- | ------------------------------------------------------------------- |
-| `actions`      | action array or function | required | Supply the actions, or return them for the target ID.               |
-| `open`         | boolean                  | unset    | Pass false to close the menu from code. It opens from a gesture.    |
-| `onOpenChange` | function                 | unset    | Receive the open state and target ID when the menu opens or closes. |
-| `children`     | React node               | required | The region whose items open the menu.                               |
+| Prop           | Type                     | Default  | Effect                                                                        |
+| -------------- | ------------------------ | -------- | ----------------------------------------------------------------------------- |
+| `actions`      | action array or function | required | Supply the actions, or return them for the target ID.                         |
+| `disabled`     | boolean                  | false    | Leave the region to the browser's own menu, and close this one if it is open. |
+| `onOpenChange` | function                 | unset    | Receive the open state and target ID when the menu opens or closes.           |
+| `children`     | React node               | required | The region whose items open the menu.                                         |
 
 ### Menu
 
@@ -112,7 +112,7 @@ export function ReportRow({ onDelete }: { onDelete: (id: string) => void }) {
 | `destructive` | boolean                       | false    | Emphasize a destructive action.                                            |
 | `shortcut`    | string                        | unset    | Display a key hint such as ⌘D. Register the key yourself.                  |
 | `checked`     | boolean or function of the ID | unset    | Render a checkable item. `onPress` runs when it toggles.                   |
-| `hidden`      | boolean or function of the ID | false    | Leave the action out for this target.                                      |
+| `hidden`      | boolean or function of the ID | false    | Leave the action, group or submenu out for this target.                    |
 | `type`        | separator or group            | unset    | Draw a line between actions, or group `actions` under an optional `label`. |
 | `actions`     | action array                  | unset    | Nest actions in a group, or in a submenu named by `label`.                 |
 
@@ -120,7 +120,9 @@ export function ReportRow({ onDelete }: { onDelete: (id: string) => void }) {
 
 The menu targets the closest element with `data-composite-id`. A Button or Surface with `itemId` sets it, and so does each [Sort](/composite/docs/traits/sort) item. Use a stable `itemId` on each so the same action can target an inactive item. Each action needs a unique label and an `onPress(id)` callback. Without an item ID the callback receives an empty string. In a sortable row, long press the label for actions and use the grip for reordering.
 
-Pass a function as `actions` to build the list for each target. `disabled`, `checked` and `hidden` also accept a function of the ID. When no action is visible for a target, the menu stays closed. Add `{ type: "separator" }` between actions and `{ type: "group", label: "Share", actions: [...] }` for a labelled group. An entry with `label` and `actions` and no `onPress` opens a submenu. An `icon` can be a rendered node or an icon component such as `PinIcon`.
+Pass a function as `actions` to build the list for each target. `disabled`, `checked` and `hidden` also accept a function of the ID. When no action is visible for a target, the browser's own menu opens instead, and a `Menu` stays closed. It also opens in text fields, where people need paste and spelling. Groups and lines with nothing left to show disappear. Add `{ type: "separator" }` between actions and `{ type: "group", label: "Share", actions: [...] }` for a labelled group. An entry with `label` and `actions` and no `onPress` opens a submenu. An `icon` can be a rendered node or an icon component such as `PinIcon`.
+
+Wrap a whole list in one ContextMenu instead of each row. It adds no layout box and builds the menu when someone opens it.
 
 Offer a `Menu` beside items that also have a context menu. Keyboard users can open both, but a visible button is easier to find.
 

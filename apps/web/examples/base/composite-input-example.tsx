@@ -38,7 +38,7 @@ export function FilterCities() {
           )
         }
       />
-      <Text variant="caption" as="output">
+      <Text variant="sm" tone="muted" as="output">
         {matches.join(" · ") || "No matching cities"}
       </Text>
     </Surface>

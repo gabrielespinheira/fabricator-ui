@@ -28,7 +28,7 @@ export function CompositeResize({
     axis === "both"
       ? {
           axis,
-          initial: { width: 244, height: 204 },
+          defaultValue: { width: 244, height: 204 },
           min: { width: 164, height: 156 },
           max: { width: 280, height: 240 },
           snapPoints: snap
@@ -37,7 +37,7 @@ export function CompositeResize({
         }
       : {
           axis,
-          initial: axis === "x" ? 244 : 204,
+          defaultValue: axis === "x" ? 244 : 204,
           min: axis === "x" ? 164 : 156,
           max: axis === "x" ? 280 : 240,
           snapPoints: snap ? (axis === "x" ? horizontal : vertical) : undefined,
@@ -70,16 +70,16 @@ export function CompositeResize({
           />
           <Fade color="midnightblue" strength={0.58} />
           <Surface className="relative" align={left && top ? "end" : "start"}>
-            <Text variant="label" className="text-white">
+            <Text weight="medium" className="text-white">
               Lisbon
             </Text>
-            <Text variant="metric" className="text-white">
+            <Text as="span" variant="h1" className="text-white">
               21°
             </Text>
           </Surface>
           <Surface className="relative" align={left && !top ? "end" : "start"}>
             <Icon icon={CloudSunIcon} size={22} />
-            <Text variant="caption" className="text-white">
+            <Text variant="sm" className="text-white">
               High 24° · Low 15°
             </Text>
           </Surface>

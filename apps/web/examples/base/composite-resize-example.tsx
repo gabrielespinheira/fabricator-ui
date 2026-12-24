@@ -29,8 +29,8 @@ export function Inspector() {
             justify="center"
             gap={1}
           >
-            <Text variant="label">Inspector</Text>
-            <Text variant="caption" as="output">
+            <Text weight="medium">Inspector</Text>
+            <Text variant="sm" tone="muted" as="output">
               {width} px
             </Text>
           </Surface>

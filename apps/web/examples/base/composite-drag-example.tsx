@@ -26,11 +26,11 @@ export function PhotoCaption() {
       <Drag
         axis="y"
         label="Caption"
-        onMove={({ y }) => setOffset(Math.round(y))}
+        onValueChange={({ y }) => setOffset(Math.round(y))}
       >
         <Surface level={4} padding={2} gap={1} align="center">
-          <Text variant="label">Evening light</Text>
-          <Text variant="caption" as="output">
+          <Text weight="medium">Evening light</Text>
+          <Text variant="sm" tone="muted" as="output">
             {offset} px from center
           </Text>
         </Surface>

@@ -80,6 +80,8 @@ const FRAMES = new Set([
 const LAYOUT_MOTION = new Set([
   "bases/base/ui/drawer.tsx",
   "bases/base/ui/navigation-menu.tsx",
+  "fabricator/shared/lib/composite-motion.tsx",
+  "fabricator/shared/lib/composite-resize.tsx",
   "styles/fabricator/accordion.css",
   "styles/fabricator/agent-status.css",
   "styles/fabricator/app-shell.css",

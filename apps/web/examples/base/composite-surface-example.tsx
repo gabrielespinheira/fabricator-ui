@@ -9,7 +9,9 @@ export function ActivitySummary() {
   return (
     <Surface level={3} padding={4} gap={3} className="w-full max-w-sm">
       <Surface direction="row" align="center" justify="space-between">
-        <Text variant="subtitle">This week</Text>
+        <Text as="h3" variant="h4">
+          This week
+        </Text>
         <Button size="xs" variant="outline" onPress={() => setSplit(!split)}>
           {split ? "Stack" : "Split"}
         </Button>
@@ -17,7 +19,7 @@ export function ActivitySummary() {
       <Surface columns={split ? 2 : undefined} gap={2}>
         {["12 edits", "4 comments"].map((item) => (
           <Surface key={item} level={1} padding={3}>
-            <Text variant="label">{item}</Text>
+            <Text weight="medium">{item}</Text>
           </Surface>
         ))}
       </Surface>

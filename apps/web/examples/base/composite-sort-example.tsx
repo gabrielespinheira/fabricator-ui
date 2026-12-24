@@ -13,7 +13,7 @@ import {
 
 export function SavedViews() {
   const [order, setOrder] = React.useState(["All", "Open", "Closed"])
-  const [active, setActive] = React.useState(["Open"])
+  const [active, setActive] = React.useState("Open")
   return (
     <Surface className="max-w-full" align="center" gap={3}>
       <Scroll axis="x" className="max-w-full p-2">
@@ -27,8 +27,8 @@ export function SavedViews() {
           </Sort>
         </Group>
       </Scroll>
-      <Text as="output" variant="caption">
-        Showing {active[0]} · Position {order.indexOf(active[0]) + 1}
+      <Text as="output" variant="sm" tone="muted">
+        Showing {active} · Position {order.indexOf(active) + 1}
       </Text>
     </Surface>
   )

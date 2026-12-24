@@ -17,7 +17,7 @@ export function ExportStatus() {
         <Surface className="h-20" justify="center">
           <Motion visible={visible} enter="slide" exit="fade">
             <Surface level={4} padding={4}>
-              <Text variant="label">12 photos ready to download</Text>
+              <Text weight="medium">12 photos ready to download</Text>
             </Surface>
           </Motion>
         </Surface>

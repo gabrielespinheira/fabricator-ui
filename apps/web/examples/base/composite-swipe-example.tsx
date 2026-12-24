@@ -25,8 +25,8 @@ export function InboxRow() {
         className="select-none"
       >
         <Surface gap={1}>
-          <Text variant="label">Design review</Text>
-          <Text as="output" variant="caption">
+          <Text weight="medium">Design review</Text>
+          <Text as="output" variant="sm" tone="muted">
             {archived ? "Archived" : "In your inbox"}
           </Text>
         </Surface>

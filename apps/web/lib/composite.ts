@@ -1,4 +1,11 @@
+import {
+  REACT_PACKAGE,
+  toPackageIcons,
+} from "@/app/(app)/components/_lib/playground"
+
 export const compositeRoot = "/composite/docs"
+/** What an app imports the library from. */
+export const compositePackage = REACT_PACKAGE + "/composite"
 export const compositeSections = [
   {
     id: "primitives",
@@ -59,11 +66,8 @@ export function getLessonName(id: string, example = false) {
 }
 
 export function getCompositeSource(source: string, values: LessonValues) {
-  return source
-    .replace(
-      /@\/styles\/(?:base|ui-sdk)-fabricator\/lib\/composite/g,
-      "@fabricator-ui/composite"
-    )
+  return toPackageIcons(source)
+    .replace("@/styles/base-fabricator/lib/composite", compositePackage)
     .replace(/export function \w+\(\{[^}]*\}/, (parameters) =>
       parameters.replace(
         /\b(\w+) = ("[^"]*"|[\d.]+|true|false)(?=[, }\n])/g,

@@ -10,7 +10,7 @@ import {
 export function DeliveryOptions() {
   return (
     <Surface gap={3} align="start">
-      <Text variant="label">Send updates by</Text>
+      <Text weight="medium">Send updates by</Text>
       <Surface direction="row" gap={1}>
         <Group selection="multiple" defaultValue={["email"]}>
           <Button variant="outline" itemId="email">
@@ -24,9 +24,9 @@ export function DeliveryOptions() {
           </Button>
         </Group>
       </Surface>
-      <Text variant="label">Frequency</Text>
+      <Text weight="medium">Frequency</Text>
       <Surface direction="row" gap={1}>
-        <Group selection="single" defaultValue={["daily"]}>
+        <Group selection="single" defaultValue="daily">
           <Button variant="outline" itemId="daily">
             Daily
           </Button>

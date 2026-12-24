@@ -37,11 +37,7 @@ export function CompositeTabStrip({
               handle="none"
               onMove={setItems}
             >
-              {(id) => (
-                <Button variant="ghost" itemId={id}>
-                  {id}
-                </Button>
-              )}
+              {(id) => <Button itemId={id}>{id}</Button>}
             </Sort>
           </ContextMenu>
         </Group>

@@ -1,3 +1,4 @@
+// The website's playgrounds and pages. The parts have their own suite, `composite:test`.
 // Run with the site up, from apps/web: node registry/fabricator/__tests__/composite.browser.mjs
 import assert from "node:assert/strict"
 import { existsSync } from "node:fs"
@@ -170,7 +171,7 @@ try {
   )
 
   await openLesson("primitives/surface")
-  const layers = preview + ' [data-composite-shape="squircle"]'
+  const layers = preview + " [data-slot=composite-surface]"
   const radii = () =>
     page.$$eval(layers, (nodes) =>
       nodes.map((node) => {
@@ -252,7 +253,7 @@ try {
   await page.waitForFunction(
     (selector) => {
       const mark = document.querySelector(
-        selector + " [data-composite-indicator]"
+        selector + " [data-slot=composite-tab-indicator]"
       )
       const tab = document.querySelector(
         selector + ' [role="tab"][aria-selected="true"]'
@@ -329,13 +330,13 @@ try {
   const sourcePanel = playground + ' pre[aria-label="Example source"]'
   assert.equal(
     await page.$eval(sourcePanel, (node) =>
-      node.innerText.includes("@fabricator-ui/composite")
+      node.innerText.includes("@fab-js/react/composite")
     ),
     false
   )
   const imports = playground + ' button[aria-label="Imports"]'
   await page.click(imports)
-  await waitForText(sourcePanel, "@fabricator-ui/composite")
+  await waitForText(sourcePanel, "@fab-js/react/composite")
   await page.click(imports)
   await checkCaret(false)
   const leadingIcon = preview + ' [data-align="inline-start"] svg'
@@ -494,19 +495,11 @@ try {
 
   await openLesson("traits/scroll")
   const collection = preview + ' [aria-label="Photo collection"]'
-  await page.waitForSelector(collection + "[data-fade-end]")
-  assert.equal(await page.$(collection + "[data-fade-start]"), null)
-  await page.$eval(collection, (node) => {
-    node.scrollTop = node.scrollHeight
-  })
-  await page.waitForSelector(
-    collection + "[data-fade-start]:not([data-fade-end])"
-  )
+  const mask = () =>
+    page.$eval(collection, (node) => getComputedStyle(node).maskImage)
+  assert.notEqual(await mask(), "none")
   await page.click(playground + ' [aria-label="Fade"]')
-  assert.equal(
-    await page.$eval(collection, (node) => getComputedStyle(node).maskImage),
-    "none"
-  )
+  assert.equal(await mask(), "none")
   await scrollToExample()
   await page.$eval(example + ' [aria-label="Shot list"]', (region) => {
     region.scrollTop = region.scrollHeight
@@ -517,7 +510,7 @@ try {
 
   await openLesson("traits/fade")
   await waitForText(preview, "Photo details")
-  const overlay = preview + " [data-composite-fade]"
+  const overlay = preview + " [data-slot=composite-fade]"
   assert.match(
     await page.$eval(overlay, (node) => getComputedStyle(node).backdropFilter),
     /blur/
@@ -569,7 +562,7 @@ try {
   const grip = preview + ' [aria-label="Move Cover"]'
   assert.ok(await page.$(grip + " svg"))
   // Moves are announced in one polite region per document.
-  const announcer = "[data-composite-announcer]"
+  const announcer = "[data-slot=composite-announcer]"
   await page.focus(grip)
   await page.keyboard.press("ArrowDown")
   await waitForText(announcer, "position 2")
@@ -635,7 +628,7 @@ try {
   await waitForText(example, "In your inbox")
 
   await openLesson("traits/drop")
-  const zone = preview + ' [data-slot="file-upload-dropzone"]'
+  const zone = preview + " [data-slot=composite-drop]:has(> input)"
   async function sendFile(event, name, type) {
     await page.$eval(
       zone,
@@ -658,8 +651,8 @@ try {
   await sendFile("drop", "notes.txt", "text/plain")
   await waitForText(zone, "Choose images only")
   await page.click(playground + ' [role="tab"]::-p-text(Line)')
-  const card = preview + " [data-composite-drag]"
-  const row = preview + " [data-composite-drop]"
+  const card = preview + " [data-slot=composite-drag]"
+  const row = preview + " [data-slot=composite-drop]"
   const from = await getCenter(card)
   const to = await getCenter(row)
   await startDrag(card, to.x - from.x, to.y - from.y - 9)
@@ -670,13 +663,14 @@ try {
   await waitForText(preview, "after Cover")
   assert.equal(await page.$(row + "[data-drop-state]"), null)
   await scrollToExample()
-  const target = example + " [data-composite-drop]"
+  const target = example + " [data-slot=composite-drop]"
   const end = await getCenter(target)
   for (const [name, state, result] of [
     ["Video", "rejected", "A video cannot be a cover"],
     ["Beach", "accepted", "Cover set to Beach"],
   ]) {
-    const source = example + " [style*=translate]::-p-text(" + name + ")"
+    const source =
+      example + " [data-slot=composite-drag]::-p-text(" + name + ")"
     const start = await getCenter(source)
     await startDrag(source, end.x - start.x, end.y - start.y)
     await page.waitForSelector(target + '[data-drop-state="' + state + '"]')
@@ -688,7 +682,7 @@ try {
   await openLesson("traits/resize")
   const corner = preview + ' [role="separator"]'
   await choose("Axis", "Both")
-  const panel = preview + " [data-composite-resize]"
+  const panel = preview + " [data-slot=composite-resize]"
   // Keyboard steps and layout changes glide, so read sizes at rest.
   const dimensions = async () => {
     await settle(panel)
@@ -748,7 +742,7 @@ try {
 
   // Keyboard transfer: pick up, target the other lane, drop, keep focus.
   const board = await openExample("kanban")
-  const lanes = board + " [data-composite-drop]"
+  const lanes = board + " [data-slot=composite-drop]"
   const cover = board + ' [aria-label="Cover photo"]'
   await page.focus(cover)
   await page.keyboard.press("Space")

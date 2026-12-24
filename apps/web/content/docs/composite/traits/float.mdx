@@ -9,20 +9,20 @@ Press the bell to show or hide the notice. Parent keeps it inside the photo. Anc
 
 ## Install
 
-[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+Composite comes with `@fab-js/react`. [Set it up](/composite/docs#install) once, then import the parts you use from `@fab-js/react/composite`.
 
 ## Basic usage
 
 A parent-relative layer fills its nearest positioned ancestor. Every Surface is positioned, so the overlay stays inside the preview.
 
 ```tsx
-import { Float, Surface, Text } from "@fabricator-ui/composite"
+import { Float, Surface, Text } from "@fab-js/react/composite"
 
 export function SaveStatus() {
   return (
     <Surface className="h-40">
       <Float placement="bottom" align="end" gap={12}>
-        <Text variant="caption">Saved</Text>
+        <Text variant="sm">Saved</Text>
       </Float>
     </Surface>
   )
@@ -37,27 +37,27 @@ Move the photo credit between the start and end of the bottom edge. The action s
 
 ## Properties
 
-| Prop         | Type                                          | Default                      | Effect                                                                                     |
-| ------------ | --------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------ |
-| `relativeTo` | parent, viewport, HTMLElement or a ref to one | parent                       | Set the reference for placement.                                                           |
-| `placement`  | top, bottom, left, right or center            | bottom                       | Center applies to containers. Anchors use four sides.                                      |
-| `gap`        | number                                        | 0                            | Distance in pixels from the reference.                                                     |
-| `align`      | start, center or end                          | center                       | Align along the chosen edge. Center placement ignores this option.                         |
-| `className`  | string                                        | unset                        | Style the positioning wrapper.                                                             |
-| `layer`      | number                                        | 10 in a parent, 50 otherwise | Set the stacking order of the layer.                                                       |
-| `arrow`      | boolean                                       | false                        | Anchored layers only. Point a tip at the reference. The first Surface inside paints it.    |
-| `matchWidth` | boolean                                       | false                        | Anchored layers only. Make the layer at least as wide as the reference.                    |
-| `onDismiss`  | function                                      | unset                        | Runs on Escape or a press outside the layer and its reference. Receives escape or outside. |
-| `trapFocus`  | boolean                                       | false                        | Focus the first control on open, keep Tab inside the layer and restore focus on close.     |
-| `children`   | React node                                    | required                     | The layer content, usually a Surface.                                                      |
+| Prop                    | Type                                          | Default                      | Effect                                                                                     |
+| ----------------------- | --------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------ |
+| `relativeTo`            | parent, viewport, HTMLElement or a ref to one | parent                       | Set the reference for placement.                                                           |
+| `placement`             | top, bottom, left, right or center            | bottom                       | Center applies to containers. Anchors use four sides.                                      |
+| `gap`                   | number                                        | 0                            | Distance in pixels from the reference.                                                     |
+| `align`                 | start, center or end                          | center                       | Align along the chosen edge. Center placement ignores this option.                         |
+| `className, style, ref` | div attributes                                | unset                        | Style or reach the positioning wrapper. Other attributes and events pass through.          |
+| `layer`                 | number                                        | 10 in a parent, 50 otherwise | Set the stacking order of the layer.                                                       |
+| `arrow`                 | boolean                                       | false                        | Anchored layers only. Point a tip at the reference. The first Surface inside paints it.    |
+| `matchWidth`            | boolean                                       | false                        | Anchored layers only. Make the layer at least as wide as the reference.                    |
+| `onDismiss`             | function                                      | unset                        | Runs on Escape or a press outside the layer and its reference. Receives escape or outside. |
+| `trapFocus`             | boolean                                       | false                        | Focus the first control on open, keep Tab inside the layer and restore focus on close.     |
+| `children`              | React node                                    | required                     | The layer content, usually a Surface.                                                      |
 
 ## Composition notes
 
 For a hint, pass the trigger element or a ref to it as `relativeTo`. The floating content follows the trigger, flips or shifts near the window edge and hides when the trigger scrolls out of view. A centered placement on an element uses the bottom edge. An anchored layer limits its size to the space available. Read `--float-available-width`, `--float-available-height` and `--float-anchor-width` on the wrapper to size the content. The wrapper's `data-placement` names the side it settled on.
 
-For an in-page panel, use a positioned parent. Viewport placement uses a portal. Pass `onDismiss` to close the layer on Escape or a press outside it. When layers stack, only the most recently opened one answers Escape. Add `trapFocus` for a panel that should hold the keyboard. If focus is inside the layer when it closes, focus returns to the reference or to the element that had focus before. Float adds no role, so give a panel its role and name yourself, or use the existing Drawer.
+For an in-page panel, use a positioned parent. Viewport placement uses a portal. Pass `onDismiss` to close the layer on Escape or a press outside it. When layers stack, only the most recently opened one answers Escape, and a dialog around it stays open. Add `trapFocus` for a panel that should hold the keyboard. When the layer closes, focus returns to the reference, or to the element that had it before. Float adds no role, so give a panel its role and name yourself, or use the existing Drawer.
 
-When [Motion](/composite/docs/traits/motion) keeps a closed layer mounted for its exit, pass `onDismiss` only while the layer is open. A hidden layer with `onDismiss` still answers Escape.
+When [Motion](/composite/docs/traits/motion) keeps a closed layer mounted for its exit, you can leave `onDismiss` set. A layer whose content is closing or gone doesn't answer. Pass `trapFocus={open}`, so the layer takes the focus each time it opens.
 
 ## Combine with
 

@@ -11,7 +11,7 @@ import {
 } from "@/styles/base-fabricator/lib/composite"
 
 export function PinnedViews() {
-  const [active, setActive] = React.useState(["Inbox"])
+  const [active, setActive] = React.useState("Inbox")
   const [pinned, setPinned] = React.useState("")
   return (
     <Surface gap={3} align="center">
@@ -31,8 +31,8 @@ export function PinnedViews() {
           </Surface>
         </ContextMenu>
       </Group>
-      <Text variant="caption" as="output">
-        Open: {active[0]} · Pinned: {pinned || "None"}
+      <Text variant="sm" tone="muted" as="output">
+        Open: {active} · Pinned: {pinned || "None"}
       </Text>
     </Surface>
   )

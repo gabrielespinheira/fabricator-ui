@@ -20,7 +20,7 @@ export function CompositeSurface({
       shape={shape}
       padding={padding}
       gap={3}
-      className="w-full max-w-80 text-center text-sm font-medium"
+      className="w-full max-w-80 text-center type-base font-medium"
     >
       Surface 1
       <Surface level={3} padding={padding} gap={3}>

@@ -57,7 +57,7 @@ export function CompositeContextMenu({
           ))}
         </Surface>
       </ContextMenu>
-      <Text as="output" variant="caption">
+      <Text as="output" variant="sm" tone="muted">
         {result}
       </Text>
     </Surface>

@@ -33,8 +33,10 @@ export function CompositeCard({
         padding={4}
       >
         <Surface>
-          <Text variant="subtitle">Coastal study</Text>
-          <Text variant="caption" tone="muted" numeric>
+          <Text as="h2" variant="h4">
+            Coastal study
+          </Text>
+          <Text variant="sm" tone="muted" tabular>
             12 photos
           </Text>
         </Surface>

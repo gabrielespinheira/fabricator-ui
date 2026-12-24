@@ -26,14 +26,6 @@ export function CompositeFloat({
   const [anchor, setAnchor] = React.useState<HTMLDivElement | null>(null)
   const [open, setOpen] = React.useState(true)
   const reference = relativeTo === "anchor" ? anchor : relativeTo
-  React.useEffect(() => {
-    if (!open || relativeTo !== "viewport") return
-    function dismiss(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false)
-    }
-    window.addEventListener("keydown", dismiss)
-    return () => window.removeEventListener("keydown", dismiss)
-  }, [open, relativeTo])
   return (
     <Surface
       className="relative h-full w-full max-w-md overflow-hidden"
@@ -60,10 +52,13 @@ export function CompositeFloat({
           placement={placement}
           align={align}
           gap={gap}
+          onDismiss={(reason) => {
+            if (reason === "escape") setOpen(false)
+          }}
         >
           <Surface level={6} direction="row" align="center" padding={2} gap={1}>
             <Icon icon={CheckIcon} />
-            <Text variant="label">Saved</Text>
+            <Text weight="medium">Saved</Text>
             <Button
               size="icon-xs"
               variant="ghost"

@@ -1,7 +1,54 @@
-/** A mask groups national digits. A shorter mask must never erase a pasted number. */
+const digit = /\p{Nd}/u
+
+/** The digits of a text as 0 to 9, whatever script they are written in. */
+function getDigits(text: string) {
+  return text.replace(/\P{Nd}/gu, "").replace(/[^0-9]/gu, (char) => {
+    const code = char.codePointAt(0)!
+    let zero = code
+    while (digit.test(String.fromCodePoint(zero - 1))) zero--
+    return String((code - zero) % 10)
+  })
+}
+
+/**
+ * The digits of a whole number, its calling code first. A national number has
+ * no "+" before it, and one that starts with "00" is shorter.
+ */
+export function getWholeNumber(text: string) {
+  const digits = getDigits(text)
+  if (/^\P{Nd}*[+\uff0b]/u.test(text)) return digits
+  if (/^00\d{9}/.test(digits)) return digits.slice(2)
+}
+
+/** The country a whole number belongs to, if it is listed. */
+export function findCountry<T extends { code: string }>(
+  text: string,
+  countries: readonly T[] = [],
+  current?: T
+) {
+  const whole = getWholeNumber(text)
+  if (whole === undefined) return
+  let found: T | undefined
+  let length = 0
+  // Some share a code, so the current one comes first. Others start alike,
+  // such as +1 and +1242, so the longest one wins.
+  for (const country of current ? [current, ...countries] : countries) {
+    const code = getDigits(country.code)
+    if (code.length <= length || !whole.startsWith(code)) continue
+    found = country
+    length = code.length
+  }
+  return found
+}
+
+/**
+ * The text a phone field shows. A mask groups the national digits, and those
+ * it has no room for stay. The code of the field's own country goes, and a
+ * number from another one stays whole.
+ */
 export function formatPhone(
   input: string,
-  mask: string,
+  mask: string | undefined,
   options: {
     code?: string
     caret?: number
@@ -9,14 +56,29 @@ export function formatPhone(
     deletion?: string
   } = {}
 ) {
-  const { code, previous, deletion } = options
-  const prefix = code && input.startsWith(code) ? code.length : 0
-  let digits = input.slice(prefix).replace(/\D/g, "")
-  let before = input
-    .slice(prefix, options.caret ?? input.length)
-    .replace(/\D/g, "").length
+  const { caret: at = input.length, previous, deletion } = options
+  const code = getDigits(options.code ?? "")
+  const whole = getWholeNumber(input)
+  const isOwn = whole !== undefined && code !== "" && whole.startsWith(code)
+  let digits = getDigits(input)
+  let before = getDigits(input.slice(0, at)).length
+  if (whole !== undefined) {
+    const extra = digits.length - whole.length + (isOwn ? code.length : 0)
+    digits = digits.slice(extra)
+    before = Math.max(0, before - extra)
+  }
+  if (!mask) {
+    if (!isOwn) return { value: input, caret: at }
+    // Everything up to the code's last digit, and what set it apart.
+    let value = input
+    while (getDigits(value).length > digits.length) value = value.slice(1)
+    value = value.replace(/^[^\p{Nd}(]+/u, "")
+    return { value, caret: Math.max(0, value.length - input.length + at) }
+  }
+  if (whole !== undefined && !isOwn)
+    return { value: "+" + digits, caret: before + 1 }
   // Backspacing over punctuation should delete a digit instead of restoring the separator.
-  if (previous && digits === previous.replace(/\D/g, "")) {
+  if (previous && digits === getDigits(previous)) {
     if (deletion === "deleteContentBackward" && before > 0) {
       digits = digits.slice(0, before - 1) + digits.slice(before)
       before--
@@ -37,6 +99,36 @@ export function formatPhone(
     if (i < before) caret = value.length
   }
   return { value, caret }
+}
+
+/**
+ * What people dial before a number at home and leave out from abroad, by
+ * calling code. Elsewhere it is a 0. Where a number can start with the same
+ * digit, its length tells. From Google's libphonenumber.
+ */
+const trunks: Record<string, RegExp | undefined> = {
+  "1": /^1(?=\d{10}$)/,
+  "7": /^8(?=\d{10}$)/,
+  "36": /^06/,
+  "241": /^0(?=\d{8}$)/,
+  "250": /^0(?=\d{9}$)/,
+  "370": /^[08](?=\d{8}$)/,
+  "375": /^(80|8|0)(?=\d{9}$)/,
+  "993": /^8(?=\d{8}$)/,
+}
+
+/** Where the 0 is the number's own, so nothing goes. */
+const noTrunk = ["39", "225", "226", "229", "242", "378", "992"]
+
+/** A number as "+", calling code and digits, or "" while a part is missing. */
+export function toE164(code: string | undefined, text: string) {
+  const whole = getWholeNumber(text)
+  if (whole !== undefined) return whole && "+" + whole
+  const calling = getDigits(code ?? "")
+  let digits = getDigits(text)
+  if (!noTrunk.includes(calling))
+    digits = digits.replace(trunks[calling] ?? /^0/, "")
+  return calling && digits && "+" + calling + digits
 }
 
 export type SelectionLimits = {
@@ -61,12 +153,6 @@ export function changeSelection(
   return values.length >= max ? [...values] : [...values, id]
 }
 
-/** International E.164 digits for a national number, or "" without both parts. */
-export function toE164(code: string | undefined, national: string) {
-  const digits = national.replace(/\D/g, "").replace(/^0+/, "")
-  if (!code || !digits) return ""
-  return "+" + code.replace(/\D/g, "") + digits
-}
 export function moveItem(
   order: readonly string[],
   id: string,
@@ -91,6 +177,19 @@ export function moveItem(
   next.splice(from, 1)
   next.splice(index, 0, id)
   return next
+}
+
+/**
+ * The items in the order they had, for a move that is taken back. Those that
+ * came meanwhile keep their places, and those that went stay away.
+ */
+export function restoreOrder(
+  items: readonly string[],
+  before: readonly string[]
+) {
+  const kept = before.filter((id) => items.includes(id))
+  let next = 0
+  return items.map((id) => (kept.includes(id) ? kept[next++]! : id))
 }
 
 /** The item that moved and its new neighbours, for "move X after Y" writes. */
@@ -131,69 +230,131 @@ export function getMoveBlocker(
 export type Axis = "x" | "y"
 export type SortAxis = Axis | "grid"
 export type Point = { x: number; y: number }
+
+/**
+ * A length without the noise that measuring leaves behind it: a scale to divide
+ * by, or Firefox, which lays a page out in sixtieths of a pixel.
+ */
+export function toHundredths(length: number) {
+  const whole = Math.round(length)
+  return Math.abs(length - whole) < 0.02
+    ? whole
+    : Math.round(length * 100) / 100
+}
+
 export type DropFilter =
   | string
   | readonly string[]
   | ((item: { id: string; type?: string }) => boolean)
 
+export type Cell = { left: number; top: number; width: number; height: number }
+
+/**
+ * Where an arrow key takes an item, if anywhere. A list goes by its order. A
+ * grid goes by what is drawn, so items of any width wrap as they like: to the
+ * next on the same line, or to the one under or over most of it.
+ */
 export function getSortTarget(
   key: string,
   index: number,
   count: number,
-  axis: SortAxis,
-  columns: number,
-  rtl = false
+  getCell: (index: number) => Cell,
+  { axis, rtl = false }: { axis: SortAxis; rtl?: boolean }
 ) {
-  const horizontal = key === "ArrowRight" || key === "ArrowLeft"
-  const vertical = key === "ArrowDown" || key === "ArrowUp"
-  if (
-    (!horizontal && !vertical) ||
-    (horizontal && axis === "y") ||
-    (vertical && axis === "x")
-  )
-    return
-  const step = vertical && axis === "grid" ? columns : 1
-  const forward = horizontal
+  const isAcross = key === "ArrowRight" || key === "ArrowLeft"
+  if (!isAcross && key !== "ArrowDown" && key !== "ArrowUp") return
+  if (axis !== "grid" && isAcross !== (axis === "x")) return
+  const isForward = isAcross
     ? (key === "ArrowRight") !== rtl
     : key === "ArrowDown"
-  const next = index + (forward ? step : -step)
-  if (next < 0 || next >= count) return
-  if (
-    axis === "grid" &&
-    horizontal &&
-    Math.floor(index / columns) !== Math.floor(next / columns)
-  )
-    return
-  return next
+  const by = isForward ? 1 : -1
+  const next = index + by
+  const isItem = (at: number) => at >= 0 && at < count
+  if (axis !== "grid") return isItem(next) ? next : undefined
+
+  const own = getCell(index)
+  const isInLine = (a: Cell, b: Cell) =>
+    a.top < b.top + b.height && b.top < a.top + a.height
+  if (isAcross)
+    return isItem(next) && isInLine(own, getCell(next)) ? next : undefined
+  let line: Cell | undefined
+  let target: number | undefined
+  let most = 0
+  for (let at = next; isItem(at); at += by) {
+    const cell = getCell(at)
+    if (isInLine(own, cell)) continue
+    line ??= cell
+    if (!isInLine(line, cell)) break
+    const shared =
+      Math.min(own.left + own.width, cell.left + cell.width) -
+      Math.max(own.left, cell.left)
+    if (shared <= most) continue
+    most = shared
+    target = at
+  }
+  return target
 }
 
+/**
+ * The slot a held piece takes: it passes each neighbour it covers half of, so
+ * rows of any size change places once and stay. In a grid it finds its line
+ * first, and the gap between two lines belongs to the one it comes from.
+ */
+export function getSortSlot(
+  { x, y }: Point,
+  index: number,
+  [first, last]: readonly [number, number],
+  getCell: (index: number) => Cell,
+  {
+    axis,
+    gap = 0,
+    rtl = false,
+  }: { axis: SortAxis; gap?: number; rtl?: boolean }
+) {
+  const own = getCell(index)
+  let line = y
+  if (axis === "grid") {
+    // Above or below the grid, it stays with the first or the last line.
+    const { top, height } = getCell(last)
+    line = Math.max(getCell(first).top, Math.min(top + height, y))
+  }
+  function isPast(other: number) {
+    const cell = getCell(other)
+    const isAfter = other > index
+    if (axis === "grid") {
+      let { top } = cell
+      let bottom = top + cell.height
+      const ownBottom = own.top + own.height
+      if (top < ownBottom && own.top < bottom) {
+        top = Math.min(top, own.top)
+        bottom = Math.max(bottom, ownBottom)
+      }
+      if (line > bottom + (isAfter ? gap : 0)) return true
+      if (line < top - (isAfter ? 0 : gap)) return false
+    }
+    const travel =
+      axis === "y"
+        ? y - cell.top - cell.height / 2
+        : (x - cell.left - cell.width / 2) * (rtl ? -1 : 1)
+    const half = (axis === "y" ? own.height : own.width) / 2
+    return travel + (isAfter ? half : -half) > 0
+  }
+  let slot = index
+  while (slot < last && isPast(slot + 1)) slot++
+  if (slot === index) while (slot > first && !isPast(slot - 1)) slot--
+  return slot
+}
+
+export type DropPosition = "inside" | "before" | "after"
 export function getDropPosition(
   offset: number,
   length: number,
   rtl = false,
   nest = false
-): "before" | "after" | "inside" {
+): DropPosition {
   if (nest && offset >= length / 4 && offset <= (length * 3) / 4)
     return "inside"
   return offset < length / 2 !== rtl ? "before" : "after"
-}
-
-export type ScrollFade = boolean | "both" | "start" | "end"
-export function getScrollFade(
-  offset: number,
-  length: number,
-  viewport: number,
-  size: number,
-  edges: ScrollFade = true,
-  rtl = false
-): [number, number] {
-  const distance = Math.max(0, length - viewport)
-  const start = resizeWithin(rtl ? -offset : offset, 0, distance)
-  const extent = Math.max(0, Math.min(viewport / 2, size))
-  const leading = edges && edges !== "end" ? Math.min(start, extent) : 0
-  const trailing =
-    edges && edges !== "start" ? Math.min(distance - start, extent) : 0
-  return rtl ? [trailing, leading] : [leading, trailing]
 }
 
 /** A string or list matches the dragged ID or its type. */
@@ -202,6 +363,14 @@ export function acceptsDrop(id: string, accept?: DropFilter, type?: string) {
   if (typeof accept === "function") return accept({ id, type })
   const matches = (key: string) => key === id || key === type
   return typeof accept === "string" ? matches(accept) : accept.some(matches)
+}
+
+/** How hard a drag this far into a scroller pulls it: -1 to 1, 0 away from both ends. */
+export function getEdgePull(offset: number, length: number) {
+  const edge = Math.min(48, length / 3)
+  if (edge <= 0) return 0
+  if (offset < edge) return Math.max(-1, (offset - edge) / edge)
+  return Math.max(0, Math.min(1, (offset - length + edge) / edge))
 }
 
 // A flick under the distance threshold still counts when it is fast.
@@ -215,9 +384,10 @@ export function getSwipeDirection(
   velocity = 0
 ) {
   const distance = Math.abs(delta[axis])
-  const enough =
-    distance >= threshold ||
-    (distance >= flickDistance && Math.abs(velocity) >= flickSpeed)
+  const isFast = Math.abs(velocity) >= flickSpeed
+  // Flicked back on the way, which takes the swipe back.
+  if (isFast && velocity * delta[axis] < 0) return
+  const enough = distance >= threshold || (distance >= flickDistance && isFast)
   if (!enough || distance <= Math.abs(delta[axis === "x" ? "y" : "x"])) return
   if (axis === "x") return delta.x < 0 ? "left" : "right"
   return delta.y < 0 ? "up" : "down"

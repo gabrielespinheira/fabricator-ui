@@ -80,10 +80,10 @@ export function CompositeSwipe({
         </Swipe>
       </Surface>
       <Surface direction="row" align="center" gap={2}>
-        <Text variant="label" aria-live="polite">
+        <Text weight="medium" aria-live="polite">
           {photos[index].title}
         </Text>
-        <Text variant="caption" className="ms-auto shrink-0 tabular-nums">
+        <Text variant="sm" tone="muted" tabular className="ms-auto shrink-0">
           {index + 1} / {photos.length}
         </Text>
         <Button

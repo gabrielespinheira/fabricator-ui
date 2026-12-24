@@ -49,10 +49,21 @@ function resolveIn(folders, suffix) {
   return undefined
 }
 
-/** Bundles a fixture against one base's source, as it is now or at HEAD. */
+/**
+ * Bundles a fixture against one base's source, as it is now or at HEAD.
+ * `development` keeps React's own warnings, for a test that reads them, and
+ * `server` makes a module for Bun to import instead of a script for a page.
+ */
 export async function bundleFixture(
   fixture,
-  { base = "base", baseline = false, minify = true, installed = false } = {}
+  {
+    base = "base",
+    baseline = false,
+    development = false,
+    minify = !development,
+    installed = false,
+    server = false,
+  } = {}
 ) {
   const folders = BASE_FOLDERS[base]
   if (!folders) throw new Error(`Unknown base "${base}"`)
@@ -60,10 +71,12 @@ export async function bundleFixture(
   try {
     const result = await Bun.build({
       entrypoints: [fixture],
-      target: "browser",
-      format: "iife",
+      target: server ? "bun" : "browser",
+      format: server ? "esm" : "iife",
       minify,
-      define: { "process.env.NODE_ENV": '"production"' },
+      define: {
+        "process.env.NODE_ENV": development ? '"development"' : '"production"',
+      },
       plugins: [
         ...(registryFiles ? [registryFiles.plugin] : []),
         {
@@ -108,9 +121,10 @@ export async function bundleFixture(
               loader: "tsx",
             }))
             // The profiling build reports commits to <Profiler> in production.
-            build.onResolve({ filter: /^react-dom\/client$/ }, () => ({
-              path: Bun.resolveSync("react-dom/profiling", web),
-            }))
+            if (!development)
+              build.onResolve({ filter: /^react-dom\/client$/ }, () => ({
+                path: Bun.resolveSync("react-dom/profiling", web),
+              }))
             // Docs examples too: one written since HEAD imports what HEAD's
             // registry doesn't export.
             if (baseline)
@@ -205,6 +219,9 @@ export async function openFixture(
     window.__perf = { base, commits: 0, renders: 0, renderMs: 0 }
     // What a bundler gives the browser: some dependencies read it on load.
     window.process ??= { env: {}, browser: true }
+    // React's profiling build draws a track of every component it renders for
+    // the browser's Performance panel, which took longer than rendering them.
+    console.timeStamp = undefined
     // The page has no origin, so it has no cookie jar: a sidebar that
     // remembers its state would throw on every toggle.
     Object.defineProperty(document, "cookie", {

@@ -60,11 +60,13 @@ export function CompositeScroll({
               }
             />
             <Surface gap={1}>
-              <Text variant="label">{title}</Text>
-              <Text variant="caption">{category}</Text>
+              <Text weight="medium">{title}</Text>
+              <Text variant="sm" tone="muted">
+                {category}
+              </Text>
             </Surface>
             {!horizontal && (
-              <Text variant="caption" numeric className="ms-auto">
+              <Text variant="sm" tone="muted" tabular className="ms-auto">
                 0{index + 1}
               </Text>
             )}

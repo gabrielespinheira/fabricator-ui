@@ -14,7 +14,7 @@ export function ProjectActions() {
   const [archived, setArchived] = React.useState(false)
   return (
     <Surface gap={3} align="center">
-      <Text as="output" variant="label">
+      <Text as="output" weight="medium">
         {archived ? "Project archived" : "Project active"}
       </Text>
       <Surface direction="row" align="center" gap={2}>

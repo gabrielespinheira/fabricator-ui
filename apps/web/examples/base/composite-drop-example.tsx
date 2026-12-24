@@ -24,7 +24,7 @@ export function AssetPicker() {
         {[...photos, "Video"].map((id) => (
           <Drag key={id} id={id}>
             <Surface level={3} padding={2}>
-              <Text variant="label">{id}</Text>
+              <Text weight="medium">{id}</Text>
             </Surface>
           </Drag>
         ))}
@@ -36,8 +36,8 @@ export function AssetPicker() {
         className="rounded-(--radius-card) data-[drop-state=accepted]:ring-2 data-[drop-state=accepted]:ring-ring data-[drop-state=rejected]:ring-2 data-[drop-state=rejected]:ring-destructive"
       >
         <Surface level={1} align="center" padding={3} gap={1} className="w-56">
-          <Text variant="label">Drop a cover here</Text>
-          <Text variant="caption" as="output">
+          <Text weight="medium">Drop a cover here</Text>
+          <Text variant="sm" tone="muted" as="output">
             {status}
           </Text>
         </Surface>

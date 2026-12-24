@@ -43,7 +43,7 @@ function Placement({ mode }: { mode: "target" | "line" }) {
       <Drag id="Sunset" draggingStyle={{ rotate: "-3deg", opacity: 0.8 }}>
         <Surface level={5} direction="row" gap={2} align="center" padding={2}>
           <Icon icon={FileCheckIcon} />
-          <Text variant="label">Sunset</Text>
+          <Text weight="medium">Sunset</Text>
         </Surface>
       </Drag>
       <Surface gap={1} className="w-full">
@@ -63,11 +63,11 @@ function Placement({ mode }: { mode: "target" | "line" }) {
                 justify="space-between"
                 padding={2}
               >
-                <Text variant="label" className="ps-1">
+                <Text weight="medium" className="ps-1">
                   {row}
                 </Text>
                 {active ? (
-                  <Text variant="caption" className="pe-2">
+                  <Text variant="sm" tone="muted" className="pe-2">
                     Release {position}
                   </Text>
                 ) : (
@@ -96,7 +96,7 @@ function Placement({ mode }: { mode: "target" | "line" }) {
           </Drop>
         ))}
       </Surface>
-      <Text as="output" variant="caption">
+      <Text as="output" variant="sm" tone="muted">
         {status}
       </Text>
     </Surface>
@@ -132,7 +132,7 @@ function FileArea({
             }
             size={30}
           />
-          <Text variant="subtitle" className="max-w-full truncate">
+          <Text as="p" variant="h4" truncate className="max-w-full">
             {active
               ? "Release to add"
               : files.length > 1
@@ -140,9 +140,9 @@ function FileArea({
                 : (files[0]?.name ?? "Drop " + format + " here")}
           </Text>
           <Text
-            variant="caption"
+            variant="sm"
             as="output"
-            className={error && !active ? "text-destructive-text" : undefined}
+            tone={error && !active ? "destructive" : "muted"}
           >
             {active ? "Files stay on this device" : error || "Click to browse"}
           </Text>

@@ -92,8 +92,9 @@ it("keeps the parent theme when a centered Float resets its corner inset", () =>
       </Float>
     </Surface>
   )
-  expect(html).toContain('data-composite-theme="normal"')
-  expect(html).toContain("--composite-inner:var(--radius-card)")
+  const [, inner] = html.split('data-composite-theme="normal"')
+  expect(inner).toContain("--composite-outer:0;")
+  expect(inner).toContain("--composite-offset:0px")
 })
 
 it("links each grouped primitive to a panel without Tabs or pressed-button semantics", () => {

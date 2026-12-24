@@ -43,8 +43,8 @@ export function CompositeKanban({ locked = false }: { locked?: boolean } = {}) {
             >
               <Surface level={1} gap={2} padding={2} className="min-h-44">
                 <Surface direction="row" justify="space-between" padding={1}>
-                  <Text variant="label">{title}</Text>
-                  <Text variant="caption" tone="muted" numeric>
+                  <Text weight="medium">{title}</Text>
+                  <Text variant="sm" tone="muted" tabular>
                     {lane.length}
                   </Text>
                 </Surface>
@@ -56,7 +56,7 @@ export function CompositeKanban({ locked = false }: { locked?: boolean } = {}) {
                   </Drag>
                 ))}
                 {lane.length === 0 && (
-                  <Text variant="caption" tone="muted" align="center">
+                  <Text variant="sm" tone="muted" align="center">
                     Drop cards here
                   </Text>
                 )}
@@ -65,7 +65,7 @@ export function CompositeKanban({ locked = false }: { locked?: boolean } = {}) {
           )
         })}
       </Surface>
-      <Text as="output" variant="caption" aria-live="polite">
+      <Text as="output" variant="sm" tone="muted" aria-live="polite">
         {notice}
       </Text>
     </Surface>

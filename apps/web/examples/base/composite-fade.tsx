@@ -38,8 +38,12 @@ export function CompositeFade({
             className="w-full max-w-64 text-center"
             align="center"
           >
-            <Text variant="subtitle">Photo details</Text>
-            <Text variant="caption">First light · Landscape</Text>
+            <Text as="h2" variant="h4">
+              Photo details
+            </Text>
+            <Text variant="sm" tone="muted">
+              First light · Landscape
+            </Text>
             <Button size="sm" onPress={() => setOpen(false)}>
               Close
             </Button>

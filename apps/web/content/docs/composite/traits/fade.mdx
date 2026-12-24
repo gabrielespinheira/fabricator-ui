@@ -9,7 +9,7 @@ Choose a color and adjust Blur. Set Strength to zero for a clear blur without a 
 
 ## Install
 
-[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+Composite comes with `@fab-js/react`. [Set it up](/composite/docs#install) once, then import the parts you use from `@fab-js/react/composite`.
 
 Replace the local photo paths with assets from your project.
 
@@ -18,7 +18,7 @@ Replace the local photo paths with assets from your project.
 Place a backdrop between the background and the foreground. Fade fills its nearest positioned parent, and every Surface is positioned. Use Float to keep the foreground above the dimmer.
 
 ```tsx
-import { Fade, Float, Surface, Text } from "@fabricator-ui/composite"
+import { Fade, Float, Surface, Text } from "@fab-js/react/composite"
 
 export function ReviewPanel() {
   return (
@@ -42,22 +42,23 @@ Reveal the photo, then blur it again. The button stays sharp because it sits abo
 
 ## Properties
 
-| Prop        | Type                       | Default | Effect                                                                               |
-| ----------- | -------------------------- | ------- | ------------------------------------------------------------------------------------ |
-| `color`     | CSS color                  | black   | Choose the tint. A theme variable such as `var(--background)` also works.            |
-| `strength`  | number from 0 to 1         | 0.35    | Set the amount of tint independently of blur.                                        |
-| `blur`      | number                     | 0       | Soften content behind the overlay by this many pixels.                               |
-| `visible`   | boolean                    | true    | Fade the overlay in and out. It stays mounted while hidden.                          |
-| `from`      | top, bottom, left or right | unset   | Draw a gradient that is strongest at this edge, for legible text over a photo.       |
-| `onPress`   | function                   | unset   | Make the visible overlay pressable, for example to close a panel.                    |
-| `className` | string                     | unset   | Customize the overlay's shape or stacking order.                                     |
-| `backdrop`  | boolean                    | unset   | Deprecated. A standalone Fade is already a backdrop, so remove it. It has no effect. |
+| Prop                    | Type                       | Default | Effect                                                                                     |
+| ----------------------- | -------------------------- | ------- | ------------------------------------------------------------------------------------------ |
+| `color`                 | CSS color                  | black   | Choose the tint. A theme variable such as `var(--background)` also works.                  |
+| `strength`              | number from 0 to 1         | 0.35    | Set the amount of tint independently of blur.                                              |
+| `blur`                  | number                     | 0       | Soften content behind the overlay by this many pixels.                                     |
+| `visible`               | boolean                    | true    | Fade the overlay in and out. It stays mounted while hidden.                                |
+| `from`                  | top, bottom, left or right | unset   | Draw a gradient that is strongest at this edge, for legible text over a photo.             |
+| `onPress`               | function                   | unset   | Make the visible overlay pressable, for example to close a panel.                          |
+| `className, style, ref` | div attributes             | unset   | Customize the overlay's shape or stacking order. Other attributes and events pass through. |
 
 ## Composition notes
 
 Place Fade after the background but before the panel. The overlay fills the parent and follows its corners. It ignores pointer events unless you pass `onPress`. Keep `visible` in step with the panel so the tint fades out as it closes.
 
-For a caption over a photo, use `from="bottom"` with a dark `color`. The tint fades to clear toward the top, so the rest of the photo stays bright.
+For a caption over a photo, use `from="bottom"` with a dark `color`. The tint fades to clear toward the top, so the rest of the photo stays bright. A gradient is part of the photo and shows with it. Any other Fade fades in when it mounts.
+
+The system's Reduce Transparency setting turns the blur off. Give a Fade behind text enough `strength` to read on its own.
 
 A pressable Fade is hidden from assistive technology, so also give the panel a close button. Use Dialog or Drawer when the rest of the page must stay out of reach.
 

@@ -2658,5 +2658,12 @@
     "name": "app-shell-panel",
     "reason": "The website looks for the panel around a strip to decide which strip answers a tab shortcut. React Native has no global key events.",
     "date": "2026-12-24"
+  },
+  {
+    "item": "composite",
+    "kind": "component",
+    "name": "composite",
+    "reason": "A new web library of primitives and traits. Its gestures, layers and in-place editor are written for the DOM, so a React Native port needs its own gesture and layout engine.",
+    "date": "2026-12-24"
   }
 ]

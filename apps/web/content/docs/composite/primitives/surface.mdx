@@ -9,14 +9,14 @@ Adjust Padding to see the inner corners follow the parent. Change Shape once to 
 
 ## Install
 
-[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+Composite comes with `@fab-js/react`. [Set it up](/composite/docs#install) once, then import the parts you use from `@fab-js/react/composite`.
 
 ## Basic usage
 
 Use a row for a label and its value. Spacing follows the theme scale. A gap of 2 uses two spacing units.
 
 ```tsx
-import { Surface, Text } from "@fabricator-ui/composite"
+import { Surface, Text } from "@fab-js/react/composite"
 
 export function StorageSummary() {
   return (
@@ -28,8 +28,10 @@ export function StorageSummary() {
       gap={2}
       padding={4}
     >
-      <Text variant="label">Storage</Text>
-      <Text variant="caption">4 GB used</Text>
+      <Text weight="medium">Storage</Text>
+      <Text variant="sm" tone="muted">
+        4 GB used
+      </Text>
     </Surface>
   )
 }
@@ -43,38 +45,42 @@ Press **Stack** to remove `columns`. The two summaries return to the default col
 
 ## Properties
 
-| Prop                 | Type                                                                                              | Default  | Effect                                                                                |
-| -------------------- | ------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------- |
-| `as`                 | div, section, article, aside, header, footer, nav, main, form, fieldset, figure, ul, ol, li or dl | div      | Choose the element.                                                                   |
-| `level`              | 0–8                                                                                               | unset    | Chooses a pair of surface tokens.                                                     |
-| `direction`          | row or column                                                                                     | column   | Sets the main flex axis.                                                              |
-| `wrap`               | boolean                                                                                           | false    | Let a flex row or column wrap onto more lines.                                        |
-| `columns`            | number or auto                                                                                    | unset    | Switches to equal grid columns. Auto fits as many columns as `minColumnWidth` allows. |
-| `minColumnWidth`     | number                                                                                            | 48       | Narrowest automatic column, in spacing units.                                         |
-| `span, rowSpan`      | number                                                                                            | unset    | Span grid columns or rows inside a grid Surface.                                      |
-| `gap, padding`       | number                                                                                            | unset    | Use spacing scale steps.                                                              |
-| `paddingX, paddingY` | number                                                                                            | unset    | Set inline or block padding in spacing steps. Each overrides `padding` on its axis.   |
-| `align, justify`     | CSS alignment                                                                                     | unset    | Place content on both axes.                                                           |
-| `clip`               | boolean                                                                                           | false    | Clip descendants to the corners.                                                      |
-| `grow`               | boolean                                                                                           | false    | Take the remaining space in a flex parent.                                            |
-| `fill`               | boolean                                                                                           | false    | Fill the parent in both dimensions.                                                   |
-| `divide`             | boolean                                                                                           | false    | Draw a hairline between children along the direction.                                 |
-| `shape`              | rounded, squircle or pill                                                                         | squircle | Override the inherited corner shape.                                                  |
-| `className, style`   | div attributes                                                                                    | unset    | Constrain the layout or override individual inline styles.                            |
-| `invert`             | boolean                                                                                           | false    | Switch this subtree to the opposite theme. An inverted Surface defaults to level 1.   |
-| `itemId`             | string                                                                                            | unset    | Identify the Surface for Group selection and as a ContextMenu target.                 |
-| `href, target, rel`  | string                                                                                            | unset    | Render a link with Surface styling.                                                   |
-| `onPress`            | function                                                                                          | unset    | Render a button with Surface styling. Receives the itemId.                            |
-| `onClick`            | mouse event                                                                                       | unset    | Runs before `onPress`. Prevent default to skip it.                                    |
-| `disabled`           | boolean                                                                                           | false    | Disable a pressable Surface.                                                          |
-| `panelFor`           | string                                                                                            | unset    | Link a tab panel to a Button with the same itemId inside Group.                       |
-| `keepMounted`        | boolean                                                                                           | true     | Keep an inactive tab panel's content mounted. Set false to unmount it while hidden.   |
+| Prop                 | Type                                                                                              | Default | Effect                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------- |
+| `as`                 | div, section, article, aside, header, footer, nav, main, form, fieldset, figure, ul, ol, li or dl | div     | Choose the element.                                                                   |
+| `level`              | 0–8                                                                                               | unset   | Chooses a pair of surface tokens.                                                     |
+| `direction`          | row or column                                                                                     | column  | Sets the main flex axis.                                                              |
+| `wrap`               | boolean                                                                                           | false   | Let a flex row or column wrap onto more lines.                                        |
+| `columns`            | number or auto                                                                                    | unset   | Switches to equal grid columns. Auto fits as many columns as `minColumnWidth` allows. |
+| `minColumnWidth`     | number                                                                                            | 48      | Narrowest automatic column, in spacing units.                                         |
+| `span, rowSpan`      | number                                                                                            | unset   | Span grid columns or rows inside a grid Surface.                                      |
+| `gap, padding`       | number                                                                                            | unset   | Use spacing scale steps.                                                              |
+| `paddingX, paddingY` | number                                                                                            | unset   | Set inline or block padding in spacing steps. Each overrides `padding` on its axis.   |
+| `align, justify`     | CSS alignment                                                                                     | unset   | Place content on both axes. Without `align`, a row stretches its parts to one height. |
+| `clip`               | boolean                                                                                           | false   | Clip descendants to the corners.                                                      |
+| `grow`               | boolean                                                                                           | false   | Take the remaining space in a flex parent.                                            |
+| `fill`               | boolean                                                                                           | false   | Fill the parent in both dimensions.                                                   |
+| `divide`             | boolean                                                                                           | false   | Draw a hairline between children, along the direction.                                |
+| `shape`              | rounded, squircle or pill                                                                         | theme   | Set the corners of this Surface and everything inside it.                             |
+| `className, style`   | div attributes                                                                                    | unset   | Constrain the layout or override it. Other div attributes pass through.               |
+| `invert`             | boolean                                                                                           | false   | Switch this subtree to the opposite theme. An inverted Surface defaults to level 1.   |
+| `itemId`             | string                                                                                            | unset   | Identify the Surface for Group selection and as a ContextMenu target.                 |
+| `href, target, rel`  | string                                                                                            | unset   | Render a link with Surface styling.                                                   |
+| `onPress`            | function                                                                                          | unset   | Render a button with Surface styling. Receives the itemId.                            |
+| `onClick`            | mouse event                                                                                       | unset   | Runs before `onPress`. Prevent default to skip it.                                    |
+| `disabled`           | boolean                                                                                           | false   | Disable a pressable Surface.                                                          |
+| `panelFor`           | string                                                                                            | unset   | Link a tab panel to a Button with the same itemId inside Group.                       |
+| `keepMounted`        | boolean                                                                                           | true    | Keep an inactive tab panel's content mounted. Set false to unmount it while hidden.   |
 
 ## Composition notes
 
-Squircle is the default for Composite. Set `shape="rounded"` or `shape="pill"` on a Surface to change its descendants, or override one child. Use `padding` for space between nested edges. At the default density in browsers with squircle support, a 27 px corner with 8 px of padding gives the next layer a 19 px corner. Another 8 px inset leaves 11 px. With `paddingX` and `paddingY`, the inner corner uses the smaller inset. The smallest corner follows the theme’s mark radius. Browsers without squircle support use the unscaled round corners.
+Corners follow your [theme](/docs/foundations/theme). Set `shape` on a Surface to change it and everything inside, or override one child. Use `padding` for the space between nested edges, so the inner corners can subtract it. With Squircle at the default density, a 27 px corner with 8 px of padding gives the next layer a 19 px corner. Another 8 px inset leaves 11 px. With `paddingX` and `paddingY`, the inner corner uses the smaller inset. The smallest corner follows the theme’s mark radius.
 
-Omit `level` for transparent layout. Use `<Surface invert level={6}>` for a contrasting hint. Descendants inherit the local colors. A second inverted Surface inside it returns to the page theme. Density and motion stay unchanged.
+In a row that mixes words with pictures or controls, set `align="center"`, or `"start"` when the words can take several lines. Leave it unset for lanes and cards that share one height.
+
+Your classes win over the props, responsive ones included. `<Surface columns={1} className="md:grid-cols-3">` shows one column on a phone and three from the `md` breakpoint.
+
+Omit `level` for transparent layout, which keeps the text color around it. A level also sets the text color that reads on its fill. Use `<Surface invert level={6}>` for a contrasting hint. Descendants inherit the local colors. A second inverted Surface inside it returns to the page theme. Density and motion stay unchanged. The inverted colors come from your [theme](/docs/foundations/theme). A color you set in CSS by hand, such as `--primary: tomato`, doesn't reach them.
 
 For a board, set `columns={2}` on the outer Surface and use `gap` to separate lanes. Keep the lanes transparent until they need a distinct elevation. For a gallery, `columns="auto"` adds columns as the space grows. Every Surface is positioned, so a Float or Fade inside it stays inside its box. Set `clip` without padding to keep an edge-to-edge cover image square inside the rounded frame.
 

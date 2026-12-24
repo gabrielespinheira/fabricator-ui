@@ -19,7 +19,11 @@ export function PortraitFallback() {
         shape="pill"
         alt="Ana Martins"
         src={broken ? "data:image/png;base64,AA==" : "/avatars/01.png"}
-        fallback={<Text variant="title">AM</Text>}
+        fallback={
+          <Text as="span" variant="h3">
+            AM
+          </Text>
+        }
       />
       <Button variant="outline" size="sm" onPress={() => setBroken(!broken)}>
         {broken ? "Retry photo" : "Simulate failure"}

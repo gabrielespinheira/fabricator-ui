@@ -16,42 +16,57 @@ export function CompositeGroup({
   initialTab?: string
   selection?: "tabs" | "single" | "multiple"
 } = {}) {
-  const [values, setValues] = React.useState([initialTab])
+  const [chosen, setChosen] = React.useState([initialTab])
   const tabs = [
     { id: "Design", content: "12 screens ready for review" },
     { id: "Code", content: "3 branches in progress" },
     { id: "Activity", content: "Ana published a new version" },
   ]
   const buttons = tabs.map(({ id }) => (
-    <Button key={id} itemId={id} variant="ghost">
+    <Button key={id} itemId={id}>
       {id}
     </Button>
   ))
-  if (selection !== "tabs")
+  if (selection !== "tabs") {
+    const bar = (
+      <Surface
+        role="group"
+        aria-label="Project views"
+        direction="row"
+        level={2}
+        padding={1}
+        className="density-compact"
+      >
+        {buttons}
+      </Surface>
+    )
     return (
       <Surface align="center" gap={3}>
-        <Group
-          key={selection + initialTab}
-          selection={selection}
-          defaultValue={initialTab}
-          onValueChange={setValues}
-        >
-          <Surface
-            role="group"
-            aria-label="Project views"
-            direction="row"
-            level={2}
-            padding={1}
-            className="density-compact"
+        {selection === "single" ? (
+          <Group
+            key={"single" + initialTab}
+            selection="single"
+            defaultValue={initialTab}
+            onValueChange={(id) => setChosen([id])}
           >
-            {buttons}
-          </Surface>
-        </Group>
-        <Text variant="caption" aria-live="polite">
-          {values.length ? values.join(", ") : "Nothing selected"}
+            {bar}
+          </Group>
+        ) : (
+          <Group
+            key={"multiple" + initialTab}
+            selection="multiple"
+            defaultValue={[initialTab]}
+            onValueChange={setChosen}
+          >
+            {bar}
+          </Group>
+        )}
+        <Text variant="sm" tone="muted" aria-live="polite">
+          {chosen.length ? chosen.join(", ") : "Nothing selected"}
         </Text>
       </Surface>
     )
+  }
   return (
     <Surface align="center" gap={3}>
       <Group key={initialTab} selection="tabs" defaultValue={initialTab}>

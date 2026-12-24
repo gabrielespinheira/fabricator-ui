@@ -35,7 +35,7 @@ export function CompositeTooltip({
         placement={placement}
         gap={6}
         arrow
-        onDismiss={open ? () => setOpen(false) : undefined}
+        onDismiss={() => setOpen(false)}
       >
         <Motion visible={open} enter="fade" exit="fade">
           <Surface
@@ -46,7 +46,7 @@ export function CompositeTooltip({
             paddingY={1}
             className="pointer-events-none"
           >
-            <Text variant="label">Keep a local copy</Text>
+            <Text weight="medium">Keep a local copy</Text>
           </Surface>
         </Motion>
       </Float>

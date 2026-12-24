@@ -9,7 +9,7 @@ Choose Target to highlight a whole row or Line to insert before or after it. In 
 
 ## Install
 
-[Set up Composite](/composite/docs#install) once in your React web app. Load `@fabricator-ui/composite/styles.css` in your root layout, then import the parts you use from `@fabricator-ui/composite`.
+Composite comes with `@fab-js/react`. [Set it up](/composite/docs#install) once, then import the parts you use from `@fab-js/react/composite`.
 
 ## Basic usage
 
@@ -19,14 +19,14 @@ Give Drop an `onFiles` handler to open a local file picker on click or keyboard 
 "use client"
 
 import * as React from "react"
-import { Drop, Text } from "@fabricator-ui/composite"
+import { Drop, Text } from "@fab-js/react/composite"
 
 export function ImportPhoto() {
   const [message, setMessage] = React.useState("Choose a photo")
   return (
     <Drop
       accept="image/*"
-      onFiles={([file]) => setMessage(file.name)}
+      onFiles={(files) => setMessage(files.map(({ name }) => name).join())}
       onFileReject={() => setMessage("Choose an image file")}
     >
       {({ active }) => (
@@ -42,8 +42,10 @@ export function ImportPhoto() {
 The pointer can cross the middle of a row without leaving it. The line follows the nearer edge. Change `indicator` to `"target"` to highlight the whole destination and receive `"inside"` instead.
 
 ```tsx
+"use client"
+
 import * as React from "react"
-import { Drag, Drop, Surface, Text } from "@fabricator-ui/composite"
+import { Drag, Drop, Surface, Text } from "@fab-js/react/composite"
 
 export function PlacePhoto() {
   const [notice, setNotice] = React.useState("Move the photo")
@@ -80,16 +82,18 @@ Drop Beach or Forest on the cover, then try Video. The target exposes `data-drop
 
 ### Local files
 
-| Prop                | Type             | Default   | Effect                                                                        |
-| ------------------- | ---------------- | --------- | ----------------------------------------------------------------------------- |
-| `onFiles`           | function         | required  | Receive the accepted File array after a pick or drop.                         |
-| `accept`            | string           | all files | Limit selections with MIME types or extensions such as `image/*,.pdf`.        |
-| `multiple`          | boolean          | false     | Accumulate files across selections. A single pick replaces the previous file. |
-| `maxSize, maxFiles` | number           | unset     | Limit bytes per file and the number of files in a multiple selection.         |
-| `onFileReject`      | function         | unset     | Receive rejected files and their reasons.                                     |
-| `disabled`          | boolean          | false     | Disable both picking and dropping.                                            |
-| `children`          | node or function | required  | Render content or use `({ active, files })` to change it during a drag.       |
-| `className`         | string           | unset     | Size the file picker.                                                         |
+| Prop                    | Type             | Default   | Effect                                                                             |
+| ----------------------- | ---------------- | --------- | ---------------------------------------------------------------------------------- |
+| `onFiles`               | function         | required  | Receive every file it holds after a pick or a drop.                                |
+| `accept`                | string           | all files | Limit selections with MIME types or extensions such as `image/*,.pdf`.             |
+| `multiple`              | boolean          | false     | Keep adding files across selections. Without it, a new file replaces the last one. |
+| `value`                 | File array       | unset     | Hold the files yourself, for example to remove one or clear the list.              |
+| `maxSize, maxFiles`     | number           | unset     | Limit bytes per file and the number of files in a multiple selection.              |
+| `onFileReject`          | function         | unset     | Receive rejected files and their reasons.                                          |
+| `disabled`              | boolean          | false     | Disable both picking and dropping.                                                 |
+| `children`              | node or function | required  | Render content or use `({ active, files })` to change it during a drag.            |
+| `label`                 | string           | its text  | Name the picker for assistive technology.                                          |
+| `className, style, ref` | div attributes   | unset     | Size, style or reach the zone. Other attributes and events pass through.           |
 
 ### Drag IDs
 
@@ -100,24 +104,28 @@ Drop Beach or Forest on the cover, then try Video. The target exposes `data-drop
 | `onReject`                 | function                         | unset              | Receives a mismatched ID.                                                              |
 | `onDragEnter, onDragLeave` | function                         | unset              | Receive the ID when an item moves over the target and when it leaves.                  |
 | `label`                    | string                           | aria-label or text | Name the destination in keyboard move announcements.                                   |
-| `className`                | string                           | unset              | Give the target room to receive a drag.                                                |
+| `className, style, ref`    | div attributes                   | unset              | Give the target room to receive a drag. Other attributes and events pass through.      |
 | `indicator`                | target, line or none             | none               | Highlight the whole area, show the nearest insertion edge or supply your own feedback. |
 | `nest`                     | boolean                          | false              | With a line, the middle half of the target drops inside, as in a tree.                 |
 | `showRejected`             | boolean                          | false              | Paint the indicator in the destructive color for items this target rejects.            |
 | `axis`                     | x or y                           | y                  | Choose the list direction for a line. Inline edges follow text direction.              |
 | `activeClassName`          | string                           | unset              | Style the container while an item hovers over it.                                      |
-| `indicatorClassName`       | string                           | unset              | Customize the outline or line.                                                         |
+| `indicatorClassName`       | string                           | unset              | Style the outline or line. A text color recolors it.                                   |
 | `disabled`                 | boolean                          | false              | Ignore this destination.                                                               |
 | `render`                   | React element                    | div                | Render the target as another element, such as `<li />`.                                |
 | `children`                 | node or function                 | required           | Read `{ id, type, active, accepted, available, position }` during a drag.              |
 
 ## Composition notes
 
-For a file inbox, give the file a stable Drag ID. `onDrop(id, position, type)` runs on release inside an accepting target. `onReject(id)` runs for a mismatched ID. Releasing outside or cancelling leaves the file alone. The parent decides whether to move the item.
+For local files, the parent decides when to upload. Drop keeps the picked files and names the rejected ones out loud. The zone holds the browser's own file picker, so it takes the focus and answers the keyboard. Its text names the picker unless you pass `label`. A control inside the zone, such as a button that removes a file, keeps its own press.
+
+For a list of items, give each one a stable Drag ID. `onDrop(id, position, type)` runs on release inside an accepting target. `onReject(id)` runs for a mismatched ID. Releasing outside or cancelling leaves the file alone. The parent decides whether to move the item.
 
 A string or array in `accept` matches either the Drag `id` or its `type`, so `accept="card"` takes every card. For other rules, pass a function. It receives `{ id, type }` and returns true to accept. A [Sort](/composite/docs/traits/sort) with `transfer` drops its items here too.
 
 While an accepted item is dragged anywhere on the page, the target reports `available` and `data-drop-state="available"`. Use it to outline an empty lane before the pointer reaches it. `onDragEnter(id)` and `onDragLeave(id)` run as an item moves over the target and away. The indicator shows only for accepted items unless you set `showRejected`.
+
+The announcements come from the `messages` prop of `CompositeProvider`. Override `filesAdded`, `filesRejected` and `rejected` to translate them.
 
 ## Combine with
 

@@ -15,7 +15,7 @@ export function ReadingPosition() {
   return (
     <Surface gap={2} className="w-full max-w-xs">
       <Surface direction="row" align="center" justify="space-between">
-        <Text variant="label">Shot list · {progress}%</Text>
+        <Text weight="medium">Shot list · {progress}%</Text>
         <Button
           size="xs"
           variant="outline"

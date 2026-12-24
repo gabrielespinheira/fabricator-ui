@@ -26,7 +26,7 @@ export function PhotoCredit() {
       </Float>
       <Float placement="bottom" align={end ? "end" : "start"} gap={12}>
         <Surface level={5} padding={2}>
-          <Text variant="label">Photo by Ana Martins</Text>
+          <Text weight="medium">Photo by Ana Martins</Text>
         </Surface>
       </Float>
     </Surface>

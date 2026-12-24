@@ -1,6 +1,8 @@
 # Composite
 
-Implementation plan · 12 December 2026 · React web implementation in review
+Implementation plan · 12 December 2026 · Release pass 24 December 2026
+
+> The [release pass](#release-pass) at the end records what changed since this plan. Where the two differ, it wins.
 
 **Keep the name Composite** in the header and the docs. Explain how Primitives give a design structure and Traits add interactions.
 
@@ -198,3 +200,19 @@ Start each increment with a failing test for the next observable behavior. Keep 
 - Verify all routes, hashes and Markdown exports. Test the header, sidebar toggles, Examples index links, search, deep links, Back, copy and replay in the running site. Check phone, tablet, desktop and the header breakpoint in both themes, all density settings and reduced motion. Verify keyboard-only operation, screen-reader names, visible focus, touch targets, no layout shifts or console errors, and axe on every new page including open overlays. Exercise supported native interactions on iOS and Android.
 - Capture before and after images of the homepage header and docs navigation. Capture the new page, lesson steps and original versus recreation at matching sizes. Review visual differences separately from intentionally omitted functionality.
 - Update [website conventions](../WEBSITE.md), relevant component and registry guidance, the Fabricator skill and the unreleased changelog with the appropriate new or updated entries. Keep versions unchanged. No deployment is part of this plan.
+
+## Release pass
+
+24 December 2026. What was missing before Composite could ship with a release, and what was decided.
+
+**It ships in the React package.** `@fabricator-ui/react/composite` is built with the components, so an app has one copy of Button, one theme and no stylesheet to load. The separate package carried its own copy of the controls it uses and of the tokens, and ignored the app's theme. `@fabricator-ui/composite` remains as a re-export.
+
+**One file per part.** The three large files became one per Primitive and Trait behind a barrel, so an app bundles what it imports. The shared pieces have one job each: turning a press into a drag, lifting a piece out of the page, scrolling near an edge, choosing a destination.
+
+**Nothing renders while something moves.** Drag, Resize and Swipe write to the element once per frame. Content that reads the live state renders on its own. Sort has its own engine in place of dnd-kit, because dnd-kit rendered every row on each step and restyled the whole list when a drag started.
+
+**Corners and type follow the library.** The default shape comes from the theme instead of always Squircle. Text takes the steps of the type scale instead of its own six names.
+
+**Tests drive a real browser.** Pure rules stay in unit tests. `composite:test` covers what a person does, by mouse, touch and keyboard, in right-to-left, reduced motion and contrast themes, from the source and from the built package. `perf composite` holds a budget for each mount and each gesture.
+
+**React web only.** The native gap is recorded in the [parity exceptions](../../apps/web/registry/native/parity-exceptions.json). A port needs its own gesture and layout engine.

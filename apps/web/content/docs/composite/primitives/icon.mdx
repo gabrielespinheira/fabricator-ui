@@ -9,15 +9,15 @@ Leave Stroke on Auto and compare 12 px with 48 px. Smaller icons use proportiona
 
 ## Install
 
-[Set up Composite](/composite/docs#install) and install `@fabricator-ui/icons` for the glyphs. The playground also imports [animated icons](/docs/icons/animated), which require `motion`.
+Composite comes with `@fab-js/react`. [Set it up](/composite/docs#install) once and install `@fab-js/icons` for the glyphs. The playground also imports [animated icons](/docs/icons/animated), which require `motion`.
 
 ## Basic usage
 
 Pass the icon component by name. Use the same color as the surrounding text unless the icon conveys a specific status.
 
 ```tsx
-import { Icon } from "@fabricator-ui/composite"
-import { BellIcon } from "@fabricator-ui/icons"
+import { BellIcon } from "@fab-js/icons"
+import { Icon } from "@fab-js/react/composite"
 
 export function NotificationIcon() {
   return <Icon icon={BellIcon} size={20} label="Notifications" />
@@ -32,14 +32,14 @@ Save the article, then press the check to remove it. The Button owns the accessi
 
 ## Properties
 
-| Prop               | Type                                            | Default   | Effect                                                                          |
-| ------------------ | ----------------------------------------------- | --------- | ------------------------------------------------------------------------------- |
-| `icon`             | SVG component                                   | required  | Import a named icon from the Fabricator Icons root.                             |
-| `size`             | number, xs, sm, md or lg                        | 16        | Width and height in CSS pixels, or a density step that follows the app density. |
-| `tone`             | default, muted, primary, success or destructive | unset     | Color the icon with a theme role. Unset uses the text color.                    |
-| `label`            | string                                          | unset     | Name a meaningful image. Decorative icons are hidden from assistive technology. |
-| `strokeWidth`      | number                                          | automatic | Override the optical stroke in 24-unit grid coordinates.                        |
-| `className, style` | SVG attributes                                  | unset     | Pass other SVG styling.                                                         |
+| Prop               | Type                                                           | Default   | Effect                                                                          |
+| ------------------ | -------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------- |
+| `icon`             | SVG component                                                  | required  | Draw this icon.                                                                 |
+| `size`             | number, xs, sm, md or lg                                       | 16        | Width and height in CSS pixels, or a density step that follows the app density. |
+| `tone`             | default, muted, primary, info, success, warning or destructive | unset     | Color the icon with a theme role. Unset uses the text color.                    |
+| `label`            | string                                                         | unset     | Name a meaningful image. Decorative icons are hidden from assistive technology. |
+| `strokeWidth`      | number                                                         | automatic | Override the optical stroke in 24-unit grid coordinates.                        |
+| `className, style` | SVG attributes                                                 | unset     | Style the icon. Other SVG attributes pass through.                              |
 
 ## Composition notes
 
@@ -47,9 +47,9 @@ Omit `strokeWidth` to let Icon use the Fabricator Icons size curve. A 16 px icon
 
 Use `tone` for a status, such as `tone="success"` on a check. Keep other icons in the surrounding text color.
 
-Use `@fabricator-ui/icons` for the outline set. Import the same names from `@fabricator-ui/icons/fill`, `@fabricator-ui/icons/duotone` or `@fabricator-ui/icons/animated` for the other sets. Pass the imported component to `icon`.
+Use `@fab-js/icons` for the outline set. Import the same names from `@fab-js/icons/fill`, `@fab-js/icons/duotone` or `@fab-js/icons/animated` for the other sets. The `icon` prop takes the component itself, such as `BellIcon`, rather than a rendered element. Any component that draws an SVG and accepts its attributes works. A Server Component can render an Icon too.
 
-In an icon-only Button, name the Button with `aria-label` and leave the Icon decorative. Import the icon by name from `@fabricator-ui/icons`. The `icon` prop takes the component itself, for example `BellIcon`, rather than a rendered element.
+In an icon-only Button, name the Button with `aria-label` and leave the Icon decorative.
 
 ## Combine with
 

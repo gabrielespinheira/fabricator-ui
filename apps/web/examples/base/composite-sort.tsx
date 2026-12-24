@@ -55,12 +55,12 @@ export function CompositeSort({
             align={axis === "y" ? "center" : "start"}
             padding={3}
             className="min-w-0 pe-11 pointer-coarse:pe-12"
-            style={{ width: horizontal ? "9rem" : "100%" }}
+            style={{ width: horizontal ? "9rem" : undefined }}
           >
-            <Text variant="caption" className="tabular-nums">
+            <Text variant="sm" tone="muted" tabular>
               {pinned && index === 0 ? "Pinned" : "0" + (index + 1)}
             </Text>
-            <Text variant="label">{id}</Text>
+            <Text weight="medium">{id}</Text>
           </Surface>
         )}
       </Sort>
