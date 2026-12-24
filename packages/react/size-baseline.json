@@ -317,10 +317,10 @@
       "lazyGzipBytes": 0
     },
     "./composite": {
-      "minifiedBytes": 490876,
-      "gzipBytes": 156331,
-      "cssBytes": 368238,
-      "cssGzipBytes": 50399,
+      "minifiedBytes": 493452,
+      "gzipBytes": 157500,
+      "cssBytes": 368309,
+      "cssGzipBytes": 50372,
       "lazyGzipBytes": 0
     },
     "./composite CompositeProvider": {
@@ -338,8 +338,8 @@
       "lazyGzipBytes": 0
     },
     "./composite Group": {
-      "minifiedBytes": 43768,
-      "gzipBytes": 17486,
+      "minifiedBytes": 43776,
+      "gzipBytes": 17489,
       "cssBytes": 117491,
       "cssGzipBytes": 22120,
       "lazyGzipBytes": 0
@@ -352,22 +352,22 @@
       "lazyGzipBytes": 0
     },
     "./composite Image": {
-      "minifiedBytes": 29269,
-      "gzipBytes": 12179,
-      "cssBytes": 118326,
-      "cssGzipBytes": 22183,
+      "minifiedBytes": 29305,
+      "gzipBytes": 12203,
+      "cssBytes": 118397,
+      "cssGzipBytes": 22206,
       "lazyGzipBytes": 0
     },
     "./composite Input": {
-      "minifiedBytes": 300440,
-      "gzipBytes": 96593,
+      "minifiedBytes": 301959,
+      "gzipBytes": 97323,
       "cssBytes": 264328,
       "cssGzipBytes": 38386,
       "lazyGzipBytes": 0
     },
     "./composite Surface": {
-      "minifiedBytes": 34767,
-      "gzipBytes": 14105,
+      "minifiedBytes": 34799,
+      "gzipBytes": 14104,
       "cssBytes": 152126,
       "cssGzipBytes": 26579,
       "lazyGzipBytes": 0
@@ -380,36 +380,36 @@
       "lazyGzipBytes": 0
     },
     "./composite ContextMenu": {
-      "minifiedBytes": 201418,
-      "gzipBytes": 69657,
+      "minifiedBytes": 201671,
+      "gzipBytes": 69694,
       "cssBytes": 136640,
       "cssGzipBytes": 23709,
       "lazyGzipBytes": 0
     },
     "./composite Drag": {
-      "minifiedBytes": 55325,
-      "gzipBytes": 22231,
-      "cssBytes": 117775,
-      "cssGzipBytes": 22053,
+      "minifiedBytes": 55759,
+      "gzipBytes": 22397,
+      "cssBytes": 118027,
+      "cssGzipBytes": 22093,
       "lazyGzipBytes": 0
     },
     "./composite Drop": {
-      "minifiedBytes": 39540,
-      "gzipBytes": 15987,
+      "minifiedBytes": 39759,
+      "gzipBytes": 16078,
       "cssBytes": 120085,
       "cssGzipBytes": 22393,
       "lazyGzipBytes": 0
     },
     "./composite Fade": {
-      "minifiedBytes": 27714,
-      "gzipBytes": 11647,
+      "minifiedBytes": 27732,
+      "gzipBytes": 11658,
       "cssBytes": 117125,
       "cssGzipBytes": 21993,
       "lazyGzipBytes": 0
     },
     "./composite Float": {
-      "minifiedBytes": 59100,
-      "gzipBytes": 23475,
+      "minifiedBytes": 59295,
+      "gzipBytes": 23556,
       "cssBytes": 118809,
       "cssGzipBytes": 22336,
       "lazyGzipBytes": 0
@@ -429,31 +429,31 @@
       "lazyGzipBytes": 0
     },
     "./composite Resize": {
-      "minifiedBytes": 42736,
-      "gzipBytes": 17567,
+      "minifiedBytes": 44252,
+      "gzipBytes": 18065,
       "cssBytes": 120619,
       "cssGzipBytes": 22580,
       "lazyGzipBytes": 0
     },
     "./composite Scroll": {
-      "minifiedBytes": 33967,
-      "gzipBytes": 14084,
+      "minifiedBytes": 34074,
+      "gzipBytes": 14127,
       "cssBytes": 141444,
       "cssGzipBytes": 23545,
       "lazyGzipBytes": 0
     },
     "./composite Sort": {
-      "minifiedBytes": 55560,
-      "gzipBytes": 22975,
-      "cssBytes": 118207,
-      "cssGzipBytes": 22271,
+      "minifiedBytes": 57347,
+      "gzipBytes": 23574,
+      "cssBytes": 118459,
+      "cssGzipBytes": 22308,
       "lazyGzipBytes": 0
     },
     "./composite Swipe": {
-      "minifiedBytes": 41797,
-      "gzipBytes": 17053,
-      "cssBytes": 117967,
-      "cssGzipBytes": 22029,
+      "minifiedBytes": 42152,
+      "gzipBytes": 17191,
+      "cssBytes": 118219,
+      "cssGzipBytes": 22076,
       "lazyGzipBytes": 0
     },
     "./composition-chart": {
@@ -544,7 +544,7 @@
       "minifiedBytes": 755827,
       "gzipBytes": 235922,
       "cssBytes": 693213,
-      "cssGzipBytes": 95970,
+      "cssGzipBytes": 95861,
       "lazyGzipBytes": 11034
     },
     "./controls-fields": {
