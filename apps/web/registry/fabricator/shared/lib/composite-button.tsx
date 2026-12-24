@@ -32,6 +32,11 @@ export type ButtonProps = React.ComponentProps<typeof Control> &
     onPress?(itemId?: string): void
   }
 
+/** An app often turns a button off while it loads. The focus has to stay. */
+function isOff(disabled?: boolean, loading?: boolean) {
+  return disabled && !loading
+}
+
 /** An action, a link with href, or one choice of a Group with itemId. */
 export function Button(props: ButtonProps) {
   return props.itemId === undefined ? (
@@ -48,6 +53,7 @@ function ActionButton({
   download,
   itemId,
   pressed,
+  disabled,
   loading,
   onPress,
   onClick,
@@ -67,25 +73,21 @@ function ActionButton({
       (isTab
         ? // The fill behind the selected tab belongs to its list.
           "bg-transparent text-foreground hover:bg-transparent"
-        : "bg-active text-foreground hover:bg-active"),
-    // The text keeps its place and still names the button. Its fill goes,
-    // not its colour, which the spinner draws with. A contrast theme would
-    // fill it again.
-    loading &&
-      "relative cursor-default [-webkit-text-fill-color:transparent] forced-colors:bg-[ButtonFace] forced-colors:forced-color-adjust-none [&>*:not([data-slot=spinner])]:opacity-0"
+        : "bg-active text-foreground hover:bg-active")
   )
   return (
     <Control
       type={href === undefined ? "button" : undefined}
       aria-pressed={isTab ? undefined : pressed}
       {...props}
+      disabled={isOff(disabled, loading)}
       {...(href !== undefined && {
         role: props.role ?? "link",
         nativeButton: false,
         render: (
           <LinkElement
             href={href}
-            disabled={props.disabled}
+            disabled={isOff(disabled, loading)}
             target={target}
             rel={rel}
             download={download}
@@ -109,14 +111,14 @@ function ActionButton({
       }}
     >
       {children}
+      {/* The library's own `loading` takes no keys either, and the arrows of
+          a Group have to get past the item that waits. */}
       {loading && (
-        <>
-          <Spinner
-            aria-hidden
-            className="absolute inset-0 m-auto size-(--density-icon-16)"
-          />
-          <span className="sr-only">{messages.loading}</span>
-        </>
+        <Spinner
+          data-slot="button-spinner"
+          aria-label={messages.loading}
+          className="cn-button-spinner absolute inset-0 m-auto"
+        />
       )}
     </Control>
   )
@@ -135,12 +137,12 @@ function ItemButton({
   const group = React.useContext(Selection)
   const isSelected = useSelected(group, itemId)
   const isTabStop = useTabStop(group, itemId)
-  const { disabled } = props
+  const isAway = isOff(props.disabled, props.loading)
   const register = React.useCallback(
     (node: HTMLElement | null) => {
-      if (node && group && !disabled) return group.register(node, itemId)
+      if (node && group && !isAway) return group.register(node, itemId)
     },
-    [group, itemId, disabled]
+    [group, itemId, isAway]
   )
   const merged = useMergedRef(ref, register)
   if (!group)

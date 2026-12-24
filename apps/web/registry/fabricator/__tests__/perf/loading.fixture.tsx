@@ -5,6 +5,7 @@ import * as React from "react"
 import { createRoot, hydrateRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server"
 
+import * as Composite from "@/registry/bases/__base__/lib/composite"
 import {
   AppShell,
   AppShellContent,
@@ -223,6 +224,31 @@ const controls: Record<string, Case> = {
           ))}
         </div>
       </div>
+    )),
+  },
+  "Composite Button": {
+    parts: "[data-slot=button]",
+    states: waits((loading) => (
+      <Composite.Group selection="single" defaultValue="list">
+        <Composite.Surface direction="row" gap={2}>
+          <Composite.Button itemId="list" loading={loading}>
+            <Composite.Icon icon={Icon} />
+            List
+          </Composite.Button>
+          <Composite.Button itemId="board" size="sm" loading={loading}>
+            Board
+          </Composite.Button>
+          <Composite.Button className="w-28" loading={loading}>
+            A label on two lines
+          </Composite.Button>
+          <Composite.Button href="#docs" disabled loading={loading}>
+            Read the docs
+          </Composite.Button>
+          <Composite.Button size="icon" aria-label="Sync" loading={loading}>
+            <Composite.Icon icon={Icon} />
+          </Composite.Button>
+        </Composite.Surface>
+      </Composite.Group>
     )),
   },
   "Bottom Nav action": {
@@ -622,6 +648,34 @@ const files: Record<string, Case> = {
     states: arrives((isWaiting) => (
       <Markdown>{`Before\n\n![A chart](${isWaiting ? PENDING_PICTURE : PICTURE})\n\nAfter`}</Markdown>
     )),
+  },
+  // The frame an app asks for holds while the photo loads, and without it.
+  "Composite Image": {
+    width: 420,
+    parts: "[data-slot=composite-image]",
+    states: Object.fromEntries(
+      Object.entries({
+        waiting: PENDING_PICTURE,
+        arrived: PICTURE,
+        failed: "data:,",
+      }).map(([state, src]) => [
+        state,
+        <Composite.Surface key="photos" gap={2} padding={2} level={2}>
+          <Composite.Image src={src} alt="A chart" ratio={2} fallback="None" />
+          <Composite.Surface direction="row" gap={2}>
+            <Composite.Image
+              src={src}
+              alt="A chart"
+              width={40}
+              height={40}
+              shape="pill"
+              fallback="AC"
+            />
+            <Composite.Text>Ada Costa</Composite.Text>
+          </Composite.Surface>
+        </Composite.Surface>,
+      ])
+    ),
   },
   "Chain of Thought image": {
     width: 420,
@@ -1023,6 +1077,33 @@ const frames: Record<string, (page: React.ReactNode) => React.ReactNode> = {
     <SidebarProvider>
       <SidebarInset>{page}</SidebarInset>
     </SidebarProvider>
+  ),
+  // Tabs without a choice of the app's pick their first as they start.
+  "Composite tabs": (page) => (
+    <Composite.CompositeProvider>
+      <Composite.Group selection="tabs">
+        <Composite.Surface role="tablist" aria-label="Views" direction="row">
+          <Composite.Button itemId="one">One</Composite.Button>
+          <Composite.Button itemId="two">Two</Composite.Button>
+        </Composite.Surface>
+        <Composite.Surface role="tabpanel" itemId="one" level={1}>
+          {page}
+        </Composite.Surface>
+      </Composite.Group>
+    </Composite.CompositeProvider>
+  ),
+  "Composite Traits": (page) => (
+    <Composite.ContextMenu actions={[{ label: "Copy", onPress: noop }]}>
+      <Composite.Scroll>
+        <Composite.Motion enter="slide" effect="rise">
+          <Composite.Resize min={100} max={400} defaultValue={300}>
+            <Composite.Drag label="Card">
+              <Composite.Surface level={2}>{page}</Composite.Surface>
+            </Composite.Drag>
+          </Composite.Resize>
+        </Composite.Motion>
+      </Composite.Scroll>
+    </Composite.ContextMenu>
   ),
 }
 

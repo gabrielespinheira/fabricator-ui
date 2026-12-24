@@ -469,6 +469,35 @@ function LightTabs() {
   )
 }
 
+/** Work behind one choice of a Group, and behind a form's own button. */
+function Waiting() {
+  const [isWaiting, setWaiting] = React.useState(false)
+  useAct("setWaiting", (value) => setWaiting(value === true))
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        record("submit")
+      }}
+    >
+      <Group selection="single" defaultValue="sync">
+        <Surface direction="row" gap={1}>
+          <Button itemId="one">One</Button>
+          <Button itemId="sync" loading={isWaiting} onPress={on("press")}>
+            <Icon icon={Glyph} />
+            Sync
+          </Button>
+          <Button itemId="three">Three</Button>
+        </Surface>
+      </Group>
+      <Input label="Name" />
+      <Button id="save" type="submit" disabled={isWaiting} loading={isWaiting}>
+        Save changes
+      </Button>
+    </form>
+  )
+}
+
 /** The app's own words, some of them replaced again further in. */
 function Words() {
   return (
@@ -2576,6 +2605,7 @@ export const scenes: Record<string, () => React.ReactNode> = {
   ),
   "tabs that unmount": () => <LightTabs />,
   words: () => <Words />,
+  waiting: () => <Waiting />,
 
   drag: () => (
     <Stage>

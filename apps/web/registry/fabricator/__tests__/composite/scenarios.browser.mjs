@@ -346,7 +346,7 @@ scenario(
     equal(await t.attribute("#card-off", "aria-disabled"), "true")
     equal(await t.attribute("#card-off", "href"), null)
     equal(await t.attribute("#busy", "aria-busy"), "true")
-    ok((await t.text("#busy")).startsWith("Save"), "it keeps its name")
+    equal(await t.text("#busy"), "Save", "it keeps its name")
   }
 )
 
@@ -506,8 +506,40 @@ scenario("words", "an app's words replace the built-in ones", async (t) => {
     ),
     ["Menos", "Mais", "Tirar", "Mais"]
   )
-  equal(await t.text("[aria-busy]"), "GuardarA carregar")
+  equal(await t.attribute("[aria-busy] > svg", "aria-label"), "A carregar")
 })
+
+scenario(
+  "waiting",
+  "a button that waits keeps its size, its place and the focus",
+  async (t) => {
+    const read = () =>
+      t.page.$$eval("button", (nodes) =>
+        nodes.map((node) => {
+          const { x, y, width, height } = node.getBoundingClientRect()
+          return [x, y, width, height]
+        })
+      )
+    const before = await read()
+    await t.focus("#save")
+    await t.act("setWaiting", true)
+    deepEqual(await read(), before)
+    equal(await t.focused(), "save", "though the app turns it off as well")
+    await t.key("Enter")
+    await t.focus("input")
+    await t.key("Enter")
+    await t.click("[data-composite-id=sync]")
+    deepEqual(await t.log(), [])
+    await t.focus("[data-composite-id=one]")
+    await t.key("ArrowRight", "ArrowRight")
+    equal(await t.focused(), "three", "the arrows get past it")
+    await t.act("setWaiting", false)
+    deepEqual(await read(), before)
+    await t.focus("input")
+    await t.key("Enter")
+    deepEqual(await t.log(), [["submit"]])
+  }
+)
 
 scenario(
   "tabs with items in a panel",
