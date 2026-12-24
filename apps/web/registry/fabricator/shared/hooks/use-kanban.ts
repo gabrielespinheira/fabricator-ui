@@ -15,16 +15,16 @@ import {
   groupKanbanLanes,
   insertKanbanItems,
   isKanbanFieldShown,
-  mergeKanbanPage,
-  readKanbanField,
-  showKanbanField,
-  unassignedColumn,
   type KanbanChange,
   type KanbanColumn,
   type KanbanLane,
   type KanbanLoader,
   type KanbanPage,
   type KanbanPlacement,
+  mergeKanbanPage,
+  readKanbanField,
+  showKanbanField,
+  unassignedColumn,
 } from "@/registry/bases/__base__/lib/kanban-model"
 import {
   comparePropertyValues,
@@ -241,6 +241,7 @@ function useKanban<Item>(options: KanbanOptions<Item>) {
   )
   // Scope the lazy index to resident records so discarded pages release their text.
   const searchableFields = React.useMemo(() => {
+    if (records.length === 0) return () => []
     const cache = new Map<Item, string[]>()
     return (item: Item) => {
       const cached = cache.get(item)

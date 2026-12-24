@@ -17,7 +17,7 @@ component: true
 <TabsContent value="cli">
 
 ```bash
-npx fabricator-ui@latest add skeleton
+npx fabcli@latest add skeleton
 ```
 
 </TabsContent>
@@ -52,7 +52,7 @@ A Skeleton has a hairline on its top and left edges, a shade darker than its fil
 
 ## Loader
 
-The project's [loader](/docs/foundations/loader) decides how a Skeleton looks: a quiet pulse (the default) or a blueprint, where a Skeleton the size of a control (a button, an input, a line of text) becomes its own dotted outline with a pen tracing it, and a taller one, which is layout, keeps the quiet block. Pick it on Get started or with `--look loader=blueprint`, or set `data-loader` on any container.
+The project's [loader](/docs/foundations/loader) decides how a Skeleton looks: a quiet pulse (the default) or a blueprint, where a Skeleton the size of a control (a button, an input, a line of text) becomes its own dotted outline with a pen tracing it, and a taller one, which is layout, keeps the quiet block. Pick it on Get started or with `--loader blueprint`, or set `data-loader` on any container.
 
 <ComponentPreview name="skeleton-loader" previewClassName="h-auto" />
 

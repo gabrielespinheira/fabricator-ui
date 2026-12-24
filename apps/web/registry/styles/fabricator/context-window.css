@@ -3,7 +3,7 @@
 /* A panel: in a Popover from the composer's meter, or inline in a
      settings sheet. It brings no surface of its own. */
 .cn-context-window {
-  @apply flex w-full min-w-0 flex-col gap-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply flex w-full min-w-0 flex-col gap-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-context-window-header {
@@ -16,7 +16,7 @@
 
 /* The model id is a code, so it's mono and gives way first. */
 .cn-context-window-model {
-  @apply min-w-0 truncate font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply min-w-0 truncate font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Summary */
@@ -32,7 +32,7 @@
 }
 
 .cn-context-window-used {
-  @apply text-(length:--type-title-size) leading-(--type-title-leading) font-semibold text-foreground in-data-[level=full]:text-destructive-text in-data-[level=high]:text-warning-text;
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold text-foreground in-data-[level=full]:text-destructive-text in-data-[level=high]:text-warning-text;
 }
 
 .cn-context-window-limit {
@@ -44,7 +44,7 @@
 }
 
 .cn-context-window-note {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Bar */
@@ -105,11 +105,11 @@
 }
 
 .cn-context-window-item-label {
-  @apply min-w-0 flex-1 truncate font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply min-w-0 flex-1 truncate font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-context-window-item-value {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 /* A file's remove serves its caption-size row: the smallest icon step,

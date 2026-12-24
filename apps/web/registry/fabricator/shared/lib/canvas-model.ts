@@ -16,12 +16,7 @@ type CanvasSize = { width: number; height: number }
 type CanvasRect = CanvasPosition & CanvasSize
 
 type CanvasNodeStatus =
-  | "idle"
-  | "running"
-  | "success"
-  | "warning"
-  | "error"
-  | "skipped"
+  "idle" | "running" | "success" | "warning" | "error" | "skipped"
 
 type CanvasNode<
   TData extends CanvasData = CanvasData,

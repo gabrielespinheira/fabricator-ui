@@ -1,11 +1,11 @@
 import { cn } from "cn"
 
 import {
+  type BillingInvoiceSum,
+  type BillingWaterfallStep,
   formatMoney,
   formatSignedMoney,
   getWaterfall,
-  type BillingInvoiceSum,
-  type BillingWaterfallStep,
 } from "@/registry/bases/__base__/blocks/billing-01/lib/billing-model"
 import { Badge } from "@/registry/bases/__base__/ui/badge"
 
@@ -98,7 +98,7 @@ export function BillingInvoiceLines({
                 )}
               </span>
               {step.detail && (
-                <span className="text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums">
+                <span className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums">
                   {step.detail}
                 </span>
               )}
@@ -126,7 +126,7 @@ export function BillingInvoiceLines({
               className={cn(
                 "text-end tabular-nums",
                 step.isTotal &&
-                  "text-(length:--type-title-size) leading-(--type-title-leading) weight-semibold"
+                  "text-(length:--type-h3-size) leading-(--type-h3-leading) weight-semibold"
               )}
             >
               {formatMoney(step.amount)}

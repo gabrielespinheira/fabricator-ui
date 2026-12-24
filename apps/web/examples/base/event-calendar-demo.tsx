@@ -8,9 +8,9 @@ import {
 } from "@/styles/base-fabricator/lib/event-calendar-model"
 import { Card, CardContent } from "@/styles/base-fabricator/ui/card"
 import {
-  EventCalendar,
   type CalendarEvent,
   type CalendarSource,
+  EventCalendar,
   type EventCalendarView,
 } from "@/styles/base-fabricator/ui/event-calendar"
 import {

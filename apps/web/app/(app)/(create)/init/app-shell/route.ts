@@ -1,4 +1,5 @@
-import { NextResponse, type NextRequest } from "next/server"
+import { type NextRequest, NextResponse } from "next/server"
+import { PACKAGE_SCOPES, type PackageScope } from "@fabricator-ui/setup"
 import { registryItemSchema } from "shadcn/schema"
 
 import { usesFabricatorIcons } from "@/registry/fabricator-init"
@@ -16,7 +17,8 @@ import { toPackageItem } from "@/app/(view)/app-shell/_lib/package-item"
 
 /**
  * An App Shell written out from the option cards' choices, as a registry item:
- * `fabricator-ui add app-shell "<this URL>"`.
+ * `fabcli add app-shell "<this URL>"`. A package install's `scope` names the
+ * app's npm scope (`@fab-js`, the default, or `@fabricator-ui`).
  */
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams
@@ -30,6 +32,13 @@ export async function GET(request: NextRequest) {
   const target = parseAppShellTarget(params)
   const options = parseAppShellParams(params, target)
   const isNative = params.get("platform") === "native"
+  const scope = params.get("scope") ?? undefined
+  if (scope !== undefined && !PACKAGE_SCOPES.includes(scope as PackageScope)) {
+    return NextResponse.json(
+      { error: `Unknown package scope "${scope}".` },
+      { status: 400 }
+    )
+  }
   const source = isNative
     ? buildNativeAppShellItem(options)
     : buildAppShellItem(options, {
@@ -39,7 +48,11 @@ export async function GET(request: NextRequest) {
   // A package install imports the components; the CLI writes these files itself.
   const item = registryItemSchema.safeParse(
     params.get("distribution") === "package"
-      ? toPackageItem(source, isNative ? "native" : "web")
+      ? toPackageItem(
+          source,
+          isNative ? "native" : "web",
+          scope as PackageScope | undefined
+        )
       : source
   )
   if (!item.success) {

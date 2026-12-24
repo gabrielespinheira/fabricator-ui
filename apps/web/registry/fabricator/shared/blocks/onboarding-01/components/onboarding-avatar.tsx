@@ -26,7 +26,10 @@ function getInitials(name: string) {
 // A stable hue, so people without a photo differ from each other.
 function getHue(email: string) {
   return (
-    [...email].reduce((sum, letter) => sum + letter.charCodeAt(0) * 7, 0) % 360
+    Array.from(email).reduce(
+      (sum, letter) => sum + letter.charCodeAt(0) * 7,
+      0
+    ) % 360
   )
 }
 

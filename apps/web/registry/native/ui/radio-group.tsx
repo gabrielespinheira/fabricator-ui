@@ -3,10 +3,10 @@ import { useComposedRefs, useControllableState } from "@rn-primitives/hooks"
 import { cn } from "cn"
 import { Pressable, View } from "react-native"
 import Animated, {
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 
 import { getGlideOffset } from "@/registry/fabricator/shared/lib/radio-glide-model"

@@ -908,7 +908,6 @@ export const Index: Record<string, Record<string, any>> = {
       type: "registry:ui",
       registryDependencies: [
         "button",
-        "drawer",
         "input",
         "separator",
         "sheet",
@@ -1092,6 +1091,29 @@ export const Index: Record<string, Record<string, any>> = {
           examples:
             "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/tabs-example.tsx",
           api: "https://base-ui.com/react/components/tabs.md",
+        },
+      },
+    },
+    text: {
+      name: "text",
+      title: "Text",
+      description:
+        "Headings h1 to h6 and four text sizes, in the styles every component shares.",
+      type: "registry:ui",
+      registryDependencies: ["use-render"],
+      files: [
+        {
+          path: "styles/base-fabricator/ui/text.tsx",
+          type: "registry:ui",
+          target: "",
+        },
+      ],
+      categories: undefined,
+      meta: {
+        links: {
+          docs: "https://fabricator.sharphaw.com/docs/components/text",
+          examples:
+            "https://fabricator.sharphaw.com/code/apps/web/registry/bases/base/examples/text-example.tsx",
         },
       },
     },
@@ -1346,7 +1368,7 @@ export const Index: Record<string, Record<string, any>> = {
       title: "undefined",
       description: "",
       type: "registry:ui",
-      registryDependencies: ["use-render"],
+      registryDependencies: ["mention-model", "message-model", "use-render"],
       files: [
         {
           path: "styles/base-fabricator/ui/message.tsx",
@@ -1756,19 +1778,17 @@ export const Index: Record<string, Record<string, any>> = {
         "app-nav",
         "sidebar",
         "user-menu",
-        "message-scroller",
-        "message",
+        "thread",
+        "chain-of-thought",
+        "chat-component",
+        "message-response",
         "attachment",
-        "marker",
-        "markdown",
         "alert",
         "bar-chart",
         "table",
         "chat-input",
         "model-picker",
         "bot-face",
-        "syntax-highlight",
-        "collapsible",
         "command",
         "popover",
         "tooltip",
@@ -1838,22 +1858,12 @@ export const Index: Record<string, Record<string, any>> = {
           target: "",
         },
         {
-          path: "styles/base-fabricator/blocks/assistant-01/components/assistant-message.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
           path: "styles/base-fabricator/blocks/assistant-01/components/assistant-model-picker.tsx",
           type: "registry:component",
           target: "",
         },
         {
           path: "styles/base-fabricator/blocks/assistant-01/components/assistant-new-chat.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "styles/base-fabricator/blocks/assistant-01/components/assistant-reply-actions.tsx",
           type: "registry:component",
           target: "",
         },
@@ -1873,12 +1883,7 @@ export const Index: Record<string, Record<string, any>> = {
           target: "",
         },
         {
-          path: "styles/base-fabricator/blocks/assistant-01/components/assistant-steps.tsx",
-          type: "registry:component",
-          target: "",
-        },
-        {
-          path: "styles/base-fabricator/blocks/assistant-01/components/assistant-transcript.tsx",
+          path: "styles/base-fabricator/blocks/assistant-01/components/assistant-thread.tsx",
           type: "registry:component",
           target: "",
         },
@@ -1919,6 +1924,182 @@ export const Index: Record<string, Record<string, any>> = {
         },
         {
           path: "styles/base-fabricator/blocks/assistant-01/lib/assistant-replies.ts",
+          type: "registry:lib",
+          target: "",
+        },
+      ],
+      categories: ["chat"],
+      meta: { fabricator: true },
+    },
+    "agent-01": {
+      name: "agent-01",
+      title: "Coding agent",
+      description:
+        "A coding agent: sessions in the sidebar, each reply's work as a chain with its plan, diffs, terminal output, test results and a sub-agent's review, approvals in the composer, and the goal and background tasks in trays above it.",
+      type: "registry:block",
+      registryDependencies: [
+        "app-shell",
+        "app-nav",
+        "sidebar",
+        "user-menu",
+        "dropdown-menu",
+        "thread",
+        "chain-of-thought",
+        "chat-component",
+        "chat-input",
+        "context-window",
+        "model-picker",
+        "popover",
+        "test-results",
+        "syntax-highlight",
+        "agent-status",
+        "button",
+      ],
+      files: [
+        {
+          path: "styles/base-fabricator/blocks/agent-01/page.tsx",
+          type: "registry:page",
+          target: "app/agent/page.tsx",
+        },
+        {
+          path: "styles/base-fabricator/blocks/agent-01/components/agent-composer.tsx",
+          type: "registry:component",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/agent-01/components/agent-header.tsx",
+          type: "registry:component",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/agent-01/components/agent-model-picker.tsx",
+          type: "registry:component",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/agent-01/components/agent-sidebar.tsx",
+          type: "registry:component",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/agent-01/components/agent-thread.tsx",
+          type: "registry:component",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/agent-01/components/agent-trays.tsx",
+          type: "registry:component",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/agent-01/lib/agent-models.ts",
+          type: "registry:lib",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/agent-01/lib/agent-script.ts",
+          type: "registry:lib",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/agent-01/lib/agent-session-model.ts",
+          type: "registry:lib",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/agent-01/lib/agent-sessions.ts",
+          type: "registry:lib",
+          target: "",
+        },
+      ],
+      categories: ["chat"],
+      meta: { fabricator: true },
+    },
+    "copilot-01": {
+      name: "copilot-01",
+      title: "Copilot",
+      description:
+        "A copilot beside the page it helps with: a project's tasks in a Data Table and a Thread in the side panel that reads them, with suggestions drawn from the page and a proposed change to apply or discard.",
+      type: "registry:block",
+      registryDependencies: [
+        "app-shell",
+        "data-table",
+        "thread",
+        "chain-of-thought",
+        "chat-component",
+        "artifact",
+        "chat-input",
+        "button",
+      ],
+      files: [
+        {
+          path: "styles/base-fabricator/blocks/copilot-01/page.tsx",
+          type: "registry:page",
+          target: "app/tasks/page.tsx",
+        },
+        {
+          path: "styles/base-fabricator/blocks/copilot-01/components/copilot-panel.tsx",
+          type: "registry:component",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/copilot-01/components/copilot-proposal.tsx",
+          type: "registry:component",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/copilot-01/components/copilot-tasks-table.tsx",
+          type: "registry:component",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/copilot-01/lib/copilot-replies.ts",
+          type: "registry:lib",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/copilot-01/lib/copilot-tasks.ts",
+          type: "registry:lib",
+          target: "",
+        },
+      ],
+      categories: ["chat"],
+      meta: { fabricator: true },
+    },
+    "studio-01": {
+      name: "studio-01",
+      title: "Creative studio",
+      description:
+        "A creative assistant built on chat components: it asks the format, makes poster takes to choose from, and renders a launch film with versions, notes at the player's time, a side panel and a player docked above the composer.",
+      type: "registry:block",
+      registryDependencies: [
+        "app-shell",
+        "thread",
+        "chain-of-thought",
+        "chat-component",
+        "artifact",
+        "image-generation",
+        "video-player",
+        "button",
+      ],
+      files: [
+        {
+          path: "styles/base-fabricator/blocks/studio-01/page.tsx",
+          type: "registry:page",
+          target: "app/studio/page.tsx",
+        },
+        {
+          path: "styles/base-fabricator/blocks/studio-01/components/studio-components.tsx",
+          type: "registry:component",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/studio-01/lib/studio-media.ts",
+          type: "registry:lib",
+          target: "",
+        },
+        {
+          path: "styles/base-fabricator/blocks/studio-01/lib/studio-run.ts",
           type: "registry:lib",
           target: "",
         },

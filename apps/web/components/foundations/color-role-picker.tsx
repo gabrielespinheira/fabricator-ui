@@ -30,21 +30,22 @@ import {
   CssFigure,
   GradientSlider,
   hueTrack,
+  roleStrengthTrack,
   SliderRow,
+  surfaceStrengthTrack,
 } from "@/components/foundations/picker-parts"
 import { THEME_VARS } from "@/components/foundations/theme-vars"
 import {
   COLOR_ROLES,
+  type ColorRole,
   normalizeRoleColor,
   ROLE_HUE_RANGES,
+  type RoleColor,
   roleLiterals,
   roleMaxChroma,
   roleStrength,
-  roleToHex,
   roleVariables,
   sameRoleColor,
-  type ColorRole,
-  type RoleColor,
 } from "@/registry/fabricator/color-roles"
 import { contrast, layer } from "@/registry/fabricator/contrast"
 import {
@@ -53,14 +54,12 @@ import {
 } from "@/registry/fabricator/foundations"
 import {
   MUTED_FOREGROUND_STEP,
-  NEUTRAL_TINT,
   normalizeTint,
   sameTint,
   SURFACE_MAX_CHROMA,
   surfaceLadder,
-  tintedLiteral,
-  tintToHex,
   type SurfaceTint,
+  tintedLiteral,
 } from "@/registry/fabricator/surface-tint"
 import {
   Alert,
@@ -664,10 +663,7 @@ function surfaceControls(
     hueRange: [0, 360] as const,
     onHueChange: (hue: number) => setSurface({ ...surface, hue }),
     strength: surface.chroma / SURFACE_MAX_CHROMA,
-    // From the neutral grey to the hue at full strength.
-    strengthTrack: `linear-gradient(to right, ${tintToHex(NEUTRAL_TINT)}, ${tintToHex(
-      { hue: surface.hue, chroma: SURFACE_MAX_CHROMA }
-    )})`,
+    strengthTrack: surfaceStrengthTrack(surface.hue),
     onStrengthChange: (strength: number) =>
       setSurface({ ...surface, chroma: strength * SURFACE_MAX_CHROMA }),
   }
@@ -703,11 +699,7 @@ function roleControls(
     onHueChange: (hue: number) =>
       setColor({ hue, chroma: strength * roleMaxChroma(hue) }),
     strength,
-    strengthTrack: `linear-gradient(to right, ${[0, 0.25, 0.5, 0.75, 1]
-      .map((share) =>
-        roleToHex({ hue: color.hue, chroma: share * roleMaxChroma(color.hue) })
-      )
-      .join(", ")})`,
+    strengthTrack: roleStrengthTrack(color.hue),
     onStrengthChange: (share: number) =>
       setColor({ hue: color.hue, chroma: share * roleMaxChroma(color.hue) }),
   }

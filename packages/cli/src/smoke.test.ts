@@ -29,7 +29,7 @@ function run(args: string[], cwd = root, env: NodeJS.ProcessEnv = {}): string {
 describe.skipIf(!existsSync(bin))("built CLI (node dist/index.js)", () => {
   it("prints help with every command", () => {
     const help = run(["--help"])
-    expect(help).toContain("fabricator-ui")
+    expect(help).toContain("Usage: fabcli")
     for (const command of [
       "create",
       "init",

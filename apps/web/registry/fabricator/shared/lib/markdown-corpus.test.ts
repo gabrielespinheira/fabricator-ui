@@ -4,9 +4,9 @@ import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 
 import {
-  getBlockFingerprint,
   type EditorBlock,
   type EditorDocument,
+  getBlockFingerprint,
 } from "./editor-model"
 import { parseMarkdown } from "./markdown-parse"
 import { serializeMarkdown } from "./markdown-serialize"
@@ -179,7 +179,7 @@ function createRandom(seed: number) {
 }
 
 const FUZZ_TOKENS = [
-  ..."*_`~[]()<>!#-+=|\\&;:$^{}\"' \t\n\r\nabcXYZ019",
+  ...Array.from("*_`~[]()<>!#-+=|\\&;:$^{}\"' \t\n\r\nabcXYZ019"),
   "```",
   "~~~",
   "- ",

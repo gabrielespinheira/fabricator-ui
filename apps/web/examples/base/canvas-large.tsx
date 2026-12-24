@@ -3,8 +3,8 @@
 import {
   Canvas,
   CanvasControls,
-  CanvasMinimap,
   type CanvasEdgeRecord,
+  CanvasMinimap,
 } from "@/styles/base-fabricator/ui/canvas"
 
 // A thousand nodes and their edges. Offscreen nodes aren't drawn, and below

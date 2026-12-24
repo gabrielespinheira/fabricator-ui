@@ -9,8 +9,8 @@ import {
   getRatingStarFill,
   getRatingValueAtPoint,
   getRatingValueText,
-  snapRatingValue,
   type RatingStep,
+  snapRatingValue,
 } from "@/registry/bases/__base__/lib/rating-model"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 

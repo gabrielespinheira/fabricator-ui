@@ -1,0 +1,188 @@
+/* MARK: Thread */
+
+/* The chat fills its container and paints its surface; set
+     `--thread-surface` to sit on a card. */
+.cn-thread {
+  @apply bg-(--thread-surface) [--thread-surface:var(--color-background)];
+}
+
+/* The transcript takes the room above the composer. */
+.cn-thread-viewport {
+  @apply flex-1;
+}
+
+/* Before the first message the greeting sits in that room, centred or at
+     its foot, as ThreadEmpty's placement says. */
+.cn-thread-viewport-empty {
+  @apply px-(--density-16);
+}
+
+/* One reading column with the website's gutters. The list is inverted, so
+     the padding is even at both ends. */
+.cn-thread-content {
+  @apply gap-(--density-8) px-(--density-16) py-(--density-16);
+}
+
+/* History sits above the first message. */
+.cn-thread-history {
+  @apply px-(--density-16);
+}
+
+.cn-thread-history-text {
+  @apply text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* The jump to the end floats just above the composer. */
+.cn-thread-scroll-button {
+  @apply shadow-surface-2;
+}
+
+/* MARK: Empty */
+
+/* A greeting above the composer: centred in the room until the first
+     message, or at its foot. */
+.cn-thread-empty {
+  @apply gap-(--density-16) py-(--density-32) data-[placement=bottom]:mt-auto data-[placement=center]:my-auto;
+}
+
+.cn-thread-empty-title {
+  @apply text-center font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground;
+}
+
+/* Starters wrap as a row of quiet buttons. */
+.cn-thread-suggestions {
+  @apply justify-center gap-(--density-8);
+}
+
+.cn-thread-suggestion-item {
+  @apply max-w-full;
+}
+
+.cn-thread-suggestion {
+  @apply max-w-full;
+}
+
+/* MARK: Messages */
+
+.cn-thread-user-message {
+  @apply min-w-0;
+}
+
+/* Files ride above the bubble as quiet chips. */
+.cn-thread-attachments {
+  @apply justify-end gap-(--density-6);
+}
+
+.cn-thread-attachment {
+  @apply max-w-60 min-w-0 gap-(--density-6) rounded-(--radius-control) bg-muted px-(--density-8) py-(--density-4);
+}
+
+.cn-thread-attachment-text {
+  @apply text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* "Not sent" names the failure in words, with Retry beside it. */
+.cn-thread-send-error {
+  @apply justify-end gap-(--density-6);
+}
+
+.cn-thread-send-error-text {
+  @apply text-(length:--type-sm-size) text-destructive-text;
+}
+
+/* Only after a second, so a quick send never flashes it. */
+.cn-thread-sending {
+  @apply text-right text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* A group chat names each agent once per run of their replies. */
+.cn-thread-author {
+  @apply gap-(--density-8);
+}
+
+.cn-thread-author-name {
+  @apply text-(length:--type-sm-size) font-medium text-foreground;
+}
+
+.cn-thread-assistant-message {
+  @apply min-w-0;
+}
+
+/* The live plan and media stay under the chain, outside its fold. */
+.cn-thread-pinned {
+  @apply mt-(--density-4);
+}
+
+/* The answer follows the chain with a step of space. */
+.cn-thread-answer {
+  @apply mt-(--density-8);
+}
+
+/* A system line reads as a quiet divider between turns. */
+.cn-thread-system-message {
+  @apply text-center text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* MARK: Composer */
+
+/* The composer sits under the list, so the list's end is always above it.
+     The app keeps it above the keyboard. */
+.cn-thread-composer {
+  @apply px-(--density-16) pt-(--density-8) pb-(--density-16);
+}
+
+.cn-thread-chat-input {
+  @apply w-full;
+}
+
+/* On a phone an edit happens in the composer: this line says so, with
+     Cancel. */
+.cn-thread-editing {
+  @apply mb-(--density-8) gap-(--density-8) px-(--density-4);
+}
+
+.cn-thread-editing-text {
+  @apply text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* Approvals and questions take the composer's place at its width. */
+.cn-thread-request {
+  @apply w-full;
+}
+
+.cn-thread-question {
+  @apply w-full rounded-(--radius-surface) border border-border/60 bg-surface-2 p-(--density-12);
+}
+
+/* Thread-wide state: one quiet line above the input. */
+.cn-thread-banner {
+  @apply mb-(--density-8) justify-center gap-(--density-8);
+}
+
+.cn-thread-banner-text {
+  @apply text-center text-(length:--type-sm-size) text-muted-foreground data-[state=offline]:text-warning-text data-[state=rate-limited]:text-warning-text;
+}
+
+.cn-thread-trays {
+  @apply min-w-0;
+}
+
+.cn-thread-queue {
+  @apply min-w-0;
+}
+
+.cn-thread-row {
+  @apply min-w-0;
+}
+
+/* MARK: Thread panel */
+
+/* The component opened in the panel: a sheet from the bottom, tall enough
+     for media, whose body scrolls. */
+.cn-thread-panel-sheet {
+  @apply h-[85%];
+}
+
+.cn-thread-panel-body {
+  @apply px-(--density-16) pb-(--density-16);
+}

@@ -1,12 +1,12 @@
 ---
 title: Model Picker
-description: The model switcher's panel. A reasoning effort slider that warms from blue to violet and gains energy at the top levels, routing tiles such as Auto, and the models grouped by provider, all on one grid and driven from the keyboard.
+description: The model switcher's panel. A reasoning effort slider that warms from blue to violet and gains energy at the top levels, and the models grouped by provider, all on one grid and driven from the keyboard.
 component: true
 ---
 
 <ComponentPreview name="model-picker-demo" />
 
-The panel opens on the model in use: its effort slider, with the model's button over it. The button turns to the list, where routing tiles (Auto) sit above the models grouped by provider, each with its context window and the model in use checked. The list's header is one wide back button. Picking a model goes back to its effort.
+The panel opens on the model in use: its effort slider, with the model's button over it. The button turns to the list of models grouped by provider, each with its context window and the model in use checked. The list's header is one wide back button. Picking a model goes back to its effort.
 
 The popover takes `modelPickerContentVariants`: a corner a step rounder than other popovers, in the project's shape, and an inset the rows' corners are concentric with. Rows stand 2px apart, so the hovered and selected fills never touch.
 
@@ -25,7 +25,7 @@ Model Picker is part of the Fabricator style. It's plain HTML that goes inside a
 <TabsContent value="cli">
 
 ```bash
-npx fabricator-ui@latest add model-picker
+npx fabcli@latest add model-picker
 ```
 
 </TabsContent>
@@ -55,6 +55,7 @@ npx fabricator-ui@latest add model-picker
 import {
   ModelPicker,
   ModelPickerBack,
+  modelPickerContentVariants,
   ModelPickerEffort,
   ModelPickerEffortMeter,
   ModelPickerFooter,
@@ -64,10 +65,7 @@ import {
   ModelPickerItem,
   ModelPickerItemMeta,
   ModelPickerItemName,
-  ModelPickerRoute,
-  ModelPickerRoutes,
   ModelPickerViewTrigger,
-  modelPickerContentVariants,
 } from "@/components/ui/model-picker"
 ```
 
@@ -79,12 +77,6 @@ import {
         Select model
       </ModelPickerBack>
     </ModelPickerHeader>
-    <ModelPickerRoutes>
-      <ModelPickerRoute caption="Picks the model for each message">
-        <WaypointsIcon />
-        Auto
-      </ModelPickerRoute>
-    </ModelPickerRoutes>
     <ModelPickerGroup>
       <ModelPickerGroupLabel>
         <SparklesIcon />
@@ -191,7 +183,7 @@ A `<button>`.
 | `selected` | `boolean`   | `false` |
 | `caption`  | `ReactNode` | -       |
 
-Picked in place of a model, it's `selected` and checked. A route that's switched on beside a model (such as an orchestrator) takes `aria-pressed` instead.
+A tile above the groups for a choice that isn't one model, such as a router that picks one per message. Put it in `ModelPickerRoutes`. Picked in place of a model, it's `selected` and checked. A route that's switched on beside a model (such as an orchestrator) takes `aria-pressed` instead. Leave routes out unless the app really has one.
 
 ### ModelPickerItem
 

@@ -72,8 +72,8 @@ export type Density = {
 }
 
 export const DENSITIES: Record<DensityName, Density> = {
-  // About a fifth smaller: 28px controls and menu rows, 12px text, and
-  // component icons at the 16px floor. Tracks keep 24px items with 2px of
+  // About a fifth smaller, near the Mac: 28px controls and menu rows, 13px
+  // text, and component icons at the 16px floor. Tracks keep 24px items with 2px of
   // padding.
   compact: {
     typeRung: 0,
@@ -99,7 +99,7 @@ export const DENSITIES: Record<DensityName, Density> = {
     text: { 11: 11, 12: 12, 13: 12, 14: 13, 16: 15, 24: 20, 32: 28 },
     icon: { 12: 12, 14: 12, 16: 16, 18: 16 },
   },
-  // 36px controls, 13px text: Fabricator's own sizes.
+  // 36px controls, 15px text: Fabricator's own sizes.
   default: {
     typeRung: 1,
     space: {
@@ -123,8 +123,8 @@ export const DENSITIES: Record<DensityName, Density> = {
     text: { 11: 11, 12: 12, 13: 13, 14: 14, 16: 16, 24: 24, 32: 32 },
     icon: { 12: 12, 14: 14, 16: 16, 18: 18 },
   },
-  // About a fifth larger: 44px controls (the touch target size), 15px text,
-  // 18px icons.
+  // About a fifth larger: 44px controls (the touch target size), iOS's 17px
+  // body text, 18px icons.
   spacious: {
     typeRung: 2,
     space: {

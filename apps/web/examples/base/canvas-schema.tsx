@@ -5,15 +5,15 @@ import { TableIcon } from "@fabricator-ui/icons"
 import {
   Canvas,
   CanvasControls,
+  type CanvasEdgeRecord,
   CanvasHandle,
   CanvasNode,
+  type CanvasNodeComponent,
   CanvasNodeContent,
   CanvasNodeHeader,
   CanvasNodeIcon,
-  CanvasNodeTitle,
-  type CanvasEdgeRecord,
-  type CanvasNodeComponent,
   type CanvasNodeProps,
+  CanvasNodeTitle,
 } from "@/styles/base-fabricator/ui/canvas"
 
 type Column = { name: string; type: string; key?: "primary" | "foreign" }
@@ -39,7 +39,7 @@ function TableNode({ data }: CanvasNodeProps) {
           {columns.map((column) => (
             <li
               key={column.name}
-              className="relative flex items-center gap-3 px-3 py-1.5 text-xs"
+              className="relative flex items-center gap-3 px-3 py-1.5 type-xs"
             >
               <span className={column.key ? "font-medium" : undefined}>
                 {column.name}

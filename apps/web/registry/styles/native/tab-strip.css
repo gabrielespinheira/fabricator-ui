@@ -39,7 +39,7 @@
 
 /* 13pt, muted at rest; the active tab is foreground and semibold. */
 .cn-tab-strip-tab-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-tab-strip-tab-text-lit {
@@ -87,7 +87,7 @@
 }
 
 .cn-tab-strip-rename {
-  @apply corner-curve h-(--density-24) rounded-(--radius-inner) border border-ring bg-card px-(--density-6) font-sans text-(length:--type-input-size) leading-(--type-input-leading) text-foreground;
+  @apply corner-curve h-(--density-24) rounded-(--radius-inner) border border-ring bg-card px-(--density-6) font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-tab-strip-new {
@@ -117,7 +117,7 @@
 }
 
 .cn-tab-strip-compact-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* The count, a soft chip as wide as its digits. */
@@ -126,7 +126,7 @@
 }
 
 .cn-tab-strip-count-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-semibold text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-semibold text-muted-foreground tabular-nums;
 }
 
 /* The switcher: two columns of cards in a sheet, the sheet's inset around them.
@@ -145,11 +145,11 @@
 }
 
 .cn-tab-strip-card-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-tab-strip-card-text-active {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* Clear of the close button, two lines at most. */

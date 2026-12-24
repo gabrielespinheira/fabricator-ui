@@ -16,7 +16,7 @@ import {
 } from "./navigation"
 
 describe("desktop documentation navigation", () => {
-  it.each(["button", "kbd", "app-shell", "typography"])(
+  it.each(["button", "kbd", "app-shell", "text"])(
     "opens %s directly without an overview tab",
     (id) => {
       const state = createDesktopTabs(id)

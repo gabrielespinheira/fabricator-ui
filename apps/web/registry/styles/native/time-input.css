@@ -16,5 +16,5 @@
   @apply w-(--density-icon-16) items-center text-muted-foreground;
 }
 .cn-time-range-input-duration {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground tabular-nums;
 }

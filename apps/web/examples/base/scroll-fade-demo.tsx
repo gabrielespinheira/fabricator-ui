@@ -6,7 +6,7 @@ export function ScrollFadeDemo() {
           {Array.from({ length: 12 }, (_, index) => (
             <div
               key={index}
-              className="rounded-lg bg-muted px-3 py-2.5 text-sm"
+              className="rounded-lg bg-muted px-3 py-2.5 type-sm"
             >
               Item {index + 1}
             </div>

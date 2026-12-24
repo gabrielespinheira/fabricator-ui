@@ -123,7 +123,7 @@ export function SignInForm({
                 }))
               }}
             />
-            <div className="min-h-lh text-(length:--type-caption-size) leading-(--type-caption-leading)">
+            <div className="min-h-lh text-(length:--type-sm-size) leading-(--type-sm-leading)">
               {isEmailInvalid && (
                 <FieldError id="sign-in-email-error">
                   {errors.email}

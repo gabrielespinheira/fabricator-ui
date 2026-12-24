@@ -11,16 +11,16 @@ import {
 import { cn } from "cn"
 import {
   AccessibilityInfo,
+  type LayoutChangeEvent,
   Pressable,
   View,
-  type LayoutChangeEvent,
 } from "react-native"
 import Animated from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
 import {
-  formatAgentDuration,
   type AgentStatus,
+  formatAgentDuration,
 } from "@/registry/fabricator/shared/lib/agent-status-model"
 import {
   filterTestSuites,
@@ -29,8 +29,8 @@ import {
   getTestCountsSummary,
   getTestRunCounts,
   getTestStatus,
-  getTestSummaryStatuses,
   getTestSuiteStatus,
+  getTestSummaryStatuses,
   sortTestSuites,
   type TestCase,
   type TestCounts,

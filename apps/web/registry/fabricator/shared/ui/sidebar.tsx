@@ -14,8 +14,8 @@
 //   SidebarMenuActions clusters; arrow keys move between rows.
 // - Each menu is a fluid hover container.
 // - SidebarProvider `mobileSidebar="reveal"` shows the phone sidebar behind the
-//   page instead of in a sheet over it; `drawer` raises it from the bottom
-//   edge, as the Bottom Nav's More tab does.
+//   page instead of in a sheet over it, App Shell's default. Either way it
+//   comes in from its side.
 //
 // Motion is CSS on the motion tokens, so --motion-scale reaches all of it.
 import * as React from "react"
@@ -36,18 +36,11 @@ import {
 } from "@/registry/bases/__base__/lib/sidebar-model"
 import {
   createTrackedStore,
-  useTracked,
   type TrackedStore,
+  useTracked,
 } from "@/registry/bases/__base__/lib/tracked-store"
 import { mergeProps, useRender } from "@/registry/bases/__base__/lib/use-render"
 import { Button } from "@/registry/bases/__base__/ui/button"
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/registry/bases/__base__/ui/drawer"
 import { Input } from "@/registry/bases/__base__/ui/input"
 import { Kbd } from "@/registry/bases/__base__/ui/kbd"
 import { Separator } from "@/registry/bases/__base__/ui/separator"
@@ -89,7 +82,8 @@ const SIDEBAR_RAIL_TOOLTIP_DELAY = 900
 const REVEAL_DRAG_SLOP = 4
 
 type SidebarSide = "left" | "right"
-type SidebarMobile = "sheet" | "reveal" | "drawer"
+type SidebarVariant = "sidebar" | "floating" | "inset"
+type SidebarMobile = "sheet" | "reveal"
 type SidebarPeek = "none" | "hover" | "click"
 
 type SidebarContextProps = {
@@ -118,6 +112,8 @@ type SidebarContextProps = {
 }
 
 type SidebarInternalContextProps = {
+  /** The look every Sidebar inside draws, over its own `variant`. */
+  variant: SidebarVariant | undefined
   registerSide: (side: SidebarSide) => void
   collapsible: "offcanvas" | "icon" | "none" | null
   registerCollapsible: (collapsible: "offcanvas" | "icon" | "none") => void
@@ -230,6 +226,7 @@ function SidebarProvider({
   width: widthProp,
   widthMobile = SIDEBAR_WIDTH_MOBILE,
   mobileSidebar: mobileSidebarProp = "sheet",
+  variant: forcedVariant,
   onWidthChange,
   className,
   style,
@@ -254,14 +251,19 @@ function SidebarProvider({
   peek?: SidebarPeek
   /** Starting width (SidebarRail resizes it). Default 16rem. */
   width?: string
-  /** Width of the mobile drawer. Default 18rem. */
+  /** Width of the phone's sidebar sheet. Default 18rem. */
   widthMobile?: string
   /**
-   * On phones: a sheet over the page, `reveal`, where the page moves aside
-   * and shrinks to show the sidebar behind it, or `drawer`, a bottom drawer
-   * in thumb reach (what a bottom nav's More tab opens). Default "sheet".
+   * On phones the sidebar comes in from its side: a sheet over the page, or
+   * `reveal`, where the page moves aside and shrinks to show the sidebar
+   * behind it (App Shell's default). Default "sheet".
    */
   mobileSidebar?: SidebarMobile
+  /**
+   * The look of every Sidebar inside, over the Sidebar's own `variant`. The
+   * App Shell sets `inset`, the only look it lays out around.
+   */
+  variant?: SidebarVariant
   /** Called once when a SidebarRail resize ends, with the new width. */
   onWidthChange?: (width: string) => void
 }) {
@@ -447,6 +449,7 @@ function SidebarProvider({
 
   const internalValue = React.useMemo<SidebarInternalContextProps>(
     () => ({
+      variant: forcedVariant,
       registerSide: setSide,
       collapsible,
       registerCollapsible: setCollapsible,
@@ -455,7 +458,13 @@ function SidebarProvider({
       scheduleDismissPeek,
       cancelPeekTimer,
     }),
-    [collapsible, schedulePeek, scheduleDismissPeek, cancelPeekTimer]
+    [
+      forcedVariant,
+      collapsible,
+      schedulePeek,
+      scheduleDismissPeek,
+      cancelPeekTimer,
+    ]
   )
 
   return (
@@ -649,7 +658,7 @@ function SidebarReveal({
 
 function Sidebar({
   side = "left",
-  variant = "sidebar",
+  variant: variantProp = "sidebar",
   collapsible = "offcanvas",
   bordered = true,
   className,
@@ -658,7 +667,8 @@ function Sidebar({
   ...props
 }: React.ComponentProps<"div"> & {
   side?: "left" | "right"
-  variant?: "sidebar" | "floating" | "inset"
+  /** Inside an App Shell the shell picks it: always `inset`. */
+  variant?: SidebarVariant
   collapsible?: "offcanvas" | "icon" | "none"
   /** The `sidebar` variant's inner-edge border. Default true. */
   bordered?: boolean
@@ -672,7 +682,12 @@ function Sidebar({
     peek,
     isPeeking,
   } = useSidebar()
-  const { registerSide, registerCollapsible } = useSidebarInternal()
+  const {
+    variant: forcedVariant,
+    registerSide,
+    registerCollapsible,
+  } = useSidebarInternal()
+  const variant = forcedVariant ?? variantProp
 
   // The provider mirrors these into peek and the shortcut tooltips.
   React.useEffect(() => registerSide(side), [side, registerSide])
@@ -701,30 +716,6 @@ function Sidebar({
       <SidebarReveal side={side} className={className} {...props}>
         {children}
       </SidebarReveal>
-    )
-  }
-
-  if (isMobile && mobileSidebar === "drawer") {
-    return (
-      <Drawer open={openMobile} onOpenChange={setOpenMobile}>
-        <DrawerContent
-          dir={dir}
-          data-sidebar="sidebar"
-          data-slot="sidebar"
-          data-mobile="true"
-          data-placement="drawer"
-          className={cn(
-            "cn-sidebar-drawer bg-sidebar text-sidebar-foreground",
-            className
-          )}
-        >
-          <DrawerHeader className="sr-only">
-            <DrawerTitle>Sidebar</DrawerTitle>
-            <DrawerDescription>Displays the mobile sidebar.</DrawerDescription>
-          </DrawerHeader>
-          <div className="flex min-h-0 w-full flex-1 flex-col">{children}</div>
-        </DrawerContent>
-      </Drawer>
     )
   }
 

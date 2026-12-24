@@ -243,7 +243,7 @@ export function MessengerMessageMenu({
                   key={emoji}
                   aria-label={name}
                   onClick={() => onReact(emoji)}
-                  className="size-(--density-36) justify-center px-0 text-(length:--type-title-size) leading-(--type-title-leading) text-foreground"
+                  className="size-(--density-36) justify-center px-0 text-(length:--type-h3-size) leading-(--type-h3-leading) text-foreground"
                 >
                   <MessengerEmoji emoji={emoji} className="size-5" />
                 </ContextMenuItem>
@@ -322,7 +322,7 @@ export function MessengerMessageToolbar({
                   onReact(emoji)
                   changePicker(false)
                 }}
-                className="text-(length:--type-title-size) leading-(--type-title-leading) text-foreground"
+                className="text-(length:--type-h3-size) leading-(--type-h3-leading) text-foreground"
               >
                 <MessengerEmoji emoji={emoji} className="size-5" />
               </Button>

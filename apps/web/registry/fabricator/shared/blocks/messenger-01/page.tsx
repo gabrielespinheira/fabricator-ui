@@ -29,14 +29,14 @@ import {
   SAMPLE_TIME_FORMAT,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-data"
 import {
+  type ChatMessage,
   describeBody,
   filterConversations,
   filterPeople,
   getVisibleUnread,
   ME,
-  sortConversations,
-  type ChatMessage,
   type Person,
+  sortConversations,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
 import {
   AppShell,
@@ -352,7 +352,7 @@ function Messenger() {
           )}
           {conversation.isBlocked ? (
             <div className="flex shrink-0 flex-col items-center gap-(--density-8) px-(--density-16) pt-(--density-8) pb-[max(var(--density-24),env(safe-area-inset-bottom))] text-center">
-              <p className="text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground">
+              <p className="text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground">
                 You blocked {contactName}. They can&apos;t message or call you.
               </p>
               <Button variant="outline" size="sm" onClick={unblock}>

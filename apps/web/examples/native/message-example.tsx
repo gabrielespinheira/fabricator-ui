@@ -1,11 +1,16 @@
 import { Example, ExampleWrapper } from "@/examples/native/example"
-import { CopyIcon, FileTextIcon } from "@fabricator-ui/icons-react-native"
+import {
+  CopyIcon,
+  FileTextIcon,
+  ScanSearchIcon,
+} from "@fabricator-ui/icons-react-native"
 import {
   ClappingHandsEmoji,
   EyesEmoji,
   PartyPopperEmoji,
   ThumbsUpEmoji,
 } from "@fabricator-ui/icons-react-native/emoji"
+import { FileTypeIcon } from "@fabricator-ui/icons-react-native/files"
 import { Pressable } from "react-native"
 
 import {
@@ -27,7 +32,11 @@ import {
   MessageFooter,
   MessageGroup,
   MessageHeader,
+  MessageMention,
+  type MessageMentionData,
   MessageReactions,
+  MessageText,
+  type MessageTextPart,
 } from "@/registry/native/ui/message"
 import { Text } from "@/registry/native/ui/text"
 
@@ -41,9 +50,106 @@ const VARIANTS = [
   "destructive",
 ] as const
 
+const KNOWN = new Set(["@checkout.ts", "/review"])
+
+function isKnownMention(mention: string) {
+  return KNOWN.has(mention)
+}
+
+// Chat Input's onSubmit parts, stored with the message as they came.
+const PARTS: MessageTextPart[] = [
+  { type: "text", text: "Review " },
+  { type: "mention", kind: "file", id: "src/app.tsx", label: "@src/app.tsx" },
+  { type: "text", text: " with " },
+  { type: "mention", kind: "skill", id: "code-review", label: "/code-review" },
+  { type: "text", text: ", then update " },
+  { type: "mention", kind: "card", id: "612", label: "#612" },
+  { type: "text", text: "." },
+]
+
+function renderMention(mention: MessageMentionData) {
+  const isSkill = mention.sigil === "/" || mention.kind === "skill"
+  return (
+    <MessageMention
+      kind={mention.kind}
+      sigil={mention.sigil}
+      icon={
+        isSkill ? (
+          <ScanSearchIcon />
+        ) : mention.sigil === "@" ? (
+          <FileTypeIcon name={mention.name} kind="file" size={16} />
+        ) : undefined
+      }
+    >
+      {mention.label}
+    </MessageMention>
+  )
+}
+
+const LOG = [
+  "The deploy failed again. Here's the log:",
+  ...Array.from(
+    { length: 20 },
+    (_, index) =>
+      `12:04:${String(index + 4).padStart(2, "0")} build step ${index + 1} done`
+  ),
+  "Any idea what changed?",
+].join("\n")
+
 function MessageExample() {
   return (
     <ExampleWrapper>
+      <Example title="Mentions and skills" className="items-stretch">
+        <Message align="end">
+          <MessageContent>
+            <MessageBubble>
+              <MessageBubbleContent>
+                <MessageText
+                  mentions={["@", "/"]}
+                  isKnownMention={isKnownMention}
+                  renderMention={renderMention}
+                >
+                  Totals are off by the tax again. Can you fix @checkout.ts with
+                  /review before we ship? Ask @nobody else.
+                </MessageText>
+              </MessageBubbleContent>
+            </MessageBubble>
+          </MessageContent>
+        </Message>
+        <Message align="end">
+          <MessageContent>
+            <MessageBubble>
+              <MessageBubbleContent>
+                <MessageText parts={PARTS} renderMention={renderMention} />
+              </MessageBubbleContent>
+            </MessageBubble>
+          </MessageContent>
+        </Message>
+      </Example>
+      <Example title="Long message" className="items-stretch">
+        <Message align="end">
+          <MessageContent>
+            <MessageBubble>
+              <MessageBubbleContent>
+                <MessageText>{LOG}</MessageText>
+              </MessageBubbleContent>
+            </MessageBubble>
+          </MessageContent>
+        </Message>
+      </Example>
+      <Example title="Sizes" className="items-stretch">
+        {(["sm", "default", "lg"] as const).map((size) => (
+          <Message key={size} size={size} align="end">
+            <MessageContent>
+              <MessageBubble>
+                <MessageBubbleContent>
+                  <MessageText>{`${size}: why did the build slow down?`}</MessageText>
+                </MessageBubbleContent>
+              </MessageBubble>
+            </MessageContent>
+          </Message>
+        ))}
+      </Example>
       <Example title="Alignment" className="items-stretch">
         <Message align="start">
           <MessageContent>

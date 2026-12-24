@@ -4,10 +4,10 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  getChartSeries,
   type ChartActive,
   type ChartConfig,
   type ChartDatum,
+  getChartSeries,
 } from "@/registry/bases/__base__/lib/chart-model"
 import {
   getRadarAnchor,

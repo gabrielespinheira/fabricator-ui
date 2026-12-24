@@ -64,7 +64,7 @@
 }
 
 .cn-button-text {
-  @apply min-w-0 shrink text-center text-(length:--type-action-size) leading-(--type-action-leading) font-medium;
+  @apply min-w-0 shrink text-center text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
 }
 
 /* Held, or with its popup open, a ghost button's label comes forward. */

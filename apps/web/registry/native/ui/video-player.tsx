@@ -26,20 +26,20 @@ import {
   VideoView,
 } from "expo-video"
 import {
+  type AccessibilityActionEvent,
   Image,
+  type LayoutChangeEvent,
   Pressable,
   StyleSheet,
   View,
-  type AccessibilityActionEvent,
-  type LayoutChangeEvent,
 } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
   Easing,
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 

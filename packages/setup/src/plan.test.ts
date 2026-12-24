@@ -11,6 +11,8 @@ import { DEFAULT_PROJECT_SETUP, type ProjectSetup } from "./setup"
 
 const setup = (changes: Partial<ProjectSetup> = {}): ProjectSetup => ({
   ...DEFAULT_PROJECT_SETUP,
+  // These describe copy-in; the package default has its own cases.
+  distribution: "source",
   ...changes,
 })
 const ids = (changes: Partial<ProjectSetup> = {}): StepId[] =>
@@ -119,7 +121,7 @@ describe("planSetup", () => {
   it("sets up assistants only when there are any", () => {
     expect(ids({ assistants: ["claude"] })).toContain("agents")
     expect(
-      ids({ assistants: ["claude"], skill: false, mcp: false })
+      ids({ assistants: ["claude"], skill: false, stackSkills: false })
     ).not.toContain("agents")
   })
 
@@ -258,6 +260,34 @@ describe("planSetup", () => {
     ).toBeUndefined()
   })
 
+  it("leaves the root docs out of the plan when they're off", () => {
+    const detail = (changes: Partial<ProjectSetup>) =>
+      planSetup(setup(changes)).find((item) => item.id === "write-project-docs")
+        ?.detail
+    expect(detail({ designMd: false })).not.toContain("DESIGN.md")
+    expect(detail({ agentsMd: false })).not.toContain("AGENTS.md")
+    expect(detail({ designMd: false, agentsMd: false })).toContain("README.md")
+  })
+
+  it("names the stack whose skills the assistants get", () => {
+    const detail = (changes: Partial<ProjectSetup>) =>
+      planSetup(setup({ assistants: ["claude"], ...changes })).find(
+        (item) => item.id === "agents"
+      )?.detail
+    expect(
+      detail({
+        project: "monorepo",
+        mobile: true,
+        backend: "convex",
+        runner: "turborepo",
+      })
+    ).toContain("React, Expo, Convex and Turborepo")
+    expect(detail({ stackSkills: false })).not.toContain("official skills")
+    expect(detail({ project: "existing" })).toContain(
+      "the frameworks and backend it uses"
+    )
+  })
+
   it.each<Partial<ProjectSetup>>([
     { project: "monorepo", tooling: "vite-plus" },
     { project: "monorepo", web: false, mobile: true, tooling: "biome" },
@@ -360,21 +390,29 @@ describe("getNextSteps", () => {
 })
 
 describe("getPrerequisites", () => {
-  it("is empty for a web project", () => {
-    expect(getPrerequisites(setup())).toEqual([])
+  it("is empty for a web project that doesn't use Bun's tools", () => {
+    expect(
+      getPrerequisites(setup({ tooling: "biome", runner: "turborepo" }))
+    ).toEqual([])
+    expect(getPrerequisites(setup()).map((item) => item.id)).toEqual(["bun"])
   })
 
   it("names only what the choices need", () => {
     expect(
-      getPrerequisites(setup({ project: "monorepo", desktop: "tauri" })).map(
-        (item) => item.id
-      )
+      getPrerequisites(
+        setup({
+          project: "monorepo",
+          desktop: "tauri",
+          tooling: "vite-plus",
+          runner: "vite-plus",
+        })
+      ).map((item) => item.id)
     ).toEqual(["rust"])
     expect(
       getPrerequisites(setup({ project: "monorepo", mobile: true })).map(
         (item) => item.id
       )
-    ).toEqual(["native-build"])
+    ).toEqual(["bun", "native-build"])
     expect(
       getPrerequisites(setup({ project: "new", framework: "laravel" })).map(
         (item) => item.id
@@ -427,5 +465,26 @@ describe("a setup without a website", () => {
 
   it("plans the Expo template as one Expo project", () => {
     expect(ids({ framework: "expo" })[0]).toBe("scaffold-mobile")
+  })
+})
+
+describe("getNextSteps in an existing app with the package", () => {
+  const existing = {
+    ...DEFAULT_PROJECT_SETUP,
+    project: "existing" as const,
+    distribution: "package" as const,
+  }
+
+  it("names the package the CLI installed", () => {
+    const expo = getNextSteps(existing, "npm", "expo").map(({ code }) => code)
+    expect(expo.join("\n")).toContain("@fab-js/react-native/button")
+    expect(expo.join("\n")).not.toContain('"@fab-js/react/button"')
+    expect(expo).toContain("fabricator.theme.ts")
+  })
+
+  it("lists both when it doesn't know", () => {
+    const steps = getNextSteps(existing, "npm").map(({ code }) => code)
+    expect(steps.join("\n")).toContain("@fab-js/react/button")
+    expect(steps.join("\n")).toContain("@fab-js/react-native/button")
   })
 })

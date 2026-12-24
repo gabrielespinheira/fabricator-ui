@@ -37,7 +37,7 @@
      p12, 13px, w-64. It grows from the rail on the popup motion and closes
      quicker than it opened. */
 .cn-preview-rail-card {
-  @apply w-64 rounded-(--radius-surface) bg-surface-3 p-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground shadow-surface-3 motion-popup data-[side=bottom]:origin-top data-[side=left]:origin-right data-[side=right]:origin-left data-[side=top]:origin-bottom data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:opacity-0 data-closed:fade-out-0;
+  @apply w-64 rounded-(--radius-surface) bg-surface-3 p-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground shadow-surface-3 motion-popup data-[side=bottom]:origin-top data-[side=left]:origin-right data-[side=right]:origin-left data-[side=top]:origin-bottom data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:opacity-0 data-closed:fade-out-0;
 }
 
 /* Each item's content fades in as the card reaches it, through the popup's
@@ -47,9 +47,9 @@
 }
 
 .cn-preview-rail-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground;
 }
 
 .cn-preview-rail-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }

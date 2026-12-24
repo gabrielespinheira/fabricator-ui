@@ -6,9 +6,9 @@ import { cn } from "cn"
 import { FinanceCardLink } from "@/registry/bases/__base__/blocks/finance-01/components/finance-card-link"
 import { FinanceCounterpartyMark } from "@/registry/bases/__base__/blocks/finance-01/components/finance-counterparty"
 import {
+  type FinanceApproval,
   formatMoney,
   getDueStatus,
-  type FinanceApproval,
 } from "@/registry/bases/__base__/blocks/finance-01/lib/finance-model"
 import { useAppShell } from "@/registry/bases/__base__/ui/app-shell"
 import { Button } from "@/registry/bases/__base__/ui/button"

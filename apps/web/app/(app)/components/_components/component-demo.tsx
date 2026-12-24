@@ -2,8 +2,8 @@
 
 import * as React from "react"
 
-import { Skeleton } from "@/styles/base-fabricator/ui/skeleton"
 import {
+  DemoPlaceholder,
   GalleryDemo,
   type GalleryItem,
 } from "@/app/(app)/(root)/_components/gallery"
@@ -14,39 +14,46 @@ import { SHOWCASES } from "../_showcases"
  * A component's demo on the gallery: its showcase when it has one, otherwise
  * the homepage gallery's demo.
  */
-export function ComponentDemo({ item }: { item: GalleryItem }) {
+export function ComponentDemo({
+  item,
+  isEager = false,
+}: {
+  item: GalleryItem
+  /** Loads at once, as in the dialog, instead of as it nears the viewport. */
+  isEager?: boolean
+}) {
   const Showcase = SHOWCASES[item.slug]
   if (!Showcase) return <GalleryDemo item={item} />
-  return <LazyShowcase Showcase={Showcase} />
+  return <LazyShowcase Showcase={Showcase} isEager={isEager} />
 }
 
 /** Mounts a showcase once it nears the viewport, so its code loads then. */
 function LazyShowcase({
   Showcase,
+  isEager,
 }: {
   Showcase: React.LazyExoticComponent<React.ComponentType>
+  isEager: boolean
 }) {
   const ref = React.useRef<HTMLDivElement>(null)
-  const [isNear, setIsNear] = React.useState(false)
+  const [isNear, setIsNear] = React.useState(isEager)
 
   React.useEffect(() => {
     const element = ref.current
-    if (!element) return
+    if (!element || isEager) return
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return
         setIsNear(true)
         observer.disconnect()
       },
-      { rootMargin: "400px 0px" }
+      { rootMargin: "800px 0px" }
     )
     observer.observe(element)
     return () => observer.disconnect()
-  }, [])
+  }, [isEager])
 
-  const placeholder = (
-    <Skeleton aria-hidden className="h-24 w-full max-w-64 rounded-xl" />
-  )
+  const placeholder = <DemoPlaceholder />
 
   return (
     <div

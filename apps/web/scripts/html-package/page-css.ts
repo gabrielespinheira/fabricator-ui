@@ -24,8 +24,8 @@ export function getPageBase(): CssObject {
       "background-color": "var(--background)",
       color: "var(--foreground)",
       "font-family": "var(--font-sans)",
-      "font-size": "var(--type-body-size, 0.875rem)",
-      "line-height": "var(--type-body-leading, 1.42857)",
+      "font-size": "var(--type-base-size, 0.875rem)",
+      "line-height": "var(--type-base-leading, 1.42857)",
     },
   }
 }

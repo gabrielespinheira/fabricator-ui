@@ -105,4 +105,16 @@ describe.each(BOTTOM_BARS)("%s bottom bar", (_, AppNavBottomBar, AppShell) => {
     expect(content).toContain("chats-icon")
     expect(content.split("Chats")).toHaveLength(2)
   })
+
+  // The bar stands apart from the sidebar: the header's toggle opens it.
+  it("adds a More tab only when asked", () => {
+    const render = (more?: boolean) =>
+      renderToStaticMarkup(
+        <AppShell storageKey="test">
+          <AppNavBottomBar groups={GROUPS} more={more} />
+        </AppShell>
+      )
+    expect(render()).not.toContain(">More<")
+    expect(render(true)).toContain(">More<")
+  })
 })

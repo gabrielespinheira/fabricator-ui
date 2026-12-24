@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { selectItems, type Exceptions } from "./select-items"
+import { type Exceptions, selectItems } from "./select-items"
 
 const entries = [
   { name: "button", type: "registry:ui" },
@@ -20,6 +20,21 @@ describe("selectItems", () => {
       blocks: ["login-01"],
       problems: [],
     })
+  })
+
+  it("bundles the providers the runtime loads, whatever their type", () => {
+    const withProviders = [
+      ...entries,
+      { name: "density", type: "registry:lib" },
+      { name: "direction", type: "registry:ui" },
+    ]
+    expect(selectItems(withProviders, none, today).components).toEqual([
+      "button",
+      "canvas",
+      "chat",
+      "density",
+      "direction",
+    ])
   })
 
   it("leaves excluded items out", () => {

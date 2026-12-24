@@ -14,8 +14,8 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  isAgentStatusSettled,
   type AgentStatus,
+  isAgentStatusSettled,
 } from "@/registry/bases/__base__/lib/agent-status-model"
 import {
   getToolCallArguments,
@@ -35,6 +35,7 @@ import {
   AgentDisclosurePanel,
   AgentDisclosureTrigger,
   AgentStatusIcon,
+  useAgentDisclosure,
   useAgentDuration,
 } from "@/registry/bases/__base__/ui/agent-status"
 import { buttonVariants } from "@/registry/bases/__base__/ui/button"
@@ -45,6 +46,9 @@ import {
 } from "@/registry/bases/__base__/ui/syntax-highlight"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
+// One icon per kind of work, shared by every AI component that names work:
+// a call's line, a chain's counts, a group's mark. Thinking is Reasoning's
+// brain; the web is a globe and a request the exchange.
 const TOOL_CALL_ICONS: Record<ToolCallKind, React.ReactNode> = {
   terminal: (
     <IconPlaceholder
@@ -57,11 +61,11 @@ const TOOL_CALL_ICONS: Record<ToolCallKind, React.ReactNode> = {
   ),
   request: (
     <IconPlaceholder
-      lucide="GlobeIcon"
-      tabler="IconWorld"
-      hugeicons="Globe02Icon"
-      phosphor="GlobeIcon"
-      remixicon="RiGlobalLine"
+      lucide="ArrowLeftRightIcon"
+      tabler="IconArrowsLeftRight"
+      hugeicons="ArrowDataTransferHorizontalIcon"
+      phosphor="ArrowsLeftRightIcon"
+      remixicon="RiArrowLeftRightLine"
     />
   ),
   read: (
@@ -93,11 +97,11 @@ const TOOL_CALL_ICONS: Record<ToolCallKind, React.ReactNode> = {
   ),
   web: (
     <IconPlaceholder
-      lucide="CompassIcon"
-      tabler="IconCompass"
-      hugeicons="Compass01Icon"
-      phosphor="CompassIcon"
-      remixicon="RiCompass3Line"
+      lucide="GlobeIcon"
+      tabler="IconWorld"
+      hugeicons="GlobeIcon"
+      phosphor="GlobeIcon"
+      remixicon="RiGlobalLine"
     />
   ),
   agent: (
@@ -120,11 +124,11 @@ const TOOL_CALL_ICONS: Record<ToolCallKind, React.ReactNode> = {
   ),
   thinking: (
     <IconPlaceholder
-      lucide="LightbulbIcon"
-      tabler="IconBulb"
-      hugeicons="BulbIcon"
-      phosphor="LightbulbIcon"
-      remixicon="RiLightbulbLine"
+      lucide="BrainIcon"
+      tabler="IconBrain"
+      hugeicons="AiBrain01Icon"
+      phosphor="BrainIcon"
+      remixicon="RiBrainLine"
     />
   ),
   custom: (
@@ -147,6 +151,11 @@ const approvalIcon = (
     remixicon="RiShieldLine"
   />
 )
+
+/** A kind's icon alone, as calls draw it: for counts and lists of work. */
+function ToolCallKindIcon({ kind }: { kind: ToolCallKind }) {
+  return <>{TOOL_CALL_ICONS[kind]}</>
+}
 
 type ToolCallContextValue = {
   status: AgentStatus
@@ -477,7 +486,7 @@ function ToolCallTitle({ className, ...props }: React.ComponentProps<"span">) {
       data-live={isToolCallLive(status, approval) ? "" : undefined}
       className={cn(
         "cn-tool-call-title min-w-0 truncate",
-        isToolCallLive(status, approval) && "shimmer",
+        isToolCallLive(status, approval) && "motion-shimmer",
         className
       )}
       {...props}
@@ -517,7 +526,7 @@ function ToolCallPhrase({
       <span
         data-slot="tool-call-verb"
         data-live={isLive ? "" : undefined}
-        className={cn("cn-tool-call-verb shrink-0", isLive && "shimmer")}
+        className={cn("cn-tool-call-verb shrink-0", isLive && "motion-shimmer")}
       >
         {verb}
       </span>
@@ -604,7 +613,7 @@ function ToolCallProgress({
     <span
       data-slot="tool-call-progress"
       className={cn(
-        "cn-tool-call-progress min-w-0 shrink-[3] shimmer truncate",
+        "cn-tool-call-progress min-w-0 shrink-[3] motion-shimmer truncate",
         className
       )}
       {...props}
@@ -700,6 +709,35 @@ function ToolCallResult({
   )
 }
 
+/**
+ * Whether a folded body keeps its children: until the fold has played, then
+ * not, so a long chain of folded calls holds no DOM for its bodies. The same
+ * rule as TraceCollapsibleContent.
+ */
+function useBodyMounted() {
+  const { isOpen, panelRef } = useAgentDisclosure()
+  const [isMounted, setMounted] = React.useState(isOpen)
+
+  if (isOpen && !isMounted) setMounted(true)
+
+  React.useEffect(() => {
+    if (isOpen || !isMounted) return
+    const panel = panelRef.current
+    // No transition (reduced motion, motion off): unmount at once.
+    const seconds = panel
+      ? Math.max(
+          ...getComputedStyle(panel)
+            .transitionDuration.split(",")
+            .map((value) => Number.parseFloat(value) || 0)
+        )
+      : 0
+    const timer = setTimeout(() => setMounted(false), seconds * 1000 + 50)
+    return () => clearTimeout(timer)
+  }, [isOpen, isMounted, panelRef])
+
+  return isMounted
+}
+
 /** The body, under the title. Retry follows it once the call failed. */
 function ToolCallContent({
   className,
@@ -707,6 +745,7 @@ function ToolCallContent({
   ...props
 }: React.ComponentProps<"div">) {
   const { status, onRetry } = useToolCall()
+  const isMounted = useBodyMounted()
   return (
     <AgentDisclosurePanel>
       <div
@@ -714,8 +753,8 @@ function ToolCallContent({
         className={cn("cn-tool-call-body flex flex-col", className)}
         {...props}
       >
-        {children}
-        {onRetry && status === "error" ? (
+        {isMounted ? children : null}
+        {isMounted && onRetry && status === "error" ? (
           <div className="cn-tool-call-actions flex flex-wrap items-center">
             <button
               type="button"
@@ -790,7 +829,7 @@ type ToolCallOutputProps = Omit<React.ComponentProps<"div">, "children"> & {
   /** Draws a caret where the next output lands. While the call runs by default. */
   streaming?: boolean
   /** Says the output was cut before it reached you: true, or your own words. */
-  truncated?: boolean | React.ReactNode
+  truncated?: React.ReactNode
 }
 
 /** The output as it streams: follows the end unless the person scrolled up. */
@@ -830,7 +869,7 @@ function ToolCallOutput({
           className="cn-tool-call-output-waiting flex items-center"
         >
           <span aria-hidden className="cn-tool-call-caret" />
-          <span className="shimmer">Waiting for output</span>
+          <span className="motion-shimmer">Waiting for output</span>
         </p>
       ) : (
         <SyntaxHighlight variant="well" code={tail.text} language={language}>
@@ -1378,6 +1417,7 @@ export {
   ToolCallHeader,
   ToolCallIcon,
   ToolCallInput,
+  ToolCallKindIcon,
   ToolCallMethod,
   ToolCallOutput,
   ToolCallPhrase,

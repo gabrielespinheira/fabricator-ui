@@ -304,7 +304,7 @@ export function FileTreeDemo() {
   return (
     <div className="w-full max-w-sm overflow-hidden rounded-xl bg-surface-2 shadow-surface-2">
       <div className="flex min-h-10 items-center gap-1 px-3 py-1">
-        <span className="me-auto text-xs font-medium text-muted-foreground">
+        <span className="me-auto type-xs font-medium text-muted-foreground">
           Explorer
         </span>
         <Button variant="ghost" size="xs" onClick={() => setExpandedIds([])}>
@@ -359,7 +359,7 @@ export function FileTreeDemo() {
           </Empty>
         }
       />
-      <div className="flex flex-col gap-1 px-3 py-3 text-xs text-muted-foreground">
+      <div className="flex flex-col gap-1 px-3 py-3 type-xs text-muted-foreground">
         <span role="status">
           {announcement ||
             (selectedIds.length > 0

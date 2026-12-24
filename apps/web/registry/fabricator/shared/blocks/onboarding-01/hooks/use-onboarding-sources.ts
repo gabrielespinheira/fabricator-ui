@@ -5,10 +5,7 @@ import * as React from "react"
 import { ONBOARDING_FAILING_SOURCES } from "@/registry/bases/__base__/blocks/onboarding-01/lib/onboarding-data"
 
 export type OnboardingSourceState =
-  | "off"
-  | "connecting"
-  | "connected"
-  | "failed"
+  "off" | "connecting" | "connected" | "failed"
 
 // Swap the timer for your provider's consent window.
 const CONNECT_TIME = 1100

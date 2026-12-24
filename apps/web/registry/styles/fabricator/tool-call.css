@@ -2,7 +2,7 @@
 
 /* A line in the reply, not a card: body text size, no surface. */
 .cn-tool-call {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 /* The header reaches out by the row's padding, so the icon lines up with the
@@ -27,7 +27,7 @@
 /* An MCP server's monogram in the icon's place: neutral, so the work keeps
      the colour. */
 .cn-tool-call-monogram {
-  @apply size-(--density-icon-16) rounded-(--radius-mark) bg-muted font-mono text-(length:--type-mark-size) leading-none font-semibold text-muted-foreground;
+  @apply size-(--density-icon-16) rounded-(--radius-mark) bg-muted font-mono text-(length:--type-xs-size) leading-none font-semibold text-muted-foreground;
 }
 
 /* The work in words. Running, it is muted with the foreground sweeping
@@ -54,37 +54,37 @@
 /* What it touched reads first: a file's name, a command's program, a URL's
      host. Code is caption mono. */
 .cn-tool-call-target-primary {
-  @apply font-medium text-foreground in-[[data-slot=tool-call-target][data-kind=code]]:font-mono in-[[data-slot=tool-call-target][data-kind=code]]:text-(length:--type-caption-size) in-[[data-slot=tool-call-target][data-kind=code]]:leading-(--type-caption-leading);
+  @apply font-medium text-foreground in-[[data-slot=tool-call-target][data-kind=code]]:font-mono in-[[data-slot=tool-call-target][data-kind=code]]:text-(length:--type-sm-size) in-[[data-slot=tool-call-target][data-kind=code]]:leading-(--type-sm-leading);
 }
 
 /* Then the rest, quieter. It gives way first, and on a narrow line a
      folder, path or aside hides; a command keeps its arguments. */
 .cn-tool-call-target-secondary {
-  @apply shrink-[100] text-muted-foreground in-[[data-slot=tool-call-target][data-kind=code]]:font-mono in-[[data-slot=tool-call-target][data-kind=code]]:text-(length:--type-caption-size) in-[[data-slot=tool-call-target][data-kind=code]]:leading-(--type-caption-leading) not-in-[[data-slot=tool-call-target][data-kind=code]]:@max-md/tool-call:hidden;
+  @apply shrink-[100] text-muted-foreground in-[[data-slot=tool-call-target][data-kind=code]]:font-mono in-[[data-slot=tool-call-target][data-kind=code]]:text-(length:--type-sm-size) in-[[data-slot=tool-call-target][data-kind=code]]:leading-(--type-sm-leading) not-in-[[data-slot=tool-call-target][data-kind=code]]:@max-md/tool-call:hidden;
 }
 
 .cn-tool-call-suffix {
-  @apply shrink-[100] text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums @max-md/tool-call:hidden;
+  @apply shrink-[100] text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums @max-md/tool-call:hidden;
 }
 
 /* In a narrow container the tool name, server and meta give way to the
      title. */
 .cn-tool-call-tool {
-  @apply font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) @max-md/tool-call:hidden;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) @max-md/tool-call:hidden;
 }
 
 .cn-tool-call-server {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) before:me-(--density-6) before:content-['·'] @max-md/tool-call:hidden;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) before:me-(--density-6) before:content-['·'] @max-md/tool-call:hidden;
 }
 
 .cn-tool-call-meta {
-  @apply gap-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) @max-md/tool-call:hidden;
+  @apply gap-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) @max-md/tool-call:hidden;
 }
 
 /* What a long call reports while it runs: caption, shimmering like the
      title. */
 .cn-tool-call-progress {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground [--shimmer-color:var(--foreground)] @max-sm/tool-call:hidden;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground [--shimmer-color:var(--foreground)] @max-sm/tool-call:hidden;
 }
 
 .cn-tool-call-method-row {
@@ -93,7 +93,7 @@
 
 /* The HTTP method as a small mono chip on the mark corner. */
 .cn-tool-call-method {
-  @apply rounded-(--radius-mark) bg-muted px-(--density-4) font-mono text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-foreground;
+  @apply rounded-(--radius-mark) bg-muted px-(--density-4) font-mono text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-foreground;
 }
 
 .cn-tool-call-path {
@@ -104,7 +104,7 @@
      tabular figures, so a ticking clock keeps its width. A failure colours
      its text, never the row. */
 .cn-tool-call-status {
-  @apply gap-(--density-6) ps-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) whitespace-nowrap tabular-nums data-[status=error]:text-destructive-text;
+  @apply gap-(--density-6) ps-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) whitespace-nowrap tabular-nums data-[status=error]:text-destructive-text;
 }
 
 /* On a narrow line the shield says it alone; its name stays for screen
@@ -159,7 +159,7 @@
      well's height for one line and its 16px inset, so the first line replaces
      it in place with its caret where the note's was. */
 .cn-tool-call-output-waiting {
-  @apply min-h-[calc(var(--type-caption-leading)+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground [--shimmer-color:var(--foreground)];
+  @apply min-h-[calc(var(--type-sm-leading)+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground [--shimmer-color:var(--foreground)];
 }
 
 /* Syntax Highlight's streaming caret, before there is a line to hold it. */
@@ -174,7 +174,7 @@
 }
 
 .cn-tool-call-note {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-call-actions {
@@ -186,7 +186,7 @@
 }
 
 .cn-tool-call-section-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 .cn-tool-call-switch {
@@ -205,11 +205,11 @@
 }
 
 .cn-tool-call-argument-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-tool-call-argument-value {
-  @apply line-clamp-4 font-mono text-(length:--type-caption-size) leading-(--type-caption-leading) wrap-anywhere text-foreground;
+  @apply line-clamp-4 font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) wrap-anywhere text-foreground;
 }
 
 /* Prose in the body, a step quieter than the reply. While it streams only
@@ -248,7 +248,7 @@
 }
 
 .cn-tool-call-summary {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* Calls inside a group sit under its title, on the rail. */
@@ -259,5 +259,5 @@
 /* "3 earlier": a quiet row with a hairline running out, that shows the
      calls a running group keeps behind its live edge. */
 .cn-tool-call-earlier {
-  @apply -mx-(--density-8) min-h-(--density-28) gap-(--density-8) rounded-(--agent-card-row-radius) px-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums transition-colors duration-feedback ease-feedback outline-none after:h-px after:flex-1 after:bg-border hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring [&_svg]:mx-[calc((var(--density-icon-16)-var(--density-icon-12))/2)] [&_svg]:size-(--density-icon-12) [&_svg]:[stroke-width:var(--density-icon-stroke-12)];
+  @apply -mx-(--density-8) min-h-(--density-28) gap-(--density-8) rounded-(--agent-card-row-radius) px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums transition-colors duration-feedback ease-feedback outline-none after:h-px after:flex-1 after:bg-border hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring [&_svg]:mx-[calc((var(--density-icon-16)-var(--density-icon-12))/2)] [&_svg]:size-(--density-icon-12) [&_svg]:[stroke-width:var(--density-icon-stroke-12)];
 }

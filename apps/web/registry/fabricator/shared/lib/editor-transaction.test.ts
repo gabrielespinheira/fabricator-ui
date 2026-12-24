@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest"
 
 import {
   createBlock,
-  getBlockFingerprint,
-  getBlockText,
   type EditorDocument,
   type EditorPosition,
+  getBlockFingerprint,
+  getBlockText,
 } from "./editor-model"
 import {
   applyOperation,
@@ -15,7 +15,10 @@ import {
   canUndo,
   createEditorState,
   createSelection,
+  type EditorOperation,
   EditorOperationError,
+  type EditorState,
+  type EditorTransaction,
   HISTORY_DEPTH,
   insertBlocks,
   invertOperation,
@@ -28,9 +31,6 @@ import {
   setMarks,
   splitBlock,
   undo,
-  type EditorOperation,
-  type EditorState,
-  type EditorTransaction,
 } from "./editor-transaction"
 
 const source = { text: "Hello **world**", before: "", fingerprint: "f" }

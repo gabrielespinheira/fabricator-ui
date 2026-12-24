@@ -5,23 +5,23 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react"
 
 import {
-  findShortcutCommand,
-  getEditorSnapshot,
   type EditorCommandArgs,
   type EditorKeyEvent,
   type EditorPlatform,
   type EditorSnapshot,
+  findShortcutCommand,
+  getEditorSnapshot,
 } from "./editor-commands"
-import { handleInput, type EditorInput } from "./editor-input"
+import { type EditorInput, handleInput } from "./editor-input"
 import type { EditorKitRuntime } from "./editor-kit"
 import {
+  type EditorBlock,
+  type EditorDocument,
+  type EditorSelection,
   fromFlatOffset,
   getBlockIndex,
   getEditorWordCount,
   toFlatOffset,
-  type EditorBlock,
-  type EditorDocument,
-  type EditorSelection,
 } from "./editor-model"
 import { createEditorState, type EditorState } from "./editor-transaction"
 

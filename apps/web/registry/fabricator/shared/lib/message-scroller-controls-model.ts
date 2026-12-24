@@ -82,3 +82,27 @@ export function shouldReleaseReplySpace({
 }) {
   return wasBusy && !isBusy && spaceHeight > 0 && distanceFromEnd <= threshold
 }
+
+/**
+ * How far to scroll so the row the reader was on stays put after content
+ * above it changed height (a chain folding, an image loading). Browsers with
+ * `overflow-anchor` do this themselves; Safari doesn't. At the end, following
+ * keeps the place instead.
+ */
+export function getPlaceShift({
+  top,
+  recordedTop,
+  nativeAnchoring,
+  wasAtEnd,
+}: {
+  /** The reader's row's top, from the viewport's top, now. */
+  top: number
+  /** The same row's top when last recorded. */
+  recordedTop: number
+  nativeAnchoring: boolean
+  wasAtEnd: boolean
+}) {
+  if (nativeAnchoring || wasAtEnd) return 0
+  const shift = top - recordedTop
+  return Math.abs(shift) <= 0.5 ? 0 : shift
+}

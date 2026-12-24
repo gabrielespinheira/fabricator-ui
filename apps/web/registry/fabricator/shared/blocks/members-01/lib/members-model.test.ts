@@ -16,13 +16,13 @@ import {
   getRoleWithArticle,
   getSeatPlan,
   getTeamSummary,
+  type Invitation,
   parseAddresses,
+  type Person,
   removeRows,
   setRoles,
   sortRows,
   suggestAddress,
-  type Invitation,
-  type Person,
   type TeamRow,
 } from "./members-model"
 

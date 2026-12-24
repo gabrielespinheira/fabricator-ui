@@ -4,10 +4,7 @@
 // navigation are the web file's.
 
 import { NATIVE_APP_SHELL_ROOT } from "./app-shell-root-source"
-import {
-  getShellMobileSidebar,
-  normalizeInstallOptions,
-} from "./app-shell-source"
+import { normalizeInstallOptions } from "./app-shell-source"
 import type { PlaygroundOptions } from "./options"
 
 const REGISTRY = "@/registry/native"
@@ -38,76 +35,40 @@ export function getNativeAppShellDependencies(options: PlaygroundOptions) {
   ].map((name) => `@fabricator/${name}`)
 }
 
-function usedIcons(options: PlaygroundOptions) {
-  return [
-    "BoxIcon",
-    "HomeIcon",
-    "InboxIcon",
-    ...(options.actions ? ["PlusIcon"] : []),
-    "SettingsIcon",
-    ...(options.actions ? ["ShareIcon"] : []),
-    "UsersIcon",
-  ]
-}
+const ICONS = ["BoxIcon", "HomeIcon", "InboxIcon", "SettingsIcon", "UsersIcon"]
 
 function usesText(options: PlaygroundOptions) {
   return (
     options.account !== "none" ||
-    options.status ||
-    options.panel ||
     options.switcher === "none" ||
-    (!options.breadcrumb && options.tabs === "none")
+    options.tabs === "none"
   )
 }
 
 function buildImports(options: PlaygroundOptions) {
   const hasTabs = options.tabs !== "none"
-  const isRowOfTabs = hasTabs && (options.breadcrumb || options.actions)
   const shell = [
     "AppShell",
-    ...(options.breadcrumb ? ["AppShellBreadcrumb"] : []),
     "AppShellContent",
     "AppShellHeader",
-    ...(options.actions ? ["AppShellHeaderActions"] : []),
     "AppShellMain",
-    ...(options.panel
-      ? [
-          "AppShellPanel",
-          "AppShellPanelClose",
-          "AppShellPanelContent",
-          "AppShellPanelHeader",
-          "AppShellPanelTitle",
-          "AppShellPanelTrigger",
-        ]
-      : []),
-    ...(options.status ? ["AppShellStatusBar"] : []),
   ]
   const nav = [
     "AppNav",
-    ...(options.bottomNav ? ["AppNavBottomBar"] : []),
-    ...(options.customize ? ["AppNavCustomize"] : []),
+    "AppNavBottomBar",
     "type AppNavGroup",
     "type AppNavItem",
   ]
   const sidebar = [
     "Sidebar",
     "SidebarContent",
-    ...(options.account === "footer" || options.customize
-      ? ["SidebarFooter"]
-      : []),
+    ...(options.account === "footer" ? ["SidebarFooter"] : []),
     "SidebarHeader",
     ...(options.collapse === "none" ? [] : ["SidebarTrigger"]),
   ]
   return [
-    ...importLines(usedIcons(options), ICONS_PACKAGE),
-    ...(isRowOfTabs ? importLines(["View"], "react-native") : []),
+    ...importLines(ICONS, ICONS_PACKAGE),
     "",
-    ...(options.customize
-      ? importLines(
-          ["EMPTY_NAV_PREFERENCES"],
-          `${REGISTRY}/lib/app-shell-model`
-        )
-      : []),
     ...importLines(nav, `${REGISTRY}/ui/app-nav`),
     ...importLines(shell, `${REGISTRY}/ui/app-shell`),
     ...(options.account === "none"
@@ -143,8 +104,9 @@ function buildImports(options: PlaygroundOptions) {
   ]
 }
 
-function buildGroups(options: PlaygroundOptions) {
-  const tab = options.bottomNav ? ' mobile: "tab",' : ""
+function buildGroups() {
+  // The phone's bottom nav shows the items marked for it; More opens the rest.
+  const tab = ' mobile: "tab",'
   return [
     "const groups: AppNavGroup[] = [",
     "  {",
@@ -157,7 +119,7 @@ function buildGroups(options: PlaygroundOptions) {
     '        href: "/inbox",',
     "        badge: 4,",
     "        icon: InboxIcon,",
-    ...(tab ? ['        mobile: "tab",'] : []),
+    '        mobile: "tab",',
     "      },",
     "    ],",
     "  },",
@@ -165,7 +127,6 @@ function buildGroups(options: PlaygroundOptions) {
     '    id: "workspace",',
     '    label: "Workspace",',
     "    collapsible: true,",
-    ...(options.reorder ? ["    reorderable: true,"] : []),
     "    items: [",
     `      { id: "projects", label: "Projects", href: "/projects", icon: BoxIcon,${tab} },`,
     '      { id: "team", label: "Team", href: "/team", icon: UsersIcon },',
@@ -178,7 +139,6 @@ function buildGroups(options: PlaygroundOptions) {
 
 function buildData(options: PlaygroundOptions) {
   return [
-    ...(options.panel ? ['const detailsLabel = "Details"', ""] : []),
     ...(options.switcher === "none"
       ? []
       : [
@@ -252,7 +212,8 @@ function buildHelpers(options: PlaygroundOptions) {
 function buildSidebar(options: PlaygroundOptions) {
   const account = options.account
   return [
-    `<Sidebar variant="${options.variant}" collapsible="${options.collapse}">`,
+    // The App Shell draws its sidebar inset, so it takes no variant.
+    `<Sidebar collapsible="${options.collapse}">`,
     '  <SidebarHeader className="flex-row items-center">',
     ...(account === "header"
       ? [
@@ -282,34 +243,14 @@ function buildSidebar(options: PlaygroundOptions) {
     "      groups={groups}",
     "      pathname={pathname}",
     "      onNavigate={onNavigate}",
-    ...(options.customize
-      ? [
-          "      preferences={preferences}",
-          "      onPreferencesChange={setPreferences}",
-          "      customizable",
-        ]
-      : []),
     "    />",
     "  </SidebarContent>",
-    ...(account === "footer" || options.customize
+    ...(account === "footer"
       ? [
           "  <SidebarFooter>",
-          ...(options.customize
-            ? [
-                "    <AppNavCustomize",
-                "      groups={groups}",
-                "      preferences={preferences}",
-                "      onPreferencesChange={setPreferences}",
-                "    />",
-              ]
-            : []),
-          ...(account === "footer"
-            ? [
-                "    <UserMenu user={user}>",
-                "      <UserMenuItems />",
-                "    </UserMenu>",
-              ]
-            : []),
+          "    <UserMenu user={user}>",
+          "      <UserMenuItems />",
+          "    </UserMenu>",
           "  </SidebarFooter>",
         ]
       : []),
@@ -317,88 +258,29 @@ function buildSidebar(options: PlaygroundOptions) {
   ]
 }
 
-function buildActions() {
-  return [
-    "<AppShellHeaderActions",
-    '  actions={[{ id: "share", label: "Share", onSelect: noop, icon: ShareIcon }]}',
-    "  primaryAction={{",
-    '    id: "new",',
-    '    label: "New task",',
-    "    onSelect: noop,",
-    "    icon: PlusIcon,",
-    "  }}",
-    "/>",
-  ]
-}
-
 function buildMain(options: PlaygroundOptions) {
-  const hasTabs = options.tabs !== "none"
-  const isRowOfTabs = hasTabs && (options.breadcrumb || options.actions)
-  const trigger = options.panel
-    ? ['<AppShellPanelTrigger panel="details" />']
-    : []
+  // A breadcrumb (AppShellBreadcrumb) or actions (AppShellHeaderActions) join
+  // the title here when a page needs them.
   return [
     "<AppShellMain>",
-    ...(isRowOfTabs
-      ? [
-          '  <View className="flex-row items-center">',
-          "    <DocumentTabs />",
-          ...indent(trigger, 4),
-          "  </View>",
-        ]
-      : []),
     "  <AppShellHeader>",
-    ...(hasTabs && !isRowOfTabs ? ["    <DocumentTabs />"] : []),
-    ...(options.breadcrumb
-      ? ["    <AppShellBreadcrumb items={[{ label: pageTitle }]} />"]
-      : isRowOfTabs || hasTabs
-        ? []
-        : ['    <Text className="flex-1 font-medium">{pageTitle}</Text>']),
-    ...(options.actions ? indent(buildActions(), 4) : []),
-    ...(isRowOfTabs ? [] : indent(trigger, 4)),
+    options.tabs === "none"
+      ? '    <Text className="flex-1 font-medium">{pageTitle}</Text>'
+      : "    <DocumentTabs />",
     "  </AppShellHeader>",
-    `  <AppShellContent size="${options.contentSize}">{children}</AppShellContent>`,
-    ...(options.bottomNav
-      ? [
-          "  <AppNavBottomBar",
-          "    groups={groups}",
-          "    pathname={pathname}",
-          "    onNavigate={onNavigate}",
-          "  />",
-        ]
-      : []),
+    '  <AppShellContent size="md">{children}</AppShellContent>',
+    "  <AppNavBottomBar",
+    "    groups={groups}",
+    "    pathname={pathname}",
+    "    onNavigate={onNavigate}",
+    "  />",
     "</AppShellMain>",
   ]
 }
 
-function buildPanel(options: PlaygroundOptions) {
-  if (!options.panel) return []
-  const mobile =
-    options.panelMobile === "drawer" ? "" : ` mobile="${options.panelMobile}"`
-  return [
-    `<AppShellPanel id="details" label={detailsLabel}${mobile}>`,
-    "  <AppShellPanelHeader>",
-    "    <AppShellPanelTitle>{detailsLabel}</AppShellPanelTitle>",
-    "    <AppShellPanelClose />",
-    "  </AppShellPanelHeader>",
-    '  <AppShellPanelContent className="p-4">',
-    "    <Text>Owner, status, dates and links.</Text>",
-    "  </AppShellPanelContent>",
-    "</AppShellPanel>",
-  ]
-}
-
 function buildLayout(options: PlaygroundOptions) {
-  const usesNoop = options.actions || options.switcher !== "none"
-  const needsTitle =
-    options.breadcrumb || (options.tabs === "none" && !options.breadcrumb)
-  const attributes = [
-    'storageKey="app"',
-    ...(options.bottomNav ? [] : ['mobileNav="sidebar"']),
-    ...(options.mobileSidebar === getShellMobileSidebar(options)
-      ? []
-      : [`mobileSidebar="${options.mobileSidebar}"`]),
-  ].join(" ")
+  const usesNoop = options.switcher !== "none"
+  const needsTitle = options.tabs === "none"
   return [
     ...(usesNoop ? ["const noop = () => {}", ""] : []),
     "export function AppShellLayout({",
@@ -415,11 +297,6 @@ function buildLayout(options: PlaygroundOptions) {
     ...(options.switcher === "none"
       ? []
       : ['  const [workspace, setWorkspace] = React.useState("acme")']),
-    ...(options.customize
-      ? [
-          "  const [preferences, setPreferences] = React.useState(EMPTY_NAV_PREFERENCES)",
-        ]
-      : []),
     ...(needsTitle
       ? [
           "  const pageTitle =",
@@ -430,17 +307,9 @@ function buildLayout(options: PlaygroundOptions) {
       : []),
     "",
     "  return (",
-    `    <AppShell ${attributes}>`,
+    '    <AppShell storageKey="app">',
     ...indent(buildSidebar(options), 6),
     ...indent(buildMain(options), 6),
-    ...indent(buildPanel(options), 6),
-    ...(options.status
-      ? [
-          "      <AppShellStatusBar>",
-          "        <Text>Ready</Text>",
-          "      </AppShellStatusBar>",
-        ]
-      : []),
     "    </AppShell>",
     "  )",
     "}",
@@ -455,9 +324,10 @@ export function buildNativeAppShellSource(rawOptions: PlaygroundOptions) {
     ...buildImports(options),
     "",
     "// Written from your App Shell settings, and yours to edit: swap in your own",
-    "// navigation, workspaces and account, and fill the panel and the status bar.",
+    "// navigation, workspaces and account. Add a breadcrumb, header actions, a",
+    "// panel or a status bar when your pages need them.",
     "",
-    ...buildGroups(options),
+    ...buildGroups(),
     "",
     ...buildData(options),
     ...buildHelpers(options),

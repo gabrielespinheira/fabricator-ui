@@ -33,7 +33,7 @@
 /* The scale's values outside the long ticks: small and grey, tabular so a
      scale of round numbers lines up. */
 .cn-instrument-dial-numeral {
-  @apply fill-muted-foreground text-(length:--type-mark-size) leading-(--type-mark-leading) tabular-nums select-none;
+  @apply fill-muted-foreground text-(length:--type-xs-size) leading-(--type-xs-leading) tabular-nums select-none;
 }
 
 /* The needle and its hub in the text colour: a pointer reads as ink, not
@@ -50,7 +50,7 @@
 
 /* The dial's name under it, a caption. */
 .cn-instrument-dial-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* With nothing to show, the empty line takes a dial's height across the

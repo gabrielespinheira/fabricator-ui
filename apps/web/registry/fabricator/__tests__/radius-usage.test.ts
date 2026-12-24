@@ -2,6 +2,9 @@ import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 
+// The web app's folder, so the test runs from any working directory.
+const WEB = path.resolve(import.meta.dirname, "../../..")
+
 // Every Fabricator style map takes its corners from the radius roles
 // (registry/fabricator/radius.ts): `rounded-(--radius-control)`,
 // `rounded-(--radius-surface)`, `rounded-(--radius-nested)` and the rest.
@@ -9,7 +12,7 @@ import { describe, expect, it } from "vitest"
 // the density, so they fail here. `rounded-full`, `rounded-none` and
 // `rounded-[inherit]` stay: round things are round in every shape.
 
-const STYLES = path.join(process.cwd(), "registry/styles/fabricator")
+const STYLES = path.join(WEB, "registry/styles/fabricator")
 
 const RUNG =
   /(?:^|:)rounded(?:-(?:[trblse]|tl|tr|bl|br|ss|se|es|ee))?(?:-(?:xs|sm|md|lg|xl|2xl|3xl|4xl))?!?$/

@@ -19,7 +19,7 @@ export function PreviewRailControlled() {
   const folder = FOLDERS.find((item) => item.value === value)
   return (
     <div className="flex items-center gap-8">
-      <p className="text-sm text-muted-foreground">
+      <p className="type-sm text-muted-foreground">
         Showing{" "}
         <span className="font-medium text-foreground">{folder?.label}</span>
       </p>

@@ -27,11 +27,11 @@
 }
 
 .cn-multi-select-chip-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }
 
 .cn-multi-select-chip-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground;
 }
 
 .cn-multi-select-chip-remove {
@@ -43,7 +43,7 @@
 }
 
 .cn-multi-select-placeholder {
-  @apply pr-(--density-2) pl-(--density-6) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply pr-(--density-2) pl-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* The popup is a dialog on the popup's surface. Its search sits in its own
@@ -57,7 +57,7 @@
 }
 
 .cn-multi-select-input {
-  @apply h-full py-0 font-sans text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply h-full py-0 font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 /* The list scrolls under the search. */
@@ -70,7 +70,7 @@
 }
 
 .cn-multi-select-label {
-  @apply px-(--density-8) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply px-(--density-8) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Rows: 36pt, 13pt, muted at rest. They paint nothing themselves: one
@@ -81,17 +81,17 @@
 }
 
 .cn-multi-select-item-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-multi-select-item-text-selected {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-semibold text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-semibold text-foreground;
 }
 
 /* Under the highlight a row reads foreground, as a hovered one does on the
      website; only picking it changes the weight. */
 .cn-multi-select-item-text-lit {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-multi-select-item-indicator {
@@ -103,7 +103,7 @@
 }
 
 .cn-multi-select-empty {
-  @apply py-(--density-16) text-center text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply py-(--density-16) text-center text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-multi-select-group {

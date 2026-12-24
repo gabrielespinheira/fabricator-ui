@@ -5,12 +5,14 @@ import {
   addDays,
   addMonths,
   addYears,
+  type Day,
   differenceInCalendarDays,
   differenceInCalendarMonths,
   endOfISOWeek,
   endOfMonth,
   endOfWeek,
   endOfYear,
+  type FirstWeekContainsDate,
   format,
   getISOWeek,
   getWeek,
@@ -18,14 +20,12 @@ import {
   isBefore,
   isSameDay,
   isSameMonth,
+  type Locale,
   startOfDay,
   startOfISOWeek,
   startOfMonth,
   startOfWeek,
   startOfYear,
-  type Day,
-  type FirstWeekContainsDate,
-  type Locale,
 } from "date-fns"
 
 export type DateRange = { from: Date | undefined; to?: Date | undefined }
@@ -43,10 +43,7 @@ export type Matcher =
 export type CalendarMode = "single" | "multiple" | "range"
 
 export type CaptionLayout =
-  | "label"
-  | "dropdown"
-  | "dropdown-months"
-  | "dropdown-years"
+  "label" | "dropdown" | "dropdown-months" | "dropdown-years"
 
 export type CalendarDay = {
   date: Date

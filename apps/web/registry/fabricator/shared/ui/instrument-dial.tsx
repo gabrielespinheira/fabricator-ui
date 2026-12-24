@@ -4,6 +4,8 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
+  type DialPart,
+  type DialShape,
   getDialFraction,
   getDialLayout,
   getDialNeedle,
@@ -15,19 +17,17 @@ import {
   getDialValueText,
   getLiveDialValue,
   getSteppedDialFraction,
-  type DialPart,
-  type DialShape,
 } from "@/registry/bases/__base__/lib/chart-dial-model"
 import {
-  parseCssDuration,
   type ChartConfig,
   type ChartDatum,
+  parseCssDuration,
 } from "@/registry/bases/__base__/lib/chart-model"
 import {
   isSpringAtRest,
   resolveSpring,
-  stepSpring,
   type SpringConfig,
+  stepSpring,
 } from "@/registry/bases/__base__/lib/spring-model"
 import {
   ChartEmpty,

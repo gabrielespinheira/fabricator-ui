@@ -5,8 +5,8 @@ import * as React from "react"
 import { Button } from "@/styles/base-fabricator/ui/button"
 import {
   ToolApproval,
-  ToolApprovalDescription,
   type ToolApprovalDecision,
+  ToolApprovalDescription,
   type ToolApprovalStatus,
 } from "@/styles/base-fabricator/ui/tool-approval"
 

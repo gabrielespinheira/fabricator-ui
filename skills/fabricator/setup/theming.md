@@ -20,7 +20,19 @@ Changing what the tokens are. What they mean on a screen: [foundations.md](../fo
 
 CSS variables in the global stylesheet (`project.tailwindCss` in `info --json`) define the theme for `:root` and `.dark`; Tailwind v4 maps them to utilities; components use the utilities. Change a variable and everything follows. Keep the imports of `tailwindcss`, `tw-animate-css` and `shadcn/tailwind.css`. Colours are OKLCH.
 
-In package mode (`@fabricator-ui/react`), override the same variables after importing `styles.css`.
+In a package app (`@fab-js/react` or `-react-native`, or their `@fabricator-ui` names), the look lives in `fabricator.theme.ts` instead, and `FabricatorRoot` applies it:
+
+```ts
+import { defineTheme } from "@fab-js/theme"
+export const theme = defineTheme({
+  primary: "violet",
+  shape: "pill",
+  density: "compact",
+  font: "geist",
+})
+```
+
+Change the look there, with the keys the CLI's theme flags take (`surface` and the colour roles, `shape`, `motion`, `density`, `loader`, `font`, `fontHeading`). A colour is a preset name (`violet`; the surface has `slate`, `ocean`, `sage`, …; statuses have their own family, like `info: "sky"`) or the brand's hex (`"#7c3aed"`): the theme keeps hue and strength and sets lightness for contrast. `useTheme().setTheme({ density: "compact" })` changes it at runtime and keeps the rest. The theme sets `data-shape`, `data-density`, `data-motion`, `data-loader`, `data-font` and the colour seeds (`--primary-hue`, `--primary-chroma`) on `<html>`; the palette follows the seeds. Never paste resolved tokens into a package app's CSS: an update can't reach them. Override a single variable after importing `styles.css` only when the theme has no key for it.
 
 ## Colour variables
 
@@ -58,8 +70,8 @@ Primary and secondary take any hue; statuses are clamped to their family. The pr
 ## Changing the theme
 
 ```bash
-npx fabricator-ui@latest apply <preset> --only theme,font   # colours and fonts, no component reinstall
-npx fabricator-ui@latest apply <preset>                      # also reinstalls components: ask first
+npx fabcli@latest apply <preset> --only theme,font   # colours and fonts, no component reinstall
+npx fabcli@latest apply <preset>                      # also reinstalls components: ask first
 ```
 
 Preset codes are opaque; pass them through. See [cli.md](cli.md#switching-presets).
@@ -87,7 +99,7 @@ Check 4.5:1 for text and 3:1 for controls in both themes. `warning`, `success` a
 
 ## Radius, motion and density
 
-- **Radius:** the look's shape: Squircle (the default `create` and `init` install, or `add radius-squircle`; continuous corners where supported, round elsewhere), Rounded (`--look shape=rounded`, and what components draw with no look) or Pill (`add radius-pill`). Components take corners from roles, never `rounded-lg`: `rounded-(--radius-control)` for controls, `rounded-(--radius-surface)` for containers, `rounded-(--radius-panel)` for large frames, `rounded-(--radius-mark)` for small parts. A layer inside another is the outer corner minus the gap: `rounded-(--radius-nested)` for a row in a `p-1` popup. shadcn's `--radius` still drives `rounded-lg` in your own markup.
+- **Radius:** the look's shape: Squircle (the default `create` and `init` install, or `add radius-squircle`; continuous corners where supported, round elsewhere), Rounded (`--shape rounded`, and what components draw with no look) or Pill (`add radius-pill`). Components take corners from roles, never `rounded-lg`: `rounded-(--radius-control)` for controls, `rounded-(--radius-surface)` for containers, `rounded-(--radius-panel)` for large frames, `rounded-(--radius-mark)` for small parts. A layer inside another is the outer corner minus the gap: `rounded-(--radius-nested)` for a row in a `p-1` popup. shadcn's `--radius` still drives `rounded-lg` in your own markup.
 - **Motion:** `data-motion="smooth|snappy|instant|off"` on `<html>`, or any element for its subtree; portalled popups follow `<html>`. Retune one role with `:root { --motion-popup: 200ms; }`; `--motion-scale` multiplies all.
 - **Density:** `<html data-density="spacious">` or `DensityProvider` around a region. `density-*` utilities take breakpoints.
 
@@ -131,9 +143,9 @@ export function ConfirmDialog({
 ## Checking for updates
 
 ```bash
-npx fabricator-ui@latest diff button
-npx fabricator-ui@latest add button --dry-run
-npx fabricator-ui@latest add button --diff button.tsx
+npx fabcli@latest diff button
+npx fabcli@latest add button --dry-run
+npx fabcli@latest add button --diff button.tsx
 ```
 
 Merge by hand around local edits: [cli.md](cli.md#updating-components).

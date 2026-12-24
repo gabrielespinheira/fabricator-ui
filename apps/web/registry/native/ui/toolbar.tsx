@@ -5,17 +5,17 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { LinearGradient } from "expo-linear-gradient"
 import {
+  type GestureResponderEvent,
   Linking,
   Pressable,
   TextInput,
   View,
-  type GestureResponderEvent,
 } from "react-native"
 import Animated, {
+  type SharedValue,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
-  type SharedValue,
 } from "react-native-reanimated"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
 

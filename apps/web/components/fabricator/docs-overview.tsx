@@ -60,9 +60,9 @@ export function DocsOverview({
           <div className="flex flex-col gap-1">
             <AppShellPageTitle>Fabricator UI</AppShellPageTitle>
             <p className="max-w-2xl text-[15px] text-pretty text-muted-foreground">
-              Accessible components for React, React Native and desktop. The CLI
-              copies their source into your project, so every file is yours to
-              read and change.
+              Accessible components for React, React Native and desktop. Install
+              them as one package themed by one file, or copy their source into
+              your project.
             </p>
           </div>
         </div>

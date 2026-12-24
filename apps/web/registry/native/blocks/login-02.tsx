@@ -87,11 +87,11 @@ function Login02({
                 <View className="items-center gap-1">
                   <Text
                     role="heading"
-                    className="text-center font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em]"
+                    className="text-center font-heading text-(length:--type-h1-size) leading-(--type-h1-leading) font-semibold tracking-(--type-h1-tracking)"
                   >
                     Sign in
                   </Text>
-                  <Text className="text-center text-(length:--type-lead-size) leading-(--type-lead-leading) text-muted-foreground">
+                  <Text className="text-center text-(length:--type-lg-size) leading-(--type-lg-leading) text-muted-foreground">
                     Use your email and password.
                   </Text>
                 </View>
@@ -121,7 +121,7 @@ function Login02({
                       className="active:opacity-70"
                       onPress={onForgotPasswordPress}
                     >
-                      <Text className="text-(length:--type-helper-size) leading-(--type-helper-leading)">
+                      <Text className="text-(length:--type-sm-size) leading-(--type-sm-leading)">
                         Forgot password?
                       </Text>
                     </Pressable>

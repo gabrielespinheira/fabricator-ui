@@ -4,7 +4,11 @@
 import * as React from "react"
 
 export function normalizeText(text: string) {
-  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim()
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
 }
 
 /** Base UI's default: an item's `label`, then its `value`, then the item. */

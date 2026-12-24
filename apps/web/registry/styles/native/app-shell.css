@@ -18,10 +18,11 @@
   @apply size-px opacity-[0.01];
 }
 
-/* The frame shows through the sidebar wrapper. A floating sidebar is the one card
-     on the main colour, so what's around it and the status bar take that colour. */
+/* The frame shows through the sidebar wrapper. The shell always draws its
+     sidebar inset (SidebarProvider's variant), so the standalone Sidebar's flush
+     and floating looks have no rules here. */
 .cn-app-shell-body {
-  @apply md:data-[variant=floating]:bg-app-shell-main data-[reveal=closed]:bg-transparent data-[reveal=open]:bg-transparent;
+  @apply data-[reveal=closed]:bg-transparent data-[reveal=open]:bg-transparent;
 }
 
 /* The full-width row above everything, under the status bar. */
@@ -74,7 +75,7 @@
 }
 
 .cn-app-shell-breadcrumb-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[phone=true]:text-(length:--type-title-size) data-[phone=true]:leading-(--type-title-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[phone=true]:text-(length:--type-h3-size) data-[phone=true]:leading-(--type-h3-leading);
 }
 
 .cn-app-shell-breadcrumb-fold {
@@ -94,20 +95,20 @@
 /* A phone's trail reads as its title bar: a size up from a tablet's, the way up
      muted and the page semibold. */
 .cn-app-shell-breadcrumb-phone-parent {
-  @apply text-(length:--type-title-size) leading-(--type-title-leading);
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading);
 }
 
 .cn-app-shell-breadcrumb-phone-page {
-  @apply text-(length:--type-title-size) leading-(--type-title-leading) font-semibold;
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold;
 }
 
 .cn-app-shell-breadcrumb-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-semibold;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-semibold;
 }
 
 /* A tablet's large title: the page's anchor on a screen this size. */
 .cn-app-shell-page-title {
-  @apply font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em];
+  @apply font-heading text-(length:--type-h1-size) leading-(--type-h1-leading) font-semibold tracking-(--type-h1-tracking);
 }
 
 .cn-app-shell-header-actions {
@@ -118,13 +119,12 @@
   @apply min-h-0;
 }
 
-/* The status bar sits on the frame under the main column and the panels, from
-     the sidebar's edge to the window's: a quiet band, 36pt at a tablet's density plus
-     half the home indicator's space, with 13pt muted text centred in it. Its ends keep
-     their place in every sidebar style, the 12-step inside a card's edges, in a style.
-     Phones hide it. */
+/* The status bar sits on the frame under the main column and the panels: a quiet
+     band, 36pt at a tablet's density plus half the home indicator's space, with 13pt
+     muted text centred in it. Its ends keep the 12-step inside the inset card's
+     edges. Phones hide it. */
 .cn-app-shell-status-bar {
-  @apply border-border bg-transparent data-[variant=floating]:border-t;
+  @apply border-border bg-transparent;
 }
 
 .cn-app-shell-status-bar-row {
@@ -132,7 +132,7 @@
 }
 
 .cn-app-shell-status-bar-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Panels. Inline, a column on the main column's surface that opens and closes
@@ -144,7 +144,7 @@
 }
 
 .cn-app-shell-panel-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
 }
 
 .cn-app-shell-panel-inner {
@@ -168,7 +168,7 @@
 }
 
 .cn-app-shell-panel-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-semibold;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-semibold;
 }
 
 .cn-app-shell-panel-tabs-root {

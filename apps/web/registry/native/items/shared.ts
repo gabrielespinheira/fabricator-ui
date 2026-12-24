@@ -1,7 +1,6 @@
 export const nativeGuidePaths: ReadonlyMap<string, string> = new Map([
   ["direction", "/docs#direction"],
   ["fabricator-root", "/docs/installation/react-native#wrap-your-app"],
-  ["text", "/docs/foundations/typography#react-native-text"],
   ["typography", "/docs/foundations/typography"],
   ["sonner", "/docs/components/toast#sonner"],
   ["time-wheel", "/docs/components/time-input#time-wheel"],

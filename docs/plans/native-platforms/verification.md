@@ -23,30 +23,30 @@ The [implementation plan](../native-platforms.md) remains the qualification bar.
 This table records the initial implementation run. Later SwiftUI visual passes
 and their current validation counts are recorded below.
 
-| Check | Result |
-| --- | --- |
-| Root JavaScript tests | Passed 4,144 tests |
-| Root checks | All 26 lint, type and format tasks passed |
-| Full registry build | Passed; web, React Native, SwiftUI and Compose output rebuilt |
-| Native CLI | 275 tests passed; bundle built |
-| CLI end-to-end template matrix | Not run: creates and installs consumer dependencies; installation approval pending |
-| React Native strict parity | Passed: 110/112 component families, two existing dated Data Table exceptions; 32/32 blocks |
-| Existing Expo application UI | Not rerun; the shared recurrence fix is covered by behavior tests |
-| Swift source consumers | All 142 items resolved; all 14 distinct source closures compiled as clean macOS consumers, including editor/calendar/Sankey |
-| Swift model/engine tests | All 42 passed: 12 model, five editor, three recurrence, 11 Sankey, seven chart and four auth tests |
-| Swift Apple hosts | iOS Simulator and macOS debug builds passed; iPhone/iPad apps opened through Relay |
-| macOS native UI | Built; window interaction and screenshot review not run |
-| Swift UI interaction | iPad XCUITest passed field editing, project feedback and forced-center Combobox selection after a reproduced failure; native rich-text editing and document counters observed through Relay |
-| Swift all-route UI test | Passed every generated catalog route on iPhone, plus native field editing and feedback: two XCTest cases, 141 route activities |
-| Compose source checks | Strict TypeScript, generation and 141 gallery routes passed; 144 items installed across 22 distinct source closures |
-| Compose compilation/tests/UI | Not run: missing JDK, Gradle and Android SDK; installation approval pending |
-| Tauri frontend | Production build, four behavior tests, local asset checks and strict TypeScript passed |
-| Tauri browser | 765 checks, no render failures; phone/desktop, light/dark axe audits passed on button gallery/chrome |
-| Tauri Rust macOS host | Offline compile/check and two tests passed |
-| Tauri iOS/Android hosts | Not built/launched: native prerequisites/targets unavailable; installation approval pending |
-| Native CI workflow | Authored; remote Actions lanes not run |
-| Accessibility | Native labels/actions inspected; VoiceOver/TalkBack/desktop screen-reader qualification not run |
-| Release performance | Physical-device launch/frame-time/memory/energy budgets not measured |
+| Check                          | Result                                                                                                                                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root JavaScript tests          | Passed 4,144 tests                                                                                                                                                                          |
+| Root checks                    | All 26 lint, type and format tasks passed                                                                                                                                                   |
+| Full registry build            | Passed; web, React Native, SwiftUI and Compose output rebuilt                                                                                                                               |
+| Native CLI                     | 275 tests passed; bundle built                                                                                                                                                              |
+| CLI end-to-end template matrix | Not run: creates and installs consumer dependencies; installation approval pending                                                                                                          |
+| React Native strict parity     | Passed: 110/112 component families, two existing dated Data Table exceptions; 32/32 blocks                                                                                                  |
+| Existing Expo application UI   | Not rerun; the shared recurrence fix is covered by behavior tests                                                                                                                           |
+| Swift source consumers         | All 142 items resolved; all 14 distinct source closures compiled as clean macOS consumers, including editor/calendar/Sankey                                                                 |
+| Swift model/engine tests       | All 42 passed: 12 model, five editor, three recurrence, 11 Sankey, seven chart and four auth tests                                                                                          |
+| Swift Apple hosts              | iOS Simulator and macOS debug builds passed; iPhone/iPad apps opened through Relay                                                                                                          |
+| macOS native UI                | Built; window interaction and screenshot review not run                                                                                                                                     |
+| Swift UI interaction           | iPad XCUITest passed field editing, project feedback and forced-center Combobox selection after a reproduced failure; native rich-text editing and document counters observed through Relay |
+| Swift all-route UI test        | Passed every generated catalog route on iPhone, plus native field editing and feedback: two XCTest cases, 141 route activities                                                              |
+| Compose source checks          | Strict TypeScript, generation and 141 gallery routes passed; 144 items installed across 22 distinct source closures                                                                         |
+| Compose compilation/tests/UI   | Not run: missing JDK, Gradle and Android SDK; installation approval pending                                                                                                                 |
+| Tauri frontend                 | Production build, four behavior tests, local asset checks and strict TypeScript passed                                                                                                      |
+| Tauri browser                  | 765 checks, no render failures; phone/desktop, light/dark axe audits passed on button gallery/chrome                                                                                        |
+| Tauri Rust macOS host          | Offline compile/check and two tests passed                                                                                                                                                  |
+| Tauri iOS/Android hosts        | Not built/launched: native prerequisites/targets unavailable; installation approval pending                                                                                                 |
+| Native CI workflow             | Authored; remote Actions lanes not run                                                                                                                                                      |
+| Accessibility                  | Native labels/actions inspected; VoiceOver/TalkBack/desktop screen-reader qualification not run                                                                                             |
+| Release performance            | Physical-device launch/frame-time/memory/energy budgets not measured                                                                                                                        |
 
 Observed targets: Xcode 27.2, Swift 6.4.2, iOS 27 iPhone and iPad simulators.
 Minimum deployment versions in source do not establish minimum-OS runtime coverage.
@@ -139,7 +139,6 @@ tasks, 4,167 JavaScript tests, 51 Swift tests and all 15 standalone source closu
 full registry build passed in 121.80 seconds. Remaining fresh web, pointer,
 keyboard and VoiceOver qualification is explicit in the renderer's exceptions
 and [Table/Empty ledger](../swiftui-visual-parity.md#table-and-empty).
-
 
 The File Tree pass replaces generic glyphs with the canonical light/dark file
 artwork and filename mappings, matches indentation and selection/chevron motion,

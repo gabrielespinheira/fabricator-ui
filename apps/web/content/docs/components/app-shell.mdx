@@ -6,7 +6,7 @@ component: true
 
 <ComponentPreview name="app-shell-demo" type="frame" />
 
-App Shell puts the parts of an app's frame together: the [Sidebar](/docs/components/sidebar) on one side, a main column with a header, breadcrumb, content and status bar, and side panels. It adapts to the room it has, so the same shell works in a browser, on a phone, and inside an Electron or Tauri window.
+App Shell puts the parts of an app's frame together: an inset [Sidebar](/docs/components/sidebar) on one side, a main column with a header and the page, and on phones a [Bottom Nav](/docs/components/bottom-nav). A breadcrumb, header actions, side panels and a status bar are parts you add when the app's pages need them. It adapts to the room it has, so the same shell works in a browser, on a phone, and inside an Electron or Tauri window.
 
 Its layout follows its own width, not the viewport's. A shell in a split desktop window or a docs preview behaves like one in a full browser window of the same size.
 
@@ -27,7 +27,7 @@ App Shell is part of the Fabricator style. [App Nav](/docs/components/app-nav), 
 <TabsContent value="cli">
 
 ```bash
-npx fabricator-ui@latest add app-shell
+npx fabcli@latest add app-shell
 ```
 
 </TabsContent>
@@ -66,56 +66,42 @@ npx fabricator-ui@latest add app-shell
 To start from a shell with your options already set, pick them on [the App Shell page](/app-shell) and copy its command. It installs the parts and writes `components/app-shell-layout.tsx`, which is yours to edit:
 
 ```bash
-npx fabricator-ui@latest add app-shell "https://fabricator.sharphaw.com/init/app-shell?variant=floating&tabs=main"
+npx fabcli@latest add app-shell "https://fabricator.sharphaw.com/init/app-shell?switcher=command&tabs=main"
 ```
 
 ## Usage
 
 ```tsx
+import { AppNav, AppNavBottomBar } from "@/components/ui/app-nav"
 import {
   AppShell,
-  AppShellBreadcrumb,
   AppShellContent,
   AppShellHeader,
   AppShellMain,
-  AppShellPanel,
-  AppShellPanelHeader,
-  AppShellPanelTabs,
-  AppShellPanelTrigger,
-  AppShellPanelView,
 } from "@/components/ui/app-shell"
 import { Sidebar, SidebarContent } from "@/components/ui/sidebar"
 ```
 
 ```tsx
 <AppShell storageKey="acme">
-  <Sidebar variant="inset">
-    <SidebarContent>{/* App Nav */}</SidebarContent>
+  <Sidebar collapsible="icon">
+    <SidebarContent>
+      <AppNav groups={groups} pathname={pathname} />
+    </SidebarContent>
   </Sidebar>
   <AppShellMain>
     <AppShellHeader>
-      <AppShellBreadcrumb
-        items={[
-          { label: "Projects", href: "/projects" },
-          { label: "Q4 launch" },
-        ]}
-      />
-      <AppShellPanelTrigger panel="inspector" />
+      <span className="min-w-0 flex-1 truncate text-sm font-medium">
+        {pageTitle}
+      </span>
     </AppShellHeader>
-    <AppShellContent>{children}</AppShellContent>
+    <AppShellContent size="md">{children}</AppShellContent>
+    <AppNavBottomBar groups={groups} pathname={pathname} />
   </AppShellMain>
-  <AppShellPanel
-    id="inspector"
-    label="Inspector"
-    views={[{ value: "details", label: "Details" }]}
-  >
-    <AppShellPanelHeader>
-      <AppShellPanelTabs />
-    </AppShellPanelHeader>
-    <AppShellPanelView value="details">…</AppShellPanelView>
-  </AppShellPanel>
 </AppShell>
 ```
+
+That is the whole default: the sidebar, the page's title in the header, and on phones a bottom bar for the main places beside a header toggle that slides the sidebar in from the left. [Add to the header](#add-to-the-header), [panels](#panels) and a [status bar](#status-bar) when the app needs them.
 
 ## Composition
 
@@ -124,20 +110,20 @@ AppShell                      SidebarProvider + the shell: layout, panels, short
 ├── Sidebar                   WorkspaceSwitcher, AppNav, UserMenu go inside
 ├── AppShellMain              the main column (SidebarInset)
 │   ├── TabStrip              optional: document tabs above the header
-│   ├── AppShellHeader        sidebar trigger, breadcrumb, actions
-│   │   ├── AppShellBreadcrumb
-│   │   ├── AppShellHeaderActions
-│   │   └── AppShellPanelTrigger
+│   ├── AppShellHeader        sidebar trigger and the page's title
+│   │   ├── AppShellBreadcrumb    optional: the way up, in the title's place
+│   │   ├── AppShellHeaderActions optional: the page's actions, at the end
+│   │   └── AppShellPanelTrigger  optional: opens a panel
 │   ├── AppShellContent       the only scroller; holds AppShellPageTitle
 │   ├── AppShellBottomNav     the phone's bottom bar (or AppNavBottomBar from the App Nav)
 │   └── AppShellBottomBar     optional: a page's own actions in that bar
-├── AppShellPanel             a side column; several are allowed
+├── AppShellPanel             optional: a side column; several are allowed
 │   ├── AppShellPanelHeader   AppShellPanelTabs, AppShellPanelTitle, AppShellPanelClose
 │   └── AppShellPanelView     one per view (or AppShellPanelContent without views)
 └── AppShellStatusBar         optional: a row on the frame under the main column and the panels
 ```
 
-`AppShell` takes the Sidebar's provider props (`defaultOpen`, `open`, `onOpenChange`, `persist`, `shortcut`, `peek`, `widthMobile`, `mobileSidebar`) and passes them on, and `mobileNav` picks how phones get around. The Sidebar keeps its own API and still works without a shell.
+`AppShell` takes the Sidebar's provider props (`defaultOpen`, `open`, `onOpenChange`, `persist`, `shortcut`, `peek`, `widthMobile`, `mobileSidebar`) and passes them on, and `mobileNav` picks how phones get around. The shell lays out around an inset sidebar, so it draws its Sidebar inset whatever `variant` it's given. The Sidebar keeps its own API, flush and floating looks included, and still works without a shell.
 
 ## Customize the shell
 
@@ -222,15 +208,22 @@ On the web, CSS uses the shell width before JavaScript measures it. A panel with
 - **Below 768px**, a panel opens as a bottom drawer, takes the whole screen or stays hidden. The header shows the current page and moves actions into a menu. The primary action joins the bottom bar as a tinted circle at its end.
 - **At 768px and above**, a panel docks if the main column can keep at least 520px. Otherwise it opens as a sheet. The header shows the full breadcrumb and actions.
 
-On phones the app is reached from a [Bottom Nav](/docs/components/bottom-nav) at the bottom of the screen, since `mobileNav="bottom"` is the default. Place an `AppNavBottomBar` from [App Nav](/docs/components/app-nav) after `AppShellContent`: it takes the items marked `mobile: "tab"`, or the first four top-level items with icons, and ends with a More tab that opens the whole sidebar as a bottom drawer. Once the bar has More, the header drops its sidebar toggle. The shell draws one bar for the whole app, so it stays put between pages, and a page's [AppShellBottomBar](/docs/app-shell/bottom-bar) swaps its own actions in while it shows.
-
-`mobileNav="sidebar"` keeps the sidebar as the phone's only menu, behind the header's toggle. There the sidebar sits behind the page: opening it moves the page aside and shrinks it, with the rest of the page still in view beside the sidebar. Press the page or drag it back to close. `mobileSidebar` overrides either default: `"drawer"` (the default with the bottom bar), `"reveal"` (the default without it) or `"sheet"`, which slides the sidebar over the page.
-
 The sidebar follows the viewport. At 768px and above it can expand, collapse to an icon rail or slide off-screen with peek enabled. The shell's own width determines `data-size` using `breakpoints`. Set `minMainWidth` to change how much room the main column needs before a panel can dock. The header switches at a shell width of 48rem.
+
+### Phone navigation
+
+On phones the app is reached from a [Bottom Nav](/docs/components/bottom-nav) at the bottom of the screen. Place an `AppNavBottomBar` from [App Nav](/docs/components/app-nav) after `AppShellContent`: it takes the items marked `mobile: "tab"`, or the first four top-level items with icons. The shell draws one bar for the whole app, so it stays put between pages, and a page's [AppShellBottomBar](/docs/app-shell/bottom-bar) swaps its own actions in while it shows. The bar and the sidebar are independent: the header's toggle opens and closes the sidebar on phones whether or not the bar shows, and the bar only switches between its tabs. Pick one of two patterns from the app's navigation:
+
+| Pattern                   | When                                                                    | Write                                                     |
+| ------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------- |
+| Bar and sidebar (default) | Three to five places people switch between, and more in the sidebar     | `<AppNavBottomBar groups={groups} pathname={pathname} />` |
+| Sidebar only              | No fixed top places: a file tree, docs, threads, or a long list of them | `mobileNav="sidebar"` on `AppShell`, and no bar           |
+
+Places past the fifth tab stay in the sidebar. `more` adds a More tab that opens the sidebar too, for apps that want it under the thumb; the header's toggle stays either way. In every pattern the sidebar comes in from its side: by default the page moves aside and shrinks to show the sidebar behind it, with the page still in view at the edge. `mobileSidebar="sheet"` slides the sidebar over the page instead.
 
 ## Surfaces
 
-The app's content sits on the page's own surface: the main column and the side panels are `surface-1`, the lowest step, on web, phones and desktop alike. The frame and the sidebar sit just below them, so the cards read apart from it; in a translucent desktop window the frame is the native material instead. With the floating sidebar, the sidebar is the one card: the space around it, the status bar and a titlebar take the main column's colour, and in a translucent window the card itself shows the material. With the inset sidebar, the main column and the panels are cards 8px from the window's edges with one edge: a light hairline in dark mode.
+The app's content sits on the page's own surface: the main column and the side panels are `surface-1`, the lowest step, on web, phones and desktop alike. The frame and the sidebar sit just below them, so the cards read apart from it; in a translucent desktop window the frame is the native material instead. Beside the inset sidebar, the main column and the panels are cards 8px from the window's edges with one edge: a light hairline in dark mode. A shell without a sidebar keeps a full-bleed main column.
 
 | Region                    | Token                     | Default                                   |
 | ------------------------- | ------------------------- | ----------------------------------------- |
@@ -306,9 +299,18 @@ inspector.reveal("activity") // shows it, never closes
 </AppShellStatusBar>
 ```
 
-## Header and breadcrumb
+## Add to the header
 
-- `AppShellHeader` shows the sidebar trigger while the sidebar is collapsed, or on a phone with no More tab in the bottom bar (`trigger="always"` or `"never"` to choose), and draws a hairline once the content scrolls.
+The header starts with the sidebar trigger and the page's title. Add the rest when the app's pages need it, each in its place:
+
+| Add              | Where                                     | Write                                                                         |
+| ---------------- | ----------------------------------------- | ----------------------------------------------------------------------------- |
+| A breadcrumb     | In the title's place                      | `<AppShellBreadcrumb items={crumbs} />`, with `AppShellPageTitle` in the page |
+| Actions          | At the end, after the title or breadcrumb | `<AppShellHeaderActions actions={…} primaryAction={…} />`                     |
+| A panel's toggle | Last                                      | `<AppShellPanelTrigger panel="details" />`, with an `AppShellPanel`           |
+| Document tabs    | In the title's place, or a row above      | `<TabStrip />` from [Tab Strip](/docs/components/tab-strip)                   |
+
+- `AppShellHeader` shows the sidebar trigger while the sidebar is collapsed, or on a phone while the bottom bar isn't showing its tabs (`trigger="always"` or `"never"` to choose), and draws a hairline once the content scrolls.
 - `AppShellBreadcrumb` takes `items`, the current page last. Past `maxItems` (4) the middle folds into a menu. On phones only the current page shows, and it opens a menu of its parents.
 - Put the page's heading in `AppShellPageTitle`. When it scrolls out of view, the header shows it in the breadcrumb's place.
 - `AppShellHeaderActions` describes actions once: buttons from tablets up, one menu on phones, where `primaryAction` becomes the bottom bar's tinted button. The same menu can hold the page's own settings: see [Page menu](#page-menu).
@@ -477,7 +479,7 @@ Native apps share the model, not the components. `lib/app-shell-model.ts` instal
 
 Use the same navigation config on web and native, so routes, icons and active-page matching are defined once. `NavItem` takes the icon type as a parameter, so native items carry `@fabricator-ui/icons-react-native` icons where the web's carry `@fabricator-ui/icons`.
 
-The repository's [`demos/react-native`](https://github.com/gabrielespinheira/fabricator-ui/tree/main/demos/react-native) is an Expo demo built this way. On a phone it has a header, the bottom bar with More opening the sidebar in a drawer, and the panel as a native sheet. On an iPad it docks the sidebar and the panel beside the page as cards on the frame, with a status bar. It draws the website's theme from the same sources (surfaces, colour roles, density, radius, motion), resolved for React Native by `getNativeTheme(mode, look)` in `registry/fabricator/native-theme.ts`. That file stays in the repository and isn't a registry item. Its Home and Settings pages offer the website's look settings and the App Shell options native views can honour, and a link such as `fabricator-ui://look?surface=220_0.035&shape=pill` applies a look, with the same params as the [setup page](/create).
+The repository's [`demos/react-native`](https://github.com/gabrielespinheira/fabricator-ui/tree/main/demos/react-native) is an Expo demo built this way. On a phone it has a header whose toggle reveals the sidebar from the left, the bottom bar, and the panel as a native sheet. On an iPad it docks the sidebar and the panel beside the page as cards on the frame, with a status bar. It draws the website's theme from the same sources (surfaces, colour roles, density, radius, motion), resolved for React Native by `getNativeTheme(mode, look)` in `registry/fabricator/native-theme.ts`. That file stays in the repository and isn't a registry item. Its Home and Settings pages offer the website's look settings and the App Shell options native views can honour, and a link such as `fabricator-ui://look?surface=220_0.035&shape=pill` applies a look, with the same params as the [setup page](/create).
 
 ## API Reference
 
@@ -485,19 +487,19 @@ The repository's [`demos/react-native`](https://github.com/gabrielespinheira/fab
 
 Also takes the Sidebar provider's props and the props of a `<div>`.
 
-| Prop            | Type                                  | Default                                           |
-| --------------- | ------------------------------------- | ------------------------------------------------- |
-| `storageKey`    | `string`                              | `"default"`                                       |
-| `storage`       | `ShellStorage \| null`                | a cookie                                          |
-| `defaultLayout` | `ShellLayoutState`                    | -                                                 |
-| `sidebarWidth`  | `string`                              | the Sidebar's (16rem)                             |
-| `window`        | `AppShellWindow`                      | -                                                 |
-| `titlebar`      | `React.ReactNode`                     | -                                                 |
-| `breakpoints`   | `{ tablet: number; desktop: number }` | `{ tablet: 768, desktop: 1024 }`                  |
-| `minMainWidth`  | `number`                              | `520`                                             |
-| `shortcutScope` | `"window" \| "focus"`                 | `"window"`                                        |
-| `mobileNav`     | `"bottom" \| "sidebar"`               | `"bottom"`                                        |
-| `mobileSidebar` | `"drawer" \| "reveal" \| "sheet"`     | `"drawer"`, `"reveal"` with `mobileNav="sidebar"` |
+| Prop            | Type                                  | Default                          |
+| --------------- | ------------------------------------- | -------------------------------- |
+| `storageKey`    | `string`                              | `"default"`                      |
+| `storage`       | `ShellStorage \| null`                | a cookie                         |
+| `defaultLayout` | `ShellLayoutState`                    | -                                |
+| `sidebarWidth`  | `string`                              | the Sidebar's (16rem)            |
+| `window`        | `AppShellWindow`                      | -                                |
+| `titlebar`      | `React.ReactNode`                     | -                                |
+| `breakpoints`   | `{ tablet: number; desktop: number }` | `{ tablet: 768, desktop: 1024 }` |
+| `minMainWidth`  | `number`                              | `520`                            |
+| `shortcutScope` | `"window" \| "focus"`                 | `"window"`                       |
+| `mobileNav`     | `"bottom" \| "sidebar"`               | `"bottom"`                       |
+| `mobileSidebar` | `"reveal" \| "sheet"`                 | `"reveal"`                       |
 
 `AppShellWindow` is `{ controls: "none" | "macos" | "overlay"; isFullscreen?: boolean; trafficLights?: { x: number; y: number }; overlayWidth?: number; isTranslucent?: boolean }`.
 

@@ -2,15 +2,15 @@
 
 The [seven groups](plans/component-groups-2026-12.md) order the docs, gallery and demo explorers. The source of truth is `apps/web/lib/component-groups.ts`. Each page belongs to one group. Surfaces only show entries they can open.
 
-| Group | Use for | Examples |
-| --- | --- | --- |
-| **Basics** | Reusable controls and building blocks | Button, Dropdown Menu, Tabs, Table, Scroll Area, Typography |
+| Group         | Use for                                                           | Examples                                                                            |
+| ------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| **Basics**    | Reusable controls and building blocks                             | Button, Dropdown Menu, Tabs, Table, Scroll Area, Text                               |
 | **App Shell** | The app frame and its navigation, account and appearance controls | App Shell, App Nav, Sidebar, Tab Strip, Theme Toggle, User Menu, Workspace Switcher |
-| **Layout** | Containers, page navigation, overlays and feedback | Card, Breadcrumb, Dialog, Empty, Skeleton, Toast |
-| **Forms** | Inputs, labels, pickers and specialized actions | Input, Label, Radio Group, Slider, Switch, Textarea, Date Picker |
-| **Charts** | Visual comparisons and measurements | Area Chart, Delta, Segmented Meter, Treemap |
-| **AI** | Conversations and agent workflows | Message, Chat Input, Model Picker, Tool Call |
-| **Advanced** | Specialized tools, media and rendering | Data Table, Folder, Device, Kanban, Record View, Video Player |
+| **Layout**    | Containers, page navigation, overlays and feedback                | Card, Breadcrumb, Dialog, Empty, Skeleton, Toast                                    |
+| **Forms**     | Inputs, labels, pickers and specialized actions                   | Input, Label, Radio Group, Slider, Switch, Textarea, Date Picker                    |
+| **Charts**    | Visual comparisons and measurements                               | Area Chart, Delta, Segmented Meter, Treemap                                         |
+| **AI**        | Conversations and agent workflows                                 | Message, Chat Input, Model Picker, Tool Call                                        |
+| **Advanced**  | Specialized tools, media and rendering                            | Data Table, Folder, Device, Kanban, Record View, Video Player                       |
 
 ## Choosing a group
 
@@ -20,7 +20,7 @@ The docs and demo sidebars use `apps/web/lib/component-explorer.ts`. App Shell l
 
 Blueprint is an item without a component page: it is documented with the loader on `/docs/foundations/loader#blueprint`, and `/docs/components/blueprint` redirects there. It keeps its Advanced group in `GROUP_BY_SLUG` (in the compatibility block) so the demo explorers still list it.
 
-Typography appears under Basics in the docs and desktop explorer. It keeps its guide URL at `/docs/foundations/typography`. The components folder's `meta.json` links to the guide so mobile navigation and search find it in the same place. Keep other foundations in their owning guides.
+Typography is a foundation, on `/docs/foundations/typography`, and no component group lists it. The `text` item, which sets the type scale on any text, is a Basics component on `/docs/components/text`. Keep foundations in their owning guides.
 
 The React explorer and Tauri mobile use the same generated catalog. Compatibility `form` maps to Forms and native `sounds` to Layout. Neither adds a component page. Blocks have a separate gallery.
 
@@ -40,7 +40,7 @@ Adding, removing, renaming or reordering one changes every surface at once, so i
 - `COMPONENT_GROUPS` and the slugs in `apps/web/lib/component-groups.ts`, with `component-groups.test.ts`.
 - The group icons in `apps/web/lib/explorer-icons.ts`, `demos/react/src/app.tsx` and `demos/react-native/src/nav.ts`. Update summaries in `apps/web/lib/docs-overview.ts`.
 - The navigation IDs in `apps/web/lib/component-explorer.ts`. Saved navigation preferences store them, so they never change on a rename (`Layout` keeps `group-navigation-layout` and `AI` keeps `group-ai-chat`). A new group gets a new ID.
-- The group headings and links in `apps/web/public/llms.txt`. Run `bun run html:build` to regenerate the offline HTML reference.
+- The group headings and links in `apps/web/public/llms.txt`. Run `bun run --cwd apps/web html:build` after `bun run registry:build` to regenerate the offline HTML reference.
 - This file, the root [`DESIGN.md`](../DESIGN.md) if its "Choosing a component" table moves, and a section in the unreleased changelog page.
 
 ## Done when

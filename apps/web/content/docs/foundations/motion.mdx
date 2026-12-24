@@ -8,7 +8,7 @@ description: Four speeds, from smooth for websites to instant for dashboards. Co
 The motion tokens, speeds and utilities ship with the foundations, which every Fabricator component installs:
 
 ```bash
-npx fabricator-ui@latest add foundations
+npx fabcli@latest add foundations
 ```
 
 ## Speeds
@@ -55,8 +55,15 @@ Every animation belongs to a role, and reads that role's tokens. No component wr
 | sheet      | Sheets and drawers                                                  | `motion-sheet`                    | 400 / 250ms |
 | disclosure | Accordion and collapsible panels                                    | `motion-disclosure`               | 200 / 150ms |
 | toast      | Toasts                                                              | `motion-toast`                    | 350 / 220ms |
+| shimmer    | Live words: a running step, “Thinking”, the task under way          | `motion-shimmer`                  | 2.2s loop   |
 
 The `motion-<surface>` utilities hold the whole recipe: the entrance and exit durations and curves, the scale a surface grows from, and its slide from the trigger side. They work with keyframe animations (`animate-in`, `animate-out`) and with transitions alike.
+
+`motion-shimmer` is how the AI components show words that are live: Trace and Tool Call lines, Chain of Thought's header, Todo List's current task, Artifact and Test Results while they run. A glint of the foreground travels through muted text at one pace on any line, short or long, with a rest between passes on a short one. `--shimmer-color`, `--shimmer-duration` and `--shimmer-period` (the distance between glints, `15em`) tune it, a speed retimes it, and Reduce Motion or `data-motion="off"` leave the words still. Use it for your own live text the same way:
+
+```tsx
+<span className="motion-shimmer text-muted-foreground">Thinking</span>
+```
 
 ## Springs
 

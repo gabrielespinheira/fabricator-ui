@@ -8,8 +8,11 @@ import {
   groupComponentPages,
 } from "@/lib/component-groups"
 
+// The web app's folder, so the test runs from any working directory.
+const WEB = path.resolve(import.meta.dirname, "..")
+
 function getComponentSlugs() {
-  return readdirSync(path.join(process.cwd(), "content/docs/components"))
+  return readdirSync(path.join(WEB, "content/docs/components"))
     .filter((file) => file.endsWith(".mdx"))
     .map((file) => file.replace(/\.mdx$/, ""))
 }
@@ -28,10 +31,7 @@ describe("getComponentGroup", () => {
   })
 
   it.each([
-    [
-      "Basics",
-      ["dropdown-menu", "resizable", "scroll-area", "tabs", "typography"],
-    ],
+    ["Basics", ["dropdown-menu", "resizable", "scroll-area", "tabs", "text"]],
     [
       "App Shell",
       [

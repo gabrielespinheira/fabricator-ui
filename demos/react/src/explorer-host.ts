@@ -5,4 +5,7 @@ export type ExplorerHost = {
   name: string
   status: string
   Services?: ComponentType
+  servicesLabel?: string
+  servicesMobileTab?: boolean
+  fullScreenBlocks?: boolean
 }

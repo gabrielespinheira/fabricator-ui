@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
       return new Response(result.error, { status: 400 })
     }
 
-    track("create_app_manual", result.data)
+    void track("create_app_manual", result.data)
 
     const markdown = buildInstructions(result.data)
 

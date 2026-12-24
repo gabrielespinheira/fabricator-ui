@@ -8,8 +8,8 @@ import {
   AppShellContent,
   AppShellHeader,
   AppShellMain,
-  createLocalStorage,
   type AppShellWindow,
+  createLocalStorage,
 } from "@/registry/bases/__base__/ui/app-shell"
 import {
   Sidebar,

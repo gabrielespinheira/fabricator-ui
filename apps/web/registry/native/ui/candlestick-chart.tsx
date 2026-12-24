@@ -13,6 +13,8 @@ import Svg, {
 import { useResolveClassNames } from "uniwind"
 
 import {
+  type Candle,
+  type CandlestickConfig,
   getCandleBody,
   getCandlestickChartModel,
   getCandlestickTable,
@@ -22,15 +24,13 @@ import {
   getLastCloseMark,
   interpolateCandles,
   revealCandle,
-  type Candle,
-  type CandlestickConfig,
 } from "@/registry/fabricator/shared/lib/chart-candlestick-model"
 import { CHART_LABEL_GAP } from "@/registry/fabricator/shared/lib/chart-cartesian-model"
 import {
-  getNearestIndex,
-  getStaggeredProgress,
   type ChartActive,
   type ChartDatum,
+  getNearestIndex,
+  getStaggeredProgress,
 } from "@/registry/fabricator/shared/lib/chart-model"
 import {
   ChartAxis,

@@ -5,7 +5,7 @@
      layout, and the blueprint loader is for controls. Under Reduce Motion
      its SVG fades in on mount: the draw-in without the sweep. */
 .cn-chart-plot {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) transition-opacity duration-feedback ease-feedback in-data-loading:opacity-50 motion-reduce:[&_svg]:animate-in motion-reduce:[&_svg]:duration-tooltip motion-reduce:[&_svg]:ease-enter motion-reduce:[&_svg]:fade-in-0;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) transition-opacity duration-feedback ease-feedback in-data-loading:opacity-50 motion-reduce:[&_svg]:animate-in motion-reduce:[&_svg]:duration-tooltip motion-reduce:[&_svg]:ease-enter motion-reduce:[&_svg]:fade-in-0;
 }
 
 /* A series dims while another is spotlit from the legend. One being
@@ -27,7 +27,7 @@
 /* Axis labels: small and grey, tabular so ticks line up. They fade in
      with the grid. */
 .cn-chart-axis {
-  @apply fill-muted-foreground text-(length:--type-mark-size) leading-(--type-mark-leading) tabular-nums duration-tooltip ease-enter fade-in-0 select-none motion-safe:animate-in;
+  @apply fill-muted-foreground text-(length:--type-xs-size) leading-(--type-xs-leading) tabular-nums duration-tooltip ease-enter fade-in-0 select-none motion-safe:animate-in;
 }
 
 /* The crosshair glides between indices on the glide role; its line fades
@@ -87,7 +87,7 @@
      shrinks from the side facing its mark, as popups grow from their
      trigger. */
 .cn-chart-tooltip-content {
-  @apply flex min-w-36 animate-in flex-col gap-(--density-6) rounded-(--radius-control) bg-surface-5 px-(--density-10) py-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-popover-foreground shadow-surface-5 motion-tooltip fade-in-0 [transition:opacity_calc(var(--motion-tooltip)*var(--motion-scale,1))_var(--motion-ease-enter),scale_calc(var(--motion-tooltip)*var(--motion-scale,1))_var(--motion-ease-enter)] in-data-leaving:opacity-0 in-data-leaving:[transition:opacity_calc(var(--motion-tooltip-exit)*var(--motion-scale,1))_var(--motion-ease-exit),scale_calc(var(--motion-tooltip-exit)*var(--motion-scale,1))_var(--motion-ease-exit)] in-data-[placement=above]:origin-bottom in-data-[placement=after]:origin-left in-data-[placement=before]:origin-right motion-safe:in-data-leaving:scale-(--motion-tooltip-scale);
+  @apply flex min-w-36 animate-in flex-col gap-(--density-6) rounded-(--radius-control) bg-surface-5 px-(--density-10) py-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-popover-foreground shadow-surface-5 motion-tooltip fade-in-0 [transition:opacity_calc(var(--motion-tooltip)*var(--motion-scale,1))_var(--motion-ease-enter),scale_calc(var(--motion-tooltip)*var(--motion-scale,1))_var(--motion-ease-enter)] in-data-leaving:opacity-0 in-data-leaving:[transition:opacity_calc(var(--motion-tooltip-exit)*var(--motion-scale,1))_var(--motion-ease-exit),scale_calc(var(--motion-tooltip-exit)*var(--motion-scale,1))_var(--motion-ease-exit)] in-data-[placement=above]:origin-bottom in-data-[placement=after]:origin-left in-data-[placement=before]:origin-right motion-safe:in-data-leaving:scale-(--motion-tooltip-scale);
 }
 
 .cn-chart-tooltip-title {
@@ -123,11 +123,11 @@
      greyed with a hollow key. */
 /* A minimal chart's range under the plot: the axis labels' size and grey. */
 .cn-chart-ends {
-  @apply pt-(--density-8) text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground tabular-nums;
+  @apply pt-(--density-8) text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-chart-legend {
-  @apply gap-x-(--density-4) gap-y-0.5 text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply gap-x-(--density-4) gap-y-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-chart-legend-item {
@@ -151,5 +151,5 @@
 }
 
 .cn-chart-empty {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }

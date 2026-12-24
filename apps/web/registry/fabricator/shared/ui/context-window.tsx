@@ -11,10 +11,10 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  formatContextTokens,
-  getContextUsage,
   type ContextCategory,
   type ContextItem,
+  formatContextTokens,
+  getContextUsage,
 } from "@/registry/bases/__base__/lib/context-window-model"
 import { buttonVariants } from "@/registry/bases/__base__/ui/button"
 import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"

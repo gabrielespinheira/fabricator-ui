@@ -78,80 +78,44 @@ export function shouldShowHeaderTrigger({
   trigger,
   isMobile,
   canCollapse,
-  hasBottomNavMore = false,
 }: {
   trigger: "auto" | "always" | "never"
   isMobile: boolean
   /** A sidebar that never collapses has nothing to toggle on a tablet. */
   canCollapse: boolean
-  /** The phone's bottom bar has a More tab, which opens the sidebar instead. */
-  hasBottomNavMore?: boolean
 }) {
-  if (trigger === "auto") {
-    if (isMobile) return !hasBottomNavMore
-    return canCollapse
-  }
+  // On phones the toggle is the sidebar's way in, bottom bar or not.
+  if (trigger === "auto") return isMobile || canCollapse
   return trigger === "always"
 }
 
 /**
  * Where the phone's bottom bar sits: its capsules `edge` above the screen's
- * bottom (partly in the home indicator's space, as Apple's), or above a
- * system tab bar. `clearance` is what a page leaves below its content so its
- * end can scroll out from under the bar: none until the bar has been
- * measured.
+ * bottom (partly in the home indicator's space, as Apple's). `clearance` is
+ * what a page leaves below its content so its end can scroll out from under
+ * the bar: none until the bar has been measured.
  */
 export function getBottomBarFrame({
   insetBottom,
   edge,
   barHeight,
-  nativeTabsHeight = 0,
 }: {
   insetBottom: number
   edge: number
   /** The bar as laid out, its padding included. */
   barHeight: number
-  /** A system tab bar under it, safe area included. */
-  nativeTabsHeight?: number
 }) {
-  const bottom =
-    nativeTabsHeight > 0
-      ? nativeTabsHeight + edge
-      : Math.max(insetBottom - edge, edge)
+  const bottom = Math.max(insetBottom - edge, edge)
   return {
     bottom,
     clearance: barHeight > 0 ? bottom + barHeight : 0,
   }
 }
 
-/** A system tab bar reports a height that already includes its safe area. */
-export function getNativeNavMetrics({
-  measuredHeight = 0,
-  row,
-  padding,
-  insetBottom,
-}: {
-  measuredHeight?: number
-  row: number
-  padding: number
-  insetBottom: number
-}) {
+/** The page's scroller moves behind the phone's header, its content clear of it. */
+export function getContentViewport({ headerHeight }: { headerHeight: number }) {
   return {
-    height:
-      measuredHeight > 0 ? measuredHeight : row + padding * 2 + insetBottom,
-  }
-}
-
-/** A native controller already spans behind the header; a plain scroller moves there itself. */
-export function getContentViewport({
-  headerHeight,
-  isNativeScene,
-}: {
-  headerHeight: number
-  isNativeScene: boolean
-}) {
-  return {
-    marginTop: headerHeight > 0 && !isNativeScene ? -headerHeight : 0,
+    marginTop: headerHeight > 0 ? -headerHeight : 0,
     topInset: headerHeight,
   }
 }

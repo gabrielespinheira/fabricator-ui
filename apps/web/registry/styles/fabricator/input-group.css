@@ -23,7 +23,7 @@
      inside drops its own frame and becomes a quiet button of that size,
      its value in caption text, washed on hover and while open. */
 .cn-input-group-addon {
-  @apply h-auto gap-(--density-8) py-(--density-6) font-normal text-muted-foreground transition-[color,opacity] duration-feedback group-focus-within/input-group:text-foreground group-has-[[data-slot=input-group-control]:disabled]/input-group:opacity-50 has-[>button:only-child]:cursor-default [&>[data-slot=badge]]:min-h-[max(1.5rem,var(--density-24))] [&>[data-slot=badge]]:rounded-(--radius-addon) [&>[data-slot=select-trigger]]:h-[max(1.5rem,var(--density-24))] [&>[data-slot=select-trigger]]:gap-1 [&>[data-slot=select-trigger]]:rounded-(--radius-addon) [&>[data-slot=select-trigger]]:ps-(--density-8) [&>[data-slot=select-trigger]]:pe-(--density-6) [&>[data-slot=select-trigger]]:text-(length:--type-caption-size) [&>[data-slot=select-trigger]]:leading-(--type-caption-leading) [&>[data-slot=select-trigger]]:text-foreground [&>[data-slot=select-trigger]]:ring-0 [&>[data-slot=select-trigger]]:hover:bg-hover [&>[data-slot=select-trigger]]:focus-visible:ring-1 [&>[data-slot=select-trigger]]:aria-expanded:bg-active [&>kbd]:rounded-(--radius-addon-key) [&>svg]:transition-[stroke-width] [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] group-focus-within/input-group:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+  @apply h-auto gap-(--density-8) py-(--density-6) font-normal text-muted-foreground transition-[color,opacity] duration-feedback group-focus-within/input-group:text-foreground group-has-[[data-slot=input-group-control]:disabled]/input-group:opacity-50 has-[>button:only-child]:cursor-default [&>[data-slot=badge]]:min-h-[max(1.5rem,var(--density-24))] [&>[data-slot=badge]]:rounded-(--radius-addon) [&>[data-slot=select-trigger]]:h-[max(1.5rem,var(--density-24))] [&>[data-slot=select-trigger]]:gap-1 [&>[data-slot=select-trigger]]:rounded-(--radius-addon) [&>[data-slot=select-trigger]]:ps-(--density-8) [&>[data-slot=select-trigger]]:pe-(--density-6) [&>[data-slot=select-trigger]]:text-(length:--type-sm-size) [&>[data-slot=select-trigger]]:leading-(--type-sm-leading) [&>[data-slot=select-trigger]]:text-foreground [&>[data-slot=select-trigger]]:ring-0 [&>[data-slot=select-trigger]]:hover:bg-hover [&>[data-slot=select-trigger]]:focus-visible:ring-1 [&>[data-slot=select-trigger]]:aria-expanded:bg-active [&>kbd]:rounded-(--radius-addon-key) [&>svg]:transition-[stroke-width] [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] group-focus-within/input-group:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
 }
 
 /* Inline addons sit as far from the side as their content sits from the
@@ -34,22 +34,22 @@
      the value. A second addon on the same side follows the first at the
      addon's own gap, as if the two were one. */
 .cn-input-group-addon-align-inline-start {
-  @apply ps-(--density-10) text-base has-[>[data-size=sm],>[data-size=icon-sm]]:ps-[calc((var(--density-36)-var(--density-28))/2)] has-[>[data-slot=kbd],>[data-slot=kbd-group]]:ps-[calc((var(--density-36)-var(--density-20))/2)] has-[>button,>[data-slot=badge]]:ps-[calc((var(--density-36)-max(1.5rem,var(--density-24)))/2)] md:text-(length:--type-input-size) md:leading-(--type-input-leading) [[data-align=inline-start]+&]:ps-(--density-8)!;
+  @apply ps-(--density-10) text-base has-[>[data-size=sm],>[data-size=icon-sm]]:ps-[calc((var(--density-36)-var(--density-28))/2)] has-[>[data-slot=kbd],>[data-slot=kbd-group]]:ps-[calc((var(--density-36)-var(--density-20))/2)] has-[>button,>[data-slot=badge]]:ps-[calc((var(--density-36)-max(1.5rem,var(--density-24)))/2)] md:text-(length:--type-base-size) md:leading-(--type-base-leading) [[data-align=inline-start]+&]:ps-(--density-8)!;
 }
 
 .cn-input-group-addon-align-inline-end {
-  @apply pe-(--density-10) text-base has-[+[data-align=inline-end]]:pe-(--density-8)! has-[>[data-size=sm],>[data-size=icon-sm]]:pe-[calc((var(--density-36)-var(--density-28))/2)] has-[>[data-slot=kbd],>[data-slot=kbd-group]]:pe-[calc((var(--density-36)-var(--density-20))/2)] has-[>button,>[data-slot=badge]]:pe-[calc((var(--density-36)-max(1.5rem,var(--density-24)))/2)] md:text-(length:--type-input-size) md:leading-(--type-input-leading);
+  @apply pe-(--density-10) text-base has-[+[data-align=inline-end]]:pe-(--density-8)! has-[>[data-size=sm],>[data-size=icon-sm]]:pe-[calc((var(--density-36)-var(--density-28))/2)] has-[>[data-slot=kbd],>[data-slot=kbd-group]]:pe-[calc((var(--density-36)-var(--density-20))/2)] has-[>button,>[data-slot=badge]]:pe-[calc((var(--density-36)-max(1.5rem,var(--density-24)))/2)] md:text-(length:--type-base-size) md:leading-(--type-base-leading);
 }
 
 /* Header and footer rows inside a stacked group (a textarea's toolbar).
      Body-size text; a button at the end sits as far from the side as from
      the edge it rests on. */
 .cn-input-group-addon-align-block-start {
-  @apply px-(--density-10) pt-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) group-has-[>input]/input-group:pt-(--density-8) has-[>button:last-child]:pe-(--density-8) [.border-b]:border-border/60 [.border-b]:pb-(--density-8);
+  @apply px-(--density-10) pt-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) group-has-[>input]/input-group:pt-(--density-8) has-[>button:last-child]:pe-(--density-8) [.border-b]:border-border/60 [.border-b]:pb-(--density-8);
 }
 
 .cn-input-group-addon-align-block-end {
-  @apply px-(--density-10) pb-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) group-has-[>input]/input-group:pb-(--density-8) has-[>button:last-child]:pe-(--density-8) [.border-t]:border-border/60 [.border-t]:pt-(--density-8);
+  @apply px-(--density-10) pb-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) group-has-[>input]/input-group:pb-(--density-8) has-[>button:last-child]:pe-(--density-8) [.border-t]:border-border/60 [.border-t]:pt-(--density-8);
 }
 
 /* A button inside sits inset on every side by the same amount, so its
@@ -59,19 +59,19 @@
      follows the shape and the density: a pill frame holds a pill button.
      Text buttons carry caption text, so their icons take the 14 step. */
 .cn-input-group-button {
-  @apply min-h-0 cursor-pointer gap-(--density-6) text-(length:--type-action-size) leading-(--type-action-leading) group-has-[[data-slot=input-group-control]:disabled]/input-group:disabled:opacity-100;
+  @apply min-h-0 cursor-pointer gap-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) group-has-[[data-slot=input-group-control]:disabled]/input-group:disabled:opacity-100;
 }
 
 /* 24px, never below 24px for touch: the --radius-addon corner. */
 .cn-input-group-button-size-xs {
-  @apply h-[max(1.5rem,var(--density-24))] gap-1 rounded-(--radius-addon) px-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) [--density-icon-16:var(--density-icon-14)] [--density-icon-stroke-16:var(--density-icon-stroke-14)] has-data-[icon=inline-end]:pe-(--density-6) has-data-[icon=inline-start]:ps-(--density-6);
+  @apply h-[max(1.5rem,var(--density-24))] gap-1 rounded-(--radius-addon) px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) [--density-icon-16:var(--density-icon-14)] [--density-icon-stroke-16:var(--density-icon-stroke-14)] has-data-[icon=inline-end]:pe-(--density-6) has-data-[icon=inline-start]:ps-(--density-6);
 }
 
 /* 28px leaves (36 - 28) / 2 above and below, which is --density-4 at every
      density, so --radius-inner (the control corner minus --density-4) is
      already concentric. */
 .cn-input-group-button-size-sm {
-  @apply h-(--density-28) gap-1 rounded-(--radius-inner) px-(--density-10) text-(length:--type-caption-size) leading-(--type-caption-leading) has-data-[icon=inline-end]:pe-(--density-8) has-data-[icon=inline-start]:ps-(--density-8);
+  @apply h-(--density-28) gap-1 rounded-(--radius-inner) px-(--density-10) text-(length:--type-sm-size) leading-(--type-sm-leading) has-data-[icon=inline-end]:pe-(--density-8) has-data-[icon=inline-start]:ps-(--density-8);
 }
 
 .cn-input-group-button-size-icon-xs {

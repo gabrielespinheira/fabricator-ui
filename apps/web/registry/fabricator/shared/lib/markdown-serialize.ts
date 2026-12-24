@@ -8,17 +8,17 @@
 // parsing the output gives back the same document.
 
 import {
+  type EditorBlock,
+  type EditorDocument,
+  type EditorInline,
+  type EditorJson,
+  type EditorMark,
   getBlockFingerprint,
   getRunsText,
   hasMark,
   isSameMark,
   normalizeRuns,
   sliceRuns,
-  type EditorBlock,
-  type EditorDocument,
-  type EditorInline,
-  type EditorJson,
-  type EditorMark,
 } from "./editor-model"
 import {
   getDelimiterAbility,
@@ -26,11 +26,11 @@ import {
   isTableDelimiterRow,
   isWhitespaceCharacter,
   isWordCharacter,
+  type MarkdownOptions,
+  type MarkdownSyntax,
   matchBareAutolink,
   readFrontmatter,
   THEMATIC_BREAK,
-  type MarkdownOptions,
-  type MarkdownSyntax,
 } from "./markdown-parse"
 
 /** How inline text is written: the delimiters a block recorded. */

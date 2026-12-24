@@ -12,6 +12,7 @@ import { cn } from "cn"
 import {
   countUnreadMessages,
   formatUnreadCount,
+  getPlaceShift,
   getSeenMessageId,
   getUnreadLabel,
   shouldLoadEarlier,
@@ -40,10 +41,45 @@ function usePrefersReducedMotion() {
   )
 }
 
-function MessageScrollerProvider(
-  props: React.ComponentProps<typeof MessageScrollerPrimitive.Provider>
-) {
-  return <MessageScrollerPrimitive.Provider {...props} />
+// Lets the viewport pause following while the reader selects text.
+const MessageScrollerPauseContext = React.createContext<
+  ((isPaused: boolean) => void) | null
+>(null)
+
+function MessageScrollerProvider({
+  autoScroll = false,
+  ...props
+}: React.ComponentProps<typeof MessageScrollerPrimitive.Provider>) {
+  const [isPaused, setPaused] = React.useState(false)
+  // Turning `autoScroll` off holds the view without leaving follow mode, so
+  // the end is followed again, from wherever it got to, once it turns back on.
+  return (
+    <MessageScrollerPauseContext value={setPaused}>
+      <MessageScrollerPrimitive.Provider
+        autoScroll={autoScroll && !isPaused}
+        {...props}
+      />
+    </MessageScrollerPauseContext>
+  )
+}
+
+function isSelectionInside(element: HTMLElement) {
+  // Typing in a field outside the transcript (the composer) moves the caret
+  // on every key; reading the selection then would lay out the page each
+  // time, and it can't be inside the transcript anyway.
+  const active = document.activeElement
+  if (
+    (active instanceof HTMLInputElement ||
+      active instanceof HTMLTextAreaElement) &&
+    !element.contains(active)
+  ) {
+    return false
+  }
+  const selection = document.getSelection()
+  if (!selection || selection.isCollapsed || selection.rangeCount === 0) {
+    return false
+  }
+  return element.contains(selection.getRangeAt(0).commonAncestorContainer)
 }
 
 function MessageScroller({
@@ -74,10 +110,39 @@ function MessageScroller({
 
 function MessageScrollerViewport({
   className,
+  ref,
   ...props
 }: React.ComponentProps<typeof MessageScrollerPrimitive.Viewport>) {
+  const setPaused = React.use(MessageScrollerPauseContext)
+  const viewportRef = React.useRef<HTMLDivElement>(null)
+  const setViewportRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      viewportRef.current = node
+      if (typeof ref === "function") ref(node)
+      else if (ref) ref.current = node
+    },
+    [ref]
+  )
+
+  // A selection in a streaming reply would slide away as the end is
+  // followed, so following waits until the selection clears.
+  React.useEffect(() => {
+    if (!setPaused) return
+    const pause = setPaused
+    function update() {
+      const viewport = viewportRef.current
+      pause(viewport ? isSelectionInside(viewport) : false)
+    }
+    document.addEventListener("selectionchange", update)
+    return () => {
+      document.removeEventListener("selectionchange", update)
+      pause(false)
+    }
+  }, [setPaused])
+
   return (
     <MessageScrollerPrimitive.Viewport
+      ref={setViewportRef}
       data-slot="message-scroller-viewport"
       className={cn(
         "cn-message-scroller-viewport peer/message-scroller-viewport size-full min-h-0 min-w-0 scroll-fade scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content outline-none data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent data-pending-scroll:invisible",
@@ -165,6 +230,8 @@ function MessageScrollerContent({
     return () => cancelAnimationFrame(frame)
   }, [isBusy, isReducedMotion, scrollToEnd])
 
+  useKeepPlace(contentRef)
+
   return (
     <MessageScrollerPrimitive.Content
       ref={setContentRef}
@@ -176,6 +243,130 @@ function MessageScrollerContent({
       {...props}
     />
   )
+}
+
+function isRow(element: Element): element is HTMLElement {
+  return (
+    element instanceof HTMLElement &&
+    !element.hasAttribute("data-message-scroller-spacer")
+  )
+}
+
+// The first of the transcript's rows that reaches below the viewport's top.
+// Rows stack, so a binary search keeps this cheap in a long thread.
+function findTopRow(content: HTMLElement, top: number) {
+  const rows = Array.from(content.children).filter(isRow)
+  let low = 0
+  let high = rows.length - 1
+  let found: HTMLElement | null = null
+  while (low <= high) {
+    const middle = (low + high) >> 1
+    const row = rows[middle]!
+    if (row.getBoundingClientRect().bottom > top) {
+      found = row
+      high = middle - 1
+    } else {
+      low = middle + 1
+    }
+  }
+  return found
+}
+
+// The reader's row: the deepest element on the viewport's top edge, so a
+// chain folding higher up the same reply still counts as content above.
+function findReaderRow(content: HTMLElement, top: number) {
+  let row = findTopRow(content, top)
+  for (let depth = 0; row && depth < 8; depth++) {
+    let next: HTMLElement | null = null
+    for (const child of row.children) {
+      if (!isRow(child)) continue
+      const rect = child.getBoundingClientRect()
+      if (rect.height > 0 && rect.bottom > top) {
+        next = child
+        break
+      }
+    }
+    if (!next) break
+    row = next
+  }
+  return row
+}
+
+/**
+ * Holds the reader's place when content above them changes height. Chrome
+ * and Firefox do this with `overflow-anchor`; Safari has none, so the row on
+ * the viewport's top edge is recorded on each scroll and put back after a
+ * resize. Content shrinking within a reader's distance from the end clamps
+ * the view there first, and the engine follows from the end again: the
+ * reader was nearly there.
+ */
+function useKeepPlace(contentRef: React.RefObject<HTMLDivElement | null>) {
+  React.useEffect(() => {
+    const content = contentRef.current
+    const viewport = content?.closest<HTMLElement>(
+      "[data-slot=message-scroller-viewport]"
+    )
+    if (!content || !viewport || typeof ResizeObserver === "undefined") return
+    // Where the browser anchors scrolling itself, it does this better.
+    const nativeAnchoring = getComputedStyle(viewport).overflowAnchor === "auto"
+    if (nativeAnchoring) return
+    const target = viewport
+    const body = content
+    let place: {
+      row: HTMLElement
+      top: number
+      wasAtEnd: boolean
+      height: number
+    } | null = null
+
+    function record() {
+      const top = target.getBoundingClientRect().top
+      const row = findReaderRow(body, top)
+      place = row
+        ? {
+            row,
+            top: row.getBoundingClientRect().top - top,
+            wasAtEnd:
+              target.scrollHeight - target.clientHeight - target.scrollTop <=
+              RELEASE_THRESHOLD,
+            height: body.offsetHeight,
+          }
+        : null
+    }
+
+    // Content shrinking clamps the scroll position, and that scroll event can
+    // land before the resize callback: it isn't the reader moving, so the
+    // place recorded before the change stays for the callback to restore.
+    function onScroll() {
+      if (place && body.offsetHeight !== place.height) return
+      record()
+    }
+
+    function restore() {
+      if (!place || !place.row.isConnected) return record()
+      const shift = getPlaceShift({
+        top:
+          place.row.getBoundingClientRect().top -
+          target.getBoundingClientRect().top,
+        recordedTop: place.top,
+        nativeAnchoring,
+        wasAtEnd: place.wasAtEnd,
+      })
+      if (shift !== 0) target.scrollTop += shift
+      record()
+    }
+
+    record()
+    // Resize callbacks run after layout and before paint, so the view never
+    // shows the jump.
+    const observer = new ResizeObserver(restore)
+    observer.observe(body)
+    target.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      observer.disconnect()
+      target.removeEventListener("scroll", onScroll)
+    }
+  }, [contentRef])
 }
 
 function MessageScrollerItem({
@@ -355,7 +546,7 @@ function MessageScrollerButton({
       direction={direction}
       behavior={behavior ?? (isReducedMotion ? "auto" : "smooth")}
       className={cn(
-        "cn-message-scroller-button absolute inset-s-1/2 -translate-x-1/2 overflow-visible border-border bg-background text-foreground transition-[translate,scale,opacity] duration-200 hover:bg-muted hover:text-foreground data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-400 data-[active=false]:ease-[cubic-bezier(0.7,0,0.84,0)] data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-[cubic-bezier(0.23,1,0.32,1)] data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180",
+        "cn-message-scroller-button absolute inset-s-1/2 -translate-x-1/2 overflow-visible border-border bg-background text-foreground transition-[translate,scale,opacity] duration-200 hover:bg-muted hover:text-foreground data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-400 data-[active=false]:ease-[cubic-bezier(0.7,0,0.84,0)] data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-[cubic-bezier(0.23,1,0.32,1)] data-[direction=end]:bottom-(--density-8) data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-(--density-8) data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180",
         className
       )}
       render={render ?? <Button variant={variant} size={size} />}

@@ -7,11 +7,11 @@ import Svg, { G, Rect } from "react-native-svg"
 import { useResolveClassNames } from "uniwind"
 
 import {
-  getNearestIndex,
-  getStaggeredProgress,
   type ChartActive,
   type ChartDatum,
   type ChartPaint,
+  getNearestIndex,
+  getStaggeredProgress,
 } from "@/registry/fabricator/shared/lib/chart-model"
 import {
   getStatusBarModel,

@@ -12,7 +12,7 @@
      theme: they lie on arbitrary pictures, which no theme token stays legible
      on (see Known deviations). Each fades as the line crosses it. */
 .cn-image-compare-label {
-  @apply top-(--density-12) rounded-full bg-black/35 px-(--density-10) py-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-white backdrop-blur-md data-[side=after]:right-(--density-12) data-[side=before]:left-(--density-12);
+  @apply top-(--density-12) rounded-full bg-black/35 px-(--density-10) py-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-white backdrop-blur-md data-[side=after]:right-(--density-12) data-[side=before]:left-(--density-12);
 }
 
 /* A 2px white line with a soft white glow, so it reads on dark and light

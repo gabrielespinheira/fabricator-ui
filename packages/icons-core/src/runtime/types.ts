@@ -2,13 +2,7 @@
 // copied into each package at build time, so they import nothing else.
 
 export type IconTag =
-  | "path"
-  | "circle"
-  | "rect"
-  | "line"
-  | "polyline"
-  | "polygon"
-  | "ellipse"
+  "path" | "circle" | "rect" | "line" | "polyline" | "polygon" | "ellipse"
 
 export type IconElement = [tag: IconTag, attributes: Record<string, string>]
 

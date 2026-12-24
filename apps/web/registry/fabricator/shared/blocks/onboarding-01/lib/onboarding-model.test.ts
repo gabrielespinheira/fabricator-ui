@@ -17,13 +17,13 @@ import {
   getStepPosition,
   getSteps,
   isOnboardingStep,
+  type OnboardingAnswers,
   parseAnswers,
   resolveStep,
   splitEmails,
   toAddress,
   toggleValue,
   withUse,
-  type OnboardingAnswers,
 } from "@/registry/fabricator/shared/blocks/onboarding-01/lib/onboarding-model"
 
 const defaults = getDefaultAnswers("ada@acme.com")

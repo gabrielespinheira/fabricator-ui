@@ -8,5 +8,5 @@
 
 /* No comparison: grey caption text, never a badge that reads as zero. */
 .cn-delta-empty {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal tracking-normal whitespace-nowrap text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal tracking-normal whitespace-nowrap text-muted-foreground;
 }

@@ -3,9 +3,9 @@ import path from "path"
 import { createMDX } from "fumadocs-mdx/next"
 
 import screenshotAttachments from "../../docs/screenshot-attachments.json" with { type: "json" }
-import htmlPackage from "../../packages/html/package.json" with { type: "json" }
 import { changelogRedirects } from "./lib/changelog-redirects.mjs"
 import { getComponentDocsRedirects } from "./lib/component-docs-redirects.mjs"
+import { createLinkRewrites } from "./lib/create-link-rewrites.mjs"
 
 const GITHUB_RAW_URL =
   "https://raw.githubusercontent.com/gabrielespinheira/fabricator-ui/refs/heads/main"
@@ -115,18 +115,8 @@ const nextConfig = {
           permanent: true,
         },
       ]),
-      // Short script URLs for wireframes: the current @fabricator-ui/html on the npm CDN.
-      // Module imports resolve against the CDN URL the redirect lands on.
-      {
-        source: "/html.js",
-        destination: `https://cdn.jsdelivr.net/npm/@fabricator-ui/html@${htmlPackage.version}/dist/fabricator.js`,
-        permanent: false,
-      },
-      {
-        source: "/html.standalone.js",
-        destination: `https://cdn.jsdelivr.net/npm/@fabricator-ui/html@${htmlPackage.version}/dist/fabricator.standalone.js`,
-        permanent: false,
-      },
+      // `/html.js` and `/html.standalone.js` redirect in their own routes
+      // (`app/html.js`), which can send the CORS header a redirect here can't.
       {
         source: "/docs/components",
         destination: "/docs",
@@ -306,49 +296,52 @@ const nextConfig = {
     ]
   },
   rewrites() {
-    return [
-      // Keep published preview URLs stable while GitHub owns the binary files.
-      ...Object.entries(screenshotAttachments)
-        .filter(([file]) => file.startsWith("apps/web/public/"))
-        .map(([file]) => ({
-          source: file.slice("apps/web/public".length),
-          destination: `/api/screenshots/${file.slice("apps/web/public/".length)}`,
-        })),
-      {
-        source: "/docs/:path*.md",
-        destination: "/llm/:path*",
-      },
-      {
-        source: "/init.md",
-        destination: "/init/md",
-      },
-      // The React Native registry: one source, whatever the project's style id.
-      {
-        source: "/r/fabricator/native/:name",
-        destination: "/r/native/:name",
-      },
-      // Bases a release removed answer 410 with the way out, for CLIs from
-      // before the removal (lib/removed-bases.ts).
-      {
-        source: "/r/fabricator/:base(radix|aria)-:style/:name",
-        destination: "/api/removed-base/:base",
-      },
-      {
-        source: "/r/fabricator/:style(new-york|new-york-v4|default)/:name",
-        destination: "/api/removed-base/radix",
-      },
-      // Fabricator's icons, the default: `/init` writes this param into the
-      // project's registry entry. See registry/fabricator/fabricator-icons.ts.
-      {
-        source: "/r/fabricator/:base(base)-:style/:name",
-        has: [{ type: "query", key: "icons", value: "fabricator" }],
-        destination: "/r/styles/icons-fabricator/:base/:name",
-      },
-      {
-        source: "/r/fabricator/:base(base)-:style/:name",
-        destination: "/r/styles/:base-fabricator/:name",
-      },
-    ]
+    return {
+      beforeFiles: createLinkRewrites,
+      afterFiles: [
+        // Keep published preview URLs stable while GitHub owns the binary files.
+        ...Object.entries(screenshotAttachments)
+          .filter(([file]) => file.startsWith("apps/web/public/"))
+          .map(([file]) => ({
+            source: file.slice("apps/web/public".length),
+            destination: `/api/screenshots/${file.slice("apps/web/public/".length)}`,
+          })),
+        {
+          source: "/docs/:path*.md",
+          destination: "/llm/:path*",
+        },
+        {
+          source: "/init.md",
+          destination: "/init/md",
+        },
+        // The React Native registry: one source, whatever the project's style id.
+        {
+          source: "/r/fabricator/native/:name",
+          destination: "/r/native/:name",
+        },
+        // Bases a release removed answer 410 with the way out, for CLIs from
+        // before the removal (lib/removed-bases.ts).
+        {
+          source: "/r/fabricator/:base(radix|aria)-:style/:name",
+          destination: "/api/removed-base/:base",
+        },
+        {
+          source: "/r/fabricator/:style(new-york|new-york-v4|default)/:name",
+          destination: "/api/removed-base/radix",
+        },
+        // Fabricator's icons, the default: `/init` writes this param into the
+        // project's registry entry. See registry/fabricator/fabricator-icons.ts.
+        {
+          source: "/r/fabricator/:base(base)-:style/:name",
+          has: [{ type: "query", key: "icons", value: "fabricator" }],
+          destination: "/r/styles/icons-fabricator/:base/:name",
+        },
+        {
+          source: "/r/fabricator/:base(base)-:style/:name",
+          destination: "/r/styles/:base-fabricator/:name",
+        },
+      ],
+    }
   },
 }
 

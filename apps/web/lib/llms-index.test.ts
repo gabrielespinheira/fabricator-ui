@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest"
 
 import { COMPONENT_GROUPS, getComponentGroup } from "./component-groups"
 
-const DOCS_DIRECTORY = path.join(process.cwd(), "content/docs")
-const LLMS = fs.readFileSync(
-  path.join(process.cwd(), "public/llms.txt"),
-  "utf8"
-)
+// The web app's folder, so the test runs from any working directory.
+const WEB = path.resolve(import.meta.dirname, "..")
+
+const DOCS_DIRECTORY = path.join(WEB, "content/docs")
+const LLMS = fs.readFileSync(path.join(WEB, "public/llms.txt"), "utf8")
 const DOCS_LINK = /https:\/\/fabricator\.sharphaw\.com\/docs(\/[^)\s]*)?\.md/g
 
 const linked = new Set(
@@ -67,7 +67,6 @@ describe("llms.txt", () => {
         ...readFolder("components").map((path) =>
           path.slice("components/".length)
         ),
-        "typography",
       ].sort()
     )
   })

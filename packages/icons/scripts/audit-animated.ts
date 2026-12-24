@@ -1,5 +1,5 @@
 /**
- * bun run icons:audit: opens every animated icon in Chrome and checks what
+ * bun run --cwd packages/icons audit:animated: opens every animated icon in Chrome and checks what
  * only a browser can show. Run it after drawing or motion changes.
  *
  *   - hover and the ref handle both animate it

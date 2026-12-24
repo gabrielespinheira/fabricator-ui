@@ -1,0 +1,10 @@
+{
+  "provider": "any",
+  "status": ["streaming", "streaming", "streaming", "streaming"],
+  "snapshots": [
+    { "id": "m4", "role": "assistant", "parts": [{ "type": "tool-renderFilm", "toolCallId": "call_f", "state": "input-available", "input": { "title": "Launch film" } }] },
+    { "id": "m4", "role": "assistant", "parts": [{ "type": "tool-renderFilm", "toolCallId": "call_f", "state": "output-available", "preliminary": true, "input": { "title": "Launch film" }, "output": { "progress": 0.3 } }] },
+    { "id": "m4", "role": "assistant", "parts": [{ "type": "tool-renderFilm", "toolCallId": "call_f", "state": "output-available", "preliminary": true, "input": { "title": "Launch film" }, "output": { "progress": 0.7 } }] },
+    { "id": "m4", "role": "assistant", "parts": [{ "type": "tool-renderFilm", "toolCallId": "call_f", "state": "output-available", "input": { "title": "Launch film" }, "output": { "progress": 1, "url": "/media/film.mp4" } }] }
+  ]
+}

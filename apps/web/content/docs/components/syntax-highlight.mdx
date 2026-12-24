@@ -6,7 +6,7 @@ component: true
 
 <ComponentPreview name="syntax-highlight-demo" previewClassName="h-auto" />
 
-Give it the code and a language, or just a file name, and it colours the code with the [syntax colours](#colours): six hues that follow the [colour roles](/docs/foundations/colors) and two neutrals, contrast-checked on every surface in light and dark. A title bar shows the file and a Copy button; the code can number its lines, mark lines, show what was added and removed, wrap, and show a caret while it streams.
+Give it the code and a language, or just a file name, and it colours the code with the [syntax colours](#colours): six hues that follow the [colour roles](/docs/foundations/colors) and two neutrals, contrast-checked on every surface in light and dark. A title bar shows the file and a Copy button; the code can number its lines, mark lines, show what was added and removed, wrap, and show a caret when streaming code stalls.
 
 Every Fabricator component that shows code draws it with Syntax Highlight: [Markdown](/docs/components/markdown) and [Message](/docs/components/message) in the raised panel, [Tool Call](/docs/components/tool-call), [Tool Approval](/docs/components/tool-approval) and [Test Results](/docs/components/test-results) in the [well](#well), or [plain](#plain) where it sits on a fill of its own. [File Diff](/docs/components/file-diff) lays out its own rows and paints them with [`SyntaxHighlightTokens`](#syntaxhighlighttokens).
 
@@ -23,7 +23,7 @@ Syntax Highlight is part of the Fabricator style. It's built on plain HTML, so t
 <TabsContent value="cli">
 
 ```bash
-npx fabricator-ui@latest add syntax-highlight
+npx fabcli@latest add syntax-highlight
 ```
 
 </TabsContent>
@@ -159,7 +159,7 @@ Give `SyntaxHighlightContent` a maximum height and it scrolls, fading at the top
 
 ### Streaming
 
-`streaming` on `SyntaxHighlightContent` puts a caret at the end of the last line while the code arrives. Markdown sets it on the code block that ends a streaming reply, and Tool Call on output and arguments as they come in.
+`streaming` on `SyntaxHighlightContent` keeps the last line's height while the code arrives, and puts a caret at its end if the code stalls for longer than the reveal role (700ms at the default speed). It fades in, then breathes, and goes as soon as the next character comes. Markdown sets it on the code block that ends a streaming reply, and Tool Call on output and arguments as they come in.
 
 <ComponentPreview name="syntax-highlight-streaming" previewClassName="h-auto" />
 
@@ -291,7 +291,7 @@ Children replace the text: the file name or the language's name.
 ## Accessibility
 
 - The code is a `<pre>` that takes focus, so a keyboard can scroll it sideways and down with the arrow keys.
-- The streaming caret is hidden from screen readers and holds still under reduced motion. Set `aria-busy` on the content while it streams if the code is announced.
+- The streaming caret is hidden from screen readers. Under reduced motion it appears after a stall without fading or breathing. Set `aria-busy` on the content while it streams if the code is announced.
 - Line numbers are hidden from screen readers and can't be selected, so neither reading nor copying the code includes them.
 - Copy is a button named "Copy code". After a copy it's named "Copied", and a polite live region says "Copied to clipboard". When the page has no clipboard (an insecure page, a denied permission), it stays as it was.
 - Every token colour, comments included, keeps 4.5:1 contrast against the code's surface in light and dark. Added and removed lines also carry a coloured edge, and a diff keeps its `+` and `-`, so the change doesn't rest on colour alone.

@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import {
-  ActivityIcon,
   BellIcon,
   BoxIcon,
   CalendarIcon,
@@ -11,33 +10,28 @@ import {
   FileTextIcon,
   HomeIcon,
   InboxIcon,
-  InfoIcon,
   LifeBuoyIcon,
   LogOutIcon,
-  MessageSquareIcon,
-  PlusIcon,
-  SearchIcon,
-  ShareIcon,
   UserIcon,
   UsersIcon,
 } from "lucide-react"
 
-import { AppNav, type AppNavGroup } from "@/styles/base-fabricator/ui/app-nav"
+import {
+  getActiveNavItem,
+  getNavPath,
+} from "@/styles/base-fabricator/lib/app-shell-model"
+import {
+  AppNav,
+  AppNavBottomBar,
+  type AppNavGroup,
+  type AppNavItem,
+} from "@/styles/base-fabricator/ui/app-nav"
 import {
   AppShell,
-  AppShellBreadcrumb,
   AppShellContent,
   AppShellHeader,
-  AppShellHeaderActions,
   AppShellMain,
   AppShellPageTitle,
-  AppShellPanel,
-  AppShellPanelClose,
-  AppShellPanelHeader,
-  AppShellPanelTabs,
-  AppShellPanelTrigger,
-  AppShellPanelView,
-  AppShellStatusBar,
 } from "@/styles/base-fabricator/ui/app-shell"
 import {
   DropdownMenuGroup,
@@ -64,19 +58,22 @@ const groups: AppNavGroup[] = [
   {
     id: "main",
     items: [
-      { id: "home", label: "Home", href: "/", icon: HomeIcon },
+      // The bottom bar's tabs on phones; the header's toggle opens the rest.
+      { id: "home", label: "Home", href: "/", icon: HomeIcon, mobile: "tab" },
       {
         id: "inbox",
         label: "Inbox",
         href: "/inbox",
         icon: InboxIcon,
         badge: 12,
+        mobile: "tab",
       },
       {
         id: "calendar",
         label: "Calendar",
         href: "/calendar",
         icon: CalendarIcon,
+        mobile: "tab",
       },
     ],
   },
@@ -121,10 +118,22 @@ const groups: AppNavGroup[] = [
 export function AppShellDemo() {
   const [path, setPath] = React.useState("/projects/launch")
   const [workspace, setWorkspace] = React.useState("acme")
+  const activeId = getActiveNavItem(groups, path)
+  const pageTitle =
+    (activeId ? getNavPath(groups, activeId) : []).at(-1)?.label ?? "Home"
+  const link = (item: AppNavItem) => (
+    <a
+      href={item.href}
+      onClick={(event) => {
+        event.preventDefault()
+        setPath(item.href ?? "/")
+      }}
+    />
+  )
 
   return (
     <AppShell storageKey="app-shell-demo" storage={null}>
-      <Sidebar variant="inset" collapsible="icon">
+      <Sidebar collapsible="icon">
         <SidebarHeader>
           <WorkspaceSwitcher
             workspaces={workspaces}
@@ -135,19 +144,7 @@ export function AppShellDemo() {
           />
         </SidebarHeader>
         <SidebarContent>
-          <AppNav
-            groups={groups}
-            pathname={path}
-            renderLink={(item) => (
-              <a
-                href={item.href}
-                onClick={(event) => {
-                  event.preventDefault()
-                  setPath(item.href ?? "/")
-                }}
-              />
-            )}
-          />
+          <AppNav groups={groups} pathname={path} renderLink={link} />
         </SidebarContent>
         <SidebarFooter>
           <UserMenu
@@ -175,48 +172,20 @@ export function AppShellDemo() {
         <SidebarRail />
       </Sidebar>
       <AppShellMain>
+        {/* A breadcrumb (AppShellBreadcrumb) or actions (AppShellHeaderActions)
+          join the title here when the app's pages need them. */}
         <AppShellHeader>
-          <AppShellBreadcrumb
-            renderLink={(item) => (
-              <a href={item.href} onClick={(event) => event.preventDefault()} />
-            )}
-            items={[
-              { label: "Acme Inc", href: "/" },
-              { label: "Projects", href: "/projects" },
-              { label: "Q4 launch" },
-            ]}
-          />
-          <AppShellHeaderActions
-            actions={[
-              {
-                id: "search",
-                label: "Search",
-                icon: SearchIcon,
-                onSelect: () => {},
-              },
-              {
-                id: "share",
-                label: "Share",
-                icon: ShareIcon,
-                onSelect: () => {},
-              },
-            ]}
-            primaryAction={{
-              id: "new",
-              label: "New task",
-              icon: PlusIcon,
-              onSelect: () => {},
-            }}
-          />
-          <AppShellPanelTrigger panel="inspector" />
+          <span className="min-w-0 flex-1 truncate type-sm font-medium">
+            {pageTitle}
+          </span>
         </AppShellHeader>
         <AppShellContent size="md">
           <div className="flex flex-col gap-6">
-            <AppShellPageTitle>Q4 launch</AppShellPageTitle>
+            <AppShellPageTitle>{pageTitle}</AppShellPageTitle>
             <p className="text-muted-foreground">
-              Scroll down: the page title takes the breadcrumb&apos;s place in
-              the header. Press F6 to move between the sidebar, the page and the
-              panel.
+              Narrow the frame to a phone: the bottom bar holds the main places,
+              and the header&apos;s toggle slides the sidebar in from the left.
+              Press F6 to move between the sidebar and the page.
             </p>
             {Array.from({ length: 8 }, (_, index) => (
               <div
@@ -227,45 +196,8 @@ export function AppShellDemo() {
             ))}
           </div>
         </AppShellContent>
+        <AppNavBottomBar groups={groups} pathname={path} renderLink={link} />
       </AppShellMain>
-      <AppShellPanel
-        id="inspector"
-        label="Inspector"
-        defaultOpen
-        views={[
-          { value: "details", label: "Details", icon: InfoIcon },
-          { value: "activity", label: "Activity", icon: ActivityIcon },
-          { value: "comments", label: "Comments", icon: MessageSquareIcon },
-        ]}
-      >
-        <AppShellPanelHeader>
-          <AppShellPanelTabs />
-          <AppShellPanelClose />
-        </AppShellPanelHeader>
-        <AppShellPanelView value="details" className="flex flex-col gap-3 p-4">
-          <p className="font-medium">Q4 launch</p>
-          <p className="text-muted-foreground">
-            Drag the panel&apos;s edge to resize it, or past its minimum to
-            close it. Press ⌘\ to toggle it.
-          </p>
-        </AppShellPanelView>
-        <AppShellPanelView
-          value="activity"
-          className="p-4 text-muted-foreground"
-        >
-          Nothing new today.
-        </AppShellPanelView>
-        <AppShellPanelView
-          value="comments"
-          className="p-4 text-muted-foreground"
-        >
-          No comments yet.
-        </AppShellPanelView>
-      </AppShellPanel>
-      <AppShellStatusBar>
-        <span>Synced</span>
-        <span className="ms-auto">12 tasks</span>
-      </AppShellStatusBar>
     </AppShell>
   )
 }

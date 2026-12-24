@@ -12,9 +12,9 @@ import {
 import { duotoneNodes, fillNodes } from "@fabricator-ui/icons-static/variants"
 import {
   catalog,
+  type CatalogEntry,
   outlineCategories,
   searchIcons,
-  type CatalogEntry,
 } from "@fabricator-ui/icons/catalog"
 import { FlatList, Pressable, View } from "react-native"
 
@@ -48,7 +48,7 @@ import { Text } from "@/registry/native/ui/text"
 
 import { CommandBox } from "../shell/command-box"
 import { getGridColumns, getIconKey, GRID_GAP } from "./icons-model"
-import { IconsToolbar, type IconFilters } from "./icons-toolbar"
+import { type IconFilters, IconsToolbar } from "./icons-toolbar"
 
 const DEFAULT_FILTERS: IconFilters = {
   query: "",

@@ -7,9 +7,9 @@ import { useControllableState } from "@rn-primitives/hooks"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
-  View,
   type AccessibilityActionEvent,
   type LayoutChangeEvent,
+  View,
 } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
@@ -20,7 +20,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated"
-import Svg, { ClipPath, Defs, Path, Image as SvgImage } from "react-native-svg"
+import Svg, { ClipPath, Defs, Image as SvgImage, Path } from "react-native-svg"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
 
 import {
@@ -34,9 +34,9 @@ import {
   getImageCompareReleaseValue,
   getImageCompareValueAtPoint,
   getImageCompareValueText,
+  type ImageCompareMotionMode,
   isImageCompareSettled,
   stepImageCompareMotion,
-  type ImageCompareMotionMode,
 } from "@/registry/fabricator/shared/lib/image-compare-model"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { useMotion } from "@/registry/native/lib/motion"

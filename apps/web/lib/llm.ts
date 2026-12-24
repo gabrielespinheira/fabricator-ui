@@ -48,7 +48,7 @@ function getComponentsList(variant: "all" | "new") {
     return ""
   }
 
-  return getPagesFromFolder(componentsFolder as PageTreeFolder)
+  return getPagesFromFolder(componentsFolder)
     .filter(
       (component) => variant === "all" || PAGES_NEW.includes(component.url)
     )
@@ -56,9 +56,8 @@ function getComponentsList(variant: "all" | "new") {
       const slug = component.url.replace(/^\/docs\//, "").split("/")
       const description = source.getPage(slug)?.data.description?.trim()
       const url = absoluteUrl(component.url.replace("/base/", "/"))
-      return `- [${component.name}](${url})${
-        description ? `: ${description}` : ""
-      }`
+      const name = typeof component.name === "string" ? component.name : ""
+      return `- [${name}](${url})${description ? `: ${description}` : ""}`
     })
     .join("\n")
 }

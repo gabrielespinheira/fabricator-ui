@@ -9,7 +9,7 @@
 }
 
 .cn-toast-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-popover-foreground;
 }
 
 .cn-toast-clip {
@@ -32,13 +32,13 @@
 
 /* Two lines, and all of it once the stack is open. */
 .cn-toast-title {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-semibold;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-semibold;
 }
 
 /* Three lines, and all of it once open. On its own it is the message, so it
      takes the foreground. */
 .cn-toast-description {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[alone=true]:text-popover-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[alone=true]:text-popover-foreground;
 }
 
 /* A quiet fill rather than a second edge. */

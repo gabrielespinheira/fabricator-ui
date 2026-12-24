@@ -14,23 +14,23 @@ The user asked for a second refinement pass over the AI and chat components, one
 
 Dependencies set the order: Message before Message Scroller, Attachment before Chat Input, Chat Input before Model Picker and Questionnaire, the collapsible results before Tool Call.
 
-| #   | Item                                                                | Status |
-| --- | ------------------------------------------------------------------- | ------ |
-| 1   | Bubble: remove, migrate users to Message                            | done   |
-| 2   | Message and Message Actions: squircle, colours, no avatars, hover time | done |
-| 3   | Message Scroller: reuse components, UX, docs examples               | done   |
-| 4   | Attachment: Chat Input look, full preview with zoom and keyboard    | done   |
-| 5   | Chat Input: squircle radius, balanced icons, configurable first example | done |
-| 6   | Model Picker: alignment, effort animations, back navigation, keyboard | done |
-| 7   | Questionnaire: buttons, arrows and number keys, with Chat Input     | done   |
-| 8   | File Diff: stable radius while collapsing                           | done   |
-| 9   | Test Results: collapsed alignment, polish                           | done   |
-| 10  | Todo List: collapsed alignment, richer UI                           | done   |
-| 11  | Tool Call: Relay-grade variations, streaming, shimmer, composition  | done   |
-| 12  | Image Generation: alignment, interactive generation animation       | done   |
-| 13  | Dev logs: `bun run dev`, docs pages and native demo log nothing     | done   |
-| 14  | Model Picker: squircle popover, 2px row gap, effort at the bottom, trigger sizing, React and React Native performance | done |
-| 15  | Chat Input: optional + button, larger concentric radius, React and React Native performance | done |
+| #   | Item                                                                                                                  | Status |
+| --- | --------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | Bubble: remove, migrate users to Message                                                                              | done   |
+| 2   | Message and Message Actions: squircle, colours, no avatars, hover time                                                | done   |
+| 3   | Message Scroller: reuse components, UX, docs examples                                                                 | done   |
+| 4   | Attachment: Chat Input look, full preview with zoom and keyboard                                                      | done   |
+| 5   | Chat Input: squircle radius, balanced icons, configurable first example                                               | done   |
+| 6   | Model Picker: alignment, effort animations, back navigation, keyboard                                                 | done   |
+| 7   | Questionnaire: buttons, arrows and number keys, with Chat Input                                                       | done   |
+| 8   | File Diff: stable radius while collapsing                                                                             | done   |
+| 9   | Test Results: collapsed alignment, polish                                                                             | done   |
+| 10  | Todo List: collapsed alignment, richer UI                                                                             | done   |
+| 11  | Tool Call: Relay-grade variations, streaming, shimmer, composition                                                    | done   |
+| 12  | Image Generation: alignment, interactive generation animation                                                         | done   |
+| 13  | Dev logs: `bun run dev`, docs pages and native demo log nothing                                                       | done   |
+| 14  | Model Picker: squircle popover, 2px row gap, effort at the bottom, trigger sizing, React and React Native performance | done   |
+| 15  | Chat Input: optional + button, larger concentric radius, React and React Native performance                           | done   |
 
 Round 4 (2026-12-13, after the user's review): Model Picker and Chat Input ship in Relay, so both are profiled on web and native (renders per keystroke, per hover and per open) and tuned before polish lands. Row 13 runs first so every later check reads a clean log.
 

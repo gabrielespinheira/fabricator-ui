@@ -6,7 +6,7 @@
      deviations). The cursor hides with the controls. Compact steps down to
      the compact density and smaller corners. */
 .cn-video-player {
-  @apply aspect-video rounded-(--radius-surface) bg-black text-(length:--type-body-size) leading-(--type-body-leading) text-white focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:not-data-pointer-focus:ring-1 data-fullscreen:rounded-none data-[controls=hidden]:cursor-none data-[variant=compact]:rounded-(--radius-control) data-[variant=compact]:density-compact;
+  @apply aspect-video rounded-(--radius-surface) bg-black text-(length:--type-base-size) leading-(--type-base-leading) text-white focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:not-data-pointer-focus:ring-1 data-fullscreen:rounded-none data-[controls=hidden]:cursor-none data-[variant=compact]:rounded-(--radius-control) data-[variant=compact]:density-compact;
 }
 
 .cn-video-player-video {
@@ -24,7 +24,7 @@
 }
 
 .cn-video-player-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-white;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-white;
 }
 
 .cn-video-player-center {
@@ -49,7 +49,7 @@
 }
 
 .cn-video-player-error {
-  @apply max-w-xs gap-(--density-8) px-(--density-16) text-(length:--type-body-size) leading-(--type-body-leading) text-white/80 [&_svg]:size-(--density-24) [&_svg]:stroke-[1.75] [&_svg]:text-white;
+  @apply max-w-xs gap-(--density-8) px-(--density-16) text-(length:--type-base-size) leading-(--type-base-leading) text-white/80 [&_svg]:size-(--density-24) [&_svg]:stroke-[1.75] [&_svg]:text-white;
 }
 
 /* A play or pause from a click or a key answers in the centre and fades on
@@ -119,11 +119,11 @@
 
 /* The time under the pointer, with its chapter, on dark glass above it. */
 .cn-video-player-seek-preview {
-  @apply mb-(--density-8) gap-0.5 rounded-(--radius-inner) bg-black/75 px-(--density-8) py-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-white backdrop-blur-md;
+  @apply mb-(--density-8) gap-0.5 rounded-(--radius-inner) bg-black/75 px-(--density-8) py-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-white backdrop-blur-md;
 }
 
 .cn-video-player-seek-preview-chapter {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-white/70;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-white/70;
 }
 
 .cn-video-player-volume {
@@ -144,7 +144,7 @@
      slider, so it sits over the mute button. It fades in rising 4px on the
      feedback timing, and fades out a second after the last change. */
 .cn-video-player-volume-readout {
-  @apply bottom-[calc(100%+var(--density-4)+var(--density-16)+var(--density-8))] left-[calc(var(--density-36)+var(--video-player-volume)*(var(--density-48)+var(--density-16)))] min-w-[6ch] translate-y-1 rounded-(--radius-inner) bg-black/75 px-(--density-8) py-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-white opacity-0 backdrop-blur-md transition-[opacity,translate] duration-feedback-exit ease-exit group-data-[variant=compact]/video-player:bottom-full group-data-[variant=compact]/video-player:left-[calc(var(--density-36)/2)] group-data-[variant=compact]/video-player:mb-(--density-8) data-visible:translate-y-0 data-visible:opacity-100 data-visible:duration-feedback data-visible:ease-enter motion-reduce:translate-y-0;
+  @apply bottom-[calc(100%+var(--density-4)+var(--density-16)+var(--density-8))] left-[calc(var(--density-36)+var(--video-player-volume)*(var(--density-48)+var(--density-16)))] min-w-[6ch] translate-y-1 rounded-(--radius-inner) bg-black/75 px-(--density-8) py-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-white opacity-0 backdrop-blur-md transition-[opacity,translate] duration-feedback-exit ease-exit group-data-[variant=compact]/video-player:bottom-full group-data-[variant=compact]/video-player:left-[calc(var(--density-36)/2)] group-data-[variant=compact]/video-player:mb-(--density-8) data-visible:translate-y-0 data-visible:opacity-100 data-visible:duration-feedback data-visible:ease-enter motion-reduce:translate-y-0;
 }
 
 .cn-video-player-volume-track {
@@ -160,7 +160,7 @@
 }
 
 .cn-video-player-time {
-  @apply px-(--density-6) text-(length:--type-body-size) leading-(--type-body-leading) font-medium whitespace-nowrap text-white group-data-[variant=compact]/video-player:text-(length:--type-caption-size) group-data-[variant=compact]/video-player:leading-(--type-caption-leading);
+  @apply px-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) font-medium whitespace-nowrap text-white group-data-[variant=compact]/video-player:text-(length:--type-sm-size) group-data-[variant=compact]/video-player:leading-(--type-sm-leading);
 }
 
 .cn-video-player-time-separator {
@@ -168,14 +168,14 @@
 }
 
 .cn-video-player-chapter {
-  @apply ps-(--density-4) text-(length:--type-body-size) leading-(--type-body-leading) text-white/70;
+  @apply ps-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading) text-white/70;
 }
 
 /* Settings: dark glass above the bar's end, 224px wide, rows like a menu's
      (32px, white at 10% on hover and focus), never taller than the player
      above the bar. It fades and rises in on the popup timing. */
 .cn-video-player-menu {
-  @apply end-(--density-12) bottom-[calc(var(--density-36)+var(--density-16)+var(--density-16))] max-h-[calc(100%-var(--density-36)-var(--density-16)-var(--density-16)-var(--density-12))] min-w-56 animate-in overflow-y-auto rounded-(--radius-surface) bg-black/75 p-(--density-4) text-(length:--type-body-size) leading-(--type-body-leading) text-white ring-1 ring-white/10 backdrop-blur-xl duration-popup ease-enter fade-in-0 [--fluid-hover-radius:var(--radius-nested)] slide-in-from-bottom-1 motion-reduce:slide-in-from-bottom-0;
+  @apply end-(--density-12) bottom-[calc(var(--density-36)+var(--density-16)+var(--density-16))] max-h-[calc(100%-var(--density-36)-var(--density-16)-var(--density-16)-var(--density-12))] min-w-56 animate-in overflow-y-auto rounded-(--radius-surface) bg-black/75 p-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading) text-white ring-1 ring-white/10 backdrop-blur-xl duration-popup ease-enter fade-in-0 [--fluid-hover-radius:var(--radius-nested)] slide-in-from-bottom-1 motion-reduce:slide-in-from-bottom-0;
 }
 
 .cn-video-player-menu-item {

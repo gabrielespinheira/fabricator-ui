@@ -2,11 +2,16 @@ import { describe, expect, it } from "vitest"
 
 import {
   buildBiomeConfig,
-  buildFixCommand,
+  buildBunConfig,
+  buildDevScripts,
+  buildFixCommands,
   buildRootToolingScripts,
   buildViteConfig,
+  getGeneratedPaths,
   getRegistryPaths,
+  getRootToolingDevDependencies,
   stripEslintAndPrettier,
+  toBunTaskScripts,
   toViteTaskScripts,
   withoutTurboTasks,
   withTurboLintTask,
@@ -51,16 +56,24 @@ describe("stripEslintAndPrettier", () => {
   })
 })
 
-describe("buildFixCommand", () => {
+describe("buildFixCommands", () => {
   it("fixes what each toolchain can, from the root's own binary", () => {
-    expect(buildFixCommand("biome", "/app")).toEqual({
-      command: "/app/node_modules/.bin/biome",
-      args: ["check", "--write", "."],
-    })
-    expect(buildFixCommand("vite-plus", "/app")).toEqual({
-      command: "/app/node_modules/.bin/vp",
-      args: ["check", "--fix"],
-    })
+    expect(buildFixCommands("biome", "/app")).toEqual([
+      {
+        command: "/app/node_modules/.bin/biome",
+        args: ["check", "--write", "."],
+      },
+    ])
+    expect(buildFixCommands("vite-plus", "/app")).toEqual([
+      { command: "/app/node_modules/.bin/vp", args: ["check", "--fix"] },
+    ])
+  })
+
+  it("formats after Bun's lint fixes, so the formatter has the last word", () => {
+    expect(buildFixCommands("bun", "/app")).toEqual([
+      { command: "bun", args: ["lint", "--fix"] },
+      { command: "bun", args: ["fmt"] },
+    ])
   })
 })
 
@@ -99,6 +112,38 @@ describe("toViteTaskScripts", () => {
   })
 })
 
+describe("toBunTaskScripts", () => {
+  it("runs Turborepo's tasks with bun run --filter instead", () => {
+    expect(
+      toBunTaskScripts({
+        build: "turbo build",
+        typecheck: "turbo run typecheck",
+        dev: "bun run --filter web dev",
+        check: "bun fmt --check && bun lint",
+      })
+    ).toEqual({
+      build: "bun run --filter '*' build",
+      typecheck: "bun run --filter '*' typecheck",
+      dev: "bun run --filter web dev",
+      check: "bun fmt --check && bun lint",
+    })
+  })
+})
+
+describe("buildDevScripts", () => {
+  it("starts the web app, and a backend or window beside it, with Bun", () => {
+    expect(buildDevScripts("bun", { hasDesktop: false })).toEqual({
+      dev: "bun run --filter web dev",
+    })
+    expect(
+      buildDevScripts("bun", { hasDesktop: true, hasBackend: true })
+    ).toEqual({
+      dev: "bun run --parallel --filter web --filter @workspace/backend dev",
+      "dev:desktop": "bun run --parallel --filter web --filter desktop dev",
+    })
+  })
+})
+
 describe("withTurboLintTask", () => {
   it("adds a lint task beside the template's", () => {
     expect(withTurboLintTask({ tasks: { build: {} } })).toEqual({
@@ -108,6 +153,14 @@ describe("withTurboLintTask", () => {
 })
 
 describe("buildRootToolingScripts", () => {
+  it("runs Bun's built-in tools, with nothing to install", () => {
+    expect(buildRootToolingScripts("bun")).toEqual({
+      format: "bun fmt",
+      check: "bun fmt --check && bun lint",
+    })
+    expect(getRootToolingDevDependencies("bun")).toEqual({})
+  })
+
   it("runs Biome and Vite+ once, from the root", () => {
     expect(buildRootToolingScripts("biome")).toEqual({
       lint: "biome lint .",
@@ -136,6 +189,13 @@ describe("the toolchain configs", () => {
     expect(config.linter).toEqual({ enabled: true })
   })
 
+  it("lets Fabricator's native components take a string in Biome", () => {
+    const config = JSON.parse(
+      buildBiomeConfig({ registryPaths: [], hasExpoApp: true })
+    )
+    expect(config.linter.rules.correctness.noReactNativeRawText).toBe("off")
+  })
+
   it("sorts Tailwind classes against packages/ui's stylesheet in Vite+", () => {
     const config = buildViteConfig({ hasWebApp: true, registryPaths: [] })
     expect(config).toContain('from "vite-plus"')
@@ -161,12 +221,75 @@ describe("the toolchain configs", () => {
     )
   })
 
+  it("types an empty registry list, which the type check can't infer", () => {
+    expect(buildViteConfig({ hasWebApp: true, registryPaths: [] })).toContain(
+      "const registryPatterns: string[] = []"
+    )
+  })
+
+  it("keeps the template's Prettier style in bun fmt, with type-checked lint", () => {
+    const config = buildBunConfig({ hasWebApp: true, registryPaths: [] })
+    expect(config).toContain('[fmt]\nsemi = false\ntrailingComma = "es5"\n')
+    expect(config).toContain("[lint]\ntypeAware = true\ntypeCheck = true\n")
+    expect(config).toContain(
+      '[fmt.sortTailwindcss]\nstylesheet = "packages/ui/src/styles/globals.css"'
+    )
+    expect(
+      buildBunConfig({ hasWebApp: false, registryPaths: [] })
+    ).not.toContain("sortTailwindcss")
+  })
+
+  it("keeps bun fmt and bun lint off installed registry code, from the root", () => {
+    const config = buildBunConfig({
+      hasWebApp: true,
+      registryPaths: ["packages/ui/src", "apps/mobile/src/global.css"],
+    })
+    expect(config).toContain('  ".next/",\n')
+    expect(config).toContain('  "/packages/ui/src/",\n')
+    expect(config).toContain('  "/apps/mobile/src/global.css",\n')
+    expect(config.match(/ignorePatterns = \[/g)).toHaveLength(2)
+  })
+
   it("keeps Biome off installed registry code", () => {
     const config = JSON.parse(
       buildBiomeConfig({ registryPaths: ["packages/ui/src"] })
     )
     expect(config.files.includes).toContain("!packages/ui/src")
     expect(config.files.includes).toContain("!**/dist")
+  })
+})
+
+describe("getGeneratedPaths", () => {
+  it("is what each backend's CLI writes", () => {
+    expect(getGeneratedPaths("convex")).toEqual([
+      "packages/backend/convex/_generated",
+    ])
+    expect(getGeneratedPaths("supabase")).toEqual([
+      "packages/backend/src/database.types.ts",
+    ])
+    expect(getGeneratedPaths("hono")).toEqual([])
+    expect(getGeneratedPaths("none")).toEqual([])
+  })
+
+  it("keeps Bun, Vite+ and Biome off them", () => {
+    const generatedPaths = getGeneratedPaths("convex")
+    expect(
+      buildBunConfig({ hasWebApp: true, registryPaths: [], generatedPaths })
+    ).toContain('  "/packages/backend/convex/_generated/",\n')
+    expect(
+      buildBunConfig({
+        hasWebApp: true,
+        registryPaths: [],
+        generatedPaths: getGeneratedPaths("supabase"),
+      })
+    ).toContain('  "/packages/backend/src/database.types.ts",\n')
+    expect(
+      buildViteConfig({ hasWebApp: true, registryPaths: [], generatedPaths })
+    ).toContain('"packages/backend/convex/_generated/**"]')
+    expect(
+      JSON.parse(buildBiomeConfig({ registryPaths: [], generatedPaths })).files
+        .includes
+    ).toContain("!packages/backend/convex/_generated")
   })
 })
 

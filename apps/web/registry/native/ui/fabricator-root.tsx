@@ -2,44 +2,96 @@ import * as React from "react"
 import { PortalHost } from "@rn-primitives/portal"
 import { useWindowDimensions } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
+import { KeyboardProvider } from "react-native-keyboard-controller"
 import { SafeAreaListener } from "react-native-safe-area-context"
 import { ScopedVariables, Uniwind, useCSSVariable } from "uniwind"
 
-import { getDensityVariables } from "@/registry/fabricator/density-variables"
+import {
+  type Theme,
+  type ThemeInput,
+  themeToString,
+} from "@/registry/fabricator/theme"
+import {
+  applyLook,
+  getAppliedLook,
+  patchLook,
+  subscribeToLook,
+} from "@/registry/native/lib/apply-look"
 import {
   getDensityName,
-  getDensityTokens,
-  getDeviceDensity,
+  getDeviceVariables,
 } from "@/registry/native/lib/density-scale"
 import { markGesture } from "@/registry/native/lib/feedback"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 
 const NO_VARIABLES = {}
 
+/** The theme in use, and `setTheme` to change part of it; what a patch leaves out keeps its value. */
+function useTheme() {
+  const theme = React.useSyncExternalStore(
+    subscribeToLook,
+    getAppliedLook,
+    getAppliedLook
+  )
+  return { theme, setTheme: patchLook as (patch: ThemeInput) => void }
+}
+
 /**
  * The sizes for this window: a tablet's rung where the look has a phone's base,
  * and on a phone whose look is Default, which is sized for a pointer. The
- * scope stays mounted with nothing in it: a wrapper that came and went with a density
+ * corners follow, so a Pill control stays a capsule at 44pt. The scope stays
+ * mounted with nothing in it: a wrapper that came and went with a density
  * change or a resized window would remount the whole app, and lose its state.
  */
 function DeviceDensity({ children }: { children?: React.ReactNode }) {
   const { width } = useWindowDimensions()
+  const { theme } = useTheme()
   const base = getDensityName(parseNumber(useCSSVariable("--density-36"), 36))
-  const density = getDeviceDensity(base, width)
   const variables = React.useMemo(
-    () =>
-      density ? getDensityVariables(getDensityTokens(density)) : NO_VARIABLES,
-    [density]
+    () => getDeviceVariables(base, theme.radius, width) ?? NO_VARIABLES,
+    [base, theme.radius, width]
   )
   return <ScopedVariables variables={variables}>{children}</ScopedVariables>
 }
 
 /**
- * What a React Native app needs once at its root, where a web page has the
- * document: gestures, safe-area classes, the sizes for this device, and the place
- * overlays render.
+ * Applies `theme` in the first render, before anything reads the variables,
+ * and again when it changes. A `setTheme` patch stays until `theme` changes.
  */
-function FabricatorRoot({ children }: { children?: React.ReactNode }) {
+function useApplyTheme(theme: Theme | undefined) {
+  const key = theme ? themeToString(theme) : undefined
+  const isFirstRender = React.useRef(true)
+  if (isFirstRender.current) {
+    isFirstRender.current = false
+    if (theme && themeToString(getAppliedLook()) !== key) applyLook(theme)
+  }
+  React.useEffect(() => {
+    if (theme && themeToString(getAppliedLook()) !== key) applyLook(theme)
+    // `key` stands for `theme`: a new object with the same values is no change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+}
+
+/**
+ * What a React Native app needs once at its root, where a web page has the
+ * document: the theme, gestures, the keyboard, safe-area classes, the sizes for
+ * this device, and the place overlays render.
+ */
+function FabricatorRoot({
+  theme,
+  colorScheme,
+  children,
+}: {
+  /** From `defineTheme` in fabricator.theme.ts. Leave it out to keep the stylesheet's. */
+  theme?: Theme
+  /** Light, dark or the system's. Leave it out to set it yourself. */
+  colorScheme?: "light" | "dark" | "system"
+  children?: React.ReactNode
+}) {
+  useApplyTheme(theme)
+  React.useEffect(() => {
+    if (colorScheme) Uniwind.setTheme(colorScheme)
+  }, [colorScheme])
   return (
     <GestureHandlerRootView
       data-slot="fabricator-root"
@@ -50,19 +102,21 @@ function FabricatorRoot({ children }: { children?: React.ReactNode }) {
         return false
       }}
     >
-      <SafeAreaListener
-        onChange={({ insets }) => {
-          Uniwind.updateInsets(insets)
-        }}
-        style={{ flex: 1 }}
-      >
-        <DeviceDensity>
-          {children}
-          <PortalHost />
-        </DeviceDensity>
-      </SafeAreaListener>
+      <KeyboardProvider>
+        <SafeAreaListener
+          onChange={({ insets }) => {
+            Uniwind.updateInsets(insets)
+          }}
+          style={{ flex: 1 }}
+        >
+          <DeviceDensity>
+            {children}
+            <PortalHost />
+          </DeviceDensity>
+        </SafeAreaListener>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   )
 }
 
-export { FabricatorRoot }
+export { FabricatorRoot, useTheme }

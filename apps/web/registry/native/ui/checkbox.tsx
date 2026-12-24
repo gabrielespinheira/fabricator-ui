@@ -4,12 +4,12 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import { Pressable } from "react-native"
 import Animated, {
+  type SharedValue,
   useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 import Svg, { Path } from "react-native-svg"
 import { useResolveClassNames } from "uniwind"

@@ -2,12 +2,15 @@ import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 
+// The web app's folder, so the test runs from any working directory.
+const WEB = path.resolve(import.meta.dirname, "../../..")
+
 // A placeholder's rules are merged from every style map file that defines it,
 // so a chart placeholder that shares its name with another component's (the
 // excluded upstream Chart's `cn-chart-tooltip`, say) silently takes that
 // component's look as well. Each one must have exactly one rule.
 
-const ROOT = process.cwd()
+const ROOT = WEB
 
 const CHART_SOURCES = [
   "registry/fabricator/shared/ui",

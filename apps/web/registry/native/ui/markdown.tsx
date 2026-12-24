@@ -6,10 +6,10 @@ import { Image, Linking, ScrollView, View } from "react-native"
 
 import { splitCitations } from "@/registry/fabricator/shared/lib/citation-model"
 import {
-  getRunsText,
   type EditorBlock,
   type EditorInline,
   type EditorMark,
+  getRunsText,
 } from "@/registry/fabricator/shared/lib/editor-model"
 import type { MarkdownSyntax } from "@/registry/fabricator/shared/lib/markdown-parse"
 import {
@@ -27,6 +27,10 @@ import {
   type MarkdownTableAlign,
   type MarkdownTreeNode,
 } from "@/registry/fabricator/shared/lib/markdown-tree"
+import {
+  getMentionName,
+  splitMentions,
+} from "@/registry/fabricator/shared/lib/mention-model"
 import {
   SyntaxHighlight,
   SyntaxHighlightContent,
@@ -56,17 +60,86 @@ type MarkdownComponents = {
    * `CitationGroup`. Renders inside a Text. Without it, markers stay text.
    */
   cite?: React.ComponentType<{ indexes: number[] }>
+  /**
+   * Mentions (`@checkout.ts`, `/review`, or inline code the app knows), for
+   * example Message's `MessageMention`. Renders inside a Text. Without it,
+   * they stay text.
+   */
+  mention?: React.ComponentType<MarkdownMentionProps>
 }
 
-/** A run's text, with citation markers through `cite` when there is one. */
-function renderRunText(text: string, cite: MarkdownComponents["cite"]) {
-  if (!cite) return text
+type MarkdownMentionProps = {
+  /** As written: "@checkout.ts", or inline code's text. */
+  label: string
+  sigil?: string
+  /** It was inline code. */
+  code: boolean
+  /** How it reads without a mention: its text, or its code. */
+  children: React.ReactNode
+}
+
+// How Markdown finds mentions, carried inside `components` so every part that
+// passes those along (and the memo that compares them) carries it too.
+const MENTIONS = Symbol("mentions")
+
+type MentionOptions = {
+  sigils: readonly string[]
+  isKnown?: (mention: string, token: { code: boolean }) => boolean
+  Mention: React.ComponentType<MarkdownMentionProps>
+}
+
+type ResolvedComponents = MarkdownComponents & {
+  [MENTIONS]?: MentionOptions
+}
+
+function getMentionOptions(components: MarkdownComponents | undefined) {
+  return (components as ResolvedComponents | undefined)?.[MENTIONS]
+}
+
+/**
+ * A run's text, with citation markers through `cite` and mentions through
+ * `mention` when there are. `holdEnd` leaves a mention still being written at
+ * the end of a stream as text until the next character ends its name.
+ */
+function renderRunText(
+  text: string,
+  cite: MarkdownComponents["cite"],
+  mentions?: MentionOptions,
+  holdEnd = false
+): React.ReactNode {
+  const renderText = (value: string, key: string, isEnd: boolean) => {
+    if (!mentions || mentions.sigils.length === 0)
+      return <React.Fragment key={key}>{value}</React.Fragment>
+    const isKnown = mentions.isKnown
+    const Mention = mentions.Mention
+    return splitMentions(
+      value,
+      mentions.sigils,
+      isKnown && ((mention) => isKnown(mention, { code: false })),
+      holdEnd && isEnd
+    ).map((segment, index) =>
+      segment.sigil === undefined ? (
+        <React.Fragment key={`${key}t${index}`}>{segment.text}</React.Fragment>
+      ) : (
+        <Mention
+          key={`${key}m${index}`}
+          label={segment.text}
+          sigil={segment.sigil}
+          code={false}
+        >
+          {segment.text}
+        </Mention>
+      )
+    )
+  }
+  if (!cite) return mentions ? renderText(text, "r", true) : text
   const Cite = cite
-  return splitCitations(text).map((segment, index) =>
+  const segments = splitCitations(text)
+  return segments.map((segment, index) =>
     segment.kind === "cite" ? (
       <Cite key={`c${index}`} indexes={segment.indexes} />
     ) : (
-      <React.Fragment key={`t${index}`}>{segment.text}</React.Fragment>
+      renderText(segment.text, `t${index}`, index === segments.length - 1)
     )
   )
 }
@@ -245,6 +318,21 @@ function wrapInMark(
   }
 }
 
+/**
+ * True once `signal` (the text's length) has held still for 700ms, the
+ * website's reveal role, while `active`: a stream that stalled, rather than
+ * one still writing.
+ */
+function useStreamStalled(active: boolean, signal: number) {
+  const [stalledAt, setStalledAt] = React.useState<number | null>(null)
+  React.useEffect(() => {
+    if (!active) return
+    const timer = setTimeout(() => setStalledAt(signal), 700)
+    return () => clearTimeout(timer)
+  }, [active, signal])
+  return active && stalledAt === signal
+}
+
 /** Runs of marked text: each run wrapped in its marks, link outermost. Renders inside a Text. */
 function MarkdownInline({
   runs,
@@ -253,10 +341,17 @@ function MarkdownInline({
 }: {
   runs: readonly EditorInline[]
   components?: MarkdownComponents
-  /** The end of a streaming reply: a caret follows the last word. */
+  /** The end of a streaming reply: a dot follows the last word if it stalls. */
   isStreamingEnd?: boolean
 }) {
   const { size } = React.use(MarkdownTextContext)
+  const mentions = getMentionOptions(components)
+  const isStalled = useStreamStalled(
+    isStreamingEnd,
+    isStreamingEnd
+      ? runs.reduce((length, run) => length + run.text.length, 0)
+      : 0
+  )
   const rendered = runs.map((run, index) => {
     if (run.raw) {
       return (
@@ -271,15 +366,44 @@ function MarkdownInline({
     const marks = run.marks ?? []
     // A marker inside link text stays text: a mark is a link of its own.
     const isLink = marks.some((mark) => mark.type === "link")
+    const isCode = marks.some((mark) => mark.type === "code")
+    // Inline code the app knows is a mention, drawn in the code's place.
+    if (
+      mentions?.isKnown &&
+      isCode &&
+      !isLink &&
+      mentions.isKnown(run.text, { code: true })
+    ) {
+      const Mention = mentions.Mention
+      const content = marks
+        .filter((mark) => mark.type !== "code")
+        .reduceRight<React.ReactNode>(
+          (inner, mark) => wrapInMark(inner, mark, components, size),
+          <Mention
+            label={run.text}
+            sigil={getMentionName(run.text, mentions.sigils).sigil}
+            code
+          >
+            {wrapInMark(run.text, { type: "code" }, components, size)}
+          </Mention>
+        )
+      return <React.Fragment key={index}>{content}</React.Fragment>
+    }
     // Text keeps "\n" as a line break, which is what a hard break is.
     const content = marks.reduceRight<React.ReactNode>(
       (inner, mark) => wrapInMark(inner, mark, components, size),
-      renderRunText(run.text, isLink ? undefined : components?.cite)
+      renderRunText(
+        run.text,
+        isLink ? undefined : components?.cite,
+        isLink || isCode ? undefined : mentions,
+        isStreamingEnd && index === runs.length - 1
+      )
     )
     return <React.Fragment key={index}>{content}</React.Fragment>
   })
-  if (!isStreamingEnd) return rendered
-  // Nested Text can't fade word by word, so native shows the caret alone.
+  if (!isStreamingEnd || !isStalled) return rendered
+  // Nothing marks the end while words flow; when the reply stalls, a dot
+  // shows after the last word, as on the website.
   return (
     <>
       {rendered}
@@ -768,6 +892,8 @@ function Markdown({
   children,
   size = "default",
   components,
+  mentions,
+  isKnownMention,
   syntax,
   streaming = false,
   className,
@@ -776,14 +902,34 @@ function Markdown({
   /** The Markdown to show. */
   children: string
   size?: MarkdownSize
-  /** Replace how links or images render. */
+  /** Replace how links, images, citation markers or mentions render. */
   components?: MarkdownComponents
+  /** Sigils whose mentions `components.mention` draws, such as `@` and `/`. */
+  mentions?: readonly string[]
+  /**
+   * Whether a mention names something real; unknown ones stay text. Inline
+   * code is offered too (`code: true`), only when this is set. Keep it
+   * stable (`useCallback`): a new one redraws the whole reply.
+   */
+  isKnownMention?: (mention: string, token: { code: boolean }) => boolean
   /** Extra block syntax, the same kits the Editor takes. */
   syntax?: readonly MarkdownSyntax[]
   /** The text is still arriving: a caret follows the last word. */
   streaming?: boolean
 }) {
   const [cache] = React.useState(createMarkdownBlockCache)
+  // Sigils by value, so a literal array doesn't redraw every block per token.
+  const sigilKey = mentions?.join(" ") ?? ""
+  const resolved = React.useMemo<MarkdownComponents | undefined>(() => {
+    const Mention = components?.mention
+    if (!Mention || (sigilKey === "" && !isKnownMention)) return components
+    const options: MentionOptions = {
+      sigils: sigilKey === "" ? [] : sigilKey.split(" "),
+      isKnown: isKnownMention,
+      Mention,
+    }
+    return { ...components, [MENTIONS]: options } as ResolvedComponents
+  }, [components, sigilKey, isKnownMention])
   const nodes = React.useMemo(
     () =>
       getMarkdownTree(
@@ -804,7 +950,11 @@ function Markdown({
           className={cn(markdownVariants({ size }), className)}
           {...props}
         >
-          <MarkdownNodes nodes={nodes} components={components} />
+          <MarkdownNodes
+            nodes={nodes}
+            components={resolved}
+            isStreaming={streaming}
+          />
         </View>
       </TextStyle>
     </MarkdownTextContext>
@@ -818,4 +968,4 @@ export {
   MarkdownTaskCheck,
   markdownVariants,
 }
-export type { MarkdownComponents, MarkdownSize }
+export type { MarkdownComponents, MarkdownMentionProps, MarkdownSize }

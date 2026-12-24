@@ -55,25 +55,38 @@ function Setting({
   )
 }
 
-<Card>
+;<Card>
   <CardHeader>
     <CardTitle>Workspace</CardTitle>
-    <CardDescription>How Northwind appears to members and customers.</CardDescription>
+    <CardDescription>
+      How Northwind appears to members and customers.
+    </CardDescription>
   </CardHeader>
   <CardContent>
     <FieldGroup>
-      <Setting title="Time zone" description="Schedules and reports use it." htmlFor="zone">
+      <Setting
+        title="Time zone"
+        description="Schedules and reports use it."
+        htmlFor="zone"
+      >
         <Combobox items={zones} value={zone} onValueChange={saveZone}>
           <ComboboxInput id="zone" className="@md/field-group:max-w-52" />
           <ComboboxContent>
             <ComboboxEmpty>No zones found.</ComboboxEmpty>
             <ComboboxList>
-              {(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
             </ComboboxList>
           </ComboboxContent>
         </Combobox>
       </Setting>
-      <Setting title="Week starts on" description="In calendars and weekly reports.">
+      <Setting
+        title="Week starts on"
+        description="In calendars and weekly reports."
+      >
         <ToggleGroup
           aria-label="Week starts on"
           value={[week]}
@@ -88,11 +101,28 @@ function Setting({
           <ToggleGroupItem value="mon">Monday</ToggleGroupItem>
         </ToggleGroup>
       </Setting>
-      <Setting inline title="Weekly digest" description="Sent to admins on Monday at 8:00 AM." htmlFor="digest">
+      <Setting
+        inline
+        title="Weekly digest"
+        description="Sent to admins on Monday at 8:00 AM."
+        htmlFor="digest"
+      >
         <Switch id="digest" checked={hasDigest} onCheckedChange={saveDigest} />
       </Setting>
-      <Setting title="Sign people out after" description="Days without activity." htmlFor="idle">
-        <Input type="number" id="idle" value={idleDays} onValueChange={saveIdleDays} min={1} max={90} className="@md/field-group:max-w-36" />
+      <Setting
+        title="Sign people out after"
+        description="Days without activity."
+        htmlFor="idle"
+      >
+        <Input
+          type="number"
+          id="idle"
+          value={idleDays}
+          onValueChange={saveIdleDays}
+          min={1}
+          max={90}
+          className="@md/field-group:max-w-36"
+        />
       </Setting>
     </FieldGroup>
   </CardContent>
@@ -152,15 +182,24 @@ For a setting that changes how the product behaves. Each says its consequence; o
 <RadioGroup value={join} onValueChange={saveJoin}>
   {options.map((option) => (
     <FieldLabel key={option.id} htmlFor={option.id}>
-      <Field orientation="horizontal" data-disabled={option.isLocked || undefined}>
+      <Field
+        orientation="horizontal"
+        data-disabled={option.isLocked || undefined}
+      >
         <FieldContent>
           <FieldTitle>
             {option.title}
             {option.tag && <Badge variant="secondary">{option.tag}</Badge>}
           </FieldTitle>
-          <FieldDescription className="text-foreground/70">{option.consequence}</FieldDescription>
+          <FieldDescription className="text-foreground/70">
+            {option.consequence}
+          </FieldDescription>
         </FieldContent>
-        <RadioGroupItem value={option.id} id={option.id} disabled={option.isLocked} />
+        <RadioGroupItem
+          value={option.id}
+          id={option.id}
+          disabled={option.isLocked}
+        />
       </Field>
     </FieldLabel>
   ))}
@@ -173,22 +212,28 @@ For a setting that changes how the product behaves. Each says its consequence; o
 <Card>
   <CardHeader>
     <CardTitle>Delete workspace</CardTitle>
-    <CardDescription>Removes 14 members, 248 customers and every campaign.</CardDescription>
+    <CardDescription>
+      Removes 14 members, 248 customers and every campaign.
+    </CardDescription>
   </CardHeader>
   <CardFooter>
     <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="destructive" />}>Delete workspace…</AlertDialogTrigger>
+      <AlertDialogTrigger render={<Button variant="destructive" />}>
+        Delete workspace…
+      </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete Northwind?</AlertDialogTitle>
           <AlertDialogDescription>
-            14 members lose access now. Campaigns, customers and reports can't be
-            recovered. Two scheduled campaigns won't send.
+            14 members lose access now. Campaigns, customers and reports can't
+            be recovered. Two scheduled campaigns won't send.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Keep workspace</AlertDialogCancel>
-          <AlertDialogAction variant="destructive">Delete Northwind</AlertDialogAction>
+          <AlertDialogAction variant="destructive">
+            Delete Northwind
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

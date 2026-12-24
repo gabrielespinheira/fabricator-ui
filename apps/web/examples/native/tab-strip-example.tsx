@@ -14,9 +14,9 @@ import {
   TabStripList,
   TabStripNew,
   TabStripOverflow,
+  type TabStripStatus,
   TabStripTab,
   useTabStripState,
-  type TabStripStatus,
 } from "@/registry/native/ui/tab-strip"
 import { Text } from "@/registry/native/ui/text"
 

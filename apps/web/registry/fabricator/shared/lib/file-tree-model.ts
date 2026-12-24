@@ -1,13 +1,33 @@
+/** A change as source control reports it, shown as a letter after the name. */
+type FileTreeStatus =
+  "modified" | "added" | "untracked" | "deleted" | "renamed" | "conflict"
+
 type FileTreeNode = {
   /** Unique across the whole tree; a full relative path works well. */
   id: string
   name: string
-  /** Present, including an empty array, for a folder. */
+  /**
+   * Folder when `children` is present, including an empty array. Set "file"
+   * to nest related files under a file that still opens like one.
+   */
+  kind?: "file" | "folder"
+  /** A folder's contents, or the files nested under a file. */
   children?: readonly FileTreeNode[]
   disabled?: boolean
   /** Ignored or generated files remain interactive, but look quieter. */
   muted?: boolean
+  /** A change to show; folders show a dot for their contents' changes. */
+  status?: FileTreeStatus
+  /** Quieter text after the name, such as a folder path in a changes list. */
+  description?: string
 }
+
+/**
+ * VS Code-style nesting: a file name pattern to the sibling files it holds.
+ * `*` matches any text; in a key it is captured as `${capture}`:
+ * `{ "*.ts": ["${capture}.test.ts"], "package.json": ["bun.lock"] }`.
+ */
+type FileTreeNesting = Readonly<Record<string, readonly string[]>>
 
 type FileTreeRow = {
   node: FileTreeNode
@@ -19,6 +39,176 @@ type FileTreeRow = {
 }
 
 type FileTreeSelectionMode = "single" | "multiple" | "none"
+
+/** Letters and names follow VS Code's source control. */
+const FILE_TREE_STATUSES: Record<
+  FileTreeStatus,
+  { letter: string; label: string }
+> = {
+  modified: { letter: "M", label: "Modified" },
+  added: { letter: "A", label: "Added" },
+  untracked: { letter: "U", label: "Untracked" },
+  deleted: { letter: "D", label: "Deleted" },
+  renamed: { letter: "R", label: "Renamed" },
+  conflict: { letter: "!", label: "Conflict" },
+}
+
+/** The change a folder's dot shows when its contents differ: most urgent first. */
+const STATUS_PRIORITY: readonly FileTreeStatus[] = [
+  "conflict",
+  "modified",
+  "deleted",
+  "renamed",
+  "added",
+  "untracked",
+]
+
+/** A whole added or deleted folder adds or deletes everything in it. */
+const CASCADING_STATUSES = new Set<FileTreeStatus>([
+  "added",
+  "untracked",
+  "deleted",
+])
+
+function isFileTreeFolder(node: FileTreeNode) {
+  return node.kind ? node.kind === "folder" : node.children !== undefined
+}
+
+/** Folders always expand; a file expands when files are nested under it. */
+function isFileTreeExpandable(node: FileTreeNode) {
+  return isFileTreeFolder(node) || (node.children?.length ?? 0) > 0
+}
+
+type FileTreeStatusEntry = {
+  status: FileTreeStatus
+  /** True for a dot summarising descendants, not the node's own change. */
+  rollup: boolean
+}
+const treeStatuses = new WeakMap<
+  readonly FileTreeNode[],
+  Map<string, FileTreeStatusEntry>
+>()
+
+/** Every node's status: its own, its added or deleted folder's, or its contents'. */
+function getFileTreeStatuses(nodes: readonly FileTreeNode[]) {
+  const cached = treeStatuses.get(nodes)
+  if (cached) return cached
+  const statuses = new Map<string, FileTreeStatusEntry>()
+  function visit(
+    node: FileTreeNode,
+    cascaded: FileTreeStatus | undefined
+  ): FileTreeStatus | undefined {
+    const own = node.status ?? cascaded
+    const next =
+      own && CASCADING_STATUSES.has(own) && isFileTreeFolder(node)
+        ? own
+        : undefined
+    let rank = STATUS_PRIORITY.length
+    for (const child of node.children ?? []) {
+      const status = visit(child, next)
+      if (status) rank = Math.min(rank, STATUS_PRIORITY.indexOf(status))
+    }
+    const rollup = STATUS_PRIORITY[rank]
+    if (own) statuses.set(node.id, { status: own, rollup: false })
+    else if (rollup) statuses.set(node.id, { status: rollup, rollup: true })
+    return own ?? rollup
+  }
+  for (const node of nodes) visit(node, undefined)
+  treeStatuses.set(nodes, statuses)
+  return statuses
+}
+
+/** A row's accessible name: the letter and colour never say the change alone. */
+function getFileTreeItemLabel(
+  node: FileTreeNode,
+  status: FileTreeStatusEntry | undefined
+) {
+  const parts = [node.name]
+  if (node.description) parts.push(node.description)
+  if (status)
+    parts.push(
+      status.rollup
+        ? "Contains changes"
+        : FILE_TREE_STATUSES[status.status].label
+    )
+  return parts.join(", ")
+}
+
+function toPatternExpression(pattern: string, capture: boolean) {
+  const parts = pattern
+    .split("*")
+    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
+  const [first = "", ...rest] = parts
+  const body = capture
+    ? first + rest.map((part, index) => (index ? ".*" : "(.*)") + part).join("")
+    : parts.join(".*")
+  return new RegExp(`^${body}$`)
+}
+
+/**
+ * Nests siblings under the file whose pattern matches them, in every folder.
+ * Only files hold others; files and folders can both be held. IDs stay the
+ * same, and unchanged branches keep their objects.
+ */
+function nestFileTreeNodes(
+  nodes: readonly FileTreeNode[],
+  nesting: FileTreeNesting
+): readonly FileTreeNode[] {
+  const rules = Object.entries(nesting).map(([key, values]) => ({
+    key: toPatternExpression(key, true),
+    values,
+  }))
+  if (rules.length === 0) return nodes
+  function visit(source: readonly FileTreeNode[]): readonly FileTreeNode[] {
+    let changed = false
+    const children = source.map((node) => {
+      if (!node.children || !isFileTreeFolder(node)) return node
+      const inner = visit(node.children)
+      if (inner === node.children) return node
+      changed = true
+      return { ...node, children: inner }
+    })
+    const parentOf = new Map<string, string>()
+    for (const { key, values } of rules) {
+      for (const parent of children) {
+        if (isFileTreeFolder(parent)) continue
+        const match = key.exec(parent.name)
+        if (!match) continue
+        const capture = match[1] ?? ""
+        const patterns = values.map((value) =>
+          toPatternExpression(value.replaceAll("${capture}", capture), false)
+        )
+        for (const child of children) {
+          if (child === parent || parentOf.has(child.id)) continue
+          if (patterns.some((pattern) => pattern.test(child.name)))
+            parentOf.set(child.id, parent.id)
+        }
+      }
+    }
+    // Nesting is one level deep: a file that holds others stays in place.
+    for (const id of new Set(parentOf.values())) parentOf.delete(id)
+    if (parentOf.size === 0) return changed ? children : source
+    const nested = new Map<string, FileTreeNode[]>()
+    for (const node of children) {
+      const parentId = parentOf.get(node.id)
+      if (parentId === undefined) continue
+      nested.set(parentId, [...(nested.get(parentId) ?? []), node])
+    }
+    return children.flatMap((node) => {
+      if (parentOf.has(node.id)) return []
+      const held = nested.get(node.id)
+      if (!held) return [node]
+      return [
+        {
+          ...node,
+          kind: "file" as const,
+          children: [...(node.children ?? []), ...held],
+        },
+      ]
+    })
+  }
+  return visit(nodes)
+}
 
 type FileTreeIndex = {
   enabled: FileTreeRow[]
@@ -159,7 +349,11 @@ function getFileTreeSelection(
     : [...selectedIds, targetId]
 }
 
-/** Requests only the highest selected ancestors, including collapsed selections. */
+/**
+ * Requests only the highest selected ancestors, including collapsed
+ * selections. Files nested under a file are separate files, so each is
+ * requested only when it is selected itself.
+ */
 function getFileTreeDeleteNodes(
   nodes: readonly FileTreeNode[],
   selectedIds: readonly string[]
@@ -169,8 +363,10 @@ function getFileTreeDeleteNodes(
   function visit(children: readonly FileTreeNode[]) {
     for (const node of children) {
       if (node.disabled) continue
-      if (selected.has(node.id)) result.push(node)
-      else if (node.children) visit(node.children)
+      const isSelected = selected.has(node.id)
+      if (isSelected) result.push(node)
+      if (node.children && !(isSelected && isFileTreeFolder(node)))
+        visit(node.children)
     }
   }
   visit(nodes)
@@ -179,7 +375,7 @@ function getFileTreeDeleteNodes(
 
 function getFileTreeIconKind(node: FileTreeNode) {
   const name = node.name.toLowerCase()
-  if (node.children) {
+  if (isFileTreeFolder(node)) {
     if (["app", "apps", "desktop", "mobile"].includes(name)) return "app"
     if (["src", "components", "lib", "hooks"].includes(name))
       return "code-folder"
@@ -217,6 +413,12 @@ function removeFileTreeNodes(
 }
 
 export {
+  FILE_TREE_STATUSES,
+  getFileTreeItemLabel,
+  getFileTreeStatuses,
+  isFileTreeExpandable,
+  isFileTreeFolder,
+  nestFileTreeNodes,
   getFileTreeIndex,
   getVisibleFileTreeNodes,
   getFileTreeSelection,
@@ -225,7 +427,10 @@ export {
   getFileTreeNavigationTarget,
   getFileTreeTypeaheadTarget,
   removeFileTreeNodes,
+  type FileTreeNesting,
   type FileTreeNode,
   type FileTreeRow,
   type FileTreeSelectionMode,
+  type FileTreeStatus,
+  type FileTreeStatusEntry,
 }

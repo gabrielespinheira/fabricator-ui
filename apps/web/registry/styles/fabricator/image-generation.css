@@ -3,7 +3,7 @@
 /* Compact holds a chat column's width; fluid fills its container up to the
      width a reading column gives an image. */
 .cn-image-generation {
-  @apply gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) data-[size=compact]:w-[calc(var(--density-48)*5)] data-[size=fluid]:w-full data-[size=fluid]:max-w-[calc(var(--density-48)*9)];
+  @apply gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) data-[size=compact]:w-[calc(var(--density-48)*5)] data-[size=fluid]:w-full data-[size=fluid]:max-w-[calc(var(--density-48)*9)];
 }
 
 /* The box is held at the image's aspect ratio (square until it's known),
@@ -14,10 +14,18 @@
 }
 
 /* A dot field in the foreground, no hue, a dot every 10px at the default
-     density, lit by a drifting light and bent by the pointer (drawn on a
-     canvas from the gap and the text colour). */
+     density: a faint texture (before), and the same dots lit by a soft
+     light that drifts round the box. The light is a blurred blob moving by
+     transform under a still dot mask, so it runs on the compositor. Its
+     strength steps down while queued, over a preview and once stopped. */
 .cn-image-generation-field {
-  @apply pointer-events-none text-foreground [--image-generation-dot-gap:var(--density-10)];
+  @apply pointer-events-none overflow-hidden text-foreground [--image-generation-dot-gap:var(--density-10)] [--image-generation-dots:radial-gradient(circle_at_center,#000_0.8px,transparent_1.3px)] [--image-generation-field-strength:1] before:absolute before:inset-0 before:bg-current before:[mask-image:var(--image-generation-dots)] before:[mask-size:var(--image-generation-dot-gap)_var(--image-generation-dot-gap)] before:[mask-position:center] before:opacity-[calc(0.14*var(--image-generation-field-strength))] before:content-[''] data-preview:[--image-generation-field-strength:0.7] data-[stage=cancelled]:[--image-generation-field-strength:0.5] data-[stage=queued]:[--image-generation-field-strength:0.6] data-[stage=refining]:[--image-generation-field-strength:0.7] dark:before:opacity-[calc(0.18*var(--image-generation-field-strength))];
+}
+
+/* Slower while queued; held in the middle, still, for Reduce Motion and
+     motion off; gone once stopped. */
+.cn-image-generation-field-light {
+  @apply [mask-image:var(--image-generation-dots)] [mask-size:var(--image-generation-dot-gap)_var(--image-generation-dot-gap)] [mask-position:center] opacity-(--image-generation-field-strength) [--image-generation-field-pace:5] after:absolute after:inset-[-15%] after:rounded-full after:bg-[radial-gradient(closest-side,currentColor,transparent)] after:opacity-80 after:content-[''] in-data-[motion=off]:after:animate-none in-data-[stage=cancelled]:hidden in-data-[stage=queued]:[--image-generation-field-pace:8] motion-safe:after:animate-[fabricator-image-generation-drift_calc(var(--motion-reveal)*var(--motion-scale,1)*var(--image-generation-field-pace))_ease-in-out_infinite] dark:after:opacity-60;
 }
 
 /* A partial image shows blurred and sharpens as the provider refines it. */
@@ -25,10 +33,11 @@
   @apply scale-110 blur-lg transition-[filter] duration-move ease-move;
 }
 
-/* The finished image opens out of the field on its canvas, then shows
-     here in one cut; from history, or under Reduce Motion, it fades in. */
+/* The finished image opens out of the field: a soft circle widens from the
+     middle as it sharpens and settles to size. From history, or under
+     Reduce Motion, it fades in. The mask comes off once it has settled. */
 .cn-image-generation-image {
-  @apply opacity-0 data-revealed:opacity-100 data-[revealed=fade]:transition-opacity data-[revealed=fade]:duration-move data-[revealed=fade]:ease-move;
+  @apply opacity-0 group-data-settled/image-generation-media:[mask-image:none] data-revealed:opacity-100 data-[revealed=fade]:animate-[fabricator-image-generation-fade_calc(var(--motion-move)*var(--motion-scale,1))_var(--motion-ease-enter)_both] data-[revealed=open]:[mask-image:radial-gradient(circle_at_center,#000_calc(var(--image-generation-open)*1.4-40%),transparent_calc(var(--image-generation-open)*1.4))] data-[revealed=open]:motion-safe:animate-[fabricator-image-generation-open_calc(var(--motion-reveal)*var(--motion-scale,1)*1.4)_var(--motion-ease-enter)_both] data-[revealed=open]:motion-reduce:animate-[fabricator-image-generation-fade_calc(var(--motion-move)*var(--motion-scale,1))_var(--motion-ease-enter)_both];
 }
 
 /* The finished image is an attachment that opens Attachment's preview, laid
@@ -51,23 +60,24 @@
 
 /* A grid slot is small: its words step down to the caption size. */
 .cn-image-generation-error-title {
-  @apply font-medium text-balance text-foreground in-data-[slot=image-generation-slot]:text-(length:--type-caption-size) in-data-[slot=image-generation-slot]:leading-(--type-caption-leading);
+  @apply font-medium text-balance text-foreground in-data-[slot=image-generation-slot]:text-(length:--type-sm-size) in-data-[slot=image-generation-slot]:leading-(--type-sm-leading);
 }
 
 /* The foreground at 75%, as Slide to Confirm: muted text doesn't hold
      4.5:1 on the muted fill. */
 .cn-image-generation-error-description {
-  @apply line-clamp-3 text-(length:--type-helper-size) leading-(--type-helper-leading) text-balance text-foreground/75 in-data-[slot=image-generation-slot]:line-clamp-2;
+  @apply line-clamp-3 text-(length:--type-sm-size) leading-(--type-sm-leading) text-balance text-foreground/75 in-data-[slot=image-generation-slot]:line-clamp-2;
 }
 
 .cn-image-generation-retry {
   @apply mt-(--density-4);
 }
 
-/* White on a black scrim whatever the theme, as Video Player's chrome: it
-     sits on the picture, not on the page. */
+/* A quiet label on the page's surface while the image works; on a finished
+     picture it's white on a black scrim whatever the theme, as Video
+     Player's chrome. */
 .cn-image-generation-badge {
-  @apply z-20 flex h-(--density-20) items-center rounded-(--radius-mark) bg-black/45 px-(--density-6) text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-white tabular-nums backdrop-blur-sm;
+  @apply z-20 flex h-(--density-20) items-center rounded-(--radius-mark) bg-background/80 px-(--density-6) text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-muted-foreground tabular-nums shadow-surface-1 group-data-[status=complete]/image-generation-media:bg-black/45 group-data-[status=complete]/image-generation-media:text-white group-data-[status=complete]/image-generation-media:shadow-none group-data-[status=complete]/image-generation-media:backdrop-blur-sm;
 }
 
 /* The size says what's coming while it works; on a finished image it joins
@@ -81,7 +91,7 @@
 }
 
 /* A hairline pill inside the bottom edge, clear of the corners, only
-     while the provider reports progress; the field's front shows it too. */
+     while the provider reports progress. */
 .cn-image-generation-progress {
   @apply inset-x-(--density-12) bottom-(--density-10) z-20 h-0.5 overflow-hidden rounded-full bg-foreground/10;
 }
@@ -104,8 +114,13 @@
   @apply gap-(--density-2);
 }
 
+/* The caption size, the label in medium weight over the prompt. */
 .cn-image-generation-status-row {
-  @apply gap-(--density-8) text-foreground;
+  @apply gap-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
+}
+
+.cn-image-generation-status-label {
+  @apply font-medium;
 }
 
 .cn-image-generation-status-icon {
@@ -123,13 +138,13 @@
 }
 
 .cn-image-generation-prompt {
-  @apply line-clamp-2 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply line-clamp-2 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Image Generation Grid */
 
 .cn-image-generation-grid {
-  @apply w-full max-w-[calc(var(--density-48)*9)] gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply w-full max-w-[calc(var(--density-48)*9)] gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 /* One outer radius with square inner corners, so the set reads as one
@@ -160,7 +175,7 @@
 
 /* The one primary action: white on the picture. */
 .cn-image-generation-use {
-  @apply h-(--density-28) cursor-pointer rounded-(--radius-inner) bg-white px-(--density-10) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-black transition-colors duration-feedback ease-feedback outline-none hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/45;
+  @apply h-(--density-28) cursor-pointer rounded-(--radius-inner) bg-white px-(--density-10) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-black transition-colors duration-feedback ease-feedback outline-none hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/45;
 }
 
 .cn-image-generation-thumbs {
@@ -176,7 +191,7 @@
 }
 
 .cn-image-generation-grid-prompt {
-  @apply line-clamp-2 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply line-clamp-2 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-image-generation-grid-footer {
@@ -184,7 +199,7 @@
 }
 
 .cn-image-generation-grid-summary {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* MARK: Image Generation Viewer */

@@ -55,7 +55,7 @@ export function FileUploadForm() {
         </Field>
         <Field orientation="horizontal">
           <Button type="submit">Apply</Button>
-          <p role="status" className="truncate text-sm text-muted-foreground">
+          <p role="status" className="truncate type-sm text-muted-foreground">
             {submitted}
           </p>
         </Field>

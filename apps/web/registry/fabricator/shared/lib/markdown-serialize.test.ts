@@ -2,16 +2,16 @@ import { describe, expect, it } from "vitest"
 
 import {
   createBlock,
-  getBlockFingerprint,
-  getIndentLimit,
-  normalizeRuns,
   type EditorBlock,
   type EditorDocument,
   type EditorInline,
   type EditorJson,
   type EditorMark,
+  getBlockFingerprint,
+  getIndentLimit,
+  normalizeRuns,
 } from "./editor-model"
-import { parseMarkdown, type MarkdownSyntax } from "./markdown-parse"
+import { type MarkdownSyntax, parseMarkdown } from "./markdown-parse"
 import { serializeMarkdown, serializeRuns } from "./markdown-serialize"
 
 function createDocument(
@@ -334,7 +334,7 @@ function pick<T>(random: Random, items: readonly T[]): T {
 const ASCII_PUNCTUATION = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
 const WORDS = ["alpha", "Beta", "gamma7", "x", "42", "café", "日本"]
 const PLAIN_TOKENS = [
-  ...ASCII_PUNCTUATION,
+  ...Array.from(ASCII_PUNCTUATION),
   ...WORDS,
   " ",
   "  ",

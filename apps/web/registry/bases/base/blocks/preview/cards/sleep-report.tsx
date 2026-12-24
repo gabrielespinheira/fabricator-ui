@@ -13,8 +13,8 @@ import {
   CardTitle,
 } from "@/registry/bases/base/ui/card"
 import {
-  ChartContainer,
   type ChartConfig,
+  ChartContainer,
 } from "@/registry/bases/base/ui/chart"
 
 const sleepChartData = [

@@ -65,7 +65,11 @@ function search(query: string, signal: AbortSignal) {
     }, 700)
     signal.addEventListener("abort", () => {
       clearTimeout(timer)
-      reject(signal.reason)
+      reject(
+        signal.reason instanceof Error
+          ? signal.reason
+          : new DOMException("Aborted", "AbortError")
+      )
     })
   })
 }

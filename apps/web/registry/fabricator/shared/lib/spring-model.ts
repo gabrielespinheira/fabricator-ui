@@ -124,7 +124,10 @@ export function resolveSpringTransition(
   motionScale: string
 ) {
   const scale = motionScale.trim() === "" ? 1 : Number(motionScale)
-  const duration = Number.parseFloat(durationToken)
+  // The page may write the token in either unit (`462ms`, `.275s`); a
+  // minifier turns the one into the other.
+  const token = durationToken.trim()
+  const duration = Number.parseFloat(token) * (/\ds$/.test(token) ? 1000 : 1)
   const easing = easingToken.trim()
   if (!(scale > 0) || !(duration > 0) || easing === "") return null
   return { duration: duration * scale, easing }

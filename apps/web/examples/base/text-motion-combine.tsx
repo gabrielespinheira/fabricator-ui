@@ -27,7 +27,7 @@ export function TextMotionCombine() {
       >
         {COMBINATIONS.map(({ effect, label }) => (
           <React.Fragment key={label}>
-            <dt className="font-mono text-xs text-muted-foreground">{label}</dt>
+            <dt className="font-mono type-xs text-muted-foreground">{label}</dt>
             <dd className="text-xl font-semibold tracking-tight text-foreground">
               <TextMotion effect={effect} by="character" trigger="mount">
                 Build in public

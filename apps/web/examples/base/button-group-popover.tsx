@@ -31,7 +31,7 @@ export default function ButtonGroupPopover() {
         >
           <ChevronDownIcon />
         </PopoverTrigger>
-        <PopoverContent align="end" className="rounded-xl text-sm">
+        <PopoverContent align="end" className="rounded-xl type-sm">
           <PopoverHeader>
             <PopoverTitle>Start a new task with Copilot</PopoverTitle>
             <PopoverDescription>

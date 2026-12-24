@@ -1,15 +1,15 @@
 import * as React from "react"
-import { Loader2Icon, type IconProps } from "@fabricator-ui/icons-react-native"
+import { createIcon, type IconProps } from "@fabricator-ui/icons-react-native"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import Animated, {
   cancelAnimation,
   Easing,
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 import Svg, { Polygon } from "react-native-svg"
 import { useCSSVariable, useResolveClassNames } from "uniwind"
@@ -19,7 +19,11 @@ import {
   getSpinnerDuration,
   getSpinnerFrame,
   getSpinnerMotion,
+  getSpinnerOpacity,
   getSpinnerPolygonPoints,
+  getSpinnerStroke,
+  SPINNER_ARC,
+  SPINNER_DETAIL_SIZE,
   SPINNER_VALUES,
   type SpinnerMotion,
   type SpinnerVariant,
@@ -28,6 +32,14 @@ import { useMotion } from "@/registry/native/lib/motion"
 import { TextClassContext } from "@/registry/native/ui/text"
 
 const spinnerVariants = cva("cn-spinner")
+
+const RingIcon = createIcon({
+  name: "spinner-ring",
+  node: [
+    ["circle", { cx: "12", cy: "12", r: "9", opacity: "0.22" }],
+    ["path", { d: SPINNER_ARC }],
+  ],
+})
 
 type SpinnerProps = IconProps & {
   className?: string
@@ -38,6 +50,7 @@ type SpinnerProps = IconProps & {
 
 type DotProps = {
   dot: ReturnType<typeof getSpinnerDots>[number]
+  variant: SpinnerVariant
   motion: SpinnerMotion
   clock: SharedValue<number>
   dimension: number
@@ -47,6 +60,7 @@ type DotProps = {
 
 function SpinnerDot({
   dot,
+  variant,
   motion,
   clock,
   dimension,
@@ -58,7 +72,7 @@ function SpinnerDot({
     const state = getSpinnerFrame(motion, phase)
     return {
       opacity:
-        dot.opacity * (isAnimated ? state.opacity : 0.3 + dot.phase * 0.6),
+        dot.opacity * (isAnimated ? state.opacity : getSpinnerOpacity(dot)),
       transform: [
         {
           translateX: isAnimated
@@ -84,12 +98,23 @@ function SpinnerDot({
       style={[
         {
           position: "absolute",
+          // All four tiles turn about the centre of the spinner.
+          transformOrigin:
+            variant === "quad-swap"
+              ? [
+                  width / 2 + ((12 - dot.x) * dimension) / 24,
+                  height / 2 + ((12 - dot.y) * dimension) / 24,
+                  0,
+                ]
+              : undefined,
           left: (dot.x / 24) * dimension - width / 2,
           top: (dot.y / 24) * dimension - height / 2,
           width,
           height,
           borderRadius:
-            dot.shape === "circle" ? width / 2 : (dimension * 0.6) / 24,
+            dot.shape === "circle" || variant === "equalizer"
+              ? width / 2
+              : (dimension * 0.8) / 24,
           backgroundColor:
             dot.shape === "triangle" || dot.shape === "hexagon"
               ? undefined
@@ -157,9 +182,10 @@ function Spinner({
     transform: [{ rotate: `${clock.value * 360}deg` }],
   }))
   const motion = selected === "ring" ? null : getSpinnerMotion(selected)
+  const compact = dimension < SPINNER_DETAIL_SIZE
   const dots = React.useMemo(
-    () => (selected === "ring" ? [] : getSpinnerDots(selected)),
-    [selected]
+    () => (selected === "ring" ? [] : getSpinnerDots(selected, compact)),
+    [selected, compact]
   )
   return (
     <Animated.View
@@ -184,12 +210,18 @@ function Spinner({
         ]}
       >
         {selected === "ring" ? (
-          <Loader2Icon size={dimension} color={dotColor} {...props} />
+          <RingIcon
+            strokeWidth={getSpinnerStroke(compact)}
+            size={dimension}
+            color={dotColor}
+            {...props}
+          />
         ) : (
           motion &&
           dots.map((dot) => (
             <SpinnerDot
               key={`${dot.x},${dot.y},${dot.phase}`}
+              variant={selected}
               dot={dot}
               motion={motion}
               clock={clock}

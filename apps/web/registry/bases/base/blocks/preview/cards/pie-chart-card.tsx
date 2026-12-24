@@ -13,12 +13,12 @@ import {
   CardTitle,
 } from "@/registry/bases/base/ui/card"
 import {
+  type ChartConfig,
   ChartContainer,
   ChartLegend,
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
-  type ChartConfig,
 } from "@/registry/bases/base/ui/chart"
 import { Progress } from "@/registry/bases/base/ui/progress"
 

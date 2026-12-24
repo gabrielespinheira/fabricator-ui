@@ -1,28 +1,33 @@
 {
   "name": "@fabricator-ui/icons-react-native",
-  "version": "0.12.0",
+  "version": "0.13.1",
   "description": "Fabricator UI's rounded Outline, Fill and Duotone icons, brand marks, file icons and emoji for React Native and Expo.",
-  "license": "MIT",
-  "type": "module",
+  "keywords": [
+    "brand-icons",
+    "duotone",
+    "emoji",
+    "expo",
+    "fabricator-ui",
+    "icons",
+    "react-native",
+    "svg"
+  ],
   "homepage": "https://fabricator.sharphaw.com/icons",
+  "bugs": {
+    "url": "https://github.com/gabrielespinheira/fabricator-ui/issues"
+  },
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/gabrielespinheira/fabricator-ui",
     "directory": "packages/icons-react-native"
   },
-  "bugs": {
-    "url": "https://github.com/gabrielespinheira/fabricator-ui/issues"
-  },
-  "keywords": [
-    "fabricator-ui",
-    "icons",
-    "duotone",
-    "brand-icons",
-    "emoji",
-    "react-native",
-    "expo",
-    "svg"
+  "files": [
+    "dist",
+    "LICENSE.md",
+    "BRANDS.md"
   ],
+  "type": "module",
   "sideEffects": false,
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
@@ -99,26 +104,6 @@
         "default": "./dist/cjs/generated/files/*.js"
       }
     },
-    "./emoji": {
-      "import": {
-        "types": "./dist/esm/emoji.d.ts",
-        "default": "./dist/esm/emoji.js"
-      },
-      "require": {
-        "types": "./dist/cjs/emoji.d.ts",
-        "default": "./dist/cjs/emoji.js"
-      }
-    },
-    "./emoji/*": {
-      "import": {
-        "types": "./dist/esm/generated/emoji/*.d.ts",
-        "default": "./dist/esm/generated/emoji/*.js"
-      },
-      "require": {
-        "types": "./dist/cjs/generated/emoji/*.d.ts",
-        "default": "./dist/cjs/generated/emoji/*.js"
-      }
-    },
     "./fill": {
       "import": {
         "types": "./dist/esm/fill.d.ts",
@@ -148,35 +133,36 @@
         "types": "./dist/cjs/generated/duotone/*.d.ts",
         "default": "./dist/cjs/generated/duotone/*.js"
       }
+    },
+    "./emoji": {
+      "import": {
+        "types": "./dist/esm/emoji.d.ts",
+        "default": "./dist/esm/emoji.js"
+      },
+      "require": {
+        "types": "./dist/cjs/emoji.d.ts",
+        "default": "./dist/cjs/emoji.js"
+      }
+    },
+    "./emoji/*": {
+      "import": {
+        "types": "./dist/esm/generated/emoji/*.d.ts",
+        "default": "./dist/esm/generated/emoji/*.js"
+      },
+      "require": {
+        "types": "./dist/cjs/generated/emoji/*.d.ts",
+        "default": "./dist/cjs/generated/emoji/*.js"
+      }
     }
   },
-  "files": [
-    "dist",
-    "LICENSE.md",
-    "BRANDS.md"
-  ],
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "lint": "bun run generate && vp lint",
     "generate": "bun ./scripts/generate.ts",
     "build": "bun run generate && bun ./scripts/build.ts",
-    "typecheck": "bun run generate && tsc --noEmit",
-    "test": "bun run generate && vitest run",
-    "format:write": "vp fmt \"{src,scripts}/**/*.ts\" \"!src/generated/**\" package.json tsconfig.json tsconfig.build.json tsconfig.cjs.json README.md",
-    "format:check": "vp fmt --check \"{src,scripts}/**/*.ts\" \"!src/generated/**\" package.json tsconfig.json tsconfig.build.json tsconfig.cjs.json README.md"
-  },
-  "peerDependencies": {
-    "react": ">=19.0.0",
-    "react-native": "*",
-    "react-native-reanimated": ">=4.7.1",
-    "react-native-svg": ">=15.0.0"
-  },
-  "peerDependenciesMeta": {
-    "react-native-reanimated": {
-      "optional": true
-    }
+    "typecheck": "bun run generate && bun check",
+    "test": "bun run generate && bun test --parallel --timeout=60000 ./src"
   },
   "devDependencies": {
     "@fabricator-ui/icons-core": "workspace:*",
@@ -188,7 +174,17 @@
     "react-native": "0.88.2",
     "react-native-reanimated": "4.8.1",
     "react-native-svg": "15.16.2",
-    "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "typescript": "7.0.2"
+  },
+  "peerDependencies": {
+    "react": ">=19.0.0",
+    "react-native": "*",
+    "react-native-reanimated": ">=4.7.1",
+    "react-native-svg": ">=15.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react-native-reanimated": {
+      "optional": true
+    }
   }
 }

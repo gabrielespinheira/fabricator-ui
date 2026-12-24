@@ -13,7 +13,7 @@ export function TextMotionSequence() {
   return (
     <div className="flex w-full max-w-md flex-col gap-6">
       <TextMotionGroup key={run} className="flex flex-col gap-2">
-        <p className="text-sm font-medium text-primary-text">
+        <p className="type-sm font-medium text-primary-text">
           <TextMotion by="text" effect="fade">
             Version 0.10
           </TextMotion>
@@ -23,7 +23,7 @@ export function TextMotionSequence() {
             Text that plays in order
           </TextMotion>
         </h3>
-        <p className="text-sm text-muted-foreground">
+        <p className="type-sm text-muted-foreground">
           <TextMotion by="line" effect={["fade", "rise"]}>
             {
               "Each line waits for the one before it.\nOne trigger starts the whole group."

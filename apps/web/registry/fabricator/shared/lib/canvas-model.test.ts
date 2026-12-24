@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest"
 import {
   applyCanvasEdgeChanges,
   applyCanvasNodeChanges,
+  type CanvasEdge,
+  type CanvasNode,
   CanvasNodeNotFoundError,
   createEdge,
   getAbsolutePosition,
@@ -18,8 +20,6 @@ import {
   getUngroupChanges,
   getZOrderChanges,
   indexNodes,
-  type CanvasEdge,
-  type CanvasNode,
 } from "./canvas-model"
 
 function node(

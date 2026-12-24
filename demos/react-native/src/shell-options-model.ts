@@ -22,10 +22,7 @@ export const NATIVE_PROJECT: ShellProject = {
 /** Left out: Peek (nothing hovers) and Window (the system owns it). */
 export const NATIVE_HIDDEN_OPTIONS = getHiddenShellOptions(NATIVE_PROJECT)
 
-/**
- * What this card leaves out on this device: the same on phones and tablets.
- * On a phone the primary action joins the bottom bar.
- */
+/** What this card leaves out on this device: the same on phones and tablets. */
 export function getNativeHiddenOptions(_device: {
   isPhone: boolean
 }): ReadonlySet<ShellOptionKey> {
@@ -35,22 +32,11 @@ export function getNativeHiddenOptions(_device: {
 const SITE_URL = "https://fabricator.sharphaw.com"
 
 const WEBSITE_DEFAULTS: ShellOptions = {
-  variant: "inset",
   collapse: "offcanvas",
   peek: "none",
-  mobileSidebar: "drawer",
   switcher: "menu",
   account: "footer",
-  reorder: true,
-  customize: false,
   tabs: "none",
-  contentSize: "md",
-  breadcrumb: true,
-  actions: true,
-  status: false,
-  bottomNav: true,
-  panel: false,
-  panelMobile: "drawer",
   window: "web",
   fullscreen: false,
   glass: true,
@@ -62,9 +48,12 @@ function getOptionKeys(options: ShellOptions) {
   )
 }
 
-/** The desktop example's shell, for an app: the same bottom bar as the web. */
+/**
+ * The desktop example's shell, for an app. Phones always get the bottom bar,
+ * and the header's toggle reveals the sidebar from the left, as on the web.
+ */
 export function getDefaultShellOptions(): ShellOptions {
-  return { ...WEBSITE_DEFAULTS, ...EXPLORER_DEFAULTS, bottomNav: true }
+  return { ...WEBSITE_DEFAULTS, ...EXPLORER_DEFAULTS }
 }
 
 /** How many options differ from the defaults (the Reset button's count). */
@@ -82,18 +71,11 @@ export function countChangedOptions(
  */
 export function buildInstallCommand(options: ShellOptions) {
   const params = new URLSearchParams()
-  // A switched-off part's choice wouldn't change the file.
-  const installed: ShellOptions = {
-    ...options,
-    panelMobile: options.panel
-      ? options.panelMobile
-      : WEBSITE_DEFAULTS.panelMobile,
-  }
-  for (const key of getOptionKeys(installed)) {
-    if (installed[key] !== WEBSITE_DEFAULTS[key]) {
-      params.set(key, String(installed[key]))
+  for (const key of getOptionKeys(options)) {
+    if (options[key] !== WEBSITE_DEFAULTS[key]) {
+      params.set(key, String(options[key]))
     }
   }
   params.set("platform", "native")
-  return `npx fabricator-ui@latest add app-shell "${SITE_URL}/init/app-shell?${params}"`
+  return `npx fabcli@latest add app-shell "${SITE_URL}/init/app-shell?${params}"`
 }

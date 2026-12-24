@@ -6,11 +6,11 @@ import {
   useRestoreAccessibilityFocus,
 } from "@rn-primitives/hooks"
 import { cn } from "cn"
-import { Pressable, View, type GestureResponderEvent } from "react-native"
+import { type GestureResponderEvent, Pressable, View } from "react-native"
 import type Animated from "react-native-reanimated"
 
 import { NO_LAYOUT } from "@/registry/native/lib/overlay-model"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import type { SheetSide } from "@/registry/native/lib/sheet-model"
 import {
   SheetSurface,

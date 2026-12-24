@@ -57,11 +57,20 @@ View first, then search and filters; the count ends it. Filters are outline menu
       <TabsTrigger value="risk">At risk</TabsTrigger>
       <TabsTrigger value="trial">Trials</TabsTrigger>
     </TabsList>
-    <InputSearch className="w-44" aria-label="Search customers" placeholder="Search customers" value={query} onValueChange={setQuery} />
+    <InputSearch
+      className="w-44"
+      aria-label="Search customers"
+      placeholder="Search customers"
+      value={query}
+      onValueChange={setQuery}
+    />
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" />}>
         <ListFilterIcon data-icon="inline-start" />
-        Status{statuses.size > 0 && <span className="tabular-nums">· {statuses.size}</span>}
+        Status
+        {statuses.size > 0 && (
+          <span className="tabular-nums">· {statuses.size}</span>
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         <DropdownMenuGroup>
@@ -78,7 +87,10 @@ View first, then search and filters; the count ends it. Filters are outline menu
     )}
     {/* Only while rows are on screen: over an error or a skeleton the count is false. */}
     {hasRows && (
-      <span aria-live="polite" className="ms-auto text-(length:--density-text-12) text-muted-foreground tabular-nums">
+      <span
+        aria-live="polite"
+        className="ms-auto text-(length:--density-text-12) text-muted-foreground tabular-nums"
+      >
         {rows.length} of {total}
       </span>
     )}
@@ -93,11 +105,29 @@ Past three filters, phones get one "Filters" button opening a `Drawer`. The sele
 
 ```tsx
 <div className="flex min-h-(--density-36) flex-wrap items-center gap-(--density-8)">
-  <span aria-live="polite" className="font-medium text-foreground tabular-nums">2 selected</span>
-  <Button variant="outline" size="sm"><TagIcon data-icon="inline-start" />Change owner</Button>
-  <Button variant="outline" size="sm"><DownloadIcon data-icon="inline-start" />Export</Button>
-  <Button variant="destructive" size="sm"><TrashIcon data-icon="inline-start" />Delete…</Button>
-  <Button variant="ghost" size="sm" className="ms-auto" onClick={clearSelection}>Clear</Button>
+  <span aria-live="polite" className="font-medium text-foreground tabular-nums">
+    2 selected
+  </span>
+  <Button variant="outline" size="sm">
+    <TagIcon data-icon="inline-start" />
+    Change owner
+  </Button>
+  <Button variant="outline" size="sm">
+    <DownloadIcon data-icon="inline-start" />
+    Export
+  </Button>
+  <Button variant="destructive" size="sm">
+    <TrashIcon data-icon="inline-start" />
+    Delete…
+  </Button>
+  <Button
+    variant="ghost"
+    size="sm"
+    className="ms-auto"
+    onClick={clearSelection}
+  >
+    Clear
+  </Button>
 </div>
 ```
 
@@ -182,10 +212,14 @@ const STATUS = {
 
 function StatusMark({ status }: { status: keyof typeof STATUS }) {
   const mark = STATUS[status]
-  if ("variant" in mark) return <Badge variant={mark.variant}>{mark.label}</Badge>
+  if ("variant" in mark)
+    return <Badge variant={mark.variant}>{mark.label}</Badge>
   return (
     <span className="inline-flex items-center gap-(--density-6) text-foreground">
-      <span aria-hidden className={cn("size-2 shrink-0 rounded-full", mark.dot)} />
+      <span
+        aria-hidden
+        className={cn("size-2 shrink-0 rounded-full", mark.dot)}
+      />
       {mark.label}
     </span>
   )
@@ -198,15 +232,27 @@ function StatusMark({ status }: { status: keyof typeof STATUS }) {
 ```tsx
 <DropdownMenu>
   <DropdownMenuTrigger
-    render={<Button variant="ghost" size="sm" className="-ms-3" aria-label={`Owner of ${row.name}: ${row.owner}`} />}
+    render={
+      <Button
+        variant="ghost"
+        size="sm"
+        className="-ms-3"
+        aria-label={`Owner of ${row.name}: ${row.owner}`}
+      />
+    }
   >
     {row.owner}
     <ChevronDownIcon data-icon="inline-end" />
   </DropdownMenuTrigger>
   <DropdownMenuContent>
-    <DropdownMenuRadioGroup value={row.owner} onValueChange={(owner) => changeOwner(row, owner)}>
+    <DropdownMenuRadioGroup
+      value={row.owner}
+      onValueChange={(owner) => changeOwner(row, owner)}
+    >
       {owners.map((owner) => (
-        <DropdownMenuRadioItem key={owner} value={owner}>{owner}</DropdownMenuRadioItem>
+        <DropdownMenuRadioItem key={owner} value={owner}>
+          {owner}
+        </DropdownMenuRadioItem>
       ))}
     </DropdownMenuRadioGroup>
   </DropdownMenuContent>
@@ -221,7 +267,12 @@ function StatusMark({ status }: { status: keyof typeof STATUS }) {
 ```tsx
 if (isLoading)
   return (
-    <div role="status" aria-busy aria-label="Loading customers" className="flex flex-col gap-(--density-8)">
+    <div
+      role="status"
+      aria-busy
+      aria-label="Loading customers"
+      className="flex flex-col gap-(--density-8)"
+    >
       {Array.from({ length: 8 }, (_, index) => (
         <Skeleton key={index} className="h-(--density-48)" />
       ))}
@@ -232,8 +283,14 @@ if (error)
     <Alert variant="error">
       <TriangleAlertIcon />
       <AlertTitle>Customers didn't load</AlertTitle>
-      <AlertDescription>The server took too long to answer. Your filters are kept.</AlertDescription>
-      <AlertAction><Button variant="outline" size="sm" onClick={retry}>Retry</Button></AlertAction>
+      <AlertDescription>
+        The server took too long to answer. Your filters are kept.
+      </AlertDescription>
+      <AlertAction>
+        <Button variant="outline" size="sm" onClick={retry}>
+          Retry
+        </Button>
+      </AlertAction>
     </Alert>
   )
 if (total === 0) return <FirstUse /> // Empty: what will be here, why, the primary, an import
@@ -241,12 +298,18 @@ if (rows.length === 0)
   return (
     <Empty>
       <EmptyHeader>
-        <EmptyMedia variant="icon"><SearchXIcon /></EmptyMedia>
+        <EmptyMedia variant="icon">
+          <SearchXIcon />
+        </EmptyMedia>
         <EmptyTitle>Nothing matches "{query}"</EmptyTitle>
-        <EmptyDescription>Try a shorter name, or clear the filters.</EmptyDescription>
+        <EmptyDescription>
+          Try a shorter name, or clear the filters.
+        </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button variant="outline" onClick={clear}>Clear search and filters</Button>
+        <Button variant="outline" onClick={clear}>
+          Clear search and filters
+        </Button>
       </EmptyContent>
     </Empty>
   )
@@ -259,16 +322,23 @@ A refresh keeps the rows on screen, dimmed. `DataTable` draws all of these itsel
 ```tsx
 <div className="flex flex-col gap-(--density-24) p-(--density-16)">
   <div className="flex items-center gap-(--density-12)">
-    <Avatar size="lg"><AvatarFallback>{customer.initials}</AvatarFallback></Avatar>
+    <Avatar size="lg">
+      <AvatarFallback>{customer.initials}</AvatarFallback>
+    </Avatar>
     <div className="flex min-w-0 flex-col items-start gap-(--density-4)">
-      <span className="text-(length:--density-text-14) font-medium text-pretty text-foreground">{customer.name}</span>
+      <span className="text-(length:--density-text-14) font-medium text-pretty text-foreground">
+        {customer.name}
+      </span>
       <StatusMark status={customer.status} />
     </div>
   </div>
   <dl className="grid grid-cols-[auto_1fr] gap-x-(--density-16) gap-y-(--density-12) [&>dd]:text-end [&>dd]:text-foreground [&>dt]:text-muted-foreground">
-    <dt>MRR</dt><dd className="tabular-nums">{formatMoney(customer.mrr)}</dd>
-    <dt>Owner</dt><dd>{customer.owner}</dd>
-    <dt>Last seen</dt><dd>{customer.lastSeen}</dd>
+    <dt>MRR</dt>
+    <dd className="tabular-nums">{formatMoney(customer.mrr)}</dd>
+    <dt>Owner</dt>
+    <dd>{customer.owner}</dd>
+    <dt>Last seen</dt>
+    <dd>{customer.lastSeen}</dd>
   </dl>
 </div>
 ```

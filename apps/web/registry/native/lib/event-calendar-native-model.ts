@@ -6,16 +6,9 @@
 // the website and on a phone.
 
 import {
+  type CalendarEvent,
   createEventDraft,
   EVENT_CHIP_WASH,
-  formatEventDay,
-  formatEventTime,
-  formatEventTimeRange,
-  getEventColorVariables,
-  getEventTimes,
-  nudgeEvent,
-  setEventTimes,
-  type CalendarEvent,
   type EventCalendarColor,
   type EventCalendarHourCycle,
   type EventCalendarRange,
@@ -23,6 +16,13 @@ import {
   type EventCalendarView,
   type EventCalendarWeekday,
   type EventTimes,
+  formatEventDay,
+  formatEventTime,
+  formatEventTimeRange,
+  getEventColorVariables,
+  getEventTimes,
+  nudgeEvent,
+  setEventTimes,
 } from "@/registry/fabricator/shared/lib/event-calendar-model"
 import { oklchToHex } from "@/registry/fabricator/surface-tint"
 

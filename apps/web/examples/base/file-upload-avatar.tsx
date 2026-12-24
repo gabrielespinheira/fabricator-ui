@@ -6,10 +6,10 @@ import {
   describeFileError,
   describeFileRules,
   FileUpload,
+  type FileUploadHandler,
   FileUploadTrigger,
   useFileUpload,
   useFileUrl,
-  type FileUploadHandler,
 } from "@/styles/base-fabricator/ui/file-upload"
 
 const simulateUpload: FileUploadHandler<File> = (
@@ -68,7 +68,7 @@ function ProfilePhoto() {
         </div>
         <p
           data-invalid={rejection ? "" : undefined}
-          className="truncate text-xs text-muted-foreground data-[invalid]:text-destructive-text"
+          className="truncate type-xs text-muted-foreground data-[invalid]:text-destructive-text"
         >
           {status}
         </p>

@@ -23,11 +23,7 @@ export const PREVIEW_WORKSPACES = [
 
 export const PREVIEW_USER = { name: "Ada Lovelace", email: "ada@acme.com" }
 
-export function getPreviewNavGroups({
-  reorderable,
-}: {
-  reorderable: boolean
-}): AppNavGroup[] {
+export function getPreviewNavGroups(): AppNavGroup[] {
   return [
     {
       id: "main",
@@ -53,7 +49,6 @@ export function getPreviewNavGroups({
       id: "workspace",
       label: "Workspace",
       collapsible: true,
-      reorderable,
       actions: [
         {
           id: "new-project",
@@ -105,7 +100,6 @@ export function getPreviewNavGroups({
       id: "support",
       label: "Support",
       collapsible: true,
-      reorderable,
       items: [
         {
           id: "help",

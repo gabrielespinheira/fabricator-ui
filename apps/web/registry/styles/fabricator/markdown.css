@@ -11,24 +11,28 @@
   @apply flex min-w-0 flex-col gap-[0.75em] leading-[1.65] text-pretty break-words text-foreground [font-synthesis:style] *:shrink-0;
 }
 
+/* The sizes are the type styles' (sm, base, lg), so prose follows density;
+     the leading stays looser than interface text, for reading. */
 .cn-markdown-size-sm {
-  @apply text-sm leading-[1.6];
+  @apply text-(length:--type-sm-size) leading-[1.6];
 }
 
 .cn-markdown-size-default {
-  @apply text-base leading-[1.65];
+  @apply text-(length:--type-base-size) leading-[1.65];
 }
 
 .cn-markdown-size-lg {
-  @apply text-lg leading-[1.7];
+  @apply text-(length:--type-lg-size) leading-[1.7];
 }
 
 /* Headings step down from 1.875em; a heading after other content gets an
-     extra 0.75em above it, so sections read as sections. The small size
+     extra 0.75em above it, so sections read as sections. Their tracking
+     scales by the heading face's own factor, as the type scale's does, so a
+     face the system tracks (SF Pro) isn't tracked twice. The small size
      keeps headings close to the body, since it sits in comments and panels.
      Level 5 takes the body's size and level 6 a step under it. */
 .cn-markdown-heading {
-  @apply font-heading font-semibold tracking-normal text-balance wrap-anywhere not-first:mt-[0.75em] data-[level=1]:text-[1.875em] data-[level=1]:leading-[1.267] data-[level=1]:tracking-[-0.025em] in-data-[size=sm]:data-[level=1]:text-[1.43em] data-[level=2]:text-[1.5em] data-[level=2]:leading-[1.25] data-[level=2]:tracking-[-0.02em] in-data-[size=sm]:data-[level=2]:text-[1.21em] data-[level=3]:text-[1.25em] data-[level=3]:leading-[1.25] data-[level=3]:tracking-[-0.015em] in-data-[size=sm]:data-[level=3]:text-[1.07em] data-[level=4]:text-[1.125em] data-[level=4]:leading-[1.28] data-[level=4]:tracking-[-0.01em] in-data-[size=sm]:data-[level=4]:text-[1em] data-[level=5]:text-[1em] data-[level=5]:leading-[1.3125] in-data-[size=sm]:data-[level=5]:text-[0.93em] data-[level=6]:text-[0.875em] data-[level=6]:leading-[1.357] in-data-[size=sm]:data-[level=6]:text-[0.86em];
+  @apply font-heading font-semibold tracking-normal text-balance wrap-anywhere not-first:mt-[0.75em] data-[level=1]:text-[1.875em] data-[level=1]:leading-[1.267] data-[level=1]:tracking-[calc(var(--font-heading-tracking,var(--font-tracking,1))*-0.025em)] in-data-[size=sm]:data-[level=1]:text-[1.43em] data-[level=2]:text-[1.5em] data-[level=2]:leading-[1.25] data-[level=2]:tracking-[calc(var(--font-heading-tracking,var(--font-tracking,1))*-0.02em)] in-data-[size=sm]:data-[level=2]:text-[1.21em] data-[level=3]:text-[1.25em] data-[level=3]:leading-[1.25] data-[level=3]:tracking-[calc(var(--font-heading-tracking,var(--font-tracking,1))*-0.015em)] in-data-[size=sm]:data-[level=3]:text-[1.07em] data-[level=4]:text-[1.125em] data-[level=4]:leading-[1.28] data-[level=4]:tracking-[calc(var(--font-heading-tracking,var(--font-tracking,1))*-0.01em)] in-data-[size=sm]:data-[level=4]:text-[1em] data-[level=5]:text-[1em] data-[level=5]:leading-[1.3125] in-data-[size=sm]:data-[level=5]:text-[0.93em] data-[level=6]:text-[0.875em] data-[level=6]:leading-[1.357] in-data-[size=sm]:data-[level=6]:text-[0.86em];
 }
 
 .cn-markdown-paragraph {
@@ -133,13 +137,20 @@
 /* The newest words of a streaming reply fade in on the reveal timing, the
      one Text Motion lays words out with, so text arrives smoothly. Reduced
      motion shows them at once. */
+/* A new word fades in over half the reveal role. A transition from
+     @starting-style, opacity alone: no keyframes, transform or filter to run
+     per word, and a finished word costs nothing. Browsers without it show
+     the word at once. */
 .cn-markdown-word {
-  @apply animate-in duration-reveal ease-enter fade-in-0 motion-reduce:animate-none;
+  @apply opacity-100 transition-opacity duration-[calc(var(--motion-reveal)*var(--motion-scale,1)/2)] ease-feedback motion-reduce:transition-none starting:opacity-0;
 }
 
-/* A slim bar after the last word marks where the reply is still writing.
-     It pulses instead of blinking hard, and holds still under reduced
-     motion. */
+/* Nothing marks the end while words flow; their fade does. When the reply
+     stalls for a reveal beat, a small dot fades in after the last word, then
+     breathes. It takes
+     no width, so lines never wrap around it, and it remounts with each word,
+     so its delay restarts. Under reduced motion it appears without the fade
+     or the breath. */
 .cn-markdown-caret {
-  @apply ms-[0.15em] inline-block h-[1em] w-[0.4em] translate-y-[0.15em] animate-pulse rounded-full bg-foreground/60 motion-reduce:animate-none;
+  @apply relative inline-block h-[1em] w-0 align-baseline opacity-100 transition-opacity delay-reveal duration-[calc(var(--motion-reveal)*var(--motion-scale,1)/2)] ease-feedback select-none after:absolute after:start-[0.3em] after:bottom-[0.12em] after:size-[0.42em] after:animate-pulse after:rounded-full after:bg-foreground/55 after:[animation-delay:calc(var(--motion-reveal)*var(--motion-scale,1)*1.5)] motion-reduce:duration-0 motion-reduce:after:animate-none starting:opacity-0;
 }

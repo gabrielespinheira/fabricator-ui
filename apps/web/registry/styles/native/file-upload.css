@@ -18,11 +18,11 @@
 }
 
 .cn-file-upload-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground;
 }
 
 .cn-file-upload-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* The trigger sits at the start of its column, as on the website. */
@@ -49,7 +49,7 @@
 }
 
 .cn-file-upload-field-text {
-  @apply min-w-0 shrink text-(length:--type-input-size) leading-(--type-input-leading) text-muted-foreground;
+  @apply min-w-0 shrink text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* The chips: one row that scrolls sideways, so the field never grows. */
@@ -78,7 +78,7 @@
 }
 
 .cn-file-upload-chip-name {
-  @apply max-w-32 min-w-0 shrink text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground data-[status=error]:text-destructive-text data-[status=rejected]:text-destructive-text;
+  @apply max-w-32 min-w-0 shrink text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground data-[status=error]:text-destructive-text data-[status=rejected]:text-destructive-text;
 }
 
 .cn-file-upload-chip-remove {
@@ -145,7 +145,7 @@
 }
 
 .cn-file-upload-area-name {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-file-upload-area-meta {
@@ -153,7 +153,7 @@
 }
 
 .cn-file-upload-area-meta-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-file-upload-area-progress {
@@ -193,7 +193,7 @@
 }
 
 .cn-file-upload-area-summary {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground tabular-nums;
 }
 
 .cn-file-upload-area-add {

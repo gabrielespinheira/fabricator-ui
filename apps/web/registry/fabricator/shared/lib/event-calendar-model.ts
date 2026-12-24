@@ -58,9 +58,7 @@ const EVENT_CALENDAR_COLORS = PALETTE_COLORS
 type EventCalendarColorName = keyof typeof EVENT_CALENDAR_COLORS
 
 type EventCalendarColor =
-  | EventCalendarColorName
-  | EventCalendarRole
-  | EventCalendarHue
+  EventCalendarColorName | EventCalendarRole | EventCalendarHue
 
 type CalendarEventStatus = "confirmed" | "tentative" | "cancelled"
 

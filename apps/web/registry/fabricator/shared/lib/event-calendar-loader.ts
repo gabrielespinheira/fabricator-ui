@@ -10,12 +10,12 @@ import { addMonths, format, startOfMonth } from "date-fns"
 
 import {
   applyEventChange,
-  overlapsRange,
-  parseEventDate,
-  toZoned,
   type CalendarEvent,
   type EventCalendarChange,
   type EventCalendarRange,
+  overlapsRange,
+  parseEventDate,
+  toZoned,
 } from "./event-calendar-model"
 
 type EventCalendarLoadRequest = {

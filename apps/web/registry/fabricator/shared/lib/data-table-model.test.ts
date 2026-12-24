@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   compareCellValues,
   countOptionValues,
+  createCellComparator,
   formatDataTableAggregate,
   formatDataTableValue,
   getAggregateOptions,
@@ -23,9 +24,6 @@ import {
   getWindowsToCancel,
   getWindowsToLoad,
   indexWindows,
-  replaceDataTableWindowRow,
-  replaceIndexedRow,
-  retainDataTableWindows,
   isFilterActive,
   matchesFilter,
   matchesSearch,
@@ -33,11 +31,14 @@ import {
   needsFilterValue,
   parseEditText,
   queryRows,
+  relativeTimeFallback,
+  replaceDataTableWindowRow,
+  replaceIndexedRow,
+  retainDataTableWindows,
   shouldLoadMore,
   summarizeRows,
   toPixels,
   toSearchText,
-  relativeTimeFallback,
 } from "./data-table-model"
 
 const NOW = new Date(2026, 10, 12, 15, 30).getTime()
@@ -508,7 +509,10 @@ describe("aggregates", () => {
     expect(formatDataTableAggregate("currency", "unique", 3)).toBe("3")
     expect(formatDataTableAggregate("percent", "average", 0.5)).toBe("50%")
     expect(
-      formatDataTableAggregate("date", "max", NOW, { relative: true, now: NOW })
+      formatDataTableAggregate("date", "max", NOW, {
+        relative: true,
+        now: NOW,
+      })
     ).toBe("Nov 12, 2026")
     expect(formatDataTableAggregate("number", "sum", null)).toBe("–")
   })
@@ -915,4 +919,60 @@ describe("relativeTimeFallback", () => {
       )
     }
   })
+})
+
+it("matches pairwise ordering with unknown, blank, array and duplicate choices", () => {
+  const options = [
+    { value: "x", label: "Zoe" },
+    { value: "y", label: "Adam" },
+    { value: "x", label: "Aaron" },
+    { value: "2", label: "Two" },
+  ]
+  const values = [
+    null,
+    undefined,
+    "",
+    "x",
+    "y",
+    "z",
+    "2",
+    2,
+    ["x", "y"],
+    [],
+    ["x", "z"],
+  ]
+  for (const type of ["person", "tags", "status"] as const) {
+    const column = { type, options }
+    const compare = createCellComparator(column, "de")
+    for (const a of values)
+      for (const b of values)
+        expect(compare(a, b)).toBe(compareCellValues(a, b, column, "de"))
+  }
+})
+
+it("indexes each sorted column once per query and respects replacement options", () => {
+  let reads = 0
+  const options = ["a", "b"].map((id) => ({
+    get value() {
+      reads++
+      return id
+    },
+    label: id,
+  }))
+  const rows = ["a", "b", "a", "b"]
+  const sort = () =>
+    queryRows(
+      rows,
+      { sorting: [{ id: "stage", desc: false }] },
+      {
+        stage: { type: "status", options },
+        unused: { type: "person", options },
+      },
+      (row) => row
+    )
+  expect(sort()).toEqual(["a", "a", "b", "b"])
+  expect(reads).toBe(2)
+  options.reverse()
+  expect(sort()).toEqual(["b", "b", "a", "a"])
+  expect(reads).toBe(4)
 })

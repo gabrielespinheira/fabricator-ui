@@ -1,2 +1,0 @@
-# The builder stages here and removes it; a killed build can leave it behind.
-.dist-html/

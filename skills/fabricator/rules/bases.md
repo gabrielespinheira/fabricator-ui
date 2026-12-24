@@ -1,6 +1,6 @@
 # Base UI
 
-Fabricator UI web components use Base UI (`@base-ui/react`). A project records its style in `components.json`, for example `base-nova`. Run `npx fabricator-ui@latest info` to check `config.base`.
+Fabricator UI web components use Base UI (`@base-ui/react`). A project records its style in `components.json`, for example `base-nova`. Run `npx fabcli@latest info` to check `config.base`.
 
 A web project whose `style` names any other base was set up before 0.12.0, and the CLI stops on it. Move it to Base UI with the guide at `/docs/installation/migrate-to-base-ui` before adding anything.
 
@@ -129,7 +129,9 @@ const items = [
 <Select items={items} multiple defaultValue={[]}>
   <SelectTrigger>
     <SelectValue>
-      {(value: string[]) => value.length === 0 ? "Select fruits" : `${value.length} selected`}
+      {(value: string[]) =>
+        value.length === 0 ? "Select fruits" : `${value.length} selected`
+      }
     </SelectValue>
   </SelectTrigger>
   ...

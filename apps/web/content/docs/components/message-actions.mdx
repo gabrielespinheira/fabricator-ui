@@ -21,7 +21,7 @@ Its buttons and tooltips come from Button and Tooltip. It's designed with [Messa
 <TabsContent value="cli">
 
 ```bash
-npx fabricator-ui@latest add message-actions
+npx fabcli@latest add message-actions
 ```
 
 </TabsContent>
@@ -131,6 +131,12 @@ MessageStopped             data-slot="message-stopped"
 A stopped reply keeps its text and ends with a grey "Stopped" and Continue. An interrupted reply keeps its text too, with a destructive Alert and Retry under it. An earlier reply hides its actions until it's hovered, focused or tapped.
 
 <ComponentPreview name="message-actions-states" previewClassName="h-auto" />
+
+### Edit a message
+
+Put an Edit action in the footer and swap the bubble for a [Chat Input](/docs/components/chat-input) holding the text. Escape or Cancel puts the message back. Sending asks again, and `MessageBranch` steps between the versions.
+
+<ComponentPreview name="message-edit" previewClassName="h-auto" />
 
 ## API Reference
 

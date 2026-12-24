@@ -12,16 +12,16 @@ import {
   getHeatCalendarModel,
   getHeatCalendarTable,
   getHeatCalendarTooltip,
-  interpolateHeatCells,
-  readHeatCalendarDate,
   type HeatCalendarRange,
   type HeatCell,
+  interpolateHeatCells,
+  readHeatCalendarDate,
 } from "@/registry/fabricator/shared/lib/chart-heat-calendar-model"
 import {
-  getStaggeredProgress,
   type ChartActive,
   type ChartColor,
   type ChartDatum,
+  getStaggeredProgress,
 } from "@/registry/fabricator/shared/lib/chart-model"
 import { useMotion } from "@/registry/native/lib/motion"
 import {

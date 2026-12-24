@@ -1,6 +1,6 @@
 /**
  * Vendors the animated icons of lucide-animated (pqoqubbw/icons) at a commit:
- *   bun run icons:animated --ref <sha|branch>
+ *   bun run --cwd packages/icons-core animated --ref <sha|branch>
  *
  * Copies icons/*.tsx and LICENSE into sources/animated/ and records the commit
  * in icons.lock.json. The vendored files are never edited by hand: the
@@ -23,7 +23,9 @@ function git(args: string[], cwd?: string) {
 
 const { values } = parseArgs({ options: { ref: { type: "string" } } })
 if (!values.ref) {
-  console.error("Usage: bun run icons:animated --ref <sha|branch>")
+  console.error(
+    "Usage: bun run --cwd packages/icons-core animated --ref <sha|branch>"
+  )
   process.exit(1)
 }
 

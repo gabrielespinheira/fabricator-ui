@@ -2,19 +2,19 @@ import * as React from "react"
 import { useControllableState } from "@rn-primitives/hooks"
 import { cn } from "cn"
 import {
-  View,
   type AccessibilityActionEvent,
   type LayoutChangeEvent,
+  View,
 } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
   runOnJS,
+  type SharedValue,
   useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
@@ -33,9 +33,9 @@ import {
   isStepFilled,
   resolveThumbCollision,
   sameValues,
+  type SliderCollision,
   stepThumb,
   toSliderValues,
-  type SliderCollision,
 } from "@/registry/native/lib/slider-model"
 import { DensityScope, useControlSize } from "@/registry/native/ui/density"
 

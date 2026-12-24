@@ -10,7 +10,7 @@
 }
 
 .cn-table-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) tabular-nums;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) tabular-nums;
 }
 
 /* The header has no rule by default: the first row's stripe sets it off. */
@@ -67,7 +67,7 @@
 }
 
 .cn-table-caption {
-  @apply mt-(--density-12) px-(--density-12) text-start text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply mt-(--density-12) px-(--density-12) text-start text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* The fluid row highlight takes the rows' corner; square in a lined table. */

@@ -14,19 +14,19 @@ import {
 import { MembersSeatStrip } from "@/registry/bases/__base__/blocks/members-01/components/members-seat-strip"
 import { sendInvitations } from "@/registry/bases/__base__/blocks/members-01/lib/members-api"
 import {
+  type AddressProblem,
   checkAddresses,
+  type CheckedAddress,
   countSeatsUsed,
   describeProblem,
   formatMoney,
   getSeatPlan,
   isEmail,
   MEMBER_ROLES,
-  parseAddresses,
-  pluralize,
-  type AddressProblem,
-  type CheckedAddress,
   type MemberRole,
+  parseAddresses,
   type ParsedAddress,
+  pluralize,
   type Seats,
   type SendFailure,
   type TeamRow,
@@ -484,7 +484,7 @@ function SeatsWell({
 
   return (
     <div className="flex flex-col gap-(--density-10) rounded-(--radius-control) bg-hover p-(--density-12)">
-      <div className="flex items-baseline justify-between gap-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading)">
+      <div className="flex items-baseline justify-between gap-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading)">
         <span className="font-medium text-foreground">Seats</span>
         <span className="text-foreground/70 tabular-nums">
           {plan.used + plan.filled + (addsSeats ? plan.over : 0)} of{" "}
@@ -500,7 +500,7 @@ function SeatsWell({
       <div className="flex items-center justify-between gap-(--density-12)">
         <p
           aria-live="polite"
-          className="text-(length:--type-helper-size) leading-(--type-helper-leading) text-pretty text-foreground/70 tabular-nums"
+          className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-foreground/70 tabular-nums"
         >
           {getSentence()}
         </p>

@@ -158,7 +158,7 @@ export function AppShellDesktop() {
       >
         <Sidebar variant="inset" collapsible="offcanvas">
           <SidebarHeader>
-            <header className="flex h-8 items-center px-2 text-lg font-semibold tracking-tight">
+            <header className="flex h-8 items-center px-2 type-lg font-semibold tracking-tight">
               Fabricator
             </header>
           </SidebarHeader>
@@ -198,7 +198,7 @@ export function AppShellDesktop() {
             <AppShellPanelTrigger panel="details" />
           </AppShellHeader>
           <AppShellContent className="flex flex-col items-start gap-4 p-6">
-            <p className="max-w-md text-sm text-muted-foreground">
+            <p className="max-w-md type-sm text-muted-foreground">
               The sidebar toggle sits beside the traffic lights, and the tab row
               centres on them. The sidebar shows the window&apos;s material
               through it. On Windows and Linux the top rows clear the window

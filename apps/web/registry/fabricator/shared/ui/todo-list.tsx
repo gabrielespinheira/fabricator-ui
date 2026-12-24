@@ -132,7 +132,7 @@ function TodoList({
             <span
               className={cn(
                 "cn-todo-list-title min-w-0 truncate",
-                planning && "shimmer"
+                planning && "motion-shimmer"
               )}
             >
               {planning ? (
@@ -152,12 +152,15 @@ function TodoList({
                   key={focus.id}
                   data-slot="todo-list-focus"
                   data-task={focus.kind === "failed" ? "failed" : "in_progress"}
-                  className={cn(
-                    "cn-todo-list-focus min-w-0 flex-1 truncate",
-                    focus.kind === "current" && "shimmer"
-                  )}
+                  className="cn-todo-list-focus min-w-0 flex-1 truncate"
                 >
-                  {focus.label}
+                  {/* The shimmer has its own box: the focus fades in on its
+                      own animation, and one element holds only one. */}
+                  <span
+                    className={cn(focus.kind === "current" && "motion-shimmer")}
+                  >
+                    {focus.label}
+                  </span>
                 </span>
               </>
             ) : null}
@@ -348,7 +351,7 @@ function TodoListItem({
       <span className="cn-todo-list-text flex min-w-0 flex-1 flex-col">
         <span
           ref={labelRef}
-          className={cn("cn-todo-list-content", isRunning && "shimmer")}
+          className={cn("cn-todo-list-content", isRunning && "motion-shimmer")}
         >
           {label}
         </span>

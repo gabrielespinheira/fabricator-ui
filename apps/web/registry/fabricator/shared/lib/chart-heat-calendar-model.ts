@@ -19,12 +19,6 @@ import {
 
 import { CHART_LABEL_GAP } from "./chart-cartesian-model"
 import {
-  estimateTextWidth,
-  formatChartNumber,
-  getChartPaint,
-  interpolateNumber,
-  MISSING_VALUE,
-  readChartNumber,
   type ChartColor,
   type ChartDatum,
   type ChartPaint,
@@ -32,6 +26,12 @@ import {
   type ChartSize,
   type ChartTableData,
   type ChartTooltipContent,
+  estimateTextWidth,
+  formatChartNumber,
+  getChartPaint,
+  interpolateNumber,
+  MISSING_VALUE,
+  readChartNumber,
 } from "./chart-model"
 
 export type HeatLevel = 0 | 1 | 2 | 3 | 4

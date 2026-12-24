@@ -25,18 +25,18 @@ import {
 } from "date-fns"
 
 import {
+  type CalendarEvent,
+  type EventCalendarRange,
+  type EventCalendarWeekday,
   formatEventDate,
   getEventDateStyle,
   getEventTimes,
   isAllDayEvent,
   parseEventDate,
+  type RecurrenceScope,
   setEventTimes,
   toEventCalendarWeekday,
   toZoned,
-  type CalendarEvent,
-  type EventCalendarRange,
-  type EventCalendarWeekday,
-  type RecurrenceScope,
 } from "./event-calendar-model"
 
 // --- Types -------------------------------------------------------------------

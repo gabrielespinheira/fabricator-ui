@@ -8,10 +8,19 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
-import { DEFAULT_PROJECT_SETUP, FRAMEWORK_VALUES } from "@fabricator-ui/setup"
+import {
+  DEFAULT_PROJECT_SETUP as PACKAGE_DEFAULT,
+  FRAMEWORK_VALUES,
+} from "@fabricator-ui/setup"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import { writeProjectDocs } from "./project-docs"
+
+// These describe copy-in projects' docs.
+const DEFAULT_PROJECT_SETUP = {
+  ...PACKAGE_DEFAULT,
+  distribution: "source" as const,
+}
 
 describe("scaffold documentation", () => {
   let root: string
@@ -44,7 +53,7 @@ describe("scaffold documentation", () => {
       const readme = read("README.md")
       expect(readme).toMatch(/^# atlas-app\n/)
       expect(readme).toContain("[DESIGN.md](DESIGN.md)")
-      expect(readme).toContain("npx fabricator-ui@latest docs button")
+      expect(readme).toContain("npx fabcli@latest docs button")
       expect(readme).toContain(
         'import { Button } from "@/components/ui/button"'
       )
@@ -93,11 +102,9 @@ describe("scaffold documentation", () => {
     expect(readme).toContain("pnpm dev:mobile")
     expect(readme).toContain("pnpm dev:desktop")
     expect(readme).toContain("pnpm exec expo run:ios")
+    expect(readme).toContain("pnpm dlx fabcli@latest add card --cwd apps/web")
     expect(readme).toContain(
-      "pnpm dlx fabricator-ui@latest add card --cwd apps/web"
-    )
-    expect(readme).toContain(
-      "pnpm dlx fabricator-ui@latest docs button --cwd apps/mobile"
+      "pnpm dlx fabcli@latest docs button --cwd apps/mobile"
     )
     expect(readme).toContain(
       'import { Button } from "@workspace/ui/components/button"'
@@ -118,7 +125,18 @@ describe("scaffold documentation", () => {
     }
     expect(agents).toContain("`fabricator` skill")
     expect(agents).toContain("[README.md](README.md#fabricator-ui)")
-    expect(read("CLAUDE.md")).toBe("@AGENTS.md\n")
+    // Claude Code reads AGENTS.md itself when there's no CLAUDE.md.
+    expect(existsSync(path.join(root, "CLAUDE.md"))).toBe(false)
+  })
+
+  it("drops the template's bare CLAUDE.md import, and keeps a real one importing AGENTS.md", () => {
+    writeFileSync(path.join(root, "CLAUDE.md"), "@AGENTS.md\n")
+    writeProjectDocs(root, DEFAULT_PROJECT_SETUP, "bun")
+    expect(existsSync(path.join(root, "CLAUDE.md"))).toBe(false)
+
+    writeFileSync(path.join(root, "CLAUDE.md"), "# House rules\n")
+    writeProjectDocs(root, DEFAULT_PROJECT_SETUP, "bun")
+    expect(read("CLAUDE.md")).toBe("# House rules\n\n@AGENTS.md\n")
   })
 
   it("explains how to configure Fabricator UI on Laravel's stock React starter", () => {
@@ -149,10 +167,36 @@ describe("scaffold documentation", () => {
     const readme = read("README.md")
     expect(readme).toContain("bun dev:mobile")
     expect(readme).toContain(
-      "bunx --bun fabricator-ui@latest docs button --cwd apps/mobile"
+      "bunx --bun fabcli@latest docs button --cwd apps/mobile"
     )
     expect(readme).not.toContain("apps/web")
     expect(readme).not.toContain("packages/ui")
+  })
+
+  it("names the backend in the stack, the layout and the agents' notes", () => {
+    writeProjectDocs(
+      root,
+      { ...DEFAULT_PROJECT_SETUP, backend: "convex" },
+      "pnpm"
+    )
+    const readme = read("README.md")
+    expect(readme).toContain("· Convex ·")
+    expect(readme).toContain(
+      "[`packages/backend`](packages/backend) contains the Convex backend"
+    )
+    expect(readme).toContain("pnpm dev")
+    const agents = read("AGENTS.md")
+    expect(agents).toContain("read [its README](packages/backend/README.md)")
+    expect(agents).toContain(
+      "packages/backend/node_modules/convex/docs/what-to-use-when.md"
+    )
+  })
+
+  it("keeps Convex's docs note to Convex", () => {
+    writeProjectDocs(root, { ...DEFAULT_PROJECT_SETUP, backend: "hono" }, "bun")
+    const agents = read("AGENTS.md")
+    expect(agents).toContain("The Hono backend lives in `packages/backend`")
+    expect(agents).not.toContain("convex")
   })
 
   it("shows the desktop command for a workspace without a website", () => {
@@ -164,7 +208,7 @@ describe("scaffold documentation", () => {
     const readme = read("README.md")
     expect(readme).toContain("yarn dev:desktop")
     expect(readme).toContain(
-      "yarn dlx fabricator-ui@latest docs button --cwd apps/web"
+      "yarn dlx fabcli@latest docs button --cwd apps/web"
     )
     expect(readme).toContain("Electron window")
     expect(readme).not.toMatch(/^yarn dev$/m)
@@ -182,8 +226,8 @@ describe("scaffold documentation", () => {
       "bun"
     )
     const agents = read("AGENTS.md")
-    expect(agents).toContain("`@fabricator-ui/react-native/<component>`")
-    expect(agents).not.toContain("`@fabricator-ui/react/<component>`")
+    expect(agents).toContain("`@fab-js/react-native/<component>`")
+    expect(agents).not.toContain("`@fab-js/react/<component>`")
   })
 
   it("points a web and Expo package project at both packages", () => {
@@ -193,9 +237,9 @@ describe("scaffold documentation", () => {
       "bun"
     )
     const agents = read("AGENTS.md")
-    expect(agents).toContain("`@fabricator-ui/react/<component>` in `apps/web`")
+    expect(agents).toContain("`@fab-js/react/<component>` in `apps/web`")
     expect(agents).toContain(
-      "`@fabricator-ui/react-native/<component>` in `apps/mobile`"
+      "`@fab-js/react-native/<component>` in `apps/mobile`"
     )
   })
 
@@ -211,5 +255,52 @@ describe("scaffold documentation", () => {
     for (const file of ["README.md", "AGENTS.md", "DESIGN.md"]) {
       expect(read(file)).toBe(`# Existing ${file}\n`)
     }
+  })
+
+  it("skips DESIGN.md and its links when it's off", () => {
+    writeProjectDocs(
+      root,
+      { ...DEFAULT_PROJECT_SETUP, project: "monorepo", designMd: false },
+      "npm"
+    )
+    expect(existsSync(path.join(root, "DESIGN.md"))).toBe(false)
+    expect(read("README.md")).not.toContain("DESIGN.md")
+    expect(read("AGENTS.md")).not.toContain("DESIGN.md")
+  })
+
+  it("leaves AGENTS.md and CLAUDE.md alone when it's off", () => {
+    writeFileSync(path.join(root, "AGENTS.md"), "# Template's own\n")
+    writeFileSync(path.join(root, "CLAUDE.md"), "@AGENTS.md\n")
+    writeProjectDocs(
+      root,
+      { ...DEFAULT_PROJECT_SETUP, project: "monorepo", agentsMd: false },
+      "npm"
+    )
+    expect(read("AGENTS.md")).toBe("# Template's own\n")
+    expect(read("CLAUDE.md")).toBe("@AGENTS.md\n")
+    expect(read("README.md")).toContain("[DESIGN.md](DESIGN.md)")
+  })
+
+  it("points a Vite+ workspace's agents at its own guide", () => {
+    writeProjectDocs(
+      root,
+      { ...DEFAULT_PROJECT_SETUP, project: "monorepo", tooling: "vite-plus" },
+      "npm"
+    )
+    expect(read("AGENTS.md")).toContain("node_modules/vite-plus/AGENTS.md")
+  })
+
+  it("tells a Bun workspace's agents where its tools are, and names Bun once", () => {
+    writeProjectDocs(
+      root,
+      { ...DEFAULT_PROJECT_SETUP, project: "monorepo", name: "acme" },
+      "bun"
+    )
+    const agents = read("AGENTS.md")
+    expect(agents).toContain("configured in `bunfig.toml`")
+    expect(agents).toContain("`bun run --filter '*' <task>`")
+    expect(agents).not.toContain("vite-plus")
+    const stack = agents.split("\n").find((line) => line.includes("TypeScript"))
+    expect(stack?.match(/\bbun\b/gi)).toHaveLength(1)
   })
 })

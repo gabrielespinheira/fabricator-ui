@@ -15,26 +15,33 @@ import {
 } from "@/registry/bases/__base__/lib/attachment-model"
 import {
   applyChatInputChoice,
+  type ChatInputCommandArgument,
+  type ChatInputCommandChoice,
   getChatInputArgumentHint,
   getChatInputMissingArgument,
   groupChatInputCommands,
   mergeChatInputCommands,
   parseChatInputCommandDraft,
   splitChatInputMatch,
-  type ChatInputCommandArgument,
-  type ChatInputCommandChoice,
 } from "@/registry/bases/__base__/lib/chat-input-commands-model"
 import {
+  type ChatInputMention,
+  type ChatInputPart,
   findChatInputMentionAt,
   getChatInputFolder,
   removeChatInputMentionCut,
   snapChatInputCaret,
   splitChatInputParts,
-  type ChatInputMention,
-  type ChatInputPart,
 } from "@/registry/bases/__base__/lib/chat-input-mentions-model"
 import {
   applyChatInputPick,
+  type ChatInputAttachedEntry,
+  type ChatInputLayout,
+  type ChatInputMicActivity,
+  type ChatInputSendAction,
+  type ChatInputStatus,
+  type ChatInputSubmitKey,
+  type ChatInputTrigger,
   filterChatInputCommands,
   findChatInputTrigger,
   formatChatInputDuration,
@@ -61,13 +68,6 @@ import {
   reduceChatInputAttachments,
   smoothChatInputVoiceLevel,
   splitChatInputMentions,
-  type ChatInputAttachedEntry,
-  type ChatInputLayout,
-  type ChatInputMicActivity,
-  type ChatInputSendAction,
-  type ChatInputStatus,
-  type ChatInputSubmitKey,
-  type ChatInputTrigger,
 } from "@/registry/bases/__base__/lib/chat-input-model"
 import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
 import {
@@ -76,8 +76,8 @@ import {
   AttachmentRemove,
 } from "@/registry/bases/__base__/ui/attachment"
 import {
-  buttonVariants,
   type Button,
+  buttonVariants,
 } from "@/registry/bases/__base__/ui/button"
 import { useDensity } from "@/registry/bases/__base__/ui/density"
 import { Spinner } from "@/registry/bases/__base__/ui/spinner"
@@ -449,6 +449,11 @@ type ChatInputApi = {
   setValue: (value: string, caret?: number) => void
   /** Puts the caret in the field. */
   focus: () => void
+  /**
+   * Makes a label in the draft a chip, as picking it from a menu does. Put
+   * the label in the draft with `setValue`.
+   */
+  addMention: (mention: ChatInputMention, icon?: React.ReactNode) => void
 }
 
 class ChatInputContextError extends Error {
@@ -737,8 +742,9 @@ function ChatInput({
         else replaceValue(next, nextCaret)
       },
       focus: () => textarea?.focus(),
+      addMention: (mention, icon) => addMention({ mention, icon }),
     }),
-    [setValue, replaceValue, textarea]
+    [addMention, setValue, replaceValue, textarea]
   )
 
   const isStackedNow = layout === "default" && isStacked

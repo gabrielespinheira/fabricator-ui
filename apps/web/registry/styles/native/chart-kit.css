@@ -3,7 +3,7 @@
 /* The plot: its font size is the axis labels', which the layout measures
      against. Dimmed while loading. */
 .cn-chart-plot {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) data-[loading=true]:opacity-50;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) data-[loading=true]:opacity-50;
 }
 
 /* The opacity a series or a bar takes while another is spotlit, or while
@@ -30,7 +30,7 @@
 
 /* Axis labels: small and grey, read as the SVG text's fill and size. */
 .cn-chart-axis {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground;
 }
 
 .cn-chart-crosshair {
@@ -71,7 +71,7 @@
 }
 
 .cn-chart-tooltip-title {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-chart-tooltip-row {
@@ -83,18 +83,18 @@
 }
 
 .cn-chart-tooltip-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* Values lead: the reader has the series and wants the number. */
 .cn-chart-tooltip-value {
-  @apply ms-auto ps-(--density-12) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground tabular-nums;
+  @apply ms-auto ps-(--density-12) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground tabular-nums;
 }
 
 /* A note the mark carries (an incident's summary): quieter than the
      values, wrapping rather than widening the tooltip. */
 .cn-chart-tooltip-note {
-  @apply max-w-60 text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply max-w-60 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-chart-legend {
@@ -112,7 +112,7 @@
 }
 
 .cn-chart-legend-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground data-[hidden=true]:opacity-60;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[hidden=true]:opacity-60;
 }
 
 .cn-chart-inspector {
@@ -125,7 +125,7 @@
 }
 
 .cn-chart-ends-text {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground tabular-nums;
 }
 
 .cn-chart-empty {
@@ -133,5 +133,5 @@
 }
 
 .cn-chart-empty-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }

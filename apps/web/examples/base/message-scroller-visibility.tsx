@@ -120,7 +120,7 @@ export function MessageScrollerVisibility() {
             <TranscriptOutline />
           </div>
         </div>
-        <div className="mx-auto max-w-sm px-0.5 text-center text-xs text-muted-foreground">
+        <div className="mx-auto max-w-sm px-0.5 text-center type-xs text-muted-foreground">
           Open the outline to jump between anchored turns as you read.
         </div>
       </div>
@@ -164,7 +164,7 @@ function TranscriptOutline() {
             aria-current={
               currentAnchorId === message.id ? "location" : undefined
             }
-            className="flex min-h-7 items-center rounded-xl px-2 py-1.5 text-left text-sm transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground aria-current:bg-accent aria-current:text-accent-foreground"
+            className="flex min-h-7 items-center rounded-xl px-2 py-1.5 text-left type-sm transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground aria-current:bg-accent aria-current:text-accent-foreground"
             onClick={() =>
               scrollToMessage(message.id, {
                 align: "start",

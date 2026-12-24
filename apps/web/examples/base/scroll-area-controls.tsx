@@ -37,20 +37,20 @@ export function ScrollAreaControls() {
       >
         <ul className="p-2">
           {inks.map(([name, hex]) => (
-            <li key={hex} className="flex items-center gap-3 px-3 py-2 text-sm">
+            <li key={hex} className="flex items-center gap-3 px-3 py-2 type-sm">
               <span
                 className="h-7 w-12 rounded-lg ring-1 ring-foreground/10 ring-inset"
                 style={{ backgroundColor: hex }}
               />
               <span className="font-medium">{name}</span>
-              <span className="ms-auto font-mono text-xs text-muted-foreground">
+              <span className="ms-auto font-mono type-xs text-muted-foreground">
                 {hex}
               </span>
             </li>
           ))}
         </ul>
       </Scroll>
-      <div className="flex flex-wrap justify-center gap-x-5 gap-y-3 text-sm">
+      <div className="flex flex-wrap justify-center gap-x-5 gap-y-3 type-sm">
         <label className="flex items-center gap-2" htmlFor={`${id}-fade`}>
           <Switch
             id={`${id}-fade`}

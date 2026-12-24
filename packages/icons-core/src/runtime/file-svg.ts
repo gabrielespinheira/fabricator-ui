@@ -1,8 +1,8 @@
 import { getArtworkViewBox } from "./attributes.js"
 import {
-  resolveFilePaint,
   type FileIconData,
   type FilePalette,
+  resolveFilePaint,
 } from "./files.js"
 
 function attributes(values: Record<string, string>) {

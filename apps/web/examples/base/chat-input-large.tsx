@@ -11,6 +11,7 @@ import {
   AtSignIcon,
   ChevronDownIcon,
   DollarSignIcon,
+  type LucideIcon,
   PaperclipIcon,
   PlusIcon,
   ShieldCheckIcon,
@@ -20,9 +21,7 @@ import {
   SparklesIcon,
   TargetIcon,
   WandSparklesIcon,
-  WaypointsIcon,
   ZapIcon,
-  type LucideIcon,
 } from "lucide-react"
 import { useMicrophone } from "voice-glow"
 
@@ -32,20 +31,20 @@ import {
   ChatInputAttachment,
   ChatInputAttachments,
   ChatInputButton,
+  type ChatInputCommand,
   ChatInputCommands,
   ChatInputContextMeter,
   ChatInputFooter,
   ChatInputMic,
+  type ChatInputMicActivity,
   ChatInputOption,
   ChatInputOptions,
+  type ChatInputStatus,
   ChatInputSubmit,
   ChatInputTextarea,
   ChatInputTools,
   formatTokenCount,
   useChatInputAttachments,
-  type ChatInputCommand,
-  type ChatInputMicActivity,
-  type ChatInputStatus,
 } from "@/styles/base-fabricator/ui/chat-input"
 import {
   DropdownMenu,
@@ -58,6 +57,7 @@ import {
 import {
   ModelPicker,
   ModelPickerBack,
+  modelPickerContentVariants,
   ModelPickerEffort,
   ModelPickerEffortMeter,
   ModelPickerGroup,
@@ -66,10 +66,7 @@ import {
   ModelPickerItem,
   ModelPickerItemMeta,
   ModelPickerItemName,
-  ModelPickerRoute,
-  ModelPickerRoutes,
   ModelPickerViewTrigger,
-  modelPickerContentVariants,
 } from "@/styles/base-fabricator/ui/model-picker"
 import {
   Popover,
@@ -92,7 +89,7 @@ type Provider = {
   models: Model[]
 }
 
-// Each provider's current models, as their docs list them (November 2026).
+// Each provider's current models, as their docs list them (December 2026).
 const PROVIDERS: Provider[] = [
   {
     id: "anthropic",
@@ -100,9 +97,9 @@ const PROVIDERS: Provider[] = [
     icon: ClaudeIcon,
     models: [
       {
-        id: "claude-fable-5-1",
-        label: "Claude Fable 5.1",
-        short: "Fable 5.1",
+        id: "claude-fable-5-2",
+        label: "Claude Fable 5.2",
+        short: "Fable 5.2",
         context: "1M",
       },
       {
@@ -132,15 +129,15 @@ const PROVIDERS: Provider[] = [
     icon: OpenaiIcon,
     models: [
       {
-        id: "gpt-6-astra",
-        label: "GPT-6 Astra",
-        short: "GPT-6 Astra",
+        id: "gpt-6.3-astra",
+        label: "GPT-6.3 Astra",
+        short: "GPT-6.3 Astra",
         context: "1.05M",
       },
       {
-        id: "gpt-6.1-sol",
-        label: "GPT-6.1 Sol",
-        short: "GPT-6.1 Sol",
+        id: "gpt-6.2-sol",
+        label: "GPT-6.2 Sol",
+        short: "GPT-6.2 Sol",
         context: "1.05M",
       },
       {
@@ -284,7 +281,6 @@ export function ChatInputLarge() {
   const [status, setStatus] = React.useState<ChatInputStatus>("ready")
   const files = useChatInputAttachments({ upload })
   const [modelId, setModelId] = React.useState("claude-opus-5-5")
-  const [isAuto, setAuto] = React.useState(false)
   const [effort, setEffort] = React.useState<string | null>("high")
   const [permission, setPermission] = React.useState("edit")
   const [isPermissionOpen, setPermissionOpen] = React.useState(false)
@@ -462,7 +458,7 @@ export function ChatInputLarge() {
                 align="end"
                 className="w-60 bg-surface-5 shadow-surface-5"
               >
-                <div className="grid gap-1 text-sm">
+                <div className="grid gap-1 type-sm">
                   <span className="font-medium">Context</span>
                   <span className="text-muted-foreground">
                     84K of 200K tokens: 42% used. Older turns are summarised
@@ -475,32 +471,26 @@ export function ChatInputLarge() {
               open={isModelOpen}
               onOpenChange={(open) => {
                 setModelOpen(open)
-                if (open) setView(isAuto ? "models" : "effort")
+                if (open) setView("effort")
               }}
             >
               <PopoverTrigger
                 render={
                   <ChatInputButton
-                    aria-label={`Model and effort: ${isAuto ? "Auto" : `${current?.model.label}, ${EFFORTS.find((level) => level.value === effort)?.label ?? "Default"} effort`}`}
+                    aria-label={`Model and effort: ${current?.model.label}, ${EFFORTS.find((level) => level.value === effort)?.label ?? "Default"} effort`}
                   />
                 }
               >
-                {isAuto ? (
-                  <WaypointsIcon />
-                ) : (
-                  current && <current.provider.icon color="brand" />
-                )}
+                {current && <current.provider.icon color="brand" />}
                 <span className="text-foreground @max-md/chat-input:hidden">
-                  {isAuto ? "Auto" : current?.model.short}
+                  {current?.model.short}
                 </span>
-                {!isAuto && (
-                  <ModelPickerEffortMeter
-                    levels={EFFORTS}
-                    value={effort}
-                    showLabel
-                    className="@max-lg/chat-input:[&>[data-slot=model-picker-effort-meter-label]]:hidden"
-                  />
-                )}
+                <ModelPickerEffortMeter
+                  levels={EFFORTS}
+                  value={effort}
+                  showLabel
+                  className="@max-lg/chat-input:[&>[data-slot=model-picker-effort-meter-label]]:hidden"
+                />
                 <ChevronDownIcon />
               </PopoverTrigger>
               <PopoverContent
@@ -512,7 +502,7 @@ export function ChatInputLarge() {
                   className: "w-80 bg-surface-5 shadow-surface-5",
                 })}
               >
-                {view === "effort" && current && !isAuto ? (
+                {view === "effort" && current ? (
                   <ModelPicker>
                     <ModelPickerEffort
                       levels={EFFORTS}
@@ -528,27 +518,10 @@ export function ChatInputLarge() {
                 ) : (
                   <ModelPicker>
                     <ModelPickerHeader>
-                      {isAuto ? (
-                        "Select model"
-                      ) : (
-                        <ModelPickerBack onClick={() => setView("effort")}>
-                          Select model
-                        </ModelPickerBack>
-                      )}
+                      <ModelPickerBack onClick={() => setView("effort")}>
+                        Select model
+                      </ModelPickerBack>
                     </ModelPickerHeader>
-                    <ModelPickerRoutes>
-                      <ModelPickerRoute
-                        selected={isAuto}
-                        caption="Picks the model and effort for each message"
-                        onClick={() => {
-                          setAuto(true)
-                          setModelOpen(false)
-                        }}
-                      >
-                        <WaypointsIcon />
-                        Auto
-                      </ModelPickerRoute>
-                    </ModelPickerRoutes>
                     {PROVIDERS.map((provider) => (
                       <ModelPickerGroup key={provider.id}>
                         <ModelPickerGroupLabel>
@@ -558,10 +531,9 @@ export function ChatInputLarge() {
                         {provider.models.map((model) => (
                           <ModelPickerItem
                             key={model.id}
-                            selected={!isAuto && model.id === modelId}
+                            selected={model.id === modelId}
                             onClick={() => {
                               setModelId(model.id)
-                              setAuto(false)
                               setView("effort")
                             }}
                           >

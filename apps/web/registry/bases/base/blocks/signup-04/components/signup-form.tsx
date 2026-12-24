@@ -22,10 +22,10 @@ export function SignupForm({
           <form className="p-6 md:p-8">
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="font-heading text-(length:--type-page-size) leading-(--type-page-leading) font-semibold tracking-[-0.02em] text-balance wrap-anywhere">
+                <h1 className="font-heading text-(length:--type-h1-size) leading-(--type-h1-leading) font-semibold tracking-(--type-h1-tracking) text-balance wrap-anywhere">
                   Create your account
                 </h1>
-                <p className="text-(length:--type-body-size) leading-(--type-body-leading) text-pretty text-muted-foreground">
+                <p className="text-(length:--type-base-size) leading-(--type-base-leading) text-pretty text-muted-foreground">
                   Enter your email below to create your account
                 </p>
               </div>
@@ -102,7 +102,7 @@ export function SignupForm({
           <div className="relative hidden bg-muted md:block">
             <img
               src="/placeholder.svg"
-              alt="Image"
+              alt=""
               className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
             />
           </div>

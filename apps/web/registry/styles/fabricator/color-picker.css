@@ -9,7 +9,7 @@
      --color-picker-checker paints the squares behind translucent colors:
      the foreground at 14% over the surface, so it follows the theme. */
 .cn-color-picker {
-  @apply w-[calc(204px+var(--density-36)*8/3)] gap-(--density-10) rounded-(--radius-surface) bg-card p-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) text-card-foreground shadow-surface-2 [--color-picker-checker:color-mix(in_oklab,var(--foreground)_14%,transparent)] in-data-[slot=popover-content]:w-[calc(204px+var(--density-36)*8/3-var(--density-12)*2)] in-data-[slot=popover-content]:bg-transparent in-data-[slot=popover-content]:p-0 in-data-[slot=popover-content]:shadow-none data-[size=lg]:density-spacious data-[size=sm]:density-compact;
+  @apply w-[calc(204px+var(--density-36)*8/3)] gap-(--density-10) rounded-(--radius-surface) bg-card p-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-card-foreground shadow-surface-2 [--color-picker-checker:color-mix(in_oklab,var(--foreground)_14%,transparent)] in-data-[slot=popover-content]:w-[calc(204px+var(--density-36)*8/3-var(--density-12)*2)] in-data-[slot=popover-content]:bg-transparent in-data-[slot=popover-content]:p-0 in-data-[slot=popover-content]:shadow-none data-[size=lg]:density-spacious data-[size=sm]:density-compact;
 }
 
 /* The HSV plane at the current hue: black rising over white to the pure
@@ -76,7 +76,7 @@
      size, washed on hover and while open. As wide as "OKLCH" needs whichever
      format shows, so the fields never resize. */
 .cn-color-picker-format {
-  @apply h-(--density-32) w-[calc(3.5em+var(--density-icon-14)+var(--density-4)*3)] shrink-0 gap-(--density-4) bg-transparent pr-(--density-4) pl-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium ring-0 hover:bg-hover focus-visible:ring-1 aria-expanded:bg-active *:data-[slot=select-value]:flex-1;
+  @apply h-(--density-32) w-[calc(3.5em+var(--density-icon-14)+var(--density-4)*3)] shrink-0 gap-(--density-4) bg-transparent pr-(--density-4) pl-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium ring-0 hover:bg-hover focus-visible:ring-1 aria-expanded:bg-active *:data-[slot=select-value]:flex-1;
 }
 
 .cn-color-picker-eyedropper {
@@ -87,7 +87,7 @@
      below its fields' own widths (the component sets their characters and
      count), so it wraps whole instead. */
 .cn-color-picker-fields {
-  @apply shrink-0 grow basis-[calc(var(--color-picker-fields-chars)*1ch+var(--color-picker-fields-count)*(1ch+var(--density-6)+var(--density-4)*2+2px)+(var(--color-picker-fields-count)-1)*var(--density-4))] gap-(--density-4) font-mono text-base md:text-(length:--type-caption-size);
+  @apply shrink-0 grow basis-[calc(var(--color-picker-fields-chars)*1ch+var(--color-picker-fields-count)*(1ch+var(--density-6)+var(--density-4)*2+2px)+(var(--color-picker-fields-count)-1)*var(--density-4))] gap-(--density-4) font-mono text-base md:text-(length:--type-sm-size);
 }
 
 /* An Input Group 32px tall, so it frames, hovers and focuses like every
@@ -96,20 +96,20 @@
      shared out, so "0.40" never clips while "#" and six digits get their
      room. While its letter is dragged, it holds the hover tint. */
 .cn-color-picker-field {
-  @apply h-(--density-32) min-w-0 shrink grow basis-[calc((var(--color-picker-field-chars)+1)*1ch+var(--density-6)+var(--density-4)*2+2px)] font-mono text-base data-scrubbing:bg-muted/50 md:text-(length:--type-caption-size);
+  @apply h-(--density-32) min-w-0 shrink grow basis-[calc((var(--color-picker-field-chars)+1)*1ch+var(--density-6)+var(--density-4)*2+2px)] font-mono text-base data-scrubbing:bg-muted/50 md:text-(length:--type-sm-size);
 }
 
 /* The letter names the channel and scrubs it sideways; muted, in the sans
      caption, close to the frame. Letter and value share one line box as tall
      as the field, so they line up. */
 .cn-color-picker-field-label {
-  @apply self-stretch py-0 ps-(--density-6)! pe-0! font-sans text-(length:--type-caption-size)! leading-(--density-32) font-medium text-muted-foreground data-scrubbable:cursor-ew-resize;
+  @apply self-stretch py-0 ps-(--density-6)! pe-0! font-sans text-(length:--type-sm-size)! leading-(--density-32) font-medium text-muted-foreground data-scrubbable:cursor-ew-resize;
 }
 
 /* Mono and tabular, so a value doesn't shift as it changes. At least 4px
      after the letter, so compact never sets the two side by side. */
 .cn-color-picker-field-input {
-  @apply h-full min-w-0 py-0! ps-[max(var(--density-4),--spacing(1))]! pe-(--density-4)! font-mono text-base leading-(--density-32) tabular-nums md:text-(length:--type-caption-size);
+  @apply h-full min-w-0 py-0! ps-[max(var(--density-4),--spacing(1))]! pe-(--density-4)! font-mono text-base leading-(--density-32) tabular-nums md:text-(length:--type-sm-size);
 }
 
 /* One row that never wraps: past the panel's width it scrolls sideways,

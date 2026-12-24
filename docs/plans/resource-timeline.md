@@ -117,35 +117,35 @@ Today the model, recurrence, loader, controller and panels are files of the `eve
 type CalendarEvent<TData = unknown> = {
   // ...every field as today
   /** The resources it occupies. Read by Resource Timeline; the calendar ignores it. */
-  resourceIds?: string[];
-};
+  resourceIds?: string[]
+}
 
 type TimelineResource<TData = unknown> = {
-  id: string;
-  title: string;
+  id: string
+  title: string
   /** Nesting: a room inside a room, a person inside a team. */
-  parentId?: string;
-  color?: EventCalendarColor;
+  parentId?: string
+  color?: EventCalendarColor
   /** No creating, moving in or changing events on this row. */
-  editable?: boolean;
+  editable?: boolean
   /** Overrides the timeline's working hours for this row. */
-  businessHours?: EventCalendarBusinessHours | false;
+  businessHours?: EventCalendarBusinessHours | false
   /** Overrides the timeline's `allowOverlap` for this row. */
-  allowOverlap?: boolean;
+  allowOverlap?: boolean
   /** The app's own fields; columns and `groupBy` read them. */
-  data?: TData;
-};
+  data?: TData
+}
 
 type ResourceTimelineColumn<TData = unknown> = {
-  id: string;
-  header: string;
+  id: string
+  header: string
   /** What the cell shows; the first column also carries the tree. */
-  value: (resource: TimelineResource<TData>) => string | number;
-  width?: number;
-  render?: (props: { resource: TimelineResource<TData> }) => React.ReactNode;
-};
+  value: (resource: TimelineResource<TData>) => string | number
+  width?: number
+  render?: (props: { resource: TimelineResource<TData> }) => React.ReactNode
+}
 
-type ResourceTimelineView = "day" | "week" | "month";
+type ResourceTimelineView = "day" | "week" | "month"
 ```
 
 - A flat list with `parentId` crosses JSON, a Convex query and the native bridge unchanged. A missing parent or a cycle throws a typed `ResourceTimelineTreeError` in development and is listed in §11's error states.
@@ -223,12 +223,12 @@ Parts: `ResourceTimeline`, `ResourceTimelineHeader`, `ResourceTimelineCreateButt
 ### 5.6 A calendar and a timeline on one store
 
 ```tsx
-const store = useEventStore({ events, onEventChange });
-const [date, setDate] = useQueryState("date", parseAsIsoDate);
+const store = useEventStore({ events, onEventChange })
+const [date, setDate] = useQueryState("date", parseAsIsoDate)
 const [mode, setMode] = useQueryState(
   "mode",
-  parseAsStringLiteral(["calendar", "timeline"]),
-);
+  parseAsStringLiteral(["calendar", "timeline"])
+)
 ```
 
 Both controllers take `store`, `date` and `onDateChange`. The date and mode live in the URL (nuqs), so switching keeps the day in view, an open details panel, pending changes and the undo stack.

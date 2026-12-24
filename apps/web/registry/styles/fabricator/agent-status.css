@@ -35,9 +35,11 @@
 
 /* The body grows from no height by its grid row, so streaming content
      keeps its natural height while open. It fades as it folds, on the
-     disclosure timing; reduced motion opens and closes at once. */
+     disclosure timing; reduced motion opens and closes at once. A body that
+     arrives open (a step that fails as it lands, a call that asks) grows in
+     the same way instead of appearing at full height. */
 .cn-agent-disclosure-panel {
-  @apply grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-disclosure-exit ease-exit motion-reduce:transition-none data-open:grid-rows-[1fr] data-open:opacity-100 data-open:duration-disclosure data-open:ease-enter;
+  @apply grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-disclosure-exit ease-exit motion-reduce:transition-none data-open:grid-rows-[1fr] data-open:opacity-100 data-open:duration-disclosure data-open:ease-enter data-open:starting:grid-rows-[0fr] data-open:starting:opacity-0;
 }
 
 .cn-agent-disclosure-panel-inner {

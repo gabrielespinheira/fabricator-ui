@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  EVENT_CHIP_WASH,
   type CalendarEvent,
+  EVENT_CHIP_WASH,
 } from "@/registry/fabricator/shared/lib/event-calendar-model"
 
 import {
   applyEventAction,
   ENGINE_THEME_VARIABLES,
+  type EngineEvent,
   getChangedEvent,
   getChipPalette,
   getChipTimeText,
@@ -22,7 +23,6 @@ import {
   getHiddenDays,
   getNextSlotRange,
   withAlpha,
-  type EngineEvent,
 } from "./event-calendar-native-model"
 
 const ZONE = "Europe/Lisbon"

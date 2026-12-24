@@ -4,11 +4,11 @@ import * as React from "react"
 
 import {
   MembersButton,
+  type MembersMenuItem,
   MembersMenuItems,
   MembersViewPanel,
   MembersViewTabs,
   notifyMembers,
-  type MembersMenuItem,
 } from "@/registry/bases/__base__/blocks/members-01/components/members-controls"
 import { MembersDetail } from "@/registry/bases/__base__/blocks/members-01/components/members-detail"
 import {
@@ -40,11 +40,11 @@ import {
   getRemovalBlock,
   getRoleChange,
   getTeamSummary,
-  isProblem,
-  sortRows,
   type Invitation,
+  isProblem,
   type MemberRole,
   type MembersFilter,
+  sortRows,
   type TeamRow,
 } from "@/registry/bases/__base__/blocks/members-01/lib/members-model"
 import {

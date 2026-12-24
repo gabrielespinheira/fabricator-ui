@@ -14,19 +14,19 @@ import {
   getIslandFrame,
   getIslandHeightSpring,
   isIslandGrowing,
+  type IslandSize,
   MORPH_ISLAND_SPRINGS,
   PRESS_KICK,
   PRESS_SCALE,
   SPEED_REFERENCE_STIFFNESS,
-  type IslandSize,
 } from "@/registry/bases/__base__/lib/morph-island-model"
 import {
   isSpringAtRest,
   resolveSpring,
   retimeSpring,
-  stepSpring,
   type SpringConfig,
   type SpringState,
+  stepSpring,
 } from "@/registry/bases/__base__/lib/spring-model"
 
 const MorphIslandContext = React.createContext<string | undefined>(undefined)

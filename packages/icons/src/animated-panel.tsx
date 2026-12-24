@@ -4,7 +4,7 @@ import { useId } from "react"
 
 import type { IconData, IconWeight } from "./generated/runtime/types.js"
 import { renderIcon } from "./icon.js"
-import { usePanelMotion, type AnimatedPanelIconProps } from "./panel-motion.js"
+import { type AnimatedPanelIconProps, usePanelMotion } from "./panel-motion.js"
 
 export function AnimatedPanelArtwork({
   data,

@@ -763,19 +763,19 @@
     "phosphor": "CommandIcon",
     "remixicon": "RiCommandLine"
   },
-  "CompassIcon": {
-    "lucide": "CompassIcon",
-    "tabler": "IconCompass",
-    "hugeicons": "Compass01Icon",
-    "phosphor": "CompassIcon",
-    "remixicon": "RiCompass3Line"
-  },
   "ContainerIcon": {
     "lucide": "ContainerIcon",
     "tabler": "IconBox",
     "hugeicons": "CubeIcon",
     "phosphor": "CubeIcon",
     "remixicon": "RiBox1Line"
+  },
+  "CornerDownRightIcon": {
+    "lucide": "CornerDownRightIcon",
+    "tabler": "IconCornerDownRight",
+    "hugeicons": "ArrowMoveDownRightIcon",
+    "phosphor": "ArrowElbowDownRightIcon",
+    "remixicon": "RiCornerDownRightLine"
   },
   "CornerUpLeftIcon": {
     "lucide": "CornerUpLeftIcon",
@@ -1232,13 +1232,6 @@
     "phosphor": "LifebuoyIcon",
     "remixicon": "RiLifebuoyLine"
   },
-  "LightbulbIcon": {
-    "lucide": "LightbulbIcon",
-    "tabler": "IconBulb",
-    "hugeicons": "BulbIcon",
-    "phosphor": "LightbulbIcon",
-    "remixicon": "RiLightbulbLine"
-  },
   "LinkIcon": {
     "lucide": "LinkIcon",
     "tabler": "IconLink",
@@ -1252,6 +1245,13 @@
     "hugeicons": "CheckListIcon",
     "phosphor": "ListChecksIcon",
     "remixicon": "RiListCheck3"
+  },
+  "ListEndIcon": {
+    "lucide": "ListEndIcon",
+    "tabler": "IconListDetails",
+    "hugeicons": "LeftToRightListDashIcon",
+    "phosphor": "ListPlusIcon",
+    "remixicon": "RiPlayListAddLine"
   },
   "ListFilterIcon": {
     "lucide": "ListFilterIcon",
@@ -1468,7 +1468,7 @@
     "tabler": "IconPlayerPause",
     "hugeicons": "PauseIcon",
     "phosphor": "PauseIcon",
-    "remixicon": "RiPauseFill"
+    "remixicon": "RiPauseLine"
   },
   "PencilIcon": {
     "lucide": "PencilIcon",
@@ -1545,7 +1545,7 @@
     "tabler": "IconPlayerPlay",
     "hugeicons": "PlayIcon",
     "phosphor": "PlayIcon",
-    "remixicon": "RiPlayFill"
+    "remixicon": "RiPlayLine"
   },
   "PlugIcon": {
     "lucide": "PlugIcon",
@@ -1801,10 +1801,10 @@
   },
   "SquareIcon": {
     "lucide": "SquareIcon",
-    "tabler": "IconPlayerStopFilled",
-    "hugeicons": "StopIcon",
-    "phosphor": "StopIcon",
-    "remixicon": "RiStopFill"
+    "tabler": "IconSquare",
+    "hugeicons": "SquareIcon",
+    "phosphor": "SquareIcon",
+    "remixicon": "RiStopLine"
   },
   "SquarePenIcon": {
     "lucide": "SquarePenIcon",
@@ -2064,6 +2064,13 @@
     "hugeicons": "Wallet01Icon",
     "phosphor": "WalletIcon",
     "remixicon": "RiWalletLine"
+  },
+  "WandSparklesIcon": {
+    "lucide": "WandSparklesIcon",
+    "tabler": "IconWand",
+    "hugeicons": "MagicWand01Icon",
+    "phosphor": "MagicWandIcon",
+    "remixicon": "RiMagicLine"
   },
   "WebhookIcon": {
     "lucide": "WebhookIcon",

@@ -1,40 +1,41 @@
 // The one command a setup turns into.
 
+import { getPackageSetupError } from "./react-package"
 import {
   DEFAULT_PROJECT_SETUP,
   hasRunnerChoice,
   hasTauriMobile,
   hasToolingChoice,
+  lookArgs,
   MONOREPO_FRAMEWORKS,
   normalizeProjectSetup,
-  projectName,
-  writeKeyValues,
   type PackageManager,
+  projectName,
   type ProjectSetup,
+  writeKeyValues,
 } from "./setup"
 
-export const CLI_PACKAGE = "fabricator-ui@latest"
+/** The CLI's short npm name; `fabricator-ui` publishes the same build. */
+export const CLI_NAME = "fabcli"
+export const CLI_PACKAGE = `${CLI_NAME}@latest`
 
 function sharedFlags(setup: ProjectSetup) {
+  // The package is the CLI's default, so it needs no flag.
   if (setup.distribution === "package") {
-    return [
-      "--distribution",
-      "package",
-      ...(Object.keys(setup.look).length > 0
-        ? ["--look", writeKeyValues(setup.look)]
-        : []),
-    ]
+    return [...lookArgs(setup.look)]
   }
   return [
+    // Copy-in is a choice only where the package would be the default.
+    ...(getPackageSetupError(setup) === null
+      ? ["--distribution", "source"]
+      : []),
     ...(setup.spinner === DEFAULT_PROJECT_SETUP.spinner
       ? []
       : ["--spinner", setup.spinner]),
     ...(setup.iconLibrary === DEFAULT_PROJECT_SETUP.iconLibrary
       ? []
       : ["--icons", setup.iconLibrary]),
-    ...(Object.keys(setup.look).length > 0
-      ? ["--look", writeKeyValues(setup.look)]
-      : []),
+    ...lookArgs(setup.look),
   ]
 }
 
@@ -44,7 +45,15 @@ function assistantFlags(setup: ProjectSetup) {
     "--agents",
     setup.assistants.join(","),
     ...(setup.skill ? [] : ["--no-skill"]),
-    ...(setup.mcp ? [] : ["--no-mcp"]),
+    ...(setup.stackSkills ? [] : ["--no-stack-skills"]),
+  ]
+}
+
+/** Only a new project gets the root docs. */
+function docFlags(setup: ProjectSetup) {
+  return [
+    ...(setup.designMd ? [] : ["--no-design-md"]),
+    ...(setup.agentsMd ? [] : ["--no-agents-md"]),
   ]
 }
 
@@ -98,6 +107,7 @@ function createArgs(setup: ProjectSetup) {
     ...(hasRunnerChoice(setup) && setup.runner !== DEFAULT_PROJECT_SETUP.runner
       ? ["--runner", setup.runner]
       : []),
+    ...(setup.backend === "none" ? [] : ["--backend", setup.backend]),
     ...sharedFlags(setup),
     ...(setup.appShell
       ? Object.keys(setup.shell).length > 0
@@ -107,6 +117,7 @@ function createArgs(setup: ProjectSetup) {
     ...(setup.sound ? [] : ["--no-sounds"]),
     ...(setup.components === "all" ? ["--all"] : []),
     ...assistantFlags(setup),
+    ...docFlags(setup),
     "--yes",
   ]
 }

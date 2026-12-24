@@ -9,7 +9,7 @@ component: true
 ## Installation
 
 ```bash
-npx fabricator-ui@latest add bot-face
+npx fabcli@latest add bot-face
 ```
 
 ## Usage
@@ -41,8 +41,8 @@ The optional hook maps a normalized snapshot into a stable expression. It holds 
 
 ```tsx
 import {
-  useBotFaceState,
   type BotFaceSessionSnapshot,
+  useBotFaceState,
 } from "@/hooks/use-bot-face-state"
 
 function AssistantStatus({ snapshot }: { snapshot: BotFaceSessionSnapshot }) {

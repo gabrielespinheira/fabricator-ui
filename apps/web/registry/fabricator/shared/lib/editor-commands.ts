@@ -17,6 +17,13 @@ import type { EditorKitRuntime } from "./editor-kit"
 import {
   createBlock,
   createBlockId,
+  type EditorBlock,
+  type EditorBlockType,
+  type EditorDocument,
+  type EditorInline,
+  type EditorMark,
+  type EditorPosition,
+  type EditorSelection,
   fromFlatOffset,
   getBlockText,
   getIndentLimit,
@@ -29,13 +36,6 @@ import {
   sortMarks,
   stableStringify,
   toFlatOffset,
-  type EditorBlock,
-  type EditorBlockType,
-  type EditorDocument,
-  type EditorInline,
-  type EditorMark,
-  type EditorPosition,
-  type EditorSelection,
 } from "./editor-model"
 import { insertTable } from "./editor-table"
 import {
@@ -44,6 +44,9 @@ import {
   canUndo,
   createEditorDraft,
   createSelection,
+  type EditorAttrs,
+  type EditorOperation,
+  type EditorState,
   insertBlocks,
   redo,
   replaceRange,
@@ -51,17 +54,10 @@ import {
   setMarks,
   splitBlock,
   undo,
-  type EditorAttrs,
-  type EditorOperation,
-  type EditorState,
 } from "./editor-transaction"
 
 type EditorCommandSurface =
-  | "toolbar"
-  | "bubble"
-  | "keyboard-bar"
-  | "insert"
-  | "block-type"
+  "toolbar" | "bubble" | "keyboard-bar" | "insert" | "block-type"
 
 type EditorCommandArgs = Readonly<
   Record<string, string | number | boolean | null>

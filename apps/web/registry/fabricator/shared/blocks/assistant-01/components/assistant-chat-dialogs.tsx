@@ -60,9 +60,8 @@ function AssistantRenameDialog({
           className="contents"
           onSubmit={(event) => {
             event.preventDefault()
-            const name = String(
-              new FormData(event.currentTarget).get("title") ?? ""
-            ).trim()
+            const rawTitle = new FormData(event.currentTarget).get("title")
+            const name = (typeof rawTitle === "string" ? rawTitle : "").trim()
             if (!name) {
               setError("Enter a name for the chat.")
               return

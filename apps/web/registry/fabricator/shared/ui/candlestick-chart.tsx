@@ -4,6 +4,8 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
+  type Candle,
+  type CandlestickConfig,
   getCandleBody,
   getCandlestickChartModel,
   getCandlestickTable,
@@ -13,15 +15,13 @@ import {
   getLastCloseMark,
   interpolateCandles,
   revealCandle,
-  type Candle,
-  type CandlestickConfig,
 } from "@/registry/bases/__base__/lib/chart-candlestick-model"
 import { CHART_LABEL_GAP } from "@/registry/bases/__base__/lib/chart-cartesian-model"
 import {
-  getNearestIndex,
-  getStaggeredProgress,
   type ChartActive,
   type ChartDatum,
+  getNearestIndex,
+  getStaggeredProgress,
 } from "@/registry/bases/__base__/lib/chart-model"
 import {
   ChartAxis,

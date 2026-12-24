@@ -6,10 +6,10 @@ import Svg, { G, Rect, Text as SvgText } from "react-native-svg"
 import { useResolveClassNames } from "uniwind"
 
 import {
-  getStaggeredProgress,
   type ChartActive,
   type ChartConfig,
   type ChartDatum,
+  getStaggeredProgress,
 } from "@/registry/fabricator/shared/lib/chart-model"
 import {
   getTreemapCellAt,

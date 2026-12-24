@@ -3,10 +3,10 @@
 // Open it with fabricator-ui://editor-native-spike.
 import * as React from "react"
 import {
-  EditorNativeTextView,
   type EditorNativeContent,
   type EditorNativeKeyCommand,
   type EditorNativeSelection,
+  EditorNativeTextView,
   type EditorNativeTextViewRef,
   type EditorNativeTheme,
 } from "@fabricator-ui/editor-native"
@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { Button } from "@/registry/native/ui/button"
 import { Text } from "@/registry/native/ui/text"
 
-import { FONT, useTheme, type Theme } from "../theme"
+import { FONT, type Theme, useTheme } from "../theme"
 import {
   deleteBackward,
   getSampleContent,

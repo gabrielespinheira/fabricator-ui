@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest"
 
 import {
   createBlock,
-  getBlockFingerprint,
   type EditorBlock,
   type EditorInline,
+  getBlockFingerprint,
 } from "./editor-model"
-import { parseMarkdown, type MarkdownSyntax } from "./markdown-parse"
+import { type MarkdownSyntax, parseMarkdown } from "./markdown-parse"
 
 type BlockShape = Pick<EditorBlock, "type" | "indent" | "content" | "attrs">
 

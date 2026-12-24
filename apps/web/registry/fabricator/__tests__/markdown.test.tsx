@@ -96,3 +96,110 @@ describe("Markdown", () => {
     expect(after).not.toContain('data-slot="syntax-highlight-caret"')
   })
 })
+
+describe("Markdown mentions", () => {
+  const Mention = ({
+    label,
+    sigil,
+    code,
+  }: {
+    label: string
+    sigil?: string
+    code: boolean
+    children: React.ReactNode
+  }) => (
+    <mark data-sigil={sigil ?? "none"} data-code={code}>
+      {label}
+    </mark>
+  )
+  const components = { mention: Mention }
+  const known = new Set(["@checkout.ts", "/review", "src/app.tsx"])
+  const isKnownMention = (mention: string) => known.has(mention)
+
+  it("draws known sigil mentions in text, lists and table cells", () => {
+    const html = render(
+      <Markdown
+        components={components}
+        mentions={["@", "/"]}
+        isKnownMention={isKnownMention}
+      >
+        {
+          "Fixed @checkout.ts, then ran /review.\n\n- see @checkout.ts\n\n| File |\n| --- |\n| @checkout.ts |"
+        }
+      </Markdown>
+    )
+    expect(html.match(/<mark data-sigil="@"/g)).toHaveLength(3)
+    expect(html).toContain(
+      '<mark data-sigil="/" data-code="false">/review</mark>.'
+    )
+  })
+
+  it("draws inline code the app knows, and leaves other code as code", () => {
+    const html = render(
+      <Markdown components={components} isKnownMention={isKnownMention}>
+        {"Open `src/app.tsx` and run `bun test`."}
+      </Markdown>
+    )
+    expect(html).toContain(
+      '<mark data-sigil="none" data-code="true">src/app.tsx</mark>'
+    )
+    expect(html).toMatch(/<code[^>]*>bun test<\/code>/)
+  })
+
+  it("never looks inside code blocks, links or addresses", () => {
+    const html = render(
+      <Markdown
+        components={components}
+        mentions={["@", "/"]}
+        isKnownMention={isKnownMention}
+      >
+        {
+          "```\n@checkout.ts\n```\n\n[@checkout.ts](https://acme.dev/review) and me@checkout.ts"
+        }
+      </Markdown>
+    )
+    expect(html).not.toContain("<mark")
+  })
+
+  it("leaves unknown names and text without a mention component alone", () => {
+    expect(
+      render(
+        <Markdown
+          components={components}
+          mentions={["@"]}
+          isKnownMention={() => false}
+        >
+          {"Ask @nobody"}
+        </Markdown>
+      )
+    ).not.toContain("<mark")
+    expect(
+      render(<Markdown mentions={["@"]}>{"Fixed @checkout.ts"}</Markdown>)
+    ).not.toContain("<mark")
+  })
+
+  it("waits for a boundary before drawing a mention at the end of a stream", () => {
+    const props = {
+      components,
+      mentions: ["@"],
+      isKnownMention: (mention: string) => mention.startsWith("@check"),
+    }
+    expect(
+      render(
+        <Markdown {...props} streaming>
+          {"Open @checkout.ts"}
+        </Markdown>
+      )
+    ).not.toContain("<mark")
+    expect(
+      render(
+        <Markdown {...props} streaming>
+          {"Open @checkout.ts now"}
+        </Markdown>
+      )
+    ).toContain("<mark")
+    expect(
+      render(<Markdown {...props}>{"Open @checkout.ts"}</Markdown>)
+    ).toContain("<mark")
+  })
+})

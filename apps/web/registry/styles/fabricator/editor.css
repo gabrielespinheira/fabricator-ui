@@ -39,7 +39,7 @@
 }
 
 .cn-editor-code-language {
-  @apply gap-(--density-4) px-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground hover:text-foreground;
+  @apply gap-(--density-4) px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground hover:text-foreground;
 }
 
 .cn-editor-code-copy {
@@ -161,7 +161,7 @@
 }
 
 .cn-editor-block-type-item {
-  @apply h-(--density-32) gap-(--density-8) rounded-(--radius-inner) px-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground transition-colors duration-feedback ease-feedback outline-none hover:bg-hover hover:text-foreground focus-visible:bg-hover focus-visible:text-foreground disabled:pointer-events-none disabled:opacity-40 aria-checked:font-medium aria-checked:text-foreground [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply h-(--density-32) gap-(--density-8) rounded-(--radius-inner) px-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground transition-colors duration-feedback ease-feedback outline-none hover:bg-hover hover:text-foreground focus-visible:bg-hover focus-visible:text-foreground disabled:pointer-events-none disabled:opacity-40 aria-checked:font-medium aria-checked:text-foreground [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 .cn-editor-menu-separator {
@@ -174,7 +174,7 @@
 
 /* Its row's colour, so it reads on a lit row too. */
 .cn-editor-block-type-shortcut {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-inherit;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-inherit;
 }
 
 /* As wide as the editor up to a comfortable address. */
@@ -183,7 +183,7 @@
 }
 
 .cn-editor-link-input {
-  @apply h-(--density-32) bg-transparent px-(--density-8) text-base text-foreground placeholder:text-muted-foreground md:text-(length:--type-body-size) md:leading-(--type-body-leading);
+  @apply h-(--density-32) bg-transparent px-(--density-8) text-base text-foreground placeholder:text-muted-foreground md:text-(length:--type-base-size) md:leading-(--type-base-leading);
 }
 
 .cn-editor-link-action {
@@ -201,7 +201,7 @@
 }
 
 .cn-editor-footer {
-  @apply gap-(--density-8) border-t border-border/60 px-(--density-12) py-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply gap-(--density-8) border-t border-border/60 px-(--density-12) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-editor-word-count {

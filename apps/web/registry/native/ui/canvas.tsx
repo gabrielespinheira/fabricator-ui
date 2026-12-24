@@ -29,12 +29,12 @@ import * as Clipboard from "expo-clipboard"
 import { AccessibilityInfo, Pressable, ScrollView, View } from "react-native"
 
 import {
-  useCanvasController,
   type CanvasAnnouncement,
   type CanvasApi,
   type CanvasClipboardPort,
   type CanvasDeleteEvent,
   type CanvasNotice,
+  useCanvasController,
 } from "@/registry/fabricator/shared/hooks/use-canvas"
 import {
   parseCanvasClipboard,
@@ -42,28 +42,28 @@ import {
 } from "@/registry/fabricator/shared/lib/canvas-clipboard"
 import { type CanvasLayoutEngine } from "@/registry/fabricator/shared/lib/canvas-layout"
 import {
-  getConnectedPorts,
-  getReadingOrder,
   type CanvasConnection,
   type CanvasData,
   type CanvasEdge,
   type CanvasEdgeChange,
   type CanvasNode,
   type CanvasNodeChange,
-  type CanvasPosition,
   type CanvasNodeStatus as CanvasRunStatus,
+  type CanvasPosition,
   type CanvasViewport,
+  getConnectedPorts,
+  getReadingOrder,
 } from "@/registry/fabricator/shared/lib/canvas-model"
 import { type CanvasConnectionRule } from "@/registry/fabricator/shared/lib/canvas-validation"
 import {
-  DEFAULT_MAX_ZOOM,
-  DEFAULT_MIN_ZOOM,
   type CanvasFitOptions,
   type CanvasLevelOfDetail,
+  DEFAULT_MAX_ZOOM,
+  DEFAULT_MIN_ZOOM,
 } from "@/registry/fabricator/shared/lib/canvas-viewport"
 import {
-  ControlSheet,
   type ControlMenuGroup,
+  ControlSheet,
 } from "@/registry/native/lib/control-sheet"
 import {
   Alert,
@@ -75,49 +75,49 @@ import { Button } from "@/registry/native/ui/button"
 import {
   CANVAS_LABELS,
   CanvasContext,
+  type CanvasContextValue,
+  type CanvasLabels,
+  type CanvasLibraryEntry,
+  type CanvasMode,
   CanvasStateContext,
   getNodeName,
   useCanvas,
   useCanvasContext,
   useCanvasNode,
-  type CanvasContextValue,
-  type CanvasLabels,
-  type CanvasLibraryEntry,
-  type CanvasMode,
 } from "@/registry/native/ui/canvas-context"
 import {
   CanvasConnectionLine,
-  CanvasEdgeLabel,
   CanvasEdge as CanvasEdgeView,
+  CanvasEdgeLabel,
 } from "@/registry/native/ui/canvas-edge"
 import {
-  CanvasEngine,
-  CanvasMinimap,
-  useCanvasViewport,
   type CanvasEdgeComponent,
+  CanvasEngine,
   type CanvasMenuTarget,
+  CanvasMinimap,
   type CanvasPanInput,
+  useCanvasViewport,
 } from "@/registry/native/ui/canvas-engine"
 import {
   CANVAS_NODE_TYPES,
   CanvasDefaultNode,
   CanvasGroupNode,
   CanvasHandle,
+  type CanvasHandleProps,
+  CanvasNode as CanvasNodeFrame,
+  type CanvasNodeComponent,
   CanvasNodeContent,
   CanvasNodeDescription,
   CanvasNodeFooter,
-  CanvasNode as CanvasNodeFrame,
   CanvasNodeHeader,
   CanvasNodeIcon,
+  type CanvasNodeProps,
   CanvasNodeResizer,
   CanvasNodeStatus,
   CanvasNodeTitle,
   CanvasNodeToolbar,
   CanvasNoteNode,
   CanvasPlaceholderNode,
-  type CanvasHandleProps,
-  type CanvasNodeComponent,
-  type CanvasNodeProps,
 } from "@/registry/native/ui/canvas-node"
 import {
   Empty,

@@ -4,22 +4,22 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
+  type FunnelOrientation,
+  type FunnelStage,
   getFunnelLabels,
   getFunnelModel,
   getFunnelStagePath,
   getFunnelTable,
   getFunnelTooltip,
   interpolateFunnelStages,
-  type FunnelOrientation,
-  type FunnelStage,
 } from "@/registry/bases/__base__/lib/chart-funnel-model"
 import {
-  getNearestIndex,
-  getStaggeredProgress,
   type ChartActive,
   type ChartColor,
   type ChartConfig,
   type ChartDatum,
+  getNearestIndex,
+  getStaggeredProgress,
 } from "@/registry/bases/__base__/lib/chart-model"
 import {
   ChartBand,

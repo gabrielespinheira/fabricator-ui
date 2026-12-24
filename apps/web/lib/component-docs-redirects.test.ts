@@ -5,10 +5,13 @@ import { describe, expect, it } from "vitest"
 
 import { getComponentDocsRedirects } from "./component-docs-redirects.mjs"
 
+// The web app's folder, so the test runs from any working directory.
+const WEB = path.resolve(import.meta.dirname, "..")
+
 const redirects = getComponentDocsRedirects()
 
 function listPages(folder: string) {
-  return readdirSync(path.join(process.cwd(), folder))
+  return readdirSync(path.join(WEB, folder))
     .filter((file) => file.endsWith(".mdx"))
     .map((file) => file.replace(/\.mdx$/, ""))
 }
@@ -94,8 +97,7 @@ describe("component docs redirects", () => {
     ["sonner", "/docs/components/toast"],
     ["direction", "/docs"],
     ["time-wheel", "/docs/components/time-input"],
-    ["fabricator-root", "/docs/installation/react-native"],
-    ["text", "/docs/foundations/typography"],
+    ["fabricator-root", "/docs/foundations/theme"],
     ["typography", "/docs/foundations/typography"],
   ])("moves %s and its Markdown to the owning guide", (name, destination) => {
     expect(pages.has(name)).toBe(false)

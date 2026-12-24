@@ -21,6 +21,8 @@ export type Exceptions = z.infer<typeof exceptionsSchema>
 export type RegistryEntry = { name: string; type: string }
 
 const COMPONENT_TYPES = new Set(["registry:ui", "registry:component"])
+/** Items packages/html/src/start.tsx loads to wrap islands for `<html data-density>` and `dir="rtl"`. */
+export const RUNTIME_PROVIDER_ITEMS = new Set(["density", "direction"])
 
 /** The registry items the HTML package bundles, and every problem with the exceptions list. */
 export function selectItems(
@@ -51,7 +53,11 @@ export function selectItems(
   }
 
   const components = entries
-    .filter((entry) => COMPONENT_TYPES.has(entry.type))
+    .filter(
+      (entry) =>
+        COMPONENT_TYPES.has(entry.type) ||
+        RUNTIME_PROVIDER_ITEMS.has(entry.name)
+    )
     .map((entry) => entry.name)
     .filter((name) => !excluded.has(name))
     .sort()

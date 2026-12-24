@@ -22,7 +22,7 @@
 }
 
 .cn-model-picker-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 /* A plain caption starts at the icon column; a ModelPickerBack fills the row
@@ -32,7 +32,7 @@
 }
 
 .cn-model-picker-header-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* The back row: a full-width target, the chevron in the icon column and the
@@ -50,7 +50,7 @@
 }
 
 .cn-model-picker-back-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 /* A button that opens another view: ghost, its leading icon pulled into the
@@ -64,7 +64,7 @@
 }
 
 .cn-model-picker-view-trigger-text {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading) font-medium text-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
 }
 
 .cn-model-picker-view-trigger-icon {
@@ -92,7 +92,7 @@
 }
 
 .cn-model-picker-route-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-model-picker-route-text-lit {
@@ -106,7 +106,7 @@
 
 /* Under the label, in the text column. */
 .cn-model-picker-route-caption {
-  @apply ps-[calc(var(--density-8)+var(--density-icon-16))] text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply ps-[calc(var(--density-8)+var(--density-icon-16))] text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* A provider's models under its label. React Native can't pin a header
@@ -121,7 +121,7 @@
 }
 
 .cn-model-picker-group-label-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 /* Menu rows, their names lined up under the provider's: muted until lit, the
@@ -163,7 +163,7 @@
 }
 
 .cn-model-picker-item-meta-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 /* Effort: the model button and the level's name over a 20pt rail. The fill
@@ -174,11 +174,11 @@
      white knob at 24pt, 2pt proud of the rail; it steps between levels on the
      feedback timing and gives a little under a finger. */
 .cn-model-picker-effort {
-  @apply gap-(--density-4) px-(--density-8) pt-0.5 pb-(--density-10);
+  @apply gap-(--density-8) px-(--density-8) pt-0.5 pb-(--density-10);
 }
 
 .cn-model-picker-effort-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 .cn-model-picker-effort-label-tint {
@@ -255,7 +255,7 @@
 }
 
 .cn-model-picker-effort-meter-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 /* A setting under the panel, ruled off from what's above. */
@@ -271,5 +271,5 @@
 }
 
 .cn-model-picker-setting-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }

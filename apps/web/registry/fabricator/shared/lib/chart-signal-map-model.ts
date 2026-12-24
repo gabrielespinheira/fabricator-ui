@@ -6,12 +6,12 @@
 // progress, so a frame is pure and both platforms draw the same one.
 
 import {
-  formatChartNumber,
-  MISSING_VALUE,
   type ChartPaint,
   type ChartPoint,
   type ChartTableData,
   type ChartTooltipContent,
+  formatChartNumber,
+  MISSING_VALUE,
 } from "./chart-model"
 import {
   SIGNAL_MAP_LAND,

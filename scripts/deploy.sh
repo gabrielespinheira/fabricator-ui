@@ -6,8 +6,8 @@
 # That includes the installable registry under /r/**. Vercel's own Git builds
 # are off (apps/web/vercel.json); this script is the only way the site ships.
 #
-#   bun run deploy              production deploy; only from a clean, pushed `main`
-#   bun run deploy -- --preview preview deploy of the current checkout
+#   ./scripts/deploy.sh            production deploy; only from a clean, pushed `main`
+#   ./scripts/deploy.sh --preview  preview deploy of the current checkout
 #
 # A production deploy first publishes the icon packages and editor-native
 # (scripts/publish-icons.sh), since `/init` installs @fabricator-ui/icons by
@@ -41,7 +41,7 @@ if [ "$mode" = production ]; then
   [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] \
     || { echo "main is not at origin/main. Pull or push first." >&2; exit 1; }
   # Fail before the long build, not after it.
-  bun run release:check
+  bun scripts/check-versions.ts
   npm whoami > /dev/null 2>&1 || { echo "Log in to npm first: npm login" >&2; exit 1; }
   gh auth status > /dev/null 2>&1 || { echo "Log in to GitHub first: gh auth login" >&2; exit 1; }
 fi

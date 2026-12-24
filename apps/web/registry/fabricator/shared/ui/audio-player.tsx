@@ -6,14 +6,14 @@ import { cn } from "cn"
 import { usePointerFocus } from "@/registry/bases/__base__/hooks/use-pointer-focus"
 import {
   AUDIO_PLAYER_RATES,
+  type AudioPlayerAction,
+  type AudioPlayerVariant,
   formatAudioRate,
   getAudioPlayerKeyAction,
   getAudioTimeLabels,
   getAudioWaveformBarCount,
   getAudioWaveformBars,
   getNextAudioRate,
-  type AudioPlayerAction,
-  type AudioPlayerVariant,
 } from "@/registry/bases/__base__/lib/audio-player-model"
 import {
   updateMediaClock,

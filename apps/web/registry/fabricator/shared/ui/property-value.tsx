@@ -23,13 +23,13 @@ import {
   toPropertyDate,
 } from "@/registry/bases/__base__/lib/property-model"
 import {
+  type PropertyDefinition,
+  type PropertyOption,
+  type PropertyTypeMap,
   readNumberSetting,
   readSwitchSetting,
   readTextSetting,
   resolveProperty,
-  type PropertyDefinition,
-  type PropertyOption,
-  type PropertyTypeMap,
 } from "@/registry/bases/__base__/lib/property-types"
 import {
   PropertyAvatar,

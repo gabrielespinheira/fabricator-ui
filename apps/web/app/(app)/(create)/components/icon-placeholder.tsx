@@ -1,6 +1,6 @@
 "use client"
 
-import { lazy, Suspense, type ComponentProps } from "react"
+import { type ComponentProps, lazy, Suspense } from "react"
 import type { IconComponent } from "@fabricator-ui/icons"
 import type { IconLibraryName } from "shadcn/icons"
 

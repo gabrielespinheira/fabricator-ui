@@ -1,22 +1,33 @@
 /* MARK: Message */
 
-/* A turn: 14pt chat body, avatar and content 8pt apart. */
+/* A turn: avatar and content 8pt apart. */
 .cn-message {
   @apply gap-(--density-8);
 }
 
-.cn-message-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+/* Reading text, 16pt at every density (14 and 18 for sm and lg): the sizes
+     of Markdown, so a bubble and a reply match. The website grows it with
+     the base type where that's larger. */
+.cn-message-text-size-sm {
+  @apply text-[14px] leading-[20px];
 }
 
-/* Lifts the avatar to the bubble when a footer row sits under it
-     (footer line 18pt + content gap 6pt). */
+.cn-message-text-size-default {
+  @apply text-[16px] leading-[24px];
+}
+
+.cn-message-text-size-lg {
+  @apply text-[18px] leading-[28px];
+}
+
+/* The avatar lifts to the bubble over a footer row by the footer's caption
+     line and the gap (set in the source, from the type and density). */
 .cn-message-avatar {
-  @apply min-w-(--density-32) rounded-full bg-muted data-[footer=true]:-translate-y-6;
+  @apply min-w-(--density-32) rounded-full bg-muted;
 }
 
 .cn-message-content {
-  @apply gap-(--density-6);
+  @apply gap-(--density-8);
 }
 
 /* Meta rows: 12pt muted captions, inset 4pt from the bubble edge (flush for
@@ -26,7 +37,7 @@
 }
 
 .cn-message-header-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground;
 }
 
 .cn-message-footer {
@@ -34,7 +45,7 @@
 }
 
 .cn-message-footer-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground tabular-nums;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground tabular-nums;
 }
 
 /* Messages from one sender stack as closely as a bubble group, and their
@@ -52,11 +63,7 @@
      the corners shared with a neighbour from the same sender, on the side
      the bubble hangs from, tightened to a mark. */
 .cn-message-bubble-content {
-  @apply corner-curve rounded-(--radius-surface) border border-transparent px-(--density-14) py-(--density-8) data-[align=end]:self-end data-[joined-ee=true]:rounded-ee-(--radius-mark) data-[joined-es=true]:rounded-es-(--radius-mark) data-[joined-se=true]:rounded-se-(--radius-mark) data-[joined-ss=true]:rounded-ss-(--radius-mark);
-}
-
-.cn-message-bubble-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply corner-curve rounded-(--radius-surface) border border-transparent px-(--density-16) py-(--density-10) data-[align=end]:self-end data-[joined-ee=true]:rounded-ee-(--radius-mark) data-[joined-es=true]:rounded-es-(--radius-mark) data-[joined-se=true]:rounded-se-(--radius-mark) data-[joined-ss=true]:rounded-ss-(--radius-mark) data-[size=lg]:px-(--density-20) data-[size=lg]:py-(--density-12) data-[size=sm]:px-(--density-12) data-[size=sm]:py-(--density-8);
 }
 
 /* Bubbles leave a fifth of the row free; the ghost reply runs the full width. */
@@ -141,7 +148,7 @@
 
 /* Ghost: the assistant reply, plain foreground text without a frame. */
 .cn-message-bubble-content-variant-ghost {
-  @apply rounded-none border-0 bg-transparent p-0 active:bg-hover;
+  @apply rounded-none border-0 bg-transparent p-0 active:bg-hover data-[size=lg]:p-0 data-[size=sm]:p-0;
 }
 
 .cn-message-bubble-text-variant-ghost {
@@ -162,7 +169,7 @@
 }
 
 .cn-message-reactions-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-message-reactions-side-top {
@@ -183,4 +190,56 @@
 
 .cn-message-bubble-group {
   @apply gap-1;
+}
+
+/* The person's text: its lines, then Show more under a folded one. */
+.cn-message-text {
+  @apply gap-(--density-4);
+}
+
+.cn-message-text-body {
+  @apply min-w-0;
+}
+
+/* Show more: a quiet caption-sized button, its touch target widened in the
+     source. */
+.cn-message-text-toggle {
+  @apply self-start;
+}
+
+.cn-message-text-toggle-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground/75;
+}
+
+/* A mention: the composer's colour for its sigil or kind, in medium weight.
+     No wash: a nested Text's background takes no padding or corners and
+     stops short of an inline icon, so it read as a selection. Files are
+     info, skills the syntax keyword's violet (set in the source), artifacts
+     warning, cards success, anything else the primary role. */
+.cn-message-mention {
+  @apply font-medium;
+}
+
+.cn-message-mention-tone-info {
+  @apply text-info-text;
+}
+
+.cn-message-mention-tone-skill {
+  @apply text-info-text;
+}
+
+.cn-message-mention-tone-warning {
+  @apply text-warning-text;
+}
+
+.cn-message-mention-tone-success {
+  @apply text-success-text;
+}
+
+.cn-message-mention-tone-primary {
+  @apply text-primary-text;
+}
+
+.cn-message-mention-icon {
+  @apply pe-1;
 }

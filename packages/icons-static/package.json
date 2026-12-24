@@ -1,34 +1,53 @@
 {
   "name": "@fabricator-ui/icons-static",
-  "version": "0.12.0",
+  "version": "0.13.1",
   "description": "Fabricator Icons and Emoji as SVG files, a sprite, JSON data and SVG strings, plus a PNG exporter for desktop apps.",
-  "license": "MIT",
-  "type": "module",
+  "keywords": [
+    "brand-icons",
+    "duotone",
+    "emoji",
+    "fabricator-ui",
+    "icons",
+    "sprite",
+    "svg"
+  ],
   "homepage": "https://fabricator.sharphaw.com/icons",
+  "bugs": {
+    "url": "https://github.com/gabrielespinheira/fabricator-ui/issues"
+  },
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/gabrielespinheira/fabricator-ui",
     "directory": "packages/icons-static"
   },
-  "bugs": {
-    "url": "https://github.com/gabrielespinheira/fabricator-ui/issues"
+  "bin": {
+    "fabricator-icons": "./dist/esm/cli.js"
   },
-  "keywords": [
-    "fabricator-ui",
+  "files": [
+    "dist",
     "icons",
+    "brands",
+    "sprite.svg",
+    "brands-sprite.svg",
+    "icon-nodes.json",
+    "icon-scales.json",
+    "brand-nodes.json",
+    "tags.json",
+    "LICENSE.md",
+    "BRANDS.md",
+    "files",
+    "files-sprite.svg",
+    "fill",
     "duotone",
-    "brand-icons",
     "emoji",
-    "svg",
-    "sprite"
+    "emoji.json"
   ],
+  "type": "module",
   "sideEffects": false,
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
   "types": "./dist/esm/index.d.ts",
-  "bin": {
-    "fabricator-icons": "./dist/esm/cli.js"
-  },
   "exports": {
     ".": {
       "import": {
@@ -68,8 +87,6 @@
     "./icon-scales.json": "./icon-scales.json",
     "./brand-nodes.json": "./brand-nodes.json",
     "./tags.json": "./tags.json",
-    "./emoji/*.svg": "./emoji/*.svg",
-    "./emoji.json": "./emoji.json",
     "./package.json": "./package.json",
     "./files": {
       "import": {
@@ -142,38 +159,24 @@
         "types": "./dist/cjs/svg.d.ts",
         "default": "./dist/cjs/svg.js"
       }
-    }
+    },
+    "./emoji/*.svg": "./emoji/*.svg",
+    "./emoji.json": "./emoji.json"
   },
-  "files": [
-    "dist",
-    "icons",
-    "brands",
-    "sprite.svg",
-    "brands-sprite.svg",
-    "icon-nodes.json",
-    "icon-scales.json",
-    "brand-nodes.json",
-    "tags.json",
-    "LICENSE.md",
-    "BRANDS.md",
-    "files",
-    "files-sprite.svg",
-    "fill",
-    "duotone",
-    "emoji",
-    "emoji.json"
-  ],
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "lint": "bun run generate && vp lint",
     "generate": "bun ./scripts/generate.ts",
     "build": "bun run generate && bun ./scripts/build.ts",
-    "typecheck": "bun run generate && tsc --noEmit",
-    "test": "bun run generate && vitest run",
-    "format:write": "vp fmt \"{src,scripts}/**/*.ts\" \"!src/generated/**\" package.json tsconfig.json tsconfig.build.json tsconfig.cjs.json README.md",
-    "format:check": "vp fmt --check \"{src,scripts}/**/*.ts\" \"!src/generated/**\" package.json tsconfig.json tsconfig.build.json tsconfig.cjs.json README.md"
+    "typecheck": "bun run generate && bun check",
+    "test": "bun run generate && bun test --parallel --timeout=60000 ./src"
+  },
+  "devDependencies": {
+    "@fabricator-ui/icons-core": "workspace:*",
+    "@resvg/resvg-js": "2.6.2",
+    "@types/node": "22.20.7",
+    "typescript": "7.0.2"
   },
   "peerDependencies": {
     "@resvg/resvg-js": "^2.6.2"
@@ -182,12 +185,5 @@
     "@resvg/resvg-js": {
       "optional": true
     }
-  },
-  "devDependencies": {
-    "@fabricator-ui/icons-core": "workspace:*",
-    "@resvg/resvg-js": "2.6.2",
-    "@types/node": "22.20.7",
-    "typescript": "7.0.2",
-    "vitest": "5.1.2"
   }
 }

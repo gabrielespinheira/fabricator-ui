@@ -1,0 +1,116 @@
+---
+title: Text
+description: Six headings and four text sizes, in the same styles every component uses.
+component: true
+---
+
+<ComponentPreview name="text-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabcli@latest add text
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="text" title="components/ui/text.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Text } from "@/components/ui/text"
+```
+
+```tsx
+<Text variant="h2">Workspace</Text>
+<Text tone="muted">How members and customers recognize you.</Text>
+```
+
+A card title, a dialog title and `<Text variant="h4">` are the same thing: components set their text from the same ten styles, so text you add sits on the same scale. The sizes follow the region's [density](/docs/foundations/density), and the full scale is on the [Typography](/docs/foundations/typography) page.
+
+## Headings
+
+`h1` to `h6` render the matching heading element and are semibold. `h1` to `h4` use the heading family and tighten as they grow; `h5` and `h6` are the base and small sizes, for titles inside rows and groups.
+
+<ComponentPreview name="text-headings" />
+
+| Variant | Default size | Use |
+| --- | --- | --- |
+| `h1` | 30/36 | A page title, a headline number |
+| `h2` | 24/30 | A section of a page |
+| `h3` | 20/26 | A dialog, sheet or panel |
+| `h4` | 17/24 | A card or a group |
+| `h5` | 15/22 | A row's title, a person's name in a list |
+| `h6` | 13/18 | A label over a group of rows |
+
+## Text sizes
+
+`base` is the default: what people read and act on. Use `sm` for anything that supports it and `xs` only for marks that repeat something visible.
+
+<ComponentPreview name="text-sizes" />
+
+| Variant | Default size | Use |
+| --- | --- | --- |
+| `lg` | 17/26 | An introduction under a title |
+| `base` | 15/22 | Sentences, values, table cells |
+| `sm` | 13/18 | Descriptions, helpers, metadata, timestamps |
+| `xs` | 12/16 | Badges, keys, counters |
+
+## Tones
+
+Two text steps carry the hierarchy: the default foreground and `muted`. Status tones are for text that reports one. `inherit` keeps the parent's colour, for text inside a link or a control.
+
+<ComponentPreview name="text-tones" />
+
+## Numbers
+
+`tabular` gives every figure the same width, so a value that updates doesn't shift and a column lines up. Render a heading-sized number as a paragraph when it isn't a heading.
+
+<ComponentPreview name="text-stat" />
+
+## Lines
+
+`lines` clamps the text with an ellipsis. One line truncates.
+
+<ComponentPreview name="text-lines" />
+
+## React Native
+
+The same `Text` renders React Native's `Text`, at iOS's sizes on phones: a 17pt base on iOS and Android. Every string in React Native has to be inside one, so inside a control it takes the control's text without a variant; set a variant, tone or weight to override it. Headings get the heading role and level.
+
+## API Reference
+
+### Text
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `variant` | `"h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6" \| "lg" \| "base" \| "sm" \| "xs"` | `"base"` |
+| `tone` | `"default" \| "muted" \| "inherit" \| "info" \| "success" \| "warning" \| "destructive"` | `"default"` |
+| `weight` | `"regular" \| "medium" \| "semibold" \| "bold"` | The variant's |
+| `tabular` | `boolean` | `false` |
+| `lines` | `number` | - |
+| `render` | `React.ReactElement` | The variant's heading, or `p` |
+| `className` | `string` | - |

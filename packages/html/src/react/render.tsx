@@ -1,12 +1,12 @@
 import {
   Component,
+  type ComponentType,
   createElement,
+  type ErrorInfo,
   Fragment,
+  type ReactNode,
   useCallback,
   useSyncExternalStore,
-  type ComponentType,
-  type ErrorInfo,
-  type ReactNode,
 } from "react"
 
 import type { OpenStore } from "../actions/model"
@@ -134,7 +134,7 @@ export function ErrorBox({ message }: { message: string }) {
   )
 }
 
-type BoundaryProps = { tag: string; children: ReactNode }
+type BoundaryProps = { tag: string; children?: ReactNode }
 
 /** One failing component shows its error; the rest of the page renders. */
 export class IslandBoundary extends Component<

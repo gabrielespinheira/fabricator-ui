@@ -9,9 +9,9 @@ import { useControllableState } from "@rn-primitives/hooks"
 import { cva } from "class-variance-authority"
 import { cn } from "cn"
 import {
+  type GestureResponderEvent,
   useWindowDimensions,
   View,
-  type GestureResponderEvent,
 } from "react-native"
 import Animated, {
   useAnimatedStyle,
@@ -50,7 +50,7 @@ import {
   getVerticalSide,
   useTriggerOpen,
 } from "@/registry/native/lib/overlay-model"
-import { resolveRender, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, resolveRender } from "@/registry/native/lib/render"
 import { DisclosurePanel } from "@/registry/native/ui/collapsible"
 import { DensityScope, useDensity } from "@/registry/native/ui/density"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"

@@ -5,10 +5,10 @@ import * as React from "react"
 import { Gesture } from "react-native-gesture-handler"
 import {
   runOnJS,
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 
 import { useMotion } from "@/registry/native/lib/motion"

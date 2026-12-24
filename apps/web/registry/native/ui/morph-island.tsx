@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cn } from "cn"
-import { View, type LayoutChangeEvent } from "react-native"
+import { type LayoutChangeEvent, View } from "react-native"
 import Animated, {
   runOnJS,
   useAnimatedStyle,
@@ -15,18 +15,18 @@ import {
   getIslandFrame,
   getIslandHeightSpring,
   isIslandGrowing,
+  type IslandSize,
   MORPH_ISLAND_SPRINGS,
   PRESS_KICK,
   PRESS_SCALE,
   SPEED_REFERENCE_STIFFNESS,
-  type IslandSize,
 } from "@/registry/fabricator/shared/lib/morph-island-model"
 import {
   isSpringAtRest,
   retimeSpring,
-  stepSpring,
   type SpringConfig,
   type SpringState,
+  stepSpring,
 } from "@/registry/fabricator/shared/lib/spring-model"
 import { useMotion, useMotionSprings } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"

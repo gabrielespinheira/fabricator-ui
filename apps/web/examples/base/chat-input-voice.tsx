@@ -10,10 +10,10 @@ import {
   ChatInputAttachments,
   ChatInputFooter,
   ChatInputMic,
+  type ChatInputMicActivity,
   ChatInputSubmit,
   ChatInputTextarea,
   useChatInputAttachments,
-  type ChatInputMicActivity,
 } from "@/styles/base-fabricator/ui/chat-input"
 
 // Voice chat listens to your microphone: the glow and the mic icon react to

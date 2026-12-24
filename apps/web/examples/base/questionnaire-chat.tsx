@@ -104,7 +104,7 @@ function getLabel(name: string, value: FormDataEntryValue) {
   const question = QUESTIONS.find((entry) => entry.name === name)
   return (
     question?.choices.find((choice) => choice.value === value)?.label ??
-    String(value)
+    (typeof value === "string" ? value : value.name)
   )
 }
 
@@ -178,7 +178,7 @@ export function QuestionnaireChat() {
             </Message>
           ) : (
             <Message key={line.id}>
-              <MessageContent className="text-sm">{line.text}</MessageContent>
+              <MessageContent className="type-sm">{line.text}</MessageContent>
             </Message>
           )
         )}

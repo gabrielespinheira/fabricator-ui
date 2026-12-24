@@ -1,6 +1,6 @@
 {
   "name": "@fabricator-ui/demo-electron",
-  "version": "0.12.0",
+  "version": "0.13.1",
   "private": true,
   "description": "The Electron demo: the website's /desktop route in an Electron window.",
   "license": "MIT",
@@ -8,8 +8,7 @@
   "main": "main.mjs",
   "scripts": {
     "dev": "bun ./scripts/dev.ts",
-    "typecheck": "tsc --noEmit",
-    "format:check": "vp fmt --check \"**/*.{ts,mjs,cjs,json}\""
+    "typecheck": "bun check"
   },
   "devDependencies": {
     "electron": "45.6.1"

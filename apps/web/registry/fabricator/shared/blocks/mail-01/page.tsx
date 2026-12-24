@@ -19,21 +19,21 @@ import {
   MailListEmpty,
 } from "@/registry/bases/__base__/blocks/mail-01/components/mail-list-empty"
 import {
-  MailListToolbar,
   type MailBulkAction,
+  MailListToolbar,
 } from "@/registry/bases/__base__/blocks/mail-01/components/mail-list-toolbar"
 import {
   getMailViewLabel,
   MailSidebar,
 } from "@/registry/bases/__base__/blocks/mail-01/components/mail-sidebar"
 import {
-  MailThreadHeader,
   type MailThreadAction,
+  MailThreadHeader,
 } from "@/registry/bases/__base__/blocks/mail-01/components/mail-thread-header"
 import {
+  type MailRowAction,
   MailThreadList,
   MailThreadListSkeleton,
-  type MailRowAction,
 } from "@/registry/bases/__base__/blocks/mail-01/components/mail-thread-list"
 import { MailThreadView } from "@/registry/bases/__base__/blocks/mail-01/components/mail-thread-view"
 import { useMailShortcuts } from "@/registry/bases/__base__/blocks/mail-01/hooks/use-mail-shortcuts"
@@ -62,17 +62,17 @@ import {
   getVisibleThreads,
   hasDraftContent,
   isSameDraft,
-  mailReducer,
-  ME,
-  splitDraftBody,
   type MailAccountId,
   type MailAction,
   type MailBox,
   type MailFilter,
+  mailReducer,
   type MailReplyDraft,
   type MailThread,
   type MailThreadMove,
   type MailView,
+  ME,
+  splitDraftBody,
 } from "@/registry/bases/__base__/blocks/mail-01/lib/mail-model"
 import { useIsMobile } from "@/registry/bases/__base__/hooks/use-mobile"
 import {
@@ -651,7 +651,7 @@ function Mail() {
             <SidebarTrigger />
           )}
           {isListPage ? (
-            <h1 className="min-w-0 flex-1 truncate text-(length:--type-lead-size) leading-(--type-lead-leading) weight-semibold">
+            <h1 className="min-w-0 flex-1 truncate text-(length:--type-lg-size) leading-(--type-lg-leading) weight-semibold">
               {label}
             </h1>
           ) : (
@@ -792,7 +792,7 @@ function Mail() {
                 isPhone ? (
                   caughtUp
                 ) : (
-                  <p className="px-(--density-10) py-(--density-8) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground">
+                  <p className="px-(--density-10) py-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground">
                     Nothing left to read.
                   </p>
                 )

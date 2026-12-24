@@ -5,14 +5,13 @@ import { z } from "zod"
 
 import { readPackageRegistryFiles } from "./package-registry-files"
 
+// The web app's folder, so the test runs from any working directory.
+const WEB = path.resolve(import.meta.dirname, "..")
+
 describe("Base UI standalone blocks", () => {
   const base = "base"
   it("includes every local module imported by a copied block", async () => {
-    const root = path.join(
-      process.cwd(),
-      "public/r/styles/icons-fabricator",
-      base
-    )
+    const root = path.join(WEB, "public/r/styles/icons-fabricator", base)
     const prefix = `registry/${base}-fabricator/`
     const { items } = z
       .object({

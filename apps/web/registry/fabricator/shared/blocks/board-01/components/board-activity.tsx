@@ -5,9 +5,9 @@ import * as React from "react"
 import { boardIcons } from "@/registry/bases/__base__/blocks/board-01/components/board-icons"
 import { BOARD_PEOPLE } from "@/registry/bases/__base__/blocks/board-01/lib/board-data"
 import {
+  type BoardActivity,
   describeChange,
   formatTicketTime,
-  type BoardActivity,
 } from "@/registry/bases/__base__/blocks/board-01/lib/board-model"
 import {
   InputGroup,
@@ -57,7 +57,7 @@ export function BoardActivityList({
           const time = (
             <time
               dateTime={new Date(entry.at).toISOString()}
-              className="text-(length:--type-caption-size) leading-(--type-caption-leading) whitespace-nowrap text-muted-foreground"
+              className="text-(length:--type-sm-size) leading-(--type-sm-leading) whitespace-nowrap text-muted-foreground"
             >
               {formatTicketTime(entry.at, now)}
             </time>

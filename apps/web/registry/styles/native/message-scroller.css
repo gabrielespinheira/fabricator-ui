@@ -18,8 +18,9 @@
   @apply text-background;
 }
 
+/* 24pt between turns, as on the website, for 16pt reading text. */
 .cn-message-scroller-content {
-  @apply gap-(--density-20);
+  @apply gap-(--density-24);
 }
 
 /* The row above the first message, one control height as on the website. */

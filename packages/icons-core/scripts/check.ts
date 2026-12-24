@@ -1,4 +1,4 @@
-/** bun run icons:check: the spec checks for originals, brands and duotone. */
+/** `bun run validate`: the spec checks for originals, brands and duotone. */
 import { checkSources } from "../src/check"
 
 const errors = checkSources()

@@ -14,11 +14,7 @@
     if (!node || node.nodeType !== 1) return node ? node.nodeName : "gone"
     const id = node.id ? `#${node.id}` : ""
     const slot = node.dataset.slot ? `[data-slot=${node.dataset.slot}]` : ""
-    const label = (
-      node.getAttribute("aria-label") ||
-      node.textContent ||
-      ""
-    )
+    const label = (node.getAttribute("aria-label") || node.textContent || "")
       .trim()
       .replace(/\s+/g, " ")
       .slice(0, 40)
@@ -140,9 +136,10 @@
           element: describe(element),
           from: [before.text.trim(), Math.round(before.width * 10) / 10],
           to: [element.textContent.trim(), Math.round(width * 10) / 10],
-          tabular: getComputedStyle(element).fontVariantNumeric.includes(
-            "tabular-nums"
-          ),
+          tabular:
+            getComputedStyle(element).fontVariantNumeric.includes(
+              "tabular-nums"
+            ),
         })
       measure(element)
     }

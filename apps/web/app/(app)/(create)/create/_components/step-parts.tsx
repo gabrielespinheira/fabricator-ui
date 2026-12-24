@@ -61,6 +61,7 @@ export function ChoiceCard({
   icon,
   disabled,
   isBeta = false,
+  example,
 }: {
   value: string
   title: string
@@ -69,23 +70,32 @@ export function ChoiceCard({
   disabled?: boolean
   /** Marks an answer whose API may still change. */
   isBeta?: boolean
+  /** A snippet that shows what the answer means in a project; newlines are kept. */
+  example?: string
 }) {
   const id = React.useId()
 
   return (
     <FieldLabel htmlFor={id}>
+      {/* With an example, the card's content fills its height so examples
+          share a baseline across a row of cards. */}
       <Field
         orientation="horizontal"
-        className="items-start"
+        className={cn("items-start", example && "flex-1")}
         data-disabled={disabled || undefined}
       >
         {icon ? <CardIcon>{icon}</CardIcon> : null}
-        <FieldContent>
+        <FieldContent className={example ? "self-stretch" : undefined}>
           <FieldTitle>
             {title}
             {isBeta ? <Badge variant="outline">Beta</Badge> : null}
           </FieldTitle>
           {description ? <CardHint>{description}</CardHint> : null}
+          {example ? (
+            <code className="mt-auto pt-2 font-mono text-xs/relaxed wrap-anywhere whitespace-pre-wrap text-foreground/75">
+              {example}
+            </code>
+          ) : null}
         </FieldContent>
         <RadioGroupItem value={value} id={id} disabled={disabled} />
       </Field>
@@ -136,21 +146,23 @@ export function ChoiceTile({
   title,
   description,
   icon,
+  disabled,
 }: {
   value: string
   title: string
   description: string
   icon: React.ReactNode
+  disabled?: boolean
 }) {
   const id = React.useId()
 
   return (
     <FieldLabel htmlFor={id}>
-      <Field className="gap-2">
+      <Field className="gap-2" data-disabled={disabled || undefined}>
         <div className="flex items-center gap-2.5">
           <CardIcon>{icon}</CardIcon>
           <FieldTitle className="flex-1">{title}</FieldTitle>
-          <RadioGroupItem value={value} id={id} />
+          <RadioGroupItem value={value} id={id} disabled={disabled} />
         </div>
         <CardHint>{description}</CardHint>
       </Field>

@@ -23,7 +23,7 @@ App Nav is part of the Fabricator style.
 <TabsContent value="cli">
 
 ```bash
-npx fabricator-ui@latest add app-nav
+npx fabcli@latest add app-nav
 ```
 
 </TabsContent>
@@ -124,7 +124,7 @@ With a Workspace Switcher above and a User Menu below.
 
 ## Reordering
 
-Rows in a `reorderable` group drag to a new place in their list: top-level rows within the group, children among their siblings at any depth. From the keyboard, focus a row and press <Kbd>⌥⇧↑</Kbd> or <Kbd>⌥⇧↓</Kbd>; every row's menu also has Move up and Move down, and a top-level row's has Move to, which sends it to another reorderable group. Moves are announced.
+Reordering, pinning and hiding are off by default: an app turns them on per group or per nav when people need to shape their own sidebar. Rows in a `reorderable` group drag to a new place in their list: top-level rows within the group, children among their siblings at any depth. From the keyboard, focus a row and press <Kbd>⌥⇧↑</Kbd> or <Kbd>⌥⇧↓</Kbd>; every row's menu also has Move up and Move down, and a top-level row's has Move to, which sends it to another reorderable group. Moves are announced.
 
 The new order is saved in `preferences.order`, by group id for top-level rows and by item id for children. When your items change, saved orders adapt: unknown ids are dropped and new items appear after the saved ones.
 

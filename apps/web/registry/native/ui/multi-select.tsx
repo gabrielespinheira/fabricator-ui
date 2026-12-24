@@ -2,9 +2,9 @@ import * as React from "react"
 import {
   CheckIcon,
   ChevronsUpDownIcon,
+  getAutoStrokeWidth,
   IconProvider,
   XIcon,
-  getAutoStrokeWidth,
 } from "@fabricator-ui/icons-react-native"
 import { useControllableState } from "@rn-primitives/hooks"
 import { cn } from "cn"
@@ -25,9 +25,9 @@ import {
   filterItems,
   getItemLabel,
   isItemSelected,
+  type ItemFilter,
   removeItem,
   selectItem,
-  type ItemFilter,
 } from "@/registry/native/lib/filter-model"
 import {
   FluidHoverArea,

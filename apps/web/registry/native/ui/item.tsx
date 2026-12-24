@@ -8,7 +8,7 @@ import { useCSSVariable } from "uniwind"
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { CardListContext } from "@/registry/native/lib/icon-stroke"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { Separator } from "@/registry/native/ui/separator"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
@@ -194,7 +194,7 @@ function ItemMedia({
   const isCardList = React.use(CardListContext) === "group"
   const { fontScale } = useWindowDimensions()
   const [leading, icon] = useCSSVariable([
-    "--type-body-leading",
+    "--type-base-leading",
     isCardList ? "--density-icon-18" : "--density-icon-16",
   ])
   const iconSize = parseNumber(icon, isCardList ? 18 : 16)

@@ -1,0 +1,22 @@
+/* MARK: Message Response */
+
+/* The reply: unframed, the row's full width. */
+.cn-message-response {
+  @apply self-stretch;
+}
+
+/* Thinking, before the first word: muted text at the reading size, under a
+     pulse (the website's shimmer). */
+.cn-message-response-placeholder {
+  @apply text-[16px] leading-[24px] text-muted-foreground;
+}
+
+/* A reply that finished with no text. */
+.cn-message-response-empty {
+  @apply text-[16px] leading-[24px] text-muted-foreground;
+}
+
+/* The reply's Markdown spans its row. */
+.cn-message-response-markdown {
+  @apply min-w-0 self-stretch;
+}

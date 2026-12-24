@@ -10,8 +10,7 @@
 export type BottomNavBadge = boolean | number | string
 
 export type BottomNavBadgeView =
-  | { kind: "dot" }
-  | { kind: "count"; text: string }
+  { kind: "dot" } | { kind: "count"; text: string }
 
 /** Counts past this read as "99+". */
 const MAX_COUNT = 99

@@ -3,13 +3,13 @@
 import { MessengerConversationAvatar } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-avatar"
 import {
   MessengerIconButton,
-  MessengerMenuItems,
   type MessengerMenuEntry,
+  MessengerMenuItems,
 } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-controls"
 import { WarningIcon } from "@/registry/bases/__base__/blocks/messenger-01/components/messenger-icons"
 import {
-  formatPresence,
   type Conversation,
+  formatPresence,
   type Person,
   type TimeFormat,
 } from "@/registry/bases/__base__/blocks/messenger-01/lib/messenger-model"
@@ -254,10 +254,10 @@ export function MessengerConversationHeader({
           members={members}
         />
         <div className="flex min-w-0 flex-col">
-          <h1 className="truncate text-(length:--type-body-size) leading-(--type-body-leading) weight-semibold">
+          <h1 className="truncate text-(length:--type-base-size) leading-(--type-base-leading) weight-semibold">
             {conversation.title}
           </h1>
-          <p className="flex min-w-0 items-center gap-(--density-6) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground">
+          <p className="flex min-w-0 items-center gap-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground">
             <Subtitle
               conversation={conversation}
               members={members}

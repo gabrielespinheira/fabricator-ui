@@ -12,15 +12,15 @@ import {
   type BoardProject,
 } from "@/registry/bases/__base__/blocks/board-01/lib/board-data"
 import {
-  toggleMember,
   type BoardTicket,
+  toggleMember,
 } from "@/registry/bases/__base__/blocks/board-01/lib/board-model"
 import { getOptionFilter } from "@/registry/bases/__base__/lib/property-model"
 import { AppShellHeader } from "@/registry/bases/__base__/ui/app-shell"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
-  KanbanToolbar,
   type KanbanController,
+  KanbanToolbar,
 } from "@/registry/bases/__base__/ui/kanban"
 import { PropertyAvatar } from "@/registry/bases/__base__/ui/properties"
 

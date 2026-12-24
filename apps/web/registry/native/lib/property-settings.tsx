@@ -20,22 +20,22 @@ import {
   isChoiceProperty,
   isMultiProperty,
   previewPropertyConversion,
-  readPropertyKeys,
   type PropertyConversion,
   type PropertyConversionControls,
+  readPropertyKeys,
 } from "@/registry/fabricator/shared/lib/property-model"
 import {
   formatSetting,
   getPropertySettings,
   getPropertyTypeName,
-  readSetting,
-  writeSetting,
   type PropertyDefinition,
   type PropertyOption,
   type PropertyOptionGroup,
   type PropertySettingField,
   type PropertySettingValue,
   type PropertyVisibility,
+  readSetting,
+  writeSetting,
 } from "@/registry/fabricator/shared/lib/property-types"
 import { ControlSheet } from "@/registry/native/lib/control-sheet"
 import {

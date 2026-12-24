@@ -6,8 +6,8 @@ import { CopyIcon } from "@fabricator-ui/icons"
 import { getShapeStyle } from "@/components/foundations/radius-demos"
 import {
   RADIUS_SHAPES,
-  SQUIRCLE_CORNER_SCALE,
   type RadiusShape,
+  SQUIRCLE_CORNER_SCALE,
 } from "@/registry/fabricator/radius"
 import { Badge } from "@/styles/base-fabricator/ui/badge"
 import { Button } from "@/styles/base-fabricator/ui/button"

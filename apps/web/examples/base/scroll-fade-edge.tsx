@@ -27,7 +27,7 @@ export function ScrollFadeEdge() {
             <ScrollFadeEdgeItems />
           </div>
         </div>
-        <p className="text-center font-mono text-xs text-muted-foreground">
+        <p className="text-center font-mono type-xs text-muted-foreground">
           scroll-fade-t
         </p>
       </div>
@@ -37,7 +37,7 @@ export function ScrollFadeEdge() {
             <ScrollFadeEdgeItems />
           </div>
         </div>
-        <p className="text-center font-mono text-xs text-muted-foreground">
+        <p className="text-center font-mono type-xs text-muted-foreground">
           scroll-fade-b
         </p>
       </div>
@@ -47,7 +47,7 @@ export function ScrollFadeEdge() {
             <ScrollFadeEdgeTags />
           </div>
         </div>
-        <p className="text-center font-mono text-xs text-muted-foreground">
+        <p className="text-center font-mono type-xs text-muted-foreground">
           scroll-fade-s
         </p>
       </div>
@@ -57,7 +57,7 @@ export function ScrollFadeEdge() {
             <ScrollFadeEdgeTags />
           </div>
         </div>
-        <p className="text-center font-mono text-xs text-muted-foreground">
+        <p className="text-center font-mono type-xs text-muted-foreground">
           scroll-fade-e
         </p>
       </div>
@@ -69,7 +69,7 @@ function ScrollFadeEdgeItems() {
   return (
     <div className="flex flex-col gap-1.5 p-1.5">
       {items.map((item) => (
-        <div key={item} className="rounded-lg bg-muted px-3 py-2.5 text-sm">
+        <div key={item} className="rounded-lg bg-muted px-3 py-2.5 type-sm">
           {item}
         </div>
       ))}
@@ -83,7 +83,7 @@ function ScrollFadeEdgeTags() {
       {tags.map((tag) => (
         <div
           key={tag}
-          className="shrink-0 rounded-lg bg-muted px-3 py-2.5 text-sm"
+          className="shrink-0 rounded-lg bg-muted px-3 py-2.5 type-sm"
         >
           {tag}
         </div>

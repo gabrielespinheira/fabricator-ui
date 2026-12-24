@@ -37,22 +37,10 @@ function withChatInputAlpha(color: string | undefined, alpha: number) {
 
 /** voice-glow's palettes, by name. */
 type ChatInputVoiceColor =
-  | "colorful"
-  | "mono"
-  | "ocean"
-  | "sunset"
-  | "forest"
-  | "candy"
-  | "ice"
-  | "gold"
+  "colorful" | "mono" | "ocean" | "sunset" | "forest" | "candy" | "ice" | "gold"
 
 type ChatInputGlowRole =
-  | "primary"
-  | "info"
-  | "success"
-  | "warning"
-  | "destructive"
-  | "foreground"
+  "primary" | "info" | "success" | "warning" | "destructive" | "foreground"
 
 // The website's glow comes from voice-glow's own palettes; here each takes
 // the colour roles nearest it, so a retinted theme retints the glow too.

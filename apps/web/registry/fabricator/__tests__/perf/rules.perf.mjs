@@ -150,10 +150,10 @@ export async function run({ page, measure, settle, results }) {
     for (let index = 0; index < count; index += 1) {
       await snapshot(`${scene}: keyboard focus on ${label} ${index + 1}`, () =>
         page.evaluate(
-          (selector, index) =>
-            document
-              .querySelectorAll(selector)
-              [index].focus({ focusVisible: true }),
+          (selector, index) => {
+            const element = document.querySelectorAll(selector)[index]
+            element.focus({ focusVisible: true })
+          },
           selector,
           index
         )

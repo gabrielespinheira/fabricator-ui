@@ -13,12 +13,12 @@
 /* The progress at the start, actions such as Stop at the end, pulled in so
      a ghost button's padding doesn't grow the row. */
 .cn-questionnaire-header {
-  @apply -my-(--density-4) gap-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply -my-(--density-4) gap-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
-/* "Question 1 of 3" as a quiet 12px caption, after one short bar per step. */
+/* "Question 1 of 3" as a quiet sm caption, after one short bar per step. */
 .cn-questionnaire-progress {
-  @apply gap-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) font-normal text-muted-foreground;
+  @apply gap-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground;
 }
 
 .cn-questionnaire-progress-steps {
@@ -40,11 +40,11 @@
 }
 
 .cn-questionnaire-title {
-  @apply font-heading text-(length:--type-title-size) leading-(--type-title-leading) font-semibold tracking-[-0.015em] text-balance wrap-anywhere text-foreground;
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere text-foreground;
 }
 
 .cn-questionnaire-description {
-  @apply -mt-(--density-4) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply -mt-(--density-4) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 /* Choices bleed 8px each side so the keycaps line up with the title. */
@@ -57,7 +57,7 @@
      the active fill. The 1px focus ring shows while its input has keyboard
      focus. Colour moves on the feedback timing. */
 .cn-questionnaire-choice {
-  @apply min-h-(--density-40) gap-(--density-12) rounded-(--radius-control) bg-transparent py-(--density-8) ps-(--density-8) pe-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground transition-colors duration-feedback ease-feedback hover:bg-hover in-data-[fluid-hover]:hover:bg-transparent has-[>input:focus-visible]:ring-1 has-[>input:focus-visible]:ring-focus-ring pointer-coarse:min-h-(--density-48) data-checked:bg-active data-checked:hover:bg-active;
+  @apply min-h-(--density-40) gap-(--density-12) rounded-(--radius-control) bg-transparent py-(--density-8) ps-(--density-8) pe-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground transition-colors duration-feedback ease-feedback hover:bg-hover in-data-[fluid-hover]:hover:bg-transparent has-[>input:focus-visible]:ring-1 has-[>input:focus-visible]:ring-focus-ring pointer-coarse:min-h-(--density-48) data-checked:bg-active data-checked:hover:bg-active;
 }
 
 /* The input covers the row; it draws nothing. */
@@ -69,7 +69,7 @@
      like a Kbd. Under a chosen answer it turns to the foreground, so the
      pick reads at the start of the row too. */
 .cn-questionnaire-shortcut {
-  @apply size-(--density-20) rounded-(--radius-mark) bg-foreground/[0.07] text-(length:--type-mark-size) leading-none font-medium text-muted-foreground tabular-nums transition-colors duration-feedback ease-feedback;
+  @apply size-(--density-20) rounded-(--radius-mark) bg-foreground/[0.07] text-(length:--type-xs-size) leading-none font-medium text-muted-foreground tabular-nums transition-colors duration-feedback ease-feedback;
 }
 
 /* Hover and focus brighten the key; a chosen row's fill wins over both. */
@@ -108,12 +108,12 @@
 /* The label's first line; a second one is a caption, 12px muted, as a
      QuestionnaireChoiceDescription is. */
 .cn-questionnaire-choice-content {
-  @apply gap-0.5 [&>*+*]:text-(length:--type-caption-size) [&>*+*]:leading-(--type-caption-leading) [&>*+*]:font-normal [&>*+*]:text-muted-foreground;
+  @apply gap-0.5 [&>*+*]:text-(length:--type-sm-size) [&>*+*]:leading-(--type-sm-leading) [&>*+*]:font-normal [&>*+*]:text-muted-foreground;
 }
 
 /* Captions: 12px muted at the normal weight. */
 .cn-questionnaire-choice-description {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading) font-normal text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground;
 }
 
 /* Among the choices the free text is the next row: its keycap, the field
@@ -124,11 +124,11 @@
 }
 
 .cn-questionnaire-input {
-  @apply w-full in-data-nested:h-(--density-24)! in-data-nested:rounded-none! in-data-nested:bg-transparent! in-data-nested:px-0! in-data-nested:py-0! in-data-nested:text-(length:--type-body-size)! in-data-nested:leading-(--type-body-leading)! in-data-nested:font-medium in-data-nested:ring-0! in-data-nested:hover:bg-transparent! in-data-nested:focus-visible:bg-transparent!;
+  @apply w-full in-data-nested:h-(--density-24)! in-data-nested:rounded-none! in-data-nested:bg-transparent! in-data-nested:px-0! in-data-nested:py-0! in-data-nested:text-(length:--type-base-size)! in-data-nested:leading-(--type-base-leading)! in-data-nested:font-medium in-data-nested:ring-0! in-data-nested:hover:bg-transparent! in-data-nested:focus-visible:bg-transparent!;
 }
 
 .cn-questionnaire-error {
-  @apply text-(length:--type-helper-size) leading-(--type-helper-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 /* Back and Skip are quiet ghosts; Next and Submit carry the primary fill.
@@ -140,5 +140,5 @@
 /* The ↵ beside Next and Submit: a 20px key in the button's own colour at
      70%, on the inner corner; touch screens hide it. */
 .cn-questionnaire-key {
-  @apply -me-(--density-4) h-(--density-20) min-w-(--density-20) rounded-(--radius-inner) bg-current/15 px-1 text-(length:--type-caption-size) leading-none opacity-70 pointer-coarse:hidden;
+  @apply -me-(--density-4) h-(--density-20) min-w-(--density-20) rounded-(--radius-inner) bg-current/15 px-1 text-(length:--type-sm-size) leading-none opacity-70 pointer-coarse:hidden;
 }

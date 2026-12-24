@@ -25,6 +25,29 @@ Import the Base UI components you use by subpath.
 import { Button } from "@fabricator-ui/react/button"
 ```
 
-Every component is a subpath, including the App Shell and its parts (`app-shell`, `app-nav`, `sidebar`, `user-menu`), with the hooks and helpers they use under `./hooks/*` and `./lib/*`. Each component imports its own compiled CSS, so your bundle carries only the styles of what you import. The styles sit in cascade layers in Tailwind's order, so any mix of components resolves the same way. Bring React 19 and React DOM 19. The package ships its CSS and maintains its implementation dependencies. Override CSS variables in your app stylesheet and use the `.dark` class for dark mode.
+Wrap the app once in `FabricatorRoot` with your theme: shape, density, motion, loader, fonts and colours, with the keys of [Get started](https://fabricator.sharphaw.com/create). Next.js also renders the theme's attributes on `<html>`, so the first paint has it.
 
-Use `fabricator-ui init --distribution package` to set up an existing Next.js App Router or Vite React app; add `--shell` to write the App Shell's two editable files into the app. Copy-in remains the CLI default and supports editable component source, blocks and examples. Run `npx fabricator-ui@latest update` to move it, and Fabricator Icons, to the latest version.
+```tsx
+// fabricator.theme.ts
+import { defineTheme } from "@fabricator-ui/theme"
+export const theme = defineTheme({ primary: "260_0.15", shape: "pill" })
+
+// app/layout.tsx
+import "@fontsource-variable/inter/opsz.css"
+import { FabricatorRoot } from "@fabricator-ui/react/fabricator-root"
+import { getThemeAttributes } from "@fabricator-ui/theme"
+
+import { theme } from "../fabricator.theme"
+
+;<html lang="en" {...getThemeAttributes(theme)}>
+  <body>
+    <FabricatorRoot theme={theme}>{children}</FabricatorRoot>
+  </body>
+</html>
+```
+
+`useTheme()` returns the theme and `setTheme(patch)`, which changes only what it names, so a settings screen can switch density or colour at runtime.
+
+Every component is a subpath, including the App Shell and its parts (`app-shell`, `app-nav`, `sidebar`, `user-menu`), with the hooks and helpers they use under `./hooks/*` and `./lib/*`. Each component imports its own compiled CSS, so your bundle carries only the styles of what you import. The styles sit in cascade layers in Tailwind's order, so any mix of components resolves the same way. Bring React 19 and React DOM 19. The package ships its CSS and maintains its implementation dependencies. Components take the theme's typeface (Inter by default) with or without Tailwind; import `@fabricator-ui/react/base.css` for Fabricator's page base too. Use the `.dark` class for dark mode, or `colorScheme` on `FabricatorRoot`.
+
+`npx fabcli@latest create` and `init` set all of this up: the package is the CLI's default for Next.js App Router and Vite React apps. Add `--shell` to write the App Shell's two editable files into the app. To change one component's code, `npx fabcli@latest eject button` copies it into your app and lists the imports to point at it. Blocks, and editable source for every component, come with [copy-in](https://fabricator.sharphaw.com/docs/installation/install-methods) (`--distribution source`). Run `npx fabcli@latest update` to move the package, and Fabricator Icons, to the latest version.

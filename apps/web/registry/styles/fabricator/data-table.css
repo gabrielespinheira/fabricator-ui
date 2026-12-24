@@ -4,7 +4,7 @@
      40-step; pinned and sticky cells paint the surface the table sits on
      (the card, or the page when flat). */
 .cn-data-table {
-  @apply gap-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) [--data-table-head-height:var(--density-40)] [--data-table-ink:var(--foreground)] [--data-table-paper:var(--background)] [--data-table-row-height:var(--density-48)] [--data-table-surface:var(--card)] [--surface-fade-color:var(--data-table-surface)] data-[variant=flat]:[--data-table-surface:var(--background)];
+  @apply gap-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) [--data-table-head-height:var(--density-40)] [--data-table-ink:var(--foreground)] [--data-table-paper:var(--background)] [--data-table-row-height:var(--density-48)] [--data-table-surface:var(--card)] [--surface-fade-color:var(--data-table-surface)] data-[variant=flat]:[--data-table-surface:var(--background)];
 }
 
 .cn-data-table-toolbar {
@@ -45,7 +45,7 @@
 }
 
 .cn-data-table-table {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-data-table-header {
@@ -89,7 +89,7 @@
 }
 
 .cn-data-table-sort-index {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-muted-foreground tabular-nums;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-muted-foreground tabular-nums;
 }
 
 /* The column's options: shown while the head is lit or focused, and
@@ -151,7 +151,7 @@
 /* Numbered rows: the number gives way to the checkbox while the row is
      lit, picked or the checkbox has focus. */
 .cn-data-table-row-number {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums transition-opacity duration-feedback ease-feedback group-focus-within/data-table-select:opacity-0 in-data-[state=selected]:opacity-0 in-[tr:hover]:opacity-0;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums transition-opacity duration-feedback ease-feedback group-focus-within/data-table-select:opacity-0 in-data-[state=selected]:opacity-0 in-[tr:hover]:opacity-0;
 }
 
 .cn-data-table-checkbox {
@@ -175,7 +175,7 @@
 /* A calculation: its name muted, its value in the foreground. An unset
      one ("Calculate") shows while its cell is lit. */
 .cn-data-table-aggregate {
-  @apply h-(--density-28) cursor-pointer gap-(--density-6) rounded-(--radius-inner) px-(--density-4) text-(length:--type-caption-size) leading-(--type-caption-leading) transition-[background-color,opacity] duration-feedback ease-feedback hover:bg-hover focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-ring in-data-[align=center]:justify-center in-data-[align=end]:justify-end in-[td:hover]:opacity-100 aria-expanded:bg-hover aria-expanded:opacity-100 data-empty:opacity-0 data-focus-visible:opacity-100 data-focus-visible:ring-1 data-focus-visible:ring-ring data-popup-open:bg-hover data-popup-open:opacity-100 data-[state=open]:bg-hover data-[state=open]:opacity-100 pointer-coarse:opacity-100;
+  @apply h-(--density-28) cursor-pointer gap-(--density-6) rounded-(--radius-inner) px-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) transition-[background-color,opacity] duration-feedback ease-feedback hover:bg-hover focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-ring in-data-[align=center]:justify-center in-data-[align=end]:justify-end in-[td:hover]:opacity-100 aria-expanded:bg-hover aria-expanded:opacity-100 data-empty:opacity-0 data-focus-visible:opacity-100 data-focus-visible:ring-1 data-focus-visible:ring-ring data-popup-open:bg-hover data-popup-open:opacity-100 data-[state=open]:bg-hover data-[state=open]:opacity-100 pointer-coarse:opacity-100;
 }
 
 .cn-data-table-aggregate-label {
@@ -193,7 +193,7 @@
 /* A window failed: its first row in view says so and tries again; the
      rows around it stay. */
 .cn-data-table-load-error {
-  @apply sticky start-0 flex h-(--data-table-row-height) w-fit items-center gap-(--density-8) px-(--density-16) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply sticky start-0 flex h-(--data-table-row-height) w-fit items-center gap-(--density-8) px-(--density-16) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-data-table-empty-state {
@@ -216,7 +216,7 @@
      border in dark. It rises over the table's bottom edge, above the
      footer, on the move timing. */
 .cn-data-table-selection-bar {
-  @apply bottom-(--density-12) gap-(--density-8) rounded-(--radius-surface) bg-(--data-table-ink) p-(--density-4) ps-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) text-(--data-table-paper) shadow-surface-6 transition-[opacity,translate,scale] duration-move ease-enter [--active:color-mix(in_oklab,var(--data-table-paper)_18%,transparent)] [--border:color-mix(in_oklab,var(--data-table-paper)_20%,transparent)] [--foreground:var(--data-table-paper)] [--hover:color-mix(in_oklab,var(--data-table-paper)_12%,transparent)] [--muted-foreground:color-mix(in_oklab,var(--data-table-paper)_72%,transparent)] in-data-footer:bottom-[calc(var(--density-36)+var(--density-12))] data-[state=closed]:pointer-events-none data-[state=closed]:translate-y-2 data-[state=closed]:scale-95 data-[state=closed]:opacity-0 data-[state=closed]:duration-move-exit data-[state=closed]:ease-exit motion-reduce:transition-none dark:border dark:border-border dark:bg-surface-6 dark:text-foreground dark:[--active:inherit] dark:[--border:inherit] dark:[--foreground:inherit] dark:[--hover:inherit] dark:[--muted-foreground:inherit];
+  @apply bottom-(--density-12) gap-(--density-8) rounded-(--radius-surface) bg-(--data-table-ink) p-(--density-4) ps-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-(--data-table-paper) shadow-surface-6 transition-[opacity,translate,scale] duration-move ease-enter [--active:color-mix(in_oklab,var(--data-table-paper)_18%,transparent)] [--border:color-mix(in_oklab,var(--data-table-paper)_20%,transparent)] [--foreground:var(--data-table-paper)] [--hover:color-mix(in_oklab,var(--data-table-paper)_12%,transparent)] [--muted-foreground:color-mix(in_oklab,var(--data-table-paper)_72%,transparent)] in-data-footer:bottom-[calc(var(--density-36)+var(--density-12))] data-[state=closed]:pointer-events-none data-[state=closed]:translate-y-2 data-[state=closed]:scale-95 data-[state=closed]:opacity-0 data-[state=closed]:duration-move-exit data-[state=closed]:ease-exit motion-reduce:transition-none dark:border dark:border-border dark:bg-surface-6 dark:text-foreground dark:[--active:inherit] dark:[--border:inherit] dark:[--foreground:inherit] dark:[--hover:inherit] dark:[--muted-foreground:inherit];
 }
 
 .cn-data-table-selection-count {
@@ -229,7 +229,7 @@
 
 /* Pagination: muted text, the range in tabular figures, square pages. */
 .cn-data-table-pagination {
-  @apply gap-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply gap-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-data-table-pagination-size {
@@ -308,7 +308,7 @@
 }
 
 .cn-data-table-progress-value {
-  @apply w-[4ch] shrink-0 text-end text-(length:--type-caption-size) leading-(--type-caption-leading) tabular-nums;
+  @apply w-[4ch] shrink-0 text-end text-(length:--type-sm-size) leading-(--type-sm-leading) tabular-nums;
 }
 
 /* Rows load: refreshing dims them and a primary sweep runs under the
@@ -336,11 +336,11 @@
 }
 
 .cn-data-table-section-label {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 .cn-data-table-hint {
-  @apply px-(--density-2) text-(length:--type-helper-size) leading-(--type-helper-leading) text-muted-foreground;
+  @apply px-(--density-2) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-data-table-panel-actions {
@@ -375,7 +375,7 @@
 }
 
 .cn-data-table-columns-count {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
 }
 
 .cn-data-table-column-list {
@@ -402,7 +402,7 @@
      follows the pointer, the column dims under a wash of the table's
      surface, and a primary line marks the gap it lands in. */
 .cn-data-table-drag-overlay {
-  @apply cursor-grabbing gap-(--density-6) rounded-(--radius-control) bg-surface-5 px-(--density-12) text-(length:--type-body-size) leading-(--type-body-leading) font-medium text-foreground shadow-surface-5 ring-1 ring-foreground/10;
+  @apply cursor-grabbing gap-(--density-6) rounded-(--radius-control) bg-surface-5 px-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground shadow-surface-5 ring-1 ring-foreground/10;
 }
 
 .cn-data-table-drag-shade {
@@ -459,7 +459,7 @@
 }
 
 .cn-data-table-option-count {
-  @apply ms-auto shrink-0 text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums;
+  @apply ms-auto shrink-0 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums;
 }
 
 /* Editing: the cell is a button that fills it; the editor takes its place
@@ -469,7 +469,7 @@
 }
 
 .cn-data-table-edit-input {
-  @apply h-[calc(var(--data-table-row-height)-1px)] w-full min-w-0 bg-(--data-table-surface) px-(--density-12) text-(length:--type-input-size) leading-(--type-input-leading) text-foreground tabular-nums ring-1 ring-ring outline-none ring-inset in-data-[align=end]:text-end;
+  @apply h-[calc(var(--data-table-row-height)-1px)] w-full min-w-0 bg-(--data-table-surface) px-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-foreground tabular-nums ring-1 ring-ring outline-none ring-inset in-data-[align=end]:text-end;
 }
 
 .cn-data-table-edit-link {

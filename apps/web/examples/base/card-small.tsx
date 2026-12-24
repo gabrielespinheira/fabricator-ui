@@ -20,7 +20,7 @@ export function CardSmall() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <ul className="grid gap-2 py-2 text-sm">
+        <ul className="grid gap-2 py-2 type-sm">
           <li>
             <span>Choose a schedule (daily, or weekly).</span>
           </li>

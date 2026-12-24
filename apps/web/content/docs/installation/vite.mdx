@@ -36,13 +36,13 @@ Choose the setup that matches your starting point.
 Run the `init` command to scaffold a new Vite project. Follow the prompts to configure your project: base, preset, monorepo, and more.
 
 ```bash
-npx fabricator-ui@latest init -t vite
+npx fabcli@latest init -t vite
 ```
 
 **For a monorepo project, use `--monorepo` flag:**
 
 ```bash
-npx fabricator-ui@latest init -t vite --monorepo
+npx fabcli@latest init -t vite --monorepo
 ```
 
 ### Add Components
@@ -50,13 +50,13 @@ npx fabricator-ui@latest init -t vite --monorepo
 Add the `Card` component to your project:
 
 ```bash
-npx fabricator-ui@latest add card
+npx fabcli@latest add card
 ```
 
 If you created a monorepo, run the command from `apps/web` or specify the workspace from the repo root:
 
 ```bash
-npx fabricator-ui@latest add card -c apps/web
+npx fabcli@latest add card -c apps/web
 ```
 
 The command above will add the `Card` component to your project. You can then import it like this:
@@ -195,7 +195,7 @@ export default defineConfig({
 Run the `init` command to set up Fabricator UI in your project.
 
 ```bash
-npx fabricator-ui@latest init
+npx fabcli@latest init
 ```
 
 If the project already has components installed, `init` asks whether to add the `@fabricator` registry only, or to also apply the Fabricator theme. See <Link href="/docs/registry">Registry</Link>.
@@ -205,7 +205,7 @@ If the project already has components installed, `init` asks whether to add the 
 You can now start adding components to your project.
 
 ```bash
-npx fabricator-ui@latest add button
+npx fabcli@latest add button
 ```
 
 The command above will add the `Button` component to your project. You can then import it like this:
@@ -231,9 +231,9 @@ export default App
 Create a Vite app with a Tauri host for iOS, iPadOS and Android. You can also add `--desktop tauri` to create a desktop host for the same renderer.
 
 ```bash
-npx fabricator-ui@latest create my-app --mobile-runtime tauri --no-web --yes
+npx fabcli@latest create my-app --mobile-runtime tauri --no-web --yes
 ```
 
-In an existing Fabricator Vite monorepo, run `npx fabricator-ui@latest apps add mobile tauri` at the root. Components and styles live in `apps/web`. Tauri's native project lives in `apps/mobile`.
+In an existing Fabricator Vite monorepo, run `npx fabcli@latest apps add mobile tauri` at the root. Components and styles live in `apps/web`. Tauri's native project lives in `apps/mobile`.
 
 Install the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your platform. From the workspace root, run `npm run init:mobile:ios` or `npm run init:mobile:android` once. Then use `npm run dev:mobile:ios`, `npm run dev:mobile:ipad` or `npm run dev:mobile:android`.

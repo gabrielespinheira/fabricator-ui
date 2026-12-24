@@ -5,8 +5,12 @@ import { mountFixture } from "./mount"
 
 function MediaFeed({ deferred }: { deferred: boolean }) {
   const preload = deferred ? "none" : "metadata"
+  const origin =
+    typeof window.__perf.mediaOrigin === "string"
+      ? window.__perf.mediaOrigin
+      : ""
   const source = (kind: string, index: number) =>
-    `${window.__perf.mediaOrigin}/${preload}/${kind}/${index}.mp4`
+    `${origin}/${preload}/${kind}/${index}.mp4`
   return (
     <>
       {Array.from({ length: 20 }, (_, index) => (

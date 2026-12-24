@@ -1,9 +1,9 @@
 import {
+  type Density,
   DENSITY_ICON_STEPS,
   DENSITY_SPACE_STEPS,
   DENSITY_TEXT_STEPS,
   getIconStroke,
-  type Density,
 } from "@/registry/fabricator/density"
 import { getNativeTypeVariables } from "@/registry/fabricator/type-scale"
 

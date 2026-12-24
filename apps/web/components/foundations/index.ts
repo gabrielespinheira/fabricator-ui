@@ -27,8 +27,9 @@ import {
   SurfaceOverlays,
 } from "@/components/foundations/surface-demos"
 import {
-  TypographyRoles,
-  TypographyWeights,
+  TypographyFonts,
+  TypographyScale,
+  TypographyScaleTable,
   TypographyWeightState,
 } from "@/components/foundations/typography-demos"
 
@@ -53,7 +54,8 @@ export const foundationsMdxComponents = {
   SurfaceLadder,
   SurfaceNesting,
   SurfaceOverlays,
-  TypographyRoles,
-  TypographyWeights,
+  TypographyFonts,
+  TypographyScale,
+  TypographyScaleTable,
   TypographyWeightState,
 }

@@ -10,9 +10,9 @@ import {
   getOptionFilter,
   isChoiceProperty,
   isMultiProperty,
+  type PropertyDefinition,
   readPropertyKeys,
   toggleOptionFilter,
-  type PropertyDefinition,
 } from "@/registry/bases/__base__/lib/property-model"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
@@ -27,10 +27,10 @@ import {
 } from "@/registry/bases/__base__/ui/kanban-actions"
 import {
   ControlMenu,
+  type ControlMenuGroup,
   ControlOptions,
   ControlPopover,
   ControlSwitch,
-  type ControlMenuGroup,
 } from "@/registry/bases/__base__/ui/property-controls"
 import { getChoices } from "@/registry/bases/__base__/ui/property-editor"
 import {

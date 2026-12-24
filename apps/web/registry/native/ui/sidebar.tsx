@@ -1,8 +1,8 @@
 // Fabricator Sidebar on touch. Keeps the website's parts and `SidebarProvider` API.
 //
 // - Phones: `mobileSidebar="reveal"` shows it behind the page, which moves aside and
-//   shrinks; `"sheet"` slides it over the page; `"drawer"` raises it from the bottom
-//   edge, as a bottom nav's More tab does. A tap on the page or dragging back
+//   shrinks, App Shell's default; `"sheet"` slides it over the page. Either way it
+//   comes in from its side. A tap on the page or dragging back
 //   closes it, and a swipe from the leading edge opens the reveal and the sheet.
 // - Tablets: docked, collapsing off-canvas or to a rail of icons on the move timing.
 // - SidebarGroup `collapsible`, SidebarMenuSub `open`, row actions, badges, status
@@ -14,31 +14,31 @@
 import * as React from "react"
 import {
   ChevronRightIcon,
-  IconProvider,
   type IconProps,
+  IconProvider,
 } from "@fabricator-ui/icons-react-native"
 import { SidebarToggleIcon as AnimatedSidebarToggleIcon } from "@fabricator-ui/icons-react-native/animated"
 import { useEffectEvent as useLatestCallback } from "@rn-primitives/hooks"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import {
+  type GestureResponderEvent,
+  type LayoutChangeEvent,
   Pressable,
   useWindowDimensions,
   View,
-  type GestureResponderEvent,
-  type LayoutChangeEvent,
 } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-  type SharedValue,
 } from "react-native-reanimated"
 import {
+  type EdgeInsets,
   initialWindowMetrics,
   SafeAreaInsetsContext,
-  type EdgeInsets,
 } from "react-native-safe-area-context"
 import { scheduleOnRN } from "react-native-worklets"
 import { ScopedVariables, useCSSVariable, useResolveClassNames } from "uniwind"
@@ -64,7 +64,7 @@ import { useIconStroke } from "@/registry/native/lib/icon-stroke"
 import { useMotion } from "@/registry/native/lib/motion"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { getTextContent } from "@/registry/native/lib/overlay-model"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { SheetSurface } from "@/registry/native/lib/sheet-surface"
 import {
   getHeaderTriggerEnd,
@@ -110,7 +110,7 @@ const DEFAULT_WIDTH_MOBILE = parseSidebarWidth(SIDEBAR_WIDTH_MOBILE, 288)
 const NO_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 }
 
 type SidebarSide = "left" | "right"
-type SidebarMobile = "sheet" | "reveal" | "drawer"
+type SidebarMobile = "sheet" | "reveal"
 type SidebarPeek = "none" | "hover" | "click"
 type SidebarVariant = "sidebar" | "floating" | "inset"
 type SidebarCollapsible = "offcanvas" | "icon" | "none"
@@ -148,6 +148,8 @@ type SidebarInternalContextProps = {
   registerGapWidth: (width: number) => void
   collapsible: SidebarCollapsible | null
   variant: SidebarVariant
+  /** The look the provider sets for every Sidebar inside, over their own. */
+  forcedVariant: SidebarVariant | undefined
   gapWidth: number
   /** Open is 1, closed is 0. The page and the revealed sidebar both follow it. */
   progress: SharedValue<number>
@@ -241,6 +243,7 @@ function SidebarProvider({
   width: widthProp,
   widthMobile = SIDEBAR_WIDTH_MOBILE,
   mobileSidebar: mobileSidebarProp = "sheet",
+  variant: forcedVariant,
   onWidthChange: _onWidthChange,
   isMobile: isMobileProp,
   onGapWidthChange,
@@ -263,11 +266,16 @@ function SidebarProvider({
   /** Width of the phone's sidebar. Default 18rem. */
   widthMobile?: string
   /**
-   * On phones: a sheet over the page, `reveal`, where the page moves aside
-   * and shrinks to show the sidebar behind it, or `drawer`, a bottom drawer in
-   * thumb reach (what a bottom nav's More tab opens). Default "sheet".
+   * On phones the sidebar comes in from its side: a sheet over the page, or
+   * `reveal`, where the page moves aside and shrinks to show the sidebar
+   * behind it (App Shell's default). Default "sheet".
    */
   mobileSidebar?: SidebarMobile
+  /**
+   * The look of every Sidebar inside, over the Sidebar's own `variant`. The
+   * App Shell sets `inset`, the only look it lays out around.
+   */
+  variant?: SidebarVariant
   /** Kept so code from the website compiles: nothing drags to resize here. */
   onWidthChange?: (width: string) => void
   /** Overrides the window's width, so an App Shell's own width decides. */
@@ -289,6 +297,8 @@ function SidebarProvider({
   const [side, setSide] = React.useState<SidebarSide>("left")
   const [collapsible, setCollapsible] =
     React.useState<SidebarCollapsible | null>(null)
+  // What the mounted Sidebar draws (the forced look, once one registers), so a
+  // shell without a Sidebar keeps a full-bleed main.
   const [variant, setVariant] = React.useState<SidebarVariant>("sidebar")
   const [gapWidth, setGapWidth] = React.useState(0)
   // A sidebar that never collapses stays in the layout, so nothing to reveal.
@@ -443,6 +453,7 @@ function SidebarProvider({
       registerGapWidth,
       collapsible,
       variant,
+      forcedVariant,
       gapWidth,
       progress,
       revealWidth,
@@ -453,6 +464,7 @@ function SidebarProvider({
     }),
     [
       collapsible,
+      forcedVariant,
       gapWidth,
       isAside,
       isReveal,
@@ -713,10 +725,6 @@ function SidebarReveal({
   )
 }
 
-/** How much of the screen the drawer may take: the page stays in view above it. */
-const DRAWER_HEIGHT = 0.85
-
-const sidebarDrawerVariants = cva("cn-sidebar-drawer")
 const sidebarSheetVariants = cva("cn-sidebar-sheet")
 
 /** The phone sidebar over the page, on the sheet every overlay shares. */
@@ -726,13 +734,12 @@ function SidebarSheet({
   children,
   style,
   ...props
-}: React.ComponentProps<typeof View> & { side: SidebarSide | "bottom" }) {
+}: React.ComponentProps<typeof View> & { side: SidebarSide }) {
   const sidebar = useSidebar()
   const internal = useSidebarInternal()
   const frame = React.use(SidebarFrameContext)
   const portal = useSidebarPortal()
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions()
-  const isDrawer = side === "bottom"
+  const { width: windowWidth } = useWindowDimensions()
   return (
     <SheetSurface
       data-sidebar="sidebar"
@@ -742,17 +749,9 @@ function SidebarSheet({
       open={sidebar.openMobile}
       onOpenChange={sidebar.setOpenMobile}
       side={side}
-      data-placement={isDrawer ? "drawer" : undefined}
-      className={cn(
-        isDrawer ? sidebarDrawerVariants() : sidebarSheetVariants(),
-        className
-      )}
+      className={cn(sidebarSheetVariants(), className)}
       style={[
-        isDrawer
-          ? // A set height: the sidebar's rows scroll inside it, and a
-            // scroller in a sheet that sizes to its content has none.
-            { width: windowWidth, height: windowHeight * DRAWER_HEIGHT }
-          : { width: internal.sheetWidth, maxWidth: windowWidth },
+        { width: internal.sheetWidth, maxWidth: windowWidth },
         // An undefined backgroundColor would still override the class's.
         typeof frame?.["--sidebar"] === "string" && {
           backgroundColor: frame["--sidebar"],
@@ -906,7 +905,7 @@ function SidebarDesktop({
 
 function Sidebar({
   side = "left",
-  variant = "sidebar",
+  variant: variantProp = "sidebar",
   collapsible = "offcanvas",
   bordered = true,
   className,
@@ -915,7 +914,8 @@ function Sidebar({
   ...props
 }: React.ComponentProps<typeof View> & {
   side?: "left" | "right"
-  variant?: "sidebar" | "floating" | "inset"
+  /** Inside an App Shell the shell picks it: always `inset`. */
+  variant?: SidebarVariant
   collapsible?: "offcanvas" | "icon" | "none"
   /** The `sidebar` variant's inner-edge border. Default true. */
   bordered?: boolean
@@ -926,7 +926,9 @@ function Sidebar({
     registerCollapsible,
     unregisterCollapsible,
     registerVariant,
+    forcedVariant,
   } = useSidebarInternal()
+  const variant = forcedVariant ?? variantProp
   const insets = useShellInsets()
 
   React.useEffect(() => registerSide(side), [side, registerSide])
@@ -963,12 +965,7 @@ function Sidebar({
 
   if (isMobile) {
     return (
-      <SidebarSheet
-        side={mobileSidebar === "drawer" ? "bottom" : side}
-        className={className}
-        style={style}
-        {...props}
-      >
+      <SidebarSheet side={side} className={className} style={style} {...props}>
         {children}
       </SidebarSheet>
     )

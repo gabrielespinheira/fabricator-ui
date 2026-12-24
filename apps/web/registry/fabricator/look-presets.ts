@@ -2,10 +2,10 @@
 // and the React Native example. No React here: both import it.
 
 import {
-  ROLE_DEFAULTS,
-  roleMaxChroma,
   type ColorRole,
+  ROLE_DEFAULTS,
   type RoleColor,
+  roleMaxChroma,
 } from "@/registry/fabricator/color-roles"
 import type { DensityName } from "@/registry/fabricator/density"
 import {
@@ -36,20 +36,23 @@ export const DENSITY_OPTIONS: { value: DensityName; label: string }[] = [
   { value: "spacious", label: "Spacious" },
 ]
 
-/** Named surface tints for the settings menu and the Colors page. */
+/**
+ * Named surface tints for the settings menu and the Colors page: neutral,
+ * then cold to warm, as the primary tones run.
+ */
 export const SURFACE_PRESETS: {
   value: string
   label: string
   tint: SurfaceTint
 }[] = [
   { value: "neutral", label: "Neutral", tint: NEUTRAL_TINT },
-  { value: "slate", label: "Slate", tint: { hue: 260, chroma: 0.02 } },
-  { value: "sand", label: "Sand", tint: { hue: 75, chroma: 0.018 } },
-  { value: "sage", label: "Sage", tint: { hue: 145, chroma: 0.022 } },
-  { value: "ocean", label: "Ocean", tint: { hue: 220, chroma: 0.035 } },
   { value: "indigo", label: "Indigo", tint: { hue: 272, chroma: 0.04 } },
-  { value: "plum", label: "Plum", tint: { hue: 325, chroma: 0.035 } },
+  { value: "slate", label: "Slate", tint: { hue: 260, chroma: 0.02 } },
+  { value: "ocean", label: "Ocean", tint: { hue: 220, chroma: 0.035 } },
+  { value: "sage", label: "Sage", tint: { hue: 145, chroma: 0.022 } },
+  { value: "sand", label: "Sand", tint: { hue: 75, chroma: 0.018 } },
   { value: "rose", label: "Rose", tint: { hue: 15, chroma: 0.03 } },
+  { value: "plum", label: "Plum", tint: { hue: 325, chroma: 0.035 } },
 ]
 
 export type RolePreset = { value: string; label: string; color: RoleColor }
@@ -63,16 +66,18 @@ function tone(value: string, label: string, hue: number): RolePreset {
   }
 }
 
+// Cold to warm, as a heat map runs: down the wheel from violet, through
+// blue, green and amber, to red and pink.
 const WHEEL = [
-  tone("blue", "Blue", 260),
-  tone("indigo", "Indigo", 277),
   tone("violet", "Violet", 300),
-  tone("pink", "Pink", 350),
-  tone("red", "Red", 25),
-  tone("orange", "Orange", 45),
-  tone("amber", "Amber", 75),
-  tone("green", "Green", 150),
+  tone("indigo", "Indigo", 277),
+  tone("blue", "Blue", 260),
   tone("teal", "Teal", 190),
+  tone("green", "Green", 150),
+  tone("amber", "Amber", 75),
+  tone("orange", "Orange", 45),
+  tone("red", "Red", 25),
+  tone("pink", "Pink", 350),
 ]
 
 /**

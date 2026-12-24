@@ -14,12 +14,7 @@ import {
 } from "@/registry/bases/__base__/blocks/mail-01/lib/mail-model"
 
 export type MailThreadAction =
-  | "archive"
-  | "delete"
-  | "toggleUnread"
-  | "spam"
-  | "moveToInbox"
-  | "toggleStar"
+  "archive" | "delete" | "toggleUnread" | "spam" | "moveToInbox" | "toggleStar"
 
 function getMoreMenu(
   thread: MailThread,
@@ -153,7 +148,7 @@ export function MailThreadHeader({
       <div className="ms-auto flex shrink-0 items-center">
         {position && !isPhone && (
           <>
-            <span className="pe-(--density-8) text-(length:--type-caption-size) leading-(--type-caption-leading) text-muted-foreground tabular-nums">
+            <span className="pe-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums">
               {position.place} of {position.total}
             </span>
             <MailIconButton

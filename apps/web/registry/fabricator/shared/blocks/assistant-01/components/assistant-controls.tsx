@@ -1,14 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "cn"
 
 import { Button } from "@/registry/bases/__base__/ui/button"
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/registry/bases/__base__/ui/collapsible"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,8 +23,8 @@ import {
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 // The assistant's controls whose API differs between Base UI, Radix and React
-// Aria: tooltips, the title's menu, the sources' popover, disclosures and
-// toasts. This is Base UI's; the rest of the block is shared.
+// Aria: tooltips, the title's menu, the sources' popover and toasts. This is
+// Base UI's; the rest of the block is shared.
 
 /** An icon button named by a tooltip; `isPressed` makes it a toggle. */
 export function AssistantIconButton({
@@ -135,45 +129,6 @@ export function AssistantPopover({
         {children}
       </PopoverContent>
     </Popover>
-  )
-}
-
-/** A line of text that opens to what is under it. */
-export function AssistantDisclosure({
-  isOpen,
-  onOpenChange,
-  trigger,
-  triggerClassName,
-  children,
-}: {
-  isOpen: boolean
-  onOpenChange: (isOpen: boolean) => void
-  trigger: React.ReactNode
-  triggerClassName?: string
-  children: React.ReactNode
-}) {
-  return (
-    <Collapsible open={isOpen} onOpenChange={(next) => onOpenChange(next)}>
-      <CollapsibleTrigger
-        className={cn(
-          // The hover wash reaches past the text by its padding, so the text
-          // stays on the message's start edge.
-          "group/disclosure -mx-(--density-8) w-fit max-w-[calc(100%+var(--density-16))] rounded-(--radius-control) px-(--density-8) text-start outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11",
-          triggerClassName
-        )}
-      >
-        {trigger}
-        <IconPlaceholder
-          lucide="ChevronRightIcon"
-          tabler="IconChevronRight"
-          hugeicons="ArrowRight01Icon"
-          phosphor="CaretRightIcon"
-          remixicon="RiArrowRightSLine"
-          className="size-(--density-icon-14) shrink-0 [stroke-width:var(--density-icon-stroke-14)] text-muted-foreground transition-transform duration-move ease-move group-aria-expanded/disclosure:rotate-90"
-        />
-      </CollapsibleTrigger>
-      <CollapsibleContent>{children}</CollapsibleContent>
-    </Collapsible>
   )
 }
 

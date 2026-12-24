@@ -34,11 +34,11 @@
 }
 
 .cn-audio-player-title {
-  @apply font-heading text-(length:--type-subtitle-size) leading-(--type-subtitle-leading) font-semibold tracking-[-0.01em] text-foreground data-[variant=cover]:text-center data-[variant=cover]:text-(length:--type-title-size) data-[variant=cover]:leading-(--type-title-leading) data-[variant=cover]:font-semibold;
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground data-[variant=cover]:text-center data-[variant=cover]:text-(length:--type-h3-size) data-[variant=cover]:leading-(--type-h3-leading) data-[variant=cover]:font-semibold;
 }
 
 .cn-audio-player-artist {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground data-[variant=cover]:text-center;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground data-[variant=cover]:text-center;
 }
 
 /* Three bars that bounce out of step while the audio plays, fading in on
@@ -91,7 +91,7 @@
 }
 
 .cn-audio-player-seek-preview-text {
-  @apply text-(length:--type-mark-size) leading-(--type-mark-leading) font-medium text-background;
+  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-background;
 }
 
 .cn-audio-player-time {
@@ -99,7 +99,7 @@
 }
 
 .cn-audio-player-time-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-muted-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-muted-foreground;
 }
 
 .cn-audio-player-bar {
@@ -146,7 +146,7 @@
 }
 
 .cn-audio-player-speed {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-semibold text-foreground;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-semibold text-foreground;
 }
 
 .cn-audio-player-volume {
@@ -162,5 +162,5 @@
 }
 
 .cn-audio-player-error-text {
-  @apply text-(length:--type-body-size) leading-(--type-body-leading) text-muted-foreground;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }

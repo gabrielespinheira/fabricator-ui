@@ -8,6 +8,8 @@ import { createRequire } from "node:module"
 import os from "node:os"
 import path from "node:path"
 
+import { getMirrorName, mirrorTarball } from "../../../scripts/mirror-package"
+
 const ROOT = path.resolve(import.meta.dirname, "../../..")
 const CLI = path.join(ROOT, "packages/cli/dist/index.js")
 const REGISTRY_URL = (
@@ -52,9 +54,18 @@ function getArg(name: string) {
 const LOCAL_NPM_PORT = 4873
 const LOCAL_NPM = `http://localhost:${LOCAL_NPM_PORT}`
 
+// Bun caches manifests and tarballs by name, version and registry, so a repack
+// of an unchanged version would install an earlier run's files, or fail its
+// integrity check. Each run gets its own cache.
+const BUN_CACHE = fs.mkdtempSync(path.join(os.tmpdir(), "fabricator-e2e-bun-"))
+process.on("exit", () => {
+  if (!keep) fs.rmSync(BUN_CACHE, { recursive: true, force: true })
+})
+
 const env = {
   ...process.env,
   FABRICATOR_REGISTRY_URL: REGISTRY_URL,
+  BUN_INSTALL_CACHE_DIR: BUN_CACHE,
   // Installs the icons and editor-native this checkout builds: see local-npm.ts.
   BUN_CONFIG_REGISTRY: LOCAL_NPM,
   npm_config_registry: LOCAL_NPM,
@@ -155,6 +166,8 @@ function monorepoScenario(
         [
           "create",
           "app",
+          "--distribution",
+          "source",
           "--mobile",
           "--desktop",
           desktop,
@@ -230,6 +243,12 @@ function monorepoScenario(
           expo.android.package === "app.app.mobile",
         "A first native build would have to ask for the app's ids"
       )
+      assert(
+        JSON.stringify(expo.plugins).includes(
+          "@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf"
+        ),
+        "The app doesn't embed Inter's weights"
+      )
 
       // Assistants and the first commit.
       assert(
@@ -240,21 +259,30 @@ function monorepoScenario(
         fs.existsSync(path.join(root, ".agents/skills/fabricator/SKILL.md")),
         "Codex has no skill"
       )
+      // Claude Code reads AGENTS.md itself when there's no CLAUDE.md.
       assert(
-        fs
-          .readFileSync(path.join(root, "CLAUDE.md"), "utf8")
-          .includes("@AGENTS.md"),
-        "CLAUDE.md doesn't import AGENTS.md"
+        !fs.existsSync(path.join(root, "CLAUDE.md")),
+        "A new project got a CLAUDE.md"
       )
+      // One root tsconfig.json in place of the template's config package.
       assert(
-        fs
-          .readFileSync(path.join(root, ".codex/config.toml"), "utf8")
-          .includes('"-c", "apps/web"'),
-        "Codex's MCP server doesn't point at the app"
+        !fs.existsSync(path.join(root, "packages/typescript-config")) &&
+          !fs.existsSync(path.join(root, ".npmrc")),
+        "The scaffold kept packages/typescript-config or an empty .npmrc"
       )
+      // Each assistant gets the official skills for the stack it chose.
+      for (const skill of ["vercel-react-best-practices", "expo-router"]) {
+        for (const folder of [".claude/skills", ".agents/skills"]) {
+          assert(
+            fs.existsSync(path.join(root, folder, skill, "SKILL.md")),
+            `${folder} has no ${skill} skill`
+          )
+        }
+      }
       assert(
-        readJson(path.join(root, ".mcp.json")).mcpServers.fabricator,
-        "Claude Code has no MCP server"
+        !fs.existsSync(path.join(root, ".mcp.json")) &&
+          !fs.existsSync(path.join(root, ".codex/config.toml")),
+        "Setting up assistants configured an MCP server"
       )
       assert(
         run("git", ["status", "--porcelain"], root).trim() === "",
@@ -297,6 +325,33 @@ function readJson(file: string) {
 }
 
 /** Biome and Vite+ leave nothing of the template's ESLint and Prettier. */
+/**
+ * No script calls a Bun built-in that a script of the same name shadows: on a
+ * Bun before 1.5, `bun lint` inside a `lint` script runs that script forever.
+ */
+function assertNoShadowedBunBuiltIns(root: string) {
+  const files = spawnSync("git", ["ls-files", "*package.json"], {
+    cwd: root,
+    encoding: "utf8",
+  })
+    .stdout.split("\n")
+    .filter(Boolean)
+  const problems = files.flatMap((file) => {
+    const scripts: Record<string, string> =
+      readJson(path.join(root, file)).scripts ?? {}
+    return Object.entries(scripts).flatMap(([name, command]) =>
+      ["lint", "fmt", "check", "compile"]
+        .filter(
+          (builtIn) =>
+            builtIn in scripts &&
+            new RegExp(`\\bbun ${builtIn}\\b`).test(command)
+        )
+        .map((builtIn) => `${file}: ${name} calls bun ${builtIn}`)
+    )
+  })
+  assert(problems.length === 0, `Scripts shadow Bun built-ins: ${problems}`)
+}
+
 function assertNoEslintOrPrettier(root: string) {
   const leftovers = [
     ".prettierrc",
@@ -494,8 +549,7 @@ function scaffoldShadcnApp(dir: string) {
 // The command the App Shell card shows: the shell written out from its options.
 // The project's own build then typechecks the file against this base's parts.
 function installConfiguredShell(appDir: string) {
-  const query =
-    "variant=floating&collapse=offcanvas&peek=hover&tabs=main&contentSize=lg"
+  const query = "switcher=command&collapse=offcanvas&peek=hover&tabs=main"
   cli(
     [
       "add",
@@ -513,9 +567,9 @@ function installConfiguredShell(appDir: string) {
     "utf8"
   )
   for (const expected of [
-    'variant="floating"',
+    'variant="command"',
     'peek="hover"',
-    'size="lg"',
+    "<AppNavBottomBar",
     "<TabStripNew />",
     "@/components/ui/app-shell",
   ]) {
@@ -590,9 +644,205 @@ function assertInstalledTypes(appDir: string) {
   )
 }
 
-type Scenario = { name: string; run: (dir: string) => void }
+type Scenario = { name: string; run: (dir: string) => void | Promise<void> }
+
+type ScenarioBackend = "convex" | "supabase" | "hono"
+
+const BACKEND_LABELS: Record<ScenarioBackend, string> = {
+  convex: "Convex",
+  supabase: "Supabase",
+  hono: "Hono",
+}
+
+/** The URL and key an app's lib/backend.ts falls back to. */
+function readBackendDefaults(clientFile: string) {
+  const source = fs.readFileSync(clientFile, "utf8")
+  const url = /"(http:\/\/127\.0\.0\.1:\d+)"/.exec(source)?.[1]
+  assert(url, `No local URL in ${clientFile}`)
+  return { url, key: /"(sb_publishable_[^"]+)"/.exec(source)?.[1] }
+}
+
+/** Whether the health check answers true, the way the apps ask. */
+async function isBackendHealthy(
+  backend: ScenarioBackend,
+  { url, key }: { url: string; key?: string }
+) {
+  const request =
+    backend === "hono"
+      ? fetch(`${url}/health`)
+      : backend === "convex"
+        ? fetch(`${url}/api/query`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              path: "health:check",
+              args: {},
+              format: "json",
+            }),
+          })
+        : fetch(`${url}/rest/v1/rpc/health`, {
+            method: "POST",
+            headers: { apikey: key ?? "", "Content-Type": "application/json" },
+            body: "{}",
+          })
+  const response = await request.catch(() => null)
+  if (!response?.ok) return false
+  const body: unknown = await response.json().catch(() => null)
+  return (
+    body === true ||
+    (typeof body === "object" &&
+      body !== null &&
+      "value" in body &&
+      body.value === true)
+  )
+}
+
+/**
+ * Starts `dev:backend` and waits for the health check. Convex and Supabase
+ * need Docker; without it, this says so and returns.
+ */
+async function assertBackendRuns(
+  root: string,
+  backend: ScenarioBackend,
+  packageManager: keyof typeof USER_AGENTS = "bun"
+) {
+  if (
+    backend !== "hono" &&
+    spawnSync("docker", ["info"], { stdio: "ignore" }).status !== 0
+  ) {
+    console.log(
+      `  Skipped running ${BACKEND_LABELS[backend]}: Docker isn't running.`
+    )
+    return
+  }
+  const defaults = readBackendDefaults(
+    fs.existsSync(path.join(root, "apps/web"))
+      ? path.join(
+          root,
+          "apps/web",
+          fs.existsSync(path.join(root, "apps/web/src/lib"))
+            ? "src/lib/backend.ts"
+            : "lib/backend.ts"
+        )
+      : path.join(root, "apps/mobile/src/lib/backend.ts")
+  )
+  console.log(`  $ ${packageManager} run dev:backend`)
+  const server = spawn(packageManager, ["run", "dev:backend"], {
+    cwd: root,
+    env,
+    stdio: "ignore",
+    detached: true,
+  })
+  // A first Supabase start pulls its images, which takes minutes.
+  const deadline = Date.now() + (backend === "supabase" ? 30 : 5) * 60_000
+  try {
+    while (!(await isBackendHealthy(backend, defaults))) {
+      assert(
+        Date.now() < deadline,
+        `${BACKEND_LABELS[backend]} never answered true`
+      )
+      await new Promise((resolve) => setTimeout(resolve, 2000))
+    }
+  } finally {
+    if (server.pid) process.kill(-server.pid, "SIGTERM")
+    if (backend !== "hono") run(packageManager, ["run", "backend:stop"], root)
+  }
+}
+
+/** A backend monorepo's own checks, and each app's typecheck and build. */
+function assertBackendProject(
+  root: string,
+  backend: ScenarioBackend,
+  packageManager: keyof typeof USER_AGENTS = "bun"
+) {
+  const backendDir = path.join(root, "packages/backend")
+  assert(
+    readJson(path.join(backendDir, "package.json")).name ===
+      "@workspace/backend",
+    "No @workspace/backend package"
+  )
+  const scripts = readJson(path.join(root, "package.json")).scripts ?? {}
+  assert(scripts["dev:backend"], "The root can't start the backend")
+  const hasWeb = fs.existsSync(path.join(root, "apps/web"))
+  for (const app of [
+    ...(hasWeb ? ["apps/web"] : []),
+    ...(fs.existsSync(path.join(root, "apps/mobile"))
+      ? ["apps/mobile/src"]
+      : []),
+  ]) {
+    const appDir = path.join(root, app)
+    const lib = fs.existsSync(path.join(appDir, "lib"))
+      ? path.join(appDir, "lib")
+      : path.join(appDir, "src/lib")
+    assert(
+      fs.existsSync(path.join(lib, "backend.ts")),
+      `No backend client in ${app}`
+    )
+  }
+  run(packageManager, ["run", "check"], root)
+  run(packageManager, ["run", "typecheck"], backendDir)
+  if (hasWeb) run(packageManager, ["run", "build"], path.join(root, "apps/web"))
+  if (fs.existsSync(path.join(root, "apps/mobile"))) {
+    run("npx", ["tsc", "--noEmit"], path.join(root, "apps/mobile"))
+  }
+  // The format step mustn't touch what the backend's own CLI writes.
+  assert(
+    run("git", ["status", "--porcelain"], root).trim() === "",
+    "The new project has uncommitted changes"
+  )
+}
+
+function backendScenario(
+  name: string,
+  backend: ScenarioBackend,
+  createArgs: string[],
+  packageManager: keyof typeof USER_AGENTS = "bun"
+): Scenario {
+  return {
+    name,
+    async run(dir: string) {
+      if (!hasCommand(packageManager)) {
+        console.log(`  Skipped: ${packageManager} isn't installed.`)
+        return
+      }
+      cli(
+        [
+          "create",
+          "app",
+          "--distribution",
+          "source",
+          "--backend",
+          backend,
+          ...createArgs,
+          "--yes",
+          "-c",
+          dir,
+        ],
+        dir,
+        { npm_config_user_agent: USER_AGENTS[packageManager] }
+      )
+      const root = path.join(dir, "app")
+      assertBackendProject(root, backend, packageManager)
+      await assertBackendRuns(root, backend, packageManager)
+    },
+  }
+}
 
 const scenarios: Scenario[] = [
+  backendScenario("backend-convex", "convex", [
+    "--mobile",
+    "--desktop",
+    "electron",
+  ]),
+  backendScenario("backend-supabase", "supabase", ["--mobile"]),
+  backendScenario("backend-hono", "hono", [
+    "--mobile",
+    "--desktop",
+    "electron",
+  ]),
+  // Node, not Bun, runs Hono for every other package manager.
+  backendScenario("backend-hono-node", "hono", ["-t", "vite"], "npm"),
+  backendScenario("backend-mobile-only", "hono", ["--mobile", "--no-web"]),
   ...(["mobile", "mixed"] as const).map((target) => ({
     name: `package-${target}`,
     run(dir: string) {
@@ -612,7 +862,7 @@ const scenarios: Scenario[] = [
       const mobile = path.join(root, "apps/mobile")
       const manifest = path.join(mobile, "package.json")
       assert(
-        readJson(manifest).dependencies["@fabricator-ui/react-native"],
+        readJson(manifest).dependencies["@fab-js/react-native"],
         "missing native package"
       )
       for (const filename of [
@@ -628,17 +878,25 @@ const scenarios: Scenario[] = [
       assert(
         fs
           .readFileSync(path.join(mobile, "src/app/_layout.tsx"), "utf8")
-          .includes("@fabricator-ui/react-native/fabricator-root"),
+          .includes("@fab-js/react-native/fabricator-root"),
         "missing packaged root"
       )
       assert(
         fs
           .readFileSync(path.join(mobile, "src/app/index.tsx"), "utf8")
-          .includes("@fabricator-ui/react-native/button"),
+          .includes("@fab-js/react-native/button"),
         "missing package import"
       )
+      // Inter's cuts are embedded at build time, from where the install put them.
+      const fonts = JSON.stringify(
+        readJson(path.join(mobile, "app.json")).expo.plugins
+      )
+      assert(fonts.includes('"fontFamily":"Inter"'), "Inter isn't registered")
+      createRequire(manifest).resolve(
+        "@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf"
+      )
       const stylesheet = createRequire(manifest).resolve(
-        "@fabricator-ui/react-native/styles.css"
+        "@fab-js/react-native/styles.css"
       )
       assert(
         fs.readFileSync(stylesheet, "utf8").includes('@source "./"'),
@@ -662,7 +920,7 @@ const scenarios: Scenario[] = [
       }
       assert(
         cli(["add", "button", "--cwd", mobile], root).includes(
-          "@fabricator-ui/react-native/button"
+          "@fab-js/react-native/button"
         ),
         "incorrect mobile import hint"
       )
@@ -670,7 +928,7 @@ const scenarios: Scenario[] = [
         const web = path.join(root, "apps/web")
         assert(
           readJson(path.join(web, "package.json")).dependencies[
-            "@fabricator-ui/react"
+            "@fab-js/react"
           ],
           "missing web package"
         )
@@ -687,10 +945,9 @@ const scenarios: Scenario[] = [
     run(dir: string) {
       cli(
         [
+          // The package is the default install: no --distribution.
           "create",
           "package-app",
-          "--distribution",
-          "package",
           "-t",
           framework,
           "--yes",
@@ -702,7 +959,7 @@ const scenarios: Scenario[] = [
       const manifest = path.join(web, "package.json")
       const pkg = readJson(manifest)
       const packageCss = createRequire(manifest).resolve(
-        "@fabricator-ui/react/styles.css"
+        "@fab-js/react/styles.css"
       )
       assert(
         fs
@@ -712,10 +969,24 @@ const scenarios: Scenario[] = [
       )
       assert(
         Object.keys(pkg.dependencies)
-          .filter((name) => name.startsWith("@fabricator-ui/"))
+          .filter((name) => name.startsWith("@fab-js/"))
           .sort()
-          .join() === "@fabricator-ui/icons,@fabricator-ui/react",
-        "expected the package and the icons the App Shell imports"
+          .join() === "@fab-js/icons,@fab-js/react,@fab-js/theme",
+        "expected the package, its theme and the icons the App Shell imports"
+      )
+      assert(
+        fs
+          .readFileSync(
+            path.join(
+              web,
+              framework === "next"
+                ? "fabricator.theme.ts"
+                : "src/fabricator.theme.ts"
+            ),
+            "utf8"
+          )
+          .includes("defineTheme("),
+        "missing fabricator.theme.ts"
       )
       const components = path.join(
         web,
@@ -737,8 +1008,14 @@ const scenarios: Scenario[] = [
       )
       assert(
         entry.includes("<AppShellRoot>") &&
-          entry.includes('from "@fabricator-ui/react/sound-effects"'),
+          entry.includes('from "@fab-js/react/sound-effects"'),
         "the App Shell or sounds weren't mounted"
+      )
+      assert(
+        entry.includes("<FabricatorRoot theme={theme}>") &&
+          (framework !== "next" ||
+            entry.includes("{...getThemeAttributes(theme)}")),
+        "FabricatorRoot or the theme attributes weren't mounted"
       )
       assert(
         !fs.existsSync(path.join(web, "components.json")),
@@ -758,31 +1035,20 @@ const scenarios: Scenario[] = [
       )
       fs.writeFileSync(
         starter,
-        `import { Button } from "@fabricator-ui/react/button"\nimport { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@fabricator-ui/react/dialog"\nimport { Input } from "@fabricator-ui/react/input"\nexport default function Page() { return <Dialog><DialogTrigger render={<Button />}>Edit</DialogTrigger><DialogContent><DialogTitle>Edit profile</DialogTitle><Input aria-label="Name" /></DialogContent></Dialog> }\n`
+        `import { Button } from "@fab-js/react/button"\nimport { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@fab-js/react/dialog"\nimport { Input } from "@fab-js/react/input"\nexport default function Page() { return <Dialog><DialogTrigger render={<Button />}>Edit</DialogTrigger><DialogContent><DialogTitle>Edit profile</DialogTitle><Input aria-label="Name" /></DialogContent></Dialog> }\n`
       )
       fs.writeFileSync(
         stylesheet,
         '@import "tailwindcss";\nbody { color: inherit; }\n'
       )
-      delete pkg.dependencies["@fabricator-ui/react"]
+      delete pkg.dependencies["@fab-js/react"]
       fs.writeFileSync(manifest, `${JSON.stringify(pkg, null, 2)}\n`)
-      cli(
-        [
-          "init",
-          "--distribution",
-          "package",
-          "--look",
-          "shape=pill",
-          "--yes",
-          "--cwd",
-          web,
-        ],
-        root
-      )
+      // An app without components.json gets the package by default.
+      cli(["init", "--look", "shape=pill", "--yes", "--cwd", web], root)
       const before = fs.readFileSync(stylesheet, "utf8")
       assert(
         before.includes(
-          '@import "tailwindcss";\n@import "@fabricator-ui/react/tailwind.css";'
+          '@import "tailwindcss";\n@import "@fab-js/react/tailwind.css";'
         ) && before.includes("body { color: inherit; }"),
         "stylesheet entry was not preserved"
       )
@@ -791,8 +1057,8 @@ const scenarios: Scenario[] = [
           "init",
           "--distribution",
           "package",
-          "--look",
-          "shape=pill",
+          "--shape",
+          "pill",
           "--yes",
           "--cwd",
           web,
@@ -806,7 +1072,7 @@ const scenarios: Scenario[] = [
       cli(["doctor", "--cwd", web], root)
       assert(
         cli(["add", "button", "--cwd", web], root).includes(
-          "@fabricator-ui/react/button"
+          "@fab-js/react/button"
         ),
         "add did not report the package import"
       )
@@ -814,9 +1080,21 @@ const scenarios: Scenario[] = [
       // since the CLI shipped needs no CLI release.
       assert(
         cli(["add", "app-shell", "data-table", "--cwd", web], root).includes(
-          "@fabricator-ui/react/data-table"
+          "@fab-js/react/data-table"
         ),
         "add did not list the installed package's exports"
+      )
+      // Eject copies the source in and names the imports to change; the app
+      // still builds with both in place.
+      assert(
+        cli(["eject", "button", "--cwd", web], root).includes(
+          "@fab-js/react/button →"
+        ),
+        "eject didn't list the imports to change"
+      )
+      assert(
+        fs.existsSync(path.join(components, "ui/button.tsx")),
+        "eject didn't copy the button"
       )
       run("bun", ["run", "build"], web)
     },
@@ -829,6 +1107,8 @@ const scenarios: Scenario[] = [
           [
             "create",
             "app",
+            "--distribution",
+            "source",
             "-t",
             framework,
             "--no-monorepo",
@@ -851,7 +1131,20 @@ const scenarios: Scenario[] = [
   {
     name: "create-expo",
     run(dir: string) {
-      cli(["create", "app", "-t", "expo", "--yes", "-c", dir], dir)
+      cli(
+        [
+          "create",
+          "app",
+          "--distribution",
+          "source",
+          "-t",
+          "expo",
+          "--yes",
+          "-c",
+          dir,
+        ],
+        dir
+      )
       const appDir = path.join(dir, "app")
       assertScaffoldDocs(appDir)
       assert(
@@ -882,8 +1175,14 @@ const scenarios: Scenario[] = [
         [
           "create",
           "app",
-          "--look",
-          "surface=260_0.02,primary=260_0.15,shape=pill",
+          "--distribution",
+          "source",
+          "--surface",
+          "slate",
+          "--primary",
+          "#2559b0",
+          "--shape",
+          "pill",
           "--yes",
           "-c",
           dir,
@@ -903,7 +1202,10 @@ const scenarios: Scenario[] = [
     name: "monorepo-web",
     run(dir: string) {
       // A monorepo is what `create` makes when nothing says otherwise.
-      cli(["create", "app", "--yes", "-c", dir], dir)
+      cli(
+        ["create", "app", "--distribution", "source", "--yes", "-c", dir],
+        dir
+      )
       const root = path.join(dir, "app")
       assertMonorepoIcons(root)
       assertScaffoldDocs(root)
@@ -925,7 +1227,18 @@ const scenarios: Scenario[] = [
     name: "tooling-biome",
     run(dir: string) {
       cli(
-        ["create", "app", "--mobile", "--tooling", "biome", "--yes", "-c", dir],
+        [
+          "create",
+          "app",
+          "--distribution",
+          "source",
+          "--mobile",
+          "--tooling",
+          "biome",
+          "--yes",
+          "-c",
+          dir,
+        ],
         dir
       )
       const root = path.join(dir, "app")
@@ -936,12 +1249,54 @@ const scenarios: Scenario[] = [
     },
   },
   {
+    // The default: Bun lints, formats and runs the tasks. Expo's hoisted
+    // [install] section and the tooling share one bunfig.toml.
+    name: "tooling-bun",
+    run(dir: string) {
+      cli(
+        [
+          "create",
+          "app",
+          "--distribution",
+          "source",
+          "--mobile",
+          "--yes",
+          "-c",
+          dir,
+        ],
+        dir
+      )
+      const root = path.join(dir, "app")
+      assertNoEslintOrPrettier(root)
+      assertNoShadowedBunBuiltIns(root)
+      const bunfig = fs.readFileSync(path.join(root, "bunfig.toml"), "utf8")
+      assert(bunfig.includes('linker = "hoisted"'), "Expo's [install] is gone")
+      assert(
+        bunfig.includes("[fmt]") && bunfig.includes("[lint]"),
+        "No Bun tooling in bunfig.toml"
+      )
+      assert(
+        !fs.existsSync(path.join(root, "turbo.json")),
+        "Turborepo is still there"
+      )
+      assert(
+        fs.existsSync(path.join(root, "bun.lock")),
+        "Not installed with Bun"
+      )
+      run("bun", ["run", "check"], root)
+      // bun run --filter '*' builds every package, dependencies first.
+      run("bun", ["run", "build"], root)
+    },
+  },
+  {
     name: "tooling-vite-plus",
     run(dir: string) {
       cli(
         [
           "create",
           "app",
+          "--distribution",
+          "source",
           "-t",
           "vite",
           "--tooling",
@@ -977,6 +1332,8 @@ const scenarios: Scenario[] = [
         [
           "create",
           "app",
+          "--distribution",
+          "source",
           "-t",
           "react-router",
           "--tooling",
@@ -1002,6 +1359,8 @@ const scenarios: Scenario[] = [
         [
           "create",
           "app",
+          "--distribution",
+          "source",
           "--desktop",
           "electron",
           "--no-web",
@@ -1030,6 +1389,8 @@ const scenarios: Scenario[] = [
         [
           "create",
           "app",
+          "--distribution",
+          "source",
           "--mobile",
           "--no-web",
           "--tooling",
@@ -1075,7 +1436,19 @@ const scenarios: Scenario[] = [
   {
     name: "monorepo-grow",
     run(dir: string) {
-      cli(["create", "app", "--monorepo", "--yes", "-c", dir], dir)
+      cli(
+        [
+          "create",
+          "app",
+          "--distribution",
+          "source",
+          "--monorepo",
+          "--yes",
+          "-c",
+          dir,
+        ],
+        dir
+      )
       const root = path.join(dir, "app")
       const web = path.join(root, "apps/web")
       const mobile = path.join(root, "apps/mobile")
@@ -1148,6 +1521,8 @@ const scenarios: Scenario[] = [
         [
           "create",
           "app",
+          "--distribution",
+          "source",
           "--desktop",
           "tauri",
           "--shell",
@@ -1195,6 +1570,8 @@ const scenarios: Scenario[] = [
         [
           "create",
           "app",
+          "--distribution",
+          "source",
           "-t",
           "vite",
           "--no-monorepo",
@@ -1226,9 +1603,15 @@ const scenarios: Scenario[] = [
         fs.existsSync(path.join(appDir, ".claude/skills/fabricator/SKILL.md")),
         "Claude Code has no skill"
       )
+      // An existing project's stack skills come from its dependencies.
       assert(
-        fs.existsSync(path.join(appDir, ".codex/config.toml")),
-        "Codex has no MCP config"
+        fs.existsSync(
+          path.join(
+            appDir,
+            ".agents/skills/vercel-react-best-practices/SKILL.md"
+          )
+        ),
+        "Codex has no React skill"
       )
       run("bun", ["run", "build"], appDir)
     },
@@ -1243,7 +1626,7 @@ const scenarios: Scenario[] = [
       )
       const appDir = path.join(dir, "app")
       run("bun", ["install"], appDir)
-      cli(["init", "-y", "-c", appDir], appDir)
+      cli(["init", "--distribution", "source", "-y", "-c", appDir], appDir)
 
       const config = readJson(path.join(appDir, "components.json"))
       const expected = `${REGISTRY_URL}/r/fabricator/native/{name}.json`
@@ -1483,6 +1866,9 @@ const packedPackages = [
   "packages/icons",
   "packages/icons-react-native",
   "packages/editor-native",
+  // Copy-in fabricator-root imports the theme package too, so every scenario
+  // needs it until it is on npm.
+  "packages/theme",
   ...(selected.some(({ name }) => name.startsWith("package-"))
     ? ["packages/react"]
     : []),
@@ -1500,7 +1886,14 @@ const packedPackages = [
   })
   const [tarball] = fs.readdirSync(packDir)
   assert(tarball, `Packing ${packagePath} failed: run \`bun run build\` first`)
-  return [path.join(packDir, tarball)]
+  const packed = path.join(packDir, tarball)
+  // New apps install the @fab-js mirror of the component packages.
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(packageDir, "package.json"), "utf8")
+  )
+  return getMirrorName(manifest.name)
+    ? [packed, mirrorTarball(packed, packDir)]
+    : [packed]
 })
 const localNpm = spawn(
   "bun",
@@ -1534,7 +1927,7 @@ if (!health?.ok) {
 }
 if (!fs.existsSync(CLI)) {
   console.error(
-    "✖ packages/cli/dist/index.js is missing. Run `bun run cli:build`."
+    "✖ packages/cli/dist/index.js is missing. Run `bun run --cwd packages/cli build`."
   )
   process.exit(1)
 }
@@ -1548,7 +1941,7 @@ for (const scenario of selected) {
   const started = Date.now()
   console.log(`\n▶ ${scenario.name} (${dir})`)
   try {
-    scenario.run(dir)
+    await scenario.run(dir)
     console.log(
       `✔ ${scenario.name} in ${((Date.now() - started) / 1000).toFixed(0)}s`
     )

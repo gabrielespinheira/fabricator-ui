@@ -5,16 +5,16 @@ import {
 } from "@fabricator-ui/icons-react-native"
 import { cn } from "cn"
 import {
+  type GestureResponderEvent,
   Pressable,
   ScrollView,
   View,
-  type GestureResponderEvent,
 } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
-import { renderSlot, type RenderProps } from "@/registry/native/lib/render"
+import { type RenderProps, renderSlot } from "@/registry/native/lib/render"
 import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 function Breadcrumb({

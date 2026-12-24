@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation"
-import { NextResponse, type NextRequest } from "next/server"
+import { type NextRequest, NextResponse } from "next/server"
 
 import { formatCode } from "@/lib/format-code"
 import { readFileFromRoot } from "@/lib/read-file"

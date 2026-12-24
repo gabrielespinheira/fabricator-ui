@@ -23,15 +23,15 @@
 }
 
 .cn-avatar-fallback-text-size-default {
-  @apply text-(length:--type-label-size) leading-(--type-label-leading);
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
 }
 
 .cn-avatar-fallback-text-size-sm {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading);
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-avatar-fallback-text-size-lg {
-  @apply text-(length:--type-subtitle-size) leading-(--type-subtitle-leading);
+  @apply text-(length:--type-h4-size) leading-(--type-h4-leading);
 }
 
 .cn-avatar-image {
@@ -65,5 +65,5 @@
 }
 
 .cn-avatar-group-count-text {
-  @apply text-(length:--type-caption-size) leading-(--type-caption-leading) font-medium text-foreground/80;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground/80;
 }

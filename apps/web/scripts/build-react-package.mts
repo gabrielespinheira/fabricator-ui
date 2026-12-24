@@ -11,6 +11,7 @@ import ts from "@typescript/typescript6"
 
 import manifest from "../../../packages/react/package.json" with { type: "json" }
 import web from "../package.json" with { type: "json" }
+import { getPageBase } from "./html-package/page-css"
 import {
   readPackageCatalog,
   toPackageName,
@@ -24,6 +25,8 @@ import { readPackageRegistryFiles } from "./package-registry-files"
 import {
   buildPackageStylesheets,
   buildPackageTailwindTheme,
+  CSS_LAYER_ORDER,
+  renderCss,
 } from "./package-styles"
 import { transformPackageSource } from "./react-package-source"
 
@@ -36,7 +39,10 @@ const source = path.join(staged, "src")
 const output = path.join(staged, "out")
 const BASE_STYLES = "styles.css"
 const TAILWIND_THEME = "tailwind.css"
+// An app's page base (body font, colours, borders), for apps without their own.
+const PAGE_BASE = "base.css"
 const ICONS = "@fabricator-ui/icons"
+const THEME = "@fabricator-ui/theme"
 const PEERS = new Set(Object.keys(manifest.peerDependencies))
 const VERSIONS: Record<string, string> = {
   ...web.devDependencies,
@@ -90,7 +96,7 @@ function withStyles(filename: string, content: string, hasOwn: boolean) {
 
 /** The version the site builds with, pinned: the package ships what was tested. */
 function dependencyVersion(name: string) {
-  if (name === ICONS) return "workspace:*"
+  if (name === ICONS || name === THEME) return "workspace:*"
   if (!VERSIONS[name])
     throw new Error(
       `${name} is imported by a packaged item but missing from apps/web/package.json`
@@ -153,6 +159,10 @@ try {
     path.join(output, TAILWIND_THEME),
     await buildPackageTailwindTheme()
   )
+  await writeFile(
+    path.join(output, PAGE_BASE),
+    `${CSS_LAYER_ORDER}\n${renderCss({ "@layer base": getPageBase() })}\n`
+  )
   for (const [filename, stylesheet] of stylesheets.files)
     await writeFile(
       path.join(output, filename.replace(/\.tsx?$/, ".css")),
@@ -173,6 +183,7 @@ try {
   }
   exports[`./${BASE_STYLES}`] = `./dist/${BASE_STYLES}`
   exports[`./${TAILWIND_THEME}`] = `./dist/${TAILWIND_THEME}`
+  exports[`./${PAGE_BASE}`] = `./dist/${PAGE_BASE}`
   const nextManifest = {
     ...manifest,
     exports,

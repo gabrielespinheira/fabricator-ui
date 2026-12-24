@@ -3,7 +3,7 @@
 // reads first and what reads quieter, the arguments as rows, and one summary
 // for a group of calls.
 
-import { toAgentStatus, type AgentStatus } from "./agent-status-model"
+import { type AgentStatus, toAgentStatus } from "./agent-status-model"
 
 /** What a call does, which picks its icon and its words in a group. */
 type ToolCallKind =
@@ -225,10 +225,10 @@ function getToolCallGroupSummary(calls: readonly ToolCallSummaryInput[]) {
   const ends = calls.map((call) => call.endedAt)
   const hasStarts =
     calls.length > 0 && starts.every((start) => start !== undefined)
-  const startedAt = hasStarts ? Math.min(...(starts as number[])) : undefined
+  const startedAt = hasStarts ? Math.min(...starts) : undefined
   const endedAt =
     hasStarts && ends.every((end) => end !== undefined)
-      ? Math.max(...(ends as number[]))
+      ? Math.max(...ends)
       : undefined
 
   return {

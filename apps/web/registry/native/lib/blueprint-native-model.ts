@@ -15,6 +15,11 @@
 
 import {
   BLUEPRINT_GEOMETRY,
+  type BlueprintFlyer,
+  type BlueprintFrame,
+  type BlueprintPartInput,
+  type BlueprintRect,
+  type FieldDot,
   formatBlueprintSize,
   getBracketPath,
   getControlName,
@@ -38,11 +43,6 @@ import {
   isComponentSized,
   mix,
   selectBlueprintParts,
-  type BlueprintFlyer,
-  type BlueprintFrame,
-  type BlueprintPartInput,
-  type BlueprintRect,
-  type FieldDot,
 } from "@/registry/fabricator/shared/lib/blueprint-model"
 
 /** Parts drawn at most, and how many of them become keys: as on the website. */
