@@ -7,17 +7,24 @@ import {
   getCenter,
   getParentBox,
   getScale,
-  toTranslate,
 } from "@/registry/bases/__base__/lib/composite-dom"
 import type { Point } from "@/registry/bases/__base__/lib/composite-model"
+import {
+  getSpring,
+  glide,
+  stopGlide,
+} from "@/registry/bases/__base__/lib/composite-spring"
 
 export type Lifted = {
   /** Keeps the piece's place in the layout. Moving it moves that place. */
   standIn: HTMLElement
   /** Draws the piece with its middle here, in the viewport. */
   center: (point: Point) => void
-  /** Glides from here back to its place in the layout, and lowers it there. */
-  settle: (from: Point) => void
+  /**
+   * Lets go of it here, at this speed. It lands in its place in the layout,
+   * and is lowered there.
+   */
+  settle: (from: Point, velocity?: Point) => void
   /** Puts everything back at once. */
   lower: () => void
 }
@@ -55,23 +62,9 @@ export function lower(piece: Element) {
   raised.get(piece)?.lower()
 }
 
-/**
- * How long a piece takes to move, and how. Its own classes carry the app's
- * motion setting, so nothing takes any time where nothing should move.
- */
-function getTiming(piece: HTMLElement) {
-  const { transitionDuration, transitionTimingFunction } =
-    getComputedStyle(piece)
-  return {
-    // Test environments can't animate.
-    duration: "animate" in piece ? parseFloat(transitionDuration) * 1000 : 0,
-    // The first of a list, which only a transition can take.
-    easing: /^[^(,]+(\([^)]*\))?/.exec(transitionTimingFunction)?.[0],
-  }
-}
-
 export function lift(piece: HTMLElement): Lifted {
   lower(piece)
+  stopGlide(piece)
   const { style, ownerDocument } = piece
   const computed = getComputedStyle(piece)
   const { width, height, boxSizing } = computed
@@ -126,27 +119,47 @@ export function lift(piece: HTMLElement): Lifted {
 
   const base = getCenter(piece)
   function getOffset({ x, y }: Point) {
-    return (x - base.x) / zoom + "px " + (y - base.y) / zoom + "px"
+    return { x: (x - base.x) / zoom, y: (y - base.y) / zoom }
   }
-  let glide: Animation | undefined
+  function draw(point: Point) {
+    const { x, y } = getOffset(point)
+    write("translate", x + "px " + y + "px")
+  }
+  let landing: AbortController | undefined
   const lifted: Lifted = {
     standIn,
     center(point) {
       // React puts a piece down when it moves it in the page.
       if (piece.popover && !piece.matches(":popover-open")) piece.showPopover()
-      write("translate", getOffset(point))
+      draw(point)
     },
-    settle(from) {
-      const timing = getTiming(piece)
-      if (!timing.duration) return lifted.lower()
-      const translate = [getOffset(from), getOffset(getCenter(standIn))]
-      glide = piece.animate({ translate }, { ...timing, fill: "forwards" })
-      glide.finished.then(lifted.lower, () => undefined)
+    settle(from, velocity) {
+      landing?.abort()
+      const place = getCenter(standIn)
+      draw(place)
+      const animation = glide(piece, {
+        from: getOffset(from),
+        to: getOffset(place),
+        velocity: velocity && {
+          x: velocity.x / zoom,
+          y: velocity.y / zoom,
+        },
+      })
+      if (!animation) return lifted.lower()
+      animation.finished.then(lifted.lower, () => undefined)
+      // Its place scrolls away with the page meanwhile, and it goes there.
+      landing = new AbortController()
+      ownerDocument.addEventListener(
+        "scroll",
+        () => lifted.settle(getCenter(piece)),
+        { capture: true, once: true, passive: true, signal: landing.signal }
+      )
     },
     lower() {
       if (raised.get(piece) !== lifted) return
       raised.delete(piece)
-      glide?.cancel()
+      landing?.abort()
+      stopGlide(piece)
       piece.removeAttribute("popover")
       for (const [name, value] of saved) style.setProperty(name, value)
       standIn.remove()
@@ -159,13 +172,15 @@ export function lift(piece: HTMLElement): Lifted {
 /** The mounted pieces by id, to find one again where a drop took it. */
 export const pieces = new Map<string, HTMLElement>()
 
-/** Glides the piece from where it was let go to its place in the layout. */
-export function land(piece: HTMLElement | undefined, from: Point) {
-  if (piece?.getClientRects().length && getTiming(piece).duration)
-    lift(piece).settle(from)
+/** Lets go of the piece here, at this speed, and it lands in its place. */
+export function land(
+  piece: HTMLElement | undefined,
+  from: Point,
+  velocity?: Point
+) {
+  if (piece?.getClientRects().length && getSpring(piece, "soft"))
+    lift(piece).settle(from, velocity)
 }
-
-const glides = new WeakMap<Element, Animation>()
 
 /** Makes a change to a list, and glides what it moved from where that was drawn. */
 export function rearrange(
@@ -173,9 +188,10 @@ export function rearrange(
   rows: readonly HTMLElement[],
   change: () => void
 ) {
-  const timing = rows[0] && getTiming(rows[0])
-  if (!timing?.duration) return change()
+  const spring = getSpring(list, "fade")
+  if (!spring) return change()
   const scale = getScale(list)
+  const { innerWidth, innerHeight } = list.ownerDocument.defaultView ?? window
   // In the list's own layout, so one that scrolls meanwhile moves nothing.
   function measure() {
     const { left, top } = list.getBoundingClientRect()
@@ -185,19 +201,25 @@ export function rearrange(
       return {
         x: (box.left - left) / scale.x + scrollLeft,
         y: (box.top - top) / scale.y + scrollTop,
+        isSeen:
+          box.bottom > 0 &&
+          box.right > 0 &&
+          box.top < innerHeight &&
+          box.left < innerWidth,
       }
     })
   }
   const before = measure()
   change()
-  for (const row of rows) glides.get(row)?.cancel()
+  // One that was still on its way turns towards its new place.
+  const last = rows.map(stopGlide)
   const after = measure()
   rows.forEach((row, index) => {
     const [from, to] = [before[index], after[index]]
-    if (!from || !to || !row.isConnected) return
+    // A long list moves by the hundred, mostly out of sight.
+    if (!from || !to || !(from.isSeen || to.isSeen)) return
     const offset = { x: from.x - to.x, y: from.y - to.y }
     if (Math.abs(offset.x) < 1 && Math.abs(offset.y) < 1) return
-    const translate = [toTranslate(offset), "0px 0px"]
-    glides.set(row, row.animate({ translate }, timing))
+    glide(row, { from: offset, velocity: last[index]?.velocity, spring })
   })
 }

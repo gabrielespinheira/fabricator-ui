@@ -69,13 +69,13 @@ Drag up or down. The horizontal position stays fixed. The caption reports its la
 
 ## Composition notes
 
-Free movement stays inside the parent by default. Pass an element or a ref to `bounds` for another boundary, or `"none"` to let the piece travel anywhere. `onValueChange({ x, y })` receives the final offset after release or a keyboard move. Pass `value` to own the offset and update it from `onValueChange`. With `grid`, the piece settles on the nearest cell. Home returns it to `defaultValue`.
+Free movement stays inside the parent by default. Pass an element or a ref to `bounds` for another boundary, or `"none"` to let the piece travel anywhere. `onValueChange({ x, y })` receives the final offset after release or a keyboard move. Pass `value` to own the offset and update it from `onValueChange`. With `grid`, the piece settles on the nearest cell. Home returns it to `defaultValue`. A new `value` from your app glides there from wherever the piece is.
 
 Set `handle` when only part of the piece should start a drag. Spread `handleProps` from the function child on a Button or a Surface. That part becomes a button named after the `label`, and a press anywhere else on the piece leaves it in place. For a title bar that holds other controls, set `role="group"` after the props.
 
 A press on a control inside the piece, such as a Button, a link or a field, keeps its own action. A Surface with `onPress` or `href` does both. A tap presses it and travel moves it. To refuse a drag for a reason of your own, call `event.preventDefault()` in `onPointerDown`, or in `onKeyDown` for the keys.
 
-Setting `id` switches to a transfer. In that case the Drop target handles the action and `onValueChange` never fires. During a pointer drag, the piece lifts out of clipping containers and leaves a placeholder of the same size. A scroll container under the pointer scrolls when the pointer nears its edge.
+Setting `id` switches to a transfer. In that case the Drop target handles the action and `onValueChange` never fires. During a pointer drag, the piece lifts out of clipping containers and leaves a placeholder of the same size. It lands at the speed you let it go, in its new place or back in the old one. A scroll container under the pointer scrolls when the pointer nears its edge.
 
 On touch, a transfer starts after a short hold, so a swipe over a list of pieces still scrolls the page. Free movement starts at once. To start a transfer at once too, set `className="touch-none"` on the piece or give it a handle.
 

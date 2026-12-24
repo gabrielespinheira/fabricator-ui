@@ -558,6 +558,74 @@ scenario(
 
 // --- Drag -------------------------------------------------------------------
 
+/** Runs a scenario in slow motion, for what happens while something glides. */
+async function slowly(t, run) {
+  const set = (scale) =>
+    t.page.evaluate(
+      (value) =>
+        document.documentElement.style.setProperty("--motion-scale", value),
+      scale
+    )
+  await set("8")
+  try {
+    await run()
+  } finally {
+    await set("")
+  }
+}
+const middleOf = (t, selector) =>
+  t.get(selector, (node) => {
+    const { x, y, width, height } = node.getBoundingClientRect()
+    return { x: x + width / 2, y: y + height / 2 }
+  })
+
+const leftOf = async (t, selector) => (await middleOf(t, selector)).x
+/** Waits until a part has come to rest with its middle here. */
+const restsAt = (t, selector, x) =>
+  t.until(
+    (query, x) => {
+      const box = document.querySelector(query).getBoundingClientRect()
+      return Math.abs(box.x + box.width / 2 - x) < 0.5
+    },
+    selector,
+    x
+  )
+/** Ends what moves a part, as if its time was over. */
+const finish = (t, selector) =>
+  t.get(selector, (node) => {
+    for (const animation of node.getAnimations()) animation.finish()
+  })
+/** Whether every lifted piece has landed. For the page. */
+const isDown = () => !document.querySelector(":popover-open")
+/** Where a part has its middle on every frame, until the page agrees. */
+async function follow(t, selector, until) {
+  await t.page.evaluate((query) => {
+    const path = (window.__path = [])
+    function read() {
+      const box = document.querySelector(query)?.getBoundingClientRect()
+      if (box) path.push([box.x + box.width / 2, box.y + box.height / 2])
+      if (path === window.__path) requestAnimationFrame(read)
+    }
+    read()
+  }, selector)
+  await t.until(until)
+  await t.settle()
+  return t.page.evaluate(() => {
+    const path = window.__path
+    window.__path = undefined
+    return path
+  })
+}
+/** The longest step between two frames. */
+const getLongest = (path) =>
+  Math.max(
+    ...path
+      .slice(1)
+      .map(([x, y], index) =>
+        Math.hypot(x - path[index][0], y - path[index][1])
+      )
+  )
+
 const PIECE = "[data-slot=composite-drag]"
 const offset = (t) => t.get(PIECE, (node) => node.style.translate)
 
@@ -620,6 +688,57 @@ scenario(
     await t.release()
     equal(await offset(t), "50px 30px", "Escape returns the app's value too")
     equal((await t.log("move")).length, 1)
+  }
+)
+
+scenario(
+  "drag, controlled",
+  "it glides to a new value, and a hand catches it on the way",
+  async (t) => {
+    const start = await leftOf(t, PIECE)
+    await slowly(t, async () => {
+      await t.act("setValue", 200)
+      const early = await leftOf(t, PIECE)
+      ok(early < start + 100, `it sets off from where it was: ${early - start}`)
+      await t.wait(200)
+      const { x, y } = await middleOf(t, PIECE)
+      ok(x > early, "it is on its way")
+      await t.mouse.move(x, y)
+      await t.mouse.down()
+      await t.mouse.move(x + 5, y)
+      await t.settle()
+      near(await leftOf(t, PIECE), x + 5, "it is caught there", 45)
+      const caught = await leftOf(t, PIECE)
+      await t.wait(150)
+      equal(await leftOf(t, PIECE), caught, "and held")
+      await t.release()
+      near(
+        (await t.log("move")).at(-1)[0].x,
+        caught - start,
+        "where it is let go"
+      )
+    })
+  }
+)
+
+scenario(
+  "drag",
+  "a key held down has it set off again without a stop",
+  async (t) => {
+    await t.focus(PIECE)
+    for (let press = 0; press < 3; press++) {
+      const wait = await t.get(PIECE, async (node) => {
+        const key = { key: "ArrowRight", bubbles: true, cancelable: true }
+        node.dispatchEvent(new KeyboardEvent("keydown", key))
+        await Promise.resolve()
+        const [{ startTime }] = node.getAnimations()
+        return performance.now() - startTime
+      })
+      // One that has yet to start would draw the last frame again.
+      ok(wait >= 0 && wait < 100, String(wait))
+      await t.settle()
+    }
+    equal(await offset(t), "30px")
   }
 )
 
@@ -960,6 +1079,37 @@ scenario(
     equal(await t.count("[data-slot=composite-drag]"), 2)
   }
 )
+
+scenario("transfer", "a thrown card goes on before it returns", async (t) => {
+  await slowly(t, async () => {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      await t.press(CARD)
+      const { x, y } = t.pointer
+      // Without a rest at the end. A loaded machine may still make it one.
+      await t.mouse.move(x + 120, y + 330, { steps: 12 })
+      await t.mouse.up()
+      await t.wait(100)
+      const thrown = await leftOf(t, CARD)
+      await finish(t, CARD)
+      await t.until(isDown)
+      near(await leftOf(t, CARD), x, "it is back in its place")
+      if (thrown > x + 124) return
+    }
+    throw new Error("it stopped where it was let go")
+  })
+})
+
+scenario("transfer", "a card lands in a place that scrolls away", async (t) => {
+  await t.get("#root", (node) => (node.style.height = "3000px"))
+  await t.press(CARD)
+  await t.moveTo({ x: t.pointer.x, y: t.pointer.y + 330 }, 3)
+  await t.mouse.up()
+  await t.page.evaluate(() => window.scrollTo(0, 60))
+  const path = await follow(t, CARD, isDown)
+  ok(path.length > 4, "it is still on its way")
+  const last = path.slice(-4)
+  ok(getLongest(last) < 12, JSON.stringify(last))
+})
 
 scenario("transfer", "the keyboard picks up, chooses and drops", async (t) => {
   await t.focus(CARD)
@@ -1685,31 +1835,12 @@ scenario(
   }
 )
 
-/** Runs a scenario in slow motion, for what happens while something glides. */
-async function slowly(t, run) {
-  const set = (scale) =>
-    t.page.evaluate(
-      (value) =>
-        document.documentElement.style.setProperty("--motion-scale", value),
-      scale
-    )
-  await set("8")
-  try {
-    await run()
-  } finally {
-    await set("")
-  }
-}
-const middleOf = (t, selector) =>
-  t.get(selector, (node) => {
-    const { x, y, width, height } = node.getBoundingClientRect()
-    return { x: x + width / 2, y: y + height / 2 }
-  })
-
 scenario("sort", "a dropped row glides to its place", async (t) => {
   await slowly(t, async () => {
     await t.press(grip("a"))
     await t.moveTo((await t.place(row("c"), { x: 0.5, y: 0.8 })).point, 5)
+    // Held still for a moment, so that it isn't thrown.
+    await t.wait(100)
     const held = await middleOf(t, row("a"))
     await t.release()
     // It starts from where it was let go, and is still on its way.
@@ -2405,6 +2536,121 @@ scenario(
   }
 )
 
+scenario(
+  "swipe",
+  "content that stays comes back from where it was let go",
+  async (t) => {
+    const rest = await leftOf(t, SWIPE)
+    await slowly(t, async () => {
+      await t.press(SWIPE)
+      await t.moveTo({ x: t.pointer.x - 120, y: t.pointer.y })
+      await t.wait(150)
+      await t.release()
+      deepEqual(await t.log("swipe"), [["left"]])
+      ok((await leftOf(t, SWIPE)) < rest - 90, "it doesn't jump back")
+      await t.wait(150)
+      const { x, y } = await middleOf(t, SWIPE)
+      ok(x < rest - 20, `it is on its way: ${x - rest}`)
+      await t.mouse.move(x, y)
+      await t.mouse.down()
+      await t.mouse.move(x - 6, y)
+      await t.settle()
+      const caught = await leftOf(t, SWIPE)
+      ok(caught < rest - 10, `it is caught where it is: ${caught - rest}`)
+      await t.wait(150)
+      equal(await leftOf(t, SWIPE), caught, "and held")
+      await t.release()
+    })
+    await restsAt(t, SWIPE, rest)
+    equal(await t.get(SWIPE, (node) => node.style.translate), "")
+  }
+)
+
+scenario(
+  "swipe, observed",
+  "content that reads the offset comes back with it",
+  async (t) => {
+    const read = async () => Number(await t.text("output"))
+    await slowly(t, async () => {
+      await t.press(SWIPE)
+      await t.moveTo({ x: t.pointer.x - 100, y: t.pointer.y })
+      equal(await read(), -100)
+      await t.wait(150)
+      await t.release()
+      const early = await read()
+      ok(early < -70, `it doesn't jump: ${early}`)
+      await t.wait(200)
+      const late = await read()
+      ok(late > early && late < 0, `it is on its way: ${late}`)
+    })
+    await t.until(() => document.querySelector("output").textContent === "0")
+  }
+)
+
+scenario(
+  "swiped slides",
+  "a slide leaves from where it was let go, and turns back from there",
+  async (t) => {
+    const [old, next] = ["[data-probe='slide 0']", "[data-probe='slide 1']"]
+    const rest = await leftOf(t, old)
+    await t.mark(old)
+    await slowly(t, async () => {
+      await t.press(SWIPE)
+      await t.moveTo({ x: t.pointer.x - 120, y: t.pointer.y })
+      await t.wait(150)
+      await t.release()
+      ok((await leftOf(t, old)) < rest - 100, "it goes on from there")
+      ok((await leftOf(t, next)) > rest, "the next comes from the other side")
+      equal(await t.get(SWIPE, (node) => node.style.translate), "")
+      await t.act("setKey", 0)
+      ok(await t.isMarked(old), "it is the same slide that turns back")
+      ok((await leftOf(t, old)) < rest - 60, "and it does from where it is")
+    })
+    await gone(t, next)
+    await restsAt(t, old, rest)
+  }
+)
+
+scenario(
+  "swiped pages",
+  "content that takes another's place comes from the other side",
+  async (t) => {
+    const rest = await leftOf(t, SWIPE)
+    await slowly(t, async () => {
+      await t.press(SWIPE)
+      await t.moveTo({ x: t.pointer.x - 120, y: t.pointer.y })
+      await t.wait(150)
+      await t.release()
+      equal(await t.count("[data-probe]"), 1)
+      ok((await leftOf(t, SWIPE)) > rest + 60)
+    })
+    await restsAt(t, SWIPE, rest)
+  }
+)
+
+for (const scene of ["swiped notice", "swiped notice, inside"])
+  scenario(
+    scene,
+    "a card leaves the way it was swiped, and can come back",
+    async (t) => {
+      const content = "[data-probe=content]"
+      const rest = await leftOf(t, content)
+      await slowDown(t)
+      await t.press(content)
+      await t.moveTo({ x: t.pointer.x + 120, y: t.pointer.y })
+      await t.wait(150)
+      await t.release()
+      ok((await leftOf(t, content)) > rest + 100, "it doesn't turn back")
+      await t.act("setVisible", true)
+      ok((await leftOf(t, content)) > rest + 60, "it comes from where it was")
+      await speedUp(t)
+      await t.act("setVisible", false)
+      await gone(t, content)
+      await t.act("setVisible", true)
+      await restsAt(t, content, rest)
+    }
+  )
+
 scenario("swipe, off", "nothing moves and nothing is heard", async (t) => {
   await t.drag("#reel", { y: -200 })
   deepEqual(await t.log(), [])
@@ -2417,22 +2663,95 @@ const MOTION = "[data-slot=composite-motion]"
 const gone = (t, selector) =>
   t.until((query) => !document.querySelector(query), selector)
 
+/** Gives motion so long that a slow machine can't miss it. */
+const slowDown = (t) =>
+  t.page.evaluate(() =>
+    document.documentElement.style.setProperty("--motion-scale", "50")
+  )
+const speedUp = (t) =>
+  t.page.evaluate(() =>
+    document.documentElement.style.removeProperty("--motion-scale")
+  )
+/** Stops a part at a share of its way, and says how it looks there. */
+const holdAt = (t, selector, share) =>
+  t.get(
+    selector,
+    (node, share) => {
+      for (const animation of node.getAnimations()) {
+        animation.pause()
+        animation.currentTime =
+          animation.effect.getComputedTiming().endTime * share
+      }
+      const { opacity, transform } = getComputedStyle(node)
+      const { m41: x, m42: y } = new DOMMatrix(transform)
+      return [Number(opacity), x, y].map((value) => Number(value.toFixed(2)))
+    },
+    share
+  )
+
 scenario(
   "presence",
   "content leaves with its exit and can turn back",
   async (t) => {
     await t.mark("[data-probe]")
+    await finish(t, MOTION)
+    await slowDown(t)
     await t.act("setVisible", false)
     equal(await t.get(MOTION, (node) => node.inert), true)
     await t.act("setVisible", true)
     ok(await t.isMarked("[data-probe]"), "the same element comes back")
     equal(await t.get(MOTION, (node) => node.inert), false)
+    await speedUp(t)
     await t.act("setVisible", false)
     await gone(t, MOTION)
     await t.act("setVisible", true)
     equal(await t.isMarked("[data-probe]"), false)
   }
 )
+
+for (const [scene, selector, leave, comeBack] of [
+  ["presence", MOTION, ["setVisible", false], ["setVisible", true]],
+  ["float with a preview", MOTION, ["setVisible", false], ["setVisible", true]],
+  ["swap", `${MOTION} > :first-child`, ["setKey", 1], ["setKey", 0]],
+])
+  scenario(
+    scene,
+    "turned back part-way, it goes on from where it is",
+    async (t) => {
+      if (scene.startsWith("float")) await t.act("setVisible", true)
+      await finish(t, selector)
+      await slowDown(t)
+      await t.mark(selector)
+      await t.act(...leave)
+      const there = await holdAt(t, selector, 0.2)
+      ok(there[0] > 0 && there[0] < 1, `it is on its way: ${there}`)
+      await t.act(...comeBack)
+      deepEqual(await holdAt(t, selector, 0), there)
+      ok(await t.isMarked(selector))
+      equal(await t.get(selector, (node) => node.inert), false)
+      await speedUp(t)
+    }
+  )
+
+scenario("swap", "what is there first doesn't arrive", async (t) => {
+  await slowDown(t)
+  await t.show("swap")
+  equal((await holdAt(t, `${MOTION} > *`, 0))[0], 1)
+  await t.act("setKey", 1)
+  equal((await holdAt(t, `${MOTION} > :last-child`, 0))[0], 0)
+  await speedUp(t)
+})
+
+for (const [scene, from] of [
+  ["float with a preview", 8],
+  ["float with a preview, no room above", -8],
+])
+  scenario(scene, "its slide starts from the anchor", async (t) => {
+    await slowDown(t)
+    await t.act("setVisible", true)
+    deepEqual(await holdAt(t, MOTION, 0), [0, 0, from])
+    await speedUp(t)
+  })
 
 scenario("presence, instant", "an instant exit is over at once", async (t) => {
   await t.act("setVisible", false)
@@ -2454,17 +2773,35 @@ scenario(
   }
 )
 
+scenario("collapse", "it clips a card on the way only", async (t) => {
+  const inner = `${MOTION} > div`
+  await t.until(
+    (query) =>
+      getComputedStyle(document.querySelector(query)).overflow === "visible",
+    inner
+  )
+  await slowDown(t)
+  await t.act("setVisible", false)
+  equal(await t.style(inner, "overflow"), "hidden")
+  await t.act("setVisible", true)
+  equal(await t.style(inner, "overflow"), "hidden")
+  await finish(t, inner)
+  equal(await t.style(inner, "overflow"), "visible")
+  await speedUp(t)
+})
+
 scenario("swap", "what leaves is the same element, out of reach", async (t) => {
-  await t.mark("[data-probe]")
+  const old = '[data-probe="slide 0"]'
+  await t.mark(old)
+  await slowDown(t)
   await t.act("setKey", 1)
   equal(await t.count("[data-probe]"), 2)
-  ok(await t.isMarked('[data-probe="slide 0"]'), "it isn't built again")
-  equal(
-    await t.get('[data-probe="slide 0"]', (node) => node.parentElement.inert),
-    true
-  )
-  await gone(t, '[data-probe="slide 0"]')
+  ok(await t.isMarked(old), "it isn't built again")
+  equal(await t.get(old, (node) => node.parentElement.inert), true)
+  await finish(t, `${MOTION} > :first-child`)
+  await gone(t, old)
   equal(await t.text(MOTION), "slide 1")
+  await speedUp(t)
 })
 
 scenario(
@@ -2472,10 +2809,13 @@ scenario(
   "a list leaves as one and keeps its rows until then",
   async (t) => {
     await t.mark('[data-probe="row 5"]')
+    await finish(t, `${MOTION} > *`)
+    await slowDown(t)
     await t.act("setVisible", false)
-    if (await t.count('[data-probe="row 5"]'))
-      ok(await t.isMarked('[data-probe="row 5"]'))
+    ok(await t.isMarked('[data-probe="row 5"]'))
+    await finish(t, MOTION)
     await gone(t, MOTION)
+    await speedUp(t)
   }
 )
 
@@ -2483,7 +2823,7 @@ scenario("stagger", "Reduce Motion skips the wait", async (t) => {
   await t.setMedia({ "prefers-reduced-motion": "reduce" })
   await t.show("stagger")
   const delays = await t.page.$$eval("[data-probe]", (nodes) =>
-    nodes.map((node) => getComputedStyle(node.parentElement).animationDelay)
+    nodes.map((node) => getComputedStyle(node.parentElement).transitionDelay)
   )
   deepEqual(new Set(delays), new Set(["0s"]))
   await t.act("setVisible", false)
@@ -2492,11 +2832,11 @@ scenario("stagger", "Reduce Motion skips the wait", async (t) => {
 })
 
 scenario("slow entry", "it waits, unless motion is reduced", async (t) => {
-  equal(await t.style(".entry", "animationDelay"), "0.2s")
-  const pace = parseFloat(await t.style(".entry", "animationDuration"))
+  equal(await t.style(".entry", "transitionDelay"), "0.2s")
+  const pace = parseFloat(await t.style(".entry", "transitionDuration"))
   ok(pace > 0.2, `it takes its time: ${pace}`)
   await t.setMedia({ "prefers-reduced-motion": "reduce" })
-  equal(await t.style(".entry", "animationDelay"), "0s")
+  equal(await t.style(".entry", "transitionDelay"), "0s")
 })
 
 // --- Float ------------------------------------------------------------------

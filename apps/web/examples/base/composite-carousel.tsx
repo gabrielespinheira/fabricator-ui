@@ -21,27 +21,35 @@ export function CompositeCarousel({
     "/media/image-compare-before.webp",
     "/media/sintel-trailer-cover.jpg",
   ]
-  const [index, setIndex] = React.useState(0)
+  const [{ index, by }, setSlide] = React.useState({ index: 0, by: 1 })
+  const last = images.length - 1
   function move(by: number) {
-    setIndex(Math.max(0, Math.min(index + by, images.length - 1)))
+    setSlide({ index: Math.max(0, Math.min(index + by, last)), by })
   }
+  const motion = enter === "fade" ? "fade" : by > 0 ? "left" : "right"
   return (
     <Surface gap={3} className="w-full max-w-64">
-      <Swipe onSwipe={(direction) => move(direction === "left" ? 1 : -1)}>
-        <Motion key={index} enter={enter}>
-          <Image
-            draggable={false}
-            src={images[index]}
-            alt={
-              ["Sunset at the harbor", "Harbor before editing", "Film still"][
-                index
-              ] ?? ""
-            }
-            ratio="16/9"
-            className="w-full"
-          />
-        </Motion>
-      </Swipe>
+      <Surface clip>
+        <Swipe
+          canSwipe={(direction) =>
+            direction === "left" ? index < last : index > 0
+          }
+          onSwipe={(direction) => move(direction === "left" ? 1 : -1)}
+        >
+          <Motion swapKey={index} enter={motion} exit={motion}>
+            <Image
+              src={images[index]}
+              alt={
+                ["Sunset at the harbor", "Harbor before editing", "Film still"][
+                  index
+                ] ?? ""
+              }
+              ratio="16/9"
+              className="w-full"
+            />
+          </Motion>
+        </Swipe>
+      </Surface>
       <Surface direction="row" justify="space-between" align="center">
         <Button
           variant="outline"
@@ -58,7 +66,7 @@ export function CompositeCarousel({
         <Button
           variant="outline"
           size="icon-sm"
-          disabled={index === images.length - 1}
+          disabled={index === last}
           aria-label="Next image"
           onPress={() => move(1)}
         >

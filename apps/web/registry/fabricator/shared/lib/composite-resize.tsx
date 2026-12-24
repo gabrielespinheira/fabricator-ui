@@ -347,7 +347,7 @@ export function Resize(props: ResizeProps) {
         !hasHeight && "h-full",
         !hasWidth && "w-full",
         // Keys, snapping and a restore glide there. The pointer is direct.
-        "transition-[width,height] duration-move ease-move data-resizing:transition-none",
+        "transition-[width,height] duration-move ease-enter data-resizing:transition-none",
         className
       )}
       style={{

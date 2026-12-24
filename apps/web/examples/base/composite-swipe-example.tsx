@@ -14,6 +14,7 @@ export function InboxRow() {
   return (
     <Swipe
       threshold={56}
+      canSwipe={(direction) => archived === (direction === "right")}
       onSwipe={(direction) => setArchived(direction === "left")}
     >
       <Surface

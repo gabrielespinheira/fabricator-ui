@@ -7,6 +7,7 @@ import {
   FloatPlacement,
   MotionSpeed,
   type Speed,
+  swiped,
   TextEffect,
   type TextEffects,
 } from "@/registry/bases/__base__/lib/composite-context"
@@ -14,53 +15,62 @@ import type { ElementProps } from "@/registry/bases/__base__/lib/composite-frame
 import { useMergedRef } from "@/registry/bases/__base__/lib/fluid-hover"
 import { TextMotion } from "@/registry/bases/__base__/ui/text-motion"
 
+// Transitions, which turn back from wherever they are: a keyframe animation
+// would jump to its first frame. They move by `transform`, which leaves the
+// app's own translate, scale and rotate classes alone.
+const resting = cn("transition-[opacity,transform] duration-popup ease-enter")
+const arriving = cn(resting, "starting:opacity-0")
+const leaving = cn(
+  "opacity-0 transition-[opacity,transform] duration-popup-exit ease-exit"
+)
+
 const entries = {
-  slide: cn("slide-in-from-bottom-4"),
-  left: cn("slide-in-from-right-12"),
-  right: cn("slide-in-from-left-12"),
-  up: cn("slide-in-from-bottom-12"),
-  down: cn("slide-in-from-top-12"),
-  scale: cn("zoom-in-(--motion-popup-scale)"),
+  slide: cn("starting:[transform:translateY(--spacing(4))]"),
+  left: cn("starting:[transform:translateX(--spacing(12))]"),
+  right: cn("starting:[transform:translateX(--spacing(-12))]"),
+  up: cn("starting:[transform:translateY(--spacing(12))]"),
+  down: cn("starting:[transform:translateY(--spacing(-12))]"),
+  scale: cn("starting:[transform:scale(var(--motion-popup-scale))]"),
   fade: "",
 }
 const exits = {
-  slide: cn("slide-out-to-bottom-4"),
-  left: cn("slide-out-to-left-12"),
-  right: cn("slide-out-to-right-12"),
-  up: cn("slide-out-to-top-12"),
-  down: cn("slide-out-to-bottom-12"),
-  scale: cn("zoom-out-(--motion-popup-scale)"),
+  slide: cn("[transform:translateY(--spacing(4))]"),
+  left: cn("[transform:translateX(--spacing(-12))]"),
+  right: cn("[transform:translateX(--spacing(12))]"),
+  up: cn("[transform:translateY(--spacing(-12))]"),
+  down: cn("[transform:translateY(--spacing(12))]"),
+  scale: cn("[transform:scale(var(--motion-popup-scale))]"),
   fade: "",
 }
 // Inside a Float, a slide travels from the layer's own edge of the parent, or
 // a little way from the element it is anchored to.
 const dockedEntries = {
-  top: cn("slide-in-from-top-12"),
-  bottom: cn("slide-in-from-bottom-12"),
-  left: cn("slide-in-from-left-12"),
-  right: cn("slide-in-from-right-12"),
-  center: cn("zoom-in-(--motion-dialog-scale)"),
+  top: entries.down,
+  bottom: entries.up,
+  left: entries.right,
+  right: entries.left,
+  center: cn("starting:[transform:scale(var(--motion-dialog-scale))]"),
 }
 const dockedExits = {
-  top: cn("slide-out-to-top-12"),
-  bottom: cn("slide-out-to-bottom-12"),
-  left: cn("slide-out-to-left-12"),
-  right: cn("slide-out-to-right-12"),
-  center: cn("zoom-out-(--motion-dialog-scale)"),
+  top: exits.up,
+  bottom: exits.down,
+  left: exits.left,
+  right: exits.right,
+  center: cn("[transform:scale(var(--motion-dialog-scale))]"),
 }
 const anchoredEntries = {
-  top: cn("slide-in-from-bottom-2"),
-  bottom: cn("slide-in-from-top-2"),
-  left: cn("slide-in-from-right-2"),
-  right: cn("slide-in-from-left-2"),
-  center: cn("zoom-in-(--motion-popup-scale)"),
+  top: cn("starting:[transform:translateY(--spacing(2))]"),
+  bottom: cn("starting:[transform:translateY(--spacing(-2))]"),
+  left: cn("starting:[transform:translateX(--spacing(2))]"),
+  right: cn("starting:[transform:translateX(--spacing(-2))]"),
+  center: entries.scale,
 }
 const anchoredExits = {
-  top: cn("slide-out-to-bottom-2"),
-  bottom: cn("slide-out-to-top-2"),
-  left: cn("slide-out-to-right-2"),
-  right: cn("slide-out-to-left-2"),
-  center: cn("zoom-out-(--motion-popup-scale)"),
+  top: cn("[transform:translateY(--spacing(2))]"),
+  bottom: cn("[transform:translateY(--spacing(-2))]"),
+  left: cn("[transform:translateX(--spacing(2))]"),
+  right: cn("[transform:translateX(--spacing(-2))]"),
+  center: exits.scale,
 }
 
 export type MotionProps = ElementProps &
@@ -87,32 +97,85 @@ function toDelay(milliseconds: number) {
 // A long list is in before anyone waits for the end of it.
 const MAX_STAGGERED = 12
 
-/** The entry and exit classes, which follow the Float around them. */
-function useDirections(enter: MotionProps["enter"], exit: MotionProps["exit"]) {
-  const float = React.useContext(FloatPlacement)
-  const isSlide = { enter: enter === "slide", exit: exit === "slide" }
+/** Where content comes from and goes to, which follows the Float around it. */
+function getDirections(
+  { enter, exit }: Pick<MotionProps, "enter" | "exit">,
+  float: React.ContextType<typeof FloatPlacement>
+) {
   return {
     entry:
       !enter || enter === "expand"
         ? ""
-        : isSlide.enter && float
+        : enter === "slide" && float
           ? (float.anchored ? anchoredEntries : dockedEntries)[float.side]
           : entries[enter],
     leave:
       !exit || exit === "collapse"
         ? ""
-        : isSlide.exit && float
+        : exit === "slide" && float
           ? (float.anchored ? anchoredExits : dockedExits)[float.side]
           : exits[exit],
   }
 }
 
-/** Calls back once the element's own animations are over, not its content's. */
-function afterAnimations(element: Element, onDone: () => void) {
+/**
+ * A layer may turn out to open the other way once it has its size. Its entry
+ * then starts again from that side, before anyone has seen it.
+ */
+function useRestart(
+  node: React.RefObject<HTMLElement | null>,
+  side: string | undefined
+) {
+  const last = React.useRef(side)
+  React.useLayoutEffect(() => {
+    const element = node.current
+    if (side === last.current || !element) return
+    last.current = side
+    const isUnseen = [element, ...element.children].some((part) =>
+      part.getAnimations?.().some(({ pending }) => pending)
+    )
+    if (!isUnseen) return
+    const { display } = element.style
+    element.style.display = "none"
+    element.getBoundingClientRect()
+    element.style.display = display
+  }, [node, side])
+}
+
+/**
+ * What someone swipes away leaves from where they let go of it, and turns back
+ * from wherever it is. A slide stands for all that its Motion shows.
+ */
+function useSwipedAway(
+  node: React.RefObject<HTMLElement | null>,
+  isLeaving: boolean,
+  isSlide = false
+) {
+  const bringBack = React.useRef<() => void>(undefined)
+  React.useLayoutEffect(() => {
+    const element = node.current
+    if (!element) return
+    const whole = isSlide ? element.parentElement : element
+    if (isLeaving) {
+      bringBack.current = swiped.leave?.(element, whole)
+    } else if (bringBack.current) {
+      bringBack.current()
+      bringBack.current = undefined
+    } else if (isSlide) {
+      swiped.replace?.(whole)
+    }
+  }, [node, isLeaving, isSlide])
+}
+
+/** Calls back once the element's own transitions are over, not its content's. */
+function afterTransitions(element: Element, onDone: () => void) {
   let isWaiting = true
   const animations = (element.getAnimations?.() ?? []).filter(
-    // One that repeats forever has no end to wait for.
-    ({ effect }) => effect?.getComputedTiming().endTime !== Infinity
+    (animation) =>
+      // How far a swipe takes it is no part of its exit.
+      ("transitionProperty" in animation || "animationName" in animation) &&
+      // One that repeats forever has no end to wait for.
+      animation.effect?.getComputedTiming().endTime !== Infinity
   )
   void Promise.allSettled(animations.map(({ finished }) => finished)).then(
     () => {
@@ -152,75 +215,81 @@ export function Motion({
     }
     return next.effect ? { ...next, Player: TextMotion } : null
   }, [effect, by, trigger, inheritedText])
+  const float = React.useContext(FloatPlacement)
+  const { entry, leave } = getDirections({ enter, exit }, float)
   const own = speed ?? inheritedSpeed
   const isAnimated = own !== "instant"
-  const { entry, leave } = useDirections(enter, exit)
 
   const node = React.useRef<HTMLDivElement>(null)
+  useRestart(node, float?.side)
   const merged = useMergedRef<HTMLElement>(node, ref)
-  const [isPresent, setPresent] = React.useState(visible)
-  if (visible && !isPresent) setPresent(true)
+  const [presence, setPresence] = React.useState<"first" | "shown" | "gone">(
+    visible ? "first" : "gone"
+  )
+  if (visible && presence === "gone") setPresence("shown")
   React.useLayoutEffect(() => {
-    if (visible || !isPresent || !node.current) return
-    if (!exit || !isAnimated) return setPresent(false)
-    return afterAnimations(node.current, () => setPresent(false))
-  }, [visible, isPresent, isAnimated, exit])
-  if (!visible && !isPresent) return null
+    if (visible || presence === "gone" || !node.current) return
+    if (!exit || !isAnimated) return setPresence("gone")
+    return afterTransitions(node.current, () => setPresence("gone"))
+  }, [visible, presence, isAnimated, exit])
+  useSwipedAway(node, !visible)
+  if (!visible && presence === "gone") return null
 
   const isSwap = swapKey !== undefined
   const isExpanding = enter === "expand" || exit === "collapse"
   const isStaggered = Boolean(stagger && enter && !isSwap && !isExpanding)
+  // The first content of a swap is there from the start: nothing changed yet.
+  const isArriving = enter && !isStaggered && !(isSwap && presence === "first")
+  const waits =
+    delay > 0 && visible && !isStaggered
+      ? { transitionDelay: toDelay(delay) }
+      : undefined
   let content = children
-  let look = ""
-  if (isSwap) {
-    look = cn("grid *:[grid-area:1/1]")
+  if (isSwap)
     content = (
       <Swap
         swapKey={swapKey}
-        enter={isAnimated ? entry : undefined}
-        exit={isAnimated && exit ? leave : undefined}
+        enter={isAnimated ? cn(arriving, entry) : undefined}
+        exit={isAnimated && exit ? cn(leaving, leave) : undefined}
       >
         {children}
       </Swap>
     )
-  } else if (isExpanding) {
-    look = cn(
-      "grid transition-[grid-template-rows,opacity]",
-      visible
-        ? "grid-rows-[1fr] duration-popup ease-enter starting:grid-rows-[0fr] starting:opacity-0"
-        : "grid-rows-[0fr] opacity-0 duration-popup-exit ease-exit",
-      !isAnimated && "transition-none"
+  else if (isExpanding)
+    content = (
+      <div
+        className={cn(
+          "min-h-0 min-w-0",
+          // It clips on the way only: open, a card keeps its shadow and a
+          // field its focus ring.
+          !visible && "overflow-hidden",
+          isAnimated &&
+            visible &&
+            "transition-[overflow] transition-discrete duration-popup ease-[step-end]",
+          isAnimated && enter === "expand" && "starting:overflow-hidden"
+        )}
+        style={waits}
+      >
+        {children}
+      </div>
     )
-    content = <div className="min-h-0 overflow-hidden">{children}</div>
-  } else {
-    const entering = cn(
-      "animate-in duration-popup ease-enter fill-mode-backwards fade-in",
-      entry
-    )
-    if (isStaggered && stagger)
-      // The wrappers stay for the exit, or the children would mount again.
-      content = React.Children.toArray(children).map((child, index) => (
-        <div
-          key={React.isValidElement(child) ? child.key : index}
-          className={isAnimated && visible ? entering : undefined}
-          style={{
-            animationDelay: toDelay(
-              delay + Math.min(index, MAX_STAGGERED) * stagger
-            ),
-          }}
-        >
-          {child}
-        </div>
-      ))
-    if (isAnimated && visible && enter && !isStaggered) look = entering
-    if (isAnimated && !visible && exit)
-      look = cn(
-        "animate-out duration-popup-exit ease-exit fill-mode-forwards fade-out",
-        leave
-      )
-  }
-  const waits =
-    delay > 0 && visible && !isStaggered ? toDelay(delay) : undefined
+  else if (isStaggered && stagger)
+    // The wrappers stay for the exit, or the children would mount again.
+    content = React.Children.toArray(children).map((child, index) => (
+      <div
+        key={React.isValidElement(child) ? child.key : index}
+        className={isAnimated ? cn(arriving, entry) : undefined}
+        style={{
+          transitionDelay: toDelay(
+            delay + Math.min(index, MAX_STAGGERED) * stagger
+          ),
+        }}
+      >
+        {child}
+      </div>
+    ))
+  const rows =
+    isExpanding && cn("transition-[grid-template-rows,opacity,transform]")
   return (
     <MotionSpeed.Provider value={own}>
       <TextEffect.Provider value={text}>
@@ -234,16 +303,23 @@ export function Motion({
             "min-w-0",
             // Only a speed or an effect to share: nothing to lay out.
             !enter && !exit && !isSwap && "contents",
-            look,
-            className
+            isSwap && "grid *:[grid-area:1/1]",
+            isExpanding && "grid grid-rows-[1fr]",
+            isAnimated &&
+              visible &&
+              (enter || exit) &&
+              cn(
+                isArriving ? cn(arriving, entry) : resting,
+                rows,
+                enter === "expand" && "starting:grid-rows-[0fr]"
+              ),
+            className,
+            // Last, so that an app's own opacity goes too.
+            isAnimated &&
+              !visible &&
+              cn(leaving, leave, rows, exit === "collapse" && "grid-rows-[0fr]")
           )}
-          style={{
-            ...style,
-            ...(waits &&
-              (isExpanding
-                ? { transitionDelay: waits }
-                : { animationDelay: waits })),
-          }}
+          style={{ ...style, ...waits }}
         >
           {content}
         </div>
@@ -252,7 +328,8 @@ export function Motion({
   )
 }
 
-type Leaving = { id: number; node: React.ReactNode }
+type Slide = { id: number; key: React.Key; node: React.ReactNode }
+type LeavingSlide = Slide & { exit: string }
 
 /** Keeps what was swapped out in the same grid cell until its exit ends. */
 function Swap({
@@ -266,19 +343,29 @@ function Swap({
   exit?: string
   children: React.ReactNode
 }) {
-  const [{ id, key, leaving }, setCurrent] = React.useState<{
+  const [{ id, key, newest, leaving }, setCurrent] = React.useState<{
     id: number
     key: React.Key
-    leaving: readonly Leaving[]
-  }>({ id: 0, key: swapKey, leaving: [] })
+    newest: number
+    leaving: readonly LeavingSlide[]
+  }>({ id: 0, key: swapKey, newest: 0, leaving: [] })
   const shown = React.useRef(children)
-  if (swapKey !== key)
+  if (swapKey !== key) {
+    // One that is still on its way out turns back, as it was.
+    const back = leaving.find((slide) => slide.key === swapKey)
     setCurrent({
-      id: id + 1,
+      id: back?.id ?? newest + 1,
       key: swapKey,
+      newest: back ? newest : newest + 1,
       leaving:
-        exit === undefined ? [] : [...leaving, { id, node: shown.current }],
+        exit === undefined
+          ? []
+          : [
+              ...leaving.filter((slide) => slide !== back),
+              { id, key, node: shown.current, exit },
+            ],
     })
+  }
   React.useLayoutEffect(() => {
     shown.current = children
   })
@@ -286,25 +373,28 @@ function Swap({
     (done: number) =>
       setCurrent((current) => ({
         ...current,
-        leaving: current.leaving.filter((item) => item.id !== done),
+        leaving: current.leaving.filter((slide) => slide.id !== done),
       })),
     []
   )
   // In one list the same element plays both parts, so a video or a scroll
-  // position that is on its way out carries on from where it was.
-  return [...leaving, { id, node: children }].map((slide) => (
-    <Slide
-      key={slide.id}
-      id={slide.id}
-      look={slide.id === id ? enter : exit}
-      onGone={slide.id === id ? undefined : remove}
-    >
-      {slide.node}
-    </Slide>
-  ))
+  // position that is on its way out carries on from where it was. The order
+  // never changes, because an element that moves starts over.
+  return [...leaving, { id, node: children, exit: undefined }]
+    .sort((a, b) => a.id - b.id)
+    .map((slide) => (
+      <SwapItem
+        key={slide.id}
+        id={slide.id}
+        look={slide.exit ?? (slide.id > 0 ? enter : enter && resting)}
+        onGone={slide.exit === undefined ? undefined : remove}
+      >
+        {slide.node}
+      </SwapItem>
+    ))
 }
 
-function Slide({
+function SwapItem({
   id,
   look,
   onGone,
@@ -320,23 +410,15 @@ function Slide({
   const isLeaving = onGone !== undefined
   React.useLayoutEffect(() => {
     if (node.current && onGone)
-      return afterAnimations(node.current, () => onGone(id))
+      return afterTransitions(node.current, () => onGone(id))
   }, [id, onGone])
+  useSwipedAway(node, isLeaving, true)
   return (
     <div
       ref={node}
       inert={isLeaving}
       aria-hidden={isLeaving || undefined}
-      className={cn(
-        "min-w-0",
-        look !== undefined &&
-          cn(
-            isLeaving
-              ? "pointer-events-none animate-out duration-popup-exit ease-exit fill-mode-forwards fade-out"
-              : "animate-in duration-popup ease-enter fade-in",
-            look
-          )
-      )}
+      className={cn("min-w-0", isLeaving && "pointer-events-none", look)}
     >
       {children}
     </div>

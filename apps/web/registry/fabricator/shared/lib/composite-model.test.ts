@@ -429,16 +429,16 @@ it("reserves the middle of a nesting target for dropping inside", () => {
 })
 
 it("treats a short fast flick as a swipe", () => {
-  expect(getSwipeDirection({ x: -18, y: 2 }, "x", 40, -0.9)).toBe("left")
-  expect(getSwipeDirection({ x: -18, y: 2 }, "x", 40, -0.2)).toBeUndefined()
-  expect(getSwipeDirection({ x: -6, y: 0 }, "x", 40, -2)).toBeUndefined()
+  expect(getSwipeDirection({ x: -18, y: 2 }, "x", 40, -900)).toBe("left")
+  expect(getSwipeDirection({ x: -18, y: 2 }, "x", 40, -200)).toBeUndefined()
+  expect(getSwipeDirection({ x: -6, y: 0 }, "x", 40, -2000)).toBeUndefined()
 })
 
 it("takes a swipe back when it is flicked the other way", () => {
-  expect(getSwipeDirection({ x: -80, y: 0 }, "x", 40, 0.9)).toBeUndefined()
-  expect(getSwipeDirection({ x: 80, y: 0 }, "x", 40, -0.9)).toBeUndefined()
+  expect(getSwipeDirection({ x: -80, y: 0 }, "x", 40, 900)).toBeUndefined()
+  expect(getSwipeDirection({ x: 80, y: 0 }, "x", 40, -900)).toBeUndefined()
   // A slow drift back before letting go still counts.
-  expect(getSwipeDirection({ x: -80, y: 0 }, "x", 40, 0.2)).toBe("left")
+  expect(getSwipeDirection({ x: -80, y: 0 }, "x", 40, 200)).toBe("left")
 })
 
 it("resists travel past a blocked end", () => {

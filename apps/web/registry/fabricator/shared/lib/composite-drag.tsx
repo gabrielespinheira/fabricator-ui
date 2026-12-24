@@ -46,6 +46,7 @@ import {
   resizeWithin,
   snapPoint,
   toHundredths,
+  ZERO,
 } from "@/registry/bases/__base__/lib/composite-model"
 import {
   CONTROLS,
@@ -54,8 +55,12 @@ import {
   type PointerMove,
   usePointer,
   useStillPage,
-  ZERO,
 } from "@/registry/bases/__base__/lib/composite-pointer"
+import {
+  createSpeedometer,
+  glide,
+  stopGlide,
+} from "@/registry/bases/__base__/lib/composite-spring"
 import {
   createTrackedStore,
   type TrackedStore,
@@ -222,7 +227,7 @@ function usePiece(
     }),
     className: cn(
       // The corner a Surface has at this depth, so the ring hugs it.
-      "relative rounded-[var(--composite-inner,var(--radius-card))] duration-move ease-move select-none data-dragging:z-20",
+      "relative rounded-[var(--composite-inner,var(--radius-card))] transition-[rotate,scale,opacity] duration-move ease-enter select-none data-dragging:z-20",
       ring,
       !disabled && !handle && "cursor-grab active:cursor-grabbing",
       look,
@@ -312,6 +317,11 @@ function moveWithin(from: Point, by: Point, axis?: Axis, range?: Range): Point {
   return { x: move("x"), y: move("y") }
 }
 
+/** Less than this is how a browser measures, not a move. */
+function isSamePoint(a: Point, b: Point) {
+  return Math.abs(a.x - b.x) < 0.05 && Math.abs(a.y - b.y) < 0.05
+}
+
 const arrows: Record<string, Point | undefined> = {
   ArrowLeft: { x: -1, y: 0 },
   ArrowRight: { x: 1, y: 0 },
@@ -343,17 +353,32 @@ function FreeDrag({
     base: Point
     range?: Range
     at: Point
+    getSpeed: ReturnType<typeof createSpeedometer>
   }>(undefined)
+  /** The offset it rests at, or is on its way to. */
+  const rest = React.useRef(point)
   React.useLayoutEffect(() => {
     // Whatever renders the piece while it is held leaves it under the pointer.
     if (held.current && node.current)
       node.current.style.translate = toTranslate(held.current.at)
+    else if (!isSamePoint(point, rest.current)) send(point)
   })
 
+  /** Has the piece glide to an offset, from where it is on the page. */
+  function send(to: Point, from = rest.current, velocity?: Point) {
+    const element = node.current
+    rest.current = to
+    if (!element) return
+    const last = stopGlide(element)
+    // React may have nothing to write: a cancelled drag ends where it began.
+    element.style.translate = toTranslate(to)
+    const start = last?.point ?? from
+    if (!isSamePoint(start, to))
+      glide(element, { from: start, to, velocity: velocity ?? last?.velocity })
+  }
+
   function commit(next: Point, from: Point) {
-    // Less than this is how a browser measures, not a move.
-    const isSame = (key: Axis) => Math.abs(next[key] - from[key]) < 0.05
-    if (isSame("x") && isSame("y")) return
+    if (isSamePoint(next, from)) return
     if (value === undefined) setLocal(next)
     onValueChange?.(next)
   }
@@ -362,17 +387,10 @@ function FreeDrag({
     const by = { x: cell.x - next.x, y: cell.y - next.y }
     return moveWithin(next, by, axis, range)
   }
-  function follow({ delta }: PointerMove) {
-    const current = held.current
-    if (!current) return ZERO
-    current.at = moveWithin(current.base, delta, axis, current.range)
-    return current.at
-  }
-  function release(next: Point) {
+  function release(next: Point, from: Point, velocity?: Point) {
     held.current = undefined
     store.set({ dragging: false, point: next })
-    // React may have nothing to write: a cancelled drag ends where it began.
-    if (node.current) node.current.style.translate = toTranslate(value ?? next)
+    send(value ?? next, from, velocity)
   }
 
   const onPointerDown = usePointer({
@@ -384,32 +402,40 @@ function FreeDrag({
     onStart() {
       const element = node.current
       if (!element) return
-      const glide = getTranslate(element)
+      // On its way somewhere, it is caught where it is.
+      const glide = stopGlide(element)?.point ?? point
       const base = {
         x: axis === "y" ? point.x : glide.x,
         y: axis === "x" ? point.y : glide.y,
       }
+      element.style.translate = toTranslate(base)
       const range = getRange(element, bounds)
-      held.current = { from: point, base, range, at: base }
+      const getSpeed = createSpeedometer(base)
+      held.current = { from: point, base, range, at: base, getSpeed }
       store.set({ dragging: true, point: base })
     },
-    onMove(move) {
-      const next = follow(move)
+    onMove({ delta }) {
+      const current = held.current
+      if (!current) return
+      const next = moveWithin(current.base, delta, axis, current.range)
+      current.at = next
+      current.getSpeed(next)
       if (node.current) node.current.style.translate = toTranslate(next)
       store.set({ dragging: true, point: next })
       onDrag?.(next)
     },
-    onEnd(move) {
+    onEnd({ delta }) {
       if (!held.current) return
-      const { from, range } = held.current
-      const next = snap(follow(move), range)
-      release(next)
+      const { from, base, range, getSpeed } = held.current
+      const at = moveWithin(base, delta, axis, range)
+      const next = snap(at, range)
+      release(next, at, getSpeed(at))
       commit(next, from)
     },
     onCancel() {
       if (!held.current) return
-      const { from } = held.current
-      release(from)
+      const { from, at } = held.current
+      release(from, at)
       // An offset the app followed frame by frame goes back too.
       onDrag?.(from)
     },
@@ -422,7 +448,7 @@ function FreeDrag({
     instructions: messages.moveInstructions,
     translate: toTranslate(point) || undefined,
     look: cn(
-      "w-fit transition-[translate,rotate,scale,opacity]",
+      "w-fit",
       !disabled &&
         !handle &&
         (axis === "x"
@@ -496,6 +522,7 @@ function TransferDrag({ id, type, ...piece }: TransferDragProps) {
     from: Point
     /** Its middle now. */
     center: Point
+    getSpeed: ReturnType<typeof createSpeedometer>
     lifted: Lifted
     under?: Element
   }>(undefined)
@@ -517,6 +544,17 @@ function TransferDrag({ id, type, ...piece }: TransferDragProps) {
     activeItem.set(null)
     store.set(idle)
   }
+  /** Draws the held piece under the pointer. Returns how far it has come. */
+  function follow({ origin, point }: PointerMove) {
+    const current = held.current
+    if (!current) return ZERO
+    const { from, lifted } = current
+    const by = { x: point.x - origin.x, y: point.y - origin.y }
+    const offset = moveWithin(ZERO, by, axis)
+    current.center = { x: from.x + offset.x, y: from.y + offset.y }
+    lifted.center(current.center)
+    return offset
+  }
 
   const onPointerDown = usePointer({
     axis,
@@ -534,7 +572,8 @@ function TransferDrag({ id, type, ...piece }: TransferDragProps) {
       const from = getCenter(element)
       const lifted = lift(element)
       lifted.center(from)
-      held.current = { item, from, center: from, lifted }
+      const getSpeed = createSpeedometer(from)
+      held.current = { item, from, center: from, getSpeed, lifted }
       start(item)
     },
     onRead({ point }) {
@@ -542,35 +581,31 @@ function TransferDrag({ id, type, ...piece }: TransferDragProps) {
       if (current && node.current)
         current.under = tracking.track(point, node.current, current.item)
     },
-    onMove({ origin, point }) {
+    onMove(move) {
       const current = held.current
       if (!current) return
-      autoScroll.step(point, current.under)
-      const { from, lifted } = current
-      const offset = moveWithin(
-        ZERO,
-        { x: point.x - origin.x, y: point.y - origin.y },
-        axis
-      )
-      current.center = { x: from.x + offset.x, y: from.y + offset.y }
-      lifted.center(current.center)
-      store.set({ dragging: true, point: offset })
+      autoScroll.step(move.point, current.under)
+      const point = follow(move)
+      current.getSpeed(current.center)
+      store.set({ dragging: true, point })
     },
-    onEnd({ point }) {
+    onEnd(move) {
       const current = held.current
       const element = node.current
       if (!current || !element) return
+      follow(move)
       held.current = undefined
       autoScroll.stop()
-      tracking.track(point, element, current.item)
-      const from = getCenter(element)
+      tracking.track(move.point, element, current.item)
+      const { center, getSpeed } = current
+      const velocity = getSpeed(center)
       current.lifted.lower()
       // The app's change renders now, so the piece lands where it put it.
       flushSync(() => {
         stop()
         tracking.drop(current.item)
       })
-      land(element.isConnected ? element : pieces.get(id), from)
+      land(element.isConnected ? element : pieces.get(id), center, velocity)
     },
     onCancel() {
       const current = held.current
@@ -579,7 +614,7 @@ function TransferDrag({ id, type, ...piece }: TransferDragProps) {
       autoScroll.stop()
       tracking.leave()
       stop()
-      if (node.current) current.lifted.settle(getCenter(node.current))
+      current.lifted.settle(current.center)
     },
   })
 
@@ -677,7 +712,6 @@ function TransferDrag({ id, type, ...piece }: TransferDragProps) {
     instructions: messages.dragInstructions,
     look: cn(
       liftable,
-      "transition-[rotate,scale,opacity]",
       // A finger that holds still picks the piece up, not its text or image.
       !disabled && !handle && "touch-manipulation [-webkit-touch-callout:none]"
     ),

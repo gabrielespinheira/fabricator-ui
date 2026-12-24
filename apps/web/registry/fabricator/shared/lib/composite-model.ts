@@ -261,6 +261,8 @@ export type Axis = "x" | "y"
 export type SortAxis = Axis | "grid"
 export type Point = { x: number; y: number }
 
+export const ZERO: Point = { x: 0, y: 0 }
+
 /**
  * A length without the noise that measuring leaves behind it: a scale to divide
  * by, or Firefox, which lays a page out in sixtieths of a pixel.
@@ -403,8 +405,9 @@ export function getEdgePull(offset: number, length: number) {
   return Math.max(0, Math.min(1, (offset - length + edge) / edge))
 }
 
-// A flick under the distance threshold still counts when it is fast.
-const flickSpeed = 0.5
+// A flick under the distance threshold still counts when it is fast: this many
+// pixels a second.
+const flickSpeed = 500
 const flickDistance = 12
 
 export function getSwipeDirection(

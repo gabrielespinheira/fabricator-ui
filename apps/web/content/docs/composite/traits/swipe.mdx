@@ -3,7 +3,7 @@ title: Swipe
 description: "Turn a directional gesture into one action."
 ---
 
-Swipe through the gallery with a finger or mouse. Motion brings each photo in from the matching side. Change the axis and threshold, then disable swiping and navigate with the buttons.
+Swipe through the gallery with a finger or mouse. The photo follows, leaves from where you let go, and Motion brings the next one in from the other side. Change the axis and threshold, then disable swiping and navigate with the buttons.
 
 <CompositeLesson id="swipe" />
 
@@ -48,7 +48,7 @@ Swipe left to archive or right to restore. A tap on the button also works. A com
 | `disabled`                    | boolean          | false     | Leave touch input alone.                                                                                   |
 | `onSwipe`                     | function         | required  | Receive left, right, up or down on release.                                                                |
 | `canSwipe`                    | function         | unset     | Return false for a direction at an end. Travel that way resists and fires nothing.                         |
-| `follow`                      | boolean          | false     | Move the content with the pointer and settle back on release.                                              |
+| `follow`                      | boolean          | true      | Move the content with the pointer. Pass false to leave it in place.                                        |
 | `keyboard`                    | boolean          | false     | Let arrow keys swipe while the region has focus. Name it with `label`.                                     |
 | `label`                       | string           | unset     | Name the region for assistive technology, which then announces it as a group.                              |
 | `onSwipeStart, onSwipeCancel` | function         | unset     | Run when a gesture begins and when it ends without a swipe.                                                |
@@ -62,7 +62,13 @@ Swipe left to archive or right to restore. A tap on the button also works. A com
 
 Inside the Swipe, give a Motion the current slide as `swapKey`. The old slide exits while the new one enters in the same place. When advancing on a left swipe, use `enter="left"` and `exit="left"`. Use `"right"` for both on the way back. Keep the controls outside the moving content.
 
-A horizontal gallery leaves vertical movement to the page. `onSwipe(direction)` fires on release when the chosen axis dominates and travel reaches the threshold. A quick flick of at least 12 px also counts, and flicking back before the release takes the swipe back. It receives `left`, `right`, `up` or `down`. Return false from `canSwipe` at the first and last slide. That direction then fires nothing, and with `follow` the content resists the pull and settles back. Provide visible previous and next actions. A press in a text field or on a slider inside the region keeps its own action.
+A horizontal gallery leaves vertical movement to the page. `onSwipe(direction)` fires on release when the chosen axis dominates and travel reaches the threshold. A quick flick of at least 12 px also counts, and flicking back before the release takes the swipe back. It receives `left`, `right`, `up` or `down`. Return false from `canSwipe` at the first and last slide. That direction then fires nothing. The content resists the pull and springs back. Provide visible previous and next actions. A press in a text field or on a slider inside the region keeps its own action.
+
+The content follows the pointer and keeps its speed when you let go. What stays springs back. A slide of a Motion with `swapKey` leaves from where it was let go, and the next one enters. To swipe a card away, hide a Motion around the Swipe or inside it from `onSwipe`, and give it an `exit`. Swipe owns the CSS `translate` of its region meanwhile, so set yours on an element inside.
+
+Swipe moves one piece of content at a time, so dragging uncovers what is behind it. For a gallery whose neighbours come into view as you drag, use [Scroll](/composite/docs/traits/scroll) with `axis="x"` and `snap="mandatory"`.
+
+A function child reads the offset too, on the way out and on the way back. Use it to tilt a card, fade it or reveal what is behind it.
 
 With `keyboard`, the region takes focus and the arrow keys call `onSwipe`. An arrow names where the content goes next, so Right Arrow swipes left. Right-to-left pages swap the two horizontal arrows.
 

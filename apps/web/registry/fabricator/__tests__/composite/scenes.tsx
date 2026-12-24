@@ -1,7 +1,7 @@
 // What scenarios.browser.mjs drives: each scene is one small use of Composite.
 // Everything a scene reports goes to `record`, in the order it happened.
 import * as React from "react"
-import { createPortal } from "react-dom"
+import { createPortal, flushSync } from "react-dom"
 
 import {
   Button,
@@ -56,7 +56,8 @@ const on =
 /** Exposes a function to the script while the scene is mounted. */
 function useAct(name: string, act: (value?: unknown) => void) {
   React.useEffect(() => {
-    window.__act[name] = act
+    // On the page by the time the script looks, however slow the machine.
+    window.__act[name] = (value) => flushSync(() => act(value))
   })
 }
 
@@ -545,6 +546,7 @@ function BoxedDrag({ disabled }: { disabled?: boolean }) {
 
 function ControlledDrag() {
   const [point, setPoint] = React.useState({ x: 0, y: 0 })
+  useAct("setValue", (x) => setPoint({ x: Number(x), y: 0 }))
   return (
     <Stage>
       <Drag
@@ -1171,6 +1173,7 @@ function Reel({ disabled }: { disabled?: boolean }) {
       axis="y"
       threshold={90}
       disabled={disabled}
+      follow={false}
       cursor="grab"
       render={<section id="reel" />}
       onSwipe={on("swipe")}
@@ -1191,7 +1194,6 @@ function Cards({ blocked }: { blocked?: boolean }) {
     <Swipe
       label="Cards"
       keyboard
-      follow
       onSwipe={on("swipe")}
       onSwipeStart={on("start")}
       onSwipeCancel={on("cancel")}
@@ -1206,6 +1208,51 @@ function Cards({ blocked }: { blocked?: boolean }) {
         </a>
       </Surface>
     </Swipe>
+  )
+}
+
+/** Slides that a Motion swaps, or pages that take each other's place. */
+function SwipedSlides({ paged }: { paged?: boolean }) {
+  const [slide, setSlide] = React.useState(0)
+  useAct("setKey", (next) => setSlide(Number(next)))
+  const content = (
+    <Surface level={2} style={{ width: 300, height: 100 }}>
+      <Probe name={"slide " + slide} />
+    </Surface>
+  )
+  return (
+    <Swipe onSwipe={() => setSlide(slide + 1)}>
+      {paged ? (
+        <div key={slide}>{content}</div>
+      ) : (
+        <Motion swapKey={slide} enter="left" exit="left">
+          {content}
+        </Motion>
+      )}
+    </Swipe>
+  )
+}
+
+/** A card people swipe away, with its Motion around the region or inside it. */
+function SwipedNotice({ inside }: { inside?: boolean }) {
+  const [visible, setVisible] = React.useState(true)
+  useAct("setVisible", (next) => setVisible(Boolean(next)))
+  const notice = (
+    <Surface level={2} style={{ width: 300, height: 60 }}>
+      <Probe name="content" />
+    </Surface>
+  )
+  const dismiss = () => setVisible(false)
+  return inside ? (
+    <Swipe onSwipe={dismiss}>
+      <Motion visible={visible} exit="fade">
+        {notice}
+      </Motion>
+    </Swipe>
+  ) : (
+    <Motion visible={visible} exit="fade">
+      <Swipe onSwipe={dismiss}>{notice}</Swipe>
+    </Motion>
   )
 }
 
@@ -1247,6 +1294,31 @@ function StaggeredList() {
 }
 
 // --- Float ------------------------------------------------------------------
+
+/** A layer that stays mounted and shows its card on demand. */
+function PreviewFloat({ top }: { top: number }) {
+  const anchor = React.useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = React.useState(false)
+  useAct("setVisible", (next) => setOpen(Boolean(next)))
+  return (
+    <>
+      <Button
+        ref={anchor}
+        id="anchor"
+        style={{ position: "absolute", top, left: 300 }}
+      >
+        Anchor
+      </Button>
+      <Float relativeTo={anchor} placement="top" gap={8}>
+        <Motion visible={open} enter="slide" exit="slide">
+          <Surface id="layer" level={5} padding={3}>
+            <Text>Layer</Text>
+          </Surface>
+        </Motion>
+      </Float>
+    </>
+  )
+}
 
 function AnchoredFloat(
   props: Omit<
@@ -2810,6 +2882,19 @@ export const scenes: Record<string, () => React.ReactNode> = {
   "swipe, blocked": () => <Cards blocked />,
   "swipe down": () => <Reel />,
   "swipe, off": () => <Reel disabled />,
+  "swipe, observed": () => (
+    <Swipe onSwipe={on("swipe")}>
+      {({ offset }) => (
+        <Surface level={2} style={{ width: 300, height: 100 }}>
+          <output>{Math.round(offset)}</output>
+        </Surface>
+      )}
+    </Swipe>
+  ),
+  "swiped slides": () => <SwipedSlides />,
+  "swiped pages": () => <SwipedSlides paged />,
+  "swiped notice": () => <SwipedNotice />,
+  "swiped notice, inside": () => <SwipedNotice inside />,
 
   presence: () => <Presence enter="slide" exit="slide" />,
   "presence, instant": () => (
@@ -2828,6 +2913,8 @@ export const scenes: Record<string, () => React.ReactNode> = {
   "float at the edge": () => (
     <AnchoredFloat placement="right" at={{ left: "auto", right: 10 }} />
   ),
+  "float with a preview": () => <PreviewFloat top={300} />,
+  "float with a preview, no room above": () => <PreviewFloat top={10} />,
   "float, trapped": () => <AnchoredFloat trapFocus />,
   "float, closed": () => <ClosedFloat />,
   "float with a tip": () => (

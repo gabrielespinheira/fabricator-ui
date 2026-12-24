@@ -333,7 +333,9 @@ Reduce Transparency turns the blur off, so give a Fade behind text enough `stren
 
 [Swipe reference](apps/web/content/docs/composite/traits/swipe.mdx) · Detect a directional gesture on release.
 
-Set `axis="x"` (default) or `"y"`. `onSwipe(direction)` receives `left`, `right`, `up` or `down` when movement reaches `threshold` (40 px by default), or on a quick flick, and dominates the perpendicular axis. Flicking back before the release takes it back. `onSwipeStart`, `onSwipeMove(offset)` and `onSwipeCancel` report the gesture, and a function child receives `{ offset, swiping }`. `follow` moves the content with the pointer. `canSwipe(direction)` can refuse a direction, which then rubber-bands. `keyboard` with a `label` makes the region focusable and maps arrow keys to swipes, mirrored in right-to-left text. The perpendicular axis remains available for page scrolling. `cursor` takes a CSS cursor such as `"grab"`. It inherits by default. `disabled` turns off the gesture and its cursor. Size the region with `className`.
+Set `axis="x"` (default) or `"y"`. `onSwipe(direction)` receives `left`, `right`, `up` or `down` when movement reaches `threshold` (40 px by default), or on a quick flick, and dominates the perpendicular axis. Flicking back before the release takes it back. `onSwipeStart`, `onSwipeMove(offset)` and `onSwipeCancel` report the gesture, and a function child receives `{ offset, swiping }`. `canSwipe(direction)` can refuse a direction, which then rubber-bands. `keyboard` with a `label` makes the region focusable and maps arrow keys to swipes, mirrored in right-to-left text. The perpendicular axis remains available for page scrolling. `cursor` takes a CSS cursor such as `"grab"`. It inherits by default. `disabled` turns off the gesture and its cursor. Size the region with `className`.
+
+The content follows the pointer, unless `follow` is false, and keeps its speed on release. What stays springs back. What the app sends away in `onSwipe` leaves from where it was let go: a slide of a Motion with `swapKey`, or a Motion inside or around the region that hides. Swipe owns the region's CSS `translate` meanwhile.
 
 Decide in the feature whether to clamp or wrap the index. Use Motion with `swapKey` for the visual change. Keep visible previous and next actions even with `keyboard`. Avoid putting a Swipe region and a Scroll viewport on the same axis for the same content.
 
@@ -673,6 +675,9 @@ export function Itinerary() {
         cursor="grab"
         keyboard
         label="Itinerary"
+        canSwipe={(direction) =>
+          direction === "left" ? index < last : index > 0
+        }
         onSwipe={(direction) => move(direction === "left" ? 1 : -1)}
       >
         <Motion swapKey={index} enter="fade" exit="fade">

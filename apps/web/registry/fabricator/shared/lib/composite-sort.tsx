@@ -53,6 +53,7 @@ import {
   usePointer,
   useStillPage,
 } from "@/registry/bases/__base__/lib/composite-pointer"
+import { createSpeedometer } from "@/registry/bases/__base__/lib/composite-spring"
 import { useMergedRef } from "@/registry/bases/__base__/lib/fluid-hover"
 import {
   createTrackedStore,
@@ -316,6 +317,8 @@ type SortDrag = {
   /** Its middle where it was picked up, and now. */
   from: Point
   center: Point
+  getSpeed: ReturnType<typeof createSpeedometer>
+  velocity?: Point
   /** How much larger than its layout the list is drawn. */
   scale: Point
   gap: number
@@ -400,6 +403,7 @@ function useSortDrag({
       center.y = resizeWithin(center.y, box.top + half.y, box.bottom - half.y)
     }
     current.center = center
+    current.velocity = current.getSpeed(center)
 
     const item = getItem?.(current.id)
     let under: Element | undefined = root
@@ -445,11 +449,16 @@ function useSortDrag({
         const neighbour = cells[slot]
         if (slot === index || !neighbour) return
         current.changed = at
+        const isForward = slot > index
+        const passed = isForward
+          ? cells.slice(index + 1, slot + 1)
+          : cells.slice(slot, index)
         rearrange(
           root,
-          cells.filter((cell) => cell !== standIn),
+          // In a column, no other row makes room.
+          axis === "y" ? passed : cells.filter((cell) => cell !== standIn),
           () => {
-            if (slot > index) neighbour.after(standIn)
+            if (isForward) neighbour.after(standIn)
             else neighbour.before(standIn)
           }
         )
@@ -494,6 +503,7 @@ function useSortDrag({
         lifted,
         from,
         center: from,
+        getSpeed: createSpeedometer(from),
         scale: getScale(root),
         gap: parseFloat(getComputedStyle(root).rowGap) || 0,
         rtl: isRtl(root),
@@ -515,7 +525,7 @@ function useSortDrag({
       const current = drag.current
       if (!root || !current) return
       follow(root, move)?.draw()
-      const { id, row, lifted, center } = current
+      const { id, row, lifted, center, velocity } = current
       const cells = getCells(root, current)
       const item = getItem && tracking.isOver() ? getItem(id) : undefined
       const to = cells.indexOf(lifted.standIn)
@@ -536,7 +546,7 @@ function useSortDrag({
         ? row
         : (pieces.get(id) ??
           getRows(root).find((other) => other.dataset.compositeId === id))
-      land(landed, center)
+      land(landed, center, velocity)
     },
     onCancel() {
       const root = list.current
@@ -672,8 +682,7 @@ function SortItem({
       data-grabbed={isGrabbed ? "" : undefined}
       {...(isWhole && ownTouch())}
       className={cn(
-        // The timing of its glides. No property of its own has a transition.
-        "relative flex min-w-0 shrink-0 items-center gap-(--density-4) transition-none duration-move ease-move",
+        "relative flex min-w-0 shrink-0 items-center gap-(--density-4)",
         // Rows fill the list, so their grips line up, and a long word breaks
         // before it pushes one out.
         axis !== "x" && "*:first:min-w-0 *:first:grow",

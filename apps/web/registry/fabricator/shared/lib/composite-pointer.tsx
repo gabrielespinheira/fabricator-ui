@@ -15,6 +15,7 @@ import {
   type Axis,
   type Point,
   toHundredths,
+  ZERO,
 } from "@/registry/bases/__base__/lib/composite-model"
 import { startFrames } from "@/registry/bases/__base__/lib/frame-scheduler"
 import {
@@ -94,8 +95,6 @@ type Press = {
   /** Set while a finger has yet to rest long enough. */
   holding?: ReturnType<typeof setTimeout>
 }
-
-export const ZERO: Point = { x: 0, y: 0 }
 
 function getPoint(event: MouseEvent): Point {
   return { x: event.clientX, y: event.clientY }
