@@ -12,6 +12,12 @@ import {
   type TextEffects,
 } from "@/registry/bases/__base__/lib/composite-context"
 import type { ElementProps } from "@/registry/bases/__base__/lib/composite-frame"
+import { toHundredths } from "@/registry/bases/__base__/lib/composite-model"
+import {
+  getCalmSpring,
+  glide,
+  stopGlide,
+} from "@/registry/bases/__base__/lib/composite-spring"
 import { useMergedRef } from "@/registry/bases/__base__/lib/fluid-hover"
 import { TextMotion } from "@/registry/bases/__base__/ui/text-motion"
 
@@ -22,6 +28,14 @@ const resting = cn("transition-[opacity,transform] duration-popup ease-enter")
 const arriving = cn(resting, "starting:opacity-0")
 const leaving = cn(
   "opacity-0 transition-[opacity,transform] duration-popup-exit ease-exit"
+)
+// Space opens and closes on the curve for layout, so that what is around it
+// moves at an even pace. What is in it comes and goes as anything else does.
+const unfolding = cn(
+  "transition-[grid-template-rows,opacity,transform] duration-[calc(var(--motion-settle)*var(--motion-scale,1)),calc(var(--motion-popup)*var(--motion-scale,1)),calc(var(--motion-popup)*var(--motion-scale,1))] ease-[var(--motion-ease-settle),var(--motion-ease-enter),var(--motion-ease-enter)]"
+)
+const folding = cn(
+  "grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity,transform] duration-[calc(var(--motion-settle)*var(--motion-scale,1)),calc(var(--motion-popup-exit)*var(--motion-scale,1)),calc(var(--motion-popup-exit)*var(--motion-scale,1))] ease-[var(--motion-ease-settle),var(--motion-ease-exit),var(--motion-ease-exit)]"
 )
 
 const entries = {
@@ -167,24 +181,98 @@ function useSwipedAway(
   }, [node, isLeaving, isSlide])
 }
 
+type Wait = { element: Element; onDone?: () => void }
+
+const waits: Wait[] = []
+
+/**
+ * Finds what each element is waiting for. The page is asked once for all of
+ * them: it goes through every animation it has to answer for one.
+ */
+function startWaits() {
+  const started = waits.splice(0)
+  const own = new Map<Element | null, Promise<Animation>[]>(
+    started.map(({ element }) => [element, []])
+  )
+  const roots = new Set(started.map(({ element }) => element.getRootNode()))
+  for (const root of roots)
+    for (const animation of (root as Document).getAnimations?.() ?? []) {
+      // How far a swipe takes something is no part of its exit.
+      if (!("transitionProperty" in animation || "animationName" in animation))
+        continue
+      const effect = animation.effect as KeyframeEffect
+      // One that repeats forever has no end to wait for.
+      if (effect.getComputedTiming().endTime === Infinity) continue
+      if (!effect.pseudoElement)
+        own.get(effect.target)?.push(animation.finished)
+    }
+  for (const wait of started)
+    void Promise.allSettled(own.get(wait.element) ?? []).then(() =>
+      wait.onDone?.()
+    )
+}
+
 /** Calls back once the element's own transitions are over, not its content's. */
 function afterTransitions(element: Element, onDone: () => void) {
-  let isWaiting = true
-  const animations = (element.getAnimations?.() ?? []).filter(
-    (animation) =>
-      // How far a swipe takes it is no part of its exit.
-      ("transitionProperty" in animation || "animationName" in animation) &&
-      // One that repeats forever has no end to wait for.
-      animation.effect?.getComputedTiming().endTime !== Infinity
-  )
-  void Promise.allSettled(animations.map(({ finished }) => finished)).then(
-    () => {
-      if (isWaiting) onDone()
-    }
-  )
+  const wait: Wait = { element, onDone }
+  // Those of everything that changes together.
+  if (waits.push(wait) === 1) queueMicrotask(startWaits)
   return () => {
-    isWaiting = false
+    wait.onDone = undefined
   }
+}
+
+/** The gaps read for a change, so that a list is asked once for all its items. */
+const gaps = new Map<Element | null, number>()
+
+/** The space a list keeps between this item and the next one. */
+function getListGap({ parentElement: parent }: Element) {
+  const known = gaps.get(parent)
+  if (known !== undefined) return known
+  let list = parent
+  while (list && getComputedStyle(list).display === "contents")
+    list = list.parentElement
+  let gap = 0
+  if (list) {
+    const { display, flexDirection, rowGap } = getComputedStyle(list)
+    const isColumn =
+      display === "grid" ||
+      (display === "flex" && flexDirection.startsWith("column"))
+    // It is "normal" where there is none.
+    if (isColumn) gap = parseFloat(rowGap) || 0
+  }
+  if (gaps.size === 0) queueMicrotask(() => gaps.clear())
+  gaps.set(parent, gap)
+  return gap
+}
+
+/**
+ * An item that folds takes the gap of its list with it, or the list would jump
+ * by that much as it goes. On the way, the gap is a part of its own space.
+ */
+function useFold(
+  node: React.RefObject<HTMLElement | null>,
+  {
+    visible,
+    enter,
+    isFolding,
+  }: { isFolding: boolean } & Pick<MotionProps, "visible" | "enter">
+) {
+  const isNew = React.useRef(true)
+  React.useLayoutEffect(() => {
+    // Without an entry, an item is in its place from the start.
+    const isStill = isNew.current && enter !== "expand"
+    isNew.current = false
+    const item = node.current
+    if (!item || !isFolding || isStill) return
+    const gap = getListGap(item)
+    if (gap === 0) return
+    item.style.setProperty("--composite-fold", gap + "px")
+    if (visible)
+      return afterTransitions(item, () =>
+        item.style.removeProperty("--composite-fold")
+      )
+  }, [node, visible, enter, isFolding])
 }
 
 /** Shares a speed and text effects, and plays its content's entry and exit. */
@@ -219,6 +307,7 @@ export function Motion({
   const { entry, leave } = getDirections({ enter, exit }, float)
   const own = speed ?? inheritedSpeed
   const isAnimated = own !== "instant"
+  const isExpanding = enter === "expand" || exit === "collapse"
 
   const node = React.useRef<HTMLDivElement>(null)
   useRestart(node, float?.side)
@@ -232,11 +321,11 @@ export function Motion({
     if (!exit || !isAnimated) return setPresence("gone")
     return afterTransitions(node.current, () => setPresence("gone"))
   }, [visible, presence, isAnimated, exit])
+  useFold(node, { visible, enter, isFolding: isExpanding && isAnimated })
   useSwipedAway(node, !visible)
   if (!visible && presence === "gone") return null
 
   const isSwap = swapKey !== undefined
-  const isExpanding = enter === "expand" || exit === "collapse"
   const isStaggered = Boolean(stagger && enter && !isSwap && !isExpanding)
   // The first content of a swap is there from the start: nothing changed yet.
   const isArriving = enter && !isStaggered && !(isSwap && presence === "first")
@@ -248,6 +337,7 @@ export function Motion({
   if (isSwap)
     content = (
       <Swap
+        space={node}
         swapKey={swapKey}
         enter={isAnimated ? cn(arriving, entry) : undefined}
         exit={isAnimated && exit ? cn(leaving, leave) : undefined}
@@ -259,14 +349,14 @@ export function Motion({
     content = (
       <div
         className={cn(
-          "min-h-0 min-w-0",
+          "min-h-0 min-w-0 before:block before:h-[var(--composite-fold,0px)] before:content-['']",
           // It clips on the way only: open, a card keeps its shadow and a
-          // field its focus ring.
-          !visible && "overflow-hidden",
+          // field its focus ring. What is swiped away leaves past its sides.
+          !visible && "overflow-y-clip",
           isAnimated &&
             visible &&
-            "transition-[overflow] transition-discrete duration-popup ease-[step-end]",
-          isAnimated && enter === "expand" && "starting:overflow-hidden"
+            "transition-[overflow] transition-discrete duration-settle ease-[step-end]",
+          isAnimated && enter === "expand" && "starting:overflow-y-clip"
         )}
         style={waits}
       >
@@ -288,8 +378,6 @@ export function Motion({
         {child}
       </div>
     ))
-  const rows =
-    isExpanding && cn("transition-[grid-template-rows,opacity,transform]")
   return (
     <MotionSpeed.Provider value={own}>
       <TextEffect.Provider value={text}>
@@ -304,20 +392,26 @@ export function Motion({
             // Only a speed or an effect to share: nothing to lay out.
             !enter && !exit && !isSwap && "contents",
             isSwap && "grid *:[grid-area:1/1]",
-            isExpanding && "grid grid-rows-[1fr]",
+            isExpanding &&
+              "mt-[calc(var(--composite-fold,0px)*-1)] grid grid-rows-[1fr]",
             isAnimated &&
               visible &&
               (enter || exit) &&
-              cn(
-                isArriving ? cn(arriving, entry) : resting,
-                rows,
-                enter === "expand" && "starting:grid-rows-[0fr]"
-              ),
+              (isExpanding
+                ? cn(
+                    unfolding,
+                    enter && "starting:opacity-0",
+                    entry,
+                    enter === "expand" && "starting:grid-rows-[0fr]"
+                  )
+                : isArriving
+                  ? cn(arriving, entry)
+                  : resting),
             className,
             // Last, so that an app's own opacity goes too.
             isAnimated &&
               !visible &&
-              cn(leaving, leave, rows, exit === "collapse" && "grid-rows-[0fr]")
+              cn(exit === "collapse" ? folding : leaving, leave)
           )}
           style={{ ...style, ...waits }}
         >
@@ -328,16 +422,138 @@ export function Motion({
   )
 }
 
+type Size = { width: number; height: number }
+
+/** The size a part is laid out at, whatever scales it. */
+function getSize(part: Element): Size | null {
+  const styles = getComputedStyle(part)
+  const width = parseFloat(styles.width)
+  const height = parseFloat(styles.height)
+  return Number.isNaN(width + height) ? null : { width, height }
+}
+
+/** Has content keep a size without taking any space, or puts it back. */
+function setAside(item: HTMLElement, size?: Size | null) {
+  const { style } = item
+  style.width = size ? size.width + "px" : ""
+  style.height = size ? size.height + "px" : ""
+  style.marginInlineEnd = size ? -size.width + "px" : ""
+  style.marginBlockEnd = size ? -size.height + "px" : ""
+}
+
+function getContent(space: Element) {
+  return [...space.children].find(
+    (item): item is HTMLElement => !item.hasAttribute("inert")
+  )
+}
+
+/** What a swap was like right before it: its space, and the content in it. */
+type Swapped = {
+  space: HTMLElement
+  size: Size
+  old: HTMLElement
+  oldSize: Size | null
+}
+
+const swapped: Swapped[] = []
+
+/**
+ * Takes the space of each swap to the size of its new content. All of them
+ * change first, then are read, then move, or a list with a swap in every row
+ * would be laid out again for each.
+ */
+function resizeSwapped() {
+  const changed = swapped.splice(0).flatMap(({ space, size, old, oldSize }) => {
+    const content = getContent(space)
+    if (!content) return []
+    setAside(content)
+    setAside(old, oldSize)
+    const velocity = stopGlide(space)?.velocity
+    return { space, content, old, from: size, velocity }
+  })
+  const moves = changed.map((change) => ({
+    ...change,
+    to: getSize(change.space),
+    width: getSize(change.content)?.width + "px",
+    spring: getCalmSpring(change.space),
+  }))
+  for (const { space, old, from, to, width, velocity, spring } of moves) {
+    if (!to) continue
+    // The ends of a page are out of sight, and its scroll position needs the
+    // space at once.
+    if (Math.max(from.height, to.height) > window.innerHeight) {
+      setAside(old)
+      continue
+    }
+    const isWidth = Math.abs(from.width - to.width) > 0.5
+    const isHeight = Math.abs(from.height - to.height) > 0.5
+    if (!isWidth && !isHeight) continue
+    // Content that has no space yet would cover what is below it. A focus ring
+    // may, and so may anything on its way to a side.
+    const side = isWidth ? "-4px" : "-100vmax"
+    const clip = `inset(-100vmax ${side} -4px ${side})`
+    glide(space, {
+      from: { x: from.width, y: from.height },
+      to: { x: to.width, y: to.height },
+      velocity,
+      spring,
+      draw: (sizes) => ({
+        clipPath: [clip, clip],
+        ...(isHeight && {
+          height: sizes.map(({ y }) => toHundredths(y) + "px"),
+        }),
+        ...(isWidth && {
+          width: sizes.map(({ x }) => toHundredths(x) + "px"),
+          // Its lines break where they will in the end.
+          gridTemplateColumns: [width, width],
+        }),
+      }),
+    })
+  }
+}
+
+type SwapSpaceProps = {
+  /** Which content is in. */
+  id: number
+  space: React.RefObject<HTMLElement | null>
+  isAnimated: boolean
+  children: React.ReactNode
+}
+
+/** Only a class hears right before React changes the page, with the old size still there. */
+class SwapSpace extends React.Component<SwapSpaceProps> {
+  getSnapshotBeforeUpdate(last: SwapSpaceProps): Swapped | null {
+    const { id, space, isAnimated } = this.props
+    if (last.id === id || !isAnimated || !space.current) return null
+    // Those of a change made just before this one.
+    resizeSwapped()
+    const size = getSize(space.current)
+    const old = getContent(space.current)
+    return size && old
+      ? { space: space.current, size, old, oldSize: getSize(old) }
+      : null
+  }
+  componentDidUpdate(_: SwapSpaceProps, __: unknown, swap: Swapped | null) {
+    // Once the whole change is made, and before it is drawn.
+    if (swap && swapped.push(swap) === 1) queueMicrotask(resizeSwapped)
+  }
+  render() {
+    return this.props.children
+  }
+}
+
 type Slide = { id: number; key: React.Key; node: React.ReactNode }
 type LeavingSlide = Slide & { exit: string }
 
 /** Keeps what was swapped out in the same grid cell until its exit ends. */
 function Swap({
+  space,
   swapKey,
   enter,
   exit,
   children,
 }: {
+  space: React.RefObject<HTMLElement | null>
   swapKey: React.Key
   enter?: string
   exit?: string
@@ -380,7 +596,7 @@ function Swap({
   // In one list the same element plays both parts, so a video or a scroll
   // position that is on its way out carries on from where it was. The order
   // never changes, because an element that moves starts over.
-  return [...leaving, { id, node: children, exit: undefined }]
+  const slides = [...leaving, { id, node: children, exit: undefined }]
     .sort((a, b) => a.id - b.id)
     .map((slide) => (
       <SwapItem
@@ -392,6 +608,11 @@ function Swap({
         {slide.node}
       </SwapItem>
     ))
+  return (
+    <SwapSpace id={id} space={space} isAnimated={enter !== undefined}>
+      {slides}
+    </SwapSpace>
+  )
 }
 
 function SwapItem({

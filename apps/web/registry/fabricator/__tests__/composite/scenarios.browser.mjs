@@ -15,7 +15,7 @@ import path from "node:path"
 
 import { buildScenes, openPage } from "./browser.mjs"
 
-const { deepEqual, equal, notEqual, ok } = assert
+const { deepEqual, equal, match, notEqual, ok } = assert
 
 const scenarios = []
 /** One use of a scene. `run` gets the page and throws when something is off. */
@@ -393,6 +393,56 @@ scenario(
       await corner("square"),
     ]
     ok(pill > 1000 && round > 1000 && square < 20, "a shape reaches its parts")
+  }
+)
+
+scenario(
+  "corners",
+  "a card keeps its own, and a list its straight lines",
+  async (t) => {
+    const corners = (id) =>
+      t.get("#" + id, (node) => {
+        const style = getComputedStyle(node)
+        return [
+          style.borderTopLeftRadius,
+          style.borderTopRightRadius,
+          style.borderBottomRightRadius,
+          style.borderBottomLeftRadius,
+        ].map(parseFloat)
+      })
+    const [[card], [photo], [list], [item]] = await Promise.all(
+      ["alone", "photo", "list", "item"].map(corners)
+    )
+    equal(card, 16, "the air around a card doesn't flatten its corners")
+    equal(list, card)
+    ok(photo > 2 && photo < card, "inside a card it is smaller, never square")
+    deepEqual(await corners("row-a"), [list, list, 0, 0])
+    deepEqual(await corners("row-b"), [0, 0, 0, 0], "between two hairlines")
+    deepEqual(await corners("row-c"), [0, 0, list, list])
+    equal((await corners("menu"))[0], item + 4, "they share a centre")
+    equal((await corners("cover"))[0], 0, "its card cuts it")
+
+    // A Trait's ring or highlight hugs what is inside, or keeps yours.
+    for (const [trait, layer] of [
+      ["drop", "lane"],
+      ["[data-slot=composite-drag]:has(#card)", "card"],
+      ["swipe", "slide"],
+      ["tool", "button"],
+    ])
+      equal(
+        await t.style(
+          trait.startsWith("[") ? trait : "#" + trait,
+          "borderTopLeftRadius"
+        ),
+        await t.style("#" + layer, "borderTopLeftRadius")
+      )
+
+    const fill = (id) => t.style("#row-" + id, "backgroundColor")
+    ok((await fill("b")) !== (await fill("a")), "the chosen row is filled")
+    equal(
+      await t.style("#row-b", "boxShadow"),
+      await t.style("#row-a", "boxShadow")
+    )
   }
 )
 
@@ -1004,7 +1054,7 @@ scenario(
       ["value", 130],
     ])
 
-    const phone = await frame.$("[aria-label=Phone]")
+    const phone = await frame.$("[type=tel]")
     await phone.type("123456")
     await phone.press("Backspace")
     await phone.press("Backspace")
@@ -2742,6 +2792,27 @@ scenario("swap", "what is there first doesn't arrive", async (t) => {
   await speedUp(t)
 })
 
+scenario(
+  "float, a long dialog",
+  "it stays inside the window, and only its long part scrolls",
+  async (t) => {
+    await t.page.waitForSelector("[role=dialog]")
+    const [box, height, isScrolling] = await t.page.evaluate(() => {
+      const { top, bottom } = document
+        .querySelector("[role=dialog]")
+        .getBoundingClientRect()
+      const list = document.querySelector("[data-slot=composite-scroll]")
+      return [
+        [top, window.innerHeight - bottom],
+        list.clientHeight,
+        list.scrollHeight > list.clientHeight,
+      ]
+    })
+    deepEqual(box, [16, 16])
+    ok(height > 100 && isScrolling, `the list has what is left: ${height}`)
+  }
+)
+
 for (const [scene, from] of [
   ["float with a preview", 8],
   ["float with a preview, no room above", -8],
@@ -2782,13 +2853,126 @@ scenario("collapse", "it clips a card on the way only", async (t) => {
   )
   await slowDown(t)
   await t.act("setVisible", false)
-  equal(await t.style(inner, "overflow"), "hidden")
+  equal(await t.style(inner, "overflow"), "visible clip")
   await t.act("setVisible", true)
-  equal(await t.style(inner, "overflow"), "hidden")
+  equal(await t.style(inner, "overflow"), "visible clip")
   await finish(t, inner)
   equal(await t.style(inner, "overflow"), "visible")
   await speedUp(t)
 })
+
+scenario("folding rows", "a row takes the list's gap with it", async (t) => {
+  const row = "[data-row='1']"
+  const next = () =>
+    t.get("[data-row='2']", (node) => {
+      const { top } = node.parentElement.getBoundingClientRect()
+      return Number((node.getBoundingClientRect().top - top).toFixed(1))
+    })
+  /** Where the next row is at a share of this one's way. */
+  const nextAt = async (share) => {
+    await holdAt(t, row, share)
+    return next()
+  }
+  const open = 2 * (40 + 16)
+  const closed = 40 + 16
+  await t.until(
+    (rows) =>
+      [...document.querySelectorAll(rows)].every(
+        (row) => row.offsetHeight === 40 && !row.style.length
+      ),
+    "[data-row]"
+  )
+  equal(await next(), open)
+  await t.act("setGone", [1])
+  await gone(t, row)
+  equal(await next(), closed)
+
+  await slowDown(t)
+  await t.act("setGone", [])
+  equal(await nextAt(0), closed, "it opens from nothing")
+  const halfway = await nextAt(0.2)
+  ok(halfway > closed && halfway < open, `it is on its way: ${halfway}`)
+  await t.act("setGone", [1])
+  equal(await nextAt(0), halfway, "it turns back from there")
+  equal(await nextAt(0.999), closed, "nothing jumps as it goes")
+  await t.act("setGone", [])
+  equal(await nextAt(0.999), open, "nothing jumps as it settles")
+  await finish(t, row)
+  await t.until(
+    (query) =>
+      !document.querySelector(query).style.getPropertyValue("--composite-fold"),
+    row
+  )
+  equal(await next(), open)
+  await t.act("setGone", [1])
+  equal(await nextAt(0), open, "it closes from where it was")
+  await speedUp(t)
+})
+
+/** The size a part is drawn at, to a pixel. */
+const sizeOf = (t, selector) =>
+  t.get(selector, (node) => {
+    const { width, height } = node.getBoundingClientRect()
+    return [Math.round(width), Math.round(height)]
+  })
+const STEPS = "[data-steps]"
+
+scenario("steps", "their space moves to the size of the new one", async (t) => {
+  /** How large the space is at a share of its way. */
+  const spaceAt = async (share) => {
+    await holdAt(t, STEPS, share)
+    return sizeOf(t, STEPS)
+  }
+  deepEqual(await sizeOf(t, STEPS), [200, 40])
+  await slowDown(t)
+  await t.act("setStep", 1)
+  deepEqual(await spaceAt(0), [200, 40], "it starts from where it was")
+  deepEqual(await sizeOf(t, "[data-step='0']"), [200, 40])
+  deepEqual(await sizeOf(t, "[data-step='1']"), [200, 120])
+  const [, halfway] = await spaceAt(0.2)
+  ok(halfway > 40 && halfway < 120, `it is on its way: ${halfway}`)
+  // What is below goes with it, and nothing covers it.
+  const top = (selector) =>
+    t.get(selector, (node) => Math.round(node.getBoundingClientRect().top))
+  equal((await top("[data-below]")) - (await top(STEPS)), halfway)
+  match(await t.style(STEPS, "clipPath"), /^inset\(.+ -4px\b/)
+
+  // The next step is narrower. Its words keep the width they end up with.
+  await t.act("setStep", 2)
+  deepEqual(await spaceAt(0), [200, halfway], "it turns from where it is")
+  equal((await sizeOf(t, `${STEPS} > :last-child`))[0], 100)
+  equal((await sizeOf(t, `${STEPS} > :first-child`))[0], 200)
+  await finish(t, STEPS)
+  deepEqual(await sizeOf(t, STEPS), [100, 40])
+
+  // One that comes back takes its space again.
+  await t.act("setStep", 1)
+  await speedUp(t)
+  await t.act("setStep", 0)
+  await t.until((query) => {
+    const space = document.querySelector(query)
+    return space.children.length === 1 && space.getAnimations().length === 0
+  }, STEPS)
+  deepEqual(await sizeOf(t, STEPS), [200, 40])
+  equal(await t.get(`${STEPS} > *`, (node) => node.style.cssText), "")
+})
+
+scenario(
+  "steps, taller than the window",
+  "a page keeps its space until the old one is gone",
+  async (t) => {
+    await slowDown(t)
+    await t.act("setStep", 1)
+    deepEqual(await sizeOf(t, STEPS), [200, 2000])
+    await speedUp(t)
+    await finish(t, `${STEPS} > :first-child`)
+    await gone(t, "[data-step='0']")
+    deepEqual(await sizeOf(t, STEPS), [200, 40])
+    // Straight to it, or the page couldn't scroll back to where it was.
+    await t.act("setStep", 0)
+    deepEqual(await sizeOf(t, STEPS), [200, 2000])
+  }
+)
 
 scenario("swap", "what leaves is the same element, out of reach", async (t) => {
   const old = '[data-probe="slide 0"]'
@@ -3039,9 +3223,7 @@ scenario(
   "a Select inside opens over it and closes alone",
   async (t) => {
     await t.click("#open")
-    await t.until(
-      () => document.activeElement?.getAttribute("aria-label") === "Name"
-    )
+    await t.until(() => document.activeElement?.id === "name")
     await t.click("[role=combobox]")
     await t.until(() => document.querySelector("[role=option]"))
     await t.click("[role=option]::text=Video")
@@ -3064,9 +3246,7 @@ scenario(
 
 scenario("dialog", "a press on the backdrop closes it", async (t) => {
   await t.click("#open")
-  await t.until(
-    () => document.activeElement?.getAttribute("aria-label") === "Name"
-  )
+  await t.until(() => document.activeElement?.id === "name")
   await t.mouse.click(20, 700)
   await gone(t, "[role=dialog]")
   equal(await t.focused(), "open")
@@ -3571,7 +3751,7 @@ scenario(
   }
 )
 
-const field = (label) => `[aria-label="${label}"]`
+const field = (label) => "::label=" + label
 const value = (t, label) => t.get(field(label), (node) => node.value)
 
 scenario(
@@ -3600,9 +3780,11 @@ scenario(
     await t.click("#clear")
     equal((await t.log("clear")).length, 1)
     equal(await t.focused(), "clear")
-    const shape = await t.style(
-      `[data-slot=input-group]:has(${field("Search")})`,
-      "borderTopLeftRadius"
+    const shape = await t.get(
+      field("Search"),
+      (node) =>
+        getComputedStyle(node.closest("[data-slot=input-group]"))
+          .borderTopLeftRadius
     )
     ok(parseFloat(shape) > 1000)
   }
@@ -3621,13 +3803,75 @@ scenario(
     await t.click("[role=radiogroup] label::text=S")
     await t.key("ArrowRight")
     deepEqual(await t.log("size"), [["S"], ["L"]])
-    equal(await t.text(`${field("Kind")} [data-slot=select-value]`), "Choose")
+    equal(await t.text(field("Kind")), "Choose")
     await t.get(field("Country code"), (node) => {
       node.value = "+351"
       node.dispatchEvent(new Event("change", { bubbles: true }))
     })
     deepEqual(await t.log("code"), [["+351"]])
     equal(await value(t, "Country code"), "+1", "the app hasn't agreed")
+  }
+)
+
+scenario(
+  "fields, their rows",
+  "a textarea starts at its rows and grows to its limit",
+  async (t) => {
+    const heightOf = (label) =>
+      t.get(field(label), (node) => Math.round(node.offsetHeight))
+    const line = await heightOf("Line")
+    equal(await heightOf("One row"), line)
+    const [one, three] = [
+      await heightOf("One row"),
+      await heightOf("Three rows"),
+    ]
+    ok(three > one * 2 && three < one * 3, `three lines, one padding: ${three}`)
+    await t.click(field("Limited"))
+    await t.keyboard.type("a\nb\nc\nd\ne\nf\ng\nh")
+    const [height, isScrolling] = await t.get(field("Limited"), (node) => [
+      node.closest("[data-slot=composite-field]").offsetHeight,
+      node.scrollHeight > node.clientHeight,
+    ])
+    equal(height, 128)
+    ok(isScrolling, "the rest scrolls inside it")
+  }
+)
+
+scenario(
+  "fields, their words",
+  "they press the control, and only its label names it",
+  async (t) => {
+    await t.click("label::text=Plan")
+    equal(await t.focused(), "Plan")
+    equal(await t.attribute("[role=combobox]", "aria-expanded"), "false")
+    // A class on a field places all of it, and a hint doesn't change a row.
+    const grid = await t.place("#grid")
+    equal((await t.place("[data-slot=composite-field]")).width, grid.width)
+    const toggle = await t.place("[role=switch]")
+    near(toggle.x + toggle.width, grid.x + grid.width)
+
+    const read = (selector, name) =>
+      t.get(
+        selector,
+        (node, key) =>
+          (node.getAttribute(key) ?? "")
+            .split(" ")
+            .map((id) => document.getElementById(id)?.textContent)
+            .join(", "),
+        name
+      )
+    equal(await read("[role=switch]", "aria-labelledby"), "Alerts")
+    equal(
+      await read("[role=switch]", "aria-describedby"),
+      "For mentions. Read more"
+    )
+    equal(await read("[role=radiogroup]", "aria-labelledby"), "Delivery")
+    equal(await read("[role=radiogroup]", "aria-describedby"), "Choose one")
+
+    await t.click("[data-slot=composite-field-label]::text=Alerts")
+    await t.click("a")
+    deepEqual(await t.log("alerts"), [[true]], "a link in a hint is a link")
+    equal(await t.page.evaluate(() => location.hash), "#more")
   }
 )
 
@@ -3648,15 +3892,16 @@ scenario("fields", "one that is off is off as a whole", async (t) => {
 })
 
 scenario("fields", "a textarea's grip sets its height", async (t) => {
-  equal(await t.count(field("Resize Fixed")), 0)
+  equal(await t.count("[aria-label='Resize Fixed']"), 0)
   const grip = field("Resize Notes")
   const height = () => t.get(field("Notes"), (node) => node.offsetHeight)
   const before = await height()
   await t.drag(grip, { y: 40 })
   equal(await height(), before + 40)
   await t.until(
-    (name, now) => document.querySelector(name).ariaValueNow === String(now),
-    grip,
+    (now) =>
+      document.querySelector("[aria-label='Resize Notes']").ariaValueNow ===
+      String(now),
     before + 40
   )
   await t.focus(grip)
@@ -3692,7 +3937,7 @@ scenario(
     }
     await t.click("[type=submit]")
     deepEqual(await submitted(t), start)
-    await t.click("[aria-label=Phone]")
+    await t.click(field("Phone"))
     await t.type("912345678")
     deepEqual((await t.log("phone")).at(-1), [
       "912 345 678",
@@ -3742,7 +3987,7 @@ scenario(
 /** Puts text in a field at once, as a paste does. */
 const paste = (t, text) => t.client.send("Input.insertText", { text })
 const selectAll = (t) => t.page.evaluate(() => document.activeElement.select())
-const PHONE = "[aria-label=Phone]"
+const PHONE = field("Phone")
 const valueOf = (t, selector) => t.get(selector, (node) => node.value)
 const last = async (t, name) => (await t.log(name)).at(-1)
 
@@ -3789,14 +4034,14 @@ scenario("phones", "a number from elsewhere stays whole", async (t) => {
   equal(await valueOf(t, PHONE), whole, "the caret stayed where it was")
   equal((await t.log("country")).length, 0)
 
-  await t.click("[aria-label='One country']")
+  await t.click(field("One country"))
   await paste(t, "+44 7700 900123")
   deepEqual((await last(t, "one"))[1], { e164: "+447700900123" })
   await selectAll(t)
   await paste(t, "+351 912 345 678")
-  equal(await valueOf(t, "[aria-label='One country']"), "912 345 678")
+  equal(await valueOf(t, field("One country")), "912 345 678")
 
-  await t.click("[aria-label=Mask]")
+  await t.click(field("Mask"))
   await paste(t, "912345678")
   deepEqual(await last(t, "mask"), ["912 345 678", { e164: "" }])
   await selectAll(t)
@@ -3805,11 +4050,11 @@ scenario("phones", "a number from elsewhere stays whole", async (t) => {
 })
 
 scenario("phones", "a stored number goes back in", async (t) => {
-  const field = "[aria-label=Stored]"
+  const stored = field("Stored")
   const country = () => valueOf(t, "[name=stored-country]")
-  equal(await valueOf(t, field), "7700900123")
+  equal(await valueOf(t, stored), "7700900123")
   equal(await country(), "+44")
-  await t.click(field)
+  await t.click(stored)
   await t.key("End", "Backspace")
   await t.type("9")
   deepEqual(await last(t, "stored"), [
@@ -3817,12 +4062,12 @@ scenario("phones", "a stored number goes back in", async (t) => {
   ])
   await selectAll(t)
   await t.key("Backspace")
-  equal(await valueOf(t, field), "")
+  equal(await valueOf(t, stored), "")
   equal(await country(), "+44", "clearing it leaves the country")
   await t.page.select("[name=stored-country]", "+351")
-  await t.click(field)
+  await t.click(stored)
   await t.type("912345678")
-  equal(await valueOf(t, field), "912 345 678")
+  equal(await valueOf(t, stored), "912 345 678")
   deepEqual(await last(t, "stored"), [
     { e164: "+351912345678", countryCode: "+351" },
   ])
@@ -3832,29 +4077,29 @@ scenario("phones", "a stored number goes back in", async (t) => {
   ])
   equal(await country(), "+44")
 
-  equal(await valueOf(t, "[aria-label=Default]"), "(415) 555-0123")
+  equal(await valueOf(t, field("Default")), "(415) 555-0123")
   equal(await valueOf(t, "[name=default-country]"), "CA")
-  await t.click("[aria-label=Default]")
+  await t.click(field("Default"))
   await t.key("End", "Backspace")
   equal(await valueOf(t, "[name=default-country]"), "CA", "an edit keeps it")
   await t.page.select("[name=default-country]", "+351")
-  equal(await valueOf(t, "[aria-label=Default]"), "415 555 012")
+  equal(await valueOf(t, field("Default")), "415 555 012")
   await t.click("[type=reset]")
   await t.settle()
-  equal(await valueOf(t, "[aria-label=Default]"), "(415) 555-0123")
+  equal(await valueOf(t, field("Default")), "(415) 555-0123")
   equal(await valueOf(t, "[name=default-country]"), "CA")
 })
 
 scenario("phones", "a code typed key by key stays as typed", async (t) => {
   // The app keeps E.164 alone, which is empty until the number has begun.
-  const field = "[aria-label=Stored]"
+  const stored = field("Stored")
   for (const [first, ...rest] of ["001", "+1"]) {
-    await t.click(field)
+    await t.click(stored)
     await selectAll(t)
     await t.type(first)
-    equal(await valueOf(t, field), first)
+    equal(await valueOf(t, stored), first)
     await t.type(rest.join("") + "4155550123")
-    equal(await valueOf(t, field), "(415) 555-0123")
+    equal(await valueOf(t, stored), "(415) 555-0123")
     deepEqual(await last(t, "stored"), [
       { e164: "+14155550123", countryCode: "US" },
     ])
@@ -3863,22 +4108,24 @@ scenario("phones", "a code typed key by key stays as typed", async (t) => {
   await t.type("+44")
   await t.key("Tab")
   equal(await valueOf(t, "[name=stored-country]"), "+44", "put in front")
-  equal(await valueOf(t, field), "4155550123")
+  equal(await valueOf(t, stored), "4155550123")
 })
 
 scenario("phones", "one country, or a list that comes later", async (t) => {
-  const code = (label) =>
-    t.text(`[data-slot=input-group-addon]:has(~ [aria-label="${label}"])`)
   equal(await t.count("select"), 3, "a country that is set has no menu")
-  ok((await code("One country")).includes("+351"))
+  const code = await t.get(
+    field("One country"),
+    (node) => node.previousElementSibling.textContent
+  )
+  ok(code.includes("+351"))
 
-  await t.click("[aria-label=Later]")
+  await t.click(field("Later"))
   await t.type("912345678")
-  await t.mark("[aria-label=Later]")
+  await t.mark(field("Later"))
   await t.act("load")
-  ok(await t.isMarked("[aria-label=Later]"))
+  ok(await t.isMarked(field("Later")))
   equal(await t.focused(), "Later")
-  equal(await valueOf(t, "[aria-label=Later]"), "912 345 678")
+  equal(await valueOf(t, field("Later")), "912 345 678")
 })
 
 scenario(
@@ -4014,12 +4261,15 @@ scenario("choices", "a hidden field is hidden as a whole", async (t) => {
       .map((node) => node.textContent.trim())
       .filter(Boolean)
   )
-  deepEqual(left, ["free", "monthly", "yearly", "Terms", "News"])
+  deepEqual(left, [
+    ...["Note", "Plan", "free", "Billing", "monthly", "yearly"],
+    ...["Terms", "News"],
+  ])
 })
 
 scenario("form", "hints and errors belong to their field", async (t) => {
   const describe = (label) =>
-    t.get(`[aria-label="${label}"]`, (node) =>
+    t.get(field(label), (node) =>
       (node.getAttribute("aria-describedby") ?? "")
         .split(" ")
         .map((id) => document.getElementById(id)?.textContent)
@@ -4027,7 +4277,7 @@ scenario("form", "hints and errors belong to their field", async (t) => {
     )
   equal(await describe("Password"), "Eight characters or more")
   equal(await describe("Email"), "Not an address")
-  equal(await t.attribute("[aria-label=Email]", "aria-invalid"), "true")
+  equal(await t.attribute(field("Email"), "aria-invalid"), "true")
 })
 
 scenario("form", "a held step repeats and stops at the limit", async (t) => {

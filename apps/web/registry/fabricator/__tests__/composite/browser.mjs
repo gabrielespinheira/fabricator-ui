@@ -91,6 +91,17 @@ export async function buildScenes({ isPackaged = false } = {}) {
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
+/** Runs in the page: the control with this name, seen or only heard. */
+function findByLabel(name) {
+  const label = [
+    ...document.querySelectorAll("[data-slot=composite-field-label]"),
+  ].find(({ textContent }) => textContent === name)
+  return label
+    ? (label.control ??
+        document.querySelector(`[aria-labelledby="${label.id}"]`))
+    : document.querySelector(`[aria-label="${name}"]`)
+}
+
 /** A browser of its own per worker: a hidden tab draws no frames. */
 export async function openPage({ script, css }) {
   const browser = await launchBrowser()
@@ -139,18 +150,21 @@ export async function openPage({ script, css }) {
 
   /**
    * Reads something from the first part that matches. A selector may end in
-   * `::text=Save`, for the one that starts with that text.
+   * `::text=Save`, for the one that starts with that text, or be
+   * `::label=Name`, for the control with that name.
    */
   async function get(selector, read, ...args) {
-    const [css, text] = selector.split("::text=")
+    const [css, by, words = ""] = selector.split(/::(text|label)=/)
     try {
-      return await page.evaluate(`((css, text, args) => {
-        const node = [...document.querySelectorAll(css)].find(
-          ({ textContent }) => !text || textContent.trim().startsWith(text)
-        )
+      return await page.evaluate(`((css, by, words, args) => {
+        const node = by === "label"
+          ? (${findByLabel})(words)
+          : [...document.querySelectorAll(css)].find(
+              ({ textContent }) => textContent.trim().startsWith(words)
+            )
         if (!node) throw new Error("not on the page")
         return (${read})(node, ...args)
-      })(${JSON.stringify([css, text ?? "", args]).slice(1, -1)})`)
+      })(${JSON.stringify([css, by ?? "", words, args]).slice(1, -1)})`)
     } catch (error) {
       throw new Error(`${selector}: ${error.message}`, { cause: error })
     }
@@ -191,10 +205,23 @@ export async function openPage({ script, css }) {
     tools.pointer = point
   }
 
+  /** Puts the pointer on a part, scrolling to one that is out of view. */
+  async function aim(selector, at) {
+    let { point } = await place(selector, at)
+    const { width, height } = page.viewport()
+    if (point.x < 0 || point.x > width || point.y < 0 || point.y > height) {
+      await get(selector, (node) => {
+        node.scrollIntoView({ block: "center" })
+      })
+      ;({ point } = await place(selector, at))
+    }
+    tools.pointer = point
+    return point
+  }
+
   /** Presses a part and leaves the button down. */
   async function press(selector, at) {
-    const { point } = await place(selector, at)
-    tools.pointer = point
+    const point = await aim(selector, at)
     await mouse.move(point.x, point.y)
     await mouse.down()
     await settle()
@@ -251,8 +278,7 @@ export async function openPage({ script, css }) {
     },
 
     async click(selector, options) {
-      const { point } = await place(selector)
-      tools.pointer = point
+      const point = await aim(selector)
       await mouse.click(point.x, point.y, options)
       await settle()
     },
@@ -312,8 +338,12 @@ export async function openPage({ script, css }) {
       page.evaluate(() => {
         const node = document.activeElement
         if (!node || node === document.body) return null
+        const label = document.querySelector(
+          `[data-slot=composite-field-label][for="${node.id}"]`
+        )
         return (
           node.getAttribute("aria-label") ||
+          label?.textContent ||
           node.dataset.compositeId ||
           node.id ||
           node.textContent.trim()

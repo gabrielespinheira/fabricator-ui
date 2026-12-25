@@ -1272,6 +1272,65 @@ function Presence(props: Partial<React.ComponentProps<typeof Motion>>) {
   )
 }
 
+function LongDialog() {
+  return (
+    <Float relativeTo="viewport" placement="center" gap={16}>
+      <Motion className="w-full max-w-md">
+        <Surface
+          role="dialog"
+          aria-label="Terms"
+          level={5}
+          padding={4}
+          gap={4}
+          className="max-h-(--float-available-height)"
+        >
+          <Text as="h2">Terms</Text>
+          <Scroll aria-label="All of them">
+            <div style={{ height: 3000 }} />
+          </Scroll>
+          <Button>Agree</Button>
+        </Surface>
+      </Motion>
+    </Float>
+  )
+}
+
+/** Steps of a flow, each with its own size. */
+function Steps({ sizes }: { sizes: readonly React.CSSProperties[] }) {
+  const [step, setStep] = React.useState(0)
+  useAct("setStep", (next) => setStep(Number(next)))
+  return (
+    <Surface align="start">
+      <Motion swapKey={step} enter="fade" exit="fade" data-steps>
+        <div data-step={step} style={sizes[step]}>
+          step {step}
+        </div>
+      </Motion>
+      <div data-below>below</div>
+    </Surface>
+  )
+}
+
+function FoldingRows() {
+  const [gone, setGone] = React.useState<readonly number[]>([])
+  useAct("setGone", (next) => setGone(next as readonly number[]))
+  return (
+    <Surface gap={4}>
+      {[0, 1, 2].map((row) => (
+        <Motion
+          key={row}
+          visible={!gone.includes(row)}
+          enter="expand"
+          exit="collapse"
+          data-row={row}
+        >
+          <div style={{ height: 40 }}>row {row}</div>
+        </Motion>
+      ))}
+    </Surface>
+  )
+}
+
 /** Says when it mounts and goes, and keeps a mark only its element has. */
 function Probe({ name }: { name: string }) {
   React.useEffect(() => {
@@ -1915,6 +1974,92 @@ function Fields() {
       <Input label="Fixed" multiline resizable={false} />
       <Input label="Notes" multiline />
     </Surface>
+  )
+}
+
+/** The words above, beside and under a control. */
+function FieldWords() {
+  return (
+    <Surface className="grid w-80 grid-cols-2 gap-4" id="grid">
+      <Input
+        type="select"
+        label="Plan"
+        description="Change it at any time"
+        options={["Free", "Pro"]}
+        className="col-span-2"
+      />
+      <Input
+        type="switch"
+        label="Alerts"
+        description={
+          <>
+            For mentions. <a href="#more">Read more</a>
+          </>
+        }
+        className="col-span-2 w-full flex-row-reverse justify-between"
+        onCheckedChange={on("alerts")}
+      />
+      <Input
+        type="radio"
+        label="Delivery"
+        error="Choose one"
+        options={["Daily", "Weekly"]}
+      />
+    </Surface>
+  )
+}
+
+/** Corners of cards, rows and tracks inside other Surfaces. */
+function Corners() {
+  return (
+    <Group selection="single" defaultValue="b">
+      <Surface id="page" level={1} padding={6} gap={4}>
+        <Surface id="alone" level={2} padding={4}>
+          <Surface id="photo" level={3} padding={2}>
+            Photo
+          </Surface>
+        </Surface>
+        <Surface id="list" level={2} divide>
+          {["a", "b", "c"].map((id) => (
+            <Surface
+              key={id}
+              id={"row-" + id}
+              itemId={id}
+              padding={3}
+              onPress={on("item")}
+            >
+              Row {id}
+            </Surface>
+          ))}
+        </Surface>
+        <Surface id="menu" level={2} padding={1}>
+          <Surface id="item" padding={2} onPress={on("item")}>
+            Item
+          </Surface>
+        </Surface>
+        <Surface id="flush" level={2} clip>
+          <Image id="cover" alt="" src={PIXEL} height={40} />
+        </Surface>
+        <Drop id="drop" onDrop={on("drop")}>
+          <Surface id="lane" level={2} padding={2}>
+            <Drag id="drag" label="Card">
+              <Surface id="card" level={4} padding={3}>
+                Card
+              </Surface>
+            </Drag>
+          </Surface>
+        </Drop>
+        <Swipe id="swipe" keyboard onSwipe={on("swipe")}>
+          <Surface id="slide" level={2} padding={3}>
+            Slide
+          </Surface>
+        </Swipe>
+        <Drag label="Tool" render={<Button id="tool" />}>
+          Tool
+        </Drag>
+        <Button id="button">Button</Button>
+      </Surface>
+    </Group>
   )
 }
 
@@ -2901,6 +3046,25 @@ export const scenes: Record<string, () => React.ReactNode> = {
     <Presence enter="slide" exit="slide" speed="instant" />
   ),
   collapse: () => <Presence enter="expand" exit="collapse" />,
+  "folding rows": () => <FoldingRows />,
+  "float, a long dialog": () => <LongDialog />,
+  steps: () => (
+    <Steps
+      sizes={[
+        { width: 200, height: 40 },
+        { width: 200, height: 120 },
+        { width: 100, height: 40 },
+      ]}
+    />
+  ),
+  "steps, taller than the window": () => (
+    <Steps
+      sizes={[
+        { width: 200, height: 2000 },
+        { width: 200, height: 40 },
+      ]}
+    />
+  ),
   swap: () => <Presence enter="left" exit="left" swapKey={0} />,
   stagger: () => <StaggeredList />,
   "slow entry": () => (
@@ -2958,6 +3122,16 @@ export const scenes: Record<string, () => React.ReactNode> = {
   ),
   form: () => <Form />,
   fields: () => <Fields />,
+  "fields, their words": () => <FieldWords />,
+  "fields, their rows": () => (
+    <Surface gap={2} className="w-80">
+      <Input label="Line" />
+      <Input type="textarea" rows={1} label="One row" />
+      <Input type="textarea" rows={3} label="Three rows" />
+      <Input type="textarea" rows={1} label="Limited" className="max-h-32" />
+    </Surface>
+  ),
+  corners: () => <Corners />,
   photos: () => <Photos />,
   phones: () => <Phones />,
   choices: () => <Choices />,
