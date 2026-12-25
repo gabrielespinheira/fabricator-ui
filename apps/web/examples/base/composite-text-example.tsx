@@ -12,16 +12,19 @@ export function ProjectDetails() {
       <Text as="p" variant="sm" tone="muted">
         Only invited people can open this project.
       </Text>
-      <Text as="label" weight="medium" htmlFor={id}>
-        Email address
-      </Text>
-      <Input
-        id={id}
-        type="email"
-        label="Email address"
-        placeholder="name@example.com"
-        autoComplete="email"
-      />
+      <Surface direction="row" gap={3}>
+        <Text as="label" weight="medium" htmlFor={id}>
+          Email
+        </Text>
+        <Input
+          id={id}
+          type="email"
+          label="Email"
+          hideLabel
+          placeholder="name@example.com"
+          autoComplete="email"
+        />
+      </Surface>
     </Surface>
   )
 }

@@ -48,6 +48,10 @@ import { Switch } from "@/registry/bases/__base__/ui/switch"
 import { textVariants } from "@/registry/bases/__base__/ui/text"
 
 type FieldProps = {
+  /** Names the field above it, or beside a switch or a checkbox. */
+  label: string
+  /** Keep the label for assistive technology and hide its text. */
+  hideLabel?: boolean
   /** Visible hint under the control, linked by aria-describedby. */
   description?: React.ReactNode
   /** Visible error under the control. Marks it invalid. */
@@ -67,7 +71,6 @@ type EditorOptions = FieldProps & {
   start?: React.ReactNode
   end?: React.ReactNode
   resizable?: boolean
-  label: string
   size?: keyof typeof densities
   value?: string
   defaultValue?: string
@@ -150,7 +153,6 @@ type ChoiceProps = FieldProps &
   > & {
     /** Named, so that TypeScript tells a text field without a type apart. */
     multiline?: undefined
-    label: string
     name?: string
     form?: string
     disabled?: boolean
@@ -160,8 +162,6 @@ type ChoiceProps = FieldProps &
 
 type ToggleProps = ChoiceProps & {
   ref?: React.Ref<HTMLElement>
-  /** Keep the label for assistive technology and hide its text. */
-  hideLabel?: boolean
   checked?: boolean
   defaultChecked?: boolean
   onCheckedChange?: (checked: boolean) => void
@@ -249,10 +249,27 @@ function withoutPhone(props: TextProps | PhoneProps | AreaProps) {
 // that is still of use.
 const elastic = cn("min-w-[min(100%,8rem)] shrink-9999")
 
+/** A control and the words beside it, level with their first line. */
+const beside = cn(
+  "flex min-w-0 items-start gap-(--density-8) type-base has-disabled:cursor-not-allowed has-disabled:opacity-50"
+)
+
+/** A press on the words of a select reaches it, but only its own opens it. */
+function focusList(event: React.MouseEvent<HTMLLabelElement>) {
+  const { control } = event.currentTarget
+  if (control?.role !== "combobox") return
+  event.preventDefault()
+  control.focus()
+}
+
+function Lead({ children }: { children: React.ReactNode }) {
+  return <span className="flex h-[1lh] shrink-0 items-center">{children}</span>
+}
+
 /** Words that wrap whole beside a switch or a radio, and break only alone. */
 function toWords(label: React.ReactNode) {
   if (typeof label !== "string") return label
-  return <span className="min-w-0 wrap-break-word">{label}</span>
+  return <span className="min-w-0 wrap-break-word select-none">{label}</span>
 }
 
 function toOption(option: Option) {
@@ -261,55 +278,142 @@ function toOption(option: Option) {
     : option
 }
 
-/** The hint and the error under a control, and the ids that link them to it. */
+type FieldBox = Pick<
+  React.HTMLAttributes<HTMLElement>,
+  "id" | "hidden" | "className" | "style" | "aria-describedby"
+> & { disabled?: boolean }
+
+/**
+ * The words around a control and the ids that link them to it. An app's
+ * classes place and size the box around all of them, or the control where
+ * nothing is around it.
+ */
 function useField(
   {
+    label,
+    hideLabel = false,
     description,
     error,
     invalid,
+    disabled,
+    id,
     hidden,
-  }: FieldProps & Pick<React.HTMLAttributes<HTMLElement>, "hidden">,
-  describedBy?: string
+    className,
+    style,
+    "aria-describedby": describedBy,
+  }: FieldProps & FieldBox,
+  /** A toggle has its words beside it, and only a control takes a `for`. */
+  kind: "control" | "group" | "toggle" = "control"
 ) {
-  const id = React.useId()
+  const ownId = React.useId()
+  const labelId = ownId + "-label"
+  const isToggle = kind === "toggle"
+  const isInvalid = invalid || Boolean(error)
+  const hasBox = !hideLabel || Boolean(description) || Boolean(error)
+  const controlId = kind === "control" && !hideLabel ? (id ?? ownId) : id
   const ids = [
     describedBy,
-    description && id + "-description",
-    error && id + "-error",
+    description && ownId + "-description",
+    error && ownId + "-error",
   ].filter(Boolean)
+  const title = {
+    id: labelId,
+    "data-slot": "composite-field-label",
+    className: cn(
+      textVariants({
+        weight: "medium",
+        // A toggle that is off fades as a whole.
+        tone: isInvalid
+          ? "destructive"
+          : disabled && !isToggle
+            ? "muted"
+            : "default",
+      }),
+      "w-fit max-w-full wrap-break-word select-none"
+    ),
+    children: label,
+  }
+  const hints = (
+    <>
+      {description && (
+        <span
+          id={ownId + "-description"}
+          data-slot="composite-field-description"
+          className={textVariants({ variant: "sm", tone: "muted" })}
+        >
+          {description}
+        </span>
+      )}
+      {error && (
+        <span
+          id={ownId + "-error"}
+          role="alert"
+          data-slot="composite-field-error"
+          className={textVariants({ variant: "sm", tone: "destructive" })}
+        >
+          {error}
+        </span>
+      )}
+    </>
+  )
   return {
-    describedBy: ids.join(" ") || undefined,
-    invalid: invalid || Boolean(error) || undefined,
-    wrap(control: React.ReactNode) {
-      if (!description && !error) return control
+    hasBox,
+    /** Set on the control, unless the box around it has them. */
+    layout: hasBox ? {} : { className, style },
+    control: {
+      hidden,
+      id: controlId,
+      ...(hideLabel
+        ? { "aria-label": label }
+        : kind !== "control" && { "aria-labelledby": labelId }),
+      "aria-invalid": isInvalid || undefined,
+      "aria-describedby": ids.join(" ") || undefined,
+    },
+    wrap(
+      control: React.ReactNode,
+      onClick?: React.MouseEventHandler<HTMLElement>
+    ) {
+      if (!hasBox) return control
+      const box = { "data-slot": "composite-field", hidden, style }
+      if (isToggle)
+        return (
+          <label
+            {...box}
+            className={cn(beside, "w-fit max-w-full", className)}
+            // The words press the control too.
+            onClick={disabled ? undefined : onClick}
+          >
+            <Lead>{control}</Lead>
+            <span className="flex min-h-[1lh] min-w-0 flex-col justify-center gap-0.5">
+              {!hideLabel && <span {...title} />}
+              {hints}
+            </span>
+          </label>
+        )
+      // Under a list of options, a hint would read as the last one's.
+      const isGroup = kind === "group"
       return (
         <div
-          data-slot="composite-field"
-          hidden={hidden}
-          className={cn("flex w-full flex-col gap-(--density-6)", elastic)}
+          {...box}
+          className={cn(
+            "flex w-full flex-col",
+            isGroup ? "gap-(--density-10)" : "gap-(--density-6)",
+            elastic,
+            className
+          )}
         >
+          {isGroup ? (
+            <span className="flex flex-col gap-0.5">
+              {!hideLabel && <span {...title} />}
+              {hints}
+            </span>
+          ) : (
+            !hideLabel && (
+              <label {...title} htmlFor={controlId} onClick={focusList} />
+            )
+          )}
           {control}
-          {description && (
-            <span
-              id={id + "-description"}
-              data-slot="composite-field-description"
-              className={cn(textVariants({ variant: "sm", tone: "muted" }))}
-            >
-              {description}
-            </span>
-          )}
-          {error && (
-            <span
-              id={id + "-error"}
-              role="alert"
-              data-slot="composite-field-error"
-              className={cn(
-                textVariants({ variant: "sm", tone: "destructive" })
-              )}
-            >
-              {error}
-            </span>
-          )}
+          {!isGroup && hints}
         </div>
       )
     },
@@ -383,6 +487,7 @@ function onLeaving(
 function RadioField({
   type,
   label,
+  hideLabel,
   options,
   orientation = "vertical",
   value,
@@ -394,29 +499,38 @@ function RadioField({
   error,
   invalid,
   className,
+  style,
   ref,
   ...group
 }: RadioProps) {
   const choice = useChoice(value, defaultValue, { ref, form: group.form })
   const field = useField(
-    { description, error, invalid, hidden: group.hidden },
-    group["aria-describedby"]
+    {
+      ...group,
+      label,
+      hideLabel,
+      description,
+      error,
+      invalid,
+      className,
+      style,
+    },
+    "group"
   )
   return field.wrap(
     <RadioGroup
       {...group}
+      {...field.control}
       ref={choice.ref}
       // Without a choice it is null. Undefined would leave the value to Base UI.
       value={choice.value ?? null}
-      aria-label={label}
-      aria-invalid={field.invalid}
-      aria-describedby={field.describedBy}
       aria-orientation={orientation}
       className={cn(
         orientation === "horizontal" &&
           "flex w-auto flex-row flex-wrap gap-(--density-16)",
-        className
+        field.layout.className
       )}
+      style={field.layout.style}
       onFocus={onLeaving(onFocus, (field) => [field])}
       onBlur={onLeaving(onBlur, (field) => [field])}
       onValueChange={(next) => {
@@ -429,12 +543,14 @@ function RadioField({
         <label
           key={option.value}
           data-slot="composite-field-option"
-          className="flex min-w-0 items-center gap-(--density-8) type-base has-disabled:cursor-not-allowed has-disabled:opacity-50"
+          className={beside}
         >
-          <RadioGroupItem
-            value={option.value}
-            disabled={group.disabled || option.disabled}
-          />
+          <Lead>
+            <RadioGroupItem
+              value={option.value}
+              disabled={group.disabled || option.disabled}
+            />
+          </Lead>
           {toWords(option.label)}
         </label>
       ))}
@@ -445,6 +561,7 @@ function RadioField({
 function SelectField({
   type,
   label,
+  hideLabel,
   options,
   placeholder,
   name,
@@ -461,15 +578,23 @@ function SelectField({
   error,
   invalid,
   className,
+  style,
   ref,
   ...trigger
 }: SelectProps) {
   const choice = useChoice(value, defaultValue, { ref, form })
   const popup = React.useRef<HTMLDivElement>(null)
-  const field = useField(
-    { description, error, invalid, hidden: trigger.hidden },
-    trigger["aria-describedby"]
-  )
+  const field = useField({
+    ...trigger,
+    label,
+    hideLabel,
+    description,
+    error,
+    invalid,
+    disabled,
+    className,
+    style,
+  })
   const scope = usePopupScope()
   const items = options.map(toOption)
   // Words that don't fit end in an ellipsis. A label of several parts can't.
@@ -492,10 +617,8 @@ function SelectField({
     >
       <SelectTrigger
         {...trigger}
+        {...field.control}
         ref={choice.ref}
-        aria-label={label}
-        aria-invalid={field.invalid}
-        aria-describedby={field.describedBy}
         onFocus={onLeaving(onFocus, getParts)}
         onBlur={onLeaving(onBlur, getParts)}
         className={cn(
@@ -504,8 +627,9 @@ function SelectField({
           isText &&
             "*:data-[slot=select-value]:block *:data-[slot=select-value]:truncate",
           controlRadius,
-          className
+          field.layout.className
         )}
+        style={field.layout.style}
       >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
@@ -550,46 +674,37 @@ function ToggleField({
 }: ToggleProps) {
   const choice = useChoice(checked, defaultChecked, { ref, form: toggle.form })
   const field = useField(
-    { description, error, invalid, hidden: toggle.hidden },
-    toggle["aria-describedby"]
+    {
+      ...toggle,
+      label,
+      hideLabel,
+      description,
+      error,
+      invalid,
+      className,
+      style,
+    },
+    "toggle"
   )
   const props = {
     ...toggle,
+    ...field.control,
     ref: choice.ref,
     checked: choice.value,
-    "aria-invalid": field.invalid,
-    "aria-describedby": field.describedBy,
     onCheckedChange(next: boolean) {
       choice.choose(next)
       onCheckedChange?.(next)
     },
-    ...(hideLabel && { className, style, onClick, "aria-label": label }),
+    ...field.layout,
+    ...(!field.hasBox && { onClick }),
   }
-  const control =
+  return field.wrap(
     type === "switch" ? (
       <Switch {...props} />
     ) : (
       <Checkbox {...props} indeterminate={indeterminate} />
-    )
-  return field.wrap(
-    hideLabel ? (
-      control
-    ) : (
-      <label
-        data-slot="composite-field-option"
-        hidden={toggle.hidden}
-        className={cn(
-          "inline-flex items-center gap-(--density-8) type-base has-disabled:cursor-not-allowed has-disabled:opacity-50",
-          className
-        )}
-        style={style}
-        // The words press the control too.
-        onClick={toggle.disabled ? undefined : onClick}
-      >
-        {control}
-        {toWords(label)}
-      </label>
-    )
+    ),
+    onClick
   )
 }
 
@@ -852,6 +967,7 @@ function Editor({
   resizable = true,
   inputRef,
   label,
+  hideLabel,
   onValueChange,
   onChange,
   type,
@@ -861,6 +977,7 @@ function Editor({
   description,
   error,
   hidden,
+  rows,
   className,
   style,
   ref,
@@ -868,23 +985,35 @@ function Editor({
 }: EditorProps & { inputRef?: React.RefObject<HTMLInputElement | null> }) {
   const curve = useShape(shape)
   const merged = useMergedRef(inputRef, ref)
-  const field = useField(
-    { description, error, invalid, hidden },
-    props["aria-describedby"]
-  )
+  const field = useField({
+    ...props,
+    label,
+    hideLabel,
+    description,
+    error,
+    invalid,
+    hidden,
+    className,
+    style,
+  })
   const isNumber = type === "number"
   const isResizable = multiline && resizable && !props.disabled
   const control = {
     ...props,
+    ...field.control,
     ref: merged,
-    "aria-label": label,
-    "aria-invalid": field.invalid,
-    "aria-describedby": field.describedBy,
+    rows: multiline ? rows : undefined,
+    style: { "--composite-rows": rows } as React.CSSProperties,
     className: cn(
       "min-w-0 not-focus:caret-transparent read-only:caret-transparent",
-      // The first line sits where the single line of an input does.
+      // The first line sits where the single line of an input does. Past the
+      // height an app allows, the text scrolls.
       multiline &&
-        "py-[calc((var(--density-36)-1lh)/2)] [:has(>[data-align=inline-end])>&]:pe-(--density-6) [:has(>[data-align=inline-start])>&]:ps-(--density-6)",
+        "self-stretch py-[calc((var(--density-36)-1lh)/2)] [:has(>[data-align=inline-end])>&]:pe-(--density-6) [:has(>[data-align=inline-start])>&]:ps-(--density-6)",
+      // It grows with its content, for which the browser ignores the rows.
+      multiline &&
+        rows !== undefined &&
+        "min-h-[calc((var(--composite-rows)-1)*1lh+var(--density-36))]",
       isResizable && !end && "pe-(--density-24)",
       isNumber && "[appearance:textfield] tabular-nums"
     ),
@@ -923,10 +1052,11 @@ function Editor({
       className={cn(
         densities[size],
         elastic,
+        multiline && "min-h-0",
         curve === "pill" ? "rounded-full" : controlRadius,
-        className
+        field.layout.className
       )}
-      style={style}
+      style={field.layout.style}
       onMouseDown={(event) => {
         // Pressing a passive icon must not blur and re-focus a live editor.
         if (

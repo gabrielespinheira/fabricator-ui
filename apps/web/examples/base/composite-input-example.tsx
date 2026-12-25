@@ -20,7 +20,8 @@ export function FilterCities() {
     <Surface gap={3} className="w-full max-w-xs">
       <Input
         label="Filter cities"
-        placeholder="Search by city"
+        hideLabel
+        placeholder="Filter cities"
         shape="pill"
         value={query}
         onValueChange={setQuery}

@@ -19,6 +19,7 @@ export function CompositeSearchInput({
       <Input
         shape={shape}
         label="Search projects"
+        hideLabel
         value={query}
         onValueChange={setQuery}
         placeholder="Search projects"

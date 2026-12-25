@@ -13,7 +13,7 @@ Composite comes with `@fab-js/react`. [Set it up](/composite/docs#install) once,
 
 ## Basic usage
 
-Name the input for the browser and the form. Use `defaultValue` when you only need to read the submitted value.
+The `label` shows above the field and names it for assistive technology. A press on it moves focus to the field. Use `defaultValue` when you only need to read the submitted value.
 
 ```tsx
 import { Input } from "@fab-js/react/composite"
@@ -32,11 +32,42 @@ export function WorkEmail() {
 }
 ```
 
+## Hints, errors and settings rows
+
+Pass `description` for a hint and `error` for a problem. An `error` also turns the label and the edge red and marks the control invalid, so you can skip `invalid`. Both belong to the field: a screen reader reads them with it.
+
+A switch or checkbox has its words beside it, and a hint lines up under them. To build a settings row, reverse it with a class.
+
+```tsx
+import { Input, Surface } from "@fab-js/react/composite"
+
+export function Notifications() {
+  return (
+    <Surface gap={5}>
+      <Input
+        type="switch"
+        label="Push notifications"
+        description="Only when someone mentions you."
+        className="w-full flex-row-reverse justify-between"
+        defaultChecked
+      />
+      <Input
+        type="select"
+        label="Email summary"
+        description="Sent at 9 in the morning."
+        options={["Every day", "Every week", "Never"]}
+        defaultValue="Every week"
+      />
+    </Surface>
+  )
+}
+```
+
 ## Step, reveal and resize
 
 Number buttons follow the field's `min`, `max` and `step`. Hold a button to repeat the step until it reaches a limit. You can also use the up and down arrow keys. The password button changes visibility without changing the value. Both controls leave room for a custom `end` action.
 
-The textarea grows with its content until you drag the grip. Focus the grip and press the up or down arrow to adjust the height. Double-click it to return to automatic sizing.
+The textarea grows with its content until you drag the grip. Focus the grip and press the up or down arrow to adjust the height. Double-click it to return to automatic sizing. Set `rows` for the lines it shows when it is empty. With `rows={1}` it starts as tall as a text field. Give the field a limit, such as `max-h-40`, and a longer text scrolls inside it.
 
 ```tsx
 import { Input } from "@fab-js/react/composite"
@@ -109,46 +140,47 @@ When the list comes from a server, pass `countryCodes={[]}` until it arrives. Th
 
 ## Filter a list as you type
 
-Type **lo** to narrow the results or **xyz** to see an empty result. The clear action resets `value` and returns focus to the editor. The search icon and button occupy separate slots.
+Type **lo** to narrow the results or **xyz** to see an empty result. The clear action resets `value` and returns focus to the editor. The search icon and the placeholder already say what the field is for, so `hideLabel` keeps its label for assistive technology alone.
 
 <CompositeLesson id="input" example />
 
 ## Properties
 
-| Prop                              | Type                                                                                                              | Default                       | Effect                                                                                                         |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `label`                           | string                                                                                                            | required                      | Accessible name of the control. A toggle also shows it beside the control.                                     |
-| `type`                            | text, search, email, url, tel, password, number, a date or time type, textarea, switch, checkbox, radio or select | text                          | Choose an editor, switch, checkbox, radio group or select. For files, use [Drop](/composite/docs/traits/drop). |
-| `value, defaultValue`             | string                                                                                                            | unset                         | Set the current or initial text, radio or select value. On a toggle, `value` is the submitted form value.      |
-| `onValueChange`                   | function                                                                                                          | unset                         | Receive text or the selected option. With `type="tel"`, also receive `{ e164, countryCode }`.                  |
-| `description`                     | React node                                                                                                        | unset                         | Show a hint under the control and link it with `aria-describedby`.                                             |
-| `error`                           | React node                                                                                                        | unset                         | Show an error under the control, link it and mark the control invalid.                                         |
-| `size`                            | sm, default or lg                                                                                                 | default                       | Set the editor height. A select accepts sm or default.                                                         |
-| `start, end`                      | React node                                                                                                        | unset                         | Content before and after the editor.                                                                           |
-| `multiline`                       | boolean                                                                                                           | false                         | Render a text editor as a textarea.                                                                            |
-| `resizable`                       | boolean                                                                                                           | true                          | Show the vertical resize grip for a textarea.                                                                  |
-| `min, max, step`                  | number or string                                                                                                  | browser                       | Set bounds and step size for a number. The buttons move by one for `step="any"`.                               |
-| `mask`                            | string                                                                                                            | unset                         | Group phone digits with a pattern such as `### ### ###`, which can start with a calling code.                  |
-| `countryCodes`                    | array                                                                                                             | unset                         | Show a country selector with a `code`, a `label` and an optional `mask` and `id` per option.                   |
-| `countryCode, defaultCountryCode` | string                                                                                                            | first option                  | Set the current or initial country by its `id`, or by its `code` when it has none.                             |
-| `onCountryCodeChange`             | function                                                                                                          | unset                         | Receive the country's `id` or `code` from the selector, or from a whole number in the field.                   |
-| `countryCodeName`                 | string                                                                                                            | unset                         | Submit the country's `id` or `code` under this form key.                                                       |
-| `placeholder, name`               | string                                                                                                            | unset                         | Prompt and form key. A select shows its placeholder until a choice is made.                                    |
-| `invalid, disabled`               | boolean                                                                                                           | false                         | Expose invalid state or disable entry.                                                                         |
-| `shape`                           | rounded, squircle or pill                                                                                         | theme                         | Shape the text editor. Switches and radio buttons keep their standard silhouettes.                             |
-| `id, aria-describedby`            | string                                                                                                            | unset                         | Connect the control to a visible label or a hint.                                                              |
-| `required, readOnly`              | boolean                                                                                                           | false                         | Set browser form behavior.                                                                                     |
-| `maxLength`                       | number                                                                                                            | unset                         | Limit text entry on either editor.                                                                             |
-| `autoComplete`                    | string                                                                                                            | browser                       | Provide an autofill hint.                                                                                      |
-| `onChange`                        | change event                                                                                                      | unset                         | Runs before onValueChange. Prevent default to skip that callback.                                              |
-| `className, style`                | class string, CSS properties                                                                                      | unset                         | Style the outer input group, the toggle row, the radio group or the select trigger.                            |
-| `ref`                             | element ref                                                                                                       | unset                         | Reach the editor, the toggle, the radio group or the select trigger.                                           |
-| `checked, defaultChecked`         | boolean                                                                                                           | false                         | Set the current or initial state of a checkbox or switch.                                                      |
-| `onCheckedChange`                 | function                                                                                                          | unset                         | Receive the next boolean from a checkbox or switch.                                                            |
-| `indeterminate`                   | boolean                                                                                                           | false                         | Show a checkbox in the mixed state.                                                                            |
-| `hideLabel`                       | boolean                                                                                                           | false                         | Toggles only. Keep the label for assistive technology and hide its text.                                       |
-| `options`                         | array of strings or objects                                                                                       | required for radio and select | Supply a label, value and optional disabled flag per item. A string serves as both label and value.            |
-| `orientation`                     | vertical or horizontal                                                                                            | vertical                      | Lay out radio items in a column or a wrapping row.                                                             |
+| Prop                              | Type                                                                                                              | Default                       | Effect                                                                                                           |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `label`                           | string                                                                                                            | required                      | Name the field above it, or beside a switch or a checkbox.                                                       |
+| `hideLabel`                       | boolean                                                                                                           | false                         | Keep the label for assistive technology and hide its text.                                                       |
+| `type`                            | text, search, email, url, tel, password, number, a date or time type, textarea, switch, checkbox, radio or select | text                          | Choose an editor, switch, checkbox, radio group or select. For files, use [Drop](/composite/docs/traits/drop).   |
+| `value, defaultValue`             | string                                                                                                            | unset                         | Set the current or initial text, radio or select value. On a toggle, `value` is the submitted form value.        |
+| `onValueChange`                   | function                                                                                                          | unset                         | Receive text or the selected option. With `type="tel"`, also receive `{ e164, countryCode }`.                    |
+| `description`                     | React node                                                                                                        | unset                         | Show a hint and link it with `aria-describedby`. It sits under the control, or under the label of a radio group. |
+| `error`                           | React node                                                                                                        | unset                         | Show an error in the same place, link it and mark the control invalid.                                           |
+| `size`                            | sm, default or lg                                                                                                 | default                       | Set the editor height. A select accepts sm or default.                                                           |
+| `start, end`                      | React node                                                                                                        | unset                         | Content before and after the editor.                                                                             |
+| `multiline`                       | boolean                                                                                                           | false                         | Render a text editor as a textarea.                                                                              |
+| `resizable`                       | boolean                                                                                                           | true                          | Show the vertical resize grip for a textarea.                                                                    |
+| `rows`                            | number                                                                                                            | unset                         | Lines a textarea shows at least. It still grows with its text.                                                   |
+| `min, max, step`                  | number or string                                                                                                  | browser                       | Set bounds and step size for a number. The buttons move by one for `step="any"`.                                 |
+| `mask`                            | string                                                                                                            | unset                         | Group phone digits with a pattern such as `### ### ###`, which can start with a calling code.                    |
+| `countryCodes`                    | array                                                                                                             | unset                         | Show a country selector with a `code`, a `label` and an optional `mask` and `id` per option.                     |
+| `countryCode, defaultCountryCode` | string                                                                                                            | first option                  | Set the current or initial country by its `id`, or by its `code` when it has none.                               |
+| `onCountryCodeChange`             | function                                                                                                          | unset                         | Receive the country's `id` or `code` from the selector, or from a whole number in the field.                     |
+| `countryCodeName`                 | string                                                                                                            | unset                         | Submit the country's `id` or `code` under this form key.                                                         |
+| `placeholder, name`               | string                                                                                                            | unset                         | Prompt and form key. A select shows its placeholder until a choice is made.                                      |
+| `invalid, disabled`               | boolean                                                                                                           | false                         | Expose invalid state or disable entry.                                                                           |
+| `shape`                           | rounded, squircle or pill                                                                                         | theme                         | Shape the text editor. Switches and radio buttons keep their standard silhouettes.                               |
+| `id, aria-describedby`            | string                                                                                                            | unset                         | Connect the control to a label or a hint of your own.                                                            |
+| `required, readOnly`              | boolean                                                                                                           | false                         | Set browser form behavior.                                                                                       |
+| `maxLength`                       | number                                                                                                            | unset                         | Limit text entry on either editor.                                                                               |
+| `autoComplete`                    | string                                                                                                            | browser                       | Provide an autofill hint.                                                                                        |
+| `onChange`                        | change event                                                                                                      | unset                         | Runs before onValueChange. Prevent default to skip that callback.                                                |
+| `className, style`                | class string, CSS properties                                                                                      | unset                         | Place and size the whole field, or style the control when it stands alone.                                       |
+| `ref`                             | element ref                                                                                                       | unset                         | Reach the editor, the toggle, the radio group or the select trigger.                                             |
+| `checked, defaultChecked`         | boolean                                                                                                           | false                         | Set the current or initial state of a checkbox or switch.                                                        |
+| `onCheckedChange`                 | function                                                                                                          | unset                         | Receive the next boolean from a checkbox or switch.                                                              |
+| `indeterminate`                   | boolean                                                                                                           | false                         | Show a checkbox in the mixed state.                                                                              |
+| `options`                         | array of strings or objects                                                                                       | required for radio and select | Supply a label, value and optional disabled flag per item. A string serves as both label and value.              |
+| `orientation`                     | vertical or horizontal                                                                                            | vertical                      | Lay out radio items in a column or a wrapping row.                                                               |
 
 ## Composition notes
 
@@ -156,19 +188,17 @@ Use `type="textarea"` for a message or `type="email"` for an address. The leadin
 
 Click a decorative icon to focus the editor. Buttons and links inside the field keep their own focus. The caret appears only in a focused, editable field. A `readOnly` field still lets you select and copy its value.
 
-For a toggle, pass `checked` and `onCheckedChange`. The label appears beside the switch or checkbox. Set `hideLabel` when the surrounding text already names it. For a radio group, supply `options={[{ label: "Daily", value: "day" }, { label: "Weekly", value: "week" }]}` and keep the selected string in `value`. Plain strings such as `options={["Daily", "Weekly"]}` also work. `type="select"` takes the same options and opens a list.
+For a toggle, pass `checked` and `onCheckedChange`. For a radio group, supply `options={[{ label: "Daily", value: "day" }, { label: "Weekly", value: "week" }]}` and keep the selected string in `value`. Plain strings such as `options={["Daily", "Weekly"]}` also work. `type="select"` takes the same options and opens a list.
 
-A radio group and a select use `label` as their accessible name only. Add a visible heading with [Text](/composite/docs/primitives/text). For a select, connect it with `htmlFor` and the Input `id`.
+Set `hideLabel` where the surrounding interface already names the field, as in a toolbar or a table cell. To place the label somewhere else, such as in a column on the left, hide it and connect a [Text](/composite/docs/primitives/text#put-a-label-beside-its-editor) with `htmlFor` and the Input `id`.
 
 Every type takes `onBlur`, `onFocus`, `data-*` and other attributes on the control itself, so a form library can tell which fields people have visited. A select and its open list count as one field, and so do the buttons of a radio group. The `onClick` of a switch or checkbox also hears a press on its words.
 
-`className` and `style` go to the box around an editor and to the row of a switch or checkbox. On a select, a radio group and a toggle with `hideLabel`, they go to the control itself. `hidden` hides the control with its label, hint and error.
+`className` and `style` go to the box around the label, the control and its hints, so `col-span-2` or `max-w-sm` places the whole field. With `hideLabel` and no hint there is no such box, and they go to the control. `hidden` hides all of it.
 
 To handle a failed browser check on a switch, checkbox, radio group or select, use `onInvalidCapture` on the form.
 
-Pass `description` for a hint and `error` for a problem. Both appear under the control and are linked to it. An `error` also marks the control invalid, so you can skip `invalid`.
-
-For a search field, keep the query in state and use a Button in `end` to clear it. The editor keeps its own label even when the query is empty. `onValueChange(value)` receives the next string. Use `defaultValue` for an uncontrolled field. Set `multiline` for a textarea.
+For a search field, keep the query in state and use a Button in `end` to clear it. `onValueChange(value)` receives the next string. Use `defaultValue` for an uncontrolled field. Set `multiline` for a textarea.
 
 Resetting the form restores every default, including switches, radio buttons, selects and the calling code. It also hides a revealed password.
 

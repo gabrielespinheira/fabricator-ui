@@ -20,6 +20,7 @@ import {
 
 export function CompositeInput({
   type = "text",
+  hideLabel = false,
   invalid = false,
   disabled = false,
 }: {
@@ -36,11 +37,13 @@ export function CompositeInput({
     | "radio"
     | "switch"
     | "select"
+  hideLabel?: boolean
   invalid?: boolean
   disabled?: boolean
 } = {}) {
   const [drafts, setDrafts] = React.useState<Record<string, string>>({})
   const common = {
+    hideLabel,
     disabled,
     error: invalid ? "Check this field before continuing." : undefined,
   }
@@ -88,7 +91,7 @@ export function CompositeInput({
           type={type}
           label={label}
           className={
-            type === "switch"
+            type === "switch" && !hideLabel
               ? "w-full flex-row-reverse justify-between"
               : undefined
           }

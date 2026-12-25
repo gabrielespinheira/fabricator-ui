@@ -45,6 +45,7 @@ const labels: Record<string, string> = {
   by: "Split by",
 
   destructive: "Show delete",
+  hideLabel: "Hide label",
 }
 function getChoiceLabel(key: string, value: Choice) {
   if (key === "as" && /^h[1-6]$/.test(String(value)))

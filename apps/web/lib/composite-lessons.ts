@@ -102,6 +102,7 @@ export const lessons: Record<CompositeId, Lesson> = {
         "tel",
         "url",
       ],
+      hideLabel: [false, true],
       invalid: [false, true],
       disabled: [false, true],
     },
