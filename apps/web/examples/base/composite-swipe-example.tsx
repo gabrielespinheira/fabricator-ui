@@ -20,7 +20,6 @@ export function InboxRow() {
       <Surface
         level={3}
         direction="row"
-        align="center"
         gap={4}
         padding={4}
         className="select-none"

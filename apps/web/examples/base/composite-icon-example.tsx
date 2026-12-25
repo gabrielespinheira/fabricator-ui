@@ -13,7 +13,7 @@ import {
 export function SaveArticle() {
   const [saved, setSaved] = React.useState(false)
   return (
-    <Surface level={3} direction="row" gap={6} align="center" padding={3}>
+    <Surface level={3} direction="row" gap={6} padding={3}>
       <Surface gap={1}>
         <Text weight="medium">Field notes</Text>
         <Text variant="sm" tone="muted" as="output">

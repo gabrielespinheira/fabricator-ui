@@ -9,6 +9,7 @@ import { isRtl, toTranslate } from "@/registry/bases/__base__/lib/composite-dom"
 import {
   type ElementProps,
   getSetProps,
+  useTraitCorner,
 } from "@/registry/bases/__base__/lib/composite-frame"
 import {
   type Axis,
@@ -24,13 +25,12 @@ import {
 } from "@/registry/bases/__base__/lib/composite-pointer"
 import {
   createSpeedometer,
-  getSpring,
+  getCalmSpring,
   glide,
   readGlide,
   stopGlide,
 } from "@/registry/bases/__base__/lib/composite-spring"
 import { startFrames } from "@/registry/bases/__base__/lib/frame-scheduler"
-import { getCriticalSpring } from "@/registry/bases/__base__/lib/spring-model"
 import { createTrackedStore } from "@/registry/bases/__base__/lib/tracked-store"
 import { mergeProps, useRender } from "@/registry/bases/__base__/lib/use-render"
 
@@ -75,13 +75,11 @@ const keyDirections: Record<
   y: { ArrowUp: "down", ArrowDown: "up" },
 }
 
-/** A glide that never goes past its end: content belongs in its frame. */
 function coast(
   element: HTMLElement,
-  options: Omit<Parameters<typeof glide>[1], "spring">
+  options: Pick<Parameters<typeof glide>[1], "from" | "to" | "velocity">
 ) {
-  const spring = getSpring(element, "fade")
-  glide(element, { ...options, spring: spring && getCriticalSpring(spring) })
+  glide(element, { ...options, spring: getCalmSpring(element) })
 }
 
 // Seconds: how far the speed of a swipe takes what it sends away.
@@ -162,6 +160,7 @@ export function Swipe({
   ...props
 }: SwipeProps) {
   const node = React.useRef<HTMLElement>(null)
+  const corner = useTraitCorner(render)
   const [store] = React.useState(() => createTrackedStore(still))
   const held = React.useRef<{
     /** Where the content was as it was caught. */
@@ -298,6 +297,7 @@ export function Swipe({
         : undefined,
     style: {
       cursor: disabled || cursor === "grab" ? undefined : cursor,
+      ...corner?.style,
       ...style,
     },
     className: cn(
@@ -305,7 +305,8 @@ export function Swipe({
       !disabled && cursor === "grab" && "cursor-grab active:cursor-grabbing",
       // Drawn over the content, which usually fills the region to its edge.
       keyboard &&
-        "relative rounded-[inherit] outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-10 focus-visible:after:rounded-[inherit] focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset",
+        "relative outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-10 focus-visible:after:rounded-[inherit] focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset",
+      corner?.className,
       className
     ),
     children:

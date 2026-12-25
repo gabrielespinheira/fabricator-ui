@@ -79,7 +79,7 @@ export function CompositeSwipe({
           </Motion>
         </Swipe>
       </Surface>
-      <Surface direction="row" align="center" gap={2}>
+      <Surface direction="row" gap={2}>
         <Text weight="medium" aria-live="polite">
           {photos[index].title}
         </Text>

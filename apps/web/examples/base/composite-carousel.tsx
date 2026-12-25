@@ -50,7 +50,7 @@ export function CompositeCarousel({
           </Motion>
         </Swipe>
       </Surface>
-      <Surface direction="row" justify="space-between" align="center">
+      <Surface direction="row" justify="space-between">
         <Button
           variant="outline"
           size="icon-sm"

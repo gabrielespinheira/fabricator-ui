@@ -22,7 +22,7 @@ function useTerms(extended: boolean) {
 
   const panel = (
     <Surface level={5} className="size-full" padding={5} gap={3}>
-      <Surface direction="row" justify="space-between" align="center">
+      <Surface direction="row" justify="space-between">
         <Text as="h2" variant="h3">
           Usage terms
         </Text>
@@ -47,13 +47,7 @@ function useTerms(extended: boolean) {
           </Text>
         )}
       </Scroll>
-      <Surface
-        level={6}
-        padding={2}
-        direction="row"
-        align="center"
-        justify="space-between"
-      >
+      <Surface level={6} padding={2} direction="row" justify="space-between">
         <Text variant="sm" tone="muted" className="px-2">
           12 photos
         </Text>

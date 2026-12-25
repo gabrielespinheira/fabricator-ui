@@ -40,24 +40,75 @@ export type FloatArrow = {
   side: "top" | "bottom" | "left" | "right"
 }
 
+/** The nearest edge that shows, and how far in from it something is. */
+export type Edge = {
+  /** Its corner, as a CSS length. */
+  corner: string
+  /** In spacing units. */
+  inset: number
+  /** On top of the inset, in pixels. */
+  offset: number
+}
+
 export type FrameValue = {
   /** From a `shape` prop above. Without one, the page's shape applies. */
   shape?: ShapeName
-  /** Padding between the outermost Surface's edge and here, in spacing units. */
-  inset: number
-  /** The same distance added by a Float, in pixels. */
-  offset: number
+  /** Missing on a page, where nothing around has a corner to follow. */
+  edge?: Edge
+  /** The nearest Surface's own corner, whether or not its edge shows. */
+  corner?: string
   inverted: boolean
   /** Whether the nearest Surface is a grid, whose columns set every width. */
   hasColumns?: boolean
+  /** The direction in which hairlines split the nearest Surface into parts. */
+  divided?: "row" | "column"
   arrow?: FloatArrow
 }
 
-export const Frame = React.createContext<FrameValue>({
-  inset: 0,
-  offset: 0,
-  inverted: false,
-})
+export const Frame = React.createContext<FrameValue>({ inverted: false })
+
+export const corners = {
+  card: "var(--radius-card)",
+  container: "var(--radius-surface)",
+  control: "var(--radius-control)",
+}
+
+/**
+ * Two edges share a centre while the gap between them is narrower than the
+ * corner around. Past that nobody reads the curves together, so the inner one
+ * has its own.
+ */
+export function nestCorner(edge: Edge | undefined, own: string) {
+  if (!edge) return own
+  const { corner, inset, offset } = edge
+  const gap = [
+    inset > 0 && `${inset}*var(--composite-unit)`,
+    offset > 0 && `${offset}px`,
+  ]
+    .filter(Boolean)
+    .join(" + ")
+  if (!gap) return corner
+  return `max(var(--radius-mark),${corner} - (${gap}),min(${own},${gap}))`
+}
+
+/** A layer's corner: a card's on a page and a container's inside a card. */
+export function getLayerCorner(edge?: Edge) {
+  const isClose = edge && edge.inset * 4 + edge.offset <= 16
+  return nestCorner(edge, isClose ? corners.container : corners.card)
+}
+
+/**
+ * The corner of a Trait's own box, so that a ring or a tint on it hugs the
+ * layer inside. An element of yours has its own.
+ */
+export function useTraitCorner(render?: React.ReactElement) {
+  const { edge } = React.useContext(Frame)
+  if (render) return
+  const style: Record<string, string> = {
+    "--composite-corner": getLayerCorner(edge),
+  }
+  return { className: cn("rounded-(--composite-corner)"), style }
+}
 
 /** An explicit shape, from the part's own prop or a Surface above it. */
 export function useShape(shape?: ShapeName) {
@@ -79,21 +130,20 @@ export function usePopupScope() {
   }
 }
 
-// A layer over a Surface measures from the Surface's edge, not its padding. In
-// a portal it has no edge to share.
+/** What a layer starts with. In a portal it has no edge around to follow. */
 export function FloatFrame({
   children,
-  offset = 0,
+  edge,
   arrow,
 }: {
   children: React.ReactNode
-  offset?: number
+  edge?: Edge
   arrow?: FloatArrow
 }) {
   const { shape, inverted } = React.useContext(Frame)
   const frame = React.useMemo(
-    () => ({ shape, inset: 0, offset, inverted, arrow }),
-    [shape, offset, inverted, arrow]
+    () => ({ shape, edge, inverted, arrow }),
+    [shape, edge, inverted, arrow]
   )
   return <Frame.Provider value={frame}>{children}</Frame.Provider>
 }

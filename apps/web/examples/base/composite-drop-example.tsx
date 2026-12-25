@@ -33,7 +33,7 @@ export function AssetPicker() {
         accept={photos}
         onDrop={choose}
         onReject={choose}
-        className="rounded-(--radius-card) data-[drop-state=accepted]:ring-2 data-[drop-state=accepted]:ring-ring data-[drop-state=rejected]:ring-2 data-[drop-state=rejected]:ring-destructive"
+        className="data-[drop-state=accepted]:ring-2 data-[drop-state=accepted]:ring-ring data-[drop-state=rejected]:ring-2 data-[drop-state=rejected]:ring-destructive"
       >
         <Surface level={1} align="center" padding={3} gap={1} className="w-56">
           <Text weight="medium">Drop a cover here</Text>

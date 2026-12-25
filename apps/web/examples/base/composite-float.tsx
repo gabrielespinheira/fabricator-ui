@@ -56,7 +56,7 @@ export function CompositeFloat({
             if (reason === "escape") setOpen(false)
           }}
         >
-          <Surface level={6} direction="row" align="center" padding={2} gap={1}>
+          <Surface level={6} direction="row" padding={2} gap={1}>
             <Icon icon={CheckIcon} />
             <Text weight="medium">Saved</Text>
             <Button

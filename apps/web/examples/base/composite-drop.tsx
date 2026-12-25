@@ -41,7 +41,7 @@ function Placement({ mode }: { mode: "target" | "line" }) {
   return (
     <Surface align="center" gap={3} className="w-full max-w-72">
       <Drag id="Sunset" draggingStyle={{ rotate: "-3deg", opacity: 0.8 }}>
-        <Surface level={5} direction="row" gap={2} align="center" padding={2}>
+        <Surface level={5} direction="row" gap={2} padding={2}>
           <Icon icon={FileCheckIcon} />
           <Text weight="medium">Sunset</Text>
         </Surface>
@@ -51,7 +51,6 @@ function Placement({ mode }: { mode: "target" | "line" }) {
           <Drop
             key={row}
             indicator={mode}
-            className="rounded-(--radius-card)"
             onDrop={(id, position) => place(id, row, position)}
           >
             {({ active, position }) => (
@@ -59,7 +58,6 @@ function Placement({ mode }: { mode: "target" | "line" }) {
                 level={active ? 4 : 2}
                 className="min-h-10"
                 direction="row"
-                align="center"
                 justify="space-between"
                 padding={2}
               >

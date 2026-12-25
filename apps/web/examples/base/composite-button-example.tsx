@@ -17,7 +17,7 @@ export function ProjectActions() {
       <Text as="output" weight="medium">
         {archived ? "Project archived" : "Project active"}
       </Text>
-      <Surface direction="row" align="center" gap={2}>
+      <Surface direction="row" gap={2}>
         <Button
           variant={archived ? "outline" : "destructive"}
           onPress={() => setArchived(!archived)}

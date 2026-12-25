@@ -26,12 +26,7 @@ export function CompositeCard({
           className="w-full"
         />
       )}
-      <Surface
-        direction="row"
-        align="center"
-        justify="space-between"
-        padding={4}
-      >
+      <Surface direction="row" justify="space-between" padding={4}>
         <Surface>
           <Text as="h2" variant="h4">
             Coastal study

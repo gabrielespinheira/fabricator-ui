@@ -38,7 +38,7 @@ export function CompositeKanban({ locked = false }: { locked?: boolean } = {}) {
               accept="card"
               label={title}
               indicator="target"
-              className="rounded-(--radius-card) data-[drop-state=available]:ring-1 data-[drop-state=available]:ring-ring/50"
+              className="data-[drop-state=available]:ring-1 data-[drop-state=available]:ring-ring/50"
               onDrop={(id) => move(id, title)}
             >
               <Surface level={1} gap={2} padding={2} className="min-h-44">

@@ -27,9 +27,12 @@ import {
   isVisible,
 } from "@/registry/bases/__base__/lib/composite-dom"
 import {
+  corners,
   type ElementProps,
   type FloatArrow,
   FloatFrame,
+  Frame,
+  nestCorner,
   useFrameScope,
 } from "@/registry/bases/__base__/lib/composite-frame"
 import { useMergedRef } from "@/registry/bases/__base__/lib/fluid-hover"
@@ -280,23 +283,25 @@ function useLayer(
   }
 }
 
+// The margins keep a layer that a class of yours makes smaller, as in
+// `max-w-md`, on the side it belongs to.
 const mains = {
-  top: cn("items-start"),
-  bottom: cn("items-end"),
+  top: cn("mb-auto items-start"),
+  bottom: cn("mt-auto items-end"),
   // Sides of the screen, whatever the text direction.
-  left: cn("[justify-content:left]"),
-  right: cn("[justify-content:right]"),
+  left: cn("mr-auto [justify-content:left]"),
+  right: cn("ml-auto [justify-content:right]"),
 }
 const crosses = {
   row: {
-    start: cn("justify-start"),
-    center: cn("justify-center"),
-    end: cn("justify-end"),
+    start: cn("me-auto justify-start"),
+    center: cn("mx-auto justify-center"),
+    end: cn("ms-auto justify-end"),
   },
   column: {
-    start: cn("items-start"),
-    center: cn("items-center"),
-    end: cn("items-end"),
+    start: cn("mb-auto items-start"),
+    center: cn("my-auto items-center"),
+    end: cn("mt-auto items-end"),
   },
 }
 
@@ -334,7 +339,23 @@ function Docked({
       )
   }, [isViewport])
   const cross = placement === "top" || placement === "bottom" ? "row" : "column"
-  const variables = { "--composite-float-gap": gap + "px" }
+  const { corner } = React.useContext(Frame)
+  const edge = React.useMemo(
+    () =>
+      isViewport || placement === "center" || !corner
+        ? undefined
+        : // From the parent's edge, not its padding.
+          { corner, inset: 0, offset: gap },
+    [isViewport, placement, corner, gap]
+  )
+  // Controls and images set straight on the layer follow the parent's corner
+  // from the gap, as a Surface here does.
+  const inner = edge ? nestCorner(edge, corners.control) : "initial"
+  const variables = {
+    "--composite-float-gap": gap + "px",
+    "--composite-inner": inner,
+    "--composite-control": inner,
+  }
   return (
     <div
       ref={merged}
@@ -344,22 +365,18 @@ function Docked({
       className={cn(
         "pointer-events-none inset-0 flex outline-none *:pointer-events-auto",
         placement === "center"
-          ? "items-center justify-center"
+          ? "m-auto items-center justify-center"
           : cn(mains[placement], crosses[cross][align]),
         isViewport
           ? // Clear of a phone's notch and home indicator.
-            "fixed z-50 pt-[max(var(--composite-float-gap),env(safe-area-inset-top))] pr-[max(var(--composite-float-gap),env(safe-area-inset-right))] pb-[max(var(--composite-float-gap),env(safe-area-inset-bottom))] pl-[max(var(--composite-float-gap),env(safe-area-inset-left))]"
-          : // Controls and images set straight on the layer follow the
-            // parent's corner from the gap, as a Surface here does.
-            "absolute z-10 p-(--composite-float-gap) [--composite-control:initial] [--composite-inner:max(var(--radius-mark),calc(var(--radius-card)-var(--composite-float-gap)))]",
+            "fixed z-50 pt-[max(var(--composite-float-gap),env(safe-area-inset-top))] pr-[max(var(--composite-float-gap),env(safe-area-inset-right))] pb-[max(var(--composite-float-gap),env(safe-area-inset-bottom))] pl-[max(var(--composite-float-gap),env(safe-area-inset-left))] [--float-available-height:calc(100dvh-max(var(--composite-float-gap),env(safe-area-inset-top))-max(var(--composite-float-gap),env(safe-area-inset-bottom)))]"
+          : "absolute z-10 p-(--composite-float-gap)",
         className
       )}
       style={{ ...variables, zIndex: layer, ...style }}
     >
       <FloatPlacement.Provider value={position}>
-        <FloatFrame offset={isViewport || placement === "center" ? 0 : gap}>
-          {children}
-        </FloatFrame>
+        <FloatFrame edge={edge}>{children}</FloatFrame>
       </FloatPlacement.Provider>
     </div>
   )

@@ -67,7 +67,7 @@ export function ReportRow({ onDelete }: { onDelete: (id: string) => void }) {
   ]
   return (
     <ContextMenu actions={actions}>
-      <Surface itemId="report" direction="row" align="center" gap={2}>
+      <Surface itemId="report" direction="row" gap={2}>
         <Text>Quarterly report</Text>
         <Menu actions={actions} itemId="report" align="end">
           <Button variant="ghost" size="sm">

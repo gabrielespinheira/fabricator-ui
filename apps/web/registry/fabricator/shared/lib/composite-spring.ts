@@ -8,6 +8,7 @@ import {
 } from "@/registry/bases/__base__/lib/composite-model"
 import { isMotionReduced } from "@/registry/bases/__base__/lib/motion-policy"
 import {
+  getCriticalSpring,
   isSpringAtRest,
   resolveSpring,
   type SpringConfig,
@@ -58,6 +59,12 @@ export function getSpring(element: Element, name: "soft" | "fade") {
     styles.getPropertyValue("--motion-spring-" + name),
     styles.getPropertyValue("--motion-scale")
   )
+}
+
+/** The quicker one, for content that belongs in its frame: it never goes past its end. */
+export function getCalmSpring(element: Element) {
+  const spring = getSpring(element, "fade")
+  return spring && getCriticalSpring(spring)
 }
 
 type Step = { x: SpringState; y: SpringState }
@@ -124,6 +131,23 @@ export function stopGlide(element: Element) {
   return last
 }
 
+type GlideOptions = {
+  from: Point
+  to?: Point
+  velocity?: Point
+  spring?: SpringConfig | null
+  /** What each step looks like. An offset, unless the points are a size. */
+  draw?: (points: readonly Point[]) => PropertyIndexedKeyframes
+}
+
+function toOffsets(points: readonly Point[]) {
+  return {
+    translate: points.map(
+      ({ x, y }) => toHundredths(x) + "px " + toHundredths(y) + "px"
+    ),
+  }
+}
+
 /**
  * Draws an element on its way from one offset to another, where its own
  * `translate` already has it. One that was gliding keeps its speed, unless it
@@ -136,23 +160,14 @@ export function glide(
     to = ZERO,
     velocity,
     spring = getSpring(element, "soft"),
-  }: {
-    from: Point
-    to?: Point
-    velocity?: Point
-    spring?: SpringConfig | null
-  }
+    draw = toOffsets,
+  }: GlideOptions
 ) {
   const last = stopGlide(element)
   if (!spring) return
   const steps = getSteps(from, to, velocity ?? last?.velocity ?? ZERO, spring)
   const animation = element.animate(
-    {
-      translate: steps.map(
-        ({ x, y }) =>
-          toHundredths(x.value) + "px " + toHundredths(y.value) + "px"
-      ),
-    },
+    draw(steps.map(({ x, y }) => ({ x: x.value, y: y.value }))),
     (steps.length - 1) * STEP
   )
   // It sets off from the last frame. An animation waits for the next one, so

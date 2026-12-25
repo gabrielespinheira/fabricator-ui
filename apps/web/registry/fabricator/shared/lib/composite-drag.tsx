@@ -31,6 +31,7 @@ import {
 import {
   type ElementProps,
   getSetProps,
+  useTraitCorner,
 } from "@/registry/bases/__base__/lib/composite-frame"
 import {
   land,
@@ -186,6 +187,7 @@ function usePiece(
   const messages = useMessages()
   const id = React.useId()
   const isDragging = useTrackedSelector(store, ({ dragging }) => dragging)
+  const corner = useTraitCorner(render)
   const ring = "outline-none focus-visible:ring-1 focus-visible:ring-ring"
   const control = disabled
     ? { "aria-disabled": true }
@@ -226,8 +228,8 @@ function usePiece(
       ...control,
     }),
     className: cn(
-      // The corner a Surface has at this depth, so the ring hugs it.
-      "relative rounded-[var(--composite-inner,var(--radius-card))] transition-[rotate,scale,opacity] duration-move ease-enter select-none data-dragging:z-20",
+      "relative transition-[rotate,scale,opacity] duration-move ease-enter select-none data-dragging:z-20",
+      corner?.className,
       ring,
       !disabled && !handle && "cursor-grab active:cursor-grabbing",
       look,
@@ -239,7 +241,12 @@ function usePiece(
       className,
       isDragging && draggingClassName
     ),
-    style: { ...style, ...(isDragging && draggingStyle), translate },
+    style: {
+      ...corner?.style,
+      ...style,
+      ...(isDragging && draggingStyle),
+      translate,
+    },
     children:
       typeof children === "function" ? (
         <Live store={store}>

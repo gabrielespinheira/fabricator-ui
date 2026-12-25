@@ -68,6 +68,8 @@ A viewport takes the focus only while there is more to see, so keyboard users ca
 
 Use `onEdgeChange` to show a previous or next button only while there is more to see. It runs only when an edge changes. For a filmstrip, `snap="mandatory"` stops on the start of each photo. A class such as `snap-center` on a photo moves its stop. With `snap`, the wheel stays with the page unless you set `wheel`. Then a notch moves on to the next stop. Set `scrollbar="hidden"` only when the strip has visible buttons or a fade to show that it scrolls.
 
+A viewport cuts what its parts draw outside themselves, such as shadows and focus rings. `className="-m-1 p-1"` gives them room without moving anything.
+
 ## Combine with
 
 - [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.

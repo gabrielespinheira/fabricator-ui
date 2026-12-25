@@ -14,7 +14,7 @@ export function ReadingPosition() {
   const [progress, setProgress] = React.useState(0)
   return (
     <Surface gap={2} className="w-full max-w-xs">
-      <Surface direction="row" align="center" justify="space-between">
+      <Surface direction="row" justify="space-between">
         <Text weight="medium">Shot list · {progress}%</Text>
         <Button
           size="xs"

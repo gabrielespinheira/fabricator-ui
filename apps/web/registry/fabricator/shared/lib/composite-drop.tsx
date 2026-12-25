@@ -16,7 +16,10 @@ import {
   type FileDropProps,
   FileTarget,
 } from "@/registry/bases/__base__/lib/composite-drop-files"
-import type { ElementProps } from "@/registry/bases/__base__/lib/composite-frame"
+import {
+  type ElementProps,
+  useTraitCorner,
+} from "@/registry/bases/__base__/lib/composite-frame"
 import {
   acceptsDrop,
   type Axis,
@@ -105,6 +108,7 @@ function ItemTarget({
   ...props
 }: ItemDropProps) {
   const messages = useMessages()
+  const corner = useTraitCorner(render)
   const [hover, setHover] = React.useState<DropHover>()
   const node = React.useRef<HTMLElement>(null)
   const now = {
@@ -227,9 +231,11 @@ function ItemTarget({
     "data-drop-position": position,
     className: cn(
       indicator !== "none" && "relative",
+      corner?.className,
       className,
       item && activeClassName
     ),
+    style: corner?.style,
     children: content,
   }
   return useRender({

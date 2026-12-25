@@ -4,9 +4,13 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
+  corners,
   type FloatArrow,
   Frame,
+  type FrameValue,
+  getLayerCorner,
   LinkElement,
+  nestCorner,
   type ShapeName,
   toElement,
 } from "@/registry/bases/__base__/lib/composite-frame"
@@ -51,6 +55,7 @@ export type SurfaceProps = Omit<React.ComponentProps<"div">, "onClick"> & {
   /** Grid columns or rows this Surface spans inside a grid Surface. */
   span?: number
   rowSpan?: number
+  /** Unset, the parts of a row share its middle and those of a column its width. */
   align?: keyof typeof alignments
   justify?: keyof typeof justifications
   /** Spacing units, as every distance here. */
@@ -176,23 +181,8 @@ function Layer({
   const parent = React.useContext(Frame)
   const group = React.useContext(Selection)
   const curve = shape ?? parent.shape
-  const isNested = curve === parent.shape
-  const inset = isNested ? parent.inset : 0
-  const offset = isNested ? parent.offset : 0
-  // Nested corners subtract the smaller inset so they never overshoot.
-  const ownInset = Math.min(
-    paddingX ?? padding ?? Infinity,
-    paddingY ?? padding ?? Infinity
-  )
-  const hasInset = Number.isFinite(ownInset)
-  const innerInset = inset + (hasInset ? ownInset : 0)
   const inverted = invert !== parent.inverted
   const hasColumns = Boolean(columns)
-  const frame = React.useMemo(
-    () => ({ shape: curve, inset: innerInset, offset, inverted, hasColumns }),
-    [curve, innerInset, offset, inverted, hasColumns]
-  )
-
   const isRow = direction === "row"
   const Track = props.role === "tablist" ? group?.tabs?.Track : undefined
   const tabs = panelFor === undefined ? undefined : group?.tabs
@@ -200,13 +190,60 @@ function Layer({
   const isPressable = href !== undefined || onPress !== undefined
   const isSelected = selected && !tabs
 
+  // Corners of two shapes don't nest.
+  const around = curve === parent.shape ? parent.edge : undefined
+  // They subtract the smaller inset, so they never overshoot.
+  const ownInset = Math.min(
+    paddingX ?? padding ?? Infinity,
+    paddingY ?? padding ?? Infinity
+  )
+  const hasInset = Number.isFinite(ownInset)
+  const inset = hasInset ? ownInset : 0
+  const isPainted = level !== undefined || Boolean(clip)
+  /** A row of a list, which only shows under the pointer or selected. */
+  const isItem = isPressable && !isPainted && hasInset
+  const hug = `calc(${corners.control} + ${inset}*var(--composite-unit))`
+  const corner = Track
+    ? // A track wraps its controls from the inside out.
+      hug
+    : isItem
+      ? nestCorner(around, corners.control)
+      : // So does a layer that holds things as close as a menu does.
+        isPainted && inset > 0 && inset <= 1
+        ? nestCorner(around, hug)
+        : getLayerCorner(around)
+  // Without an edge of its own, a layer only adds to the way to the one around.
+  const hasEdge = isPainted || isPressable || Boolean(Track)
+  const divided = divide ? (isRow && !columns ? "row" : "column") : undefined
+  const frame = React.useMemo<FrameValue>(
+    () => ({
+      shape: curve,
+      edge: hasEdge
+        ? { corner, inset, offset: 0 }
+        : around && { ...around, inset: around.inset + inset },
+      corner,
+      inverted,
+      hasColumns,
+      divided,
+    }),
+    [curve, hasEdge, corner, inset, around, inverted, hasColumns, divided]
+  )
+
   // Numbers reach the classes as variables, so a class of yours, responsive
   // ones included, still wins over the prop.
   const variables: Record<string, number | string> = {
-    // The distance to the outermost corner, for this layer and what it holds.
-    "--composite-outer": inset,
-    "--composite-inset": innerInset,
-    "--composite-offset": offset + "px",
+    "--composite-corner": corner,
+  }
+  if (hasEdge || (around && hasInset)) {
+    // A clipped Surface without padding cuts its own corners, so edge-to-edge
+    // children such as a cover Image stay square.
+    const inner =
+      clip && !hasInset ? "0px" : nestCorner(frame.edge, corners.control)
+    variables["--composite-inner"] = inner
+    variables["--composite-control"] = hasInset ? inner : "initial"
+  } else if (parent.edge && !around) {
+    variables["--composite-inner"] = "initial"
+    variables["--composite-control"] = "initial"
   }
   function has(
     name: `--composite-${string}`,
@@ -229,7 +266,7 @@ function Layer({
       : undefined,
     "data-selected": isSelected ? "" : undefined,
     className: cn(
-      "relative min-w-0",
+      "relative min-w-0 [--composite-unit:--spacing(1)]",
       isHidden
         ? "hidden!"
         : columns
@@ -247,7 +284,10 @@ function Layer({
         "col-[span_var(--composite-span)/span_var(--composite-span)]",
       has("--composite-row-span", rowSpan) &&
         "row-[span_var(--composite-row-span)/span_var(--composite-row-span)]",
-      align && alignments[align],
+      // A hairline between the parts of a row takes its whole height.
+      align
+        ? alignments[align]
+        : isRow && !columns && !divided && "items-center",
       justify && justifications[justify],
       has("--composite-p", padding) &&
         "p-[calc(var(--composite-p)*--spacing(1))]",
@@ -266,24 +306,18 @@ function Layer({
         !columns &&
         "[:where(&>[data-slot=composite-scroll])]:shrink-9999 [:where(&>[data-slot=composite-scroll][data-axis=x])]:shrink-0",
       fill && "size-full",
-      divide &&
-        (isRow && !columns
+      divided &&
+        (divided === "row"
           ? "divide-x divide-border"
           : "divide-y divide-border"),
-      // A track wraps its controls from the inside out. Any other layer starts
-      // at the card corner and subtracts each inset once, even through Traits.
-      Track
-        ? has("--composite-hug", hasInset ? ownInset : 0) &&
-            "isolate rounded-[calc(var(--radius-control)+var(--composite-hug)*--spacing(1))] [--composite-control:initial] [--composite-inner:var(--radius-control)]"
-        : "rounded-[max(var(--radius-mark),calc(var(--radius-card)-var(--composite-outer)*--spacing(1)-var(--composite-offset)))] [--composite-inner:max(var(--radius-mark),calc(var(--radius-card)-var(--composite-inset)*--spacing(1)-var(--composite-offset)))]",
-      // A control tightens to stay concentric only while the gap is smaller
-      // than its corner. Past that nobody reads the two curves together.
-      !Track &&
-        hasInset &&
-        "[--composite-control:max(var(--composite-inner),calc((var(--composite-inset)-var(--composite-outer))*--spacing(1)))]",
-      // A clipped Surface without padding cuts its own corners, so edge-to-edge
-      // children such as a cover Image stay square.
-      clip && !hasInset && "[--composite-inner:0px]",
+      Track && "isolate",
+      // The parts of a divided layer meet along straight hairlines, and share
+      // its corners at both ends.
+      parent.divided === "row"
+        ? "rounded-none first:rounded-s-(--composite-corner) last:rounded-e-(--composite-corner)"
+        : parent.divided === "column"
+          ? "rounded-none first:rounded-t-(--composite-corner) last:rounded-b-(--composite-corner)"
+          : "rounded-(--composite-corner)",
       curve === "pill" && "rounded-full",
       // A fill brings the text colour that reads on it, whatever is around.
       level !== undefined && ["text-foreground", levels[level]],
@@ -294,8 +328,13 @@ function Layer({
       isPressable &&
         !disabled &&
         (level === undefined ? "hover:bg-hover" : hovers[level]),
-      isSelected &&
-        "ring-2 ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background forced-colors:outline-2 forced-colors:outline-[Highlight] forced-colors:outline-solid",
+      isSelected && [
+        "forced-colors:outline-2 forced-colors:outline-[Highlight] forced-colors:outline-solid",
+        // A row fills, as a selected Button does. A card or a photo hides that.
+        isItem
+          ? "bg-active hover:bg-active"
+          : "ring-2 ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+      ],
       className
     ),
     style: { ...variables, ...style },

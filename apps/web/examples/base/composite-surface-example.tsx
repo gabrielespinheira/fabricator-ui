@@ -8,7 +8,7 @@ export function ActivitySummary() {
   const [split, setSplit] = React.useState(true)
   return (
     <Surface level={3} padding={4} gap={3} className="w-full max-w-sm">
-      <Surface direction="row" align="center" justify="space-between">
+      <Surface direction="row" justify="space-between">
         <Text as="h3" variant="h4">
           This week
         </Text>
