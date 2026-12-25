@@ -16,11 +16,23 @@ import { isMotionOff } from "./motion-preference.js"
 
 export { isMotionOff } from "./motion-preference.js"
 
+/**
+ * What plays an animated icon:
+ * - `auto`: the pointer or keyboard focus on the nearest button, link, menu
+ *   item, tab or other control around the icon, else on the icon itself;
+ * - `hover`: the pointer on the icon itself;
+ * - `click`: each press of that control, once;
+ * - `manual`: only `startAnimation` and `stopAnimation`, through a ref.
+ */
+export type AnimatedIconTrigger = "auto" | "hover" | "click" | "manual"
+
 /** The same props as an outline icon. */
 export type AnimatedIconProps = Omit<IconProps, "nonScalingStroke" | "ref"> & {
   variant?: IconWeight
   /** Keep replaying until the pointer leaves or stopAnimation is called. */
   loop?: boolean
+  /** `auto` by default, or `manual` when a ref is passed. */
+  trigger?: AnimatedIconTrigger
 }
 
 /** Passing a `ref` takes over from hover: start and stop the animation yourself. */
@@ -84,6 +96,7 @@ export function AnimatedSvg({
   name,
   variant: _variant,
   loop: _loop,
+  trigger: _trigger,
   ...props
 }: AnimatedIconProps & { name: string }) {
   return renderIcon(

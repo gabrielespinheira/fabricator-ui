@@ -1,4 +1,5 @@
 import { type ComponentType, createElement } from "react"
+import { splitPath } from "@fabricator-ui/icons-core"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
@@ -74,7 +75,7 @@ describe("animated icons", () => {
 
   it("lets moving artwork and masked fills extend past the viewBox", () => {
     expect(render(Animated.ArrowRightIcon)).toContain('overflow="visible"')
-    const filled = render(Animated.MailIcon, { variant: "fill" })
+    const filled = render(Animated.TrashIcon, { variant: "fill" })
     expect(filled).toMatch(/<mask[^>]+ x="-24" y="-24" width="72" height="72"/)
     expect(filled).toContain('<rect x="-24" y="-24" width="72" height="72"')
     expect(render(Animated.ArrowRightIcon, { overflow: "hidden" })).toContain(
@@ -148,17 +149,51 @@ describe("the catalog", () => {
   })
 
   it("uses the same rest geometry for all three animated weights", async () => {
-    const { BookmarkIcon: Fill } = await import("./fill")
-    const { BookmarkIcon: Duotone } = await import("./duotone")
+    const Fill = await import("./fill")
+    const Duotone = await import("./duotone")
     const getPaths = (markup: string) => markup.match(/<path [^>]+>/g)
     for (const [variant, Icon] of [
       ["outline", Outline.BookmarkIcon],
-      ["fill", Fill],
-      ["duotone", Duotone],
+      ["fill", Fill.BookmarkIcon],
+      ["duotone", Duotone.BookmarkIcon],
     ] as const) {
       expect(getPaths(render(Animated.BookmarkIcon, { variant }))).toEqual(
         getPaths(render(Icon))
       )
+    }
+    // Icons whose parts split a shape draw the same subpaths, effects hidden.
+    const getShapes = (markup: string) =>
+      markup
+        .replace(/<g data-part="\d+" style="[^"]*opacity:0[^"]*">.*?<\/g>/g, "")
+        .replace(/ (pathLength|data-draw)="[^"]*"/g, "")
+        // The mask's backdrop is larger on animated icons, so parts can move.
+        .replace(/<rect [^>]+ fill="white" stroke="none">/g, "")
+        .match(/<(path|circle|rect|line|ellipse) [^>]+>/g)
+        ?.flatMap((shape) => {
+          const d = /^<path d="([^"]+)"(.*)$/.exec(shape)
+          return d
+            ? splitPath(d[1]!).map(([, { d: part }]) => `${part}${d[2]}`)
+            : [shape]
+        })
+        .sort()
+    for (const [name, Moving] of [
+      ["Trash", Animated.TrashIcon],
+      ["Lock", Animated.LockIcon],
+      ["Bell", Animated.BellIcon],
+      ["Heart", Animated.HeartIcon],
+      ["Settings", Animated.SettingsIcon],
+    ] as const) {
+      for (const [variant, icons] of [
+        ["outline", Outline],
+        ["fill", Fill],
+        ["duotone", Duotone],
+      ] as const) {
+        const Icon = icons[`${name}Icon`] as ComponentType
+        expect(
+          getShapes(render(Moving, { variant })),
+          `${name} ${variant}`
+        ).toEqual(getShapes(render(Icon)))
+      }
     }
     expect(getIconEntry("arrow-big-up", "animated")).toMatchObject({
       motion: "up",

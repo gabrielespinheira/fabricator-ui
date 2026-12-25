@@ -48,8 +48,8 @@ import {
 import { toReactAttributes } from "../lib/icons"
 import {
   AnimatedIconView,
-  type AnimatedRenderer,
-  useAnimatedRenderer,
+  type AnimatedLibrary,
+  useAnimatedLibrary,
 } from "./animated-icon-view"
 import { IconBrowserToolbar } from "./icon-browser-toolbar"
 import { IconDetail } from "./icon-detail"
@@ -218,7 +218,7 @@ const IconCell = React.memo(function IconCell({
   onSelect: (entry: LoadedIcon["entry"], trigger: HTMLButtonElement) => void
   onAnimate: () => void
   /** Empty until the animated icons load; the outline drawing stands in. */
-  animated?: AnimatedRenderer | null
+  animated?: AnimatedLibrary | null
   tooltip: ReturnType<typeof TooltipPrimitive.createHandle>
 }) {
   const [preview, setPreview] = React.useState<"idle" | "playing" | "played">(
@@ -226,31 +226,31 @@ const IconCell = React.memo(function IconCell({
   )
   const name = icon.set === "brands" ? icon.entry.title : icon.entry.name
   const label = showSet ? `${name}, ${ICON_TAB_LABELS[icon.set]}` : name
-  const recipe = icon.set === "animated" ? icon.entry.motion : undefined
-  const animationEvents = recipe
-    ? {
-        onPointerEnter(event: React.PointerEvent) {
-          if (event.pointerType === "mouse") {
-            onAnimate()
-            setPreview("playing")
-          }
-        },
-        onPointerLeave(event: React.PointerEvent) {
-          if (!event.currentTarget.matches(":focus-visible"))
-            setPreview((state) => (state === "playing" ? "played" : state))
-        },
-        onFocus(event: React.FocusEvent) {
-          if (event.currentTarget.matches(":focus-visible")) {
-            onAnimate()
-            setPreview("playing")
-          }
-        },
-        onBlur(event: React.FocusEvent) {
-          if (!event.currentTarget.matches(":hover"))
-            setPreview((state) => (state === "playing" ? "played" : state))
-        },
-      }
-    : undefined
+  const animationEvents =
+    icon.set === "animated"
+      ? {
+          onPointerEnter(event: React.PointerEvent) {
+            if (event.pointerType === "mouse") {
+              onAnimate()
+              setPreview("playing")
+            }
+          },
+          onPointerLeave(event: React.PointerEvent) {
+            if (!event.currentTarget.matches(":focus-visible"))
+              setPreview((state) => (state === "playing" ? "played" : state))
+          },
+          onFocus(event: React.FocusEvent) {
+            if (event.currentTarget.matches(":focus-visible")) {
+              onAnimate()
+              setPreview("playing")
+            }
+          },
+          onBlur(event: React.FocusEvent) {
+            if (!event.currentTarget.matches(":hover"))
+              setPreview((state) => (state === "playing" ? "played" : state))
+          },
+        }
+      : undefined
   return (
     <li
       data-icon-stroke={hasStrokeWidth(icon.set) ? "" : undefined}
@@ -275,14 +275,11 @@ const IconCell = React.memo(function IconCell({
           </Badge>
         ) : null}
         <span aria-hidden="true" className="pointer-events-none">
-          {preview !== "idle" &&
-          animated &&
-          recipe &&
-          icon.set === "animated" ? (
+          {preview !== "idle" && animated && icon.set === "animated" ? (
             <AnimatedIconView
-              component={animated}
-              data={icon.data}
-              recipe={recipe}
+              library={animated}
+              name={icon.entry.name}
+              fallback={<IconPreview icon={icon} {...options} />}
               isPlaying={preview === "playing"}
               size={options.size}
               strokeWidth={options.strokeWidth}
@@ -346,7 +343,7 @@ export function IconsBrowser({ newIcons }: { newIcons: string[] }) {
       ? library.icons.get(key(getPreviewSet(params), params.icon))
       : undefined
   const [isAnimationRequested, setAnimationRequested] = React.useState(false)
-  const animated = useAnimatedRenderer(
+  const animated = useAnimatedLibrary(
     params.set === "animated" ||
       selected?.set === "animated" ||
       isAnimationRequested

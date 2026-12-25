@@ -9,6 +9,7 @@ import {
   CheckIcon,
   CopyIcon,
   DownloadIcon,
+  GaugeIcon,
   PlayIcon,
   RefreshCwIcon,
   XIcon,
@@ -31,7 +32,7 @@ import {
   getPackages,
   toComponentName,
 } from "../lib/icons"
-import { AnimatedIconView, type AnimatedRenderer } from "./animated-icon-view"
+import { AnimatedIconView, type AnimatedLibrary } from "./animated-icon-view"
 import {
   IconPreview,
   type LoadedIcon,
@@ -134,40 +135,47 @@ function IconSizeSamples({
 
 /** Plays on opening, on hover and on request; the cell's hover has ended by then. */
 function AnimatedDetailPreview({
-  component,
-  strokeWidth,
-  data,
-  recipe,
-}: Pick<React.ComponentProps<AnimatedRenderer>, "data" | "recipe"> & {
-  component: AnimatedRenderer
-  strokeWidth: number
+  library,
+  icon,
+  options,
+}: {
+  library: AnimatedLibrary
+  icon: Extract<LoadedIcon, { set: "animated" }>
+  options: PreviewOptions
 }) {
   const [isHovered, setIsHovered] = React.useState(false)
   const [isLooping, setIsLooping] = React.useState(false)
+  const [isSlow, setIsSlow] = React.useState(false)
   const [open, setOpen] = React.useState<boolean>()
   const [playCount, setPlayCount] = React.useState(1)
+  const { motion } = icon.entry
   const isPanel =
-    recipe === "sidebar-toggle" ||
-    recipe === "panel-left" ||
-    recipe === "panel-right"
+    motion === "sidebar-toggle" ||
+    motion === "panel-left" ||
+    motion === "panel-right"
   const renderPreview = (size: number) => (
     <AnimatedIconView
-      component={component}
-      data={data}
-      recipe={recipe}
+      library={library}
+      name={icon.entry.name}
+      fallback={<IconPreview icon={icon} {...options} size={size} />}
       isPlaying={isHovered || isLooping}
       playCount={playCount}
       loop={isLooping}
       open={open}
       size={size}
-      strokeWidth={strokeWidth}
+      strokeWidth={options.strokeWidth}
     />
   )
+  // The icons read their speed from the theme's --motion-scale.
+  const speed: React.CSSProperties & { "--motion-scale"?: number } = isSlow
+    ? { "--motion-scale": 4 }
+    : {}
   return (
     <div className="flex w-full flex-col items-center gap-4">
       <div
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
+        style={speed}
         className="flex w-full flex-col items-center gap-6"
       >
         {renderPreview(96)}
@@ -196,6 +204,15 @@ function AnimatedDetailPreview({
             <RefreshCwIcon data-icon="inline-start" />
             Loop
           </Button>
+          <Button
+            variant={isSlow ? "secondary" : "ghost"}
+            size="sm"
+            aria-pressed={isSlow}
+            onClick={() => setIsSlow(!isSlow)}
+          >
+            <GaugeIcon data-icon="inline-start" />
+            Slow
+          </Button>
         </div>
       )}
     </div>
@@ -214,7 +231,7 @@ export function IconDetail({
   /** Category titles by name, from the catalog. */
   categoryTitles: Map<string, string>
   /** The animated icons, once loaded. */
-  animated: AnimatedRenderer | null
+  animated: AnimatedLibrary | null
 }) {
   const previewRef = React.useRef<HTMLDivElement>(null)
   const { resolvedTheme } = useTheme()
@@ -227,7 +244,6 @@ export function IconDetail({
     color: "currentColor",
     scheme,
   })
-  const recipe = entry.set === "animated" ? entry.motion : undefined
 
   const downloadPng = async () => {
     // A standalone PNG can't follow the text colour: paint it with the
@@ -273,12 +289,11 @@ export function IconDetail({
             ref={previewRef}
             className="flex min-w-0 flex-col items-center gap-5 rounded-(--radius-surface) bg-surface-2 px-4 pt-6 pb-4 text-foreground shadow-surface-2"
           >
-            {animated && recipe && icon.set === "animated" ? (
+            {animated && icon.set === "animated" ? (
               <AnimatedDetailPreview
-                component={animated}
-                data={icon.data}
-                recipe={recipe}
-                strokeWidth={options.strokeWidth}
+                library={animated}
+                icon={icon}
+                options={options}
               />
             ) : (
               <>

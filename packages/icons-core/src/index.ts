@@ -23,6 +23,8 @@ export {
   type ComponentSourceOptions,
 } from "./component-sources"
 export { getBounds, type Bounds } from "./geometry"
+export { splitPath } from "./ui-geometry"
+export { heroes } from "./motion/heroes"
 export {
   AnimatedTransformError,
   loadAnimatedIcons,

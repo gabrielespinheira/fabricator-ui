@@ -28,6 +28,7 @@ export function SidebarToggleIcon({
   variant = "outline",
   loop,
   ref,
+  trigger: _trigger,
   onMouseEnter,
   onMouseLeave,
   ...props

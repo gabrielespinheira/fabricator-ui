@@ -2,9 +2,13 @@
 title: Unreleased
 description: Components do far less work on a busy page, a loading state never changes a component's size, Reduce Motion makes them still, and a slow connection loads media only when someone asks for it.
 new:
+  - agent-chat
   - controls
   - resource-timeline
+  - sweep
   - /docs/app-shell/panel
+  - /docs/ai
+  - /docs/ai/agents
 updated:
   - bot-face
   - button
@@ -18,11 +22,32 @@ updated:
   - /docs/components/slider
   - /docs/components/event-calendar
   - mcp-app
+  - tool-approval
+  - thread
+  - chain-of-thought
   - /docs/foundations/motion
   - /docs/foundations/theme
+  - /docs/icons/animated
 ---
 
 ## New components
+
+### Agent Chat
+
+`npx fabcli@latest add agent-chat` adds a chat with a coding agent, such as Claude Code or Codex, built on the AI SDK. `npx fabcli@latest add agent-runtime` adds the server that runs the agents on the user's machine. On the web and React Native. See [Agent Chat](/docs/components/agent-chat) and [Agents](/docs/ai/agents).
+
+```tsx
+const controller = useAgentChat()
+return <AgentChat controller={controller} />
+```
+
+- **On the user's own plan.** Each agent uses the login its user made in the agent's own CLI. Nothing asks for a password or a token, and an agent that isn't signed in names the command that signs it in.
+- **Five agents out of the box.** Claude Code, Codex, Antigravity, Grok Build and Cursor, through the AI SDK's harnesses and the Agent Client Protocol. Any other ACP agent is one preset.
+- **Everything the agent does, as it does it.** Reasoning, reads, edits with their diffs, commands, the plan and the answer stream into the Thread. Approvals take the composer's place, and Stop stops the agent, not just the reply.
+- **What the session offers.** The agent's slash commands in the composer, a context meter that fills as the agent's window does, and a settings button for the agent and how far it may go without asking.
+- **Local by design.** The runtime listens on loopback, answers only this machine's names and refuses other sites before anything runs. It starts in Electron's main process, a terminal or a route of your own.
+- **Survives a reload.** The runtime saves the chat with the message before the reply and keeps the turn running, so a reload picks the reply up where it is. An agent's first start, which installs it, says so while it waits.
+- **Previews without an agent.** `createReplayTransport` plays recorded turns through the real `useChat`, with an ending for Allow and one for Deny.
 
 ### Controls
 
@@ -46,7 +71,34 @@ updated:
 - **Large timelines.** 1,000 resources and 100,000 events render in about 140ms, and a drag does no React work until the drop.
 - **A room booking app.** `npx fabcli@latest add resource-timeline-01` adds a screen with filters for seats and equipment, who is free now, and your own week in a calendar.
 
+### Sweep
+
+`npx fabcli@latest add sweep` adds a screen transition for the one step that changes everything, such as paying or signing in. Light gathers under the button that was pressed and opens across the screen with the next one inside it. On the web and React Native. See [Sweep](/docs/components/sweep).
+
+```tsx
+sweep(() => setStep("paid"), { from: event.currentTarget, colors: "green" })
+```
+
+- **A function, not a component.** Pass it whatever changes the screen: state, a theme or a route. `useSweep` does the same for Next.js, whose `router.push` returns nothing to wait for.
+- **From anywhere, in your colors.** The light opens from an element or an edge of the screen, in a palette color, a role from your theme or several colors in order.
+- **No script runs while it plays.** Every layer is a still picture that the browser's compositor moves, or the system's own animation engine on iOS, so a busy new screen can't make it drop frames.
+- **It gets out of the way.** A press, a key or a scroll ends it at once. With Reduce Motion the screen just changes.
+
+On React Native it comes with a native module, `@fabricator-ui/sweep-native`, so an app needs a new development build after adding it.
+
 ## Updated components
+
+### Tool Approval
+
+Deny can ask why. With `askReason`, Deny opens a field first, and `onDeny` gets what the person typed; the answered line shows it as a quote. `decision={{ kind: "automatic" }}` says "Allowed automatically" for a call the agent's mode allowed without asking. On the web and React Native. See [Tool Approval](/docs/components/tool-approval).
+
+### Thread
+
+Denying an approval asks for an optional reason, and `useAiSdkThread` sends it to the model with the denial. See [Thread](/docs/components/thread).
+
+### Chain of Thought
+
+A denied call shows the person's reason under it. `fromAiSdkMessage` reads what the [agent runtime](/docs/ai/agents) adds to the AI SDK's message: the agent's plan, notices such as an agent that isn't signed in, file changes folded into the edit that made them, and usage and the stop reason from the message's metadata. A turn the person stopped shows as stopped, with the call it cut off cancelled rather than failed. See [Chain of Thought](/docs/components/chain-of-thought).
 
 ### BotFace
 
@@ -186,6 +238,15 @@ Measured in Chrome on a page of about 3,150 elements with the App Shell, against
 
 On React Native, Attachment's pinch and pan and Image Compare's divider run on the UI thread, Combobox and Multi Select rows stay as they are while you type, Data Table no longer renders while it scrolls through rows it has, and Signal Map redraws its signals without its map.
 
+## Fabricator Icons
+
+**Animated icons act out what they mean.** Most of them used to erase their strokes and draw them again. Now each one moves its own parts: the trash lid lifts, the bell swings and rings, the download arrow drops into its tray. 152 common icons have a story written for each one. Icons built from a base and a mark move both: the folder takes its tick as it writes itself, and the camera flinches as its slash strikes. The rest move by kind: list rows slide, chart bars grow, clock hands go round and rain falls from its cloud. Every story is under a second, in Outline, Fill and Duotone, and starts and ends on the static drawing. See [Animated](/docs/icons/animated).
+
+- **They play from the button around them.** `trigger` is `auto` by default: an animated icon inside a button, link, menu item or tab plays when that control is hovered or gets keyboard focus. Pass `trigger="hover"` for the icon's own hover only, `click` for each press, or `manual`. A `ref` still makes it manual.
+- **Leaving is calm.** When the pointer leaves, the icon springs back to rest from wherever it is, so a pointer crossing a toolbar leaves it still. Lock, Menu, Eye and Plug Zap hold their last pose while hovered, because it means ready.
+- **Half the size.** An animated `BellIcon` adds about 4.3 KB instead of 8.5 KB, minified and gzipped. Each icon carries only its own motion.
+- **In the icon browser.** The [Animated gallery](/icons?set=animated) plays each icon's own story, and Slow plays it at a quarter of the speed.
+
 ## Breaking changes
 
 **BotFace's drawing helpers are new.** `BotFace`, its props and `useBotFaceState` work as before. This matters only if you import from the `lib/bot-face-*` files yourself:
@@ -193,3 +254,7 @@ On React Native, Attachment's pinch and pan and Image Compare's divider run on t
 - `lib/bot-face-motion` drops `getBotFaceTarget`, `stepBotFacePlayback`, `BotFacePlayback`, `getBotFaceBlinkOpening`, `getBotFaceEyeContours`, `getBotFaceEyeGeometry`, `getBotFaceEyePath`, `BOT_FACE_GAZE_TRAVEL` and `BOT_FACE_MAX_TILT`. `createBotFaceMotion` and `stepBotFaceMotion` take other arguments, and `drawBotFace` turns a motion into paths.
 - `lib/bot-face-model` drops `getBotFaceIdleGaze` and `getBotFaceBlink`. The motion looks about and blinks on its own.
 - `lib/bot-face-eye-morph` drops `getBotFaceMorphedEyePath`, and works on contours in place of paths.
+
+## Docs
+
+A new [AI](/docs/ai) section: how the AI components run on the AI SDK, how each message part shows, and the agent message the runtime and the client share. [Agents](/docs/ai/agents) covers the runtime, its presets, each vendor's terms for using its login from another app, and running it in a terminal, Electron or a route of your own.

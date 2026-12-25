@@ -174,12 +174,12 @@
     },
     "./animated/preview": {
       "import": {
-        "types": "./dist/esm/create-animated-icon.d.ts",
-        "default": "./dist/esm/create-animated-icon.js"
+        "types": "./dist/esm/animated-preview.d.ts",
+        "default": "./dist/esm/animated-preview.js"
       },
       "require": {
-        "types": "./dist/cjs/create-animated-icon.d.ts",
-        "default": "./dist/cjs/create-animated-icon.js"
+        "types": "./dist/cjs/animated-preview.d.ts",
+        "default": "./dist/cjs/animated-preview.js"
       }
     }
   },

@@ -1,6 +1,8 @@
 import { loadBrands } from "./brands"
 import { buildFileComponentSources } from "./file-component-sources"
 import { loadFileIcons } from "./file-icons"
+import { getArchetype } from "./motion/archetypes"
+import { compileIconMotion, compileRig, hasOwnAnimation } from "./motion/index"
 import { getExportNames } from "./names"
 import { readCategoryTitles } from "./outline"
 import {
@@ -12,7 +14,11 @@ import { getArtworkViewBox, getBrandArtworkViewBox } from "./runtime/attributes"
 import { renderGradientMarkup } from "./runtime/gradients"
 import type {
   AnimatedCatalogEntry,
+  AnimatedElement,
+  AnimatedRig,
   BrandCatalogEntry,
+  IconMotion,
+  IconWeight,
   OutlineCatalogEntry,
 } from "./runtime/types"
 import { renderSvgInline } from "./svg"
@@ -289,7 +295,17 @@ export default createIcon(iconData)
 `)
 }
 
-function animatedModule(icon: UiIcon) {
+/** `stroke-width` → `strokeWidth`, keeping the part each shape belongs to. */
+function toAnimatedElements(node: AnimatedElement[]): AnimatedElement[] {
+  return node.map(([tag, attributes, part]) => {
+    const camel = toCamelCaseAttributes([[tag, attributes]])[0]![1]
+    return part === undefined ? [tag, camel] : [tag, camel, part]
+  })
+}
+
+const WEIGHTS: readonly IconWeight[] = ["outline", "fill", "duotone"]
+
+function animatedModule(icon: UiIcon, icons: ReadonlyMap<string, UiIcon>) {
   if (icon.motion === "sidebar-toggle") {
     return withGeneratedHeader(`"use client"
 
@@ -297,22 +313,109 @@ export { SidebarToggleIcon } from "../../sidebar-toggle.js"
 `)
   }
   const [componentName] = getExportNames(icon.name)
-  const panel =
-    icon.motion === "panel-left"
-      ? "left"
-      : icon.motion === "panel-right"
-        ? "right"
-        : undefined
-  const factory = panel ? "createAnimatedPanelIcon" : "createAnimatedIcon"
-  const module = panel ? "animated-panel" : "create-animated-icon"
-  return withGeneratedHeader(`"use client"
+  if (icon.motion === "panel-left" || icon.motion === "panel-right") {
+    return withGeneratedHeader(`"use client"
 
-import { ${factory} } from "../../${module}.js"
+import { createAnimatedPanelIcon } from "../../animated-panel.js"
 import { iconData as outline } from "../icons/${icon.name}.js"
 import { iconData as fill } from "../fill/${icon.name}.js"
 import { iconData as duotone } from "../duotone/${icon.name}.js"
 
-export const ${componentName} = ${factory}({ outline, fill, duotone }, ${JSON.stringify(panel ?? icon.motion)})
+export const ${componentName} = createAnimatedPanelIcon({ outline, fill, duotone }, ${JSON.stringify(icon.motion === "panel-left" ? "left" : "right")})
+`)
+  }
+  const { rig, drawings } = compileIconMotion(icon, icons)
+  const choreography = JSON.stringify(rig)
+  if (!drawings) {
+    // Every part moves the whole drawing: the static data is all it needs.
+    return withGeneratedHeader(`"use client"
+
+import { createAnimatedIcon } from "../../create-animated-icon.js"
+import { iconData as outline } from "../icons/${icon.name}.js"
+import { iconData as fill } from "../fill/${icon.name}.js"
+import { iconData as duotone } from "../duotone/${icon.name}.js"
+
+export const ${componentName} = createAnimatedIcon({ outline, fill, duotone }, ${choreography})
+`)
+  }
+  // Parts split the drawing, so each weight is written out here, split.
+  const nodes = new Map<string, string>()
+  const weights = WEIGHTS.map((weight) => {
+    const { name, opticalScale, paint } = getUiIconData(icon, weight)
+    const split = drawings[weight]
+    const node = JSON.stringify(toAnimatedElements(split.node))
+    if (!nodes.has(node)) nodes.set(node, `node${nodes.size || ""}`)
+    const fields = [
+      `name: ${JSON.stringify(name)}`,
+      weight === "outline" && `strokeWidth: ${UI_STROKE_WIDTH}`,
+      opticalScale !== undefined && `opticalScale: ${opticalScale}`,
+      paint && `paint: ${JSON.stringify(paint)}`,
+      `node: ${nodes.get(node)}`,
+      split.cutout &&
+        `cutout: ${JSON.stringify(toAnimatedElements(split.cutout))}`,
+      split.secondary &&
+        `secondary: ${JSON.stringify(toAnimatedElements(split.secondary))}`,
+    ].filter(Boolean)
+    return `${weight}: { ${fields.join(", ")} }`
+  })
+  const constants = [...nodes]
+    .map(([node, name]) => `const ${name}: AnimatedElement[] = ${node}`)
+    .join("\n")
+  return withGeneratedHeader(`"use client"
+
+import { createAnimatedIcon } from "../../create-animated-icon.js"
+import type { AnimatedElement } from "../runtime/types.js"
+
+${constants}
+
+export const ${componentName} = createAnimatedIcon({ ${weights.join(", ")} }, ${choreography})
+`)
+}
+
+function animatedImports(icons: UiIcon[]) {
+  const lines = icons.map((icon) => {
+    const [componentName] = getExportNames(icon.name)
+    const exported =
+      icon.motion === "sidebar-toggle" ? "SidebarToggleIcon" : componentName
+    return `  ${JSON.stringify(icon.name)}: () => import("./animated/${icon.name}.js").then((module) => module.${exported}),`
+  })
+  return withGeneratedHeader(`import type { AnimatedIconComponent } from "../animated-preview.js"
+
+/** Each animated icon's component, loaded on demand: for galleries of every icon. */
+export const animatedImports: Record<string, () => Promise<AnimatedIconComponent>> = {
+${lines.join("\n")}
+}
+`)
+}
+
+/** Whole-icon rigs by kind of motion, for `AnimatedArtworkIcon`'s `recipe`. */
+function animatedRecipes(icons: UiIcon[]) {
+  const box: UiIcon["node"] = [
+    ["rect", { x: "2", y: "2", width: "20", height: "20" }],
+  ]
+  const recipes = [...new Set(icons.map((icon) => icon.motion))]
+    .filter((motion) => !hasOwnAnimation({ motion }))
+    .sort()
+  const rigs = Object.fromEntries(
+    recipes.map((motion): [IconMotion, AnimatedRig] => [
+      motion,
+      compileRig(
+        {
+          name: motion,
+          outline: box,
+          weights: {
+            outline: { node: box },
+            fill: { node: box },
+            duotone: { node: box },
+          },
+        },
+        getArchetype(motion, "")
+      ).rig,
+    ])
+  )
+  return withGeneratedHeader(`import type { AnimatedRig, IconMotion } from "./runtime/types.js"
+
+export const recipeRigs: Partial<Record<IconMotion, AnimatedRig>> = ${JSON.stringify(rigs)}
 `)
 }
 
@@ -354,9 +457,12 @@ export function buildComponentSources({
   }
   files.set("brands.ts", brandBarrel(brands))
   if (animated) {
+    const byName = new Map(icons.map((icon) => [icon.name, icon]))
     for (const icon of icons)
-      files.set(`animated/${icon.name}.tsx`, animatedModule(icon))
+      files.set(`animated/${icon.name}.tsx`, animatedModule(icon, byName))
     files.set("animated.ts", animatedBarrel(icons))
+    files.set("animated-imports.ts", animatedImports(icons))
+    files.set("animated-recipes.ts", animatedRecipes(icons))
   }
   if (dynamic) files.set("dynamic-imports.ts", dynamicImports(icons, brands))
   if (catalog)

@@ -1,12 +1,16 @@
 /**
  * Size budget: one icon from this package must cost no more than the same
- * icon from lucide-react, minified and gzipped, React excluded.
+ * icon from lucide-react, minified and gzipped, React excluded. An animated
+ * icon, its rig and the engine that plays it stay under ANIMATED_BUDGET,
+ * Motion excluded.
  */
 import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { gzipSync } from "node:zlib"
+
+const ANIMATED_BUDGET = 4300
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 // Inside the package so the entries resolve its dependencies; .tmp* is gitignored.
@@ -53,9 +57,14 @@ function measureAnimated() {
       )
     ).length
   const react = ["react", "react/jsx-runtime"]
+  const own = bundle([...react, "motion/react"])
   console.log(
-    `Animated BellIcon, min+gzip: ${bundle([...react, "motion/react"])} B, plus Motion ${bundle(react)} B in all`
+    `Animated BellIcon, min+gzip: ${own} B, plus Motion ${bundle(react)} B in all`
   )
+  if (own > ANIMATED_BUDGET)
+    throw new Error(
+      `Animated BellIcon exceeds its ${ANIMATED_BUDGET} B size budget`
+    )
 }
 
 try {

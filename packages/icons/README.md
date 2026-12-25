@@ -20,6 +20,21 @@ import { BookmarkIcon } from "@fabricator-ui/icons/fill"
 
 Each variant uses the same canonical names and aliases. All UI strokes are 1.75 units at 24px, including open paths and cutouts in Fill. With a numeric `size` and no `strokeWidth`, an icon picks a heavier stroke as it shrinks, so the line stays readable: 2.125 at 16px, 2.5 at 12px (`getAutoStrokeWidth`). Set `strokeWidth` to fix it.
 
+## Animated icons
+
+```tsx
+import { BellIcon, UploadIcon } from "@fabricator-ui/icons/animated"
+
+<BellIcon />
+<button>
+  <UploadIcon /> Upload
+</button>
+```
+
+Each animated icon acts out what it means with its own parts, in Outline, Fill and Duotone, and comes back to its static drawing. It plays on hover or keyboard focus of the button, link, menu item or tab around it, or of the icon when nothing around it is a control (`trigger="auto"`). `trigger` also takes `hover`, `click` and `manual`. With a `ref`, `startAnimation()` and `stopAnimation()` play it yourself, and `loop` replays it while hovered. Reduced motion and `data-motion="off"` keep every icon still.
+
+`motion` (13 or later) is an optional peer dependency that only `/animated` uses. An animated `BellIcon` adds about 4.3 KB, minified and gzipped, plus Motion.
+
 ## Outline icons
 
 ```tsx
