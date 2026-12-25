@@ -296,6 +296,7 @@ export const NATIVE_RELEASES: Record<string, "new" | "updated"> = {
   "chain-of-thought": "updated",
   "controls": "new",
   "mcp-app": "updated",
+  "message": "updated",
   "resource-timeline": "new",
   "sweep": "new",
   "thread": "updated",

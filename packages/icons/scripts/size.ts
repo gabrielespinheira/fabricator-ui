@@ -81,6 +81,12 @@ try {
   )
   if (fileIcon > 2500 || fileLookup > 150000)
     throw new Error("File icon bundle exceeds its size budget")
+  const emoji = measure(
+    "emoji",
+    `import { ThumbsUpEmoji } from ${JSON.stringify(path.join(root, "src/emoji.ts"))}\nconsole.log(ThumbsUpEmoji)\n`
+  )
+  console.log(`ThumbsUpEmoji: ${emoji} B min+gzip`)
+  if (emoji > 1500) throw new Error("Emoji bundle exceeds its size budget")
   measureAnimated()
   const ours = measure(
     "fabricator",

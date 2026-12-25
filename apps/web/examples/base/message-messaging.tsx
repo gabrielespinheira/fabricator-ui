@@ -1,5 +1,7 @@
 "use client"
 
+import { Emoji } from "@fabricator-ui/icons/emoji"
+
 import { Marker, MarkerContent } from "@/styles/base-fabricator/ui/marker"
 import {
   Message,
@@ -78,7 +80,7 @@ export function MessageMessaging() {
                         role="img"
                         aria-label={run.reaction.label}
                       >
-                        <span>{run.reaction.emoji}</span>
+                        <Emoji emoji={run.reaction.emoji} />
                       </MessageReactions>
                     )}
                   </MessageBubble>

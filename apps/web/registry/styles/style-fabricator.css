@@ -3329,9 +3329,11 @@
 /* MARK: Citations */
 
 /* Under the reply: a quiet button with up to three favicons overlapping,
-     each ringed in the background so the stack reads as separate tiles. */
+     each ringed in the background so the stack reads as separate tiles. It
+     sits by its middle: its baseline is a favicon's letter once sources
+     arrive and an empty skeleton's edge before, which moves the line. */
 .cn-citations {
-  @apply inline-flex items-center gap-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) aria-expanded:text-foreground data-[state=loading]:text-muted-foreground;
+  @apply inline-flex items-center gap-(--density-6) align-middle text-(length:--type-base-size) leading-(--type-base-leading) aria-expanded:text-foreground data-[state=loading]:text-muted-foreground;
 }
 
 .cn-citations-stack {
@@ -8984,7 +8986,7 @@
 
 /* Reactions on a bubble edge: a small raised pill on surface 3 (the shadow ring is its edge). */
 .cn-message-reactions {
-  @apply h-(--density-24) shrink-0 gap-0.5 rounded-full bg-surface-3 px-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) shadow-surface-3 has-[button]:p-0.5;
+  @apply h-(--density-24) shrink-0 gap-0.5 rounded-full bg-surface-3 px-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) shadow-surface-3 has-[button]:p-0.5 [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 .cn-message-reactions-side-top {

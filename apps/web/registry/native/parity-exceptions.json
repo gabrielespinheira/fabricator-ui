@@ -3190,5 +3190,19 @@
     "name": "compactTiers",
     "reason": "The website's server draws the placeholder before anything knows its width, so it carries the header's height for a phone too. A native app has no server drawing, and its timeline measures itself as it mounts.",
     "date": "2026-12-24"
+  },
+  {
+    "item": "select",
+    "kind": "slot",
+    "name": "select-list",
+    "reason": "The website's list scrolls inside the popup, between its scroll arrows. Native rows scroll in a ScrollView, which needs no arrows.",
+    "date": "2026-12-24"
+  },
+  {
+    "item": "select",
+    "kind": "placeholder",
+    "name": "cn-select-list",
+    "reason": "The padding and scroll padding of the website's scrolling list. Native keeps the padding on cn-select-content.",
+    "date": "2026-12-24"
   }
 ]

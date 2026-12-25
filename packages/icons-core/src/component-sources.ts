@@ -1,4 +1,6 @@
 import { loadBrands } from "./brands"
+import { loadEmojis } from "./emoji"
+import { buildEmojiComponentSources } from "./emoji-component-sources"
 import { buildFileComponentSources } from "./file-component-sources"
 import { loadFileIcons } from "./file-icons"
 import { getArchetype } from "./motion/archetypes"
@@ -17,6 +19,7 @@ import type {
   AnimatedElement,
   AnimatedRig,
   BrandCatalogEntry,
+  EmojiCatalogEntry,
   IconMotion,
   IconWeight,
   OutlineCatalogEntry,
@@ -210,7 +213,17 @@ function catalogData(icons: UiIcon[], brands: BrandIcon[], animated: boolean) {
       .filter(([, id]) => id === name || `${id}-open` === name)
       .map(([association]) => association),
   }))
-  return withGeneratedHeader(`import type { AnimatedCatalogEntry, BrandCatalogEntry, FileCatalogEntry, IconCategory, OutlineCatalogEntry } from "./runtime/types.js"
+  const emoji = loadEmojis().map(
+    ({ name, emoji, title, group, keywords }): EmojiCatalogEntry => ({
+      name,
+      set: "emoji",
+      emoji,
+      title,
+      group,
+      tags: keywords,
+    })
+  )
+  return withGeneratedHeader(`import type { AnimatedCatalogEntry, BrandCatalogEntry, EmojiCatalogEntry, FileCatalogEntry, IconCategory, OutlineCatalogEntry } from "./runtime/types.js"
 
 export const outlineCategories: IconCategory[] = ${JSON.stringify(readCategoryTitles())}
 
@@ -221,6 +234,8 @@ export const brandCatalog: BrandCatalogEntry[] = ${JSON.stringify(brand)}
 export const animatedCatalog: AnimatedCatalogEntry[] = ${JSON.stringify(moving)}
 
 export const fileCatalog: FileCatalogEntry[] = ${JSON.stringify(fileEntries)}
+
+export const emojiCatalog: EmojiCatalogEntry[] = ${JSON.stringify(emoji)}
 `)
 }
 
@@ -420,7 +435,10 @@ export const recipeRigs: Partial<Record<IconMotion, AnimatedRig>> = ${JSON.strin
 }
 
 export type ComponentSourceOptions = {
-  /** Lazy-import maps for DynamicIcon and FileTypeIcon's rarer icons. */
+  /**
+   * Lazy-import maps for DynamicIcon, Emoji and FileTypeIcon's rarer icons.
+   * Without them, a native bundle holds every emoji.
+   */
   dynamic: boolean
   /** The catalog of names, tags and provenance. */
   catalog: boolean
@@ -431,7 +449,8 @@ export type ComponentSourceOptions = {
 /**
  * The generated sources a component package compiles: one module per icon
  * and brand, the barrels, and the shared runtime. Each package supplies its
- * own create-icon.ts and brand-icon.ts, which the modules import.
+ * own create-icon.ts, brand-icon.ts, file-icon.ts and create-emoji.ts, which
+ * the modules import.
  */
 export function buildComponentSources({
   dynamic,
@@ -443,6 +462,10 @@ export function buildComponentSources({
   const duotone = icons.map((icon) => icon.duotone)
   const files = new Map<string, string>()
   for (const [name, source] of buildFileComponentSources({ dynamic }))
+    files.set(name, source)
+  for (const [name, source] of buildEmojiComponentSources({
+    lazy: dynamic,
+  }))
     files.set(name, source)
   for (const [file, content] of readRuntimeFiles())
     files.set(`runtime/${file}`, content)

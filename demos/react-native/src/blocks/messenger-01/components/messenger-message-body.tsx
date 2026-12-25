@@ -1,5 +1,6 @@
 import * as React from "react"
 import { DownloadIcon } from "@fabricator-ui/icons-react-native"
+import { Emoji } from "@fabricator-ui/icons-react-native/emoji"
 import { FileTypeIcon } from "@fabricator-ui/icons-react-native/files"
 import { Image, Pressable, View } from "react-native"
 import { useCSSVariable } from "uniwind"
@@ -66,7 +67,7 @@ function Reactions({
           onPress={() => onReact(reaction.emoji)}
           className="h-full flex-row items-center gap-(--density-4) rounded-full px-(--density-8) active:bg-active"
         >
-          <Text aria-hidden>{reaction.emoji}</Text>
+          <Emoji emoji={reaction.emoji} aria-hidden />
           {reaction.personIds.length > 1 ? (
             <Text aria-hidden tabular className="text-foreground">
               {reaction.personIds.length}

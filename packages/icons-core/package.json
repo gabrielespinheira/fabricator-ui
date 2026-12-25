@@ -18,7 +18,8 @@
     "validate": "bun ./scripts/check.ts",
     "animated": "bun ./scripts/sync-animated.ts",
     "motion:parts": "bun ./scripts/motion-parts.ts",
-    "motion:check": "bun ./scripts/motion-check.ts"
+    "motion:check": "bun ./scripts/motion-check.ts",
+    "emoji": "bun ./scripts/emoji-gallery.ts"
   },
   "dependencies": {
     "@typescript/typescript6": "6.0.2",

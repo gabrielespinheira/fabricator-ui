@@ -101,12 +101,13 @@ Fabricator maintains the UI icon catalog, including original additions and names
 
 | Package                             | For                               | Sets                                                                                        |
 | ----------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------- |
-| `@fabricator-ui/icons`              | React (web, desktop)              | outline, fill, duotone, animated (Motion), brands, files, dynamic, catalog                  |
-| `@fabricator-ui/icons-react-native` | React Native (`react-native-svg`) | outline, fill, duotone, brands, files, animated sidebar toggle                              |
+| `@fabricator-ui/icons`              | React (web, desktop)              | outline, fill, duotone, animated (Motion), brands, files, emoji, dynamic, catalog           |
+| `@fabricator-ui/icons-react-native` | React Native (`react-native-svg`) | outline, fill, duotone, brands, files, emoji, animated sidebar toggle                       |
 | `@fabricator-ui/icons-static`       | Anything                          | Outline, Fill and Duotone SVGs, sprites, JSON nodes, a PNG exporter for tray and menu icons |
 | `packages/icons-core` (private)     | Sources, checks, generators       | Fabricator catalog and drawings, attribution, file icons and brand allowlist                |
 
 - Adding or importing icons: [`packages/icons-core/CONTRIBUTING.md`](../packages/icons-core/CONTRIBUTING.md). Plans: [`plans/icon-pack.md`](plans/icon-pack.md), [`plans/icon-pack-expansion.md`](plans/icon-pack-expansion.md).
+- Fabricator Emoji: 1,914 flat drawings in `icons-core/src/emoji/`, drawn from a character by `Emoji` (`<Emoji emoji="🚀" />`) and exported as `RocketEmoji`-style components, both from the `/emoji` entry of `icons` and `icons-react-native`, and shipped by `icons-static` as `emoji/<name>.svg` and `emoji.json`. They are labelled by default, unlike icons. Style and notation: [`packages/icons-core/src/emoji/README.md`](../packages/icons-core/src/emoji/README.md). Review with `bun run --cwd packages/icons-core emoji`.
 - Edit UI artwork in `sources/outline/` and `sources/rounded/`. Category labels live in `sources/categories.json`. The frozen import in `sources/lucide/` provides the compatibility baseline and attribution. `src/generated/`, `dist/` and the static outputs are gitignored.
 - Registry source uses `IconPlaceholder` on web and real imports from `icons-react-native` in the native tree. How the site renders icons: [WEBSITE.md](WEBSITE.md#icons).
 - Sidebar and App Shell use the packaged `SidebarToggleIcon` on both platforms. The web subpath is `@fabricator-ui/icons/animated/sidebar-toggle`. React Native uses `@fabricator-ui/icons-react-native/animated` and the Reanimated UI thread.

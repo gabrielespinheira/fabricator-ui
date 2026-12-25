@@ -12,6 +12,8 @@
 | `sources/brands/allowlist.json` | Which brand marks ship, where each comes from, held marks and why | you                                             |
 | `sources/brands/*.svg, *.json`  | Imported marks                                                    | `bun run --cwd packages/icons-core brands` only |
 | `sources/rounded/`              | Canonical drawing overrides: `<name>-<weight>.svg`                | you                                             |
+| `src/emoji/`                    | Fabricator Emoji drawings, see its [README](src/emoji/README.md)  | you                                             |
+| `sources/emoji/`                | Unicode 17 emoji names and groups, with the Unicode licence       | a new Unicode version                           |
 | `fixtures/sharpos-brands.json`  | SharpOS's brand set, for the parity test                          | exported once                                   |
 
 ## Catalog ownership

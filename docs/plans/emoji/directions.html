@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Emoji directions · Fabricator UI</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light;
+        --surface: #fff;
+        --fg: #1a1a1b;
+        --muted: #646469;
+        --line: #e7e7e8;
+        --well: #f5f5f6;
+        --chip: #fff;
+        --pick: #126a45;
+      }
+      :root.dark {
+        color-scheme: dark;
+        --surface: #141415;
+        --fg: #f6f6f7;
+        --muted: #b1b1b6;
+        --line: #333335;
+        --well: #252528;
+        --chip: #353537;
+        --pick: #71dea9;
+      }
+      body {
+        margin: 0;
+        color: var(--fg);
+        background: var(--surface);
+        font:
+          14px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        max-width: 1080px;
+        padding: 32px 32px 24px;
+        margin: auto;
+      }
+      header,
+      footer,
+      .tools,
+      .reactions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(23px, 3vw, 30px);
+        letter-spacing: -0.04em;
+        font-weight: 650;
+      }
+      h2 {
+        font-size: 15px;
+        letter-spacing: -0.02em;
+        font-weight: 610;
+      }
+      p,
+      small,
+      footer {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      small {
+        display: block;
+        margin-top: 3px;
+      }
+      button,
+      select {
+        font:
+          500 13px -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        color: inherit;
+        cursor: pointer;
+        padding: 0 10px;
+        height: 34px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+      }
+      button:hover,
+      select:hover {
+        background: var(--well);
+      }
+      button[aria-pressed="true"] {
+        color: var(--surface);
+        background: var(--fg);
+      }
+      :focus-visible {
+        outline: 2px solid #347aff;
+        outline-offset: 3px;
+      }
+      #sheet {
+        margin: 24px 0 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 21% repeat(4, 1fr) 16%;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        min-height: 126px;
+        padding: 14px 0;
+      }
+      .row:first-child {
+        min-height: 70px;
+      }
+      .art {
+        display: grid;
+        place-items: center;
+      }
+      .art svg {
+        max-width: 100%;
+        height: auto;
+      }
+      .origin .art {
+        gap: 4px;
+      }
+      .origin span {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .message {
+        position: relative;
+        justify-self: end;
+        padding-bottom: 18px;
+      }
+      .bubble {
+        padding: 9px 14px;
+        letter-spacing: -0.015em;
+        border-radius: 15px;
+        background: var(--well);
+      }
+      .reactions {
+        position: absolute;
+        left: 12px;
+        bottom: 0;
+        background: var(--chip);
+        border-radius: 99px;
+        gap: 3px;
+        padding: 0 6px;
+        height: 24px;
+        box-shadow:
+          0 0 0 1px #0000000a,
+          0 1px 3px #00000012,
+          0 3px 8px #0000000b;
+      }
+      .row:first-child p {
+        justify-self: end;
+      }
+      .pick {
+        color: var(--pick);
+        font-weight: 550;
+      }
+      @media (max-width: 780px) {
+        main {
+          padding: 18px 16px;
+        }
+        .row {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 14px 0;
+          padding: 16px 0;
+        }
+        h2 {
+          font-size: 14px;
+        }
+        .row > div:first-child {
+          grid-column: 1/3;
+          grid-row: 1;
+        }
+        .row .message,
+        .row:first-child p {
+          grid-column: 3/5;
+          grid-row: 1;
+        }
+        .bubble {
+          font-size: 12px;
+          padding: 7px 10px;
+        }
+        .origin span {
+          display: none;
+        }
+        .origin {
+          gap: 8px;
+        }
+        #sheet {
+          margin-top: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Fabricator UI Emojis</h1>
+          <p>Four new directions for the 24-emoji pilot.</p>
+        </div>
+        <div class="tools">
+          <label
+            >Size
+            <select id="size">
+              <option>14 px</option>
+              <option>16 px</option>
+              <option>18 px</option>
+              <option>24 px</option>
+              <option>48 px</option>
+              <option selected>72 px</option>
+            </select></label
+          >
+          <button id="dark" aria-pressed="false">Dark</button>
+        </div>
+      </header>
+      <div id="sheet"></div>
+      <footer>
+        <span>Reaction pills stay at 16 px.</span
+        ><span>Compare at 14–72 px</span>
+      </footer>
+    </main>
+    <script>
+      // Fabricator UI. The flower and droplet are from the shared BotFace model.
+      const styles = [
+        ["Colour fill", "Previous pilot"],
+        ["A · Soft edge", "Narrow rims, warm tones"],
+        ["B · BotFace", "Expression by silhouette"],
+        ["C · Pen", "Tapered ink, spot colour"],
+        ["D · Fold", "Two planes of colour"],
+      ]
+      const labels = ["Grinning face", "Holding back tears", "Robot", "Rocket"]
+      const source = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="-0.618 -0.618 25.237 25.237" stroke-linecap="round" stroke-linejoin="round">\n  <path d="M12 1.75C18.047 1.75 22.25 5.953 22.25 12 22.25 18.047 18.047 22.25 12 22.25 5.953 22.25 1.75 18.047 1.75 12 1.75 5.953 5.953 1.75 12 1.75Z" fill="#ffcb36" stroke="#ffcb36" stroke-width="1"/>\n  <path d="M8.925 9.95l0-1.025M15.075 9.95l0-1.025" fill="none" stroke="#563316" stroke-width="2"/>\n  <path d="M6.961 14.36a5.248 5.248 0 0 0 10.079 0 0.246 0.246 0 0 0-0.241-0.31l-9.596 0a0.246 0.246 0 0 0-0.241 0.31Z" fill="#563316" stroke="#563316" stroke-width="0.7"/>\n</svg>',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="-0.618 -0.618 25.237 25.237" stroke-linecap="round" stroke-linejoin="round">\n  <path d="M12 1.75C18.047 1.75 22.25 5.953 22.25 12 22.25 18.047 18.047 22.25 12 22.25 5.953 22.25 1.75 18.047 1.75 12 1.75 5.953 5.953 1.75 12 1.75Z" fill="#ffcb36" stroke="#ffcb36" stroke-width="1"/>\n  <path d="M6.3 7.4q2-.3 2.8-1.6" fill="none" stroke="#563316" stroke-width="1.35"/>\n  <ellipse cx="8.15" cy="10.8" rx="2.4" ry="2.75" fill="#563316"/>\n  <path d="M5.65 11.5q2.5.65 5 0Q10.4 14 8.15 14t-2.5-2.5" fill="#279bfa"/>\n  <g transform="translate(24 0) scale(-1 1)">\n    <path d="M6.3 7.4q2-.3 2.8-1.6" fill="none" stroke="#563316" stroke-width="1.35"/>\n    <ellipse cx="8.15" cy="10.8" rx="2.4" ry="2.75" fill="#563316"/>\n    <path d="M5.65 11.5q2.5.65 5 0Q10.4 14 8.15 14t-2.5-2.5" fill="#279bfa"/>\n  </g>\n  <path d="M10 16.8q2 1.5 4 0" fill="none" stroke="#563316" stroke-width="1.75"/>\n</svg>',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="-0.146 -0.146 24.291 24.291" stroke-linecap="round" stroke-linejoin="round">\n  <path d="M12 7.9l0-2.706q0-1.394-1.394-1.394l-2.706 0M1.75 14.05l2.05 0M20.2 14.05l2.05 0" fill="none" stroke="#6355dc" stroke-width="2"/>\n  <path d="M6.629 7.9H17.371C19.181 7.9 20.2 8.919 20.2 10.729V17.371C20.2 19.181 19.181 20.2 17.371 20.2H6.629C4.819 20.2 3.8 19.181 3.8 17.371V10.729C3.8 8.919 4.819 7.9 6.629 7.9Z" fill="#9897ff" stroke="#9897ff" stroke-width="1"/>\n  <path d="M15.075 13.025l0 2.05M8.925 13.025l0 2.05" fill="none" stroke="#4235a2" stroke-width="2"/>\n</svg>',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="-1.187 -1.187 26.374 26.374" stroke-linecap="round" stroke-linejoin="round">\n  <path d="M11.737 15.417l0 5.256c0 0 3.185-0.578 4.205-2.102 1.135-1.703 0-5.256 0-5.257ZM8.583 12.263l-5.256 0c0 0 0.578-3.185 2.102-4.205 1.703-1.135 5.256 0.053 5.257 0.052Z" fill="#fa4860" stroke="#fa4860" stroke-width="1"/>\n  <path d="M3.853 16.994c-1.577 1.325-2.103 5.256-2.103 5.256 0 0 3.932-0.526 5.256-2.103 0.746-0.883 0.736-2.239-0.094-3.059a2.292 2.292 0 0 0-3.059-0.094Z" fill="#ffcb36" stroke="#ffcb36" stroke-width="1"/>\n  <path d="M8.583 12.263a23.128 23.128 0 0 1 2.103-4.153 13.541 13.541 0 0 1 11.564-6.36c0 2.859-0.82 7.885-6.308 11.564a23.549 23.549 0 0 1-4.205 2.103z" fill="#6496ff" stroke="#6496ff" stroke-width="1"/>\n  <ellipse cx="16.2" cy="7.8" rx="2.15" ry="2.15" fill="#27314e"/>\n</svg>',
+      ]
+      const flower =
+        "M50 8C64 -3 76 6 76 22C96 17 105 34 91 49C109 64 94 85 77 79C78 100 54 105 46 89C29 105 8 89 17 72C-4 68 -3 44 14 39C5 19 27 4 41 17Q44 10 50 8Z"
+      const droplet =
+        "M41 5C48 1 53 4 59 8C77 20 95 40 95 61C95 83 76 97 52 95C24 93 5 76 7 54C9 37 27 13 41 5Z"
+      function icon(style, i, px, dark) {
+        const small = px <= 18
+        const fine = px >= 32
+        const line = (d, c, w) => path(d, "none", c, w)
+        const path = (d, c, s = "none", w = 0) =>
+          `<path d="${d}" fill="${c}" stroke="${s}" stroke-width="${w}"/>`
+        const group = (t, xml) => `<g transform="${t}">${xml}</g>`
+        const twin = (xml) => xml + group("translate(100 0) scale(-1 1)", xml)
+        const oval = (x, y, r, h, c) =>
+          `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${h}" fill="${c}"/>`
+        const dot = (x, y, r, c) => oval(x, y, r, r, c)
+        const box = (x, y, w, h, r, c) =>
+          `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`
+        const pearl = "#fffaf0"
+        const eyeWeight = small ? 10 : 7.8
+        function soft() {
+          const ink = "#432920",
+            edge = "#e49a39",
+            base = "#ffda79",
+            blue = "#399bea",
+            rim = "#919cad",
+            lid = "#e1e6f0",
+            visor = "#233143",
+            pop = "#f85b47"
+          const face =
+            path(
+              "M50 5C79 5 94 22 94 49S77 95 50 95 6 76 6 49 21 5 50 5Z",
+              edge
+            ) +
+            path(
+              "M50 6.5C77 6.5 92 22 92 47 92 73 75 88 50 88S8 73 8 47C8 22 23 6.5 50 6.5Z",
+              base
+            )
+          switch (i) {
+            case 0:
+              return (
+                face +
+                twin(line("M34 33v8", ink, eyeWeight)) +
+                path(
+                  "M23 53C23 50 25 49 28 50Q50 55 72 50C75 49 77 50 77 53 75 67 64 77 50 77S25 67 23 53Z",
+                  ink
+                ) +
+                (small
+                  ? ""
+                  : path(
+                      "M28.5 52Q50 56.8 71.5 52C70 59 67 60 62 60.5Q50 62 38 60.5C33 60 30 59 28.5 52Z",
+                      pearl
+                    )) +
+                (fine ? path("M38 71Q50 62 62 71Q50 78 38 71Z", "#fc846f") : "")
+              )
+            case 1:
+              return (
+                face +
+                twin(
+                  line("M21 31Q29 30 36 23", ink, small ? 6.5 : 4.7) +
+                    oval(32, 47, 10, 11.8, ink) +
+                    (!small ? dot(35, 42.5, 3.8, pearl) : "") +
+                    path("M20 50Q30 54 43 50C43 63 20 65 20 50Z", blue) +
+                    (fine ? line("M24 54l3 1", "#bdeaff", 2.4) : "")
+                ) +
+                line("M41.5 66Q50 73 58.5 66", ink, small ? 7 : 5.2)
+              )
+            case 2:
+              return (
+                line("M50 28V18Q50 11 43 11H34", rim, small ? 9 : 6) +
+                dot(32, 11, small ? 9 : 6.8, pop) +
+                twin(box(3, 47, 14, 23, 6, rim)) +
+                path(
+                  "M10 55Q10 25 39 25H61Q90 25 90 55V67Q90 89 69 89H31Q10 89 10 67Z",
+                  rim
+                ) +
+                path(
+                  "M12 54Q12 26 39 26H61Q88 26 88 54V65Q88 82 69 82H31Q12 82 12 65Z",
+                  lid
+                ) +
+                box(20, 40, 60, 33, 15, visor) +
+                twin(line("M38 52v9", "#89e4ff", eyeWeight))
+              )
+            case 3:
+              return group(
+                "rotate(42 50 50)",
+                twin(path("M37 42Q22 50 22 65V79Q22 83 26 80L40 69Z", pop)) +
+                  box(39, 70, 22, 9, 4, visor) +
+                  path(
+                    "M33 59C31 33 37 15 47 4Q50 1 53 4C63 15 69 33 67 59L65 67Q64 73 59 73H41Q36 73 35 67Z",
+                    rim
+                  ) +
+                  path(
+                    "M33 54Q32 21 48 4Q50 2 52 4C61 16 64 39 60 62Q59 69 54 69H36Z",
+                    lid
+                  ) +
+                  path(
+                    "M35 26Q38 12 47 3Q50 0 53 3Q62 12 65 26Q50 23 35 26Z",
+                    pop
+                  ) +
+                  dot(50, 42, 10, pearl) +
+                  dot(50, 42, 7.3, visor) +
+                  path(
+                    "M43 89C43 78 57 78 57 89Q56 99 50 107Q44 99 43 89Z",
+                    "#ff9c26"
+                  ) +
+                  (fine ? oval(50, 88, 3.5, 6, "#ffdf67") : "")
+              )
+          }
+        }
+        function botFace() {
+          const ink = "#20231f",
+            butter = "#ffcf4a",
+            mint = "#67e5c1",
+            sky = "#91cef9"
+          const eye = line("M36 36l-4 11M67 36l-4 11", ink, small ? 12 : 10)
+          switch (i) {
+            case 0:
+              return (
+                path(flower, butter) +
+                eye +
+                path(
+                  "M33 60Q32 57 36 57H64Q68 57 67 60Q63 74 50 74T33 60Z",
+                  ink
+                )
+              )
+            case 1:
+              return (
+                path(droplet, sky) +
+                twin(
+                  line("M23 38l12-6", ink, small ? 8 : 6) +
+                    line("M33 51l-3 10", ink, 11) +
+                    dot(28, 66, small ? 7 : 5, pearl)
+                ) +
+                line("M42 73q8 6 16 0", ink, small ? 7 : 6)
+              )
+            case 2:
+              return (
+                line(
+                  "M50 34V17Q50 11 44 11H31M7 55H93",
+                  dark ? pearl : ink,
+                  9
+                ) +
+                path(
+                  "M50 21C84 21 90 29 90 56S84 90 50 90 10 83 10 56 16 21 50 21Z",
+                  mint
+                ) +
+                line("M36 47l-5 17M69 47l-5 17", ink, 12)
+              )
+            case 3: {
+              const rocketInk = dark ? pearl : ink
+              return (
+                path(
+                  "M28 34Q48 8 88 6Q95 6 94 13Q90 54 63 72Q55 78 50 73L27 50Q20 44 28 34Z",
+                  "#ff795b"
+                ) +
+                path(
+                  "M31 22L20 35 6 34Q1 33 6 29L13 23Q18 19 31 22ZM78 69L65 80 66 94Q67 99 71 94L77 87Q81 82 78 69Z",
+                  rocketInk
+                ) +
+                group(
+                  "rotate(45 62 39)",
+                  line("M55 33l-3 10M72 33l-3 10", ink, small ? 10 : 7)
+                ) +
+                path(
+                  "M17 57L39 79Q41 81 36 84L6 95Q3 96 4 92L13 60Q14 55 17 57Z",
+                  butter
+                )
+              )
+            }
+          }
+        }
+        function pen() {
+          const ink = dark ? "#faf3dd" : "#24221f",
+            paper = dark ? "#24221f" : "#fff",
+            red = dark ? "#ff8b67" : "#f45230",
+            blue = dark ? "#8edbff" : "#2387d9"
+          const w = small ? 7.4 : 5
+          const head = path(
+            "M50 8C77 7 92 27 91 52 90 76 73 92 47 92 23 92 7 74 8 49 9 23 27 8 50 8Z",
+            paper,
+            ink,
+            w
+          )
+          switch (i) {
+            case 0:
+              return group(
+                "rotate(-10 50 50)",
+                head +
+                  twin(
+                    oval(36, 37, 4.7, 10, ink) +
+                      (small ? "" : oval(20, 53, 6, 4, red))
+                  ) +
+                  path(
+                    "M25 51C36 58 62 58 75 50 74 62 65 78 50 78S28 65 25 51Z",
+                    ink
+                  ) +
+                  path("M35 65Q48 57 65 65Q50 86 35 65Z", red)
+              )
+            case 1:
+              return group(
+                "rotate(8 50 50)",
+                head +
+                  twin(
+                    path("M18 33Q26 20 40 19Q39 27 18 33Z", ink) +
+                      oval(33, 46, 8.5, 10, ink) +
+                      (fine ? dot(36, 43, 3.4, paper) : "") +
+                      path(
+                        "M27 51C27 56 33 60 31 66 28 74 16 69 19 62Q20 58 27 51Z",
+                        blue
+                      )
+                  ) +
+                  line("M42 64q7 7 16 0", ink, w)
+              )
+            case 2:
+              return group(
+                "rotate(-7 50 50)",
+                line("M49 32V16Q49 11 44 11H34M6 57H94", ink, w + 1) +
+                  dot(32, 11, 7, red) +
+                  path(
+                    "M14 49C14 31 17 28 36 28H65Q87 28 87 49V67Q87 85 67 85H33Q14 85 14 67Z",
+                    paper,
+                    ink,
+                    w
+                  ) +
+                  twin(
+                    oval(37, 52, small ? 6 : 5, 10, ink) +
+                      (small ? "" : oval(26, 66, 6, 4, red))
+                  ) +
+                  (small ? "" : line("M43 69h14", ink, w))
+              )
+            case 3:
+              return (
+                (small ? "" : line("M9 73 18 64M26 92 35 83", ink, w)) +
+                path("M26 60Q10 74 7 94 25 90 40 74Z", red) +
+                path(
+                  "M21 41Q6 42 13 34Q24 21 44 27L72 55Q79 75 65 87Q58 92 59 77Z",
+                  ink,
+                  ink,
+                  3
+                ) +
+                path(
+                  "M25 45C41 20 60 9 91 8 91 40 77 60 54 73Z",
+                  paper,
+                  ink,
+                  w
+                ) +
+                dot(62, 37, 10, red) +
+                line("M25 53 46 74", ink, w)
+              )
+          }
+        }
+        function fold() {
+          const shade = "#f8943c",
+            base = "#ffcf51",
+            plum = "#321d33",
+            indigo = "#7262cc",
+            lavender = "#aaa2ff",
+            aqua = "#48c2ea"
+          const face =
+            dot(50, 50, 45, base) +
+            path(
+              "M18.18 81.82Q64 72 72.5 11.029A45 45 0 1 1 18.18 81.82Z",
+              shade
+            )
+          switch (i) {
+            case 0:
+              return (
+                face +
+                group(
+                  "rotate(-13 50 50)",
+                  twin(oval(31, 35, 5, 8, plum)) +
+                    path("M17 47Q47 64 83 46Q78 79 50 79T17 47Z", plum) +
+                    path("M32 73Q47 57 68 73Q51 86 32 73Z", "#ff6470")
+                )
+              )
+            case 1:
+              return (
+                face +
+                twin(
+                  line("M20 30Q30 30 36 22", plum, 5) +
+                    dot(32, 47, 10, plum) +
+                    path("M20 49Q30 54 43 49Q42 63 31 63T20 49Z", aqua)
+                ) +
+                line("M42 70Q50 76 58 70", plum, 6)
+              )
+            case 2:
+              return (
+                line("M49 31V11H33M6 59H94", dark ? lavender : indigo, 9) +
+                box(10, 25, 80, 64, 18, lavender) +
+                path(
+                  "M18 86Q60 69 73 25Q90 25 90 43V71Q90 89 72 89H28Q21 89 18 86Z",
+                  indigo
+                ) +
+                twin(box(28, 45, 11, 22, 5.5, plum))
+              )
+            case 3:
+              return (
+                path(
+                  "M39 29Q22 24 6 45Q5 48 10 48H31M71 61Q76 78 55 94Q52 95 52 90V69",
+                  indigo
+                ) +
+                path("M24 49Q46 8 91 5Q97 5 95 12Q92 54 51 76Z", lavender) +
+                path("M38 63L95 6Q94 54 51 76Z", "#7165da") +
+                dot(64, 36, 9, pearl) +
+                path("M21 59Q2 73 4 96Q27 98 41 79Z", "#ff6451") +
+                path("M22 69Q11 75 4 96Q23 88 31 78Z", base)
+              )
+          }
+        }
+        if (!style)
+          return source[i].replace(
+            'width="24" height="24"',
+            `width="${px}" height="${px}" aria-hidden="true"`
+          )
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${labels[i]}">${[soft, botFace, pen, fold][style - 1]()}</svg>`
+      }
+      const dark = document.getElementById("dark")
+      const size = document.getElementById("size")
+      function render() {
+        const night = document.documentElement.classList.contains("dark")
+        const px = parseInt(size.value)
+        document.getElementById("sheet").innerHTML = styles
+          .map(
+            ([name, detail], s) =>
+              `<section class="row ${s ? "" : "origin"}">
+  <div><h2>${name}</h2><small>${detail}</small></div>
+  ${labels.map((n, i) => `<div class="art">${icon(s, i, s ? px : Math.min(px, 36), night)}${s ? "" : "<span>" + n + "</span>"}</div>`).join("")}
+  ${s ? `<div class="message"><div class="bubble">We shipped!</div><div class="reactions">${labels.map((_, i) => icon(s, i, 16, night)).join("")}</div></div>` : "<p>Message reactions</p>"}
+ </section>`
+          )
+          .join("")
+      }
+      size.onchange = render
+      dark.onclick = () => {
+        dark.setAttribute(
+          "aria-pressed",
+          document.documentElement.classList.toggle("dark")
+        )
+        render()
+      }
+      render()
+    </script>
+  </body>
+</html>

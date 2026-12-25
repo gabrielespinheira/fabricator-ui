@@ -1,6 +1,6 @@
 ---
 title: Unreleased
-description: Components do far less work on a busy page, a loading state never changes a component's size, Reduce Motion makes them still, and a slow connection loads media only when someone asks for it.
+description: Fabricator Emoji draws 1,914 flat emoji on every platform, components do far less work on a busy page, a loading state never changes a component's size, Reduce Motion makes them still, and a slow connection loads media only when someone asks for it.
 new:
   - agent-chat
   - controls
@@ -9,6 +9,7 @@ new:
   - /docs/app-shell/panel
   - /docs/ai
   - /docs/ai/agents
+  - /docs/icons/emoji
 updated:
   - bot-face
   - button
@@ -25,9 +26,12 @@ updated:
   - tool-approval
   - thread
   - chain-of-thought
+  - message
   - /docs/foundations/motion
   - /docs/foundations/theme
   - /docs/icons/animated
+  - /docs/icons/react
+  - /docs/icons/static
 ---
 
 ## New components
@@ -85,6 +89,22 @@ sweep(() => setStep("paid"), { from: event.currentTarget, colors: "green" })
 - **It gets out of the way.** A press, a key or a scroll ends it at once. With Reduce Motion the screen just changes.
 
 On React Native it comes with a native module, `@fabricator-ui/sweep-native`, so an app needs a new development build after adding it.
+
+## Fabricator Emoji
+
+Original flat drawings for all 1,914 emoji in Unicode 17, without the skin-tone variants. They read from 14px up on light and dark, and look the same on every platform. See [Emoji](/docs/icons/emoji).
+
+```tsx
+import { Emoji } from "@fabricator-ui/icons/emoji"
+
+;<Emoji emoji="🚀" size={20} />
+```
+
+- **`Emoji`** draws any emoji from its character, with the same props on React and React Native (`@fabricator-ui/icons-react-native/emoji`). On the web it loads drawings on demand. A character without a drawing, such as a skin tone, shows as the system draws it.
+- **Named emoji.** Both entries also export a component per emoji, such as `ThumbsUpEmoji`, which adds about 800 bytes to a web bundle.
+- **Files.** `@fabricator-ui/icons-static` has them as `emoji/<name>.svg`, and `emoji.json` maps every character to its file.
+- **Search.** `searchEmojis` in `@fabricator-ui/icons/catalog` finds emoji by name, keyword or character. The [icon gallery](/icons?set=emoji) has an Emoji tab with the whole set to search, preview, copy and download.
+- **In blocks.** `messenger-01`, `sidebar-10` and `sidebar-15` draw their emoji with `Emoji`, on the web and React Native.
 
 ## Updated components
 
@@ -147,6 +167,10 @@ On a page rendered by a server, what arrives first now matches what the page dra
 - **Command** keeps its "No results" message out of a menu that has rows.
 - **Heat Calendar** opens at its final height, and a long **Kanban** title stays on one line.
 - **Blocks:** `agent-01` goes straight to the conversation when it opens on a prompt, without its greeting. `mail-01` and `calendar-app-01` hold their phone layout from the start.
+
+### Message
+
+[Message](/docs/components/message#reactions) sizes emoji and icons placed straight in `MessageReactions`, at 16px in the default density. An icon with its own `size-*` class keeps it.
 
 ### MCP App
 

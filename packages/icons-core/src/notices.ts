@@ -6,6 +6,7 @@ import { readLock } from "./lock"
 import {
   ANIMATED_SOURCES,
   BRAND_SOURCES,
+  EMOJI_SOURCES,
   FILE_SOURCES,
   LUCIDE_SOURCES,
 } from "./paths"
@@ -34,11 +35,22 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.`
 
 /** The Fabricator licence and the notices for reused work. */
-export function licenseText({ animated = false } = {}) {
+export function licenseText({ animated = false, emoji = false } = {}) {
   const lucide = fs
     .readFileSync(path.join(LUCIDE_SOURCES, "LICENSE"), "utf8")
     .trim()
   const { lucide: lucideLock, animated: animatedLock } = readLock()
+  const unicode = emoji
+    ? `
+---
+
+The emoji drawings are original Fabricator artwork under the MIT licence above.
+Their names, groups and search keywords come from the Unicode emoji data and
+CLDR, under the Unicode licence:
+
+${fs.readFileSync(path.join(EMOJI_SOURCES, "LICENSE"), "utf8").trim()}
+`
+    : ""
   const notice = `${MIT}
 
 ---
@@ -56,7 +68,7 @@ The file and folder icons in the \`/files\` entry come from Charmed Icons
 (https://github.com/littensy/charmed-icons), under its MIT licence:
 
 ${fs.readFileSync(path.join(FILE_SOURCES, "LICENSE"), "utf8").trim()}
-`
+${unicode}`
   if (!animated) return notice
   const license = fs
     .readFileSync(path.join(ANIMATED_SOURCES, "LICENSE"), "utf8")

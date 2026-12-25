@@ -1,5 +1,7 @@
 "use client"
 
+import { Emoji } from "@fabricator-ui/icons/emoji"
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,7 +37,7 @@ export function NavFavorites({
         {favorites.map((item) => (
           <SidebarMenuItem key={item.name}>
             <SidebarMenuButton render={<a href={item.url} title={item.name} />}>
-              <span>{item.emoji}</span>
+              <Emoji emoji={item.emoji} aria-hidden />
               <span>{item.name}</span>
             </SidebarMenuButton>
             <DropdownMenu>

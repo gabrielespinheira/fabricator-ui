@@ -98,9 +98,11 @@
 /* MARK: Citations */
 
 /* Under the reply: a quiet button with up to three favicons overlapping,
-     each ringed in the background so the stack reads as separate tiles. */
+     each ringed in the background so the stack reads as separate tiles. It
+     sits by its middle: its baseline is a favicon's letter once sources
+     arrive and an empty skeleton's edge before, which moves the line. */
 .cn-citations {
-  @apply inline-flex items-center gap-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) aria-expanded:text-foreground data-[state=loading]:text-muted-foreground;
+  @apply inline-flex items-center gap-(--density-6) align-middle text-(length:--type-base-size) leading-(--type-base-leading) aria-expanded:text-foreground data-[state=loading]:text-muted-foreground;
 }
 
 .cn-citations-stack {
