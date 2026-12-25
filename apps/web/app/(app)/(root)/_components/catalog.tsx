@@ -75,11 +75,23 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/stepper-demo"),
   },
   {
+    slug: "sweep",
+    title: "Sweep",
+    height: "lg",
+    load: () => import("@/examples/__styles__/base-fabricator/sweep-demo"),
+  },
+  {
     slug: "theme-toggle",
     title: "Theme Toggle",
     height: "md",
     load: () =>
       import("@/examples/__styles__/base-fabricator/theme-toggle-demo"),
+  },
+  {
+    slug: "agent-chat",
+    title: "Agent Chat",
+    height: "lg",
+    load: () => import("@/examples/__styles__/base-fabricator/agent-chat-demo"),
   },
   {
     slug: "alert",

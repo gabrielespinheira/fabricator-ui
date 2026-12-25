@@ -47,6 +47,7 @@ const GUIDE_SECTIONS: {
   },
   { label: "Foundations", prefixes: ["/docs/foundations/"] },
   { label: "Icons", prefixes: ["/docs/icons"] },
+  { label: "AI", prefixes: ["/docs/ai"], parents: ["/docs/ai"] },
   {
     label: "Tooling",
     prefixes: [

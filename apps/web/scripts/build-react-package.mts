@@ -1,7 +1,8 @@
 // Builds @fabricator-ui/react from the Fabricator Icons registry payloads:
 // every component, hook and library item, as typed ESM with one stylesheet
-// per source file. Writes the manifest's exports and dependencies, so a new
-// or changed registry item reaches the package with `bun run react:build`.
+// per source file. Writes the manifest's exports, dependencies and optional
+// peers, so a new or changed registry item reaches the package with
+// `bun run react:build`.
 
 import { existsSync, readFileSync } from "node:fs"
 import { cp, mkdir, rename, rm, writeFile } from "node:fs/promises"
@@ -13,6 +14,7 @@ import manifest from "../../../packages/react/package.json" with { type: "json" 
 import web from "../package.json" with { type: "json" }
 import { getPageBase } from "./html-package/page-css"
 import {
+  OPTIONAL_PEERS,
   readPackageCatalog,
   toPackageName,
   toPackageSubpaths,
@@ -43,7 +45,12 @@ const TAILWIND_THEME = "tailwind.css"
 const PAGE_BASE = "base.css"
 const ICONS = "@fabricator-ui/icons"
 const THEME = "@fabricator-ui/theme"
-const PEERS = new Set(Object.keys(manifest.peerDependencies))
+/** Peers every app installs: React. The optional ones are written below. */
+const REQUIRED_PEERS = Object.fromEntries(
+  Object.entries(manifest.peerDependencies).filter(
+    ([name]) => !OPTIONAL_PEERS.has(name)
+  )
+)
 const VERSIONS: Record<string, string> = {
   ...web.devDependencies,
   ...web.dependencies,
@@ -127,11 +134,14 @@ try {
   const transformed = new Map<string, string>()
   const candidates = new Map<string, string[]>()
   const dependencies = new Set<string>()
+  const optionalPeers = new Set<string>()
   for (const [filename, value] of files) {
     const result = transformPackageSource(filename, value, names)
-    for (const dependency of result.dependencies)
-      if (!PEERS.has(toPackageName(dependency)))
-        dependencies.add(toPackageName(dependency))
+    for (const dependency of result.dependencies) {
+      const name = toPackageName(dependency)
+      if (OPTIONAL_PEERS.has(name)) optionalPeers.add(name)
+      else if (!(name in REQUIRED_PEERS)) dependencies.add(name)
+    }
     transformed.set(filename, result.content)
     candidates.set(filename, result.candidates)
   }
@@ -184,11 +194,21 @@ try {
   exports[`./${BASE_STYLES}`] = `./dist/${BASE_STYLES}`
   exports[`./${TAILWIND_THEME}`] = `./dist/${TAILWIND_THEME}`
   exports[`./${PAGE_BASE}`] = `./dist/${PAGE_BASE}`
+  const optional = [...optionalPeers].sort()
   const nextManifest = {
     ...manifest,
     exports,
     dependencies: Object.fromEntries(
       [...dependencies].sort().map((name) => [name, dependencyVersion(name)])
+    ),
+    peerDependencies: {
+      ...REQUIRED_PEERS,
+      ...Object.fromEntries(
+        optional.map((name) => [name, `^${dependencyVersion(name)}`])
+      ),
+    },
+    peerDependenciesMeta: Object.fromEntries(
+      optional.map((name) => [name, { optional: true }])
     ),
   }
   await writeFile(

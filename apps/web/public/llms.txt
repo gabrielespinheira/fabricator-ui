@@ -39,6 +39,13 @@ Fabricator Icons is Fabricator UI's independently maintained icon catalog. UI ic
 - [Files](https://fabricator.sharphaw.com/docs/icons/files.md): Colour file and folder icons, resolved from filenames and folder names.
 - [Animated](https://fabricator.sharphaw.com/docs/icons/animated.md): Every UI icon animates on the web in all three drawing weights through `@fabricator-ui/icons/animated`.
 
+## AI
+
+Fabricator UI's AI components run on the AI SDK: `useChat` holds the conversation, the UI message stream carries it, and the AI SDK's harnesses run coding agents such as Claude Code and Codex on the user's machine, on the login made in each agent's own CLI.
+
+- [AI SDK](https://fabricator.sharphaw.com/docs/ai.md): How Fabricator UI's AI components run on the AI SDK, from a model your server calls to a coding agent on the user's machine.
+- [Agents](https://fabricator.sharphaw.com/docs/ai/agents.md): Run Claude Code, Codex and other coding agents on the user's machine through the AI SDK's harnesses, on the login made in each agent's own CLI.
+
 ## Installation
 
 - [Installation](https://fabricator.sharphaw.com/docs/installation.md): How to install dependencies and structure your app.
@@ -176,6 +183,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 
 ### AI
 
+- [Agent Chat](https://fabricator.sharphaw.com/docs/components/agent-chat.md): A chat with a coding agent on the user's machine, such as Claude Code or Codex, through the AI SDK and on the login made in the agent's own CLI.
 - [Artifact](https://fabricator.sharphaw.com/docs/components/artifact.md): The frame a chat component draws in, with its state, versions, moves and notices.
 - [Attachment](https://fabricator.sharphaw.com/docs/components/attachment.md): Displays a file or image attachment with media, metadata, upload state, and actions.
 - [BotFace](https://fabricator.sharphaw.com/docs/components/bot-face.md): A calm assistant face with ten fluid expressions and agent session states.
@@ -219,6 +227,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Markdown](https://fabricator.sharphaw.com/docs/components/markdown.md): Markdown drawn with the document typography the Editor uses.
 - [Morph Island](https://fabricator.sharphaw.com/docs/components/morph-island.md): One pill that morphs between live activities, such as a timer, an upload or a call.
 - [Resource Timeline](https://fabricator.sharphaw.com/docs/components/resource-timeline.md): A scheduler with rooms, people or machines down the side and time across, with drag between rows, overlap rules, nested rows and events shared with the Event Calendar.
+- [Sweep](https://fabricator.sharphaw.com/docs/components/sweep.md): A screen that changes behind a light, opened from the button that was pressed, for the one step that changes everything, such as paying or signing in.
 - [Syntax Highlight](https://fabricator.sharphaw.com/docs/components/syntax-highlight.md): Code coloured by the foundations' syntax tokens, in over 30 languages.
 - [Text Motion](https://fabricator.sharphaw.com/docs/components/text-motion.md): Text that plays in by character, word or line, with effects you combine, loops, sequences and rotating words, timed by the motion roles.
 - [Video Player](https://fabricator.sharphaw.com/docs/components/video-player.md): A video with its own controls over the picture, and a compact variant for cards and feeds.

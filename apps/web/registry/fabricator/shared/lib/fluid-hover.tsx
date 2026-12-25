@@ -253,7 +253,14 @@ function pickNearest(
   return best
 }
 
-type Overlay = { rect: Rect | null; session: number; animate: boolean }
+// `instant` marks a placement that was already true when the container
+// mounted: it shows without the fade, so nothing eases in on load.
+type Overlay = {
+  rect: Rect | null
+  session: number
+  animate: boolean
+  instant: boolean
+}
 
 /**
  * Where an overlay is, held outside React. The container that owns it hands
@@ -268,7 +275,12 @@ export type OverlayStore = {
 }
 
 export function createOverlayStore(): OverlayStore {
-  let overlay: Overlay = { rect: null, session: 0, animate: false }
+  let overlay: Overlay = {
+    rect: null,
+    session: 0,
+    animate: false,
+    instant: false,
+  }
   const listeners = new Set<() => void>()
   return {
     get: () => overlay,
@@ -368,7 +380,7 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
   )
 
   const light = React.useCallback(
-    (element: HTMLElement | null) => {
+    (element: HTMLElement | null, instant = false) => {
       const container = containerRef.current
       if (litRef.current !== element) {
         litRef.current?.removeAttribute(ACTIVE_ATTR)
@@ -384,6 +396,7 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
           rect,
           session: current.session,
           animate: current.rect !== null,
+          instant,
         }
       })
     },
@@ -391,35 +404,42 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
   )
 
   // Reads where the selection is, and returns the write that shows it.
-  const readSelection = React.useCallback(() => {
-    const container = containerRef.current
-    if (!container || !selected) return
-    const element = ownItems(selected)[0] ?? null
-    const rect =
-      element && element.offsetParent !== null
-        ? measureOverlay(element, container)
-        : null
-    return () =>
-      selection.set((current) => {
-        if (sameRect(current.rect, rect)) return current
-        return {
-          rect,
-          session: current.session,
-          // Slide between selected items; snap when one first appears.
-          animate: current.rect !== null && rect !== null,
-        }
-      })
-  }, [selected, ownItems, selection])
+  const readSelection = React.useCallback(
+    (instant = false) => {
+      const container = containerRef.current
+      if (!container || !selected) return
+      const element = ownItems(selected)[0] ?? null
+      const rect =
+        element && element.offsetParent !== null
+          ? measureOverlay(element, container)
+          : null
+      return () =>
+        selection.set((current) => {
+          if (sameRect(current.rect, rect)) return current
+          return {
+            rect,
+            session: current.session,
+            // Slide between selected items; snap when one first appears.
+            animate: current.rect !== null && rect !== null,
+            instant,
+          }
+        })
+    },
+    [selected, ownItems, selection]
+  )
 
   const syncSelection = React.useCallback(
     () => readSelection()?.(),
     [readSelection]
   )
 
-  const syncHighlighted = React.useCallback(() => {
-    if (!containerRef.current || !highlighted || pointerInside.current) return
-    light(ownItems(highlighted)[0] ?? null)
-  }, [highlighted, light, ownItems])
+  const syncHighlighted = React.useCallback(
+    (instant = false) => {
+      if (!containerRef.current || !highlighted || pointerInside.current) return
+      light(ownItems(highlighted)[0] ?? null, instant)
+    },
+    [highlighted, light, ownItems]
+  )
 
   // Selection and keyboard highlight follow the primitive's attributes.
   // The container often mounts later than the component (popups render in a
@@ -427,10 +447,10 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
   const observe = React.useCallback(
     (container: T) => {
       const cancelRead = measureOnMount(() => {
-        const showSelection = readSelection()
+        const showSelection = readSelection(true)
         return () => {
           showSelection?.()
-          syncHighlighted()
+          syncHighlighted(true)
         }
       })
       const observer = new MutationObserver(() => {
@@ -548,7 +568,11 @@ export function useFluidHover<T extends HTMLElement = HTMLElement>({
       if (event.pointerType !== "mouse" || !isOwnEvent(event)) return
       pointerInside.current = true
       itemList.current = null
-      hover.set((current) => ({ ...current, session: current.session + 1 }))
+      hover.set((current) => ({
+        ...current,
+        session: current.session + 1,
+        instant: false,
+      }))
     },
     [hover]
   )
@@ -750,6 +774,7 @@ function FluidHoverOverlay({
       aria-hidden
       data-visible={overlay.rect ? "" : undefined}
       data-animate={overlay.animate ? "" : undefined}
+      data-instant={overlay.instant ? "" : undefined}
       className={cn(
         "pointer-events-none absolute top-0 left-0 -z-10 opacity-0 data-visible:opacity-100",
         className

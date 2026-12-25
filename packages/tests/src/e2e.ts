@@ -66,7 +66,7 @@ const env = {
   ...process.env,
   FABRICATOR_REGISTRY_URL: REGISTRY_URL,
   BUN_INSTALL_CACHE_DIR: BUN_CACHE,
-  // Installs the icons and editor-native this checkout builds: see local-npm.ts.
+  // Installs the icons and native modules this checkout builds: see local-npm.ts.
   BUN_CONFIG_REGISTRY: LOCAL_NPM,
   npm_config_registry: LOCAL_NPM,
   pnpm_config_registry: LOCAL_NPM,
@@ -1866,6 +1866,7 @@ const packedPackages = [
   "packages/icons",
   "packages/icons-react-native",
   "packages/editor-native",
+  "packages/sweep-native",
   // Copy-in fabricator-root imports the theme package too, so every scenario
   // needs it until it is on npm.
   "packages/theme",

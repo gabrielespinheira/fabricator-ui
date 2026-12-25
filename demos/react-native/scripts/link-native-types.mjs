@@ -1,8 +1,8 @@
 // The library's React Native source lives in apps/web, where `react-native`
-// doesn't resolve: the website doesn't install it. The editor's native view,
-// packages/editor-native, is the same: it imports `expo`, which only this app
-// installs, and an install that links the package resolves it from its own
-// folder. TypeScript finds packages by walking up from each file, so the source
+// doesn't resolve: the website doesn't install it. The packages with native
+// code are the same: they import `expo`, which only this app installs, and an
+// install that links a package resolves it from the package's own folder.
+// TypeScript finds packages by walking up from each file, so the source
 // folders get a link to this app's node_modules. The links are gitignored, like
 // any node_modules.
 import { existsSync, lstatSync, rmSync, symlinkSync } from "node:fs"
@@ -14,6 +14,7 @@ const sourceFolders = [
   "../../apps/web/registry/native",
   "../../apps/web/examples/native",
   "../../packages/editor-native",
+  "../../packages/sweep-native",
 ]
 
 for (const folder of sourceFolders) {

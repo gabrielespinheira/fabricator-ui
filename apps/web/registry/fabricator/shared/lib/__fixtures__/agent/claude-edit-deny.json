@@ -1,0 +1,516 @@
+{
+ "agent": "claude-code",
+ "prompt": "Add a removeNote(notes, id) function to src/notes.js. Keep it short.",
+ "requests": [
+  {
+   "chunks": [
+    {
+     "t": 0,
+     "chunk": {
+      "type": "start"
+     }
+    },
+    {
+     "t": 7479,
+     "chunk": {
+      "type": "start-step"
+     }
+    },
+    {
+     "t": 9783,
+     "chunk": {
+      "type": "tool-input-available",
+      "toolCallId": "toolu_014ypDA8r5UyMWgRiuxFpemV",
+      "toolName": "Read",
+      "input": {
+       "file_path": "src/notes.js"
+      },
+      "providerExecuted": true
+     }
+    },
+    {
+     "t": 9785,
+     "chunk": {
+      "type": "tool-output-available",
+      "toolCallId": "toolu_014ypDA8r5UyMWgRiuxFpemV",
+      "output": "1\texport function addNote(notes, text) {\n2\t  return [...notes, { id: notes.length + 1, text, done: false }];\n3\t}\n4\t\n5\texport function toggleNote(notes, id) {\n6\t  return notes.map((note) => (note.id === id ? { ...note, done: !note.done } : note));\n7\t}\n8\t",
+      "providerExecuted": true
+     }
+    },
+    {
+     "t": 9789,
+     "chunk": {
+      "type": "finish-step"
+     }
+    },
+    {
+     "t": 11884,
+     "chunk": {
+      "type": "start-step"
+     }
+    },
+    {
+     "t": 11884,
+     "chunk": {
+      "type": "tool-input-available",
+      "toolCallId": "toolu_01FkjAS7AZ9HHm1jiXhTGRd7",
+      "toolName": "Edit",
+      "input": {
+       "file_path": "src/notes.js",
+       "old_string": "  return notes.map((note) => (note.id === id ? { ...note, done: !note.done } : note));\n}\n",
+       "new_string": "  return notes.map((note) => (note.id === id ? { ...note, done: !note.done } : note));\n}\n\nexport function removeNote(notes, id) {\n  return notes.filter((note) => note.id !== id);\n}\n",
+       "replace_all": false
+      },
+      "providerExecuted": true
+     }
+    },
+    {
+     "t": 11884,
+     "chunk": {
+      "type": "tool-input-available",
+      "toolCallId": "harness-file-change-2RQJWvPQpTOngmaF",
+      "toolName": "fileChange",
+      "input": {
+       "event": "modify",
+       "path": "src/notes.js"
+      },
+      "providerExecuted": true,
+      "providerMetadata": {
+       "acp": {
+        "toolCallId": "toolu_01FkjAS7AZ9HHm1jiXhTGRd7"
+       }
+      },
+      "dynamic": true
+     }
+    },
+    {
+     "t": 11885,
+     "chunk": {
+      "type": "tool-output-available",
+      "toolCallId": "harness-file-change-2RQJWvPQpTOngmaF",
+      "output": {
+       "event": "modify",
+       "path": "src/notes.js"
+      },
+      "providerExecuted": true,
+      "providerMetadata": {
+       "acp": {
+        "toolCallId": "toolu_01FkjAS7AZ9HHm1jiXhTGRd7"
+       }
+      },
+      "dynamic": true
+     }
+    },
+    {
+     "t": 12161,
+     "chunk": {
+      "type": "tool-approval-request",
+      "approvalId": "acp-permission-1",
+      "toolCallId": "toolu_01FkjAS7AZ9HHm1jiXhTGRd7"
+     }
+    },
+    {
+     "t": 12163,
+     "chunk": {
+      "type": "finish-step"
+     }
+    },
+    {
+     "t": 12164,
+     "chunk": {
+      "type": "finish",
+      "finishReason": "tool-calls",
+      "messageMetadata": {
+       "finishReason": "tool-calls"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "chunks": [
+    {
+     "t": 0,
+     "chunk": {
+      "type": "start"
+     }
+    },
+    {
+     "t": 0,
+     "chunk": {
+      "type": "tool-approval-response",
+      "approvalId": "acp-permission-1",
+      "approved": false,
+      "reason": "Not now, read only please.",
+      "providerExecuted": true
+     }
+    },
+    {
+     "t": 22,
+     "chunk": {
+      "type": "start-step"
+     }
+    },
+    {
+     "t": 22,
+     "chunk": {
+      "type": "tool-output-error",
+      "toolCallId": "toolu_01FkjAS7AZ9HHm1jiXhTGRd7",
+      "errorText": "User refused permission to run tool",
+      "providerExecuted": true
+     }
+    },
+    {
+     "t": 2621,
+     "chunk": {
+      "type": "start-step"
+     }
+    },
+    {
+     "t": 2621,
+     "chunk": {
+      "type": "text-start",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY"
+     }
+    },
+    {
+     "t": 2622,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "You"
+     }
+    },
+    {
+     "t": 2622,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " decl"
+     }
+    },
+    {
+     "t": 2622,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "ined the edit, so `src"
+     }
+    },
+    {
+     "t": 2623,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "/notes.js` h"
+     }
+    },
+    {
+     "t": 2623,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "asn't changed. Here"
+     }
+    },
+    {
+     "t": 2623,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "'s the function"
+     }
+    },
+    {
+     "t": 2624,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " I was"
+     }
+    },
+    {
+     "t": 2624,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " going to add at"
+     }
+    },
+    {
+     "t": 2624,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " the end of the file:\n\n```"
+     }
+    },
+    {
+     "t": 2624,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "js\nexport function removeNote"
+     }
+    },
+    {
+     "t": 2625,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "(notes, id) {"
+     }
+    },
+    {
+     "t": 2625,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "\n  return notes.filter(("
+     }
+    },
+    {
+     "t": 2625,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "note) => note.id !=="
+     }
+    },
+    {
+     "t": 2625,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " id);\n}\n```"
+     }
+    },
+    {
+     "t": 2625,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "\n\nLike `toggleNote`"
+     }
+    },
+    {
+     "t": 2625,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": ", it returns a new array and"
+     }
+    },
+    {
+     "t": 2625,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " le"
+     }
+    },
+    {
+     "t": 2625,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "aves the original al"
+     }
+    },
+    {
+     "t": 2626,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "one.\n\nOne thing to know"
+     }
+    },
+    {
+     "t": 2626,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": ": `addNote` s"
+     }
+    },
+    {
+     "t": 2626,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "ets the id"
+     }
+    },
+    {
+     "t": 2626,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " to `notes.length + "
+     }
+    },
+    {
+     "t": 2627,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "1`. After a note is remov"
+     }
+    },
+    {
+     "t": 2627,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "ed, the"
+     }
+    },
+    {
+     "t": 2628,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " next note"
+     }
+    },
+    {
+     "t": 2628,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " added can get the same id as one"
+     }
+    },
+    {
+     "t": 2628,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " that's still in"
+     }
+    },
+    {
+     "t": 2629,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " the list. For example, rem"
+     }
+    },
+    {
+     "t": 2629,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "ove note"
+     }
+    },
+    {
+     "t": 2629,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " 1 from `"
+     }
+    },
+    {
+     "t": 2629,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "[1, 2"
+     }
+    },
+    {
+     "t": 2630,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "]`, add a"
+     }
+    },
+    {
+     "t": 2630,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " note, and you have"
+     }
+    },
+    {
+     "t": 2630,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " two notes with id "
+     }
+    },
+    {
+     "t": 2630,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": "2.\n\nSay the"
+     }
+    },
+    {
+     "t": 2630,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " word if you want me to"
+     }
+    },
+    {
+     "t": 2631,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " make the edit, and"
+     }
+    },
+    {
+     "t": 2631,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " whether to fix the"
+     }
+    },
+    {
+     "t": 2632,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY",
+      "delta": " id issue too."
+     }
+    },
+    {
+     "t": 4583,
+     "chunk": {
+      "type": "text-end",
+      "id": "msg_011CiMbC3WBkzoabBNdqcEWY"
+     }
+    },
+    {
+     "t": 4584,
+     "chunk": {
+      "type": "finish-step"
+     }
+    },
+    {
+     "t": 4584,
+     "chunk": {
+      "type": "finish",
+      "finishReason": "stop",
+      "messageMetadata": {
+       "finishReason": "stop"
+      }
+     }
+    }
+   ],
+   "after": "approval",
+   "approved": false
+  }
+ ]
+}

@@ -3,6 +3,7 @@ import type * as React from "react"
 
 export const NATIVE_EXAMPLES: Record<string, () => React.ComponentType> = {
   "accordion": () => require("@/examples/native/accordion-example").AccordionExample,
+  "agent-chat": () => require("@/examples/native/agent-chat-example").AgentChatExample,
   "alert": () => require("@/examples/native/alert-example").AlertExample,
   "alert-dialog": () => require("@/examples/native/alert-dialog-example").AlertDialogExample,
   "app-nav": () => require("@/examples/native/app-nav-example").AppNavExample,
@@ -113,6 +114,7 @@ export const NATIVE_EXAMPLES: Record<string, () => React.ComponentType> = {
   "spinner": () => require("@/examples/native/spinner-example").SpinnerExample,
   "status-bar": () => require("@/examples/native/status-bar-example").StatusBarExample,
   "stepper": () => require("@/examples/native/stepper-example").StepperExample,
+  "sweep": () => require("@/examples/native/sweep-example").SweepExample,
   "switch": () => require("@/examples/native/switch-example").SwitchExample,
   "syntax-highlight": () => require("@/examples/native/syntax-highlight-example").SyntaxHighlightExample,
   "tab-strip": () => require("@/examples/native/tab-strip-example").TabStripExample,
@@ -147,6 +149,7 @@ export const NATIVE_DEFERRED: Record<string, { date: string; reason: string }> =
 /** Every demo's title, as its docs page writes it. */
 export const NATIVE_TITLES: Record<string, string> = {
   "accordion": "Accordion",
+  "agent-chat": "Agent Chat",
   "alert": "Alert",
   "alert-dialog": "Alert Dialog",
   "app-nav": "App Nav",
@@ -257,6 +260,7 @@ export const NATIVE_TITLES: Record<string, string> = {
   "spinner": "Spinner",
   "status-bar": "Status Bar",
   "stepper": "Stepper",
+  "sweep": "Sweep",
   "switch": "Switch",
   "syntax-highlight": "Syntax Highlight",
   "tab-strip": "Tab Strip",
@@ -286,11 +290,16 @@ export const NATIVE_TITLES: Record<string, string> = {
 
 /** Demos new or updated in a recent release: the docs sidebar's badges. */
 export const NATIVE_RELEASES: Record<string, "new" | "updated"> = {
+  "agent-chat": "new",
   "bot-face": "updated",
   "button": "updated",
+  "chain-of-thought": "updated",
   "controls": "new",
   "mcp-app": "updated",
   "resource-timeline": "new",
+  "sweep": "new",
+  "thread": "updated",
+  "tool-approval": "updated",
 }
 
 /** Icons new in a recent release, as `ui:`, `brands:` or `files:` keys. */

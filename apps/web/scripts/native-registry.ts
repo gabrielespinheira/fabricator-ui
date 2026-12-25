@@ -77,6 +77,8 @@ const SHARED_LIB_FILES = [
   "image-compare-model",
   "image-generation-model",
   "spring-model",
+  "sweep-light",
+  "sweep-model",
   "preview-rail-model",
   "rating-model",
   "folder-model",
@@ -95,6 +97,8 @@ const SHARED_LIB_FILES = [
   "thread-model",
   "local-thread",
   "thread-ai-sdk",
+  "agent-ui-message",
+  "agent-client",
   "todo-list-model",
   "file-diff-model",
   "test-results-model",
@@ -190,6 +194,7 @@ const SHARED_HOOK_FILES = [
   "use-delayed-save",
   "use-local-thread",
   "use-ai-sdk-thread",
+  "use-agent-chat",
 ] as const
 
 const SHARED_LIB_NAMES: ReadonlySet<string> = new Set(SHARED_LIB_FILES)

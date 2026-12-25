@@ -3,7 +3,8 @@
 Components for conversation and chat UI. Compose these instead of hand-rolling
 bubbles, scroll containers, dividers, or attachment cards.
 
-Install: `npx fabcli@latest add thread` for an AI chat, or
+Install: `npx fabcli@latest add thread` for an AI chat,
+`npx fabcli@latest add agent-chat agent-runtime` for a coding agent, or
 `npx fabcli@latest add message-scroller message attachment marker` for
 messaging between people.
 
@@ -12,6 +13,7 @@ Parts take another element through `render`. See [bases.md](./bases.md).
 ## Contents
 
 - An AI chat is a Thread
+- A coding agent's chat is AgentChat, on the user's own login
 - An agent's work is a ChainOfThought; the app's own UI is a chat component
 - Scrollable threads use MessageScroller
 - Message rows use Message
@@ -32,7 +34,9 @@ what chat screens get wrong: edits and retries keep versions with a pager,
 messages typed while a reply runs queue, Stop keeps what streamed, approvals
 and questions take the composer's place, and the reader's place holds while
 content above changes. Drive it with a controller: `useLocalThread` for your
-own backend, `useAiSdkThread` for the AI SDK, or your own object.
+own backend, `useAiSdkThread` for the AI SDK's `useChat`, or your own object.
+Denying an approval in Thread asks for an optional reason, which goes back to
+the model with the denial.
 
 Compose its parts (`ThreadViewport`, `ThreadMessages`, `ThreadComposer`) only
 where the screen needs something different, and the pieces below only for
@@ -53,6 +57,52 @@ const thread = useAiSdkThread(chat)
 
 <Thread controller={thread} assistant={{ name: "Scout" }} />
 ```
+
+---
+
+## A coding agent's chat is AgentChat, on the user's own login
+
+A chat with Claude Code, Codex, Antigravity, Grok Build, Cursor or another ACP
+agent is `AgentChat` with `useAgentChat()`. The agents run in the
+`agent-runtime` item, a server on the user's machine (a terminal, an Electron
+main process) that starts each agent through the AI SDK's harnesses. Each agent
+uses the login its user made in the agent's own CLI, so it runs on the user's
+own plan.
+
+- Never build a sign-in, an OAuth flow or a token field for an agent, and never
+  read, copy or pass its credentials. An agent that isn't signed in ends its
+  turn with a notice naming the command to run in a terminal (`codex login`).
+- The runtime listens on loopback for one person's machine. Don't deploy it to
+  run agents for other people: vendors' terms bar using subscription logins
+  that way. A hosted product uses API keys and a sandbox per user.
+- The agent and its mode (`ask`, `edit`, `full`) are fixed when the first
+  message starts the agent's session. Start chats in `ask`.
+- Previews, stories and tests replay recorded turns with
+  `createReplayTransport` and pass `runtime` instead of a running runtime.
+- On React Native, Expo's global `fetch` streams; pass `fetch` from
+  `expo/fetch` only if the app opts out of it.
+- In Electron, keep the runtime's packages out of the main-process bundle
+  (`@ai-sdk/harness-acp` reads files beside its own code), and stop it on
+  `will-quit` as `/docs/ai/agents` shows.
+
+**Incorrect:**
+
+```tsx
+// A login form that asks for the user's Claude token, and a hand-wired chat.
+<Input type="password" placeholder="Paste your Claude Code token" />
+<Thread controller={useAiSdkThread(useChat({ api: "/api/claude" }))} />
+```
+
+**Correct:**
+
+```tsx
+// Server, on the user's machine: bun lib/agent-runtime-serve.ts ~/code/app
+const controller = useAgentChat()
+
+<AgentChat controller={controller} suggestions={["Fix the failing test"]} />
+```
+
+Docs: `/docs/components/agent-chat`, `/docs/ai` and `/docs/ai/agents`.
 
 ---
 

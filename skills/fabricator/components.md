@@ -170,6 +170,7 @@ One headline number is a `CardValue` with its `Delta` in the header's `CardActio
 | `toast`, `sonner` | A result just now: `toast`. `sonner` keeps Sonner's `toast()` calls, on the same engine |
 | `empty` | Nothing here, and what to do about it |
 | `morph-island` | One live activity that changes: a timer, a call, an upload, a save | `MorphIsland value` with one `MorphIslandContent value` per state, all mounted; it morphs to the current one's size. A status region: keep each state short |
+| `sweep` | The one step that changes the whole screen: paid, signed in, the app opening from its landing page | A function: `sweep(() => setStep("paid"), { from: event.currentTarget, colors: "green" })`. Finish the work first; `useSweep()` for Next's `router.push`. At most one in a flow, never for ordinary navigation, tabs or part of a page |
 | `skeleton` | A box whose size is known before its data |
 | `spinner` | In the control that started a wait (a `Button` draws its own with `loading`); 22 variants, one per product |
 | `progress` | Known length, a goal, a limit |
@@ -183,6 +184,7 @@ How loud each is: [states.md](states.md#how-loud).
 | Component          | Reach for it when                                                                              |
 | ------------------ | ---------------------------------------------------------------------------------------------- |
 | `thread`           | Any AI chat: transcript, each reply's chain and answer, composer, edits, versions, queue       |
+| `agent-chat`       | A coding agent (Claude Code, Codex…) on the user's machine and login; `agent-runtime` runs it  |
 | `chain-of-thought` | One reply's work above its answer: narrates live, sums up after; adapters for SDKs             |
 | `reasoning`        | A model's thinking alone: one line, "Thought for 8s", folds; hidden thinking says so           |
 | `trace`            | Lines of work with status outside chat: a deploy, a sync; the row the chain is built on        |
@@ -199,7 +201,7 @@ How loud each is: [states.md](states.md#how-loud).
 | `questionnaire`    | An assistant's clarifying questions, in the composer's place                                   |
 | `bot-face`         | An assistant's identity, acting out 26 states and gestures; `useBotFaceState`                  |
 | `tool-call`        | A tool the agent ran: status, live duration, streaming output; `ToolCallGroup`                 |
-| `tool-approval`    | Asking before a tool runs: allow once, always (scoped), deny; risky tools hold                 |
+| `tool-approval`    | Asking before a tool runs: allow once, always (scoped), deny with a reason; risky tools hold   |
 | `todo-list`        | An agent's plan: tasks moving ring to spinner to check, "2 of 5", folds when done              |
 | `file-diff`        | An agent's edit to a file: streaming rows, counts, folds; `FileDiffGroup`, `parsePatch`        |
 | `test-results`     | A test run: counts, status bar, failures first with stack; JUnit/Vitest parsers                |

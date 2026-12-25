@@ -90,7 +90,7 @@ On React Native it comes with a native module, `@fabricator-ui/sweep-native`, so
 
 ### Tool Approval
 
-Deny can ask why. With `askReason`, Deny opens a field first, and `onDeny` gets what the person typed; the answered line shows it as a quote. `decision={{ kind: "automatic" }}` says "Allowed automatically" for a call the agent's mode allowed without asking. On the web and React Native. See [Tool Approval](/docs/components/tool-approval).
+Deny can ask why. With `askReason`, Deny opens a field first, and `onDeny` gets what the person typed; the answered line shows it as a quote. `decision={{ kind: "automatic" }}` says "Allowed automatically" for a call the agent's mode allowed without asking. In a narrow card the status badge moves under the title, so the title keeps whole words instead of breaking inside one. On the web and React Native. See [Tool Approval](/docs/components/tool-approval).
 
 ### Thread
 
@@ -98,7 +98,7 @@ Denying an approval asks for an optional reason, and `useAiSdkThread` sends it t
 
 ### Chain of Thought
 
-A denied call shows the person's reason under it. `fromAiSdkMessage` reads what the [agent runtime](/docs/ai/agents) adds to the AI SDK's message: the agent's plan, notices such as an agent that isn't signed in, file changes folded into the edit that made them, and usage and the stop reason from the message's metadata. A turn the person stopped shows as stopped, with the call it cut off cancelled rather than failed. See [Chain of Thought](/docs/components/chain-of-thought).
+A denied call shows the person's reason under it. `fromAiSdkMessage` reads what the [agent runtime](/docs/ai/agents) adds to the AI SDK's message: the agent's plan, notices such as an agent that isn't signed in, file changes folded into the edit that made them, and usage and the stop reason from the message's metadata. A turn the person stopped shows as stopped, with the call it cut off cancelled rather than failed, and a command Codex sent before its input shows as a step that ran rather than an error. See [Chain of Thought](/docs/components/chain-of-thought).
 
 ### BotFace
 
@@ -223,6 +223,10 @@ With `prefers-reduced-transparency: reduce`, menus, bars and media players draw 
 
 `FabricatorRoot` takes `network`: `auto` (the default), `full` or `lite`. In lite mode Video Player and Audio Player load nothing until someone presses play, and Signal Map stops sending signals on its own. `auto` follows the browser's data saver and connection speed, which only Chromium reports; React Native apps pass what they know. See [Theme](/docs/foundations/theme#network).
 
+### Message Actions
+
+The copy icon pops when it turns into a check and when it turns back, as Syntax Highlight's does. It used to pop only when the actions first appeared.
+
 ### Performance
 
 Measured in Chrome on a page of about 3,150 elements with the App Shell, against 0.13.1:
@@ -230,11 +234,16 @@ Measured in Chrome on a page of about 3,150 elements with the App Shell, against
 - **Adding to a page** restyles 67 elements where it restyled 806, about 0.7ms instead of 14ms. Every message, row and popup pays this.
 - **Toggling the sidebar** lays the page out in 11ms, down from 101ms.
 - **Opening a tooltip** restyles 35 elements, down from 322.
+- **Mounting the page** takes about a quarter less style work. Tailwind's `*:` and `**:` rules, which style a component's children, hid the parent they need from the browser's quick check, so each was tried on every element. The site and `@fab-js/react` now write them so the check skips them; components added with `fabcli add` keep Tailwind's form.
+- **Nothing eases into place on load.** What a component starts with is simply there: Accordion's corners and its open panel's text, Slider's thumb, Carousel's and Scroll Area's edge fades, Sidebar's row badges and actions, Bottom Nav's clusters, Multi Select's chips, Command's height and first row, the copy icons and the gliding highlight. Each animates from its first change. Mounting the page starts 37 animations, down from 101, and none of them is a transition.
+- **The first Scroll Area on a page** restyles about 60 elements as it mounts. It used to restyle the whole page.
 - **Citation, File Tree, File Diff, Thread and Chain of Thought** are about 100 KB (gzip) smaller to load. Rarer file icons load when they are first shown.
 - **Scroll Area** mounts its edge blur when there is something to scroll to.
 - **Progress, Todo List, Artifact, Properties and Image Generation** fill their bars with a transform instead of a width.
 - **Bot Face, Signal Map, Instrument Dial, Text Motion, Image Compare and Spinner** stop while they are off screen or the tab is hidden.
 - **Images** in Citation, Thread, Chain of Thought, Attachment and Audio Player load when they come near the screen.
+
+`@fab-js/react` puts a utility that four or more components use in `styles.css` once, where it took twelve: each copy was matched again on every element that used it. With every component's CSS loaded, 100 Checkboxes mount with 17% less style work and 100 Skeletons with 27% less. An app with a handful of components downloads up to 9 KB (gzip) more CSS, one with 15 to 30 about the same, and one with 120 about 33 KB less.
 
 On React Native, Attachment's pinch and pan and Image Compare's divider run on the UI thread, Combobox and Multi Select rows stay as they are while you type, Data Table no longer renders while it scrolls through rows it has, and Signal Map redraws its signals without its map.
 

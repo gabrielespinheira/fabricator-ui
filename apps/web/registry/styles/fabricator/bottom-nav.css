@@ -26,10 +26,11 @@
      beside it make room as it does; one that search hides folds back the
      same way. One that leaves fades and shrinks where it was, out of the
      layout, while the next scene takes its place. Search grows into the room
-     the others give up, and gives way before the folded tab does. Reduced
+     the others give up, and gives way before the folded tab does. The
+     clusters a bar mounts with are already there (data-instant). Reduced
      motion keeps the fade alone. */
 .cn-bottom-nav-cluster {
-  @apply pointer-events-auto shrink-0 grid-cols-[minmax(0,1fr)] transition-[grid-template-columns,opacity,scale,flex-grow] duration-soft-spring ease-soft-spring data-grow:shrink data-grow:grow data-hidden:pointer-events-none data-hidden:scale-90 data-hidden:grid-cols-[minmax(0,0fr)] data-hidden:opacity-0 data-leaving:pointer-events-none data-leaving:scale-90 data-leaving:opacity-0 data-leaving:duration-move-exit data-leaving:ease-exit data-[part=tabs]:shrink in-data-[mode=search]:data-[part=tabs]:shrink-0 motion-reduce:scale-100! starting:scale-90 starting:grid-cols-[minmax(0,0fr)] starting:opacity-0;
+  @apply pointer-events-auto shrink-0 grid-cols-[minmax(0,1fr)] transition-[grid-template-columns,opacity,scale,flex-grow] duration-soft-spring ease-soft-spring group-data-instant/bottom-nav:transition-none data-grow:shrink data-grow:grow data-hidden:pointer-events-none data-hidden:scale-90 data-hidden:grid-cols-[minmax(0,0fr)] data-hidden:opacity-0 data-leaving:pointer-events-none data-leaving:scale-90 data-leaving:opacity-0 data-leaving:duration-move-exit data-leaving:ease-exit data-[part=tabs]:shrink in-data-[mode=search]:data-[part=tabs]:shrink-0 motion-reduce:scale-100! starting:scale-90 starting:grid-cols-[minmax(0,0fr)] starting:opacity-0;
 }
 
 /* A capsule: surface 3 with its shadow, on the wrapping corner around a

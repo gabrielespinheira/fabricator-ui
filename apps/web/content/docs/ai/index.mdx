@@ -1,0 +1,106 @@
+---
+title: AI SDK
+description: How Fabricator UI's AI components run on the AI SDK, from a model your server calls to a coding agent on the user's machine.
+---
+
+Fabricator UI's AI components read the [AI SDK](https://ai-sdk.dev)'s messages. `useChat` holds the conversation on the client, the UI message stream carries it from the server, and the components show it: [Thread](/docs/components/thread) for the whole chat, [Chain of Thought](/docs/components/chain-of-thought) for each reply's work, [Tool Approval](/docs/components/tool-approval) for what needs a yes, and [Agent Chat](/docs/components/agent-chat) for a coding agent. The same code runs in a browser, a desktop window and a React Native app.
+
+| You're building                                                         | Use                                                                                  |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| A chat with a model your server calls                                   | `useChat`, `useAiSdkThread` and [Thread](/docs/components/thread)                    |
+| A coding agent on the user's machine, on their own plan                 | [Agent Chat](/docs/components/agent-chat) and the [agent runtime](/docs/ai/agents)   |
+| A chat over your own stream, ACP, the Claude Agent SDK or the Codex SDK | `useLocalThread` with a [chain adapter](/docs/components/chain-of-thought#providers) |
+
+## A chat with a model
+
+```bash
+npx fabcli@latest add thread thread-ai-sdk
+```
+
+The route streams the reply as UI message parts. Send reasoning too, so Chain of Thought can show it:
+
+```ts title="app/api/chat/route.ts"
+import { anthropic } from "@ai-sdk/anthropic"
+import { convertToModelMessages, streamText } from "ai"
+
+export async function POST(request: Request) {
+  const { messages } = await request.json()
+  const result = streamText({
+    model: anthropic("claude-sonnet-5-6"),
+    messages: await convertToModelMessages(messages),
+  })
+  return result.toUIMessageStreamResponse({ sendReasoning: true })
+}
+```
+
+`useAiSdkThread` turns `useChat`'s result into Thread's controller:
+
+```tsx title="components/chat.tsx"
+"use client"
+
+import { useChat } from "@ai-sdk/react"
+
+import { useAiSdkThread } from "@/hooks/use-ai-sdk-thread"
+import { Thread } from "@/components/ui/thread"
+
+export function Chat() {
+  const thread = useAiSdkThread(useChat())
+  return <Thread controller={thread} />
+}
+```
+
+Thread then covers what a chat needs past the first message: versions for Retry and Edit, a queue for messages sent during a reply, approvals in the composer's place, Stop and resuming a stream. [Thread's page](/docs/components/thread#useaisdkthread) maps each of its actions to `useChat`.
+
+## How a message shows
+
+`fromAiSdkMessage` reads each assistant message into the steps Chain of Thought shows, and `useAiSdkThread` calls it for you. It reads parts by their shape and imports nothing from `ai`, so a part type it doesn't know is skipped rather than breaking the reply.
+
+| AI SDK part                     | Shows as                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------ |
+| `reasoning`                     | A Reasoning step                                                         |
+| `text`                          | The answer, or narration between steps                                   |
+| `tool-*`, `dynamic-tool`        | A tool step with its input, output or error, approval and an edit's diff |
+| `source-url`, `source-document` | One sources step per run of them                                         |
+| `file`                          | Media                                                                    |
+| `data-agent-plan`               | A plan step, updated in place                                            |
+| `data-agent-notice`             | A notice: not signed in, a rate limit, an agent error                    |
+| Any other `data-*`              | A data step, or your own renderer through `renderStep`                   |
+
+A tool part's state sets the step's status: `input-streaming` and `input-available` run, `approval-requested` waits for the person, `output-available` is done, `output-error` failed and `output-denied` was denied. A denied approval keeps the person's reason, which the step shows under the call. An approval answered without asking anyone (`isAutomatic`) marks the step `autoApproved`; Tool Approval says so with `decision={{ kind: "automatic" }}`.
+
+The message's metadata is the run's: `usage` fills the run's token counts and `finishReason` its stop reason.
+
+## The agent message
+
+A coding agent says more than a model does: its plan, its slash commands, how full its context window is. `agent-ui-message` types that as one message both sides share, `UIMessage<AgentMetadata, AgentDataParts>`:
+
+| Field                | Carries                                                                                             |
+| -------------------- | --------------------------------------------------------------------------------------------------- |
+| Metadata             | `agent`, `model`, `mode`, `usage` (with `contextUsed` and `contextWindow`), `finishReason`          |
+| `data-agent-plan`    | The agent's plan, `entries` with `content`, `status` and `priority`, replaced whole by id           |
+| `data-agent-notice`  | `severity`, `message`, `code` (`sign-in`, `not-installed`, …), the `command` to run, `retryAt`      |
+| `data-agent-session` | Sent transient: the session's `state`, `mode`, `model`, `modes`, `models`, `commands` and `context` |
+
+The types import nothing, so the package takes no dependency for them. The [agent runtime](/docs/ai/agents) writes these parts, `fromAiSdkMessage` reads the plan and notices into steps, and `useAgentChat` keeps the session part for the composer.
+
+## Approvals
+
+A tool that needs permission arrives as `approval-requested`. Thread shows [Tool Approval](/docs/components/tool-approval) in the composer's place, and the answer goes back through `addToolApprovalResponse`, with the reason when the person denies with one. Pass `sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses` to `useChat` so the answer continues the turn on its own; `useAgentChat` does.
+
+## Stop and the queue
+
+Stop calls `useChat`'s `stop()`, which ends the request. For an agent, that's not enough: the agent would keep working. `useAgentChat`'s transport also asks the runtime to stop the agent's turn. The runtime ends the stopped turn with `finishReason: "abort"` in its metadata, so Chain of Thought shows the run as Stopped and the call it cut off as cancelled, not failed.
+
+A message sent while a reply runs waits in Thread's queue above the composer, where it can be edited, removed or sent now. Send now stops the reply and sends it.
+
+## React Native
+
+The same hooks run in Expo. Expo's runtime provides what `useChat` reads: `structuredClone`, `TextDecoderStream`, streams, and a global `fetch` that streams, which is `expo/fetch`. If your app keeps React Native's own `fetch` (`EXPO_PUBLIC_USE_RN_FETCH`), which can't stream, pass `expo/fetch` to the transport instead:
+
+```tsx
+import { fetch } from "expo/fetch"
+
+const controller = useAgentChat({ url: "http://127.0.0.1:4111", fetch })
+```
+
+For your own route, pass it to `DefaultChatTransport`: `new DefaultChatTransport({ api, fetch })`.

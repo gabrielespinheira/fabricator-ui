@@ -1,0 +1,579 @@
+{
+ "agent": "claude-code",
+ "prompt": "Add a removeNote(notes, id) function to src/notes.js. Keep it short.",
+ "requests": [
+  {
+   "chunks": [
+    {
+     "t": 0,
+     "chunk": {
+      "type": "start"
+     }
+    },
+    {
+     "t": 3205,
+     "chunk": {
+      "type": "start-step"
+     }
+    },
+    {
+     "t": 4790,
+     "chunk": {
+      "type": "tool-input-error",
+      "toolCallId": "toolu_01B1oCUWtskCQV7tjhtr3z4R",
+      "toolName": "Read",
+      "input": {
+       "file_path": "src/notes.js"
+      },
+      "providerExecuted": true,
+      "dynamic": true,
+      "errorText": "AI_NoSuchToolError: Model tried to call unavailable tool 'Read'. Available tools: ."
+     }
+    },
+    {
+     "t": 4805,
+     "chunk": {
+      "type": "tool-output-available",
+      "toolCallId": "toolu_01B1oCUWtskCQV7tjhtr3z4R",
+      "output": "1\texport function addNote(notes, text) {\n2\t  return [...notes, { id: notes.length + 1, text, done: false }];\n3\t}\n4\t\n5\texport function toggleNote(notes, id) {\n6\t  return notes.map((note) => (note.id === id ? { ...note, done: !note.done } : note));\n7\t}\n8\t",
+      "providerExecuted": true
+     }
+    },
+    {
+     "t": 4806,
+     "chunk": {
+      "type": "finish-step"
+     }
+    },
+    {
+     "t": 6208,
+     "chunk": {
+      "type": "start-step"
+     }
+    },
+    {
+     "t": 6208,
+     "chunk": {
+      "type": "tool-input-error",
+      "toolCallId": "toolu_015Wd4X8aJr22mjFjQzVzCov",
+      "toolName": "Edit",
+      "input": {
+       "file_path": "src/notes.js"
+      },
+      "providerExecuted": true,
+      "dynamic": true,
+      "errorText": "AI_NoSuchToolError: Model tried to call unavailable tool 'Edit'. Available tools: ."
+     }
+    },
+    {
+     "t": 6208,
+     "chunk": {
+      "type": "tool-input-available",
+      "toolCallId": "harness-file-change-8QDIeCaX19a4ZJRJ",
+      "toolName": "fileChange",
+      "input": {
+       "event": "modify",
+       "path": "src/notes.js"
+      },
+      "providerExecuted": true,
+      "providerMetadata": {
+       "acp": {
+        "toolCallId": "toolu_015Wd4X8aJr22mjFjQzVzCov"
+       }
+      },
+      "dynamic": true
+     }
+    },
+    {
+     "t": 6209,
+     "chunk": {
+      "type": "tool-output-available",
+      "toolCallId": "harness-file-change-8QDIeCaX19a4ZJRJ",
+      "output": {
+       "event": "modify",
+       "path": "src/notes.js"
+      },
+      "providerExecuted": true,
+      "providerMetadata": {
+       "acp": {
+        "toolCallId": "toolu_015Wd4X8aJr22mjFjQzVzCov"
+       }
+      },
+      "dynamic": true
+     }
+    },
+    {
+     "t": 6611,
+     "chunk": {
+      "type": "tool-output-error",
+      "toolCallId": "toolu_015Wd4X8aJr22mjFjQzVzCov",
+      "errorText": "<tool_use_error>String to replace not found in file.\nString:     : note));\n}\n</tool_use_error>",
+      "providerExecuted": true
+     }
+    },
+    {
+     "t": 6612,
+     "chunk": {
+      "type": "finish-step"
+     }
+    },
+    {
+     "t": 8004,
+     "chunk": {
+      "type": "start-step"
+     }
+    },
+    {
+     "t": 8004,
+     "chunk": {
+      "type": "tool-input-error",
+      "toolCallId": "toolu_01FDGas7C2MPtM88S1BCwtKS",
+      "toolName": "Edit",
+      "input": {
+       "file_path": "src/notes.js"
+      },
+      "providerExecuted": true,
+      "dynamic": true,
+      "errorText": "AI_NoSuchToolError: Model tried to call unavailable tool 'Edit'. Available tools: ."
+     }
+    },
+    {
+     "t": 8004,
+     "chunk": {
+      "type": "tool-input-available",
+      "toolCallId": "harness-file-change-HOYFJBSdi9Ex7LWR",
+      "toolName": "fileChange",
+      "input": {
+       "event": "modify",
+       "path": "src/notes.js"
+      },
+      "providerExecuted": true,
+      "providerMetadata": {
+       "acp": {
+        "toolCallId": "toolu_01FDGas7C2MPtM88S1BCwtKS"
+       }
+      },
+      "dynamic": true
+     }
+    },
+    {
+     "t": 8004,
+     "chunk": {
+      "type": "tool-output-available",
+      "toolCallId": "harness-file-change-HOYFJBSdi9Ex7LWR",
+      "output": {
+       "event": "modify",
+       "path": "src/notes.js"
+      },
+      "providerExecuted": true,
+      "providerMetadata": {
+       "acp": {
+        "toolCallId": "toolu_01FDGas7C2MPtM88S1BCwtKS"
+       }
+      },
+      "dynamic": true
+     }
+    },
+    {
+     "t": 8591,
+     "chunk": {
+      "type": "tool-approval-request",
+      "approvalId": "acp-permission-1",
+      "toolCallId": "toolu_01FDGas7C2MPtM88S1BCwtKS"
+     }
+    },
+    {
+     "t": 8592,
+     "chunk": {
+      "type": "finish-step"
+     }
+    },
+    {
+     "t": 8593,
+     "chunk": {
+      "type": "finish",
+      "finishReason": "tool-calls",
+      "messageMetadata": {
+       "finishReason": "tool-calls"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "chunks": [
+    {
+     "t": 0,
+     "chunk": {
+      "type": "start"
+     }
+    },
+    {
+     "t": 0,
+     "chunk": {
+      "type": "tool-approval-response",
+      "approvalId": "acp-permission-1",
+      "approved": true,
+      "providerExecuted": true
+     }
+    },
+    {
+     "t": 42,
+     "chunk": {
+      "type": "start-step"
+     }
+    },
+    {
+     "t": 42,
+     "chunk": {
+      "type": "tool-output-available",
+      "toolCallId": "toolu_01FDGas7C2MPtM88S1BCwtKS",
+      "output": "The file src/notes.js has been updated successfully. (file state is current in your context — no need to Read it back)"
+     }
+    },
+    {
+     "t": 2644,
+     "chunk": {
+      "type": "start-step"
+     }
+    },
+    {
+     "t": 2644,
+     "chunk": {
+      "type": "text-start",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN"
+     }
+    },
+    {
+     "t": 2645,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": "I added `removeNote"
+     }
+    },
+    {
+     "t": 2645,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": "` to `src/notes."
+     }
+    },
+    {
+     "t": 2646,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": "js:9`. It returns"
+     }
+    },
+    {
+     "t": 2646,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " a new array without the note that"
+     }
+    },
+    {
+     "t": 2646,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " has the given id"
+     }
+    },
+    {
+     "t": 2647,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " and"
+     }
+    },
+    {
+     "t": 2648,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " leaves the original array"
+     }
+    },
+    {
+     "t": 2649,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " unchanged, like the other"
+     }
+    },
+    {
+     "t": 2650,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " functions in"
+     }
+    },
+    {
+     "t": 2650,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " the file. I haven't run"
+     }
+    },
+    {
+     "t": 2651,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " it.\n\n```js\nexport function"
+     }
+    },
+    {
+     "t": 2651,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " removeNote(notes,"
+     }
+    },
+    {
+     "t": 2652,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " id) {\n  return notes"
+     }
+    },
+    {
+     "t": 2652,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": ".filter((note) => note"
+     }
+    },
+    {
+     "t": 2653,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": ".id !== id);\n}"
+     }
+    },
+    {
+     "t": 2654,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": "\n```\n\nThere's a probl"
+     }
+    },
+    {
+     "t": 2654,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": "em with how"
+     }
+    },
+    {
+     "t": 2654,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " ids are made: `addN"
+     }
+    },
+    {
+     "t": 2655,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": "ote` uses `notes."
+     }
+    },
+    {
+     "t": 2655,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": "length + 1`"
+     }
+    },
+    {
+     "t": 2656,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": ", so two notes can end up"
+     }
+    },
+    {
+     "t": 2656,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " with the same id once you remove"
+     }
+    },
+    {
+     "t": 2656,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " one. For example, with notes"
+     }
+    },
+    {
+     "t": 2657,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " 1, 2 and "
+     }
+    },
+    {
+     "t": 2657,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": "3, removing 1 and"
+     }
+    },
+    {
+     "t": 2657,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " then adding a note g"
+     }
+    },
+    {
+     "t": 2657,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": "ives the new note id "
+     }
+    },
+    {
+     "t": 2658,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": "3, the same as an"
+     }
+    },
+    {
+     "t": 2658,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " existing note. Then"
+     }
+    },
+    {
+     "t": 2659,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " `toggleNote"
+     }
+    },
+    {
+     "t": 2659,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": "` and `removeN"
+     }
+    },
+    {
+     "t": 2660,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": "ote` would change both not"
+     }
+    },
+    {
+     "t": 2660,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": "es. Using the high"
+     }
+    },
+    {
+     "t": 2661,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": "est existing id plus"
+     }
+    },
+    {
+     "t": 2661,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " one in `addNote"
+     }
+    },
+    {
+     "t": 2662,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": "` would fix this. I"
+     }
+    },
+    {
+     "t": 2662,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": " can make that change if you want"
+     }
+    },
+    {
+     "t": 2663,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN",
+      "delta": "."
+     }
+    },
+    {
+     "t": 4856,
+     "chunk": {
+      "type": "text-end",
+      "id": "msg_011CiMb7zPoGcmyJ4pFZrHAN"
+     }
+    },
+    {
+     "t": 4856,
+     "chunk": {
+      "type": "finish-step"
+     }
+    },
+    {
+     "t": 4857,
+     "chunk": {
+      "type": "finish",
+      "finishReason": "stop",
+      "messageMetadata": {
+       "finishReason": "stop"
+      }
+     }
+    }
+   ],
+   "after": "approval",
+   "approved": true
+  }
+ ]
+}

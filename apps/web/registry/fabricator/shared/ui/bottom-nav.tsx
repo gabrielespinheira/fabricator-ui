@@ -410,6 +410,24 @@ function BottomNav({
     }
   })
 
+  // Clusters grow in as they arrive, but the ones the bar mounts with are
+  // simply there: the bar renders holding still (data-instant), so not even a
+  // server-rendered page plays their entrance, and lets go two frames after
+  // it mounts.
+  React.useLayoutEffect(() => {
+    const nav = navRef.current
+    if (!nav) return
+    // No write when the markup holds it; back on after a StrictMode remount.
+    nav.toggleAttribute("data-instant", true)
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => nav.removeAttribute("data-instant"))
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      nav.removeAttribute("data-instant")
+    }
+  }, [])
+
   // Measured again once a cluster at the end settles, and when the row or a
   // cluster changes size without a render: a window resize, new content.
   const hasAccessory = accessories.length > 0
@@ -464,6 +482,7 @@ function BottomNav({
         data-labels={labels}
         data-mode={mode}
         data-unfolding={isUnfolding ? "" : undefined}
+        data-instant=""
         className={cn(
           "cn-bottom-nav group/bottom-nav relative isolate flex max-w-full flex-col",
           className

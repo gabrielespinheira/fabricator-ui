@@ -74,6 +74,10 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "engine",
     note: "The transcript is an inverted list that sticks to the bottom. An edit happens in the composer under an “Editing message” line. A component never docks above the composer, and the side panel always opens as a sheet.",
   },
+  "agent-chat": {
+    tier: "same",
+    note: "Built on Thread, so Thread's notes apply. The app reaches the agent runtime over the network: the iOS Simulator at `http://127.0.0.1:4111`, the Android emulator after `adb reverse tcp:4111 tcp:4111`. A real phone can't, because the runtime listens on its computer's loopback only. Expo's global `fetch` streams; an app that keeps React Native's own passes `fetch` from `expo/fetch` to `useAgentChat`.",
+  },
   trace: {
     tier: "same",
     note: "A live turn pulses instead of shimmering.",
@@ -131,6 +135,10 @@ export const NATIVE_DIFFERENCES: Record<
     note: "Button variants, sizes, labels and the sun and moon's quarter turn use native views. React Native can't snapshot the screen, so the reveal paints the next theme's background in the transition's shape from the button, switches the app's theme once it covers the screen, then fades away. `fade` fills the screen with that colour; `blur` blurs the screen under the sweep with a native blur view. Reduced motion and `none` switch at once.",
   },
 
+  sweep: {
+    tier: "engine",
+    note: "Our own native module (`@fabricator-ui/sweep-native`) photographs the screen and plays the light, so the app needs a development build: in Expo Go the screen changes at once. `from` takes an edge, a ref to a view or a press event's `currentTarget`. When the change is a navigation, set that screen's own animation to `none`, or it slides under the light. On Android the screen changes at once while React Native's own `Modal` is open, because that is a window of its own; Fabricator's dialogs and sheets aren't.",
+  },
   "color-picker": {
     tier: "touch",
     note: "The color area follows touch and the sliders expose hue and opacity. HEX, RGB, HSL, OKLCH, swatches and popover triggers share the web model. There is no screen eyedropper or hover cursor.",

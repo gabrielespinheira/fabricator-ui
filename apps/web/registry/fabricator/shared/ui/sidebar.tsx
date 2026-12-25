@@ -1662,23 +1662,45 @@ function useMenuRow(isSubRow: boolean) {
     showOnHover: false,
     hasBadge: false,
   })
+  // Actions and badges register from their own layout effects, after the
+  // row's first render. A gutter that arrives while the row mounts lands at
+  // once (data-instant for two frames) instead of sliding the label over.
+  const element = React.useRef<HTMLLIElement>(null)
+  const isMounting = React.useRef(true)
+  const isTrailingOnMount = React.useRef(false)
   const setActions = React.useCallback(
-    (actionCount: number, showOnHover: boolean) =>
+    (actionCount: number, showOnHover: boolean) => {
+      if (isMounting.current && actionCount > 0) {
+        isTrailingOnMount.current = true
+      }
       setTrailing((current) =>
         current.actionCount === actionCount &&
         current.showOnHover === showOnHover
           ? current
           : { ...current, actionCount, showOnHover }
-      ),
+      )
+    },
     []
   )
-  const setHasBadge = React.useCallback(
-    (hasBadge: boolean) =>
-      setTrailing((current) =>
-        current.hasBadge === hasBadge ? current : { ...current, hasBadge }
-      ),
-    []
-  )
+  const setHasBadge = React.useCallback((hasBadge: boolean) => {
+    if (isMounting.current && hasBadge) isTrailingOnMount.current = true
+    setTrailing((current) =>
+      current.hasBadge === hasBadge ? current : { ...current, hasBadge }
+    )
+  }, [])
+  React.useLayoutEffect(() => {
+    isMounting.current = false
+    const row = element.current
+    if (!row || !isTrailingOnMount.current) return
+    row.setAttribute("data-instant", "")
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => row.removeAttribute("data-instant"))
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      row.removeAttribute("data-instant")
+    }
+  }, [])
   const context = React.useMemo(
     () => ({ setActions, setHasBadge, isSubRow }),
     [setActions, setHasBadge, isSubRow]
@@ -1691,19 +1713,22 @@ function useMenuRow(isSubRow: boolean) {
     "--sidebar-menu-gutter-hover": hover,
   } as React.CSSProperties
 
-  return { context, style }
+  return { context, style, element }
 }
 
 function SidebarMenuItem({
   className,
   style,
+  ref,
   ...props
 }: React.ComponentProps<"li">) {
   const row = useMenuRow(false)
+  const mergedRef = useMergedRef(row.element, ref)
 
   return (
     <SidebarMenuItemContext.Provider value={row.context}>
       <li
+        ref={mergedRef}
         data-slot="sidebar-menu-item"
         data-sidebar="menu-item"
         className={cn("group/menu-item relative", className)}
@@ -2050,13 +2075,16 @@ function SidebarMenuSub({
 function SidebarMenuSubItem({
   className,
   style,
+  ref,
   ...props
 }: React.ComponentProps<"li">) {
   const row = useMenuRow(true)
+  const mergedRef = useMergedRef(row.element, ref)
 
   return (
     <SidebarMenuItemContext.Provider value={row.context}>
       <li
+        ref={mergedRef}
         data-slot="sidebar-menu-sub-item"
         data-sidebar="menu-sub-item"
         className={cn("group/menu-sub-item relative", className)}

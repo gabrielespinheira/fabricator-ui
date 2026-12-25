@@ -64,6 +64,48 @@
   @apply px-(--density-12) pt-0 pb-(--density-12);
 }
 
+/* MARK: Agent Chat */
+
+/* The chat fills what holds it; Thread inside paints the surface and lays
+     out the transcript and the composer. */
+.cn-agent-chat {
+  @apply min-w-0;
+}
+
+/* The greeting names the agent, in the size Thread's own greeting takes. */
+.cn-agent-chat-greeting {
+  @apply text-center font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground;
+}
+
+/* The runtime's line over the composer, in Thread's banner text. */
+.cn-agent-chat-banner-text {
+  @apply text-center text-(length:--type-sm-size) text-muted-foreground;
+}
+
+/* The agent's name beside its mark, as the model's name sits beside send;
+     the mode's shield after it a step quieter. */
+.cn-agent-chat-settings {
+  @apply gap-(--density-6);
+}
+
+.cn-agent-chat-settings-name {
+  @apply text-(length:--type-base-size) text-foreground;
+}
+
+.cn-agent-chat-settings-mode {
+  @apply text-muted-foreground;
+}
+
+/* The model the agent reports: a fact, not a choice, so plain text. */
+.cn-agent-chat-settings-value {
+  @apply min-w-0 text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
+}
+
+/* Why the agent and permissions can't change once the chat has started. */
+.cn-agent-chat-settings-note {
+  @apply px-(--density-8) pt-(--density-8) pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
 /* MARK: Agent Status */
 
 /* One mark per status at icon size, shared by every agent part. */
@@ -2757,6 +2799,11 @@
 
 .cn-chain-of-thought-error {
   @apply text-destructive-text;
+}
+
+/* A denied call's reason, the person's own words to the agent. */
+.cn-chain-of-thought-reason {
+  @apply text-muted-foreground;
 }
 
 .cn-chain-of-thought-sources {
@@ -13655,8 +13702,14 @@
   @apply text-muted-foreground data-[risk=high]:text-destructive-text;
 }
 
+/* The title and its status share a row while the title keeps 10rem, room
+     for whole words; in a narrower card the status wraps under the title. */
+.cn-tool-approval-summary {
+  @apply gap-x-(--density-12) gap-y-(--density-8);
+}
+
 .cn-tool-approval-heading {
-  @apply gap-(--density-2);
+  @apply grow basis-40 gap-(--density-2);
 }
 
 .cn-tool-approval-title {
@@ -13759,6 +13812,17 @@
 
 .cn-tool-approval-undo {
   @apply opacity-80;
+}
+
+/* The reason given with the answer, quoted under the folded line and lined
+     up with its label. */
+.cn-tool-approval-reason {
+  @apply ps-[calc(var(--density-icon-16)+var(--density-8))] text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* Deny's reason field takes the buttons' row, the buttons after it. */
+.cn-tool-approval-reason-input {
+  @apply min-w-48 flex-1;
 }
 
 /* MARK: Tool Call */

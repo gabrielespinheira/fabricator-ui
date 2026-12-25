@@ -5,8 +5,9 @@
 }
 
 /* Opens and closes like Accordion content: the same keyframes, on the
-     height each primitive measures. Reduced motion opens and closes at once
-     (the variant is repeated under data-open/-closed to outrank them). */
+     height each primitive measures. Reduced motion opens and closes at once.
+     A kept-mounted panel is hidden once shut, and plays the close only
+     before that, as Accordion content does. */
 .cn-collapsible-content {
-  @apply motion-disclosure data-open:animate-accordion-down data-closed:animate-accordion-up;
+  @apply motion-disclosure data-open:animate-accordion-down data-closed:not-[[hidden]]:animate-accordion-up;
 }

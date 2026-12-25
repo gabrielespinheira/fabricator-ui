@@ -4,13 +4,15 @@
      (lib/fluid-hover). It fades in where it first appears, then travels on
      the lead and trail springs (--motion-spring-lead, --motion-spring-trail),
      which lib/fluid-hover steps; only the fade is CSS. Reduced motion keeps
-     the fade and drops the travel. */
+     the fade and drops the travel. One placed as the container mounts is
+     already there (data-instant). */
 .cn-fluid-hover-highlight {
-  @apply rounded-[var(--fluid-hover-radius,var(--radius-control))] bg-hover transition-opacity duration-glide ease-linear starting:opacity-0;
+  @apply rounded-[var(--fluid-hover-radius,var(--radius-control))] bg-hover transition-opacity duration-glide ease-linear data-instant:transition-none starting:opacity-0;
 }
 
 /* The selected item's background, stretching from one selection to the
-     next on the same springs. */
+     next on the same springs. The selection a container mounts with is
+     already there (data-instant). */
 .cn-fluid-hover-selection {
-  @apply rounded-[var(--fluid-hover-radius,var(--radius-control))] bg-active transition-opacity duration-glide ease-linear;
+  @apply rounded-[var(--fluid-hover-radius,var(--radius-control))] bg-active transition-opacity duration-glide ease-linear data-instant:transition-none;
 }

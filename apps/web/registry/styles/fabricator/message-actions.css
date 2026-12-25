@@ -25,9 +25,11 @@
 }
 
 /* The copy icon swaps to a green check, or a red cross when the clipboard
-     refused, and scales in so the swap reads as an answer to the press. */
+     refused, and scales in so the swap reads as an answer to the press. The
+     icon the actions first show is simply there (data-swapped comes with the
+     first press). */
 .cn-message-action-copy-icon {
-  @apply flex animate-in duration-feedback ease-feedback fade-in-0 zoom-in-75 data-[state=copied]:text-success-text data-[state=failed]:text-destructive-text;
+  @apply flex duration-feedback ease-feedback fade-in-0 zoom-in-75 data-swapped:animate-in data-[state=copied]:text-success-text data-[state=failed]:text-destructive-text;
 }
 
 /* MARK: Feedback reasons */

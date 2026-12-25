@@ -53,7 +53,16 @@ export function ToolApprovalStates() {
           decision={{ kind: "always", scope: "project" }}
           onUndo={() => {}}
         />
-        <ToolApproval status="denied" tool="git.push" />
+        <ToolApproval
+          status="approved"
+          tool="file.read"
+          decision={{ kind: "automatic" }}
+        />
+        <ToolApproval
+          status="denied"
+          tool="git.push"
+          reason="Push after the tests pass."
+        />
       </div>
     </div>
   )

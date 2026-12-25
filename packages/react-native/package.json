@@ -12,6 +12,7 @@
   ],
   "exports": {
     "./accordion": "./dist/ui/accordion.tsx",
+    "./agent-chat": "./dist/ui/agent-chat.tsx",
     "./agent-status": "./dist/ui/agent-status.tsx",
     "./alert": "./dist/ui/alert.tsx",
     "./alert-dialog": "./dist/ui/alert-dialog.tsx",
@@ -95,6 +96,7 @@
     "./funnel-chart": "./dist/ui/funnel-chart.tsx",
     "./heat-calendar": "./dist/ui/heat-calendar.tsx",
     "./hold-button": "./dist/ui/hold-button.tsx",
+    "./hooks/use-agent-chat": "./dist/hooks/use-agent-chat.ts",
     "./hooks/use-ai-sdk-thread": "./dist/hooks/use-ai-sdk-thread.ts",
     "./hooks/use-bot-face-state": "./dist/hooks/use-bot-face-state.ts",
     "./hooks/use-canvas": "./dist/hooks/use-canvas.ts",
@@ -121,7 +123,9 @@
     "./kbd": "./dist/ui/kbd.tsx",
     "./label": "./dist/ui/label.tsx",
     "./lib/accordion-model": "./dist/lib/accordion-model.ts",
+    "./lib/agent-client": "./dist/lib/agent-client.ts",
     "./lib/agent-status-model": "./dist/lib/agent-status-model.ts",
+    "./lib/agent-ui-message": "./dist/lib/agent-ui-message.ts",
     "./lib/app-nav-model": "./dist/lib/app-nav-model.ts",
     "./lib/app-shell-layout-model": "./dist/lib/app-shell-layout-model.ts",
     "./lib/app-shell-model": "./dist/lib/app-shell-model.ts",
@@ -313,6 +317,8 @@
     "./lib/spring-model": "./dist/lib/spring-model.ts",
     "./lib/stepper-model": "./dist/lib/stepper-model.ts",
     "./lib/surface-color": "./dist/lib/surface-color.tsx",
+    "./lib/sweep-light": "./dist/lib/sweep-light.ts",
+    "./lib/sweep-model": "./dist/lib/sweep-model.ts",
     "./lib/syntax-highlight-model": "./dist/lib/syntax-highlight-model.ts",
     "./lib/tab-strip-model": "./dist/lib/tab-strip-model.ts",
     "./lib/table-model": "./dist/lib/table-model.ts",
@@ -387,6 +393,7 @@
     "./spinner": "./dist/ui/spinner.tsx",
     "./status-bar": "./dist/ui/status-bar.tsx",
     "./stepper": "./dist/ui/stepper.tsx",
+    "./sweep": "./dist/ui/sweep.tsx",
     "./switch": "./dist/ui/switch.tsx",
     "./syntax-highlight": "./dist/ui/syntax-highlight.tsx",
     "./tab-strip": "./dist/ui/tab-strip.tsx",
@@ -460,7 +467,10 @@
     "react-native-worklets": "0.14.1",
     "tailwindcss": "4.3.5",
     "uniwind": "1.14.1",
+    "@ai-sdk/react": "4.0.214",
     "@fabricator-ui/editor-native": "workspace:*",
+    "@fabricator-ui/sweep-native": "workspace:*",
+    "ai": "7.1.18",
     "expo": "58.1.1",
     "expo-audio": "58.0.12",
     "expo-blur": "58.0.6",
@@ -484,7 +494,10 @@
     "react-native-worklets": ">=0.13.0",
     "tailwindcss": ">=4.0.0",
     "uniwind": ">=1.14.1",
+    "@ai-sdk/react": "^4.0.214",
     "@fabricator-ui/editor-native": "workspace:*",
+    "@fabricator-ui/sweep-native": "workspace:*",
+    "ai": "^7.1.18",
     "expo": ">=58.1.1",
     "expo-audio": ">=58.0.12",
     "expo-blur": ">=58.0.6",
@@ -496,7 +509,16 @@
     "react-native-webview": ">=14.0.1"
   },
   "peerDependenciesMeta": {
+    "@ai-sdk/react": {
+      "optional": true
+    },
     "@fabricator-ui/editor-native": {
+      "optional": true
+    },
+    "@fabricator-ui/sweep-native": {
+      "optional": true
+    },
+    "ai": {
       "optional": true
     },
     "expo": {
@@ -534,6 +556,13 @@
         "expo-file-system",
         "expo-haptics"
       ],
+      "./hooks/use-agent-chat": [
+        "@ai-sdk/react",
+        "ai"
+      ],
+      "./lib/agent-client": [
+        "ai"
+      ],
       "./lib/edge-fade": [
         "expo-linear-gradient"
       ],
@@ -547,6 +576,15 @@
         "expo-audio",
         "expo-file-system",
         "expo-haptics"
+      ],
+      "./agent-chat": [
+        "@ai-sdk/react",
+        "ai",
+        "expo",
+        "expo-audio",
+        "expo-clipboard",
+        "expo-linear-gradient",
+        "expo-video"
       ],
       "./app-nav": [
         "expo-linear-gradient"
@@ -649,6 +687,9 @@
       ],
       "./sidebar": [
         "expo-linear-gradient"
+      ],
+      "./sweep": [
+        "@fabricator-ui/sweep-native"
       ],
       "./syntax-highlight": [
         "expo-clipboard"

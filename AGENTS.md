@@ -41,6 +41,7 @@ Scripts live in the root `package.json`; the demos' live in `demos/package.json`
 | `packages/setup`         | Private, pure: one project setup, its command, plan and agent prompt                  |
 | `packages/icons*`        | Fabricator Icons: `icons-core` sources, `icons`, `icons-react-native`, `icons-static` |
 | `packages/editor-native` | The Expo module the native `editor` draws with                                        |
+| `packages/sweep-native`  | The Expo module the native `sweep` plays with                                         |
 | `packages/tests`         | CLI end-to-end tests against real templates                                           |
 | `skills/fabricator`      | Agent skill for projects that use the library                                         |
 | `skills/showcase`        | Internal agent skill: motion films of components, recorded in headless Chrome         |

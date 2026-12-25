@@ -19,10 +19,11 @@
      one card (data-joined-top, data-joined-bottom square the corners they
      share) and an open item parts from both (data-gap). Opening, the gap and
      corners spring on the bounce role; closing, the gap settles on ease-enter,
-     so it never dips into an overlap. Hovering an open card tints it on the
-     feedback timing; closed rows have the fluid highlight instead. */
+     so it never dips into an overlap. The first shape lands at once
+     (data-instant). Hovering an open card tints it on the feedback timing;
+     closed rows have the fluid highlight instead. */
 .cn-accordion-item {
-  @apply rounded-(--radius-surface) bg-foreground/6 p-(--density-4) transition-[margin,border-radius,background-color] [transition-duration:calc(var(--motion-bounce-exit)*var(--motion-scale,1)),calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] [transition-timing-function:var(--motion-ease-enter),var(--motion-ease-bounce),var(--motion-ease-feedback)] data-gap:mt-(--density-8) data-gap:[transition-duration:calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] data-gap:[transition-timing-function:var(--motion-ease-bounce),var(--motion-ease-bounce),var(--motion-ease-feedback)] data-joined-bottom:rounded-b-none data-joined-top:rounded-t-none [&:is([data-open],[data-state=open],[data-expanded])]:hover:bg-foreground/9;
+  @apply rounded-(--radius-surface) bg-foreground/6 p-(--density-4) transition-[margin,border-radius,background-color] [transition-duration:calc(var(--motion-bounce-exit)*var(--motion-scale,1)),calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] [transition-timing-function:var(--motion-ease-enter),var(--motion-ease-bounce),var(--motion-ease-feedback)] data-gap:mt-(--density-8) data-gap:[transition-duration:calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] data-gap:[transition-timing-function:var(--motion-ease-bounce),var(--motion-ease-bounce),var(--motion-ease-feedback)] data-instant:transition-none data-joined-bottom:rounded-b-none data-joined-top:rounded-t-none [&:is([data-open],[data-state=open],[data-expanded])]:hover:bg-foreground/9;
 }
 
 /* Triggers: the control corner rows inside the card, subtitle medium in foreground/80 at
@@ -40,15 +41,62 @@
 }
 
 /* The panel springs open and shut on the bounce role. Its text is
-     foreground/65: muted-foreground misses AA on the light tile (4.0:1). */
+     foreground/65: muted-foreground misses AA on the light tile (4.0:1).
+     A closed panel stays in the page as hidden="until-found", so the close
+     plays only while it is shut and not yet hidden: on first paint every
+     closed panel would otherwise run it, unseen. */
 .cn-accordion-content {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground/65 motion-bounce data-open:animate-accordion-down data-closed:animate-accordion-up;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground/65 motion-bounce data-open:animate-accordion-down data-closed:not-[[hidden]]:animate-accordion-up;
 }
 
 /* Its text fades in from a slight blur as the panel opens, and back out as
-     it closes. Reduced motion keeps the fade. */
+     it closes. The text an item mounts open with is already there: only an
+     item that has opened or closed since (data-toggled, set by
+     useAccordionShape) plays the fades. Reduced motion keeps the fade. */
 .cn-accordion-content-inner {
-  @apply px-(--density-12) pt-0 pb-(--density-12) duration-disclosure ease-enter in-[[data-slot=accordion-item]:is([data-open],[data-state=open],[data-expanded])]:animate-in in-[[data-slot=accordion-item]:is([data-open],[data-state=open],[data-expanded])]:blur-in-xs in-[[data-slot=accordion-item]:is([data-open],[data-state=open],[data-expanded])]:fade-in in-[[data-slot=accordion-item]:not([data-open],[data-state=open],[data-expanded])]:animate-out in-[[data-slot=accordion-item]:not([data-open],[data-state=open],[data-expanded])]:blur-out-xs in-[[data-slot=accordion-item]:not([data-open],[data-state=open],[data-expanded])]:fade-out;
+  @apply px-(--density-12) pt-0 pb-(--density-12) duration-disclosure ease-enter in-[[data-slot=accordion-item]:is([data-open],[data-state=open],[data-expanded])]:blur-in-xs in-[[data-slot=accordion-item]:is([data-open],[data-state=open],[data-expanded])]:fade-in in-[[data-slot=accordion-item]:not([data-open],[data-state=open],[data-expanded])]:blur-out-xs in-[[data-slot=accordion-item]:not([data-open],[data-state=open],[data-expanded])]:fade-out in-[[data-slot=accordion-item][data-toggled]:is([data-open],[data-state=open],[data-expanded])]:animate-in in-[[data-slot=accordion-item][data-toggled]:not([data-open],[data-state=open],[data-expanded])]:animate-out;
+}
+
+/* MARK: Agent Chat */
+
+/* The chat fills what holds it; Thread inside paints the surface and lays
+     out the transcript and the composer. */
+.cn-agent-chat {
+  @apply min-w-0;
+}
+
+/* The greeting names the agent, in the size Thread's own greeting takes. */
+.cn-agent-chat-greeting {
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance;
+}
+
+/* The runtime's line over the composer, cut to one line like Thread's. */
+.cn-agent-chat-banner-text {
+  @apply min-w-0 truncate;
+}
+
+/* The agent's name beside its mark, as the model's name sits beside send;
+     the mode's shield after it a step quieter. */
+.cn-agent-chat-settings {
+  @apply gap-(--density-6);
+}
+
+.cn-agent-chat-settings-name {
+  @apply text-foreground;
+}
+
+.cn-agent-chat-settings-mode {
+  @apply text-muted-foreground;
+}
+
+/* The model the agent reports: a fact, not a choice, so plain text. */
+.cn-agent-chat-settings-value {
+  @apply min-w-0 text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
+}
+
+/* Why the agent and permissions can't change once the chat has started. */
+.cn-agent-chat-settings-note {
+  @apply px-(--density-8) pt-(--density-8) pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground;
 }
 
 /* MARK: Agent Status */
@@ -1432,10 +1480,11 @@
      beside it make room as it does; one that search hides folds back the
      same way. One that leaves fades and shrinks where it was, out of the
      layout, while the next scene takes its place. Search grows into the room
-     the others give up, and gives way before the folded tab does. Reduced
+     the others give up, and gives way before the folded tab does. The
+     clusters a bar mounts with are already there (data-instant). Reduced
      motion keeps the fade alone. */
 .cn-bottom-nav-cluster {
-  @apply pointer-events-auto shrink-0 grid-cols-[minmax(0,1fr)] transition-[grid-template-columns,opacity,scale,flex-grow] duration-soft-spring ease-soft-spring data-grow:shrink data-grow:grow data-hidden:pointer-events-none data-hidden:scale-90 data-hidden:grid-cols-[minmax(0,0fr)] data-hidden:opacity-0 data-leaving:pointer-events-none data-leaving:scale-90 data-leaving:opacity-0 data-leaving:duration-move-exit data-leaving:ease-exit data-[part=tabs]:shrink in-data-[mode=search]:data-[part=tabs]:shrink-0 motion-reduce:scale-100! starting:scale-90 starting:grid-cols-[minmax(0,0fr)] starting:opacity-0;
+  @apply pointer-events-auto shrink-0 grid-cols-[minmax(0,1fr)] transition-[grid-template-columns,opacity,scale,flex-grow] duration-soft-spring ease-soft-spring group-data-instant/bottom-nav:transition-none data-grow:shrink data-grow:grow data-hidden:pointer-events-none data-hidden:scale-90 data-hidden:grid-cols-[minmax(0,0fr)] data-hidden:opacity-0 data-leaving:pointer-events-none data-leaving:scale-90 data-leaving:opacity-0 data-leaving:duration-move-exit data-leaving:ease-exit data-[part=tabs]:shrink in-data-[mode=search]:data-[part=tabs]:shrink-0 motion-reduce:scale-100! starting:scale-90 starting:grid-cols-[minmax(0,0fr)] starting:opacity-0;
 }
 
 /* A capsule: surface 3 with its shadow, on the wrapping corner around a
@@ -2340,10 +2389,11 @@
      positions keep their outer edge solid. A sideways gutter narrows to the
      room before the window's edge (--carousel-fade-room, measured), so it
      never scrolls the page. Each edge eases in and out on the move timing,
-     so passing the first slide never pops. A pointer grabs what it can drag,
-     and a drag selects no text. */
+     so passing the first slide never pops; the edges it starts with land
+     at once (data-instant). A pointer grabs what it can drag, and a drag
+     selects no text. */
 .cn-carousel-content {
-  @apply relative scroll-fade-edges [transition-property:--scroll-fade-t-strength,--scroll-fade-b-strength,--scroll-fade-s-strength,--scroll-fade-e-strength] duration-move ease-move [--_carousel-fade:min(var(--carousel-fade-size,calc(var(--spacing)*6)),var(--carousel-fade-room,100vw))] [--scroll-fade-size:var(--_carousel-fade)] data-dragging:cursor-grabbing data-dragging:select-none data-[orientation=horizontal]:-mx-(--_carousel-fade) data-[orientation=horizontal]:px-(--_carousel-fade) data-[orientation=horizontal]:data-fade-end:[--scroll-fade-e-strength:1] data-[orientation=horizontal]:data-fade-start:[--scroll-fade-s-strength:1] data-[orientation=vertical]:-my-(--_carousel-fade) data-[orientation=vertical]:py-(--_carousel-fade) data-[orientation=vertical]:data-fade-end:[--scroll-fade-b-strength:1] data-[orientation=vertical]:data-fade-start:[--scroll-fade-t-strength:1] pointer-fine:data-draggable:cursor-grab data-fade-end:[&>[data-edge=bottom]]:visible data-fade-end:[&>[data-edge=bottom]]:[--edge-blur-opacity:1] data-fade-end:[&>[data-edge=end]]:visible data-fade-end:[&>[data-edge=end]]:[--edge-blur-opacity:1] data-fade-start:[&>[data-edge=start]]:visible data-fade-start:[&>[data-edge=start]]:[--edge-blur-opacity:1] data-fade-start:[&>[data-edge=top]]:visible data-fade-start:[&>[data-edge=top]]:[--edge-blur-opacity:1] [&>[data-slot=carousel-blur]]:invisible [&>[data-slot=carousel-blur]]:[--edge-blur-opacity:0];
+  @apply relative scroll-fade-edges [transition-property:--scroll-fade-t-strength,--scroll-fade-b-strength,--scroll-fade-s-strength,--scroll-fade-e-strength] duration-move ease-move [--_carousel-fade:min(var(--carousel-fade-size,calc(var(--spacing)*6)),var(--carousel-fade-room,100vw))] [--scroll-fade-size:var(--_carousel-fade)] data-dragging:cursor-grabbing data-dragging:select-none data-instant:[--motion-scale:0] data-[orientation=horizontal]:-mx-(--_carousel-fade) data-[orientation=horizontal]:px-(--_carousel-fade) data-[orientation=horizontal]:data-fade-end:[--scroll-fade-e-strength:1] data-[orientation=horizontal]:data-fade-start:[--scroll-fade-s-strength:1] data-[orientation=vertical]:-my-(--_carousel-fade) data-[orientation=vertical]:py-(--_carousel-fade) data-[orientation=vertical]:data-fade-end:[--scroll-fade-b-strength:1] data-[orientation=vertical]:data-fade-start:[--scroll-fade-t-strength:1] pointer-fine:data-draggable:cursor-grab data-fade-end:[&>[data-edge=bottom]]:visible data-fade-end:[&>[data-edge=bottom]]:[--edge-blur-opacity:1] data-fade-end:[&>[data-edge=end]]:visible data-fade-end:[&>[data-edge=end]]:[--edge-blur-opacity:1] data-fade-start:[&>[data-edge=start]]:visible data-fade-start:[&>[data-edge=start]]:[--edge-blur-opacity:1] data-fade-start:[&>[data-edge=top]]:visible data-fade-start:[&>[data-edge=top]]:[--edge-blur-opacity:1] [&>[data-slot=carousel-blur]]:invisible [&>[data-slot=carousel-blur]]:[--edge-blur-opacity:0];
 }
 
 /* A blur strip over the gutter at one edge, as deep as the fade. */
@@ -2466,6 +2516,11 @@
 /* A failed call's message, in the destructive text colour. */
 .cn-chain-of-thought-error {
   @apply text-destructive-text;
+}
+
+/* A denied call's reason, the person's own words to the agent. */
+.cn-chain-of-thought-reason {
+  @apply text-muted-foreground;
 }
 
 .cn-chain-of-thought-sources {
@@ -3339,10 +3394,11 @@
 }
 
 /* Opens and closes like Accordion content: the same keyframes, on the
-     height each primitive measures. Reduced motion opens and closes at once
-     (the variant is repeated under data-open/-closed to outrank them). */
+     height each primitive measures. Reduced motion opens and closes at once.
+     A kept-mounted panel is hidden once shut, and plays the close only
+     before that, as Accordion content does. */
 .cn-collapsible-content {
-  @apply motion-disclosure data-open:animate-accordion-down data-closed:animate-accordion-up;
+  @apply motion-disclosure data-open:animate-accordion-down data-closed:not-[[hidden]]:animate-accordion-up;
 }
 
 /* MARK: Color Picker */
@@ -3640,10 +3696,11 @@
      disclosure timing, so results grow and shrink smoothly, up to 26rem or
      60% of the screen; a fling at either end stays in the list. In a dialog
      it starts and ends at no height while its rows slide down a step, which
-     is the palette unrolling under the search. Reduce Motion keeps the
-     fades and drops the growth and the slide. */
+     is the palette unrolling under the search. Elsewhere the heights it
+     settles on as it mounts land at once (data-instant). Reduce Motion
+     keeps the fades and drops the growth and the slide. */
 .cn-command-list {
-  @apply relative isolate box-content no-scrollbar h-[min(var(--cmdk-list-height),min(26rem,60dvh))] max-h-[min(26rem,60dvh)] scroll-py-(--density-8) overscroll-contain border-t border-border/60 p-(--density-8) transition-[height,padding] duration-disclosure ease-move outline-none [interpolate-size:allow-keywords] group-data-ending-style/command-dialog:duration-disclosure-exit group-data-ending-style/command-dialog:ease-exit motion-safe:group-data-ending-style/command-dialog:h-0 motion-safe:group-data-ending-style/command-dialog:border-t-0 motion-safe:group-data-ending-style/command-dialog:py-0 motion-safe:group-data-starting-style/command-dialog:h-0 motion-safe:group-data-starting-style/command-dialog:border-t-0 motion-safe:group-data-starting-style/command-dialog:py-0 [&>[cmdk-list-sizer]]:transition-[opacity,translate] [&>[cmdk-list-sizer]]:duration-disclosure [&>[cmdk-list-sizer]]:ease-enter group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:duration-disclosure-exit group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 motion-safe:group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-8) motion-safe:group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-12);
+  @apply relative isolate box-content no-scrollbar h-[min(var(--cmdk-list-height),min(26rem,60dvh))] max-h-[min(26rem,60dvh)] scroll-py-(--density-8) overscroll-contain border-t border-border/60 p-(--density-8) transition-[height,padding] duration-disclosure ease-move outline-none [interpolate-size:allow-keywords] group-data-ending-style/command-dialog:duration-disclosure-exit group-data-ending-style/command-dialog:ease-exit data-instant:transition-none motion-safe:group-data-ending-style/command-dialog:h-0 motion-safe:group-data-ending-style/command-dialog:border-t-0 motion-safe:group-data-ending-style/command-dialog:py-0 motion-safe:group-data-starting-style/command-dialog:h-0 motion-safe:group-data-starting-style/command-dialog:border-t-0 motion-safe:group-data-starting-style/command-dialog:py-0 [&>[cmdk-list-sizer]]:transition-[opacity,translate] [&>[cmdk-list-sizer]]:duration-disclosure [&>[cmdk-list-sizer]]:ease-enter group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:duration-disclosure-exit group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:opacity-0 motion-safe:group-data-ending-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-8) motion-safe:group-data-starting-style/command-dialog:[&>[cmdk-list-sizer]]:-translate-y-(--density-12);
 }
 
 /* No results: a tile with the search icon, the message in foreground and a
@@ -3698,15 +3755,16 @@
      same tile. A description grows the row and takes a muted caption under
      the title. cmdk marks the active row data-selected="true"; inside the
      fluid list the glide highlight paints it, and its icon wakes to
-     foreground with a heavier stroke. Checked rows are semibold. */
+     foreground with a heavier stroke; the row it picks as the list mounts
+     wakes at once (the list's data-instant). Checked rows are semibold. */
 .cn-command-item {
-  @apply relative flex min-h-[calc(var(--density-40)+var(--density-4))] cursor-pointer items-center gap-(--density-12) rounded-(--radius-nested) px-(--density-8) py-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground outline-hidden transition-colors duration-feedback select-none data-[checked=true]:font-semibold data-selected:bg-hover in-data-[fluid-hover]:data-selected:bg-transparent [&_svg]:transition-[stroke-width,color] group-not-data-[size=sm]/command:[&>svg:first-child]:box-content group-not-data-[size=sm]/command:[&>svg:first-child]:rounded-[max(var(--radius-mark),calc(var(--radius-nested)-var(--density-8)))] group-not-data-[size=sm]/command:[&>svg:first-child]:bg-hover group-not-data-[size=sm]/command:[&>svg:first-child]:p-[calc((var(--density-28)-var(--density-icon-16))/2)] group-not-data-[size=sm]/command:[&>svg:first-child]:text-muted-foreground group-not-data-[size=sm]/command:[&>svg:first-child]:ring-1 group-not-data-[size=sm]/command:[&>svg:first-child]:ring-border/50 group-not-data-[size=sm]/command:[&>svg:first-child]:ring-inset data-fluid-hover-active:[&>svg:first-child]:text-foreground data-selected:[&>svg:first-child]:text-foreground [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-selected:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
+  @apply relative flex min-h-[calc(var(--density-40)+var(--density-4))] cursor-pointer items-center gap-(--density-12) rounded-(--radius-nested) px-(--density-8) py-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground outline-hidden transition-colors duration-feedback select-none in-data-instant:transition-none data-[checked=true]:font-semibold data-selected:bg-hover in-data-[fluid-hover]:data-selected:bg-transparent [&_svg]:transition-[stroke-width,color] in-data-instant:[&_svg]:transition-none group-not-data-[size=sm]/command:[&>svg:first-child]:box-content group-not-data-[size=sm]/command:[&>svg:first-child]:rounded-[max(var(--radius-mark),calc(var(--radius-nested)-var(--density-8)))] group-not-data-[size=sm]/command:[&>svg:first-child]:bg-hover group-not-data-[size=sm]/command:[&>svg:first-child]:p-[calc((var(--density-28)-var(--density-icon-16))/2)] group-not-data-[size=sm]/command:[&>svg:first-child]:text-muted-foreground group-not-data-[size=sm]/command:[&>svg:first-child]:ring-1 group-not-data-[size=sm]/command:[&>svg:first-child]:ring-border/50 group-not-data-[size=sm]/command:[&>svg:first-child]:ring-inset data-fluid-hover-active:[&>svg:first-child]:text-foreground data-selected:[&>svg:first-child]:text-foreground [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] data-fluid-hover-active:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] data-selected:[&>svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)];
 }
 
 /* The tile: 28px, a faint wash with a hairline, its corner the row's less
      the inset. It holds an icon, an avatar or a swatch; an image fills it. */
 .cn-command-item-icon {
-  @apply size-(--density-28) rounded-[max(var(--radius-mark),calc(var(--radius-nested)-var(--density-8)))] bg-hover text-muted-foreground ring-1 ring-border/50 transition-colors duration-feedback ring-inset group-data-fluid-hover-active/command-item:text-foreground group-data-selected/command-item:text-foreground [&_svg:not([class^='size-'],[class*='_size-'])]:size-(--density-icon-16) [&_svg:not([class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] [&>img]:size-full [&>img]:object-cover;
+  @apply size-(--density-28) rounded-[max(var(--radius-mark),calc(var(--radius-nested)-var(--density-8)))] bg-hover text-muted-foreground ring-1 ring-border/50 transition-colors duration-feedback ring-inset group-data-fluid-hover-active/command-item:text-foreground group-data-selected/command-item:text-foreground in-data-instant:transition-none [&_svg:not([class^='size-'],[class*='_size-'])]:size-(--density-icon-16) [&_svg:not([class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] [&>img]:size-full [&>img]:object-cover;
 }
 
 .cn-command-item-content {
@@ -6960,15 +7018,17 @@
      (lib/fluid-hover). It fades in where it first appears, then travels on
      the lead and trail springs (--motion-spring-lead, --motion-spring-trail),
      which lib/fluid-hover steps; only the fade is CSS. Reduced motion keeps
-     the fade and drops the travel. */
+     the fade and drops the travel. One placed as the container mounts is
+     already there (data-instant). */
 .cn-fluid-hover-highlight {
-  @apply rounded-[var(--fluid-hover-radius,var(--radius-control))] bg-hover transition-opacity duration-glide ease-linear starting:opacity-0;
+  @apply rounded-[var(--fluid-hover-radius,var(--radius-control))] bg-hover transition-opacity duration-glide ease-linear data-instant:transition-none starting:opacity-0;
 }
 
 /* The selected item's background, stretching from one selection to the
-     next on the same springs. */
+     next on the same springs. The selection a container mounts with is
+     already there (data-instant). */
 .cn-fluid-hover-selection {
-  @apply rounded-[var(--fluid-hover-radius,var(--radius-control))] bg-active transition-opacity duration-glide ease-linear;
+  @apply rounded-[var(--fluid-hover-radius,var(--radius-control))] bg-active transition-opacity duration-glide ease-linear data-instant:transition-none;
 }
 
 /* MARK: Folder */
@@ -8690,9 +8750,11 @@
 }
 
 /* The copy icon swaps to a green check, or a red cross when the clipboard
-     refused, and scales in so the swap reads as an answer to the press. */
+     refused, and scales in so the swap reads as an answer to the press. The
+     icon the actions first show is simply there (data-swapped comes with the
+     first press). */
 .cn-message-action-copy-icon {
-  @apply flex animate-in duration-feedback ease-feedback fade-in-0 zoom-in-75 data-[state=copied]:text-success-text data-[state=failed]:text-destructive-text;
+  @apply flex duration-feedback ease-feedback fade-in-0 zoom-in-75 data-swapped:animate-in data-[state=copied]:text-success-text data-[state=failed]:text-destructive-text;
 }
 
 /* MARK: Feedback reasons */
@@ -9230,12 +9292,14 @@
 }
 
 /* Chips pop in (fade, a 6px rise from 0.92) and glide to a new place on the
-     move timing. A leaving chip comes out of the row where it stood and fades
-     as it wipes out from its start on the exit timing, while the chips after
-     it glide over. A leaving chip can be a new element (Base UI's chips are
-     a different one), so it starts its exit from fully shown. */
+     move timing; the chips a field mounts with are already there
+     (data-instant on their row). A leaving chip comes out of the row where
+     it stood and fades as it wipes out from its start on the exit timing,
+     while the chips after it glide over. A leaving chip can be a new element
+     (Base UI's chips are a different one), so it starts its exit from fully
+     shown. */
 .cn-multi-select-chip {
-  @apply h-(--density-28) max-w-full gap-(--density-2) rounded-(--radius-inner) bg-active ps-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium whitespace-nowrap text-foreground transition-[opacity,scale,translate,clip-path,box-shadow] duration-move ease-enter [clip-path:inset(-4px)] focus-visible:ring-1 focus-visible:ring-ring data-exiting:opacity-0 data-exiting:duration-move-exit data-exiting:ease-exit data-exiting:[clip-path:inset(-4px_-4px_-4px_100%)] starting:not-data-exiting:translate-y-1.5 starting:not-data-exiting:scale-92 starting:not-data-exiting:opacity-0 starting:data-exiting:opacity-100 starting:data-exiting:[clip-path:inset(-4px)];
+  @apply h-(--density-28) max-w-full gap-(--density-2) rounded-(--radius-inner) bg-active ps-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium whitespace-nowrap text-foreground transition-[opacity,scale,translate,clip-path,box-shadow] duration-move ease-enter [clip-path:inset(-4px)] focus-visible:ring-1 focus-visible:ring-ring data-exiting:opacity-0 data-exiting:duration-move-exit data-exiting:ease-exit data-exiting:[clip-path:inset(-4px_-4px_-4px_100%)] starting:not-data-exiting:translate-y-1.5 starting:not-data-exiting:scale-92 starting:not-data-exiting:opacity-0 starting:data-exiting:opacity-100 starting:data-exiting:[clip-path:inset(-4px)] [[data-instant]>&]:transition-none;
 }
 
 .cn-multi-select-chip-label {
@@ -10981,17 +11045,19 @@
      scroll fades' eased ramp and goes out of focus under a blur strip
      (scroll-area-blur) as it reaches the edge. Both follow Base UI's
      overflow attributes, so every browser shows a fade only where content
-     waits, and each edge eases in and out on the move timing. */
+     waits, and each edge eases in and out on the move timing; the edges an
+     area first finds land at once (data-instant on the root). */
 .cn-scroll-area-viewport {
-  @apply transition-[--scroll-fade-t-strength,--scroll-fade-b-strength,--scroll-fade-s-strength,--scroll-fade-e-strength]! duration-move ease-move outline-none data-fade:scroll-p-(--scroll-fade-size) data-fade:scroll-fade-edges data-fade:data-overflow-x-end:[--scroll-fade-e-strength:1] data-fade:data-overflow-x-start:[--scroll-fade-s-strength:1] data-fade:data-overflow-y-end:[--scroll-fade-b-strength:1] data-fade:data-overflow-y-start:[--scroll-fade-t-strength:1];
+  @apply transition-[--scroll-fade-t-strength,--scroll-fade-b-strength,--scroll-fade-s-strength,--scroll-fade-e-strength]! duration-move ease-move outline-none data-fade:scroll-p-(--scroll-fade-size) data-fade:scroll-fade-edges data-fade:data-overflow-x-end:[--scroll-fade-e-strength:1] data-fade:data-overflow-x-start:[--scroll-fade-s-strength:1] data-fade:data-overflow-y-end:[--scroll-fade-b-strength:1] data-fade:data-overflow-y-start:[--scroll-fade-t-strength:1] [[data-instant]>&]:transition-none!;
 }
 
 /* Keep the blur from sampling the page through the frame's corners.
    The mask finishes the fade alone at the rim. Each band is clipped
    independently, so its inset also shrinks when the strip is narrow.
-   A strip mounts with its edge already showing, so its bands start clear. */
+   A strip mounts with its edge already showing, so its bands start clear,
+   unless the area is just placing its first edges (data-instant). */
 .cn-scroll-area-blur {
-  @apply [--_blur-inset:min(40%,calc(var(--edge-blur-radius)*3))] [--edge-blur-radius:var(--_scroll-blur-radius)] [--edge-blur-size:var(--_scroll-blur-size)] data-[edge=bottom]:edge-blur-b data-[edge=end]:edge-blur-e data-[edge=start]:edge-blur-s data-[edge=top]:edge-blur-t data-[edge=bottom]:[&>span::before]:bottom-(--_blur-inset)! data-[edge=end]:[&>span::before]:[inset-inline-end:var(--_blur-inset)]! data-[edge=start]:[&>span::before]:[inset-inline-start:var(--_blur-inset)]! data-[edge=top]:[&>span::before]:top-(--_blur-inset)! [&>span::before]:starting:opacity-0;
+  @apply [--_blur-inset:min(40%,calc(var(--edge-blur-radius)*3))] [--edge-blur-radius:var(--_scroll-blur-radius)] [--edge-blur-size:var(--_scroll-blur-size)] data-[edge=bottom]:edge-blur-b data-[edge=end]:edge-blur-e data-[edge=start]:edge-blur-s data-[edge=top]:edge-blur-t data-[edge=bottom]:[&>span::before]:bottom-(--_blur-inset)! data-[edge=end]:[&>span::before]:[inset-inline-end:var(--_blur-inset)]! data-[edge=start]:[&>span::before]:[inset-inline-start:var(--_blur-inset)]! data-[edge=top]:[&>span::before]:top-(--_blur-inset)! [&>span::before]:starting:opacity-0 [[data-instant]>&]:[--motion-scale:0];
 }
 
 /* MARK: Segmented Meter */
@@ -11343,11 +11409,12 @@
      highlight and the sliding selection do. Pressed is a bg-active step.
      The end padding clears the row's badge and actions exactly
      (--sidebar-menu-gutter, published by the row); a row that publishes
-     nothing (the upstream markup) clears one action. The label is trimmed
+     nothing (the upstream markup) clears one action. A gutter published as
+     the row mounts lands at once (data-instant). The label is trimmed
      to its cap height so it centres on the icon (Inter's line box sits it
      1px high); the padding keeps descenders clear of truncate's clip. */
 .cn-sidebar-menu-button {
-  @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) px-(--density-8) pe-[var(--sidebar-menu-gutter,var(--density-8))] text-start text-[length:calc(var(--type-base-size)-1px)] leading-(--type-base-leading) weight-normal text-foreground/80 ring-ring transition-[width,height,padding,color,background-color,box-shadow] duration-feedback group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter,var(--density-32))] group-data-[collapsible=icon]:size-(--density-32)! group-data-[collapsible=icon]:p-[calc((var(--density-32)-var(--density-icon-20))/2)]! hover:bg-hover hover:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] hover:text-foreground hover:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] focus-visible:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:ring-1 focus-visible:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] active:bg-active active:text-foreground in-data-[fluid-hover]:hover:bg-transparent data-fluid-hover-active:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-fluid-hover-active:text-foreground data-fluid-hover-active:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] data-open:text-foreground data-active:bg-active data-active:text-foreground data-active:shadow-surface-2 in-data-[fluid-hover]:data-active:bg-transparent in-data-[fluid-hover]:data-active:shadow-none [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg]:transition-colors [&_svg:not([class*='size-'])]:size-(--density-icon-14) [&_svg:not([class*='text-'])]:text-muted-foreground hover:[&_svg:not([class*='text-'])]:text-foreground data-fluid-hover-active:[&_svg:not([class*='text-'])]:text-foreground data-open:[&_svg:not([class*='text-'])]:text-foreground data-active:[&_svg:not([class*='text-'])]:text-foreground [&>span:last-child]:py-(--density-4) [&>span:last-child]:text-box-trim [&>svg:first-child]:[stroke-width:var(--density-icon-stroke-20)] [&>svg:first-child:not([class*='size-'])]:size-(--density-icon-20);
+  @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) px-(--density-8) pe-[var(--sidebar-menu-gutter,var(--density-8))] text-start text-[length:calc(var(--type-base-size)-1px)] leading-(--type-base-leading) weight-normal text-foreground/80 ring-ring transition-[width,height,padding,color,background-color,box-shadow] duration-feedback group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter,var(--density-32))] group-data-instant/menu-item:transition-none group-data-[collapsible=icon]:size-(--density-32)! group-data-[collapsible=icon]:p-[calc((var(--density-32)-var(--density-icon-20))/2)]! hover:bg-hover hover:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] hover:text-foreground hover:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] focus-visible:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:ring-1 focus-visible:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] active:bg-active active:text-foreground in-data-[fluid-hover]:hover:bg-transparent data-fluid-hover-active:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-fluid-hover-active:text-foreground data-fluid-hover-active:group-has-[>[data-sidebar=menu-action]]/menu-item:pe-[var(--sidebar-menu-gutter-hover,var(--density-32))] data-open:text-foreground data-active:bg-active data-active:text-foreground data-active:shadow-surface-2 in-data-[fluid-hover]:data-active:bg-transparent in-data-[fluid-hover]:data-active:shadow-none [&_svg]:[stroke-width:var(--density-icon-stroke-14)] [&_svg]:transition-colors [&_svg:not([class*='size-'])]:size-(--density-icon-14) [&_svg:not([class*='text-'])]:text-muted-foreground hover:[&_svg:not([class*='text-'])]:text-foreground data-fluid-hover-active:[&_svg:not([class*='text-'])]:text-foreground data-open:[&_svg:not([class*='text-'])]:text-foreground data-active:[&_svg:not([class*='text-'])]:text-foreground [&>span:last-child]:py-(--density-4) [&>span:last-child]:text-box-trim [&>svg:first-child]:[stroke-width:var(--density-icon-stroke-20)] [&>svg:first-child:not([class*='size-'])]:size-(--density-icon-20);
 }
 
 .cn-sidebar-menu-button-variant-default {
@@ -11421,7 +11488,7 @@
      hovered or lit; the current one sits on a quiet wash (half the hover fill)
      instead of the raised selection, which marks its top-level row. */
 .cn-sidebar-menu-sub-button {
-  @apply h-(--density-30) cursor-pointer gap-(--density-8) rounded-(--radius-control) ps-[calc(var(--density-8)+(var(--density-icon-20)+var(--density-8))*var(--sidebar-menu-depth,1))] pe-[var(--sidebar-menu-gutter,var(--density-8))] text-[length:calc(var(--type-base-size)-1px)] leading-(--type-base-leading) weight-normal text-muted-foreground ring-ring transition-[color,background-color,padding] duration-feedback hover:bg-hover hover:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] hover:text-foreground focus-visible:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:ring-1 active:bg-active active:text-foreground in-data-[fluid-hover]:not-data-active:hover:bg-transparent in-data-[slot=sidebar-menu-sub]:translate-x-0 data-fluid-hover-active:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-fluid-hover-active:text-foreground data-[size=sm]:h-(--density-24) data-[size=sm]:text-[length:calc(var(--type-sm-size)-1px)] data-[size=sm]:leading-(--type-sm-leading) data-active:bg-hover/50 data-active:text-foreground [&>span:last-child]:py-(--density-4) [&>span:last-child]:text-box-trim [&>svg]:size-(--density-icon-14) [&>svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg]:transition-colors [&>svg:first-child]:size-(--density-icon-20) [&>svg:first-child]:[stroke-width:var(--density-icon-stroke-20)] [&>svg:not([class*='text-'])]:text-muted-foreground hover:[&>svg:not([class*='text-'])]:text-foreground data-fluid-hover-active:[&>svg:not([class*='text-'])]:text-foreground data-active:[&>svg:not([class*='text-'])]:text-foreground;
+  @apply h-(--density-30) cursor-pointer gap-(--density-8) rounded-(--radius-control) ps-[calc(var(--density-8)+(var(--density-icon-20)+var(--density-8))*var(--sidebar-menu-depth,1))] pe-[var(--sidebar-menu-gutter,var(--density-8))] text-[length:calc(var(--type-base-size)-1px)] leading-(--type-base-leading) weight-normal text-muted-foreground ring-ring transition-[color,background-color,padding] duration-feedback group-data-instant/menu-sub-item:transition-none hover:bg-hover hover:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] hover:text-foreground focus-visible:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] focus-visible:ring-1 active:bg-active active:text-foreground in-data-[fluid-hover]:not-data-active:hover:bg-transparent in-data-[slot=sidebar-menu-sub]:translate-x-0 data-fluid-hover-active:pe-[var(--sidebar-menu-gutter-hover,var(--density-8))] data-fluid-hover-active:text-foreground data-[size=sm]:h-(--density-24) data-[size=sm]:text-[length:calc(var(--type-sm-size)-1px)] data-[size=sm]:leading-(--type-sm-leading) data-active:bg-hover/50 data-active:text-foreground [&>span:last-child]:py-(--density-4) [&>span:last-child]:text-box-trim [&>svg]:size-(--density-icon-14) [&>svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg]:transition-colors [&>svg:first-child]:size-(--density-icon-20) [&>svg:first-child]:[stroke-width:var(--density-icon-stroke-20)] [&>svg:not([class*='text-'])]:text-muted-foreground hover:[&>svg:not([class*='text-'])]:text-foreground data-fluid-hover-active:[&>svg:not([class*='text-'])]:text-foreground data-active:[&>svg:not([class*='text-'])]:text-foreground;
 }
 
 /* MARK: Signal Map */
@@ -11569,10 +11636,11 @@
      18px spacious. min() reads it off the density tokens (--density-36 is 28px only
      at compact), so a DensityProvider sets it as well as size does.
      --slider-glide is the fade spring's time for a click or a key, and nothing
-     while a drag follows the pointer; the thumb and range glide on its curve,
-     which lands without a visible overshoot. Radix positions each thumb on a wrapper span. */
+     while a drag follows the pointer or while the slider first places its
+     thumbs (data-instant); the thumb and range glide on its curve, which
+     lands without a visible overshoot. Radix positions each thumb on a wrapper span. */
 .cn-slider {
-  @apply cursor-pointer [--slider-glide:calc(var(--motion-spring-fade-duration)*var(--motion-scale,1))] [--slider-thumb-size:min(var(--density-20),calc(var(--density-icon-14)+var(--density-36)-1.75rem))] [--slider-track-size:calc(var(--density-icon-14)+2px)] data-following:[--slider-glide:calc(var(--motion-move)*0)] data-[size=lg]:density-spacious data-[size=sm]:density-compact data-disabled:cursor-not-allowed data-vertical:min-h-40 [&>span:has(>[data-slot=slider-thumb])]:transition-[left,bottom] [&>span:has(>[data-slot=slider-thumb])]:duration-(--slider-glide) [&>span:has(>[data-slot=slider-thumb])]:ease-fade-spring;
+  @apply cursor-pointer [--slider-glide:calc(var(--motion-spring-fade-duration)*var(--motion-scale,1))] [--slider-thumb-size:min(var(--density-20),calc(var(--density-icon-14)+var(--density-36)-1.75rem))] [--slider-track-size:calc(var(--density-icon-14)+2px)] data-following:[--slider-glide:calc(var(--motion-move)*0)] data-instant:[--slider-glide:calc(var(--motion-move)*0)] data-[size=lg]:density-spacious data-[size=sm]:density-compact data-disabled:cursor-not-allowed data-vertical:min-h-40 [&>span:has(>[data-slot=slider-thumb])]:transition-[left,bottom] [&>span:has(>[data-slot=slider-thumb])]:duration-(--slider-glide) [&>span:has(>[data-slot=slider-thumb])]:ease-fade-spring;
 }
 
 /* A 16px pill framed by the border colour, transparent inside. */
@@ -11870,9 +11938,11 @@
 }
 
 /* Each icon turns in from a quarter turn back and pops to size on the pop
-     spring, so the check lands with a bounce. Reduced motion only fades. */
+     spring, so the check lands with a bounce. The icon the button first
+     shows is simply there: the turn waits for the first copy
+     (data-swapped). Reduced motion only fades. */
 .cn-syntax-highlight-copy-icon {
-  @apply animate-in duration-pop-spring ease-pop-spring fade-in-0 zoom-in-75 -spin-in-30;
+  @apply duration-pop-spring ease-pop-spring fade-in-0 zoom-in-75 -spin-in-30 [[data-swapped]>&]:animate-in;
 }
 
 /* The code scrolls both ways inside the panel and fades at the top and
@@ -13201,8 +13271,14 @@
   @apply size-(--density-32) rounded-(--radius-control) bg-muted text-muted-foreground data-[risk=high]:bg-destructive/12 data-[risk=high]:text-destructive-text [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
+/* The title and its status share a row while the title keeps 10rem, room
+     for whole words; in a narrower card the status wraps under the title. */
+.cn-tool-approval-summary {
+  @apply gap-x-(--density-12) gap-y-(--density-8);
+}
+
 .cn-tool-approval-heading {
-  @apply gap-(--density-2);
+  @apply grow basis-40 gap-(--density-2);
 }
 
 .cn-tool-approval-title {
@@ -13305,6 +13381,19 @@
 
 .cn-tool-approval-undo {
   @apply text-muted-foreground;
+}
+
+/* The reason given with the answer, quoted under the folded line and lined
+     up with its label. */
+.cn-tool-approval-reason {
+  @apply ps-[calc(var(--density-icon-16)+var(--density-8))] text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty wrap-anywhere text-muted-foreground;
+}
+
+/* Deny's reason field takes the buttons' row and as much of it as it can;
+     in a narrow card every action takes a full row, the field too, at its
+     own height: the column's main axis is height, so no basis there. */
+.cn-tool-approval-reason-input {
+  @apply grow basis-48 @max-sm/tool-approval:basis-auto;
 }
 
 /* MARK: Tool Call */

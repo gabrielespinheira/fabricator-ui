@@ -2,7 +2,8 @@
 // component, hook and library item, as source Metro compiles, with Uniwind
 // CSS. Writes the manifest's exports and dependencies. Packages with native
 // code become optional peers, so an app links only the modules its imports
-// need; `fabricator.peers` lists them per export for the CLI.
+// need; `fabricator.peers` lists them per export for the CLI. The AI SDK is an
+// optional peer too (`OPTIONAL_PEERS`).
 
 import { existsSync, readFileSync } from "node:fs"
 import { cp, mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises"
@@ -13,6 +14,7 @@ import { toNativeStylesheet } from "@/registry/fabricator/native-theme"
 
 import manifest from "../../../packages/react-native/package.json" with { type: "json" }
 import {
+  OPTIONAL_PEERS,
   readPackageCatalog,
   toPackageName,
   toPackageSubpaths,
@@ -26,9 +28,14 @@ const registry = path.join(web, "public/r/native")
 const packageRoot = path.join(repo, "packages/react-native")
 /** A source of newly used dependencies that the package does not install yet. */
 const testedApp = path.join(repo, "demos/react-native")
+/** Our own packages with native code. */
+const NATIVE_WORKSPACE = new Set([
+  "@fabricator-ui/editor-native",
+  "@fabricator-ui/sweep-native",
+])
 const WORKSPACE = new Set([
   "@fabricator-ui/icons-react-native",
-  "@fabricator-ui/editor-native",
+  ...NATIVE_WORKSPACE,
 ])
 /** Peers every app installs: the React Native runtime the components are built on. */
 const REQUIRED_PEERS = new Set(
@@ -63,7 +70,7 @@ function version(name: string) {
 
 /** Native code means a rebuild of the app binary: iOS or Android sources, or an Expo module. */
 function hasNativeCode(name: string) {
-  if (name === "@fabricator-ui/editor-native") return true
+  if (NATIVE_WORKSPACE.has(name)) return true
   if (WORKSPACE.has(name)) return false
   const folder = findInstalled(name)
   return ["ios", "android", "expo-module.config.json"].some((entry) =>
@@ -110,7 +117,8 @@ try {
   const optionalPeers: Record<string, string> = {}
   for (const name of [...used].sort()) {
     if (REQUIRED_PEERS.has(name)) continue
-    if (hasNativeCode(name)) optionalPeers[name] = version(name)
+    if (OPTIONAL_PEERS.has(name) || hasNativeCode(name))
+      optionalPeers[name] = version(name)
     else dependencies[name] = version(name)
   }
 
@@ -164,7 +172,9 @@ try {
       ...Object.fromEntries(
         Object.entries(optionalPeers).map(([name, tested]) => [
           name,
-          tested.startsWith("workspace:") ? tested : `>=${tested}`,
+          tested.startsWith("workspace:")
+            ? tested
+            : `${OPTIONAL_PEERS.has(name) ? "^" : ">="}${tested}`,
         ])
       ),
     },
@@ -184,7 +194,7 @@ try {
   await rm(dist, { recursive: true, force: true })
   await rename(staging, dist)
   console.log(
-    `Built ${manifest.name}: ${catalog.length} items, ${subpaths.size} exports, ${Object.keys(optionalPeers).length} optional native peers`
+    `Built ${manifest.name}: ${catalog.length} items, ${subpaths.size} exports, ${Object.keys(optionalPeers).length} optional peers`
   )
 } finally {
   await rm(staging, { recursive: true, force: true })

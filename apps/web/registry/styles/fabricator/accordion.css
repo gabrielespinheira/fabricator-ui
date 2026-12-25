@@ -17,10 +17,11 @@
      one card (data-joined-top, data-joined-bottom square the corners they
      share) and an open item parts from both (data-gap). Opening, the gap and
      corners spring on the bounce role; closing, the gap settles on ease-enter,
-     so it never dips into an overlap. Hovering an open card tints it on the
-     feedback timing; closed rows have the fluid highlight instead. */
+     so it never dips into an overlap. The first shape lands at once
+     (data-instant). Hovering an open card tints it on the feedback timing;
+     closed rows have the fluid highlight instead. */
 .cn-accordion-item {
-  @apply rounded-(--radius-surface) bg-foreground/6 p-(--density-4) transition-[margin,border-radius,background-color] [transition-duration:calc(var(--motion-bounce-exit)*var(--motion-scale,1)),calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] [transition-timing-function:var(--motion-ease-enter),var(--motion-ease-bounce),var(--motion-ease-feedback)] data-gap:mt-(--density-8) data-gap:[transition-duration:calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] data-gap:[transition-timing-function:var(--motion-ease-bounce),var(--motion-ease-bounce),var(--motion-ease-feedback)] data-joined-bottom:rounded-b-none data-joined-top:rounded-t-none [&:is([data-open],[data-state=open],[data-expanded])]:hover:bg-foreground/9;
+  @apply rounded-(--radius-surface) bg-foreground/6 p-(--density-4) transition-[margin,border-radius,background-color] [transition-duration:calc(var(--motion-bounce-exit)*var(--motion-scale,1)),calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] [transition-timing-function:var(--motion-ease-enter),var(--motion-ease-bounce),var(--motion-ease-feedback)] data-gap:mt-(--density-8) data-gap:[transition-duration:calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-bounce)*var(--motion-scale,1)),calc(var(--motion-feedback)*var(--motion-scale,1))] data-gap:[transition-timing-function:var(--motion-ease-bounce),var(--motion-ease-bounce),var(--motion-ease-feedback)] data-instant:transition-none data-joined-bottom:rounded-b-none data-joined-top:rounded-t-none [&:is([data-open],[data-state=open],[data-expanded])]:hover:bg-foreground/9;
 }
 
 /* Triggers: the control corner rows inside the card, subtitle medium in foreground/80 at
@@ -38,13 +39,18 @@
 }
 
 /* The panel springs open and shut on the bounce role. Its text is
-     foreground/65: muted-foreground misses AA on the light tile (4.0:1). */
+     foreground/65: muted-foreground misses AA on the light tile (4.0:1).
+     A closed panel stays in the page as hidden="until-found", so the close
+     plays only while it is shut and not yet hidden: on first paint every
+     closed panel would otherwise run it, unseen. */
 .cn-accordion-content {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground/65 motion-bounce data-open:animate-accordion-down data-closed:animate-accordion-up;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground/65 motion-bounce data-open:animate-accordion-down data-closed:not-[[hidden]]:animate-accordion-up;
 }
 
 /* Its text fades in from a slight blur as the panel opens, and back out as
-     it closes. Reduced motion keeps the fade. */
+     it closes. The text an item mounts open with is already there: only an
+     item that has opened or closed since (data-toggled, set by
+     useAccordionShape) plays the fades. Reduced motion keeps the fade. */
 .cn-accordion-content-inner {
-  @apply px-(--density-12) pt-0 pb-(--density-12) duration-disclosure ease-enter in-[[data-slot=accordion-item]:is([data-open],[data-state=open],[data-expanded])]:animate-in in-[[data-slot=accordion-item]:is([data-open],[data-state=open],[data-expanded])]:blur-in-xs in-[[data-slot=accordion-item]:is([data-open],[data-state=open],[data-expanded])]:fade-in in-[[data-slot=accordion-item]:not([data-open],[data-state=open],[data-expanded])]:animate-out in-[[data-slot=accordion-item]:not([data-open],[data-state=open],[data-expanded])]:blur-out-xs in-[[data-slot=accordion-item]:not([data-open],[data-state=open],[data-expanded])]:fade-out;
+  @apply px-(--density-12) pt-0 pb-(--density-12) duration-disclosure ease-enter in-[[data-slot=accordion-item]:is([data-open],[data-state=open],[data-expanded])]:blur-in-xs in-[[data-slot=accordion-item]:is([data-open],[data-state=open],[data-expanded])]:fade-in in-[[data-slot=accordion-item]:not([data-open],[data-state=open],[data-expanded])]:blur-out-xs in-[[data-slot=accordion-item]:not([data-open],[data-state=open],[data-expanded])]:fade-out in-[[data-slot=accordion-item][data-toggled]:is([data-open],[data-state=open],[data-expanded])]:animate-in in-[[data-slot=accordion-item][data-toggled]:not([data-open],[data-state=open],[data-expanded])]:animate-out;
 }

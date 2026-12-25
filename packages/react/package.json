@@ -15,6 +15,10 @@
       "types": "./dist/ui/accordion.d.ts",
       "default": "./dist/ui/accordion.js"
     },
+    "./agent-chat": {
+      "types": "./dist/ui/agent-chat.d.ts",
+      "default": "./dist/ui/agent-chat.js"
+    },
     "./agent-status": {
       "types": "./dist/ui/agent-status.d.ts",
       "default": "./dist/ui/agent-status.js"
@@ -359,6 +363,10 @@
       "types": "./dist/hooks/use-accordion-shape.d.ts",
       "default": "./dist/hooks/use-accordion-shape.js"
     },
+    "./hooks/use-agent-chat": {
+      "types": "./dist/hooks/use-agent-chat.d.ts",
+      "default": "./dist/hooks/use-agent-chat.js"
+    },
     "./hooks/use-ai-sdk-thread": {
       "types": "./dist/hooks/use-ai-sdk-thread.d.ts",
       "default": "./dist/hooks/use-ai-sdk-thread.js"
@@ -559,9 +567,17 @@
       "types": "./dist/lib/accordion-model.d.ts",
       "default": "./dist/lib/accordion-model.js"
     },
+    "./lib/agent-client": {
+      "types": "./dist/lib/agent-client.d.ts",
+      "default": "./dist/lib/agent-client.js"
+    },
     "./lib/agent-status-model": {
       "types": "./dist/lib/agent-status-model.d.ts",
       "default": "./dist/lib/agent-status-model.js"
+    },
+    "./lib/agent-ui-message": {
+      "types": "./dist/lib/agent-ui-message.d.ts",
+      "default": "./dist/lib/agent-ui-message.js"
     },
     "./lib/app-shell-model": {
       "types": "./dist/lib/app-shell-model.d.ts",
@@ -1135,6 +1151,18 @@
       "types": "./dist/lib/submenu-aim-model.d.ts",
       "default": "./dist/lib/submenu-aim-model.js"
     },
+    "./lib/sweep-layers": {
+      "types": "./dist/lib/sweep-layers.d.ts",
+      "default": "./dist/lib/sweep-layers.js"
+    },
+    "./lib/sweep-light": {
+      "types": "./dist/lib/sweep-light.d.ts",
+      "default": "./dist/lib/sweep-light.js"
+    },
+    "./lib/sweep-model": {
+      "types": "./dist/lib/sweep-model.d.ts",
+      "default": "./dist/lib/sweep-model.js"
+    },
     "./lib/syntax-highlight-model": {
       "types": "./dist/lib/syntax-highlight-model.d.ts",
       "default": "./dist/lib/syntax-highlight-model.js"
@@ -1455,6 +1483,10 @@
       "types": "./dist/ui/stepper.d.ts",
       "default": "./dist/ui/stepper.js"
     },
+    "./sweep": {
+      "types": "./dist/ui/sweep.d.ts",
+      "default": "./dist/ui/sweep.js"
+    },
     "./switch": {
       "types": "./dist/ui/switch.d.ts",
       "default": "./dist/ui/switch.js"
@@ -1602,6 +1634,16 @@
   },
   "peerDependencies": {
     "react": ">=19.0.0",
-    "react-dom": ">=19.0.0"
+    "react-dom": ">=19.0.0",
+    "@ai-sdk/react": "^4.0.214",
+    "ai": "^7.1.18"
+  },
+  "peerDependenciesMeta": {
+    "@ai-sdk/react": {
+      "optional": true
+    },
+    "ai": {
+      "optional": true
+    }
   }
 }

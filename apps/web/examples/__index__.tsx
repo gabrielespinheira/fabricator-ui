@@ -29,6 +29,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "accordion-multiple",
       filePath: "examples/base/accordion-multiple.tsx",
     },
+    "agent-chat-demo": {
+      name: "agent-chat-demo",
+      filePath: "examples/base/agent-chat-demo.tsx",
+    },
+    "agent-chat-runtime": {
+      name: "agent-chat-runtime",
+      filePath: "examples/base/agent-chat-runtime.tsx",
+    },
+    "agent-chat-session": {
+      name: "agent-chat-session",
+      filePath: "examples/base/agent-chat-session.tsx",
+    },
+    "agent-chat-sign-in": {
+      name: "agent-chat-sign-in",
+      filePath: "examples/base/agent-chat-sign-in.tsx",
+    },
     "ai-sdk-helper-demo": {
       name: "ai-sdk-helper-demo",
       filePath: "examples/base/ai-sdk-helper-demo.tsx",
@@ -2953,6 +2969,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "stepper-vertical",
       filePath: "examples/base/stepper-vertical.tsx",
     },
+    "sweep-demo": {
+      name: "sweep-demo",
+      filePath: "examples/base/sweep-demo.tsx",
+    },
+    "sweep-playground": {
+      name: "sweep-playground",
+      filePath: "examples/base/sweep-playground.tsx",
+    },
+    "sweep-slide-to-confirm": {
+      name: "sweep-slide-to-confirm",
+      filePath: "examples/base/sweep-slide-to-confirm.tsx",
+    },
     "switch-choice-card": {
       name: "switch-choice-card",
       filePath: "examples/base/switch-choice-card.tsx",
@@ -3361,6 +3389,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "tool-approval-demo",
       filePath: "examples/base/tool-approval-demo.tsx",
     },
+    "tool-approval-deny-reason": {
+      name: "tool-approval-deny-reason",
+      filePath: "examples/base/tool-approval-deny-reason.tsx",
+    },
     "tool-approval-states": {
       name: "tool-approval-states",
       filePath: "examples/base/tool-approval-states.tsx",
@@ -3542,6 +3574,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "accordion-multiple": {
       name: "accordion-multiple",
       filePath: "examples/__styles__/base-fabricator/accordion-multiple.tsx",
+    },
+    "agent-chat-demo": {
+      name: "agent-chat-demo",
+      filePath: "examples/__styles__/base-fabricator/agent-chat-demo.tsx",
+    },
+    "agent-chat-runtime": {
+      name: "agent-chat-runtime",
+      filePath: "examples/__styles__/base-fabricator/agent-chat-runtime.tsx",
+    },
+    "agent-chat-session": {
+      name: "agent-chat-session",
+      filePath: "examples/__styles__/base-fabricator/agent-chat-session.tsx",
+    },
+    "agent-chat-sign-in": {
+      name: "agent-chat-sign-in",
+      filePath: "examples/__styles__/base-fabricator/agent-chat-sign-in.tsx",
     },
     "ai-sdk-helper-demo": {
       name: "ai-sdk-helper-demo",
@@ -6594,6 +6642,19 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "stepper-vertical",
       filePath: "examples/__styles__/base-fabricator/stepper-vertical.tsx",
     },
+    "sweep-demo": {
+      name: "sweep-demo",
+      filePath: "examples/__styles__/base-fabricator/sweep-demo.tsx",
+    },
+    "sweep-playground": {
+      name: "sweep-playground",
+      filePath: "examples/__styles__/base-fabricator/sweep-playground.tsx",
+    },
+    "sweep-slide-to-confirm": {
+      name: "sweep-slide-to-confirm",
+      filePath:
+        "examples/__styles__/base-fabricator/sweep-slide-to-confirm.tsx",
+    },
     "switch-choice-card": {
       name: "switch-choice-card",
       filePath: "examples/__styles__/base-fabricator/switch-choice-card.tsx",
@@ -7013,6 +7074,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "tool-approval-demo": {
       name: "tool-approval-demo",
       filePath: "examples/__styles__/base-fabricator/tool-approval-demo.tsx",
+    },
+    "tool-approval-deny-reason": {
+      name: "tool-approval-deny-reason",
+      filePath:
+        "examples/__styles__/base-fabricator/tool-approval-deny-reason.tsx",
     },
     "tool-approval-states": {
       name: "tool-approval-states",

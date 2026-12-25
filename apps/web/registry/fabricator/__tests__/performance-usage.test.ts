@@ -33,11 +33,16 @@ function findFiles(files: string[], pattern: RegExp) {
 const scripts = SOURCES.flatMap((dir) => listFiles(dir, [".ts", ".tsx"]))
 const components = scripts.filter((file) => !isPage(file))
 
-// Mostly one frame's wait for a layout, a focus or a mount, which has nothing
-// to schedule. The rest are loops with a clock of their own.
+// Mostly one frame's wait for a layout, a focus or a mount, or the frames a
+// mount holds still (data-instant), which have nothing to schedule. The rest
+// are loops with a clock of their own.
 const FRAMES = new Set([
+  "bases/base/ui/scroll-area.tsx",
+  "bases/base/ui/slider.tsx",
   "fabricator/shared/components/sound-effects.tsx",
+  "fabricator/shared/hooks/use-accordion-shape.ts",
   "fabricator/shared/hooks/use-canvas.ts",
+  "fabricator/shared/hooks/use-chip-presence.ts",
   "fabricator/shared/hooks/use-tooltip-travel.ts",
   "fabricator/shared/lib/avatar-group-parting.tsx",
   "fabricator/shared/lib/fluid-hover.tsx",
@@ -50,6 +55,7 @@ const FRAMES = new Set([
   "fabricator/shared/ui/bottom-nav.tsx",
   "fabricator/shared/ui/canvas-engine.tsx",
   "fabricator/shared/ui/canvas.tsx",
+  "fabricator/shared/ui/carousel.tsx",
   "fabricator/shared/ui/chart-kit.tsx",
   "fabricator/shared/ui/chat-input.tsx",
   "fabricator/shared/ui/command.tsx",
@@ -69,6 +75,7 @@ const FRAMES = new Set([
   "fabricator/shared/ui/properties.tsx",
   "fabricator/shared/ui/property-editor.tsx",
   "fabricator/shared/ui/resource-timeline-grid.tsx",
+  "fabricator/shared/ui/sidebar.tsx",
   "fabricator/shared/ui/tab-strip.tsx",
   "fabricator/shared/ui/thread.tsx",
   "fabricator/shared/ui/time-input.tsx",

@@ -1,0 +1,193 @@
+---
+title: Sweep
+description: Changes the whole page behind a light that crosses the screen, for the one step that changes everything.
+component: true
+---
+
+<ComponentPreview name="sweep-demo" />
+
+Press Pay. When the payment is done, light gathers under the button and opens across the screen with the next page inside it. What is left of it rests on the screen's edges and fades, over a page you can already use.
+
+Use it for the one step that changes everything on the screen: paying, signing in, opening the product from its landing page. It takes the whole screen for most of a second, so tabs, filters and ordinary links should just open.
+
+The [Liquid Glass Sweep](https://liquidglass.onemorethink.dev/docs/sweep) is the interaction reference.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabcli@latest add sweep
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/motion-policy.ts"
+  title="lib/motion-policy.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/palette-model.ts"
+  title="lib/palette-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/sweep-model.ts"
+  title="lib/sweep-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/sweep-light.ts"
+  title="lib/sweep-light.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/sweep-layers.ts"
+  title="lib/sweep-layers.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/sweep.tsx"
+  title="components/ui/sweep.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+`sweep` is a function. There is no component to render and nothing to add to your layout: call it with what changes the page.
+
+```tsx
+import { sweep } from "@/components/ui/sweep"
+```
+
+```tsx
+<Button
+  onClick={(event) =>
+    sweep(() => setStep("paid"), { from: event.currentTarget })
+  }
+>
+  Pay
+</Button>
+```
+
+The change always runs. Where the light can't or shouldn't play, the page changes at once.
+
+### Work first, then the sweep
+
+The page stands still while the change runs, so finish the slow part before you call it. The button's own `loading` state covers the wait.
+
+```tsx
+const handlePay = async (button: HTMLElement) => {
+  setStep("paying")
+  await pay()
+  await sweep(() => setStep("paid"), { from: button, colors: "green" })
+}
+```
+
+If the change returns a promise, the sweep waits for it for up to a second. After that it lets the page go, and the change lands without the light when it is ready.
+
+### Between pages
+
+React Router and TanStack Router return a promise from `navigate`, which is all the sweep needs:
+
+```tsx
+sweep(() => navigate("/home"), { from: event.currentTarget })
+```
+
+Next.js returns nothing from `router.push`. `useSweep` gives you a `sweep` that waits for the new route to render. Prefetch it, so there is nothing left to load.
+
+```tsx
+"use client"
+
+import * as React from "react"
+import { useRouter } from "next/navigation"
+
+import { Button } from "@/components/ui/button"
+import { useSweep } from "@/components/ui/sweep"
+
+export function OpenAppButton() {
+  const router = useRouter()
+  const sweep = useSweep()
+
+  React.useEffect(() => router.prefetch("/home"), [router])
+
+  return (
+    <Button
+      onClick={(event) =>
+        sweep(() => router.push("/home"), { from: event.currentTarget })
+      }
+    >
+      Open the app
+    </Button>
+  )
+}
+```
+
+## Examples
+
+### Direction and colors
+
+`from` takes an edge of the screen or an element. `colors` takes the [palette's names](/docs/foundations/colors), your theme's roles, or a hue and chroma of your own. One color brings its neighbors along; several keep their order round the light. Here the page it turns is this one, from light to dark and back.
+
+<ComponentPreview name="sweep-playground" />
+
+### After Slide to Confirm
+
+The light opens from the track, once it has shown its check.
+
+<ComponentPreview name="sweep-slide-to-confirm" />
+
+## API Reference
+
+### sweep
+
+`sweep(change, options?)` returns a promise. It resolves when the new page is whole and can be used, and rejects with whatever `change` threw.
+
+| Argument         | Type                                                             | Default     |
+| ---------------- | ---------------------------------------------------------------- | ----------- |
+| `change`         | `() => unknown`                                                  | Required    |
+| `options.from`   | `"top" \| "right" \| "bottom" \| "left" \| Element \| RefObject` | `"bottom"`  |
+| `options.colors` | `PaletteColor \| PaletteColor[]`                                 | `"primary"` |
+
+`PaletteColor` is a palette name such as `"blue"`, a role such as `"success"`, or `{ hue, chroma }`. With the default colors a neutral theme gets a silver light, and a theme with a primary hue gets its own.
+
+State set inside `change` renders before the page is photographed, so plain `setState` works. A second call ends the first and takes over.
+
+### useSweep
+
+`useSweep()` returns a function with the same arguments, for a change that React finishes later and that gives nothing to wait for.
+
+## Performance
+
+The browser photographs the page before and after the change, through the [View Transitions API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API). The light is painted once for each set of colors. From then on every layer is a still picture that the browser's compositor moves, with `transform` and `opacity` alone: no script, layout or paint runs while a sweep plays, so a new page that is busy mounting can't make it drop frames.
+
+An element with a `view-transition-name` of its own keeps it, and plays its own animation over the sweep.
+
+## Accessibility
+
+- With Reduce Motion, or motion turned off in the theme, the page changes at once.
+- A press, a key or a scroll ends a sweep at once, and a press goes to what it landed on.
+- The timing follows the theme's: `--motion-theme`, 700ms by default, makes the new page whole in about 880ms.
+- The light is hidden from screen readers. Tell people what changed the way you would for any new page: move focus to its heading, or change the document's title.
+
+Chrome, Edge, Safari 18 and Firefox 144 play it. Older browsers change the page at once.

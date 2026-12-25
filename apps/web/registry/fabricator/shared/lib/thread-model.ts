@@ -125,7 +125,13 @@ type ThreadMessage = ThreadNode & {
 type ThreadStatus = "ready" | "submitted" | "streaming" | "awaiting" | "error"
 
 type ThreadResponse =
-  | { type: "approval"; approved: boolean; always?: boolean }
+  | {
+      type: "approval"
+      approved: boolean
+      always?: boolean
+      /** Why, for the model: "Read only for now." */
+      reason?: string
+    }
   | { type: "answer"; value: unknown }
 
 type ThreadAction =

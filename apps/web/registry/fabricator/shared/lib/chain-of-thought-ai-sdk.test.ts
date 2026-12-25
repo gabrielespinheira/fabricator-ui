@@ -2,12 +2,21 @@
 // while a turn streams (AI SDK 7), written from the SDK's part types rather
 // than recorded. Each file holds the chat status and the assistant message
 // at each step; the test replays them through `withChainTiming` on a clock.
+import { readUIMessageStream } from "ai"
 import { describe, expect, it } from "vitest"
 
+import claudeEditDeny from "./__fixtures__/agent/claude-edit-deny.json"
+import codexPlan from "./__fixtures__/agent/codex-plan.json"
+import cursorPlain from "./__fixtures__/agent/cursor-plain.json"
+import {
+  type AgentRecording,
+  toHarnessResult,
+} from "./__fixtures__/agent/replay"
 import claudeTools from "./__fixtures__/chain-of-thought/ai-sdk/claude-tools.json"
 import hidden from "./__fixtures__/chain-of-thought/ai-sdk/hidden.json"
 import openaiSummary from "./__fixtures__/chain-of-thought/ai-sdk/openai-summary.json"
 import preliminary from "./__fixtures__/chain-of-thought/ai-sdk/preliminary.json"
+import { toAgentUIMessageStream } from "./agent-stream"
 import {
   type AiSdkChatStatus,
   type AiSdkMessage,
@@ -205,5 +214,192 @@ describe("fromAiSdkMessage", () => {
       status: "error",
       error: "Forbidden",
     })
+  })
+})
+
+describe("fromAiSdkMessage with a recorded agent turn", () => {
+  async function play(
+    recording: AgentRecording,
+    request: number,
+    message?: AiSdkMessage
+  ) {
+    let last: AiSdkMessage | undefined = message
+    for await (const snapshot of readUIMessageStream({
+      ...(message ? { message: message as never } : {}),
+      stream: toAgentUIMessageStream(toHarnessResult(recording, request), {
+        agent: recording.agent,
+        agentName: "Cursor",
+        signIn: "cursor-agent login",
+        // The runtime passes the chat, so a continuation keeps the message.
+        ...(message ? { originalMessages: [message as never] } : {}),
+      }),
+    })) {
+      last = snapshot as AiSdkMessage
+    }
+    return last!
+  }
+
+  it("asks before an edit, shows its diff and the file it changes", async () => {
+    const recording = claudeEditDeny as AgentRecording
+    const run = fromAiSdkMessage(await play(recording, 0), { status: "ready" })
+    expect(run.status).toBe("awaiting")
+    const tools = run.steps.filter((step) => step.type === "tool")
+    expect(tools.map((step) => step.name)).toEqual(["Read", "Edit"])
+    const edit = tools[1] as ChainToolStep
+    expect(edit.approval).toBe("requested")
+    expect(edit.locations).toEqual(["src/notes.js"])
+    expect(edit.diffs?.[0]).toMatchObject({ path: "src/notes.js" })
+    expect(edit.diffs?.[0].newText).toContain("removeNote")
+  })
+
+  it("keeps a denial and its reason when the agent goes on", async () => {
+    const recording = claudeEditDeny as AgentRecording
+    const asked = await play(recording, 0)
+    const answered = {
+      ...asked,
+      parts: asked.parts.map((part) =>
+        part.state === "approval-requested"
+          ? {
+              ...part,
+              state: "approval-responded",
+              approval: {
+                ...(part.approval as object),
+                approved: false,
+                reason: "Not now, read only please.",
+              },
+            }
+          : part
+      ),
+    }
+    const run = fromAiSdkMessage(await play(recording, 1, answered), {
+      status: "ready",
+    })
+    const edit = run.steps.find(
+      (step) => step.type === "tool" && step.name === "Edit"
+    ) as ChainToolStep
+    expect(edit).toMatchObject({
+      approval: "denied",
+      status: "cancelled",
+      approvalReason: "Not now, read only please.",
+    })
+    expect(edit.error).toBeUndefined()
+    expect(run.status).toBe("success")
+    expect(run.stopReason).toBe("stop")
+  })
+
+  it("puts the agent's usage and context on the run", async () => {
+    const run = fromAiSdkMessage(await play(codexPlan as AgentRecording, 0), {
+      status: "ready",
+    })
+    expect(run.usage).toMatchObject({
+      inputTokens: 1200,
+      outputTokens: 80,
+      contextUsed: 21579,
+      contextWindow: 258400,
+    })
+  })
+
+  it("shows a sign-in notice for an agent with no login", async () => {
+    const run = fromAiSdkMessage(await play(cursorPlain as AgentRecording, 0), {
+      status: "error",
+      error: { message: "Authentication required" },
+    })
+    expect(run.status).toBe("error")
+    expect(run.steps).toContainEqual(
+      expect.objectContaining({
+        type: "notice",
+        severity: "error",
+        code: "sign-in",
+        message: expect.stringContaining("`cursor-agent login`"),
+      })
+    )
+  })
+
+  it("reads a plan part as a plan step", () => {
+    const run = fromAiSdkMessage(
+      {
+        id: "m1",
+        role: "assistant",
+        parts: [
+          {
+            type: "data-agent-plan",
+            id: "plan",
+            data: {
+              entries: [
+                { content: "Read notes.js", status: "completed" },
+                { content: "Add removeNote", status: "in_progress" },
+              ],
+            },
+          },
+        ],
+      },
+      { status: "streaming" }
+    )
+    expect(run.steps[0]).toMatchObject({
+      type: "plan",
+      entries: [
+        { content: "Read notes.js", status: "completed" },
+        { content: "Add removeNote", status: "in_progress" },
+      ],
+    })
+  })
+
+  it("stops an agent's own call cut off by a stop instead of handing it over", () => {
+    const run = fromAiSdkMessage(
+      {
+        id: "m1",
+        role: "assistant",
+        parts: [
+          {
+            type: "dynamic-tool",
+            toolName: "Bash",
+            toolCallId: "t1",
+            state: "input-available",
+            input: { command: "bun test" },
+            providerExecuted: true,
+          },
+        ],
+      },
+      { status: "ready" }
+    )
+    expect(run.steps[0]).toMatchObject({ status: "cancelled" })
+    expect(run.status).toBe("success")
+  })
+
+  it("shows a turn the agent runtime stopped as stopped, not failed", () => {
+    const run = fromAiSdkMessage(
+      {
+        id: "m1",
+        role: "assistant",
+        metadata: { agent: "claude-code", finishReason: "abort" },
+        parts: [
+          {
+            type: "dynamic-tool",
+            toolName: "Read",
+            toolCallId: "t0",
+            state: "output-error",
+            input: { file_path: "missing.txt" },
+            errorText: "No such file.",
+            providerExecuted: true,
+          },
+          {
+            type: "dynamic-tool",
+            toolName: "Bash",
+            toolCallId: "t1",
+            state: "output-error",
+            input: { command: "sleep 30" },
+            errorText: "This call was stopped while running.",
+            providerExecuted: true,
+          },
+        ],
+      },
+      { status: "ready" }
+    )
+    expect(run.status).toBe("cancelled")
+    expect(run.stopReason).toBeUndefined()
+    // The call the stop cut off; an earlier failure stays a failure.
+    expect(run.steps[0]).toMatchObject({ status: "error" })
+    expect(run.steps[1]).toMatchObject({ status: "cancelled" })
+    expect(run.steps[1]).not.toHaveProperty("error")
   })
 })

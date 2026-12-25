@@ -20,9 +20,19 @@
       "name": "controls",
       "reason": "ControlNumber, ControlSwitch and ControlCheckbox would take the tags of the parts properties already bundles. Settle one owner per tag, or new names, before bundling it.",
       "reviewed": "2026-12-24"
+    },
+    {
+      "name": "sweep",
+      "reason": "A function that changes the whole page, with no component to make an element of. A wireframe's next screen just opens.",
+      "reviewed": "2026-12-25"
     }
   ],
   "withoutExamples": [
+    {
+      "name": "agent-chat",
+      "reason": "Agent Chat runs from useAgentChat's controller, connected to an agent runtime on the user's computer, which HTML attributes can't hold. Wireframe an agent's chat with fab-message, fab-chain-of-thought, fab-tool-approval and fab-chat-input.",
+      "reviewed": "2026-12-25"
+    },
     {
       "name": "app-nav",
       "reason": "Every example passes functions (formatters or renderers), which HTML attributes can't hold.",

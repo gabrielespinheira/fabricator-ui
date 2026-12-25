@@ -1,0 +1,95 @@
+{
+ "agent": "claude-code",
+ "prompt": "Use TodoWrite to plan three steps for adding removeNote to src/notes.js, then read the file, then explain the plan at length in many paragraphs.",
+ "followUp": "Reply with just: ok",
+ "requests": [
+  {
+   "chunks": [
+    {
+     "t": 0,
+     "chunk": {
+      "type": "start"
+     }
+    },
+    {
+     "t": 7491,
+     "chunk": {
+      "type": "start-step"
+     }
+    },
+    {
+     "t": 8993,
+     "stop": true
+    },
+    {
+     "t": 9028,
+     "chunk": {
+      "type": "finish-step"
+     }
+    },
+    {
+     "t": 9029,
+     "chunk": {
+      "type": "abort",
+      "reason": "AbortError: The operation was aborted."
+     }
+    }
+   ]
+  },
+  {
+   "chunks": [
+    {
+     "t": 0,
+     "chunk": {
+      "type": "start"
+     }
+    },
+    {
+     "t": 682,
+     "chunk": {
+      "type": "start-step"
+     }
+    },
+    {
+     "t": 682,
+     "chunk": {
+      "type": "text-start",
+      "id": "msg_011CiMboHG9J6tPxv3nB9nJt"
+     }
+    },
+    {
+     "t": 682,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMboHG9J6tPxv3nB9nJt",
+      "delta": "ok"
+     }
+    },
+    {
+     "t": 2525,
+     "chunk": {
+      "type": "text-end",
+      "id": "msg_011CiMboHG9J6tPxv3nB9nJt"
+     }
+    },
+    {
+     "t": 2526,
+     "chunk": {
+      "type": "finish-step"
+     }
+    },
+    {
+     "t": 2528,
+     "chunk": {
+      "type": "finish",
+      "finishReason": "stop",
+      "messageMetadata": {
+       "finishReason": "stop"
+      }
+     }
+    }
+   ],
+   "after": "follow-up"
+  }
+ ]
+}

@@ -73,6 +73,9 @@ function MessageActionCopy({
   onCopied?: (text: string) => void
 }) {
   const [state, setState] = React.useState<CopyState>("idle")
+  // Set by the first press: the icon pops in when it swaps, not when the
+  // actions first appear.
+  const [hasSwapped, setHasSwapped] = React.useState(false)
 
   React.useEffect(() => {
     if (state === "idle") return
@@ -87,9 +90,11 @@ function MessageActionCopy({
       // No clipboard (an insecure page, a denied permission): say so rather
       // than show a check for a copy that didn't happen.
       setState("failed")
+      setHasSwapped(true)
       return
     }
     setState("copied")
+    setHasSwapped(true)
     onCopied?.(text)
   }
 
@@ -100,7 +105,13 @@ function MessageActionCopy({
         onClick={() => void copy()}
         className="cn-message-action-copy"
       >
-        <span data-state={state} className="cn-message-action-copy-icon">
+        {/* Keyed by state, so each swap mounts the icon afresh and pops. */}
+        <span
+          key={state}
+          data-state={state}
+          data-swapped={hasSwapped ? "" : undefined}
+          className="cn-message-action-copy-icon"
+        >
           {state === "copied" ? (
             <IconPlaceholder
               lucide="CheckIcon"

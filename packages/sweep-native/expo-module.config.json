@@ -1,0 +1,10 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["SweepNativeModule"],
+    "podspecPath": "ios/SweepNative.podspec"
+  },
+  "android": {
+    "modules": ["app.fabricatorui.sweep.SweepNativeModule"]
+  }
+}

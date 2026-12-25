@@ -10,4 +10,7 @@ contextBridge.exposeInMainWorld("fabricatorDesktop", {
     ipcRenderer.send("fabricator:appearance", appearance),
   setTrafficLights: (position) =>
     ipcRenderer.send("fabricator:traffic-lights", position),
+  // The agent runtime the main process runs: { url, workspace }, or
+  // undefined when it couldn't start.
+  getAgentRuntime: () => ipcRenderer.invoke("fabricator:agent-runtime"),
 })

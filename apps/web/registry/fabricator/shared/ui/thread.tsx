@@ -1649,7 +1649,10 @@ function ThreadRequest({ className, ...props }: React.ComponentProps<"div">) {
           onAlwaysAllow={() =>
             answer({ type: "approval", approved: true, always: true })
           }
-          onDeny={() => answer({ type: "approval", approved: false })}
+          askReason
+          onDeny={(reason) =>
+            answer({ type: "approval", approved: false, reason })
+          }
         >
           {getStepCommand(request) ? (
             <ToolApprovalCode code={getStepCommand(request)!} />

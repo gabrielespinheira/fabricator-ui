@@ -329,6 +329,54 @@ describe("createAiSdkThread", () => {
     expect(chat.sendMessage).not.toHaveBeenCalled()
   })
 
+  it("passes a denial's reason, and answers a tool allowed for the rest of the chat", () => {
+    const asking = (id: string, call: string, approval: string) => ({
+      id,
+      role: "assistant",
+      parts: [
+        {
+          type: "dynamic-tool",
+          toolName: "Bash",
+          toolCallId: call,
+          state: "approval-requested",
+          approval: { id: approval },
+          input: { command: "bun test" },
+        },
+      ],
+    })
+    const chat = createFakeChat([
+      user("u1", "Run the tests"),
+      asking("a1", "c1", "p1"),
+    ])
+    const thread = createAiSdkThread()
+    const controller = thread.getController(chat)
+    controller.respond?.("a1", "c1", {
+      type: "approval",
+      approved: false,
+      reason: "Not yet",
+    })
+    expect(chat.addToolApprovalResponse).toHaveBeenLastCalledWith({
+      id: "p1",
+      approved: false,
+      reason: "Not yet",
+    })
+    controller.respond?.("a1", "c1", {
+      type: "approval",
+      approved: true,
+      always: true,
+    })
+    // The agent asks about the same tool again: the thread answers.
+    chat.status = "streaming"
+    thread.sync(chat)
+    chat.messages = [...chat.messages, asking("a2", "c2", "p2")]
+    chat.status = "ready"
+    thread.sync(chat)
+    expect(chat.addToolApprovalResponse).toHaveBeenLastCalledWith({
+      id: "p2",
+      approved: true,
+    })
+  })
+
   it("feedback is kept and reported; without queue there are no queue actions", () => {
     const onFeedback = vi.fn()
     const chat = createFakeChat([user("u1", "hi"), reply("a1", "hello")])

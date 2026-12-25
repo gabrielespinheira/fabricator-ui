@@ -1145,6 +1145,12 @@ function ChainToolStepView({ step }: { step: ChainToolStep }) {
         {step.error}
       </ToolCallText>
     ) : null,
+    // What the person told the agent when they denied the call.
+    step.approval === "denied" && step.approvalReason ? (
+      <ToolCallText key="reason" className="cn-chain-of-thought-reason">
+        “{step.approvalReason}”
+      </ToolCallText>
+    ) : null,
     // The question comes last, after what the call would do.
     isRequest && (onApprove || onDeny) ? (
       <ToolCallApproval

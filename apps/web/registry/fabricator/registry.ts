@@ -510,6 +510,32 @@ export const fabricatorItems = [
     },
   },
   {
+    name: "agent-chat",
+    type: "registry:ui",
+    title: "Agent Chat",
+    description:
+      "A coding agent's chat on the agent runtime: Claude Code, Codex, Antigravity, Grok Build or Cursor, each on the login made in its own CLI. Thread shows the agent's work, asks for approvals in the composer's place and queues what's sent meanwhile; Chat Input holds the agent's commands, the context meter, and the agent and its permissions, chosen before the first message. Stop cancels the turn on the runtime.",
+    dependencies: ["@fabricator-ui/icons"],
+    registryDependencies: [
+      "agent-client",
+      "button",
+      "chat-input",
+      "context-window",
+      "model-picker",
+      "popover",
+      "thread",
+    ],
+    files: [{ path: "ui/agent-chat.tsx", type: "registry:ui" }],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/agent-chat",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/agent-chat#examples",
+      },
+    },
+  },
+  {
     name: "thread-ai-sdk",
     type: "registry:lib",
     title: "Thread from the AI SDK",
@@ -529,6 +555,58 @@ export const fabricatorItems = [
       "fromAiSdkMessage: an AI SDK UIMessage as a chain run, for Claude, GPT, Gemini and Grok through useChat.",
     registryDependencies: ["chain-of-thought"],
     files: [{ path: "lib/chain-of-thought-ai-sdk.ts", type: "registry:lib" }],
+  },
+  {
+    name: "agent-ui-message",
+    type: "registry:lib",
+    title: "Agent UI Message",
+    description:
+      "AgentUIMessage's metadata and data parts, shared by the agent runtime and its clients: usage and the context window, the plan, notices such as an agent that isn't signed in, and the session's state, modes, models and commands. Types and one merge function, no dependencies.",
+    files: [{ path: "lib/agent-ui-message.ts", type: "registry:lib" }],
+  },
+  {
+    name: "agent-client",
+    type: "registry:lib",
+    title: "Agent Client",
+    description:
+      "useAgentChat: a coding agent on the agent runtime as a Thread controller, with the agent's session for the Model Picker and Chat Input, approvals that continue the turn, and Stop that cancels it on the runtime. createReplayTransport plays recorded turns through the real useChat, for previews and tests.",
+    dependencies: ["ai@^7.1.18", "@ai-sdk/react@^4.0.214"],
+    registryDependencies: ["thread-ai-sdk", "agent-ui-message"],
+    files: [
+      { path: "lib/agent-client.ts", type: "registry:lib" },
+      { path: "hooks/use-agent-chat.ts", type: "registry:hook" },
+    ],
+  },
+  {
+    name: "agent-stream",
+    type: "registry:lib",
+    title: "Agent Stream",
+    description:
+      "toAgentUIMessageStream: an AI SDK harness turn as an AgentUIMessage stream, with the agent, model, mode and usage as metadata, ACP plan and session updates as data parts, and a notice naming the sign-in command when the agent isn't signed in. Server code.",
+    dependencies: ["ai@7.1.18"],
+    registryDependencies: ["agent-ui-message"],
+    files: [{ path: "lib/agent-stream.ts", type: "registry:lib" }],
+  },
+  {
+    name: "agent-runtime",
+    type: "registry:lib",
+    title: "Agent Runtime",
+    description:
+      "createAgentRuntime and startAgentRuntime: Claude Code, Codex, Antigravity, Grok Build and Cursor through the AI SDK's ACP harness, each on the login made in its own CLI, served on loopback to a page, a desktop window or a phone. Chats, stop, resume and the installed agents, on web Request and Response. Server code.",
+    dependencies: [
+      "ai@7.1.18",
+      "@ai-sdk/harness@2.0.12",
+      "@ai-sdk/harness-acp@1.0.164",
+      "ai-sdk-sandbox-local@0.1.2",
+      "zod@^4.1.8",
+    ],
+    registryDependencies: ["agent-stream"],
+    files: [
+      { path: "lib/agent-runtime.ts", type: "registry:lib" },
+      { path: "lib/agent-presets.ts", type: "registry:lib" },
+      { path: "lib/agent-sources.ts", type: "registry:lib" },
+      { path: "lib/agent-runtime-serve.ts", type: "registry:lib" },
+    ],
   },
   {
     name: "chain-of-thought-acp",
@@ -716,13 +794,14 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Tool Approval",
     description:
-      "An agent asks before it runs a tool: a lifted card with the tool, what it will do and its details, then Allow once, Always allow with a scope, and Deny. Risky tools hold to allow. Once answered it folds into one line; in the composer's place it answers to ↵, ⌘↵ and Esc.",
+      "An agent asks before it runs a tool: a lifted card with the tool, what it will do and its details, then Allow once, Always allow with a scope, and Deny, with a reason when asked. Risky tools hold to allow. Once answered it folds into one line; in the composer's place it answers to ↵, ⌘↵ and Esc.",
     registryDependencies: [
       "agent-status",
       "badge",
       "button",
       "dropdown-menu",
       "hold-button",
+      "input",
       "kbd",
       "syntax-highlight",
     ],
@@ -1073,6 +1152,29 @@ export const fabricatorItems = [
         docs: "https://fabricator.sharphaw.com/docs/components/text-motion",
         examples:
           "https://fabricator.sharphaw.com/docs/components/text-motion#examples",
+      },
+    },
+  },
+  {
+    name: "sweep",
+    type: "registry:ui",
+    title: "Sweep",
+    description:
+      "Changes the whole page behind a light that crosses the screen, from an edge or from the control that was pressed. For the one step that changes everything: signing in, paying, opening the product.",
+    registryDependencies: ["motion-policy", "palette-model"],
+    files: [
+      { path: "ui/sweep.tsx", type: "registry:ui" },
+      { path: "lib/sweep-layers.ts", type: "registry:lib" },
+      { path: "lib/sweep-light.ts", type: "registry:lib" },
+      { path: "lib/sweep-model.ts", type: "registry:lib" },
+    ],
+    categories: ["overlay"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/sweep",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/sweep#examples",
       },
     },
   },

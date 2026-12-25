@@ -26,6 +26,21 @@ export const contentItems: Registry["items"] = [
     meta: docs("theme-toggle"),
   },
   {
+    name: "sweep",
+    type: "registry:ui",
+    title: "Sweep",
+    description:
+      "Changes the whole screen behind a light that crosses it, from an edge or from the control that was pressed. For the one step that changes everything: signing in, paying, opening the app.",
+    dependencies: ["@fabricator-ui/sweep-native", "uniwind@^1.14.1"],
+    registryDependencies: ["@fabricator/motion", "@fabricator/palette-model"],
+    files: [
+      { path: "ui/sweep.tsx", type: "registry:ui" },
+      { path: "lib/sweep-light.ts", type: "registry:lib" },
+      { path: "lib/sweep-model.ts", type: "registry:lib" },
+    ],
+    meta: docs("sweep"),
+  },
+  {
     name: "bot-face",
     type: "registry:ui",
     title: "BotFace",
@@ -796,6 +811,26 @@ export const contentItems: Registry["items"] = [
     meta: docs("thread"),
   },
   {
+    name: "agent-chat",
+    type: "registry:ui",
+    title: "Agent Chat",
+    description:
+      "A coding agent's chat on the agent runtime: Claude Code, Codex, Antigravity, Grok Build or Cursor, each on the login made in its own CLI. Thread shows the agent's work, asks for approvals in the composer's place and queues what's sent meanwhile; Chat Input holds the agent's commands, the context meter, and the agent and its permissions, chosen before the first message. Stop cancels the turn on the runtime.",
+    dependencies: ["@fabricator-ui/icons-react-native", "cn"],
+    registryDependencies: [
+      "@fabricator/agent-client",
+      "@fabricator/button",
+      "@fabricator/chat-input",
+      "@fabricator/context-window",
+      "@fabricator/model-picker",
+      "@fabricator/popover",
+      "@fabricator/text",
+      "@fabricator/thread",
+    ],
+    files: [{ path: "ui/agent-chat.tsx", type: "registry:ui" }],
+    meta: docs("agent-chat"),
+  },
+  {
     name: "thread-ai-sdk",
     type: "registry:lib",
     title: "Thread from the AI SDK",
@@ -814,6 +849,26 @@ export const contentItems: Registry["items"] = [
     title: "Chain of Thought from the AI SDK",
     registryDependencies: ["@fabricator/chain-of-thought"],
     files: [{ path: "lib/chain-of-thought-ai-sdk.ts", type: "registry:lib" }],
+  },
+  {
+    name: "agent-ui-message",
+    type: "registry:lib",
+    title: "Agent UI Message",
+    files: [{ path: "lib/agent-ui-message.ts", type: "registry:lib" }],
+  },
+  {
+    name: "agent-client",
+    type: "registry:lib",
+    title: "Agent Client",
+    dependencies: ["ai@^7.1.18", "@ai-sdk/react@^4.0.214"],
+    registryDependencies: [
+      "@fabricator/thread-ai-sdk",
+      "@fabricator/agent-ui-message",
+    ],
+    files: [
+      { path: "lib/agent-client.ts", type: "registry:lib" },
+      { path: "hooks/use-agent-chat.ts", type: "registry:hook" },
+    ],
   },
   {
     name: "chain-of-thought-acp",
@@ -843,7 +898,7 @@ export const contentItems: Registry["items"] = [
     type: "registry:ui",
     title: "Tool Approval",
     description:
-      "An agent asks before it runs a tool: a lifted card with the tool, what it will do and its details, then Allow once, Always allow with a scope, and Deny. Risky tools hold to allow. Once answered it folds into one line.",
+      "An agent asks before it runs a tool: a lifted card with the tool, what it will do and its details, then Allow once, Always allow with a scope, and Deny, with a reason when asked. Risky tools hold to allow. Once answered it folds into one line.",
     dependencies: [
       "class-variance-authority",
       "@fabricator-ui/icons-react-native",
@@ -856,6 +911,7 @@ export const contentItems: Registry["items"] = [
       "@fabricator/collapsible",
       "@fabricator/dropdown-menu",
       "@fabricator/hold-button",
+      "@fabricator/input",
       "@fabricator/syntax-highlight",
       "@fabricator/text",
     ],

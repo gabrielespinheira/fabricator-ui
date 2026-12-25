@@ -114,6 +114,7 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "status-bar": "Charts",
   treemap: "Charts",
   // AI
+  "agent-chat": "AI",
   attachment: "AI",
   "bot-face": "AI",
   "chat-input": "AI",
@@ -154,6 +155,7 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   markdown: "Advanced",
   "morph-island": "Advanced",
   "record-view": "Advanced",
+  sweep: "Advanced",
   "syntax-highlight": "Advanced",
   "text-motion": "Advanced",
   "resource-timeline": "Advanced",

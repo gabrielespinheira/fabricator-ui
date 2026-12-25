@@ -16,6 +16,8 @@ import { fileURLToPath } from "node:url"
 import tailwind from "@tailwindcss/postcss"
 import postcss from "postcss"
 
+import { fastChildSelectors } from "../../../../lib/fast-child-selectors.mjs"
+
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url))
 const web = path.join(root, "apps/web")
 const STYLE_MAP = "apps/web/registry/styles/fabricator"
@@ -62,7 +64,11 @@ export async function buildStylesheet(script, { baseline = false } = {}) {
       `@import "./fabricator-site.css";\n@import "${styleMap}" layer(base);`
     )
   const entry = `${globals}\n@source "${bundle}";`
-  const result = await postcss([tailwind({ optimize: false })]).process(entry, {
+  // The site's pipeline: postcss.config.mjs.
+  const result = await postcss([
+    tailwind({ optimize: false }),
+    fastChildSelectors(),
+  ]).process(entry, {
     from: path.join(web, "app/perf-fixture.css"),
   })
   return result.css

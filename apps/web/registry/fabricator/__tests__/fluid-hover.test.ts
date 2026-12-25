@@ -128,6 +128,7 @@ describe("createOverlayStore", () => {
       rect: null,
       session: 0,
       animate: false,
+      instant: false,
     })
   })
 

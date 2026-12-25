@@ -3,14 +3,26 @@
 
 type ToolApprovalScope = { id: string; label: string }
 
-type ToolApprovalDecision = { kind: "once" } | { kind: "always"; scope: string }
+/**
+ * How an answer was given: once, always within a scope, or `automatic` when a
+ * rule or the agent's mode answered without asking the person.
+ */
+type ToolApprovalDecision =
+  { kind: "once" } | { kind: "always"; scope: string } | { kind: "automatic" }
 
-/** "Allowed once", "Always allowed in this project", "Denied". */
+/**
+ * "Allowed once", "Always allowed in this project", "Allowed automatically",
+ * "Denied".
+ */
 function getToolApprovalDecidedLabel(
   status: "approved" | "denied",
   decision: ToolApprovalDecision | undefined,
   scopes: readonly ToolApprovalScope[]
 ) {
+  if (decision?.kind === "automatic")
+    return status === "denied"
+      ? "Denied automatically"
+      : "Allowed automatically"
   if (status === "denied") return "Denied"
   if (decision?.kind !== "always") return "Allowed once"
   const scope = scopes.find((candidate) => candidate.id === decision.scope)

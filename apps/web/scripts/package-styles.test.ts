@@ -86,7 +86,7 @@ it("declares important layers last to first, since importance reverses layer ord
 it("ships a utility many files use once, in the base, in its own layer", async () => {
   const { base, files } = await buildPackageStylesheets(
     new Map(
-      Array.from({ length: 12 }, (_, index) => [
+      Array.from({ length: 4 }, (_, index) => [
         `ui/part-${index}.tsx`,
         ["fab:hidden", `fab:p-${index + 1}`],
       ])

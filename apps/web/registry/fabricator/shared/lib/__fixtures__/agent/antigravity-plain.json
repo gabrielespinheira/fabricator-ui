@@ -1,0 +1,68 @@
+{
+ "agent": "antigravity",
+ "prompt": "Reply with exactly five words about notes.",
+ "requests": [
+  {
+   "chunks": [
+    {
+     "t": 0,
+     "chunk": {
+      "type": "start"
+     }
+    },
+    {
+     "t": 5678,
+     "chunk": {
+      "type": "start-step"
+     }
+    },
+    {
+     "t": 5680,
+     "chunk": {
+      "type": "text-start",
+      "id": "step-1"
+     }
+    },
+    {
+     "t": 5680,
+     "chunk": {
+      "type": "text-delta",
+      "id": "step-1",
+      "delta": "Notes keep important thoughts"
+     }
+    },
+    {
+     "t": 5719,
+     "chunk": {
+      "type": "text-delta",
+      "id": "step-1",
+      "delta": " organized."
+     }
+    },
+    {
+     "t": 5872,
+     "chunk": {
+      "type": "text-end",
+      "id": "step-1"
+     }
+    },
+    {
+     "t": 5874,
+     "chunk": {
+      "type": "finish-step"
+     }
+    },
+    {
+     "t": 5876,
+     "chunk": {
+      "type": "finish",
+      "finishReason": "stop",
+      "messageMetadata": {
+       "finishReason": "stop"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -105,6 +105,11 @@
   @apply text-destructive-text;
 }
 
+/* A denied call's reason, the person's own words to the agent. */
+.cn-chain-of-thought-reason {
+  @apply text-muted-foreground;
+}
+
 .cn-chain-of-thought-sources {
   @apply min-w-0;
 }

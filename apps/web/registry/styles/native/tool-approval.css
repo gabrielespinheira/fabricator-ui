@@ -20,8 +20,14 @@
   @apply text-muted-foreground data-[risk=high]:text-destructive-text;
 }
 
+/* The title and its status share a row while the title keeps 10rem, room
+     for whole words; in a narrower card the status wraps under the title. */
+.cn-tool-approval-summary {
+  @apply gap-x-(--density-12) gap-y-(--density-8);
+}
+
 .cn-tool-approval-heading {
-  @apply gap-(--density-2);
+  @apply grow basis-40 gap-(--density-2);
 }
 
 .cn-tool-approval-title {
@@ -124,4 +130,15 @@
 
 .cn-tool-approval-undo {
   @apply opacity-80;
+}
+
+/* The reason given with the answer, quoted under the folded line and lined
+     up with its label. */
+.cn-tool-approval-reason {
+  @apply ps-[calc(var(--density-icon-16)+var(--density-8))] text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* Deny's reason field takes the buttons' row, the buttons after it. */
+.cn-tool-approval-reason-input {
+  @apply min-w-48 flex-1;
 }

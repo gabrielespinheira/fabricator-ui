@@ -55,9 +55,11 @@
 }
 
 /* Each icon turns in from a quarter turn back and pops to size on the pop
-     spring, so the check lands with a bounce. Reduced motion only fades. */
+     spring, so the check lands with a bounce. The icon the button first
+     shows is simply there: the turn waits for the first copy
+     (data-swapped). Reduced motion only fades. */
 .cn-syntax-highlight-copy-icon {
-  @apply animate-in duration-pop-spring ease-pop-spring fade-in-0 zoom-in-75 -spin-in-30;
+  @apply duration-pop-spring ease-pop-spring fade-in-0 zoom-in-75 -spin-in-30 [[data-swapped]>&]:animate-in;
 }
 
 /* The code scrolls both ways inside the panel and fades at the top and

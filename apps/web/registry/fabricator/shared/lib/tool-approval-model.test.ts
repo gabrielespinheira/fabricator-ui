@@ -39,6 +39,16 @@ describe("getToolApprovalDecidedLabel", () => {
       "Denied"
     )
   })
+
+  it("says when nobody was asked", () => {
+    const automatic = { kind: "automatic" } as const
+    expect(getToolApprovalDecidedLabel("approved", automatic, SCOPES)).toBe(
+      "Allowed automatically"
+    )
+    expect(getToolApprovalDecidedLabel("denied", automatic, SCOPES)).toBe(
+      "Denied automatically"
+    )
+  })
 })
 
 describe("getToolApprovalShortcut", () => {

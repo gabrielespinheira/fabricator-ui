@@ -72,6 +72,7 @@ export function getExplorerInstallNames(slug: string): string[] {
 export function getExplorerTabId(href: string | undefined) {
   if (href === "/") return "overview"
   if (href === "/icons") return "icons"
+  if (href === "/agents") return "agents"
   if (href?.startsWith(COMPONENT_PATH)) return href.slice(COMPONENT_PATH.length)
   return null
 }

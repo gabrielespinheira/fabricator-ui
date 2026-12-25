@@ -1,0 +1,251 @@
+---
+title: Agent Chat
+description: A chat with a coding agent on the user's machine, such as Claude Code or Codex, through the AI SDK and on the login made in the agent's own CLI.
+component: true
+---
+
+<ComponentPreview name="agent-chat-demo" previewClassName="h-auto" />
+
+Agent Chat is a chat with a coding agent. [Thread](/docs/components/thread) shows the transcript and each reply's work: reasoning, reads, edits with their diffs, commands and the plan. An approval takes the composer's place. [Chat Input](/docs/components/chat-input) carries the agent's slash commands, a [context meter](/docs/components/context-window) and a settings button for the agent and how far it may go without asking.
+
+The agents run in the [agent runtime](/docs/ai/agents), a small server on the user's machine that starts Claude Code, Codex, Antigravity, Grok Build or Cursor through the [AI SDK](/docs/ai)'s harnesses. Each agent uses the login made in its own CLI, so it runs on the user's own plan. Fabricator UI adds no sign-in and never reads a token.
+
+The previews on this page replay turns recorded through the runtime, so they run without an agent.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabcli@latest add agent-chat
+```
+
+Then the runtime, which runs the agents. It's server code: add it to the app that runs on the user's machine, such as an Electron main process or a local server.
+
+```bash
+npx fabcli@latest add agent-runtime
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Install the following dependencies.</Step>
+
+```bash
+npm install ai @ai-sdk/react @fabricator-ui/icons
+```
+
+<Step>
+  Install Button, Chat Input, Context Window, Model Picker, Popover and Thread,
+  with Thread's AI SDK binding (`thread-ai-sdk`), then copy and paste the
+  following code into your project.
+</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/agent-ui-message.ts"
+  title="lib/agent-ui-message.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/agent-client.ts"
+  title="lib/agent-client.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/hooks/use-agent-chat.ts"
+  title="hooks/use-agent-chat.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/agent-chat.tsx"
+  title="components/ui/agent-chat.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+Start the runtime in the folder the agents should work in:
+
+```bash
+bun lib/agent-runtime-serve.ts ~/code/my-project
+```
+
+Then render the chat. `useAgentChat` asks the runtime at `http://127.0.0.1:4111` which agents are installed and starts the chat with the first one:
+
+```tsx
+import { useAgentChat } from "@/hooks/use-agent-chat"
+import { AgentChat } from "@/components/ui/agent-chat"
+
+export function Agent() {
+  const controller = useAgentChat()
+  return <AgentChat controller={controller} />
+}
+```
+
+`useAgentChat` is the AI SDK's `useChat` with the runtime's transport, wrapped for Thread by `useAiSdkThread`. An answered approval sends itself, so the turn goes on once the person allows or denies. Stop stops the agent's turn on the runtime, not just the connection.
+
+The runtime picks the agent and its mode when the chat's first message starts the agent's session. Both can change until then; after it the settings show them, and a new chat changes them.
+
+| Mode        | The agent                                            |
+| ----------- | ---------------------------------------------------- |
+| Ask first   | Reads freely and asks before every edit and command  |
+| Auto-edit   | Edits files without asking, and asks before commands |
+| Full access | Runs anything without asking; for a sandbox or a VM  |
+
+## Composition
+
+Without children, Agent Chat renders every part. Its children replace what goes inside the Thread, so you can keep the parts you want and add your own.
+
+```text
+AgentChat                     data-slot="agent-chat"
+└── Thread
+    ├── ThreadViewport
+    │   ├── ThreadEmpty
+    │   │   ├── AgentChatGreeting   "What should Claude Code work on?"
+    │   │   └── ThreadSuggestions   from `suggestions`
+    │   └── ThreadMessages
+    └── ThreadComposer
+        ├── AgentChatBanner         the runtime isn't running, with Retry
+        └── AgentChatComposer       Chat Input with the agent's commands
+            ├── AgentChatContextMeter   how full the context window is
+            ├── AgentChatSettings       the agent and its mode
+            └── ChatInputSubmit
+```
+
+```tsx
+<AgentChat controller={controller}>
+  <ThreadViewport>
+    <ThreadEmpty>
+      <AgentChatGreeting>What should we fix today?</AgentChatGreeting>
+    </ThreadEmpty>
+    <ThreadMessages />
+  </ThreadViewport>
+  <ThreadComposer>
+    <AgentChatBanner />
+    <AgentChatComposer placeholder="Describe the change">
+      <ChatInputButton aria-label="Attach files" onClick={pickFiles}>
+        <PaperclipIcon />
+      </ChatInputButton>
+    </AgentChatComposer>
+  </ThreadComposer>
+</AgentChat>
+```
+
+`AgentChatComposer`'s children go in Chat Input's tools, at the start of its footer. Anything inside Agent Chat can read the controller with `useAgentChatContext()`.
+
+## Examples
+
+### Commands and context
+
+The session reports what the agent offers: its slash commands (type `/`) and how full its context window is, in the ring beside send. This Codex turn runs a command, which shows as a step.
+
+<ComponentPreview name="agent-chat-session" previewClassName="h-auto" />
+
+### Not signed in
+
+When an agent's CLI has no login, the turn ends with a notice that names the command to run once in a terminal. Retry sends again. Nothing asks for a password or a token.
+
+<ComponentPreview name="agent-chat-sign-in" previewClassName="h-auto" />
+
+### Runtime
+
+The chat asks the runtime for its agents when it mounts. While the runtime is down, the composer says so and Retry asks again. An agent whose CLI isn't installed shows Not installed and can't be picked.
+
+<ComponentPreview name="agent-chat-runtime" previewClassName="h-auto" />
+
+## Recorded turns
+
+`createReplayTransport` plays recorded turns through the real `useChat`, for previews, tests and stories. Each request is a list of chunks with the time each arrived. A turn that asks for approval can carry both endings: `approved: true` plays after Allow, `approved: false` after Deny.
+
+```tsx
+const [transport] = React.useState(() =>
+  createReplayTransport([
+    { chunks: asks },
+    { approved: true, chunks: allowed },
+    { approved: false, chunks: denied },
+  ])
+)
+const controller = useAgentChat({ transport, runtime: RUNTIME })
+```
+
+Record a turn by saving what the runtime streams: each chunk of `toAgentUIMessageStream`, with `Date.now()` minus the turn's start as `t`. `runtime` stands in for the runtime's `GET /agents`, so nothing is fetched.
+
+## API Reference
+
+### AgentChat
+
+| Prop             | Type                                               | Default         |
+| ---------------- | -------------------------------------------------- | --------------- |
+| `controller`     | `AgentChatController`                              |                 |
+| `suggestions`    | `(string \| { label: string; prompt?: string })[]` |                 |
+| `assistant`      | `ThreadAuthor`                                     |                 |
+| `chain`          | `ThreadChainOptions`                               |                 |
+| `approvals`      | `"composer" \| "inline"`                           | `"composer"`    |
+| `size`           | `"sm" \| "default" \| "lg"`                        | `"default"`     |
+| `components`     | `ChatComponentItem[]`                              |                 |
+| `scrollPosition` | `"start" \| "end" \| "last-anchor"`                | `"last-anchor"` |
+
+Every prop but `controller` and `suggestions` goes to [Thread](/docs/components/thread#api-reference). The root carries `data-agent`, `data-mode` and `data-runtime` (`loading`, `offline` or `ready`).
+
+### AgentChatComposer
+
+| Prop          | Type                 | Default                                                              |
+| ------------- | -------------------- | -------------------------------------------------------------------- |
+| `placeholder` | `string \| string[]` | "Ask Claude Code", then "/ for commands" when the agent has commands |
+| `children`    | `ReactNode`          |                                                                      |
+
+### useAgentChat
+
+| Option         | Type                            | Default                     |
+| -------------- | ------------------------------- | --------------------------- |
+| `url`          | `string`                        | `"http://127.0.0.1:4111"`   |
+| `id`           | `string`                        | A new id                    |
+| `defaultAgent` | `string`                        | The first installed agent   |
+| `defaultMode`  | `string`                        | The runtime's `defaultMode` |
+| `messages`     | `AgentUIMessage[]`              |                             |
+| `transport`    | `ChatTransport<AgentUIMessage>` | The runtime's               |
+| `runtime`      | `AgentRuntimeInfo`              | Asked from `GET /agents`    |
+| `fetch`        | `typeof fetch`                  | `globalThis.fetch`          |
+| `resume`       | `boolean`                       | `false`                     |
+
+It also takes `useAiSdkThread`'s options (`versions`, `onVersionsChange`, …). `transport` is read once, when the chat mounts. On React Native, Expo's global `fetch` streams; pass `fetch` from `expo/fetch` if your app opts out of it.
+
+It returns an `AgentChatController`:
+
+| Field               | What it is                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `thread`            | The Thread controller                                                                                        |
+| `chat`              | `useChat`'s own helpers                                                                                      |
+| `session`           | What the running session reports: `state`, `mode`, `model`, `commands`, `context`                            |
+| `runtime`           | `{ status: "loading" \| "offline" }`, or `"ready"` with `agents`, `modes` and `defaultMode`; and `refresh()` |
+| `agent`, `setAgent` | The agent the chat runs                                                                                      |
+| `mode`, `setMode`   | How far the agent may go without asking                                                                      |
+| `isStarted`         | The chat has messages, so the agent and mode are set                                                         |
+
+### createReplayTransport
+
+| Argument         | Type                                                                        | Default |
+| ---------------- | --------------------------------------------------------------------------- | ------- |
+| `requests`       | `{ chunks: { t: number; chunk?: UIMessageChunk }[]; approved?: boolean }[]` |         |
+| `options.speed`  | `number`                                                                    | `1`     |
+| `options.maxGap` | `number`, the longest wait between two chunks in milliseconds               | `600`   |
+
+## Accessibility
+
+Agent Chat is a [Thread](/docs/components/thread#accessibility), with its transcript, approvals and composer. The settings button names the agent and its mode ("Agent: Claude Code, Ask first") and opens a dialog with back buttons between its views; an agent that isn't installed is disabled and says Not installed. The context meter is a button that names how much of the window is used and opens the numbers. The runtime banner is announced politely with its Retry button.

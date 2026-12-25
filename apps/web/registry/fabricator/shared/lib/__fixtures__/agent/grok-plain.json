@@ -1,0 +1,346 @@
+{
+ "agent": "grok-build",
+ "prompt": "Reply with exactly five words about notes.",
+ "requests": [
+  {
+   "chunks": [
+    {
+     "t": 0,
+     "chunk": {
+      "type": "start"
+     }
+    },
+    {
+     "t": 4995,
+     "chunk": {
+      "type": "start-step"
+     }
+    },
+    {
+     "t": 4997,
+     "chunk": {
+      "type": "reasoning-start",
+      "id": "acp-reasoning-1"
+     }
+    },
+    {
+     "t": 4998,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": "The"
+     }
+    },
+    {
+     "t": 4998,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " user"
+     }
+    },
+    {
+     "t": 4999,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " wants"
+     }
+    },
+    {
+     "t": 4999,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " me"
+     }
+    },
+    {
+     "t": 4999,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " to"
+     }
+    },
+    {
+     "t": 4999,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " reply"
+     }
+    },
+    {
+     "t": 5026,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " with"
+     }
+    },
+    {
+     "t": 5026,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " exactly"
+     }
+    },
+    {
+     "t": 5027,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " five"
+     }
+    },
+    {
+     "t": 5028,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " words"
+     }
+    },
+    {
+     "t": 5030,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " about"
+     }
+    },
+    {
+     "t": 5030,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " notes"
+     }
+    },
+    {
+     "t": 5031,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": "."
+     }
+    },
+    {
+     "t": 5032,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " This"
+     }
+    },
+    {
+     "t": 5033,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " is"
+     }
+    },
+    {
+     "t": 5034,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " a"
+     }
+    },
+    {
+     "t": 5035,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " simple"
+     }
+    },
+    {
+     "t": 5037,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " request"
+     }
+    },
+    {
+     "t": 5040,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " -"
+     }
+    },
+    {
+     "t": 5040,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " I"
+     }
+    },
+    {
+     "t": 5040,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " should"
+     }
+    },
+    {
+     "t": 5040,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " reply"
+     }
+    },
+    {
+     "t": 5041,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " with"
+     }
+    },
+    {
+     "t": 5041,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " exactly"
+     }
+    },
+    {
+     "t": 5041,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " five"
+     }
+    },
+    {
+     "t": 5041,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " words"
+     }
+    },
+    {
+     "t": 5041,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " about"
+     }
+    },
+    {
+     "t": 5041,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": " notes"
+     }
+    },
+    {
+     "t": 5041,
+     "chunk": {
+      "type": "reasoning-delta",
+      "id": "acp-reasoning-1",
+      "delta": ".\n"
+     }
+    },
+    {
+     "t": 5861,
+     "chunk": {
+      "type": "reasoning-end",
+      "id": "acp-reasoning-1"
+     }
+    },
+    {
+     "t": 5862,
+     "chunk": {
+      "type": "text-start",
+      "id": "acp-text-2"
+     }
+    },
+    {
+     "t": 5862,
+     "chunk": {
+      "type": "text-delta",
+      "id": "acp-text-2",
+      "delta": "Notes"
+     }
+    },
+    {
+     "t": 5862,
+     "chunk": {
+      "type": "text-delta",
+      "id": "acp-text-2",
+      "delta": " hold"
+     }
+    },
+    {
+     "t": 5862,
+     "chunk": {
+      "type": "text-delta",
+      "id": "acp-text-2",
+      "delta": " ideas"
+     }
+    },
+    {
+     "t": 5862,
+     "chunk": {
+      "type": "text-delta",
+      "id": "acp-text-2",
+      "delta": " for"
+     }
+    },
+    {
+     "t": 5894,
+     "chunk": {
+      "type": "text-delta",
+      "id": "acp-text-2",
+      "delta": " later"
+     }
+    },
+    {
+     "t": 5896,
+     "chunk": {
+      "type": "text-delta",
+      "id": "acp-text-2",
+      "delta": "."
+     }
+    },
+    {
+     "t": 6114,
+     "chunk": {
+      "type": "text-end",
+      "id": "acp-text-2"
+     }
+    },
+    {
+     "t": 6120,
+     "chunk": {
+      "type": "finish-step"
+     }
+    },
+    {
+     "t": 6123,
+     "chunk": {
+      "type": "finish",
+      "finishReason": "stop",
+      "messageMetadata": {
+       "finishReason": "stop"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
