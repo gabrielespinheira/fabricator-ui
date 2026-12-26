@@ -168,15 +168,6 @@ function ProjectBackend({
   )
 }
 
-/** A labelled group of answers inside a step's section. */
-function ChoiceGroupLabel({ id, children }: { id: string; children: string }) {
-  return (
-    <p id={id} className="text-[13px] font-medium">
-      {children}
-    </p>
-  )
-}
-
 /** The task runner, where there's a web app's tasks to run, then the linter. */
 function ProjectTooling({
   choices,
@@ -186,14 +177,12 @@ function ProjectTooling({
   const hasTasks = hasWeb || hasDesktop || hasTauriMobile(choices)
 
   return (
-    <div className="flex flex-col gap-5">
+    <>
       {/* Kept with nothing to run, so the choices below stay put. */}
-      <div className="flex flex-col gap-2.5">
-        <ChoiceGroupLabel id="runner-label">
-          {hasTasks ? "Task runner" : "Task runner: for web and desktop apps"}
-        </ChoiceGroupLabel>
+      <StepSection
+        title={hasTasks ? "Task runner" : "Task runner: for web and desktop"}
+      >
         <RadioGroup
-          aria-labelledby="runner-label"
           value={choices.runner}
           onValueChange={(value) => {
             const runner = pick(RUNNER_VALUES, value)
@@ -206,19 +195,14 @@ function ProjectTooling({
               key={runner.value}
               value={runner.value}
               title={runner.label}
-              description={runner.description}
               icon={RUNNER_ICONS[runner.value]}
               disabled={!hasTasks}
             />
           ))}
         </RadioGroup>
-      </div>
-      <div className="flex flex-col gap-2.5">
-        <ChoiceGroupLabel id="tooling-label">
-          Linting and formatting
-        </ChoiceGroupLabel>
+      </StepSection>
+      <StepSection title="Linting and formatting">
         <RadioGroup
-          aria-labelledby="tooling-label"
           value={choices.tooling}
           onValueChange={(value) => {
             const tooling = pick(TOOLING_VALUES, value)
@@ -231,13 +215,12 @@ function ProjectTooling({
               key={tooling.value}
               value={tooling.value}
               title={tooling.label}
-              description={tooling.description}
               icon={TOOLING_ICONS[tooling.value]}
             />
           ))}
         </RadioGroup>
-      </div>
-    </div>
+      </StepSection>
+    </>
   )
 }
 
@@ -362,13 +345,11 @@ function ProjectApps({
     onChange({ web: hasWeb, mobile: hasMobile, framework, ...patch })
   const backend = BACKENDS.find(({ value }) => value === choices.backend)
   const notes = [
-    backend?.needsDocker
-      ? `${backend.label} runs in Docker: install it before you start the project.`
-      : null,
+    backend?.needsDocker ? `${backend.label} needs Docker running.` : null,
     isTauri
-      ? "Tauri mobile loads the Vite app in apps/web."
+      ? "Tauri mobile loads apps/web."
       : !hasWeb && hasDesktop
-        ? "The desktop window uses apps/web for its UI."
+        ? "Desktop loads apps/web."
         : null,
   ].filter((note) => note !== null)
 
@@ -467,12 +448,10 @@ function ProjectApps({
           </div>
         </div>
       ) : null}
-      {/* One line that's always there, so a note never pushes the steps
-          below: the backend's home until a choice needs a warning. */}
-      <FieldDescription aria-live="polite" className="min-h-[2lh] md:min-h-lh">
-        {notes.length > 0
-          ? notes.join(" ")
-          : "A backend goes in packages/backend, and each app's home page shows that it answers."}
+      {/* Always a line, so a note never pushes the questions below. It sits
+          in the gap above them. */}
+      <FieldDescription aria-live="polite" className="-mb-5 min-h-5">
+        {notes.join(" ")}
       </FieldDescription>
     </div>
   )
@@ -489,17 +468,7 @@ export function ProjectControls({
   const isExisting = choices.project === "existing"
   const { hasDesktop } = getShellProject(choices)
   const distribution = (
-    <StepSection
-      title="Install components"
-      // Always a line, so an error replacing it moves nothing below.
-      description={
-        <span className="block min-h-[2lh] md:min-h-lh">
-          {packageError
-            ? `${packageError} Components are copied in.`
-            : "One dependency, or every component's code in your project."}
-        </span>
-      }
-    >
+    <StepSection title="Install components">
       <RadioGroup
         value={
           choices.distribution === "package" && !packageError
@@ -515,23 +484,28 @@ export function ProjectControls({
         <ChoiceCard
           value="package"
           title="Install as a package"
-          description="One dependency to import and update. Eject a component when you need to change its code."
+          description="One dependency to update."
           disabled={Boolean(packageError)}
-          example={'import { Button }\n  from "@fab-js/react/button"'}
         />
         <ChoiceCard
           value="source"
           title="Copy into project"
-          description="Every component's code in your project, to edit."
-          example={"components/ui/\n  button.tsx"}
+          description="Every component's code, yours to edit."
         />
       </RadioGroup>
-      <Link
-        href="/docs/installation/install-methods"
-        className="w-fit text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-      >
-        Compare install methods
-      </Link>
+      {/* An error takes the link's line, so it moves nothing below. */}
+      {packageError ? (
+        <FieldDescription role="status">
+          {packageError} Components are copied in.
+        </FieldDescription>
+      ) : (
+        <Link
+          href="/docs/installation/install-methods"
+          className="w-fit text-[13px] text-muted-foreground underline underline-offset-4 hover:text-foreground"
+        >
+          Compare install methods
+        </Link>
+      )}
     </StepSection>
   )
 
@@ -552,37 +526,34 @@ export function ProjectControls({
 
   return (
     <FieldGroup className="gap-8">
-      <StepSection title="Where are you starting?">
-        <RadioGroup
-          value={choices.project}
-          onValueChange={(value) => {
-            const project = pick(STARTING_POINTS, value)
-            if (project) changeProject(project)
-          }}
-          className="grid grid-cols-2 gap-3"
-        >
-          <ChoiceTile
-            value="monorepo"
-            title="New"
-            description="Every app in one monorepo."
-            icon={<RocketIcon />}
-          />
-          <ChoiceTile
-            value="existing"
-            title="Existing"
-            description="Add to an app you have."
-            icon={<GitBranchIcon />}
-          />
-        </RadioGroup>
-      </StepSection>
+      <RadioGroup
+        aria-label="Where are you starting?"
+        value={choices.project}
+        onValueChange={(value) => {
+          const project = pick(STARTING_POINTS, value)
+          if (project) changeProject(project)
+        }}
+        className="grid gap-3 sm:grid-cols-2"
+      >
+        <ChoiceTile
+          value="monorepo"
+          title="New project"
+          icon={<RocketIcon />}
+        />
+        <ChoiceTile
+          value="existing"
+          title="Existing project"
+          icon={<GitBranchIcon />}
+        />
+      </RadioGroup>
 
       {isExisting ? distribution : null}
       {isExisting ? (
         <div className="flex flex-col gap-2 text-[13px] leading-relaxed text-muted-foreground">
           <p>
             {choices.distribution === "package"
-              ? "The CLI installs the package in Next.js App Router, Vite React and Expo apps, and keeps a project that already copies components in as it is. In a monorepo, run it from the app’s folder."
-              : "The CLI finds your framework on its own, and each app in a monorepo. It works with Next.js, Vite, TanStack Start, React Router, Astro and Laravel apps that use React 19 and Tailwind CSS v4, and with Expo apps."}
+              ? "Works with Next.js App Router, Vite React and Expo."
+              : "Works with Next.js, Vite, TanStack Start, React Router, Astro and Laravel on React 19 and Tailwind CSS v4, and with Expo."}
           </p>
           {enableTauriMobile ? (
             <Link
@@ -608,15 +579,9 @@ export function ProjectControls({
                 onChange({ name: event.target.value.replace(/\s/g, "-") })
               }
             />
-            <FieldDescription>
-              The folder your project is created in.
-            </FieldDescription>
           </Field>
 
-          <StepSection
-            title="Apps and backend"
-            description="Turn on each app and choose its framework."
-          >
+          <StepSection title="Apps and backend">
             <ProjectApps
               choices={choices}
               enableTauriMobile={enableTauriMobile}
@@ -627,16 +592,11 @@ export function ProjectControls({
 
           {distribution}
 
-          <StepSection
-            title="Tooling"
-            description="What runs the monorepo's tasks, and what lints and formats every app."
-          >
-            <ProjectTooling choices={choices} onChange={onChange} />
-          </StepSection>
+          <ProjectTooling choices={choices} onChange={onChange} />
         </>
       )}
 
-      <StepFooter onNext={onNext} nextLabel="Next: your look" />
+      <StepFooter onNext={onNext} />
     </FieldGroup>
   )
 }

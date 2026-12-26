@@ -9,6 +9,7 @@ import { DEFAULT_PLAYGROUND_OPTIONS } from "@/app/(view)/app-shell/_lib/options"
 import {
   buildSetupCommand,
   DEFAULT_SETUP,
+  getCommandLines,
   getCommandParts,
   getSetupPlan,
   getShellProject,
@@ -104,13 +105,13 @@ describe("buildSetupCommand", () => {
           mobile: true,
           desktop: "tauri",
           assistants: ["claude", "codex"],
-          look: { ...DEFAULT_LOOK, radius: "pill" },
+          look: { ...DEFAULT_LOOK, radius: "xlarge" },
           shell: { ...DEFAULT_PLAYGROUND_OPTIONS, switcher: "command" },
         }),
         "npm"
       )
     ).toBe(
-      'bunx --bun fabcli@latest create acme -t vite --mobile --desktop tauri --shape pill --shell "switcher=command" --agents "claude,codex" --yes'
+      'bunx --bun fabcli@latest create acme -t vite --mobile --desktop tauri --radius xlarge --shell "switcher=command" --agents "claude,codex" --yes'
     )
   })
 
@@ -226,6 +227,24 @@ describe("getCommandParts", () => {
 
   it("has no flags to split when there are none", () => {
     expect(getCommandParts("npx fabcli@latest init")).toEqual([
+      "npx fabcli@latest init",
+    ])
+  })
+})
+
+describe("getCommandLines", () => {
+  it("carries every line but the last on to the next", () => {
+    expect(
+      getCommandLines('npx fabcli@latest create my-app --info "#16648f" --yes')
+    ).toEqual([
+      "npx fabcli@latest create my-app \\",
+      '  --info "#16648f" \\',
+      "  --yes",
+    ])
+  })
+
+  it("leaves a command without flags alone", () => {
+    expect(getCommandLines("npx fabcli@latest init")).toEqual([
       "npx fabcli@latest init",
     ])
   })
@@ -400,7 +419,7 @@ describe("setup params", () => {
 
   it("ignores values it doesn't know", () => {
     expect(
-      parseSetupParams(new URLSearchParams("framework=rails&shape=square"))
+      parseSetupParams(new URLSearchParams("framework=rails&radius=square"))
     ).toEqual(DEFAULT_SETUP)
   })
 })

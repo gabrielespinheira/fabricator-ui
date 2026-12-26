@@ -1,11 +1,6 @@
 "use client"
 
-import {
-  DEFAULT_PROJECT_SETUP,
-  getSkillSets,
-  hasExpoApp,
-  hasWebApp,
-} from "@fabricator-ui/setup"
+import { DEFAULT_PROJECT_SETUP, getSkillSets } from "@fabricator-ui/setup"
 
 import {
   BookOpenIcon,
@@ -26,7 +21,6 @@ import { Switch } from "@/styles/base-fabricator/ui/switch"
 import {
   ASSISTANTS,
   isPackageSetup,
-  resolveApps,
   type SetupChoices,
 } from "@/app/(app)/(create)/lib/setup"
 
@@ -99,10 +93,6 @@ export function ExtrasControls({
   onBack,
   onNext,
 }: StepProps) {
-  const apps = resolveApps(choices)
-  const hasRenderer = hasWebApp(apps)
-  const hasMobile = hasExpoApp(apps)
-  const isNativeOnly = hasMobile && !hasRenderer
   const hasAssistants = choices.assistants.length > 0
   const isPackage = isPackageSetup(choices)
   const isExisting = choices.project === "existing"
@@ -113,48 +103,33 @@ export function ExtrasControls({
 
   return (
     <FieldGroup className="gap-8">
-      {isPackage ? (
+      {isPackage ? null : (
         <StepSection title="Components">
-          <p className="text-[13px] text-muted-foreground">
-            {isNativeOnly
-              ? "Components come from the React Native package."
-              : hasMobile
-                ? "Web and desktop use Base UI. Expo uses the React Native package."
-                : "Base UI is included in the package."}
-          </p>
+          <RadioGroup
+            value={choices.components}
+            onValueChange={(value) => {
+              if (value === "starter" || value === "all") {
+                onChange({ components: value })
+              }
+            }}
+            className="grid gap-3 sm:grid-cols-2"
+          >
+            <ChoiceCard
+              value="starter"
+              title="Start small"
+              description="Add components as you need them."
+              icon={<BoxIcon />}
+            />
+            <ChoiceCard
+              value="all"
+              title="Everything"
+              description="Copy every component in now."
+              icon={<SparklesIcon />}
+            />
+          </RadioGroup>
         </StepSection>
-      ) : (
-        <>
-          <StepSection title="Components">
-            <RadioGroup
-              value={choices.components}
-              onValueChange={(value) => {
-                if (value === "starter" || value === "all") {
-                  onChange({ components: value })
-                }
-              }}
-              className="grid gap-3 sm:grid-cols-2"
-            >
-              <ChoiceCard
-                value="starter"
-                title="Start small"
-                description="Add components as you need them, one command each."
-                icon={<BoxIcon />}
-              />
-              <ChoiceCard
-                value="all"
-                title="Everything"
-                description="Copy every component in now, ready to use."
-                icon={<SparklesIcon />}
-              />
-            </RadioGroup>
-          </StepSection>
-        </>
       )}
-      <StepSection
-        title="AI assistants"
-        description="Pick every assistant you use. Each learns Fabricator UI and the rest of your stack."
-      >
+      <StepSection title="AI assistants">
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
           {ASSISTANTS.map((assistant) => {
             const Icon = ASSISTANT_ICONS[assistant.value]
@@ -183,11 +158,7 @@ export function ExtrasControls({
           <SwitchRow
             id="skill"
             title="Fabricator UI skill"
-            description={
-              isExisting
-                ? "Teaches them the components, their composition rules and the CLI."
-                : "Teaches them how to choose and compose Fabricator UI components."
-            }
+            description="How to choose and compose components."
             icon={<BookOpenIcon />}
             checked={choices.skill}
             onCheckedChange={(skill) => onChange({ skill })}
@@ -198,8 +169,8 @@ export function ExtrasControls({
             title="Skills for your stack"
             description={
               isExisting
-                ? "Official skills for the frameworks and backend your project uses, from the teams that make them."
-                : `Official skills for ${listLabels(stackLabels)}, from the teams that make them.`
+                ? "Official skills for what your project uses."
+                : `Official skills for ${listLabels(stackLabels)}.`
             }
             icon={<LayersIcon />}
             checked={choices.stackSkills}
@@ -212,15 +183,12 @@ export function ExtrasControls({
       </StepSection>
 
       {isExisting ? null : (
-        <StepSection
-          title="Project docs"
-          description="Written at the project's root, for the people and assistants who work on it."
-        >
+        <StepSection title="Project docs">
           <div className="grid gap-3 sm:grid-cols-2">
             <SwitchRow
               id="design-md"
               title="DESIGN.md"
-              description="Fabricator UI's design guide: layouts, component choices and a review checklist."
+              description="Layouts and component choices."
               icon={<PaletteIcon />}
               checked={choices.designMd}
               onCheckedChange={(designMd) => onChange({ designMd })}
@@ -228,7 +196,7 @@ export function ExtrasControls({
             <SwitchRow
               id="agents-md"
               title="AGENTS.md"
-              description="What every assistant reads first: your stack, where code lives and which skills to load."
+              description="Your stack and where code lives."
               icon={<BotIcon />}
               checked={choices.agentsMd}
               onCheckedChange={(agentsMd) => onChange({ agentsMd })}
@@ -237,11 +205,7 @@ export function ExtrasControls({
         </StepSection>
       )}
 
-      <StepFooter
-        onBack={onBack}
-        onNext={onNext}
-        nextLabel="Review and install"
-      />
+      <StepFooter onBack={onBack} onNext={onNext} />
     </FieldGroup>
   )
 }

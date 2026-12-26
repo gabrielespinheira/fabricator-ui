@@ -266,11 +266,23 @@ export function setupNeedsBun(setup: Setup) {
   return needsBun(normalizeProjectSetup(toProjectSetup(setup)))
 }
 
-/** The command, then each flag with its value: where a long command can wrap. */
+/** The command, then each flag with its value. */
 export function getCommandParts(command: string) {
   const parts = command.split(/ (?=--?[a-z])/)
   const cliIndex = parts.findIndex((part) => part.includes(CLI_PACKAGE))
   return [parts.slice(0, cliIndex + 1).join(" "), ...parts.slice(cliIndex + 1)]
+}
+
+/**
+ * The command with a flag to a line. The backslashes carry it on in bash, zsh
+ * and fish; Windows' shells don't read them, so there it's copied as one line.
+ */
+export function getCommandLines(command: string) {
+  const parts = getCommandParts(command)
+  return parts.map(
+    (part, index) =>
+      `${index > 0 ? "  " : ""}${part}${index < parts.length - 1 ? " \\" : ""}`
+  )
 }
 
 export function getSetupPlan(setup: Setup) {

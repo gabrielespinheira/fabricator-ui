@@ -6,7 +6,7 @@ import {
   getTauriMobileSetupError,
   hasTauriMobile,
 } from "@fabricator-ui/setup"
-import { parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs"
+import { createParser, useQueryState, useQueryStates } from "nuqs"
 
 import { setSiteSettings, useSiteSettings } from "@/lib/site-settings"
 import { LOOK_PARAM_NAMES } from "@/registry/fabricator/look"
@@ -20,7 +20,6 @@ import {
 } from "@/styles/base-fabricator/ui/stepper"
 import {
   getPackageAppsError,
-  getShellProject,
   isPackageSetup,
   parseSetupParams,
   type Setup,
@@ -35,12 +34,10 @@ import { ExtrasControls } from "./extras-step"
 import { InstallStep } from "./install-step"
 import { LookControls } from "./look-step"
 import { ProjectControls } from "./project-step"
-import { ShellControls } from "./shell-step"
 
 const STEPS = [
   { value: "project", label: "Project" },
   { value: "look", label: "Look" },
-  { value: "shell", label: "Shell" },
   { value: "extras", label: "Extras" },
   { value: "install", label: "Install" },
 ] as const
@@ -48,6 +45,15 @@ const STEPS = [
 export type StepName = (typeof STEPS)[number]["value"]
 
 const STEP_NAMES = STEPS.map(({ value }) => value)
+
+// The App Shell had a step of its own until Look took it in; old links name it.
+const parseAsStep = createParser<StepName>({
+  parse: (value) =>
+    value === "shell"
+      ? "look"
+      : (STEP_NAMES.find((name) => name === value) ?? null),
+  serialize: (value) => value,
+})
 
 /** The params a share link carries that live in the site settings. */
 const SETTINGS_PARAMS = [...LOOK_PARAM_NAMES, "iconLibrary", "spinner", "sound"]
@@ -110,7 +116,7 @@ export function SetupWizard({
 }) {
   const [step, setStep] = useQueryState(
     "step",
-    parseAsStringLiteral(STEP_NAMES)
+    parseAsStep
       .withDefault("project")
       .withOptions({ history: "push", scroll: true })
   )
@@ -137,12 +143,8 @@ export function SetupWizard({
     },
   }
 
-  const project = getShellProject(choices)
   const isTauriMobile =
     hasTauriMobile(choices) && choices.project !== "existing"
-  const shellProject = isTauriMobile
-    ? { ...project, hasWeb: true, hasMobile: false }
-    : project
 
   const onDesktopRemoved = () => {
     void setShell({
@@ -165,15 +167,9 @@ export function SetupWizard({
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-4 pt-10 pb-16 sm:px-5">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-[28px] leading-tight font-medium tracking-[-0.02em]">
-          Get started
-        </h1>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Every step has a sensible default, so skip to Install whenever you
-          like.
-        </p>
-      </header>
+      <h1 className="text-[28px] leading-tight font-medium tracking-[-0.02em]">
+        Get started
+      </h1>
       <Stepper
         value={current}
         onValueChange={(value) => {
@@ -211,18 +207,10 @@ export function SetupWizard({
         {step === "look" ? (
           <LookControls
             isPackage={isPackage}
+            shell={shell}
+            hasShell={choices.appShell}
+            onHasShellChange={(appShell) => setChoices({ appShell })}
             onBack={() => setStep("project")}
-            onNext={() => setStep("shell")}
-          />
-        ) : null}
-        {step === "shell" ? (
-          <ShellControls
-            options={shell}
-            isIncluded={choices.appShell}
-            onIncludedChange={(appShell) => setChoices({ appShell })}
-            project={shellProject}
-            hasTauriMobile={isTauriMobile}
-            onBack={() => setStep("look")}
             onNext={() => setStep("extras")}
           />
         ) : null}
@@ -230,7 +218,7 @@ export function SetupWizard({
           <ExtrasControls
             choices={choices}
             onChange={setChoices}
-            onBack={() => setStep("shell")}
+            onBack={() => setStep("look")}
             onNext={() => setStep("install")}
           />
         ) : null}

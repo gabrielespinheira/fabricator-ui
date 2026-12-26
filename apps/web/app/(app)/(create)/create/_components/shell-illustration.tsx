@@ -1,82 +1,76 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "cn"
 
 import { BlockSkeleton } from "@/components/fabricator/block-skeleton"
 import { FramePreview } from "@/components/fabricator/frame-preview"
-import { Device } from "@/styles/base-fabricator/ui/device"
 import {
+  createShellOptionsMessage,
   getShellPreviewQuery,
+  isShellPreviewReady,
   SHELL_PREVIEW_PATH,
 } from "@/app/(app)/(create)/lib/shell-preview"
 import type { PlaygroundOptions } from "@/app/(view)/app-shell/_lib/options"
 
-// The real App Shell, drawn as the homepage hero draws its block: the
-// shell's preview app (the one /app-shell runs, with the options the install
-// writes) in an iframe, rendered at the device's own width so the shell takes
-// that device's layout (a sidebar on a Mac, a header and bottom bar on a
-// phone), then scaled into the frame. The frames follow the site settings,
-// so the shell wears the look chosen a step before. They're a picture
-// here: inert, with no pointer events, so the page scrolls past them and
-// nothing inside takes a click or focus.
-
-const DEVICES = {
-  mac: { variant: "safari", viewport: 1280, label: "a Mac" },
-  iphone: { variant: "iphone", viewport: 402, label: "an iPhone" },
-} as const
-
-function Screen({
-  device,
-  src,
-}: {
-  device: keyof typeof DEVICES
-  src: string
-}) {
-  const { viewport, label } = DEVICES[device]
-  return (
-    <div inert className="pointer-events-none size-full select-none">
-      <FramePreview
-        src={src}
-        title={`The App Shell on ${label}`}
-        minWidth={viewport}
-        scaleFrom={0}
-        placeholder={<BlockSkeleton layout="app" />}
-      />
-    </div>
-  )
-}
-
-/** The App Shell in a browser window, and on a phone in front of it. */
+/**
+ * The web app the setup makes: the shell's preview app (the one /app-shell
+ * runs, with the options the install writes) in an iframe, drawn at a desktop's
+ * width and scaled into the column; a phone gets its phone layout, as a desktop
+ * scaled that far is unreadable. It follows the site settings, so it wears the
+ * look set above it. It's a picture here: inert, with no pointer events, so the
+ * page scrolls past it and nothing inside takes a click or focus.
+ */
 export function ShellIllustration({
   options,
-  className,
+  hasShell,
 }: {
   options: PlaygroundOptions
-  className?: string
+  /** Off shows the same page without the App Shell around it. */
+  hasShell: boolean
 }) {
-  // Read once: a new address would reload both frames.
-  const [src] = React.useState(
-    () => `${SHELL_PREVIEW_PATH}${getShellPreviewQuery(options)}`
-  )
+  const query = getShellPreviewQuery(options, null, false, undefined, hasShell)
+  const ref = React.useRef<HTMLDivElement>(null)
+  // Read once: a new address would reload the frame. Later choices go to it as
+  // messages, and once more when it says it's ready, for one made before that.
+  const [src] = React.useState(`${SHELL_PREVIEW_PATH}${query}`)
+
+  React.useEffect(() => {
+    const getFrame = () => ref.current?.querySelector("iframe")?.contentWindow
+    const send = () =>
+      getFrame()?.postMessage(
+        createShellOptionsMessage(query),
+        window.location.origin
+      )
+    const onMessage = (event: MessageEvent) => {
+      if (event.source === getFrame() && isShellPreviewReady(event.data)) send()
+    }
+    send()
+    window.addEventListener("message", onMessage)
+    return () => window.removeEventListener("message", onMessage)
+  }, [query])
+
   return (
     <div
       role="img"
-      aria-label="An app in the App Shell: a sidebar and a header in a browser window, and a header and bottom bar on a phone."
-      className={cn("relative w-full pe-[13%] pb-[9%]", className)}
+      aria-label={
+        hasShell
+          ? "Your look on a web app in the App Shell."
+          : "Your look on a web app without the App Shell."
+      }
+      className="overflow-hidden rounded-2xl shadow-surface-2 ring-1 ring-border"
     >
-      <Device variant="safari" url="acme.com" title="Acme">
-        <div className="aspect-[16/10]">
-          <Screen device="mac" src={src} />
-        </div>
-      </Device>
-      <Device variant="iphone" className="absolute end-0 bottom-0 w-[25%]">
-        {/* The status bar and home indicator sit over the screen: the page
-            keeps clear of them, as an app does of the safe area. */}
-        <div className="absolute inset-x-0 top-(--device-inset-top) bottom-(--device-inset-bottom)">
-          <Screen device="iphone" src={src} />
-        </div>
-      </Device>
+      <div
+        ref={ref}
+        inert
+        className="pointer-events-none aspect-[3/4] select-none sm:aspect-[16/10]"
+      >
+        <FramePreview
+          src={src}
+          title="Your web app"
+          minWidth={1280}
+          placeholder={<BlockSkeleton layout="app" />}
+        />
+      </div>
     </div>
   )
 }

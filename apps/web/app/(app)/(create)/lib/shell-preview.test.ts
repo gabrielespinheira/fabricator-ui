@@ -19,6 +19,7 @@ function loadShellPreviewOptions(query: string) {
     panelOpen: _panelOpen,
     panel: _panel,
     status: _status,
+    appShell: _appShell,
     ...options
   } = loadWithRuntime(query)
   return options
@@ -36,6 +37,19 @@ describe("the preview's address", () => {
     expect(query).toBe("?panelOpen=true")
     expect(loadWithRuntime(query).panelOpen).toBe(true)
     expect(loadWithRuntime("").panelOpen).toBe(false)
+  })
+
+  it("says when the page has no shell around it", () => {
+    const query = getShellPreviewQuery(
+      DEFAULT_PLAYGROUND_OPTIONS,
+      null,
+      false,
+      undefined,
+      false
+    )
+    expect(query).toBe("?appShell=false")
+    expect(loadWithRuntime(query).appShell).toBe(false)
+    expect(loadWithRuntime("").appShell).toBe(true)
   })
 
   it("is empty for the default options", () => {

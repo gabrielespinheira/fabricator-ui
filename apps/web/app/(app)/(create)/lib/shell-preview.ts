@@ -24,14 +24,15 @@ export const SHELL_PREVIEW_PATH = "/create/preview"
 
 /**
  * The options, the parts shown around them (a panel, a status bar), the runtime
- * the preview draws a window for, and whether the panel starts open (closed
- * where the page is the point).
+ * the preview draws a window for, whether the panel starts open (closed where
+ * the page is the point), and whether there's a shell around the page at all.
  */
 export const shellPreviewParsers = {
   ...playgroundParsers,
   ...previewPartParsers,
   desktop: parseAsStringLiteral(["electron", "tauri"] as const),
   panelOpen: parseAsBoolean.withDefault(false),
+  appShell: parseAsBoolean.withDefault(true),
 }
 
 const serializeOptions = createSerializer(shellPreviewParsers)
@@ -42,9 +43,16 @@ export function getShellPreviewQuery(
   options: PlaygroundOptions,
   desktop: "electron" | "tauri" | null = null,
   panelOpen = false,
-  parts: ShellPreviewParts = NO_PREVIEW_PARTS
+  parts: ShellPreviewParts = NO_PREVIEW_PARTS,
+  appShell = true
 ) {
-  return serializeOptions({ ...options, ...parts, desktop, panelOpen })
+  return serializeOptions({
+    ...options,
+    ...parts,
+    desktop,
+    panelOpen,
+    appShell,
+  })
 }
 
 /** Reads a query; anything unknown keeps its default. */
