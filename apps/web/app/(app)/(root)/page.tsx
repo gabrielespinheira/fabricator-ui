@@ -112,6 +112,7 @@ const ICON_SETS = [
   { value: formatCount(HOMEPAGE_FACTS.duotoneIcons), label: "Duotone" },
   { value: formatCount(HOMEPAGE_FACTS.brandIcons), label: "Brand marks" },
   { value: formatCount(HOMEPAGE_FACTS.fileIcons), label: "File and folder" },
+  { value: formatCount(HOMEPAGE_FACTS.emoji), label: "Emoji" },
 ]
 
 const RAIL_BLOCKS = getBlockCards([
@@ -284,13 +285,13 @@ export default function IndexPage() {
           <SectionHeading
             id="icons"
             isCentered
-            title={`${formatCount(HOMEPAGE_FACTS.icons)} icons, in every style`}
-            lead="Fabricator Icons are drawn for the components: Outline, Fill and Duotone, animated on the web, with brand marks and file icons beside them. React, React Native and SVG."
+            title={`${formatCount(HOMEPAGE_FACTS.icons)} icons and ${formatCount(HOMEPAGE_FACTS.emoji)} emoji`}
+            lead="Fabricator Icons come in Outline, Fill and Duotone, animated on the web, with brand marks and file icons beside them. Fabricator Emoji look the same on every platform. React, React Native and SVG."
           />
         </div>
         <IconTicker />
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-8 px-4 sm:px-6">
-          <dl className="grid w-full grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-5">
+          <dl className="grid w-full grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
             {ICON_SETS.map(({ value, label }) => (
               <div
                 key={label}
@@ -308,7 +309,7 @@ export default function IndexPage() {
             nativeButton={false}
             render={<Link href="/icons" />}
           >
-            Browse every icon
+            Browse icons and emoji
           </Button>
         </div>
       </section>

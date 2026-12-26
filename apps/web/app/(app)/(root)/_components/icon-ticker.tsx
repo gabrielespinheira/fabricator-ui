@@ -83,6 +83,34 @@ import {
   WalletIcon as WalletDuotoneIcon,
 } from "@fabricator-ui/icons/duotone"
 import {
+  ArtistPaletteEmoji,
+  AvocadoEmoji,
+  BirthdayCakeEmoji,
+  BullseyeEmoji,
+  CatFaceEmoji,
+  ClappingHandsEmoji,
+  FaceWithTearsOfJoyEmoji,
+  FireEmoji,
+  FlagBrazilEmoji,
+  FoxEmoji,
+  HotBeverageEmoji,
+  PartyPopperEmoji,
+  PizzaEmoji,
+  RainbowEmoji,
+  RedHeartEmoji,
+  RobotEmoji,
+  RocketEmoji,
+  SmilingFaceWithSunglassesEmoji,
+  StarStruckEmoji,
+  SunflowerEmoji,
+  TechnologistEmoji,
+  ThumbsUpEmoji,
+  TrophyEmoji,
+  TropicalFishEmoji,
+  UnicornEmoji,
+  VideoGameEmoji,
+} from "@fabricator-ui/icons/emoji"
+import {
   FileDockerIcon,
   FileGitIcon,
   FileImageIcon,
@@ -299,6 +327,39 @@ const ROWS: Row[] = [
       ZapFillIcon,
     ].map((Icon, index) => <Icon key={index} />),
   },
+  {
+    label: "Emoji",
+    direction: "right",
+    seconds: 78,
+    icons: [
+      FaceWithTearsOfJoyEmoji,
+      RocketEmoji,
+      RedHeartEmoji,
+      CatFaceEmoji,
+      PizzaEmoji,
+      PartyPopperEmoji,
+      RainbowEmoji,
+      ThumbsUpEmoji,
+      FireEmoji,
+      AvocadoEmoji,
+      RobotEmoji,
+      HotBeverageEmoji,
+      SmilingFaceWithSunglassesEmoji,
+      TropicalFishEmoji,
+      TrophyEmoji,
+      ArtistPaletteEmoji,
+      UnicornEmoji,
+      ClappingHandsEmoji,
+      SunflowerEmoji,
+      FlagBrazilEmoji,
+      VideoGameEmoji,
+      TechnologistEmoji,
+      BullseyeEmoji,
+      FoxEmoji,
+      StarStruckEmoji,
+      BirthdayCakeEmoji,
+    ].map((Emoji, index) => <Emoji key={index} />),
+  },
 ]
 
 const TILE =
@@ -386,7 +447,7 @@ export function IconTicker() {
       </div>
       <p className="sr-only">
         Rows of Fabricator Icons: Outline, brand marks, Duotone, files and
-        folders, and Fill.
+        folders, Fill, and Fabricator Emoji.
       </p>
       {canMove ? (
         <Button
