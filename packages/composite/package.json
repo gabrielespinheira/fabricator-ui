@@ -1,0 +1,43 @@
+{
+  "name": "@fabricator-ui/composite",
+  "version": "0.13.1",
+  "description": "Fabricator UI's primitives and traits for React web: the short import for @fabricator-ui/react/composite.",
+  "license": "MIT",
+  "homepage": "https://fabricator.sharphaw.com/composite",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gabrielespinheira/fabricator-ui",
+    "directory": "packages/composite"
+  },
+  "bugs": {
+    "url": "https://github.com/gabrielespinheira/fabricator-ui/issues"
+  },
+  "keywords": [
+    "fabricator-ui",
+    "react",
+    "primitives",
+    "drag-and-drop",
+    "motion"
+  ],
+  "type": "module",
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "peerDependencies": {
+    "@fabricator-ui/react": "workspace:^"
+  },
+  "devDependencies": {
+    "@fabricator-ui/react": "workspace:*"
+  }
+}

@@ -1,0 +1,80 @@
+---
+title: Image
+description: "Reserve space for a photo and choose its crop."
+---
+
+Set Ratio to 1:1, then move the focal point from left to right. Cover crops to the frame. Contain keeps the whole photo visible. Replace the sample path with a photo from your project.
+
+<CompositeLesson id="image" />
+
+## Install
+
+Composite comes with `@fab-js/react`. [Set it up](/composite/docs#install) once, then import the parts you use from `@fab-js/react/composite`.
+
+Replace the local photo paths with assets from your project.
+
+## Basic usage
+
+Reserve space before the file arrives. Give the browser candidate widths with `srcSet` and describe the rendered width with `sizes`.
+
+```tsx
+import { Image } from "@fab-js/react/composite"
+
+export function CoverPhoto() {
+  return (
+    <Image
+      alt="Sunset over the village"
+      src="/village-800.jpg"
+      srcSet="/village-400.jpg 400w, /village-800.jpg 800w"
+      sizes="(max-width: 640px) 100vw, 400px"
+      width={400}
+      height={300}
+      loading="lazy"
+      fit="cover"
+      position="left center"
+    />
+  )
+}
+```
+
+## Recover from a failed photo
+
+Press **Simulate failure**, then **Retry photo**. A fixed-size Surface holds the portrait and its fallback in the same space. Changing `src`, `srcSet` or `sizes` starts a fresh attempt. The fallback keeps the name in `alt`.
+
+<CompositeLesson id="image" example />
+
+## Properties
+
+| Prop                     | Type                      | Default                | Effect                                                                                                               |
+| ------------------------ | ------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `src, alt`               | image URL and string      | alt required           | Describe the image or pass an empty alt for decoration.                                                              |
+| `ratio`                  | string or number          | intrinsic              | CSS aspect ratio, such as `16 / 9`. It wins over the shape of `width` and `height`.                                  |
+| `fit`                    | object-fit value          | cover                  | Choose how pixels fill the frame.                                                                                    |
+| `width, height`          | number                    | intrinsic              | The frame in pixels. It holds whatever the photo's own shape and shrinks in proportion on a narrow page.             |
+| `srcSet, sizes, loading` | image attributes          | browser                | Select responsive candidates and a loading strategy.                                                                 |
+| `fallback`               | React node                | unset                  | Show in the image's box when the source is missing or fails.                                                         |
+| `shape`                  | rounded, squircle or pill | theme                  | Override corners locally. Otherwise they follow the Surface around the image.                                        |
+| `position`               | CSS object position       | center                 | Choose the part that stays visible when cropped.                                                                     |
+| `onError`                | image event               | unset                  | Receive the native error before the fallback renders.                                                                |
+| `onLoad`                 | image event               | unset                  | Receive the native load event.                                                                                       |
+| `draggable`              | boolean                   | false inside a gesture | Native image dragging is off inside Drag, Swipe and Sort.                                                            |
+| `ref, className, style`  | image attributes          | unset                  | Reach or style the image. Other image attributes pass through, and an `id`, `data-*` or event stays on the fallback. |
+
+## Composition notes
+
+For an avatar, reserve a square with `width` and `height` and supply initials as `fallback`. The fallback also covers a missing `src`, such as a person without a photo. For a cover, provide a wide `ratio` and responsive `srcSet` and `sizes`. The browser chooses the file. Resizing and encoding stay with your image pipeline.
+
+An image with a `width` keeps it beside long words in a row. Up to 96 pixels, that also holds inside a link or a Trait. In a grid, a Surface with `columns` shrinks it with its column. In a narrow column of your own, add `className="max-w-full"`. Give a Surface around it `className="shrink-0"`, because a Surface makes room for its neighbours. An image that only a class sizes, such as `className="size-10"`, needs `shrink-0` too.
+
+Your classes win over all three, so `width={800} height={600} className="w-full"` fills its column at 4:3.
+
+While the file loads, the frame shows a muted fill. The photo fades in once it arrives. An image the browser already cached appears without the fade.
+
+## Combine with
+
+- [Avatar](/composite/docs/examples/avatar) · Use one shape for a portrait and its fallback.
+- [Card](/composite/docs/examples/card) · Lay out a project cover and its details.
+- [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
+- [Carousel](/composite/docs/examples/carousel) · Move between images one at a time.
+
+[Try Image in the playground](/composite#image)

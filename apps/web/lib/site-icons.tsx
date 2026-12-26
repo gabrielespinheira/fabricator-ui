@@ -310,6 +310,7 @@ import {
   ThumbsUpIcon as FabricatorThumbsUpIcon,
   TimerIcon as FabricatorTimerIcon,
   ToggleRightIcon as FabricatorToggleRightIcon,
+  ToyBrickIcon as FabricatorToyBrickIcon,
   Trash2Icon as FabricatorTrash2Icon,
   TrashIcon as FabricatorTrashIcon,
   TrendingDownIcon as FabricatorTrendingDownIcon,
@@ -2521,6 +2522,9 @@ export const ToggleRightIcon = createSiteIcon(FabricatorToggleRightIcon, {
   hugeicons: "ToggleOnIcon",
   phosphor: "ToggleRightIcon",
   remixicon: "RiToggleLine",
+})
+export const ToyBrickIcon = createSiteIcon(FabricatorToyBrickIcon, {
+  lucide: "ToyBrickIcon",
 })
 export const Trash2Icon = createSiteIcon(FabricatorTrash2Icon, {
   lucide: "Trash2Icon",

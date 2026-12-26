@@ -50,12 +50,20 @@ export async function readPackageCatalog(registry: string) {
   return names.sort()
 }
 
+// Composite is one import, `./composite`, named after its item like a
+// component. The files behind it stay private: a part can then move or split
+// without breaking an app.
+const COMPOSITE_FILE = /^lib\/composite(-[a-z-]+)?\.tsx?$/
+
 /**
- * A source file's public subpath. Components keep the copy-in import's last
- * segment (`@/components/ui/button` → `./button`); hooks and libraries keep
- * their folder (`@/lib/utils` → `./lib/utils`).
+ * A source file's public subpath, or undefined for a private file. Components
+ * keep the copy-in import's last segment (`@/components/ui/button` →
+ * `./button`); hooks and libraries keep their folder (`@/lib/utils` →
+ * `./lib/utils`).
  */
 export function toPackageSubpath(filename: string) {
+  const composite = COMPOSITE_FILE.exec(filename)
+  if (composite) return composite[1] ? undefined : "./composite"
   const match =
     /^(ui|components|hooks|lib)\/((?:[a-z0-9-]+\/)*[a-z0-9-]+)\.tsx?$/.exec(
       filename
@@ -67,11 +75,12 @@ export function toPackageSubpath(filename: string) {
     : `./${folder}/${name}`
 }
 
-/** Subpaths for every file, failing when two files would share one. */
+/** Subpaths for every public file, failing when two files would share one. */
 export function toPackageSubpaths(filenames: Iterable<string>) {
   const subpaths = new Map<string, string>()
   for (const filename of [...filenames].sort()) {
     const subpath = toPackageSubpath(filename)
+    if (!subpath) continue
     const previous = subpaths.get(subpath)
     if (previous)
       throw new Error(`${previous} and ${filename} both export ${subpath}`)

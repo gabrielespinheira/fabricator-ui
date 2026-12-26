@@ -7,6 +7,7 @@ Fabricator UI is an open-source component library for React web, React Native an
 | When you                                                       | Read                                                   |
 | -------------------------------------------------------------- | ------------------------------------------------------ |
 | Design a screen, demo, block or site page                      | [`DESIGN.md`](DESIGN.md)                               |
+| Use or change Composite Primitives and Traits                  | [`COMPOSITE.md`](COMPOSITE.md)                         |
 | Write or change a component, example or block                  | [`COMPONENTS.md`](COMPONENTS.md)                       |
 | Add a component, or place one in the docs sidebar and gallery  | [`docs/COMPONENT-GROUPS.md`](docs/COMPONENT-GROUPS.md) |
 | Change a look, token, motion, density or colour                | [`docs/STYLES.md`](docs/STYLES.md)                     |
@@ -37,6 +38,7 @@ Scripts live in the root `package.json`; the demos' live in `demos/package.json`
 | `packages/cli`           | The `fabricator-ui` CLI                                                               |
 | `packages/html`          | `@fabricator-ui/html`: components as HTML elements, for wireframes                    |
 | `packages/react*`        | `@fabricator-ui/react` and `@fabricator-ui/react-native`, generated from the registry |
+| `packages/composite`     | `@fabricator-ui/composite`, a short name for `@fabricator-ui/react/composite`         |
 | `packages/theme`         | `@fabricator-ui/theme`, the theme contract, generated from `registry/fabricator`      |
 | `packages/setup`         | Private, pure: one project setup, its command, plan and agent prompt                  |
 | `packages/icons*`        | Fabricator Icons: `icons-core` sources, `icons`, `icons-react-native`, `icons-static` |

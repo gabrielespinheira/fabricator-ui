@@ -1,15 +1,5 @@
-import { getDocsExplorerPages } from "@/lib/docs-explorer-pages"
-import { source } from "@/lib/source"
-import { DocsAppShell } from "@/components/fabricator/docs-app-shell"
+import { DocsLayout } from "@/components/fabricator/docs-layout"
 
-export default function DocsLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
-  return (
-    <DocsAppShell tree={source.pageTree} pages={getDocsExplorerPages()}>
-      {children}
-    </DocsAppShell>
-  )
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <DocsLayout scope="docs">{children}</DocsLayout>
 }

@@ -1,0 +1,82 @@
+---
+title: Swipe
+description: "Turn a directional gesture into one action."
+---
+
+Swipe through the gallery with a finger or mouse. The photo follows, leaves from where you let go, and Motion brings the next one in from the other side. Change the axis and threshold, then disable swiping and navigate with the buttons.
+
+<CompositeLesson id="swipe" />
+
+## Install
+
+Composite comes with `@fab-js/react`. [Set it up](/composite/docs#install) once, then import the parts you use from `@fab-js/react/composite`.
+
+## Basic usage
+
+Choose the axis the gesture should own. A horizontal swipe leaves vertical touch scrolling available. The callback runs on release, once the distance crosses the threshold and dominates the other axis.
+
+```tsx
+"use client"
+
+import * as React from "react"
+import { Swipe, Text } from "@fab-js/react/composite"
+
+export function Direction() {
+  const [last, setLast] = React.useState("Swipe up or down")
+  return (
+    <Swipe axis="y" cursor="ns-resize" threshold={60} onSwipe={setLast}>
+      <Text as="p" className="p-8 select-none">
+        {last}
+      </Text>
+    </Swipe>
+  )
+}
+```
+
+## Share the same action with a button
+
+Swipe a message left to archive it, or press its button. It leaves from where you let go, and the [Motion](/composite/docs/traits/motion) around the list closes the space. Undo brings back the last one. A completed swipe suppresses the follow-up click, so starting a swipe on the button cannot archive twice. Escape and pointer cancellation discard the gesture.
+
+<CompositeLesson id="swipe" example />
+
+## Properties
+
+| Prop                          | Type             | Default   | Effect                                                                                                     |
+| ----------------------------- | ---------------- | --------- | ---------------------------------------------------------------------------------------------------------- |
+| `axis`                        | x or y           | x         | Leave the perpendicular axis to page scrolling.                                                            |
+| `threshold`                   | number           | 40        | Travel in pixels that counts as a swipe. A fast flick counts sooner.                                       |
+| `disabled`                    | boolean          | false     | Leave touch input alone.                                                                                   |
+| `onSwipe`                     | function         | required  | Receive left, right, up or down on release.                                                                |
+| `canSwipe`                    | function         | unset     | Return false for a direction at an end. Travel that way resists and fires nothing.                         |
+| `follow`                      | boolean          | true      | Move the content with the pointer. Pass false to leave it in place.                                        |
+| `keyboard`                    | boolean          | false     | Let arrow keys swipe while the region has focus. Name it with `label`.                                     |
+| `label`                       | string           | unset     | Name the region for assistive technology, which then announces it as a group.                              |
+| `onSwipeStart, onSwipeCancel` | function         | unset     | Run when a gesture begins and when it ends without a swipe.                                                |
+| `onSwipeMove`                 | function         | unset     | Receive the offset in pixels on every frame.                                                               |
+| `className, style, ref`       | div attributes   | unset     | Size, style or reach the gesture region. Other attributes and events pass through.                         |
+| `cursor`                      | CSS cursor       | inherited | Show the gesture on the web with grab, move, ew-resize or another cursor. Disabled regions leave it alone. |
+| `render`                      | React element    | div       | Render the region as another element.                                                                      |
+| `children`                    | node or function | required  | Read `{ offset, swiping }` to move or fade content during the gesture.                                     |
+
+## Composition notes
+
+Inside the Swipe, give a Motion the current slide as `swapKey`. The old slide exits while the new one enters in the same place. When advancing on a left swipe, use `enter="left"` and `exit="left"`. Use `"right"` for both on the way back. Keep the controls outside the moving content.
+
+A horizontal gallery leaves vertical movement to the page. `onSwipe(direction)` fires on release when the chosen axis dominates and travel reaches the threshold. A quick flick of at least 12 px also counts, and flicking back before the release takes the swipe back. It receives `left`, `right`, `up` or `down`. Return false from `canSwipe` at the first and last slide. That direction then fires nothing. The content resists the pull and springs back. Provide visible previous and next actions. A press in a text field or on a slider inside the region keeps its own action.
+
+The content follows the pointer and keeps its speed when you let go. What stays springs back. A slide of a Motion with `swapKey` leaves from where it was let go, and the next one enters. To swipe a card away, hide a Motion around the Swipe or inside it from `onSwipe`, and give it an `exit`. Swipe owns the CSS `translate` of its region meanwhile, so set yours on an element inside.
+
+Swipe moves one piece of content at a time, so dragging uncovers what is behind it. For a gallery whose neighbours come into view as you drag, use [Scroll](/composite/docs/traits/scroll) with `axis="x"` and `snap="mandatory"`.
+
+A function child reads the offset too, on the way out and on the way back. Use it to tilt a card, fade it or reveal what is behind it.
+
+With `keyboard`, the region takes focus and the arrow keys call `onSwipe`. An arrow names where the content goes next, so Right Arrow swipes left. Right-to-left pages swap the two horizontal arrows.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Button](/composite/docs/primitives/button) · Perform an action or follow a link.
+- [Carousel](/composite/docs/examples/carousel) · Move between images one at a time.
+
+[Try Swipe in the playground](/composite#swipe)

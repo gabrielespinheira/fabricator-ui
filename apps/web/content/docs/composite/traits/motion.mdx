@@ -1,0 +1,90 @@
+---
+title: Motion
+description: "Set a rhythm for everything inside a region."
+---
+
+Select Rise and Blur together, then replay the title. Change the speed and compare animating each character with moving whole words. Plain Text inherits the effects. Editable text stays still while you type.
+
+<CompositeLesson id="motion" />
+
+## Install
+
+Composite comes with `@fab-js/react`. [Set it up](/composite/docs#install) once, then import the parts you use from `@fab-js/react/composite`.
+
+## Basic usage
+
+Wrap related controls to share one timing preset. A nested Motion can override the speed for a smaller part of the interface.
+
+```tsx
+import { Motion, Text } from "@fab-js/react/composite"
+
+export function PublishTitle() {
+  return (
+    <Motion speed="snappy" effect={["rise", "blur"]} by="word">
+      <Text variant="h3">Ready to publish</Text>
+    </Motion>
+  )
+}
+```
+
+## Keep content mounted through an exit
+
+Dismiss the status, then show it again. The message slides in and fades out. Toggle it twice quickly to reverse a pending dismissal. The button uses a faster nested scope and stays in place.
+
+<CompositeLesson id="motion" example />
+
+## Properties
+
+| Prop                    | Type                                                  | Default             | Effect                                                                                                       |
+| ----------------------- | ----------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `speed`                 | smooth, default, snappy or instant                    | inherited           | Use the theme timing and springs.                                                                            |
+| `visible`               | boolean                                               | true                | Keep mounted through exit. Hidden children are inert, and content cleared at the same time leaves as it was. |
+| `effect`                | Text Motion effect or array                           | inherited           | Apply one effect or combine several on descendant Text.                                                      |
+| `by`                    | character, word, line or text                         | Text Motion default | Choose the unit that animates.                                                                               |
+| `trigger`               | mount or view                                         | mount               | Play the text effect on mount or when the text scrolls into view.                                            |
+| `className, style, ref` | div attributes                                        | unset               | Size, style or reach the transition wrapper. Other attributes and events pass through.                       |
+| `enter`                 | fade, slide, left, right, up, down, scale or expand   | unset               | Animate the wrapper on entry. A direction describes the movement. Expand grows the height.                   |
+| `exit`                  | fade, slide, left, right, up, down, scale or collapse | unset               | Animate the wrapper on dismissal. Collapse shrinks the height.                                               |
+| `delay`                 | number                                                | 0                   | Wait this many milliseconds before the entry starts.                                                         |
+| `each`                  | boolean                                               | false               | Each child comes, goes and changes places on its own, and the space follows.                                 |
+| `stagger`               | number                                                | unset               | An `each` list that reveals its first children, each this many milliseconds after the previous one.          |
+| `swapKey`               | React key                                             | unset               | Changing it plays the exit on the old content, the entry on the new and resizes to fit it.                   |
+| `children`              | React node                                            | required            | The content that shares the timing and transitions.                                                          |
+
+## Composition notes
+
+For a closing panel, keep Motion mounted and pass `visible={false}`. The wrapper becomes inert while its exit animation finishes. Your app may clear the content in the same change, as in `<Motion visible={Boolean(item)} exit="fade">{item && <Details item={item} />}</Motion>`. Removing Motion immediately skips the exit. A nearer speed overrides its parent. Reduced motion skips the transition. Use `className` to constrain an animated wrapper. Without `enter`, `exit` or `swapKey`, the wrapper uses `display: contents` and only shares its speed and text settings.
+
+For a part that opens between others, use `enter="expand"` and `exit="collapse"`. What is below follows the changing height instead of jumping, and the gap of a Surface goes with it.
+
+For a list, wrap its items in one Motion with `each` and render what your data has. An item your app adds plays `enter`, one it drops plays `exit` from where it is, and the others glide to their new places. Give every child a stable `key`.
+
+```tsx
+<Motion each enter="fade" exit="fade" className="gap-2">
+  {guests.map((guest) => (
+    <GuestRow key={guest.id} guest={guest} />
+  ))}
+</Motion>
+```
+
+The items make a column. For a grid or a row of tags, lay them out with `className`, such as `"grid-cols-3 gap-3"` or `"flex flex-wrap gap-2"`. With `enter="expand"`, new rows unfold from above. The first items are just there. To reveal them one by one, set `stagger={40}` with an `enter`. The wait stops growing after the twelfth child, so a long list doesn't keep anyone waiting. A [Swipe](/composite/docs/traits/swipe) or a [Drag](/composite/docs/traits/drag) around an item works with it: what they send away leaves from where someone let go. `visible` shows and hides the list as a whole.
+
+Each child gets a plain `div` around it. For a list that a screen reader counts, pass `role="list"` to the Motion and `role="listitem"` to each child.
+
+For a carousel or a step change, keep one Motion and pass the current slide or step as `swapKey`. The old content stays in place while it exits and the new content enters on top of it. When the new content has another size, the wrapper grows or shrinks to it, so a dialog with steps or a button whose label changes never jumps. Remounting with a React `key` skips the exit. Inside a [Swipe](/composite/docs/traits/swipe), the old slide leaves from where someone let go of it.
+
+Every transition can turn back. Show a panel again while it is still closing, or return to the slide that is leaving, and it carries on from where it is.
+
+Inside a [Float](/composite/docs/traits/float), `enter="slide"` and `exit="slide"` follow the layer. A docked panel slides from its own edge. An anchored layer moves a short distance away from its reference.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Button](/composite/docs/primitives/button) · Perform an action or follow a link.
+- [Tooltip](/composite/docs/examples/tooltip) · Place a short hint beside an action.
+- [Tab strip](/composite/docs/examples/tab-strip) · Reorder saved views without changing the open view.
+- [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
+- [Carousel](/composite/docs/examples/carousel) · Move between images one at a time.
+
+[Try Motion in the playground](/composite#motion)

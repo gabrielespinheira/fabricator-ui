@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   assembleNativeStyleMap,
   expandCvaPlaceholders,
+  expandLeftoverPlaceholders,
   findPlaceholders,
   findUnstyledPlaceholders,
   getNativeSourcePath,
@@ -123,10 +124,37 @@ describe("expandCvaPlaceholders", () => {
     )
   })
 
+  it("keeps the order a cva names them in, and the CLI's own markers", () => {
+    expect(
+      expandCvaPlaceholders('cva("cn-a-on cn-a cn-rtl-flip")', styleMap)
+    ).toBe('cva("underline text-muted-foreground font-mono cn-rtl-flip")')
+  })
+
   it("leaves placeholders outside a cva to the style transform", () => {
     expect(
       expandCvaPlaceholders('<View className="cn-a flex-row" />', styleMap)
     ).toBe('<View className="cn-a flex-row" />')
+  })
+})
+
+describe("expandLeftoverPlaceholders", () => {
+  const styleMap = { "cn-a": "truncate p-2", "cn-rtl-flip": "rotate-180" }
+
+  it("expands what the style transform can't reach, where it stands", () => {
+    expect(
+      expandLeftoverPlaceholders(
+        'cn("flex", isShort && "cn-a p-1", isTall ? "cn-a" : "")\nconst map = { item: "cn-a" }',
+        styleMap
+      )
+    ).toBe(
+      'cn("flex", isShort && "truncate p-1", isTall ? "truncate p-2" : "")\nconst map = { item: "truncate p-2" }'
+    )
+  })
+
+  it("leaves comments, selectors and the CLI's own markers", () => {
+    const source =
+      '// cn-a is drawn by its parent\nquery(".cn-a")\ncn("cn-rtl-flip")'
+    expect(expandLeftoverPlaceholders(source, styleMap)).toBe(source)
   })
 })
 

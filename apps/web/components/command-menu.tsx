@@ -12,6 +12,8 @@ import {
 import { CLI_PACKAGE } from "@fabricator-ui/setup"
 import { useDocsSearch } from "fumadocs-core/search/client"
 
+import { compositeRoot } from "@/lib/composite"
+import type { DocsScope } from "@/lib/docs-scope"
 import { trackEvent } from "@/lib/events"
 import { showMcpDocs } from "@/lib/flags"
 import { getPagesFromFolder } from "@/lib/page-tree"
@@ -63,7 +65,9 @@ export function CommandMenu({
   blocks,
   navItems,
   trigger = "default",
+  scope,
 }: {
+  scope?: DocsScope
   tree: typeof source.pageTree
   blocks?: Block[]
   navItems?: { href: string; label: string }[]
@@ -84,6 +88,7 @@ export function CommandMenu({
 
   const { search, setSearch, query } = useDocsSearch({
     type: "fetch",
+    tag: scope,
   })
   const runner = getRunner(config.packageManager || "bun")
 
@@ -370,6 +375,7 @@ export function CommandMenu({
           <SidebarMenuItem>
             <SidebarMenuButton
               ref={triggerRef}
+              data-trigger={trigger}
               icon={SearchIcon}
               tooltip="Search"
               onClick={() => setOpen(true)}
@@ -407,7 +413,11 @@ export function CommandMenu({
           loading={query.isLoading}
         >
           <CommandInput
-            placeholder="Search documentation..."
+            placeholder={
+              scope === "composite"
+                ? "Search Composite..."
+                : "Search documentation..."
+            }
             value={inputValue}
             onValueChange={(value) => {
               setInputValue(value)
@@ -484,7 +494,13 @@ function SearchResults({
         !(
           item.type === "text" &&
           stripMarks(item.content).trim().split(/\s+/).length <= 1
-        ) && index === self.findIndex((t) => t.content === item.content)
+        ) &&
+        index ===
+          self.findIndex(
+            (t) =>
+              t.content === item.content &&
+              t.url.split("#")[0] === item.url.split("#")[0]
+          )
     )
   }, [query.data])
 
@@ -514,11 +530,18 @@ function SearchResults({
               setOpen(false)
             }}
             keywords={[text]}
-            value={`${text} ${item.type}`}
+            value={`${text} ${item.type} ${item.url}`}
           >
             <FileTextIcon />
             <span className="line-clamp-1">
               <Highlighted content={item.content} />
+              {item.type === "page" &&
+                item.url.startsWith(compositeRoot + "/") && (
+                  <span className="text-muted-foreground"> · Composite</span>
+                )}
+              {item.type === "page" && isComponentPage(item.url) && (
+                <span className="text-muted-foreground"> · Components</span>
+              )}
             </span>
           </CommandItem>
         )

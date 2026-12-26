@@ -1,7 +1,8 @@
 ---
 title: Unreleased
-description: Canvas builds workflows, diagrams, whiteboards and wireframes, alone, with an agent or with other people. Fabricator Emoji draws 1,914 flat emoji on every platform, components do far less work on a busy page, a loading state never changes a component's size, Reduce Motion makes them still, and a slow connection loads media only when someone asks for it.
+description: Composite builds custom interfaces from seven primitives and ten traits. Canvas builds workflows, diagrams, whiteboards and wireframes, alone, with an agent or with other people. Fabricator Emoji draws 1,914 flat emoji on every platform, components do far less work on a busy page, a loading state never changes a component's size, Reduce Motion makes them still, and a slow connection loads media only when someone asks for it.
 new:
+  - /composite/docs
   - agent-chat
   - canvas-agent
   - canvas-automation
@@ -46,6 +47,22 @@ updated:
 ---
 
 ## New components
+
+### Composite
+
+[Composite](/composite/docs) builds the interfaces the library has no component for. Seven primitives give a design its structure, and ten traits each add one interaction. It is part of the React package, so an app that uses `@fab-js/react` already has it.
+
+```tsx
+import { Drag, Drop, Surface, Text } from "@fab-js/react/composite"
+```
+
+- **Primitives.** [Surface](/composite/docs/primitives/surface) lays out, raises and shapes. [Group](/composite/docs/primitives/group) selects, or builds tabs. [Text](/composite/docs/primitives/text) edits in place. [Icon](/composite/docs/primitives/icon), [Image](/composite/docs/primitives/image) and [Button](/composite/docs/primitives/button) follow the parts around them, and one [Input](/composite/docs/primitives/input) covers every field, from phone numbers to selects.
+- **Gestures.** [Drag](/composite/docs/traits/drag) moves a piece or carries it to a [Drop](/composite/docs/traits/drop). [Sort](/composite/docs/traits/sort) reorders a list, a strip or a grid. [Resize](/composite/docs/traits/resize) gives a panel a grip and limits. [Swipe](/composite/docs/traits/swipe) turns a flick into an action, and [ContextMenu](/composite/docs/traits/context-menu) acts on the item that opened it.
+- **Layers.** [Float](/composite/docs/traits/float) places a panel or a hint, [Motion](/composite/docs/traits/motion) brings it in and out and moves the rest of a list as items come and go, [Fade](/composite/docs/traits/fade) dims what is behind it and [Scroll](/composite/docs/traits/scroll) keeps long content in its space.
+
+Every gesture also has keys, and screen readers hear what moved. Parts follow your theme, Reduce Motion, contrast themes and right-to-left text. A drag, a resize or a swipe renders nothing in React while it moves.
+
+Each page has a playground, a short snippet and a second example with its source. Eight larger examples include a sortable tab strip, a Kanban board and [a drawer built step by step](/composite?example=drawer#examples). To own the code, `npx fabcli@latest add composite` copies it into your project. Composite is for React web.
 
 ### Agent Chat
 
@@ -351,6 +368,37 @@ A desktop app the CLI creates with Tauri lets the page have drag and drop, so dr
 - **Leaving is calm.** When the pointer leaves, the icon springs back to rest from wherever it is, so a pointer crossing a toolbar leaves it still. Lock, Menu, Eye and Plug Zap hold their last pose while hovered, because it means ready.
 - **Half the size.** An animated `BellIcon` adds about 4.3 KB instead of 8.5 KB, minified and gzipped. Each icon carries only its own motion.
 - **In the icon browser.** The [Animated gallery](/icons?set=animated) plays each icon's own story, and Slow plays it at a quarter of the speed.
+
+## Fixes
+
+### React package
+
+Components from `@fab-js/react` now match the copied ones in three places:
+
+- **Squircle** draws its curve, in browsers that support `corner-shape`. The package only made the corners larger.
+- **Contrast themes** show the focus ring and the edges of buttons, fields and popups.
+- **Reduce Transparency** gives menus, bars and media players a solid surface.
+
+The package's types no longer import CSS, so a TypeScript 6 project that checks its libraries (`skipLibCheck: false`) builds without errors. [Unit tests](/docs/installation/install-methods#unit-tests) has the setup for Vitest and jsdom.
+
+### Lost styles
+
+Some parts reached an app without all their styles:
+
+- **Text** stops at its `lines`, with an ellipsis. Before, it showed every line.
+- **Input** draws an icon at its end like one at its start, small and muted.
+- **Input OTP** keeps a separator with margins of its own in the middle.
+- **Tabs** with the older `line` variant keep their track.
+- **Image Generation** shows a focus ring on the pictures of a grid.
+- **Properties** gives an SVG file a checkered ground.
+
+### Contrast themes
+
+Fields keep their edge, the chosen radio button shows its dot, and a menu no longer draws a box around every item.
+
+### Text Motion
+
+Words keep their order on a right-to-left page. Latin text split into words or letters used to run backwards there.
 
 ## Breaking changes
 

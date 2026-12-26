@@ -2,6 +2,7 @@
   "root": true,
   "pages": [
     "components",
+    "composite",
     "app-shell",
     "advanced",
     "icons",

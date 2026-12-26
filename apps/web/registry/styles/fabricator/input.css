@@ -92,7 +92,7 @@
      chevrons in a column inset --density-4 from the top, end and bottom, and
      each chevron takes half of what is left. */
 .cn-input-number-addon {
-  @apply data-[stepper=decrement]:data-[align=inline-end]:mr-0 data-[stepper=decrement]:data-[align=inline-end]:pr-(--density-2) data-[steppers=stacked]:h-full data-[steppers=stacked]:flex-col data-[steppers=stacked]:items-stretch data-[steppers=stacked]:self-stretch data-[steppers=stacked]:py-(--density-4)! data-[steppers=stacked]:ps-0! data-[steppers=stacked]:pe-(--density-4)!;
+  @apply data-[stepper=decrement]:data-[align=inline-end]:mr-0 data-[stepper=decrement]:data-[align=inline-end]:pr-(--density-2) data-[steppers=stacked]:h-full data-[steppers=stacked]:flex-col data-[steppers=stacked]:items-stretch data-[steppers=stacked]:gap-0 data-[steppers=stacked]:self-stretch data-[steppers=stacked]:py-(--density-4)! data-[steppers=stacked]:ps-0! data-[steppers=stacked]:pe-(--density-4)!;
 }
 
 /* Ghost icon buttons, muted at rest: hover washes them and lifts them to

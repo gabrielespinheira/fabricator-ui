@@ -1,0 +1,76 @@
+---
+title: Group
+description: "Share a selection across related controls."
+---
+
+Use a Group to build tabs from Buttons and Surfaces. Choose the initial tab. Use Left and Right to move focus, Home or End to jump, and Enter or Space to show the focused panel.
+
+<CompositeLesson id="group" />
+
+## Install
+
+Composite comes with `@fab-js/react`. [Set it up](/composite/docs#install) once, then import the parts you use from `@fab-js/react/composite`.
+
+## Basic usage
+
+Single selection and tabs take one ID. Multiple selection takes an array of them. The ID stays the same when the visible label changes.
+
+```tsx
+import { Button, Group, Surface } from "@fab-js/react/composite"
+
+export function PeriodFilter() {
+  return (
+    <Surface direction="row" gap={1}>
+      <Group selection="single" defaultValue="week">
+        <Button itemId="day" variant="outline">
+          Today
+        </Button>
+        <Button itemId="week" variant="outline">
+          This week
+        </Button>
+      </Group>
+    </Surface>
+  )
+}
+```
+
+## Keep two selections independent
+
+Choose more than one delivery channel, then change the frequency. Each Group uses its own `defaultValue`. Use `value` with `onValueChange` instead when the choice affects another part of the screen.
+
+<CompositeLesson id="group" example />
+
+## Properties
+
+| Prop                  | Type                                 | Default  | Effect                                                                                         |
+| --------------------- | ------------------------------------ | -------- | ---------------------------------------------------------------------------------------------- |
+| `selection`           | single, multiple or tabs             | unset    | Share selected Button IDs or connect tab triggers to their panels.                             |
+| `value, defaultValue` | string, or string array for multiple | none     | Use value for controlled selection or defaultValue to initialize. `value={null}` selects none. |
+| `onValueChange`       | function                             | unset    | Receives the selected ID after a press, or every selected ID for multiple. Typed as `value`.   |
+| `allowEmpty`          | boolean                              | false    | Single only. Pressing the selected item clears the selection and reports `null`.               |
+| `min, max`            | number                               | unset    | Multiple only. Stop a press from going below or above this many selected IDs.                  |
+| `activation`          | manual or automatic                  | manual   | Tabs only. Automatic selects a tab as soon as the arrow keys focus it.                         |
+| `roving`              | boolean                              | true     | Single and multiple only. Arrow keys move between items with one tab stop.                     |
+| `children`            | React node                           | required | The Buttons, Surfaces and panels that share the selection.                                     |
+| `itemId`              | string on Button or Surface          | unset    | Stable identity independent of label and form value.                                           |
+| `panelFor`            | string on Surface                    | unset    | Connect a panel to its matching Button in tabs mode.                                           |
+
+## Composition notes
+
+Wrap the buttons and panels in one `<Group selection="tabs">`. Group adds no layout element. Use a Surface with `role="tablist"` and an accessible name around the buttons. Give each Button a unique `itemId` and its panel a matching `panelFor`. Group links the IDs, keeps inactive panels hidden and skips disabled buttons when moving focus. The tablist paints a fill that slides to the selected tab.
+
+Use `defaultValue="Design"` to choose an initial tab. An uncontrolled group falls back to the first enabled tab when the selected one disappears or becomes disabled. A controlled group asks for the same repair once through `onValueChange`. Set `direction="row"` on the tablist for a horizontal strip. A column tablist is vertical and uses Up and Down. Set `activation="automatic"` when showing a panel is cheap and it should follow focus.
+
+For a controlled filter, pass `value` and update it from `onValueChange`. Single selection reports the ID that was pressed. Pressing it again leaves it selected without another change event, unless you set `allowEmpty`, which reports `null`. Pass `value={null}` to start with none. Multiple selection toggles the pressed ID within `min` and `max` and reports the whole array. A nested Group starts its own selection. An ID stays selected while its item is off the page, as in a filtered list, and counts towards `min` and `max`. When people can delete items, control the value and clear their IDs from it.
+
+Buttons in a Group are `ghost` unless you set a `variant`, so the selected one stands out.
+
+In single and multiple mode, the Buttons share one tab stop. Arrow keys move focus between them and Home or End jump to the ends. Set `roving={false}` to give each Button its own tab stop. A Surface with `itemId` and `onPress` also joins the selection, but it keeps its own tab stop.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Button](/composite/docs/primitives/button) · Perform an action or follow a link.
+- [Tab strip](/composite/docs/examples/tab-strip) · Reorder saved views without changing the open view.
+
+[Try Group in the playground](/composite#group)

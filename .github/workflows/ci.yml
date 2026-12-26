@@ -53,6 +53,9 @@ jobs:
           bun run --cwd apps/web react:size
           bun run --cwd apps/web react-native:build
           bash scripts/check-generated-output.sh "the component package builds"
+      # The package as an app installs it, driven by mouse, finger and keyboard.
+      - name: Composite works in a browser
+        run: bun run --cwd apps/web composite:test --package --workers 2
       # Fails when the wireframe reference in skills/ is stale or an item lacks an HTML example
       # without an exception; then renders every snippet in Chrome (the runner ships it).
       - name: HTML package
@@ -66,7 +69,7 @@ jobs:
       # elements an insert restyles, elements and commits each control mounts
       # with, and what a loading state moves (nothing).
       - name: Rendering cost stays within its budgets
-        run: bun run --cwd apps/web perf page controls contexts spinner loading
+        run: bun run --cwd apps/web perf page controls contexts spinner loading composite
       # The web typecheck peaks near 5.5 GB; all tasks at
       # once starved the 16 GB hosted runner until it lost contact.
       - name: Format, lint, typecheck

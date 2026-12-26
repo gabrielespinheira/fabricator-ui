@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import { createLoader } from "nuqs"
 
+import { compositeRoot } from "@/lib/composite"
 import { siteConfig } from "@/lib/config"
 import {
   ADVANCED_REFERENCE_PATH,
@@ -13,6 +14,7 @@ import {
   getDocsExplorerGroups,
 } from "@/lib/docs-explorer"
 import { countComponentPages } from "@/lib/docs-overview"
+import type { DocsScope } from "@/lib/docs-scope"
 import { isWideDocsPage } from "@/lib/docs-wide-pages"
 import { getDocsNavIcon } from "@/lib/explorer-icons"
 import { getReleaseBadgeFromLabel } from "@/lib/release-badges"
@@ -41,36 +43,43 @@ function DocsSearchReader({
 
 export function DocsAppShell({
   pages,
+  scope = "docs",
   tree,
   children,
 }: {
+  scope?: DocsScope
   pages: ExplorerPage[]
   tree: typeof source.pageTree
   children: React.ReactNode
 }) {
   const pathname = usePathname()
+  const composite = scope === "composite"
+  const brand = composite ? "Composite" : "Fabricator UI"
   const isAppShellOverview = pathname === "/docs/components/app-shell"
+  const isCompositeOverview = pathname === compositeRoot
   const [search, setSearch] = React.useState("")
   const getHref = (href: string) => (search ? `${href}?${search}` : href)
   const options = getDocsExplorerOptions(loadExplorerOptions(search))
   const groups = React.useMemo(
     () =>
-      getDocsExplorerGroups(pages).map((group) => ({
+      getDocsExplorerGroups(pages, scope).map((group) => ({
         ...group,
         items: group.items.map((item) => ({
           ...item,
           icon: getDocsNavIcon(item.id),
           defaultOpen:
-            isAppShellOverview && item.href === "/docs/components/app-shell",
+            (isAppShellOverview &&
+              item.href === "/docs/components/app-shell") ||
+            (isCompositeOverview && item.id === "composite-primitives"),
         })),
       })),
-    [pages, isAppShellOverview]
+    [pages, scope, isAppShellOverview, isCompositeOverview]
   )
   const componentPageCount = countComponentPages(
     groups.find((group) => group.id === "components")?.items ?? []
   )
   const title =
-    pathname === "/docs"
+    pathname === "/docs" || isCompositeOverview
       ? "Overview"
       : (pages.find((page) => page.url === pathname)?.title ?? "Documentation")
   return (
@@ -81,13 +90,21 @@ export function DocsAppShell({
       <OptionShell
         options={options}
         parts={DOCS_EXPLORER_PARTS}
-        storageKey="docs-explorer"
+        storageKey={composite ? "composite-explorer" : "docs-explorer"}
         groups={groups}
-        navLabel="Documentation"
+        navLabel={composite ? "Composite documentation" : "Documentation"}
         sidebarTools={
           <CommandMenu
             tree={tree}
-            navItems={siteConfig.navItems}
+            scope={scope}
+            navItems={
+              composite
+                ? [
+                    { href: "/composite", label: "Playground" },
+                    { href: "/docs", label: "Fabricator UI docs" },
+                  ]
+                : siteConfig.navItems
+            }
             trigger="sidebar"
           />
         }
@@ -116,10 +133,10 @@ export function DocsAppShell({
         }}
         brand={
           <Link
-            href="/"
+            href={composite ? "/composite" : "/"}
             className="flex h-8 items-center rounded-lg px-2 text-lg font-semibold tracking-tight group-data-[collapsible=icon]:hidden"
           >
-            Fabricator UI
+            {brand}
           </Link>
         }
         pageTitle={title}
@@ -129,8 +146,25 @@ export function DocsAppShell({
         panel={null}
         status={
           <>
-            <span>Website · Documentation</span>
-            <span>{componentPageCount} component pages</span>
+            {composite ? (
+              <>
+                <span>
+                  <Link className="hover:text-foreground" href="/composite">
+                    Playground
+                  </Link>
+                </span>
+                <span>
+                  <Link className="hover:text-foreground" href="/docs">
+                    Fabricator UI docs
+                  </Link>
+                </span>
+              </>
+            ) : (
+              <>
+                <span>Website · Documentation</span>
+                <span>{componentPageCount} component pages</span>
+              </>
+            )}
           </>
         }
       >

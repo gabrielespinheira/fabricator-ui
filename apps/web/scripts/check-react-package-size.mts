@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { gzipSync } from "node:zlib"
@@ -22,10 +23,27 @@ const previous: Record<string, Partial<Size>> = baseline.exports
 const measured: Record<string, Size> = {}
 const failures: string[] = []
 
-for (const [name, entry] of Object.entries(manifest.exports)) {
-  if (typeof entry === "string") continue
+const entries = Object.entries(manifest.exports).flatMap(([name, entry]) => {
+  if (typeof entry === "string") return []
+  const file = path.join(directory, entry.default)
+  if (name !== "./composite") return [{ name, file }]
+  // An app imports a few parts from this one entry. Its total would hide a
+  // part that starts to bring the others with it, so each has a budget.
+  const parts = readFileSync(file, "utf8").matchAll(
+    /export \{ (\w+),? \} from "\.\/([\w-]+\.js)"/g
+  )
+  return [
+    { name, file },
+    ...[...parts].map(([, part, module]) => ({
+      name: `${name} ${part}`,
+      file: path.join(path.dirname(file), module),
+    })),
+  ]
+})
+
+for (const { name, file } of entries) {
   const { outputs } = await Bun.build({
-    entrypoints: [path.join(directory, entry.default)],
+    entrypoints: [file],
     target: "browser",
     minify: true,
     splitting: true,

@@ -1,0 +1,73 @@
+---
+title: Fade
+description: "Tint or blur the background behind a panel."
+---
+
+Choose a color and adjust Blur. Set Strength to zero for a clear blur without a tint. Close and reopen the details to compare the photo with and without the dimmer. The rest of the page stays interactive.
+
+<CompositeLesson id="fade" />
+
+## Install
+
+Composite comes with `@fab-js/react`. [Set it up](/composite/docs#install) once, then import the parts you use from `@fab-js/react/composite`.
+
+Replace the local photo paths with assets from your project.
+
+## Basic usage
+
+Place a backdrop between the background and the foreground. Fade fills its nearest positioned parent, and every Surface is positioned. Use Float to keep the foreground above the dimmer.
+
+```tsx
+import { Fade, Float, Surface, Text } from "@fab-js/react/composite"
+
+export function ReviewPanel() {
+  return (
+    <Surface level={1} className="h-40">
+      <Fade color="midnightblue" strength={0.45} blur={8} />
+      <Float placement="center">
+        <Surface level={5} padding={4}>
+          <Text>Ready for review</Text>
+        </Surface>
+      </Float>
+    </Surface>
+  )
+}
+```
+
+## Blur without darkening
+
+Reveal the photo, then blur it again. The button stays sharp because it sits above the backdrop.
+
+<CompositeLesson id="fade" example />
+
+## Properties
+
+| Prop                    | Type                       | Default | Effect                                                                                     |
+| ----------------------- | -------------------------- | ------- | ------------------------------------------------------------------------------------------ |
+| `color`                 | CSS color                  | black   | Choose the tint. A theme variable such as `var(--background)` also works.                  |
+| `strength`              | number from 0 to 1         | 0.35    | Set the amount of tint independently of blur.                                              |
+| `blur`                  | number                     | 0       | Soften content behind the overlay by this many pixels.                                     |
+| `visible`               | boolean                    | true    | Fade the overlay in and out. It stays mounted while hidden.                                |
+| `from`                  | top, bottom, left or right | unset   | Draw a gradient that is strongest at this edge, for legible text over a photo.             |
+| `onPress`               | function                   | unset   | Make the visible overlay pressable, for example to close a panel.                          |
+| `className, style, ref` | div attributes             | unset   | Customize the overlay's shape or stacking order. Other attributes and events pass through. |
+
+## Composition notes
+
+Place Fade after the background but before the panel. The overlay fills the parent and follows its corners. It ignores pointer events unless you pass `onPress`. Keep `visible` in step with the panel so the tint fades out as it closes.
+
+For a caption over a photo, use `from="bottom"` with a dark `color`. The tint fades to clear toward the top, so the rest of the photo stays bright. A gradient is part of the photo and shows with it. Any other Fade fades in when it mounts.
+
+The system's Reduce Transparency setting turns the blur off. Give a Fade behind text enough `strength` to read on its own.
+
+A pressable Fade is hidden from assistive technology, so also give the panel a close button. Use Dialog or Drawer when the rest of the page must stay out of reach.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Image](/composite/docs/primitives/image) · Reserve space for a photo and choose its crop.
+- [Float](/composite/docs/traits/float) · Place a layer by an anchor or along a boundary.
+- [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
+
+[Try Fade in the playground](/composite#fade)

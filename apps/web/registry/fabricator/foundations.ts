@@ -12,6 +12,7 @@
 // only applied by the `fabricator` preset. The colour roles (primary,
 // secondary, info, success, warning, destructive) come from color-roles.ts.
 
+import { COMPOSITE_CSS } from "@/registry/fabricator/composite-theme"
 import type { CssObject } from "@/registry/fabricator/css-object"
 import { DENSITY_CSS } from "@/registry/fabricator/density"
 import {
@@ -120,10 +121,11 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
       "@media (forced-colors: active)": {
         "[data-slot=dialog-content], [data-slot=alert-dialog-content], [data-slot=sheet-content], [data-slot=drawer-content], [data-slot=popover-content], [data-slot=dropdown-menu-content], [data-slot=dropdown-menu-sub-content], [data-slot=context-menu-content], [data-slot=context-menu-sub-content], [data-slot=menubar-content], [data-slot=select-content], [data-slot=combobox-content], [data-slot=hover-card-content], [data-slot=tooltip-content], [data-slot=toast], [data-slot=toolbar], [data-slot=canvas-node]:not([data-variant=shape]), [data-slot=canvas-pill], [data-slot=canvas-controls], [data-slot=canvas-edge-label], [data-slot=canvas-issues], [data-slot=canvas-library], [data-slot=canvas-library-open], [data-slot=canvas-minimap] > *, [data-slot=canvas-node-toolbar], [data-slot=canvas-outline], [data-slot=canvas-pin], [data-slot=canvas-proposal-bar], [data-slot=canvas-reason], [data-slot=canvas-tool-options]":
           { outline: "1px solid CanvasText !important" },
-        "[data-slot=button], [data-slot=toggle], [data-slot=tabs-trigger]": {
-          outline: "1px solid ButtonText !important",
-          "outline-offset": "-1px !important",
-        },
+        "[data-slot=button], [data-slot=toggle], [data-slot=tabs-trigger], [data-slot=input], [data-slot=input-group], [data-slot=input-otp-slot], [data-slot=textarea], [data-slot=select-trigger], [data-slot=native-select], [data-slot=multi-select-trigger], [data-slot=combobox-chips], [data-slot=date-picker-field], [data-slot=file-upload-field]":
+          {
+            outline: "1px solid ButtonText !important",
+            "outline-offset": "-1px !important",
+          },
         // A loading button hides its label with a clear text fill, which
         // forced colours would paint over.
         "[data-loading]:has(> [data-slot=button-spinner])": {
@@ -131,7 +133,7 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
           "background-color": "ButtonFace !important",
         },
         // Fills that carry state keep their meaning in system colours.
-        "[data-slot=tabs-trigger]:is([data-active], [data-state=active], [data-selected]), [data-slot=toggle]:is([data-pressed], [data-state=on], [data-selected]), :is([role=option], [role^=menuitem]):is([data-highlighted], [data-focused])":
+        "[data-slot=tabs-trigger]:is([data-active], [data-state=active], [data-selected]), [data-slot=toggle]:is([data-pressed], [data-state=on], [data-selected]), [data-slot=button][data-selected], :is([role=option], [role^=menuitem]):is([data-highlighted], [data-focused])":
           {
             "forced-color-adjust": "none !important",
             "background-color": "SelectedItem !important",
@@ -142,7 +144,7 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
           "background-color": "Canvas !important",
           outline: "1px solid CanvasText !important",
         },
-        "[data-slot=switch]:is([data-checked], [data-state=checked], [data-selected], :checked), [data-slot=slider-range], [data-slot=progress-indicator]":
+        "[data-slot=switch]:is([data-checked], [data-state=checked], [data-selected], :checked), [data-slot=slider-range], [data-slot=progress-indicator], [data-slot=radio-group-indicator] > span, input[data-slot=radio-group-item]::before":
           {
             "forced-color-adjust": "none !important",
             "background-color": "Highlight !important",
@@ -164,6 +166,10 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
         // tokens keep the colours they were given.
         "[data-slot^=color-picker-swatch], [data-slot=color-picker-area], [data-slot=color-picker-hue], [data-slot=color-picker-alpha], [data-slot=chart] svg, [data-slot=syntax-highlight]":
           { "forced-color-adjust": "none !important" },
+        // `outline-hidden` boxes every item of a menu or a list here.
+        ":is([role=option], [role^=menuitem])": {
+          outline: "none !important",
+        },
         // Last, so a focused button's ring beats its resting edge.
         ":focus-visible": {
           outline: "2px solid Highlight !important",
@@ -274,6 +280,7 @@ export function toFabricatorStylesheet({
     `${dark} {\n${vars({ ...FABRICATOR_FOUNDATIONS.cssVars.dark, ...FABRICATOR_PALETTE.dark, ...PALETTE_LINKS.dark })}\n}`,
     `@theme inline {\n${vars({ ...FABRICATOR_FOUNDATIONS.cssVars.theme, ...FABRICATOR_PALETTE.theme })}\n}`,
     serializeCss(FABRICATOR_FOUNDATIONS.css),
+    serializeCss(COMPOSITE_CSS),
     "",
   ].join("\n\n")
 }

@@ -1,0 +1,65 @@
+---
+title: Composite
+description: "Build custom interfaces with Fabricator UI primitives and traits. Try a live example, change its properties and copy the code."
+---
+
+## Start with a component
+
+Use a [ready-made component](/docs) when its interaction fits. When you need a custom layout, start with a primitive and add one trait at a time.
+
+For example, a drawer starts with a [Surface](/composite/docs/primitives/surface). [Float](/composite/docs/traits/float) places it against the edge of its parent and [Resize](/composite/docs/traits/resize) adds a grip. [Build the drawer step by step](/composite?example=drawer#examples) in the playground. For modal focus and dismissal, use [Drawer](/docs/components/drawer).
+
+## Install
+
+Composite is part of `@fab-js/react`, so an app that uses the package already has it. In a new or existing Next.js or Vite app, the CLI installs the package and sets up your theme.
+
+```bash
+npx fabcli@latest init
+```
+
+To set it up yourself, follow [Installation](/docs/installation). Then import the parts you need in each component.
+
+```tsx title="timeline.tsx"
+import { Button, Drag, Scroll, Surface } from "@fab-js/react/composite"
+```
+
+Each part brings its own styles and follows your theme, so there is no stylesheet to load. Some examples add Tailwind classes for layout. If you copy one that imports glyphs, install `@fab-js/icons` too. To test your parts in Vitest, copy [the setup](/docs/installation/install-methods#unit-tests).
+
+### Server Components
+
+The parts render from a Server Component. An event handler, a render function or `CompositeProvider` messages with functions need a client component, so start those files with `"use client"`.
+
+### Attributes and events
+
+`className`, `style`, `ref`, `id`, `data-*`, ARIA attributes and events pass through to the element a part renders. Your own handler runs first. Call `event.preventDefault()` in it to refuse what a Button, a pressable Surface or a trait does next. On a [Drag](/composite/docs/traits/drag), `id` names what it hands to a Drop.
+
+### Links and translations
+
+Wrap your app in `CompositeProvider` once. Pass your router's link component so `Button href` and `Surface href` navigate without a full page load. Pass `messages` to translate built-in labels and screen reader announcements.
+
+```tsx title="providers.tsx"
+"use client"
+
+import Link from "next/link"
+import { CompositeProvider } from "@fab-js/react/composite"
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return <CompositeProvider link={Link}>{children}</CompositeProvider>
+}
+```
+
+### Editable source
+
+To own the code, run `npx fabcli@latest add composite` in a project that copies components in. It adds the source to `lib`, so change the package import in each example to `@/lib/composite`. In an app that uses the package, `eject` copies single components and doesn't cover Composite.
+
+## What is taken care of
+
+- **Keyboard.** Every gesture has keys. Arrow keys move, resize, sort and swipe. Space picks up and drops, and Escape puts things back.
+- **Screen readers.** Moves, drops, rejected files and errors are announced, in your words if you pass `messages`.
+- **Touch.** Drags on a list wait for a short hold, so a swipe still scrolls. Small targets grow under a finger.
+- **System settings.** Parts follow Reduce Motion, Reduce Transparency, contrast themes and right-to-left text.
+- **Speed.** A drag, a resize or a swipe moves the element without a React render, unless your own content reads the live state.
+
+## Try a card
+
+<CompositeLesson id="card" />

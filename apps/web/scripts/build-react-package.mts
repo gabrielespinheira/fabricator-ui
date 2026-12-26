@@ -10,6 +10,8 @@ import { createRequire } from "node:module"
 import path from "node:path"
 import ts from "@typescript/typescript6"
 
+import { COMPOSITE_CSS } from "@/registry/fabricator/composite-theme"
+
 import manifest from "../../../packages/react/package.json" with { type: "json" }
 import web from "../package.json" with { type: "json" }
 import { getPageBase } from "./html-package/page-css"
@@ -71,7 +73,16 @@ function emitTypeScript(entries: string[]) {
     noUncheckedSideEffectImports: false,
     noEmitOnError: true,
   })
-  const result = program.emit()
+  const result = program.emit(undefined, (filename, content) =>
+    ts.sys.writeFile(
+      filename,
+      // Declarations name types only. An app that checks its libraries has no
+      // types for a stylesheet.
+      filename.endsWith(".d.ts")
+        ? content.replace(/^import ".*\.css";\n/gm, "")
+        : content
+    )
+  )
   if (result.emitSkipped) {
     throw new Error(
       ts.formatDiagnosticsWithColorAndContext(result.diagnostics, {
@@ -149,7 +160,12 @@ try {
   const unprefixed = await findUnprefixedClasses(transformed)
   if (unprefixed.size) throw new Error(formatUnprefixedClasses(unprefixed))
 
-  const stylesheets = await buildPackageStylesheets(candidates)
+  const stylesheets = await buildPackageStylesheets(
+    candidates,
+    // `invert` starts at a Surface, so only an app that loads it needs the
+    // second palette.
+    new Map([["lib/composite-surface.tsx", COMPOSITE_CSS]])
+  )
   const entries: string[] = []
   for (const [filename, content] of transformed) {
     const stylesheet = stylesheets.files.get(filename)

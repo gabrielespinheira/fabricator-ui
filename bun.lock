@@ -37,6 +37,7 @@
         "@fabricator-ui/setup": "workspace:*",
         "@fabricator-ui/theme": "workspace:*",
         "@faker-js/faker": "^10.6.0",
+        "@floating-ui/react-dom": "2.1.9",
         "@formisch/react": "^1.2.0",
         "@fullcalendar/react": "7.1.5",
         "@hookform/resolvers": "7.0.12",
@@ -250,6 +251,16 @@
         "typescript": "7.0.2",
       },
     },
+    "packages/composite": {
+      "name": "@fabricator-ui/composite",
+      "version": "0.13.1",
+      "devDependencies": {
+        "@fabricator-ui/react": "workspace:*",
+      },
+      "peerDependencies": {
+        "@fabricator-ui/react": "workspace:^",
+      },
+    },
     "packages/editor-native": {
       "name": "@fabricator-ui/editor-native",
       "version": "0.13.1",
@@ -375,6 +386,7 @@
         "@dnd-kit/react": "0.5.3",
         "@fabricator-ui/icons": "workspace:*",
         "@fabricator-ui/theme": "workspace:*",
+        "@floating-ui/react-dom": "2.1.9",
         "@fullcalendar/react": "7.1.5",
         "@shadcn/react": "0.3.1",
         "@tanstack/react-table": "9.3.1",
@@ -943,6 +955,8 @@
     "@expo/ws-tunnel": ["@expo/ws-tunnel@2.1.1", "", { "dependencies": { "2g": "^1.0.1", "fetch-nodeshim": "^0.4.11" }, "peerDependencies": { "ws": "^8.0.0" } }, "sha512-Nh9AS0LvKNoO7eXbXL5SSASvDHwztosEdEwCAg40fUYBn7vD/jO1v5BCNcTCIzuvj08lMvm+VBLcvYPjmv2Z9w=="],
 
     "@expo/xcpretty": ["@expo/xcpretty@4.4.7", "", { "dependencies": { "@babel/code-frame": "^7.20.0", "chalk": "^4.1.0", "js-yaml": "^4.1.0" }, "bin": { "excpretty": "build/cli.js" } }, "sha512-EbxYllZ7/ozONVZd425cm4XnolfW+AmSFT5aP7Jdno6oc3WrYQcHz2CO20z/2rwWwYgztmV2PXvYH+BQ8YFjqg=="],
+
+    "@fabricator-ui/composite": ["@fabricator-ui/composite@workspace:packages/composite"],
 
     "@fabricator-ui/demo-electron": ["@fabricator-ui/demo-electron@workspace:demos/electron"],
 

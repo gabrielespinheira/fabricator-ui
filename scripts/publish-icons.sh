@@ -15,7 +15,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-for dir in packages/icons packages/icons-react-native packages/icons-static packages/editor-native packages/sweep-native packages/theme packages/react packages/react-native packages/html; do
+for dir in packages/icons packages/icons-react-native packages/icons-static packages/editor-native packages/sweep-native packages/theme packages/react packages/composite packages/react-native packages/html; do
   name=$(node -p "require('./$dir/package.json').name")
   version=$(node -p "require('./$dir/package.json').version")
   # The @fab-js name for the same build, if the package has one (mirror-package.ts).

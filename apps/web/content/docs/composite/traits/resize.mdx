@@ -1,0 +1,112 @@
+---
+title: Resize
+description: "Give a panel a handle and size limits."
+---
+
+Drag the curved corner to resize the weather widget. Try snapping to fixed sizes or choosing another corner to change which sides stay anchored. Focus the grip and use the arrow keys, Home or End.
+
+<CompositeLesson id="resize" />
+
+## Install
+
+Composite comes with `@fab-js/react`. [Set it up](/composite/docs#install) once, then import the parts you use from `@fab-js/react/composite`.
+
+## Basic usage
+
+Set the initial dimension in pixels with `defaultValue`. For a panel attached to the bottom, moving its top edge upward increases its height.
+
+```tsx
+import { Resize, Surface, Text } from "@fab-js/react/composite"
+
+export function DetailsPanel() {
+  return (
+    <Resize
+      axis="y"
+      reverse
+      min={96}
+      defaultValue={160}
+      max={240}
+      snapPoints={[96, 160, 240]}
+    >
+      <Surface level={3} padding={6} className="h-full">
+        <Text>Details</Text>
+      </Surface>
+    </Resize>
+  )
+}
+```
+
+## Resize a widget in two directions
+
+Pass `{ width, height }` for sizes when `axis="both"`. The opposite corner stays anchored when you align the parent accordingly. This example pulls from the top left. Arrow keys move one dimension at a time. Home and End set both dimensions to their limits.
+
+```tsx
+import { Resize, Surface, Text } from "@fab-js/react/composite"
+
+export function WeatherWidget() {
+  return (
+    <Surface align="end" justify="end" className="h-64">
+      <Resize
+        axis="both"
+        position="top-left"
+        label="Resize forecast"
+        defaultValue={{ width: 240, height: 180 }}
+        min={{ width: 160, height: 140 }}
+        max={{ width: 320, height: 240 }}
+        snapPoints={{ width: [160, 240, 320], height: [140, 180, 240] }}
+      >
+        <Surface level={4} className="size-full" padding={6}>
+          <Text>Lisbon · 21°</Text>
+        </Surface>
+      </Resize>
+    </Surface>
+  )
+}
+```
+
+## Control the width from outside the panel
+
+Pull the left edge, then press **Restore width**. The parent owns `value` and stores each committed size. Focus the grip and use the arrow keys to move in 16 px steps. Escape during a drag keeps the saved width.
+
+<CompositeLesson id="resize" example />
+
+## Properties
+
+| Prop                         | Type                     | Default                  | Effect                                                                                                                             |
+| ---------------------------- | ------------------------ | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `axis`                       | x, y or both             | x                        | Choose width, height or both.                                                                                                      |
+| `min, max`                   | numbers or dimensions    | required                 | Minimum and maximum sizes in pixels.                                                                                               |
+| `snapPoints`                 | array or per-axis arrays | unset                    | Settle at the nearest allowed size.                                                                                                |
+| `snapDistance`               | number                   | unset                    | Snap only within this many pixels of a stop. Any other size is allowed.                                                            |
+| `reverse`                    | boolean                  | false                    | Single axis only. Put the grip on the starting edge: the left one, or the top one for height.                                      |
+| `onValueChange`              | function                 | unset                    | Receive the committed size.                                                                                                        |
+| `onResize`                   | function                 | unset                    | Receive the size on every frame of a drag. A cancelled drag ends with the starting size.                                           |
+| `defaultValue`               | number or dimensions     | min                      | Starting size. Double-clicking the grip returns to it.                                                                             |
+| `value`                      | number or dimensions     | unset                    | Controlled size in pixels. Update it from onValueChange.                                                                           |
+| `step`                       | number                   | 10                       | Keyboard increment in pixels when there are no snap points.                                                                        |
+| `collapsedSize`              | number                   | unset                    | Single axis only. Dragging well below min, or pressing Enter on the grip, collapses to this size.                                  |
+| `label`                      | string                   | Resize panel             | Name the separator that owns the resize action.                                                                                    |
+| `handle`                     | edge or corner           | edge                     | Use a full edge or curved grip. Two-axis resizing uses a corner.                                                                   |
+| `position`                   | edge or corner           | follows axis and reverse | Use left or right for width, top or bottom for height, or any corner such as bottom-right. An explicit position overrides reverse. |
+| `straddle`                   | boolean                  | false                    | Center an edge grip on the edge instead of inside the frame.                                                                       |
+| `disabled`                   | boolean                  | false                    | Hide the grip and suspend resizing.                                                                                                |
+| `className, handleClassName` | strings                  | unset                    | Style the frame and the handle separately. The frame takes `style`, `ref`, attributes and events too.                              |
+| `children`                   | React node               | required                 | The panel to resize. Make it fill the frame.                                                                                       |
+
+## Composition notes
+
+For a bottom drawer, set `axis="y"` and `reverse` so moving the top grip up increases height. `onValueChange(size)` reports the committed number of pixels. Use `onResize(size)` for live feedback, such as a width readout, while the pointer moves. Give snap points within the bounds. Without `snapDistance`, a release always settles on the nearest snap point. Escape during a drag restores the previous size. Keyboard steps and snapping glide to the new size, while the pointer moves the edge directly. The panel never grows past its container, and `onValueChange` reports the size it reached.
+
+Without a `position`, the grip follows the text direction, so a sidebar keeps it on the inner edge in a right-to-left app. `position="left"` and `position="right"` stay where they are. The frame and the grip get `data-resizing` during a drag.
+
+For a sidebar that folds away, set `collapsedSize`, such as 48 for an icon rail. Dragging past halfway between `collapsedSize` and `min` collapses the panel. Enter on the grip collapses it or restores the last open size. A panel that starts collapsed opens to `min`. The frame gets `data-collapsed` while collapsed, so you can switch to the compact layout.
+
+The default grip name and the collapsed announcement come from the `messages` prop of `CompositeProvider`. Override `resizePanel` and `collapsed` to translate them.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
+
+[Try Resize in the playground](/composite#resize)

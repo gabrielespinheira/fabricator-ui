@@ -27,6 +27,7 @@ import path from "node:path"
 export const MIRRORED = [
   "react-native",
   "react",
+  "composite",
   "theme",
   "icons-react-native",
   "icons",

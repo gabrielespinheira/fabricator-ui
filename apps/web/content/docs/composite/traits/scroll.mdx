@@ -1,0 +1,80 @@
+---
+title: Scroll
+description: "Keep a long region inside its allotted space."
+---
+
+Scroll through the photos. Switch to Horizontal to see the collection as a filmstrip. Focus the region and use the arrow keys, then turn off Fade to compare the edges.
+
+<CompositeLesson id="scroll" />
+
+## Install
+
+Composite comes with `@fab-js/react`. [Set it up](/composite/docs#install) once, then import the parts you use from `@fab-js/react/composite`.
+
+## Basic usage
+
+The fade grows as content moves out of view. It clears when an edge is reached and disappears when everything fits. Set a height for a vertical viewport. Give the region a label so keyboard users can reach and identify it.
+
+```tsx
+import { Scroll, Text } from "@fab-js/react/composite"
+
+export function EditHistory() {
+  return (
+    <Scroll
+      aria-label="Recent edits"
+      className="h-24"
+      fade="both"
+      fadeSize={32}
+    >
+      {["Draft", "Review", "Approval", "Export", "Publish"].map((step) => (
+        <Text key={step} as="p" className="py-2">
+          {step}
+        </Text>
+      ))}
+    </Scroll>
+  )
+}
+```
+
+## Show progress and scroll back to the start
+
+Scroll to the end and press **Back to top**. Read the element from `event.currentTarget`. Subtract the visible height from the full scroll height before calculating the percentage. A list that fits needs no division.
+
+<CompositeLesson id="scroll" example />
+
+## Properties
+
+| Prop                          | Type                        | Default           | Effect                                                                        |
+| ----------------------------- | --------------------------- | ----------------- | ----------------------------------------------------------------------------- |
+| `axis`                        | x or y                      | y                 | Set the overflow direction.                                                   |
+| `className`                   | string                      | unset             | Constrain the viewport in the scrolling direction.                            |
+| `onScroll`                    | scroll event                | unset             | Read the position from currentTarget.                                         |
+| `aria-label, aria-labelledby` | string                      | unset             | Name the viewport and enable region semantics.                                |
+| `role`                        | string                      | region when named | Override the viewport role.                                                   |
+| `tabIndex`                    | number                      | 0 when needed     | Set the tab stop yourself.                                                    |
+| `ref`                         | div ref                     | unset             | Read or scroll the viewport directly.                                         |
+| `fade`                        | boolean, start, end or both | false             | Soften one or both edges with hidden content. True enables both.              |
+| `fadeSize`                    | number                      | 16%, up to 56     | Longest fade in pixels. Each edge uses at most half the viewport.             |
+| `snap`                        | mandatory or proximity      | unset             | Settle on children. Each child, or each child of a single wrapper, is a stop. |
+| `scrollbar`                   | auto, thin or hidden        | thin              | Choose the scrollbar style.                                                   |
+| `wheel`                       | boolean                     | when it is free   | Horizontal strips only. A vertical wheel scrolls sideways until an end.       |
+| `onEdgeChange`                | function                    | unset             | Receives `{ start, end }`, true where content remains hidden past that edge.  |
+
+## Composition notes
+
+For a horizontal toolbar, use `axis="x"`. Its items keep their width, whether they are the children or sit in one row inside. Add `shrink` to one that may narrow. A vertical mouse wheel scrolls the strip sideways when nothing around it scrolls vertically, such as in an app shell with a fixed height. On a page that scrolls, the wheel stays with the page. Set `wheel` to take it anyway, or `wheel={false}` to leave it alone. React can't cancel a wheel event, so `preventDefault()` in `onWheel` has no effect. The wheel passes on at either end.
+
+A viewport takes the focus only while there is more to see, so keyboard users can scroll it. A named one gets `role="region"` too. An unnamed one that holds a button or a link leaves the focus to that. Scroll accepts div attributes. Read offsets in `onScroll` from `event.currentTarget`.
+
+Use `onEdgeChange` to show a previous or next button only while there is more to see. It runs only when an edge changes. For a filmstrip, `snap="mandatory"` stops on the start of each photo. A class such as `snap-center` on a photo moves its stop. With `snap`, the wheel stays with the page unless you set `wheel`. Then a notch moves on to the next stop. Set `scrollbar="hidden"` only when the strip has visible buttons or a fade to show that it scrolls.
+
+A viewport cuts what its parts draw outside themselves, such as shadows and focus rings. `className="-m-1 p-1"` gives them room without moving anything.
+
+## Combine with
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Tab strip](/composite/docs/examples/tab-strip) · Reorder saved views without changing the open view.
+- [Drawer](/composite/docs/examples/drawer) · Build a drawer from a raised surface.
+
+[Try Scroll in the playground](/composite#scroll)

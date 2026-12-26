@@ -1,0 +1,25 @@
+---
+title: Kanban
+description: "Move tasks between two lanes."
+---
+
+Drag a card to the other lane, or focus it and press Space, an arrow key and Space again. Lanes that accept the card light up while it moves. Turn on Lock destination to see a rejected move. The board keeps a local lane ID and omits filtering, virtual rows and persistence.
+
+<CompositeLesson id="kanban" />
+
+## Install
+
+Composite comes with `@fab-js/react`. [Set it up](/composite/docs#install) once, then import the parts you use from `@fab-js/react/composite`.
+
+## What this example covers
+
+This is a UI study with local state. Changes reset on reload. Choose the [Kanban component](/docs/components/kanban) for the full interaction.
+
+## Pieces used
+
+- [Surface](/composite/docs/primitives/surface) · Arrange a layout or give it depth.
+- [Text](/composite/docs/primitives/text) · Give text a role and edit it in place.
+- [Drag](/composite/docs/traits/drag) · Move a piece inside a bounded space.
+- [Drop](/composite/docs/traits/drop) · Receive a dragged item by its ID.
+
+[Try Kanban in the playground](/composite?example=kanban#examples)

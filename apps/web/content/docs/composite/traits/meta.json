@@ -1,0 +1,15 @@
+{
+  "title": "Traits",
+  "pages": [
+    "float",
+    "motion",
+    "drag",
+    "drop",
+    "sort",
+    "scroll",
+    "fade",
+    "resize",
+    "swipe",
+    "context-menu"
+  ]
+}

@@ -1077,7 +1077,7 @@ function ImageGenerationGrid({
               onFocus: () => setActive(index),
               "data-slot": "image-generation-slot",
               "data-status": image.status,
-              className: "cn-image-generation-slot relative",
+              className: cn("cn-image-generation-slot relative"),
             }
             const isSettledOff =
               image.status === "error" || image.status === "cancelled"

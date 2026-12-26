@@ -2912,6 +2912,13 @@
     "date": "2026-12-24"
   },
   {
+    "item": "composite",
+    "kind": "component",
+    "name": "composite",
+    "reason": "A new web library of primitives and traits. Its gestures, layers and in-place editor are written for the DOM, so a React Native port needs its own gesture and layout engine.",
+    "date": "2026-12-24"
+  },
+  {
     "item": "control",
     "kind": "prop",
     "name": "labelProps",
