@@ -135,7 +135,6 @@ function getCompositeGroups(
             label,
             href,
             children,
-            badge: String(children.length),
           },
         ]
       }),

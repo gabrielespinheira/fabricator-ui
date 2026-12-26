@@ -381,14 +381,12 @@ describe("the two documentation sections", () => {
   it("gives Composite its own Overview and expandable references", () => {
     const groups = getDocsExplorerGroups(pages, "composite")
     const items = groups.flatMap((group) => group.items)
-    expect(items.map(({ label, href, badge }) => [label, href, badge])).toEqual(
-      [
-        ["Overview", "/composite/docs", undefined],
-        ["Primitives", undefined, "2"],
-        ["Traits", undefined, "1"],
-        ["Examples", "/composite/docs/examples", "1"],
-      ]
-    )
+    expect(items.map(({ label, href }) => [label, href])).toEqual([
+      ["Overview", "/composite/docs"],
+      ["Primitives", undefined],
+      ["Traits", undefined],
+      ["Examples", "/composite/docs/examples"],
+    ])
     for (const item of items) {
       expect(getDocsNavIcon(item.id), item.label).toBeDefined()
     }
