@@ -45,13 +45,53 @@ type CanvasNode<
   zIndex?: number
   /** Run state shown on the node. */
   status?: CanvasNodeStatus
-  /** Palette colour for the node's icon tile and accent. */
-  color?: PaletteColorName | PaletteRole
+  /** What the last run left on it. */
+  result?: CanvasNodeResult
+  /** Palette colour for the node's icon tile and accent; any CSS colour is kept as given. */
+  color?: PaletteColorName | PaletteRole | (string & {})
   /** A required input is missing; the reason shows in the node's footer. */
   invalid?: string
+  /** Keeps the node where and as it is until someone unlocks it. */
+  locked?: boolean
+  /** A group drawn as one step, with what it holds put away. */
+  collapsed?: boolean
 }
 
-type CanvasEdgeType = "bezier" | "smoothstep" | "step" | "straight"
+/** What a run got out of one node. */
+type CanvasNodeResult = {
+  /** What it returned, or what went wrong, in a line. */
+  output?: string
+  durationMs?: number
+}
+
+type CanvasEdgeType =
+  "bezier" | "smoothstep" | "step" | "straight" | "orthogonal"
+
+/**
+ * What an end of a line shows: heads for flows, and crow's feet for how many
+ * records an entity diagram joins.
+ */
+type CanvasEdgeMarker =
+  | "none"
+  | "arrow"
+  | "triangle"
+  | "diamond"
+  | "circle"
+  | "bar"
+  | "one"
+  | "many"
+  | "zero-or-one"
+  | "zero-or-many"
+
+type CanvasEdgeLine = {
+  dash?: "solid" | "dashed" | "dotted"
+  width?: "thin" | "medium" | "thick"
+  /** A palette name, so the line follows the theme; any CSS colour is kept as given. */
+  color?: PaletteColorName | PaletteRole | (string & {})
+}
+
+/** Where a run is on an edge: moving along it, taken, or passed over. */
+type CanvasEdgeState = "idle" | "flowing" | "taken" | "skipped"
 
 type CanvasEdge<TData extends CanvasData = CanvasData> = {
   id: string
@@ -73,6 +113,14 @@ type CanvasEdge<TData extends CanvasData = CanvasData> = {
   data?: TData
   /** An arrowhead at the target end; off by default, where ports show the ends. */
   marker?: "arrow" | "none"
+  /** What each end shows. `marker` is the target end's when this has none. */
+  markers?: { start?: CanvasEdgeMarker; end?: CanvasEdgeMarker }
+  line?: CanvasEdgeLine
+  /** Words beside each end and the middle; `label` is the middle's when this has none. */
+  labels?: { start?: string; middle?: string; end?: string }
+  /** Points a person dragged the line through, from source to target. */
+  waypoints?: CanvasPosition[]
+  state?: CanvasEdgeState
 }
 
 type CanvasConnection = {
@@ -438,6 +486,16 @@ function getOutgoers<TNode extends CanvasNode>(
   return nodes.filter((node) => ids.has(node.id))
 }
 
+let fallbackId = 0
+
+/** An id for something new, where the app gives no way to make one. */
+function createCanvasId() {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto)
+    return crypto.randomUUID()
+  fallbackId += 1
+  return `canvas-${Date.now().toString(36)}-${fallbackId}`
+}
+
 function getEdgeId(connection: CanvasConnection) {
   return `${connection.source}${connection.sourceHandle ?? ""}-${connection.target}${connection.targetHandle ?? ""}`
 }
@@ -458,6 +516,22 @@ function hasConnection(
   return edges.some((edge) => isSameConnection(edge, connection))
 }
 
+/**
+ * The id a new edge takes: its ends', unless an edge moved off those ends
+ * still holds it.
+ */
+function getFreeEdgeId(
+  edges: readonly CanvasEdge[],
+  connection: CanvasConnection
+) {
+  const id = getEdgeId(connection)
+  const taken = new Set(edges.map((edge) => edge.id))
+  if (!taken.has(id)) return id
+  let copy = 2
+  while (taken.has(`${id}~${copy}`)) copy += 1
+  return `${id}~${copy}`
+}
+
 /** The edge a connection makes, or null when it already exists. */
 function createEdge<TData extends CanvasData = CanvasData>(
   edges: readonly CanvasEdge[],
@@ -467,7 +541,7 @@ function createEdge<TData extends CanvasData = CanvasData>(
   if (hasConnection(edges, connection)) return null
   return {
     ...defaults,
-    id: getEdgeId(connection),
+    id: getFreeEdgeId(edges, connection),
     source: connection.source,
     target: connection.target,
     ...(connection.sourceHandle
@@ -505,13 +579,13 @@ function getConnectedPorts(
   return ports
 }
 
-function isDeletable(element: { deletable?: boolean }) {
-  return element.deletable !== false
+function isDeletable(element: { deletable?: boolean; locked?: boolean }) {
+  return element.deletable !== false && element.locked !== true
 }
 
 /**
  * The changes that delete nodes and edges: a group takes its children, a node
- * takes its edges, and anything marked `deletable: false` stays.
+ * takes its edges, and anything marked `deletable: false` or locked stays.
  */
 function getRemovalChanges<TNode extends CanvasNode, TEdge extends CanvasEdge>(
   nodes: readonly TNode[],
@@ -657,12 +731,106 @@ function getUngroupChanges<TNode extends CanvasNode>(
   return changes
 }
 
-/** Raises or lowers nodes above or below every other node. */
+type CanvasZOrder = "front" | "back" | "forward" | "backward"
+
+/** Nodes from the bottom of the stack to the top: by level, then by list order. */
+function getPaintOrder<TNode extends CanvasNode>(
+  nodes: readonly TNode[]
+): TNode[] {
+  return nodes
+    .map((node, index) => ({ node, index, level: node.zIndex ?? 0 }))
+    .sort((a, b) => a.level - b.level || a.index - b.index)
+    .map(({ node }) => node)
+}
+
+function isTouching(a: CanvasRect, b: CanvasRect) {
+  return (
+    a.x < b.x + b.width &&
+    a.x + a.width > b.x &&
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  )
+}
+
+/**
+ * One step up or down, past the next node that overlaps the moved ones:
+ * passing one that doesn't would change nothing on screen. Only the nodes
+ * whose level has to change get one.
+ */
+function getZStepChanges<TNode extends CanvasNode>(
+  nodes: readonly TNode[],
+  ids: readonly string[],
+  direction: "forward" | "backward"
+): CanvasNodeChange<TNode>[] {
+  const nodesById = indexNodes(nodes)
+  const moved = new Set(ids.filter((id) => nodesById.has(id)))
+  // A child is drawn with its parent, so neither passes the other.
+  const kin = getDescendantIds(nodes, moved)
+  for (const id of moved) {
+    let parentId = nodesById.get(id)?.parentId
+    while (parentId && !kin.has(parentId)) {
+      kin.add(parentId)
+      parentId = nodesById.get(parentId)?.parentId
+    }
+  }
+  const rects = [...moved].flatMap((id) => {
+    const node = nodesById.get(id)
+    return node ? [getNodeRect(node, nodesById)] : []
+  })
+  const order = getPaintOrder(nodes)
+  const stack = order.filter(
+    (node) =>
+      moved.has(node.id) ||
+      (!kin.has(node.id) &&
+        !node.hidden &&
+        rects.some((rect) => isTouching(rect, getNodeRect(node, nodesById))))
+  )
+  const isForward = direction === "forward"
+  const facing = isForward ? stack : [...stack].reverse()
+  const last = facing.reduce(
+    (found, node, index) => (moved.has(node.id) ? index : found),
+    -1
+  )
+  const passed = facing[last + 1]
+  if (last < 0 || !passed) return []
+  const rest = facing.filter((node) => !moved.has(node.id))
+  const at = rest.indexOf(passed) + 1
+  const next = [
+    ...rest.slice(0, at),
+    ...facing.filter((node) => moved.has(node.id)),
+    ...rest.slice(at),
+  ]
+  // Walks up from the passed node, giving each a level only when the one it
+  // has would draw it on the wrong side of the last.
+  const indexes = new Map(nodes.map((node, index) => [node.id, index]))
+  const sign = isForward ? 1 : -1
+  const changes: CanvasNodeChange<TNode>[] = []
+  let level = passed.zIndex ?? 0
+  let index = indexes.get(passed.id) ?? 0
+  for (const node of next.slice(next.indexOf(passed) + 1)) {
+    const own = node.zIndex ?? 0
+    const ownIndex = indexes.get(node.id) ?? 0
+    const isPast = (value: number) =>
+      (value - level) * sign > 0 ||
+      (value === level && (ownIndex - index) * sign > 0)
+    const wanted = isPast(own) ? own : isPast(level) ? level : level + sign
+    if (wanted !== own) {
+      changes.push({ id: node.id, type: "update", item: { zIndex: wanted } })
+    }
+    level = wanted
+    index = ownIndex
+  }
+  return changes
+}
+
+/** Raises or lowers nodes: all the way, or past the next one they overlap. */
 function getZOrderChanges<TNode extends CanvasNode>(
   nodes: readonly TNode[],
   ids: readonly string[],
-  direction: "front" | "back"
+  direction: CanvasZOrder
 ): CanvasNodeChange<TNode>[] {
+  if (direction === "forward" || direction === "backward")
+    return getZStepChanges(nodes, ids, direction)
   const levels = nodes.map((node) => node.zIndex ?? 0)
   const target =
     direction === "front"
@@ -705,18 +873,21 @@ export {
   applyCanvasEdgeChanges,
   applyCanvasNodeChanges,
   CanvasNodeNotFoundError,
+  createCanvasId,
   createEdge,
   getAbsolutePosition,
   getConnectedEdges,
   getConnectedPorts,
   getDescendantIds,
   getEdgeId,
+  getFreeEdgeId,
   getGroupChanges,
   getIncomers,
   getNodeRect,
   getNodesBounds,
   getNodeSize,
   getOutgoers,
+  getPaintOrder,
   getPortKey,
   getReadingOrder,
   getRemovalChanges,
@@ -730,15 +901,20 @@ export {
   type CanvasData,
   type CanvasEdge,
   type CanvasEdgeChange,
+  type CanvasEdgeLine,
+  type CanvasEdgeMarker,
+  type CanvasEdgeState,
   type CanvasEdgeType,
   type CanvasHandleKind,
   type CanvasHandleSpec,
   type CanvasNode,
   type CanvasNodeChange,
   type CanvasNodePatch,
+  type CanvasNodeResult,
   type CanvasNodeStatus,
   type CanvasPosition,
   type CanvasRect,
   type CanvasSize,
   type CanvasViewport,
+  type CanvasZOrder,
 }

@@ -632,6 +632,34 @@ export const Components: Record<string, any> = {
       ) || "automation-01"
     return { default: mod.default || mod[exportName] }
   }),
+  "diagram-01": React.lazy(async () => {
+    const mod = await import("@/styles/base-fabricator/blocks/diagram-01/page")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "diagram-01"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "whiteboard-01": React.lazy(async () => {
+    const mod = await import(
+      "@/styles/base-fabricator/blocks/whiteboard-01/page"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "whiteboard-01"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "wireframe-01": React.lazy(async () => {
+    const mod = await import(
+      "@/styles/base-fabricator/blocks/wireframe-01/page"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "wireframe-01"
+    return { default: mod.default || mod[exportName] }
+  }),
   "calendar-app-01": React.lazy(async () => {
     const mod = await import(
       "@/styles/base-fabricator/blocks/calendar-app-01/page"

@@ -237,6 +237,10 @@ function ToolbarScroller({
     theme: themeColor,
   })
   const fadeSize = parseNumber(useCSSVariable("--density-24"), 24)
+  // A field takes the room the bar was given; buttons alone keep to theirs.
+  const hasField = React.Children.toArray(children).some(
+    (child) => React.isValidElement(child) && child.type === ToolbarInput
+  )
   const [isScrollable, setIsScrollable] = React.useState(false)
   const offset = useSharedValue(0)
   const viewport = useSharedValue(0)
@@ -266,7 +270,11 @@ function ToolbarScroller({
   })
 
   return (
-    <View data-slot="toolbar-viewport" className="cn-toolbar-viewport relative">
+    <View
+      data-slot="toolbar-viewport"
+      data-filled={hasField}
+      className="cn-toolbar-viewport relative"
+    >
       <Animated.ScrollView
         horizontal
         scrollEnabled={isScrollable}
@@ -486,17 +494,22 @@ function ToolbarItem({
 function ToolbarButton({
   size = "default",
   onPress,
+  "aria-pressed": isPressed,
   ...props
 }: React.ComponentProps<typeof Pressable> &
   VariantProps<typeof toolbarButtonVariants> & {
     className?: string
     children?: React.ReactNode
+    /** Whether what it switches is on; unset for a button that runs something. */
+    "aria-pressed"?: boolean
   }) {
   const feedback = useFeedback()
   return (
     <ToolbarItem
       data-slot="toolbar-button"
-      role="button"
+      accessibilityRole={isPressed === undefined ? "button" : "togglebutton"}
+      aria-checked={isPressed}
+      isOn={isPressed === true}
       size={size}
       onPress={(event: GestureResponderEvent) => {
         feedback("tap")

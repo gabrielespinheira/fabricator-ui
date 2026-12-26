@@ -311,20 +311,21 @@ import {
 
 ### Controls
 
-| Prop                | Type                        | Default    | What it does                                       |
-| ------------------- | --------------------------- | ---------- | -------------------------------------------------- |
-| `store`             | `ControlsStore`             | -          | From `useControlsStore` or `createControlsStore`   |
-| `values`            | `object`                    | -          | The values, when a parent holds them               |
-| `defaultValues`     | `object`                    | -          | The first values, and what Reset goes back to      |
-| `onValuesChange`    | `(values, change) => void`  | -          | Every change                                       |
-| `onValuesCommitted` | `(values, change) => void`  | -          | The end of each edit                               |
-| `size`              | `"sm" \| "default" \| "lg"` | `"sm"`     | Touch never gets compact rows                      |
-| `variant`           | `"filled" \| "outline"`     | `"filled"` |                                                    |
-| `labelWidth`        | `string`                    | 36%        | The width of the labels, as CSS                    |
-| `gutter`            | `boolean`                   | `false`    | Keeps a column before the labels for each `action` |
-| `disabled`          | `boolean`                   | `false`    |                                                    |
-| `readOnly`          | `boolean`                   | `false`    |                                                    |
-| `loading`           | `boolean`                   | `false`    |                                                    |
+| Prop                | Type                        | Default    | What it does                                                                                                                |
+| ------------------- | --------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `store`             | `ControlsStore`             | -          | From `useControlsStore` or `createControlsStore`                                                                            |
+| `values`            | `object`                    | -          | The values, when a parent holds them                                                                                        |
+| `defaultValues`     | `object`                    | -          | The first values, and what Reset goes back to                                                                               |
+| `mixedValues`       | `object`                    | -          | Where a `MIXED` number starts once someone drags or steps it, usually the first selected item's own values. 0 when left out |
+| `onValuesChange`    | `(values, change) => void`  | -          | Every change                                                                                                                |
+| `onValuesCommitted` | `(values, change) => void`  | -          | The end of each edit                                                                                                        |
+| `size`              | `"sm" \| "default" \| "lg"` | `"sm"`     | Touch never gets compact rows                                                                                               |
+| `variant`           | `"filled" \| "outline"`     | `"filled"` |                                                                                                                             |
+| `labelWidth`        | `string`                    | 36%        | The width of the labels, as CSS                                                                                             |
+| `gutter`            | `boolean`                   | `false`    | Keeps a column before the labels for each `action`                                                                          |
+| `disabled`          | `boolean`                   | `false`    |                                                                                                                             |
+| `readOnly`          | `boolean`                   | `false`    |                                                                                                                             |
+| `loading`           | `boolean`                   | `false`    |                                                                                                                             |
 
 ### Every row
 

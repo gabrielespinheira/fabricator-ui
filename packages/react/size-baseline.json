@@ -11,8 +11,8 @@
     "./agent-chat": {
       "minifiedBytes": 969949,
       "gzipBytes": 299999,
-      "cssBytes": 761402,
-      "cssGzipBytes": 109348,
+      "cssBytes": 522883,
+      "cssGzipBytes": 73783,
       "lazyGzipBytes": 252000
     },
     "./agent-status": {
@@ -170,45 +170,171 @@
       "lazyGzipBytes": 0
     },
     "./canvas": {
-      "minifiedBytes": 683130,
-      "gzipBytes": 227521,
-      "cssBytes": 356264,
-      "cssGzipBytes": 52122,
-      "lazyGzipBytes": 0
+      "minifiedBytes": 659905,
+      "gzipBytes": 225277,
+      "cssBytes": 441718,
+      "cssGzipBytes": 62681,
+      "lazyGzipBytes": 87176
+    },
+    "./canvas-agent": {
+      "minifiedBytes": 622675,
+      "gzipBytes": 208347,
+      "cssBytes": 444983,
+      "cssGzipBytes": 63227,
+      "lazyGzipBytes": 50200
+    },
+    "./canvas-automation": {
+      "minifiedBytes": 537291,
+      "gzipBytes": 184711,
+      "cssBytes": 444116,
+      "cssGzipBytes": 63114,
+      "lazyGzipBytes": 87722
     },
     "./canvas-commands": {
-      "minifiedBytes": 202229,
-      "gzipBytes": 67329,
-      "cssBytes": 234187,
-      "cssGzipBytes": 35632,
+      "minifiedBytes": 279353,
+      "gzipBytes": 93508,
+      "cssBytes": 345445,
+      "cssGzipBytes": 50489,
       "lazyGzipBytes": 0
     },
     "./canvas-context": {
-      "minifiedBytes": 3313,
-      "gzipBytes": 1549,
+      "minifiedBytes": 5667,
+      "gzipBytes": 2630,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
+    "./canvas-diagram": {
+      "minifiedBytes": 506124,
+      "gzipBytes": 172486,
+      "cssBytes": 451626,
+      "cssGzipBytes": 63893,
+      "lazyGzipBytes": 87620
+    },
     "./canvas-edge": {
-      "minifiedBytes": 287912,
-      "gzipBytes": 101960,
-      "cssBytes": 192576,
-      "cssGzipBytes": 29883,
+      "minifiedBytes": 306043,
+      "gzipBytes": 108325,
+      "cssBytes": 199633,
+      "cssGzipBytes": 31145,
       "lazyGzipBytes": 0
     },
     "./canvas-engine": {
-      "minifiedBytes": 329000,
-      "gzipBytes": 115520,
-      "cssBytes": 207232,
-      "cssGzipBytes": 31873,
+      "minifiedBytes": 439771,
+      "gzipBytes": 153323,
+      "cssBytes": 238286,
+      "cssGzipBytes": 35938,
       "lazyGzipBytes": 0
     },
+    "./canvas-export": {
+      "minifiedBytes": 606965,
+      "gzipBytes": 212690,
+      "cssBytes": 445042,
+      "cssGzipBytes": 63158,
+      "lazyGzipBytes": 87525
+    },
+    "./canvas-gestures": {
+      "minifiedBytes": 268207,
+      "gzipBytes": 93988,
+      "cssBytes": 200921,
+      "cssGzipBytes": 31386,
+      "lazyGzipBytes": 0
+    },
+    "./canvas-icons": {
+      "minifiedBytes": 22682,
+      "gzipBytes": 7770,
+      "cssBytes": 193990,
+      "cssGzipBytes": 30090,
+      "lazyGzipBytes": 0
+    },
+    "./canvas-inspector": {
+      "minifiedBytes": 748251,
+      "gzipBytes": 234551,
+      "cssBytes": 436232,
+      "cssGzipBytes": 62044,
+      "lazyGzipBytes": 11673
+    },
+    "./canvas-live": {
+      "minifiedBytes": 739227,
+      "gzipBytes": 242698,
+      "cssBytes": 473050,
+      "cssGzipBytes": 66771,
+      "lazyGzipBytes": 28063
+    },
+    "./canvas-markup": {
+      "minifiedBytes": 397395,
+      "gzipBytes": 123962,
+      "cssBytes": 379410,
+      "cssGzipBytes": 54198,
+      "lazyGzipBytes": 0
+    },
+    "./canvas-menus": {
+      "minifiedBytes": 30776,
+      "gzipBytes": 11337,
+      "cssBytes": 326700,
+      "cssGzipBytes": 47491,
+      "lazyGzipBytes": 87560
+    },
     "./canvas-node": {
-      "minifiedBytes": 312041,
-      "gzipBytes": 109636,
-      "cssBytes": 203588,
-      "cssGzipBytes": 31216,
+      "minifiedBytes": 349639,
+      "gzipBytes": 121160,
+      "cssBytes": 222828,
+      "cssGzipBytes": 33729,
+      "lazyGzipBytes": 0
+    },
+    "./canvas-node-view": {
+      "minifiedBytes": 355434,
+      "gzipBytes": 122564,
+      "cssBytes": 228206,
+      "cssGzipBytes": 34260,
+      "lazyGzipBytes": 0
+    },
+    "./canvas-panels": {
+      "minifiedBytes": 130295,
+      "gzipBytes": 43496,
+      "cssBytes": 340319,
+      "cssGzipBytes": 49852,
+      "lazyGzipBytes": 64063
+    },
+    "./canvas-popup-triggers": {
+      "minifiedBytes": 85066,
+      "gzipBytes": 30832,
+      "cssBytes": 326700,
+      "cssGzipBytes": 47553,
+      "lazyGzipBytes": 67617
+    },
+    "./canvas-popups": {
+      "minifiedBytes": 284903,
+      "gzipBytes": 94701,
+      "cssBytes": 326700,
+      "cssGzipBytes": 47573,
+      "lazyGzipBytes": 0
+    },
+    "./canvas-tools": {
+      "minifiedBytes": 461999,
+      "gzipBytes": 156034,
+      "cssBytes": 422340,
+      "cssGzipBytes": 59461,
+      "lazyGzipBytes": 58446
+    },
+    "./canvas-whiteboard": {
+      "minifiedBytes": 668346,
+      "gzipBytes": 232191,
+      "cssBytes": 457177,
+      "cssGzipBytes": 64987,
+      "lazyGzipBytes": 86338
+    },
+    "./canvas-wireframe": {
+      "minifiedBytes": 984174,
+      "gzipBytes": 312071,
+      "cssBytes": 659785,
+      "cssGzipBytes": 91705,
+      "lazyGzipBytes": 48410
+    },
+    "./canvas-wireframe-icons": {
+      "minifiedBytes": 14557,
+      "gzipBytes": 5281,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./card": {
@@ -361,8 +487,8 @@
     "./control-color": {
       "minifiedBytes": 277962,
       "gzipBytes": 94625,
-      "cssBytes": 618123,
-      "cssGzipBytes": 90009,
+      "cssBytes": 338470,
+      "cssGzipBytes": 49063,
       "lazyGzipBytes": 46139
     },
     "./control-file": {
@@ -410,15 +536,15 @@
     "./controls": {
       "minifiedBytes": 756175,
       "gzipBytes": 236537,
-      "cssBytes": 646315,
-      "cssGzipBytes": 93136,
+      "cssBytes": 366150,
+      "cssGzipBytes": 52341,
       "lazyGzipBytes": 11058
     },
     "./controls-fields": {
       "minifiedBytes": 687187,
       "gzipBytes": 216988,
-      "cssBytes": 627617,
-      "cssGzipBytes": 91376,
+      "cssBytes": 347564,
+      "cssGzipBytes": 50271,
       "lazyGzipBytes": 11668
     },
     "./data-table": {
@@ -639,8 +765,8 @@
       "lazyGzipBytes": 0
     },
     "./hooks/use-canvas": {
-      "minifiedBytes": 20062,
-      "gzipBytes": 6931,
+      "minifiedBytes": 88433,
+      "gzipBytes": 31054,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
@@ -1100,9 +1226,135 @@
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
+    "./lib/canvas-agent-model": {
+      "minifiedBytes": 29189,
+      "gzipBytes": 10619,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-agent-schema": {
+      "minifiedBytes": 5399,
+      "gzipBytes": 2092,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-anchors": {
+      "minifiedBytes": 3749,
+      "gzipBytes": 1872,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-arrange": {
+      "minifiedBytes": 1782,
+      "gzipBytes": 831,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-automation-model": {
+      "minifiedBytes": 66026,
+      "gzipBytes": 23952,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-automation-svg": {
+      "minifiedBytes": 1880,
+      "gzipBytes": 982,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-base-kinds": {
+      "minifiedBytes": 1799,
+      "gzipBytes": 787,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
     "./lib/canvas-clipboard": {
       "minifiedBytes": 2699,
       "gzipBytes": 1218,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-command-model": {
+      "minifiedBytes": 12748,
+      "gzipBytes": 4295,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-controller": {
+      "minifiedBytes": 85850,
+      "gzipBytes": 30184,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-diagram-model": {
+      "minifiedBytes": 25005,
+      "gzipBytes": 9311,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-diagram-svg": {
+      "minifiedBytes": 2718,
+      "gzipBytes": 1193,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-diff": {
+      "minifiedBytes": 2094,
+      "gzipBytes": 920,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-document": {
+      "minifiedBytes": 6291,
+      "gzipBytes": 2529,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-drag": {
+      "minifiedBytes": 4578,
+      "gzipBytes": 1994,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-edge-bends": {
+      "minifiedBytes": 3227,
+      "gzipBytes": 1429,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-edge-model": {
+      "minifiedBytes": 18671,
+      "gzipBytes": 7796,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-export-model": {
+      "minifiedBytes": 133742,
+      "gzipBytes": 51389,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-format": {
+      "minifiedBytes": 15,
+      "gzipBytes": 35,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
@@ -1114,58 +1366,289 @@
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
+    "./lib/canvas-glide": {
+      "minifiedBytes": 603,
+      "gzipBytes": 371,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
     "./lib/canvas-guides": {
-      "minifiedBytes": 1614,
-      "gzipBytes": 803,
+      "minifiedBytes": 2524,
+      "gzipBytes": 1144,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/canvas-history": {
-      "minifiedBytes": 2141,
-      "gzipBytes": 925,
+      "minifiedBytes": 6119,
+      "gzipBytes": 2248,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-insert": {
+      "minifiedBytes": 3339,
+      "gzipBytes": 1542,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-inspector-model": {
+      "minifiedBytes": 7740,
+      "gzipBytes": 3220,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-json-canvas": {
+      "minifiedBytes": 10979,
+      "gzipBytes": 4843,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/canvas-keyboard": {
-      "minifiedBytes": 1895,
-      "gzipBytes": 806,
+      "minifiedBytes": 1085,
+      "gzipBytes": 601,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-kit-model": {
+      "minifiedBytes": 5947,
+      "gzipBytes": 2395,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-labels": {
+      "minifiedBytes": 4884,
+      "gzipBytes": 2212,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/canvas-layout": {
-      "minifiedBytes": 942,
-      "gzipBytes": 548,
+      "minifiedBytes": 2146,
+      "gzipBytes": 1027,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/canvas-layout-dagre": {
-      "minifiedBytes": 49615,
-      "gzipBytes": 17352,
+      "minifiedBytes": 51331,
+      "gzipBytes": 18054,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-layout-flow": {
+      "minifiedBytes": 53799,
+      "gzipBytes": 19034,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-layout-tree": {
+      "minifiedBytes": 3508,
+      "gzipBytes": 1647,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-live-doc": {
+      "minifiedBytes": 5982,
+      "gzipBytes": 2617,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-live-kit": {
+      "minifiedBytes": 3185,
+      "gzipBytes": 1504,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-live-model": {
+      "minifiedBytes": 20073,
+      "gzipBytes": 8246,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-markup-model": {
+      "minifiedBytes": 5706,
+      "gzipBytes": 2698,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-marquee": {
+      "minifiedBytes": 1371,
+      "gzipBytes": 636,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-mermaid": {
+      "minifiedBytes": 82601,
+      "gzipBytes": 31339,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/canvas-model": {
-      "minifiedBytes": 6417,
-      "gzipBytes": 2455,
+      "minifiedBytes": 7889,
+      "gzipBytes": 3091,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-node-meta": {
+      "minifiedBytes": 3395,
+      "gzipBytes": 1452,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-outline": {
+      "minifiedBytes": 3482,
+      "gzipBytes": 1804,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-picker-model": {
+      "minifiedBytes": 8835,
+      "gzipBytes": 3418,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-route-index": {
+      "minifiedBytes": 19639,
+      "gzipBytes": 8317,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-routing": {
+      "minifiedBytes": 7548,
+      "gzipBytes": 3326,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-rules": {
+      "minifiedBytes": 1948,
+      "gzipBytes": 825,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-safety": {
+      "minifiedBytes": 3449,
+      "gzipBytes": 1679,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-shades": {
+      "minifiedBytes": 3611,
+      "gzipBytes": 1853,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-space": {
+      "minifiedBytes": 743,
+      "gzipBytes": 446,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-stroke": {
+      "minifiedBytes": 2487,
+      "gzipBytes": 1251,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-structure": {
+      "minifiedBytes": 3882,
+      "gzipBytes": 1653,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-svg": {
+      "minifiedBytes": 41172,
+      "gzipBytes": 17623,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-tool-model": {
+      "minifiedBytes": 2039,
+      "gzipBytes": 1040,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/canvas-validation": {
-      "minifiedBytes": 2519,
-      "gzipBytes": 1088,
+      "minifiedBytes": 2962,
+      "gzipBytes": 1273,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
     "./lib/canvas-viewport": {
-      "minifiedBytes": 3228,
-      "gzipBytes": 1510,
+      "minifiedBytes": 6313,
+      "gzipBytes": 2684,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-whiteboard-model": {
+      "minifiedBytes": 17824,
+      "gzipBytes": 7807,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-wireframe-elements": {
+      "minifiedBytes": 15388,
+      "gzipBytes": 5539,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-wireframe-layout": {
+      "minifiedBytes": 6646,
+      "gzipBytes": 3142,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-wireframe-model": {
+      "minifiedBytes": 52030,
+      "gzipBytes": 19488,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-wireframe-svg": {
+      "minifiedBytes": 13792,
+      "gzipBytes": 5303,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/canvas-wireframe-tree": {
+      "minifiedBytes": 2944,
+      "gzipBytes": 1324,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
@@ -2657,8 +3140,8 @@
     "./thread": {
       "minifiedBytes": 897138,
       "gzipBytes": 278525,
-      "cssBytes": 738152,
-      "cssGzipBytes": 106456,
+      "cssBytes": 499627,
+      "cssGzipBytes": 70771,
       "lazyGzipBytes": 252488
     },
     "./time-input": {
@@ -2706,8 +3189,8 @@
     "./tool-approval": {
       "minifiedBytes": 374044,
       "gzipBytes": 126544,
-      "cssBytes": 508169,
-      "cssGzipBytes": 75775,
+      "cssBytes": 270429,
+      "cssGzipBytes": 40435,
       "lazyGzipBytes": 16034
     },
     "./tool-approval-menu": {

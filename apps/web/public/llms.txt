@@ -213,7 +213,15 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 
 - [Audio Player](https://fabricator.sharphaw.com/docs/components/audio-player.md): An audio file on a card with its waveform, skip, speed and volume, a cover variant for music and a compact one for voice messages.
 - [Bottom Nav](https://fabricator.sharphaw.com/docs/components/bottom-nav.md): A phone app's bottom bar that adapts to the page: tabs, a search that splits off, capsules of actions and an accessory.
-- [Canvas](https://fabricator.sharphaw.com/docs/components/canvas.md): An infinite, zoomable surface of nodes and connections for workflow editors, diagrams and node-based tools, on React Flow.
+- [Canvas](https://fabricator.sharphaw.com/docs/components/canvas.md): An infinite, zoomable surface of nodes and connections for workflow editors, diagrams, whiteboards and wireframes, on React Flow.
+- [Canvas Automation](https://fabricator.sharphaw.com/docs/components/canvas-automation.md): Steps, branches and runs for a workflow builder on the Canvas, with typed ports and a path that lights up as it runs.
+- [Canvas Diagram](https://fabricator.sharphaw.com/docs/components/canvas-diagram.md): Shapes, tables, mind maps, swimlanes and system icons for the Canvas, with the tools and lines that draw diagrams.
+- [Canvas Whiteboard](https://fabricator.sharphaw.com/docs/components/canvas-whiteboard.md): A pen, a highlighter, an eraser and loose arrows for the Canvas, with notes, shapes, frames and pictures.
+- [Canvas Wireframe](https://fabricator.sharphaw.com/docs/components/canvas-wireframe.md): Phones, tablets and browser windows holding real components, joined by lines, played as a prototype and exported as code.
+- [Canvas Inspector](https://fabricator.sharphaw.com/docs/components/canvas-inspector.md): What's selected on a canvas, as rows to change it: a node's fields, a part's own or a line's look.
+- [Canvas Export](https://fabricator.sharphaw.com/docs/components/canvas-export.md): Export a canvas to JSON, JSON Canvas, Mermaid, SVG and PNG, import the first three, and paste diagrams, pictures and links.
+- [Canvas Agent](https://fabricator.sharphaw.com/docs/components/canvas-agent.md): Two tools an AI agent reads and changes a canvas with, and a bar to go through what it proposes before you accept it.
+- [Canvas Live](https://fabricator.sharphaw.com/docs/components/canvas-live.md): Several people on one canvas: edits that merge, pointers and selections, who's here and comments pinned to nodes.
 - [Controls](https://fabricator.sharphaw.com/docs/components/controls.md): A settings panel for design tools, editors and playgrounds: numbers you scrub, colors, gradients, easings, objects and lists on one grid, with search, reset and mixed values.
 - [Data Table](https://fabricator.sharphaw.com/docs/components/data-table.md): Typed columns, sorting, Notion-style filters, cells that edit in place, and ten thousand rows that load as you scroll, on TanStack Table.
 - [Device](https://fabricator.sharphaw.com/docs/components/device.md): A device around anything you want to show. Safari, Chrome and Windows windows, and an iPhone, iPad and Android phone drawn in their real proportions.
@@ -288,11 +296,13 @@ Whole screens built from the components, installed as a page with its parts: `np
 - [Bottom Nav scenes](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/scenes.md): Swap what the bar holds for a selection, a basket or a detail page, and let it reshape instead of being replaced.
 - [Bottom Nav search](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/search.md): Split search off from the tabs as a circle that opens into a field, with the results left to the page.
 - [Bottom Nav tabs](https://fabricator.sharphaw.com/docs/advanced/bottom-nav/tabs.md): Put an app's places in the bar: tabs that switch a view or go to a page, with names, badges and a second press.
-- [Canvas connections](https://fabricator.sharphaw.com/docs/advanced/canvas/connections.md): Typed handles, connection rules with reasons, keyboard and menu connect, and connections that wait on a server.
-- [Canvas controller](https://fabricator.sharphaw.com/docs/advanced/canvas/controller.md): Drive the canvas from code: the graph, selection, viewport, undo, the clipboard and layout.
-- [Canvas feedback](https://fabricator.sharphaw.com/docs/advanced/canvas/feedback.md): Empty, loading and failed canvases, changes waiting on a server, run status and problems.
-- [Canvas interaction](https://fabricator.sharphaw.com/docs/advanced/canvas/interaction.md): Edit, view and static modes, panning like a design tool or a map, touch, and the keyboard.
-- [Canvas layout](https://fabricator.sharphaw.com/docs/advanced/canvas/layout.md): Arrange a graph automatically with dagre, or any layout engine of your own.
+- [Build a canvas kit](https://fabricator.sharphaw.com/docs/advanced/canvas/kits.md): Teach the canvas something new: kinds of node, shapes, tools, rules, commands, layouts and file formats, in one definition.
+- [Canvas commands and tools](https://fabricator.sharphaw.com/docs/advanced/canvas/commands.md): Change what the menus, the keys, the search and the toolbar offer, from one list of commands.
+- [Canvas connections](https://fabricator.sharphaw.com/docs/advanced/canvas/connections.md): Typed handles, connection rules with reasons, how a line looks, keyboard and menu connect, and connections that wait on a server.
+- [Canvas controller](https://fabricator.sharphaw.com/docs/advanced/canvas/controller.md): Hold a canvas outside its component: the graph, selection, viewport, undo, the clipboard, layout and saving.
+- [Canvas feedback](https://fabricator.sharphaw.com/docs/advanced/canvas/feedback.md): Empty, loading and failed canvases, changes waiting on a server, refusals, run status and problems.
+- [Canvas interaction](https://fabricator.sharphaw.com/docs/advanced/canvas/interaction.md): Edit, view and static modes, panning like a design tool or a map, touch, a stylus, and the keyboard.
+- [Canvas layout](https://fabricator.sharphaw.com/docs/advanced/canvas/layout.md): Arrange a graph automatically with dagre, as a tree, with ELK in a worker, or with an engine of your own.
 - [Canvas nodes](https://fabricator.sharphaw.com/docs/advanced/canvas/nodes.md): Build node components from the node parts, with status, colour, problems, notes, groups and placeholders.
 - [DataTableColumnHeader and Filter](https://fabricator.sharphaw.com/docs/advanced/data-table/columns.md): Compose a column header or place the filter for one column in a separate panel.
 - [DataTableContent](https://fabricator.sharphaw.com/docs/advanced/data-table/content.md): Render the virtualized body and handle its empty, loading, and error states.

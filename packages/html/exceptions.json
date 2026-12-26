@@ -25,6 +25,46 @@
       "name": "sweep",
       "reason": "A function that changes the whole page, with no component to make an element of. A wireframe's next screen just opens.",
       "reviewed": "2026-12-25"
+    },
+    {
+      "name": "canvas-agent",
+      "reason": "Shows an agent's proposals from a canvas controller, which HTML attributes can't hold.",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "name": "canvas-automation",
+      "reason": "Steps, their settings and the run are definitions and a controller passed as props, which HTML attributes can't hold. Wireframe a flow with fab-canvas.",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "name": "canvas-diagram",
+      "reason": "Its shapes are node definitions handed to a canvas as props, which HTML attributes can't hold. Wireframe a diagram with fab-canvas.",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "name": "canvas-export",
+      "reason": "Reads the canvas it sits in through its controller and writes files, both functions. In a wireframe, draw the button and its menu.",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "name": "canvas-inspector",
+      "reason": "Its panels are built from node definitions and a canvas controller, which HTML attributes can't hold. Wireframe one with fab-properties.",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "name": "canvas-live",
+      "reason": "Joins a canvas controller to a sync port, both functions. A static page has nobody else in it.",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "name": "canvas-whiteboard",
+      "reason": "Its notes, drawings and tools are definitions handed to a canvas as props, which HTML attributes can't hold.",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "name": "canvas-wireframe",
+      "reason": "Its elements are definitions handed to a canvas as props, and it writes fab-* HTML itself. A wireframe page uses those elements directly.",
+      "reviewed": "2026-12-26"
     }
   ],
   "withoutExamples": [

@@ -6,7 +6,6 @@
   "calendar-basic": ["label-content-name-mismatch"],
   "calendar-caption": ["label-content-name-mismatch"],
   "calendar-multiple": ["label-content-name-mismatch"],
-  "canvas-subflows": ["aria-prohibited-attr", "label-content-name-mismatch"],
   "card-edge-to-edge": ["scrollable-region-focusable"],
   "field-select": ["button-name"],
   "input-group-textarea-examples": ["button-name"],

@@ -1,0 +1,132 @@
+/* MARK: Canvas live */
+
+.cn-canvas-cursor {
+  @apply items-start;
+}
+
+/* The arrow has a light rim, so it shows on anything. */
+.cn-canvas-cursor-rim {
+  @apply text-background;
+}
+
+/* The name hangs off the arrow's tail. */
+.cn-canvas-cursor-name {
+  @apply -ms-(--density-6) mt-(--density-16) max-w-36 rounded-(--radius-inner) px-(--density-6) py-0.5;
+}
+
+.cn-canvas-cursor-name-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium;
+}
+
+/* MARK: Canvas people */
+
+.cn-canvas-people {
+  @apply min-h-(--density-36);
+}
+
+/* A rim in the colour of their pointer says which one is whose. */
+.cn-canvas-person-rim {
+  @apply rounded-full border-[1.5px];
+}
+
+.cn-canvas-people-offline {
+  @apply text-muted-foreground;
+}
+
+.cn-canvas-people-note {
+  @apply max-w-64;
+}
+
+.cn-canvas-people-popover {
+  @apply w-56 p-(--density-4);
+}
+
+.cn-canvas-people-row {
+  @apply corner-curve gap-(--density-8) rounded-(--radius-inner) px-(--density-8) py-(--density-10) active:bg-hover;
+}
+
+/* MARK: Canvas comments */
+
+/* A pin stands on its spot: the square corner is the one that points. The
+     border is there while it's closed too, so opening it moves nothing. */
+.cn-canvas-pin {
+  @apply rounded-full rounded-bl-(--radius-mark) border-2 border-transparent bg-surface-3 p-(--density-4) shadow-surface-4 data-[open=true]:border-primary data-[resolved=true]:opacity-60;
+}
+
+.cn-canvas-pin-unread {
+  @apply -end-0.5 -top-0.5 size-(--density-12) rounded-full border-2 border-background bg-primary;
+}
+
+.cn-canvas-thread-sheet {
+  @apply gap-0;
+}
+
+.cn-canvas-thread {
+  @apply gap-(--density-12) p-(--density-16);
+}
+
+.cn-canvas-thread-head {
+  @apply gap-(--density-4);
+}
+
+.cn-canvas-thread-title {
+  @apply text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground;
+}
+
+.cn-canvas-thread-messages {
+  @apply gap-(--density-12) pb-(--density-4);
+}
+
+.cn-canvas-comment-message {
+  @apply gap-(--density-8);
+}
+
+/* One height with and without the menu, so editing moves nothing. */
+.cn-canvas-comment-head {
+  @apply min-h-(--density-24) gap-(--density-6);
+}
+
+.cn-canvas-comment-name {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
+}
+
+.cn-canvas-comment-time {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-canvas-comment-text {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[resolved=true]:text-muted-foreground;
+}
+
+.cn-canvas-comment-note {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* It starts as one line and grows with what's written. */
+.cn-canvas-comment-input {
+  @apply max-h-36 min-h-0;
+}
+
+.cn-canvas-comment-edit {
+  @apply gap-(--density-6) pt-(--density-2);
+}
+
+.cn-canvas-comment-edit-actions {
+  @apply gap-(--density-6);
+}
+
+.cn-canvas-comment-list {
+  @apply gap-px;
+}
+
+.cn-canvas-comment-row {
+  @apply corner-curve gap-(--density-8) rounded-(--radius-inner) p-(--density-8) active:bg-hover data-[current=true]:bg-active;
+}
+
+.cn-canvas-comment-unread {
+  @apply size-(--density-8) rounded-full bg-primary;
+}
+
+.cn-canvas-comment-empty {
+  @apply p-(--density-8);
+}

@@ -44,35 +44,8 @@ describe("getCanvasKeyAction", () => {
     })
   })
 
-  it("uses ⌘ on macOS and Ctrl elsewhere", () => {
-    expect(getCanvasKeyAction(key("z", { metaKey: true }), mac)).toEqual({
-      type: "undo",
-    })
-    expect(getCanvasKeyAction(key("z", { ctrlKey: true }), mac)).toBeNull()
-    expect(
-      getCanvasKeyAction(key("Z", { ctrlKey: true, shiftKey: true }), windows)
-    ).toEqual({ type: "redo" })
-    expect(getCanvasKeyAction(key("y", { ctrlKey: true }), windows)).toEqual({
-      type: "redo",
-    })
-  })
-
-  it("maps the single keys", () => {
-    expect(getCanvasKeyAction(key("Enter"), mac)).toEqual({ type: "open" })
+  it("picks with Space and opens the menu from the keyboard", () => {
     expect(getCanvasKeyAction(key(" "), mac)).toEqual({ type: "toggle-select" })
-    expect(getCanvasKeyAction(key("c"), mac)).toEqual({ type: "connect" })
-    expect(getCanvasKeyAction(key("Backspace"), mac)).toEqual({
-      type: "delete",
-    })
-    expect(getCanvasKeyAction(key("!", { shiftKey: true }), mac)).toEqual({
-      type: "fit-view",
-    })
-    expect(getCanvasKeyAction(key("0", { metaKey: true }), mac)).toEqual({
-      type: "zoom-reset",
-    })
-    expect(
-      getCanvasKeyAction(key("g", { metaKey: true, shiftKey: true }), mac)
-    ).toEqual({ type: "ungroup" })
     expect(getCanvasKeyAction(key("ContextMenu"), mac)).toEqual({
       type: "menu",
     })
@@ -83,7 +56,14 @@ describe("getCanvasKeyAction", () => {
 
   it("leaves other keys alone", () => {
     expect(getCanvasKeyAction(key("q"), mac)).toBeNull()
-    expect(getCanvasKeyAction(key("c", { altKey: true }), mac)).toBeNull()
+    expect(getCanvasKeyAction(key("z", { metaKey: true }), mac)).toBeNull()
+    expect(
+      getCanvasKeyAction(key("ArrowLeft", { metaKey: true }), mac)
+    ).toBeNull()
+    // ⌘ is the command key on a Mac only.
+    expect(
+      getCanvasKeyAction(key("ArrowLeft", { metaKey: true }), windows)
+    ).toEqual({ type: "focus", direction: "left" })
   })
 })
 

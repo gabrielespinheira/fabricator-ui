@@ -144,7 +144,7 @@ function parseCanvasClipboard(text: string): CanvasClipboard | null {
  * were copied.
  */
 function getPastedElements<TNode extends CanvasNode, TEdge extends CanvasEdge>(
-  clipboard: CanvasClipboard<TNode, TEdge>,
+  clipboard: { nodes: readonly TNode[]; edges: readonly TEdge[] },
   { createId, at }: { createId: () => string; at?: CanvasPosition }
 ): { nodes: TNode[]; edges: TEdge[] } {
   const roots = clipboard.nodes.filter((node) => !node.parentId)

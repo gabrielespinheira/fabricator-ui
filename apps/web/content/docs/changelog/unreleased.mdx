@@ -1,8 +1,18 @@
 ---
 title: Unreleased
-description: Fabricator Emoji draws 1,914 flat emoji on every platform, components do far less work on a busy page, a loading state never changes a component's size, Reduce Motion makes them still, and a slow connection loads media only when someone asks for it.
+description: Canvas builds workflows, diagrams, whiteboards and wireframes, alone, with an agent or with other people. Fabricator Emoji draws 1,914 flat emoji on every platform, components do far less work on a busy page, a loading state never changes a component's size, Reduce Motion makes them still, and a slow connection loads media only when someone asks for it.
 new:
   - agent-chat
+  - canvas-agent
+  - canvas-automation
+  - canvas-diagram
+  - canvas-export
+  - canvas-inspector
+  - canvas-live
+  - canvas-whiteboard
+  - canvas-wireframe
+  - /docs/advanced/canvas/commands
+  - /docs/advanced/canvas/kits
   - controls
   - resource-timeline
   - sweep
@@ -13,6 +23,7 @@ new:
 updated:
   - bot-face
   - button
+  - canvas
   - /docs/components/app-shell
   - /docs/components/sidebar
   - /docs/components/app-nav
@@ -52,6 +63,33 @@ return <AgentChat controller={controller} />
 - **Local by design.** The runtime listens on loopback, answers only this machine's names and refuses other sites before anything runs. It starts in Electron's main process, a terminal or a route of your own.
 - **Survives a reload.** The runtime saves the chat with the message before the reply and keeps the turn running, so a reload picks the reply up where it is. An agent's first start, which installs it, says so while it waits.
 - **Previews without an agent.** `createReplayTransport` plays recorded turns through the real `useChat`, with an ending for Allow and one for Deny.
+
+### Canvas kits
+
+[Canvas](/docs/components/canvas) drew nodes and lines, and the rest was yours to build. A kit now tells it what it's about. Each one brings its nodes, tools, rules, menus and layout, on the web and React Native, and several work on one canvas.
+
+```tsx
+import { Canvas } from "@/components/ui/canvas"
+import { diagramKit } from "@/components/ui/canvas-diagram"
+
+const kits = [diagramKit]
+
+<Canvas kits={kits} defaultNodes={nodes} defaultEdges={edges} />
+```
+
+- **[Canvas Automation](/docs/components/canvas-automation)** builds workflows: eight steps to start with, `defineCanvasStep` for yours, branches with their own ports, and a run that lights up its path from the events your backend sends.
+- **[Canvas Diagram](/docs/components/canvas-diagram)** draws flowcharts, entity diagrams, mind maps, state machines, swimlanes and system maps, with fourteen shapes and lines that meet their outlines.
+- **[Canvas Whiteboard](/docs/components/canvas-whiteboard)** has a pen, a highlighter, an eraser, notes, arrows and pictures you paste.
+- **[Canvas Wireframe](/docs/components/canvas-wireframe)** lays out screens from real Fabricator components in phones, tablets and browser windows. Join a button to a screen and play it, then take the React or HTML.
+
+Four parts work with any of them:
+
+- **[Canvas Inspector](/docs/components/canvas-inspector)** edits what's selected, one item or many, on rows made with [Controls](/docs/components/controls).
+- **[Canvas Export](/docs/components/canvas-export)** saves SVG, PNG, Mermaid, JSON Canvas and JSON, and reads the last three back.
+- **[Canvas Agent](/docs/components/canvas-agent)** gives a model two tools. What it proposes is drawn over the canvas, and nothing changes until someone accepts it.
+- **[Canvas Live](/docs/components/canvas-live)** puts people on one canvas, with their pointers, selections and comments. Edits merge field by field, and undo takes back only your own. Bring any transport.
+
+`npx fabcli@latest add` them by name, such as `canvas-diagram`. Three new blocks are whole editors: `diagram-01`, `whiteboard-01` and `wireframe-01`. `automation-01` is rebuilt on the kit.
 
 ### Controls
 
@@ -142,6 +180,36 @@ With Reduce Motion, each state is a still drawing that reads without moving. The
 ```
 
 A `Spinner` beside a label that turns into "Saving…" made the same button 19px narrower. Every block and example now uses `loading` and keeps one label.
+
+### Canvas
+
+A canvas written for the last version works as it did, with the changes under **Different from before**. On the web and React Native. See [Canvas](/docs/components/canvas).
+
+- **One definition for a kind of node.** `defineCanvasNode` says what it's called, holds, looks like, may connect to and exports as. The library, the pickers, the search, the inspector and the rules all read it. See [Build a canvas kit](/docs/advanced/canvas/kits).
+- **A canvas you can hold.** `useCanvasController` keeps the graph outside the component, so a header saves it and a sidebar adds to it. Its commands are the ones the menus, the keys and the search run, and you can add, change or remove any. See [Canvas controller](/docs/advanced/canvas/controller) and [Commands and tools](/docs/advanced/canvas/commands).
+- **Tools and a selection bar.** `CanvasToolbar` lists the tools of your kits, each with its key. `CanvasSelectionBar` floats over what's selected with what can be done to it.
+- **Lines that say more.** Color, dashes, width, a marker at each end and three labels. Drag a segment to bend one, and lines step around the nodes in their way.
+- **More ways to arrange.** Align, distribute, order, lock, group and fold. `layout` may be async, take a signal and return routes, so ELK fits in a worker.
+- **Reasons, not dead ends.** A rule that refuses a line, a drop or a paste says why in place. A node drawn by a component that throws shows as failed, and the rest of the canvas stays up.
+- **By keyboard, all of it.** One Tab stop, arrows from node to node, and a key or a menu item for each thing a pointer does.
+- **Touch, all of it.** On a phone the library, the tools and the inspector are sheets, and holding a node starts a selection of several.
+
+**Different from before:**
+
+- A wheel or a trackpad pans as far as the fingers move, twice what it did.
+- Space on a focused node selects it, and the page's own Space works again outside the canvas.
+- A marquee takes a group only when it's wholly inside.
+- Paste lands at the pointer. Duplicate finds free space when a rule refuses the spot beside the original.
+- Focusing a node that's already in sight no longer moves the view, and a fit steps clear of the minimap.
+- Cards keep their size and lines when zoomed out. Notes take their color as paper and grow with their words.
+- The library leaves the screen when the canvas can only be viewed, and folds to a button on phones.
+- The controls are 40px tall on touch screens. On a phone's width they leave zooming to two fingers.
+- On React Native, cards take the website's widths, ports sit on their edge, and `onViewportChange` runs on each frame. Dragging a node writes to React twice, when it starts and when it lands.
+- Messages use [Toast](/docs/components/toast), so mount its `<Toaster />` once in your app.
+
+### Toolbar
+
+The mark behind the chosen button slides to the next one. It used to stay hidden on the web. Buttons with `aria-pressed` show they're on, and on React Native a toolbar is as wide as its items.
 
 ### Loading states
 
@@ -288,6 +356,10 @@ On React Native, Attachment's pinch and pan and Image Compare's divider run on t
 - `lib/bot-face-model` drops `getBotFaceIdleGaze` and `getBotFaceBlink`. The motion looks about and blinks on its own.
 - `lib/bot-face-eye-morph` drops `getBotFaceMorphedEyePath`, and works on contours in place of paths.
 
+**Canvas's internal files moved.** Everything the docs name still comes from `canvas`. This matters only if you import from `canvas-context`, `canvas-edge` or `canvas-commands` yourself: `CanvasStateContext`, `CanvasContextValue`, `CanvasEdgeMarkers`, `CanvasEdgeExtras`, `CanvasCommandDialog`, `getMarkerId` and `getNodeName` are gone. Read the graph with `useCanvas` instead.
+
 ## Docs
+
+Canvas has a page for each kit and part, two new guides, [Build a canvas kit](/docs/advanced/canvas/kits) and [Commands and tools](/docs/advanced/canvas/commands), and its other six guides are rewritten.
 
 A new [AI](/docs/ai) section: how the AI components run on the AI SDK, how each message part shows, and the agent message the runtime and the client share. [Agents](/docs/ai/agents) covers the runtime, its presets, each vendor's terms for using its login from another app, and running it in a terminal, Electron or a route of your own.

@@ -13,6 +13,8 @@ import calendarApp01Dark from "@/public/blocks/calendar-app-01-dark.webp"
 import calendarApp01Light from "@/public/blocks/calendar-app-01-light.webp"
 import copilot01Dark from "@/public/blocks/copilot-01-dark.webp"
 import copilot01Light from "@/public/blocks/copilot-01-light.webp"
+import diagram01Dark from "@/public/blocks/diagram-01-dark.webp"
+import diagram01Light from "@/public/blocks/diagram-01-light.webp"
 import finance01Dark from "@/public/blocks/finance-01-dark.webp"
 import finance01Light from "@/public/blocks/finance-01-light.webp"
 import forgotPassword01Dark from "@/public/blocks/forgot-password-01-dark.webp"
@@ -35,6 +37,10 @@ import signUp01Dark from "@/public/blocks/sign-up-01-dark.webp"
 import signUp01Light from "@/public/blocks/sign-up-01-light.webp"
 import studio01Dark from "@/public/blocks/studio-01-dark.webp"
 import studio01Light from "@/public/blocks/studio-01-light.webp"
+import whiteboard01Dark from "@/public/blocks/whiteboard-01-dark.webp"
+import whiteboard01Light from "@/public/blocks/whiteboard-01-light.webp"
+import wireframe01Dark from "@/public/blocks/wireframe-01-dark.webp"
+import wireframe01Light from "@/public/blocks/wireframe-01-light.webp"
 
 import { type BlockSummary } from "./blocks"
 
@@ -53,6 +59,7 @@ export const blockPreviews: Partial<Record<string, BlockPreviews>> = {
   "automation-01": { light: automation01Light, dark: automation01Dark },
   "calendar-app-01": { light: calendarApp01Light, dark: calendarApp01Dark },
   "copilot-01": { light: copilot01Light, dark: copilot01Dark },
+  "diagram-01": { light: diagram01Light, dark: diagram01Dark },
   "finance-01": { light: finance01Light, dark: finance01Dark },
   "forgot-password-01": {
     light: forgotPassword01Light,
@@ -70,4 +77,6 @@ export const blockPreviews: Partial<Record<string, BlockPreviews>> = {
   "sign-in-01": { light: signIn01Light, dark: signIn01Dark },
   "sign-up-01": { light: signUp01Light, dark: signUp01Dark },
   "studio-01": { light: studio01Light, dark: studio01Dark },
+  "whiteboard-01": { light: whiteboard01Light, dark: whiteboard01Dark },
+  "wireframe-01": { light: wireframe01Light, dark: wireframe01Dark },
 }

@@ -5,16 +5,14 @@ import {
   AutomationMenuItems,
 } from "@/registry/bases/__base__/blocks/automation-01/components/automation-controls"
 import { automationIcons } from "@/registry/bases/__base__/blocks/automation-01/components/automation-icons"
-import {
-  type AutomationRun,
-  formatDuration,
-} from "@/registry/bases/__base__/blocks/automation-01/lib/automation-model"
+import { type AutomationRun } from "@/registry/bases/__base__/blocks/automation-01/lib/automation-model"
 import {
   AppShellHeader,
   AppShellHeaderActions,
   AppShellPanelTrigger,
 } from "@/registry/bases/__base__/ui/app-shell"
 import { Badge } from "@/registry/bases/__base__/ui/badge"
+import { formatRunDuration } from "@/registry/bases/__base__/ui/canvas-automation"
 import { Spinner } from "@/registry/bases/__base__/ui/spinner"
 
 /** What the last test run did, in a few words. */
@@ -34,7 +32,7 @@ function RunState({ run }: { run: AutomationRun | null }) {
         <span className="truncate tabular-nums">
           {run.status === "stopped"
             ? "Test run stopped"
-            : `Test passed · ${run.path.length} steps · ${formatDuration(run.durationMs)}`}
+            : `Test passed · ${run.path.length} steps · ${formatRunDuration(run.durationMs)}`}
         </span>
       )}
     </span>
@@ -78,7 +76,12 @@ export function AutomationHeader({
       <AppShellHeaderActions
         primaryAction={
           isRunning
-            ? { id: "stop", label: "Stop test", onSelect: onStop }
+            ? {
+                id: "stop",
+                label: "Stop test",
+                icon: automationIcons.stop,
+                onSelect: onStop,
+              }
             : {
                 id: "run",
                 label: "Test run",

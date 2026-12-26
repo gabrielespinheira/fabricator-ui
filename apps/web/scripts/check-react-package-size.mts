@@ -57,8 +57,13 @@ for (const [name, entry] of Object.entries(manifest.exports)) {
   const lazyGzipBytes = [...scripts]
     .filter(([file]) => !initial.has(file))
     .reduce((sum, [, script]) => sum + gzipSync(script).length, 0)
-  // The CSS an app ships for this import: the shared base and each imported file's own.
-  const styles = outputs.filter(({ path }) => path.endsWith(".css"))
+  // The CSS an app ships for this import: the shared base and each imported
+  // file's own, all in the entry's stylesheet. A chunk loaded on demand gets
+  // one too, which would count the shared base again.
+  const styles = outputs.filter(
+    (file) =>
+      path.basename(file.path) === `${path.basename(output.path, ".js")}.css`
+  )
   const css = Buffer.concat(
     await Promise.all(
       styles.map(async (file) => Buffer.from(await file.arrayBuffer()))

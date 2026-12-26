@@ -1,0 +1,196 @@
+---
+title: Canvas Agent
+description: Two tools an AI agent reads and changes a canvas with, and a bar to go through what it proposes before you accept it.
+component: true
+---
+
+<ComponentPreview name="canvas-agent-workflow" type="frame" fit={560} wide />
+
+Send the prompt. The agent's changes are drawn over the workflow, new steps and moved lines marked, and nothing underneath has changed yet. Step through them, accept one, turn one down, or take them all. One Undo takes an accepted change back. The agent here is scripted; the tools and the bar are the real ones.
+
+Canvas Agent gives a model two tools for a [Canvas](/docs/components/canvas) with any kits: one that reads it as text, one that proposes changes. A proposal goes through the same rules as an edit made by hand, and a person decides. It has no model, no prompt and no server in it.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabcli@latest add canvas-agent
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Add Canvas, Button, Popover and Sheet.</Step>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/canvas-agent.tsx"
+  title="components/ui/canvas-agent.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-agent-model.ts"
+  title="lib/canvas-agent-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-agent-schema.ts"
+  title="lib/canvas-agent-schema.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-diff.ts"
+  title="lib/canvas-diff.ts"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Canvas, useCanvasController } from "@/components/ui/canvas"
+import {
+  CanvasProposalBar,
+  createCanvasAgentTools,
+} from "@/components/ui/canvas-agent"
+```
+
+Put the bar on the canvas, and make the tools from its controller:
+
+```tsx
+const canvas = useCanvasController({ kits, defaultNodes, defaultEdges })
+
+<Canvas controller={canvas}>
+  <CanvasControls />
+  <CanvasProposalBar />
+</Canvas>
+```
+
+Each tool is a `name`, a `description`, an `inputSchema` in JSON Schema and an `execute` that returns text. Send the first three with the prompt, in the shape your model's API wants, and run `execute` in the browser, where the canvas is:
+
+```tsx
+async function ask(prompt: string) {
+  const tools = createCanvasAgentTools(canvas)
+  const definitions = Object.values(tools).map(
+    ({ name, description, inputSchema }) => ({ name, description, inputSchema })
+  )
+
+  // Your route calls the model and returns the tool it asked for, if any.
+  let reply = await askModel({ prompt, tools: definitions })
+  while (reply.call) {
+    const { name, input } = reply.call
+    const result =
+      name in tools
+        ? tools[name as keyof typeof tools].execute(input)
+        : "There's no such tool."
+    reply = await askModel({ result, tools: definitions })
+  }
+}
+```
+
+Make the tools again for each request. Their schemas describe the kinds your kits have and what each one holds, so a kind you add is one the agent can use, with no prompt to keep in step.
+
+## What an agent can do
+
+`read_canvas` returns the graph as text: each node with its id, kind, ports and what it holds, and each line. Ask for a few by id to get everything they hold.
+
+`propose_changes` takes a list of changes, in the order they build on each other:
+
+| `action`  | Does                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| `add`     | Adds a node, by itself, `after` one, `before` one or `inside` a group, with the lines that needs |
+| `change`  | Sets some of a node's data, or a line's label                                                    |
+| `connect` | Draws a line from one node to another                                                            |
+| `remove`  | Deletes a node with its lines, or one line                                                       |
+
+A change that breaks a rule is left out and the agent is told why, in the words a person would see: a line that would close a loop, a value a field can't hold, a locked node, a kind that doesn't exist. So it can put it right and try again.
+
+Accepting a change accepts the ones it builds on. If someone edits the canvas in the meantime, what still fits stays and what doesn't says so.
+
+## Composition
+
+```text
+Canvas
+└── CanvasProposalBar     data-slot="canvas-proposal-bar"
+
+CanvasProposalList        data-slot="canvas-proposal-list"
+└── (a change)            data-slot="canvas-proposal-change"
+```
+
+The bar shows one change at a time, with every one behind its count: a popover on a desktop, a sheet on a phone. `CanvasProposalList` is that list on its own, for a chat's side panel. For buttons of your own, `useCanvasProposals` has the proposal and what to do with it:
+
+```tsx
+const { changes, openCount, acceptAll, rejectAll } = useCanvasProposals(canvas)
+```
+
+## Examples
+
+### One change
+
+A step an agent asked for, waiting between two others.
+
+<ComponentPreview name="canvas-agent-proposal" previewClassName="h-auto" />
+
+## API Reference
+
+### createCanvasAgentTools
+
+`createCanvasAgentTools(canvas)` returns `{ read_canvas, propose_changes }`, each a `CanvasAgentTool`:
+
+| Field         | Type                | Description                                |
+| ------------- | ------------------- | ------------------------------------------ |
+| `name`        | `string`            |                                            |
+| `description` | `string`            | What it does, for the model                |
+| `inputSchema` | JSON Schema         | What it takes, with your kits' kinds in it |
+| `execute`     | `(input) => string` | Runs it and returns what to tell the model |
+
+### CanvasProposalBar
+
+| Prop         | Type                         | Default           | Description                        |
+| ------------ | ---------------------------- | ----------------- | ---------------------------------- |
+| `controller` | `CanvasController`           | the canvas around |                                    |
+| `position`   | `CanvasPanelPosition`        | `"top-center"`    | It takes that corner while it's up |
+| `labels`     | `Partial<CanvasAgentLabels>` | -                 | Every word it shows                |
+
+### CanvasProposalList
+
+`controller`, `labels`, and `onShow(change)`, called when one is pressed and the canvas goes to it.
+
+### useCanvasProposals
+
+| Member                                                     | Description                                                               |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `changes`                                                  | Every change, with its `state`: `open`, `accepted`, `rejected`, `refused` |
+| `current`, `at`, `openCount`                               | The one being looked at, and where it is among the open ones              |
+| `accept(id?)`, `reject(id?)`, `acceptAll()`, `rejectAll()` | An accept is one undo step                                                |
+| `show(id)`, `step(1 \| -1)`                                | Go to one, or to the next                                                 |
+| `propose(steps)`                                           | What `propose_changes` calls, for a proposal of your own                  |
+| `clear()`                                                  | Forgets the proposal                                                      |
+
+### diffCanvas
+
+`diffCanvas(before, after)` compares two graphs and returns what was added, changed and removed, with the changes that turn one into the other. Use it to show a saved version against the current one.
+
+## Accessibility
+
+- The bar is a region named Proposed changes, and it's announced when one arrives. Its count and buttons say which change they're about.
+- Each change says what it does in a sentence, such as "Add Looks like fraud?, between Over $200? and Ask for approval", so nobody has to find it by its colour.
+- Accepting or rejecting the last one gives focus back to the canvas.
+- While a canvas can only be viewed, the changes can be read and not accepted.

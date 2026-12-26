@@ -1,0 +1,245 @@
+---
+title: Canvas Live
+description: "Several people on one canvas: edits that merge, pointers and selections, who's here and comments pinned to nodes."
+component: true
+---
+
+<ComponentPreview name="canvas-live-room" type="frame" fit={560} wide />
+
+Two people on one page. Move a step on one side and it moves on the other, with the pointer that moved it. Press ⇧C, then a step, to leave a comment for the other one, and undo on one side: it takes back only what that side did.
+
+Canvas Live puts a [Canvas](/docs/components/canvas) in a room. Edits merge field by field, so two people can change two values of one node and both keep theirs. It works with any kit and brings no server: you give it a port that carries messages, over whatever you already run.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabcli@latest add canvas-live
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>
+  Add Canvas, Avatar, Button, Dropdown Menu, Input Group, Popover, Sheet, Toast
+  and Tooltip.
+</Step>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/canvas-live.tsx"
+  title="components/ui/canvas-live.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-live-model.ts"
+  title="lib/canvas-live-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-live-doc.ts"
+  title="lib/canvas-live-doc.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-live-kit.ts"
+  title="lib/canvas-live-kit.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-safety.ts"
+  title="lib/canvas-safety.ts"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Canvas, useCanvasController } from "@/components/ui/canvas"
+import {
+  CanvasComments,
+  CanvasLive,
+  CanvasPeople,
+  useCanvasLive,
+} from "@/components/ui/canvas-live"
+```
+
+```tsx
+const canvas = useCanvasController({ kits, defaultNodes, defaultEdges })
+useCanvasLive(canvas, { port, person: { id: user.id, name: user.name } })
+
+<header>
+  <CanvasPeople controller={canvas} />
+</header>
+<Canvas controller={canvas}>
+  <CanvasLive />
+  <CanvasComments />
+  <CanvasControls />
+</Canvas>
+```
+
+`CanvasLive` shows the others' pointers. A ring in their colour shows what they've selected. Give a `person` the `id` they have everywhere, so their comments stay theirs from one device to the next.
+
+Save the document as you do today, with `onNodesChange` or `canvas.toJSON()`. The room holds what's happening now, not the file. Whoever comes in gets the state from someone already there, and the first one in brings what your app loaded.
+
+## The port
+
+A port sends a message to everyone else and hands over theirs. A message is plain JSON, and one that arrives late, twice or out of order does no harm.
+
+```ts
+type CanvasLivePort = {
+  send(message: CanvasLiveMessage): void
+  subscribe(listener: {
+    message: (message: unknown) => void
+    status: (status: "open" | "closed") => void
+  }): () => void
+}
+```
+
+Between the tabs of one browser, with nothing to run:
+
+```ts
+function createTabPort(room: string): CanvasLivePort {
+  const channel = new BroadcastChannel(room)
+  return {
+    send: (message) => channel.postMessage(message),
+    subscribe: ({ message, status }) => {
+      const read = ({ data }: MessageEvent) => message(data)
+      channel.addEventListener("message", read)
+      status("open")
+      return () => channel.removeEventListener("message", read)
+    },
+  }
+}
+```
+
+Over a WebSocket, to a server that passes each message on to the others in the room:
+
+```ts
+function createSocketPort(url: string): CanvasLivePort {
+  const socket = new WebSocket(url)
+  return {
+    send: (message) => {
+      if (socket.readyState === WebSocket.OPEN)
+        socket.send(JSON.stringify(message))
+    },
+    subscribe: ({ message, status }) => {
+      const controller = new AbortController()
+      const { signal } = controller
+      const read = ({ data }: MessageEvent<string>) => message(JSON.parse(data))
+      socket.addEventListener("message", read, { signal })
+      socket.addEventListener("open", () => status("open"), { signal })
+      socket.addEventListener("close", () => status("closed"), { signal })
+      if (socket.readyState === WebSocket.OPEN) status("open")
+      return () => controller.abort()
+    },
+  }
+}
+```
+
+The same two functions sit on top of a table in Convex, a Supabase channel or a Yjs provider. Make the port once, outside the component or with `useState`: a new one joins the room again. Real ones reconnect; call `status` as that happens. While it's closed people carry on, and their work joins when it's back.
+
+**The port is where access is enforced.** Everyone who can send to it can edit the canvas, whatever `mode` their screen is in, so check who's asking on your server, and drop `change` messages from people who can only view. What arrives is checked for its shape before it's used, and an avatar loads only from `https`.
+
+## Comments
+
+`CanvasComments` puts a pin on each thread and adds the comment tool, which also works while the canvas can only be viewed. A pin on a node follows it. If the node is deleted, the pin stays where it was, with everything that was said.
+
+Comments travel with the room, and your app keeps them:
+
+```tsx
+useCanvasLive(canvas, {
+  port,
+  person,
+  comments: savedComments,
+  onCommentsChange: saveComments,
+})
+```
+
+`onCommentsChange` has all of them, whoever wrote. A comment's `x` and `y` are canvas pixels from its node's corner, or from the canvas's own when it has no `nodeId`.
+
+`CanvasCommentList` lists every thread, open ones first, for a panel beside the canvas.
+
+<ComponentPreview name="canvas-live-comments" previewClassName="h-auto" />
+
+## Undo
+
+Undo takes back what you did and leaves everyone else's work alone. If you rename a step and someone moves it, your undo puts the name back where the step is now. A step that has nothing left to undo, because someone deleted what it was about, is skipped for the one before.
+
+## Composition
+
+```text
+CanvasPeople              data-slot="canvas-people"
+Canvas
+├── CanvasLive            data-slot="canvas-live-layer"
+│   └── (a pointer)       data-slot="canvas-cursor"
+└── CanvasComments
+    └── (a pin)           data-slot="canvas-pin"
+CanvasCommentList         data-slot="canvas-comment-list"
+```
+
+## API Reference
+
+### useCanvasLive
+
+`useCanvasLive(controller, options)` joins the room while the component is there, and returns its state and actions. `useCanvasRoom(controller?)` returns the same from anywhere below it.
+
+| Option             | Type                        | Default      | Description                                            |
+| ------------------ | --------------------------- | ------------ | ------------------------------------------------------ |
+| `port`             | `CanvasLivePort`            | -            | Carries the messages; keep it the same between renders |
+| `person`           | `CanvasPerson`              | -            | `{ id?, name, avatar?, color? }`                       |
+| `comments`         | `CanvasComment[]`           | -            | The ones your app saved                                |
+| `onCommentsChange` | `(comments) => void`        | -            | Called with all of them when one changes               |
+| `timing`           | `Partial<CanvasRoomTiming>` | 50 ms a move | How often it sends, and when someone counts as gone    |
+| `labels`           | `Partial<CanvasLiveLabels>` | -            | Every word it shows                                    |
+
+| Member                                                         | Description                                   |
+| -------------------------------------------------------------- | --------------------------------------------- |
+| `status`                                                       | `connecting`, `live` or `offline`             |
+| `me`, `people`                                                 | You, and everyone else in the order they came |
+| `goTo(clientId)`                                               | Brings what someone sees into view            |
+| `comments`, `unreadIds`, `openCommentId`                       |                                               |
+| `addComment(place, text)`, `reply(id, text)`                   |                                               |
+| `editMessage`, `deleteMessage`, `setResolved`, `deleteComment` | The deletes return what brings it back        |
+| `showComment(id)`, `openComment(id \| null)`                   | Moves the view to a thread, or only opens it  |
+
+`createCanvasRoom(canvas, options)` is the room without React, for a test or a server that sits in one.
+
+### CanvasPeople
+
+| Prop         | Type               | Default           | Description                                      |
+| ------------ | ------------------ | ----------------- | ------------------------------------------------ |
+| `controller` | `CanvasController` | the canvas around |                                                  |
+| `max`        | `number`           | `4`               | How many show before the rest go behind a number |
+
+Press someone to see what they see. While the connection is gone it says Offline instead.
+
+### CanvasComments
+
+`showResolved` keeps the pins of settled threads on the canvas; they're hidden otherwise and stay in the list.
+
+## Accessibility
+
+- A pin is a button that reads who said what, how many replied and whether it's new. Comment in a node's menu starts one on it with no pointer.
+- A thread is a dialog named by its first message. Enter sends, Shift and Enter adds a line, and Escape closes it and goes back to the pin.
+- People are named in words, never only by their colour, and the pointers are hidden from screen readers.
+- When someone deletes what you had selected, the canvas says who did.
+- A person's colour comes from their `id`, so everyone sees the same one. Set `color` to choose it.

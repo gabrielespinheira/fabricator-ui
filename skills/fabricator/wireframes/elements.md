@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.13.1: 811 elements from 137 components, and 50 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.13.1: 836 elements from 137 components, and 53 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -105,7 +105,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-dropdown-menu-radio-item>` `value` string (required), `disabled` boolean, `label` string, `id` string, `close-on-click` boolean, `native-button` boolean, `render` slot, `inset` boolean.
 - `<fab-dropdown-menu-separator>` `orientation` "horizontal" | "vertical", `render` slot. No children.
 - `<fab-dropdown-menu-shortcut>`
-- `<fab-dropdown-menu-sub>` `close-parent-on-esc` boolean, `disabled` boolean, `actions-ref` json, `open` boolean, `default-open` boolean, `orientation` "horizontal" | "vertical", `highlight-item-on-hover` boolean, `loop-focus` boolean.
+- `<fab-dropdown-menu-sub>` `close-parent-on-esc` boolean, `disabled` boolean, `actions-ref` json, `open` boolean, `default-open` boolean, `orientation` "horizontal" | "vertical", `loop-focus` boolean, `highlight-item-on-hover` boolean.
 - `<fab-dropdown-menu-sub-content>` `id` string, `final-focus` json, `render` slot, `align` "center" | "end" | "start", `align-offset` number, `side` "bottom" | "inline-end" | "inline-start" | "left" | "right" | "top", `side-offset` number.
 - `<fab-dropdown-menu-sub-trigger>` `label` string, `id` string, `disabled` boolean, `delay` number, `close-delay` number, `open-on-hover` boolean, `native-button` boolean, `render` slot, `inset` boolean.
 - `<fab-dropdown-menu-trigger>` `disabled` boolean, `handle` json, `payload` json, `delay` number, `close-delay` number, `open-on-hover` boolean, `native-button` boolean, `render` slot.
@@ -953,7 +953,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### context-menu
 
-- `<fab-context-menu>` `close-parent-on-esc` boolean, `disabled` boolean, `actions-ref` json, `open` boolean, `default-open` boolean, `orientation` "horizontal" | "vertical", `highlight-item-on-hover` boolean, `loop-focus` boolean.
+- `<fab-context-menu>` `close-parent-on-esc` boolean, `disabled` boolean, `actions-ref` json, `open` boolean, `default-open` boolean, `orientation` "horizontal" | "vertical", `loop-focus` boolean, `highlight-item-on-hover` boolean.
 - `<fab-context-menu-checkbox-item>` `checked` boolean, `default-checked` boolean, `disabled` boolean, `label` string, `id` string, `close-on-click` boolean, `native-button` boolean, `render` slot, `inset` boolean.
 - `<fab-context-menu-content>` `id` string, `final-focus` json, `render` slot, `align` "center" | "end" | "start", `align-offset` number, `side` "bottom" | "inline-end" | "inline-start" | "left" | "right" | "top", `side-offset` number.
 - `<fab-context-menu-group>` `render` slot.
@@ -964,7 +964,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-context-menu-radio-item>` `value` string (required), `disabled` boolean, `label` string, `id` string, `close-on-click` boolean, `native-button` boolean, `render` slot, `inset` boolean.
 - `<fab-context-menu-separator>` `orientation` "horizontal" | "vertical", `render` slot. No children.
 - `<fab-context-menu-shortcut>`
-- `<fab-context-menu-sub>` `close-parent-on-esc` boolean, `disabled` boolean, `actions-ref` json, `open` boolean, `default-open` boolean, `orientation` "horizontal" | "vertical", `highlight-item-on-hover` boolean, `loop-focus` boolean.
+- `<fab-context-menu-sub>` `close-parent-on-esc` boolean, `disabled` boolean, `actions-ref` json, `open` boolean, `default-open` boolean, `orientation` "horizontal" | "vertical", `loop-focus` boolean, `highlight-item-on-hover` boolean.
 - `<fab-context-menu-sub-content>` `id` string, `final-focus` json, `render` slot, `align` "center" | "end" | "start", `align-offset` number, `side` "bottom" | "inline-end" | "inline-start" | "left" | "right" | "top", `side-offset` number.
 - `<fab-context-menu-sub-trigger>` `label` string, `id` string, `disabled` boolean, `delay` number, `close-delay` number, `open-on-hover` boolean, `native-button` boolean, `render` slot, `inset` boolean.
 - `<fab-context-menu-trigger>` `render` slot.
@@ -1611,7 +1611,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### combobox
 
-- `<fab-combobox>` `form` string, `id` string, `disabled` boolean, `name` string, `grid` boolean, `inline` boolean, `modal` boolean, `open` boolean, `default-open` boolean, `read-only` boolean, `required` boolean, `open-on-input-click` boolean, `loop-focus` boolean, `input-value` string, `default-input-value` string, `input-ref` json, `items` json, `filtered-items` json, `virtualized` boolean, `limit` number, `locale` string, `multiple` string, `auto-complete` string, `auto-highlight` boolean, `highlight-item-on-hover` boolean, `default-value` string, `actions-ref` json, `value` string.
+- `<fab-combobox>` `form` string, `id` string, `disabled` boolean, `name` string, `grid` boolean, `inline` boolean, `modal` boolean, `open` boolean, `default-open` boolean, `loop-focus` boolean, `read-only` boolean, `required` boolean, `open-on-input-click` boolean, `input-value` string, `default-input-value` string, `input-ref` json, `items` json, `filtered-items` json, `virtualized` boolean, `limit` number, `locale` string, `multiple` string, `auto-complete` string, `auto-highlight` boolean, `highlight-item-on-hover` boolean, `default-value` string, `actions-ref` json, `value` string.
 - `<fab-combobox-chip>` `render` slot, `show-remove` boolean.
 - `<fab-combobox-chips>` `render` slot.
 - `<fab-combobox-chips-input>` `disabled` boolean, `render` slot.
@@ -1873,7 +1873,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### multi-select
 
-- `<fab-multi-select>` `default-value` json, `form` string, `id` string, `disabled` boolean, `name` string, `value` json, `grid` boolean, `inline` boolean, `modal` boolean, `actions-ref` json, `open` boolean, `default-open` boolean, `auto-complete` string, `read-only` boolean, `required` boolean, `auto-highlight` boolean, `highlight-item-on-hover` boolean, `open-on-input-click` boolean, `loop-focus` boolean, `input-value` string, `default-input-value` string, `input-ref` json, `items` json, `filtered-items` json, `virtualized` boolean, `limit` number, `locale` string.
+- `<fab-multi-select>` `default-value` json, `form` string, `id` string, `disabled` boolean, `name` string, `value` json, `grid` boolean, `inline` boolean, `modal` boolean, `actions-ref` json, `open` boolean, `default-open` boolean, `loop-focus` boolean, `auto-complete` string, `read-only` boolean, `required` boolean, `auto-highlight` boolean, `highlight-item-on-hover` boolean, `open-on-input-click` boolean, `input-value` string, `default-input-value` string, `input-ref` json, `items` json, `filtered-items` json, `virtualized` boolean, `limit` number, `locale` string.
 - `<fab-multi-select-collection>`
 - `<fab-multi-select-content>` `initial-focus` json, `final-focus` json, `render` slot, `anchor` json, `align` "center" | "end" | "start", `align-offset` number, `side` "bottom" | "inline-end" | "inline-start" | "left" | "right" | "top", `side-offset` number.
 - `<fab-multi-select-empty>` `render` slot.
@@ -1895,7 +1895,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 - `<fab-control-calendar>` `label` string (required), `value` json (required).
 - `<fab-control-checkbox>` `label` string (required), `checked` boolean (required).
-- `<fab-control-menu>` `label` string (required), `groups` json (required), `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `align` "end" | "start", `open` boolean, `is-raised` boolean, `point` json.
+- `<fab-control-menu>` `label` string (required), `groups` json (required), `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `align` "end" | "start", `open` boolean, `is-raised` boolean, `point` json, `render` slot, `tooltip` string.
 - `<fab-control-number>` `label` string (required), `value` number (required), `min` number, `max` number, `step` number, `format` json, `suffix` string, `is-invalid` boolean, `described-by` string.
 - `<fab-control-options>` `label` string (required), `options` json (required), `selected` json (required), `placeholder` string, `empty-text` string, `has-focus` boolean, `action` json.
 - `<fab-control-popover>` `label` string (required), `trigger-label` string, `trigger` slot (required), `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `align` "end" | "start", `layout` "calendar" | "color" | "file" | "filter" | "form" | "media" | "picker" | "settings" | "view", `is-raised` boolean, `is-draggable` boolean, `tooltip` string, `open` boolean.
@@ -2816,39 +2816,64 @@ const total = round(applyTax(sum(cart.items), cart.region))
 
 ### canvas
 
-- `<fab-canvas>` `nodes` json, `default-nodes` json, `edges` json, `default-edges` json, `allow-cycles` boolean, `allow-self-loops` boolean, `edge-defaults` json, `node-types` json, `edge-types` json, `mode` "edit" | "static" | "view", `pan-on` "drag" | "scroll", `background` "cross" | "dots" | "lines" | "none", `grid-size` number, `snap-to-grid` boolean, `guides` boolean, `fit-view` json, `min-zoom` number, `max-zoom` number, `viewport` json, `default-viewport` json, `library` json, `history` json, `clipboard` json, `loading` boolean, `error` slot, `disabled` boolean, `label` string, `labels` json, `size` "default" | "sm", `react-flow` json.
-- `<fab-canvas-command-dialog>` `open` boolean (required), `title` string (required), `placeholder` string (required), `empty` string (required), `groups` json (required).
+- `<fab-canvas>` `disabled` boolean, `labels` json, `loading` boolean, `allow-cycles` boolean, `allow-self-loops` boolean, `default-tool` string, `grid-size` number, `history` json, `kits` json, `layout-options` json, `library` json, `mode` "edit" | "static" | "view", `node-types` json, `snap-to-grid` boolean, `tool` string, `view-reason` string, `controller` json, `nodes` json, `default-nodes` json, `edges` json, `default-edges` json, `edge-defaults` json, `edge-types` json, `pan-on` "drag" | "scroll", `background` "cross" | "dots" | "lines" | "none", `guides` boolean, `fit-view` json, `min-zoom` number, `max-zoom` number, `viewport` json, `default-viewport` json, `clipboard` json, `error` slot, `empty` slot, `label` string, `size` "default" | "sm", `controls` boolean, `minimap` boolean, `toolbar` boolean, `selection-bar` boolean, `react-flow` json.
+- `<fab-canvas-connecting-context>`
 - `<fab-canvas-connection-line>` `connection-line-style` json, `connection-line-type` "default" | "simplebezier" | "smoothstep" | "step" | "straight" (required), `from-node` json (required), `from-handle` json (required), `from-x` number (required), `from-y` number (required), `to-x` number (required), `to-y` number (required), `from-position` "bottom" | "left" | "right" | "top" (required), `to-position` "bottom" | "left" | "right" | "top" (required), `connection-status` "invalid" | "valid" (required), `to-node` json (required), `to-handle` json (required), `pointer` json (required).
 - `<fab-canvas-context>`
-- `<fab-canvas-controls>` `position` "bottom-center" | "bottom-end" | "bottom-start" | "center-end" | "center-start" | "top-center" | "top-end" | "top-start", `has-history` boolean. No children.
+- `<fab-canvas-controls>` `controller` json, `position` "bottom-center" | "bottom-end" | "bottom-start" | "center-end" | "center-start" | "top-center" | "top-end" | "top-start", `has-history` boolean. No children.
 - `<fab-canvas-default-node>` `id` string (required), `type` string (required), `data` json (required), `selected` boolean (required), `dragging` boolean (required), `is-connectable` boolean (required), `status` "error" | "idle" | "running" | "skipped" | "success" | "warning", `invalid` string, `width` number, `height` number.
+- `<fab-canvas-drawn-parts-context>`
 - `<fab-canvas-edge>` `data` json, `source` string (required), `id` string (required), `type` string, `target` string (required), `selected` boolean, `animated` boolean, `deletable` boolean, `selectable` boolean, `source-x` number (required), `source-y` number (required), `target-x` number (required), `target-y` number (required), `source-position` "bottom" | "left" | "right" | "top" (required), `target-position` "bottom" | "left" | "right" | "top" (required), `label` slot, `label-style` json, `label-show-bg` boolean, `label-bg-style` json, `label-bg-padding` json, `label-bg-border-radius` number, `source-handle-id` string, `target-handle-id` string, `marker-start` string, `marker-end` string, `path-options` string, `interaction-width` number.
 - `<fab-canvas-edge-context>`
 - `<fab-canvas-edge-label>`
-- `<fab-canvas-edge-markers>` `canvas-id` string (required).
-- `<fab-canvas-engine>` `canvas-id` string (required), `nodes` json (required), `edges` json (required), `api` json (required), `mode` "edit" | "static" | "view" (required), `pan-on` "drag" | "scroll" (required), `is-editable` boolean (required), `is-disabled` boolean (required), `node-types` json, `edge-types` json, `background` "cross" | "dots" | "lines" | "none" (required), `grid-size` number (required), `snap-to-grid` boolean (required), `guides` boolean (required), `fit-view` json (required), `min-zoom` number (required), `max-zoom` number (required), `viewport` json, `default-viewport` json, `meta` json (required), `pending` json (required), `react-flow` json.
+- `<fab-canvas-empty>` `controller` json, `icon` slot, `title` slot, `description` slot.
+- `<fab-canvas-engine>` `canvas-id` string (required), `pan-on` "drag" | "scroll" (required), `edge-types` json, `background` "cross" | "dots" | "lines" | "none" (required), `guides` boolean (required), `fit-view` json, `min-zoom` number (required), `max-zoom` number (required), `viewport` json, `default-viewport` json, `react-flow` json.
+- `<fab-canvas-error>` `controller` json.
+- `<fab-canvas-gestures>` `is-scroll-pan` boolean (required).
 - `<fab-canvas-group-node>` `id` string (required), `type` string (required), `data` json (required), `selected` boolean (required), `dragging` boolean (required), `is-connectable` boolean (required), `status` "error" | "idle" | "running" | "skipped" | "success" | "warning", `invalid` string, `width` number, `height` number.
-- `<fab-canvas-handle>` `id` string, `kind` "source" | "target" (required), `side` "bottom" | "left" | "right" | "top" (required), `accepts` json, `produces` string, `max` number, `label` string.
-- `<fab-canvas-issues>`
-- `<fab-canvas-library>` `title` string, `items` json (required).
+- `<fab-canvas-handle>` `id` string, `kind` "source" | "target" (required), `side` "bottom" | "left" | "right" | "top" (required), `accepts` json, `produces` string, `max` number, `label` string, `show-label` boolean.
+- `<fab-canvas-issues>` `controller` json.
+- `<fab-canvas-kind-node>` `id` string (required), `type` string (required), `data` json (required), `selected` boolean (required), `dragging` boolean (required), `is-connectable` boolean (required), `status` "error" | "idle" | "running" | "skipped" | "success" | "warning", `invalid` string, `width` number, `height` number.
+- `<fab-canvas-layer>`
+- `<fab-canvas-library>` `title` string, `controller` json, `items` json.
+- `<fab-canvas-library-icon>` `entry` json (required).
+- `<fab-canvas-loading>` `controller` json.
+- `<fab-canvas-menu>`
+- `<fab-canvas-menu-button>` `label` string (required), `tooltip` string, `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `render` slot, `align` "end" | "start", `groups` json (required), `is-raised` boolean.
 - `<fab-canvas-minimap>`
-- `<fab-canvas-node>` `variant` "default" | "group" | "note" | "placeholder".
+- `<fab-canvas-node>` `variant` "default" | "group" | "note" | "placeholder" | "shape" | "text" | "unknown".
 - `<fab-canvas-node-content>`
 - `<fab-canvas-node-context>`
 - `<fab-canvas-node-description>`
+- `<fab-canvas-node-field>` `editing` json (required), `lines` "free" | "none" | "some".
 - `<fab-canvas-node-footer>`
 - `<fab-canvas-node-header>`
 - `<fab-canvas-node-icon>`
+- `<fab-canvas-node-part>` `part-id` string (required).
 - `<fab-canvas-node-resizer>` `min-width` number, `min-height` number, `keep-aspect-ratio` boolean.
 - `<fab-canvas-node-status>`
+- `<fab-canvas-node-text>` `data` json (required).
 - `<fab-canvas-node-title>`
 - `<fab-canvas-node-toolbar>` `side` "bottom" | "left" | "right" | "top", `is-visible` boolean.
+- `<fab-canvas-node-view>` `data` json (required), `id` string (required), `height` number, `width` number, `source-position` "bottom" | "left" | "right" | "top", `target-position` "bottom" | "left" | "right" | "top", `drag-handle` string, `parent-id` string, `draggable` boolean (required), `type` string (required), `selected` boolean (required), `deletable` boolean (required), `selectable` boolean (required), `z-index` number (required), `dragging` boolean (required), `is-connectable` boolean (required), `position-absolute-x` number (required), `position-absolute-y` number (required).
 - `<fab-canvas-note-node>` `id` string (required), `type` string (required), `data` json (required), `selected` boolean (required), `dragging` boolean (required), `is-connectable` boolean (required), `status` "error" | "idle" | "running" | "skipped" | "success" | "warning", `invalid` string, `width` number, `height` number.
-- `<fab-canvas-outline>`
-- `<fab-canvas-panel>` `position` "bottom-center" | "bottom-end" | "bottom-start" | "center-end" | "center-start" | "top-center" | "top-end" | "top-start".
+- `<fab-canvas-outline>` `controller` json.
+- `<fab-canvas-overlay>` `placement` "center" | "top".
+- `<fab-canvas-panel>` `position` "bottom-center" | "bottom-end" | "bottom-start" | "center-end" | "center-start" | "top-center" | "top-end" | "top-start", `covers` boolean.
+- `<fab-canvas-pickers>`
 - `<fab-canvas-placeholder-node>` `id` string (required), `type` string (required), `data` json (required), `selected` boolean (required), `dragging` boolean (required), `is-connectable` boolean (required), `status` "error" | "idle" | "running" | "skipped" | "success" | "warning", `invalid` string, `width` number, `height` number.
-- `<fab-canvas-search>`
-- `<fab-canvas-state-context>`
+- `<fab-canvas-ports>` `ports` json (required).
+- `<fab-canvas-progress>`
+- `<fab-canvas-search>` `controller` json.
+- `<fab-canvas-selection-bar>` `disabled` boolean, `orientation` "horizontal" | "vertical", `loop-focus` boolean, `render` slot, `size` "default" | "lg" | "sm", `variant` "default" | "ghost" | "inverted", `controller` json.
+- `<fab-canvas-shape>` `definition` json (required), `data` json (required), `width` number, `height` number.
+- `<fab-canvas-shape-words>` `inset` json.
+- `<fab-canvas-swatch>` `color` string (required).
+- `<fab-canvas-tab-stop-context>`
+- `<fab-canvas-tool-group>` `name` string (required), `tools` json (required), `tool` string (required), `render` slot (required), `is-open` boolean (required).
+- `<fab-canvas-tool-group-button>` `name` string (required), `tools` json (required), `tool` string (required), `render` slot (required).
+- `<fab-canvas-toolbar>` `disabled` boolean, `size` "default" | "lg" | "sm", `variant` "default" | "ghost" | "inverted", `render` slot, `orientation` "horizontal" | "vertical", `loop-focus` boolean, `controller` json, `items` json, `position` "bottom-center" | "bottom-end" | "bottom-start" | "center-end" | "center-start" | "top-center" | "top-end" | "top-start".
+- `<fab-canvas-tooltip>` `label` string (required).
 
 ```html
 <fab-canvas default-nodes='[{"id":"frontend","type":"group","position":{"x":0,"y":0},"width":320,"height":220,"data":{"label":"Frontend"}},{"id":"web","parentId":"frontend","extent":"parent","position":{"x":24,"y":48},"data":{"title":"Web app"}},{"id":"admin","parentId":"frontend","extent":"parent","position":{"x":24,"y":136},"data":{"title":"Admin"}},{"id":"backend","type":"group","position":{"x":420,"y":0},"width":320,"height":220,"data":{"label":"Backend"}},{"id":"api","parentId":"backend","extent":"parent","position":{"x":24,"y":48},"data":{"title":"API"}},{"id":"jobs","parentId":"backend","extent":"parent","position":{"x":24,"y":136},"data":{"title":"Jobs"}}]' default-edges='[{"id":"1","source":"web","target":"api"},{"id":"2","source":"admin","target":"api"},{"id":"3","source":"api","target":"jobs","type":"smoothstep"}]' label="Architecture" class="h-96 w-full rounded-xl">
@@ -3196,7 +3221,7 @@ import { Markdown } from "@/components/ui/markdown"
 - `<fab-record-view-body>`
 - `<fab-record-view-cover>` `src` string (required), `alt` string.
 - `<fab-record-view-footer>`
-- `<fab-record-view-frame>` `aside` slot, `footer` slot, `title` string (required), `context` slot, `state` "error" | "loading" | "missing" | "ready", `cover` slot, `actions` slot, `mode` "center" | "page" | "side", `description` string, `is-read-only` boolean, `mode-menu` slot.
+- `<fab-record-view-frame>` `aside` slot, `footer` slot, `title` string (required), `context` slot, `state` "error" | "loading" | "missing" | "ready", `cover` slot, `mode` "center" | "page" | "side", `actions` slot, `description` string, `is-read-only` boolean, `mode-menu` slot.
 - `<fab-record-view-header>` `context` slot, `actions` slot, `description` string, `is-read-only` boolean, `mode-menu` slot.
 - `<fab-record-view-mode-icon>` `mode` "center" | "page" | "side" (required).
 - `<fab-record-view-section>`
@@ -3264,7 +3289,7 @@ export function Badge({
 
 - `<fab-text-motion>` `effect` json, `loop` json, `by` "character" | "line" | "text" | "word", `from` "center" | "edges" | "end" | "random" | "start", `trigger` "mount" | "view".
 - `<fab-text-motion-group>` `trigger` "mount" | "view".
-- `<fab-text-motion-rotate>` `from` "center" | "edges" | "end" | "random" | "start", `effect` json, `by` "character" | "line" | "text" | "word", `texts` json (required), `interval` number, `trigger` "mount" | "view". No children.
+- `<fab-text-motion-rotate>` `from` "center" | "edges" | "end" | "random" | "start", `by` "character" | "line" | "text" | "word", `effect` json, `texts` json (required), `interval` number, `trigger` "mount" | "view". No children.
 
 ```html
 <div class="flex flex-col items-center gap-6">
@@ -3307,6 +3332,7 @@ Whole screens with their own content: `<fab-block name="…"></fab-block>`.
 - `board-01`: Project board
 - `calendar-app-01`: Calendar
 - `copilot-01`: Copilot
+- `diagram-01`: Diagram editor
 - `finance-01`: Finance dashboard
 - `forgot-password-01`: Forgot password
 - `login-01`: Login 01
@@ -3345,3 +3371,5 @@ Whole screens with their own content: `<fab-block name="…"></fab-block>`.
 - `signup-04`: Signup 04
 - `signup-05`: Signup 05
 - `studio-01`: Creative studio
+- `whiteboard-01`: Whiteboard
+- `wireframe-01`: Wireframe editor

@@ -237,6 +237,15 @@ export const automationIcons = {
       remixicon="RiPlayFill"
     />
   ),
+  stop: (
+    <IconPlaceholder
+      lucide="CircleStopIcon"
+      tabler="IconPlayerStop"
+      hugeicons="StopCircleIcon"
+      phosphor="StopCircleIcon"
+      remixicon="RiStopCircleLine"
+    />
+  ),
   add: (
     <IconPlaceholder
       lucide="PlusIcon"

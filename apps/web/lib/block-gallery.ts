@@ -19,6 +19,7 @@ export const BLOCK_CATEGORIES = [
   { id: "calendar", title: "Calendar" },
   { id: "projects", title: "Projects" },
   { id: "automation", title: "Automation" },
+  { id: "canvas", title: "Canvas" },
   { id: "settings", title: "Settings and team" },
   { id: "onboarding", title: "Onboarding" },
   { id: "authentication", title: "Authentication" },
@@ -76,6 +77,11 @@ const SUMMARIES: Record<string, string> = {
     "Every room's day at a glance, and the next free one.",
   "board-01": "Tickets on a board, with each one open beside it.",
   "automation-01": "A workflow of AI and app steps, with a test run to watch.",
+  "diagram-01":
+    "Shapes, tables and the lines between them, drawn and exported.",
+  "whiteboard-01": "A board for sketches, notes and pictures, drawn by hand.",
+  "wireframe-01":
+    "Screens of real components, linked, played and copied as code.",
   "settings-01": "Workspace settings that save as you change them.",
   "members-01": "Roles, invitations and seats for a team.",
   "billing-01": "The plan, usage against each limit, and invoices.",

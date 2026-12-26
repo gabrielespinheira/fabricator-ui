@@ -185,6 +185,62 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/canvas-static"),
   },
   {
+    slug: "canvas-agent",
+    title: "Canvas Agent",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/canvas-agent-proposal"),
+  },
+  {
+    slug: "canvas-automation",
+    title: "Canvas Automation",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/canvas-automation-run"),
+  },
+  {
+    slug: "canvas-diagram",
+    title: "Canvas Diagram",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/canvas-diagram-static"),
+  },
+  {
+    slug: "canvas-export",
+    title: "Canvas Export",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/canvas-export-media"),
+  },
+  {
+    slug: "canvas-inspector",
+    title: "Canvas Inspector",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/canvas-inspector-rows"),
+  },
+  {
+    slug: "canvas-live",
+    title: "Canvas Live",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/canvas-live-comments"),
+  },
+  {
+    slug: "canvas-whiteboard",
+    title: "Canvas Whiteboard",
+    height: "md",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/canvas-whiteboard-static"),
+  },
+  {
+    slug: "canvas-wireframe",
+    title: "Canvas Wireframe",
+    height: "lg",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/canvas-wireframe-prototype"),
+  },
+  {
     slug: "card",
     title: "Card",
     height: "lg",

@@ -1,0 +1,149 @@
+---
+title: Canvas Whiteboard
+description: A pen, a highlighter, an eraser and loose arrows for the Canvas, with notes, shapes, frames and pictures.
+component: true
+---
+
+<ComponentPreview name="canvas-whiteboard-demo" type="frame" fit={560} wide />
+
+Press P and draw. Press M for the highlighter, E to rub out what you go over, N for a note and L for an arrow. Paste a picture, a link or a few lines of text and each lands as what it is. A stylus draws with its pressure, and once it has, a finger pans instead of drawing.
+
+Canvas Whiteboard is a kit for the [Canvas](/docs/components/canvas) made for thinking together: the notes, shapes, text and frames of [Canvas Diagram](/docs/components/canvas-diagram), the pictures and links of [Canvas Export](/docs/components/canvas-export), and tools to draw by hand. Everything on it is a node, so it selects, moves, copies, exports and undoes like the rest.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabcli@latest add canvas-whiteboard
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Add Canvas, Canvas Diagram, Canvas Export and Toggle Group.</Step>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/canvas-whiteboard.tsx"
+  title="components/ui/canvas-whiteboard.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-whiteboard-model.ts"
+  title="lib/canvas-whiteboard-model.ts"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Canvas } from "@/components/ui/canvas"
+import { whiteboardKit } from "@/components/ui/canvas-whiteboard"
+```
+
+```tsx
+const kits = [whiteboardKit]
+
+<Canvas kits={kits} label="Retro board" className="h-[560px]" />
+```
+
+An empty board says what to do first and offers a note, words or a shape. The board comes with the diagram and export kits' parts it needs, so it's the only kit you pass. For tables, lanes or mind maps on the same board, use the diagram kit beside it.
+
+Several people on one board is [Canvas Live](/docs/components/canvas-live), which works with any kit.
+
+## Tools
+
+| Tool        | Key | What it does                                                                     |
+| ----------- | --- | -------------------------------------------------------------------------------- |
+| Pen         | P   | Draws a stroke, smoothed as it lands. Stays until another tool is picked         |
+| Highlighter | M   | Draws over what's there, which keeps its contrast underneath                     |
+| Eraser      | E   | What it goes over fades, and leaves when you lift. Escape brings it back         |
+| Note        | N   | A note, ready to type                                                            |
+| Shapes      | R   | A shape from the group, dragged to size                                          |
+| Text        | T   | Words on the board                                                               |
+| Arrow       | L   | Joins two things and follows them, or points at bare canvas when an end is loose |
+| Frame       | F   | A box round what's inside, which moves with it                                   |
+
+The pens have seven inks and three widths beside the toolbar. The choice is kept while the board is open, and one stroke is one undo step.
+
+A phone has the tools behind one button, without the pens and the eraser: drawing starts at tablet width. Strokes already on the board show at every size, and can be moved, recolored and deleted.
+
+## Pictures
+
+A pasted or dropped picture up to 1 MB stays in the document. Give the kit somewhere to put them and the board keeps an address instead, with a progress bar while it uploads and Retry when it fails:
+
+```tsx
+const kits = [
+  createWhiteboardKit({
+    onUpload: async (file, { onProgress }) => {
+      const { url } = await storage.put(file, { onProgress })
+      return url
+    },
+  }),
+]
+```
+
+## Examples
+
+### A drawing in a page
+
+Notes, a highlight and an arrow on a canvas nobody can change.
+
+<ComponentPreview name="canvas-whiteboard-static" previewClassName="h-auto" />
+
+### Whiteboard
+
+The [`whiteboard-01`](/blocks/whiteboard-01) block is a whole board: a retro with frames, people and comments.
+
+```bash
+npx fabcli@latest add whiteboard-01
+```
+
+## API Reference
+
+### createWhiteboardKit
+
+| Option     | Type                        | Description                                                  |
+| ---------- | --------------------------- | ------------------------------------------------------------ |
+| `exclude`  | `string[]`                  | Kinds, tools and commands to leave out, by id, such as `ink` |
+| `labels`   | `Partial<WhiteboardLabels>` | Every word it shows                                          |
+| `onUpload` | `(file, helpers) => …`      | Stores a picture and resolves with its address               |
+| `onExport` | `(file) => void`            | What to do with an exported file, in place of saving it      |
+| `formats`  | `CanvasFormatId[]`          | The formats the Export menu offers                           |
+| `title`    | `string`                    | Names the exported file                                      |
+
+`whiteboardKit` is `createWhiteboardKit()`.
+
+### Kinds
+
+| `type`  | `data`                              | Made by                                  |
+| ------- | ----------------------------------- | ---------------------------------------- |
+| `ink`   | `{ points, box, width, isMarker? }` | The pen and the highlighter              |
+| `arrow` | `{ from, to, line?, ends? }`        | The arrow, when an end is on bare canvas |
+
+A stroke is stored as the few points that say the most, in the size it was drawn, so it can be resized and stays small in a saved file.
+
+## Accessibility
+
+- Drawing by hand needs a pointer. Everything else on the board can be placed, written, moved, joined and deleted from the keyboard.
+- A stroke is named Drawing and a highlight Highlight, so neither is a nameless stop on the way through the board.
+- Notes grow with their words and keep 4.5:1 on every paper colour, in light and dark.
+- `CanvasOutline` reads a board as a list, from the top.

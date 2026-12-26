@@ -111,6 +111,14 @@
       "types": "./dist/ui/canvas.d.ts",
       "default": "./dist/ui/canvas.js"
     },
+    "./canvas-agent": {
+      "types": "./dist/ui/canvas-agent.d.ts",
+      "default": "./dist/ui/canvas-agent.js"
+    },
+    "./canvas-automation": {
+      "types": "./dist/ui/canvas-automation.d.ts",
+      "default": "./dist/ui/canvas-automation.js"
+    },
     "./canvas-commands": {
       "types": "./dist/ui/canvas-commands.d.ts",
       "default": "./dist/ui/canvas-commands.js"
@@ -118,6 +126,10 @@
     "./canvas-context": {
       "types": "./dist/ui/canvas-context.d.ts",
       "default": "./dist/ui/canvas-context.js"
+    },
+    "./canvas-diagram": {
+      "types": "./dist/ui/canvas-diagram.d.ts",
+      "default": "./dist/ui/canvas-diagram.js"
     },
     "./canvas-edge": {
       "types": "./dist/ui/canvas-edge.d.ts",
@@ -127,9 +139,69 @@
       "types": "./dist/ui/canvas-engine.d.ts",
       "default": "./dist/ui/canvas-engine.js"
     },
+    "./canvas-export": {
+      "types": "./dist/ui/canvas-export.d.ts",
+      "default": "./dist/ui/canvas-export.js"
+    },
+    "./canvas-gestures": {
+      "types": "./dist/ui/canvas-gestures.d.ts",
+      "default": "./dist/ui/canvas-gestures.js"
+    },
+    "./canvas-icons": {
+      "types": "./dist/ui/canvas-icons.d.ts",
+      "default": "./dist/ui/canvas-icons.js"
+    },
+    "./canvas-inspector": {
+      "types": "./dist/ui/canvas-inspector.d.ts",
+      "default": "./dist/ui/canvas-inspector.js"
+    },
+    "./canvas-live": {
+      "types": "./dist/ui/canvas-live.d.ts",
+      "default": "./dist/ui/canvas-live.js"
+    },
+    "./canvas-markup": {
+      "types": "./dist/ui/canvas-markup.d.ts",
+      "default": "./dist/ui/canvas-markup.js"
+    },
+    "./canvas-menus": {
+      "types": "./dist/ui/canvas-menus.d.ts",
+      "default": "./dist/ui/canvas-menus.js"
+    },
     "./canvas-node": {
       "types": "./dist/ui/canvas-node.d.ts",
       "default": "./dist/ui/canvas-node.js"
+    },
+    "./canvas-node-view": {
+      "types": "./dist/ui/canvas-node-view.d.ts",
+      "default": "./dist/ui/canvas-node-view.js"
+    },
+    "./canvas-panels": {
+      "types": "./dist/ui/canvas-panels.d.ts",
+      "default": "./dist/ui/canvas-panels.js"
+    },
+    "./canvas-popup-triggers": {
+      "types": "./dist/ui/canvas-popup-triggers.d.ts",
+      "default": "./dist/ui/canvas-popup-triggers.js"
+    },
+    "./canvas-popups": {
+      "types": "./dist/ui/canvas-popups.d.ts",
+      "default": "./dist/ui/canvas-popups.js"
+    },
+    "./canvas-tools": {
+      "types": "./dist/ui/canvas-tools.d.ts",
+      "default": "./dist/ui/canvas-tools.js"
+    },
+    "./canvas-whiteboard": {
+      "types": "./dist/ui/canvas-whiteboard.d.ts",
+      "default": "./dist/ui/canvas-whiteboard.js"
+    },
+    "./canvas-wireframe": {
+      "types": "./dist/ui/canvas-wireframe.d.ts",
+      "default": "./dist/ui/canvas-wireframe.js"
+    },
+    "./canvas-wireframe-icons": {
+      "types": "./dist/ui/canvas-wireframe-icons.d.ts",
+      "default": "./dist/ui/canvas-wireframe-icons.js"
     },
     "./card": {
       "types": "./dist/ui/card.d.ts",
@@ -639,13 +711,89 @@
       "types": "./dist/lib/bottom-nav-model.d.ts",
       "default": "./dist/lib/bottom-nav-model.js"
     },
+    "./lib/canvas-agent-model": {
+      "types": "./dist/lib/canvas-agent-model.d.ts",
+      "default": "./dist/lib/canvas-agent-model.js"
+    },
+    "./lib/canvas-agent-schema": {
+      "types": "./dist/lib/canvas-agent-schema.d.ts",
+      "default": "./dist/lib/canvas-agent-schema.js"
+    },
+    "./lib/canvas-anchors": {
+      "types": "./dist/lib/canvas-anchors.d.ts",
+      "default": "./dist/lib/canvas-anchors.js"
+    },
+    "./lib/canvas-arrange": {
+      "types": "./dist/lib/canvas-arrange.d.ts",
+      "default": "./dist/lib/canvas-arrange.js"
+    },
+    "./lib/canvas-automation-model": {
+      "types": "./dist/lib/canvas-automation-model.d.ts",
+      "default": "./dist/lib/canvas-automation-model.js"
+    },
+    "./lib/canvas-automation-svg": {
+      "types": "./dist/lib/canvas-automation-svg.d.ts",
+      "default": "./dist/lib/canvas-automation-svg.js"
+    },
+    "./lib/canvas-base-kinds": {
+      "types": "./dist/lib/canvas-base-kinds.d.ts",
+      "default": "./dist/lib/canvas-base-kinds.js"
+    },
     "./lib/canvas-clipboard": {
       "types": "./dist/lib/canvas-clipboard.d.ts",
       "default": "./dist/lib/canvas-clipboard.js"
     },
+    "./lib/canvas-command-model": {
+      "types": "./dist/lib/canvas-command-model.d.ts",
+      "default": "./dist/lib/canvas-command-model.js"
+    },
+    "./lib/canvas-controller": {
+      "types": "./dist/lib/canvas-controller.d.ts",
+      "default": "./dist/lib/canvas-controller.js"
+    },
+    "./lib/canvas-diagram-model": {
+      "types": "./dist/lib/canvas-diagram-model.d.ts",
+      "default": "./dist/lib/canvas-diagram-model.js"
+    },
+    "./lib/canvas-diagram-svg": {
+      "types": "./dist/lib/canvas-diagram-svg.d.ts",
+      "default": "./dist/lib/canvas-diagram-svg.js"
+    },
+    "./lib/canvas-diff": {
+      "types": "./dist/lib/canvas-diff.d.ts",
+      "default": "./dist/lib/canvas-diff.js"
+    },
+    "./lib/canvas-document": {
+      "types": "./dist/lib/canvas-document.d.ts",
+      "default": "./dist/lib/canvas-document.js"
+    },
+    "./lib/canvas-drag": {
+      "types": "./dist/lib/canvas-drag.d.ts",
+      "default": "./dist/lib/canvas-drag.js"
+    },
+    "./lib/canvas-edge-bends": {
+      "types": "./dist/lib/canvas-edge-bends.d.ts",
+      "default": "./dist/lib/canvas-edge-bends.js"
+    },
+    "./lib/canvas-edge-model": {
+      "types": "./dist/lib/canvas-edge-model.d.ts",
+      "default": "./dist/lib/canvas-edge-model.js"
+    },
+    "./lib/canvas-export-model": {
+      "types": "./dist/lib/canvas-export-model.d.ts",
+      "default": "./dist/lib/canvas-export-model.js"
+    },
+    "./lib/canvas-format": {
+      "types": "./dist/lib/canvas-format.d.ts",
+      "default": "./dist/lib/canvas-format.js"
+    },
     "./lib/canvas-geometry": {
       "types": "./dist/lib/canvas-geometry.d.ts",
       "default": "./dist/lib/canvas-geometry.js"
+    },
+    "./lib/canvas-glide": {
+      "types": "./dist/lib/canvas-glide.d.ts",
+      "default": "./dist/lib/canvas-glide.js"
     },
     "./lib/canvas-guides": {
       "types": "./dist/lib/canvas-guides.d.ts",
@@ -655,9 +803,29 @@
       "types": "./dist/lib/canvas-history.d.ts",
       "default": "./dist/lib/canvas-history.js"
     },
+    "./lib/canvas-insert": {
+      "types": "./dist/lib/canvas-insert.d.ts",
+      "default": "./dist/lib/canvas-insert.js"
+    },
+    "./lib/canvas-inspector-model": {
+      "types": "./dist/lib/canvas-inspector-model.d.ts",
+      "default": "./dist/lib/canvas-inspector-model.js"
+    },
+    "./lib/canvas-json-canvas": {
+      "types": "./dist/lib/canvas-json-canvas.d.ts",
+      "default": "./dist/lib/canvas-json-canvas.js"
+    },
     "./lib/canvas-keyboard": {
       "types": "./dist/lib/canvas-keyboard.d.ts",
       "default": "./dist/lib/canvas-keyboard.js"
+    },
+    "./lib/canvas-kit-model": {
+      "types": "./dist/lib/canvas-kit-model.d.ts",
+      "default": "./dist/lib/canvas-kit-model.js"
+    },
+    "./lib/canvas-labels": {
+      "types": "./dist/lib/canvas-labels.d.ts",
+      "default": "./dist/lib/canvas-labels.js"
     },
     "./lib/canvas-layout": {
       "types": "./dist/lib/canvas-layout.d.ts",
@@ -667,9 +835,93 @@
       "types": "./dist/lib/canvas-layout-dagre.d.ts",
       "default": "./dist/lib/canvas-layout-dagre.js"
     },
+    "./lib/canvas-layout-flow": {
+      "types": "./dist/lib/canvas-layout-flow.d.ts",
+      "default": "./dist/lib/canvas-layout-flow.js"
+    },
+    "./lib/canvas-layout-tree": {
+      "types": "./dist/lib/canvas-layout-tree.d.ts",
+      "default": "./dist/lib/canvas-layout-tree.js"
+    },
+    "./lib/canvas-live-doc": {
+      "types": "./dist/lib/canvas-live-doc.d.ts",
+      "default": "./dist/lib/canvas-live-doc.js"
+    },
+    "./lib/canvas-live-kit": {
+      "types": "./dist/lib/canvas-live-kit.d.ts",
+      "default": "./dist/lib/canvas-live-kit.js"
+    },
+    "./lib/canvas-live-model": {
+      "types": "./dist/lib/canvas-live-model.d.ts",
+      "default": "./dist/lib/canvas-live-model.js"
+    },
+    "./lib/canvas-markup-model": {
+      "types": "./dist/lib/canvas-markup-model.d.ts",
+      "default": "./dist/lib/canvas-markup-model.js"
+    },
+    "./lib/canvas-marquee": {
+      "types": "./dist/lib/canvas-marquee.d.ts",
+      "default": "./dist/lib/canvas-marquee.js"
+    },
+    "./lib/canvas-mermaid": {
+      "types": "./dist/lib/canvas-mermaid.d.ts",
+      "default": "./dist/lib/canvas-mermaid.js"
+    },
     "./lib/canvas-model": {
       "types": "./dist/lib/canvas-model.d.ts",
       "default": "./dist/lib/canvas-model.js"
+    },
+    "./lib/canvas-node-meta": {
+      "types": "./dist/lib/canvas-node-meta.d.ts",
+      "default": "./dist/lib/canvas-node-meta.js"
+    },
+    "./lib/canvas-outline": {
+      "types": "./dist/lib/canvas-outline.d.ts",
+      "default": "./dist/lib/canvas-outline.js"
+    },
+    "./lib/canvas-picker-model": {
+      "types": "./dist/lib/canvas-picker-model.d.ts",
+      "default": "./dist/lib/canvas-picker-model.js"
+    },
+    "./lib/canvas-route-index": {
+      "types": "./dist/lib/canvas-route-index.d.ts",
+      "default": "./dist/lib/canvas-route-index.js"
+    },
+    "./lib/canvas-routing": {
+      "types": "./dist/lib/canvas-routing.d.ts",
+      "default": "./dist/lib/canvas-routing.js"
+    },
+    "./lib/canvas-rules": {
+      "types": "./dist/lib/canvas-rules.d.ts",
+      "default": "./dist/lib/canvas-rules.js"
+    },
+    "./lib/canvas-safety": {
+      "types": "./dist/lib/canvas-safety.d.ts",
+      "default": "./dist/lib/canvas-safety.js"
+    },
+    "./lib/canvas-shades": {
+      "types": "./dist/lib/canvas-shades.d.ts",
+      "default": "./dist/lib/canvas-shades.js"
+    },
+    "./lib/canvas-space": {
+      "types": "./dist/lib/canvas-space.d.ts",
+      "default": "./dist/lib/canvas-space.js"
+    },
+    "./lib/canvas-stroke": {
+      "types": "./dist/lib/canvas-stroke.d.ts",
+      "default": "./dist/lib/canvas-stroke.js"
+    },
+    "./lib/canvas-structure": {
+      "types": "./dist/lib/canvas-structure.d.ts",
+      "default": "./dist/lib/canvas-structure.js"
+    },
+    "./lib/canvas-svg": {
+      "types": "./dist/lib/canvas-svg.d.ts",
+      "default": "./dist/lib/canvas-svg.js"
+    },
+    "./lib/canvas-tool-model": {
+      "types": "./dist/lib/canvas-tool-model.d.ts",
+      "default": "./dist/lib/canvas-tool-model.js"
     },
     "./lib/canvas-validation": {
       "types": "./dist/lib/canvas-validation.d.ts",
@@ -678,6 +930,30 @@
     "./lib/canvas-viewport": {
       "types": "./dist/lib/canvas-viewport.d.ts",
       "default": "./dist/lib/canvas-viewport.js"
+    },
+    "./lib/canvas-whiteboard-model": {
+      "types": "./dist/lib/canvas-whiteboard-model.d.ts",
+      "default": "./dist/lib/canvas-whiteboard-model.js"
+    },
+    "./lib/canvas-wireframe-elements": {
+      "types": "./dist/lib/canvas-wireframe-elements.d.ts",
+      "default": "./dist/lib/canvas-wireframe-elements.js"
+    },
+    "./lib/canvas-wireframe-layout": {
+      "types": "./dist/lib/canvas-wireframe-layout.d.ts",
+      "default": "./dist/lib/canvas-wireframe-layout.js"
+    },
+    "./lib/canvas-wireframe-model": {
+      "types": "./dist/lib/canvas-wireframe-model.d.ts",
+      "default": "./dist/lib/canvas-wireframe-model.js"
+    },
+    "./lib/canvas-wireframe-svg": {
+      "types": "./dist/lib/canvas-wireframe-svg.d.ts",
+      "default": "./dist/lib/canvas-wireframe-svg.js"
+    },
+    "./lib/canvas-wireframe-tree": {
+      "types": "./dist/lib/canvas-wireframe-tree.d.ts",
+      "default": "./dist/lib/canvas-wireframe-tree.js"
     },
     "./lib/carousel-model": {
       "types": "./dist/lib/carousel-model.d.ts",

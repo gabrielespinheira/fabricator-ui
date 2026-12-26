@@ -30,6 +30,13 @@ export const BLOCK_SCREENS: Readonly<Record<string, () => BlockScreen>> = {
     require("./settings-01/settings-01-screen").Settings01Screen,
   "members-01": () => require("./members-01/members-01-screen").Members01Screen,
   "billing-01": () => require("./billing-01/billing-01-screen").Billing01Screen,
+  "automation-01": () =>
+    require("./automation-01/automation-01-screen").Automation01Screen,
+  "diagram-01": () => require("./diagram-01/diagram-01-screen").Diagram01Screen,
+  "whiteboard-01": () =>
+    require("./whiteboard-01/whiteboard-01-screen").Whiteboard01Screen,
+  "wireframe-01": () =>
+    require("./wireframe-01/wireframe-01-screen").Wireframe01Screen,
 }
 
 /** Blocks the demo doesn't run yet: the menu lists them, disabled. */
@@ -37,7 +44,6 @@ export const PENDING_BLOCKS: readonly string[] = [
   "onboarding-01",
   "board-01",
   "resource-timeline-01",
-  "automation-01",
   "agent-01",
   "copilot-01",
   "studio-01",

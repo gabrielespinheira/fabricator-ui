@@ -1232,6 +1232,38 @@ export const Components: Record<string, any> = {
       ) || "candlestick-chart-plain"
     return { default: mod.default || mod[exportName] }
   }),
+  "canvas-agent-proposal": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-agent-proposal")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-agent-proposal"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-agent-workflow": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-agent-workflow")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-agent-workflow"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-automation-demo": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-automation-demo")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-automation-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-automation-run": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-automation-run")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-automation-run"
+    return { default: mod.default || mod[exportName] }
+  }),
   "canvas-controlled": React.lazy(async () => {
     const mod = await import("@/examples/base/canvas-controlled")
     const exportName =
@@ -1248,6 +1280,78 @@ export const Components: Record<string, any> = {
       ) || "canvas-demo"
     return { default: mod.default || mod[exportName] }
   }),
+  "canvas-diagram-entities": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-diagram-entities")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-diagram-entities"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-diagram-flowchart": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-diagram-flowchart")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-diagram-flowchart"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-diagram-mind-map": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-diagram-mind-map")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-diagram-mind-map"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-diagram-org-chart": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-diagram-org-chart")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-diagram-org-chart"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-diagram-states": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-diagram-states")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-diagram-states"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-diagram-static": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-diagram-static")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-diagram-static"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-diagram-system": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-diagram-system")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-diagram-system"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-export-demo": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-export-demo")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-export-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-export-media": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-export-media")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-export-media"
+    return { default: mod.default || mod[exportName] }
+  }),
   "canvas-flowchart": React.lazy(async () => {
     const mod = await import("@/examples/base/canvas-flowchart")
     const exportName =
@@ -1256,12 +1360,44 @@ export const Components: Record<string, any> = {
       ) || "canvas-flowchart"
     return { default: mod.default || mod[exportName] }
   }),
+  "canvas-inspector-demo": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-inspector-demo")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-inspector-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-inspector-rows": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-inspector-rows")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-inspector-rows"
+    return { default: mod.default || mod[exportName] }
+  }),
   "canvas-large": React.lazy(async () => {
     const mod = await import("@/examples/base/canvas-large")
     const exportName =
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "canvas-large"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-live-comments": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-live-comments")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-live-comments"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-live-room": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-live-room")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-live-room"
     return { default: mod.default || mod[exportName] }
   }),
   "canvas-pipeline-status": React.lazy(async () => {
@@ -1286,6 +1422,14 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "canvas-schema"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-seating-plan": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-seating-plan")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-seating-plan"
     return { default: mod.default || mod[exportName] }
   }),
   "canvas-states": React.lazy(async () => {
@@ -1318,6 +1462,38 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "canvas-validation"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-whiteboard-demo": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-whiteboard-demo")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-whiteboard-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-whiteboard-static": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-whiteboard-static")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-whiteboard-static"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-wireframe-demo": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-wireframe-demo")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-wireframe-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "canvas-wireframe-prototype": React.lazy(async () => {
+    const mod = await import("@/examples/base/canvas-wireframe-prototype")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "canvas-wireframe-prototype"
     return { default: mod.default || mod[exportName] }
   }),
   "card-connection": React.lazy(async () => {

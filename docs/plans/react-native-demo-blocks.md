@@ -244,7 +244,7 @@ A block is done when:
 - [ ] Port `billing-01`, with the demo `use-billing-view`.
 - [ ] Port `onboarding-01`.
 - [ ] Port `board-01`.
-- [ ] Port `automation-01`: on phones the canvas full screen with the library and inspector as sheets; on iPad as side panels.
+- [x] Port `automation-01`: on phones the canvas full screen with the library and inspector as sheets; on iPad as side panels. Built with `diagram-01`, `whiteboard-01` and `wireframe-01` in [Canvas 2](canvas-2.md), which holds the evidence.
 - [ ] Empty `PENDING_BLOCKS`, and make the coverage test require every block.
 - [x] Update `docs/PLATFORMS.md` (the demo runs the screen blocks; `--scope blocks`; `--platform android`) and `demos/README.md` (the react-native row).
 - [ ] Run the checks in the Definition of Done and record the evidence under each item above.

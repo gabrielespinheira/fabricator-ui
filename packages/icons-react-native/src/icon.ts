@@ -34,6 +34,8 @@ export type IconProps = Omit<SvgProps, "color"> & {
 
 export type IconComponent = ((props: IconProps) => ReactElement) & {
   displayName?: string
+  /** The icon as data, to draw it somewhere a view can't go. */
+  data?: IconData
 }
 
 /** Renders stroke icon data with react-native-svg. */

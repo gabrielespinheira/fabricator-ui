@@ -1,0 +1,35 @@
+/* MARK: Canvas export */
+
+/* A picture fills its node to the edge; the node's corners crop it. One that
+     came without a size takes the size the kind is added with. */
+.cn-canvas-image {
+  @apply size-full max-w-none min-w-0 gap-0 overflow-hidden bg-muted p-0 not-data-sized:h-40 not-data-sized:w-60;
+}
+
+/* Fainter until it's stored somewhere it can be seen from again. */
+.cn-canvas-image-picture {
+  @apply transition-opacity duration-move ease-move select-none data-waiting:opacity-50;
+}
+
+.cn-canvas-image-empty {
+  @apply gap-(--density-8) p-(--density-12) text-center text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground [&>svg]:size-(--density-icon-20);
+}
+
+/* Over the picture's lower edge, on its own ground so any picture is fine. A
+     small one keeps only the button, which says what it does by its name. */
+.cn-canvas-image-status {
+  @apply gap-(--density-8) bg-surface-3 px-(--density-12) py-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-destructive-text @max-[10rem]/canvas-image:justify-center @max-[10rem]/canvas-image:px-(--density-4) @max-[10rem]/canvas-image:py-(--density-4);
+}
+
+/* Its words give way first: what's left still says it by its name. */
+.cn-canvas-image-words {
+  @apply min-w-0 @max-[10rem]/canvas-image:sr-only;
+}
+
+.cn-canvas-link {
+  @apply w-full min-w-[calc(var(--density-36)*5)];
+}
+
+.cn-canvas-link-site {
+  @apply line-clamp-1;
+}

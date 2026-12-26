@@ -6,15 +6,9 @@ import { automationIcons } from "@/registry/bases/__base__/blocks/automation-01/
 import { AUTOMATION_STATS } from "@/registry/bases/__base__/blocks/automation-01/lib/automation-data"
 import {
   type AutomationRun,
-  type AutomationStepData,
-  formatDuration,
-  readStep,
+  isResourceEdge,
 } from "@/registry/bases/__base__/blocks/automation-01/lib/automation-model"
-import {
-  type CanvasEdge,
-  type CanvasNode,
-} from "@/registry/bases/__base__/lib/canvas-model"
-import { isImeComposing } from "@/registry/bases/__base__/lib/keyboard-model"
+import { type CanvasNode } from "@/registry/bases/__base__/lib/canvas-model"
 import {
   AppShellPanelClose,
   AppShellPanelContent,
@@ -23,44 +17,50 @@ import {
 } from "@/registry/bases/__base__/ui/app-shell"
 import { Badge } from "@/registry/bases/__base__/ui/badge"
 import { Button } from "@/registry/bases/__base__/ui/button"
-import { Field, FieldLabel } from "@/registry/bases/__base__/ui/field"
-import { Input } from "@/registry/bases/__base__/ui/input"
+import {
+  type CanvasController,
+  useCanvas,
+} from "@/registry/bases/__base__/ui/canvas"
+import { formatRunDuration } from "@/registry/bases/__base__/ui/canvas-automation"
+import { CanvasInspectorFields } from "@/registry/bases/__base__/ui/canvas-inspector"
 
-type InspectorProps = {
-  nodes: readonly CanvasNode[]
-  edges: readonly CanvasEdge[]
+/**
+ * The panel beside the canvas: what's selected, or the workflow. The rows come
+ * from each kind of step; what a step runs after and before is the app's.
+ */
+export function AutomationInspector({
+  canvas: controller,
+  run,
+}: {
+  canvas: CanvasController
   run: AutomationRun | null
-  /** The step picked on the canvas; the workflow's summary without one. */
-  selectedId: string | null
-  onRename: (id: string, title: string) => void
-  onDelete: (id: string) => void
-  onShowStep: (id: string) => void
-}
-
-const STATUS_LABELS: Record<string, string> = {
-  running: "Running",
-  success: "Passed",
-  skipped: "Skipped",
-  error: "Failed",
-  warning: "Needs a look",
-}
-
-/** The panel beside the canvas: the picked step's settings, or the workflow. */
-export function AutomationInspector(props: InspectorProps) {
-  const node = props.nodes.find(({ id }) => id === props.selectedId)
-  const step = readStep(node)
+}) {
+  const canvas = useCanvas(controller)
+  const { nodeIds, edgeIds } = canvas.selection
+  const [nodeId] = nodeIds
+  const node =
+    nodeId !== undefined && nodeIds.length + edgeIds.length === 1
+      ? canvas.nodes.find(({ id }) => id === nodeId)
+      : undefined
+  // A group or a note has rows and no part in the flow.
+  const step = node && canvas.getKind(node.type)?.ports ? node : undefined
+  const hasSelection = nodeIds.length + edgeIds.length > 0
   return (
     <>
       <AppShellPanelHeader className="ps-(--density-16)">
-        <AppShellPanelTitle>{step ? "Step" : "Workflow"}</AppShellPanelTitle>
+        <AppShellPanelTitle>
+          {step ? "Step" : hasSelection ? "Selection" : "Workflow"}
+        </AppShellPanelTitle>
         <AppShellPanelClose />
       </AppShellPanelHeader>
       <AppShellPanelContent className="flex flex-col gap-(--density-24) px-(--density-16) pt-(--density-8) pb-[max(var(--density-24),env(safe-area-inset-bottom))]">
-        {node && step ? (
-          <StepDetails key={node.id} node={node} step={step} {...props} />
-        ) : (
-          <WorkflowSummary {...props} />
-        )}
+        {step && <StepSummary canvas={canvas} node={step} />}
+        <CanvasInspectorFields
+          controller={controller}
+          className="-mx-(--density-12)"
+        />
+        {step && <StepDetails key={step.id} canvas={canvas} node={step} />}
+        {!hasSelection && <WorkflowSummary canvas={canvas} run={run} />}
       </AppShellPanelContent>
     </>
   )
@@ -93,50 +93,39 @@ function Facts({
       {facts.map((fact) => (
         <div key={fact.label} className="contents">
           <dt className="text-muted-foreground">{fact.label}</dt>
-          <dd
-            className={
-              fact.value === "Not set"
-                ? "min-w-0 text-destructive-text"
-                : "min-w-0 wrap-break-word"
-            }
-          >
-            {fact.value}
-          </dd>
+          <dd className="min-w-0 wrap-break-word">{fact.value}</dd>
         </div>
       ))}
     </dl>
   )
 }
 
+/** Steps by name. Pressing one goes to it on the canvas. */
 function StepLinks({
+  canvas,
   ids,
-  nodes,
   empty,
-  onShowStep,
 }: {
+  canvas: CanvasController
   ids: readonly string[]
-  nodes: readonly CanvasNode[]
   empty: string
-  onShowStep: (id: string) => void
 }) {
-  const steps = ids.flatMap((id) => {
-    const step = readStep(nodes.find((node) => node.id === id))
-    return step ? [{ id, step }] : []
-  })
-  if (steps.length === 0)
-    return <p className="text-muted-foreground">{empty}</p>
+  if (ids.length === 0) return <p className="text-muted-foreground">{empty}</p>
   return (
     <ul className="-mx-(--density-8) flex flex-col">
-      {steps.map(({ id, step }) => (
+      {ids.map((id) => (
         <li key={id}>
           <Button
             variant="ghost"
             size="sm"
             className="w-full justify-start"
-            onClick={() => onShowStep(id)}
+            onClick={() => {
+              canvas.select({ nodeIds: [id] })
+              canvas.focusNode(id)
+            }}
           >
-            {automationIcons[step.icon]}
-            <span className="truncate">{step.title}</span>
+            {canvas.getKind(canvas.getNode(id)?.type)?.icon}
+            <span className="truncate">{canvas.getNodeName(id)}</span>
           </Button>
         </li>
       ))}
@@ -144,111 +133,85 @@ function StepLinks({
   )
 }
 
-function StepDetails({
-  node,
-  step,
-  nodes,
-  edges,
-  onRename,
-  onDelete,
-  onShowStep,
-}: InspectorProps & { node: CanvasNode; step: AutomationStepData }) {
-  const id = React.useId()
-  const [title, setTitle] = React.useState(step.title)
-  const isResource = (id: string) =>
-    readStep(nodes.find((other) => other.id === id))?.kind === "resource"
-  const incoming = edges.filter((edge) => edge.target === node.id)
-  const before = incoming.filter(({ source }) => !isResource(source))
-  const uses = incoming.filter(({ source }) => isResource(source))
-  const after = edges.filter((edge) => edge.source === node.id)
-  const status = node.status && STATUS_LABELS[node.status]
+const STATUS = {
+  running: { label: "Running", variant: "info" },
+  success: { label: "Passed", variant: "success" },
+  skipped: { label: "Skipped", variant: "outline" },
+  error: { label: "Failed", variant: "destructive" },
+  warning: { label: "Needs a look", variant: "warning" },
+} as const
 
-  function saveTitle() {
-    const next = title.trim()
-    if (next && next !== step.title) onRename(node.id, next)
-    else setTitle(step.title)
-  }
+type StepProps = { canvas: CanvasController; node: CanvasNode }
 
+function getText(value: unknown) {
+  return typeof value === "string" ? value : undefined
+}
+
+function StepSummary({ canvas, node }: StepProps) {
+  const { status, data } = node
+  const kind = canvas.getKind(node.type)
+  const badge = status && status !== "idle" ? STATUS[status] : undefined
+  return (
+    <div className="flex flex-col gap-(--density-12)">
+      <p className="text-pretty text-muted-foreground">
+        {getText(data.description) ?? kind?.description}
+      </p>
+      <div className="flex flex-wrap gap-(--density-6)">
+        <Badge variant="secondary">
+          {kind?.icon}
+          {getText(data.app) ?? kind?.label}
+        </Badge>
+        {badge && <Badge variant={badge.variant}>{badge.label}</Badge>}
+      </div>
+    </div>
+  )
+}
+
+function StepDetails({ canvas, node }: StepProps) {
+  const incoming = canvas.edges.filter(({ target }) => target === node.id)
+  const outgoing = canvas.edges.filter(({ source }) => source === node.id)
+  const { output, durationMs } = node.result ?? {}
+  const handles = canvas.getHandles(node.id)
+  const isResource = outgoing.some(isResourceEdge)
+  const hasUses = handles.some(({ kind, id }) => kind === "target" && id)
+  const isLed = handles.some(({ kind, id }) => kind === "target" && !id)
   return (
     <>
-      <div className="flex flex-col gap-(--density-12)">
-        <Field>
-          <FieldLabel htmlFor={`${id}-title`}>Name</FieldLabel>
-          <Input
-            id={`${id}-title`}
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            onBlur={saveTitle}
-            onKeyDown={(event) => {
-              if (isImeComposing(event.nativeEvent)) return
-              if (event.key === "Enter") saveTitle()
-              if (event.key === "Escape") setTitle(step.title)
-            }}
-          />
-        </Field>
-        <p className="text-pretty text-muted-foreground">{step.description}</p>
-        <div className="flex flex-wrap gap-(--density-6)">
-          <Badge variant="secondary">
-            {automationIcons[step.icon]}
-            {step.app}
-          </Badge>
-          {status && (
-            <Badge
-              variant={
-                node.status === "success"
-                  ? "success"
-                  : node.status === "running"
-                    ? "info"
-                    : "outline"
-              }
-            >
-              {status}
-            </Badge>
-          )}
-        </div>
-        {node.invalid && (
-          <p className="text-destructive-text">{node.invalid}</p>
-        )}
-      </div>
-      <Section title="Settings">
-        <Facts facts={step.settings} />
-      </Section>
-      {step.kind === "agent" && (
+      {hasUses && (
         <Section title="Uses">
           <StepLinks
-            ids={uses.map(({ source }) => source)}
-            nodes={nodes}
+            canvas={canvas}
+            ids={incoming.filter(isResourceEdge).map(({ source }) => source)}
             empty="No model yet. Connect one to its Model port."
-            onShowStep={onShowStep}
           />
         </Section>
       )}
-      {step.kind !== "trigger" && step.kind !== "resource" && (
+      {isLed && (
         <Section title="Runs after">
           <StepLinks
-            ids={before.map(({ source }) => source)}
-            nodes={nodes}
+            canvas={canvas}
+            ids={incoming
+              .filter((edge) => !isResourceEdge(edge))
+              .map(({ source }) => source)}
             empty="Nothing yet. Connect a step into this one."
-            onShowStep={onShowStep}
           />
         </Section>
       )}
-      <Section title={step.kind === "resource" ? "Used by" : "Runs before"}>
+      <Section title={isResource ? "Used by" : "Runs before"}>
         <StepLinks
-          ids={after.map(({ target }) => target)}
-          nodes={nodes}
+          canvas={canvas}
+          ids={outgoing.map(({ target }) => target)}
           empty="Nothing. The run ends here."
-          onShowStep={onShowStep}
         />
       </Section>
-      {node.status === "success" && step.sample && (
+      {output !== undefined && (
         <Section title="Last test run">
           <div className="flex flex-col gap-(--density-4) rounded-(--radius-control) bg-muted px-(--density-12) py-(--density-8)">
             <span className="font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) wrap-break-word">
-              {step.sample.output}
+              {output}
             </span>
             <span className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums">
-              {formatDuration(step.sample.durationMs)}
+              {formatRunDuration(durationMs ?? 0)}
             </span>
           </div>
         </Section>
@@ -256,7 +219,8 @@ function StepDetails({
       <Button
         variant="outline"
         className="self-start text-destructive-text"
-        onClick={() => onDelete(node.id)}
+        disabled={!canvas.isEditable}
+        onClick={() => canvas.deleteElements({ nodeIds: [node.id] })}
       >
         {automationIcons.trash}
         Delete step
@@ -265,51 +229,50 @@ function StepDetails({
   )
 }
 
-function WorkflowSummary({ nodes, edges, run, onShowStep }: InspectorProps) {
-  const steps = nodes.filter((node) => readStep(node))
-  const issues = steps.filter((node) => node.invalid)
+const RESULTS: Record<AutomationRun["status"], string> = {
+  running: "Running",
+  success: "Passed",
+  stopped: "Stopped",
+}
+
+function WorkflowSummary({
+  canvas,
+  run,
+}: {
+  canvas: CanvasController
+  run: AutomationRun | null
+}) {
+  const steps = canvas.nodes.filter(({ type }) => canvas.getKind(type)?.ports)
+  const issues = canvas.getIssues()
   return (
     <>
       <p className="text-pretty text-muted-foreground">
-        Pick a step on the canvas to rename it, check its settings and see what
+        Pick a step on the canvas to rename it, change its settings and see what
         it returned in the last test run.
       </p>
       <Section title="Overview">
         <Facts
           facts={[
             { label: "Steps", value: String(steps.length) },
-            { label: "Connections", value: String(edges.length) },
+            { label: "Connections", value: String(canvas.edges.length) },
             ...AUTOMATION_STATS,
           ]}
         />
       </Section>
       <Section title={issues.length > 0 ? "Fix before publishing" : "Ready"}>
-        {issues.length > 0 ? (
-          <StepLinks
-            ids={issues.map(({ id }) => id)}
-            nodes={nodes}
-            empty=""
-            onShowStep={onShowStep}
-          />
-        ) : (
-          <p className="text-muted-foreground">Every step is set up.</p>
-        )}
+        <StepLinks
+          canvas={canvas}
+          ids={issues.map(({ nodeId }) => nodeId)}
+          empty="Every step is set up."
+        />
       </Section>
       {run && (
         <Section title="Last test run">
           <Facts
             facts={[
-              {
-                label: "Result",
-                value:
-                  run.status === "running"
-                    ? "Running"
-                    : run.status === "stopped"
-                      ? "Stopped"
-                      : "Passed",
-              },
+              { label: "Result", value: RESULTS[run.status] },
               { label: "Steps", value: String(run.path.length) },
-              { label: "Took", value: formatDuration(run.durationMs) },
+              { label: "Took", value: formatRunDuration(run.durationMs) },
             ]}
           />
         </Section>

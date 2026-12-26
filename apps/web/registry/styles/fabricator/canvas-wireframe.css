@@ -1,0 +1,109 @@
+/* MARK: Canvas screens */
+
+/* A device on the canvas is as big as its screen really is, so what's in it
+     is drawn at the size it ships at. Lines leave its buttons, so its sides
+     have no dots; one still ends anywhere on it. */
+.cn-canvas-screen {
+  @apply outline-hidden! data-[variant=shape]:min-h-0! data-[variant=shape]:min-w-0! data-selected:[&_[data-slot=canvas-screen-title]]:text-foreground [&~[data-slot=canvas-side]]:hidden;
+}
+
+/* The frame's name sits over it, as a frame's does, and is what people grab.
+     It keeps its size on the page while the canvas is zoomed out. */
+.cn-canvas-screen-title {
+  @apply start-0 bottom-full max-w-[calc(100%/var(--canvas-screen-scale,1))] origin-bottom-left [scale:var(--canvas-screen-scale,1)] cursor-grab gap-(--density-8) pb-(--density-8) text-muted-foreground transition-colors duration-feedback ease-feedback group-hover/canvas-node:text-foreground;
+}
+
+.cn-canvas-screen-name {
+  @apply flex-none text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
+}
+
+.cn-canvas-screen-path {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-normal text-muted-foreground;
+}
+
+/* The device's own widths are for a page; here the canvas gives the size. The
+     ring round a picked screen follows its body, buttons left out. */
+.cn-canvas-screen-device {
+  @apply max-w-none data-greyscale:grayscale group-focus-visible/canvas-node:[&_[data-slot=device-body]]:outline-2 group-focus-visible/canvas-node:[&_[data-slot=device-body]]:outline-offset-4 group-focus-visible/canvas-node:[&_[data-slot=device-body]]:outline-ring group-data-mark/canvas-node:[&_[data-slot=device-body]]:outline-2 group-data-mark/canvas-node:[&_[data-slot=device-body]]:outline-offset-2 group-data-[mark=added]/canvas-node:[&_[data-slot=device-body]]:outline-success group-data-[mark=added]/canvas-node:[&_[data-slot=device-body]]:outline-dashed group-data-[mark=changed]/canvas-node:[&_[data-slot=device-body]]:outline-info group-data-[mark=removed]/canvas-node:[&_[data-slot=device-body]]:outline-destructive group-data-[mark=removed]/canvas-node:[&_[data-slot=device-body]]:outline-dashed group-data-selected/canvas-node:[&_[data-slot=device-body]]:outline-2 group-data-selected/canvas-node:[&_[data-slot=device-body]]:outline-offset-4 group-data-selected/canvas-node:[&_[data-slot=device-body]]:outline-primary;
+}
+
+/* The clock and the home indicator lie over the screen, so a page starts
+     under one and ends above the other. */
+.cn-canvas-screen-page {
+  @apply in-data-handheld:pt-(--device-inset-top) in-data-handheld:pb-(--device-inset-bottom) in-data-handheld:[&_[data-slot=bottom-nav]]:bottom-(--device-inset-bottom);
+}
+
+.cn-canvas-screen-content {
+  @apply bg-background;
+}
+
+/* MARK: Picking and moving */
+
+/* It clips, so the browser would take a finger's drag here as a scroll and
+     end it; the canvas pans and moves things itself. */
+.cn-canvas-screen-parts {
+  @apply cursor-default touch-none;
+}
+
+/* What a press would pick is outlined lightly, and what's picked in the
+     primary colour, clear of a button that's filled with it. A bar runs from
+     edge to edge, so its outline is inside. The line stays as thick on the
+     page when the canvas is zoomed out. */
+.cn-canvas-screen-part {
+  @apply rounded-(--radius-inner) outline-offset-2 data-hovered:outline-[calc(1px*var(--canvas-screen-scale,1))] data-hovered:outline-primary/50 data-moving:bg-background/70 data-pinned:z-1 data-pinned:rounded-none data-pinned:outline-offset-[calc(-2px*var(--canvas-screen-scale,1))] data-selected:outline-[calc(1.5px*var(--canvas-screen-scale,1))] data-selected:outline-primary;
+}
+
+/* Where what's being moved would land. */
+.cn-canvas-screen-drop {
+  @apply rounded-full bg-primary data-[direction=column]:h-[calc(2px*var(--canvas-screen-scale,1))] data-[direction=column]:-translate-y-1/2 data-[direction=row]:w-[calc(2px*var(--canvas-screen-scale,1))] data-[direction=row]:-translate-x-1/2;
+}
+
+/* What's being moved, as a small card under the pointer. */
+.cn-canvas-screen-ghost {
+  @apply z-30 mt-(--density-8) ml-(--density-8) h-(--density-32) max-w-48 gap-(--density-8) rounded-(--radius-control) bg-surface-4 px-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) text-foreground shadow-surface-4 [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:text-muted-foreground;
+}
+
+.cn-canvas-screen-empty {
+  @apply m-(--density-16) rounded-(--radius-surface) border border-dashed text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+}
+
+/* A screen longer than its device: a step up or down, at the edge there's
+     more past. */
+.cn-canvas-screen-more {
+  @apply inset-x-0 mx-auto rounded-full shadow-surface-3 data-[side=above]:top-[8%] data-[side=below]:bottom-[6%];
+}
+
+/* A line may leave a screen on either side, so its dots show only while they
+     can be used, on the frame's edge beside what they belong to. */
+.cn-canvas-screen-handle {
+  @apply not-group-hover/canvas-node:data-connected:opacity-0 group-data-selected/canvas-node:data-connected:opacity-100 data-[side=right]:-right-(--density-8) [&_[data-slot=canvas-handle-label]]:hidden;
+}
+
+/* MARK: Canvas prototype */
+
+.cn-canvas-prototype {
+  @apply bg-background;
+}
+
+.cn-canvas-prototype-bar {
+  @apply gap-(--density-4) p-(--density-8);
+}
+
+.cn-canvas-prototype-name {
+  @apply ps-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
+}
+
+.cn-canvas-prototype-stage {
+  @apply p-(--density-16) pt-0;
+}
+
+/* Drawn at its real size and scaled as a picture, so the page in it is laid
+     out as it will be on the device. */
+.cn-canvas-prototype-device {
+  @apply origin-top-left;
+}
+
+/* A page that opens fades in over the last. */
+.cn-canvas-prototype-screen {
+  @apply outline-hidden transition-opacity duration-move ease-move starting:opacity-0;
+}

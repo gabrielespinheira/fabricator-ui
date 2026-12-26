@@ -1,0 +1,59 @@
+/* MARK: Canvas inspector */
+
+/* A column of rows that fills whatever holds it: a side of the page, or a
+     panel over the canvas, which gives it the surface. As dense as the rows
+     inside it, so the title starts where they do. */
+.cn-canvas-inspector {
+  @apply h-full w-full pointer-fine:density-compact;
+}
+
+/* The rows alone, in a panel of the app's, which has the scrolling. */
+.cn-canvas-inspector-fields {
+  @apply gap-(--density-12) pointer-fine:density-compact;
+}
+
+.cn-canvas-inspector-header {
+  @apply h-(--density-48) gap-(--density-8) px-(--density-16);
+}
+
+.cn-canvas-inspector-icon {
+  @apply text-muted-foreground [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+}
+
+.cn-canvas-inspector-title {
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking);
+}
+
+.cn-canvas-inspector-kind {
+  @apply max-w-1/2 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* The rows bring an inset of their own, so they start under the title. */
+.cn-canvas-inspector-body {
+  @apply gap-(--density-12) px-(--density-4) pb-(--density-16);
+}
+
+.cn-canvas-inspector-note {
+  @apply px-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-pretty text-muted-foreground;
+}
+
+/* What's wrong with it, over the rows that put it right. */
+.cn-canvas-inspector-issue {
+  @apply mx-(--density-12) rounded-(--radius-control) bg-destructive/8 px-(--density-12) py-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-destructive-text;
+}
+
+/* Two short rows under one another. The ring says which is on, so the pill the
+     group slides behind its items stays out. */
+.cn-canvas-inspector-colors {
+  @apply grid h-auto w-full grid-cols-5 justify-items-start gap-y-(--density-4) rounded-none bg-transparent p-0 shadow-none [&_[data-slot=fluid-hover-highlight]]:hidden [&_[data-slot=fluid-hover-selection]]:hidden;
+}
+
+.cn-canvas-inspector-color {
+  @apply size-(--density-24) min-w-0 rounded-full bg-transparent p-0 shadow-none ring-inset hover:bg-hover data-pressed:bg-transparent data-pressed:ring-[1.5px] data-pressed:ring-foreground pointer-coarse:size-(--density-32);
+}
+
+/* Half the screen on a phone, with the canvas live above it: no scrim, and
+     presses go through. */
+.cn-canvas-inspector-sheet {
+  @apply h-[50dvh] gap-0 pb-[env(safe-area-inset-bottom)] [[data-slot=sheet-overlay]:has(~&)]:pointer-events-none [[data-slot=sheet-overlay]:has(~&)]:bg-transparent! [[data-slot=sheet-overlay]:has(~&)]:backdrop-blur-none;
+}
