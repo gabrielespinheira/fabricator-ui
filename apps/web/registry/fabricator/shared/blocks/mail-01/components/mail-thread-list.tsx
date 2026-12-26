@@ -149,7 +149,7 @@ function ThreadRow({
       {thread.isUnread && (
         <span
           aria-hidden
-          className="absolute start-0 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-primary"
+          className="absolute start-0 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-primary-mark"
         />
       )}
       {/* The avatar turns into the row's checkbox under the pointer, with the

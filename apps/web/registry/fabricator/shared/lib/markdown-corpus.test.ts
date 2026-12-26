@@ -100,7 +100,7 @@ describe("byte for byte", () => {
 function getBlockRanges(document: EditorDocument) {
   let offset = document.frontmatterSource?.length ?? 0
   return document.blocks.map((block) => {
-    const before = block.source?.before.length ?? 0
+    const before = block.source?.before?.length ?? 0
     const length = block.source?.text.length ?? 0
     const start = offset + before
     offset = start + length

@@ -35,7 +35,7 @@ const setDensity = async (page, density) => {
 const heights = {
   sm: [14, 18, 22],
   default: [18, 22, 26],
-  lg: [28, 36, 44],
+  lg: [34, 36, 38],
 }
 const densities = ["compact", "default", "spacious"]
 

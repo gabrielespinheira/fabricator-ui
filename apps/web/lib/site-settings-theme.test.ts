@@ -8,6 +8,7 @@ import { LOADER_NAMES } from "@/registry/fabricator/loader"
 import {
   MOTION_OPTIONS,
   RADIUS_OPTIONS,
+  ROLE_PRESETS,
   SURFACE_PRESETS,
 } from "@/registry/fabricator/look-presets"
 import { getThemeAttributes, getThemeStyle } from "@/registry/fabricator/theme"
@@ -65,15 +66,18 @@ describe("the site's theme", () => {
       ...LOADER_NAMES.map((loader) => ({ loader })),
       ...TYPEFACES.map((font) => ({ font })),
       ...SURFACE_PRESETS.map(({ tint }) => ({ surface: tint })),
+      ...ROLE_PRESETS.primary.map(({ color }) => ({
+        colors: { ...ROLE_DEFAULTS, primary: color },
+      })),
       {
         colors: {
           ...ROLE_DEFAULTS,
           primary: { hue: 260, chroma: 0.2 },
-          success: { hue: 150, chroma: 0.1 },
+          success: { hue: 150, chroma: 0.1, lightness: 0.7 },
         },
       },
       {
-        radius: "pill",
+        radius: "xlarge",
         density: "compact",
         motion: "snappy",
         loader: "blueprint",

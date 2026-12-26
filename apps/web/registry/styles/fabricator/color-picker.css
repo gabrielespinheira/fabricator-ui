@@ -9,7 +9,7 @@
      --color-picker-checker paints the squares behind translucent colors:
      the foreground at 14% over the surface, so it follows the theme. */
 .cn-color-picker {
-  @apply w-[calc(204px+var(--density-36)*8/3)] gap-(--density-10) rounded-(--radius-surface) bg-card p-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-card-foreground shadow-surface-2 [--color-picker-checker:color-mix(in_oklab,var(--foreground)_14%,transparent)] in-data-[slot=popover-content]:w-[calc(204px+var(--density-36)*8/3-var(--density-12)*2)] in-data-[slot=popover-content]:bg-transparent in-data-[slot=popover-content]:p-0 in-data-[slot=popover-content]:shadow-none data-[size=lg]:density-spacious data-[size=sm]:density-compact;
+  @apply w-[calc(204px+var(--density-36)*8/3)] gap-(--density-10) rounded-(--radius-surface) bg-card p-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-card-foreground shadow-surface-2 [--color-picker-checker:color-mix(in_oklab,var(--foreground)_14%,transparent)] in-data-[slot=popover-content]:w-[calc(204px+var(--density-36)*8/3-var(--density-12)*2)] in-data-[slot=popover-content]:bg-transparent in-data-[slot=popover-content]:p-0 in-data-[slot=popover-content]:shadow-none data-[size=lg]:control-lg data-[size=sm]:control-sm;
 }
 
 /* The HSV plane at the current hue: black rising over white to the pure
@@ -144,7 +144,7 @@
 /* The popover's trigger: an outline button with the tile, the hex value
      with its "#" and an optional label. */
 .cn-color-picker-trigger {
-  @apply font-normal;
+  @apply border-input font-normal;
 }
 
 .cn-color-picker-trigger-value {

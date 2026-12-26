@@ -5,7 +5,7 @@ import { getPaletteMark, getPaletteVariables } from "./palette-model"
 describe("palette marks", () => {
   it("draws a palette name through the role recipe, per scheme", () => {
     expect(getPaletteMark("blue")).toEqual({
-      light: "oklch(0.6 0.184 260)",
+      light: "oklch(0.59 0.184 260)",
       dark: "oklch(0.74 0.13 260)",
     })
   })
@@ -15,7 +15,7 @@ describe("palette marks", () => {
   })
 
   it("links a role to its token and passes other CSS colours through", () => {
-    expect(getPaletteMark("warning").light).toBe("var(--warning)")
+    expect(getPaletteMark("warning").light).toBe("var(--warning-mark)")
     expect(getPaletteVariables("#ff0000")).toEqual({
       "--palette-light": "#ff0000",
       "--palette-dark": "#ff0000",

@@ -3,6 +3,7 @@
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 import { cn } from "cn"
 
+import { useTooltipScroll } from "@/registry/bases/base/hooks/use-tooltip-scroll"
 import { useTooltipTravel } from "@/registry/bases/base/hooks/use-tooltip-travel"
 import { useMergedRef } from "@/registry/bases/base/lib/fluid-hover"
 import { useDensity } from "@/registry/bases/base/ui/density"
@@ -16,22 +17,32 @@ import { useDensity } from "@/registry/bases/base/ui/density"
 // primitive's group timeout). A tooltip names a control; help that matters
 // on touch goes in a toggletip (a Popover).
 const TOOLTIP_DELAY = 400
+// A tooltip holds this long after the pointer leaves, so it crosses the gap
+// to the next trigger instead of closing and opening again.
+const TOOLTIP_CLOSE_DELAY = 100
 
 function TooltipProvider({
   delay = TOOLTIP_DELAY,
+  closeDelay = TOOLTIP_CLOSE_DELAY,
   ...props
 }: TooltipPrimitive.Provider.Props) {
   return (
     <TooltipPrimitive.Provider
       data-slot="tooltip-provider"
       delay={delay}
+      closeDelay={closeDelay}
       {...props}
     />
   )
 }
 
-function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
-  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />
+function Tooltip({
+  actionsRef,
+  onOpenChange,
+  ...props
+}: TooltipPrimitive.Root.Props) {
+  const scroll = useTooltipScroll({ actionsRef, onOpenChange })
+  return <TooltipPrimitive.Root data-slot="tooltip" {...props} {...scroll} />
 }
 
 function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
@@ -73,7 +84,7 @@ function TooltipContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
-        className="isolate z-50"
+        className="isolate z-50 data-anchor-hidden:invisible"
       >
         <TooltipPrimitive.Popup
           ref={mergedRef}

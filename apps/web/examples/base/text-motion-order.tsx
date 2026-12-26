@@ -13,10 +13,10 @@ const ORIGINS: TextMotionFrom[] = ["start", "end", "center", "edges", "random"]
 export function TextMotionOrder() {
   const [run, setRun] = React.useState(0)
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-16)">
       <dl
         key={run}
-        className="grid grid-cols-[5rem_1fr] items-baseline gap-x-4 gap-y-3"
+        className="grid grid-cols-[5rem_1fr] items-baseline gap-x-(--density-gap-16) gap-y-(--density-gap-12)"
       >
         {ORIGINS.map((from) => (
           <React.Fragment key={from}>

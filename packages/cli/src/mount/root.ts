@@ -53,6 +53,11 @@ function addImports(source: string, imports: string[]) {
   return lines.join("\n")
 }
 
+/** One more import, after the file's last. */
+export function insertAfterImports(source: string, line: string) {
+  return addImports(source, [line])
+}
+
 function isImportEnd(line: string) {
   return /from\s+['"][^'"]+['"];?$/.test(line) || /^import\s+['"]/.test(line)
 }

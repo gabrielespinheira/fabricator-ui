@@ -1,6 +1,7 @@
 // The setup as a prompt for an AI agent: the page's command, and what a person
 // would otherwise do after it.
 
+import { AUTH_ROUTE, getAuthConfirmation, getAuthLabel } from "./blocks"
 import {
   CLI_PACKAGE,
   formatCommand,
@@ -76,6 +77,25 @@ function backendStep(setup: ProjectSetup, packageManager: PackageManager) {
     : ""
   return [
     `Run \`${packageManager} run dev\`, ${where} and check that its home page says "${label} is running". The backend's code is in packages/backend; read its README before changing it.${docker}`,
+  ]
+}
+
+function authStep(setup: ProjectSetup) {
+  if (setup.auth === "none") return []
+  const label = getAuthLabel(setup.auth)
+  const link = getAuthConfirmation(setup.auth) === "link"
+  const where = link
+    ? "the link its email holds, which the backend prints in the terminal"
+    : "the code its email holds, in the local stack's inbox"
+  return [
+    `${label} is set up. Sign up at ${AUTH_ROUTE} with a test address, finish with ${where}, and check that the home page shows who is signed in. Every query and mutation you write must check the person's session itself: the ${AUTH_ROUTE} redirect only decides which page opens. Ask me before adding email keys or Google and Apple sign-in.`,
+  ]
+}
+
+function blocksStep(setup: ProjectSetup) {
+  if (setup.blocks.length === 0) return []
+  return [
+    "The blocks run on sample data. Each keeps it in its own `lib` folder under `blocks/`; replace it with this project's data when we get to that page.",
   ]
 }
 
@@ -176,6 +196,8 @@ export function getAgentPrompt(
     "If the CLI printed a snippet instead of editing a file, make that edit.",
     checkStep(setup, packageManager, cli),
     ...backendStep(setup, packageManager),
+    ...authStep(setup),
+    ...blocksStep(setup),
     ...assistantSteps(setup, cli),
     ...themeStep(setup),
     ...buildStep(setup, cli),

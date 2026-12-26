@@ -71,7 +71,10 @@ export function SweepDemo() {
           <CardContent>
             <ul className="flex flex-col gap-(--density-8)">
               {lines.map((line) => (
-                <li key={line.name} className="flex justify-between gap-4">
+                <li
+                  key={line.name}
+                  className="flex justify-between gap-(--density-gap-16)"
+                >
                   <span className="text-muted-foreground">{line.name}</span>
                   <span className="tabular-nums">{line.price}</span>
                 </li>

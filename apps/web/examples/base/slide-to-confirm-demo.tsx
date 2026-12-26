@@ -7,7 +7,7 @@ import { SlideToConfirm } from "@/styles/base-fabricator/ui/slide-to-confirm"
 export function SlideToConfirmDemo() {
   const [round, setRound] = React.useState(0)
   return (
-    <div className="flex w-full max-w-sm flex-col items-center gap-3">
+    <div className="flex w-full max-w-sm flex-col items-center gap-(--density-gap-12)">
       <SlideToConfirm
         key={round}
         confirmingLabel="Paying"

@@ -366,18 +366,6 @@ export function IconDetail({
         </div>
 
         <dl className="flex flex-wrap gap-x-6 gap-y-3 pt-4">
-          {entry.set === "files" && (
-            <Fact label="Source">
-              <a
-                href="https://github.com/littensy/charmed-icons/tree/v0.10.0"
-                target="_blank"
-                rel="noreferrer"
-                className="underline underline-offset-4"
-              >
-                Charmed Icons v0.10.0 · MIT
-              </a>
-            </Fact>
-          )}
           {entry.set === "emoji" ? (
             <>
               <Fact label="Also exported as">

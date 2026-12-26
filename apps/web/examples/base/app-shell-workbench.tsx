@@ -127,7 +127,7 @@ export function AppShellWorkbench() {
         </SidebarContent>
       </Sidebar>
       <AppShellMain>
-        <div className="flex items-center gap-1 ps-2 pe-2">
+        <div className="flex items-center gap-(--density-gap-4) ps-2 pe-2">
           <SidebarTrigger />
           <TabStrip
             {...tabs.stripProps}

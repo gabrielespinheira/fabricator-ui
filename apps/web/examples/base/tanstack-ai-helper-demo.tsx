@@ -113,9 +113,9 @@ export function TanStackAiHelperDemo() {
 
   return (
     <MessageScrollerProvider>
-      <div className="relative flex flex-col gap-4">
+      <div className="relative flex flex-col gap-(--density-gap-16)">
         <Card className="mx-auto h-140 w-full max-w-sm gap-0">
-          <CardHeader className="gap-1 border-b">
+          <CardHeader className="gap-(--density-gap-4) border-b">
             <CardTitle>New Chat</CardTitle>
             <CardDescription>How can I help you today?</CardDescription>
             <CardAction>
@@ -173,7 +173,7 @@ export function TanStackAiHelperDemo() {
               </MessageScroller>
             )}
           </CardContent>
-          <CardFooter className="flex-col gap-2">
+          <CardFooter className="flex-col gap-(--density-gap-8)">
             <form
               onSubmit={(event) => {
                 event.preventDefault()

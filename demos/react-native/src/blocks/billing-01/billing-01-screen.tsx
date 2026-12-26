@@ -126,7 +126,9 @@ function CancelEffects({ account }: { account: BillingAccount }) {
         <View key={line.id} className="flex-row items-start gap-(--density-8)">
           <View className="mt-1 shrink-0">
             <TextStyle
-              className={line.isKept ? "text-success" : "text-destructive"}
+              className={
+                line.isKept ? "text-success-mark" : "text-destructive-mark"
+              }
             >
               {line.isKept ? (
                 <CheckIcon size={size} />
@@ -263,7 +265,7 @@ function BillingScreen({
           />
         </AppShellHeader>
         <AppShellContent ref={scrollRef} size="lg">
-          <View className="gap-(--density-24)" onLayout={onLayout}>
+          <View className="gap-(--density-gap-24)" onLayout={onLayout}>
             <View className="gap-(--density-4)">
               <AppShellPageTitle>
                 {isPicking ? "Change plan" : "Billing"}

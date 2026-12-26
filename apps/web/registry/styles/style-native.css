@@ -115,7 +115,7 @@
 
 /* Only finished work takes a role colour; waiting and running stay muted. */
 .cn-agent-status-icon-text {
-  @apply text-muted-foreground data-[status=error]:text-destructive data-[status=success]:text-success data-[status=warning]:text-warning;
+  @apply text-muted-foreground data-[status=error]:text-destructive-mark data-[status=success]:text-success-mark data-[status=warning]:text-warning-mark;
 }
 
 /* Waiting work is an empty ring, inset like the icons' own circles. */
@@ -158,7 +158,7 @@
 }
 
 .cn-alert-dialog-content {
-  @apply corner-curve gap-(--density-16) rounded-(--radius-surface) bg-surface-5 p-(--density-24) shadow-surface-5 data-[size=default]:max-w-[92%] data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-[400px];
+  @apply corner-curve gap-(--density-16) rounded-(--radius-surface) bg-surface-5 p-(--density-gap-24) shadow-surface-5 data-[size=default]:max-w-[92%] data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-[400px];
 }
 
 .cn-alert-dialog-text {
@@ -236,7 +236,7 @@
 }
 
 .cn-alert-icon-variant-destructive {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-alert-description-variant-destructive {
@@ -252,7 +252,7 @@
 }
 
 .cn-alert-icon-variant-info {
-  @apply text-info;
+  @apply text-info-mark;
 }
 
 .cn-alert-description-variant-info {
@@ -264,7 +264,7 @@
 }
 
 .cn-alert-icon-variant-success {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 .cn-alert-description-variant-success {
@@ -276,7 +276,7 @@
 }
 
 .cn-alert-icon-variant-warning {
-  @apply text-warning;
+  @apply text-warning-mark;
 }
 
 .cn-alert-description-variant-warning {
@@ -288,7 +288,7 @@
 }
 
 .cn-alert-icon-variant-error {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-alert-description-variant-error {
@@ -352,7 +352,7 @@
 
 /* Where a badge has no room, a dot on the icon. */
 .cn-app-nav-rail-badge {
-  @apply top-1.5 right-1.5 size-1.5 rounded-full bg-primary;
+  @apply top-1.5 right-1.5 size-1.5 rounded-full bg-primary-mark;
 }
 
 .cn-app-nav-menu {
@@ -763,7 +763,7 @@
 }
 
 .cn-artifact-progress-bar {
-  @apply bg-primary;
+  @apply bg-primary-mark;
 }
 
 .cn-artifact-footer {
@@ -820,7 +820,7 @@
      transparent). Idle drafts keep a dashed hairline instead; errors a destructive
      one. */
 .cn-attachment {
-  @apply corner-curve rounded-(--radius-control) border-transparent bg-surface-2 shadow-surface-2 data-[state=error]:border-destructive/30 data-[state=error]:shadow-none data-[state=idle]:border-dashed data-[state=idle]:border-border data-[state=idle]:shadow-none dark:shadow-surface-3;
+  @apply corner-curve rounded-(--radius-control) border-transparent bg-surface-2 shadow-surface-2 data-[state=error]:border-destructive-mark/30 data-[state=error]:shadow-none data-[state=idle]:border-dashed data-[state=idle]:border-border data-[state=idle]:shadow-none dark:shadow-surface-3;
 }
 
 .cn-attachment-text {
@@ -874,7 +874,7 @@
 }
 
 .cn-attachment-media-text-state-error {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-attachment-media-variant-icon {
@@ -896,7 +896,7 @@
 }
 
 .cn-attachment-description {
-  @apply mt-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums data-[state=error]:text-destructive/80;
+  @apply mt-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums data-[state=error]:text-destructive-text;
 }
 
 /* A drawn file chip's name and description, a step smaller than a
@@ -1073,7 +1073,7 @@
 }
 
 .cn-attachment-preview-thumbnail {
-  @apply corner-curve size-(--density-40) rounded-(--radius-control) border border-border bg-surface-3 opacity-60 data-[current=true]:border-2 data-[current=true]:border-primary data-[current=true]:opacity-100;
+  @apply corner-curve size-(--density-40) rounded-(--radius-control) border border-border bg-surface-3 opacity-60 data-[current=true]:border-2 data-[current=true]:border-primary-mark data-[current=true]:opacity-100;
 }
 
 .cn-attachment-preview-thumbnail-text {
@@ -1132,7 +1132,7 @@
 }
 
 .cn-audio-player-equalizer-bar {
-  @apply w-[3px] rounded-full bg-primary data-[variant=cover]:bg-white;
+  @apply w-[3px] rounded-full bg-primary-mark data-[variant=cover]:bg-white;
 }
 
 /* An audio that can't play says so over its seek bar and times, which keep
@@ -1154,7 +1154,7 @@
 }
 
 .cn-audio-player-waveform-bar {
-  @apply min-h-0.5 rounded-full bg-foreground/15 data-[layer=played]:bg-primary;
+  @apply min-h-0.5 rounded-full bg-foreground/15 data-[layer=played]:bg-primary-mark;
 }
 
 .cn-audio-player-seek-track {
@@ -1162,11 +1162,11 @@
 }
 
 .cn-audio-player-seek-played {
-  @apply bg-primary;
+  @apply bg-primary-mark;
 }
 
 .cn-audio-player-seek-thumb {
-  @apply size-(--density-12) rounded-full bg-primary shadow-surface-2 data-[dragging=true]:size-(--density-16);
+  @apply size-(--density-12) rounded-full bg-primary-mark shadow-surface-2 data-[dragging=true]:size-(--density-16);
 }
 
 /* The time under the finger while it drags, inverted like a tooltip. */
@@ -1199,7 +1199,7 @@
      trade places by fading and scaling through each other (in the source).
      Play is nudged right to look centred. */
 .cn-audio-player-play {
-  @apply size-(--density-48) rounded-full bg-primary active:bg-primary/80 disabled:opacity-50 data-[variant=compact]:size-(--density-32) data-[variant=cover]:size-[calc(var(--density-48)+var(--density-8))];
+  @apply size-(--density-48) rounded-full bg-primary active:bg-primary-press disabled:opacity-50 data-[variant=compact]:size-(--density-32) data-[variant=cover]:size-[calc(var(--density-48)+var(--density-8))];
 }
 
 .cn-audio-player-play-text {
@@ -1242,7 +1242,7 @@
 }
 
 .cn-audio-player-error-icon {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-audio-player-error-text {
@@ -1254,7 +1254,7 @@
 /* Opaque, as on the website: the fallback's tint sits on the background.
      A circle at every size; `square` takes the control corner (the inner one
      at sm) from ui/avatar.tsx as a style on each part, since React Native has
-     no calc(), with iOS's continuous curve in the Squircle look. */
+     no calc(), with iOS's continuous curve. */
 .cn-avatar {
   @apply size-(--density-32) rounded-full bg-background data-[size=lg]:size-(--density-40) data-[size=sm]:size-(--density-24);
 }
@@ -1323,7 +1323,7 @@
 
 /* 24pt, 12pt medium text, the control corner like the other items. */
 .cn-badge {
-  @apply corner-curve min-h-(--density-24) gap-(--density-6) rounded-(--radius-control) border border-transparent px-(--density-10) data-[invalid=true]:border-destructive/50;
+  @apply corner-curve min-h-(--density-24) gap-(--density-6) rounded-(--radius-control) border border-transparent px-(--density-10) data-[invalid=true]:border-destructive-mark;
 }
 
 .cn-badge-text {
@@ -1377,7 +1377,7 @@
 }
 
 .cn-badge-icon-variant-destructive {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-badge-variant-ghost {
@@ -1416,7 +1416,7 @@
 }
 
 .cn-badge-icon-variant-info {
-  @apply text-info;
+  @apply text-info-mark;
 }
 
 .cn-badge-variant-success {
@@ -1428,7 +1428,7 @@
 }
 
 .cn-badge-icon-variant-success {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 .cn-badge-variant-warning {
@@ -1440,7 +1440,7 @@
 }
 
 .cn-badge-icon-variant-warning {
-  @apply text-warning;
+  @apply text-warning-mark;
 }
 
 .cn-badge-variant-error {
@@ -1452,7 +1452,7 @@
 }
 
 .cn-badge-icon-variant-error {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 /* MARK: Bar Chart */
@@ -1515,14 +1515,14 @@
 
 /* MARK: BotFace */
 
-/* Named hues use the Fabricator primary presets at their light/dark fill,
+/* Named hues are the marks of the Fabricator primary presets,
      checked against ROLE_PRESETS by bot-face-palette.test.ts. */
 .cn-bot-face {
   @apply relative;
 }
 
 .cn-bot-face-color-primary {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 .cn-bot-face-color-secondary {
@@ -1530,19 +1530,19 @@
 }
 
 .cn-bot-face-color-info {
-  @apply text-info;
+  @apply text-info-mark;
 }
 
 .cn-bot-face-color-success {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 .cn-bot-face-color-warning {
-  @apply text-warning;
+  @apply text-warning-mark;
 }
 
 .cn-bot-face-color-destructive {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-bot-face-color-neutral {
@@ -1554,39 +1554,39 @@
 }
 
 .cn-bot-face-color-blue {
-  @apply text-[oklch(0.48_0.195_260)] dark:text-[oklch(0.74_0.13_260)];
+  @apply text-[oklch(0.56_0.23_261)] dark:text-[oklch(0.655_0.23_261)];
 }
 
 .cn-bot-face-color-indigo {
-  @apply text-[oklch(0.48_0.22_277)] dark:text-[oklch(0.74_0.13_277)];
+  @apply text-[oklch(0.53_0.22_277)] dark:text-[oklch(0.655_0.22_277)];
 }
 
 .cn-bot-face-color-violet {
-  @apply text-[oklch(0.48_0.22_300)] dark:text-[oklch(0.74_0.13_300)];
+  @apply text-[oklch(0.53_0.24_295)] dark:text-[oklch(0.655_0.24_295)];
 }
 
 .cn-bot-face-color-pink {
-  @apply text-[oklch(0.48_0.2_350)] dark:text-[oklch(0.74_0.13_350)];
+  @apply text-[oklch(0.595_0.2231_358)] dark:text-[oklch(0.655_0.24_358)];
 }
 
 .cn-bot-face-color-red {
-  @apply text-[oklch(0.48_0.195_25)] dark:text-[oklch(0.74_0.13_25)];
+  @apply text-[oklch(0.56_0.22_27)] dark:text-[oklch(0.655_0.22_27)];
 }
 
 .cn-bot-face-color-orange {
-  @apply text-[oklch(0.48_0.1375_45)] dark:text-[oklch(0.74_0.13_45)];
+  @apply text-[oklch(0.595_0.1725_44)] dark:text-[oklch(0.69_0.2_44)];
 }
 
 .cn-bot-face-color-amber {
-  @apply text-[oklch(0.48_0.1_75)] dark:text-[oklch(0.74_0.1_75)];
+  @apply text-[oklch(0.595_0.1275_70)] dark:text-[oklch(0.77_0.165_70)];
 }
 
 .cn-bot-face-color-green {
-  @apply text-[oklch(0.48_0.1325_150)] dark:text-[oklch(0.74_0.13_150)];
+  @apply text-[oklch(0.595_0.1662_149)] dark:text-[oklch(0.68_0.19_149)];
 }
 
 .cn-bot-face-color-teal {
-  @apply text-[oklch(0.48_0.0825_190)] dark:text-[oklch(0.74_0.0825_190)];
+  @apply text-[oklch(0.545_0.092_188)] dark:text-[oklch(0.655_0.092_188)];
 }
 
 /* MARK: Bottom Nav */
@@ -1612,11 +1612,10 @@
 }
 
 /* A capsule: surface 3 with its shadow, on the wrapping corner around a
-     4pt inset, its contents 2pt apart. Corners follow the look's shape, a
+     4pt inset, its contents 2pt apart. Corners follow the look's radius, a
      third rounder than a control's, as a floating bar reads softer: the
-     control corner worked out for the bar's own 40pt controls (continuous
-     in Squircle on iOS; past a capsule in Pill, which the view's own limit
-     turns into an exact capsule), and capsules that corner plus their
+     control corner worked out for the bar's own 40pt controls (the view's
+     own limit caps it at a capsule), and capsules that corner plus their
      inset, so the two stay concentric. With every name under its icon the
      bar's controls are 48pt, so capsules stand 56pt and search, actions and
      corners grow with the tabs. Items are 40pt controls, like the system's other
@@ -2055,7 +2054,7 @@
 
 /* Months side by side from md, stacked below it. */
 .cn-calendar-months {
-  @apply gap-(--density-16) md:gap-(--density-24);
+  @apply gap-(--density-16) md:gap-(--density-gap-24);
 }
 
 /* The month buttons sit on the first and last day columns, inset as the
@@ -2399,7 +2398,7 @@
 
 /* Its row is selected with a wash and a hairline inside the table's ring. */
 .cn-canvas-diagram-row-ring {
-  @apply corner-curve rounded-(--radius-nested) border-[1.5px] border-primary bg-primary/8;
+  @apply corner-curve rounded-(--radius-nested) border-[1.5px] border-primary-mark bg-primary/8;
 }
 
 .cn-canvas-diagram-row-key {
@@ -2407,7 +2406,7 @@
 }
 
 .cn-canvas-diagram-row-key-text {
-  @apply text-muted-foreground data-[kind=primary]:text-warning;
+  @apply text-muted-foreground data-[kind=primary]:text-warning-text;
 }
 
 .cn-canvas-diagram-row-name {
@@ -2460,7 +2459,7 @@
 }
 
 .cn-canvas-diagram-icon-ring {
-  @apply corner-curve rounded-(--radius-surface) data-[mark=added]:border-[1.5px] data-[mark=added]:border-success data-[mark=changed]:border-[1.5px] data-[mark=changed]:border-info data-[mark=removed]:border-[1.5px] data-[mark=removed]:border-destructive data-[selected=true]:border-[1.5px] data-[selected=true]:border-primary;
+  @apply corner-curve rounded-(--radius-surface) data-[mark=added]:border-[1.5px] data-[mark=added]:border-success-mark data-[mark=changed]:border-[1.5px] data-[mark=changed]:border-info-mark data-[mark=removed]:border-[1.5px] data-[mark=removed]:border-destructive-mark data-[selected=true]:border-[1.5px] data-[selected=true]:border-primary-mark;
 }
 
 .cn-canvas-diagram-icon-name {
@@ -2613,11 +2612,11 @@
 /* A pin stands on its spot: the square corner is the one that points. The
      border is there while it's closed too, so opening it moves nothing. */
 .cn-canvas-pin {
-  @apply rounded-full rounded-bl-(--radius-mark) border-2 border-transparent bg-surface-3 p-(--density-4) shadow-surface-4 data-[open=true]:border-primary data-[resolved=true]:opacity-60;
+  @apply rounded-full rounded-bl-(--radius-mark) border-2 border-transparent bg-surface-3 p-(--density-4) shadow-surface-4 data-[open=true]:border-primary-mark data-[resolved=true]:opacity-60;
 }
 
 .cn-canvas-pin-unread {
-  @apply -end-0.5 -top-0.5 size-(--density-12) rounded-full border-2 border-background bg-primary;
+  @apply -end-0.5 -top-0.5 size-(--density-12) rounded-full border-2 border-background bg-primary-mark;
 }
 
 .cn-canvas-thread-sheet {
@@ -2687,7 +2686,7 @@
 }
 
 .cn-canvas-comment-unread {
-  @apply size-(--density-8) rounded-full bg-primary;
+  @apply size-(--density-8) rounded-full bg-primary-mark;
 }
 
 .cn-canvas-comment-empty {
@@ -2743,11 +2742,11 @@
 
 /* The ring round a picked screen, which a proposal's mark outranks. */
 .cn-canvas-screen-ring {
-  @apply border-primary data-[mark=added]:border-dashed data-[mark=added]:border-success data-[mark=changed]:border-info data-[mark=removed]:border-dashed data-[mark=removed]:border-destructive;
+  @apply border-primary-mark data-[mark=added]:border-dashed data-[mark=added]:border-success-mark data-[mark=changed]:border-info-mark data-[mark=removed]:border-dashed data-[mark=removed]:border-destructive-mark;
 }
 
 .cn-canvas-screen-part {
-  @apply border-primary;
+  @apply border-primary-mark;
 }
 
 /* What's being moved fades where it was. */
@@ -2756,7 +2755,7 @@
 }
 
 .cn-canvas-screen-drop {
-  @apply rounded-full bg-primary;
+  @apply rounded-full bg-primary-mark;
 }
 
 /* What's being moved, as a small card over the finger. */
@@ -2855,7 +2854,7 @@
      and fills faintly. A proposal's are dashed. A kind nobody knows, and a
      place held for a step, are dashed outlines. */
 .cn-canvas-node-ring {
-  @apply corner-curve rounded-(--radius-surface) data-[invalid=true]:border data-[invalid=true]:border-destructive/50 data-[mark=added]:border-[1.5px] data-[mark=added]:border-dashed data-[mark=added]:border-success data-[mark=changed]:border-[1.5px] data-[mark=changed]:border-info data-[mark=removed]:border-[1.5px] data-[mark=removed]:border-dashed data-[mark=removed]:border-destructive data-[receiving=true]:border-[1.5px] data-[receiving=true]:border-primary data-[receiving=true]:bg-primary/8 data-[selected=true]:border-[1.5px] data-[selected=true]:border-primary data-[status=error]:border data-[status=error]:border-destructive-border data-[selected=true]:data-[status=error]:border-[1.5px] data-[selected=true]:data-[status=error]:border-primary data-[status=running]:border data-[status=running]:border-info-border data-[selected=true]:data-[status=running]:border-[1.5px] data-[selected=true]:data-[status=running]:border-primary data-[status=success]:border data-[status=success]:border-success-border data-[selected=true]:data-[status=success]:border-[1.5px] data-[selected=true]:data-[status=success]:border-primary data-[status=warning]:border data-[status=warning]:border-warning-border data-[selected=true]:data-[status=warning]:border-[1.5px] data-[selected=true]:data-[status=warning]:border-primary data-[variant=placeholder]:border data-[variant=placeholder]:border-dashed data-[variant=placeholder]:border-foreground/20 data-[variant=unknown]:border data-[variant=unknown]:border-dashed data-[variant=unknown]:border-foreground/30;
+  @apply corner-curve rounded-(--radius-surface) data-[invalid=true]:border data-[invalid=true]:border-destructive-mark data-[mark=added]:border-[1.5px] data-[mark=added]:border-dashed data-[mark=added]:border-success-mark data-[mark=changed]:border-[1.5px] data-[mark=changed]:border-info-mark data-[mark=removed]:border-[1.5px] data-[mark=removed]:border-dashed data-[mark=removed]:border-destructive-mark data-[receiving=true]:border-[1.5px] data-[receiving=true]:border-primary-mark data-[receiving=true]:bg-primary/8 data-[selected=true]:border-[1.5px] data-[selected=true]:border-primary-mark data-[status=error]:border data-[status=error]:border-destructive-border data-[selected=true]:data-[status=error]:border-[1.5px] data-[selected=true]:data-[status=error]:border-primary-mark data-[status=running]:border data-[status=running]:border-info-border data-[selected=true]:data-[status=running]:border-[1.5px] data-[selected=true]:data-[status=running]:border-primary-mark data-[status=success]:border data-[status=success]:border-success-border data-[selected=true]:data-[status=success]:border-[1.5px] data-[selected=true]:data-[status=success]:border-primary-mark data-[status=warning]:border data-[status=warning]:border-warning-border data-[selected=true]:data-[status=warning]:border-[1.5px] data-[selected=true]:data-[status=warning]:border-primary-mark data-[variant=placeholder]:border data-[variant=placeholder]:border-dashed data-[variant=placeholder]:border-foreground/20 data-[variant=unknown]:border data-[variant=unknown]:border-dashed data-[variant=unknown]:border-foreground/30;
 }
 
 /* A group folded into one step has a second edge below it, like a stack. */
@@ -2911,7 +2910,7 @@
 
 /* Each run state is its role's colour; running is the info ring spinner. */
 .cn-canvas-node-status-text {
-  @apply text-muted-foreground data-[status=error]:text-destructive data-[status=running]:text-info data-[status=success]:text-success data-[status=warning]:text-warning;
+  @apply text-muted-foreground data-[status=error]:text-destructive-mark data-[status=running]:text-info-mark data-[status=success]:text-success-mark data-[status=warning]:text-warning-mark;
 }
 
 /* A folded group's way back in: a small ghost button that ends the header. */
@@ -2976,19 +2975,19 @@
 }
 
 .cn-canvas-shape-selected {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 .cn-canvas-shape-added {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 .cn-canvas-shape-changed {
-  @apply text-info;
+  @apply text-info-mark;
 }
 
 .cn-canvas-shape-removed {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-canvas-shape-fill {
@@ -3039,7 +3038,7 @@
      hollow. While a line is dragged the one it would join grows and fills
      with the primary colour, or the destructive one when it can't. */
 .cn-canvas-handle-dot {
-  @apply size-(--density-12) rounded-full border border-foreground/30 bg-surface-3 data-[connected=true]:border-2 data-[connected=true]:border-surface-3 data-[connected=true]:bg-foreground/50 data-[hidden=true]:opacity-0 data-[selected=true]:data-[connected=true]:bg-foreground data-[state=invalid]:scale-150 data-[state=invalid]:border-destructive data-[state=invalid]:bg-destructive data-[state=source]:border-primary data-[state=source]:bg-primary data-[state=valid]:scale-150 data-[state=valid]:border-primary data-[state=valid]:bg-primary dark:data-[connected=true]:bg-foreground/40;
+  @apply size-(--density-12) rounded-full border border-foreground/30 bg-surface-3 data-[connected=true]:border-2 data-[connected=true]:border-surface-3 data-[connected=true]:bg-foreground/50 data-[hidden=true]:opacity-0 data-[selected=true]:data-[connected=true]:bg-foreground data-[state=invalid]:scale-150 data-[state=invalid]:border-destructive-mark data-[state=invalid]:bg-destructive-mark data-[state=source]:border-primary-mark data-[state=source]:bg-primary-mark data-[state=valid]:scale-150 data-[state=valid]:border-primary-mark data-[state=valid]:bg-primary-mark dark:data-[connected=true]:bg-foreground/40;
 }
 
 .cn-canvas-handle-label {
@@ -3049,12 +3048,12 @@
 /* While a line is dragged the whole node takes it, joined to the port that
      fits. A shape's own dots say it instead. */
 .cn-canvas-drop-zone {
-  @apply corner-curve inset-0 rounded-(--radius-surface) data-[outlined=false]:border-[1.5px] data-[state=invalid]:border-destructive data-[state=invalid]:bg-destructive/8 data-[outlined=true]:data-[state=invalid]:bg-transparent data-[state=valid]:border-primary data-[state=valid]:bg-primary/8 data-[outlined=true]:data-[state=valid]:bg-transparent;
+  @apply corner-curve inset-0 rounded-(--radius-surface) data-[outlined=false]:border-[1.5px] data-[state=invalid]:border-destructive-mark data-[state=invalid]:bg-destructive/8 data-[outlined=true]:data-[state=invalid]:bg-transparent data-[state=valid]:border-primary-mark data-[state=valid]:bg-primary/8 data-[outlined=true]:data-[state=valid]:bg-transparent;
 }
 
 /* A dot on each side of the selected shape, filled while a line is over it. */
 .cn-canvas-side-dot {
-  @apply size-(--density-12) rounded-full border border-primary bg-surface-3 data-[over=true]:bg-primary;
+  @apply size-(--density-12) rounded-full border border-primary-mark bg-surface-3 data-[over=true]:bg-primary-mark;
 }
 
 /* MARK: Canvas node toolbar */
@@ -3066,11 +3065,11 @@
 
 /* Resize: a hairline in the primary colour and square grips on the page. */
 .cn-canvas-node-resizer-line {
-  @apply corner-curve rounded-(--radius-surface) border border-primary/50;
+  @apply corner-curve rounded-(--radius-surface) border border-primary-mark/50;
 }
 
 .cn-canvas-node-resizer-handle {
-  @apply corner-curve size-(--density-12) rounded-(--radius-mark) border border-primary bg-background;
+  @apply corner-curve size-(--density-12) rounded-(--radius-mark) border border-primary-mark bg-background;
 }
 
 /* MARK: Canvas edge */
@@ -3087,19 +3086,19 @@
 }
 
 .cn-canvas-edge-added {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 .cn-canvas-edge-removed {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-canvas-edge-flowing {
-  @apply text-info;
+  @apply text-info-mark;
 }
 
 .cn-canvas-edge-taken {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 /* A hollow end shows the page through. */
@@ -3109,7 +3108,7 @@
 
 /* A selected line's bends and ends are dots a finger can take. */
 .cn-canvas-grip {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 .cn-canvas-grip-fill {
@@ -3146,11 +3145,11 @@
 }
 
 .cn-canvas-connection-line-valid {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 .cn-canvas-connection-line-invalid {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-canvas-connection-end {
@@ -3168,12 +3167,12 @@
 
 /* Alignment guides: hairlines in the primary colour. */
 .cn-canvas-guide {
-  @apply bg-primary/60;
+  @apply bg-primary-mark/60;
 }
 
 /* The group a drag would end in. */
 .cn-canvas-drop-ring {
-  @apply corner-curve rounded-(--radius-surface) border-[1.5px] border-primary;
+  @apply corner-curve rounded-(--radius-surface) border-[1.5px] border-primary-mark;
 }
 
 /* MARK: Canvas drawing */
@@ -3185,7 +3184,7 @@
 }
 
 .cn-canvas-sketch-fill {
-  @apply text-primary/8;
+  @apply text-primary-mark/8;
 }
 
 /* MARK: Canvas panels */
@@ -3232,7 +3231,7 @@
 }
 
 .cn-canvas-minimap-frame {
-  @apply rounded-(--radius-mark) border border-primary/40;
+  @apply rounded-(--radius-mark) border border-primary-mark/40;
 }
 
 /* MARK: Canvas tools */
@@ -3398,7 +3397,7 @@
 }
 
 .cn-canvas-issue-icon {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-canvas-issue-message {
@@ -3408,11 +3407,11 @@
 /* MARK: Canvas states */
 
 .cn-canvas-overlay {
-  @apply p-(--density-24) data-[placement=center]:justify-center data-[placement=top]:justify-start;
+  @apply p-(--density-gap-24) data-[placement=center]:justify-center data-[placement=top]:justify-start;
 }
 
 .cn-canvas-loading {
-  @apply gap-(--density-24);
+  @apply gap-(--density-gap-24);
 }
 
 .cn-canvas-loading-node {
@@ -3430,7 +3429,7 @@
 /* MARK: Card */
 
 /* The card corner (rounder than popups; size="sm" steps down with its
-     inset), iOS's continuous curve in Squircle. py-(--density-16) with px on
+     inset), iOS's continuous curve. py-(--density-16) with px on
      the parts; sm tightens through the same parts. A linked card gives a
      little when pressed. */
 .cn-card {
@@ -3953,16 +3952,16 @@
      the source: a class could only snap), so a growing draft or a row of
      attachments slides the card open rather than jumping. Its corners are
      set in the source, concentric as the website's: the controls take the
-     wrap corner (a step rounder than a Button's, at most a circle), and the
+     chat-control corner (a step rounder than a Button's, radius.ts), and the
      card is that corner plus the 8pt around them in the pill and the 10pt
-     around the large card's 32pt buttons, drawn continuous in Squircle. */
+     around the large card's 32pt buttons. */
 .cn-chat-input {
   @apply corner-curve rounded-(--radius-surface) bg-surface-3 shadow-surface-3 data-[disabled=true]:opacity-60 data-[focused=true]:shadow-surface-4;
 }
 
 /* Invalid draws a red hairline over the card's edge. */
 .cn-chat-input-invalid {
-  @apply corner-curve rounded-(--radius-surface) border-destructive/50;
+  @apply corner-curve rounded-(--radius-surface) border-destructive-mark;
 }
 
 /* What the card holds, clipped to its corners while its height eases. */
@@ -3995,23 +3994,23 @@
 }
 
 .cn-chat-input-voice-glow-lobe-primary {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 .cn-chat-input-voice-glow-lobe-info {
-  @apply text-info;
+  @apply text-info-mark;
 }
 
 .cn-chat-input-voice-glow-lobe-success {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 .cn-chat-input-voice-glow-lobe-warning {
-  @apply text-warning;
+  @apply text-warning-mark;
 }
 
 .cn-chat-input-voice-glow-lobe-destructive {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-chat-input-voice-glow-lobe-foreground {
@@ -4031,12 +4030,12 @@
 }
 
 /* Surface 2 with a hairline. An image fills a square; a file is a chip
-     with its icon and name. Every tile takes the controls' wrap corner, the
+     with its icon and name. Every tile takes the controls' corner, the
      card's corner minus its inset, so the corners stay concentric. Uploading dims
      the image under a spinner (the dimming is in the source, easing on the
      move timing). */
 .cn-chat-input-attachment-tile {
-  @apply corner-curve h-(--density-48) rounded-(--radius-wrap) border border-border bg-surface-2 data-[kind=file]:max-w-48 data-[kind=file]:gap-(--density-8) data-[kind=file]:px-(--density-12) data-[kind=image]:aspect-square data-[layout=default]:h-(--density-40) data-[layout=inline]:h-(--density-36);
+  @apply corner-curve h-(--density-48) rounded-(--radius-chat-control) border border-border bg-surface-2 data-[kind=file]:max-w-48 data-[kind=file]:gap-(--density-8) data-[kind=file]:px-(--density-12) data-[kind=image]:aspect-square data-[layout=default]:h-(--density-40) data-[layout=inline]:h-(--density-36);
 }
 
 .cn-chat-input-attachment-image {
@@ -4139,15 +4138,13 @@
 }
 
 /* Controls: a control's height in the pill and a step smaller in the large
-     card and popovers, on the wrap corner inside the card (a step rounder
-     than a Button's; a corner past half the height draws a circle), so they
-     are round in Pill and squircles in Squircle, concentric with the card; with a label they
-     widen. In a
-     tray they are compact, with 12pt text and 14pt icons, so the row's text
+     card and popovers, on the chat-control corner inside the card (a step
+     rounder than a Button's), concentric with the card; with a label they
+     widen. In a tray they are compact, with 12pt text and 14pt icons, so the row's text
      leads. A toggle that's on holds the active fill. A size you pass keeps
      the Button's own. */
 .cn-chat-input-button {
-  @apply corner-curve data-[inside=true]:data-[place=card]:rounded-(--radius-wrap) data-[place=pill]:rounded-(--radius-wrap) data-[place=tray]:rounded-(--radius-inner) data-[pressed=true]:bg-active data-[shape=pill]:h-(--density-32) data-[shape=pill]:w-auto data-[shape=pill]:gap-(--density-6) data-[shape=pill]:px-(--density-8) data-[place=pill]:data-[shape=pill]:h-(--density-36) data-[place=pill]:data-[shape=pill]:px-(--density-10) data-[place=tray]:data-[shape=pill]:h-(--density-24) data-[place=tray]:data-[shape=pill]:gap-(--density-4) data-[place=tray]:data-[shape=pill]:px-(--density-6) data-[shape=square]:size-(--density-32) data-[place=pill]:data-[shape=square]:size-(--density-36) data-[place=tray]:data-[shape=square]:size-(--density-24);
+  @apply corner-curve data-[inside=true]:data-[place=card]:rounded-(--radius-chat-control) data-[place=pill]:rounded-(--radius-chat-control) data-[place=tray]:rounded-(--radius-inner) data-[pressed=true]:bg-active data-[shape=pill]:h-(--density-32) data-[shape=pill]:w-auto data-[shape=pill]:gap-(--density-6) data-[shape=pill]:px-(--density-8) data-[place=pill]:data-[shape=pill]:h-(--density-36) data-[place=pill]:data-[shape=pill]:px-(--density-10) data-[place=tray]:data-[shape=pill]:h-(--density-24) data-[place=tray]:data-[shape=pill]:gap-(--density-4) data-[place=tray]:data-[shape=pill]:px-(--density-6) data-[shape=square]:size-(--density-32) data-[place=pill]:data-[shape=square]:size-(--density-36) data-[place=tray]:data-[shape=square]:size-(--density-24);
 }
 
 .cn-chat-input-button-wash {
@@ -4155,11 +4152,11 @@
 }
 
 .cn-chat-input-button-wash-pill {
-  @apply corner-curve rounded-(--radius-wrap);
+  @apply corner-curve rounded-(--radius-chat-control);
 }
 
 .cn-chat-input-button-wash-card {
-  @apply corner-curve rounded-(--radius-wrap);
+  @apply corner-curve rounded-(--radius-chat-control);
 }
 
 .cn-chat-input-button-wash-tray {
@@ -4200,11 +4197,11 @@
 }
 
 .cn-chat-input-context-meter-ring-high {
-  @apply text-warning;
+  @apply text-warning-mark;
 }
 
 .cn-chat-input-context-meter-ring-full {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-chat-input-context-meter-track {
@@ -4219,7 +4216,7 @@
      chat, an X to end it; the stop square while a reply streams, and the
      spinner while one is on its way that it can't stop. */
 .cn-chat-input-submit {
-  @apply corner-curve rounded-(--radius-wrap) disabled:opacity-100 data-[place=card]:size-(--density-32);
+  @apply corner-curve rounded-(--radius-chat-control) disabled:opacity-100 data-[place=card]:size-(--density-32);
 }
 
 .cn-chat-input-submit-text-muted {
@@ -4519,7 +4516,7 @@
      in the role's foreground. The press gives on the feedback timing, in the
      source: a class could only snap. */
 .cn-checkbox {
-  @apply corner-curve size-[calc(var(--density-icon-16)+2px)] rounded-(--radius-mark) border-[1.5px] border-foreground/25 bg-transparent data-[invalid=true]:border-destructive;
+  @apply corner-curve size-[calc(var(--density-icon-16)+2px)] rounded-(--radius-mark) border-[1.5px] border-foreground/50 bg-transparent data-[invalid=true]:border-destructive-mark;
 }
 
 /* Checked fills with the primary role, or the destructive one when invalid,
@@ -4546,6 +4543,11 @@
 
 .cn-checkbox-minus {
   @apply text-primary-foreground;
+}
+
+/* Over the destructive fill. */
+.cn-checkbox-stroke-invalid {
+  @apply text-destructive-foreground;
 }
 
 /* MARK: Citation */
@@ -4779,7 +4781,7 @@
   @apply grow-0;
 }
 .cn-color-picker-trigger {
-  @apply relative;
+  @apply relative border-input;
 }
 .cn-color-picker-trigger-label {
   @apply text-muted-foreground;
@@ -4891,7 +4893,7 @@
      while its list is open. Invalid turns the frame red. Inside the popup it sits
      in a margin with no frame of its own. */
 .cn-combobox-input {
-  @apply corner-curve h-(--density-36) gap-(--density-6) rounded-(--radius-control) border border-border bg-transparent px-(--density-10) data-[invalid=true]:border-destructive/50 data-[open=true]:border-foreground/25 data-[open=true]:bg-card data-[popup=true]:m-1 data-[popup=true]:mb-0;
+  @apply corner-curve h-(--density-36) gap-(--density-6) rounded-(--radius-control) border border-input bg-transparent px-(--density-10) data-[invalid=true]:border-destructive-mark data-[open=true]:border-foreground/50 data-[open=true]:bg-card data-[popup=true]:m-1 data-[popup=true]:mb-0;
 }
 
 .cn-combobox-input-text {
@@ -4904,7 +4906,7 @@
 
 /* Chips field: the input recipe, growing with its chips. */
 .cn-combobox-chips {
-  @apply corner-curve min-h-(--density-36) gap-1 rounded-(--radius-control) border border-border bg-transparent px-(--density-10) py-1 data-[has-chips=true]:px-1 data-[invalid=true]:border-destructive/50 data-[open=true]:border-foreground/25 data-[open=true]:bg-card;
+  @apply corner-curve min-h-(--density-36) gap-1 rounded-(--radius-control) border border-input bg-transparent px-(--density-10) py-1 data-[has-chips=true]:px-1 data-[invalid=true]:border-destructive-mark data-[open=true]:border-foreground/50 data-[open=true]:bg-card;
 }
 
 .cn-combobox-chip {
@@ -4996,7 +4998,7 @@
 /* No results: a tile with the search icon, the message in foreground and a
      suggestion under it. */
 .cn-command-empty {
-  @apply gap-(--density-4) px-(--density-16) py-(--density-32);
+  @apply gap-(--density-4) px-(--density-16) py-(--density-gap-32);
 }
 
 .cn-command-empty-icon {
@@ -5454,7 +5456,7 @@
 }
 
 .cn-controls-empty {
-  @apply px-(--density-16) py-(--density-24) text-center text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+  @apply px-(--density-16) py-(--density-gap-24) text-center text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-controls-footer {
@@ -5526,7 +5528,7 @@
 }
 
 .cn-control-label-state {
-  @apply data-[invalid=true]:text-destructive-text data-[modified=true]:text-foreground data-[scrubbing=true]:text-primary;
+  @apply data-[invalid=true]:text-destructive-text data-[modified=true]:text-foreground data-[scrubbing=true]:text-primary-text;
 }
 
 /* Puts a changed value back. There is no hover to turn a dot into an arrow, so
@@ -5536,7 +5538,7 @@
 }
 
 .cn-control-reset-text {
-  @apply text-primary;
+  @apply text-primary-text;
 }
 
 .cn-control-content {
@@ -5574,7 +5576,7 @@
      of them reads as values and not as a form. Its border is there at rest,
      without a color, so focus moves nothing. */
 .cn-control-field {
-  @apply corner-curve h-(--density-36) rounded-(--radius-control) border data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive/50;
+  @apply corner-curve h-(--density-36) rounded-(--radius-control) border data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive-mark;
 }
 
 .cn-control-field-rest-filled {
@@ -5582,11 +5584,11 @@
 }
 
 .cn-control-field-rest-outline {
-  @apply border-border bg-card/0;
+  @apply border-input bg-card/0;
 }
 
 .cn-control-field-focus {
-  @apply border-foreground/25 bg-card;
+  @apply border-foreground/50 bg-card;
 }
 
 .cn-control-field-text {
@@ -5616,7 +5618,7 @@
 }
 
 .cn-control-prefix-text-scrubbing {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-primary;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-primary-text;
 }
 
 .cn-control-unit {
@@ -5669,7 +5671,7 @@
 /* MARK: Control Segmented */
 
 .cn-control-segmented {
-  @apply corner-curve h-(--density-36) rounded-(--radius-control) border border-foreground/0 bg-hover p-0.5 data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive/50 data-[variant=outline]:border-border data-[variant=outline]:bg-transparent;
+  @apply corner-curve h-(--density-36) rounded-(--radius-control) border border-foreground/0 bg-hover p-0.5 data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive-mark data-[variant=outline]:border-input data-[variant=outline]:bg-transparent;
 }
 
 /* The raised pill of Tabs, on the same spring as every other selection. */
@@ -5702,7 +5704,7 @@
 
 /* Select's trigger in the panel's frame. */
 .cn-control-select {
-  @apply h-(--density-36) border-foreground/0 bg-hover px-(--density-8) active:bg-active data-[variant=outline]:border-border data-[variant=outline]:bg-transparent;
+  @apply h-(--density-36) border-foreground/0 bg-hover px-(--density-8) active:bg-active data-[variant=outline]:border-input data-[variant=outline]:bg-transparent;
 }
 
 .cn-control-size-mode {
@@ -5721,7 +5723,7 @@
 /* A control that opens something: the field's frame as a button. Its × sits
      over its end, so it keeps that much clear. */
 .cn-control-trigger {
-  @apply corner-curve h-(--density-36) gap-(--density-8) rounded-(--radius-control) border border-foreground/0 bg-hover px-(--density-8) data-[clear=true]:pe-(--density-32) data-[invalid=true]:border-destructive/50 data-[variant=outline]:border-border data-[variant=outline]:bg-transparent;
+  @apply corner-curve h-(--density-36) gap-(--density-8) rounded-(--radius-control) border border-foreground/0 bg-hover px-(--density-8) data-[clear=true]:pe-(--density-32) data-[invalid=true]:border-destructive-mark data-[variant=outline]:border-input data-[variant=outline]:bg-transparent;
 }
 
 .cn-control-wash {
@@ -6066,7 +6068,7 @@
 }
 
 .cn-data-table-filter-dot {
-  @apply size-1.5 rounded-full bg-primary;
+  @apply size-1.5 rounded-full bg-primary-mark;
 }
 
 /* The view's sliders hold the head's end over the card's surface. */
@@ -6138,7 +6140,7 @@
 }
 
 .cn-data-table-loading-bar {
-  @apply top-(--density-32) h-0.5 bg-primary/40;
+  @apply top-(--density-32) h-0.5 bg-primary-mark/40;
 }
 
 /* MARK: Editing */
@@ -6663,7 +6665,7 @@
 
 /* The profile picture's place: a circle tinted with the primary colour. */
 .cn-device-profile {
-  @apply border border-primary/30 bg-primary/20;
+  @apply border border-primary-mark/30 bg-primary/20;
 }
 
 /* MARK: Device title bar */
@@ -6675,7 +6677,7 @@
 }
 
 .cn-device-title-bar-icon {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 .cn-device-title-bar-text {
@@ -6695,7 +6697,7 @@
 
 /* Panel: surface 5 with its shadow ring, the surface corner, p-6. */
 .cn-dialog-content {
-  @apply corner-curve max-w-[92%] gap-(--density-16) rounded-(--radius-surface) bg-surface-5 p-(--density-24) shadow-surface-5 sm:max-w-[400px];
+  @apply corner-curve max-w-[92%] gap-(--density-16) rounded-(--radius-surface) bg-surface-5 p-(--density-gap-24) shadow-surface-5 sm:max-w-[400px];
 }
 
 .cn-dialog-text {
@@ -6952,7 +6954,7 @@
      that darkens its edge while the document has focus, like a text field.
      Pass a className to drop the frame for a full-page document. */
 .cn-editor {
-  @apply corner-curve overflow-hidden rounded-(--radius-surface) border border-border/70 bg-card data-[focused=true]:border-foreground/25;
+  @apply corner-curve overflow-hidden rounded-(--radius-surface) border border-border/70 bg-card data-[focused=true]:border-foreground/50;
 }
 
 /* The document's padding, 1em by 0.75em of the Document role's body. The
@@ -6976,7 +6978,7 @@
 
 /* The caret and the selection come from the primary role. */
 .cn-editor-caret {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 .cn-editor-selection {
@@ -7184,7 +7186,7 @@
 /* MARK: Empty */
 
 .cn-empty {
-  @apply corner-curve gap-(--density-16) rounded-(--radius-surface) border-dashed border-border p-(--density-24);
+  @apply corner-curve gap-(--density-16) rounded-(--radius-surface) border-dashed border-border p-(--density-gap-24);
 }
 
 .cn-empty-text {
@@ -7308,7 +7310,7 @@
 
 /* Loading: the Data Table's primary line along the top edge. */
 .cn-event-calendar-loading {
-  @apply h-0.5 bg-primary/40;
+  @apply h-0.5 bg-primary-mark/40;
 }
 
 .cn-event-calendar-error {
@@ -7389,7 +7391,7 @@
 }
 
 .cn-event-calendar-now-line {
-  @apply bg-destructive;
+  @apply bg-destructive-mark;
 }
 
 .cn-event-calendar-highlight {
@@ -7466,7 +7468,7 @@
 }
 
 .cn-event-calendar-event-details-swatch {
-  @apply corner-curve mt-(--density-6) size-3.5 rounded-(--radius-mark) bg-primary;
+  @apply corner-curve mt-(--density-6) size-3.5 rounded-(--radius-mark) bg-primary-mark;
 }
 
 .cn-event-calendar-event-details-title {
@@ -7561,7 +7563,7 @@
 }
 
 .cn-event-calendar-agenda-event-dot {
-  @apply size-2.5 rounded-full bg-primary;
+  @apply size-2.5 rounded-full bg-primary-mark;
 }
 
 .cn-event-calendar-agenda-event-time {
@@ -7610,7 +7612,7 @@
 
 /* The calendar's colour beside its name, as Google's list shows it. */
 .cn-event-calendar-source-swatch {
-  @apply size-2.5 rounded-full bg-primary;
+  @apply size-2.5 rounded-full bg-primary-mark;
 }
 
 /* MARK: Field */
@@ -7624,7 +7626,7 @@
 }
 
 .cn-field-group {
-  @apply gap-(--density-20);
+  @apply gap-(--density-gap-20);
 }
 
 /* Label, control and caption sit close. Inside a choice card the Field holds
@@ -7778,7 +7780,7 @@
 }
 
 .cn-file-diff-square {
-  @apply size-2 rounded-[2px] bg-foreground/10 data-[square=added]:bg-success data-[square=removed]:bg-destructive;
+  @apply size-2 rounded-[2px] bg-foreground/10 data-[square=added]:bg-success-mark data-[square=removed]:bg-destructive-mark;
 }
 
 .cn-file-diff-action {
@@ -7880,7 +7882,7 @@
   @apply text-(length:--type-xs-size) leading-(--type-xs-leading) font-semibold data-[status=added]:text-success-text data-[status=conflict]:text-destructive-text data-[status=deleted]:text-destructive-text data-[status=modified]:text-warning-text data-[status=renamed]:text-info-text data-[status=untracked]:text-success-text;
 }
 .cn-file-tree-status-dot {
-  @apply size-(--density-6) data-[status=added]:bg-success data-[status=conflict]:bg-destructive data-[status=deleted]:bg-destructive data-[status=modified]:bg-warning data-[status=renamed]:bg-info data-[status=untracked]:bg-success;
+  @apply size-(--density-6) data-[status=added]:bg-success-mark data-[status=conflict]:bg-destructive-mark data-[status=deleted]:bg-destructive-mark data-[status=modified]:bg-warning-mark data-[status=renamed]:bg-info-mark data-[status=untracked]:bg-success-mark;
 }
 .cn-file-tree-guide {
   @apply border-border opacity-30;
@@ -7903,7 +7905,7 @@
 /* A dashed hairline over whatever surface it sits on, the surface corner like
      Empty. */
 .cn-file-upload-dropzone {
-  @apply corner-curve gap-(--density-6) rounded-(--radius-surface) border border-dashed border-border p-(--density-24) data-[disabled=true]:opacity-50;
+  @apply corner-curve gap-(--density-6) rounded-(--radius-surface) border border-dashed border-input p-(--density-gap-24) data-[disabled=true]:opacity-50;
 }
 
 /* Empty's raised tile: surface 4 with its shadow ring. */
@@ -7928,7 +7930,7 @@
      invalid) at Input's height whatever it holds. Its padding is the inset of
      a 24pt chip, so a row of chips sits centred. */
 .cn-file-upload-field {
-  @apply h-(--density-36) gap-(--density-4) rounded-(--radius-control) border border-border bg-transparent px-(--density-6) data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive/50;
+  @apply h-(--density-36) gap-(--density-4) rounded-(--radius-control) border border-input bg-transparent px-(--density-6) data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive-mark;
 }
 
 /* Empty, the browse button is the whole field: icon and placeholder where
@@ -8004,7 +8006,7 @@
      is the dashed drop zone; holding files, the edge turns solid. A single
      file that failed or was turned away turns the edge destructive. */
 .cn-file-upload-area {
-  @apply h-56 w-full rounded-(--radius-surface) border border-dashed border-border data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive/50 data-[view=list]:border-solid data-[view=single]:border-solid;
+  @apply h-56 w-full rounded-(--radius-surface) border border-dashed border-input data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive-mark data-[view=list]:border-solid data-[view=single]:border-solid;
 }
 
 .cn-file-upload-area-browse {
@@ -8055,7 +8057,7 @@
 }
 
 .cn-file-upload-area-progress-indicator {
-  @apply rounded-full bg-primary;
+  @apply rounded-full bg-primary-mark;
 }
 
 .cn-file-upload-area-success {
@@ -8063,7 +8065,7 @@
 }
 
 .cn-file-upload-area-success-text {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 .cn-file-upload-area-actions {
@@ -8187,6 +8189,11 @@
 /* The files stand between the back and the front. */
 .cn-folder-files {
   @apply overflow-visible;
+}
+
+/* Cropped just above the front's foot, and nowhere near the other sides. */
+.cn-folder-files-crop {
+  @apply overflow-hidden;
 }
 
 /* Sheets of paper with a faint edge and a soft shadow, as on the website
@@ -8703,7 +8710,7 @@
      controls turn the frame red. It stacks when an addon is block-aligned, and
      grows when it holds a textarea. */
 .cn-input-group {
-  @apply corner-curve h-(--density-36) rounded-(--radius-control) border border-border bg-transparent data-[disabled=true]:bg-hover data-[focused=true]:border-foreground/25 data-[focused=true]:bg-card data-[invalid=true]:border-destructive/50 data-[stacked=true]:h-auto data-[stacked=true]:flex-col data-[stacked=true]:items-stretch data-[tall=true]:h-auto;
+  @apply corner-curve h-(--density-36) rounded-(--radius-control) border border-input bg-transparent data-[disabled=true]:bg-hover data-[focused=true]:border-foreground/50 data-[focused=true]:bg-card data-[invalid=true]:border-destructive-mark data-[stacked=true]:h-auto data-[stacked=true]:flex-col data-[stacked=true]:items-stretch data-[tall=true]:h-auto;
 }
 
 /* Addons fade with a disabled control, as on the website. */
@@ -8844,13 +8851,13 @@
 /* 36pt slots framed by a hairline; filled slots keep a slightly firmer edge,
      so progress reads at a glance. Invalid slots turn the edge red. */
 .cn-input-otp-slot {
-  @apply corner-curve size-(--density-36) rounded-(--radius-control) border border-border bg-transparent data-[filled=true]:border-foreground/15 data-[invalid=true]:border-destructive/50;
+  @apply corner-curve size-(--density-36) rounded-(--radius-control) border border-input bg-transparent data-[filled=true]:border-foreground/30 data-[invalid=true]:border-destructive-mark;
 }
 
 /* The active slot lifts to the card surface with a firmer neutral edge, red when
      invalid. It covers the border box, and fades on the feedback timing. */
 .cn-input-otp-slot-focus {
-  @apply corner-curve -inset-px rounded-(--radius-control) border border-foreground/30 bg-card data-[invalid=true]:border-destructive;
+  @apply corner-curve -inset-px rounded-(--radius-control) border border-foreground/50 bg-card data-[invalid=true]:border-destructive-mark;
 }
 
 .cn-input-otp-slot-text {
@@ -8889,18 +8896,18 @@
      and never below its height. No line height: iOS draws a single-line field's
      text at the bottom of one, below centre. Without it the field centres. */
 .cn-input {
-  @apply corner-curve h-(--density-36) min-h-(--density-36) shrink rounded-(--radius-control) border border-border bg-transparent px-(--density-10) py-0 font-sans text-(length:--type-base-size) text-foreground data-[invalid=true]:border-destructive/50;
+  @apply corner-curve h-(--density-36) min-h-(--density-36) shrink rounded-(--radius-control) border border-input bg-transparent px-(--density-10) py-0 font-sans text-(length:--type-base-size) text-foreground data-[invalid=true]:border-destructive-mark;
 }
 
 /* The frame's colours at rest and in focus: it eases between them on the feedback
      timing, in the source. The rest fill is the card's colour at no opacity, so the
      lift doesn't pass through grey. */
 .cn-input-rest {
-  @apply border-border bg-card/0;
+  @apply border-input bg-card/0;
 }
 
 .cn-input-focus {
-  @apply border-foreground/25 bg-card;
+  @apply border-foreground/50 bg-card;
 }
 
 /* MARK: Input Number */
@@ -9665,7 +9672,7 @@
      column where the bullet would be and centred on the first line. Checked
      fills with the primary role, the check in its foreground. */
 .cn-markdown-task-checkbox {
-  @apply corner-curve mt-[3px] size-[18px] rounded-(--radius-mark) border-[1.5px] border-foreground/25 data-[checked=true]:border-primary data-[checked=true]:bg-primary data-[size=lg]:mt-[5.2px] data-[size=lg]:size-[20.25px] data-[size=lg]:rounded-[6.75px] data-[size=sm]:mt-[3.3px] data-[size=sm]:size-[15.75px] data-[size=sm]:rounded-[5.25px];
+  @apply corner-curve mt-[3px] size-[18px] rounded-(--radius-mark) border-[1.5px] border-foreground/50 data-[checked=true]:border-primary data-[checked=true]:bg-primary data-[size=lg]:mt-[5.2px] data-[size=lg]:size-[20.25px] data-[size=lg]:rounded-[6.75px] data-[size=sm]:mt-[3.3px] data-[size=sm]:size-[15.75px] data-[size=sm]:rounded-[5.25px];
 }
 
 /* The check: 0.75em, a heavy stroke, in the primary role's foreground. */
@@ -9957,7 +9964,7 @@
 
 /* 24pt between turns, as on the website, for 16pt reading text. */
 .cn-message-scroller-content {
-  @apply gap-(--density-24);
+  @apply gap-(--density-gap-24);
 }
 
 /* The row above the first message, one control height as on the website. */
@@ -10059,7 +10066,7 @@
   @apply gap-1 data-[align=end]:self-end;
 }
 
-/* The website's bubble: the surface corner (continuous in Squircle), and
+/* The website's bubble: the surface corner, and
      the corners shared with a neighbour from the same sender, on the side
      the bubble hangs from, tightened to a mark. */
 .cn-message-bubble-content {
@@ -10557,7 +10564,7 @@
      frame red. Its start padding holds chips snug, and the prompt adds its
      own, so the prompt never moves as the last chip leaves. */
 .cn-multi-select-trigger {
-  @apply corner-curve min-h-(--density-36) gap-(--density-6) rounded-(--radius-control) border border-border bg-transparent py-(--density-4) pr-(--density-10) pl-(--density-4) data-[invalid=true]:border-destructive/50 data-[open=true]:border-foreground/25 data-[open=true]:bg-card;
+  @apply corner-curve min-h-(--density-36) gap-(--density-6) rounded-(--radius-control) border border-input bg-transparent py-(--density-4) pr-(--density-10) pl-(--density-4) data-[invalid=true]:border-destructive-mark data-[open=true]:border-foreground/50 data-[open=true]:bg-card;
 }
 
 .cn-multi-select-chips {
@@ -10605,7 +10612,7 @@
 }
 
 .cn-multi-select-search {
-  @apply corner-curve m-1 mb-0 h-(--density-36) rounded-(--radius-control) border border-border px-(--density-10);
+  @apply corner-curve m-1 mb-0 h-(--density-36) rounded-(--radius-control) border border-input px-(--density-10);
 }
 
 .cn-multi-select-input {
@@ -10856,7 +10863,7 @@
      scale is a Reanimated spring in source). The colour walks destructive,
      warning, success as the score grows. */
 .cn-password-strength-bar-fill {
-  @apply rounded-full data-[score=1]:bg-destructive data-[score=2]:bg-warning data-[score=3]:bg-success/70 data-[score=4]:bg-success;
+  @apply rounded-full data-[score=1]:bg-destructive-mark data-[score=2]:bg-warning-mark data-[score=3]:bg-success-mark/70 data-[score=4]:bg-success-mark;
 }
 
 /* The word's line keeps its height while empty so the form doesn't jump. */
@@ -10916,7 +10923,7 @@
 /* A donut's ring and list stack on a phone and sit side by side where
      the chart is wide enough. */
 .cn-chart-pie-body {
-  @apply gap-(--density-16) data-[layout=row]:flex-row data-[layout=row]:gap-(--density-24);
+  @apply gap-(--density-16) data-[layout=row]:flex-row data-[layout=row]:gap-(--density-gap-24);
 }
 
 /* The opacity the other slices take while one is inspected. Read by the
@@ -11041,7 +11048,7 @@
 }
 
 .cn-progress-indicator {
-  @apply rounded-full bg-primary;
+  @apply rounded-full bg-primary-mark;
 }
 
 .cn-progress-label {
@@ -11093,7 +11100,7 @@
 }
 
 .cn-properties-resize-bar {
-  @apply h-full w-0.75 rounded-full bg-primary opacity-0 data-[active=true]:opacity-100;
+  @apply h-full w-0.75 rounded-full bg-primary-mark opacity-0 data-[active=true]:opacity-100;
 }
 
 .cn-properties-label-trigger {
@@ -11531,7 +11538,7 @@
      and the box fills primary with its check. The row's press gives it the
      control's scale. */
 .cn-questionnaire-choice-indicator {
-  @apply size-[calc(var(--density-icon-16)+2px)] rounded-full border-[1.5px] border-foreground/25 data-[checked=true]:border-primary data-[invalid=true]:border-destructive data-[type=checkbox]:rounded-(--radius-mark) data-[type=checkbox]:data-[checked=true]:bg-primary;
+  @apply size-[calc(var(--density-icon-16)+2px)] rounded-full border-[1.5px] border-foreground/50 data-[checked=true]:border-primary data-[invalid=true]:border-destructive data-[type=checkbox]:rounded-(--radius-mark) data-[type=checkbox]:data-[checked=true]:bg-primary;
 }
 
 /* The mark sits in its row as an input does on the website. */
@@ -11540,7 +11547,7 @@
 }
 
 .cn-questionnaire-choice-indicator-dot {
-  @apply size-[calc(var(--density-icon-16)/2)] rounded-full bg-primary;
+  @apply size-[calc(var(--density-icon-16)/2)] rounded-full bg-primary-mark;
 }
 
 /* The checkbox's 12pt check, in the primary's foreground. */
@@ -11685,14 +11692,14 @@
      destructive. The press gives on the feedback timing, in the source: a
      class could only snap. */
 .cn-radio-group-item {
-  @apply size-[calc(var(--density-icon-16)+2px)] rounded-full border-[1.5px] border-foreground/25 bg-transparent data-[invalid=true]:border-destructive;
+  @apply size-[calc(var(--density-icon-16)+2px)] rounded-full border-[1.5px] border-foreground/50 bg-transparent data-[invalid=true]:border-destructive-mark;
 }
 
 /* Checked turns the ring primary, or destructive when invalid, easing on the
      feedback timing; the inside stays clear so the dot can glide between
      radios. */
 .cn-radio-group-fill {
-  @apply -inset-[1.5px] rounded-full border-[1.5px] border-primary data-[invalid=true]:border-destructive;
+  @apply -inset-[1.5px] rounded-full border-[1.5px] border-primary-mark data-[invalid=true]:border-destructive-mark;
 }
 
 .cn-radio-group-indicator {
@@ -11701,7 +11708,7 @@
 
 /* The 8pt dot in the role, gliding between radios in the source. */
 .cn-radio-group-indicator-icon {
-  @apply size-[calc(var(--density-icon-16)/2)] rounded-full bg-primary data-[invalid=true]:bg-destructive;
+  @apply size-[calc(var(--density-icon-16)/2)] rounded-full bg-primary-mark data-[invalid=true]:bg-destructive-mark;
 }
 
 /* MARK: Rating */
@@ -11720,23 +11727,23 @@
 }
 
 .cn-rating-variant-primary {
-  @apply border-primary text-primary;
+  @apply border-primary-mark text-primary-mark;
 }
 
 .cn-rating-variant-info {
-  @apply border-info text-info;
+  @apply border-info-mark text-info-mark;
 }
 
 .cn-rating-variant-success {
-  @apply border-success text-success;
+  @apply border-success-mark text-success-mark;
 }
 
 .cn-rating-variant-warning {
-  @apply border-warning text-warning;
+  @apply border-warning-mark text-warning-mark;
 }
 
 .cn-rating-variant-error {
-  @apply border-destructive text-destructive;
+  @apply border-destructive-mark text-destructive-mark;
 }
 
 /* A fifth of a star apart. */
@@ -11777,7 +11784,7 @@
 }
 
 .cn-rating-star-empty-invalid {
-  @apply text-destructive/35;
+  @apply text-destructive-mark/35;
 }
 
 /* The fill is cut at the score's share of the star; the pop and the lift
@@ -11856,7 +11863,7 @@
 }
 
 .cn-record-view-content {
-  @apply mx-auto w-full max-w-5xl gap-(--density-16) px-(--density-16) pt-(--density-4) pb-(--density-24);
+  @apply mx-auto w-full max-w-5xl gap-(--density-16) px-(--density-16) pt-(--density-4) pb-(--density-gap-24);
 }
 
 /* The focal point, at the start edge of the rows below. */
@@ -11869,7 +11876,7 @@
 }
 
 .cn-record-view-columns {
-  @apply gap-(--density-24) data-[columns=true]:gap-(--density-48);
+  @apply gap-(--density-gap-24) data-[columns=true]:gap-(--density-gap-48);
 }
 
 .cn-record-view-aside {
@@ -11877,7 +11884,7 @@
 }
 
 .cn-record-view-main {
-  @apply gap-(--density-24);
+  @apply gap-(--density-gap-24);
 }
 
 .cn-record-view-section {
@@ -11899,7 +11906,7 @@
 }
 
 .cn-record-view-skeleton {
-  @apply h-(--density-32) gap-(--density-24);
+  @apply h-(--density-32) gap-(--density-gap-24);
 }
 
 .cn-record-view-skeleton-label {
@@ -11915,7 +11922,7 @@
 }
 
 .cn-record-view-message {
-  @apply gap-(--density-8) py-(--density-48);
+  @apply gap-(--density-8) py-(--density-gap-48);
 }
 
 .cn-record-view-message-title {
@@ -11951,7 +11958,7 @@
 }
 
 .cn-resizable-handle-fill {
-  @apply rounded-full bg-primary;
+  @apply rounded-full bg-primary-mark;
 }
 
 /* The grip is a short piece of that bar, 24pt long and as thick, left showing
@@ -12039,7 +12046,7 @@
 }
 
 .cn-resource-timeline-now {
-  @apply w-px bg-destructive;
+  @apply w-px bg-destructive-mark;
 }
 
 /* MARK: Rows */
@@ -12290,7 +12297,7 @@
      and 13pt at the default density; size sm pins it to compact. Invalid turns the
      frame destructive. */
 .cn-select-trigger {
-  @apply corner-curve h-(--density-36) gap-(--density-8) rounded-(--radius-control) border border-border bg-transparent py-0 pr-(--density-8) pl-(--density-10) active:bg-muted/50 data-[invalid=true]:border-destructive/50 data-[invalid=true]:active:bg-destructive/5;
+  @apply corner-curve h-(--density-36) gap-(--density-8) rounded-(--radius-control) border border-input bg-transparent py-0 pr-(--density-8) pl-(--density-10) active:bg-muted/50 data-[invalid=true]:border-destructive-mark data-[invalid=true]:active:bg-destructive/5;
 }
 
 .cn-select-trigger-text {
@@ -12920,7 +12927,7 @@
 
 /* A 16pt pill framed by the border colour, transparent inside. */
 .cn-slider-track {
-  @apply rounded-full border border-border bg-transparent data-[orientation=horizontal]:h-[calc(var(--density-icon-14)+2px)] data-[orientation=vertical]:w-[calc(var(--density-icon-14)+2px)];
+  @apply rounded-full border border-input bg-transparent data-[orientation=horizontal]:h-[calc(var(--density-icon-14)+2px)] data-[orientation=vertical]:w-[calc(var(--density-icon-14)+2px)];
 }
 
 /* The filled range is a soft wash of the primary role: a neutral grey while
@@ -12941,7 +12948,7 @@
      round, as the website's. No ring under a finger: the website's ring is
      keyboard focus. */
 .cn-slider-thumb {
-  @apply rounded-full border border-black/5 bg-white shadow-surface-2;
+  @apply rounded-full border border-input bg-white shadow-surface-2;
 }
 
 /* The deeper shadow, fading in while the thumb is held. It covers the border
@@ -13063,7 +13070,7 @@
 /* Reached steps fill with the primary colour from their start on the soft
      spring, in source; a step with an error fills destructive. */
 .cn-stepper-track-fill {
-  @apply rounded-full bg-primary data-[invalid=true]:bg-destructive;
+  @apply rounded-full bg-primary-mark data-[invalid=true]:bg-destructive-mark;
 }
 
 /* The pressed wash reaches a little round the step's words, a control's
@@ -13112,7 +13119,7 @@
 }
 
 .cn-stepper-number-complete {
-  @apply text-primary;
+  @apply text-primary-text;
 }
 
 .cn-stepper-number-error {
@@ -13123,7 +13130,7 @@
      class. The check draws along its length on the move timing, after the
      colour. */
 .cn-stepper-check {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 .cn-stepper-error-mark {
@@ -13170,7 +13177,12 @@
      tint: React Native has no color-mix() for the web's deeper tint. Invalid
      draws a ring outside the track, so the knob stays put. */
 .cn-switch {
-  @apply h-(--density-24) w-[calc(var(--density-24)+var(--density-20))] shrink-0 rounded-full bg-accent px-0.5 data-[invalid=true]:outline-1 data-[invalid=true]:outline-offset-2 data-[invalid=true]:outline-destructive/50 data-[size=lg]:h-(--density-36) data-[size=lg]:w-[calc(var(--density-36)+var(--density-30))] data-[size=lg]:px-[3px] data-[size=sm]:h-[calc((var(--density-16)+var(--density-20))/2)] data-[size=sm]:w-[calc((var(--density-16)+var(--density-20))/2+var(--density-14))];
+  @apply h-(--density-24) w-[calc(var(--density-24)+var(--density-20))] shrink-0 rounded-full bg-accent px-0.5 data-[invalid=true]:outline-1 data-[invalid=true]:outline-offset-2 data-[invalid=true]:outline-destructive-mark data-[size=lg]:h-(--density-36) data-[size=lg]:w-[calc(var(--density-36)+var(--density-30))] data-[size=lg]:px-[3px] data-[size=sm]:h-[calc((var(--density-16)+var(--density-20))/2)] data-[size=sm]:w-[calc((var(--density-16)+var(--density-20))/2+var(--density-14))];
+}
+
+/* The off edge, the line a field has; the fill covers it when on. */
+.cn-switch-edge {
+  @apply rounded-full border border-input;
 }
 
 /* On is the primary role's fill, fading over the tint on the feedback timing:
@@ -13289,7 +13301,7 @@
      the active fill and a foreground edge, added and removed lines their
      status's soft fill and edge. Plain code drops the edge and the inset. */
 .cn-syntax-highlight-line {
-  @apply gap-(--density-16) border-s-2 border-transparent ps-(--density-14) pe-(--density-16) data-[diff=deleted]:border-destructive data-[diff=deleted]:bg-destructive/12 data-[diff=inserted]:border-success data-[diff=inserted]:bg-success/12 data-[highlighted=true]:border-foreground/40 data-[highlighted=true]:bg-active data-[variant=plain]:border-s-0 data-[variant=plain]:ps-0 data-[variant=plain]:pe-0;
+  @apply gap-(--density-16) border-s-2 border-transparent ps-(--density-14) pe-(--density-16) data-[diff=deleted]:border-destructive-mark data-[diff=deleted]:bg-destructive/12 data-[diff=inserted]:border-success-mark data-[diff=inserted]:bg-success/12 data-[highlighted=true]:border-foreground/40 data-[highlighted=true]:bg-active data-[variant=plain]:border-s-0 data-[variant=plain]:ps-0 data-[variant=plain]:pe-0;
 }
 
 /* No in-data-* here: a number takes its line's marks as its own props. */
@@ -13468,7 +13480,7 @@
 }
 
 .cn-tab-strip-waiting {
-  @apply size-1.5 shrink-0 rounded-full bg-primary;
+  @apply size-1.5 shrink-0 rounded-full bg-primary-mark;
 }
 
 .cn-tab-strip-error {
@@ -13476,7 +13488,7 @@
 }
 
 .cn-tab-strip-error-text {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-tab-strip-rename {
@@ -13534,7 +13546,7 @@
 
 /* A card one step above the sheet. The active tab's is ringed in primary. */
 .cn-tab-strip-card {
-  @apply corner-curve min-h-24 gap-(--density-12) rounded-(--radius-surface) border-2 border-transparent bg-surface-4 p-(--density-12) shadow-surface-2 data-[active=true]:border-primary;
+  @apply corner-curve min-h-24 gap-(--density-12) rounded-(--radius-surface) border-2 border-transparent bg-surface-4 p-(--density-12) shadow-surface-2 data-[active=true]:border-primary-mark;
 }
 
 .cn-tab-strip-card-text {
@@ -13747,7 +13759,7 @@
 }
 
 .cn-test-results-dot {
-  @apply size-1.5 rounded-full data-[test=failed]:bg-destructive data-[test=passed]:bg-success data-[test=skipped]:bg-warning;
+  @apply size-1.5 rounded-full data-[test=failed]:bg-destructive-mark data-[test=passed]:bg-success-mark data-[test=skipped]:bg-warning-mark;
 }
 
 /* The word takes the count's muted colour from its parent text. */
@@ -13779,7 +13791,7 @@
 }
 
 .cn-test-results-segment {
-  @apply data-[test=failed]:bg-destructive data-[test=passed]:bg-success data-[test=skipped]:bg-warning;
+  @apply data-[test=failed]:bg-destructive-mark data-[test=passed]:bg-success-mark data-[test=skipped]:bg-warning-mark;
 }
 
 /* The test running now, as tall as the filter that takes its place once the
@@ -13898,7 +13910,7 @@
 }
 
 .cn-test-results-empty {
-  @apply gap-(--density-4) px-(--density-12) py-(--density-24);
+  @apply gap-(--density-4) px-(--density-12) py-(--density-gap-24);
 }
 
 .cn-test-results-empty-icon {
@@ -14049,16 +14061,16 @@
      card surface on focus. Invalid turns the frame red. It grows with its text,
      from a 64pt floor. */
 .cn-textarea {
-  @apply corner-curve min-h-16 rounded-(--radius-control) border border-border bg-transparent px-(--density-10) py-(--density-8) font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[invalid=true]:border-destructive/50;
+  @apply corner-curve min-h-16 rounded-(--radius-control) border border-input bg-transparent px-(--density-10) py-(--density-8) font-sans text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[invalid=true]:border-destructive-mark;
 }
 
 /* The frame's colours at rest and in focus, as the input's. */
 .cn-textarea-rest {
-  @apply border-border bg-card/0;
+  @apply border-input bg-card/0;
 }
 
 .cn-textarea-focus {
-  @apply border-foreground/25 bg-card;
+  @apply border-foreground/50 bg-card;
 }
 
 /* MARK: Theme Toggle */
@@ -14116,7 +14128,7 @@
 /* A greeting above the composer: centred in the room until the first
      message, or at its foot. */
 .cn-thread-empty {
-  @apply gap-(--density-16) py-(--density-32) data-[placement=bottom]:mt-auto data-[placement=center]:my-auto;
+  @apply gap-(--density-16) py-(--density-gap-32) data-[placement=bottom]:mt-auto data-[placement=center]:my-auto;
 }
 
 .cn-thread-empty-title {
@@ -14373,19 +14385,19 @@
 }
 
 .cn-toast-icon-info {
-  @apply text-info;
+  @apply text-info-mark;
 }
 
 .cn-toast-icon-success {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 .cn-toast-icon-warning {
-  @apply text-warning;
+  @apply text-warning-mark;
 }
 
 .cn-toast-icon-error {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 /* MARK: Todo List */
@@ -14436,7 +14448,7 @@
 }
 
 .cn-todo-list-progress-fill {
-  @apply rounded-full bg-primary;
+  @apply rounded-full bg-primary-mark;
 }
 
 .cn-todo-list-progress-track {
@@ -14444,7 +14456,7 @@
 }
 
 .cn-todo-list-progress-pie {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 /* The tasks under a hairline, 4pt inside the card so each row's fill sits
@@ -14955,7 +14967,7 @@
 
 /* A question for the person: a quiet well with a warning edge. */
 .cn-tool-call-approval {
-  @apply gap-(--density-8) rounded-(--radius-surface) border border-warning/30 bg-muted p-(--density-8) ps-(--density-12);
+  @apply gap-(--density-8) rounded-(--radius-surface) border border-warning-mark/30 bg-muted p-(--density-8) ps-(--density-12);
 }
 
 .cn-tool-call-approval-text {

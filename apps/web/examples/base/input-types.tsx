@@ -64,7 +64,7 @@ function FileField() {
 
 export function InputTypes() {
   return (
-    <FieldGroup className="grid w-full max-w-xl gap-x-4 gap-y-5 sm:grid-cols-2">
+    <FieldGroup className="grid w-full max-w-xl gap-x-(--density-gap-16) gap-y-(--density-gap-20) sm:grid-cols-2">
       <Field>
         <FieldLabel htmlFor="input-type-text">Text</FieldLabel>
         <Input id="input-type-text" placeholder="Jordan Lee" />

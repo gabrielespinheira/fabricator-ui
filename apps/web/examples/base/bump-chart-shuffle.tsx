@@ -46,7 +46,7 @@ export function BumpChartShuffle() {
   const [data, setData] = React.useState(START)
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-3">
+    <div className="flex w-full max-w-2xl flex-col gap-(--density-gap-12)">
       <div className="flex">
         <Button
           size="sm"

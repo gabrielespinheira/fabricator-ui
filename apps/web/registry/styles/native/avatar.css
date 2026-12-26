@@ -3,7 +3,7 @@
 /* Opaque, as on the website: the fallback's tint sits on the background.
      A circle at every size; `square` takes the control corner (the inner one
      at sm) from ui/avatar.tsx as a style on each part, since React Native has
-     no calc(), with iOS's continuous curve in the Squircle look. */
+     no calc(), with iOS's continuous curve. */
 .cn-avatar {
   @apply size-(--density-32) rounded-full bg-background data-[size=lg]:size-(--density-40) data-[size=sm]:size-(--density-24);
 }

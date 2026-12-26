@@ -198,7 +198,10 @@ export function AppShellPanelReview() {
           <span className="flex-1 weight-medium">Pull requests</span>
           <AppShellPanelTrigger panel="review" />
         </AppShellHeader>
-        <AppShellContent size="sm" className="flex flex-col gap-2">
+        <AppShellContent
+          size="sm"
+          className="flex flex-col gap-(--density-gap-8)"
+        >
           <AppShellPageTitle>Apply credit to open invoices</AppShellPageTitle>
           <p className="text-muted-foreground">
             Subtracts a customer&apos;s credit before the total is charged.

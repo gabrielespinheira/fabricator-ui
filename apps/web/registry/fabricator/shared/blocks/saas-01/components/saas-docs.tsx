@@ -1,0 +1,401 @@
+"use client"
+
+import * as React from "react"
+import { cn } from "cn"
+
+import { SaasArt } from "@/registry/bases/__base__/blocks/saas-01/components/saas-art"
+import { saasIcons } from "@/registry/bases/__base__/blocks/saas-01/components/saas-icons"
+import {
+  PersonAvatar,
+  SaasHeader,
+  SaasIconButton,
+  SaasLinkButton,
+  SaasList,
+  SaasPanes,
+  SaasRow,
+} from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
+import {
+  notifySaas,
+  useSaas,
+} from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
+import {
+  PEOPLE,
+  TEAM,
+} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
+import {
+  ME,
+  type PersonId,
+  type SaasDoc,
+  type SaasDocComment,
+  type SaasStatus,
+} from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
+import {
+  AppShellContent,
+  useAppShell,
+} from "@/registry/bases/__base__/ui/app-shell"
+import { Button } from "@/registry/bases/__base__/ui/button"
+import {
+  Editor,
+  EditorBlockHandle,
+  EditorBubbleMenu,
+  EditorContent,
+  EditorKeyboardBar,
+  EditorLinkPopover,
+  EditorSlashMenu,
+} from "@/registry/bases/__base__/ui/editor"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/registry/bases/__base__/ui/popover"
+import {
+  type PropertyDefinition,
+  PropertyList,
+} from "@/registry/bases/__base__/ui/properties"
+
+const SECTIONS = ["Private", "Company"] as const
+
+const COVERS = ["dawn", "sky", "rings", "forest"]
+
+const STATUSES: Record<string, SaasStatus["tone"]> = {
+  Draft: "active",
+  "In progress": "active",
+  Ready: "done",
+  Published: "done",
+}
+
+const PROPERTIES: PropertyDefinition[] = [
+  {
+    id: "owner",
+    name: "Owner",
+    type: "person",
+    options: TEAM.map((id) => ({
+      value: id,
+      label: PEOPLE[id].name,
+      image: PEOPLE[id].image,
+    })),
+  },
+  {
+    id: "status",
+    name: "Status",
+    type: "status",
+    options: [
+      { value: "Draft", label: "Draft", group: "todo", color: "gray" },
+      {
+        value: "In progress",
+        label: "In progress",
+        group: "inProgress",
+        color: "yellow",
+      },
+      { value: "Ready", label: "Ready", group: "complete", color: "green" },
+      {
+        value: "Published",
+        label: "Published",
+        group: "complete",
+        color: "blue",
+      },
+    ],
+  },
+]
+
+/** Pages like a notebook's: a cover, properties, and blocks people move. */
+export default function SaasDocs() {
+  const { state, dispatch, open } = useSaas()
+  const { size } = useAppShell()
+  const doc = state.docs.find(({ id }) => id === state.open.docs)
+  // On a phone the list is the page: the skip link and the bar need it to be.
+  const PageList = size === "phone" ? AppShellContent : "div"
+
+  const addPage = () =>
+    dispatch({
+      type: "doc-add",
+      doc: {
+        id: crypto.randomUUID(),
+        icon: "📄",
+        title: "",
+        section: "Private",
+        owner: ME,
+        status: { tone: "active", label: "Draft" },
+        edited: "Now",
+        cover: 1,
+        markdown: "",
+        comments: [],
+        links: [],
+        isFavorite: false,
+      },
+    })
+
+  return (
+    <>
+      <SaasHeader title="Docs" detail={doc?.title || "Untitled"}>
+        {doc && (size !== "phone" || state.isDetail) && (
+          <>
+            <span className="hidden text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground @3xl/app-shell:inline">
+              Edited {doc.edited}
+            </span>
+            <SaasIconButton
+              label={
+                doc.isFavorite ? "Remove from favorites" : "Add to favorites"
+              }
+              aria-pressed={doc.isFavorite}
+              className="aria-pressed:text-warning-text aria-pressed:[&_svg]:fill-current"
+              onClick={() =>
+                dispatch({
+                  type: "doc",
+                  id: doc.id,
+                  patch: { isFavorite: !doc.isFavorite },
+                })
+              }
+            >
+              {saasIcons.star}
+            </SaasIconButton>
+          </>
+        )}
+        <SaasIconButton label="New page" onClick={addPage}>
+          {saasIcons.compose}
+        </SaasIconButton>
+      </SaasHeader>
+      <SaasPanes
+        listLabel="Pages"
+        listWidth="w-60"
+        list={
+          <PageList className="flex min-h-0 flex-1 flex-col gap-(--density-gap-16) overflow-y-auto px-(--density-8) pb-(--density-gap-16)">
+            {SECTIONS.map((section) => (
+              <div key={section}>
+                <h2 className="px-(--density-8) pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground">
+                  {section}
+                </h2>
+                <SaasList>
+                  {state.docs
+                    .filter((entry) => entry.section === section)
+                    .map((entry) => (
+                      <SaasRow
+                        key={entry.id}
+                        media={entry.icon}
+                        title={entry.title || "Untitled"}
+                        isCurrent={entry.id === doc?.id}
+                        onClick={() => open("docs", entry.id)}
+                      />
+                    ))}
+                </SaasList>
+              </div>
+            ))}
+          </PageList>
+        }
+      >
+        <AppShellContent>
+          {doc && <DocPage key={doc.id} doc={doc} />}
+        </AppShellContent>
+      </SaasPanes>
+    </>
+  )
+}
+
+function DocPage({ doc }: { doc: SaasDoc }) {
+  const { dispatch } = useSaas()
+  const update = (patch: Partial<SaasDoc>) =>
+    dispatch({ type: "doc", id: doc.id, patch: { edited: "Now", ...patch } })
+
+  return (
+    <div className="@container/doc">
+      <div className="group/cover relative">
+        <SaasArt
+          name={COVERS[doc.cover]}
+          className="h-32 w-full @2xl/doc:h-44"
+        />
+        <Button
+          variant="secondary"
+          size="sm"
+          className="absolute end-(--density-16) bottom-(--density-16) opacity-0 transition-opacity duration-feedback group-hover/cover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+          onClick={() => update({ cover: (doc.cover + 1) % COVERS.length })}
+        >
+          Change cover
+        </Button>
+      </div>
+      <article className="relative mx-auto w-full max-w-3xl px-(--density-16) pb-24 @2xl/doc:px-14">
+        <div
+          aria-hidden
+          className="-mt-9 mb-(--density-16) text-[64px] leading-none"
+        >
+          {doc.icon}
+        </div>
+        <textarea
+          rows={1}
+          aria-label="Page title"
+          placeholder="Untitled"
+          value={doc.title}
+          onChange={(event) =>
+            update({ title: event.target.value.replaceAll("\n", " ") })
+          }
+          className="field-sizing-content w-full resize-none bg-transparent font-heading text-[32px] leading-10 font-bold tracking-tight text-balance outline-none placeholder:text-muted-foreground @2xl/doc:text-[40px] @2xl/doc:leading-12"
+        />
+        <PropertyList
+          className="mt-(--density-gap-16) max-w-md"
+          properties={PROPERTIES}
+          getValue={(id) => (id === "owner" ? doc.owner : doc.status.label)}
+          onValueChange={(id, value) => {
+            if (typeof value !== "string") return
+            update(
+              id === "owner"
+                ? { owner: value as PersonId }
+                : {
+                    status: { label: value, tone: STATUSES[value] ?? "active" },
+                  }
+            )
+          }}
+        />
+        {doc.links.length > 0 && (
+          <ul
+            aria-label="Linked records"
+            className="mt-(--density-gap-12) flex flex-wrap gap-(--density-gap-8)"
+          >
+            {doc.links.map((link) => (
+              <li key={link.title} className="min-w-0">
+                <SaasLinkButton link={link} />
+              </li>
+            ))}
+          </ul>
+        )}
+        <DocBody doc={doc} onChange={(markdown) => update({ markdown })} />
+      </article>
+    </div>
+  )
+}
+
+/**
+ * The page's blocks, with each comment in the margin beside the block it is
+ * about. A phone has no margin, so its comments follow the page.
+ */
+function DocBody({
+  doc,
+  onChange,
+}: {
+  doc: SaasDoc
+  onChange: (markdown: string) => void
+}) {
+  const { dispatch } = useSaas()
+  const bodyRef = React.useRef<HTMLDivElement>(null)
+  const [tops, setTops] = React.useState<Record<string, number>>({})
+  const { comments } = doc
+
+  React.useLayoutEffect(() => {
+    const body = bodyRef.current
+    if (!body || comments.length === 0) return
+    const place = () => {
+      const blocks = [...body.querySelectorAll<HTMLElement>("[data-block-id]")]
+      const origin = body.getBoundingClientRect().top
+      setTops(
+        Object.fromEntries(
+          comments.flatMap(({ id, block }) => {
+            const target = blocks.find((element) =>
+              element.textContent?.trim().startsWith(block)
+            )
+            if (!target) return []
+            const { top } = target.getBoundingClientRect()
+            return [[id, Math.round(top - origin)]]
+          })
+        )
+      )
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(body)
+    return () => observer.disconnect()
+  }, [comments, doc.markdown])
+
+  const resolve = (commentId: string) => {
+    dispatch({ type: "comment-resolve", id: doc.id, commentId })
+    notifySaas("Comment resolved")
+  }
+
+  return (
+    <div ref={bodyRef} className="relative mt-(--density-gap-24)">
+      <Editor
+        value={doc.markdown}
+        onValueChange={onChange}
+        placeholder="Write, or press / for blocks"
+        // The page is the surface; the sides hold each block's handle.
+        className="-mx-14 overflow-visible rounded-none bg-transparent shadow-none ring-0 data-focused:ring-0 @max-2xl/doc:mx-0"
+      >
+        <EditorContent
+          size="lg"
+          aria-label="Page"
+          className="min-h-40 px-14 @max-2xl/doc:px-0"
+        />
+        <EditorBlockHandle />
+        <EditorSlashMenu />
+        <EditorBubbleMenu />
+        <EditorLinkPopover />
+        <EditorKeyboardBar />
+      </Editor>
+      {comments.map((comment) => {
+        const top = tops[comment.id]
+        return (
+          <React.Fragment key={comment.id}>
+            {top !== undefined && (
+              <Popover>
+                <PopoverTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Comment from ${PEOPLE[comment.author].name}`}
+                    />
+                  }
+                  style={{ top }}
+                  className="absolute -end-11 text-warning-text @max-2xl/doc:hidden"
+                >
+                  {saasIcons.comment}
+                </PopoverTrigger>
+                <PopoverContent align="end" className="w-72">
+                  <DocComment comment={comment} onResolve={resolve} />
+                </PopoverContent>
+              </Popover>
+            )}
+            <DocComment
+              comment={comment}
+              onResolve={resolve}
+              className={cn(
+                "mt-(--density-gap-24) rounded-(--radius-surface) bg-muted p-(--density-12)",
+                top !== undefined && "@2xl/doc:hidden"
+              )}
+            />
+          </React.Fragment>
+        )
+      })}
+    </div>
+  )
+}
+
+function DocComment({
+  comment,
+  onResolve,
+  className,
+}: {
+  comment: SaasDocComment
+  onResolve: (commentId: string) => void
+  className?: string
+}) {
+  return (
+    <div className={cn("flex gap-(--density-10)", className)}>
+      <PersonAvatar id={comment.author} size="sm" />
+      <div className="flex min-w-0 flex-1 flex-col gap-(--density-4)">
+        <p className="flex items-baseline gap-(--density-6)">
+          <span className="font-medium">{PEOPLE[comment.author].name}</span>
+          <span className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums">
+            {comment.time}
+          </span>
+        </p>
+        <p className="text-pretty">{comment.text}</p>
+        <Button
+          variant="outline"
+          size="sm"
+          className="mt-(--density-4) self-start"
+          onClick={() => onResolve(comment.id)}
+        >
+          Resolve
+        </Button>
+      </div>
+    </div>
+  )
+}

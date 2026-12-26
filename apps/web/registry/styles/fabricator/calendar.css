@@ -10,7 +10,7 @@
 
 /* Months side by side from md, stacked below it. */
 .cn-calendar-months {
-  @apply gap-(--density-16) md:gap-(--density-24);
+  @apply gap-(--density-16) md:gap-(--density-gap-24);
 }
 
 .cn-calendar-month {
@@ -78,7 +78,7 @@
      does). A range's middle stays clear: the band behind it is its fill,
      and today in it keeps its weight. */
 .cn-calendar-day-button {
-  @apply min-w-0 rounded-(--cell-radius) border-0 text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-foreground tabular-nums transition-[color,background-color,box-shadow,scale] hover:text-foreground disabled:text-muted-foreground disabled:opacity-50 data-outside:text-muted-foreground data-today:bg-active data-today:font-medium data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-end=true]:hover:bg-primary/90 data-[range-end=true]:hover:text-primary-foreground data-[range-end=true]:active:bg-primary/80 data-[range-middle=true]:bg-transparent data-[range-middle=true]:hover:bg-hover data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[range-start=true]:hover:bg-primary/90 data-[range-start=true]:hover:text-primary-foreground data-[range-start=true]:active:bg-primary/80 data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground data-[selected-single=true]:hover:bg-primary/90 data-[selected-single=true]:hover:text-primary-foreground data-[selected-single=true]:active:bg-primary/80 [&>span]:text-(length:--type-sm-size) [&>span]:leading-(--type-sm-leading) [&>span]:opacity-70;
+  @apply min-w-0 rounded-(--cell-radius) border-0 text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-foreground tabular-nums transition-[color,background-color,box-shadow,scale] hover:text-foreground disabled:text-muted-foreground disabled:opacity-50 data-outside:text-muted-foreground data-today:bg-active data-today:font-medium data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-end=true]:hover:bg-primary-hover data-[range-end=true]:hover:text-primary-foreground data-[range-end=true]:active:bg-primary-press data-[range-middle=true]:bg-transparent data-[range-middle=true]:hover:bg-hover data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[range-start=true]:hover:bg-primary-hover data-[range-start=true]:hover:text-primary-foreground data-[range-start=true]:active:bg-primary-press data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground data-[selected-single=true]:hover:bg-primary-hover data-[selected-single=true]:hover:text-primary-foreground data-[selected-single=true]:active:bg-primary-press [&>span]:text-(length:--type-sm-size) [&>span]:leading-(--type-sm-leading) [&>span]:opacity-70;
 }
 
 /* Under the grid, inset to the days' edge. */

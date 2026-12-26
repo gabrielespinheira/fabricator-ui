@@ -634,6 +634,13 @@
     "phosphor": "CarIcon",
     "remixicon": "RiCarLine"
   },
+  "CaseSensitiveIcon": {
+    "lucide": "CaseSensitiveIcon",
+    "tabler": "IconLetterCase",
+    "hugeicons": "TextFontIcon",
+    "phosphor": "TextAaIcon",
+    "remixicon": "RiFontSize"
+  },
   "ChartBarIcon": {
     "lucide": "ChartBarIcon",
     "tabler": "IconChartBar",
@@ -1390,6 +1397,13 @@
     "phosphor": "LifebuoyIcon",
     "remixicon": "RiLifebuoyLine"
   },
+  "LightbulbIcon": {
+    "lucide": "LightbulbIcon",
+    "tabler": "IconBulb",
+    "hugeicons": "Idea01Icon",
+    "phosphor": "LightbulbIcon",
+    "remixicon": "RiLightbulbLine"
+  },
   "LinkIcon": {
     "lucide": "LinkIcon",
     "tabler": "IconLink",
@@ -1501,6 +1515,13 @@
     "hugeicons": "PlusSignIcon",
     "phosphor": "PlusIcon",
     "remixicon": "RiAddLine"
+  },
+  "MegaphoneIcon": {
+    "lucide": "MegaphoneIcon",
+    "tabler": "IconSpeakerphone",
+    "hugeicons": "Megaphone01Icon",
+    "phosphor": "MegaphoneIcon",
+    "remixicon": "RiMegaphoneLine"
   },
   "MenuIcon": {
     "lucide": "MenuIcon",
@@ -1857,7 +1878,7 @@
     "tabler": "IconRotate",
     "hugeicons": "RotateLeft01Icon",
     "phosphor": "ArrowCounterClockwiseIcon",
-    "remixicon": "RiRestartLine"
+    "remixicon": "RiArrowGoBackLine"
   },
   "RotateCwIcon": {
     "lucide": "RotateCwIcon",

@@ -66,7 +66,7 @@ export function AgentGoalTray({
                 phosphor="CheckCircleIcon"
                 remixicon="RiCheckboxCircleLine"
                 aria-hidden="true"
-                className="text-success"
+                className="text-success-mark"
               />
             ) : (
               <IconPlaceholder

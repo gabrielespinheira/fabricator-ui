@@ -58,7 +58,7 @@
 
 /* A pin stands on its spot: the square corner is the one that points. */
 .cn-canvas-pin {
-  @apply origin-bottom-left scale-(--canvas-live-scale) cursor-pointer rounded-full rounded-bl-(--radius-mark) bg-surface-3 p-(--density-4) shadow-surface-4 outline-none [--corner-shape:round] before:absolute before:-inset-(--density-6) focus-visible:ring-2 focus-visible:ring-ring data-resolved:opacity-60 data-unread:after:absolute data-unread:after:-end-0.5 data-unread:after:-top-0.5 data-unread:after:size-(--density-10) data-unread:after:rounded-full data-unread:after:bg-primary data-unread:after:ring-2 data-unread:after:ring-background data-open:ring-2 data-open:ring-primary;
+  @apply origin-bottom-left scale-(--canvas-live-scale) cursor-pointer rounded-full rounded-bl-(--radius-mark) bg-surface-3 p-(--density-4) shadow-surface-4 outline-none [--corner-shape:round] before:absolute before:-inset-(--density-6) focus-visible:ring-2 focus-visible:ring-ring data-resolved:opacity-60 data-unread:after:absolute data-unread:after:-end-0.5 data-unread:after:-top-0.5 data-unread:after:size-(--density-10) data-unread:after:rounded-full data-unread:after:bg-primary-mark data-unread:after:ring-2 data-unread:after:ring-background data-open:ring-2 data-open:ring-primary-mark;
 }
 
 .cn-canvas-thread-popover {
@@ -132,7 +132,7 @@
 }
 
 .cn-canvas-comment-unread {
-  @apply size-(--density-8) rounded-full bg-primary;
+  @apply size-(--density-8) rounded-full bg-primary-mark;
 }
 
 .cn-canvas-comment-empty {

@@ -23,7 +23,7 @@
 }
 
 .cn-resizable-handle-fill {
-  @apply rounded-full bg-primary;
+  @apply rounded-full bg-primary-mark;
 }
 
 /* The grip is a short piece of that bar, 24pt long and as thick, left showing

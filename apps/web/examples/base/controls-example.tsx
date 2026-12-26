@@ -150,7 +150,7 @@ function Preview({ store }: { store: ControlsStore<ButtonStyle> }) {
 export default function ControlsExample() {
   const store = useControlsStore(defaults)
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-4 md:flex-row">
+    <div className="flex w-full max-w-3xl flex-col gap-(--density-gap-16) md:flex-row">
       <Preview store={store} />
       <Controls
         store={store}

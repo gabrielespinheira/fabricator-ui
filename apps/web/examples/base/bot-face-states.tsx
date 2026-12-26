@@ -133,7 +133,7 @@ function Option({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex w-full flex-col gap-2">
+    <div className="flex w-full flex-col gap-(--density-gap-8)">
       <span className="type-xs font-medium text-muted-foreground">{title}</span>
       <div role="group" aria-label={label} className={className}>
         {children}
@@ -208,9 +208,9 @@ export function BotFaceStates() {
   return (
     <div
       data-testid="bot-face-playground"
-      className="flex w-full max-w-3xl flex-col items-center gap-8 p-4 sm:p-6"
+      className="flex w-full max-w-3xl flex-col items-center gap-(--density-gap-32) p-4 sm:p-6"
     >
-      <div className="flex flex-col items-center gap-6 pt-6">
+      <div className="flex flex-col items-center gap-(--density-gap-24) pt-6">
         <BotFace
           data-testid="bot-face-preview"
           {...look}
@@ -223,17 +223,17 @@ export function BotFaceStates() {
           {[...work, ...feelings].find((item) => item.value === state)?.label}
         </p>
       </div>
-      <div className="grid w-full gap-8 sm:grid-cols-2">
+      <div className="grid w-full gap-(--density-gap-32) sm:grid-cols-2">
         <section
           aria-label="Appearance"
           data-testid="bot-face-appearance-controls"
-          className="flex min-w-0 flex-col gap-5"
+          className="flex min-w-0 flex-col gap-(--density-gap-20)"
         >
           <p className="type-sm font-medium">Appearance</p>
           <Option
             title="Shape"
             label="Face shape"
-            className="grid grid-cols-7 gap-1"
+            className="grid grid-cols-7 gap-(--density-gap-4)"
           >
             {shapes.map((value) => (
               <Button
@@ -254,11 +254,11 @@ export function BotFaceStates() {
               </Button>
             ))}
           </Option>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-(--density-gap-8)">
             <Option
               title="Color"
               label="Face color"
-              className="grid grid-cols-6 gap-1"
+              className="grid grid-cols-6 gap-(--density-gap-4)"
             >
               {paletteColors.map((value) => (
                 <Button
@@ -296,7 +296,7 @@ export function BotFaceStates() {
           <Option
             title="Eyes"
             label="Eye style"
-            className="grid grid-cols-5 gap-1"
+            className="grid grid-cols-5 gap-(--density-gap-4)"
           >
             {eyeStyles.map(({ value, label }) => (
               <Button
@@ -320,7 +320,7 @@ export function BotFaceStates() {
           <Option
             title="Energy"
             label="Energy"
-            className="grid grid-cols-3 gap-1"
+            className="grid grid-cols-3 gap-(--density-gap-4)"
           >
             {energies.map(({ value, label }) => (
               <Button
@@ -338,10 +338,14 @@ export function BotFaceStates() {
         <section
           aria-label="Agent state"
           data-testid="bot-face-state-controls"
-          className="flex min-w-0 flex-col gap-5 max-sm:order-first sm:border-l sm:pl-6"
+          className="flex min-w-0 flex-col gap-(--density-gap-20) max-sm:order-first sm:border-l sm:pl-6"
         >
           <p className="type-sm font-medium">Agent state</p>
-          <Option title="Work" label="Work" className="grid grid-cols-7 gap-1">
+          <Option
+            title="Work"
+            label="Work"
+            className="grid grid-cols-7 gap-(--density-gap-4)"
+          >
             {work.map((item) => (
               <StateButton
                 key={item.value}
@@ -355,7 +359,7 @@ export function BotFaceStates() {
           <Option
             title="Feelings"
             label="Feelings"
-            className="grid grid-cols-7 gap-1"
+            className="grid grid-cols-7 gap-(--density-gap-4)"
           >
             {feelings.map((item) => (
               <StateButton
@@ -370,7 +374,7 @@ export function BotFaceStates() {
           <Option
             title="Gestures"
             label="Gestures"
-            className="flex flex-wrap gap-1"
+            className="flex flex-wrap gap-(--density-gap-4)"
           >
             {gestures.map(({ value, label }) => (
               <Button

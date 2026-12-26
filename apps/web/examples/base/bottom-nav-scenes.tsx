@@ -36,8 +36,8 @@ export function BottomNavScenesExample() {
     setSelected(0)
   }
   return (
-    <div className="flex w-full max-w-sm flex-col items-center gap-6">
-      <div className="flex gap-2">
+    <div className="flex w-full max-w-sm flex-col items-center gap-(--density-gap-24)">
+      <div className="flex gap-(--density-gap-8)">
         <Button
           variant="outline"
           onClick={() => (isSelecting ? finish() : setIsSelecting(true))}

@@ -8,7 +8,7 @@ import { TextMotion } from "@/styles/base-fabricator/ui/text-motion"
 export function TextMotionType() {
   const [run, setRun] = React.useState(0)
   return (
-    <div className="flex w-full max-w-md flex-col gap-4">
+    <div className="flex w-full max-w-md flex-col gap-(--density-gap-16)">
       <p
         key={run}
         className="rounded-lg bg-muted px-3 py-2 font-mono type-sm text-foreground"

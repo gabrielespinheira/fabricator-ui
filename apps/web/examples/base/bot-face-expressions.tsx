@@ -36,9 +36,12 @@ const faces: [BotFaceState, BotFaceShape, BotFaceColor][] = [
 
 export function BotFaceExpressions() {
   return (
-    <ul className="flex w-full max-w-3xl flex-wrap justify-center gap-y-8 p-4">
+    <ul className="flex w-full max-w-3xl flex-wrap justify-center gap-y-(--density-gap-32) p-4">
       {faces.map(([state, shape, color]) => (
-        <li key={state} className="flex w-28 flex-col items-center gap-4">
+        <li
+          key={state}
+          className="flex w-28 flex-col items-center gap-(--density-gap-16)"
+        >
           <BotFace
             state={state}
             shape={shape}

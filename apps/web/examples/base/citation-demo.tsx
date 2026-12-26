@@ -47,7 +47,7 @@ const components = { cite: CitationGroup }
 export function CitationDemo() {
   return (
     <CitationProvider sources={SOURCES}>
-      <div className="flex w-full max-w-md flex-col items-start gap-2">
+      <div className="flex w-full max-w-md flex-col items-start gap-(--density-gap-8)">
         <Markdown size="sm" components={components}>
           {REPLY}
         </Markdown>

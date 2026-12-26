@@ -116,6 +116,7 @@ const ICON_SETS = [
 ]
 
 const RAIL_BLOCKS = getBlockCards([
+  "saas-01",
   "finance-01",
   "assistant-01",
   "messenger-01",

@@ -30,17 +30,24 @@ import { z } from "zod"
 
 import { copyTemplate, getTemplatesRoot } from "./templates"
 
-type ChosenBackend = Exclude<Backend, "none">
+export type ChosenBackend = Exclude<Backend, "none">
 
 /** What the backend's package and the apps pin, as this CLI was tested with. */
 export const BACKEND_VERSIONS = {
   convex: "1.52.0",
+  convexAuth: "2.1.0",
+  /** Convex Auth's emails, and the peer it asks for. */
+  convexResend: "0.2.8",
+  convexHelpers: "^0.1.106",
   /** The convex-backend commit both Docker images are built from. */
   convexImage: "fa68909b90cbb3d19f59ba9155bc9b86dbc54008",
   /** Expo SDK 58's pin; setup's `expo install --fix` moves it with the SDK. */
   expoCrypto: "~58.0.9",
+  expoSecureStore: "~58.0.4",
+  asyncStorage: "2.2.0",
   supabase: "3.7.0",
   supabaseJs: "2.120.1",
+  supabaseSsr: "0.12.7",
   hono: "5.0.3",
   honoNodeServer: "2.1.13",
   tsx: "4.23.16",
@@ -282,7 +289,7 @@ export function withNextTranspiledBackend(source: string) {
 
 // The app-side files ----------------------------------------------------------
 
-type AppKind = { framework: Framework; isPackage: boolean }
+export type AppKind = { framework: Framework; isPackage: boolean }
 
 /** How the browser or the app reads a public variable, per framework. */
 function readEnv(framework: Framework, key: string) {
@@ -343,12 +350,77 @@ const runtime = globalThis as {
 runtime.crypto ??= { getRandomValues }
 `
 
+const SUPABASE_CLIENT = `export const supabase = createClient<Database>(url, key, {
+  auth: { persistSession: false },
+})`
+
+/** The client once people sign in: it keeps the session, where each app can. */
+function withSession(
+  source: string,
+  framework: Framework,
+  session: "cookies" | "device"
+) {
+  if (session === "cookies") {
+    return source
+      .replace(
+        'import { createClient } from "@supabase/supabase-js"',
+        'import { createBrowserClient } from "@supabase/ssr"\n\nimport { AUTH_COOKIE } from "./auth-config"'
+      )
+      .replace(
+        SUPABASE_CLIENT,
+        `// The session is in cookies, so the server and proxy.ts read it too.
+export const supabase = createBrowserClient<Database>(url, key, {
+  cookieOptions: AUTH_COOKIE,
+})`
+      )
+  }
+  if (framework !== "expo") {
+    return source.replace(
+      SUPABASE_CLIENT,
+      "export const supabase = createClient<Database>(url, key)"
+    )
+  }
+  return source
+    .replace(
+      'import { createClient } from "@supabase/supabase-js"',
+      'import AsyncStorage from "@react-native-async-storage/async-storage"\nimport { createClient } from "@supabase/supabase-js"'
+    )
+    .replace(
+      'import Constants from "expo-constants"\n',
+      'import Constants from "expo-constants"\nimport { AppState, Platform } from "react-native"\n'
+    )
+    .replace(
+      SUPABASE_CLIENT,
+      `export const supabase = createClient<Database>(url, key, {
+  auth: {
+    ...(Platform.OS !== "web" && { storage: AsyncStorage }),
+    detectSessionInUrl: false,
+  },
+})
+
+// Timers stop in the background, so the session refreshes while the app is open.
+if (Platform.OS !== "web") {
+  AppState.addEventListener("change", (state) => {
+    if (state === "active") void supabase.auth.startAutoRefresh()
+    else void supabase.auth.stopAutoRefresh()
+  })
+}`
+    )
+}
+
 /** lib/backend.ts: the configured client, and the check the home page shows. */
 export function buildBackendClientFile(
   backend: ChosenBackend,
-  app: AppKind,
+  app: AppKind & { session?: "cookies" | "device" },
   name: string
 ) {
+  const source = buildClientFile(backend, app, name)
+  return app.session && backend === "supabase"
+    ? withSession(source, app.framework, app.session)
+    : source
+}
+
+function buildClientFile(backend: ChosenBackend, app: AppKind, name: string) {
   const isNative = app.framework === "expo"
   const label = getBackendLabel(backend)
   // Astro types import.meta.env in .astro/, which only its dev server writes.
@@ -599,7 +671,7 @@ export function BackendStatus() {
 }
 
 /** Where each framework keeps the home page, first match wins. */
-const HOME_FILES: Record<Framework, string[]> = {
+export const HOME_FILES: Record<Framework, string[]> = {
   next: ["app/page.tsx", "src/app/page.tsx"],
   vite: ["src/App.tsx", "src/app.tsx"],
   start: ["src/routes/index.tsx"],
@@ -610,7 +682,7 @@ const HOME_FILES: Record<Framework, string[]> = {
 }
 
 /** The folder the `@/` alias points at, which holds components/ and lib/. */
-const SOURCE_ROOTS: Record<Framework, string> = {
+export const SOURCE_ROOTS: Record<Framework, string> = {
   next: "",
   vite: "src",
   start: "src",
@@ -664,6 +736,14 @@ export function insertBackendStatus(
   return lines.join("\n")
 }
 
+/** Next.js checks sessions on its server, which a desktop build doesn't have. */
+export function hasAuthServer(
+  setup: Pick<ProjectSetup, "desktop">,
+  framework: Framework
+) {
+  return framework === "next" && setup.desktop === "none"
+}
+
 /** Writes lib/backend.ts and components/backend-status.tsx, and shows the row. */
 export function wireAppToBackend(
   appDir: string,
@@ -678,7 +758,19 @@ export function wireAppToBackend(
   const statusFile = path.join(sourceRoot, "components/backend-status.tsx")
   const name = projectName(setup)
   if (!existsSync(libFile)) {
-    writeFile(libFile, buildBackendClientFile(backend, app, name))
+    writeFile(
+      libFile,
+      buildBackendClientFile(
+        backend,
+        {
+          ...app,
+          ...(setup.auth !== "none" && {
+            session: hasAuthServer(setup, app.framework) ? "cookies" : "device",
+          }),
+        },
+        name
+      )
+    )
   }
   // Source apps import through the template's `@/` alias, as its own code does.
   const importFrom = (from: string, to: string) =>

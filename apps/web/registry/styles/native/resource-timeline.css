@@ -76,7 +76,7 @@
 }
 
 .cn-resource-timeline-now {
-  @apply w-px bg-destructive;
+  @apply w-px bg-destructive-mark;
 }
 
 /* MARK: Rows */

@@ -23,8 +23,8 @@ export function DialogCloseButton() {
             Anyone who has this link will be able to view this.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex items-center gap-2">
-          <div className="grid flex-1 gap-2">
+        <div className="flex items-center gap-(--density-gap-8)">
+          <div className="grid flex-1 gap-(--density-gap-8)">
             <Label htmlFor="link" className="sr-only">
               Link
             </Label>

@@ -1,7 +1,7 @@
 /* MARK: Avatar */
 
 /* Sized by the density, so avatars grow and shrink with the region. A circle
-     in every look (round corners even in Squircle); `square` takes the
+     in every look (round corners, never squircles); `square` takes the
      control corner Item and Card media use, the inner corner at sm, and
      never rounder than a circle. Its parts and the hairline read the same
      corner. An avatar with a tooltip takes focus: an outline, so a group's

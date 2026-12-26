@@ -161,7 +161,7 @@ export function CanvasAgentWorkflow() {
           : "Ask for a change. It’s drawn on the canvas for you to accept."
 
   return (
-    <div className="flex w-full flex-col gap-3">
+    <div className="flex w-full flex-col gap-(--density-gap-12)">
       <Canvas
         controller={canvas}
         label="Refund workflow"
@@ -170,8 +170,8 @@ export function CanvasAgentWorkflow() {
         <CanvasControls />
         <CanvasProposalBar />
       </Canvas>
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-2">
-        <div className="flex min-h-10 items-center gap-2 px-1">
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-(--density-gap-8)">
+        <div className="flex min-h-10 items-center gap-(--density-gap-8) px-1">
           <p role="status" className="flex-1 text-pretty text-muted-foreground">
             {answer}
           </p>

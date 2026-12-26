@@ -22,7 +22,7 @@ The Fabricator design language rests on these systems, shipped in the `foundatio
 - [Motion](https://fabricator.sharphaw.com/docs/foundations/motion.md): Four speeds, from smooth for websites to instant for dashboards. Components move by role, so one setting retimes all of them.
 - [Fluid Hover](https://fabricator.sharphaw.com/docs/foundations/fluid-hover.md): One highlight that glides to the item nearest the pointer, so a list never blinks between rows.
 - [Density](https://fabricator.sharphaw.com/docs/foundations/density.md): Choose Compact, Default or Spacious in theme settings. Override the density for a region when needed.
-- [Radius](https://fabricator.sharphaw.com/docs/foundations/radius.md): Rounded, Squircle or Pill. Every corner comes from its role and the control height, and layers stay concentric.
+- [Radius](https://fabricator.sharphaw.com/docs/foundations/radius.md): Small, Medium, Large or Extra large, always a squircle. Every corner comes from its role and the control height, and layers stay concentric.
 - [Scroll](https://fabricator.sharphaw.com/docs/foundations/scroll.md): Scroll regions and pages, fading edges, smooth wheel input and scrollbars.
 - [Loader](https://fabricator.sharphaw.com/docs/foundations/loader.md): How placeholders look while content loads: Skeleton pulses quietly; Blueprint traces the placeholders of base components with a pen. Also the Blueprint component, which sketches a component into place and holds the sketch while it loads, and how to keep the layout still when the data lands.
 - [Sounds](https://fabricator.sharphaw.com/docs/foundations/sounds.md): Short, quiet interface sounds synthesized in the browser, on by default.
@@ -222,6 +222,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Canvas Export](https://fabricator.sharphaw.com/docs/components/canvas-export.md): Export a canvas to JSON, JSON Canvas, Mermaid, SVG and PNG, import the first three, and paste diagrams, pictures and links.
 - [Canvas Agent](https://fabricator.sharphaw.com/docs/components/canvas-agent.md): Two tools an AI agent reads and changes a canvas with, and a bar to go through what it proposes before you accept it.
 - [Canvas Live](https://fabricator.sharphaw.com/docs/components/canvas-live.md): Several people on one canvas: edits that merge, pointers and selections, who's here and comments pinned to nodes.
+- [Code Editor](https://fabricator.sharphaw.com/docs/components/code-editor.md): An editor for code, on the browser's own text area.
 - [Controls](https://fabricator.sharphaw.com/docs/components/controls.md): A settings panel for design tools, editors and playgrounds: numbers you scrub, colors, gradients, easings, objects and lists on one grid, with search, reset and mixed values.
 - [Data Table](https://fabricator.sharphaw.com/docs/components/data-table.md): Typed columns, sorting, Notion-style filters, cells that edit in place, and ten thousand rows that load as you scroll, on TanStack Table.
 - [Device](https://fabricator.sharphaw.com/docs/components/device.md): A device around anything you want to show. Safari, Chrome and Windows windows, and an iPhone, iPad and Android phone drawn in their real proportions.
@@ -252,7 +253,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 
 Whole screens built from the components, installed as a page with its parts: `npx fabcli@latest add <name>`. Browse them at https://fabricator.sharphaw.com/blocks; each has a live preview and its code at https://fabricator.sharphaw.com/blocks/<name>.
 
-- `sign-in-01`, `sign-up-01`, `forgot-password-01`: sign in, sign up with a check-your-email screen, and a three-step password reset with a six-digit code.
+- `auth-01`: sign in, sign up, a six-digit code to confirm an email, and a three-step password reset, on one page.
 - `finance-01`: a business banking dashboard: cash and runway, a balance trend, approvals, accounts, spending and transactions.
 - `assistant-01`: an AI chat with past chats, streamed replies, tool calls and a model picker.
 - `agent-01`: a coding agent with sessions, each reply's plan, diffs, terminal output, test results and a sub-agent's review, approvals in the composer, and the goal and background tasks above it.

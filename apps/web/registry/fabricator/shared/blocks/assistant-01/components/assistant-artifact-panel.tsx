@@ -177,7 +177,7 @@ export function AssistantArtifactPanel({
         <AppShellPanelClose />
       </AppShellPanelHeader>
       <AppShellPanelContent>
-        <div className="flex flex-col gap-(--density-24) px-(--density-12) pt-(--density-4) pb-(--density-24)">
+        <div className="flex flex-col gap-(--density-gap-24) px-(--density-12) pt-(--density-4) pb-(--density-gap-24)">
           <div className="flex flex-col gap-(--density-12)">
             <p className="text-muted-foreground">{artifact.scope}</p>
             <ArtifactChart artifact={artifact} />

@@ -12,7 +12,7 @@ import {
 
 export function ToolCallKinds() {
   return (
-    <div className="flex w-full max-w-xl flex-col gap-1">
+    <div className="flex w-full max-w-xl flex-col gap-(--density-gap-4)">
       <ToolCall
         kind="read"
         status="success"

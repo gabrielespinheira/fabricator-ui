@@ -10,7 +10,7 @@ import {
 
 export function MessageBubbleLinkButtonDemo() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-8 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-32) py-12">
       <MessageBubble variant="muted">
         <MessageBubbleContent>How can I help you today?</MessageBubbleContent>
       </MessageBubble>

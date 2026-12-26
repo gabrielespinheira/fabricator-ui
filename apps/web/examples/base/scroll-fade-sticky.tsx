@@ -13,8 +13,8 @@ const messages = [
 
 export function ScrollFadeSticky() {
   return (
-    <div className="mx-auto flex max-w-xs min-w-0 flex-col gap-6">
-      <div className="flex flex-col gap-3">
+    <div className="mx-auto flex max-w-xs min-w-0 flex-col gap-(--density-gap-24)">
+      <div className="flex flex-col gap-(--density-gap-12)">
         <div className="overflow-hidden rounded-2xl border bg-background has-[>:focus-visible]:ring-2 has-[>:focus-visible]:ring-ring">
           <div
             tabIndex={0}
@@ -36,7 +36,7 @@ export function ScrollFadeSticky() {
           {"scroll-fade-inset-{t,b}-*"}
         </p>
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-(--density-gap-12)">
         <div className="overflow-hidden rounded-2xl border bg-background has-[>:focus-visible]:ring-2 has-[>:focus-visible]:ring-ring">
           <div
             tabIndex={0}

@@ -115,7 +115,7 @@ export function TraceDemo() {
       : "running"
 
   return (
-    <div className="flex w-full max-w-md flex-col items-start gap-4">
+    <div className="flex w-full max-w-md flex-col items-start gap-(--density-gap-16)">
       <Trace aria-label="Deploy" className="w-full">
         <TraceCollapsible status={overall} defaultOpen>
           <TraceCollapsibleTrigger>

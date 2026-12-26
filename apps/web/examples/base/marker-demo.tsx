@@ -9,7 +9,7 @@ import { Spinner } from "@/styles/base-fabricator/ui/spinner"
 
 export function MarkerDemo() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-8 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-32) py-12">
       <Marker>
         <MarkerIcon>
           <GitBranchIcon />

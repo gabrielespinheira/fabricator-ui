@@ -3,16 +3,21 @@
 import { confirm, log, text } from "@clack/prompts"
 import {
   ASSISTANTS,
+  AUTH_PROVIDERS,
   BACKENDS,
   BASES,
+  BLOCKS,
   canHaveBackend,
+  canHaveBlocks,
   DEFAULT_PROJECT_NAME,
   DEFAULT_PROJECT_SETUP,
   DESKTOP_RUNTIMES,
   FRAMEWORKS,
+  getAuthSetupError,
   getPackageSetupError,
   hasTauriMobile,
   hasWebApp,
+  isAuthBackend,
   isWebFramework,
   MOBILE_RUNTIMES,
   MONOREPO_FRAMEWORKS,
@@ -133,6 +138,24 @@ export async function askForDistribution(
   )
 }
 
+/** Sign-in with the chosen backend's own library, or one that brings its backend. */
+async function askForAuth(next: ProjectSetup, flags: SetupFlags) {
+  if (flags.auth !== undefined) return
+  const choices = AUTH_PROVIDERS.filter(
+    ({ value }) =>
+      !getAuthSetupError({ ...next, ...resolveApps(next), auth: value })
+  )
+  // Without a backend there's nothing for a sign-in to talk to.
+  if (!isAuthBackend(next.backend) || choices.length === 0) return
+  const isWanted = exitIfCancelled(
+    await confirm({
+      message: `Set up sign-in with ${choices[0]?.label}?`,
+      initialValue: true,
+    })
+  )
+  next.auth = isWanted ? next.backend : "none"
+}
+
 /** Fills in what the flags didn't say. */
 export async function askForSetup(
   setup: ProjectSetup,
@@ -216,6 +239,8 @@ export async function askForSetup(
     )
   }
 
+  await askForAuth(next, flags)
+
   if (project === "monorepo" && hasWebApp(apps) && !flags.runner) {
     next.runner = await promptSelect("Task runner", toChoices(RUNNERS), {
       initial: DEFAULT_PROJECT_SETUP.runner,
@@ -246,6 +271,17 @@ export async function askForSetup(
   if (flags.sounds === undefined) {
     next.sound = exitIfCancelled(
       await confirm({ message: "Add interface sounds?", initialValue: true })
+    )
+  }
+
+  if (!flags.blocks && canHaveBlocks(apps)) {
+    next.blocks = await promptCheckboxes(
+      "Start with some pages? (space selects, enter skips)",
+      BLOCKS.map(({ value, label, route }) => ({
+        title: label,
+        value,
+        description: route,
+      }))
     )
   }
 

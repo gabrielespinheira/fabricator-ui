@@ -120,6 +120,12 @@ Use the `side` prop to change the position of the tooltip. It centres on the tri
 
 <ComponentPreview name="tooltip-sides" />
 
+## Moving and scrolling
+
+The first tooltip waits 400ms, so crossing a toolbar shows nothing. Once one is open, it follows the pointer from trigger to trigger as a single tooltip. It holds for 100ms after the pointer leaves, which carries it over the gap to the next trigger. Set `delay` and `closeDelay` on `TooltipProvider` to change either. Triggers more than 240px apart open their tooltips in place, and so does everything under Reduce Motion.
+
+A tooltip closes when a scroll carries its trigger away, and no other opens until the scroll rests. One opened with the keyboard stays with its trigger, and hides while the trigger is out of view.
+
 ## Arrow
 
 Set `arrow` to point at the trigger. The gap grows to 10px so the arrow's tip stays clear of the trigger, and the arrow keeps pointing at it when the tooltip is pushed in from the edge of the screen.

@@ -43,7 +43,7 @@
 /* A greeting over the composer, centred in the view until the first
      message, or above the docked composer at the bottom. */
 .cn-thread-empty {
-  @apply flex flex-col items-center gap-(--density-16) py-(--density-32) text-center data-[placement=bottom]:mt-auto;
+  @apply flex flex-col items-center gap-(--density-16) py-(--density-gap-32) text-center data-[placement=bottom]:mt-auto;
 }
 
 .cn-thread-empty-title {

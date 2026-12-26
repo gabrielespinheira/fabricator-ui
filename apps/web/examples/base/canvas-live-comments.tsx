@@ -84,7 +84,7 @@ export function CanvasLiveComments() {
   })
   useCanvasLive(canvas, { port, person: maya, comments: saved })
   return (
-    <div className="flex w-full flex-col gap-2">
+    <div className="flex w-full flex-col gap-(--density-gap-8)">
       <Canvas
         controller={canvas}
         controls={false}

@@ -101,13 +101,13 @@ export function DrawerDemo() {
           <RadioGroup
             value={deliveryTime}
             onValueChange={setDeliveryTime}
-            className="gap-2"
+            className="gap-(--density-gap-8)"
           >
             {deliveryTimes.map((time) => (
               <FieldLabel key={time.value} htmlFor={time.id}>
                 <Field orientation="horizontal">
                   <FieldContent>
-                    <FieldTitle className="flex items-center gap-2">
+                    <FieldTitle className="flex items-center gap-(--density-gap-8)">
                       {time.label}
                       {time.badge ? (
                         <Badge variant="secondary">{time.badge}</Badge>

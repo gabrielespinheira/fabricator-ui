@@ -11,16 +11,19 @@ const DensityContext = React.createContext<Density | undefined>(undefined)
  * Sets the density for everything inside it. It renders a `display: contents`
  * wrapper with `data-density`, so the components inside resize through CSS,
  * and passes the density through React context, which reaches the menus,
- * popovers, tooltips, dialogs and sheets they open in portals. Pass a
- * className to make the wrapper a real box.
+ * popovers, tooltips, dialogs and sheets they open in portals. Without a
+ * density it changes nothing, so a region can set one only sometimes
+ * (`density={isMobile ? "spacious" : undefined}`). Pass a className to make the
+ * wrapper a real box.
  */
 function DensityProvider({
   density,
   className,
   ...props
-}: React.ComponentProps<"div"> & { density: Density }) {
+}: React.ComponentProps<"div"> & { density?: Density }) {
+  const inherited = useDensity()
   return (
-    <DensityContext value={density}>
+    <DensityContext value={density ?? inherited}>
       <div
         data-slot="density-provider"
         data-density={density}

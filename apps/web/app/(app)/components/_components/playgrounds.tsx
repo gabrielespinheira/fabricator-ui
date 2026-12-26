@@ -4289,7 +4289,7 @@ export const PLAYGROUNDS: Record<string, Playground> = {
           </Button>
           <Button
             size="icon-lg"
-            className="rounded-full bg-success text-success-foreground hover:bg-success/90"
+            className="rounded-full bg-success text-success-foreground hover:bg-success-hover"
             aria-label="Accept"
           >
             <PhoneIcon />

@@ -28,7 +28,7 @@
      their icon, with the role's fill (error is the destructive role), on the
      neutral surface: FF's low-contrast banner. */
 .cn-toast-icon {
-  @apply flex min-h-(--density-20) items-center self-start group-data-settled/toast:animate-in group-data-settled/toast:duration-move group-data-settled/toast:ease-enter group-data-settled/toast:fade-in-0 group-data-settled/toast:zoom-in-75 group-data-[type=error]/toast:text-destructive group-data-[type=info]/toast:text-info group-data-[type=loading]/toast:text-muted-foreground group-data-[type=success]/toast:text-success group-data-[type=warning]/toast:text-warning has-data-[slot=avatar]:me-0.5 has-data-[slot=avatar]:self-center [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply flex min-h-(--density-20) items-center self-start group-data-settled/toast:animate-in group-data-settled/toast:duration-move group-data-settled/toast:ease-enter group-data-settled/toast:fade-in-0 group-data-settled/toast:zoom-in-75 group-data-[type=error]/toast:text-destructive-mark group-data-[type=info]/toast:text-info-mark group-data-[type=loading]/toast:text-muted-foreground group-data-[type=success]/toast:text-success-mark group-data-[type=warning]/toast:text-warning-mark has-data-[slot=avatar]:me-0.5 has-data-[slot=avatar]:self-center [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 /* The action sits beside text that leaves it room, and under text that
@@ -88,7 +88,7 @@
 
 /* See Toast's icon. */
 .cn-sonner-icon {
-  @apply col-start-1 ms-0! me-(--density-8)! h-auto! min-h-(--density-20) w-auto! min-w-(--density-icon-16) items-center self-start group-data-settled/toast:animate-in group-data-settled/toast:duration-move group-data-settled/toast:ease-enter group-data-settled/toast:fade-in-0 group-data-settled/toast:zoom-in-75 group-data-[type=error]/toast:text-destructive group-data-[type=info]/toast:text-info group-data-[type=loading]/toast:text-muted-foreground group-data-[type=success]/toast:text-success group-data-[type=warning]/toast:text-warning has-data-[slot=avatar]:me-2.5! has-data-[slot=avatar]:self-center [&_.sonner-loader]:static [&_.sonner-loader]:translate-none [&_.sonner-loader]:transform-none [&_svg]:m-0! [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply col-start-1 ms-0! me-(--density-8)! h-auto! min-h-(--density-20) w-auto! min-w-(--density-icon-16) items-center self-start group-data-settled/toast:animate-in group-data-settled/toast:duration-move group-data-settled/toast:ease-enter group-data-settled/toast:fade-in-0 group-data-settled/toast:zoom-in-75 group-data-[type=error]/toast:text-destructive-mark group-data-[type=info]/toast:text-info-mark group-data-[type=loading]/toast:text-muted-foreground group-data-[type=success]/toast:text-success-mark group-data-[type=warning]/toast:text-warning-mark has-data-[slot=avatar]:me-2.5! has-data-[slot=avatar]:self-center [&_.sonner-loader]:static [&_.sonner-loader]:translate-none [&_.sonner-loader]:transform-none [&_svg]:m-0! [&_svg]:[stroke-width:var(--density-icon-stroke-16)] [&_svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 /* Keeps the width it is going to have, cut to the toast around it on the

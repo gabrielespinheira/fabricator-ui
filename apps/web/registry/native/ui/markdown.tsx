@@ -607,6 +607,8 @@ function MarkdownBlock({
         </MarkdownTextScope>
       )
     }
+    // A callout reads as a quote until native draws its own.
+    case "callout":
     case "quote":
       return (
         <View

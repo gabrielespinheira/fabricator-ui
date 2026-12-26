@@ -15,7 +15,7 @@ import { getDensityTokens } from "@/registry/native/lib/density-scale"
 
 describe("text styles", () => {
   it("keeps each heading distinct from the text and the heading below it", () => {
-    for (let rung = 0; rung < 5; rung += 1) {
+    for (let rung = 0; rung < 6; rung += 1) {
       const size = (style: keyof typeof TYPE_SCALE) =>
         TYPE_SCALE[style][rung][0]
       expect(size("h4") - size("base")).toBeGreaterThanOrEqual(2)
@@ -53,9 +53,9 @@ describe("text styles", () => {
   })
 
   it.each([
-    ["compact", 13, 18],
+    ["compact", 15, 22],
     ["default", 15, 22],
-    ["spacious", 17, 24],
+    ["spacious", 15, 22],
   ] as const)("sets the base text in %s density", (name, size, line) => {
     expect(toDensityVars(DENSITIES[name])).toMatchObject({
       "type-base-size": `${size / 16}rem`,
@@ -66,6 +66,16 @@ describe("text styles", () => {
       "--type-base-size": size,
       "--type-base-leading": line,
     })
+  })
+
+  // `size="sm"` and `size="lg"` take the rungs either side of the default.
+  it("moves a sized control's text by a pixel, never under 12px", () => {
+    for (const style of ["base", "sm", "xs"] as const) {
+      const [compact, base, spacious] = TYPE_SCALE[style].map(([size]) => size)
+      expect(base - compact).toBeLessThanOrEqual(1)
+      expect(spacious - base).toBeLessThanOrEqual(1)
+      expect(compact).toBeGreaterThanOrEqual(12)
+    }
   })
 
   it("keeps the twelve old roles as aliases of the styles", () => {

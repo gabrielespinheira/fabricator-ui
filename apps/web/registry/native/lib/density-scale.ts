@@ -2,16 +2,18 @@
 // scale a device starts on. No React Native imports, so it stays testable anywhere.
 
 import {
-  DENSITIES,
+  CONTROL_SIZES,
   type Density as DensityTokens,
   DENSITY_ICON_MIN,
   type DensityName,
+  getNativeDensity,
   isDensityName,
+  TOUCH_DENSITY,
 } from "@/registry/fabricator/density"
 import { getDensityVariables } from "@/registry/fabricator/density-variables"
 import {
   getNativeRadiusVariables,
-  type RadiusShape,
+  type RadiusSize,
 } from "@/registry/fabricator/radius"
 
 /** The touch target a control reaches, with `hitSlop` where it's drawn smaller. */
@@ -27,7 +29,8 @@ export const TABLET_MIN_WIDTH = 768
  * `hitSlop` keeps them at 44pt for a finger. Rows are as tall as controls (`30`).
  */
 export const TABLET_DENSITY: DensityTokens = {
-  typeRung: 2,
+  typeRung: 3,
+  unit: 5,
   space: {
     2: 2,
     4: 4,
@@ -46,13 +49,14 @@ export const TABLET_DENSITY: DensityTokens = {
     40: 44,
     48: 52,
   },
-  text: DENSITIES.spacious.text,
-  icon: DENSITIES.spacious.icon,
+  text: TOUCH_DENSITY.text,
+  icon: TOUCH_DENSITY.icon,
 }
 
 /** A tablet's `size="sm"`: 34pt and 15pt text, for toolbars and dense rows. */
 export const TABLET_SMALL_DENSITY: DensityTokens = {
   typeRung: 1,
+  unit: 4,
   space: {
     2: 2,
     4: 4,
@@ -77,7 +81,8 @@ export const TABLET_SMALL_DENSITY: DensityTokens = {
 
 /** A tablet's `size="lg"`: 48pt and 18pt text, for a screen's main action. */
 export const TABLET_LARGE_DENSITY: DensityTokens = {
-  typeRung: 3,
+  typeRung: 4,
+  unit: 5,
   space: {
     2: 2,
     4: 4,
@@ -105,7 +110,8 @@ export const TABLET_LARGE_DENSITY: DensityTokens = {
  * the size of a screen's main action. Native only: a website's largest is spacious.
  */
 export const LARGE_DENSITY: DensityTokens = {
-  typeRung: 4,
+  typeRung: 5,
+  unit: 6,
   space: {
     2: 2,
     4: 4,
@@ -140,14 +146,14 @@ export type SizeDensity = DensityName | keyof typeof NATIVE_DENSITIES
 export function getDensityTokens(density: SizeDensity): DensityTokens {
   return density in NATIVE_DENSITIES
     ? NATIVE_DENSITIES[density as keyof typeof NATIVE_DENSITIES]
-    : DENSITIES[density as DensityName]
+    : getNativeDensity(density as DensityName)
 }
 
 const CONTROL_HEIGHTS = new Map<number, SizeDensity>([
-  [DENSITIES.compact.space[36], "compact"],
+  [CONTROL_SIZES.sm.space[36], "compact"],
   [TABLET_SMALL_DENSITY.space[36], "tablet-sm"],
   [TABLET_DENSITY.space[36], "tablet"],
-  [DENSITIES.spacious.space[36], "spacious"],
+  [TOUCH_DENSITY.space[36], "spacious"],
   [TABLET_LARGE_DENSITY.space[36], "tablet-lg"],
   [LARGE_DENSITY.space[36], "large"],
 ])
@@ -164,7 +170,8 @@ const isTabletRung = (density: SizeDensity) =>
  * The rung each density takes on a device, where it differs from the
  * website's. The website's densities are sized for a pointer; on a touch
  * screen Default is the platform's own size (a phone's 44pt controls, a
- * tablet's 40pt) and Compact and Spacious a step either side of it.
+ * tablet's 40pt) and Compact and Spacious a step either side of it. In a
+ * native app `spacious` is the touch scale (TOUCH_DENSITY), not the website's.
  */
 const DEVICE_RUNGS: Record<
   "phone" | "tablet",
@@ -188,8 +195,8 @@ export function getDeviceDensity(
 }
 
 /**
- * The density a `size` pins a control to. On the website `sm` is compact and `lg`
- * spacious. At spacious, a phone's base, that would drop `sm` to 28pt and 12pt text
+ * The density a `size` pins a control to: `compact` is the small control size here
+ * and `spacious` the touch scale. At spacious, a phone's base, that would drop `sm` to 32pt and 14pt text
  * and leave `lg` the same as the default, so there they're a step either side, and
  * a tablet's base has its own steps.
  */
@@ -226,12 +233,12 @@ export function getTouchSlop(height: number) {
 
 /**
  * What FabricatorRoot scopes for this window, or null where the device keeps the
- * look's density: the device's sizes, and the shape's corners at those sizes, so a
- * Pill control stays a capsule at a phone's 44pt.
+ * look's density: the device's sizes, and the look's corners at those sizes, so a
+ * control keeps its proportions at a phone's 44pt.
  */
 export function getDeviceVariables(
   base: SizeDensity,
-  shape: RadiusShape,
+  radius: RadiusSize,
   windowWidth: number
 ) {
   const density = getDeviceDensity(base, windowWidth)
@@ -239,6 +246,6 @@ export function getDeviceVariables(
   const tokens = getDensityTokens(density)
   return {
     ...getDensityVariables(tokens),
-    ...getNativeRadiusVariables(shape, tokens),
+    ...getNativeRadiusVariables(radius, tokens),
   }
 }

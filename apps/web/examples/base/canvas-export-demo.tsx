@@ -111,13 +111,13 @@ export function CanvasExportDemo() {
   }, [canvas, format, shownNodes, shownEdges])
 
   return (
-    <div className="flex w-full flex-col gap-3">
+    <div className="flex w-full flex-col gap-(--density-gap-12)">
       <Canvas
         controller={canvas}
         label="Testing ideas"
         className="h-[360px] w-full rounded-xl"
       />
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-(--density-gap-8)">
         <ToggleGroup
           aria-label="Format"
           value={[format]}

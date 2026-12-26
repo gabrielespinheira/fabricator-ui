@@ -63,17 +63,17 @@
 }
 
 .cn-toast-icon-info {
-  @apply text-info;
+  @apply text-info-mark;
 }
 
 .cn-toast-icon-success {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 .cn-toast-icon-warning {
-  @apply text-warning;
+  @apply text-warning-mark;
 }
 
 .cn-toast-icon-error {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }

@@ -2,7 +2,7 @@ import { Kbd, KbdGroup } from "@/styles/base-fabricator/ui/kbd"
 
 export default function KbdDemo() {
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-(--density-gap-16)">
       <KbdGroup>
         <Kbd>⌘</Kbd>
         <Kbd>⇧</Kbd>

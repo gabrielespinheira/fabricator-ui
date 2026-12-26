@@ -1,7 +1,7 @@
 /* MARK: Card */
 
 /* The card corner (rounder than popups; size="sm" steps down with its
-     inset), iOS's continuous curve in Squircle. py-(--density-16) with px on
+     inset), iOS's continuous curve. py-(--density-16) with px on
      the parts; sm tightens through the same parts. A linked card gives a
      little when pressed. */
 .cn-card {

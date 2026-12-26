@@ -16,7 +16,7 @@ export function ReasoningHidden() {
   }, [endedAt])
 
   return (
-    <div className="flex w-full max-w-md flex-col items-start gap-4">
+    <div className="flex w-full max-w-md flex-col items-start gap-(--density-gap-16)">
       <Reasoning
         className="w-full"
         visibility="hidden"

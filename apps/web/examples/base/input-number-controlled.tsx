@@ -18,7 +18,7 @@ export function InputNumberControlled() {
   const total = (tickets ?? 0) * PRICE_PER_TICKET
 
   return (
-    <div className="flex w-full max-w-48 flex-col gap-3">
+    <div className="flex w-full max-w-48 flex-col gap-(--density-gap-12)">
       <Field>
         <FieldLabel htmlFor="input-number-controlled">Tickets</FieldLabel>
         <Input
@@ -30,7 +30,7 @@ export function InputNumberControlled() {
           max={10}
         />
       </Field>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-(--density-gap-8)">
         <p className="type-sm text-muted-foreground tabular-nums">
           Total {currency.format(total)}
         </p>

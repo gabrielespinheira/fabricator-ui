@@ -70,7 +70,7 @@ export function RoomBookingHeader({
             <ResourceTimelineToday timeline={timeline} size="sm" />
             <ResourceTimelineNavigation
               timeline={timeline}
-              className="density-compact"
+              className="control-sm"
             />
           </>
         ) : (
@@ -78,7 +78,7 @@ export function RoomBookingHeader({
             <EventCalendarToday calendar={calendar} size="sm" />
             <EventCalendarNavigation
               calendar={calendar}
-              className="density-compact"
+              className="control-sm"
             />
           </>
         )}

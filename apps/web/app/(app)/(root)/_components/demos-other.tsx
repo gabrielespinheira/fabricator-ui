@@ -282,7 +282,7 @@ export function AlertDialogDemo() {
       </AlertDialogTrigger>
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
-          <AlertDialogMedia className="bg-destructive/10 text-destructive">
+          <AlertDialogMedia className="bg-destructive/10 text-destructive-mark">
             <Trash2Icon />
           </AlertDialogMedia>
           <AlertDialogTitle>Delete project?</AlertDialogTitle>

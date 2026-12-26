@@ -173,7 +173,7 @@ export function MessengerDetails({
         <AppShellPanelClose />
       </AppShellPanelHeader>
       <AppShellPanelContent
-        contentContainerClassName="gap-(--density-24) px-(--density-16) pt-(--density-8)"
+        contentContainerClassName="gap-(--density-gap-24) px-(--density-16) pt-(--density-8)"
         contentContainerStyle={{
           paddingBottom: Math.max(space, insets.bottom),
         }}

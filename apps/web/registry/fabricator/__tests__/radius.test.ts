@@ -7,84 +7,79 @@ import {
   getRoleRadius,
   getWrappingRadius,
   POPUP_INSET,
+  RADIUS_BASE_CSS,
   RADIUS_ROLE_VARS,
   RADIUS_ROLES,
-  RADIUS_SHAPES,
-  SHAPE_RADII,
-  toShapeVars,
+  RADIUS_SIZES,
+  RADIUS_SWITCH_CSS,
+  SIZE_RADII,
+  SQUIRCLE_CORNER_SCALE,
+  toRadiusVars,
 } from "@/registry/fabricator/radius"
 
 const controlHeight = (density: (typeof DENSITY_NAMES)[number]) =>
   DENSITIES[density].space[36]
 
-describe("radius shapes", () => {
-  it("define every role in every shape", () => {
-    for (const shape of RADIUS_SHAPES) {
-      expect(Object.keys(SHAPE_RADII[shape]).sort()).toEqual(
+describe("radius sizes", () => {
+  it("define every role in every size", () => {
+    for (const size of RADIUS_SIZES) {
+      expect(Object.keys(SIZE_RADII[size]).sort()).toEqual(
         [...RADIUS_ROLES].sort()
       )
     }
   })
 
-  it("keep Rounded's controls at 8px and its containers at 12px", () => {
-    expect(getRoleRadius("rounded", "control", 36)).toBe(8)
-    expect(getRoleRadius("rounded", "surface", 36)).toBe(12)
-    expect(getRoleRadius("rounded", "panel", 36)).toBe(16)
-    expect(getRoleRadius("rounded", "mark", 36)).toBe(4)
+  it("keep Medium on the corners of the Squircle it replaced", () => {
+    const medium = (role: (typeof RADIUS_ROLES)[number]) =>
+      getRoleRadius("medium", role, 36)
+    expect(RADIUS_ROLES.map(medium)).toEqual([9, 14, 20, 5, 20])
+  })
+
+  it("grow every role from one size to the next", () => {
+    for (const role of RADIUS_ROLES) {
+      const radii = RADIUS_SIZES.map((size) => getRoleRadius(size, role, 36))
+      expect(radii).toEqual([...new Set(radii)].sort((a, b) => a - b))
+    }
   })
 
   it("scale control corners with the control height", () => {
-    for (const shape of RADIUS_SHAPES) {
+    for (const size of RADIUS_SIZES) {
       const [compact, normal, spacious] = DENSITY_NAMES.map((density) =>
-        getRoleRadius(shape, "control", controlHeight(density))
+        getRoleRadius(size, "control", controlHeight(density))
       )
       expect(compact).toBeLessThan(normal)
       expect(normal).toBeLessThan(spacious)
     }
   })
 
-  it("make Pill controls capsules at every density", () => {
-    for (const density of DENSITY_NAMES) {
-      const height = controlHeight(density)
-      expect(getRoleRadius("pill", "control", height)).toBe(height / 2)
+  it("never round a control past half its height, drawn as a squircle", () => {
+    for (const size of RADIUS_SIZES) {
+      expect(
+        getRoleRadius(size, "control", 36) * SQUIRCLE_CORNER_SCALE
+      ).toBeLessThanOrEqual(18)
     }
   })
 
-  it("keep containers moderate in Pill", () => {
-    expect(getRoleRadius("pill", "surface", 36)).toBe(22)
-    expect(getRoleRadius("pill", "panel", 36)).toBe(26)
-  })
-
-  it("round cards more than popups, following the density", () => {
-    const cards = (shape: (typeof RADIUS_SHAPES)[number]) =>
-      DENSITY_NAMES.map((density) =>
-        getRoleRadius(shape, "card", controlHeight(density))
-      )
-    expect(cards("rounded")).toEqual([12, 16, 20])
-    expect(cards("squircle")).toEqual([16, 20, 24])
-    expect(cards("pill")).toEqual([22, 26, 30])
-  })
-
   it("keep a card as round as its popups and the panel around it", () => {
-    for (const shape of RADIUS_SHAPES) {
+    for (const size of RADIUS_SIZES) {
       for (const density of DENSITY_NAMES) {
         const height = controlHeight(density)
-        expect(getRoleRadius(shape, "card", height)).toBeGreaterThanOrEqual(
-          getRoleRadius(shape, "surface", height)
+        expect(getRoleRadius(size, "card", height)).toBeGreaterThanOrEqual(
+          getRoleRadius(size, "surface", height)
         )
       }
-      expect(getRoleRadius(shape, "card", 36)).toBe(
-        getRoleRadius(shape, "panel", 36)
+      expect(getRoleRadius(size, "card", 36)).toBe(
+        getRoleRadius(size, "panel", 36)
       )
     }
   })
 
   it("rank the roles mark < control <= surface < panel", () => {
-    for (const shape of RADIUS_SHAPES) {
+    for (const size of RADIUS_SIZES) {
       for (const density of DENSITY_NAMES) {
         const height = controlHeight(density)
         const radius = (role: (typeof RADIUS_ROLES)[number]) =>
-          getRoleRadius(shape, role, height)
+          getRoleRadius(size, role, height)
         expect(radius("mark")).toBeLessThan(radius("control"))
         expect(radius("control")).toBeLessThanOrEqual(radius("surface"))
         expect(radius("surface")).toBeLessThan(radius("panel"))
@@ -103,38 +98,40 @@ describe("layered corners", () => {
     expect(getWrappingRadius({ inner: 8, inset: 8 })).toBe(16)
   })
 
-  it("make popup rows concentric, and capsules in Pill", () => {
-    for (const shape of RADIUS_SHAPES) {
+  it("make popup rows concentric", () => {
+    for (const size of RADIUS_SIZES) {
       for (const density of DENSITY_NAMES) {
         const height = controlHeight(density)
         const row = getNestedRadius({
-          outer: getRoleRadius(shape, "surface", height),
+          outer: getRoleRadius(size, "surface", height),
           inset: POPUP_INSET,
-          mark: getRoleRadius(shape, "mark", height),
+          mark: getRoleRadius(size, "mark", height),
         })
-        if (shape === "pill") expect(row).toBe(height / 2)
-        else expect(row).toBe(getRoleRadius(shape, "surface", height) - 4)
+        expect(row).toBe(getRoleRadius(size, "surface", height) - 4)
       }
     }
   })
 })
 
 describe("radius CSS", () => {
-  it("write each shape's ratios, bases and corner shape", () => {
-    expect(toShapeVars("rounded")).toMatchObject({
-      "radius-control-ratio": String(2 / 9),
-      "radius-surface-base": "12px",
-      "corner-shape": "round",
+  it("write each size's ratios and bases", () => {
+    expect(toRadiusVars("medium")).toMatchObject({
+      "radius-control-ratio": "0.25",
+      "radius-surface-base": "14px",
     })
-    expect(toShapeVars("squircle")).toMatchObject({
-      "corner-shape": "superellipse(1.5)",
+    expect(toRadiusVars("small")).toMatchObject({
+      "radius-surface-base": "6px",
+      "radius-mark-base": "2px",
     })
-    expect(toShapeVars("squircle")["radius-squircle-scale"]).toBeDefined()
-    expect(toShapeVars("pill")).toMatchObject({
-      "radius-control-ratio": "0.5",
-      "radius-surface-ratio": "0.5",
-      "radius-surface-base": "4px",
+  })
+
+  it("draw a squircle on everything but full rounds, at every size", () => {
+    const [everything, fullRounds] = Object.values(RADIUS_BASE_CSS)
+    expect(everything).toEqual({
+      "corner-shape": "var(--corner-shape, superellipse(1.5))",
     })
+    expect(fullRounds).toEqual({ "corner-shape": "round" })
+    expect(JSON.stringify(RADIUS_SWITCH_CSS)).not.toContain("corner-shape")
   })
 
   it("compute the roles from the control height in every scope", () => {
@@ -182,53 +179,28 @@ describe("radius CSS", () => {
 
 describe("native radii", () => {
   it("resolve every role and layer in px for a density", () => {
-    expect(getNativeRadii("rounded", DENSITIES.default)).toEqual({
-      control: 8,
-      surface: 12,
-      panel: 16,
-      mark: 4,
-      card: 16,
-      cardSmall: 12,
-      cardInner: 12,
-      nested: 8,
-      inner: 4,
-      wrap: 12,
-      addon: 4,
-      addonKey: 4,
-    })
-  })
-
-  it("keep a Pill frame's small button and keycap concentric", () => {
-    expect(getNativeRadii("pill", DENSITIES.spacious)).toMatchObject({
-      addon: 14,
-      addonKey: 12,
-    })
-    expect(getNativeRadii("pill", DENSITIES.compact)).toMatchObject({
-      addon: 10,
-      addonKey: 8,
-    })
-  })
-
-  it("make Pill rows and controls capsules at the device's density", () => {
-    const radii = getNativeRadii("pill", DENSITIES.spacious)
-    expect(radii.control).toBe(22)
-    expect(radii.nested).toBe(22)
-  })
-
-  it("draw Squircle at its base radii (iOS's continuous curve)", () => {
-    expect(getNativeRadii("squircle", DENSITIES.default).surface).toBe(14)
-  })
-
-  it("resolve the card corners for native cards", () => {
-    expect(getNativeRadii("squircle", DENSITIES.default)).toMatchObject({
+    expect(getNativeRadii("medium", DENSITIES.default)).toEqual({
+      control: 9,
+      surface: 14,
+      panel: 20,
+      mark: 5,
       card: 20,
       cardSmall: 16,
       cardInner: 16,
+      nested: 10,
+      inner: 5,
+      wrap: 13,
+      chatControl: 13,
+      addon: 5,
+      addonKey: 5,
     })
-    expect(getNativeRadii("rounded", DENSITIES.compact)).toMatchObject({
-      card: 12,
-      cardSmall: 12,
-      cardInner: 10,
+  })
+
+  it("keep Chat Input's controls almost square in Small", () => {
+    expect(getNativeRadii("small", DENSITIES.default)).toMatchObject({
+      control: 3,
+      wrap: 7,
+      chatControl: 4.5,
     })
   })
 })

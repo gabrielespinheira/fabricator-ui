@@ -31,6 +31,8 @@ it("splits one stylesheet per file and keeps shared rules in the base", async ()
   expect(base).toContain("@property --tw-enter-opacity")
   expect(base).toContain("@keyframes enter")
   expect(base).toContain(":where(:root)")
+  // Increase Contrast reaches package apps, without the page's own base.
+  expect(base).toMatch(/prefers-contrast:more\)\{:root\{--input:/)
 }, 30000)
 
 it("orders utilities by layer, whatever order the files load in", async () => {

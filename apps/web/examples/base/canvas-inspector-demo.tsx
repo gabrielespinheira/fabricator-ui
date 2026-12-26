@@ -133,7 +133,7 @@ export function CanvasInspectorDemo() {
     defaultEdges: edges,
   })
   return (
-    <div className="flex h-[560px] w-full gap-3">
+    <div className="flex h-[560px] w-full gap-(--density-gap-12)">
       <Canvas
         controller={canvas}
         label="Launch plan"

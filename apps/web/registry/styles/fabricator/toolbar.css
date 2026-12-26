@@ -46,7 +46,7 @@
 /* Sizes pin a density, as Button's do: sm is compact, lg spacious, and
      default follows the region. Items sit a small step apart. */
 .cn-toolbar-size-sm {
-  @apply gap-(--density-4) density-compact;
+  @apply gap-(--density-4) control-sm;
 }
 
 .cn-toolbar-size-default {
@@ -54,7 +54,7 @@
 }
 
 .cn-toolbar-size-lg {
-  @apply gap-(--density-4) density-spacious;
+  @apply gap-(--density-4) control-lg;
 }
 
 .cn-toolbar-group {
@@ -105,7 +105,7 @@
      caret already shows where typing goes. 16px on phones so iOS doesn't
      zoom. */
 .cn-toolbar-input {
-  @apply h-(--density-36) rounded-(--radius-control) bg-transparent px-(--density-10) text-base text-foreground transition-[background-color,box-shadow] duration-feedback ease-feedback group-data-[variant=inverted]/toolbar:text-background placeholder:text-muted-foreground group-data-[variant=inverted]/toolbar:placeholder:text-background/60 hover:bg-hover group-data-[variant=inverted]/toolbar:hover:bg-background/12 focus-visible:ring-1 focus-visible:ring-foreground/25 group-data-[variant=inverted]/toolbar:focus-visible:ring-background/30 disabled:cursor-not-allowed disabled:opacity-50 md:text-(length:--type-base-size) md:leading-(--type-base-leading) data-disabled:cursor-not-allowed data-disabled:opacity-50;
+  @apply h-(--density-36) rounded-(--radius-control) bg-transparent px-(--density-10) text-base text-foreground transition-[background-color,box-shadow] duration-feedback ease-feedback group-data-[variant=inverted]/toolbar:text-background placeholder:text-muted-foreground group-data-[variant=inverted]/toolbar:placeholder:text-background/60 hover:bg-hover group-data-[variant=inverted]/toolbar:hover:bg-background/12 focus-visible:ring-1 focus-visible:ring-foreground/50 group-data-[variant=inverted]/toolbar:focus-visible:ring-background disabled:cursor-not-allowed disabled:opacity-50 md:text-(length:--type-base-size) md:leading-(--type-base-leading) data-disabled:cursor-not-allowed data-disabled:opacity-50;
 }
 
 /* A set of alternatives (alignment, a mode) or of formats that combine:

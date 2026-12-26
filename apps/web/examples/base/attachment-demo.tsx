@@ -50,7 +50,7 @@ const reply: AttachmentFile = {
 export function AttachmentDemo() {
   return (
     <AttachmentPreview>
-      <div className="flex w-full max-w-md flex-col gap-6 py-10">
+      <div className="flex w-full max-w-md flex-col gap-(--density-gap-24) py-10">
         <Message align="end">
           <MessageContent>
             <AttachmentGroup aria-label="Shared images" className="self-end">

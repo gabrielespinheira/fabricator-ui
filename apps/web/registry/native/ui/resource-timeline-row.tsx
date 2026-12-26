@@ -196,7 +196,7 @@ function TimelineNamesInner<TResource>({
           <View className="cn-resource-timeline-toggle-space shrink-0" />
         ) : null}
         {isColored && resource?.color ? (
-          <ResourceDot fill={resolve?.(resource.color).fill} />
+          <ResourceDot fill={resolve?.(resource.color).mark} />
         ) : null}
         <Text
           data-kind={row.kind}
@@ -304,7 +304,7 @@ function MoreEvents<TData, TResource>({
               )
             }}
           >
-            <ResourceDot fill={resolve?.(getColor(event)).fill} />
+            <ResourceDot fill={resolve?.(getColor(event)).mark} />
             <Text
               numberOfLines={1}
               className="cn-resource-timeline-more-title min-w-0 flex-1"

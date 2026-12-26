@@ -209,7 +209,7 @@ function FillLayer({ fill }: { fill: FillValue }) {
 
 /** A line across a swatch with nothing in it. */
 function EmptyMark() {
-  const { color } = useResolveClassNames("text-destructive")
+  const { color } = useResolveClassNames("text-destructive-mark")
   return (
     <Svg
       width="100%"

@@ -5,11 +5,11 @@ import { readTheme } from "./read-theme"
 describe("readTheme", () => {
   it("turns the text form into attributes, seeds and fonts", () => {
     const theme = readTheme(
-      "primary=260_0.15,shape=pill,density=compact,font=geist"
+      "primary=260_0.15,radius=xlarge,density=compact,font=geist"
     )
     expect(theme).toMatchObject({
       attributes: {
-        "data-shape": "pill",
+        "data-radius": "xlarge",
         "data-density": "compact",
         "data-font": "geist",
         "data-motion": null,
@@ -27,8 +27,8 @@ describe("readTheme", () => {
   })
 
   it("names what's wrong", () => {
-    expect(readTheme("shape=blob")).toMatchObject({
-      error: expect.stringContaining("shape"),
+    expect(readTheme("radius=blob")).toMatchObject({
+      error: expect.stringContaining("radius"),
     })
   })
 })

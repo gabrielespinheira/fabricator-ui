@@ -42,7 +42,7 @@
 /* A greeting above the composer: centred in the room until the first
      message, or at its foot. */
 .cn-thread-empty {
-  @apply gap-(--density-16) py-(--density-32) data-[placement=bottom]:mt-auto data-[placement=center]:my-auto;
+  @apply gap-(--density-16) py-(--density-gap-32) data-[placement=bottom]:mt-auto data-[placement=center]:my-auto;
 }
 
 .cn-thread-empty-title {

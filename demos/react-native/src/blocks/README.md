@@ -1,6 +1,6 @@
 # Demo blocks
 
-The Blocks tab runs Fabricator's screen blocks full screen, as the app each one would be. They are demo code, not registry items: nothing here is published, and nothing in `apps/web/registry/` changes to make a block run. The plan is [`docs/plans/react-native-demo-blocks.md`](../../../../docs/plans/react-native-demo-blocks.md).
+The Blocks tab runs Fabricator's screen blocks full screen, as the app each one would be. Apart from `auth-01`, which runs the registry's own native block, they are demo code, not registry items: nothing here is published, and nothing in `apps/web/registry/` changes to make a block run. The plan is [`docs/plans/react-native-demo-blocks.md`](../../../../docs/plans/react-native-demo-blocks.md).
 
 ## Files
 

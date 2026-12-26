@@ -183,7 +183,9 @@ export function MailCompose({
                 <Editor
                   defaultValue={initial.draft.body}
                   onValueChange={(body) => update({ body })}
-                  className={errors.body ? "ring-destructive/50" : undefined}
+                  className={
+                    errors.body ? "ring-destructive-mark/50" : undefined
+                  }
                 >
                   <EditorToolbar>
                     {FORMATS.map((group) => (

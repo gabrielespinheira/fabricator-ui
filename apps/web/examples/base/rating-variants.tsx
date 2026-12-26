@@ -11,7 +11,7 @@ const variants = [
 
 export function RatingVariants() {
   return (
-    <div className="grid w-fit grid-cols-[auto_auto] items-center gap-x-6 gap-y-3">
+    <div className="grid w-fit grid-cols-[auto_auto] items-center gap-x-(--density-gap-24) gap-y-(--density-gap-12)">
       {variants.map(({ variant, label }) => (
         <div key={variant} className="contents">
           <span className="type-sm text-muted-foreground">{label}</span>

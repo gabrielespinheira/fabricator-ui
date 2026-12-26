@@ -63,7 +63,7 @@ function DifferenceMark({ direction }: Pick<BillingDifference, "direction">) {
         hugeicons="PlusSignIcon"
         phosphor="PlusIcon"
         remixicon="RiAddLine"
-        className="text-success"
+        className="text-success-mark"
       />
     )
   }
@@ -75,7 +75,7 @@ function DifferenceMark({ direction }: Pick<BillingDifference, "direction">) {
         hugeicons="MinusSignIcon"
         phosphor="MinusIcon"
         remixicon="RiSubtractLine"
-        className="text-destructive"
+        className="text-destructive-mark"
       />
     )
   }
@@ -261,7 +261,7 @@ export function BillingPlanPicker({
   return (
     <fieldset
       disabled={isPaying}
-      className="flex min-w-0 flex-col gap-(--density-24)"
+      className="flex min-w-0 flex-col gap-(--density-gap-24)"
     >
       <legend className="sr-only">Change plan</legend>
       <div className="flex flex-wrap items-center gap-x-(--density-12) gap-y-(--density-8)">
@@ -349,7 +349,7 @@ export function BillingPlanPicker({
                       hugeicons="AlertCircleIcon"
                       phosphor="WarningCircleIcon"
                       remixicon="RiErrorWarningLine"
-                      className="text-destructive"
+                      className="text-destructive-mark"
                     />
                   </ItemMedia>
                   <ItemContent>

@@ -2,11 +2,8 @@
 
 import * as React from "react"
 import {
-  CircleIcon,
   MonitorIcon,
   MoonIcon,
-  SquareIcon,
-  SquircleIcon,
   SunIcon,
   Volume2Icon,
   VolumeXIcon,
@@ -28,8 +25,8 @@ import {
 import { useHydrated } from "@/hooks/use-hydrated"
 import {
   primarySwatch,
-  solidSwatch,
   type ThemedSwatch,
+  tintDot,
 } from "@/components/fabricator/look/swatch-colors"
 import {
   type RoleColor,
@@ -41,11 +38,7 @@ import {
   SPINNERS,
   type SpinnerVariant,
 } from "@/registry/fabricator/shared/lib/spinner-model"
-import {
-  sameTint,
-  type SurfaceTint,
-  tintToHex,
-} from "@/registry/fabricator/surface-tint"
+import { sameTint, type SurfaceTint } from "@/registry/fabricator/surface-tint"
 import { type Typeface, TYPEFACE_OPTIONS } from "@/registry/fabricator/typeface"
 import {
   Select,
@@ -203,21 +196,39 @@ const LOADERS: { value: LoaderName; label: string }[] = [
   { value: "blueprint", label: "Blueprint" },
 ]
 
+/** One corner, as round as its radius. */
+function CornerMark({ className }: { className: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "size-3 shrink-0 self-center border-s-[1.5px] border-t-[1.5px] border-muted-foreground",
+        className
+      )}
+    />
+  )
+}
+
 const RADII: { value: SiteRadius; label: string; icon: React.ReactNode }[] = [
   {
-    value: "rounded",
-    label: "Rounded",
-    icon: <SquareIcon className="text-muted-foreground" />,
+    value: "small",
+    label: "Small",
+    icon: <CornerMark className="rounded-ss-[2px]" />,
   },
   {
-    value: "squircle",
-    label: "Squircle",
-    icon: <SquircleIcon className="text-muted-foreground" />,
+    value: "medium",
+    label: "Medium",
+    icon: <CornerMark className="rounded-ss-[6px]" />,
   },
   {
-    value: "pill",
-    label: "Pill",
-    icon: <CircleIcon className="text-muted-foreground" />,
+    value: "large",
+    label: "Large",
+    icon: <CornerMark className="rounded-ss-[9px]" />,
+  },
+  {
+    value: "xlarge",
+    label: "Extra large",
+    icon: <CornerMark className="rounded-ss-[12px]" />,
   },
 ]
 
@@ -233,7 +244,7 @@ function Swatch({
     <span
       aria-hidden
       className={cn(
-        "size-3 shrink-0 self-center rounded-full bg-(--swatch) shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]",
+        "size-3 shrink-0 self-center rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] [background:var(--swatch)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]",
         swatch.className,
         className
       )}
@@ -242,7 +253,7 @@ function Swatch({
   )
 }
 
-/** A dot in the tint's colour, for the surface options. */
+/** A dot split into the light and dark pages, for the surface options. */
 export function TintSwatch({
   tint,
   className,
@@ -250,7 +261,7 @@ export function TintSwatch({
   tint: SurfaceTint
   className?: string
 }) {
-  return <Swatch swatch={solidSwatch(tintToHex(tint))} className={className} />
+  return <Swatch swatch={tintDot(tint)} className={className} />
 }
 
 /** A dot in the role's fill colour, for the colour role options. */
@@ -343,7 +354,7 @@ function SwatchSelect({
 const SURFACE_OPTIONS = SURFACE_PRESETS.map(({ value, label, tint }) => ({
   value,
   label,
-  swatch: solidSwatch(tintToHex(tint)),
+  swatch: tintDot(tint),
 }))
 
 function SurfaceSelect() {
@@ -356,7 +367,7 @@ function SurfaceSelect() {
       selected={
         SURFACE_PRESETS.find(({ tint }) => sameTint(tint, surface))?.value
       }
-      current={solidSwatch(tintToHex(surface))}
+      current={tintDot(surface)}
       onSelect={(next) => {
         const preset = SURFACE_PRESETS.find(({ value }) => value === next)
         if (preset) setSurface(preset.tint)

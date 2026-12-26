@@ -23,7 +23,10 @@ import {
   isPackageSetup,
   parseSetupParams,
   type Setup,
+  type SetupChoices,
   setupParsers,
+  withOfferedSignIn,
+  withSignIn,
 } from "@/app/(app)/(create)/lib/setup"
 import {
   DEFAULT_PLAYGROUND_OPTIONS,
@@ -120,7 +123,10 @@ export function SetupWizard({
       .withDefault("project")
       .withOptions({ history: "push", scroll: true })
   )
-  const [choices, setChoices] = useQueryStates(setupParsers)
+  const [linked, setAllChoices] = useQueryStates(setupParsers)
+  const choices = withOfferedSignIn(linked)
+  const setChoices = (patch: Partial<SetupChoices>) =>
+    setAllChoices(withSignIn(choices, patch))
   const [shell, setShell] = useQueryStates(playgroundParsers)
   const settings = useSiteSettings()
   useSettingsFromShareLink()

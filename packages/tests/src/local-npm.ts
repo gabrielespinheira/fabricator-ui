@@ -50,6 +50,9 @@ for (const file of packageArgs) {
 
 Bun.serve({
   port: Number(port),
+  // An empty cache asks npm for a thousand packages at once. At the default 10
+  // seconds some are cut off, and `bun install` waits for them forever.
+  idleTimeout: 255,
   async fetch(request) {
     const { pathname, search } = new URL(request.url)
     const local = packages.get(decodeURIComponent(pathname).slice(1))

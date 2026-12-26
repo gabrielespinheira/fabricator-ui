@@ -100,7 +100,7 @@ function Desk({
   useCanvasLive(canvas, { port, person })
   return (
     <section className="flex min-w-0 flex-1 flex-col">
-      <header className="flex h-12 shrink-0 items-center justify-between gap-2 px-3">
+      <header className="flex h-12 shrink-0 items-center justify-between gap-(--density-gap-8) px-3">
         <h3 className="truncate type-sm font-medium">{person.name}</h3>
         <CanvasPeople controller={canvas} />
       </header>

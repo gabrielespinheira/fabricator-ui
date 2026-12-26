@@ -16,23 +16,23 @@
 }
 
 .cn-rating-variant-primary {
-  @apply [&_[data-slot=rating-star-fill]]:text-primary;
+  @apply [&_[data-slot=rating-star-fill]]:text-primary-mark;
 }
 
 .cn-rating-variant-info {
-  @apply [&_[data-slot=rating-star-fill]]:text-info;
+  @apply [&_[data-slot=rating-star-fill]]:text-info-mark;
 }
 
 .cn-rating-variant-success {
-  @apply [&_[data-slot=rating-star-fill]]:text-success;
+  @apply [&_[data-slot=rating-star-fill]]:text-success-mark;
 }
 
 .cn-rating-variant-warning {
-  @apply [&_[data-slot=rating-star-fill]]:text-warning;
+  @apply [&_[data-slot=rating-star-fill]]:text-warning-mark;
 }
 
 .cn-rating-variant-error {
-  @apply [&_[data-slot=rating-star-fill]]:text-destructive;
+  @apply [&_[data-slot=rating-star-fill]]:text-destructive-mark;
 }
 
 /* Stars of 16, 20 and 28px at the default density, a fifth of a star
@@ -58,7 +58,7 @@
 
 /* An empty star is a faint foreground fill; invalid tints it red. */
 .cn-rating-star-empty {
-  @apply text-foreground/12 group-aria-invalid/rating:text-destructive/35 dark:text-foreground/16;
+  @apply text-foreground/12 group-aria-invalid/rating:text-destructive-mark/35 dark:text-foreground/16;
 }
 
 /* The fill is cut at the score's share of the star. A star it reaches pops

@@ -2,7 +2,7 @@ import { Marker, MarkerContent } from "@/styles/base-fabricator/ui/marker"
 
 export function MarkerVariantsDemo() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-8 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-32) py-12">
       <Marker>
         <MarkerContent>A default marker for inline notes.</MarkerContent>
       </Marker>

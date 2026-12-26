@@ -1,6 +1,6 @@
 /* MARK: Input Group */
 
-/* The group is the frame (same recipe as the input): an inset ring-border,
+/* The group is the frame (same recipe as the input): an inset ring-input,
      transparent → hover tint (unless focused) → card while anything inside
      has focus, no blue halo. Invalid controls (aria-invalid or
      :user-invalid) turn the ring red and tint the hover. Inset, so the group
@@ -8,7 +8,7 @@
      disabled control greys the frame as a disabled input does; a disabled
      button alone leaves it be. */
 .cn-input-group {
-  @apply h-(--density-36) rounded-(--radius-control) border-0 bg-transparent ring-1 ring-border transition-[color,background-color,box-shadow] duration-feedback ease-feedback ring-inset focus-within:bg-card focus-within:ring-foreground/25 hover:not-focus-within:bg-muted/50 in-data-[slot=combobox-content]:focus-within:ring-border has-[[data-slot=input-group-control]:disabled]:bg-hover has-[[data-slot=input-group-control]:disabled]:hover:bg-hover has-[[data-slot]:user-invalid]:ring-destructive/50 has-[[data-slot]:user-invalid]:hover:not-focus-within:bg-destructive/5 has-[[data-slot][aria-invalid=true]]:ring-destructive/50 has-[[data-slot][aria-invalid=true]]:hover:not-focus-within:bg-destructive/5 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col;
+  @apply h-(--density-36) rounded-(--radius-control) border-0 bg-transparent ring-1 ring-input transition-[color,background-color,box-shadow] duration-feedback ease-feedback ring-inset focus-within:bg-card focus-within:ring-foreground/50 hover:not-focus-within:bg-muted/50 in-data-[slot=combobox-content]:focus-within:ring-input has-[[data-slot=input-group-control]:disabled]:bg-hover has-[[data-slot=input-group-control]:disabled]:hover:bg-hover has-[[data-slot]:user-invalid]:ring-destructive-mark has-[[data-slot]:user-invalid]:hover:not-focus-within:bg-destructive/5 has-[[data-slot][aria-invalid=true]]:ring-destructive-mark has-[[data-slot][aria-invalid=true]]:hover:not-focus-within:bg-destructive/5 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col;
 }
 
 /* Addons follow the action icon's density step. They wake to foreground

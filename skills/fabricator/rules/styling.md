@@ -162,4 +162,4 @@ Set it once on the region:
 </DensityProvider>
 ```
 
-`DensityProvider` reaches the popups opened inside; `data-density` and `density-*` classes don't. `size="sm"` or `"lg"` pins one control; `data-density` pins any other component.
+`DensityProvider` reaches the popups opened inside; `data-density` and `density-*` classes don't. `size="sm"` or `"lg"` sizes one control; the `control-sm` and `control-lg` classes size any other component.

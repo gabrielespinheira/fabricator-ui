@@ -21,11 +21,10 @@
 }
 
 /* A capsule: surface 3 with its shadow, on the wrapping corner around a
-     4pt inset, its contents 2pt apart. Corners follow the look's shape, a
+     4pt inset, its contents 2pt apart. Corners follow the look's radius, a
      third rounder than a control's, as a floating bar reads softer: the
-     control corner worked out for the bar's own 40pt controls (continuous
-     in Squircle on iOS; past a capsule in Pill, which the view's own limit
-     turns into an exact capsule), and capsules that corner plus their
+     control corner worked out for the bar's own 40pt controls (the view's
+     own limit caps it at a capsule), and capsules that corner plus their
      inset, so the two stay concentric. With every name under its icon the
      bar's controls are 48pt, so capsules stand 56pt and search, actions and
      corners grow with the tabs. Items are 40pt controls, like the system's other

@@ -165,7 +165,7 @@ function ThreadRow({
     >
       {thread.isUnread ? (
         <View aria-hidden className="absolute inset-y-0 start-0 justify-center">
-          <View className="size-(--density-6) rounded-full bg-primary" />
+          <View className="size-(--density-6) rounded-full bg-primary-mark" />
         </View>
       ) : null}
       {/* The avatar picks its row; while rows are picked, it's a checkbox. */}

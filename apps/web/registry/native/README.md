@@ -82,7 +82,7 @@ The demo app lists what `examples/native/__index__.ts` holds, and `registry:nati
 
 ## Blocks
 
-A block is one file, `blocks/<name>.tsx`, exporting `function <PascalName>` (`Login01`). It's a screen composed from the library's components, with no router: it takes callbacks for navigation. Read the web block in `registry/bases/base/blocks/<name>/` or `registry/fabricator/shared/blocks/<name>/`. Declare it in `items/blocks.ts` with type `registry:block` and its file type `registry:component`, and list every item it uses in `registryDependencies`. It keeps the web block's content and layout where a phone allows it. `bun run native:parity` lists blocks still missing.
+A block is `blocks/<name>.tsx`, exporting `function <PascalName>` (`Auth01`), with larger parts in `blocks/<name>/components/`. It's a screen composed from the library's components, with no router: it takes callbacks for navigation. Read the web block in `registry/bases/base/blocks/<name>/` or `registry/fabricator/shared/blocks/<name>/`. Declare it in `items/blocks.ts` with type `registry:block` and its file type `registry:component`, and list every item it uses in `registryDependencies`. Logic that needs no browser stays in the web block's `lib/` and `hooks/`: import it through `@/registry/bases/__base__/blocks/<name>/`, list each file in the item, and add it to `SHARED_BLOCK_FILES` in `scripts/native-registry.ts`. It keeps the web block's content and layout where a phone allows it. `bun run native:parity` lists blocks still missing.
 
 ## Checking
 

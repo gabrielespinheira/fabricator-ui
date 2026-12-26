@@ -2,7 +2,7 @@
 
 /* 24pt, 12pt medium text, the control corner like the other items. */
 .cn-badge {
-  @apply corner-curve min-h-(--density-24) gap-(--density-6) rounded-(--radius-control) border border-transparent px-(--density-10) data-[invalid=true]:border-destructive/50;
+  @apply corner-curve min-h-(--density-24) gap-(--density-6) rounded-(--radius-control) border border-transparent px-(--density-10) data-[invalid=true]:border-destructive-mark;
 }
 
 .cn-badge-text {
@@ -56,7 +56,7 @@
 }
 
 .cn-badge-icon-variant-destructive {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-badge-variant-ghost {
@@ -95,7 +95,7 @@
 }
 
 .cn-badge-icon-variant-info {
-  @apply text-info;
+  @apply text-info-mark;
 }
 
 .cn-badge-variant-success {
@@ -107,7 +107,7 @@
 }
 
 .cn-badge-icon-variant-success {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 .cn-badge-variant-warning {
@@ -119,7 +119,7 @@
 }
 
 .cn-badge-icon-variant-warning {
-  @apply text-warning;
+  @apply text-warning-mark;
 }
 
 .cn-badge-variant-error {
@@ -131,5 +131,5 @@
 }
 
 .cn-badge-icon-variant-error {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }

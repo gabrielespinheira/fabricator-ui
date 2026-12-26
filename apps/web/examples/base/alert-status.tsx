@@ -17,9 +17,9 @@ const STATUSES = [
 
 export default function AlertStatus() {
   return (
-    <div className="grid w-full max-w-xl gap-x-4 gap-y-2 sm:grid-cols-2">
+    <div className="grid w-full max-w-xl gap-x-(--density-gap-16) gap-y-(--density-gap-8) sm:grid-cols-2">
       {(["low", "high"] as const).map((contrast) => (
-        <div key={contrast} className="flex flex-col gap-2">
+        <div key={contrast} className="flex flex-col gap-(--density-gap-8)">
           <p className="px-1 type-xs text-muted-foreground capitalize">
             {contrast} contrast
           </p>

@@ -26,13 +26,15 @@ import { MOTION_CSS } from "@/registry/fabricator/motion"
 import {
   RADIUS_BASE_CSS,
   RADIUS_SUPPORTS_CSS,
-  SHAPE_CSS,
+  RADIUS_SWITCH_CSS,
 } from "@/registry/fabricator/radius"
 import { SCROLL_FADE_CSS } from "@/registry/fabricator/scroll-fade"
+import { strongInputEdgeCss } from "@/registry/fabricator/surface-tint"
 import {
   LEGACY_TYPE_ROLES,
   TYPE_STYLES,
 } from "@/registry/fabricator/type-scale"
+import { CAP_HEIGHT_FIT } from "@/registry/fabricator/typeface"
 
 export type { CssObject }
 export { FABRICATOR_PALETTE, PALETTE_LINKS, SURFACE_PALETTE_LINKS }
@@ -56,8 +58,12 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
       html: {
         ...TEXT_RENDERING,
         "font-synthesis": "style",
+        // The typeface's size fit (typeface.ts).
+        "font-size-adjust": "var(--font-fit, none)",
         "-webkit-tap-highlight-color": "transparent",
       },
+      // Code stands as tall as the text around it, whatever mono draws it.
+      ":where(code, kbd, samp, pre)": { "font-size-adjust": CAP_HEIGHT_FIT },
       // Form controls have their own user-agent text-rendering declaration.
       ":where(button, input, select, textarea, optgroup, option), ::file-selector-button":
         {
@@ -103,6 +109,12 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
           "--scrollbar-thumb": "var(--foreground)",
           "--scrollbar-track": "var(--background)",
         },
+      },
+      // The system's Increase Contrast: fields draw their edge at 3:1.
+      // `!important` in the base layer beats the project's own palette.
+      "@media (prefers-contrast: more)": {
+        ":root": { "--input": `${strongInputEdgeCss("light")} !important` },
+        ".dark": { "--input": `${strongInputEdgeCss("dark")} !important` },
       },
       // The system's Reduce Transparency: no surface blurs what is behind
       // it. The ones that leaned on the blur to be read turn solid in their
@@ -170,12 +182,12 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
           "outline-offset": "2px !important",
         },
       },
-      // The look's corner shape for every element (radius.ts).
+      // The squircle for every element (radius.ts).
       ...RADIUS_BASE_CSS,
     },
-    // Shapes (data-shape), then the squircle scale where the browser draws
+    // Radius sizes (data-radius), then the squircle scale where the browser draws
     // `corner-shape`.
-    ...SHAPE_CSS,
+    ...RADIUS_SWITCH_CSS,
     ...RADIUS_SUPPORTS_CSS,
     // Speeds (data-motion) and the motion utilities (motion-popup, …).
     ...MOTION_CSS,
@@ -193,6 +205,8 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
         },
       ])
     ),
+    // The same fit for code outside a code element, beside `font-mono`.
+    "@utility code-fit": { "font-size-adjust": CAP_HEIGHT_FIT },
     // Loaders (data-loader), the loader-* utilities and the blueprint sweep.
     ...LOADER_CSS,
     // Eased scroll fades (scroll-fade-*, scroll-fade-inset-*, sticky-fade-*).

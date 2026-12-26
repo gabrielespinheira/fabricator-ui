@@ -184,7 +184,7 @@ function BillingScreen({
         <div
           ref={pageRef}
           tabIndex={-1}
-          className="@container flex scroll-mt-(--density-24) flex-col gap-(--density-24) outline-none"
+          className="@container flex scroll-mt-(--density-gap-24) flex-col gap-(--density-gap-24) outline-none"
         >
           <div className="flex flex-col gap-(--density-4)">
             <AppShellPageTitle>
@@ -312,7 +312,7 @@ function BillingScreen({
               hugeicons="Tick02Icon"
               phosphor="CheckIcon"
               remixicon="RiCheckLine"
-              className="text-success"
+              className="text-success-mark"
             />
             Projects, customers and reports stay for 90 days, read only
           </li>
@@ -323,7 +323,7 @@ function BillingScreen({
               hugeicons="Tick02Icon"
               phosphor="CheckIcon"
               remixicon="RiCheckLine"
-              className="text-success"
+              className="text-success-mark"
             />
             {account.storageUsed} GB of files can be downloaded until then
           </li>
@@ -334,7 +334,7 @@ function BillingScreen({
               hugeicons="MinusSignIcon"
               phosphor="MinusIcon"
               remixicon="RiSubtractLine"
-              className="text-destructive"
+              className="text-destructive-mark"
             />
             6 automations stop on {formatDay(account.periodEnd, SAMPLE_NOW)}
           </li>

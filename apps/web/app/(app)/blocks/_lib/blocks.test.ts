@@ -19,30 +19,30 @@ import {
 const block = (name: string, categories: string[]) => ({ name, categories })
 
 const BLOCKS = [
-  block("sign-in-01", ["authentication"]),
+  block("auth-01", ["authentication"]),
   block("finance-01", ["dashboard"]),
   block("settings-01", ["settings"]),
   block("mail-01", ["mail"]),
-  block("sign-up-01", ["authentication"]),
   block("assistant-01", ["chat"]),
+  block("landing-01", ["marketing"]),
 ]
 
 const namesOf = (blocks: ReadonlyArray<{ name: string }>) =>
   blocks.map(({ name }) => name)
 
 describe("orderBlocks", () => {
-  it("puts blocks in the gallery's order of categories, keeping theirs within one", () => {
+  it("puts blocks in the gallery's order of topics, landing pages last", () => {
     expect(namesOf(orderBlocks(BLOCKS))).toEqual([
       "finance-01",
       "assistant-01",
       "mail-01",
       "settings-01",
-      "sign-in-01",
-      "sign-up-01",
+      "auth-01",
+      "landing-01",
     ])
   })
 
-  it("goes by the first category, leaving out App Shell starters and unknown ones", () => {
+  it("goes by the first topic, leaving out App Shell starters and unknown ones", () => {
     const ordered = orderBlocks([
       block("app-shell-01", ["app-shell", "dashboard"]),
       block("odd-01", ["unknown"]),
@@ -57,29 +57,35 @@ describe("getBlockFilters", () => {
   it("offers everything, then each category that has a block", () => {
     expect(getBlockFilters(BLOCKS)).toEqual([
       { id: "all", title: "All" },
-      { id: "dashboard", title: "Dashboards" },
-      { id: "chat", title: "Chat" },
-      { id: "mail", title: "Email" },
-      { id: "settings", title: "Settings and team" },
-      { id: "authentication", title: "Authentication" },
+      { id: "application", title: "Application" },
+      { id: "marketing", title: "Marketing" },
     ])
+    expect(
+      getBlockFilters([block("mail-01", ["mail"])]).map(({ id }) => id)
+    ).toEqual(["all", "application"])
   })
 })
 
 describe("isBlockFilter", () => {
   it("knows the categories and the filter for all of them", () => {
     expect(isBlockFilter(ALL_BLOCKS)).toBe(true)
-    expect(isBlockFilter("onboarding")).toBe(true)
+    expect(isBlockFilter("application")).toBe(true)
+    expect(isBlockFilter("marketing")).toBe(true)
+    expect(isBlockFilter("chat")).toBe(false)
     expect(isBlockFilter("app-shell")).toBe(false)
     expect(isBlockFilter(null)).toBe(false)
   })
 })
 
 describe("filterBlocks", () => {
-  it("keeps one category, or all of them", () => {
-    expect(namesOf(filterBlocks(BLOCKS, "authentication"))).toEqual([
-      "sign-in-01",
-      "sign-up-01",
+  it("parts landing pages from the screens of a product, or keeps all", () => {
+    expect(namesOf(filterBlocks(BLOCKS, "marketing"))).toEqual(["landing-01"])
+    expect(namesOf(filterBlocks(BLOCKS, "application"))).toEqual([
+      "auth-01",
+      "finance-01",
+      "settings-01",
+      "mail-01",
+      "assistant-01",
     ])
     expect(filterBlocks(BLOCKS, ALL_BLOCKS)).toEqual(BLOCKS)
   })
@@ -90,10 +96,11 @@ describe("getHashHref", () => {
     expect(getHashHref("#finance-01", BLOCKS)).toBe("/blocks/finance-01")
   })
 
-  it("sends an old category link to its filter", () => {
+  it("sends an old topic link to its category's filter", () => {
     expect(getHashHref("#authentication", BLOCKS)).toBe(
-      "/blocks?category=authentication"
+      "/blocks?category=application"
     )
+    expect(getHashHref("#marketing", BLOCKS)).toBe("/blocks?category=marketing")
   })
 
   it("leaves every other hash alone", () => {
@@ -107,16 +114,16 @@ describe("getHashHref", () => {
 
 describe("getBlockNeighbours", () => {
   it("gives the blocks before and after, with nothing past either end", () => {
-    const [signIn, finance, settings] = BLOCKS
+    const [auth, finance, settings] = BLOCKS
     expect(getBlockNeighbours(BLOCKS, "finance-01")).toEqual({
-      previous: signIn,
+      previous: auth,
       next: settings,
     })
-    expect(getBlockNeighbours(BLOCKS, "sign-in-01")).toEqual({
+    expect(getBlockNeighbours(BLOCKS, "auth-01")).toEqual({
       previous: null,
       next: finance,
     })
-    expect(getBlockNeighbours(BLOCKS, "assistant-01").next).toBeNull()
+    expect(getBlockNeighbours(BLOCKS, "landing-01").next).toBeNull()
   })
 
   it("has none for an unknown block", () => {
@@ -170,17 +177,17 @@ describe("getBlockSummary", () => {
 
 describe("getAddCommand", () => {
   it("runs the CLI with the reader's package manager", () => {
-    expect(getAddCommand("npm", "sign-in-01")).toBe(
-      "npx fabcli@latest add sign-in-01"
+    expect(getAddCommand("npm", "auth-01")).toBe(
+      "npx fabcli@latest add auth-01"
     )
-    expect(getAddCommand("bun", "sign-in-01")).toBe(
-      "bunx --bun fabcli@latest add sign-in-01"
+    expect(getAddCommand("bun", "auth-01")).toBe(
+      "bunx --bun fabcli@latest add auth-01"
     )
-    expect(getAddCommand("pnpm", "sign-in-01")).toBe(
-      "pnpm dlx fabcli@latest add sign-in-01"
+    expect(getAddCommand("pnpm", "auth-01")).toBe(
+      "pnpm dlx fabcli@latest add auth-01"
     )
-    expect(getAddCommand("yarn", "sign-in-01")).toBe(
-      "yarn dlx fabcli@latest add sign-in-01"
+    expect(getAddCommand("yarn", "auth-01")).toBe(
+      "yarn dlx fabcli@latest add auth-01"
     )
   })
 })

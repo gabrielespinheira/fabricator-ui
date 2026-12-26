@@ -35,7 +35,7 @@ import { FileTypeIcon, FileTypescriptIcon } from "@fabricator-ui/icons-react-nat
 <FileTypescriptIcon size={20} />
 ```
 
-249 file and folder drawings from Charmed Icons (MIT), default size 16px. `getFileIconName` and `getFolderIconName` expose the case-insensitive filename associations. Colours follow the device scheme, or `IconProvider`’s `colorScheme`.
+249 Fabricator file and folder drawings in ten hues, default size 16px. `getFileIconName` and `getFolderIconName` expose the case-insensitive filename associations. Colours follow the device scheme, or `IconProvider`’s `colorScheme`.
 
 ## Emoji
 

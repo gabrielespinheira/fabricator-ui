@@ -15,7 +15,7 @@ import {
 
 export default function InputGroupTextareaExample() {
   return (
-    <div className="grid w-full max-w-md gap-4">
+    <div className="grid w-full max-w-md gap-(--density-gap-16)">
       <InputGroup>
         <InputGroupTextarea
           id="textarea-code-32"

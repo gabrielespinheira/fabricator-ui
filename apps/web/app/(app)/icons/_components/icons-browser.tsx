@@ -160,24 +160,7 @@ function joinLibrary(
     icons.set(key("files", entry.name), {
       set: "files",
       entry,
-      data: {
-        ...data,
-        node: toReactAttributes(data.node),
-        ...(data.masks && {
-          masks: data.masks.map((mask) => ({
-            ...mask,
-            attributes: Object.fromEntries(
-              Object.entries(mask.attributes).map(([key, value]) => [
-                key.replace(/-([a-z])/g, (_, letter: string) =>
-                  letter.toUpperCase()
-                ),
-                value,
-              ])
-            ),
-            node: toReactAttributes(mask.node),
-          })),
-        }),
-      },
+      data: { ...data, node: toReactAttributes(data.node) },
       source: { set: "files", data, palette: nodes.filePalette },
     })
   }

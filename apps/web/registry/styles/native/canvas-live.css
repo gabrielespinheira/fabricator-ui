@@ -50,11 +50,11 @@
 /* A pin stands on its spot: the square corner is the one that points. The
      border is there while it's closed too, so opening it moves nothing. */
 .cn-canvas-pin {
-  @apply rounded-full rounded-bl-(--radius-mark) border-2 border-transparent bg-surface-3 p-(--density-4) shadow-surface-4 data-[open=true]:border-primary data-[resolved=true]:opacity-60;
+  @apply rounded-full rounded-bl-(--radius-mark) border-2 border-transparent bg-surface-3 p-(--density-4) shadow-surface-4 data-[open=true]:border-primary-mark data-[resolved=true]:opacity-60;
 }
 
 .cn-canvas-pin-unread {
-  @apply -end-0.5 -top-0.5 size-(--density-12) rounded-full border-2 border-background bg-primary;
+  @apply -end-0.5 -top-0.5 size-(--density-12) rounded-full border-2 border-background bg-primary-mark;
 }
 
 .cn-canvas-thread-sheet {
@@ -124,7 +124,7 @@
 }
 
 .cn-canvas-comment-unread {
-  @apply size-(--density-8) rounded-full bg-primary;
+  @apply size-(--density-8) rounded-full bg-primary-mark;
 }
 
 .cn-canvas-comment-empty {

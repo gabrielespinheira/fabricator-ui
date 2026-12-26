@@ -7,7 +7,7 @@ import { Spinner } from "@/styles/base-fabricator/ui/spinner"
 
 export function ShimmerMarker() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-16)">
       <Marker role="status">
         <MarkerIcon>
           <Spinner />

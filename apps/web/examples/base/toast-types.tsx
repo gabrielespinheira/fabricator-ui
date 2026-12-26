@@ -5,7 +5,7 @@ import { toast } from "@/styles/base-fabricator/ui/toast"
 
 export function ToastTypes() {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-(--density-gap-8)">
       <Button
         variant="outline"
         onClick={() => toast.add({ description: "Event has been created." })}

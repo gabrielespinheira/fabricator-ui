@@ -1,10 +1,13 @@
 // The text styles every component and `Text` share: four sizes and six
 // headings. Size, line height and tracking travel together, as in Apple's
-// text styles. The rungs are compact, default, spacious (a phone's default:
-// iOS's 17pt body on iOS and Android), a tablet's large and a phone's large.
+// text styles. The rungs are compact, default and spacious, then React
+// Native's: touch (a phone's default, iOS's 17pt body on iOS and Android), a
+// tablet's large and a phone's large.
+import { STATIC_INTER_TRACKING } from "@/registry/fabricator/typeface"
+
 type Metrics = readonly [size: number, lineHeight: number]
-type Rungs = readonly [Metrics, Metrics, Metrics, Metrics, Metrics]
-export type TypeRung = 0 | 1 | 2 | 3 | 4
+type Rungs = readonly [Metrics, Metrics, Metrics, Metrics, Metrics, Metrics]
+export type TypeRung = 0 | 1 | 2 | 3 | 4 | 5
 
 export const TYPE_STYLES = [
   "h1",
@@ -24,8 +27,9 @@ export type HeadingStyle = Extract<TypeStyle, `h${number}`>
 export const TYPE_SCALE = {
   // Large Title: page titles, headline numbers, document titles.
   h1: [
-    [26, 32],
+    [28, 34],
     [30, 36],
+    [32, 40],
     [34, 41],
     [36, 44],
     [40, 48],
@@ -34,6 +38,7 @@ export const TYPE_SCALE = {
   h2: [
     [22, 28],
     [24, 30],
+    [26, 32],
     [28, 34],
     [30, 36],
     [32, 40],
@@ -43,61 +48,69 @@ export const TYPE_SCALE = {
     [18, 24],
     [20, 26],
     [22, 28],
+    [22, 28],
     [24, 30],
     [26, 32],
   ],
   // Title 3: cards and groups.
   h4: [
-    [15, 20],
+    [16, 22],
     [17, 24],
+    [18, 24],
     [20, 25],
     [21, 26],
     [22, 28],
   ],
   // Headline: the body size, semibold. Alerts, list and item titles.
   h5: [
-    [13, 18],
+    [14, 20],
     [15, 22],
+    [16, 24],
     [17, 22],
     [18, 24],
     [19, 26],
   ],
   // The small size, semibold. Labels over a group of rows.
   h6: [
-    [12, 16],
     [13, 18],
+    [13, 18],
+    [14, 20],
     [15, 20],
     [15, 21],
     [16, 22],
   ],
   // Introductions under a title.
   lg: [
-    [15, 22],
+    [16, 24],
     [17, 26],
+    [18, 28],
     [19, 28],
     [20, 28],
     [21, 30],
   ],
   // Everything people read and act on: controls, labels, values, cells.
   base: [
-    [13, 18],
+    [14, 20],
     [15, 22],
+    [16, 24],
     [17, 24],
     [18, 26],
     [19, 26],
   ],
   // Supporting text: descriptions, helpers, metadata, timestamps.
   sm: [
-    [12, 16],
     [13, 18],
+    [13, 18],
+    [14, 20],
     [15, 20],
     [15, 21],
     [16, 22],
   ],
   // Marks: badges, keys, counters and chart ticks.
   xs: [
-    [11, 14],
     [12, 16],
+    [12, 16],
+    [13, 18],
     [13, 18],
     [14, 18],
     [14, 20],
@@ -105,10 +118,23 @@ export const TYPE_SCALE = {
 } as const satisfies Record<TypeStyle, Rungs>
 
 /**
- * Tracking per style, in em, for a face with Inter's spacing. Text sizes keep
+ * Code blocks: every highlighted block, diff and code field. A mono character
+ * is about a quarter wider than the sans's average, so code sits two pixels
+ * under the text around it, the 0.875em inline code takes.
+ */
+export const CODE_SCALE = [
+  [12, 18],
+  [13, 20],
+  [14, 22],
+  [15, 22],
+  [16, 24],
+  [17, 25],
+] as const satisfies Rungs
+
+/**
+ * Tracking per style, in em, for Inter with its optical sizes. Text sizes keep
  * the face's own; larger sizes tighten, less at each step down. The web scales
- * it by `--font-tracking`, which a face the platform already tracks (SF Pro)
- * sets to 0. The styles drawn in the heading face scale by
+ * it by `--font-tracking`, the face's own factor (TYPEFACE_FIT). The styles drawn in the heading face scale by
  * `--font-heading-tracking` instead, falling back to `--font-tracking`, so a
  * heading face and a body face can each keep their own.
  */
@@ -175,41 +201,68 @@ const STYLE_ENTRIES = [
   ...Object.entries(LEGACY_TYPE_ROLES),
 ] as ReadonlyArray<readonly [string, TypeStyle]>
 
-/** Browsers inherit a unitless line height. Native Text needs logical units. */
-export function getWebTypeVariables(rung: TypeRung): Record<string, string> {
+/**
+ * Each style's tracking, scaled by its face's factor. The factor resolves
+ * where these are declared, so a scope that changes it declares them again.
+ */
+export function getWebTrackingVariables(): Record<string, string> {
   return Object.fromEntries(
-    STYLE_ENTRIES.flatMap(([name, style]) => {
-      const [size, lineHeight] = TYPE_SCALE[style][rung]
+    STYLE_ENTRIES.map(([name, style]) => {
       const tracking = TYPE_TRACKING[style]
       return [
-        [`type-${name}-size`, `${size / 16}rem`],
-        [`type-${name}-leading`, String(lineHeight / size)],
-        [
-          `type-${name}-tracking`,
-          tracking === 0
-            ? "0em"
-            : isHeadingFace(style)
-              ? `calc(var(--font-heading-tracking, var(--font-tracking, 1)) * ${tracking}em)`
-              : `calc(var(--font-tracking, 1) * ${tracking}em)`,
-        ],
+        `type-${name}-tracking`,
+        tracking === 0
+          ? "0em"
+          : isHeadingFace(style)
+            ? `calc(var(--font-heading-tracking, var(--font-tracking, 1)) * ${tracking}em)`
+            : `calc(var(--font-tracking, 1) * ${tracking}em)`,
       ]
     })
   )
 }
 
-/** React Native's letter spacing is in points, at the style's own size. */
+/** Browsers inherit a unitless line height. Native Text needs logical units. */
+export function getWebTypeVariables(rung: TypeRung): Record<string, string> {
+  const [codeSize, codeLine] = CODE_SCALE[rung]
+  return {
+    ...Object.fromEntries(
+      STYLE_ENTRIES.flatMap(([name, style]) => {
+        const [size, lineHeight] = TYPE_SCALE[style][rung]
+        return [
+          [`type-${name}-size`, `${size / 16}rem`],
+          [`type-${name}-leading`, String(lineHeight / size)],
+        ]
+      })
+    ),
+    ...getWebTrackingVariables(),
+    "type-code-size": `${codeSize / 16}rem`,
+    "type-code-leading": String(codeLine / codeSize),
+  }
+}
+
+/**
+ * React Native's letter spacing is in points, at the style's own size. Its
+ * Inter has no optical sizes, so it takes the tracking twice.
+ */
 export function getNativeTypeVariables(rung: TypeRung): Record<string, number> {
-  return Object.fromEntries(
-    STYLE_ENTRIES.flatMap(([name, style]) => {
-      const [size, lineHeight] = TYPE_SCALE[style][rung]
-      return [
-        [`--type-${name}-size`, size],
-        [`--type-${name}-leading`, lineHeight],
-        [
-          `--type-${name}-tracking`,
-          Number((TYPE_TRACKING[style] * size).toFixed(2)),
-        ],
-      ]
-    })
-  )
+  const [codeSize, codeLine] = CODE_SCALE[rung]
+  return {
+    ...Object.fromEntries(
+      STYLE_ENTRIES.flatMap(([name, style]) => {
+        const [size, lineHeight] = TYPE_SCALE[style][rung]
+        return [
+          [`--type-${name}-size`, size],
+          [`--type-${name}-leading`, lineHeight],
+          [
+            `--type-${name}-tracking`,
+            Number(
+              (TYPE_TRACKING[style] * STATIC_INTER_TRACKING * size).toFixed(2)
+            ),
+          ],
+        ]
+      })
+    ),
+    "--type-code-size": codeSize,
+    "--type-code-leading": codeLine,
+  }
 }

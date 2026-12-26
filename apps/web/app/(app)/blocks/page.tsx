@@ -8,7 +8,7 @@ import { ALL_BLOCKS } from "./_lib/blocks"
 
 const title = "Blocks"
 const description =
-  "Ready-made screens built from Fabricator UI: dashboards, chat, email, a calendar, settings, onboarding and sign in. Add one with the CLI or copy its code."
+  "Ready-made screens and landing pages built from Fabricator UI: dashboards, chat, email, settings, sign in, and sites for a CRM, a bank and a trip planner. Add one with the CLI or copy its code."
 
 const ogImage = `/og?title=${encodeURIComponent(title)}&description=${encodeURIComponent(description)}`
 
@@ -40,7 +40,7 @@ export default function BlocksPage() {
           Blocks
         </h1>
         <p className="max-w-[560px] text-[15px] leading-normal text-balance text-muted-foreground">
-          Whole screens built from the components. Add one to your app with a
+          Whole pages built from the components. Add one to your app with a
           single command, then make it yours.
         </p>
       </section>

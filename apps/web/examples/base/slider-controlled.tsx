@@ -9,8 +9,8 @@ export function SliderControlled() {
   const [value, setValue] = React.useState([0.3, 0.7])
 
   return (
-    <div className="mx-auto grid w-full max-w-xs gap-3">
-      <div className="flex items-center justify-between gap-2">
+    <div className="mx-auto grid w-full max-w-xs gap-(--density-gap-12)">
+      <div className="flex items-center justify-between gap-(--density-gap-8)">
         <Label htmlFor="slider-demo-temperature">Temperature</Label>
         <span className="type-sm text-muted-foreground">
           {value.join(", ")}

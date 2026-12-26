@@ -45,7 +45,7 @@ export function ItemGroupExample() {
           <ItemMedia>
             <Avatar src={person.avatar} alt={person.username} />
           </ItemMedia>
-          <ItemContent className="gap-1">
+          <ItemContent className="gap-(--density-gap-4)">
             <ItemTitle>{person.username}</ItemTitle>
             <ItemDescription>{person.email}</ItemDescription>
           </ItemContent>

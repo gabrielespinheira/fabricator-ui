@@ -8,7 +8,7 @@ import {
 
 export function ToolApprovalStates() {
   return (
-    <div className="flex w-full max-w-lg flex-col gap-4">
+    <div className="flex w-full max-w-lg flex-col gap-(--density-gap-16)">
       <ToolApproval
         status="pending"
         risk="high"

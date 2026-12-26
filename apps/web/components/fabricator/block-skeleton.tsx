@@ -13,6 +13,8 @@ export function BlockSkeleton({ layout }: { layout: BlockLayout }) {
       return <AuthSkeleton />
     case "onboarding":
       return <OnboardingSkeleton />
+    case "page":
+      return <PageSkeleton />
   }
 }
 
@@ -39,6 +41,17 @@ function AuthSkeleton() {
       <div className="px-4 pt-21 @min-[40rem]:pt-[calc(4rem+clamp(1.5rem,16cqh,12rem))]">
         <Skeleton className="mx-auto h-96 w-full max-w-96 rounded-xl" />
       </div>
+    </div>
+  )
+}
+
+// A landing page's headline over its first picture. Each page paints its own
+// ground, so the blocks stay on a plain one.
+function PageSkeleton() {
+  return (
+    <div className="flex size-full flex-col gap-8 overflow-hidden bg-surface-0 px-4 pt-32">
+      <Skeleton className="mx-auto h-28 w-full max-w-2xl shrink-0 rounded-xl" />
+      <Skeleton className="mx-auto w-full max-w-6xl flex-1 rounded-t-xl" />
     </div>
   )
 }

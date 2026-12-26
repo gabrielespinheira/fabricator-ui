@@ -5,15 +5,13 @@
      eases to what it holds on the move timing, so a growing draft or a row of
      attachments slides the card open rather than jumping. On a card (surface
      3 too) it steps up to surface 4, and 5's shadow on focus, so it never
-     blends into what holds it. Corners are concentric in every shape and
-     follow its curve (a squircle draws a squircle). The controls take the
-     wrap corner, a step rounder than a Button's (the control corner plus
-     4px, at most a circle: 12px in Rounded, about 16px in Squircle, round
-     in Pill), and the card is that corner plus the inset around them: 8px
-     in the pill, so Pill makes a capsule around a round send, and 10px in
-     the large card around its 32px buttons (radius.ts). */
+     blends into what holds it. Corners are concentric at every radius. The
+     controls take the wrap corner, a step rounder than a Button's (the
+     control corner plus 4px, at most one and a half of it, so Small stays
+     almost square, and at most half their height). The card is that corner plus the inset around them: 8px in the pill, and
+     10px in the large card around its 32px buttons (radius.ts). */
 .cn-chat-input {
-  @apply rounded-(--chat-input-radius) bg-surface-3 text-foreground shadow-surface-3 transition-[height,box-shadow] duration-move ease-move [--chat-input-control-radius:min(var(--radius-wrap),var(--density-36)/2)] [--chat-input-inset:var(--density-8)] [--chat-input-radius:calc(var(--chat-input-control-radius)+var(--chat-input-inset))] focus-within:shadow-surface-4 in-data-[slot=card]:bg-surface-4 in-data-[slot=card]:shadow-surface-4 in-data-[slot=card]:focus-within:shadow-surface-5 has-[[data-slot=chat-input-textarea]:focus-visible]:ring-1 has-[[data-slot=chat-input-textarea]:focus-visible]:ring-foreground/10 has-[[data-slot=chat-input-textarea][aria-invalid=true]]:ring-1 has-[[data-slot=chat-input-textarea][aria-invalid=true]]:ring-destructive/50 data-[layout=large]:[--chat-input-control-radius:min(var(--radius-wrap),var(--density-32)/2)] data-[layout=large]:[--chat-input-inset:var(--density-10)] data-disabled:cursor-not-allowed data-disabled:opacity-60;
+  @apply rounded-(--chat-input-radius) bg-surface-3 text-foreground shadow-surface-3 transition-[height,box-shadow] duration-move ease-move [--chat-input-control-radius:min(var(--radius-wrap),calc(var(--radius-control)*1.5),var(--density-36)/2)] [--chat-input-inset:var(--density-8)] [--chat-input-radius:calc(var(--chat-input-control-radius)+var(--chat-input-inset))] focus-within:shadow-surface-4 in-data-[slot=card]:bg-surface-4 in-data-[slot=card]:shadow-surface-4 in-data-[slot=card]:focus-within:shadow-surface-5 has-[[data-slot=chat-input-textarea]:focus-visible]:ring-1 has-[[data-slot=chat-input-textarea]:focus-visible]:ring-foreground/10 has-[[data-slot=chat-input-textarea][aria-invalid=true]]:ring-1 has-[[data-slot=chat-input-textarea][aria-invalid=true]]:ring-destructive-mark data-[layout=large]:[--chat-input-control-radius:min(var(--radius-wrap),calc(var(--radius-control)*1.5),var(--density-32)/2)] data-[layout=large]:[--chat-input-inset:var(--density-10)] data-disabled:cursor-not-allowed data-disabled:opacity-60;
 }
 
 .cn-chat-input-content {
@@ -127,7 +125,7 @@
      default (`size="icon"`); a size you pass keeps the Button's own.
      Controls: 36px in the pill (32px in the large card), on the card's
      control corner (the wrap corner, a step rounder than a Button's), so
-     they are round in Pill and squircles in Squircle, concentric with the
+     they are concentric with the
      card; with a label they widen, 8px in. A trailing icon after
      the label (a chevron) is a 14px mark, as Button's inline-end. In a tray
      they are compact: 24px squares and pills with 12px text and 14px icons,
@@ -160,7 +158,7 @@
 }
 
 .cn-chat-input-context-meter-ring {
-  @apply size-(--density-icon-14)! text-muted-foreground in-data-[level=full]:text-destructive in-data-[level=high]:text-warning;
+  @apply size-(--density-icon-14)! text-muted-foreground in-data-[level=full]:text-destructive-mark in-data-[level=high]:text-warning-mark;
 }
 
 .cn-chat-input-context-meter-track {

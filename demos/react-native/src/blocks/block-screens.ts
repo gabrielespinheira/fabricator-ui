@@ -13,11 +13,7 @@ export type BlockScreenProps = {
 type BlockScreen = React.ComponentType<BlockScreenProps>
 
 export const BLOCK_SCREENS: Readonly<Record<string, () => BlockScreen>> = {
-  "sign-in-01": () => require("./sign-in-01/sign-in-01-screen").SignIn01Screen,
-  "sign-up-01": () => require("./sign-up-01/sign-up-01-screen").SignUp01Screen,
-  "forgot-password-01": () =>
-    require("./forgot-password-01/forgot-password-01-screen")
-      .ForgotPassword01Screen,
+  "auth-01": () => require("./auth-01/auth-01-screen").Auth01Screen,
   "finance-01": () => require("./finance-01/finance-01-screen").Finance01Screen,
   "messenger-01": () =>
     require("./messenger-01/messenger-01-screen").Messenger01Screen,
@@ -47,6 +43,7 @@ export const PENDING_BLOCKS: readonly string[] = [
   "agent-01",
   "copilot-01",
   "studio-01",
+  "saas-01",
 ]
 
 export function hasBlockScreen(name: string) {

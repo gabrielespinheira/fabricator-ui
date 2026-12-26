@@ -335,7 +335,7 @@ function AddressIcon({ state }: { state: AddressState }) {
         hugeicons="CheckmarkCircle01Icon"
         phosphor="CheckCircleIcon"
         remixicon="RiCheckboxCircleFill"
-        className="text-success"
+        className="text-success-mark"
       />
     )
   if (state.kind === "taken")
@@ -346,7 +346,7 @@ function AddressIcon({ state }: { state: AddressState }) {
         hugeicons="AlertCircleIcon"
         phosphor="WarningCircleIcon"
         remixicon="RiErrorWarningLine"
-        className="text-destructive"
+        className="text-destructive-mark"
       />
     )
   return null

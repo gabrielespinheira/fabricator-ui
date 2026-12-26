@@ -101,7 +101,7 @@ export function ChainOfThoughtPlanApproval() {
   }
 
   return (
-    <div className="flex w-full max-w-lg flex-col gap-3">
+    <div className="flex w-full max-w-lg flex-col gap-(--density-gap-12)">
       <ChainOfThought
         run={run}
         defaultOpen

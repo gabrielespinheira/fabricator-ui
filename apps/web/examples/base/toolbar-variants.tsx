@@ -22,7 +22,7 @@ import {
 
 export function ToolbarVariants() {
   return (
-    <div className="flex w-full max-w-sm flex-col items-center gap-6">
+    <div className="flex w-full max-w-sm flex-col items-center gap-(--density-gap-24)">
       <Toolbar aria-label="Selection">
         <ToolbarButton>
           <PencilIcon data-icon="inline-start" />
@@ -50,7 +50,7 @@ export function ToolbarVariants() {
           </CardAction>
         </CardHeader>
       </Card>
-      <div className="flex w-full items-center gap-2">
+      <div className="flex w-full items-center gap-(--density-gap-8)">
         <Toolbar
           variant="inverted"
           aria-label="New comment"

@@ -20,7 +20,7 @@ export function BottomNavActionsExample() {
   const [isLiked, setIsLiked] = React.useState(false)
   const [count, setCount] = React.useState(1)
   return (
-    <div className="flex w-full max-w-sm flex-col gap-6">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-24)">
       <BottomNav aria-label="Recipe actions">
         <BottomNavAction icon={<ArrowLeftIcon />} label="Back" />
         <BottomNavSpacer />

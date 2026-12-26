@@ -37,7 +37,7 @@ const IMPORT_PATHS: Record<GallerySet, string> = {
 export function getIconDescription(entry: GalleryEntry) {
   if (entry.set === "emoji") return `Fabricator’s “${entry.title}” emoji.`
   if (entry.set === "files")
-    return "Charmed Icons file and folder artwork, by Littensy (MIT)."
+    return "Fabricator’s colour icon for a file or folder. Product logos are trademarks of their owners."
   if (entry.set === "brands") return `${entry.title}, a trademark of its owner.`
   if (entry.set === "animated")
     return `Fabricator’s ${entry.name} icon, animated.`

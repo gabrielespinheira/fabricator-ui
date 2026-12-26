@@ -750,7 +750,7 @@ function EventCalendarEventDetails<TData>({
     ? describeEventRecurrence(event.recurrence)
     : undefined
   const canEdit = calendar.canEdit(event)
-  const fill = resolve?.(resolveEventColor(event, calendar.calendars)).fill
+  const fill = resolve?.(resolveEventColor(event, calendar.calendars)).mark
 
   return (
     <View
@@ -1422,7 +1422,7 @@ function EventCalendarSource({
   onToggle: () => void
 }) {
   const resolve = React.use(ChipPaletteContext)
-  const fill = resolve?.(source.color).fill
+  const fill = resolve?.(source.color).mark
   const isVisible = source.visible !== false
   return (
     <Field orientation="horizontal" className="cn-event-calendar-source">

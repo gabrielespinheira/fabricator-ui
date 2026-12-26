@@ -23,15 +23,15 @@ const PARTIAL = "Keep the card the full width of the reply and stack its"
 
 export function MessageActionsStates() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-10 py-6">
+    <div className="flex w-full max-w-md flex-col gap-(--density-gap-40) py-6">
       <Message>
-        <MessageContent className="gap-2">
+        <MessageContent className="gap-(--density-gap-8)">
           <Markdown size="sm">{PARTIAL}</Markdown>
           <MessageStopped onContinue={() => {}} />
         </MessageContent>
       </Message>
       <Message>
-        <MessageContent className="gap-3">
+        <MessageContent className="gap-(--density-gap-12)">
           <Markdown size="sm">{PARTIAL}</Markdown>
           <Alert variant="destructive">
             <CircleXIcon />
@@ -48,7 +48,7 @@ export function MessageActionsStates() {
         </MessageContent>
       </Message>
       <Message>
-        <MessageContent className="gap-2">
+        <MessageContent className="gap-(--density-gap-8)">
           <Markdown size="sm">
             An earlier reply keeps its actions out of sight until you point at
             it or tab into it.

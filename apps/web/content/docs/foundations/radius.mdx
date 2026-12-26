@@ -1,33 +1,41 @@
 ---
 title: Radius
-description: Rounded, Squircle or Pill. Every corner comes from its role and the control height, and layers stay concentric.
+description: Small, Medium, Large or Extra large, always a squircle. Every corner comes from its role and the control height, and layers stay concentric.
 ---
 
 ## Installation
 
-The radius roles ship with the foundations, which every Fabricator component installs. A new project starts on Squircle, the shape these docs show. The components draw Rounded on their own, so a project set up without a look adds another shape with one item:
+The radius roles ship with the foundations, which every Fabricator component installs, and draw Medium. Pick another size in your [theme](/docs/foundations/theme):
 
-```bash
-npx fabcli@latest add radius-squircle
-npx fabcli@latest add radius-pill
+```ts title="fabricator.theme.ts"
+export const theme = defineTheme({ radius: "large" })
 ```
 
-A new project can pick its shape on [Get started](/create), or with `--shape rounded` or `--shape pill` on `npx fabcli@latest create` or `init`.
+A new project can choose on [Get started](/create), or with `--radius large` on `npx fabcli@latest create` or `init`. A project that copies its components in adds a size with one item:
 
-## Three shapes
+```bash
+npx fabcli@latest add radius-large
+```
+
+## Four sizes
 
 <RadiusCompare />
 
-|                 | Rounded | Squircle         | Pill            |
-| --------------- | ------- | ---------------- | --------------- |
-| Controls (36px) | 8px     | 9px, continuous  | 18px, a capsule |
-| Containers      | 12px    | 14px, continuous | 22px            |
-| Cards           | 16px    | 20px, continuous | 26px            |
-| Rows in a menu  | 8px     | 10px             | 18px, a capsule |
-| Large panels    | 16px    | 20px             | 26px            |
-| Small marks     | 4px     | 5px              | 6px             |
+|                 | Small | Medium | Large | Extra large |
+| --------------- | ----- | ------ | ----- | ----------- |
+| Controls (36px) | 3px   | 9px    | 11px  | 13px        |
+| Containers      | 6px   | 14px   | 17px  | 20px        |
+| Cards           | 8px   | 20px   | 26px  | 32px        |
+| Rows in a menu  | 2px   | 10px   | 13px  | 16px        |
+| Large panels    | 8px   | 20px   | 26px  | 32px        |
+| Small marks     | 2px   | 5px    | 5.5px | 6px         |
 
-Control corners follow the control height, so a `size="sm"` button, a compact toolbar and a spacious landing page keep the same proportions. In Pill a control is always a capsule, and containers grow only as much as their capsule rows need. Cards follow the density too (12, 16 and 20px in Rounded), and a `size="sm"` card steps down with its smaller inset.
+- **Small** is almost square, for dense tools and technical products.
+- **Medium** is the default, with the proportions of Apple's controls and cards.
+- **Large** softens cards and containers a step, and controls a little.
+- **Extra large** is as round as a control gets before it turns into a pill.
+
+Control corners follow the control height, so a `size="sm"` button, a compact toolbar and a spacious landing page keep the same proportions. Cards follow the density too, and a `size="sm"` card steps down with its smaller inset.
 
 ## Roles
 
@@ -41,7 +49,7 @@ Components never write `rounded-lg` or a pixel value. Each corner takes one of f
 | Panel   | `rounded-(--radius-panel)`   | Sheet and drawer edges                                      |
 | Mark    | `rounded-(--radius-mark)`    | Checkboxes, keycaps, inline marks                           |
 
-Switches, avatars, status dots and slider thumbs are fully round in every shape. They are CSS variables, so class merging still lets a `className="rounded-none"` you pass replace a component's corner.
+Switches, avatars, status dots and slider thumbs are fully round at every size. They are CSS variables, so class merging still lets a `className="rounded-none"` you pass replace a component's corner.
 
 ## Layers are concentric
 
@@ -65,15 +73,15 @@ Any other gap writes the same sum, with the gap equal on both sides of the corne
 </div>
 ```
 
-## Squircle
+## Squircles
 
-Squircle draws Apple's continuous corners, which ease into the straight edge instead of meeting it with a circle.
+Every corner is a squircle: it eases into the straight edge, as Apple's do, instead of meeting it with a circle.
 
-- **Web and desktop:** CSS [`corner-shape`](https://developer.mozilla.org/en-US/docs/Web/CSS/corner-shape) in Chrome, Edge and Electron. A superellipse reads tighter than a circle of the same radius, so where it is supported the corners are drawn 1.35 times larger with a gentle superellipse. Safari, Firefox and Tauri on macOS and Linux draw the same corners round, which looks like a slightly softer Rounded.
+- **Web and desktop:** CSS [`corner-shape`](https://developer.mozilla.org/en-US/docs/Web/CSS/corner-shape) in Chrome, Edge and Electron. A superellipse reads tighter than a circle of the same radius, so where it is supported the corners are drawn 1.35 times larger with a gentle superellipse. Safari, Firefox and Tauri on macOS and Linux draw the sizes above with round corners.
 - **React Native:** `borderCurve: "continuous"` on iOS. Android draws round corners.
 
-Nothing else changes between shapes: sizes, spacing and layout stay the same, so a page never shifts when the shape does.
+Only corners change between sizes: spacing and layout stay the same, so a page never shifts when the radius does.
 
 ## Your own corners
 
-shadcn's `--radius` and the `rounded-sm` to `rounded-4xl` scale keep working for your own markup, and each shape sets `--radius` to match: `0.5rem`, `0.625rem` or `0.75rem`. To follow the shape exactly, use the roles above.
+shadcn's `--radius` and the `rounded-sm` to `rounded-4xl` scale keep working for your own markup, and each size sets `--radius` to match: `0.25rem`, `0.625rem`, `0.75rem` or `0.875rem`. To follow the size exactly, use the roles above.

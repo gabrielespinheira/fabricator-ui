@@ -2,7 +2,7 @@ import { Text } from "@/styles/base-fabricator/ui/text"
 
 export default function TextStat() {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-(--density-gap-4)">
       <Text variant="sm" tone="muted">
         Cash balance
       </Text>

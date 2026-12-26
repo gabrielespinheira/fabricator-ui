@@ -5,8 +5,10 @@ import { cn } from "cn"
 import { splitCitations } from "@/registry/bases/__base__/lib/citation-model"
 import {
   type EditorBlock,
+  type EditorCalloutKind,
   type EditorInline,
   type EditorMark,
+  getCalloutKind,
   getRunsText,
 } from "@/registry/bases/__base__/lib/editor-model"
 import type { MarkdownSyntax } from "@/registry/bases/__base__/lib/markdown-parse"
@@ -438,6 +440,102 @@ function MarkdownTable({
   )
 }
 
+const CALLOUTS: Record<
+  EditorCalloutKind,
+  { label: string; icon: React.ReactNode }
+> = {
+  note: {
+    label: "Note",
+    icon: (
+      <IconPlaceholder
+        lucide="InfoIcon"
+        tabler="IconInfoCircle"
+        hugeicons="InformationCircleIcon"
+        phosphor="InfoIcon"
+        remixicon="RiInformationLine"
+      />
+    ),
+  },
+  tip: {
+    label: "Tip",
+    icon: (
+      <IconPlaceholder
+        lucide="LightbulbIcon"
+        tabler="IconBulb"
+        hugeicons="Idea01Icon"
+        phosphor="LightbulbIcon"
+        remixicon="RiLightbulbLine"
+      />
+    ),
+  },
+  important: {
+    label: "Important",
+    icon: (
+      <IconPlaceholder
+        lucide="MegaphoneIcon"
+        tabler="IconSpeakerphone"
+        hugeicons="Megaphone01Icon"
+        phosphor="MegaphoneIcon"
+        remixicon="RiMegaphoneLine"
+      />
+    ),
+  },
+  warning: {
+    label: "Warning",
+    icon: (
+      <IconPlaceholder
+        lucide="TriangleAlertIcon"
+        tabler="IconAlertTriangle"
+        hugeicons="Alert02Icon"
+        phosphor="WarningIcon"
+        remixicon="RiErrorWarningLine"
+      />
+    ),
+  },
+  caution: {
+    label: "Caution",
+    icon: (
+      <IconPlaceholder
+        lucide="OctagonAlertIcon"
+        tabler="IconAlertOctagon"
+        hugeicons="Alert02Icon"
+        phosphor="WarningOctagonIcon"
+        remixicon="RiSpam2Line"
+      />
+    ),
+  },
+}
+
+/** GitHub's alert (`> [!NOTE]`): its kind as an icon, named for screen readers. */
+function MarkdownCallout({
+  block,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & { block: EditorBlock }) {
+  const kind = getCalloutKind(block.attrs.kind)
+  const { label, icon } = CALLOUTS[kind]
+  return (
+    <div
+      role="note"
+      aria-label={label}
+      data-slot="markdown-callout"
+      data-kind={kind}
+      className="cn-markdown-callout flex"
+      {...props}
+    >
+      <span
+        aria-hidden
+        contentEditable={false}
+        suppressContentEditableWarning
+        className="cn-markdown-callout-icon flex shrink-0 items-center"
+      >
+        {icon}
+      </span>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  )
+}
+
 function MarkdownBlock({
   block,
   components,
@@ -476,6 +574,12 @@ function MarkdownBlock({
         <blockquote data-slot="markdown-quote" className="cn-markdown-quote">
           <p>{inline}</p>
         </blockquote>
+      )
+    case "callout":
+      return (
+        <MarkdownCallout block={block}>
+          <p>{inline}</p>
+        </MarkdownCallout>
       )
     case "code":
       return <MarkdownCodeBlock block={block} isStreamingEnd={isStreamingEnd} />
@@ -732,6 +836,7 @@ function Markdown({
 export {
   Markdown,
   MarkdownBlock,
+  MarkdownCallout,
   MarkdownInline,
   MarkdownTaskCheck,
   markdownVariants,

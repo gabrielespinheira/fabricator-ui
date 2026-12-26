@@ -81,7 +81,7 @@ function StepPanel({ step }: { step: number }) {
     )
   }
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 type-sm">
+    <dl className="grid grid-cols-[auto_1fr] gap-x-(--density-gap-24) gap-y-(--density-gap-8) type-sm">
       <dt className="text-muted-foreground">Owner</dt>
       <dd>Gabriel</dd>
       <dt className="text-muted-foreground">Workspace</dt>
@@ -105,7 +105,7 @@ export function StepperDemo() {
   }
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-6">
+    <div className="flex w-full max-w-2xl flex-col gap-(--density-gap-24)">
       <Stepper value={step} onValueChange={goTo} aria-label="Workspace setup">
         {STEPS.map((item, index) => (
           <StepperItem key={item.title} step={index + 1}>
@@ -133,7 +133,7 @@ export function StepperDemo() {
             <StepPanel step={step} />
           </CardContent>
         )}
-        <CardFooter className="justify-end gap-2">
+        <CardFooter className="justify-end gap-(--density-gap-8)">
           {isDone ? (
             <Button
               variant="outline"

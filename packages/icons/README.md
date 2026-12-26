@@ -103,7 +103,7 @@ import { FileTypeIcon, FileTypescriptIcon } from "@fabricator-ui/icons/files"
 <FileTypescriptIcon size={20} />
 ```
 
-249 file and folder drawings from Charmed Icons (MIT), default size 16px. `getFileIconName` and `getFolderIconName` expose the case-insensitive filename associations. Colours follow CSS `color-scheme`; override `--file-icon-*` tokens to retint them. Direct imports tree-shake (about 1.4 KB min+gzip for TypeScript); `FileTypeIcon` includes all drawings and associations (about 138 KB min+gzip, React excluded).
+249 Fabricator file and folder drawings in ten hues, default size 16px. `getFileIconName` and `getFolderIconName` expose the case-insensitive filename associations. Colours follow CSS `color-scheme`; override `--file-icon-*` tokens to retint them. Direct imports tree-shake (about 1.2 KB min+gzip for TypeScript); `FileTypeIcon` includes all drawings and associations (about 92 KB min+gzip, React excluded).
 
 ## Emoji
 

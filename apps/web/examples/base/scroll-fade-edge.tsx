@@ -20,8 +20,8 @@ const tags = [
 
 export function ScrollFadeEdge() {
   return (
-    <div className="mx-auto flex max-w-xs min-w-0 flex-col gap-6">
-      <div className="flex flex-col gap-3">
+    <div className="mx-auto flex max-w-xs min-w-0 flex-col gap-(--density-gap-24)">
+      <div className="flex flex-col gap-(--density-gap-12)">
         <div className="overflow-hidden rounded-2xl border">
           <div className="h-36 scroll-fade-t scrollbar-none overflow-y-auto">
             <ScrollFadeEdgeItems />
@@ -31,7 +31,7 @@ export function ScrollFadeEdge() {
           scroll-fade-t
         </p>
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-(--density-gap-12)">
         <div className="overflow-hidden rounded-2xl border">
           <div className="h-36 scroll-fade-b scrollbar-none overflow-y-auto">
             <ScrollFadeEdgeItems />
@@ -41,7 +41,7 @@ export function ScrollFadeEdge() {
           scroll-fade-b
         </p>
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-(--density-gap-12)">
         <div className="overflow-hidden rounded-2xl border">
           <div className="scroll-fade-s scrollbar-none overflow-x-auto">
             <ScrollFadeEdgeTags />
@@ -51,7 +51,7 @@ export function ScrollFadeEdge() {
           scroll-fade-s
         </p>
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-(--density-gap-12)">
         <div className="overflow-hidden rounded-2xl border">
           <div className="scroll-fade-e scrollbar-none overflow-x-auto">
             <ScrollFadeEdgeTags />

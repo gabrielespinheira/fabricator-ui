@@ -248,12 +248,20 @@ const SHARED_HOOK_FILES = [
   "use-agent-chat",
 ] as const
 
+// What a web block and its native version share: the block each file is in.
+const SHARED_BLOCK_FILES: Record<string, string> = {
+  "hooks/use-auth-flow.ts": "auth-01",
+  "hooks/use-auth-resend.ts": "auth-01",
+  "lib/auth-model.ts": "auth-01",
+  "lib/auth-sample.ts": "auth-01",
+}
+
 const SHARED_LIB_NAMES: ReadonlySet<string> = new Set(SHARED_LIB_FILES)
 
 /**
  * Where a native item's file comes from. Most live in registry/native; the
- * token modules, the shared models and the shared hooks are the same files
- * the website compiles from, installed under lib/ and hooks/.
+ * token modules, the shared models, the shared hooks and a shared block's own
+ * are the same files the website compiles from, installed under lib/ and hooks/.
  */
 export function getNativeSourcePath(filePath: string) {
   const tokenMatch = /^lib\/fabricator\/(.+)\.ts$/.exec(filePath)
@@ -272,6 +280,8 @@ export function getNativeSourcePath(filePath: string) {
     (name) => filePath === `hooks/${name}.ts`
   )
   if (sharedHook) return `registry/fabricator/shared/hooks/${sharedHook}.ts`
+  const block = SHARED_BLOCK_FILES[filePath]
+  if (block) return `registry/fabricator/shared/blocks/${block}/${filePath}`
   return `registry/native/${filePath}`
 }
 
@@ -294,6 +304,11 @@ export function rewriteSharedImports(source: string) {
     .replace(
       /@\/registry\/fabricator\/shared\/hooks\//g,
       "@/registry/native/hooks/"
+    )
+    .replace(
+      // A block's own models and hooks install beside every other one.
+      /@\/registry\/bases\/__base__\/blocks\/[a-z0-9-]+\/(lib|hooks)\//g,
+      "@/registry/native/$1/"
     )
     .replace(
       // A shared hook imports the libs as each website base installs them.

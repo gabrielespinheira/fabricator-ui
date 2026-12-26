@@ -115,7 +115,7 @@ function AttachmentInput({
 
 export function ChatInputAttachmentsDemo() {
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-(--density-gap-24)">
       <AttachmentInput layout="default" initial={IMAGES} />
       <AttachmentInput layout="large" initial={SAMPLES} />
     </div>

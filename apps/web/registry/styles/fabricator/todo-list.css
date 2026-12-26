@@ -45,11 +45,11 @@
      The ring form sits in an icon's place: a hairline ring like a waiting
      task's mark, with a pie inside that fills clockwise as tasks finish. */
 .cn-todo-list-progress {
-  @apply h-0.5 rounded-full bg-foreground/8 data-[variant=ring]:size-(--density-icon-16) data-[variant=ring]:shrink-0 data-[variant=ring]:rounded-none data-[variant=ring]:bg-transparent data-[variant=ring]:text-primary;
+  @apply h-0.5 rounded-full bg-foreground/8 data-[variant=ring]:size-(--density-icon-16) data-[variant=ring]:shrink-0 data-[variant=ring]:rounded-none data-[variant=ring]:bg-transparent data-[variant=ring]:text-primary-mark;
 }
 
 .cn-todo-list-progress-fill {
-  @apply meter-fill rounded-full bg-primary transition-[translate] duration-move ease-move;
+  @apply meter-fill rounded-full bg-primary-mark transition-[translate] duration-move ease-move;
 }
 
 .cn-todo-list-progress-track {

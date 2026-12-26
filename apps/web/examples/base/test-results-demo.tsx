@@ -104,7 +104,7 @@ export function TestResultsDemo() {
   const current = ORDER[step]
 
   return (
-    <div className="flex w-full max-w-xl flex-col gap-3">
+    <div className="flex w-full max-w-xl flex-col gap-(--density-gap-12)">
       <TestResults
         key={run}
         suites={getRunAt(step)}

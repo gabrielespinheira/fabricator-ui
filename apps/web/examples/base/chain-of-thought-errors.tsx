@@ -138,9 +138,9 @@ export function ChainOfThoughtErrors() {
   )
 
   return (
-    <div className="flex w-full max-w-lg flex-col gap-5">
+    <div className="flex w-full max-w-lg flex-col gap-(--density-gap-20)">
       {runs.map(([label, run]) => (
-        <div key={label} className="flex flex-col gap-1">
+        <div key={label} className="flex flex-col gap-(--density-gap-4)">
           <p className="type-xs text-muted-foreground">{label}</p>
           <ChainOfThought
             run={run}

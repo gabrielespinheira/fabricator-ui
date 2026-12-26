@@ -29,6 +29,7 @@ import { fastChildSelectors } from "../lib/fast-child-selectors.mjs"
 import { PACKAGE_CLASS_PREFIX } from "./react-package-source"
 
 const web = path.resolve(import.meta.dirname, "..")
+const INCREASED_CONTRAST = "@media (prefers-contrast: more)"
 export const CSS_LAYER_ORDER = "@layer theme, base, components, utilities;"
 
 export function renderCss(object: CssObject): string {
@@ -157,6 +158,11 @@ function baseRules(options: { pageBase?: CssObject } = {}) {
             padding: "0",
             background: "transparent",
           },
+          // The rest of the foundations' base styles the page; this one only
+          // sets a token.
+          ...(typeof base === "object"
+            ? { [INCREASED_CONTRAST]: base[INCREASED_CONTRAST] }
+            : {}),
         }),
         ...rules,
         // Typefaces (data-font, data-font-heading).

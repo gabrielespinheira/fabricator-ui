@@ -79,7 +79,7 @@ export function CalendarAppAgenda({
       aria-label="Agenda"
       className="@container min-h-0 flex-1 overflow-y-auto px-(--density-12) py-(--density-8) in-data-[size=phone]:pb-20"
     >
-      <div className="flex flex-col gap-(--density-24)">
+      <div className="flex flex-col gap-(--density-gap-24)">
         {days.map((day) => {
           const label = formats.full.format(day.date)
           const isToday = label === today

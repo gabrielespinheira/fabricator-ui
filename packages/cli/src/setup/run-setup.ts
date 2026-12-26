@@ -19,6 +19,7 @@ import {
   type PlanStep,
   projectName,
   type ProjectSetup,
+  type StepId,
 } from "@fabricator-ui/setup"
 
 import { highlight, logger } from "../utils/logger"
@@ -33,6 +34,8 @@ export type RunOptions = {
   dryRun?: boolean
   json?: boolean
   force?: boolean
+  /** Runs just these steps: `auth add` leaves the rest of the project alone. */
+  only?: readonly StepId[]
 }
 
 function getPaths(setup: ProjectSetup, cwd: string) {
@@ -76,11 +79,12 @@ function printFailure(step: PlanStep, error: unknown, logFile: string) {
 
 function printSummary(
   context: SetupContext,
-  packageTarget: "web" | "expo" | undefined
+  packageTarget: "web" | "expo" | undefined,
+  isPartial: boolean
 ) {
   const { setup, packageManager, notes } = context
   logger.break()
-  logger.success(`${projectName(setup)} is ready.`)
+  logger.success(isPartial ? "Done." : `${projectName(setup)} is ready.`)
   const prerequisites = getPrerequisites(setup)
   if (prerequisites.length > 0) {
     logger.break()
@@ -91,10 +95,12 @@ function printSummary(
   }
   if (notes.length > 0) {
     logger.break()
-    logger.log("One thing left for you:")
+    logger.log(notes.length === 1 ? "One thing left for you:" : "Left for you:")
     for (const note of notes) logger.log(`  ${note}`)
   }
-  const next = getNextSteps(setup, packageManager, packageTarget)
+  const next = isPartial
+    ? []
+    : getNextSteps(setup, packageManager, packageTarget)
   if (next.length > 0) {
     logger.break()
     logger.log("Next:")
@@ -138,12 +144,14 @@ export async function runSetup(rawSetup: ProjectSetup, options: RunOptions) {
   const issue = getTauriMobileSetupError(rawSetup)
   if (issue) throw new Error(issue)
   const setup = normalizeProjectSetup(rawSetup)
-  const steps = planSetup(setup)
+  const { only } = options
+  const steps = planSetup(setup).filter(({ id }) => !only || only.includes(id))
   const { cwd, json } = options
   // Bun's tools need Bun, so the project installs with it whatever ran the CLI.
   const packageManager = getSetupPackageManager(setup, options.packageManager)
   let packageTarget: "web" | "expo" | undefined
-  if (setup.distribution === "package") {
+  // Part of a setup changes an app that has the package already.
+  if (setup.distribution === "package" && !only) {
     if (setup.project === "existing")
       packageTarget = findPackageTarget(cwd) === "expo" ? "expo" : "web"
     else checkPackageScaffold(getPaths(setup, cwd).root, projectName(setup))
@@ -234,7 +242,9 @@ export async function runSetup(rawSetup: ProjectSetup, options: RunOptions) {
           steps: results,
           notes: context.notes,
           prerequisites: getPrerequisites(setup),
-          nextSteps: getNextSteps(setup, packageManager, packageTarget),
+          nextSteps: only
+            ? []
+            : getNextSteps(setup, packageManager, packageTarget),
           logFile,
         },
         null,
@@ -243,5 +253,5 @@ export async function runSetup(rawSetup: ProjectSetup, options: RunOptions) {
     )
     return
   }
-  printSummary(context, packageTarget)
+  printSummary(context, packageTarget, Boolean(only))
 }

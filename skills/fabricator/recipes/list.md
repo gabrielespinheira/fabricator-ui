@@ -204,7 +204,7 @@ The negative margin lets the row's wash bleed past the page's edge while its tex
 
 ```tsx
 const STATUS = {
-  active: { label: "Active", dot: "bg-success" },
+  active: { label: "Active", dot: "bg-success-mark" },
   trial: { label: "Trial", variant: "info" },
   risk: { label: "At risk", variant: "warning" },
   churned: { label: "Churned", variant: "outline" },

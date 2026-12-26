@@ -35,7 +35,7 @@ const RUNNING: TestSuiteData[] = [
 
 export function TestResultsStates() {
   return (
-    <div className="grid w-full max-w-3xl items-start gap-4 lg:grid-cols-2">
+    <div className="grid w-full max-w-3xl items-start gap-(--density-gap-16) lg:grid-cols-2">
       <TestResults
         suites={RUNNING}
         status="running"

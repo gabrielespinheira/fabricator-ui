@@ -5,7 +5,7 @@ import { toast } from "@/styles/base-fabricator/ui/toast"
 
 export function ToastLong() {
   return (
-    <div className="flex flex-wrap justify-center gap-2">
+    <div className="flex flex-wrap justify-center gap-(--density-gap-8)">
       <Button
         variant="outline"
         onClick={() =>

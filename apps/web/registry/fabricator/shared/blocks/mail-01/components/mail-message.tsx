@@ -168,7 +168,7 @@ export function MailCollapsedMessage({
       onClick={onExpand}
       // Pulled out by its own padding, so its avatar and time line up with
       // the open messages'.
-      className="-mx-(--density-8) flex min-h-(--density-44) cursor-pointer items-center gap-(--density-10) rounded-(--radius-control) px-(--density-8) text-start text-(length:--type-base-size) leading-(--type-base-leading) transition-colors duration-feedback ease-feedback outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      className="-mx-(--density-8) flex min-h-[calc(var(--density-40)+var(--density-4))] cursor-pointer items-center gap-(--density-10) rounded-(--radius-control) px-(--density-8) text-start text-(length:--type-base-size) leading-(--type-base-leading) transition-colors duration-feedback ease-feedback outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <MailAvatar contact={sender} className="shrink-0" />
       <span className="flex min-w-0 flex-1 gap-x-(--density-8) @max-md/thread:flex-col">

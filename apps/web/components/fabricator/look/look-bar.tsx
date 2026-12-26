@@ -8,6 +8,7 @@ import {
   MoonIcon,
   Rows3Icon,
   ShapesIcon,
+  ShuffleIcon,
   SquareRoundCornerIcon,
   SunIcon,
   SunMoonIcon,
@@ -18,7 +19,12 @@ import {
 import { cn } from "cn"
 import { useTheme } from "next-themes"
 
-import { useSiteSetting } from "@/lib/site-settings"
+import { shuffleLook } from "@/lib/shuffle-look"
+import {
+  getSiteSettings,
+  setSiteSettings,
+  useSiteSetting,
+} from "@/lib/site-settings"
 import {
   PrimaryField,
   SurfaceField,
@@ -85,11 +91,11 @@ function SoundIcon() {
   return sound ? <Volume2Icon /> : <VolumeXIcon />
 }
 
-function MotionFields() {
+function MotionFields({ isPackage = false }: { isPackage?: boolean }) {
   return (
     <>
       <SpeedField />
-      <SpinnerField />
+      {isPackage ? null : <SpinnerField />}
       <LoaderField />
     </>
   )
@@ -202,20 +208,36 @@ function useDismiss(
 
 /**
  * The site's look in one bar: a button per setting, and the chosen setting's
- * options opening under the row, over whatever sits below. Every setting is
- * the site's, so the whole site follows. Internal to the website and docs;
- * not a registry item.
+ * options opening under the row, over whatever sits below. Shuffle changes them
+ * all but density. Every setting is the site's, so the whole site follows.
+ * Internal to the website and docs; not a registry item.
  */
-export function LookBar({ className }: { className?: string }) {
+export function LookBar({
+  isPackage = false,
+  hasLink = true,
+  className,
+}: {
+  /** Leaves out the icons and spinner, which a package install doesn't set. */
+  isPackage?: boolean
+  /** Ends the row with a link to Get started. */
+  hasLink?: boolean
+  className?: string
+}) {
   // The settings live in localStorage: draw placeholders until hydrated.
   const isHydrated = useHydrated()
   const [openValue, setOpenValue] = React.useState<Setting["value"]>()
   // The last setting shown stays drawn while the panel closes.
   const [shownValue, setShownValue] = React.useState<Setting["value"]>()
+  // Remounts the open panel, whose Custom swatch would otherwise stay chosen.
+  const [shuffleCount, setShuffleCount] = React.useState(0)
+  const { resolvedTheme, setTheme } = useTheme()
   const barRef = React.useRef<HTMLDivElement>(null)
   const panelId = React.useId()
   const isOpen = openValue !== undefined
-  const shown = SETTINGS.find(({ value }) => value === shownValue)
+  const settings = isPackage
+    ? SETTINGS.filter(({ value }) => value !== "icons")
+    : SETTINGS
+  const shown = settings.find(({ value }) => value === shownValue)
 
   const close = React.useCallback(
     (shouldFocus: boolean) => {
@@ -230,18 +252,32 @@ export function LookBar({ className }: { className?: string }) {
   )
   useDismiss(barRef, isOpen, close)
 
+  function shuffle() {
+    const mode = resolvedTheme === "light" ? "light" : "dark"
+    const next = shuffleLook(getSiteSettings(), mode, { isPackage })
+    setSiteSettings(next.settings)
+    // The same theme again would replace System with it.
+    if (next.mode !== mode) setTheme(next.mode)
+    setShuffleCount((count) => count + 1)
+  }
+
   return (
     // Holds the row's height; the bar grows over the content below when it
     // opens. Its own alignment, wherever it sits.
     <div
       className={cn(
-        "relative z-20 h-11 w-full max-w-[31.5rem] text-start",
+        "relative z-20 h-11 w-full text-start",
+        hasLink ? "max-w-[34rem]" : "max-w-[27rem]",
         className
       )}
     >
       <div
         ref={barRef}
-        className="absolute inset-x-0 top-0 grid grid-cols-[1fr_auto] rounded-[calc(var(--radius-control)+var(--density-4))] bg-surface-3 p-1 shadow-surface-3"
+        // Shuffle is as wide as a setting, so the icons sit evenly.
+        style={{
+          gridTemplateColumns: `minmax(0, ${settings.length}fr) minmax(0, 1fr) auto`,
+        }}
+        className="absolute inset-x-0 top-0 grid rounded-[calc(var(--radius-control)+var(--density-4))] bg-surface-3 p-1 shadow-surface-3"
       >
         <ToggleGroup
           aria-label="Your look"
@@ -254,7 +290,7 @@ export function LookBar({ className }: { className?: string }) {
             if (chosen) setShownValue(chosen.value)
           }}
         >
-          {SETTINGS.map(({ value, label, Icon, Placeholder }) => (
+          {settings.map(({ value, label, Icon, Placeholder }) => (
             <Tooltip key={value}>
               {/* The item renders the trigger, so its data-slot stays the
                   group's and the selection finds the pressed item. */}
@@ -278,27 +314,50 @@ export function LookBar({ className }: { className?: string }) {
           aria-label={shown?.label}
           inert={!isOpen}
           className={cn(
-            "col-span-2 row-start-2 grid transition-[grid-template-rows,opacity] duration-move ease-move",
+            "col-span-full row-start-2 grid transition-[grid-template-rows,opacity] duration-move ease-move",
             isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0"
           )}
         >
           <div className="min-h-0 overflow-hidden">
             <div className="flex flex-col gap-4 px-2 pt-3 pb-2">
-              {shown ? <shown.Fields /> : null}
+              {shown?.value === "motion" ? (
+                <MotionFields key={shuffleCount} isPackage={isPackage} />
+              ) : shown ? (
+                <shown.Fields key={shuffleCount} />
+              ) : null}
             </div>
           </div>
         </div>
-        <Button
-          variant="ghost"
-          // The items' size, so the row reads as one height.
-          size="default"
-          nativeButton={false}
-          render={<Link href="/create" />}
-          className="col-start-2 row-start-1 hidden self-center whitespace-nowrap sm:inline-flex"
-        >
-          Use this look
-          <ArrowRightIcon aria-hidden="true" />
-        </Button>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Shuffle look"
+                disabled={!isHydrated}
+                onClick={shuffle}
+                className="col-start-2 row-start-1 w-full min-w-0 self-center disabled:opacity-100"
+              />
+            }
+          >
+            <ShuffleIcon />
+          </TooltipTrigger>
+          <TooltipContent>Shuffle</TooltipContent>
+        </Tooltip>
+        {hasLink ? (
+          <Button
+            variant="ghost"
+            // The items' size, so the row reads as one height.
+            size="default"
+            nativeButton={false}
+            render={<Link href="/create" />}
+            className="col-start-3 row-start-1 hidden self-center whitespace-nowrap sm:inline-flex"
+          >
+            Use this look
+            <ArrowRightIcon aria-hidden="true" />
+          </Button>
+        ) : null}
       </div>
     </div>
   )

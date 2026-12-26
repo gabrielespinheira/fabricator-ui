@@ -67,6 +67,7 @@ import {
   withNextTranspiledBackend,
   writeBackendPackage,
 } from "./backend"
+import { addBlocks, connectBlocks, getSetupBlockItems } from "./block-steps"
 import {
   buildTauriConfig,
   getStaticOutput,
@@ -126,6 +127,7 @@ import {
   isTemplateTypescriptConfig,
   PNPM_WORKSPACE_CONFIG,
   ROOT_TSCONFIG,
+  withEs2023Library,
   withoutTypescriptConfigPackage,
   withPins,
 } from "./workspace-config"
@@ -152,7 +154,11 @@ export type SetupContext = {
 
 export type Step = (context: SetupContext) => Promise<void>
 
-function shadcn(context: SetupContext, args: string[], cwd = context.cwd) {
+export function shadcn(
+  context: SetupContext,
+  args: string[],
+  cwd = context.cwd
+) {
   return runLogged(process.execPath, [resolveShadcnBin(), ...args], {
     cwd,
     logFile: context.logFile,
@@ -199,7 +205,8 @@ async function webItemsFor(
     context.setup,
     context.baseUrl,
     framework,
-    await getAllComponents(context, webStyle(context.setup))
+    await getAllComponents(context, webStyle(context.setup)),
+    await getSetupBlockItems(context, false)
   )
 }
 
@@ -625,6 +632,7 @@ const configureWorkspace: Step = async (context) => {
       buildNextWorkspaceTsconfig(readJsonFile(nextConfig))
     if (typedNextConfig) writeJsonFile(nextConfig, typedNextConfig)
   }
+  if (setup.distribution === "source") raiseTypeLibraries(root)
   if (setup.distribution === "package" && mobileReact && hasWebApp(setup)) {
     const manifest = path.join(webDir, "package.json")
     const pkg = readPackageJson(webDir)
@@ -640,6 +648,21 @@ const configureWorkspace: Step = async (context) => {
     }
   }
   if (setup.desktop !== "none") configureStaticBuild(context)
+}
+
+/**
+ * The copied components use findLast and toSorted, which the Vite, TanStack
+ * Start and React Router templates' ES2022 has no types for.
+ */
+function raiseTypeLibraries(root: string) {
+  for (const dir of listWorkspacePackages(root)) {
+    for (const name of ["tsconfig.json", "tsconfig.app.json"]) {
+      const file = path.join(dir, name)
+      const source = readIfExists(file)
+      const next = source && withEs2023Library(source)
+      if (next && next !== source) writeFileSync(file, next)
+    }
+  }
 }
 
 /**
@@ -915,7 +938,8 @@ async function setUpNativeApp(context: SetupContext, appDir: string) {
     ...getNativeItems(
       context.setup,
       context.baseUrl,
-      await getAllComponents(context, "native")
+      await getAllComponents(context, "native"),
+      await getSetupBlockItems(context, true)
     ),
     "--overwrite",
     "--yes",
@@ -1275,6 +1299,8 @@ export const STEPS: Record<StepId, Step> = {
   "setup-mobile": setupMobile,
   mount,
   "wire-backend": wireBackend,
+  "add-blocks": addBlocks,
+  "connect-blocks": connectBlocks,
   agents,
   "format-code": formatCode,
   "write-project-docs": documentProject,

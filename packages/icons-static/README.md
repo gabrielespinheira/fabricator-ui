@@ -45,7 +45,7 @@ Brand marks are trademarks of their owners. Read [BRANDS.md](./BRANDS.md) before
 
 ## File icons
 
-The `/files` entry exports 249 Charmed SVG strings, such as `FileTypescript`. The package includes `files/<name>.svg`, `files-sprite.svg`, and explicit `files/light/<name>.svg` and `files/dark/<name>.svg` variants for renderers without CSS support. Charmed Icons is MIT-licensed; see LICENSE.md.
+The `/files` entry exports 249 colour file and folder SVG strings, such as `FileTypescript`. The package includes `files/<name>.svg`, `files-sprite.svg`, and explicit `files/light/<name>.svg` and `files/dark/<name>.svg` variants for renderers without CSS support.
 
 ## Emoji
 

@@ -87,7 +87,7 @@ export function CalendarAppHeader({
         {isPhone ? null : (
           <EventCalendarNavigation
             calendar={calendar}
-            className="me-auto density-compact"
+            className="me-auto control-sm"
           />
         )}
         <CalendarAppChoice
@@ -98,11 +98,11 @@ export function CalendarAppHeader({
           }))}
           value={calendar.view}
           onValueChange={calendar.setView}
-          className="hidden shrink-0 density-compact @min-[36rem]:flex"
+          className="hidden shrink-0 control-sm @min-[36rem]:flex"
         />
         <EventCalendarViewSelect
           calendar={calendar}
-          className="min-w-0 not-in-data-[size=phone]:density-compact @min-[36rem]:hidden"
+          className="min-w-0 not-in-data-[size=phone]:control-sm @min-[36rem]:hidden"
         />
       </div>
       <AppShellHeaderActions

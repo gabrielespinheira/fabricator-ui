@@ -3,7 +3,7 @@ import { Input } from "@/styles/base-fabricator/ui/input"
 
 export function InputNumberFormat() {
   return (
-    <div className="flex w-full max-w-48 flex-col gap-6">
+    <div className="flex w-full max-w-48 flex-col gap-(--density-gap-24)">
       <Field>
         <FieldLabel htmlFor="input-number-format-price">Price</FieldLabel>
         <Input

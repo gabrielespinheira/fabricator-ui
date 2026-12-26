@@ -16,7 +16,7 @@ import {
   Segmented,
   TintSwatch,
 } from "@/components/fabricator/site-settings"
-import { getShapeStyle } from "@/components/foundations/radius-demos"
+import { getRadiusStyle } from "@/components/foundations/radius-demos"
 import { THEME_VARS } from "@/components/foundations/theme-vars"
 import {
   DENSITY_OPTIONS,
@@ -279,14 +279,11 @@ export function BrandingPreview() {
           data-theme-scene={mode}
           style={{
             ...THEME_VARS[mode],
-            // Squircle whatever the site's Radius setting is.
-            ...getShapeStyle("squircle"),
+            // Medium whatever the site's Radius setting is.
+            ...getRadiusStyle("medium"),
             ...getBrandVars(primary.color, tint.tint),
           }}
-          className={cn(
-            "supports-[corner-shape:squircle]:[--radius-corner-scale:var(--radius-squircle-scale,1)]",
-            mode === "dark" && "dark"
-          )}
+          className={cn(mode === "dark" && "dark")}
         >
           <DensityProvider density={density} data-motion={motion}>
             <Scene

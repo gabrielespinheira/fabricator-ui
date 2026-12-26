@@ -26,7 +26,7 @@ export function ToolApprovalDemo() {
   }
 
   return (
-    <div className="flex w-full max-w-lg flex-col gap-3">
+    <div className="flex w-full max-w-lg flex-col gap-(--density-gap-12)">
       <ToolApproval
         status={status}
         tool="terminal.run"

@@ -6,7 +6,7 @@ import { Spinner } from "@/styles/base-fabricator/ui/spinner"
 
 export function InputAddons() {
   return (
-    <div className="grid w-full max-w-sm gap-4">
+    <div className="grid w-full max-w-sm gap-(--density-gap-16)">
       <Input
         aria-label="Search"
         placeholder="Search docs"

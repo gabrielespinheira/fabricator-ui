@@ -185,11 +185,11 @@ export function CanvasSeatingPlan() {
     state.nodes.filter(isTable).reduce((sum, { data }) => sum + data.seats, 0)
   )
   return (
-    <div className="flex w-full flex-col gap-3">
+    <div className="flex w-full flex-col gap-(--density-gap-12)">
       <p className="type-sm text-muted-foreground tabular-nums">
         {seats} seats
       </p>
-      <div className="flex h-[520px] w-full gap-3">
+      <div className="flex h-[520px] w-full gap-(--density-gap-12)">
         <Canvas
           controller={canvas}
           label="Seating plan"

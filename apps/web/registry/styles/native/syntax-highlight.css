@@ -97,7 +97,7 @@
      the active fill and a foreground edge, added and removed lines their
      status's soft fill and edge. Plain code drops the edge and the inset. */
 .cn-syntax-highlight-line {
-  @apply gap-(--density-16) border-s-2 border-transparent ps-(--density-14) pe-(--density-16) data-[diff=deleted]:border-destructive data-[diff=deleted]:bg-destructive/12 data-[diff=inserted]:border-success data-[diff=inserted]:bg-success/12 data-[highlighted=true]:border-foreground/40 data-[highlighted=true]:bg-active data-[variant=plain]:border-s-0 data-[variant=plain]:ps-0 data-[variant=plain]:pe-0;
+  @apply gap-(--density-16) border-s-2 border-transparent ps-(--density-14) pe-(--density-16) data-[diff=deleted]:border-destructive-mark data-[diff=deleted]:bg-destructive/12 data-[diff=inserted]:border-success-mark data-[diff=inserted]:bg-success/12 data-[highlighted=true]:border-foreground/40 data-[highlighted=true]:bg-active data-[variant=plain]:border-s-0 data-[variant=plain]:ps-0 data-[variant=plain]:pe-0;
 }
 
 /* No in-data-* here: a number takes its line's marks as its own props. */

@@ -197,10 +197,10 @@ function useSvgTheme(): CanvasSvgTheme {
     primary: useClassColor("text-primary", own.primary),
     onPrimary: useClassColor("text-primary-foreground", own.onPrimary),
     secondary: useClassColor("text-secondary", own.secondary),
-    info: useClassColor("text-info", own.info),
-    success: useClassColor("text-success", own.success),
-    warning: useClassColor("text-warning", own.warning),
-    destructive: useClassColor("text-destructive", own.destructive),
+    info: useClassColor("text-info-mark", own.info),
+    success: useClassColor("text-success-mark", own.success),
+    warning: useClassColor("text-warning-mark", own.warning),
+    destructive: useClassColor("text-destructive-mark", own.destructive),
   }
   const [sans, heading] = useCSSVariable(["--font-sans", "--font-heading"])
   const fonts = {

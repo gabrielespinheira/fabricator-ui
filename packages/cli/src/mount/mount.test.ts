@@ -278,6 +278,25 @@ export default [index("routes/home.tsx")] satisfies RouteConfig
 ] satisfies RouteConfig`)
   })
 
+  it("adds to a list that already has routes", () => {
+    const first = addRoutesToConfig(ROUTES, [
+      { path: "inbox", file: "routes/inbox.tsx" },
+    ])
+    expect(
+      addRoutesToConfig(first ?? "", [
+        { path: "auth", file: "routes/auth.tsx" },
+      ])
+    )
+      .toBe(`import { type RouteConfig, index, route } from "@react-router/dev/routes"
+
+export default [
+  index("routes/home.tsx"),
+  route("inbox", "routes/inbox.tsx"),
+  route("auth", "routes/auth.tsx"),
+] satisfies RouteConfig
+`)
+  })
+
   it("refuses other shapes", () => {
     expect(addRoutesToConfig("export default []\n", [])).toBeNull()
   })

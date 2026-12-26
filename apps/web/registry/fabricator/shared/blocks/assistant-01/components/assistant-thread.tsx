@@ -224,7 +224,7 @@ export function AssistantThread({
         components={COMPONENTS}
         className="[--thread-surface:var(--color-background)]"
       >
-        <ThreadViewport className="max-w-(--assistant-column) gap-(--density-24) px-(--assistant-gutter) pt-(--density-24)">
+        <ThreadViewport className="max-w-(--assistant-column) gap-(--density-gap-24) px-(--assistant-gutter) pt-(--density-gap-24)">
           <ThreadMessages>{renderMessage}</ThreadMessages>
         </ThreadViewport>
         <ThreadComposer className="max-w-(--assistant-column) px-(--assistant-gutter)">

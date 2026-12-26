@@ -47,13 +47,13 @@ export type RuntimeConfig = {
   /** The default font, Inter. Pages offline fall back to the system font. */
   fontHref: string
   /**
-   * Reads a theme in its text form (`primary=260_0.15,shape=pill`, the theme
+   * Reads a theme in its text form (`primary=260_0.15,radius=large`, the theme
    * contract): the attributes and colour seeds to set on <html>, and the
    * stylesheets of the typefaces it names. Loaded only by a page with a look.
    */
   loadTheme(): Promise<ReadTheme>
   /**
-   * The default theme's attributes (`data-shape="squircle"`), set at build
+   * The default theme's attributes (none while it matches the stylesheet), set at build
    * time: a page without a look gets them, as an app's `<FabricatorRoot>`
    * without a theme does.
    */

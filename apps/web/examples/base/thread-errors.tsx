@@ -198,7 +198,7 @@ function Chat({ scenario }: { scenario: Scenario }) {
 export function ThreadErrors() {
   const [scenario, setScenario] = React.useState<Scenario>("not-sent")
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-3">
+    <div className="flex w-full max-w-2xl flex-col gap-(--density-gap-12)">
       <Select
         items={SCENARIOS}
         value={scenario}

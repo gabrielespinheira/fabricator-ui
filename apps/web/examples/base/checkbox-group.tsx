@@ -17,7 +17,7 @@ export function CheckboxGroup() {
       <FieldDescription>
         Select the items you want to show on the desktop.
       </FieldDescription>
-      <FieldGroup className="gap-3">
+      <FieldGroup className="gap-(--density-gap-12)">
         <Field orientation="horizontal">
           <Checkbox
             id="finder-pref-9k2-hard-disks-ljj-checkbox"

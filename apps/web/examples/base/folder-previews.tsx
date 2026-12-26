@@ -9,7 +9,7 @@ import {
 
 export function FolderPreviews() {
   return (
-    <div className="flex max-w-full scroll-fade-x scrollbar-none gap-2 overflow-x-auto p-1">
+    <div className="flex max-w-full scroll-fade-x scrollbar-none gap-(--density-gap-8) overflow-x-auto p-1">
       <Folder color="orange" className="shrink-0">
         <FolderPreview>
           <FolderFiles>
@@ -33,8 +33,8 @@ export function FolderPreviews() {
             <FolderFile className="p-[4cqw] text-[11cqw] leading-none font-semibold text-(--folder-paper-ink)">
               Aa
             </FolderFile>
-            <FolderFile className="bg-warning" />
-            <FolderFile className="bg-success" />
+            <FolderFile className="bg-warning-mark" />
+            <FolderFile className="bg-success-mark" />
           </FolderFiles>
         </FolderPreview>
         <FolderTitle>Anything</FolderTitle>

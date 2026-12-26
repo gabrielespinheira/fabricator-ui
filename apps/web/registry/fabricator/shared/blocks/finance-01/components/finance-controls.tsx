@@ -51,7 +51,7 @@ export function FinancePeriodTabs({
       onValueChange={(next) => {
         if (isFinancePeriod(next)) onValueChange(next)
       }}
-      className="gap-(--density-24)"
+      className="gap-(--density-gap-24)"
     >
       <div className="flex flex-wrap items-center gap-(--density-8)">
         <TabsList aria-label="Period">

@@ -43,6 +43,10 @@ describe("getBlockLayout", () => {
     expect(getBlockLayout(["onboarding"])).toBe("onboarding")
   })
 
+  it("draws a landing page as a page", () => {
+    expect(getBlockLayout(["marketing"])).toBe("page")
+  })
+
   it("draws every other block as an app", () => {
     expect(getBlockLayout(["dashboard"])).toBe("app")
     expect(getBlockLayout(["app-shell", "dashboard"])).toBe("app")

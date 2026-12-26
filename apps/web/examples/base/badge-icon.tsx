@@ -4,7 +4,7 @@ import { Badge } from "@/styles/base-fabricator/ui/badge"
 
 export function BadgeWithIconLeft() {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-(--density-gap-8)">
       <Badge variant="secondary">
         <BadgeCheck data-icon="inline-start" />
         Verified

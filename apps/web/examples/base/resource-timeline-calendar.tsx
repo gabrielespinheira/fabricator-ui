@@ -74,7 +74,7 @@ export default function ResourceTimelineCalendar() {
     onEventChange: (change) => setEvents(change.apply),
   })
   return (
-    <div className="flex w-full flex-col gap-8">
+    <div className="flex w-full flex-col gap-(--density-gap-32)">
       <ResourceTimeline
         className="h-72"
         store={store}

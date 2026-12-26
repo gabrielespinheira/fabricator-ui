@@ -37,7 +37,7 @@
 }
 
 .cn-test-results-dot {
-  @apply size-1.5 rounded-full in-data-[test=failed]:bg-destructive in-data-[test=passed]:bg-success in-data-[test=skipped]:bg-warning @max-sm/test-results:hidden;
+  @apply size-1.5 rounded-full in-data-[test=failed]:bg-destructive-mark in-data-[test=passed]:bg-success-mark in-data-[test=skipped]:bg-warning-mark @max-sm/test-results:hidden;
 }
 
 /* Under 384px the counts trade their words for a glyph in the status's
@@ -71,7 +71,7 @@
 }
 
 .cn-test-results-segment {
-  @apply transition-[width] duration-move ease-move data-[test=failed]:bg-destructive data-[test=passed]:bg-success data-[test=skipped]:bg-warning;
+  @apply transition-[width] duration-move ease-move data-[test=failed]:bg-destructive-mark data-[test=passed]:bg-success-mark data-[test=skipped]:bg-warning-mark;
 }
 
 /* The test running now, as tall as the filter that takes its place once the
@@ -183,7 +183,7 @@
 
 /* Nothing matched: a small empty state inside the card. */
 .cn-test-results-empty {
-  @apply gap-(--density-4) px-(--density-12) py-(--density-24);
+  @apply gap-(--density-4) px-(--density-12) py-(--density-gap-24);
 }
 
 .cn-test-results-empty-icon {

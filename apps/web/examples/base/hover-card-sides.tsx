@@ -9,7 +9,7 @@ const HOVER_CARD_SIDES = ["left", "top", "bottom", "right"] as const
 
 export function HoverCardSides() {
   return (
-    <div className="flex flex-wrap justify-center gap-2">
+    <div className="flex flex-wrap justify-center gap-(--density-gap-8)">
       {HOVER_CARD_SIDES.map((side) => (
         <HoverCard key={side}>
           <HoverCardTrigger
@@ -20,7 +20,7 @@ export function HoverCardSides() {
             {side}
           </HoverCardTrigger>
           <HoverCardContent side={side}>
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-(--density-gap-4)">
               <h4 className="font-medium">Hover Card</h4>
               <p>This hover card appears on the {side} side of the trigger.</p>
             </div>

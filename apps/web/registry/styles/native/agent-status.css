@@ -7,7 +7,7 @@
 
 /* Only finished work takes a role colour; waiting and running stay muted. */
 .cn-agent-status-icon-text {
-  @apply text-muted-foreground data-[status=error]:text-destructive data-[status=success]:text-success data-[status=warning]:text-warning;
+  @apply text-muted-foreground data-[status=error]:text-destructive-mark data-[status=success]:text-success-mark data-[status=warning]:text-warning-mark;
 }
 
 /* Waiting work is an empty ring, inset like the icons' own circles. */

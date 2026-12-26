@@ -37,9 +37,9 @@ const SERVICES = [
 ]
 
 const STATUS = {
-  operational: { label: "Operational", dot: "bg-success" },
-  degraded: { label: "Degraded", dot: "bg-warning" },
-  outage: { label: "Outage", dot: "bg-destructive" },
+  operational: { label: "Operational", dot: "bg-success-mark" },
+  degraded: { label: "Degraded", dot: "bg-warning-mark" },
+  outage: { label: "Outage", dot: "bg-destructive-mark" },
 }
 
 export function StatusBarShowcase() {

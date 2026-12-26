@@ -26,30 +26,33 @@ In a package app (`@fab-js/react` or `-react-native`, or their `@fabricator-ui` 
 import { defineTheme } from "@fab-js/theme"
 export const theme = defineTheme({
   primary: "violet",
-  shape: "pill",
+  radius: "large",
   density: "compact",
   font: "geist",
 })
 ```
 
-Change the look there, with the keys the CLI's theme flags take (`surface` and the colour roles, `shape`, `motion`, `density`, `loader`, `font`, `fontHeading`). A colour is a preset name (`violet`; the surface has `slate`, `ocean`, `sage`, …; statuses have their own family, like `info: "sky"`) or the brand's hex (`"#7c3aed"`): the theme keeps hue and strength and sets lightness for contrast. `useTheme().setTheme({ density: "compact" })` changes it at runtime and keeps the rest. The theme sets `data-shape`, `data-density`, `data-motion`, `data-loader`, `data-font` and the colour seeds (`--primary-hue`, `--primary-chroma`) on `<html>`; the palette follows the seeds. Never paste resolved tokens into a package app's CSS: an update can't reach them. Override a single variable after importing `styles.css` only when the theme has no key for it.
+Change the look there, with the keys the CLI's theme flags take (`surface` and the colour roles, `radius`, `motion`, `density`, `loader`, `font`, `fontHeading`). A colour is a preset name (`violet`; the surface has `slate`, `ocean`, `sage`, …; statuses have their own family, like `info: "sky"`) or the brand's hex (`"#7c3aed"`): fills use exactly that colour in both modes, and the theme works out the label, hover, text and icon colours for contrast. `useTheme().setTheme({ density: "compact" })` changes it at runtime and keeps the rest. The theme sets `data-radius`, `data-density`, `data-motion`, `data-loader`, `data-font` and the colour seeds (`--primary-hue`, `--primary-chroma`, `--primary-lightness`) on `<html>`; the palette follows the seeds. Never paste resolved tokens into a package app's CSS: an update can't reach them. Override a single variable after importing `styles.css` only when the theme has no key for it.
 
 ## Colour variables
 
 Shared with every shadcn-compatible registry, so keep their names and meaning: `--background`, `--foreground`, `--card`, `--popover`, `--primary`, `--secondary`, `--muted`, `--accent`, `--destructive` (each with its `-foreground`), `--border`, `--input`, `--ring`, `--chart-1` to `-5`, `--sidebar-*`, `--radius`.
 
-Fabricator adds its own: `--surface-0` to `-8` with `--shadow-1` to `-8`, the role tokens (`--info`, `--success`, `--warning` and each role's `-text`, `-border`, `-surface-N`), `--hover`, `--active`, `--selected`, `--tint`, `--focus-ring`, `--chart-series-1` to `-8`, `--density-*`, `--motion-*`. They ship in the `cssVars` of the items that use them, so `add` writes them.
+Fabricator adds its own: `--surface-0` to `-8` with `--shadow-1` to `-8`, the role tokens (`--info`, `--success`, `--warning` and each role's `-hover`, `-press`, `-text`, `-mark`, `-border`, `-surface-N`), `--hover`, `--active`, `--selected`, `--tint`, `--focus-ring`, `--chart-series-1` to `-8`, `--density-*`, `--motion-*`. They ship in the `cssVars` of the items that use them, so `add` writes them.
 
 ## Brand and surface tint
 
-Each role and the surfaces are one hue and one strength. Every fill, text and state is calculated from them and tested for contrast.
+Each role is one colour, held as an OKLCH hue, chroma and lightness. The surfaces are a tint plus how light the page is in each theme. Every label, text and state is calculated from them and tested for contrast.
 
 ```css
 :root {
   --primary-hue: 277;
   --primary-chroma: 0.2;
+  --primary-lightness: 0.53;
   --surface-hue: 277;
   --surface-chroma: 0.01;
+  --surface-light: 0.96; /* 0.92 to 1 */
+  --surface-dark: 0.22; /* 0 (true black) to 0.29 */
 }
 ```
 
@@ -99,7 +102,7 @@ Check 4.5:1 for text and 3:1 for controls in both themes. `warning`, `success` a
 
 ## Radius, motion and density
 
-- **Radius:** the look's shape: Squircle (the default `create` and `init` install, or `add radius-squircle`; continuous corners where supported, round elsewhere), Rounded (`--shape rounded`, and what components draw with no look) or Pill (`add radius-pill`). Components take corners from roles, never `rounded-lg`: `rounded-(--radius-control)` for controls, `rounded-(--radius-surface)` for containers, `rounded-(--radius-panel)` for large frames, `rounded-(--radius-mark)` for small parts. A layer inside another is the outer corner minus the gap: `rounded-(--radius-nested)` for a row in a `p-1` popup. shadcn's `--radius` still drives `rounded-lg` in your own markup.
+- **Radius:** four sizes, all squircles where the browser draws them and round elsewhere: Small (almost square), Medium (the default), Large and Extra large. Set `radius` in the theme or `--radius large`; a copy-in project can `add radius-large`. Components take corners from roles, never `rounded-lg`: `rounded-(--radius-control)` for controls, `rounded-(--radius-surface)` for containers, `rounded-(--radius-panel)` for large frames, `rounded-(--radius-mark)` for small parts. A layer inside another is the outer corner minus the gap: `rounded-(--radius-nested)` for a row in a `p-1` popup. shadcn's `--radius` still drives `rounded-lg` in your own markup.
 - **Motion:** `data-motion="smooth|snappy|instant|off"` on `<html>`, or any element for its subtree; portalled popups follow `<html>`. Retune one role with `:root { --motion-popup: 200ms; }`; `--motion-scale` multiplies all.
 - **Density:** `<html data-density="spacious">` or `DensityProvider` around a region. `density-*` utilities take breakpoints.
 

@@ -17,8 +17,8 @@ export function MembersSeatStrip({
   const free = Math.max(0, total - used - filled)
   const marks = [
     ...Array.from({ length: used }, () => "bg-foreground/60"),
-    ...Array.from({ length: filled }, () => "bg-info"),
-    ...Array.from({ length: over }, () => "bg-warning"),
+    ...Array.from({ length: filled }, () => "bg-info-mark"),
+    ...Array.from({ length: over }, () => "bg-warning-mark"),
     ...Array.from({ length: free }, () => "bg-foreground/15"),
   ]
   return (

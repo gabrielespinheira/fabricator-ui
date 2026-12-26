@@ -7,14 +7,14 @@ import {
 
 export default function AvatarDemo() {
   return (
-    <div className="flex flex-row flex-wrap items-center gap-6 md:gap-12">
+    <div className="flex flex-row flex-wrap items-center gap-(--density-gap-24) md:gap-(--density-gap-48)">
       <Avatar
         src="https://github.com/gabrielespinheira.png"
         alt="Gabriel Espinheira"
         tooltip
       />
       <Avatar src="https://github.com/evilrabbit.png" alt="Evil Rabbit">
-        <AvatarBadge className="bg-success" />
+        <AvatarBadge className="bg-success-mark" />
       </Avatar>
       <AvatarGroup>
         <Avatar

@@ -170,7 +170,7 @@
      column where the bullet would be and centred on the first line. Checked
      fills with the primary role, the check in its foreground. */
 .cn-markdown-task-checkbox {
-  @apply corner-curve mt-[3px] size-[18px] rounded-(--radius-mark) border-[1.5px] border-foreground/25 data-[checked=true]:border-primary data-[checked=true]:bg-primary data-[size=lg]:mt-[5.2px] data-[size=lg]:size-[20.25px] data-[size=lg]:rounded-[6.75px] data-[size=sm]:mt-[3.3px] data-[size=sm]:size-[15.75px] data-[size=sm]:rounded-[5.25px];
+  @apply corner-curve mt-[3px] size-[18px] rounded-(--radius-mark) border-[1.5px] border-foreground/50 data-[checked=true]:border-primary data-[checked=true]:bg-primary data-[size=lg]:mt-[5.2px] data-[size=lg]:size-[20.25px] data-[size=lg]:rounded-[6.75px] data-[size=sm]:mt-[3.3px] data-[size=sm]:size-[15.75px] data-[size=sm]:rounded-[5.25px];
 }
 
 /* The check: 0.75em, a heavy stroke, in the primary role's foreground. */

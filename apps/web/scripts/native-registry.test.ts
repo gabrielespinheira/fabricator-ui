@@ -83,6 +83,19 @@ describe("rewriteSharedImports", () => {
   })
 })
 
+describe("a block's shared files", () => {
+  it("come from the web block and install under lib/ and hooks/", () => {
+    expect(getNativeSourcePath("lib/auth-model.ts")).toBe(
+      "registry/fabricator/shared/blocks/auth-01/lib/auth-model.ts"
+    )
+    expect(
+      rewriteSharedImports(
+        'import { a } from "@/registry/bases/__base__/blocks/auth-01/hooks/use-auth-flow"'
+      )
+    ).toBe('import { a } from "@/registry/native/hooks/use-auth-flow"')
+  })
+})
+
 describe("findPlaceholders", () => {
   it("finds what the style map didn't replace", () => {
     expect(

@@ -3,10 +3,9 @@
 /* The plane: clusters in a row, an accessory above them. Sized like the
      rest of the system: tabs and actions are 40px controls around the 18px
      icon, a capsule's 4px inset makes the bar 48px, names use the label type,
-     and clusters keep 8px apart. Corners follow the look's shape, a third
+     and clusters keep 8px apart. Corners follow the look's radius, a third
      rounder than a control's, as a floating bar reads softer: the control
-     corner worked out for the bar's own 40px controls (Squircle stays a
-     superellipse), capped at a capsule so Pill is exact, and capsules that
+     corner worked out for the bar's own 40px controls capped at half their height, and capsules that
      corner plus their inset, so the two stay concentric. With every name
      under its icon the bar's controls are 48px, so the bar stands 56px and
      its search, actions and corners grow with the tabs. */
@@ -125,7 +124,7 @@
      takes the primary colour. Pending, it waits on a spinner in its icon's
      place and takes no presses. */
 .cn-bottom-nav-action {
-  @apply h-(--bottom-nav-item) min-w-(--bottom-nav-item) cursor-pointer gap-(--density-6) rounded-(--bottom-nav-radius) px-[calc((var(--bottom-nav-item)-var(--bottom-nav-icon))/2)] text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground transition-[background-color,color,scale] duration-feedback ease-feedback hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring active:scale-96 disabled:cursor-default disabled:opacity-50 in-data-prominent:hover:bg-primary-foreground/10 data-label:px-(--density-14) data-pending:opacity-100 data-prominent:bg-primary data-prominent:text-primary-foreground data-prominent:hover:bg-primary/90 motion-reduce:active:scale-100;
+  @apply h-(--bottom-nav-item) min-w-(--bottom-nav-item) cursor-pointer gap-(--density-6) rounded-(--bottom-nav-radius) px-[calc((var(--bottom-nav-item)-var(--bottom-nav-icon))/2)] text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground transition-[background-color,color,scale] duration-feedback ease-feedback hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring active:scale-96 disabled:cursor-default disabled:opacity-50 in-data-prominent:hover:bg-primary-foreground/10 data-label:px-(--density-14) data-pending:opacity-100 data-prominent:bg-primary data-prominent:text-primary-foreground data-prominent:hover:bg-primary-hover motion-reduce:active:scale-100;
 }
 
 /* The action's 18px icon, at the tab's stroke, cut out under a badge as

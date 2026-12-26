@@ -22,9 +22,9 @@ import { Kbd } from "@/styles/base-fabricator/ui/kbd"
 import { Spinner } from "@/styles/base-fabricator/ui/spinner"
 
 const densities = [
-  { name: "compact", label: "Compact", className: "density-compact" },
+  { name: "small", label: "Small", className: "control-sm" },
   { name: "default", label: "Default", className: undefined },
-  { name: "spacious", label: "Spacious", className: "density-spacious" },
+  { name: "large", label: "Large", className: "control-lg" },
 ] as const
 
 function PasswordInput({ id }: { id: string }) {
@@ -54,11 +54,11 @@ function PasswordInput({ id }: { id: string }) {
 
 export function InputPrefixSuffix() {
   return (
-    <div className="grid w-full max-w-3xl gap-8 md:grid-cols-3">
+    <div className="grid w-full max-w-3xl gap-(--density-gap-32) md:grid-cols-3">
       {densities.map((density) => (
         <div
           key={density.name}
-          className={`flex flex-col gap-3 ${density.className ?? ""}`}
+          className={`flex flex-col gap-(--density-gap-12) ${density.className ?? ""}`}
         >
           <p className="type-xs font-medium text-muted-foreground">
             {density.label}

@@ -79,7 +79,7 @@ try {
   console.log(
     `FileTypescriptIcon: ${fileIcon} B; FileTypeIcon with all artwork and associations: ${fileLookup} B min+gzip`
   )
-  if (fileIcon > 2500 || fileLookup > 150000)
+  if (fileIcon > 2500 || fileLookup > 110000)
     throw new Error("File icon bundle exceeds its size budget")
   const emoji = measure(
     "emoji",

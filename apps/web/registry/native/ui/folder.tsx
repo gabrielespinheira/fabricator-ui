@@ -67,7 +67,13 @@ const LINING_HEIGHT = (FRONT_HEIGHT / FRONT_WIDTH) * 0.78
 const FILE_WIDTH = 0.46
 const FILE_ASPECT = 3 / 4
 const BACK_RADIUS = 0.05
+// The front's own corner, so glass's lining never shows past its foot.
+const FRONT_RADIUS = 10 / FRONT_WIDTH
 const FILE_RADIUS = 0.025
+// The files are cropped just above the front's foot, where the back sheets
+// would stand out below it, and free to rise and fan past the other sides:
+// a view clips every side, so the crop reaches a whole preview past those.
+const FILES_CROP = 0.01
 // Glass tilts in a long perspective, so its top edge barely widens past the
 // back, which fills its width: a wider pane would show the page at its corners.
 const PERSPECTIVE = { default: 3.2, glass: 10 }
@@ -294,7 +300,7 @@ function FolderPreview({
           className="cn-folder-lining absolute inset-x-0 bottom-0"
           style={{
             backgroundColor: colors.front,
-            borderRadius: width * BACK_RADIUS,
+            borderRadius: width * FRONT_RADIUS,
             height: width * LINING_HEIGHT,
           }}
         />
@@ -412,6 +418,8 @@ function FolderFiles({
   children,
   ...props
 }: React.ComponentProps<typeof View>) {
+  const { width } = useFolder("FolderFiles")
+  const height = width / PREVIEW_ASPECT
   const files = React.Children.toArray(children)
   const count = getFolderFileCount(files.length)
   return (
@@ -423,15 +431,30 @@ function FolderFiles({
       className={cn("cn-folder-files absolute inset-0", className)}
       {...props}
     >
-      {files.slice(0, count).map((file, index) => (
-        <FolderFilePlaceProvider
-          key={React.isValidElement(file) && file.key ? file.key : index}
-          index={index}
-          count={count}
+      <View
+        className="cn-folder-files-crop absolute"
+        style={{
+          top: -height,
+          left: -width,
+          right: -width,
+          bottom: height * FILES_CROP,
+        }}
+      >
+        <View
+          className="absolute"
+          style={{ top: height, left: width, width, height }}
         >
-          {file}
-        </FolderFilePlaceProvider>
-      ))}
+          {files.slice(0, count).map((file, index) => (
+            <FolderFilePlaceProvider
+              key={React.isValidElement(file) && file.key ? file.key : index}
+              index={index}
+              count={count}
+            >
+              {file}
+            </FolderFilePlaceProvider>
+          ))}
+        </View>
+      </View>
     </View>
   )
 }

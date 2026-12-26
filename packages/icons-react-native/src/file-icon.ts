@@ -1,5 +1,5 @@
-import { createElement, type ReactElement, useId } from "react"
-import { Mask, Svg, type SvgProps } from "react-native-svg"
+import { createElement, type ReactElement } from "react"
+import { Svg, type SvgProps } from "react-native-svg"
 
 import { useIconDefaults } from "./context.js"
 import { renderShapes } from "./elements.js"
@@ -26,38 +26,18 @@ export function FileIcon({
   ...props
 }: FileIconProps & { data: FileIconData }) {
   const defaults = useIconDefaults()
-  const prefix = useId().replaceAll(":", "")
-  const node = resolveFilePaint(
-    data.node,
-    filePalette,
-    defaults.colorScheme
-  ).map(([tag, attributes]): FileIconData["node"][number] => [
-    tag,
-    {
-      ...attributes,
-      ...(attributes.mask && {
-        mask: attributes.mask.replace("url(#", `url(#${prefix}`),
-      }),
-    },
-  ])
+  const node = resolveFilePaint(data.node, filePalette, defaults.colorScheme)
   const resolvedSize = size ?? defaults.size ?? 16
   return createElement(
     Svg,
     {
-      viewBox: getArtworkViewBox(16, 16, data.opticalScale),
+      viewBox: getArtworkViewBox(24, 24, data.opticalScale),
       width: width ?? resolvedSize,
       height: height ?? resolvedSize,
       fill: "none",
       ...(!children && !hasA11yProp(props) && { "aria-hidden": true }),
       ...props,
     },
-    ...(data.masks?.map((mask) =>
-      createElement(
-        Mask,
-        { ...mask.attributes, key: mask.id, id: `${prefix}${mask.id}` },
-        ...renderShapes(mask.node)
-      )
-    ) ?? []),
     ...renderShapes(node),
     children
   )

@@ -13,7 +13,7 @@
      answers to its own width: labels go first, then the filter becomes a count
      and the search a button. */
 .cn-kanban-toolbar {
-  @apply w-full text-(length:--type-base-size) leading-(--type-base-leading) density-compact;
+  @apply w-full text-(length:--type-base-size) leading-(--type-base-leading) control-sm;
 }
 
 .cn-kanban-toolbar-row {
@@ -157,7 +157,7 @@
 /* The block padding is room for the tracks' focus rings and the cards'
      shadows, which a scroller would crop. */
 .cn-kanban-board {
-  @apply gap-(--density-20) overscroll-x-contain pb-(--density-8) data-dragging:cursor-grabbing;
+  @apply gap-(--density-gap-20) overscroll-x-contain pb-(--density-8) data-dragging:cursor-grabbing;
 }
 
 .cn-kanban-lane {
@@ -349,7 +349,7 @@
 }
 
 .cn-kanban-column-message {
-  @apply gap-(--density-8) px-(--density-12) py-(--density-16) text-center text-muted-foreground [&>svg]:size-(--density-icon-16) [&>svg]:text-destructive;
+  @apply gap-(--density-8) px-(--density-12) py-(--density-16) text-center text-muted-foreground [&>svg]:size-(--density-icon-16) [&>svg]:text-destructive-mark;
 }
 
 /* MARK: Kanban drag */
@@ -421,5 +421,5 @@
 }
 
 .cn-kanban-notice {
-  @apply gap-(--density-8) py-(--density-4) ps-(--density-12) pe-(--density-4) [&>svg]:size-(--density-icon-16) [&>svg]:shrink-0 data-[tone=error]:[&>svg]:text-destructive data-[tone=warning]:[&>svg]:text-warning;
+  @apply gap-(--density-8) py-(--density-4) ps-(--density-12) pe-(--density-4) [&>svg]:size-(--density-icon-16) [&>svg]:shrink-0 data-[tone=error]:[&>svg]:text-destructive-mark data-[tone=warning]:[&>svg]:text-warning-mark;
 }

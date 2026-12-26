@@ -35,7 +35,7 @@ export function SyntaxHighlightStreaming() {
   }, [isStreaming, length])
 
   return (
-    <div className="flex w-full max-w-md flex-col items-start gap-3">
+    <div className="flex w-full max-w-md flex-col items-start gap-(--density-gap-12)">
       <SyntaxHighlight
         code={code.slice(0, length)}
         filename="components/save.tsx"

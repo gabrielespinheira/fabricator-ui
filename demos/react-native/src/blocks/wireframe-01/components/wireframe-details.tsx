@@ -36,7 +36,7 @@ export function WireframeDetails({
         <AppShellPanelTitle>{getTitle(canvas)}</AppShellPanelTitle>
         <AppShellPanelClose />
       </AppShellPanelHeader>
-      <AppShellPanelContent contentContainerClassName="px-(--density-4) pt-(--density-4) pb-(--density-24)">
+      <AppShellPanelContent contentContainerClassName="px-(--density-4) pt-(--density-4) pb-(--density-gap-24)">
         {nodeIds.length + edgeIds.length > 0 ? (
           <CanvasInspectorFields controller={controller} />
         ) : (

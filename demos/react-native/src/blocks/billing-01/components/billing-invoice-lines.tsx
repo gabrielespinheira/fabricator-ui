@@ -87,7 +87,7 @@ function StepBar({
       className={cn(
         "absolute min-w-0.5 overflow-hidden rounded-(--radius-mark)",
         isWide ? "top-1/2 h-(--density-10) -translate-y-1/2" : "inset-y-0",
-        step.isTotal && "bg-primary",
+        step.isTotal && "bg-primary-mark",
         !step.isTotal && !step.isCredit && "bg-chart-series-1"
       )}
       style={{

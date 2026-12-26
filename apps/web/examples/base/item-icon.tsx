@@ -12,7 +12,7 @@ import {
 
 export function ItemIcon() {
   return (
-    <div className="flex w-full max-w-lg flex-col gap-6">
+    <div className="flex w-full max-w-lg flex-col gap-(--density-gap-24)">
       <Item variant="outline">
         <ItemMedia variant="icon">
           <ShieldAlertIcon />

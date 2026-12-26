@@ -95,12 +95,12 @@ export function BotFaceSession() {
   })
 
   return (
-    <div className="flex flex-col items-center gap-6 py-4">
+    <div className="flex flex-col items-center gap-(--density-gap-24) py-4">
       <BotFace state={state} shape="blob" color="teal" size="lg" />
       <p role="status" className="type-base font-medium">
         {words}
       </p>
-      <div className="flex h-9 items-center gap-2">
+      <div className="flex h-9 items-center gap-(--density-gap-8)">
         {name === "ask" ? (
           <>
             <Button variant="outline" onClick={() => go("ready")}>

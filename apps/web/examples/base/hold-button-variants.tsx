@@ -4,7 +4,7 @@ import { HoldButton } from "@/styles/base-fabricator/ui/hold-button"
 
 export function HoldButtonVariants() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-(--density-gap-12)">
       <HoldButton>
         <SendIcon />
         Publish release

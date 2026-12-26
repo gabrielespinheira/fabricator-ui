@@ -63,7 +63,7 @@ const RUN: ChainRun = createChainRun({
 export function ChainOfThoughtSourcesExample() {
   const { answer } = splitChainTurn(RUN)
   return (
-    <div className="flex w-full max-w-lg flex-col gap-3">
+    <div className="flex w-full max-w-lg flex-col gap-(--density-gap-12)">
       <ChainOfThought run={RUN} defaultOpen />
       <MessageResponse>{answer}</MessageResponse>
       <p className="type-xs text-muted-foreground">Composed by hand:</p>

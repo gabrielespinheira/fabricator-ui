@@ -69,14 +69,14 @@ export function SankeyChartDemo() {
 
   return (
     <Card className="w-full max-w-3xl">
-      <CardHeader className="flex flex-row items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
+      <CardHeader className="flex flex-row items-start justify-between gap-(--density-gap-16)">
+        <div className="flex flex-col gap-(--density-gap-4)">
           <CardTitle>Revenue flow</CardTitle>
           <CardDescription>
             Acme Inc, {quarter}: channel to product to region
           </CardDescription>
         </div>
-        <div className="flex gap-1">
+        <div className="flex gap-(--density-gap-4)">
           {(["Q2", "Q3"] as const).map((item) => (
             <Button
               key={item}

@@ -249,7 +249,7 @@ export function stepThumb(
 
 /**
  * The knob's size from the density tokens, as the website's `min()`: the small
- * icon size inside the track at compact (where `--density-36` is 28), and
+ * icon size inside the track at compact (where `--density-36` is 32), and
  * overhanging it above: 20 over 16 at default, 24 over 18 spacious. Size sm
  * stays inside too: on a phone it only takes a step down, to the default
  * density.
@@ -266,7 +266,7 @@ export function getThumbSize({
   size?: string
 }) {
   if (size === "sm") return icon14
-  return Math.min(space20, icon14 + space36 - 28)
+  return Math.min(space20, icon14 + (space36 - 32) * 3)
 }
 
 /** Under the range: one thumb fills from min, more fill between the ends. */

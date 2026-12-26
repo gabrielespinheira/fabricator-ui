@@ -12,7 +12,7 @@ import {
 
 export function MessageReactionsDemo() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-12 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-48) py-12">
       <MessageBubble variant="muted" align="end">
         <MessageBubbleContent>
           I don&apos;t need tests, I know my code works.

@@ -4,7 +4,7 @@
      that darkens its edge while the document has focus, like a text field.
      Pass a className to drop the frame for a full-page document. */
 .cn-editor {
-  @apply corner-curve overflow-hidden rounded-(--radius-surface) border border-border/70 bg-card data-[focused=true]:border-foreground/25;
+  @apply corner-curve overflow-hidden rounded-(--radius-surface) border border-border/70 bg-card data-[focused=true]:border-foreground/50;
 }
 
 /* The document's padding, 1em by 0.75em of the Document role's body. The
@@ -28,7 +28,7 @@
 
 /* The caret and the selection come from the primary role. */
 .cn-editor-caret {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 .cn-editor-selection {

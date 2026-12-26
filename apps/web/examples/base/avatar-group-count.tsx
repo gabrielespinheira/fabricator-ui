@@ -6,7 +6,7 @@ import {
 
 export function AvatarGroupCountExample() {
   return (
-    <div className="flex flex-col items-center gap-6">
+    <div className="flex flex-col items-center gap-(--density-gap-24)">
       {(["sm", "default", "lg"] as const).map((size) => (
         <AvatarGroup key={size}>
           <Avatar

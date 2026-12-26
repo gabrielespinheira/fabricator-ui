@@ -233,7 +233,7 @@ export function AssistantThread({
         {/* Inverted, the list's top padding is the space under the last
             message and its bottom padding the space over the first. */}
         <ThreadViewport
-          className="w-full gap-(--density-24) self-center pt-(--density-40) pb-(--density-24)"
+          className="w-full gap-(--density-gap-24) self-center pt-(--density-gap-40) pb-(--density-gap-24)"
           contentContainerStyle={column}
         >
           <ThreadMessages>{renderMessage}</ThreadMessages>

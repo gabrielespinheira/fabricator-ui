@@ -64,8 +64,12 @@ ${lucide}
 
 ---
 
-The file and folder icons in the \`/files\` entry come from Charmed Icons
-(https://github.com/littensy/charmed-icons), under its MIT licence:
+The file and folder icons in the \`/files\` entry are original Fabricator artwork
+under the MIT licence above. Some depict the logos of products, which are
+trademarks of their owners. Including them does not imply any affiliation with,
+or endorsement by, those owners. The filename and folder name associations are
+derived from Charmed Icons (https://github.com/littensy/charmed-icons), under
+its MIT licence:
 
 ${fs.readFileSync(path.join(FILE_SOURCES, "LICENSE"), "utf8").trim()}
 ${unicode}`

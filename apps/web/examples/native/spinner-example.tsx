@@ -55,8 +55,8 @@ function SpinnerExample() {
         <Spinner className="size-8" />
       </Example>
       <Example title="Colours" className="flex-row items-center">
-        <Spinner className="text-primary" />
-        <Spinner className="text-destructive" />
+        <Spinner className="text-primary-mark" />
+        <Spinner className="text-destructive-mark" />
         <Spinner className="text-muted-foreground" />
       </Example>
       <Example title="In a button" className="flex-row flex-wrap items-center">

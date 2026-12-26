@@ -7,7 +7,7 @@
 }
 
 .cn-alert-dialog-content {
-  @apply corner-curve gap-(--density-16) rounded-(--radius-surface) bg-surface-5 p-(--density-24) shadow-surface-5 data-[size=default]:max-w-[92%] data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-[400px];
+  @apply corner-curve gap-(--density-16) rounded-(--radius-surface) bg-surface-5 p-(--density-gap-24) shadow-surface-5 data-[size=default]:max-w-[92%] data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-[400px];
 }
 
 .cn-alert-dialog-text {

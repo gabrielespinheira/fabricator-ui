@@ -94,7 +94,7 @@ function TranscriptRows({
   return (
     // The list is inverted, so its top padding is the space under the last
     // message and its bottom padding the space over the first.
-    <MessageScrollerContent className="w-full max-w-3xl gap-(--density-16) self-center px-(--density-16) pt-(--density-16) pb-(--density-24)">
+    <MessageScrollerContent className="w-full max-w-3xl gap-(--density-16) self-center px-(--density-16) pt-(--density-16) pb-(--density-gap-24)">
       {days.map((day) => (
         <React.Fragment key={day.key}>
           <MessageScrollerItem key={`day-${day.key}`}>

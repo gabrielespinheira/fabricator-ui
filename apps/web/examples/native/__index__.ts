@@ -152,6 +152,7 @@ export const NATIVE_EXAMPLES: Record<string, () => React.ComponentType> = {
 
 /** Web components not on React Native yet, from parity-exceptions.json. */
 export const NATIVE_DEFERRED: Record<string, { date: string; reason: string }> = {
+  "code-editor": { date: "2026-12-26", reason: "New web component on the browser's text area: colours are drawn under it at the same metrics, which React Native's TextInput can't promise. The rules are shared code (lib/code-editor-model.ts); a native version needs its own text view, like the Editor's." },
 }
 
 /** Every demo's title, as its docs page writes it. */
@@ -195,6 +196,7 @@ export const NATIVE_TITLES: Record<string, string> = {
   "chat-input": "Chat Input",
   "checkbox": "Checkbox",
   "citation": "Citation",
+  "code-editor": "Code Editor",
   "collapsible": "Collapsible",
   "color-picker": "Color Picker",
   "combobox": "Combobox",
@@ -319,7 +321,11 @@ export const NATIVE_RELEASES: Record<string, "new" | "updated"> = {
   "canvas-whiteboard": "new",
   "canvas-wireframe": "new",
   "chain-of-thought": "updated",
+  "code-editor": "new",
   "controls": "new",
+  "editor": "updated",
+  "folder": "updated",
+  "markdown": "updated",
   "mcp-app": "updated",
   "message": "updated",
   "resource-timeline": "new",

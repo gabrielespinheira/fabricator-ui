@@ -23,7 +23,7 @@ export function ArtifactDemo() {
   const [failed, setFailed] = React.useState(true)
   const hue = HUES[version - 1]!
   return (
-    <div className="grid w-full max-w-3xl grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid w-full max-w-3xl grid-cols-1 items-start gap-(--density-gap-16) sm:grid-cols-2 lg:grid-cols-3">
       <Artifact
         status="pending"
         aspectRatio="4 / 3"

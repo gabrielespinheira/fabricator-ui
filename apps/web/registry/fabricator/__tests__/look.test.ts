@@ -20,10 +20,6 @@ import {
 } from "@/registry/fabricator/look"
 import { ROLE_PRESETS } from "@/registry/fabricator/look-presets"
 import { MOTION_SPEEDS, toMotionVars } from "@/registry/fabricator/motion"
-import { SQUIRCLE_CORNER_SCALE } from "@/registry/fabricator/radius"
-
-/** The look the compiled styles draw: Rounded, where a project's default is Squircle. */
-const COMPILED_LOOK: FabricatorLook = { ...DEFAULT_LOOK, radius: "rounded" }
 
 const CUSTOM_LOOK: FabricatorLook = {
   surface: { hue: 145, chroma: 0.022 },
@@ -32,7 +28,7 @@ const CUSTOM_LOOK: FabricatorLook = {
     primary: { hue: 260, chroma: 0.15 },
     success: { hue: 165, chroma: 0.09 },
   },
-  radius: "pill",
+  radius: "xlarge",
   motion: "snappy",
   density: "spacious",
   loader: "blueprint",
@@ -76,19 +72,12 @@ describe("lookToSearchParams", () => {
     expect(lookToSearchParams(DEFAULT_LOOK).toString()).toBe("")
   })
 
-  it("writes Rounded, since Squircle is the default", () => {
-    expect(lookToSearchParams(COMPILED_LOOK).toString()).toBe("shape=rounded")
-    expect(
-      parseLook(new URLSearchParams("")).success && DEFAULT_LOOK.radius
-    ).toBe("squircle")
-  })
-
-  it("writes only what differs from the defaults: presets by name, other colours as hex", () => {
+  it("writes only what differs from the defaults: presets by name, a surface as its numbers, a colour as hex", () => {
     expect(Object.fromEntries(lookToSearchParams(CUSTOM_LOOK))).toEqual({
-      surface: "sage",
+      surface: "145_0.022",
       primary: "#2559b0",
       success: "#1c6d51",
-      shape: "pill",
+      radius: "xlarge",
       motion: "snappy",
       density: "spacious",
       loader: "blueprint",
@@ -119,7 +108,7 @@ describe("parseLook", () => {
 
   it("reads a written hex back within a step no one can see", () => {
     for (const key of ["surface", ...COLOR_ROLES] as const) {
-      const max = key === "surface" ? 0.04 : roleMaxChroma(0)
+      const max = key === "surface" ? 0.045 : roleMaxChroma(0)
       for (let hue = 0; hue < 360; hue += 15) {
         for (const share of [0.25, 0.6, 1]) {
           const color = readColor(`${key}=${hue}_${(max * share).toFixed(4)}`)
@@ -138,38 +127,55 @@ describe("parseLook", () => {
     expect(readColor("primary=Violet")).toEqual(
       ROLE_PRESETS.primary.find(({ value }) => value === "violet")!.color
     )
-    expect(readColor("surface=slate")).toEqual({ hue: 260, chroma: 0.02 })
+    expect(readColor("surface=slate")).toEqual({
+      hue: 258,
+      chroma: 0.017,
+      light: 0.975,
+      dark: 0.203,
+    })
     expect(readColor("info=sky")).toEqual(
       ROLE_PRESETS.info.find(({ value }) => value === "sky")!.color
     )
   })
 
-  it("reads hex and oklch() for their hue and strength", () => {
+  it("reads hex and oklch() as the exact colour", () => {
     const violet = readColor("primary=%237c3aed")
     expect(violet.hue).toBeCloseTo(293, 0)
     expect(readColor("primary=7c3aed")).toEqual(violet)
     expect(readColor("primary=oklch(55%25 0.2 293)")).toEqual({
       hue: 293,
       chroma: 0.2,
+      lightness: 0.55,
     })
-    expect(readColor("primary=oklch(0.7 50%25 120deg)")).toEqual({
-      hue: 120,
-      chroma: Math.min(0.2, roleMaxChroma(120)),
-    })
-    expect(readColor("primary=%23fff")).toEqual({ hue: 0, chroma: 0 })
+    const lime = readColor("primary=oklch(0.7 50%25 120deg)") as RoleColor
+    expect(lime).toMatchObject({ hue: 120, lightness: 0.7 })
+    expect(lime.chroma).toBeCloseTo(roleMaxChroma(120, 0.7), 2)
+    expect(readColor("primary=%23fff")).toMatchObject({ hue: 0, chroma: 0 })
   })
 
   it("leans the surface towards a vivid colour as far as it goes", () => {
-    expect(readColor("surface=%233b82f6").chroma).toBe(0.04)
+    expect(readColor("surface=%233b82f6").chroma).toBe(0.045)
     expect(readColor("surface=%23e2e8f0").chroma).toBeLessThan(0.02)
   })
 
   it("ignores params it doesn't own", () => {
-    const params = new URLSearchParams("base=radix&radius=large&shape=pill")
+    const params = new URLSearchParams("base=radix&style=nova&radius=xlarge")
     expect(parseLook(params)).toEqual({
       success: true,
-      look: { ...DEFAULT_LOOK, radius: "pill" },
+      look: { ...DEFAULT_LOOK, radius: "xlarge" },
     })
+  })
+
+  it("reads the shapes the sizes replaced, past the radius shadcn fills in", () => {
+    const radius = (query: string) => {
+      const result = parseLook(new URLSearchParams(query))
+      return result.success && result.look.radius
+    }
+    expect(radius("shape=pill")).toBe("xlarge")
+    expect(radius("shape=squircle")).toBe("medium")
+    expect(radius("radius=default&shape=pill")).toBe("xlarge")
+    expect(radius("radius=default")).toBe("medium")
+    expect(radius("radius=none")).toBe("small")
   })
 
   it("keeps a status colour in its family", () => {
@@ -181,7 +187,7 @@ describe("parseLook", () => {
     const result = parseLook(new URLSearchParams("surface=145_0.5"))
     expect(result.success && result.look.surface).toEqual({
       hue: 145,
-      chroma: 0.04,
+      chroma: 0.08,
     })
   })
 
@@ -208,7 +214,7 @@ describe("parseLook", () => {
     ["primary=260", "primary"],
     ["primary=blue_0.2", "primary"],
     ["primary=fff", "primary"],
-    ["shape=square", "shape"],
+    ["radius=square", "radius"],
     ["motion=fast", "motion"],
     ["density=comfortable", "density"],
     ["loader=spinner", "loader"],
@@ -221,7 +227,7 @@ describe("parseLook", () => {
 
 describe("lookCssVars", () => {
   it("adds nothing for the compiled styles' look", () => {
-    expect(lookCssVars(COMPILED_LOOK)).toEqual({
+    expect(lookCssVars(DEFAULT_LOOK)).toEqual({
       theme: {},
       light: {},
       dark: {},
@@ -229,16 +235,9 @@ describe("lookCssVars", () => {
     })
   })
 
-  it("starts a project on Squircle", () => {
-    expect(DEFAULT_LOOK.radius).toBe("squircle")
-    expect(lookCssVars(DEFAULT_LOOK).light).toEqual(
-      lookCssVars({ ...COMPILED_LOOK, radius: "squircle" }).light
-    )
-  })
-
   it("tints the surfaces and links the theme tokens to them", () => {
     const { light, dark } = lookCssVars({
-      ...COMPILED_LOOK,
+      ...DEFAULT_LOOK,
       surface: { hue: 145, chroma: 0.022 },
     })
     expect(light).toEqual({
@@ -251,7 +250,7 @@ describe("lookCssVars", () => {
 
   it("sets the colour roles and links the theme tokens to them", () => {
     const { light, dark } = lookCssVars({
-      ...COMPILED_LOOK,
+      ...DEFAULT_LOOK,
       colors: { ...ROLE_DEFAULTS, primary: { hue: 260, chroma: 0.2 } },
     })
     expect(light).toMatchObject({
@@ -265,78 +264,56 @@ describe("lookCssVars", () => {
 
   it("sets a status colour without relinking the theme tokens", () => {
     const { light, dark } = lookCssVars({
-      ...COMPILED_LOOK,
+      ...DEFAULT_LOOK,
       colors: { ...ROLE_DEFAULTS, success: { hue: 165, chroma: 0.09 } },
     })
-    expect(light).toEqual({ "success-hue": "165", "success-chroma": "0.09" })
+    expect(light).toEqual({
+      "success-hue": "165",
+      "success-chroma": "0.09",
+      "success-lightness": "0.48",
+    })
     expect(dark).toEqual({})
   })
 
-  it("rounds the corners into pills", () => {
-    expect(lookCssVars({ ...COMPILED_LOOK, radius: "pill" }).light).toEqual({
-      "radius-control-ratio": "0.5",
-      "radius-surface-ratio": "0.5",
-      "radius-surface-base": "4px",
-      "radius-panel-ratio": "0.5",
-      "radius-panel-base": "8px",
+  it("sets a radius with only what differs from Medium", () => {
+    expect(lookCssVars({ ...DEFAULT_LOOK, radius: "xlarge" }).light).toEqual({
+      "radius-control-ratio": "0.37",
+      "radius-surface-base": "20px",
+      "radius-panel-base": "32px",
       "radius-mark-base": "6px",
-      "radius-card-base": "8px",
-      radius: "0.75rem",
-    })
-  })
-
-  it("draws squircles, scaled where the browser supports them", () => {
-    expect(lookCssVars({ ...COMPILED_LOOK, radius: "squircle" }).light).toEqual(
-      {
-        "radius-control-ratio": "0.25",
-        "radius-surface-base": "14px",
-        "radius-panel-base": "20px",
-        "radius-mark-base": "5px",
-        "radius-card-base": "2px",
-        "corner-shape": "superellipse(1.5)",
-        "radius-squircle-scale": String(SQUIRCLE_CORNER_SCALE),
-        radius: "0.625rem",
-      }
-    )
-  })
-
-  it("round-trips the squircle shape", () => {
-    const look = { ...COMPILED_LOOK, radius: "squircle" as const }
-    expect(lookToSearchParams(look).toString()).toBe("")
-    expect(parseLook(lookToSearchParams(look))).toEqual({
-      success: true,
-      look,
+      "radius-card-base": "14px",
+      radius: "0.875rem",
     })
   })
 
   it("sets the density's tokens", () => {
-    expect(lookCssVars({ ...COMPILED_LOOK, density: "compact" }).light).toEqual(
+    expect(lookCssVars({ ...DEFAULT_LOOK, density: "compact" }).light).toEqual(
       toDensityVars(DENSITIES.compact)
     )
   })
 
   it("sets the loader's tokens", () => {
-    expect(
-      lookCssVars({ ...COMPILED_LOOK, loader: "blueprint" }).light
-    ).toEqual(LOADERS.blueprint)
+    expect(lookCssVars({ ...DEFAULT_LOOK, loader: "blueprint" }).light).toEqual(
+      LOADERS.blueprint
+    )
   })
 
   it("sets the motion speed's tokens", () => {
-    expect(lookCssVars({ ...COMPILED_LOOK, motion: "snappy" }).light).toEqual(
+    expect(lookCssVars({ ...DEFAULT_LOOK, motion: "snappy" }).light).toEqual(
       toMotionVars(MOTION_SPEEDS.snappy)
     )
   })
 
   it("installs Geist and Noto Sans as the font, with nothing extra", () => {
     for (const font of ["geist", "noto-sans"] as const) {
-      expect(lookCssVars({ ...COMPILED_LOOK, font })).toEqual(
-        lookCssVars(COMPILED_LOOK)
+      expect(lookCssVars({ ...DEFAULT_LOOK, font })).toEqual(
+        lookCssVars(DEFAULT_LOOK)
       )
     }
   })
 
   it("puts the Apple system font in front for SF Pro, untracked", () => {
-    const vars = lookCssVars({ ...COMPILED_LOOK, font: "sf-pro" })
+    const vars = lookCssVars({ ...DEFAULT_LOOK, font: "sf-pro" })
     expect(vars.light).toEqual({
       "font-ui": "-apple-system, BlinkMacSystemFont, var(--font-sans)",
       "font-tracking": "0",
@@ -369,7 +346,7 @@ describe("lookCssVars", () => {
 
   it("tracks each face of a pairing on its own", () => {
     // SF Pro headings over Inter text: only the headings drop their tracking.
-    const headings = lookCssVars({ ...COMPILED_LOOK, fontHeading: "sf-pro" })
+    const headings = lookCssVars({ ...DEFAULT_LOOK, fontHeading: "sf-pro" })
     expect(headings.theme).toEqual({ "--font-heading": "var(--font-ui)" })
     expect(headings.light).toEqual({
       "font-ui": "-apple-system, BlinkMacSystemFont, var(--font-sans)",
@@ -378,7 +355,7 @@ describe("lookCssVars", () => {
     expect(headings.css).toEqual({})
     // SF Pro text under Noto Sans headings: the headings keep theirs.
     const text = lookCssVars({
-      ...COMPILED_LOOK,
+      ...DEFAULT_LOOK,
       font: "sf-pro",
       fontHeading: "noto-sans",
     })
@@ -390,15 +367,15 @@ describe("lookCssVars", () => {
     // Two faces that need nothing add nothing.
     expect(
       lookCssVars({
-        ...COMPILED_LOOK,
+        ...DEFAULT_LOOK,
         font: "geist",
         fontHeading: "noto-sans",
       })
-    ).toEqual(lookCssVars(COMPILED_LOOK))
+    ).toEqual(lookCssVars(DEFAULT_LOOK))
   })
 
   it("stops motion", () => {
-    expect(lookCssVars({ ...COMPILED_LOOK, motion: "off" }).light).toEqual({
+    expect(lookCssVars({ ...DEFAULT_LOOK, motion: "off" }).light).toEqual({
       "motion-scale": "0",
     })
   })

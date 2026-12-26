@@ -14,23 +14,23 @@
 }
 
 .cn-rating-variant-primary {
-  @apply border-primary text-primary;
+  @apply border-primary-mark text-primary-mark;
 }
 
 .cn-rating-variant-info {
-  @apply border-info text-info;
+  @apply border-info-mark text-info-mark;
 }
 
 .cn-rating-variant-success {
-  @apply border-success text-success;
+  @apply border-success-mark text-success-mark;
 }
 
 .cn-rating-variant-warning {
-  @apply border-warning text-warning;
+  @apply border-warning-mark text-warning-mark;
 }
 
 .cn-rating-variant-error {
-  @apply border-destructive text-destructive;
+  @apply border-destructive-mark text-destructive-mark;
 }
 
 /* A fifth of a star apart. */
@@ -71,7 +71,7 @@
 }
 
 .cn-rating-star-empty-invalid {
-  @apply text-destructive/35;
+  @apply text-destructive-mark/35;
 }
 
 /* The fill is cut at the score's share of the star; the pop and the lift

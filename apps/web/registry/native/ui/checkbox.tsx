@@ -32,6 +32,7 @@ const MARK_STROKE = 3
 
 // Resolved for each stroke's colour: an SVG path takes no class.
 const checkboxCheckVariants = cva("cn-checkbox-check")
+const checkboxInvalidVariants = cva("cn-checkbox-stroke-invalid")
 const checkboxMinusVariants = cva("cn-checkbox-minus")
 
 /** A path that draws itself from its start as `progress` goes 0 → 1. */
@@ -218,12 +219,20 @@ function Checkbox({
             <MarkPath
               {...CHECK}
               progress={checkDraw}
-              className={checkboxCheckVariants()}
+              className={
+                isFieldInvalid
+                  ? checkboxInvalidVariants()
+                  : checkboxCheckVariants()
+              }
             />
             <MarkPath
               {...MINUS}
               progress={minusDraw}
-              className={checkboxMinusVariants()}
+              className={
+                isFieldInvalid
+                  ? checkboxInvalidVariants()
+                  : checkboxMinusVariants()
+              }
             />
           </Svg>
         </Animated.View>

@@ -626,9 +626,12 @@ function IssueContent({
       </RecordViewSection>
       {tasks.length > 0 && (
         <RecordViewSection title={`Sub-tasks ${done}/${tasks.length}`}>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-(--density-gap-8)">
             {tasks.map((task, index) => (
-              <li key={task.title} className="flex items-center gap-3">
+              <li
+                key={task.title}
+                className="flex items-center gap-(--density-gap-12)"
+              >
                 <Checkbox
                   aria-label={task.title}
                   checked={task.isDone}
@@ -656,11 +659,11 @@ function IssueContent({
         </RecordViewSection>
       )}
       <RecordViewSection title="Activity">
-        <p className="flex items-center gap-2 text-muted-foreground">
+        <p className="flex items-center gap-(--density-gap-8) text-muted-foreground">
           <PropertyMark mark={{ icon: "status-done", color: "green" }} />
           Maya Chen linked a pull request, 2 hours ago
         </p>
-        <p className="flex items-center gap-2 text-muted-foreground">
+        <p className="flex items-center gap-(--density-gap-8) text-muted-foreground">
           <PropertyMark mark={{ icon: "status-todo", color: "gray" }} />
           Daniel Okafor created this issue, Nov 18
         </p>

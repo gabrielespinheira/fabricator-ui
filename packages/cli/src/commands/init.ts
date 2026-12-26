@@ -4,6 +4,7 @@ import path from "node:path"
 import { DEFAULT_PROJECT_SETUP } from "@fabricator-ui/setup"
 import { Command } from "commander"
 
+import { findAuthBackend } from "../setup/auth-backend"
 import {
   addSetupOptions,
   hasSetupFlags,
@@ -334,7 +335,9 @@ export async function init(
   const base = rawOptions.base ?? getBaseFromStyle(existingStyle) ?? "base"
   if (!isBase(base))
     fail(`Invalid base: ${base}. Use one of: ${formatBases()}.`)
-  if (rawOptions.distribution !== undefined) setupFromInitFlags(rawOptions)
+  const detectAuth = () => findAuthBackend(cwd).provider
+  if (rawOptions.distribution !== undefined)
+    setupFromInitFlags(rawOptions, detectAuth)
   const chosen = getInitDistribution(
     cwd,
     components,
@@ -367,12 +370,12 @@ export async function init(
       rawOptions.monorepo
     ) {
       throw new Error(
-        "These init options require --distribution source. Use the theme flags (--primary, --shape, …) to customize the package theme."
+        "These init options require --distribution source. Use the theme flags (--primary, --radius, …) to customize the package theme."
       )
     }
   }
   if (hasSetupFlags(rawOptions) && !rawOptions.template) {
-    return runSetup(setupFromInitFlags(rawOptions), {
+    return runSetup(setupFromInitFlags(rawOptions, detectAuth), {
       cwd,
       packageManager: detectPackageManager(cwd),
       ...(rawOptions.dryRun ? { dryRun: true } : {}),

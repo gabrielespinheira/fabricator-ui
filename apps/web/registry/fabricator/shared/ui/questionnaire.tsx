@@ -1214,7 +1214,10 @@ function QuestionnaireError({
         id: id ?? errorId,
         role: isInvalid ? "alert" : undefined,
         hidden: !isInvalid,
-        className: cn("cn-questionnaire-error text-destructive", className),
+        className: cn(
+          "cn-questionnaire-error text-destructive-text",
+          className
+        ),
         children:
           children ??
           (required

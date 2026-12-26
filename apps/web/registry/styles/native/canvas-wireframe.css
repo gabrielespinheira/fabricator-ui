@@ -26,11 +26,11 @@
 
 /* The ring round a picked screen, which a proposal's mark outranks. */
 .cn-canvas-screen-ring {
-  @apply border-primary data-[mark=added]:border-dashed data-[mark=added]:border-success data-[mark=changed]:border-info data-[mark=removed]:border-dashed data-[mark=removed]:border-destructive;
+  @apply border-primary-mark data-[mark=added]:border-dashed data-[mark=added]:border-success-mark data-[mark=changed]:border-info-mark data-[mark=removed]:border-dashed data-[mark=removed]:border-destructive-mark;
 }
 
 .cn-canvas-screen-part {
-  @apply border-primary;
+  @apply border-primary-mark;
 }
 
 /* What's being moved fades where it was. */
@@ -39,7 +39,7 @@
 }
 
 .cn-canvas-screen-drop {
-  @apply rounded-full bg-primary;
+  @apply rounded-full bg-primary-mark;
 }
 
 /* What's being moved, as a small card over the finger. */

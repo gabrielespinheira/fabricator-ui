@@ -43,7 +43,7 @@ function State({
   children: React.ReactNode
 }) {
   return (
-    <section className="flex flex-col items-start gap-2">
+    <section className="flex flex-col items-start gap-(--density-gap-8)">
       <h3 className="type-xs font-medium text-muted-foreground">{title}</h3>
       {children}
     </section>
@@ -52,7 +52,7 @@ function State({
 
 export function CitationStates() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-8">
+    <div className="flex w-full max-w-md flex-col gap-(--density-gap-32)">
       <State title="Grouped">
         <CitationProvider sources={MANY}>
           <Markdown size="sm" components={components}>

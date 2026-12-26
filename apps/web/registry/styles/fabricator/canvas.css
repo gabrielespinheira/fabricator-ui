@@ -9,7 +9,7 @@
      whatever sits there. Small pins compact density for dense graphs.
      Disabled dims the whole canvas and takes no pointer. */
 .cn-canvas {
-  @apply @container/canvas bg-background text-(length:--type-base-size) leading-(--type-base-leading) text-foreground outline-hidden [--xy-background-color:transparent] [--xy-handle-background-color:transparent] [--xy-minimap-background-color:var(--surface-3)] [--xy-minimap-mask-background-color:color-mix(in_oklab,var(--background)_70%,transparent)] [--xy-minimap-mask-stroke-color:color-mix(in_oklab,var(--primary)_40%,transparent)] [--xy-minimap-node-background-color:color-mix(in_oklab,var(--foreground)_16%,transparent)] [--xy-node-border-selected:none] [--xy-node-border:none] [--xy-node-color:inherit] [--xy-resize-background-color:var(--primary)] after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-[inherit] focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset data-[size=sm]:density-compact data-disabled:pointer-events-none data-disabled:opacity-50;
+  @apply @container/canvas bg-background text-(length:--type-base-size) leading-(--type-base-leading) text-foreground outline-hidden [--xy-background-color:transparent] [--xy-handle-background-color:transparent] [--xy-minimap-background-color:var(--surface-3)] [--xy-minimap-mask-background-color:color-mix(in_oklab,var(--background)_70%,transparent)] [--xy-minimap-mask-stroke-color:color-mix(in_oklab,var(--primary-mark)_40%,transparent)] [--xy-minimap-node-background-color:color-mix(in_oklab,var(--foreground)_16%,transparent)] [--xy-node-border-selected:none] [--xy-node-border:none] [--xy-node-color:inherit] [--xy-resize-background-color:var(--primary-mark)] after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-[inherit] focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset data-[size=sm]:control-sm data-disabled:pointer-events-none data-disabled:opacity-50;
 }
 
 /* React Flow's frame fills the canvas. It follows the computer's light or
@@ -50,7 +50,7 @@
      it a width, and a height it's given is the least it takes. Words on their
      own have no surface at all. */
 .cn-canvas-node {
-  @apply max-w-[calc(var(--density-36)*9)] min-w-[calc(var(--density-36)*5)] gap-(--density-8) rounded-(--radius-surface) bg-surface-3 p-(--density-12) text-start shadow-surface-3 outline-hidden transition-[box-shadow,scale,opacity] duration-feedback ease-feedback group-data-opening/canvas-engine:invisible hover:shadow-surface-4 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid data-collapsed:before:absolute data-collapsed:before:inset-x-(--density-8) data-collapsed:before:top-full data-collapsed:before:-z-10 data-collapsed:before:-mt-(--density-12) data-collapsed:before:h-(--density-16) data-collapsed:before:rounded-b-(--radius-surface) data-collapsed:before:bg-surface-2 data-collapsed:before:shadow-surface-2 data-current:after:pointer-events-none data-current:after:absolute data-current:after:-inset-(--density-6) data-current:after:rounded-[calc(var(--radius-surface)+var(--density-6))] data-current:after:ring-[1.5px] data-current:after:ring-foreground data-dragging:scale-[1.01] data-dragging:shadow-surface-5 data-dragging:duration-settle-spring data-dragging:ease-settle-spring data-invalid:ring-1 data-invalid:ring-destructive/50 data-mark:pointer-events-auto data-mark:cursor-pointer data-pending:cursor-progress data-pending:opacity-60 data-receiving:bg-primary/8 data-receiving:ring-[1.5px] data-receiving:ring-primary data-[mark=added]:bg-success-surface-1 data-[mark=added]:shadow-none data-[mark=added]:outline-[1.5px] data-[mark=added]:-outline-offset-1 data-[mark=added]:outline-success data-[mark=added]:outline-dashed data-[mark=changed]:ring-[1.5px] data-[mark=changed]:ring-info data-[mark=removed]:opacity-50 data-[mark=removed]:shadow-none data-[mark=removed]:outline-[1.5px] data-[mark=removed]:-outline-offset-1 data-[mark=removed]:outline-destructive data-[mark=removed]:outline-dashed data-[status=error]:ring-1 data-[status=error]:ring-destructive-border data-[status=running]:ring-1 data-[status=running]:ring-info-border data-[status=skipped]:opacity-50 data-[status=success]:ring-1 data-[status=success]:ring-success-border data-[status=warning]:ring-1 data-[status=warning]:ring-warning-border data-[variant=group]:size-full data-[variant=group]:max-w-none data-[variant=group]:min-w-0 data-[variant=group]:bg-hover data-[variant=group]:p-0 data-[variant=group]:shadow-none data-[variant=note]:size-full data-[variant=note]:min-h-[inherit] data-[variant=note]:max-w-none data-[variant=note]:min-w-0 data-[variant=note]:bg-warning-surface-1 data-[variant=note]:shadow-surface-2 data-colored:data-[variant=note]:bg-[oklch(from_var(--palette-light)_0.94_calc(c*0.42)_h)] data-[variant=placeholder]:flex-row data-[variant=placeholder]:items-center data-[variant=placeholder]:justify-center data-[variant=placeholder]:bg-transparent data-[variant=placeholder]:text-muted-foreground data-[variant=placeholder]:shadow-none data-[variant=placeholder]:outline-1 data-[variant=placeholder]:outline-foreground/20 data-[variant=placeholder]:outline-dashed data-[variant=shape]:min-h-[calc(var(--density-30)*2)] data-[variant=shape]:max-w-none data-[variant=shape]:min-w-[calc(var(--density-36)*4)] data-[variant=shape]:gap-0 data-[variant=shape]:rounded-(--radius-mark) data-[variant=shape]:bg-transparent data-[variant=shape]:p-0 data-[variant=shape]:shadow-none data-[variant=shape]:data-dragging:scale-100 data-[variant=shape]:data-dragging:shadow-none data-[variant=shape]:data-mark:bg-transparent data-[variant=shape]:data-mark:ring-0 data-[variant=shape]:data-mark:outline-0 data-[variant=shape]:data-receiving:bg-transparent data-[variant=shape]:data-receiving:ring-0 data-[variant=shape]:data-sized:min-h-[inherit] data-[variant=shape]:data-sized:w-full data-[variant=shape]:data-sized:min-w-0 data-[variant=text]:max-w-none data-[variant=text]:min-w-0 data-[variant=text]:bg-transparent data-[variant=text]:p-(--density-4) data-[variant=text]:shadow-none data-[variant=text]:data-sized:min-h-[inherit] data-[variant=text]:data-sized:w-full data-[variant=unknown]:bg-transparent data-[variant=unknown]:text-muted-foreground data-[variant=unknown]:shadow-none data-[variant=unknown]:outline-1 data-[variant=unknown]:outline-foreground/20 data-[variant=unknown]:outline-dashed dark:data-[variant=note]:bg-warning-surface-3 dark:data-colored:data-[variant=note]:bg-[oklch(from_var(--palette-dark)_0.36_calc(c*0.5)_h)] data-selected:shadow-surface-4 data-selected:ring-[1.5px] data-selected:ring-primary data-selected:data-[status]:ring-primary data-[variant=shape]:data-selected:shadow-none data-[variant=shape]:data-selected:ring-0 data-[variant=text]:data-selected:shadow-none data-[variant=placeholder]:[&_svg]:size-(--density-icon-16);
+  @apply max-w-[calc(var(--density-36)*9)] min-w-[calc(var(--density-36)*5)] gap-(--density-8) rounded-(--radius-surface) bg-surface-3 p-(--density-12) text-start shadow-surface-3 outline-hidden transition-[box-shadow,scale,opacity] duration-feedback ease-feedback group-data-opening/canvas-engine:invisible hover:shadow-surface-4 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid data-collapsed:before:absolute data-collapsed:before:inset-x-(--density-8) data-collapsed:before:top-full data-collapsed:before:-z-10 data-collapsed:before:-mt-(--density-12) data-collapsed:before:h-(--density-16) data-collapsed:before:rounded-b-(--radius-surface) data-collapsed:before:bg-surface-2 data-collapsed:before:shadow-surface-2 data-current:after:pointer-events-none data-current:after:absolute data-current:after:-inset-(--density-6) data-current:after:rounded-[calc(var(--radius-surface)+var(--density-6))] data-current:after:ring-[1.5px] data-current:after:ring-foreground data-dragging:scale-[1.01] data-dragging:shadow-surface-5 data-dragging:duration-settle-spring data-dragging:ease-settle-spring data-invalid:ring-1 data-invalid:ring-destructive-mark data-mark:pointer-events-auto data-mark:cursor-pointer data-pending:cursor-progress data-pending:opacity-60 data-receiving:bg-primary/8 data-receiving:ring-[1.5px] data-receiving:ring-primary-mark data-[mark=added]:bg-success-surface-1 data-[mark=added]:shadow-none data-[mark=added]:outline-[1.5px] data-[mark=added]:-outline-offset-1 data-[mark=added]:outline-success-mark data-[mark=added]:outline-dashed data-[mark=changed]:ring-[1.5px] data-[mark=changed]:ring-info-mark data-[mark=removed]:opacity-50 data-[mark=removed]:shadow-none data-[mark=removed]:outline-[1.5px] data-[mark=removed]:-outline-offset-1 data-[mark=removed]:outline-destructive-mark data-[mark=removed]:outline-dashed data-[status=error]:ring-1 data-[status=error]:ring-destructive-border data-[status=running]:ring-1 data-[status=running]:ring-info-border data-[status=skipped]:opacity-50 data-[status=success]:ring-1 data-[status=success]:ring-success-border data-[status=warning]:ring-1 data-[status=warning]:ring-warning-border data-[variant=group]:size-full data-[variant=group]:max-w-none data-[variant=group]:min-w-0 data-[variant=group]:bg-hover data-[variant=group]:p-0 data-[variant=group]:shadow-none data-[variant=note]:size-full data-[variant=note]:min-h-[inherit] data-[variant=note]:max-w-none data-[variant=note]:min-w-0 data-[variant=note]:bg-warning-surface-1 data-[variant=note]:shadow-surface-2 data-colored:data-[variant=note]:bg-[oklch(from_var(--palette-light)_0.94_calc(c*0.42)_h)] data-[variant=placeholder]:flex-row data-[variant=placeholder]:items-center data-[variant=placeholder]:justify-center data-[variant=placeholder]:bg-transparent data-[variant=placeholder]:text-muted-foreground data-[variant=placeholder]:shadow-none data-[variant=placeholder]:outline-1 data-[variant=placeholder]:outline-foreground/20 data-[variant=placeholder]:outline-dashed data-[variant=shape]:min-h-[calc(var(--density-30)*2)] data-[variant=shape]:max-w-none data-[variant=shape]:min-w-[calc(var(--density-36)*4)] data-[variant=shape]:gap-0 data-[variant=shape]:rounded-(--radius-mark) data-[variant=shape]:bg-transparent data-[variant=shape]:p-0 data-[variant=shape]:shadow-none data-[variant=shape]:data-dragging:scale-100 data-[variant=shape]:data-dragging:shadow-none data-[variant=shape]:data-mark:bg-transparent data-[variant=shape]:data-mark:ring-0 data-[variant=shape]:data-mark:outline-0 data-[variant=shape]:data-receiving:bg-transparent data-[variant=shape]:data-receiving:ring-0 data-[variant=shape]:data-sized:min-h-[inherit] data-[variant=shape]:data-sized:w-full data-[variant=shape]:data-sized:min-w-0 data-[variant=text]:max-w-none data-[variant=text]:min-w-0 data-[variant=text]:bg-transparent data-[variant=text]:p-(--density-4) data-[variant=text]:shadow-none data-[variant=text]:data-sized:min-h-[inherit] data-[variant=text]:data-sized:w-full data-[variant=unknown]:bg-transparent data-[variant=unknown]:text-muted-foreground data-[variant=unknown]:shadow-none data-[variant=unknown]:outline-1 data-[variant=unknown]:outline-foreground/20 data-[variant=unknown]:outline-dashed dark:data-[variant=note]:bg-warning-surface-3 dark:data-colored:data-[variant=note]:bg-[oklch(from_var(--palette-dark)_0.36_calc(c*0.5)_h)] data-selected:shadow-surface-4 data-selected:ring-[1.5px] data-selected:ring-primary-mark data-selected:data-[status]:ring-primary-mark data-[variant=shape]:data-selected:shadow-none data-[variant=shape]:data-selected:ring-0 data-[variant=text]:data-selected:shadow-none data-[variant=placeholder]:[&_svg]:size-(--density-icon-16);
 }
 
 /* The header is one control row: icon tile, title, status. */
@@ -87,7 +87,7 @@
 /* Each run state is its role's icon; running is the ring spinner in the
      info colour, matching the running ring on the node. */
 .cn-canvas-node-status {
-  @apply size-(--density-20) text-muted-foreground data-[status=error]:text-destructive data-[status=running]:text-info data-[status=success]:text-success data-[status=warning]:text-warning [&_svg]:size-(--density-icon-16);
+  @apply size-(--density-20) text-muted-foreground data-[status=error]:text-destructive-mark data-[status=running]:text-info-mark data-[status=success]:text-success-mark data-[status=warning]:text-warning-mark [&_svg]:size-(--density-icon-16);
 }
 
 /* A folded group's way back in: a small ghost button that ends the header. */
@@ -132,7 +132,7 @@
      and not a box around it. Only the path takes the
      pointer, and with a tool that draws it lets the pointer through. */
 .cn-canvas-shape {
-  @apply text-foreground/50 group-data-[mark=added]/canvas-node:text-success group-data-[mark=changed]/canvas-node:text-info group-data-[mark=removed]/canvas-node:text-destructive group-data-selected/canvas-node:text-primary in-data-colored:text-(--palette-light) in-data-colored:group-data-selected/canvas-node:text-primary dark:text-foreground/40 dark:group-data-[mark=added]/canvas-node:text-success dark:group-data-[mark=changed]/canvas-node:text-info dark:group-data-[mark=removed]/canvas-node:text-destructive dark:group-data-selected/canvas-node:text-primary dark:in-data-colored:text-(--palette-dark) dark:in-data-colored:group-data-selected/canvas-node:text-primary;
+  @apply text-foreground/50 group-data-[mark=added]/canvas-node:text-success-mark group-data-[mark=changed]/canvas-node:text-info-mark group-data-[mark=removed]/canvas-node:text-destructive-mark group-data-selected/canvas-node:text-primary-mark in-data-colored:text-(--palette-light) in-data-colored:group-data-selected/canvas-node:text-primary-mark dark:text-foreground/40 dark:group-data-[mark=added]/canvas-node:text-success-mark dark:group-data-[mark=changed]/canvas-node:text-info-mark dark:group-data-[mark=removed]/canvas-node:text-destructive-mark dark:group-data-selected/canvas-node:text-primary-mark dark:in-data-colored:text-(--palette-dark) dark:in-data-colored:group-data-selected/canvas-node:text-primary-mark;
 }
 
 .cn-canvas-shape-path {
@@ -190,7 +190,7 @@
 }
 
 .cn-canvas-handle-dot {
-  @apply size-(--density-8) rounded-full bg-surface-3 ring-1 ring-foreground/30 transition-[background-color,scale,opacity,box-shadow] duration-feedback ease-feedback in-data-connected:bg-[color-mix(in_oklab,var(--foreground)_50%,var(--surface-3))] in-data-connected:opacity-100 in-data-connected:ring-2 in-data-connected:ring-surface-3 group-data-selected/canvas-node:in-data-connected:bg-foreground in-data-[mode=static]:not-in-data-connected:hidden in-data-[mode=view]:not-in-data-connected:hidden in-data-[state=connecting]:opacity-100 in-data-[state=invalid]:scale-150 in-data-[state=invalid]:bg-destructive in-data-[state=invalid]:ring-destructive in-data-[state=source]:bg-primary in-data-[state=source]:ring-primary in-data-[state=valid]:scale-150 in-data-[state=valid]:bg-primary in-data-[state=valid]:ring-primary dark:in-data-connected:bg-[color-mix(in_oklab,var(--foreground)_40%,var(--surface-3))] pointer-fine:not-in-data-connected:opacity-0 pointer-fine:group-hover/canvas-node:opacity-100 pointer-fine:group-focus-visible/canvas-node:opacity-100 pointer-fine:group-data-selected/canvas-node:opacity-100;
+  @apply size-(--density-8) rounded-full bg-surface-3 ring-1 ring-foreground/30 transition-[background-color,scale,opacity,box-shadow] duration-feedback ease-feedback in-data-connected:bg-[color-mix(in_oklab,var(--foreground)_50%,var(--surface-3))] in-data-connected:opacity-100 in-data-connected:ring-2 in-data-connected:ring-surface-3 group-data-selected/canvas-node:in-data-connected:bg-foreground in-data-[mode=static]:not-in-data-connected:hidden in-data-[mode=view]:not-in-data-connected:hidden in-data-[state=connecting]:opacity-100 in-data-[state=invalid]:scale-150 in-data-[state=invalid]:bg-destructive-mark in-data-[state=invalid]:ring-destructive-mark in-data-[state=source]:bg-primary-mark in-data-[state=source]:ring-primary-mark in-data-[state=valid]:scale-150 in-data-[state=valid]:bg-primary-mark in-data-[state=valid]:ring-primary-mark dark:in-data-connected:bg-[color-mix(in_oklab,var(--foreground)_40%,var(--surface-3))] pointer-fine:not-in-data-connected:opacity-0 pointer-fine:group-hover/canvas-node:opacity-100 pointer-fine:group-focus-visible/canvas-node:opacity-100 pointer-fine:group-data-selected/canvas-node:opacity-100;
 }
 
 /* A handle's name sits beside it on the node, a step smaller than captions. */
@@ -201,12 +201,12 @@
 /* While a line is dragged the whole node takes it, joined to the port that
      fits, and says so with the ring a port turns. Its ports lie above. */
 .cn-canvas-drop-zone {
-  @apply pointer-events-auto absolute inset-0 z-1 size-auto rounded-(--radius-surface) transition-[background-color,box-shadow] duration-feedback ease-feedback not-data-outlined:data-[state=invalid]:bg-destructive/8 not-data-outlined:data-[state=invalid]:ring-[1.5px] not-data-outlined:data-[state=invalid]:ring-destructive not-data-outlined:data-[state=valid]:bg-primary/8 not-data-outlined:data-[state=valid]:ring-[1.5px] not-data-outlined:data-[state=valid]:ring-primary;
+  @apply pointer-events-auto absolute inset-0 z-1 size-auto rounded-(--radius-surface) transition-[background-color,box-shadow] duration-feedback ease-feedback not-data-outlined:data-[state=invalid]:bg-destructive/8 not-data-outlined:data-[state=invalid]:ring-[1.5px] not-data-outlined:data-[state=invalid]:ring-destructive-mark not-data-outlined:data-[state=valid]:bg-primary/8 not-data-outlined:data-[state=valid]:ring-[1.5px] not-data-outlined:data-[state=valid]:ring-primary-mark;
 }
 
 /* A shape says it on its own edge. */
 .cn-canvas-drop-outline {
-  @apply fill-transparent stroke-transparent [stroke-width:1.5] transition-[fill,stroke] duration-feedback ease-feedback group-data-[state=invalid]/canvas-drop-zone:fill-destructive/8 group-data-[state=invalid]/canvas-drop-zone:stroke-destructive group-data-[state=valid]/canvas-drop-zone:fill-primary/8 group-data-[state=valid]/canvas-drop-zone:stroke-primary;
+  @apply fill-transparent stroke-transparent [stroke-width:1.5] transition-[fill,stroke] duration-feedback ease-feedback group-data-[state=invalid]/canvas-drop-zone:fill-destructive/8 group-data-[state=invalid]/canvas-drop-zone:stroke-destructive-mark group-data-[state=valid]/canvas-drop-zone:fill-primary/8 group-data-[state=valid]/canvas-drop-zone:stroke-primary-mark;
 }
 
 /* With a connector in hand a line starts anywhere on a node. */
@@ -222,7 +222,7 @@
 }
 
 .cn-canvas-side-dot {
-  @apply size-(--density-8) rounded-full bg-surface-3 opacity-0 ring-1 ring-foreground/40 transition-[background-color,opacity,box-shadow] duration-feedback ease-feedback group-not-data-connectable/canvas-side:hidden group-hover/canvas-item:opacity-100 group-data-[state=source]/canvas-side:bg-primary group-data-[state=source]/canvas-side:opacity-100 group-data-[state=source]/canvas-side:ring-primary group-data-selected/canvas-side:opacity-100 group-data-selected/canvas-side:ring-primary;
+  @apply size-(--density-8) rounded-full bg-surface-3 opacity-0 ring-1 ring-foreground/40 transition-[background-color,opacity,box-shadow] duration-feedback ease-feedback group-not-data-connectable/canvas-side:hidden group-hover/canvas-item:opacity-100 group-data-[state=source]/canvas-side:bg-primary-mark group-data-[state=source]/canvas-side:opacity-100 group-data-[state=source]/canvas-side:ring-primary-mark group-data-selected/canvas-side:opacity-100 group-data-selected/canvas-side:ring-primary-mark;
 }
 
 .cn-canvas-side-target {
@@ -238,11 +238,11 @@
 
 /* Resize: a hairline in the primary colour and square grips on the page. */
 .cn-canvas-node-resizer-line {
-  @apply pointer-events-auto border-primary/50;
+  @apply pointer-events-auto border-primary-mark/50;
 }
 
 .cn-canvas-node-resizer-handle {
-  @apply pointer-events-auto size-(--density-8) rounded-(--radius-mark) border-0 bg-background ring-1 ring-primary;
+  @apply pointer-events-auto size-(--density-8) rounded-(--radius-mark) border-0 bg-background ring-1 ring-primary-mark;
 }
 
 /* MARK: Canvas edge */
@@ -256,7 +256,7 @@
      the change being looked at. One waiting on the server fades. Everything on the line is drawn in this colour. React
      Flow's own reconnect grips sit at the handles; ours are on the line. */
 .cn-canvas-edge-line {
-  @apply text-foreground/50 transition-[color,opacity] duration-feedback ease-feedback group-data-opening/canvas-engine:invisible data-colored:text-(--palette-light) data-pending:opacity-60 data-[mark=added]:text-success data-[mark=removed]:text-destructive data-[mark=removed]:opacity-60 data-[state=flowing]:text-info data-[state=skipped]:opacity-35 data-[state=taken]:text-success dark:text-foreground/40 dark:data-colored:text-(--palette-dark) dark:data-[mark=added]:text-success dark:data-[mark=removed]:text-destructive dark:data-[state=flowing]:text-info dark:data-[state=taken]:text-success data-selected:text-foreground data-colored:data-selected:text-(--palette-light) dark:data-selected:text-foreground dark:data-colored:data-selected:text-(--palette-dark) [&~[class*=edgeupdater]]:pointer-events-none;
+  @apply text-foreground/50 transition-[color,opacity] duration-feedback ease-feedback group-data-opening/canvas-engine:invisible data-colored:text-(--palette-light) data-pending:opacity-60 data-[mark=added]:text-success-mark data-[mark=removed]:text-destructive-mark data-[mark=removed]:opacity-60 data-[state=flowing]:text-info-mark data-[state=skipped]:opacity-35 data-[state=taken]:text-success-mark dark:text-foreground/40 dark:data-colored:text-(--palette-dark) dark:data-[mark=added]:text-success-mark dark:data-[mark=removed]:text-destructive-mark dark:data-[state=flowing]:text-info-mark dark:data-[state=taken]:text-success-mark data-selected:text-foreground data-colored:data-selected:text-(--palette-light) dark:data-selected:text-foreground dark:data-colored:data-selected:text-(--palette-dark) [&~[class*=edgeupdater]]:pointer-events-none;
 }
 
 /* A colleague's selection, as a wide line of their colour under the line. */
@@ -293,7 +293,7 @@
 }
 
 .cn-canvas-grip-dot {
-  @apply pointer-events-none fill-surface-3 stroke-primary [stroke-width:1.5] opacity-0 transition-opacity duration-feedback ease-feedback group-data-selected/canvas-edge:opacity-100 in-data-set:fill-primary;
+  @apply pointer-events-none fill-surface-3 stroke-primary-mark [stroke-width:1.5] opacity-0 transition-opacity duration-feedback ease-feedback group-data-selected/canvas-edge:opacity-100 in-data-set:fill-primary-mark;
 }
 
 /* A selected line bends where it's dragged: a hollow dot on each run, a solid
@@ -327,7 +327,7 @@
 /* The line being dragged: neutral, primary over a valid target, dashed in
      the destructive colour over one it can't take. */
 .cn-canvas-connection {
-  @apply text-foreground/50 data-[status=invalid]:text-destructive data-[status=valid]:text-primary dark:text-foreground/40 dark:data-[status=invalid]:text-destructive dark:data-[status=valid]:text-primary;
+  @apply text-foreground/50 data-[status=invalid]:text-destructive-mark data-[status=valid]:text-primary-mark dark:text-foreground/40 dark:data-[status=invalid]:text-destructive-mark dark:data-[status=valid]:text-primary-mark;
 }
 
 .cn-canvas-connection-line {
@@ -345,7 +345,7 @@
 
 /* Alignment guides: hairlines in the primary colour. */
 .cn-canvas-guide {
-  @apply bg-primary/60 data-[orientation=horizontal]:h-px data-[orientation=vertical]:w-px;
+  @apply bg-primary-mark/60 data-[orientation=horizontal]:h-px data-[orientation=vertical]:w-px;
 }
 
 /* What lies over the others like a highlighter: darker on a light page and
@@ -366,7 +366,7 @@
 }
 
 .cn-canvas-sketch-box {
-  @apply fill-primary/8 stroke-primary/50 [stroke-width:1];
+  @apply fill-primary/8 stroke-primary-mark/50 [stroke-width:1];
 }
 
 .cn-canvas-sketch-line {
@@ -512,7 +512,7 @@
 }
 
 .cn-canvas-library-search {
-  @apply h-(--density-32) rounded-(--radius-control) bg-transparent px-(--density-8) text-base outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-foreground/25 md:text-(length:--type-base-size) md:leading-(--type-base-leading);
+  @apply h-(--density-32) rounded-(--radius-control) bg-transparent px-(--density-8) text-base outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-foreground/50 md:text-(length:--type-base-size) md:leading-(--type-base-leading);
 }
 
 .cn-canvas-library-list {
@@ -580,7 +580,7 @@
 }
 
 .cn-canvas-issue {
-  @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) px-(--density-8) py-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) transition-colors duration-feedback ease-feedback outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:text-destructive;
+  @apply cursor-pointer gap-(--density-8) rounded-(--radius-control) px-(--density-8) py-(--density-6) text-(length:--type-base-size) leading-(--type-base-leading) transition-colors duration-feedback ease-feedback outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring [&_svg]:size-(--density-icon-16) [&_svg]:shrink-0 [&_svg]:text-destructive-mark;
 }
 
 .cn-canvas-issue-message {
@@ -592,12 +592,12 @@
 /* Empty, loading and error sit over the canvas with a dialog's padding. A
      failure over a graph that loaded stays at the top, out of its way. */
 .cn-canvas-overlay {
-  @apply p-(--density-24) data-[placement=center]:items-center data-[placement=top]:items-start;
+  @apply p-(--density-gap-24) data-[placement=center]:items-center data-[placement=top]:items-start;
 }
 
 /* Ghost nodes in a loose flow while the first load runs. */
 .cn-canvas-loading {
-  @apply gap-(--density-24);
+  @apply gap-(--density-gap-24);
 }
 
 .cn-canvas-loading-node {

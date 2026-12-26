@@ -23,7 +23,7 @@ export function TypographyDemo() {
         The king thought long and hard, and finally came up with{" "}
         <a
           href="#"
-          className="font-medium text-primary underline underline-offset-4"
+          className="font-medium text-primary-text underline underline-offset-4"
         >
           a brilliant plan
         </a>
@@ -40,7 +40,7 @@ export function TypographyDemo() {
         The king&apos;s subjects were not amused. They grumbled and complained,
         but the king was firm:
       </Text>
-      <ul className="my-3 list-outside list-disc space-y-1 ps-[1.5em] type-lg text-pretty marker:text-muted-foreground">
+      <ul className="my-3 list-outside list-disc space-y-(--density-gap-4) ps-[1.5em] type-lg text-pretty marker:text-muted-foreground">
         <li>
           1st level of puns: <span className="tabular-nums">5</span> gold coins
         </li>

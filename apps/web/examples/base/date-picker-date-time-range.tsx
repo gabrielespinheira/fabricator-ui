@@ -79,7 +79,7 @@ export function DatePickerDateTimeRange() {
       {isOneDay ? (
         <TimeRangeInput value={times} onValueChange={setTimes} />
       ) : (
-        <div role="group" className="flex items-center gap-2">
+        <div role="group" className="flex items-center gap-(--density-gap-8)">
           <TimeInput
             aria-label="Start time"
             value={times.start}

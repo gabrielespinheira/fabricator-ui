@@ -23,7 +23,8 @@ const NATIVE_PAGES: Page[] = [
   { route: "settings", title: "Settings" },
 ]
 
-const NOTE = "A page of your own goes here."
+/** Marks the sample pages, which a block may replace. */
+export const PLACEHOLDER_PAGE_NOTE = "A page of your own goes here."
 
 function webPage({ title }: Page) {
   return [
@@ -31,7 +32,7 @@ function webPage({ title }: Page) {
     "  return (",
     '    <div className="flex flex-col gap-2 p-6">',
     `      <h1 className="text-xl font-medium">${title}</h1>`,
-    `      <p className="text-muted-foreground">${NOTE}</p>`,
+    `      <p className="text-muted-foreground">${PLACEHOLDER_PAGE_NOTE}</p>`,
     "    </div>",
     "  )",
     "}",
@@ -49,7 +50,7 @@ function startPage(page: Page, routePath: string) {
     "  return (",
     '    <div className="flex flex-col gap-2 p-6">',
     `      <h1 className="text-xl font-medium">${page.title}</h1>`,
-    `      <p className="text-muted-foreground">${NOTE}</p>`,
+    `      <p className="text-muted-foreground">${PLACEHOLDER_PAGE_NOTE}</p>`,
     "    </div>",
     "  )",
     "}",
@@ -67,7 +68,7 @@ function nativePage({ title }: Page, textModule = "@/components/ui/text") {
     "  return (",
     '    <View className="flex-1 gap-2 p-6">',
     `      <Text className="text-xl font-medium">${title}</Text>`,
-    `      <Text className="text-muted-foreground">${NOTE}</Text>`,
+    `      <Text className="text-muted-foreground">${PLACEHOLDER_PAGE_NOTE}</Text>`,
     "    </View>",
     "  )",
     "}",
@@ -88,20 +89,30 @@ export type RouteEntry = { path: string; file: string }
 /** Adds routes to a React Router `app/routes.ts`, or null for another shape. */
 export function addRoutesToConfig(source: string, routes: RouteEntry[]) {
   const list = /export default \[([^\]]*)\] satisfies RouteConfig/.exec(source)
-  const named = /import \{ type RouteConfig, index \} from/.exec(source)
+  const named =
+    /import \{([^}]*\btype RouteConfig\b[^}]*)\} from "@react-router\/dev\/routes"/.exec(
+      source
+    )
   if (!list || !named) return null
+  const names = (named[1] ?? "")
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean)
+  if (!names.includes("route")) names.push("route")
+  const current = (list[1] ?? "").trim().replace(/,$/, "")
   const entries = [
-    ...(list[1] ?? "")
-      .split(",")
-      .map((entry) => entry.trim())
-      .filter(Boolean),
+    ...(current ? [current] : []),
     ...routes.map((entry) => `route("${entry.path}", "${entry.file}")`),
   ]
   return source
-    .replace(named[0], "import { type RouteConfig, index, route } from")
+    .replace(
+      named[0],
+      `import { ${names.join(", ")} } from "@react-router/dev/routes"`
+    )
     .replace(
       list[0],
-      `export default [\n${entries.map((entry) => `  ${entry},`).join("\n")}\n] satisfies RouteConfig`
+      () =>
+        `export default [\n${entries.map((entry) => `  ${entry},`).join("\n")}\n] satisfies RouteConfig`
     )
 }
 

@@ -6,7 +6,7 @@
 
 import { CHART_CSS_VARS } from "@/registry/fabricator/chart-colors"
 import { COLOR_ROLES, roleLiterals } from "@/registry/fabricator/color-roles"
-import { DENSITIES } from "@/registry/fabricator/density"
+import { getNativeDensity } from "@/registry/fabricator/density"
 import { getDensityVariables } from "@/registry/fabricator/density-variables"
 import {
   FABRICATOR_PALETTE,
@@ -26,15 +26,18 @@ import {
 import {
   getNativeRadii,
   getNativeRadiusVariables,
-  SHAPE_ROOT_RADIUS,
+  ROOT_RADIUS,
 } from "@/registry/fabricator/radius"
 import {
-  MUTED_FOREGROUND_STEP,
+  inputEdgeLiteral,
+  MUTED_STEPS,
+  mutedForegroundLiteral,
   oklchToHex,
+  SELECTED_STEPS,
   SURFACE_BASE_STEP,
   SURFACE_STEPS,
   surfaceLadder,
-  TINTED_NEUTRALS,
+  surfaceLiteral,
   tintedLiteral,
 } from "@/registry/fabricator/surface-tint"
 import { syntaxLiterals } from "@/registry/fabricator/syntax-colors"
@@ -141,7 +144,7 @@ function getBezier(easing: string) {
 }
 
 function getRadiusScale(look: FabricatorLook) {
-  const base = Number.parseFloat(SHAPE_ROOT_RADIUS[look.radius]) * REM
+  const base = Number.parseFloat(ROOT_RADIUS[look.radius]) * REM
   return {
     sm: base * RADIUS_SCALE.sm,
     md: base * RADIUS_SCALE.md,
@@ -155,15 +158,12 @@ function getColors(mode: NativeMode, look: FabricatorLook) {
   const palette = FABRICATOR_PALETTE[mode]
   const foundations = FABRICATOR_TOKENS[mode]
   const surface = (level: 1 | 3 | 4) =>
-    tintedLiteral(SURFACE_STEPS[mode][level - 1], look.surface)
-  const muted =
-    mode === "light"
-      ? tintedLiteral(MUTED_FOREGROUND_STEP, look.surface)
-      : palette["muted-foreground"]
+    surfaceLiteral(mode, SURFACE_STEPS[mode][level - 1], look.surface)
+  const muted = mutedForegroundLiteral(mode, look.surface)
   const main = toNativeColor(surface(1))
   const foreground = toNativeColor(palette.foreground)
   const hover = parseOklch(foundations.hover)
-  const role = roleLiterals("primary", mode, look.colors.primary)
+  const role = roleLiterals("primary", mode, look.colors.primary, look.surface)
 
   return {
     frame: mixWithBlack(surface(1), APP_SHELL_FRAME_BLACK[mode]),
@@ -189,7 +189,7 @@ function getColors(mode: NativeMode, look: FabricatorLook) {
     // The Sheet's scrim: bg-black/40, dark:bg-black/80.
     scrim: mode === "light" ? "rgba(0, 0, 0, 0.4)" : "rgba(0, 0, 0, 0.8)",
     placeholder: withAlpha(
-      toNativeColor(tintedLiteral(TINTED_NEUTRALS[mode].muted, look.surface)),
+      toNativeColor(surfaceLiteral(mode, MUTED_STEPS[mode], look.surface)),
       0.5
     ),
     primary: toNativeColor(role.primary),
@@ -220,7 +220,7 @@ function getShadows(mode: NativeMode) {
 
 /** Everything the native example needs to draw one look in one mode. */
 export function getNativeTheme(mode: NativeMode, look: FabricatorLook) {
-  const density = DENSITIES[look.density]
+  const density = getNativeDensity(look.density)
   const isOff = look.motion === "off"
   const speed =
     MOTION_SPEEDS[look.motion === "off" ? DEFAULT_MOTION_SPEED : look.motion]
@@ -239,8 +239,8 @@ export function getNativeTheme(mode: NativeMode, look: FabricatorLook) {
     text: density.text,
     icon: density.icon,
     /** A control's size="sm" pins it to compact and size="lg" to spacious. */
-    compact: DENSITIES.compact,
-    spacious: DENSITIES.spacious,
+    compact: getNativeDensity("compact"),
+    spacious: getNativeDensity("spacious"),
     motion: {
       sheetEnterMs: isOff ? 0 : speed.durations.sheet.enter,
       sheetExitMs: isOff ? 0 : speed.durations.sheet.exit,
@@ -292,9 +292,9 @@ function getMotionVariables(motion: FabricatorLook["motion"]): NativeVariables {
 function getRoleVariables(mode: NativeMode, look: FabricatorLook) {
   return Object.fromEntries(
     COLOR_ROLES.flatMap((role) =>
-      Object.entries(roleLiterals(role, mode, look.colors[role])).map(
-        ([name, value]) => [`--${name}`, toNativeColor(value)]
-      )
+      Object.entries(
+        roleLiterals(role, mode, look.colors[role], look.surface)
+      ).map(([name, value]) => [`--${name}`, toNativeColor(value)])
     )
   )
 }
@@ -368,7 +368,7 @@ export function getNativeCssVariables(
     "--sidebar-primary": roles["--primary"],
     "--sidebar-primary-foreground": roles["--primary-foreground"],
     "--surface-0": toNativeColor(
-      tintedLiteral(SURFACE_BASE_STEP[mode], look.surface)
+      surfaceLiteral(mode, SURFACE_BASE_STEP[mode], look.surface)
     ),
     ...Object.fromEntries(
       SURFACE_LEVELS.flatMap((level) => [
@@ -384,15 +384,14 @@ export function getNativeCssVariables(
     "--popover": surfaces[2],
     "--sidebar": surfaces[1],
     "--muted": toNativeColor(
-      tintedLiteral(TINTED_NEUTRALS[mode].muted, look.surface)
+      surfaceLiteral(mode, MUTED_STEPS[mode], look.surface)
     ),
     "--muted-foreground": toNativeColor(
-      mode === "light"
-        ? tintedLiteral(MUTED_FOREGROUND_STEP, look.surface)
-        : palette["muted-foreground"]
+      mutedForegroundLiteral(mode, look.surface)
     ),
+    "--input": toNativeColor(inputEdgeLiteral(mode, look.surface)),
     "--selected": toNativeColor(
-      tintedLiteral(TINTED_NEUTRALS[mode].selected, look.surface)
+      tintedLiteral(SELECTED_STEPS[mode], look.surface)
     ),
     "--hover": toNativeColor(tokens.hover),
     "--active": toNativeColor(tokens.active),
@@ -413,12 +412,12 @@ export function getNativeCssVariables(
     "--radius-lg": radius.lg,
     "--radius-xl": radius.xl,
     "--radius-2xl": radius["2xl"],
-    ...getNativeRadiusVariables(look.radius, DENSITIES[look.density]),
+    ...getNativeRadiusVariables(look.radius, getNativeDensity(look.density)),
     // iOS draws continuous (squircle) corners; Android ignores it.
-    "--corner-curve": look.radius === "squircle" ? "continuous" : "circular",
+    "--corner-curve": "continuous",
     // The website's fallback for a drawer's float. Drawer reads it at runtime.
     "--drawer-inset": 8,
-    ...getDensityVariables(DENSITIES[look.density]),
+    ...getDensityVariables(getNativeDensity(look.density)),
     ...getMotionVariables(look.motion),
   }
 }
@@ -497,8 +496,8 @@ export function toNativeStylesheet(
     "/* Fabricator UI's tokens for React Native. Generated; change the look with `fabcli init` or at runtime with applyLook. */",
     `@layer theme {\n  :root {\n${mode("light")}\n${mode("dark")}\n    --fabricator-font-mono: Menlo;\n    @media android { --fabricator-font-mono: monospace; }\n  }\n}`,
     `@theme inline {\n${toCssBlock(getThemeMapping(), "  ")}\n}`,
-    // Corners take the look's curve: continuous (squircle) on iOS for
-    // Squircle, circular otherwise; Android draws circular (radius.ts).
+    // Every corner is continuous (a squircle) on iOS; Android draws
+    // circular ones (radius.ts).
     "@utility corner-curve {\n  border-curve: var(--corner-curve);\n}",
     "",
   ].join("\n\n")

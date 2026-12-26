@@ -14,7 +14,11 @@ const pens = [2, 4, 8, 14]
 function PenControl({ name }: { name?: string }) {
   const { value, choose, isDisabled, labelProps } = useControl<number>({ name })
   return (
-    <div role="radiogroup" {...labelProps} className="flex flex-1 gap-1">
+    <div
+      role="radiogroup"
+      {...labelProps}
+      className="flex flex-1 gap-(--density-gap-4)"
+    >
       {pens.map((pen) => (
         <button
           key={pen}

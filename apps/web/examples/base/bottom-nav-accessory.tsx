@@ -30,7 +30,7 @@ export function BottomNavAccessoryExample() {
   return (
     // The bar sits at the bottom, as in an app: minimizing closes its height
     // from the top.
-    <div className="flex h-44 w-full max-w-sm flex-col items-center justify-between gap-6">
+    <div className="flex h-44 w-full max-w-sm flex-col items-center justify-between gap-(--density-gap-24)">
       <Button
         variant="outline"
         onClick={() => setIsMinimized((value) => !value)}

@@ -35,17 +35,18 @@ function DensityScope({
 /**
  * Sets the density for everything inside it, including the menus, popovers and
  * sheets it opens: those leave the React tree, so they read `useDensity()` and
- * set their own scope.
+ * set their own scope. Without a density it changes nothing.
  */
 function DensityProvider({
   density,
   children,
 }: {
-  density: Density
+  density?: Density
   children?: React.ReactNode
 }) {
+  const inherited = useDensity()
   return (
-    <DensityContext value={density}>
+    <DensityContext value={density ?? inherited}>
       <DensityScope density={density}>{children}</DensityScope>
     </DensityContext>
   )

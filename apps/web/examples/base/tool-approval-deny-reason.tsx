@@ -20,7 +20,7 @@ export function ToolApprovalDenyReason() {
 
   if (answer) {
     return (
-      <div className="flex w-full max-w-lg flex-col gap-3">
+      <div className="flex w-full max-w-lg flex-col gap-(--density-gap-12)">
         <ToolApproval
           status={answer.approved ? "approved" : "denied"}
           tool="Edit"

@@ -206,7 +206,7 @@ describe("/init consumer CSS compilation", () => {
     "secondary=300_0.12",
     "destructive=30_0.15",
     "info=240_0.12&success=145_0.12&warning=80_0.1",
-    "surface=260_0.02&primary=260_0.15&shape=pill&motion=off&density=spacious",
+    "surface=260_0.02&primary=260_0.15&radius=xlarge&motion=off&density=spacious",
     "surface=25_0.02&secondary=300_0.12&motion=snappy&density=compact",
   ])("compiles custom look %s", async (query) => {
     const payload = await getInitPayload(`preset=fabricator&${query}`)

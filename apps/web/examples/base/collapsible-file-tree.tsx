@@ -82,7 +82,7 @@ export function CollapsibleFileTree() {
             {fileItem.name}
           </CollapsibleTrigger>
           <CollapsibleContent className="mt-1 ml-5 style-lyra:ml-4">
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-(--density-gap-4)">
               {fileItem.items.map((child) => renderItem(child))}
             </div>
           </CollapsibleContent>
@@ -94,7 +94,7 @@ export function CollapsibleFileTree() {
         key={fileItem.name}
         variant="link"
         size="sm"
-        className="w-full justify-start gap-2 text-foreground"
+        className="w-full justify-start gap-(--density-gap-8) text-foreground"
       >
         <FileIcon />
         <span>{fileItem.name}</span>
@@ -103,7 +103,10 @@ export function CollapsibleFileTree() {
   }
 
   return (
-    <Card className="mx-auto w-full max-w-[16rem] gap-2" size="sm">
+    <Card
+      className="mx-auto w-full max-w-[16rem] gap-(--density-gap-8)"
+      size="sm"
+    >
       <CardHeader>
         <Tabs defaultValue="explorer">
           <TabsList className="w-full">
@@ -113,7 +116,7 @@ export function CollapsibleFileTree() {
         </Tabs>
       </CardHeader>
       <CardContent>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-(--density-gap-4)">
           {fileTree.map((item) => renderItem(item))}
         </div>
       </CardContent>

@@ -235,9 +235,9 @@ const pick = (...classes: (string | false | undefined)[]) =>
 // --- Views -------------------------------------------------------------------
 
 // Slot heights per density, in pixels per half hour: the --density-36 step,
-// mirrored here because FullCalendar takes a number (56, 72 and 88 an hour).
+// mirrored here because FullCalendar takes a number (68, 72 and 76 an hour).
 // React Native draws the same hour from the token.
-const SLOT_HEIGHTS = { compact: 28, default: 36, spacious: 44 } as const
+const SLOT_HEIGHTS = { compact: 34, default: 36, spacious: 38 } as const
 
 // A continuous grid is one time grid over every column it draws: those in
 // view and the ones either side it scrolls into.

@@ -11,6 +11,7 @@ new:
   - canvas-live
   - canvas-whiteboard
   - canvas-wireframe
+  - code-editor
   - /docs/advanced/canvas/commands
   - /docs/advanced/canvas/kits
   - controls
@@ -24,6 +25,9 @@ updated:
   - bot-face
   - button
   - canvas
+  - editor
+  - folder
+  - markdown
   - /docs/components/app-shell
   - /docs/components/sidebar
   - /docs/components/app-nav
@@ -32,15 +36,20 @@ updated:
   - /docs/components/dropdown-menu
   - /docs/components/select
   - /docs/components/slider
+  - /docs/components/tooltip
   - /docs/components/event-calendar
   - mcp-app
   - tool-approval
   - thread
   - chain-of-thought
   - message
+  - /docs/foundations/colors
+  - /docs/foundations/density
   - /docs/foundations/motion
+  - /docs/foundations/radius
   - /docs/foundations/theme
   - /docs/icons/animated
+  - /docs/icons/files
   - /docs/icons/react
   - /docs/icons/static
 ---
@@ -91,6 +100,19 @@ Four parts work with any of them:
 
 `npx fabcli@latest add` them by name, such as `canvas-diagram`. Three new blocks are whole editors: `diagram-01`, `whiteboard-01` and `wireframe-01`. `automation-01` is rebuilt on the kit.
 
+### Code Editor
+
+`npx fabcli@latest add code-editor` adds an editor for the files, configs and queries in your app: syntax colours, line numbers, marks on lines that differ from the saved file, find, a minimap and a status bar. It runs on the browser's own text area, so undo, input methods and screen readers work as in any field, and it has no dependencies. Tab indents, and Escape then Tab leaves. On the web. See [Code Editor](/docs/components/code-editor).
+
+```tsx
+<CodeEditor
+  value={code}
+  onValueChange={setCode}
+  filename="export.ts"
+  onSave={save}
+/>
+```
+
 ### Controls
 
 `npx fabcli@latest add controls` adds the settings panel of a design tool, an editor or a playground, on the web and React Native: values that apply as they change, on one compact grid. See [Controls](/docs/components/controls).
@@ -128,6 +150,110 @@ sweep(() => setStep("paid"), { from: event.currentTarget, colors: "green" })
 
 On React Native it comes with a native module, `@fabricator-ui/sweep-native`, so an app needs a new development build after adding it.
 
+### SaaS workspace block
+
+[`saas-01`](/blocks/saas-01) is one company's day in one dashboard: a home screen and thirteen apps for the board, docs, files, assets, calendar, rooms, messages, mail, support, customers, videos, automations and analytics. Web only for now.
+
+```bash
+npx fabcli@latest add saas-01
+```
+
+- **The apps share their records.** Merge the fix in Files and the ticket moves to Done, the customer gets an answer, the team hears about it and the renewal is no longer at risk.
+- **Each app loads when it opens.** The first screen stays light, and an app that fails to load leaves the others working.
+- **Keep what you need.** Each app is one file in `components/`. Delete the rest, then replace `lib/saas-data.ts` with your own records.
+
+### Authentication block
+
+[`auth-01`](/blocks/auth-01) is every way into an app on one page: sign in, sign up, a code or a link to confirm the address, and a password reset. On the web and React Native.
+
+```bash
+npx fabcli@latest add auth-01
+```
+
+- **One place to connect.** Replace `lib/auth-sample.ts` with your auth library's calls: `signIn`, `signUp`, `continueWith`, `sendCode`, `verifyCode` and `resetPassword`.
+- **A code when it's needed.** Return `needsCode: true` from `signIn` or `signUp` and the code screen opens. Without it, the person goes straight in.
+- **Codes or links.** `confirmWith="link"` is for services that email a link, and `link` draws the page it opens.
+- **The email comes along.** Someone who types it to sign in finds it filled in on the reset, the sign up and back.
+- **Links and Back work.** Link to `/auth#sign-up` or `/auth#forgot-password`; the browser's Back button, or Android's, returns to the screen before.
+
+## Sign-in and pages in new projects
+
+[Get started](/create?step=extras) and the CLI now start an app with sign-in that works and with pages from the [blocks](/blocks).
+
+```bash
+npx fabcli@latest create my-app --backend convex --auth --blocks finance-01,settings-01
+```
+
+- **Sign-in with your backend.** `--auth` connects `auth-01` to Convex Auth or Supabase Auth: sign up, confirm the address, sign in, reset the password and sign out, on the web, desktop and Expo. It runs on your computer with no accounts or keys.
+- **For apps you already have.** `fabcli auth add` puts it in an existing project and leaves a sign-in you already have alone.
+- **Blocks as pages.** `--blocks` gives each block its own address, and `add <block>` now works in apps that install the package.
+
+[CLI docs](/docs/cli#auth)
+
+## Landing pages
+
+Three landing pages join the [blocks](/blocks?category=marketing). Each one is a finished page for a made-up product, where the visitor tries what the page claims:
+
+- [`landing-01`](/blocks/landing-01): a CRM. A support question becomes a signed deal in its product window, and dragging a deal changes the forecast.
+- [`landing-02`](/blocks/landing-02): a bank. Pay with the card, freeze it, work out a transfer abroad and split a salary into pots.
+- [`landing-03`](/blocks/landing-03): a trip planner. Say it's raining and the day rearranges itself.
+
+```bash
+npx fabcli@latest add landing-01
+```
+
+Each page keeps its brand colours in one file, `components/<brand>-theme.tsx`. Delete the style element in it and the page takes your project's look. The photographs load from this website until you replace them. For now they are web only.
+
+The Blocks page now has two categories: Application, for the screens of a product, and Marketing, for its landing pages.
+
+## Density, redrawn
+
+**Density changes the room, not the size.** Compact used to shrink the text and Spacious to enlarge it, so changing density looked like zooming the browser. Now text and icons stay the same, controls move 2px, and space about 15%. Default doesn't change.
+
+|                        | Compact         | Default | Spacious        |
+| ---------------------- | --------------- | ------- | --------------- |
+| Body text              | 15px (was 13px) | 15px    | 15px (was 17px) |
+| Controls and menu rows | 34px (was 28px) | 36px    | 38px (was 44px) |
+| Card spacing           | 14px (was 12px) | 16px    | 18px (was 20px) |
+| Between a page's bands | 20px (was 20px) | 24px    | 28px (was 28px) |
+
+- **Layout spacing follows density.** `--density-gap-4` to `--density-gap-64` space your own layouts: `gap-(--density-gap-24)` is 20, 24 or 28px, where `gap-6` is always 24px. Dialogs, forms, the App Shell's page padding, blocks and examples use them.
+- **Sizes have their own scale.** `size="sm"` is 32px with 14px text (was 28px and 13px) and `size="lg"` is 40px with 16px (was 44px and 17px), at every density. The `control-sm` and `control-lg` classes do the same for a component without `size`, such as Input.
+- **Touch screens keep 44px.** Spacious and large controls grow to 44px under a finger.
+- **`DensityProvider` works without a `density`,** so a region can set one only on phones. The Mail block used to pin the default density and ignore the project's.
+- **React Native** keeps its sizes on phones and tablets.
+
+See [Density](/docs/foundations/density).
+
+## Radius in four sizes
+
+**Every corner is a squircle now, and you choose how round.** Small is almost square, Medium is the default you already had, Large softens cards and containers a step, and Extra large is as round as a control gets before it turns into a pill. They replace Rounded, Squircle and Pill, on the web, React Native and HTML wireframes.
+
+```ts title="fabricator.theme.ts"
+export const theme = defineTheme({ radius: "large" })
+```
+
+`npx fabcli@latest create` and `init` take `--radius large`. See [Radius](/docs/foundations/radius).
+
+## Colour, rebuilt
+
+**Your brand colour is now exact.** A button in `#FFD400` is `#FFD400`, in light and in dark, with a black label. Every fill used to be moved to the same lightness, so yellow, lime and navy came out as different colours.
+
+```ts title="fabricator.theme.ts"
+export const theme = defineTheme({ surface: "sepia", primary: "#ffd400" })
+```
+
+- **20 primary colours,** from Lime, Yellow and Coral to Navy, Forest, Burgundy and Steel, plus Neutral. Secondary takes the same.
+- **14 surfaces that look unlike each other.** A surface now sets how light the page is in each theme as well as its tint: Contrast is white and true black, Dim is a softer dark, Sepia is warm paper.
+- **A softer default page.** The light page is `#F3F3F3` (was `#FAFAFA`), so white cards stand out from it.
+- **More contrast.** Muted and coloured text keep 7:1 from the page up to dialogs, on every surface and in both themes. Labels keep 4.5:1 on any fill, hover and press included.
+- **`-mark` for icons, dots, bars and edges.** `text-success-mark` and `bg-warning-mark` keep 3:1 on those surfaces, whatever the colour. `bg-<role>` is now only for a fill behind a label.
+- **`-hover` and `-press`** are the fill's states: `hover:bg-primary-hover active:bg-primary-press`.
+- **Clearer fields and focus.** Field edges are a step firmer, and reach 3:1 when someone's system asks for more contrast. Checkboxes and radios are easier to spot, an invalid field's edge is the full red, and the blue focus ring is darker in light mode.
+- **Clearer statuses.** Info, success, warning and destructive have new defaults that differ in lightness as well as hue.
+
+On the web, React Native and HTML wireframes. See [Colors](/docs/foundations/colors).
+
 ## Fabricator Emoji
 
 Original flat drawings for all 1,914 emoji in Unicode 17, without the skin-tone variants. They read from 14px up on light and dark, and look the same on every platform. See [Emoji](/docs/icons/emoji).
@@ -145,6 +271,14 @@ import { Emoji } from "@fabricator-ui/icons/emoji"
 - **In blocks.** `messenger-01`, `sidebar-10` and `sidebar-15` draw their emoji with `Emoji`, on the web and React Native.
 
 ## Updated components
+
+### Rich Text Editor
+
+- **A `/` menu.** `EditorSlashMenu` opens as you type `/` and inserts any block, filtered by the words after it. Kit commands join it with the `insert` surface.
+- **Block handles.** `EditorBlockHandle` adds a block below, drags a block with what is nested under it, and opens a menu to duplicate, move, delete or turn it into another. Alt+Shift+Up and Down move the caret's block.
+- **Callouts.** GitHub's alerts (`> [!NOTE]`, and tip, important, warning and caution) show as callouts in the editor and in Markdown, which drew their source before. React Native shows them as quotes for now.
+
+The `/` menu and the handles are parts you add, on the web; existing editors look and work the same. See [Blocks](/docs/components/editor#blocks).
 
 ### Tool Approval
 
@@ -287,6 +421,10 @@ The App Shell's pages follow the frame instead of its exports: [Sidebar](/docs/c
 
 `useMotionPolicy()` from `lib/motion-policy` answers the same question for your own motion. See [Motion](/docs/foundations/motion#reduced-motion).
 
+### Folder
+
+Files no longer stick out below the front panel, a glass folder keeps its shape inside a squircle card, and a blank sheet's lines show on a neutral folder in dark themes. On the web and React Native.
+
 ### Dropdown Menu
 
 A row in Dropdown Menu never breaks onto a second line. The popup used to take its trigger's width, so a small button wrapped its longer actions. It now grows to its widest row, and is still at least as wide as the trigger. A menu with a fixed `w-*` keeps it: change it to `min-w-*` if its labels are longer. A row meant to hold a paragraph takes `whitespace-normal`.
@@ -306,6 +444,14 @@ The list inside `SelectContent` is now the part that scrolls, with `data-slot="s
 ### Slider
 
 On React Native, a screen reader reads the value itself. It used to round 1.2 down to 1 and read it as a percentage.
+
+### Tooltip
+
+**One tooltip follows the pointer across a toolbar.** Crossing several triggers quickly used to leave a trail of tooltips, each finishing its own flight, and some faded out and came back. Now there is one at a time. It starts where the last one is drawn, keeps its speed and moves with a transform alone.
+
+- **It crosses gaps.** `TooltipProvider` sets `closeDelay` to 100ms, so a tooltip no longer closes and opens again between two buttons. Pass `closeDelay={0}` for the old timing.
+- **Scrolling closes it** once its trigger moves, and nothing opens until the scroll rests. A tooltip in a sticky header stays.
+- **It hides with its trigger.** A tooltip kept open or opened with the keyboard is hidden while its trigger is scrolled out of view.
 
 ### Reduced transparency
 
@@ -352,7 +498,42 @@ A desktop app the CLI creates with Tauri lets the page have drag and drop, so dr
 - **Half the size.** An animated `BellIcon` adds about 4.3 KB instead of 8.5 KB, minified and gzipped. Each icon carries only its own motion.
 - **In the icon browser.** The [Animated gallery](/icons?set=animated) plays each icon's own story, and Slow plays it at a quarter of the speed.
 
+**Files icons, redrawn.** All 249 [file and folder icons](/icons?set=files) are now Fabricator's own drawings, on the same grid as the rest of the set. The front of each icon is solid and what sits behind it is the same colour at 45%, so they stay sharp at 16px. File Tree, File Diff, Citation and anything else that uses `FileTypeIcon` pick them up with no code change.
+
 ## Breaking changes
+
+**Files icons use ten colours.** The variables that stay are `--file-icon-gray`, `red`, `orange`, `yellow`, `green`, `seafoam`, `teal`, `blue`, `purple` and `magenta`. The other 28 no longer do anything. If you override one, move the value to its nearest colour:
+
+| Removed `--file-icon-…`                                              | Use       |
+| -------------------------------------------------------------------- | --------- |
+| `gray-folder`, `gray-folder-alt`, `white`                            | `gray`    |
+| `red-folder`, `red-folder-alt`, `dark-red`, `brick`                  | `red`     |
+| `orange-folder`, `orange-folder-alt`, `brown`, `brown-dark`, `peach` | `orange`  |
+| `yellow-folder`, `yellow-folder-alt`, `sand`                         | `yellow`  |
+| `node-folder-alt`                                                    | `green`   |
+| `seafoam-folder`, `seafoam-folder-alt`                               | `seafoam` |
+| `teal-folder`, `teal-folder-alt`                                     | `teal`    |
+| `blue-folder`, `blue-folder-alt`, `dark-teal`                        | `blue`    |
+| `purple-folder`, `purple-folder-alt`                                 | `purple`  |
+| `magenta-folder`, `magenta-folder-alt`, `pink`                       | `magenta` |
+
+**Colours look different after an update.** Names, variables and saved themes still work, but look over your screens:
+
+- **A hex or a preset name** draws as that exact colour. Most fills get lighter and brighter, and some labels turn from white to black. A theme written as `260_0.15` keeps its old fill in light mode, and dark mode now uses that same fill instead of a paler one.
+- **The page, muted text, field edges and status colours** have the new defaults above.
+- **Your own `bg-<role>` or `text-<role>`** on an icon, a dot or a bar becomes `bg-<role>-mark` or `text-<role>-mark`. With a light colour such as yellow, the old class can be too faint to see.
+- **A project with copied components** gets the new colours when it runs `npx fabcli@latest add foundations`, then `add` for its components.
+
+**One authentication block.** `auth-01` replaces `sign-in-01`, `sign-up-01`, `forgot-password-01`, `login-01` to `login-05` and `signup-01` to `signup-05`, on the web and React Native. The old names no longer install; a project that added one keeps its copy. The new page is at `/auth`, so links to `/sign-in`, `/sign-up` and `/forgot-password` become `/auth`, `/auth#sign-up` and `/auth#forgot-password`. New accounts confirm their email with a six-digit code, or a link with `confirmWith="link"`.
+
+**Compact and Spacious have new sizes.** Names and tokens stay the same, but a layout measured against 28px or 44px controls needs a look, and so does any `size="sm"` control in a tight spot: it is 4px taller. A component you made small with `density-compact` takes `control-sm` instead. In a project with copied components, `npx fabcli@latest add density` brings the new numbers.
+
+**Rounded, Squircle and Pill are gone.** The theme key is `radius`, not `shape`, with `small`, `medium`, `large` or `xlarge`. Old themes, links and commands still work: `rounded` and `squircle` draw Medium, and `pill` draws Extra large. Change these by hand:
+
+- **Attribute:** `data-shape` on `<html>` or a section is now `data-radius`, with the new names.
+- **Items:** `radius-squircle` and `radius-pill` are now `radius-small`, `radius-medium`, `radius-large` and `radius-xlarge`. A project with copied components that used Pill runs `npx fabcli@latest add radius-xlarge`.
+- **Rounded projects** get squircle corners, about 1px larger on controls, when they update.
+- **Types:** `getThemeAttributes` returns `data-radius`, and nothing for the default theme.
 
 **BotFace's drawing helpers are new.** `BotFace`, its props and `useBotFaceState` work as before. This matters only if you import from the `lib/bot-face-*` files yourself:
 
@@ -363,6 +544,10 @@ A desktop app the CLI creates with Tauri lets the page have drag and drop, so dr
 **Canvas's internal files moved.** Everything the docs name still comes from `canvas`. This matters only if you import from `canvas-context`, `canvas-edge` or `canvas-commands` yourself: `CanvasStateContext`, `CanvasContextValue`, `CanvasEdgeMarkers`, `CanvasEdgeExtras`, `CanvasCommandDialog`, `getMarkerId` and `getNodeName` are gone. Read the graph with `useCanvas` instead.
 
 ## Docs
+
+**Get started in four steps.** [Get started](/create) now sets the look and the App Shell in one step, with the homepage's look bar over a live preview, and says less along the way. Links to the old Shell step still work.
+
+**Shuffle a look.** The look bar on the homepage and Get started has a Shuffle button that changes every setting but density.
 
 Canvas has a page for each kit and part, two new guides, [Build a canvas kit](/docs/advanced/canvas/kits) and [Commands and tools](/docs/advanced/canvas/commands), and its other six guides are rewritten.
 

@@ -7,7 +7,7 @@
      hover or while the button's popup is open. As it starts to load, the label
      fades out on the same timing. */
 .cn-button {
-  @apply motion-press cursor-pointer rounded-(--radius-control) border border-transparent text-(length:--type-base-size) leading-(--type-base-leading) font-medium duration-feedback ease-feedback focus-visible:ring-1 focus-visible:ring-ring aria-disabled:cursor-not-allowed aria-invalid:ring-1 aria-invalid:ring-destructive/50 data-loading:transition-[color,background-color,border-color,opacity,box-shadow,scale,-webkit-text-fill-color] [&_svg]:transition-[stroke-width] [&_svg]:duration-feedback [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] hover:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] aria-expanded:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] [&_svg[data-icon=inline-end]:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-14) [&_svg[data-icon=inline-end]:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-14)] hover:[&_svg[data-icon=inline-end]:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-14)+0.25)] aria-expanded:[&_svg[data-icon=inline-end]:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-14)+0.25)] data-loading:[&>*]:transition-opacity;
+  @apply motion-press cursor-pointer rounded-(--radius-control) border border-transparent text-(length:--type-base-size) leading-(--type-base-leading) font-medium duration-feedback ease-feedback focus-visible:ring-1 focus-visible:ring-ring aria-disabled:cursor-not-allowed aria-invalid:ring-1 aria-invalid:ring-destructive-mark data-loading:transition-[color,background-color,border-color,opacity,box-shadow,scale,-webkit-text-fill-color] [&_svg]:transition-[stroke-width] [&_svg]:duration-feedback [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)] hover:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] aria-expanded:[&_svg:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-16)+0.25)] [&_svg[data-icon=inline-end]:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-14) [&_svg[data-icon=inline-end]:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-14)] hover:[&_svg[data-icon=inline-end]:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-14)+0.25)] aria-expanded:[&_svg[data-icon=inline-end]:not([class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:calc(var(--density-icon-stroke-14)+0.25)] data-loading:[&>*]:transition-opacity;
 }
 
 /* The spinner a loading button shows on the label's centre: its icon's size,
@@ -18,16 +18,17 @@
 }
 
 /* The primary role's fill (the foreground colour while primary is
-     neutral); hover and press are the fill at 90% and 80%. React Aria
+     neutral); hover and press are opaque steps away from the label, so it
+     only gains contrast. React Aria
      reports presses with data-pressed. */
 .cn-button-variant-default {
-  @apply bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80 aria-expanded:bg-primary/80 data-pressed:bg-primary/80;
+  @apply bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-press aria-expanded:bg-primary-press data-pressed:bg-primary-press;
 }
 
 /* Transparent with a hairline edge; hover and press step through the
      interaction tokens. */
 .cn-button-variant-outline {
-  @apply border-border bg-transparent text-foreground hover:bg-hover active:bg-active aria-expanded:bg-active aria-invalid:border-destructive/50 data-pressed:bg-active;
+  @apply border-border bg-transparent text-foreground hover:bg-hover active:bg-active aria-expanded:bg-active aria-invalid:border-destructive-mark data-pressed:bg-active;
 }
 
 /* The secondary role: a translucent tint, so it takes on the surface
@@ -64,7 +65,7 @@
 }
 
 .cn-button-size-sm {
-  @apply min-h-(--density-36) gap-(--density-6) px-(--density-16) density-compact has-data-[icon=inline-end]:pe-(--density-12) has-data-[icon=inline-start]:ps-(--density-12);
+  @apply min-h-(--density-36) gap-(--density-6) px-(--density-16) control-sm has-data-[icon=inline-end]:pe-(--density-12) has-data-[icon=inline-start]:ps-(--density-12);
 }
 
 .cn-button-size-default {
@@ -72,7 +73,7 @@
 }
 
 .cn-button-size-lg {
-  @apply min-h-(--density-36) gap-(--density-6) px-(--density-16) density-spacious has-data-[icon=inline-end]:pe-(--density-12) has-data-[icon=inline-start]:ps-(--density-12);
+  @apply min-h-(--density-36) gap-(--density-6) px-(--density-16) control-lg has-data-[icon=inline-end]:pe-(--density-12) has-data-[icon=inline-start]:ps-(--density-12);
 }
 
 .cn-button-size-icon-xs {
@@ -80,7 +81,7 @@
 }
 
 .cn-button-size-icon-sm {
-  @apply size-(--density-36) density-compact;
+  @apply size-(--density-36) control-sm;
 }
 
 .cn-button-size-icon {
@@ -88,5 +89,5 @@
 }
 
 .cn-button-size-icon-lg {
-  @apply size-(--density-36) density-spacious;
+  @apply size-(--density-36) control-lg;
 }

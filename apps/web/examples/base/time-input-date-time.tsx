@@ -4,9 +4,9 @@ import { TimeInput } from "@/styles/base-fabricator/ui/time-input"
 
 export function TimeInputDateTime() {
   return (
-    <fieldset className="flex w-full max-w-sm flex-col gap-2">
+    <fieldset className="flex w-full max-w-sm flex-col gap-(--density-gap-8)">
       <legend className="mb-2 type-sm font-medium">Event starts</legend>
-      <div className="flex gap-2">
+      <div className="flex gap-(--density-gap-8)">
         <Field className="flex-1">
           <FieldLabel htmlFor="event-date" className="sr-only">
             Date

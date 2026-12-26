@@ -78,7 +78,7 @@ Built with **Fabricator UI**. Run \`bun dev\` and open
 
 export function SyntaxHighlightLanguages() {
   return (
-    <div className="grid w-full max-w-4xl gap-4 md:grid-cols-2">
+    <div className="grid w-full max-w-4xl gap-(--density-gap-16) md:grid-cols-2">
       {files.map((file) => (
         <SyntaxHighlight
           key={file.filename}

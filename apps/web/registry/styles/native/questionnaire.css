@@ -96,7 +96,7 @@
      and the box fills primary with its check. The row's press gives it the
      control's scale. */
 .cn-questionnaire-choice-indicator {
-  @apply size-[calc(var(--density-icon-16)+2px)] rounded-full border-[1.5px] border-foreground/25 data-[checked=true]:border-primary data-[invalid=true]:border-destructive data-[type=checkbox]:rounded-(--radius-mark) data-[type=checkbox]:data-[checked=true]:bg-primary;
+  @apply size-[calc(var(--density-icon-16)+2px)] rounded-full border-[1.5px] border-foreground/50 data-[checked=true]:border-primary data-[invalid=true]:border-destructive data-[type=checkbox]:rounded-(--radius-mark) data-[type=checkbox]:data-[checked=true]:bg-primary;
 }
 
 /* The mark sits in its row as an input does on the website. */
@@ -105,7 +105,7 @@
 }
 
 .cn-questionnaire-choice-indicator-dot {
-  @apply size-[calc(var(--density-icon-16)/2)] rounded-full bg-primary;
+  @apply size-[calc(var(--density-icon-16)/2)] rounded-full bg-primary-mark;
 }
 
 /* The checkbox's 12pt check, in the primary's foreground. */

@@ -38,7 +38,7 @@ export function OnboardingStepTeam({
   const size = ONBOARDING_SIZES[answers.size]
 
   return (
-    <FieldGroup className="gap-(--density-32)">
+    <FieldGroup className="gap-(--density-gap-32)">
       <Field className="gap-(--density-12)">
         <span className="flex items-baseline justify-between gap-(--density-8)">
           <FieldTitle>People</FieldTitle>

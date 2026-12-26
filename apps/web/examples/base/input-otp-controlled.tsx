@@ -12,7 +12,7 @@ export default function InputOTPControlled() {
   const [value, setValue] = React.useState("")
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-(--density-gap-8)">
       <InputOTP
         maxLength={6}
         value={value}

@@ -13,10 +13,10 @@ const UNITS: TextMotionBy[] = ["character", "word", "line", "text"]
 export function TextMotionUnits() {
   const [run, setRun] = React.useState(0)
   return (
-    <div className="flex w-full max-w-md flex-col gap-4">
+    <div className="flex w-full max-w-md flex-col gap-(--density-gap-16)">
       <dl
         key={run}
-        className="grid grid-cols-[5rem_1fr] items-baseline gap-x-4 gap-y-4"
+        className="grid grid-cols-[5rem_1fr] items-baseline gap-x-(--density-gap-16) gap-y-(--density-gap-16)"
       >
         {UNITS.map((by) => (
           <React.Fragment key={by}>

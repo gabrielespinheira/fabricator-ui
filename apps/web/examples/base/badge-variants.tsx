@@ -2,7 +2,7 @@ import { Badge } from "@/styles/base-fabricator/ui/badge"
 
 export function BadgeVariants() {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-(--density-gap-8)">
       <Badge>Default</Badge>
       <Badge variant="secondary">Secondary</Badge>
       <Badge variant="destructive">Destructive</Badge>

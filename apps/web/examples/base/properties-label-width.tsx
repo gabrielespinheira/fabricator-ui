@@ -27,7 +27,7 @@ export function PropertiesLabelWidth() {
   })
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-4">
+    <div className="flex w-full max-w-md flex-col gap-(--density-gap-16)">
       <PropertyList
         properties={properties}
         labelWidth={labelWidth}
@@ -37,7 +37,7 @@ export function PropertiesLabelWidth() {
           setValues((previous) => ({ ...previous, [id]: value }))
         }
       />
-      <div className="flex items-center gap-2 type-sm text-muted-foreground">
+      <div className="flex items-center gap-(--density-gap-8) type-sm text-muted-foreground">
         <span className="tabular-nums">Labels {labelWidth}px wide</span>
         <Button
           variant="ghost"

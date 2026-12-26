@@ -59,7 +59,9 @@ export function getWebItems(
   setup: ProjectSetup,
   baseUrl: string,
   framework: Framework | undefined,
-  allComponents: string[]
+  allComponents: string[],
+  /** What the setup's blocks import. */
+  blockItems: string[] = []
 ) {
   return [
     "@fabricator/button",
@@ -72,6 +74,7 @@ export function getWebItems(
     ...(setup.appShell
       ? ["@fabricator/app-shell", buildShellUrl(setup, baseUrl, framework)]
       : []),
+    ...blockItems,
     ...allComponents.map((name) => `@fabricator/${name}`),
   ].filter((item, index, list) => list.indexOf(item) === index)
 }
@@ -79,7 +82,8 @@ export function getWebItems(
 export function getNativeItems(
   setup: ProjectSetup,
   baseUrl: string,
-  allComponents: string[]
+  allComponents: string[],
+  blockItems: string[] = []
 ) {
   return [
     "@fabricator/fabricator-root",
@@ -92,6 +96,7 @@ export function getNativeItems(
     ...(setup.appShell
       ? ["@fabricator/app-shell", buildShellUrl(setup, baseUrl, "expo")]
       : []),
+    ...blockItems,
     ...allComponents.map((name) => `@fabricator/${name}`),
   ].filter((item, index, list) => list.indexOf(item) === index)
 }

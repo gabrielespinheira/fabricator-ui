@@ -251,6 +251,10 @@
       "types": "./dist/ui/citation-hover-card.d.ts",
       "default": "./dist/ui/citation-hover-card.js"
     },
+    "./code-editor": {
+      "types": "./dist/ui/code-editor.d.ts",
+      "default": "./dist/ui/code-editor.js"
+    },
     "./collapsible": {
       "types": "./dist/ui/collapsible.d.ts",
       "default": "./dist/ui/collapsible.js"
@@ -471,6 +475,10 @@
       "types": "./dist/hooks/use-desktop-window.d.ts",
       "default": "./dist/hooks/use-desktop-window.js"
     },
+    "./hooks/use-editor-block-drag": {
+      "types": "./dist/hooks/use-editor-block-drag.d.ts",
+      "default": "./dist/hooks/use-editor-block-drag.js"
+    },
     "./hooks/use-editor-floating": {
       "types": "./dist/hooks/use-editor-floating.d.ts",
       "default": "./dist/hooks/use-editor-floating.js"
@@ -558,6 +566,10 @@
     "./hooks/use-toast-stack": {
       "types": "./dist/hooks/use-toast-stack.d.ts",
       "default": "./dist/hooks/use-toast-stack.js"
+    },
+    "./hooks/use-tooltip-scroll": {
+      "types": "./dist/hooks/use-tooltip-scroll.d.ts",
+      "default": "./dist/hooks/use-tooltip-scroll.js"
     },
     "./hooks/use-tooltip-travel": {
       "types": "./dist/hooks/use-tooltip-travel.d.ts",
@@ -1075,6 +1087,10 @@
       "types": "./dist/lib/citation-model.d.ts",
       "default": "./dist/lib/citation-model.js"
     },
+    "./lib/code-editor-model": {
+      "types": "./dist/lib/code-editor-model.d.ts",
+      "default": "./dist/lib/code-editor-model.js"
+    },
     "./lib/color-model": {
       "types": "./dist/lib/color-model.d.ts",
       "default": "./dist/lib/color-model.js"
@@ -1122,6 +1138,10 @@
     "./lib/device-model": {
       "types": "./dist/lib/device-model.d.ts",
       "default": "./dist/lib/device-model.js"
+    },
+    "./lib/editor-blocks": {
+      "types": "./dist/lib/editor-blocks.d.ts",
+      "default": "./dist/lib/editor-blocks.js"
     },
     "./lib/editor-commands": {
       "types": "./dist/lib/editor-commands.d.ts",

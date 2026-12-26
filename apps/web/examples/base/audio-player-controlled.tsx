@@ -9,7 +9,7 @@ export function AudioPlayerControlled() {
   const [plays, setPlays] = React.useState(0)
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-3">
+    <div className="flex w-full max-w-md flex-col gap-(--density-gap-12)">
       <AudioPlayer
         src="/media/sintel-trailer.m4a"
         title="Sintel, trailer"

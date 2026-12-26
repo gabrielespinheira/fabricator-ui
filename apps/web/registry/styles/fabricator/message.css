@@ -45,8 +45,7 @@
 }
 
 /* Bubble: the message surface. Its corner is the surface role, so a
-     one-line bubble is near a capsule in Squircle and Pill and a soft card
-     in Rounded, drawn as a superellipse where the look asks for one. The
+     one-line bubble is near a capsule from Medium up and nearly square in Small. The
      corners it shares with a neighbour in a group, on the sender's side,
      tighten to the mark role; `--message-radius` and
      `--message-radius-joined` retune both. */

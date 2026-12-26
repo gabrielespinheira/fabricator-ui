@@ -33,7 +33,7 @@ export function ScrollAreaHorizontalDemo() {
       aria-label="Ink palettes"
       className="w-full max-w-96 rounded-xl bg-surface-3 shadow-surface-3"
     >
-      <div className="flex w-max gap-4 p-4">
+      <div className="flex w-max gap-(--density-gap-16) p-4">
         {palettes.map(({ name, colors }) => (
           <figure key={name}>
             <div className="flex h-40 w-32 flex-col overflow-hidden rounded-md">

@@ -11,7 +11,7 @@ const STEPS = ["Upload", "Map columns", "Check rows", "Import"]
 
 export function StepperBars() {
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-10">
+    <div className="flex w-full max-w-2xl flex-col gap-(--density-gap-40)">
       <Stepper value={2} track aria-label="Import">
         {STEPS.map((title, index) => (
           <StepperItem key={title} step={index + 1}>

@@ -39,7 +39,7 @@ const FOLDERS = [
 export function FolderGrid() {
   return (
     <div className="max-h-60 w-full scroll-fade scrollbar-none overflow-y-auto p-1">
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-1">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-(--density-gap-4)">
         {FOLDERS.map((folder) => (
           <Folder key={folder.name} color={folder.color} className="w-full">
             <FolderPreview>

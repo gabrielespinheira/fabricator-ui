@@ -869,7 +869,7 @@ function MessageActions() {
               </MessageBubbleContent>
             </MessageBubble>
             <MessageFooter className="gap-2">
-              <span className="font-normal text-destructive">
+              <span className="font-normal text-destructive-text">
                 Failed to send
               </span>
               <Button variant="secondary" size="xs">
@@ -1375,7 +1375,7 @@ function MessageBubbleButtonLinks() {
           {quickReplies.map((reply) => (
             <MessageBubble key={reply.label} variant="outline" align="end">
               <MessageBubbleContent
-                className="border-dashed border-primary"
+                className="border-dashed border-primary-mark"
                 render={
                   <button type="button" onClick={() => toast(reply.message)} />
                 }

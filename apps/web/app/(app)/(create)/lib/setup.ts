@@ -5,9 +5,12 @@
 import {
   type AppChoices,
   ASSISTANT_VALUES,
+  AUTH_PROVIDERS,
+  AUTH_VALUES,
   BACKEND_VALUES,
   BASE_VALUES,
   BASES,
+  BLOCK_VALUES,
   CLI_PACKAGE,
   DEFAULT_PROJECT_SETUP,
   DESKTOP_RUNTIME_VALUES,
@@ -15,6 +18,7 @@ import {
   formatCommand,
   type Framework,
   FRAMEWORK_VALUES,
+  getAuthSetupError,
   getPackageSetupError,
   getSetupPackageManager,
   ICON_LIBRARY_VALUES,
@@ -59,8 +63,12 @@ import {
 
 export {
   ASSISTANTS,
+  AUTH_PROVIDERS,
+  AUTH_VALUES,
   BACKENDS,
+  BLOCKS,
   canHaveBackend,
+  canHaveBlocks,
   DEFAULT_PROJECT_NAME,
   DESKTOP_RUNTIMES,
   forPackageManager,
@@ -72,7 +80,9 @@ export {
   TOOLINGS,
   RUNNERS,
   type Assistant,
+  type AuthProviderName,
   type Backend,
+  type BlockName,
   type DesktopRuntime,
   type Framework,
   type PackageManager,
@@ -116,6 +126,10 @@ export const setupParsers = {
   desktop: parseAsStringLiteral(DESKTOP_RUNTIME_VALUES).withDefault("none"),
   /** packages/backend, in a new monorepo. */
   backend: parseAsStringLiteral(BACKEND_VALUES).withDefault("none"),
+  /** Sign-in with the backend's own auth (withSignIn keeps the two in step). */
+  auth: parseAsStringLiteral(AUTH_VALUES).withDefault("none"),
+  /** Pages from the registry's blocks. */
+  blocks: parseAsArrayOf(parseAsStringLiteral(BLOCK_VALUES)).withDefault([]),
   /** What lints and formats a new monorepo. */
   tooling: parseAsStringLiteral(TOOLING_VALUES).withDefault(
     DEFAULT_PROJECT_SETUP.tooling
@@ -207,6 +221,44 @@ export function isPackageSetup(
   return choices.distribution === "package" && !getPackageAppsError(choices)
 }
 
+/** Whether these apps can have sign-in, whichever backend they use now. */
+export function canHaveSignIn(choices: AppChoices) {
+  return !getAuthSetupError({ ...choices, backend: "none", auth: "convex" })
+}
+
+/**
+ * The sign-ins to offer: the chosen backend's own, or none without one. An
+ * existing project isn't asked for its backend, so it's offered them all.
+ */
+export function getSignIns({
+  project,
+  backend,
+}: Pick<SetupChoices, "project" | "backend">) {
+  return AUTH_PROVIDERS.filter(
+    ({ value }) => project === "existing" || value === backend
+  )
+}
+
+/** The choices without a sign-in their backend can't give, as a link can ask. */
+export function withOfferedSignIn(choices: SetupChoices): SetupChoices {
+  const isOffered = getSignIns(choices).some(
+    ({ value }) => value === choices.auth
+  )
+  return isOffered ? choices : { ...choices, auth: "none" }
+}
+
+/** Keeps a chosen sign-in when the backend changes to one with its own. */
+export function withSignIn(
+  choices: SetupChoices,
+  patch: Partial<SetupChoices>
+): Partial<SetupChoices> {
+  const next = { ...choices, ...patch }
+  if (next.auth === "none") return patch
+  const [signIn] = getSignIns(next)
+  if (next.project === "existing" || signIn?.value === next.auth) return patch
+  return { ...patch, auth: signIn?.value ?? "none" }
+}
+
 /** The setup the command and the plan are written from. */
 export function toProjectSetup(setup: Setup): ProjectSetup {
   const isPackage = isPackageSetup(setup)
@@ -226,6 +278,8 @@ export function toProjectSetup(setup: Setup): ProjectSetup {
     mobileRuntime: setup.mobileRuntime,
     desktop: setup.desktop,
     backend: setup.backend,
+    auth: setup.auth,
+    blocks: setup.blocks,
     tooling: setup.tooling,
     runner: setup.runner,
     appShell: setup.appShell,

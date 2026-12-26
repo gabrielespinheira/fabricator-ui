@@ -1,7 +1,7 @@
 import * as React from "react"
 import { useControllableState } from "@rn-primitives/hooks"
 import { cn } from "cn"
-import { Pressable } from "react-native"
+import { Pressable, View } from "react-native"
 import Animated, {
   ReduceMotion,
   useAnimatedStyle,
@@ -179,6 +179,7 @@ function SwitchControl({
       }}
       {...props}
     >
+      <View pointerEvents="none" className="cn-switch-edge absolute inset-0" />
       <Animated.View
         pointerEvents="none"
         className="cn-switch-fill absolute inset-0"

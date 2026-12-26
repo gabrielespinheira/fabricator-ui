@@ -18,20 +18,9 @@ export function renderFileSvg(
   scheme?: "light" | "dark",
   size = 16
 ) {
-  const prefix = `fab-${icon.name}-`
-  const shapes = (node: FileIconData["node"]) =>
-    node
-      .map(
-        ([tag, values]) =>
-          `<${tag} ${attributes({ ...values, ...(values.mask && { mask: values.mask.replace("url(#", `url(#${prefix}`) }) })}/>`
-      )
-      .join("")
-  const masks =
-    icon.masks
-      ?.map(
-        (mask) =>
-          `<mask ${attributes({ ...mask.attributes, id: `${prefix}${mask.id}` })}>${shapes(mask.node)}</mask>`
-      )
-      .join("") ?? ""
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${getArtworkViewBox(16, 16, icon.opticalScale)}" fill="none">${masks}${shapes(scheme ? resolveFilePaint(icon.node, palette, scheme) : icon.node)}</svg>`
+  const node = scheme ? resolveFilePaint(icon.node, palette, scheme) : icon.node
+  const shapes = node
+    .map(([tag, values]) => `<${tag} ${attributes(values)}/>`)
+    .join("")
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${getArtworkViewBox(24, 24, icon.opticalScale)}" fill="none">${shapes}</svg>`
 }

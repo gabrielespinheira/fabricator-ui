@@ -27,10 +27,10 @@ These web components are not available for React Native yet. Each deferral has a
 - **Canvas Popup Triggers** (2026-12-26): The website's canvas loads its menus and tooltips after the graph, to keep a page's first load small. A native app ships with all of its code, so its bars open them directly.
 - **Canvas Popups** (2026-12-26): The website's canvas loads its menus and tooltips after the graph, to keep a page's first load small. A native app ships with all of its code, so its bars open them directly.
 - **Citation Hover Card** (2026-12-08): The web Citation's mark wired to each base's Hover Card, drawn per base beside its other UI files. A phone has no hover: React Native opens the preview in a Popover inside Citation, checked as citation.
+- **Code Editor** (2026-12-26): New web component on the browser's text area: colours are drawn under it at the same metrics, which React Native's TextInput can't promise. The rules are shared code (lib/code-editor-model.ts); a native version needs its own text view, like the Editor's.
 - **Copilot 01** (2026-12-19): New web copilot block. Its parts all exist natively (App Shell panel as a drawer, Data Table, Thread, Artifact), but the native port follows assistant-01's, which hasn't landed in the registry yet.
 - **Diagram 01** (2026-12-26): New web diagram block on App Shell and Canvas. The demo app has the phone composition, with the inspector, the library and the file menu as sheets; publishing it as a registry block waits for the first React Native screen blocks built on App Shell.
 - **Finance 01** (2026-11-17): New web dashboard block built on App Shell and the charts. Its React Native port waits for a phone layout of the KPI row, charts and tables designed for touch.
-- **Forgot Password 01** (2026-11-17): New web screen block. Its React Native port follows with the other auth blocks; the steps and rules are pure modules it can reuse.
 - **Image Generation Viewer** (2026-12-08): The web Image Generation's full-screen view wired to each base's Dialog, drawn per base beside its other UI files. React Native has one Dialog, so the viewer lives inside Image Generation, checked as image-generation.
 - **Kanban Actions** (2026-12-02): A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.
 - **Kanban Card** (2026-12-02): A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.
@@ -38,6 +38,9 @@ These web components are not available for React Native yet. Each deferral has a
 - **Kanban Composer** (2026-12-02): A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.
 - **Kanban Drag** (2026-12-02): A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.
 - **Kanban Toolbar** (2026-12-02): A part of the web Kanban, installed with it beside its other UI files. React Native ships Kanban with its own parts, checked as kanban.
+- **Landing 01** (2026-12-26): A CRM landing page: a website's page, with a site header, sections and a footer that a phone app has no place for. It stays web only.
+- **Landing 02** (2026-12-26): A bank landing page: a website's page, with a site header, sections and a footer that a phone app has no place for. It stays web only.
+- **Landing 03** (2026-12-26): A trip planner landing page: a website's page, with a site header, sections and a footer that a phone app has no place for. It stays web only.
 - **Mail 01** (2026-11-17): New web email block on App Shell. Its React Native port waits for a phone composition of the thread list, the thread sheet and the compose form; the folder, filter and selection rules are pure modules it can reuse.
 - **Markdown Image** (2026-12-24): The web Markdown's image, a client part of its own because Markdown renders in Server Components. React Native draws the same image inside Markdown, checked as markdown.
 - **Members 01** (2026-11-25): Web members block. A React Native port needs the team list, role controls and invitation flow composed for touch.
@@ -54,9 +57,8 @@ These web components are not available for React Native yet. Each deferral has a
 - **Record View Parts** (2026-12-02): A part of the web Record View, installed with it beside its other UI files. React Native ships Record View with its own parts, checked as record-view.
 - **Resource Timeline 01** (2026-12-24): New web booking block. The native Resource Timeline and Event Calendar it needs exist; its React Native screen is still to be built.
 - **Resource Timeline Header** (2026-12-24): The website's two tiers of time headings, in a file of their own. Native draws them inside resource-timeline-grid, which moves them with the scroll on the UI thread.
+- **Saas 01** (2026-12-26): New web block that combines thirteen apps in one App Shell. Its React Native port waits for the native Code Editor and for a tab layout of the apps designed for touch.
 - **Settings 01** (2026-11-25): Web settings block. A React Native port needs phone navigation for sections and a native image picker for the workspace mark.
-- **Sign In 01** (2026-11-17): New web screen block. Its React Native port (providers, Field, InputGroup and the in-form error) follows in its own change; login-01 to login-05 cover native sign-in until then.
-- **Sign Up 01** (2026-11-17): New web screen block. Its React Native port follows with sign-in-01's; signup-01 to signup-05 cover native sign-up until then.
 - **Studio 01** (2026-12-19): New web creative studio block. Its chat components need native renderers (Image Generation and Video Player exist natively), and the native port follows assistant-01's, which hasn't landed in the registry yet.
 - **Tool Approval Menu** (2026-12-08): The web Tool Approval's scope menu, drawn per base beside its other UI files. React Native draws the same menu inside Tool Approval, checked as tool-approval.
 - **Whiteboard 01** (2026-12-26): New web whiteboard block on App Shell and Canvas. The demo app has the phone composition; publishing it as a registry block waits for the first React Native screen blocks built on App Shell.

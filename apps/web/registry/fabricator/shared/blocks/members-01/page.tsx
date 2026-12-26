@@ -437,7 +437,7 @@ function MembersScreen() {
           size="lg"
           className="in-data-[size=phone]:scroll-pb-24"
         >
-          <div className="@container/members flex flex-col gap-(--density-24) in-data-[size=phone]:pb-20">
+          <div className="@container/members flex flex-col gap-(--density-gap-24) in-data-[size=phone]:pb-20">
             <div className="flex flex-col gap-(--density-4)">
               <AppShellPageTitle>Members</AppShellPageTitle>
               <p className="text-[15px] text-pretty text-muted-foreground tabular-nums">

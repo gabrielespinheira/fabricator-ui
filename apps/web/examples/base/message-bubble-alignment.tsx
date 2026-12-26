@@ -5,7 +5,7 @@ import {
 
 export function MessageBubbleAlignmentDemo() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-8 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-32) py-12">
       <MessageBubble variant="muted">
         <MessageBubbleContent>
           This bubble is aligned to the start. This is the default alignment.

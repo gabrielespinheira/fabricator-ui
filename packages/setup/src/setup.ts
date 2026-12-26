@@ -3,6 +3,12 @@
 
 import { z } from "zod"
 
+import {
+  AUTH_VALUES,
+  BLOCK_FRAMEWORKS,
+  BLOCK_VALUES,
+  getAuthSetupError,
+} from "./blocks"
 // react-package imports this module, so read getPackageSetupError only inside
 // functions: at module load it may not be defined yet.
 import { getPackageSetupError } from "./react-package"
@@ -324,6 +330,10 @@ export const projectSetupSchema = z.object({
   look: z.record(z.string(), z.string()),
   /** A backend in packages/backend. Only a new monorepo has one. */
   backend: z.enum(BACKEND_VALUES).default("none"),
+  /** Pages from the registry, each at its own route in the web app. */
+  blocks: z.array(z.enum(BLOCK_VALUES)).default([]),
+  /** Sign-in against the backend of the same name (blocks.ts). */
+  auth: z.enum(AUTH_VALUES).default("none"),
 })
 
 export type ProjectSetup = z.infer<typeof projectSetupSchema>
@@ -354,6 +364,8 @@ export const DEFAULT_PROJECT_SETUP: ProjectSetup = {
   runner: "bun",
   look: {},
   backend: "none",
+  blocks: [],
+  auth: "none",
 }
 
 export function isWebFramework(framework: Framework) {
@@ -509,7 +521,8 @@ export function hasWebApp(apps: AppChoices) {
 }
 
 /** Removes the states no project can be in, so the page and the command agree. */
-export function normalizeProjectSetup(setup: ProjectSetup): ProjectSetup {
+export function normalizeProjectSetup(rawSetup: ProjectSetup): ProjectSetup {
+  const setup = withAuthBackend(rawSetup)
   const apps = resolveApps(setup)
   return {
     ...setup,
@@ -533,7 +546,27 @@ export function normalizeProjectSetup(setup: ProjectSetup): ProjectSetup {
     assistants: ASSISTANT_VALUES.filter((assistant) =>
       setup.assistants.includes(assistant)
     ),
+    blocks: canHaveBlocks(apps)
+      ? BLOCK_VALUES.filter((block) => setup.blocks.includes(block))
+      : [],
   }
+}
+
+/** The blocks are web pages, in a framework the CLI writes routes for. */
+export function canHaveBlocks(apps: AppChoices) {
+  return (
+    apps.project === "existing" ||
+    (hasWebApp(apps) && BLOCK_FRAMEWORKS.includes(apps.framework))
+  )
+}
+
+/** A sign-in chosen alone brings its backend; one that can't be set up goes. */
+function withAuthBackend(setup: ProjectSetup): ProjectSetup {
+  if (setup.auth === "none") return setup
+  if (getAuthSetupError(setup)) return { ...setup, auth: "none" }
+  return setup.project === "existing"
+    ? setup
+    : { ...setup, backend: setup.auth }
 }
 
 /**
@@ -549,7 +582,7 @@ export const LOOK_KEYS = [
   "success",
   "warning",
   "destructive",
-  "shape",
+  "radius",
   "motion",
   "density",
   "loader",
@@ -581,7 +614,7 @@ export function lookArgs(look: Record<string, string>) {
     : known
 }
 
-/** `{ shape: "pill" }` → `shape=pill`, the format of `--look` and `--shell`. */
+/** `{ radius: "large" }` → `radius=large`, the format of `--look` and `--shell`. */
 export function writeKeyValues(values: Record<string, string>) {
   return Object.entries(values)
     .map(([key, value]) => `${key}=${value}`)

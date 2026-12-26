@@ -1,7 +1,7 @@
 export function ScrollFadeSize() {
   return (
-    <div className="mx-auto flex w-full max-w-xs flex-col gap-6">
-      <div className="flex flex-col gap-3">
+    <div className="mx-auto flex w-full max-w-xs flex-col gap-(--density-gap-24)">
+      <div className="flex flex-col gap-(--density-gap-12)">
         <div className="overflow-hidden rounded-2xl border">
           <div className="h-48 scroll-fade scrollbar-none overflow-y-auto scroll-fade-4">
             <ScrollFadeSizeItems />
@@ -11,7 +11,7 @@ export function ScrollFadeSize() {
           scroll-fade-4
         </p>
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-(--density-gap-12)">
         <div className="overflow-hidden rounded-2xl border">
           <div className="h-48 scroll-fade scrollbar-none overflow-y-auto scroll-fade-24">
             <ScrollFadeSizeItems />

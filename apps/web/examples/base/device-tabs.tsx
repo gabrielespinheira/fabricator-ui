@@ -54,8 +54,8 @@ export function DeviceTabs() {
   const openTab = TABS.find((tab) => tab.value === value)
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-8">
-      <div className="flex flex-col gap-3">
+    <div className="flex w-full max-w-2xl flex-col gap-(--density-gap-32)">
+      <div className="flex flex-col gap-(--density-gap-12)">
         <Device
           variant="chrome"
           tabs={TABS}

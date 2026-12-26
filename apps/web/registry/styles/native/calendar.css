@@ -10,7 +10,7 @@
 
 /* Months side by side from md, stacked below it. */
 .cn-calendar-months {
-  @apply gap-(--density-16) md:gap-(--density-24);
+  @apply gap-(--density-16) md:gap-(--density-gap-24);
 }
 
 /* The month buttons sit on the first and last day columns, inset as the

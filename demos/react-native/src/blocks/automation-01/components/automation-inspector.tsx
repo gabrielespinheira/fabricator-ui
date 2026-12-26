@@ -55,7 +55,7 @@ export function AutomationInspector({
       </AppShellPanelHeader>
       <AppShellPanelContent
         keyboardShouldPersistTaps="handled"
-        contentContainerClassName="gap-(--density-24) px-(--density-16) pt-(--density-8) pb-(--density-24)"
+        contentContainerClassName="gap-(--density-gap-24) px-(--density-16) pt-(--density-8) pb-(--density-gap-24)"
       >
         {step && <StepSummary canvas={canvas} node={step} />}
         {hasSelection && (

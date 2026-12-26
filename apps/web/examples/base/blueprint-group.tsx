@@ -32,18 +32,18 @@ const FEATURES = [
 export function BlueprintGroupExample() {
   const [run, setRun] = React.useState(0)
   return (
-    <div className="flex w-full flex-col items-center gap-8 py-8">
+    <div className="flex w-full flex-col items-center gap-(--density-gap-32) py-8">
       <BlueprintGroup
         key={run}
-        className="grid w-full max-w-2xl gap-6 sm:grid-cols-3"
+        className="grid w-full max-w-2xl gap-(--density-gap-24) sm:grid-cols-3"
       >
         {FEATURES.map(({ title, text, icon: Icon }) => (
           <Blueprint key={title}>
-            <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground">
+            <div className="flex flex-col gap-(--density-gap-12) rounded-xl border bg-card p-4 text-card-foreground">
               <div className="grid size-9 place-items-center rounded-lg bg-muted">
                 <Icon className="size-4" />
               </div>
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-(--density-gap-4)">
                 <p className="type-sm font-medium">{title}</p>
                 <p className="type-sm text-muted-foreground">{text}</p>
               </div>

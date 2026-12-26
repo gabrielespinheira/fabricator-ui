@@ -106,7 +106,7 @@ function WindowControls({ shellWindow }: { shellWindow: AppShellWindow }) {
     return (
       <div
         aria-hidden
-        className="pointer-events-none fixed start-4 top-[23px] z-50 flex h-3.5 items-center gap-2"
+        className="pointer-events-none fixed start-4 top-[23px] z-50 flex h-3.5 items-center gap-(--density-gap-8)"
       >
         <span className="size-3 rounded-full bg-[#ff5f57]" />
         <span className="size-3 rounded-full bg-[#febc2e]" />
@@ -197,7 +197,7 @@ export function AppShellDesktop() {
             </TabStrip>
             <AppShellPanelTrigger panel="details" />
           </AppShellHeader>
-          <AppShellContent className="flex flex-col items-start gap-4 p-6">
+          <AppShellContent className="flex flex-col items-start gap-(--density-gap-16) p-6">
             <p className="max-w-md type-sm text-muted-foreground">
               The sidebar toggle sits beside the traffic lights, and the tab row
               centres on them. The sidebar shows the window&apos;s material

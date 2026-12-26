@@ -88,7 +88,7 @@
 
 /* Now: the calendar's destructive line, under the names. */
 .cn-resource-timeline-now {
-  @apply z-[5] w-px bg-destructive;
+  @apply z-[5] w-px bg-destructive-mark;
 }
 
 /* MARK: Rows */
@@ -131,7 +131,7 @@
 }
 
 .cn-resource-timeline-resource-dot {
-  @apply size-(--density-8) rounded-full bg-(--event-calendar-fill-light) dark:bg-(--event-calendar-fill-dark);
+  @apply size-(--density-8) rounded-full bg-(--event-calendar-mark-light) dark:bg-(--event-calendar-mark-dark);
 }
 
 .cn-resource-timeline-lane {
@@ -163,7 +163,7 @@
      washes, 24 tall with 4 under it. Its name stays at the edge of the view
      while the bar scrolls past. A cut end is square: the event goes on. */
 .cn-resource-timeline-event {
-  @apply h-[calc(var(--resource-timeline-lane)-var(--density-4))] min-w-1.5 cursor-pointer rounded-(--radius-mark) bg-[color-mix(in_srgb,var(--event-calendar-fill)_var(--event-calendar-wash),var(--event-calendar-surface,var(--background)))] text-(length:--type-sm-size) leading-(--type-sm-leading) text-(--event-calendar-text) outline-none [--event-calendar-fill:var(--event-calendar-fill-light)] [--event-calendar-foreground:var(--event-calendar-foreground-light)] [--event-calendar-text:var(--event-calendar-text-light)] [--event-calendar-wash:22%] hover:[--event-calendar-wash:26%] focus-visible:z-[2] focus-visible:ring-2 focus-visible:ring-ring data-blocked:bg-destructive data-blocked:text-destructive-foreground data-draft:shadow-surface-3 data-ends-after:rounded-e-none data-lifted:opacity-40 data-past:[--event-calendar-wash:12%] data-pending:cursor-progress data-pending:opacity-60 data-solid:not-data-blocked:bg-(--event-calendar-fill) data-solid:not-data-blocked:text-(--event-calendar-foreground) data-starts-before:rounded-s-none data-[status=tentative]:not-data-solid:bg-(--event-calendar-surface) data-[status=tentative]:not-data-solid:ring-1 data-[status=tentative]:not-data-solid:ring-(--event-calendar-fill)/50 data-[status=tentative]:not-data-solid:ring-inset dark:[--event-calendar-fill:var(--event-calendar-fill-dark)] dark:[--event-calendar-foreground:var(--event-calendar-foreground-dark)] dark:[--event-calendar-text:var(--event-calendar-text-dark)] dark:[--event-calendar-wash:32%] dark:hover:[--event-calendar-wash:36%] dark:data-past:[--event-calendar-wash:18%] data-selected:z-[1] data-selected:shadow-surface-3 data-selected:ring-2 data-selected:ring-(--event-calendar-surface);
+  @apply h-[calc(var(--resource-timeline-lane)-var(--density-4))] min-w-1.5 cursor-pointer rounded-(--radius-mark) bg-[color-mix(in_srgb,var(--event-calendar-fill)_var(--event-calendar-wash),var(--event-calendar-surface,var(--background)))] text-(length:--type-sm-size) leading-(--type-sm-leading) text-(--event-calendar-text) outline-none [--event-calendar-fill:var(--event-calendar-fill-light)] [--event-calendar-foreground:var(--event-calendar-foreground-light)] [--event-calendar-mark:var(--event-calendar-mark-light)] [--event-calendar-text:var(--event-calendar-text-light)] [--event-calendar-wash:22%] hover:[--event-calendar-wash:26%] focus-visible:z-[2] focus-visible:ring-2 focus-visible:ring-ring data-blocked:bg-destructive data-blocked:text-destructive-foreground data-draft:shadow-surface-3 data-ends-after:rounded-e-none data-lifted:opacity-40 data-past:[--event-calendar-wash:12%] data-pending:cursor-progress data-pending:opacity-60 data-solid:not-data-blocked:bg-(--event-calendar-fill) data-solid:not-data-blocked:text-(--event-calendar-foreground) data-starts-before:rounded-s-none data-[status=tentative]:not-data-solid:bg-(--event-calendar-surface) data-[status=tentative]:not-data-solid:ring-1 data-[status=tentative]:not-data-solid:ring-(--event-calendar-mark)/50 data-[status=tentative]:not-data-solid:ring-inset dark:[--event-calendar-fill:var(--event-calendar-fill-dark)] dark:[--event-calendar-foreground:var(--event-calendar-foreground-dark)] dark:[--event-calendar-mark:var(--event-calendar-mark-dark)] dark:[--event-calendar-text:var(--event-calendar-text-dark)] dark:[--event-calendar-wash:32%] dark:hover:[--event-calendar-wash:36%] dark:data-past:[--event-calendar-wash:18%] data-selected:z-[1] data-selected:shadow-surface-3 data-selected:ring-2 data-selected:ring-(--event-calendar-surface);
 }
 
 .cn-resource-timeline-event-content {

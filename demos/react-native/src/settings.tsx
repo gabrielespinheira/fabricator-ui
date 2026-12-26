@@ -145,7 +145,7 @@ function SettingSelect({
 /**
  * The website's settings menu, for this app: the same choices in the same order.
  * Icons stay on the web: the app ships one icon library. A link
- * (fabricator-ui://look?surface=220_0.035&shape=pill) sets the look at once.
+ * (fabricator-ui://look?surface=220_0.035&radius=large) sets the look at once.
  */
 export function SettingsCard({ className }: { className?: string }) {
   const { look, setLook, isSoundOn, setIsSoundOn } = useThemeSettings()

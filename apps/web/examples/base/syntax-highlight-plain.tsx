@@ -5,7 +5,7 @@ import {
 
 export function SyntaxHighlightPlain() {
   return (
-    <dl className="grid w-full max-w-md gap-2 rounded-xl bg-muted p-3 type-xs">
+    <dl className="grid w-full max-w-md gap-(--density-gap-8) rounded-xl bg-muted p-3 type-xs">
       <div className="grid gap-0.5">
         <dt className="text-muted-foreground">Command</dt>
         <dd className="min-w-0">

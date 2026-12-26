@@ -24,7 +24,7 @@ export function EmptyInCard() {
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <div className="flex gap-2">
+        <div className="flex gap-(--density-gap-8)">
           <Button render={<a href="#" />} nativeButton={false}>
             Create project
           </Button>

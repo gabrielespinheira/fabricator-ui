@@ -5,7 +5,7 @@
      picker in a popover), lg spacious. Rows take the nested corner, so the
      glide highlight does too. */
 .cn-command {
-  @apply rounded-(--radius-surface)! bg-surface-3 text-popover-foreground [--fluid-hover-radius:var(--radius-nested)] in-data-[slot=dialog-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent data-[size=lg]:density-spacious data-[size=sm]:density-compact;
+  @apply rounded-(--radius-surface)! bg-surface-3 text-popover-foreground [--fluid-hover-radius:var(--radius-nested)] in-data-[slot=dialog-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent data-[size=lg]:control-lg data-[size=sm]:control-sm;
 }
 
 /* The palette: wider than a dialog (40rem), anchored by its top so the
@@ -73,7 +73,7 @@
 /* No results: a tile with the search icon, the message in foreground and a
      suggestion under it, centred with room to breathe. */
 .cn-command-empty {
-  @apply gap-(--density-4) px-(--density-16) py-(--density-32);
+  @apply gap-(--density-4) px-(--density-16) py-(--density-gap-32);
 }
 
 .cn-command-empty-icon {

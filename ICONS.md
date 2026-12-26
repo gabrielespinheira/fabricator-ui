@@ -12,4 +12,8 @@ The AI drawings use the same grid and line weight. Connected nodes meet at their
 
 The user, wrench and shield bots share a closed head with a centred antenna and short side tabs. Their badges sit clear of the lower-right corner, and Duotone tints the head.
 
+## Files icons
+
+Files icons are the one set in colour, and the one drawn as solid shapes in two layers. The part that faces you is solid. What sits behind it (a page fold, a chip's pins, a whole folder behind its mark) is the same hue at 45%. Details are cut out of the shape, and cuts and gaps are at least 1.5 units, 1 px at 16 px. Letters appear only when the logo or the format's name is letters. Every named folder shares the plain folder's frame, with its mark in front at the lower right. Config, lock and definition files share one gray badge in the same corner. An icon uses one of ten hues, each at 3:1 or more on the light and dark page. Generic files and folders are gray.
+
 The fabricator skill carries these rules to projects that draw their own icons, in `skills/fabricator/assets/ICONS.md`. Change both together.

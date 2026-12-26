@@ -9,7 +9,7 @@ import {
 
 export function FolderGlass() {
   return (
-    <div className="flex max-w-full scroll-fade-x scrollbar-none gap-2 overflow-x-auto p-1">
+    <div className="flex max-w-full scroll-fade-x scrollbar-none gap-(--density-gap-8) overflow-x-auto p-1">
       <Folder variant="glass" className="shrink-0">
         <FolderPreview>
           <FolderFiles>

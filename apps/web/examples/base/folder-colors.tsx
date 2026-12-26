@@ -22,7 +22,7 @@ const COLORS = [
 export function FolderColors() {
   return (
     <div className="max-w-full scroll-fade-x scrollbar-none overflow-x-auto p-1">
-      <div className="grid grid-flow-col grid-rows-2 gap-1">
+      <div className="grid grid-flow-col grid-rows-2 gap-(--density-gap-4)">
         {COLORS.map(({ color, name }) => (
           <Folder key={name} color={color} size="sm" className="shrink-0">
             <FolderPreview>

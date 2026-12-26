@@ -1155,25 +1155,11 @@
     "date": "2026-12-08"
   },
   {
-    "item": "sign-in-01",
+    "item": "saas-01",
     "kind": "component",
-    "name": "sign-in-01",
-    "reason": "New web screen block. Its React Native port (providers, Field, InputGroup and the in-form error) follows in its own change; login-01 to login-05 cover native sign-in until then.",
-    "date": "2026-11-17"
-  },
-  {
-    "item": "sign-up-01",
-    "kind": "component",
-    "name": "sign-up-01",
-    "reason": "New web screen block. Its React Native port follows with sign-in-01's; signup-01 to signup-05 cover native sign-up until then.",
-    "date": "2026-11-17"
-  },
-  {
-    "item": "forgot-password-01",
-    "kind": "component",
-    "name": "forgot-password-01",
-    "reason": "New web screen block. Its React Native port follows with the other auth blocks; the steps and rules are pure modules it can reuse.",
-    "date": "2026-11-17"
+    "name": "saas-01",
+    "reason": "New web block that combines thirteen apps in one App Shell. Its React Native port waits for the native Code Editor and for a tab layout of the apps designed for touch.",
+    "date": "2026-12-26"
   },
   {
     "item": "finance-01",
@@ -2516,7 +2502,7 @@
     "item": "input-group",
     "kind": "look",
     "name": "keycap-corner",
-    "reason": "The website gives a Kbd inside an addon --radius-addon-key, concentric with the frame, through a child selector. React Native has no selector to reach a Kbd inside the addon, so it keeps the mark corner. The two agree in Rounded and Squircle at every density; in Pill the native keycap is up to 4pt squarer.",
+    "reason": "The website gives a Kbd inside an addon --radius-addon-key, concentric with the frame, through a child selector. React Native has no selector to reach a Kbd inside the addon, so it keeps the mark corner. The two agree at every size but Extra large, where the native keycap is under 1pt squarer.",
     "date": "2026-12-13"
   },
   {
@@ -3833,6 +3819,167 @@
     "kind": "component",
     "name": "canvas-popups",
     "reason": "The website's canvas loads its menus and tooltips after the graph, to keep a page's first load small. A native app ships with all of its code, so its bars open them directly.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "code-editor",
+    "kind": "component",
+    "name": "code-editor",
+    "reason": "New web component on the browser's text area: colours are drawn under it at the same metrics, which React Native's TextInput can't promise. The rules are shared code (lib/code-editor-model.ts); a native version needs its own text view, like the Editor's.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "export",
+    "name": "EditorBlockHandle",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "export",
+    "name": "EditorSlashMenu",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-block-add",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-block-grip",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-block-handle",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-drag-ghost",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-drop-line",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-menu-heading",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-slash-item",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "slot",
+    "name": "editor-slash-menu",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "placeholder",
+    "name": "cn-editor-block-handle",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "placeholder",
+    "name": "cn-editor-block-handle-button",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "placeholder",
+    "name": "cn-editor-drag-ghost",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "placeholder",
+    "name": "cn-editor-drop-line",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "editor",
+    "kind": "placeholder",
+    "name": "cn-editor-menu-heading",
+    "reason": "The native editor's surface is one text view (packages/editor-native) that draws every block itself, so there is no element per block to hang a handle on or drag. Moving blocks and filtering the menu are shared code (lib/editor-blocks.ts), ready for a native design.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "markdown",
+    "kind": "export",
+    "name": "MarkdownCallout",
+    "reason": "React Native draws a callout as a quote until it has its own, and saves it back unchanged.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "markdown",
+    "kind": "slot",
+    "name": "markdown-callout",
+    "reason": "React Native draws a callout as a quote until it has its own, and saves it back unchanged.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "markdown",
+    "kind": "placeholder",
+    "name": "cn-markdown-callout",
+    "reason": "React Native draws a callout as a quote until it has its own, and saves it back unchanged.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "markdown",
+    "kind": "placeholder",
+    "name": "cn-markdown-callout-icon",
+    "reason": "React Native draws a callout as a quote until it has its own, and saves it back unchanged.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "landing-01",
+    "kind": "component",
+    "name": "landing-01",
+    "reason": "A CRM landing page: a website's page, with a site header, sections and a footer that a phone app has no place for. It stays web only.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "landing-02",
+    "kind": "component",
+    "name": "landing-02",
+    "reason": "A bank landing page: a website's page, with a site header, sections and a footer that a phone app has no place for. It stays web only.",
+    "date": "2026-12-26"
+  },
+  {
+    "item": "landing-03",
+    "kind": "component",
+    "name": "landing-03",
+    "reason": "A trip planner landing page: a website's page, with a site header, sections and a footer that a phone app has no place for. It stays web only.",
     "date": "2026-12-26"
   }
 ]

@@ -26,7 +26,7 @@ const WINDOWS = [
 
 export function DeviceBrowsers() {
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-8">
+    <div className="flex w-full max-w-2xl flex-col gap-(--density-gap-32)">
       {WINDOWS.map(({ variant, url, title, block, alt }) => (
         <Device key={variant} variant={variant} url={url} title={title}>
           <img

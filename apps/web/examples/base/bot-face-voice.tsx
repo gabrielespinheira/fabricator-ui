@@ -36,7 +36,7 @@ export function BotFaceVoice() {
   const isLive = microphone.state === "live"
 
   return (
-    <div className="flex flex-col items-center gap-6 py-4">
+    <div className="flex flex-col items-center gap-(--density-gap-24) py-4">
       <BotFace
         state={isLive ? "listening" : "idle"}
         voiceLevel={loudness}

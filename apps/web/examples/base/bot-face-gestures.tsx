@@ -11,7 +11,7 @@ import { Button } from "@/styles/base-fabricator/ui/button"
 export function BotFaceGestures() {
   const face = React.useRef<BotFaceActions>(null)
   return (
-    <div className="flex flex-col items-center gap-8">
+    <div className="flex flex-col items-center gap-(--density-gap-32)">
       <BotFace
         actionsRef={face}
         shape="flower"
@@ -20,7 +20,7 @@ export function BotFaceGestures() {
         size="lg"
         aria-label="Fabricator assistant"
       />
-      <div className="flex flex-wrap justify-center gap-2">
+      <div className="flex flex-wrap justify-center gap-(--density-gap-8)">
         <Button variant="outline" onClick={() => face.current?.play("greet")}>
           Say hello
         </Button>

@@ -262,7 +262,7 @@ export default function Page() {
           <AppShellPanelTrigger panel="details" />
         </AppShellHeader>
         <AppShellContent>
-          <div className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
+          <div className="mx-auto flex max-w-3xl flex-col gap-(--density-gap-24) p-(--density-gap-24)">
             <AppShellPageTitle>Q4 launch</AppShellPageTitle>
             {Array.from({ length: 6 }, (_, index) => (
               <div
@@ -291,10 +291,10 @@ export default function Page() {
           <AppShellPanelTabs />
           <AppShellPanelClose />
         </AppShellPanelHeader>
-        <AppShellPanelView value="details" className="p-4">
+        <AppShellPanelView value="details" className="p-(--density-gap-16)">
           Owner, status, dates and links.
         </AppShellPanelView>
-        <AppShellPanelView value="activity" className="p-4">
+        <AppShellPanelView value="activity" className="p-(--density-gap-16)">
           What changed, and who changed it.
         </AppShellPanelView>
       </AppShellPanel>

@@ -4,8 +4,8 @@ import { Toggle } from "@/styles/base-fabricator/ui/toggle"
 
 export function ToggleSizes() {
   return (
-    <div className="flex flex-col items-center gap-4">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-col items-center gap-(--density-gap-16)">
+      <div className="flex flex-wrap items-center gap-(--density-gap-8)">
         <Toggle variant="outline" aria-label="Toggle small" size="sm">
           Small
         </Toggle>
@@ -21,7 +21,7 @@ export function ToggleSizes() {
           Large
         </Toggle>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-(--density-gap-8)">
         <Toggle variant="outline" aria-label="Bookmark, small" size="sm">
           <BookmarkIcon />
         </Toggle>

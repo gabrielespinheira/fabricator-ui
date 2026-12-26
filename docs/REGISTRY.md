@@ -50,9 +50,9 @@ Items are objects in each folder's `_registry.ts`, typed `Registry["items"]` fro
 
 - **Type:** `registry:ui` (primitive), `:component` (composed), `:block`, `:page` (route), `:hook`, `:lib`, `:theme` (tokens), `:base` (init payload), `:font`, `:file` / `:item` (config or agent files).
 - `registry:page` and `registry:file` need an explicit `target`; blocks use `app/<route>/page.tsx`. The CLI remaps per framework.
-- **Names:** blocks `<category>-<nn>` (`login-01`); examples `<component>-example` or `<component>-<intent>`. An item name is public: renaming one is a breaking change.
+- **Names:** blocks `<category>-<nn>` (`auth-01`); examples `<component>-example` or `<component>-<intent>`. An item name is public: renaming one is a breaking change.
 - New tokens ship in the item's `cssVars` (`theme`, `light`, `dark`); new CSS (`@utility`, `@keyframes`) in `css`.
-- Fabricator's screen blocks are declared in `registry/fabricator/blocks.ts`: the page's route, then the block's `components/`, `lib/` and `hooks/` files, named after its subject (`sign-in-form.tsx`) so two blocks never write the same path. Pure `lib/` files get colocated tests, which are not published. Fabricator blocks compile into `styles/<base>-fabricator/blocks/`, and the Fabricator styles' index and component shards list them, so the site previews them at `/view/<base>-fabricator/<name>`.
+- Fabricator's screen blocks are declared in `registry/fabricator/blocks.ts`: the page's route, then the block's `components/`, `lib/` and `hooks/` files, named after its subject (`auth-code-form.tsx`) so two blocks never write the same path. Pure `lib/` files get colocated tests, which are not published. Fabricator blocks compile into `styles/<base>-fabricator/blocks/`, and the Fabricator styles' index and component shards list them, so the site previews them at `/view/<base>-fabricator/<name>`. A block's pictures live in `public/media/` and its source names them from the root (`/media/landing/cafe.webp`); the published item points them at the website (`resolveMediaUrls` in `scripts/registry-component-source.ts`), so an installed page shows them until the project adds its own.
 - A Base UI file a Fabricator item ships (`ui/hold-button.tsx`) lives in `registry/bases/base/` beside the base's own; shared code reaches it through `@/registry/bases/__base__/…`.
 
 ## Build

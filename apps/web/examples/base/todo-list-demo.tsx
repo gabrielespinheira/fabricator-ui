@@ -69,7 +69,7 @@ export function TodoListDemo() {
   }, [run])
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-3">
+    <div className="flex w-full max-w-md flex-col gap-(--density-gap-12)">
       <TodoList
         key={run}
         items={getPlanAt(step)}

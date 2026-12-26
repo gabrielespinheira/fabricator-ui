@@ -62,6 +62,16 @@
   @apply border-s-2 border-border ps-[1em] text-muted-foreground;
 }
 
+/* A callout is an Alert in the document's own type: the neutral panel, with
+     only the icon in the kind's status colour, centred on the first line. */
+.cn-markdown-callout {
+  @apply gap-[0.625em] rounded-(--radius-surface) bg-hover p-[0.875em] data-[kind=caution]:[--callout:var(--destructive-mark)] data-[kind=important]:[--callout:var(--primary-text)] data-[kind=note]:[--callout:var(--info-mark)] data-[kind=tip]:[--callout:var(--success-mark)] data-[kind=warning]:[--callout:var(--warning-mark)];
+}
+
+.cn-markdown-callout-icon {
+  @apply h-[1lh] text-(--callout) select-none [&_svg]:size-[1.125em];
+}
+
 /* Code blocks are Syntax Highlight itself: its panel, title bar, Copy and
      syntax colours, at its own type size whatever the document's. */
 .cn-markdown-code-block {
@@ -93,7 +103,7 @@
      outline, centred on the first line where the bullet would be. Checked
      fills with the primary role and the check pops in in its foreground. */
 .cn-markdown-task-checkbox {
-  @apply absolute -start-[1.5em] top-[calc((1lh-1.125em)/2)] flex size-[1.125em] items-center justify-center rounded-[0.375em] border-[1.5px] border-foreground/25 bg-transparent text-primary-foreground transition-[background-color,border-color,scale] duration-feedback ease-feedback data-checked:border-primary data-checked:bg-primary;
+  @apply absolute -start-[1.5em] top-[calc((1lh-1.125em)/2)] flex size-[1.125em] items-center justify-center rounded-[0.375em] border-[1.5px] border-foreground/50 bg-transparent text-primary-foreground transition-[background-color,border-color,scale] duration-feedback ease-feedback data-checked:border-primary data-checked:bg-primary;
 }
 
 .cn-markdown-task-check {

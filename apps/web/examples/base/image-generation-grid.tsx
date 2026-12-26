@@ -91,7 +91,7 @@ export function ImageGenerationGridExample() {
   const [note, setNote] = React.useState("")
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-3">
+    <div className="flex w-full max-w-md flex-col gap-(--density-gap-12)">
       <ImageGenerationGrid
         images={images}
         prompt={PROMPT}

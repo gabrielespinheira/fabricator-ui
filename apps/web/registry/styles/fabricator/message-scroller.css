@@ -18,7 +18,7 @@
      need air before the next question. Messages from one sender keep
      Message Group's 4px. */
 .cn-message-scroller-content {
-  @apply gap-(--density-24);
+  @apply gap-(--density-gap-24);
 }
 
 /* The row above the first message: one control height, so the load

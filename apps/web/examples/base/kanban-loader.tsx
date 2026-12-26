@@ -117,8 +117,8 @@ function KanbanLoaderDemo() {
   )
 
   return (
-    <main className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
+    <main className="flex min-w-0 flex-col gap-(--density-gap-16)">
+      <div className="flex flex-wrap items-center gap-(--density-gap-8)">
         <h1 className="mr-auto font-semibold">Issue queue</h1>
         <Button
           variant="outline"

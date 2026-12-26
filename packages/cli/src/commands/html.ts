@@ -17,7 +17,7 @@ export type HtmlNewOptions = {
 export async function createHtmlPage(file: string, options: HtmlNewOptions) {
   if (options.block !== undefined && !isItemName(options.block))
     fail(
-      `Invalid block name: ${options.block}. Use a registry name such as login-01.`
+      `Invalid block name: ${options.block}. Use a registry name such as auth-01.`
     )
   const target = path.resolve(resolveCwd(options.cwd), file)
   if (path.extname(target) !== ".html")
@@ -47,7 +47,7 @@ export function createHtmlCommand(): Command {
     .command("new")
     .description("write a wireframe page that loads Fabricator UI from the CDN")
     .argument("<file>", "the .html file to create")
-    .option("--block <name>", "start from a registry block, such as login-01")
+    .option("--block <name>", "start from a registry block, such as auth-01")
     .option("-f, --force", "replace the file if it exists")
     .option(
       "-c, --cwd <cwd>",

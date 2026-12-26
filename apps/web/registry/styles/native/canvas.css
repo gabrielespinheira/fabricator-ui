@@ -39,7 +39,7 @@
      and fills faintly. A proposal's are dashed. A kind nobody knows, and a
      place held for a step, are dashed outlines. */
 .cn-canvas-node-ring {
-  @apply corner-curve rounded-(--radius-surface) data-[invalid=true]:border data-[invalid=true]:border-destructive/50 data-[mark=added]:border-[1.5px] data-[mark=added]:border-dashed data-[mark=added]:border-success data-[mark=changed]:border-[1.5px] data-[mark=changed]:border-info data-[mark=removed]:border-[1.5px] data-[mark=removed]:border-dashed data-[mark=removed]:border-destructive data-[receiving=true]:border-[1.5px] data-[receiving=true]:border-primary data-[receiving=true]:bg-primary/8 data-[selected=true]:border-[1.5px] data-[selected=true]:border-primary data-[status=error]:border data-[status=error]:border-destructive-border data-[selected=true]:data-[status=error]:border-[1.5px] data-[selected=true]:data-[status=error]:border-primary data-[status=running]:border data-[status=running]:border-info-border data-[selected=true]:data-[status=running]:border-[1.5px] data-[selected=true]:data-[status=running]:border-primary data-[status=success]:border data-[status=success]:border-success-border data-[selected=true]:data-[status=success]:border-[1.5px] data-[selected=true]:data-[status=success]:border-primary data-[status=warning]:border data-[status=warning]:border-warning-border data-[selected=true]:data-[status=warning]:border-[1.5px] data-[selected=true]:data-[status=warning]:border-primary data-[variant=placeholder]:border data-[variant=placeholder]:border-dashed data-[variant=placeholder]:border-foreground/20 data-[variant=unknown]:border data-[variant=unknown]:border-dashed data-[variant=unknown]:border-foreground/30;
+  @apply corner-curve rounded-(--radius-surface) data-[invalid=true]:border data-[invalid=true]:border-destructive-mark data-[mark=added]:border-[1.5px] data-[mark=added]:border-dashed data-[mark=added]:border-success-mark data-[mark=changed]:border-[1.5px] data-[mark=changed]:border-info-mark data-[mark=removed]:border-[1.5px] data-[mark=removed]:border-dashed data-[mark=removed]:border-destructive-mark data-[receiving=true]:border-[1.5px] data-[receiving=true]:border-primary-mark data-[receiving=true]:bg-primary/8 data-[selected=true]:border-[1.5px] data-[selected=true]:border-primary-mark data-[status=error]:border data-[status=error]:border-destructive-border data-[selected=true]:data-[status=error]:border-[1.5px] data-[selected=true]:data-[status=error]:border-primary-mark data-[status=running]:border data-[status=running]:border-info-border data-[selected=true]:data-[status=running]:border-[1.5px] data-[selected=true]:data-[status=running]:border-primary-mark data-[status=success]:border data-[status=success]:border-success-border data-[selected=true]:data-[status=success]:border-[1.5px] data-[selected=true]:data-[status=success]:border-primary-mark data-[status=warning]:border data-[status=warning]:border-warning-border data-[selected=true]:data-[status=warning]:border-[1.5px] data-[selected=true]:data-[status=warning]:border-primary-mark data-[variant=placeholder]:border data-[variant=placeholder]:border-dashed data-[variant=placeholder]:border-foreground/20 data-[variant=unknown]:border data-[variant=unknown]:border-dashed data-[variant=unknown]:border-foreground/30;
 }
 
 /* A group folded into one step has a second edge below it, like a stack. */
@@ -95,7 +95,7 @@
 
 /* Each run state is its role's colour; running is the info ring spinner. */
 .cn-canvas-node-status-text {
-  @apply text-muted-foreground data-[status=error]:text-destructive data-[status=running]:text-info data-[status=success]:text-success data-[status=warning]:text-warning;
+  @apply text-muted-foreground data-[status=error]:text-destructive-mark data-[status=running]:text-info-mark data-[status=success]:text-success-mark data-[status=warning]:text-warning-mark;
 }
 
 /* A folded group's way back in: a small ghost button that ends the header. */
@@ -160,19 +160,19 @@
 }
 
 .cn-canvas-shape-selected {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 .cn-canvas-shape-added {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 .cn-canvas-shape-changed {
-  @apply text-info;
+  @apply text-info-mark;
 }
 
 .cn-canvas-shape-removed {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-canvas-shape-fill {
@@ -223,7 +223,7 @@
      hollow. While a line is dragged the one it would join grows and fills
      with the primary colour, or the destructive one when it can't. */
 .cn-canvas-handle-dot {
-  @apply size-(--density-12) rounded-full border border-foreground/30 bg-surface-3 data-[connected=true]:border-2 data-[connected=true]:border-surface-3 data-[connected=true]:bg-foreground/50 data-[hidden=true]:opacity-0 data-[selected=true]:data-[connected=true]:bg-foreground data-[state=invalid]:scale-150 data-[state=invalid]:border-destructive data-[state=invalid]:bg-destructive data-[state=source]:border-primary data-[state=source]:bg-primary data-[state=valid]:scale-150 data-[state=valid]:border-primary data-[state=valid]:bg-primary dark:data-[connected=true]:bg-foreground/40;
+  @apply size-(--density-12) rounded-full border border-foreground/30 bg-surface-3 data-[connected=true]:border-2 data-[connected=true]:border-surface-3 data-[connected=true]:bg-foreground/50 data-[hidden=true]:opacity-0 data-[selected=true]:data-[connected=true]:bg-foreground data-[state=invalid]:scale-150 data-[state=invalid]:border-destructive-mark data-[state=invalid]:bg-destructive-mark data-[state=source]:border-primary-mark data-[state=source]:bg-primary-mark data-[state=valid]:scale-150 data-[state=valid]:border-primary-mark data-[state=valid]:bg-primary-mark dark:data-[connected=true]:bg-foreground/40;
 }
 
 .cn-canvas-handle-label {
@@ -233,12 +233,12 @@
 /* While a line is dragged the whole node takes it, joined to the port that
      fits. A shape's own dots say it instead. */
 .cn-canvas-drop-zone {
-  @apply corner-curve inset-0 rounded-(--radius-surface) data-[outlined=false]:border-[1.5px] data-[state=invalid]:border-destructive data-[state=invalid]:bg-destructive/8 data-[outlined=true]:data-[state=invalid]:bg-transparent data-[state=valid]:border-primary data-[state=valid]:bg-primary/8 data-[outlined=true]:data-[state=valid]:bg-transparent;
+  @apply corner-curve inset-0 rounded-(--radius-surface) data-[outlined=false]:border-[1.5px] data-[state=invalid]:border-destructive-mark data-[state=invalid]:bg-destructive/8 data-[outlined=true]:data-[state=invalid]:bg-transparent data-[state=valid]:border-primary-mark data-[state=valid]:bg-primary/8 data-[outlined=true]:data-[state=valid]:bg-transparent;
 }
 
 /* A dot on each side of the selected shape, filled while a line is over it. */
 .cn-canvas-side-dot {
-  @apply size-(--density-12) rounded-full border border-primary bg-surface-3 data-[over=true]:bg-primary;
+  @apply size-(--density-12) rounded-full border border-primary-mark bg-surface-3 data-[over=true]:bg-primary-mark;
 }
 
 /* MARK: Canvas node toolbar */
@@ -250,11 +250,11 @@
 
 /* Resize: a hairline in the primary colour and square grips on the page. */
 .cn-canvas-node-resizer-line {
-  @apply corner-curve rounded-(--radius-surface) border border-primary/50;
+  @apply corner-curve rounded-(--radius-surface) border border-primary-mark/50;
 }
 
 .cn-canvas-node-resizer-handle {
-  @apply corner-curve size-(--density-12) rounded-(--radius-mark) border border-primary bg-background;
+  @apply corner-curve size-(--density-12) rounded-(--radius-mark) border border-primary-mark bg-background;
 }
 
 /* MARK: Canvas edge */
@@ -271,19 +271,19 @@
 }
 
 .cn-canvas-edge-added {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 .cn-canvas-edge-removed {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-canvas-edge-flowing {
-  @apply text-info;
+  @apply text-info-mark;
 }
 
 .cn-canvas-edge-taken {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 /* A hollow end shows the page through. */
@@ -293,7 +293,7 @@
 
 /* A selected line's bends and ends are dots a finger can take. */
 .cn-canvas-grip {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 .cn-canvas-grip-fill {
@@ -330,11 +330,11 @@
 }
 
 .cn-canvas-connection-line-valid {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 .cn-canvas-connection-line-invalid {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-canvas-connection-end {
@@ -352,12 +352,12 @@
 
 /* Alignment guides: hairlines in the primary colour. */
 .cn-canvas-guide {
-  @apply bg-primary/60;
+  @apply bg-primary-mark/60;
 }
 
 /* The group a drag would end in. */
 .cn-canvas-drop-ring {
-  @apply corner-curve rounded-(--radius-surface) border-[1.5px] border-primary;
+  @apply corner-curve rounded-(--radius-surface) border-[1.5px] border-primary-mark;
 }
 
 /* MARK: Canvas drawing */
@@ -369,7 +369,7 @@
 }
 
 .cn-canvas-sketch-fill {
-  @apply text-primary/8;
+  @apply text-primary-mark/8;
 }
 
 /* MARK: Canvas panels */
@@ -416,7 +416,7 @@
 }
 
 .cn-canvas-minimap-frame {
-  @apply rounded-(--radius-mark) border border-primary/40;
+  @apply rounded-(--radius-mark) border border-primary-mark/40;
 }
 
 /* MARK: Canvas tools */
@@ -582,7 +582,7 @@
 }
 
 .cn-canvas-issue-icon {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-canvas-issue-message {
@@ -592,11 +592,11 @@
 /* MARK: Canvas states */
 
 .cn-canvas-overlay {
-  @apply p-(--density-24) data-[placement=center]:justify-center data-[placement=top]:justify-start;
+  @apply p-(--density-gap-24) data-[placement=center]:justify-center data-[placement=top]:justify-start;
 }
 
 .cn-canvas-loading {
-  @apply gap-(--density-24);
+  @apply gap-(--density-gap-24);
 }
 
 .cn-canvas-loading-node {

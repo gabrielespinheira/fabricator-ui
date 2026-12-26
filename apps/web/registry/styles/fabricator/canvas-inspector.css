@@ -4,12 +4,12 @@
      panel over the canvas, which gives it the surface. As dense as the rows
      inside it, so the title starts where they do. */
 .cn-canvas-inspector {
-  @apply h-full w-full pointer-fine:density-compact;
+  @apply h-full w-full pointer-fine:control-sm;
 }
 
 /* The rows alone, in a panel of the app's, which has the scrolling. */
 .cn-canvas-inspector-fields {
-  @apply gap-(--density-12) pointer-fine:density-compact;
+  @apply gap-(--density-12) pointer-fine:control-sm;
 }
 
 .cn-canvas-inspector-header {

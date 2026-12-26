@@ -205,7 +205,9 @@ export function MailCompose({
                   defaultValue={draft.body}
                   onValueChange={(body) => update({ body })}
                   readOnly={isSending}
-                  className={errors.body ? "border-destructive/50" : undefined}
+                  className={
+                    errors.body ? "border-destructive-mark/50" : undefined
+                  }
                 >
                   <EditorToolbar>
                     {FORMATS.map((group) => (

@@ -18,7 +18,7 @@ import {
 
 export function InputGroupDropdown() {
   return (
-    <div className="grid w-full max-w-sm gap-4">
+    <div className="grid w-full max-w-sm gap-(--density-gap-16)">
       <InputGroup>
         <InputGroupInput placeholder="Enter file name" aria-label="File name" />
         <InputGroupAddon align="inline-end">

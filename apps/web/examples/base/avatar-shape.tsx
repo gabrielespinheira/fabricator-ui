@@ -6,8 +6,8 @@ import {
 
 export function AvatarShapeExample() {
   return (
-    <div className="flex flex-col items-center gap-6">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-col items-center gap-(--density-gap-24)">
+      <div className="flex flex-wrap items-center gap-(--density-gap-12)">
         <Avatar
           size="sm"
           shape="square"

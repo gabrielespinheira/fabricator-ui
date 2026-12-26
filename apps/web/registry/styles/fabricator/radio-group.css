@@ -14,7 +14,7 @@
      is here, on the control's own class: on the field, ending at `[role]`
      behind `:has()`, it restyled every element with a role on any insert. */
 .cn-radio-group-item {
-  @apply flex size-[calc(var(--density-icon-16)+2px)] cursor-pointer items-center justify-center rounded-full border-[1.5px]! border-foreground/25 bg-transparent transition-[border-color,box-shadow,scale] duration-feedback ease-feedback group-has-[:focus-visible]/field-label:ring-0 hover:border-foreground/45 focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-90 aria-invalid:border-destructive motion-reduce:active:scale-100 data-checked:border-primary data-checked:hover:border-primary aria-invalid:data-checked:border-destructive [[data-slot=field][data-orientation=horizontal]:has(>[data-slot=field-content])>&[role=radio]]:mt-px @md/field-group:[[data-slot=field][data-orientation=responsive]:has(>[data-slot=field-content])>&[role=radio]]:mt-px;
+  @apply flex size-[calc(var(--density-icon-16)+2px)] cursor-pointer items-center justify-center rounded-full border-[1.5px]! border-foreground/50 bg-transparent transition-[border-color,box-shadow,scale] duration-feedback ease-feedback group-has-[:focus-visible]/field-label:ring-0 hover:border-foreground/70 focus-visible:ring-1 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-90 aria-invalid:border-destructive-mark motion-reduce:active:scale-100 data-checked:border-primary-mark data-checked:hover:border-primary-mark aria-invalid:data-checked:border-destructive-mark [[data-slot=field][data-orientation=horizontal]:has(>[data-slot=field-content])>&[role=radio]]:mt-px @md/field-group:[[data-slot=field][data-orientation=responsive]:has(>[data-slot=field-content])>&[role=radio]]:mt-px;
 }
 
 /* Stays mounted. Picking another radio glides the dot over from the one it
@@ -27,5 +27,5 @@
 }
 
 .cn-radio-group-indicator-icon {
-  @apply absolute top-1/2 left-1/2 size-[calc(var(--density-icon-16)/2)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary group-aria-invalid/radio-group-item:bg-destructive group-data-invalid/radio-group-item:bg-destructive;
+  @apply absolute top-1/2 left-1/2 size-[calc(var(--density-icon-16)/2)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-mark group-aria-invalid/radio-group-item:bg-destructive-mark group-data-invalid/radio-group-item:bg-destructive-mark;
 }

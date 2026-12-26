@@ -27,8 +27,8 @@ import * as AnimatedIcons from "@fabricator-ui/icons/animated"
 
 import { cn } from "@/lib/utils"
 import { FluidList } from "@/components/foundations/fluid-hover-demos"
-import { getShapeStyle } from "@/components/foundations/radius-demos"
-import { type RadiusShape } from "@/registry/fabricator/radius"
+import { getRadiusStyle } from "@/components/foundations/radius-demos"
+import { type RadiusSize } from "@/registry/fabricator/radius"
 import { playSound, type SoundName } from "@/styles/base-fabricator/lib/sounds"
 import { Blueprint } from "@/styles/base-fabricator/ui/blueprint"
 import { Button } from "@/styles/base-fabricator/ui/button"
@@ -84,20 +84,20 @@ function Tile({
   )
 }
 
-const SHAPES: { value: RadiusShape; label: string }[] = [
-  { value: "rounded", label: "Rounded" },
-  { value: "squircle", label: "Squircle" },
-  { value: "pill", label: "Pill" },
+const RADII: { value: RadiusSize; label: string }[] = [
+  { value: "small", label: "Small" },
+  { value: "medium", label: "Medium" },
+  { value: "xlarge", label: "Extra large" },
 ]
 
-function ShapesDemo() {
+function RadiusDemo() {
   return (
     <div className="grid w-full max-w-md grid-cols-3 gap-3">
-      {SHAPES.map(({ value, label }) => (
+      {RADII.map(({ value, label }) => (
         <div
           key={value}
-          style={getShapeStyle(value)}
-          className="flex flex-col items-center gap-3 supports-[corner-shape:squircle]:[--radius-corner-scale:var(--radius-squircle-scale,1)]"
+          style={getRadiusStyle(value)}
+          className="flex flex-col items-center gap-3"
         >
           <div className="flex aspect-square w-full flex-col justify-end gap-2 rounded-(--radius-card) bg-surface-4 p-3 shadow-surface-4">
             <span className="h-2 w-2/3 rounded-full bg-active" />
@@ -126,7 +126,7 @@ function LevelContent({ level }: { level: number }) {
   if (level === 1)
     return (
       <div className="flex flex-col gap-1.5">
-        <span className="h-2 w-16 rounded-full bg-primary" />
+        <span className="h-2 w-16 rounded-full bg-primary-mark" />
         <span className="h-1.5 w-24 rounded-full bg-active" />
         <span className="h-1.5 w-20 rounded-full bg-active" />
       </div>
@@ -311,7 +311,7 @@ function AimPicture() {
           points="112,86 160,64 160,200"
           strokeWidth={1}
           strokeLinejoin="round"
-          className="fill-info/15 stroke-info"
+          className="fill-info/15 stroke-info-mark"
         />
         <line
           x1={112}
@@ -507,11 +507,11 @@ export function FeaturesBento() {
       </Tile>
       <Tile
         title="Squircle corners"
-        description="Rounded, Squircle or Pill, chosen once. Nested corners stay concentric."
+        description="From almost square to very round, in one setting. Nested corners stay concentric."
         href="/docs/foundations/radius"
         className="lg:col-span-2"
       >
-        <ShapesDemo />
+        <RadiusDemo />
       </Tile>
       <Tile
         title="Scroll fade"

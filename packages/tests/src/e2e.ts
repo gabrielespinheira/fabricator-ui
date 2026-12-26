@@ -27,10 +27,12 @@ const COMPONENTS = [
   "tabs",
   // Input Group carries InputSearch, which replaced the Search component.
   "input-group",
-  // Fabricator-only items: sounds (lib + component) and the shape themes.
+  // Fabricator-only items: sounds (lib + component) and the radius themes.
   "sounds",
-  "radius-pill",
-  "radius-squircle",
+  "radius-small",
+  "radius-medium",
+  "radius-large",
+  "radius-xlarge",
 ]
 
 // Fabricator-only components (no upstream item of the same name).
@@ -1044,7 +1046,7 @@ const scenarios: Scenario[] = [
       delete pkg.dependencies["@fab-js/react"]
       fs.writeFileSync(manifest, `${JSON.stringify(pkg, null, 2)}\n`)
       // An app without components.json gets the package by default.
-      cli(["init", "--look", "shape=pill", "--yes", "--cwd", web], root)
+      cli(["init", "--look", "radius=xlarge", "--yes", "--cwd", web], root)
       const before = fs.readFileSync(stylesheet, "utf8")
       assert(
         before.includes(
@@ -1057,8 +1059,8 @@ const scenarios: Scenario[] = [
           "init",
           "--distribution",
           "package",
-          "--shape",
-          "pill",
+          "--radius",
+          "xlarge",
           "--yes",
           "--cwd",
           web,
@@ -1181,8 +1183,8 @@ const scenarios: Scenario[] = [
           "slate",
           "--primary",
           "#2559b0",
-          "--shape",
-          "pill",
+          "--radius",
+          "xlarge",
           "--yes",
           "-c",
           dir,
@@ -1221,6 +1223,50 @@ const scenarios: Scenario[] = [
         "`agents add` wrote no skill"
       )
       cli(["doctor"], root)
+    },
+  },
+  {
+    // Copy-in source, so the blocks run on this checkout's components and not on
+    // the published packages'.
+    name: "sign-in-and-pages",
+    run(dir: string) {
+      cli(
+        [
+          "create",
+          "app",
+          "--distribution",
+          "source",
+          "--auth",
+          "supabase",
+          "--blocks",
+          "settings-01",
+          "--yes",
+          "-c",
+          dir,
+        ],
+        dir
+      )
+      const root = path.join(dir, "app")
+      const web = path.join(root, "apps/web")
+      for (const file of [
+        "apps/web/app/auth/page.tsx",
+        "apps/web/app/settings/page.tsx",
+        "apps/web/lib/auth.ts",
+        "packages/backend/supabase/templates/confirmation.html",
+      ]) {
+        assert(fs.existsSync(path.join(root, file)), `No ${file}`)
+      }
+      run("bun", ["run", "typecheck"], root)
+      run("bun", ["run", "build"], web)
+
+      // The same two, asked for by an app that already exists.
+      cli(["add", "finance-01", "-y"], web)
+      cli(["auth", "add", "supabase", "--yes"], root)
+      assert(
+        fs.existsSync(path.join(web, "app/dashboard/page.tsx")),
+        "`add finance-01` wrote no page"
+      )
+      run("bun", ["run", "typecheck"], root)
     },
   },
   {

@@ -52,7 +52,7 @@ correct files to the correct path.
 
 For example, if you run `npx fabcli@latest add button`, the CLI will install the button component under `packages/ui` and update the import path for components in `apps/web`.
 
-If you run `npx fabcli@latest add login-01`, the CLI will install the `button`, `label`, `input` and `card` components under `packages/ui` and the `login-form` component under `apps/web/components`.
+If you run `npx fabcli@latest add auth-01`, the CLI will install the `button`, `field`, `input` and `input-otp` components under `packages/ui` and the `auth-flow` component under `apps/web/components`.
 
 ### Importing components
 
@@ -81,7 +81,7 @@ apps
     ├── app
     │   └── page.tsx
     ├── components
-    │   └── login-form.tsx
+    │   └── auth-flow.tsx
     ├── components.json
     └── package.json
 packages

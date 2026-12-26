@@ -60,7 +60,7 @@ export function FinancePeriodTabs({
       onValueChange={(next) => {
         if (isFinancePeriod(next)) onValueChange(next)
       }}
-      className="gap-(--density-24)"
+      className="gap-(--density-gap-24)"
     >
       <View className="flex-row flex-wrap items-center gap-(--density-8)">
         <TabsList accessibilityLabel="Period">

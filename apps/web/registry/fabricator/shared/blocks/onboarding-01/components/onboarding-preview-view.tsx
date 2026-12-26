@@ -111,7 +111,7 @@ function ListView({
   getPerson: (record: OnboardingRecord) => OnboardingPerson | undefined
 }) {
   return (
-    <div className="flex flex-col gap-(--density-20)">
+    <div className="flex flex-col gap-(--density-gap-20)">
       {columns.map((column, index) => (
         <div key={column} className="flex flex-col gap-(--density-4)">
           <span className="font-medium">{column}</span>

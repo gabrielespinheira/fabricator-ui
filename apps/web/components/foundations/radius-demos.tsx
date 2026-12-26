@@ -4,9 +4,9 @@ import { CopyIcon } from "@/lib/site-icons"
 import { DemoColumn, DemoFrame } from "@/components/foundations/demo-frame"
 import {
   RADIUS_ROLE_VARS,
-  RADIUS_SHAPES,
-  type RadiusShape,
-  toShapeVars,
+  RADIUS_SIZES,
+  type RadiusSize,
+  toRadiusVars,
 } from "@/registry/fabricator/radius"
 import { Badge } from "@/styles/base-fabricator/ui/badge"
 import { Button } from "@/styles/base-fabricator/ui/button"
@@ -18,32 +18,32 @@ import {
 } from "@/styles/base-fabricator/ui/input-group"
 import { Tabs, TabsList, TabsTrigger } from "@/styles/base-fabricator/ui/tabs"
 
-const SHAPES: Record<RadiusShape, { label: string; note: string }> = {
-  rounded: { label: "Rounded", note: "8px controls, 12px containers" },
-  squircle: { label: "Squircle", note: "Continuous corners, round fallback" },
-  pill: { label: "Pill", note: "Capsule controls, 22px containers" },
+const SIZES: Record<RadiusSize, { label: string; note: string }> = {
+  small: { label: "Small", note: "3px controls, 6px containers" },
+  medium: { label: "Medium", note: "9px controls, 14px containers" },
+  large: { label: "Large", note: "11px controls, 17px containers" },
+  xlarge: { label: "Extra large", note: "13px controls, 20px containers" },
 }
 
-// A column's shape: the shape's inputs and the role formulas again, so the
-// roles resolve here rather than at the page's root, whatever shape the site
+// A card's radius: the size's inputs and the role formulas again, so the
+// roles resolve here rather than at the page's root, whatever radius the site
 // is set to.
-export function getShapeStyle(shape: RadiusShape) {
+export function getRadiusStyle(size: RadiusSize) {
   return Object.fromEntries(
     Object.entries({
-      "radius-squircle-scale": "1",
-      ...toShapeVars(shape),
+      ...toRadiusVars(size),
       ...RADIUS_ROLE_VARS,
     }).map(([name, value]) => [`--${name}`, value])
   ) as React.CSSProperties
 }
 
-function ShapeColumn({ shape }: { shape: RadiusShape }) {
-  const { label, note } = SHAPES[shape]
+function SizeColumn({ size }: { size: RadiusSize }) {
+  const { label, note } = SIZES[size]
   return (
-    <DemoColumn label={label} note={note} className="w-60">
+    <DemoColumn label={label} note={note} className="w-full max-w-72">
       <div
-        style={getShapeStyle(shape)}
-        className="flex flex-col gap-(--density-12) supports-[corner-shape:squircle]:[--radius-corner-scale:var(--radius-squircle-scale,1)]"
+        style={getRadiusStyle(size)}
+        className="flex flex-col gap-(--density-12) rounded-(--radius-card) bg-surface-2 p-(--density-16) shadow-surface-2"
       >
         <Tabs defaultValue="monthly">
           <TabsList className="w-full">
@@ -80,15 +80,15 @@ function ShapeColumn({ shape }: { shape: RadiusShape }) {
   )
 }
 
-/** The same controls in each shape, side by side. */
+/** The same controls at each size, side by side. */
 export function RadiusCompare() {
   return (
     <DemoFrame
-      className="items-start"
-      caption="Each column sets its shape's variables. Squircle draws continuous corners in Chromium browsers and Electron, and round ones elsewhere."
+      className="grid justify-items-center gap-y-10 sm:grid-cols-2"
+      caption="Each card sets its size's variables. Corners are squircles in Chromium browsers and Electron, and round elsewhere."
     >
-      {RADIUS_SHAPES.map((shape) => (
-        <ShapeColumn key={shape} shape={shape} />
+      {RADIUS_SIZES.map((size) => (
+        <SizeColumn key={size} size={size} />
       ))}
     </DemoFrame>
   )

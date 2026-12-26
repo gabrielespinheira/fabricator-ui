@@ -14,14 +14,14 @@ export default function ButtonLoading() {
   }, [isSaving])
 
   return (
-    <div className="flex flex-col items-center gap-4">
-      <div className="flex gap-2">
+    <div className="flex flex-col items-center gap-(--density-gap-16)">
+      <div className="flex gap-(--density-gap-8)">
         <Button loading={isSaving} onClick={() => setIsSaving(true)}>
           Save changes
         </Button>
         <Button variant="outline">Cancel</Button>
       </div>
-      <div className="flex gap-2">
+      <div className="flex gap-(--density-gap-8)">
         <Button variant="outline" loading>
           Generate
         </Button>

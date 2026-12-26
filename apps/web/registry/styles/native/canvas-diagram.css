@@ -36,7 +36,7 @@
 
 /* Its row is selected with a wash and a hairline inside the table's ring. */
 .cn-canvas-diagram-row-ring {
-  @apply corner-curve rounded-(--radius-nested) border-[1.5px] border-primary bg-primary/8;
+  @apply corner-curve rounded-(--radius-nested) border-[1.5px] border-primary-mark bg-primary/8;
 }
 
 .cn-canvas-diagram-row-key {
@@ -44,7 +44,7 @@
 }
 
 .cn-canvas-diagram-row-key-text {
-  @apply text-muted-foreground data-[kind=primary]:text-warning;
+  @apply text-muted-foreground data-[kind=primary]:text-warning-text;
 }
 
 .cn-canvas-diagram-row-name {
@@ -97,7 +97,7 @@
 }
 
 .cn-canvas-diagram-icon-ring {
-  @apply corner-curve rounded-(--radius-surface) data-[mark=added]:border-[1.5px] data-[mark=added]:border-success data-[mark=changed]:border-[1.5px] data-[mark=changed]:border-info data-[mark=removed]:border-[1.5px] data-[mark=removed]:border-destructive data-[selected=true]:border-[1.5px] data-[selected=true]:border-primary;
+  @apply corner-curve rounded-(--radius-surface) data-[mark=added]:border-[1.5px] data-[mark=added]:border-success-mark data-[mark=changed]:border-[1.5px] data-[mark=changed]:border-info-mark data-[mark=removed]:border-[1.5px] data-[mark=removed]:border-destructive-mark data-[selected=true]:border-[1.5px] data-[selected=true]:border-primary-mark;
 }
 
 .cn-canvas-diagram-icon-name {

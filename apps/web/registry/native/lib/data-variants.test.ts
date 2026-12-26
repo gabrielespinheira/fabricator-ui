@@ -90,9 +90,9 @@ describe("the agent status icon's colour", () => {
   it.each([
     ["pending", "text-muted-foreground"],
     ["running", "text-muted-foreground"],
-    ["success", "text-success"],
-    ["warning", "text-warning"],
-    ["error", "text-destructive"],
+    ["success", "text-success-mark"],
+    ["warning", "text-warning-mark"],
+    ["error", "text-destructive-mark"],
     ["cancelled", "text-muted-foreground"],
     ["skipped", "text-muted-foreground"],
   ])("is %s's colour", (status, colour) => {

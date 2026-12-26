@@ -31,20 +31,6 @@ export function buildFileComponentSources({ dynamic = false } = {}) {
   const data = icons.map((icon): FileIconData => ({
     ...icon,
     node: toCamelCaseAttributes(icon.node),
-    ...(icon.masks && {
-      masks: icon.masks.map((mask) => ({
-        ...mask,
-        attributes: Object.fromEntries(
-          Object.entries(mask.attributes).map(([name, value]) => [
-            name.replace(/-([a-z])/g, (_, letter: string) =>
-              letter.toUpperCase()
-            ),
-            value,
-          ])
-        ),
-        node: toCamelCaseAttributes(mask.node),
-      })),
-    }),
   }))
   for (const icon of data) {
     files.set(

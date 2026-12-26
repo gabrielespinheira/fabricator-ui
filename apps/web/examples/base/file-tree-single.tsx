@@ -7,7 +7,7 @@ import { FileTree } from "@/styles/base-fabricator/ui/file-tree"
 export function FileTreeSingle() {
   const [opened, setOpened] = React.useState("No file open")
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-12)">
       <FileTree
         aria-label="Source files"
         nodes={[

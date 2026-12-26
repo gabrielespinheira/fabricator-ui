@@ -21,7 +21,7 @@ const BUILD_LOG = [
 export function ToolCallStates() {
   const [startedAt] = React.useState(() => Date.now() - 4200)
   return (
-    <div className="flex w-full max-w-xl flex-col gap-1">
+    <div className="flex w-full max-w-xl flex-col gap-(--density-gap-4)">
       <ToolCall
         status="pending"
         kind="search"

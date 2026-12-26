@@ -8,7 +8,7 @@ import {
 
 export default function AlertDemo() {
   return (
-    <div className="grid w-full max-w-md items-start gap-4">
+    <div className="grid w-full max-w-md items-start gap-(--density-gap-16)">
       <Alert>
         <CheckCircle2Icon />
         <AlertTitle>Payment successful</AlertTitle>

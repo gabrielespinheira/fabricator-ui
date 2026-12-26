@@ -15,7 +15,7 @@ import {
 
 export default function InputGroupLabel() {
   return (
-    <div className="grid w-full max-w-sm gap-4">
+    <div className="grid w-full max-w-sm gap-(--density-gap-16)">
       <InputGroup>
         <InputGroupInput id="email" placeholder="gabrielespinheira" />
         <InputGroupAddon>

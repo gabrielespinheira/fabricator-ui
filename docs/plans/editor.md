@@ -625,7 +625,7 @@ Notion-style blocks (`/` menu, handles, drag through `lib/sortable.tsx`, block s
 - **Whitespace.** The surface needs `white-space: pre-wrap`, or a typed trailing space collapses and the caret lands after nothing.
 - **Selection timing.** `selectionchange` is asynchronous, so a key can arrive before the model hears where the caret went. Every key and input event now reads the DOM selection first.
 - **Soft line breaks** in a wrapped paragraph become spaces in the model, so an edited wrapped paragraph is written back on one line. Unedited ones keep their wrapping.
-- **GitHub alerts** stay raw quotes until a callout kit exists.
+- **GitHub alerts** read and write as callouts on the website. React Native keeps them as raw quotes and saves them unchanged.
 - **iOS undo:** the text view records nothing; shake, Cmd+Z and the shortcuts bar go to the editor's history.
 - **iOS italic:** Inter ships no italic cut in the example app, so the native view slants the upright font. The native Markdown preview draws `*em*` upright.
 - **Fast typing on iOS.** Content for an older keystroke could reach the view after it had moved on. The view skips content matching text it already passed. Content the engine changed itself (an input rule) still can't be told apart from old content, so typing very fast through `# ` can drop characters. The fix is an edit counter in the module's protocol: the view tags each edit, the engine echoes the last one it applied, and the engine rebases edits made against older content.

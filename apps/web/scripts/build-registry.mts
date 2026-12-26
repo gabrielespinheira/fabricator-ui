@@ -39,7 +39,10 @@ import { nativeItems } from "@/registry/native/_registry"
 import { siteStyles } from "@/registry/site-styles"
 
 import { buildNativeRegistry } from "./build-native-registry.mjs"
-import { prepareRegistryFileForPublish } from "./registry-component-source"
+import {
+  prepareRegistryFileForPublish,
+  resolveMediaUrls,
+} from "./registry-component-source"
 import { withRegistryLock } from "./registry-lock"
 import { isCommittedRegistryOutput } from "./registry-watch-model"
 
@@ -1790,7 +1793,14 @@ async function buildRegistry(styleName: string) {
     if (item.$schema === UPSTREAM_ITEM_SCHEMA_URL) {
       item.$schema = FABRICATOR_ITEM_SCHEMA_URL
     }
-    if (item.files) item.files = item.files.map(prepareRegistryFileForPublish)
+    if (item.files) {
+      item.files = item.files.map((file) =>
+        resolveMediaUrls(
+          prepareRegistryFileForPublish(file),
+          FABRICATOR_REGISTRY.homepage
+        )
+      )
+    }
     await writeIfChanged(filePath, `${JSON.stringify(item, null, 2)}\n`)
   })
 }

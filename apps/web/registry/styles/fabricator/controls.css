@@ -9,7 +9,7 @@
      and bars each keep it, so a row works with no group around it and anything
      else can reach the edges. */
 .cn-controls {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground [--controls-inset:var(--density-12)] [--motion-press-scale:1] data-gutter:[--controls-gutter:var(--density-24)] data-[size=lg]:density-spacious pointer-fine:data-[size=sm]:density-compact;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-foreground [--controls-inset:var(--density-12)] [--motion-press-scale:1] data-gutter:[--controls-gutter:var(--density-24)] data-[size=lg]:control-lg pointer-fine:data-[size=sm]:control-sm;
 }
 
 .cn-controls-header {
@@ -48,7 +48,7 @@
 }
 
 .cn-controls-empty {
-  @apply px-(--controls-inset) py-(--density-24) text-center text-muted-foreground;
+  @apply px-(--controls-inset) py-(--density-gap-24) text-center text-muted-foreground;
 }
 
 .cn-controls-footer {
@@ -127,7 +127,7 @@
 }
 
 .cn-control-reset-dot {
-  @apply size-1.5 rounded-full bg-primary;
+  @apply size-1.5 rounded-full bg-primary-mark;
 }
 
 .cn-control-content {
@@ -165,7 +165,7 @@
      so a column of them reads as values and not as a form; outline is the
      Input's hairline. Focus is the Input's: no fill, a neutral ring. */
 .cn-control-field {
-  @apply h-(--density-36) rounded-(--radius-control) bg-hover text-(length:--type-base-size) leading-(--type-base-leading) transition-[color,background-color,box-shadow] duration-feedback ease-feedback ring-inset focus-within:bg-transparent focus-within:ring-1 focus-within:ring-foreground/25 hover:not-focus-within:bg-active data-invalid:ring-1 data-invalid:ring-destructive/50 data-[variant=outline]:bg-transparent data-[variant=outline]:ring-1 data-[variant=outline]:ring-border data-[variant=outline]:focus-within:ring-foreground/25 data-[variant=outline]:hover:not-focus-within:bg-muted/50 data-disabled:opacity-50 data-disabled:hover:bg-hover;
+  @apply h-(--density-36) rounded-(--radius-control) bg-hover text-(length:--type-base-size) leading-(--type-base-leading) transition-[color,background-color,box-shadow] duration-feedback ease-feedback ring-inset focus-within:bg-transparent focus-within:ring-1 focus-within:ring-foreground/50 hover:not-focus-within:bg-active data-invalid:ring-1 data-invalid:ring-destructive-mark data-[variant=outline]:bg-transparent data-[variant=outline]:ring-1 data-[variant=outline]:ring-input data-[variant=outline]:focus-within:ring-foreground/50 data-[variant=outline]:hover:not-focus-within:bg-muted/50 data-disabled:opacity-50 data-disabled:hover:bg-hover;
 }
 
 /* 16px for a finger, so iOS doesn't zoom into the field. */
@@ -224,7 +224,7 @@
 /* Equal columns, so the thumb is one column wide and moves by whole columns:
      its place comes from the index, with nothing measured. */
 .cn-control-segmented {
-  @apply h-(--density-36) grid-cols-[repeat(var(--control-segments),minmax(0,1fr))] rounded-(--radius-control) bg-hover p-0.5 text-(length:--type-base-size) leading-(--type-base-leading) data-invalid:ring-1 data-invalid:ring-destructive/50 data-invalid:ring-inset data-[variant=outline]:bg-transparent data-[variant=outline]:ring-1 data-[variant=outline]:ring-border data-[variant=outline]:ring-inset data-disabled:opacity-50;
+  @apply h-(--density-36) grid-cols-[repeat(var(--control-segments),minmax(0,1fr))] rounded-(--radius-control) bg-hover p-0.5 text-(length:--type-base-size) leading-(--type-base-leading) data-invalid:ring-1 data-invalid:ring-destructive-mark data-invalid:ring-inset data-[variant=outline]:bg-transparent data-[variant=outline]:ring-1 data-[variant=outline]:ring-input data-[variant=outline]:ring-inset data-disabled:opacity-50;
 }
 
 /* The raised pill of Tabs, on the same spring as every other selection. */
@@ -246,7 +246,7 @@
 /* Select's trigger in the panel's frame. Its value is one line of text here, so
      a long one ends in an ellipsis. */
 .cn-control-select {
-  @apply h-(--density-36) bg-hover px-(--density-8) ring-transparent hover:bg-active focus-visible:ring-ring aria-expanded:bg-active *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate data-[variant=outline]:bg-transparent data-[variant=outline]:ring-border data-[variant=outline]:hover:bg-muted/50;
+  @apply h-(--density-36) bg-hover px-(--density-8) ring-transparent hover:bg-active focus-visible:ring-ring aria-expanded:bg-active *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate data-[variant=outline]:bg-transparent data-[variant=outline]:ring-input data-[variant=outline]:hover:bg-muted/50;
 }
 
 .cn-control-size-mode {
@@ -255,7 +255,7 @@
 
 /* A control that opens something: the field's frame as a button. */
 .cn-control-trigger {
-  @apply h-(--density-36) cursor-pointer gap-(--density-8) rounded-(--radius-control) bg-hover px-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-foreground transition-[color,background-color,box-shadow] duration-feedback ease-feedback ring-inset hover:bg-active focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 has-[>[data-slot=control-mark]]:ps-(--density-6) has-[>[data-slot=control-swatch]]:ps-(--density-6) aria-expanded:bg-active data-invalid:ring-1 data-invalid:ring-destructive/50 data-[variant=outline]:bg-transparent data-[variant=outline]:ring-1 data-[variant=outline]:ring-border data-[variant=outline]:hover:bg-muted/50 [&>svg]:size-(--density-icon-14) [&>svg]:shrink-0 [&>svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg]:text-muted-foreground;
+  @apply h-(--density-36) cursor-pointer gap-(--density-8) rounded-(--radius-control) bg-hover px-(--density-8) text-(length:--type-base-size) leading-(--type-base-leading) text-foreground transition-[color,background-color,box-shadow] duration-feedback ease-feedback ring-inset hover:bg-active focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 has-[>[data-slot=control-mark]]:ps-(--density-6) has-[>[data-slot=control-swatch]]:ps-(--density-6) aria-expanded:bg-active data-invalid:ring-1 data-invalid:ring-destructive-mark data-[variant=outline]:bg-transparent data-[variant=outline]:ring-1 data-[variant=outline]:ring-input data-[variant=outline]:hover:bg-muted/50 [&>svg]:size-(--density-icon-14) [&>svg]:shrink-0 [&>svg]:[stroke-width:var(--density-icon-stroke-14)] [&>svg]:text-muted-foreground;
 }
 
 /* A trigger and the × that removes what it opens, in one frame. */
@@ -269,7 +269,7 @@
 
 /* Menus open outside the panel, so they are told its size. */
 .cn-control-menu {
-  @apply data-[size=lg]:density-spacious pointer-fine:data-[size=sm]:density-compact;
+  @apply data-[size=lg]:control-lg pointer-fine:data-[size=sm]:control-sm;
 }
 
 .cn-control-combobox {
@@ -285,7 +285,7 @@
 
 /* Opens beside the panel, as wide as one, on the panel's grid and density. */
 .cn-control-popup {
-  @apply w-68 gap-(--density-8) p-(--density-12) data-[size=lg]:density-spacious pointer-fine:data-[size=sm]:density-compact;
+  @apply w-68 gap-(--density-8) p-(--density-12) data-[size=lg]:control-lg pointer-fine:data-[size=sm]:control-sm;
 }
 
 .cn-control-popup-title {
@@ -393,7 +393,7 @@
      the plane is 8:5, then come the tools, the fields and the gaps before
      them. The picker is compact here, and so are these. */
 .cn-control-picker-loading {
-  @apply box-content h-[calc(var(--density-36)+var(--density-32)+var(--density-10)*2)] w-full rounded-(--radius-control) pt-[62.5%] density-compact;
+  @apply box-content h-[calc(var(--density-36)+var(--density-32)+var(--density-10)*2)] w-full rounded-(--radius-control) pt-[62.5%] control-sm;
 }
 
 .cn-control-gradient-toolbar {

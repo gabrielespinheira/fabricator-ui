@@ -52,17 +52,13 @@ In your own markup and style maps, each style is a utility and three variables:
 }
 ```
 
-The variables follow density, so text inside `data-density="compact"` resolves the compact sizes. React Native reads the same variables, in points.
+React Native reads the same variables, in points.
 
 ## Density and platforms
 
-Density moves every style one step on the scale:
+Text is the same at every [density](/docs/foundations/density): compact and spacious change the room around it. A control's `size="sm"` takes 14px text and `size="lg"` 16px.
 
-- **Compact** sets 13px body text, close to the Mac, for tools full of data.
-- **Default** sets 15px. It suits most desktop and web apps.
-- **Spacious** sets 17px. It matches the iOS body size and the 44px touch target.
-
-Phones start at the Spacious sizes on both iOS and Android, so body text is 17pt and `h1` is 34pt, the same as iOS. Tablets also start at 17pt. A phone set to Spacious goes up to 19pt, and a tablet to 18pt. React Native also follows the device's text size setting.
+React Native has its own steps. Phones start at iOS's sizes on both iOS and Android, so body text is 17pt and `h1` is 34pt. Tablets also start at 17pt. A phone set to Spacious goes up to 19pt, and a tablet to 18pt. React Native also follows the device's text size setting.
 
 ## Fonts
 

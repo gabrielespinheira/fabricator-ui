@@ -22,7 +22,7 @@ const DELETED_FILE = Array.from(
 
 export function FileDiffStates() {
   return (
-    <div className="grid w-full max-w-3xl items-start gap-4 lg:grid-cols-2">
+    <div className="grid w-full max-w-3xl items-start gap-(--density-gap-16) lg:grid-cols-2">
       <FileDiff
         path="registry/ui/tool-call.tsx"
         patch={EDIT}

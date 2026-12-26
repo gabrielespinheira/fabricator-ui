@@ -231,7 +231,7 @@ export function GalleryCard({ item }: { item: GalleryItem }) {
         render={<Link href={href} />}
       >
         {item.isNew && (
-          <span aria-hidden className="size-1.5 rounded-full bg-info" />
+          <span aria-hidden className="size-1.5 rounded-full bg-info-mark" />
         )}
         {item.title}
         {item.isNew && <span className="sr-only">(new)</span>}

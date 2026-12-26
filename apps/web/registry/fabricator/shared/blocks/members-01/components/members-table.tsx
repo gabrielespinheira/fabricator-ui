@@ -318,6 +318,7 @@ function InvitationAction({
     <MembersButton
       variant="outline"
       size="sm"
+      className="whitespace-nowrap"
       aria-label={`Fix address for ${getRowName(invitation)}`}
       onClick={() => onFixAddress(invitation)}
     >

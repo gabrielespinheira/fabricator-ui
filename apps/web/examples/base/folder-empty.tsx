@@ -11,7 +11,7 @@ const COUNTS = [0, 1, 2, 3, 12]
 
 export function FolderEmpty() {
   return (
-    <div className="flex max-w-full scroll-fade-x scrollbar-none gap-1 overflow-x-auto p-1">
+    <div className="flex max-w-full scroll-fade-x scrollbar-none gap-(--density-gap-4) overflow-x-auto p-1">
       {COUNTS.map((count) => (
         <Folder key={count} color="cyan" size="sm" className="shrink-0">
           <FolderPreview>

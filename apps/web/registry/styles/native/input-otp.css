@@ -19,13 +19,13 @@
 /* 36pt slots framed by a hairline; filled slots keep a slightly firmer edge,
      so progress reads at a glance. Invalid slots turn the edge red. */
 .cn-input-otp-slot {
-  @apply corner-curve size-(--density-36) rounded-(--radius-control) border border-border bg-transparent data-[filled=true]:border-foreground/15 data-[invalid=true]:border-destructive/50;
+  @apply corner-curve size-(--density-36) rounded-(--radius-control) border border-input bg-transparent data-[filled=true]:border-foreground/30 data-[invalid=true]:border-destructive-mark;
 }
 
 /* The active slot lifts to the card surface with a firmer neutral edge, red when
      invalid. It covers the border box, and fades on the feedback timing. */
 .cn-input-otp-slot-focus {
-  @apply corner-curve -inset-px rounded-(--radius-control) border border-foreground/30 bg-card data-[invalid=true]:border-destructive;
+  @apply corner-curve -inset-px rounded-(--radius-control) border border-foreground/50 bg-card data-[invalid=true]:border-destructive-mark;
 }
 
 .cn-input-otp-slot-text {

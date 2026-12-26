@@ -1,8 +1,10 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import {
+  AUTH_BLOCK,
   formatCommand,
   forPackageManager,
+  getAuthLabel,
   getBackendLabel,
   getBaseLabel,
   getExpoBuildCommand,
@@ -414,6 +416,11 @@ function getBackendAgentLines(
           `- Read \`${getConvexDocsPath(packageManager)}\` before writing Convex code; it matches the installed version.`,
         ]
       : []),
+    ...(setup.auth === "none"
+      ? []
+      : [
+          `- ${getAuthLabel(setup.auth)} signs people in: each app calls it from \`lib/auth.ts\`, and the pages are in \`blocks/${AUTH_BLOCK}\`. The sign-in page doesn't protect data: check who is asking in ${setup.auth === "convex" ? "each Convex function, with `getAuthUserId(ctx)`" : "row level security policies, with `auth.uid()`"}.`,
+        ]),
   ]
 }
 

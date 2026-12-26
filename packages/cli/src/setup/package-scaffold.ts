@@ -28,13 +28,17 @@ import {
   REACT_ESLINT_DEPENDENCIES,
   TOOLING_VERSIONS,
 } from "./tooling"
-import { buildWorkspaceRoot, PNPM_WORKSPACE_CONFIG } from "./workspace-config"
+import {
+  buildWorkspaceRoot,
+  PNPM_WORKSPACE_CONFIG,
+  REACT_TYPES_VERSION,
+} from "./workspace-config"
 
 const FRAMEWORK_DEPENDENCIES = { next: "16.4.6", vite: "8.4.0" }
 const TAILWIND_VERSION = "4.3.5"
 const REACT_VERSION = "19.3.1"
 const TYPE_DEPENDENCIES = {
-  "@types/react": "19.3.3",
+  "@types/react": REACT_TYPES_VERSION,
   "@types/react-dom": "19.3.0",
   "@types/node": "22.20.7",
   typescript: "6.0.3",

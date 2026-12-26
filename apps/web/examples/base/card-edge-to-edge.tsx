@@ -18,7 +18,7 @@ export function CardEdgeToEdge() {
         </CardDescription>
       </CardHeader>
       <CardContent className="-mb-(--card-spacing)">
-        <div className="-mx-(--card-spacing) max-h-48 space-y-4 overflow-y-scroll border-t bg-muted/50 px-(--card-spacing) py-4 type-sm leading-relaxed">
+        <div className="-mx-(--card-spacing) max-h-48 space-y-(--density-gap-16) overflow-y-scroll border-t bg-muted/50 px-(--card-spacing) py-4 type-sm leading-relaxed">
           <p>
             These terms govern your use of the workspace, including access to
             shared documents, project files, and collaboration tools.
@@ -38,7 +38,7 @@ export function CardEdgeToEdge() {
           </p>
         </div>
       </CardContent>
-      <CardFooter className="justify-end gap-2">
+      <CardFooter className="justify-end gap-(--density-gap-8)">
         <Button variant="outline">Decline</Button>
         <Button>Accept</Button>
       </CardFooter>

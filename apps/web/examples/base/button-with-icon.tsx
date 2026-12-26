@@ -4,7 +4,7 @@ import { Button } from "@/styles/base-fabricator/ui/button"
 
 export default function ButtonWithIcon() {
   return (
-    <div className="flex gap-2">
+    <div className="flex gap-(--density-gap-8)">
       <Button variant="outline">
         <GitBranchIcon data-icon="inline-start" /> New Branch
       </Button>

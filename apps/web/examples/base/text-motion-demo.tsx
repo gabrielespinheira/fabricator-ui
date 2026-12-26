@@ -11,8 +11,11 @@ import {
 export function TextMotionDemo() {
   const [run, setRun] = React.useState(0)
   return (
-    <div className="flex flex-col items-center gap-6 text-center">
-      <TextMotionGroup key={run} className="flex max-w-md flex-col gap-3">
+    <div className="flex flex-col items-center gap-(--density-gap-24) text-center">
+      <TextMotionGroup
+        key={run}
+        className="flex max-w-md flex-col gap-(--density-gap-12)"
+      >
         <h2 className="text-3xl font-semibold tracking-tight text-balance text-foreground">
           <TextMotion by="character">
             Interfaces that move with intent

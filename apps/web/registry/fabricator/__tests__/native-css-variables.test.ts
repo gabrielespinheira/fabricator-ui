@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest"
 
 import { COLOR_ROLES } from "@/registry/fabricator/color-roles"
-import { DENSITIES, DENSITY_SPACE_STEPS } from "@/registry/fabricator/density"
+import {
+  DENSITY_SPACE_STEPS,
+  TOUCH_DENSITY,
+} from "@/registry/fabricator/density"
 import {
   FABRICATOR_PALETTE,
   FABRICATOR_TOKENS,
@@ -19,13 +22,14 @@ import {
   getNativeTheme,
   toNativeStylesheet,
 } from "@/registry/fabricator/native-theme"
+import { RADIUS_SIZES } from "@/registry/fabricator/radius"
 
 // A recipe's inputs and a shadow's parts; the popup blur, which React Native
 // can't animate; the curves and springs, which come from --motion-speed; and
 // the loader's placeholder (gradients and a CSS animation), web only for now
 // (parity-exceptions.json).
 const INPUT_TOKEN =
-  /^(shadow-color|overlay|dm-.*|.*-hue|.*-chroma|motion-popup-blur|motion-ease-.*|motion-spring-.*|loader.*|radius-.*-(?:ratio|base)|corner-shape)$/
+  /^(shadow-color|overlay|dm-.*|.*-hue|.*-chroma|.*-lightness|.*-fill|.*-label|.*-(?:long|medium|short)|surface-light|surface-dark|role-text|role-mark|motion-popup-blur|motion-ease-.*|motion-spring-.*|loader.*|radius-.*-(?:ratio|base)|corner-shape)$/
 
 const look = (overrides: Partial<FabricatorLook>): FabricatorLook => ({
   ...DEFAULT_LOOK,
@@ -54,13 +58,13 @@ describe("getNativeCssVariables", () => {
   // The website's computed values, measured in a browser.
   it("matches the website in light mode", () => {
     expect(getNativeCssVariables("light", DEFAULT_LOOK)).toMatchObject({
-      "--background": "#fafafa",
+      "--background": "#f3f3f3",
       "--foreground": "#171717",
       "--card": "#ffffff",
       "--popover": "#ffffff",
       "--primary": "#171717",
-      "--primary-foreground": "#fafafa",
-      "--muted-foreground": "#666666",
+      "--primary-foreground": "#ffffff",
+      "--muted-foreground": "#4f4f4f",
       "--hover": "rgba(0, 0, 0, 0.04)",
       "--active": "rgba(0, 0, 0, 0.07)",
       "--skeleton-edge": "rgba(0, 0, 0, 0.06)",
@@ -72,10 +76,10 @@ describe("getNativeCssVariables", () => {
     expect(getNativeCssVariables("dark", DEFAULT_LOOK)).toMatchObject({
       "--background": "#171717",
       "--foreground": "#f5f5f5",
-      "--popover": "#252525",
+      "--popover": "#232323",
       "--primary": "#f5f5f5",
-      "--primary-foreground": "#171717",
-      "--muted-foreground": "#bababa",
+      "--primary-foreground": "#000000",
+      "--muted-foreground": "#bcbcbc",
       "--hover": "rgba(255, 255, 255, 0.06)",
       "--skeleton-edge": "rgba(255, 255, 255, 0.08)",
       "--border": "rgba(245, 245, 245, 0.12)",
@@ -154,40 +158,44 @@ describe("getNativeCssVariables", () => {
     expect(dark).toBe("0 1px 2px #0000003d")
   })
 
-  it("sets shadcn's radius scale, with Pill at 12", () => {
+  it("sets shadcn's radius scale, per size", () => {
     expect(
-      getNativeCssVariables("light", look({ radius: "rounded" }))
+      getNativeCssVariables("light", look({ radius: "small" }))
     ).toMatchObject({
-      "--radius": 8,
-      "--radius-lg": 8,
-      "--radius-sm": 4.8,
+      "--radius": 4,
+      "--radius-lg": 4,
+      "--radius-sm": 2.4,
     })
     expect(
-      getNativeCssVariables("light", look({ radius: "pill" }))
-    ).toMatchObject({ "--radius": 12, "--radius-lg": 12 })
+      getNativeCssVariables("light", look({ radius: "xlarge" }))
+    ).toMatchObject({ "--radius": 14, "--radius-lg": 14 })
   })
 
   it("sets the corner roles for the look's density", () => {
     expect(
-      getNativeCssVariables("light", look({ radius: "rounded" }))
+      getNativeCssVariables("light", look({ radius: "small" }))
     ).toMatchObject({
-      "--radius-control": 8,
-      "--radius-surface": 12,
-      "--radius-nested": 8,
-      "--corner-curve": "circular",
+      "--radius-control": 3,
+      "--radius-surface": 6,
+      "--radius-nested": 2,
+      "--radius-chat-control": 4.5,
     })
     expect(
       getNativeCssVariables(
         "light",
-        look({ radius: "pill", density: "spacious" })
+        look({ radius: "xlarge", density: "spacious" })
       )
-    ).toMatchObject({ "--radius-control": 22, "--radius-nested": 22 })
+    ).toMatchObject({
+      "--radius-nested": 16,
+    })
   })
 
-  it("draws continuous corners for Squircle", () => {
-    expect(
-      getNativeCssVariables("light", look({ radius: "squircle" }))
-    ).toMatchObject({ "--radius-surface": 14, "--corner-curve": "continuous" })
+  it("draws continuous corners at every radius", () => {
+    for (const radius of RADIUS_SIZES) {
+      expect(getNativeCssVariables("light", look({ radius }))).toMatchObject({
+        "--corner-curve": "continuous",
+      })
+    }
   })
 
   // Drawer reads it for its float; a theme without it makes Uniwind warn.
@@ -200,7 +208,7 @@ describe("getNativeCssVariables", () => {
   it("sets the density's sizes as numbers", () => {
     const vars = getNativeCssVariables("light", look({ density: "spacious" }))
     for (const step of DENSITY_SPACE_STEPS) {
-      expect(vars[`--density-${step}`]).toBe(DENSITIES.spacious.space[step])
+      expect(vars[`--density-${step}`]).toBe(TOUCH_DENSITY.space[step])
     }
     expect(vars["--density-text-13"]).toBe(15)
     expect(vars["--density-icon-16"]).toBe(18)
@@ -264,7 +272,7 @@ describe("toNativeStylesheet", () => {
     }
   })
 
-  it("draws corners with the look's curve, continuous for the default Squircle", () => {
+  it("draws every corner with a continuous curve", () => {
     expect(css).toContain("--corner-curve: continuous;")
     expect(css).toContain(
       "@utility corner-curve {\n  border-curve: var(--corner-curve);\n}"

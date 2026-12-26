@@ -12,7 +12,7 @@ import {
 export function SpinnerSize() {
   const [size, setSize] = React.useState("16")
   return (
-    <div className="flex w-full max-w-2xl flex-col items-center gap-6">
+    <div className="flex w-full max-w-2xl flex-col items-center gap-(--density-gap-24)">
       <ToggleGroup
         aria-label="Spinner size"
         value={[size]}
@@ -29,9 +29,12 @@ export function SpinnerSize() {
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <div className="grid w-full grid-cols-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-6">
+      <div className="grid w-full grid-cols-3 gap-y-(--density-gap-20) sm:grid-cols-4 lg:grid-cols-6">
         {SPINNERS.map(({ value, label }) => (
-          <div key={value} className="flex flex-col items-center gap-1">
+          <div
+            key={value}
+            className="flex flex-col items-center gap-(--density-gap-4)"
+          >
             <div className="grid size-12 place-items-center">
               <Spinner
                 variant={value}

@@ -46,7 +46,7 @@
 }
 
 .cn-todo-list-progress-fill {
-  @apply rounded-full bg-primary;
+  @apply rounded-full bg-primary-mark;
 }
 
 .cn-todo-list-progress-track {
@@ -54,7 +54,7 @@
 }
 
 .cn-todo-list-progress-pie {
-  @apply text-primary;
+  @apply text-primary-mark;
 }
 
 /* The tasks under a hairline, 4pt inside the card so each row's fill sits

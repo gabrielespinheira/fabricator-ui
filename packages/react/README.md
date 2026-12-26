@@ -30,7 +30,7 @@ Wrap the app once in `FabricatorRoot` with your theme: shape, density, motion, l
 ```tsx
 // fabricator.theme.ts
 import { defineTheme } from "@fabricator-ui/theme"
-export const theme = defineTheme({ primary: "260_0.15", shape: "pill" })
+export const theme = defineTheme({ primary: "260_0.15", radius: "large" })
 
 // app/layout.tsx
 import "@fontsource-variable/inter/opsz.css"

@@ -50,7 +50,7 @@ export function CheckboxIndeterminate() {
           All notifications
         </FieldLabel>
       </Field>
-      <FieldGroup className="gap-3 ps-6">
+      <FieldGroup className="gap-(--density-gap-12) ps-6">
         {notifications.map((notification) => (
           <Field key={notification.id} orientation="horizontal">
             <Checkbox

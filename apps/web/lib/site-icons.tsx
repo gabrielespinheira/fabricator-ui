@@ -57,6 +57,8 @@ import {
   CalendarIcon as FabricatorCalendarIcon,
   CalendarPlusIcon as FabricatorCalendarPlusIcon,
   CaptionsIcon as FabricatorCaptionsIcon,
+  CarIcon as FabricatorCarIcon,
+  CaseSensitiveIcon as FabricatorCaseSensitiveIcon,
   ChartBarIcon as FabricatorChartBarIcon,
   ChartColumnIcon as FabricatorChartColumnIcon,
   ChartLineIcon as FabricatorChartLineIcon,
@@ -94,6 +96,7 @@ import {
   CloudSunIcon as FabricatorCloudSunIcon,
   CodeIcon as FabricatorCodeIcon,
   CodeXmlIcon as FabricatorCodeXmlIcon,
+  CoffeeIcon as FabricatorCoffeeIcon,
   CogIcon as FabricatorCogIcon,
   Columns3Icon as FabricatorColumns3Icon,
   ContrastIcon as FabricatorContrastIcon,
@@ -175,6 +178,7 @@ import {
   LayoutIcon as FabricatorLayoutIcon,
   LibraryIcon as FabricatorLibraryIcon,
   LifeBuoyIcon as FabricatorLifeBuoyIcon,
+  LightbulbIcon as FabricatorLightbulbIcon,
   Link2Icon as FabricatorLink2Icon,
   LinkIcon as FabricatorLinkIcon,
   ListChecksIcon as FabricatorListChecksIcon,
@@ -195,6 +199,7 @@ import {
   MapIcon as FabricatorMapIcon,
   MapPinIcon as FabricatorMapPinIcon,
   MaximizeIcon as FabricatorMaximizeIcon,
+  MegaphoneIcon as FabricatorMegaphoneIcon,
   MergeIcon as FabricatorMergeIcon,
   MessageCircleDashedIcon as FabricatorMessageCircleDashedIcon,
   MessageCircleIcon as FabricatorMessageCircleIcon,
@@ -757,6 +762,20 @@ export const CaptionsIcon = createSiteIcon(FabricatorCaptionsIcon, {
   phosphor: "TextTIcon",
   remixicon: "RiTextWrap",
 })
+export const CarIcon = createSiteIcon(FabricatorCarIcon, {
+  lucide: "CarIcon",
+  tabler: "IconCar",
+  hugeicons: "Car01Icon",
+  phosphor: "CarIcon",
+  remixicon: "RiCarLine",
+})
+export const CaseSensitiveIcon = createSiteIcon(FabricatorCaseSensitiveIcon, {
+  lucide: "CaseSensitiveIcon",
+  tabler: "IconLetterCase",
+  hugeicons: "TextFontIcon",
+  phosphor: "TextAaIcon",
+  remixicon: "RiFontSize",
+})
 export const ChartBarIcon = createSiteIcon(FabricatorChartBarIcon, {
   lucide: "ChartBarIcon",
   tabler: "IconChartBar",
@@ -1015,6 +1034,13 @@ export const CodeXmlIcon = createSiteIcon(FabricatorCodeXmlIcon, {
   hugeicons: "SourceCodeIcon",
   phosphor: "CodeIcon",
   remixicon: "RiCodeSSlashLine",
+})
+export const CoffeeIcon = createSiteIcon(FabricatorCoffeeIcon, {
+  lucide: "CoffeeIcon",
+  tabler: "IconCoffee",
+  hugeicons: "CoffeeIcon",
+  phosphor: "CoffeeIcon",
+  remixicon: "RiCupLine",
 })
 export const CogIcon = createSiteIcon(FabricatorCogIcon, { lucide: "CogIcon" })
 export const Columns3Icon = createSiteIcon(FabricatorColumns3Icon, {
@@ -1572,6 +1598,13 @@ export const LifeBuoyIcon = createSiteIcon(FabricatorLifeBuoyIcon, {
   phosphor: "LifebuoyIcon",
   remixicon: "RiLifebuoyLine",
 })
+export const LightbulbIcon = createSiteIcon(FabricatorLightbulbIcon, {
+  lucide: "LightbulbIcon",
+  tabler: "IconBulb",
+  hugeicons: "Idea01Icon",
+  phosphor: "LightbulbIcon",
+  remixicon: "RiLightbulbLine",
+})
 export const Link2Icon = createSiteIcon(FabricatorLink2Icon, {
   lucide: "Link2Icon",
   tabler: "IconLink",
@@ -1711,6 +1744,13 @@ export const MaximizeIcon = createSiteIcon(FabricatorMaximizeIcon, {
   hugeicons: "PlusSignIcon",
   phosphor: "PlusIcon",
   remixicon: "RiAddLine",
+})
+export const MegaphoneIcon = createSiteIcon(FabricatorMegaphoneIcon, {
+  lucide: "MegaphoneIcon",
+  tabler: "IconSpeakerphone",
+  hugeicons: "Megaphone01Icon",
+  phosphor: "MegaphoneIcon",
+  remixicon: "RiMegaphoneLine",
 })
 export const MergeIcon = createSiteIcon(FabricatorMergeIcon, {
   lucide: "MergeIcon",

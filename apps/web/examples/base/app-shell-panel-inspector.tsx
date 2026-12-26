@@ -52,7 +52,10 @@ export function AppShellPanelInspector() {
           <span className="flex-1 weight-medium">Deployments</span>
           <AppShellPanelTrigger panel="deployment" />
         </AppShellHeader>
-        <AppShellContent size="sm" className="flex flex-col gap-2">
+        <AppShellContent
+          size="sm"
+          className="flex flex-col gap-(--density-gap-8)"
+        >
           <AppShellPageTitle>Keep select highlights aligned</AppShellPageTitle>
           <p className="text-muted-foreground">
             Live since 9:41 on app.northwind.dev.
@@ -74,7 +77,7 @@ export function AppShellPanelInspector() {
             label="Details"
             actions={<Badge variant="secondary">Live</Badge>}
           >
-            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-(--density-gap-24) gap-y-1.5">
               {details.map(({ label, value }) => (
                 <React.Fragment key={label}>
                   <dt className="text-muted-foreground">{label}</dt>

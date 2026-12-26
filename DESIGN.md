@@ -31,7 +31,7 @@ Fabricator interfaces are calm and exact, and they feel alive under the hand. Ne
 - **Lifted surfaces.** Cards, menus and dialogs sit above the page on a soft shadow with a hairline edge. That shadow is the edge, so surfaces carry no border.
 - **Comfortable and precise.** Default interface text is 15px and controls start at 36px tall; phones read at iOS's 17pt. Nothing is oversized to look friendly.
 - **Aligned to the pixel.** A page has one start edge and one grid; a card has one inset. The title, the toolbar, the cards and the first word in every card sit on those lines.
-- **Soft geometry.** Controls have 8px corners, menus and popovers slightly rounder ones so a row sits evenly inside them, and cards the roundest of all.
+- **Soft geometry.** Controls have 9px squircle corners, menus and popovers slightly rounder ones so a row sits evenly inside them, and cards the roundest of all.
 - **Quiet chrome.** Navigation, labels and metadata rest in grey and come forward only when pointed at or selected.
 - **Alive under the hand.** One highlight glides to whatever the pointer is nearest, a selection slides to its new place, a button gives a little when pressed, a chart draws itself in. All of it is built in.
 - **One system at every size.** A dense dashboard, a roomy website and a phone use the same components at a different density and speed.
@@ -63,7 +63,7 @@ Pick the mode for the product, then for each region that differs (a marketing pa
 Work through these in order. Each step is done when its last sentence is true.
 
 1. **Name the job.** One sentence: who is on this screen and what they came to do ("A finance lead checks this month's revenue and chases the failed payments"). Done when it names one person and one task; two jobs are two screens, or a screen and a panel.
-2. **Know the project:** its mode, its look (brand hue, shape, density), web or React Native, and the installed components. Done when you know all four.
+2. **Know the project:** its mode, its look (brand hue, radius, density), web or React Native, and the installed components. Done when you know all four.
 3. **Pick the pattern.** The closest [pattern](#patterns) or [dashboard type](#dashboard-types) sets the regions; start from a block or a recipe. Done when every region has a name (header, toolbar, KPI row, body, panel).
 4. **Rank the content:** what the job needs first gets the top of the main column and the primary action; the rare case goes into the [page menu](#the-page-menu), a panel or its own page. Done when the screen has [one focal point](#hierarchy).
 5. **Lay out the regions** on [the grid](#the-grid) with space and alignment first, then surfaces where space isn't enough, and never a dividing line. Done when the screen reads as plain blocks of text and gaps, and every gutter continues down the page.
@@ -159,7 +159,7 @@ Every text in the library takes one of ten styles. Pick by the job the text does
 | `sm`   | 13/18               | Descriptions, helper text, captions and timestamps  |
 | `xs`   | 12/16               | Badges, counters and fine print                     |
 
-Size, line height and tracking follow the regional density together: body text is 13px compact, 15px default and 17px spacious, and phones start at 17pt. Headings are semibold and tighten as they grow, from −0.02em at `h1` to none at `h6`; text keeps the font's own spacing. Use the same label metrics in a standalone label and a composed field. Validation needs enough leading for a second line.
+Text is the same at every density: 15px body text on the web, 17pt on a React Native phone. Only a control's `size` changes it (14px at `sm`, 16px at `lg`). Headings are semibold and tighten as they grow, from −0.02em at `h1` to none at `h6`; text keeps the font's own spacing. Use the same label metrics in a standalone label and a composed field. Validation needs enough leading for a second line.
 
 - **Weight follows the task.** Use 400 for reading, 500 for controls and 600 for hierarchy. Reserve 700 for occasional display emphasis.
 - **Weight is state.** Hover changes colour; weight changes only for state that lasts (checked, selected, open).
@@ -173,21 +173,22 @@ Size, line height and tracking follow the regional density together: body text i
 
 ### Density
 
-Density sizes every component at once. It is the main way a Fabricator product changes character.
+Density sizes every component and the space around it at once. It is the main way a Fabricator product changes character. Text and icons stay the same, controls move 2px and space about 15%, so a compact screen is tighter, not smaller.
 
 |                                  | Compact                  | Default | Spacious                      |
 | -------------------------------- | ------------------------ | ------- | ----------------------------- |
 | For                              | Dense dashboards, tables | Apps    | Websites, touch-first screens |
-| Controls, menu rows, table heads | 28px                     | 36px    | 44px                          |
-| Body text                        | 13px                     | 15px    | 17px                          |
-| Icons                            | 16px                     | 16px    | 18px                          |
-| A card's inset                   | 12px                     | 16px    | 20px                          |
+| Controls, menu rows, table heads | 34px                     | 36px    | 38px (44px on touch)          |
+| Body text                        | 15px                     | 15px    | 15px                          |
+| Icons                            | 16px                     | 16px    | 16px                          |
+| A card's inset                   | 14px                     | 16px    | 18px                          |
+| Between a page's bands           | 20px                     | 24px    | 28px                          |
 
 Set it on the widest region it is true for. A single control changes size (`size="sm"` or `"lg"`) only to differ from its neighbours. If a region feels too big, it is in the wrong density.
 
 ### Spacing
 
-Components space their own insides. Between them, space follows a 4px grid, one step per relationship, and tightens or loosens with the density.
+Components space their own insides. Between them, space follows a 4px grid, one step per relationship, and tightens or loosens with the density: write it `gap-(--density-gap-16)`, never `gap-4`. The values below are the default density's.
 
 | Relationship                               | App  | Website                    |
 | ------------------------------------------ | ---- | -------------------------- |
@@ -233,7 +234,7 @@ Content that scrolls never stops at a hard line. Where it leaves view it dissolv
 
 Use the App Shell's content sizes on `AppShellContent`, which centre the page with its padding:
 
-- **`size="sm"`, 672px:** forms, settings, single-column flows. Sign-in and one-task cards are about 384px.
+- **`size="sm"`, 672px:** forms, settings, single-column flows. Sign-in and one-task cards are about 400px.
 - **`size="md"`, 896px:** most app pages.
 - **`size="lg"`, 1152px:** dashboards and dense pages.
 - **No size:** tables, boards, editors and transcripts take the full main column.
@@ -354,7 +355,7 @@ A `Card` holds one discrete thing: a metric, a chart, a list of things to do, a 
 
 ### Alignment inside a card
 
-A card has one inset (12, 16 or 20px by density). The title, the description, a headline value, a list's icons and a table's first column start on it; a table's last column and a "View all" link end on it.
+A card has one inset (14, 16 or 18px by density). The title, the description, a headline value, a list's icons and a table's first column start on it; a table's last column and a "View all" link end on it.
 
 - **Tables reach the card's edges** by themselves, so their hover wash spans the card while their text stays on the inset. **Item lists** sit their rows 8px from the card's edges, on a corner that nests in the card's, with each icon (18px) on the inset; a ghost "View all" above a list pulls out to the same 8px edge. Anything else that bleeds uses `-mx-(--card-spacing)`.
 - **Stat cards** keep the default card size, so their titles sit on the same inset as the titles of the cards below.
@@ -541,10 +542,10 @@ A stack of setting cards in one column (`size="sm"`), one per subject, in the or
 
 ## Shapes
 
-- **Three corner sizes:** 8px for controls, rows, badges and tooltips; 12px for containers (menus, dialogs, tab tracks, alerts); 16px for cards and the main column. Squircle and Pill round each one further.
+- **Three corner sizes:** 9px for controls, rows, badges and tooltips; 14px for containers (menus, dialogs, tab tracks, alerts, the main column); 20px for cards. Every corner is a squircle, easing into its edges.
 - **Corners are concentric:** a container holds its rows with a small inset so both share a centre.
 - **Full rounds** for switches, avatars, status dots and slider thumbs.
-- **The shape is a project setting:** Rounded, Squircle or Pill. Design with "control corner", "container corner" and "card corner" in mind, never a pixel value.
+- **The radius is a project setting:** Small (almost square), Medium, Large or Extra large. Design with "control corner", "container corner" and "card corner" in mind, never a pixel value.
 - **Media takes the shape of its place:** the control corner inside a card, the container corner standing alone.
 
 ## Motion
@@ -584,6 +585,7 @@ The library covers most of what a product needs, so a screen is mostly a matter 
 - **Records:** `Card`, `ItemGroup`, `Table`, `DataTable`, `EventCalendar` for when, `ResourceTimeline` for who or what and when (rooms, shifts, machines), `FileTree`, `Folder`, `Badge`, `Avatar`, `AvatarGroup`, `Kbd`, `SyntaxHighlight`.
 - **Graphs and boards:** `Canvas` for things people connect and arrange; `mode="view"` to explore one, `mode="static"` for a diagram in a page. Give it the kit for what it's about: `automationKit` for workflows and their runs, `diagramKit` for flowcharts, schemas and mind maps, `whiteboardKit` for a board people think on, `wireframeKit` for screens made of real components. Zoom sits at the top, tools at the bottom, the inspector at the end side, and a sheet on phones. Tools take one letter (V, H, R, T, N, L, F); a new one picks a free letter and shows it in its tooltip.
 - **Settings that apply as they change:** `Controls` for the panel beside a canvas, an editor or a playground: `ControlNumber`, `ControlSelect`, `ControlColor`, `ControlSides`, `ControlTransition` and more on one compact grid. A form people submit stays `Field`; an account or workspace setting stays a `Field` with a `Switch`.
+- **Writing and code:** `Editor` for formatted text, with `EditorSlashMenu` and `EditorBlockHandle` when people build a page out of blocks; `CodeEditor` for a file, a config or a query. Code nobody edits stays `SyntaxHighlight`.
 - **Charts:** [Choosing a widget](#choosing-a-widget), plus `PieChart`, `RadarChart`, `Treemap`, `CandlestickChart`, `BumpChart`, `SankeyChart`.
 - **Feedback and structure:** `Alert`, toasts, `Progress`, `SegmentedMeter` for one limit split into parts, `MorphIsland` for one live activity, `PasswordStrength` under a new password, `Trace` for lines of work with status outside a chat (a deploy, a sync), `Spinner`, `Skeleton`, `Empty`, `Accordion`, `Collapsible`, `Resizable`, `Scroll`.
 - **Media and chat:** `AudioPlayer`, `VideoPlayer`, `ImageCompare`, `Device` for a screenshot, video or live demo shown in a browser, window or phone, `AspectRatio`, `Carousel`; `Thread`, `ChainOfThought`, `Reasoning`, `Artifact` and chat components, `McpApp`, `MessageScroller`, `Message` (with `MessageBubble`, `MessageText`), `MessageResponse`, `Attachment`, `Marker`, `ChatInput`, `ModelPicker`, `Questionnaire`, `BotFace`.
@@ -653,7 +655,7 @@ The cursor says what a press will do, on the web and in desktop windows. Compone
 
 Start from the closest pattern, install its block when there is one, and remove what the product doesn't need.
 
-- **Blocks:** `app-shell-01` (workspace app with a Details panel), `app-shell-02` (workbench with document tabs and a status bar), `app-shell-03` (classic SaaS: team switcher on top, the person's menu at the bottom, an icon rail), `app-shell-04` (desktop app in a translucent window), `app-shell-05` (mobile first: a bottom bar with search, and a selection whose actions take the bar), the screens `sign-in-01`, `sign-up-01`, `forgot-password-01`, `finance-01` (a dashboard), `assistant-01` (AI chat), `messenger-01`, `mail-01`, `calendar-app-01`, `resource-timeline-01` (room booking) and `board-01` (a ticket board), `login-01` … `login-05`, `signup-01` … `signup-05`, `sidebar-01` … `sidebar-16`. The App Shell blocks fill their content with placeholders; build the content from this guide and the skill's recipes, or from the screen blocks, which are finished pages.
+- **Blocks:** `app-shell-01` (workspace app with a Details panel), `app-shell-02` (workbench with document tabs and a status bar), `app-shell-03` (classic SaaS: team switcher on top, the person's menu at the bottom, an icon rail), `app-shell-04` (desktop app in a translucent window), `app-shell-05` (mobile first: a bottom bar with search, and a selection whose actions take the bar), the screens `auth-01` (sign in, sign up, email codes and password resets), `finance-01` (a dashboard), `saas-01` (a workspace of thirteen linked apps), `assistant-01` (AI chat), `messenger-01`, `mail-01`, `calendar-app-01`, `resource-timeline-01` (room booking) and `board-01` (a ticket board), `sidebar-01` … `sidebar-16`. Landing pages: `landing-01` (a CRM), `landing-02` (a bank) and `landing-03` (a trip planner), each with its own brand colours in one scoped theme file. The App Shell blocks fill their content with placeholders; build the content from this guide and the skill's recipes, or from the screen blocks, which are finished pages.
 - **Pick by what the screen is about:** the state of things ([Dashboards](#dashboards)); many records ([List](#list)); one record ([Detail](#detail)); a queue ([List and detail](#list-and-detail)); preferences ([Settings](#settings)); one record to make or change ([Create and edit](#create-and-edit)); something to configure before it goes live ([Setup](#setup)); a long task ([Multi-step flow](#multi-step-flow)); a product feature ([SaaS features](#saas-features)); open documents ([Workbench](#workbench)); one document ([Document](#document)); a conversation ([Chat](#chat)); getting in ([Sign in](#sign-in-and-sign-up)); selling the product ([Website](#website)).
 
 ### List
@@ -700,7 +702,7 @@ The transcript fills the main column above the docked composer, capped at a read
 
 ### Sign in and sign up
 
-Start from the `sign-in-01`, `sign-up-01` or `forgot-password-01` block: one centred 384px column on level 0 (`bg-surface-0`), with the product mark, a title, the fields, one full-width primary button, other providers as outline buttons, and a link to sign up (or in). Codes use `InputOTP`; errors stay in the form.
+Start from the `auth-01` block, which holds every screen on one page and carries the typed email between them: one centred 408px card on level 0 (`bg-surface-0`), its form on a raised panel and the link to sign up (or in) on the muted shell under it. The panel starts with the product mark, a title and a line, then the other providers as outline buttons, the fields and one full-width primary button. Phones drop the card and keep the order. Codes use `InputOTP`; errors stay in the form.
 
 ### Website
 

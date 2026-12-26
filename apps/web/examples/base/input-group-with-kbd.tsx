@@ -96,7 +96,7 @@ export function InputGroupWithKbd() {
         </InputGroupAddon>
         <InputGroupAddon align="inline-end">Disabled</InputGroupAddon>
       </InputGroup>
-      <FieldGroup className="grid grid-cols-2 gap-4">
+      <FieldGroup className="grid grid-cols-2 gap-(--density-gap-16)">
         <Field>
           <FieldLabel htmlFor="input-group-11">First Name</FieldLabel>
           <InputGroup>

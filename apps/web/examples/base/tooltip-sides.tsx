@@ -7,7 +7,7 @@ import {
 
 export function TooltipSides() {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-(--density-gap-8)">
       {(["left", "top", "bottom", "right"] as const).map((side) => (
         <Tooltip key={side}>
           <TooltipTrigger

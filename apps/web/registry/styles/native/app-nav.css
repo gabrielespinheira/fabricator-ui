@@ -34,7 +34,7 @@
 
 /* Where a badge has no room, a dot on the icon. */
 .cn-app-nav-rail-badge {
-  @apply top-1.5 right-1.5 size-1.5 rounded-full bg-primary;
+  @apply top-1.5 right-1.5 size-1.5 rounded-full bg-primary-mark;
 }
 
 .cn-app-nav-menu {

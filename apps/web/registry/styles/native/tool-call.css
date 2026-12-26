@@ -238,7 +238,7 @@
 
 /* A question for the person: a quiet well with a warning edge. */
 .cn-tool-call-approval {
-  @apply gap-(--density-8) rounded-(--radius-surface) border border-warning/30 bg-muted p-(--density-8) ps-(--density-12);
+  @apply gap-(--density-8) rounded-(--radius-surface) border border-warning-mark/30 bg-muted p-(--density-8) ps-(--density-12);
 }
 
 .cn-tool-call-approval-text {

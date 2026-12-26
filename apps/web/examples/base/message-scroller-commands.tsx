@@ -69,7 +69,7 @@ const userMessages = messages.filter((message) => message.role === "user")
 export function MessageScrollerCommands() {
   return (
     <MessageScrollerProvider defaultScrollPosition="end">
-      <div className="relative flex flex-col gap-4">
+      <div className="relative flex flex-col gap-(--density-gap-16)">
         <Card className="mx-auto h-[36rem] w-full max-w-md">
           <CardHeader>
             <CardTitle>Commands</CardTitle>
@@ -99,7 +99,7 @@ export function MessageScrollerCommands() {
                             <MessageBubble
                               variant={isUserMessage ? "muted" : "ghost"}
                             >
-                              <MessageBubbleContent className="space-y-2">
+                              <MessageBubbleContent className="space-y-(--density-gap-8)">
                                 {text
                                   .split(/\n\s*\n/)
                                   .map((paragraph) => paragraph.trim())

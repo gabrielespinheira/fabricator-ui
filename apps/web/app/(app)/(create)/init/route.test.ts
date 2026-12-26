@@ -253,8 +253,8 @@ describe("GET /init", () => {
 
     expect(response.status).toBe(200)
     expect(json.cssVars.light).toMatchObject({
-      "density-36": "2.5rem",
-      "density-text-13": "14px",
+      "density-36": "2.375rem",
+      "density-gap-24": "1.75rem",
     })
   })
 

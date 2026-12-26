@@ -198,7 +198,7 @@ export function AssistantArtifactPanel({
 
 function ArtifactBody({ artifact }: { artifact: AssistantArtifact }) {
   return (
-    <View className="gap-(--density-24) px-(--density-12) pt-(--density-4) pb-(--density-24)">
+    <View className="gap-(--density-gap-24) px-(--density-12) pt-(--density-4) pb-(--density-gap-24)">
       <View className="gap-(--density-12)">
         <Text tone="muted">{artifact.scope}</Text>
         <ArtifactChart artifact={artifact} />

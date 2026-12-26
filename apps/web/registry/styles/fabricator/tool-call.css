@@ -232,7 +232,7 @@
      a warning hairline, so it reads as waiting on the person. In a narrow
      container the answers take the full width. */
 .cn-tool-call-approval {
-  @apply gap-x-(--density-12) gap-y-(--density-8) rounded-(--radius-surface) bg-muted p-(--density-8) ps-(--density-12) ring-1 ring-warning/30 ring-inset;
+  @apply gap-x-(--density-12) gap-y-(--density-8) rounded-(--radius-surface) bg-muted p-(--density-8) ps-(--density-12) ring-1 ring-warning-mark/30 ring-inset;
 }
 
 .cn-tool-call-approval-text {

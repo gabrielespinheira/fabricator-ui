@@ -27,8 +27,8 @@ export default function ControlsSizes() {
   const [size, setSize] = React.useState<string>("sm")
   const [variant, setVariant] = React.useState<string>("outline")
   return (
-    <div className="flex w-full max-w-88 flex-col gap-4">
-      <div className="flex gap-2 density-compact">
+    <div className="flex w-full max-w-88 flex-col gap-(--density-gap-16)">
+      <div className="flex gap-(--density-gap-8) control-sm">
         <ControlSegmented
           aria-label="Size"
           options={sizes}

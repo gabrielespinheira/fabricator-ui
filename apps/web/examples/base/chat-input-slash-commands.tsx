@@ -121,7 +121,7 @@ export function ChatInputSlashCommands() {
   }, [])
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-(--density-gap-12)">
       <ChatInput onSubmit={(text) => setRan(`Sent “${text}”`)}>
         <ChatInputTextarea mentions={["/"]} placeholder="Type / for commands" />
         <ChatInputFooter>

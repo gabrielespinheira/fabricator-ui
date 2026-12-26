@@ -55,7 +55,7 @@ Scripts live in the root `package.json`; the demos' live in `demos/package.json`
 - **Placeholder:** a `cn-*` class in source (`cn-button-variant-outline`) that the build replaces with the Tailwind classes in the **style map** (`registry/styles/fabricator/`).
 - **Native tree:** `apps/web/registry/native/`, the React Native version of every item under the same names. Not a base.
 - **Parity:** The same public API across platforms, with documented native exceptions.
-- **Look:** a project's visual settings (`registry/fabricator/look.ts`): surface, colour roles, shape, motion, density, loader and fonts. Its text form is `primary=260_0.15,shape=pill`.
+- **Look:** a project's visual settings (`registry/fabricator/look.ts`): surface, colour roles, radius, motion, density, loader and fonts. Its text form is `primary=260_0.15,radius=large`.
 - **Theme:** a look as an app holds it: `defineTheme({...})` in `fabricator.theme.ts`, applied by `FabricatorRoot` as `data-*` attributes and colour seeds ([`docs/THEME.md`](docs/THEME.md)).
 - **Short names:** `fabcli` and `@fab-js/*`, the same releases as `fabricator-ui` and `@fabricator-ui/*` under shorter npm names, published from one build ([`docs/CLI.md`](docs/CLI.md#react-package-setup)). New projects install them.
 - **Eject:** `fabricator-ui eject <component>` copies one component's source into a package app, which then imports it instead of the package's.
@@ -74,7 +74,7 @@ A change that breaks one of these is a bug, even if everything builds. Code comm
 8. **Attribution.** Upstream-derived files stay MIT, with shadcn's copyright in `LICENSE.md` and `NOTICE.md`.
 9. **Platform parity.** A web change to a component's API, variants or look lands in the native tree in the same change, or adds a dated entry to `registry/native/parity-exceptions.json`. Native registry source never imports from `demos/react-native`.
 10. **Docs follow components.** Every published component has one page, at `/docs/components/<item name>`, with no base or platform in the path. The page documents the React web component; React Native installs the same item, and its differences live in the React Native differences guide. An item that belongs to a foundation is documented on that foundation's page instead (Blueprint on `/docs/foundations/loader`, Density on its own). `apps/web/lib/component-page-set.test.ts` compares the page set with both registries.
-11. **One theme contract.** Every surface reads a theme with the same functions (`registry/fabricator/theme.ts`, published as `@fabricator-ui/theme`: `parseTheme`, `getThemeAttributes`, `getThemeStyle`) and applies it as `data-shape`, `data-density`, `data-motion`, `data-loader`, `data-font`, `data-font-heading` and the `--<role>-hue`/`--<role>-chroma` seeds. A package app's theme never writes resolved tokens; copy-in projects keep `/init`'s cssVars (contracts 2 and 4). A new look field lands on web, native and HTML in the same change ([`docs/THEME.md`](docs/THEME.md)).
+11. **One theme contract.** Every surface reads a theme with the same functions (`registry/fabricator/theme.ts`, published as `@fabricator-ui/theme`: `parseTheme`, `getThemeAttributes`, `getThemeStyle`) and applies it as `data-radius`, `data-density`, `data-motion`, `data-loader`, `data-font`, `data-font-heading` and the `--<role>-hue`/`--<role>-chroma` seeds. A package app's theme never writes resolved tokens; copy-in projects keep `/init`'s cssVars (contracts 2 and 4). A new look field lands on web, native and HTML in the same change ([`docs/THEME.md`](docs/THEME.md)).
 
 ## Brand
 

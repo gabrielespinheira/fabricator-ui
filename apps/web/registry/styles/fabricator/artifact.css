@@ -49,7 +49,7 @@
 }
 
 .cn-artifact-progress-bar {
-  @apply meter-fill bg-primary transition-[translate] duration-move ease-move;
+  @apply meter-fill bg-primary-mark transition-[translate] duration-move ease-move;
 }
 
 .cn-artifact-footer {
@@ -58,7 +58,7 @@
 
 /* Failed, stopped, denied, or waiting: a line under the body. */
 .cn-artifact-notice {
-  @apply min-h-(--density-32) gap-(--density-8) px-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[tone=error]:text-destructive data-[tone=waiting]:text-foreground;
+  @apply min-h-(--density-32) gap-(--density-8) px-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground data-[tone=error]:text-destructive-text data-[tone=waiting]:text-foreground;
 }
 
 /* The run's mark before the words, the size of a row's icon. */

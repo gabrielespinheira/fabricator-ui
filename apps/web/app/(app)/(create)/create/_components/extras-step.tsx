@@ -1,15 +1,38 @@
 "use client"
 
+import Link from "next/link"
+import { ConvexIcon, SupabaseIcon } from "@fabricator-ui/icons/brands"
 import { DEFAULT_PROJECT_SETUP, getSkillSets } from "@fabricator-ui/setup"
 
 import {
   BookOpenIcon,
   BotIcon,
   BoxIcon,
+  CalendarClockIcon,
+  CalendarDaysIcon,
+  ChartColumnIcon,
+  CodeXmlIcon,
+  CreditCardIcon,
+  FrameIcon,
   LayersIcon,
+  LayoutGridIcon,
+  ListChecksIcon,
+  LockOpenIcon,
+  type LucideIcon,
+  MailIcon,
+  MessageCircleIcon,
+  MessageSquareIcon,
+  NetworkIcon,
   PaletteIcon,
+  PencilIcon,
+  RocketIcon,
+  SettingsIcon,
   SparklesIcon,
+  UsersIcon,
+  WandSparklesIcon,
+  WorkflowIcon,
 } from "@/lib/site-icons"
+import { cn } from "@/lib/utils"
 import {
   Field,
   FieldContent,
@@ -20,6 +43,13 @@ import { RadioGroup } from "@/styles/base-fabricator/ui/radio-group"
 import { Switch } from "@/styles/base-fabricator/ui/switch"
 import {
   ASSISTANTS,
+  AUTH_VALUES,
+  type AuthProviderName,
+  type BlockName,
+  BLOCKS,
+  canHaveBlocks,
+  canHaveSignIn,
+  getSignIns,
   isPackageSetup,
   type SetupChoices,
 } from "@/app/(app)/(create)/lib/setup"
@@ -38,6 +68,119 @@ type StepProps = {
   onChange: (patch: Partial<SetupChoices>) => void
   onBack: () => void
   onNext: () => void
+}
+
+const AUTH_ICONS: Record<AuthProviderName, React.ReactNode> = {
+  convex: <ConvexIcon />,
+  supabase: <SupabaseIcon />,
+}
+
+const BLOCK_ICONS: Record<BlockName, LucideIcon> = {
+  "finance-01": ChartColumnIcon,
+  "copilot-01": ListChecksIcon,
+  "board-01": LayoutGridIcon,
+  "calendar-app-01": CalendarDaysIcon,
+  "resource-timeline-01": CalendarClockIcon,
+  "automation-01": WorkflowIcon,
+  "mail-01": MailIcon,
+  "messenger-01": MessageCircleIcon,
+  "assistant-01": MessageSquareIcon,
+  "agent-01": CodeXmlIcon,
+  "studio-01": WandSparklesIcon,
+  "settings-01": SettingsIcon,
+  "members-01": UsersIcon,
+  "billing-01": CreditCardIcon,
+  "onboarding-01": RocketIcon,
+  "diagram-01": NetworkIcon,
+  "whiteboard-01": PencilIcon,
+  "wireframe-01": FrameIcon,
+}
+
+/** Sign-in pages wired to the backend chosen in the Project step. */
+function SignIn({
+  choices,
+  onChange,
+}: Pick<StepProps, "choices" | "onChange">) {
+  const isAvailable = canHaveSignIn(choices)
+  const signIns = getSignIns(choices)
+  return (
+    <StepSection
+      title={isAvailable ? "Sign-in" : "Sign-in: not for Astro or Laravel yet"}
+    >
+      <RadioGroup
+        value={isAvailable ? choices.auth : "none"}
+        onValueChange={(value) => {
+          const auth = AUTH_VALUES.find((candidate) => candidate === value)
+          if (auth) onChange({ auth })
+        }}
+        className={cn(
+          "grid gap-3",
+          signIns.length > 1 ? "md:grid-cols-3" : "sm:grid-cols-2"
+        )}
+      >
+        <ChoiceCard
+          value="none"
+          title="None"
+          description={
+            signIns.length > 0 || !isAvailable
+              ? "Add it later with one command."
+              : "Needs Convex or Supabase, chosen in Project."
+          }
+          icon={<LockOpenIcon />}
+          disabled={!isAvailable}
+        />
+        {signIns.map((provider) => (
+          <ChoiceCard
+            key={provider.value}
+            value={provider.value}
+            title={provider.label}
+            description={provider.description}
+            icon={AUTH_ICONS[provider.value]}
+            disabled={!isAvailable}
+          />
+        ))}
+      </RadioGroup>
+    </StepSection>
+  )
+}
+
+/** The registry's blocks, each a page of the web app. */
+function Pages({ choices, onChange }: Pick<StepProps, "choices" | "onChange">) {
+  const isAvailable = canHaveBlocks(choices)
+  return (
+    <StepSection
+      title={isAvailable ? "Pages" : "Pages: for web apps, but not Laravel"}
+    >
+      <div className="grid grid-cols-2 gap-3 max-sm:**:data-card-icon:hidden md:grid-cols-3">
+        {BLOCKS.map(({ value, label }) => {
+          const Icon = BLOCK_ICONS[value]
+          return (
+            <CheckCard
+              key={value}
+              title={label}
+              icon={<Icon />}
+              checked={isAvailable && choices.blocks.includes(value)}
+              disabled={!isAvailable}
+              onCheckedChange={(checked) =>
+                onChange({
+                  blocks: checked
+                    ? [...choices.blocks, value]
+                    : choices.blocks.filter((block) => block !== value),
+                })
+              }
+            />
+          )
+        })}
+      </div>
+      <Link
+        href="/blocks"
+        target="_blank"
+        className="w-fit text-[13px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+      >
+        See every block
+      </Link>
+    </StepSection>
+  )
 }
 
 /** `React, Expo and Convex`. */
@@ -103,6 +246,8 @@ export function ExtrasControls({
 
   return (
     <FieldGroup className="gap-8">
+      <SignIn choices={choices} onChange={onChange} />
+      <Pages choices={choices} onChange={onChange} />
       {isPackage ? null : (
         <StepSection title="Components">
           <RadioGroup

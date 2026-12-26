@@ -7,7 +7,7 @@
 
 /* Panel: surface 5 with its shadow ring, the surface corner, p-6. */
 .cn-dialog-content {
-  @apply corner-curve max-w-[92%] gap-(--density-16) rounded-(--radius-surface) bg-surface-5 p-(--density-24) shadow-surface-5 sm:max-w-[400px];
+  @apply corner-curve max-w-[92%] gap-(--density-16) rounded-(--radius-surface) bg-surface-5 p-(--density-gap-24) shadow-surface-5 sm:max-w-[400px];
 }
 
 .cn-dialog-text {

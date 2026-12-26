@@ -29,7 +29,7 @@ npx fabcli@latest html new home.html
 
 Read the [HTML Wireframes guide](https://fabricator.sharphaw.com/docs/html) for attributes, actions (`wf-open`, `wf-toast`), the wireframe kit (`wf-states`, `wf-frames`, `wf-note`, `wf-placeholder`) and page settings (`?theme=dark`, `?fidelity=low`, `?frames=390,1280`).
 
-Theme a page with the same keys as [Get started](https://fabricator.sharphaw.com/create): `<html data-look="primary=260_0.15,shape=pill,density=compact,font=geist">`, or `?look=` in the URL, which wins. Without a look, a page draws the default theme, with Squircle corners. `data-density`, `data-shape` and the other switches also work on their own, on `<html>` or any element.
+Theme a page with the same keys as [Get started](https://fabricator.sharphaw.com/create): `<html data-look="primary=260_0.15,radius=large,density=compact,font=geist">`, or `?look=` in the URL, which wins. Without a look, a page draws the default theme, with Squircle corners. `data-density`, `data-shape` and the other switches also work on their own, on `<html>` or any element.
 
 ## Files
 

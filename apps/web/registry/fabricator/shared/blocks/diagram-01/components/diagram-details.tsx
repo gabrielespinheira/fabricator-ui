@@ -36,7 +36,7 @@ export function DiagramDetails({
         <AppShellPanelTitle>{title}</AppShellPanelTitle>
         <AppShellPanelClose />
       </AppShellPanelHeader>
-      <AppShellPanelContent className="px-(--density-4) pt-(--density-4) pb-(--density-24)">
+      <AppShellPanelContent className="px-(--density-4) pt-(--density-4) pb-(--density-gap-24)">
         {count > 0 ? (
           <CanvasInspectorFields controller={controller} />
         ) : (

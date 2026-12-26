@@ -993,6 +993,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "citation-states",
       filePath: "examples/base/citation-states.tsx",
     },
+    "code-editor-demo": {
+      name: "code-editor-demo",
+      filePath: "examples/base/code-editor-demo.tsx",
+    },
+    "code-editor-read-only": {
+      name: "code-editor-read-only",
+      filePath: "examples/base/code-editor-read-only.tsx",
+    },
+    "code-editor-save": {
+      name: "code-editor-save",
+      filePath: "examples/base/code-editor-save.tsx",
+    },
     "collapsible-basic": {
       name: "collapsible-basic",
       filePath: "examples/base/collapsible-basic.tsx",
@@ -1484,6 +1496,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "dropdown-menu-submenu": {
       name: "dropdown-menu-submenu",
       filePath: "examples/base/dropdown-menu-submenu.tsx",
+    },
+    "editor-blocks": {
+      name: "editor-blocks",
+      filePath: "examples/base/editor-blocks.tsx",
     },
     "editor-comment": {
       name: "editor-comment",
@@ -4675,6 +4691,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "citation-states",
       filePath: "examples/__styles__/base-fabricator/citation-states.tsx",
     },
+    "code-editor-demo": {
+      name: "code-editor-demo",
+      filePath: "examples/__styles__/base-fabricator/code-editor-demo.tsx",
+    },
+    "code-editor-read-only": {
+      name: "code-editor-read-only",
+      filePath: "examples/__styles__/base-fabricator/code-editor-read-only.tsx",
+    },
+    "code-editor-save": {
+      name: "code-editor-save",
+      filePath: "examples/__styles__/base-fabricator/code-editor-save.tsx",
+    },
     "collapsible-basic": {
       name: "collapsible-basic",
       filePath: "examples/__styles__/base-fabricator/collapsible-basic.tsx",
@@ -5187,6 +5215,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "dropdown-menu-submenu": {
       name: "dropdown-menu-submenu",
       filePath: "examples/__styles__/base-fabricator/dropdown-menu-submenu.tsx",
+    },
+    "editor-blocks": {
+      name: "editor-blocks",
+      filePath: "examples/__styles__/base-fabricator/editor-blocks.tsx",
     },
     "editor-comment": {
       name: "editor-comment",

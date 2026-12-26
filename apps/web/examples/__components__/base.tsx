@@ -1984,6 +1984,30 @@ export const Components: Record<string, any> = {
       ) || "citation-states"
     return { default: mod.default || mod[exportName] }
   }),
+  "code-editor-demo": React.lazy(async () => {
+    const mod = await import("@/examples/base/code-editor-demo")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "code-editor-demo"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "code-editor-read-only": React.lazy(async () => {
+    const mod = await import("@/examples/base/code-editor-read-only")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "code-editor-read-only"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "code-editor-save": React.lazy(async () => {
+    const mod = await import("@/examples/base/code-editor-save")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "code-editor-save"
+    return { default: mod.default || mod[exportName] }
+  }),
   "collapsible-basic": React.lazy(async () => {
     const mod = await import("@/examples/base/collapsible-basic")
     const exportName =
@@ -2966,6 +2990,14 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "dropdown-menu-submenu"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "editor-blocks": React.lazy(async () => {
+    const mod = await import("@/examples/base/editor-blocks")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "editor-blocks"
     return { default: mod.default || mod[exportName] }
   }),
   "editor-comment": React.lazy(async () => {

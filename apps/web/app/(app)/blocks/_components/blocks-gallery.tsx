@@ -94,7 +94,7 @@ export function BlocksGalleryView({
       className="gap-6"
     >
       <div className="-mx-4 scrollbar-hide flex scroll-fade-x overflow-x-auto px-4 sm:-mx-6 sm:px-6">
-        <TabsList aria-label="Filter by category">
+        <TabsList aria-label="Filter by category" className="mx-auto">
           {getBlockFilters(blocks).map(({ id, title }) => (
             <TabsTrigger key={id} value={id}>
               {title}

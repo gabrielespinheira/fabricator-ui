@@ -4,6 +4,11 @@ import * as React from "react"
 import { useQueryStates } from "nuqs"
 
 import {
+  AppShell,
+  AppShellContent,
+  AppShellMain,
+} from "@/styles/base-fabricator/ui/app-shell"
+import {
   loadShellPreviewOptions,
   readShellOptionsMessage,
   SHELL_PREVIEW_READY,
@@ -26,8 +31,10 @@ import { PreviewPage } from "./preview-pages"
  * and follows the options the page sends, so a change never reloads it.
  */
 export function ShellPreviewApp() {
-  const [{ desktop, panelOpen, panel, status, ...options }, setOptions] =
-    useQueryStates(shellPreviewParsers)
+  const [
+    { desktop, panelOpen, panel, status, appShell, ...options },
+    setOptions,
+  ] = useQueryStates(shellPreviewParsers)
   const groups = React.useMemo(() => getPreviewNavGroups(), [])
 
   React.useEffect(() => {
@@ -45,6 +52,23 @@ export function ShellPreviewApp() {
     window.parent.postMessage(SHELL_PREVIEW_READY, window.location.origin)
     return () => window.removeEventListener("message", onMessage)
   }, [setOptions])
+
+  if (!appShell) {
+    return (
+      <>
+        <FrameReady />
+        {/* The page reads the shell it's in, so it keeps one with no sidebar,
+            header or bar, which draws nothing of its own. */}
+        <AppShell storage={null}>
+          <AppShellMain>
+            <AppShellContent size="md">
+              <PreviewPage pathname="/" title="Overview" />
+            </AppShellContent>
+          </AppShellMain>
+        </AppShell>
+      </>
+    )
+  }
 
   return (
     <>

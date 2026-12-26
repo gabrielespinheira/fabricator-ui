@@ -9,7 +9,7 @@ import { Kbd } from "@/styles/base-fabricator/ui/kbd"
 
 export default function KbdInputGroup() {
   return (
-    <div className="flex w-full max-w-xs flex-col gap-6">
+    <div className="flex w-full max-w-xs flex-col gap-(--density-gap-24)">
       <InputGroup>
         <InputGroupInput placeholder="Search..." />
         <InputGroupAddon>

@@ -109,7 +109,7 @@ export function AssistantSources({ sources }: { sources: AssistantSource[] }) {
       title="Sources"
       trigger={
         <>
-          <span aria-hidden className="flex items-center gap-1">
+          <span aria-hidden className="flex items-center gap-(--density-gap-4)">
             {sources.slice(0, MAX_MARKS).map((source) => (
               <AssistantSourceMark key={source.url} domain={source.domain} />
             ))}

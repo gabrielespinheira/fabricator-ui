@@ -126,7 +126,7 @@ function TranscriptRows({
           getAdjacentId(ids, currentId, move)
         )?.focus()
       }}
-      className="mx-auto w-full max-w-3xl gap-(--density-16) px-(--density-16) pt-(--density-24) pb-(--density-16)"
+      className="mx-auto w-full max-w-3xl gap-(--density-16) px-(--density-16) pt-(--density-gap-24) pb-(--density-16)"
     >
       {days.map((day) => (
         <React.Fragment key={day.key}>

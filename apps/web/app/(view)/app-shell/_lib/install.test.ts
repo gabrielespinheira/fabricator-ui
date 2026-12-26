@@ -126,14 +126,14 @@ describe("buildSettingsCommands", () => {
         ...DEFAULT_SITE_SETTINGS,
         sound: false,
         iconLibrary: "phosphor",
-        radius: "pill",
+        radius: "xlarge",
         density: "compact",
         motion: "snappy",
       },
       "npm"
     )
     expect(init).toContain("--icons phosphor")
-    expect(init).toContain("--shape pill --motion snappy --density compact")
+    expect(init).toContain("--radius xlarge --motion snappy --density compact")
   })
 })
 

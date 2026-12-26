@@ -1,0 +1,78 @@
+/* MARK: Code Editor */
+
+/* Syntax Highlight's raised panel (surface 2, the surface corner, a hairline
+     ring), lifting its ring while the code has focus, as the Editor does.
+     Pass a className to drop the frame for a full-height pane; one that
+     changes the fill sets --code-editor-surface too, for the gutter and find bar. */
+.cn-code-editor {
+  @apply rounded-(--radius-surface) bg-surface-2 text-foreground ring-1 ring-border/60 transition-shadow duration-feedback ease-feedback [--code-editor-surface:var(--surface-2)] data-focused:ring-foreground/50 data-disabled:opacity-50;
+}
+
+/* One font and a whole-pixel line for both layers, so the text area and the
+     coloured lines stay on the same pixels in every browser. 16px on phones,
+     where a smaller field makes the browser zoom in. */
+.cn-code-editor-scroller {
+  @apply scroll-fade-y font-mono text-base leading-[round(1.625em,1px)] tracking-normal md:text-(length:--density-text-14);
+}
+
+.cn-code-editor-page {
+  @apply py-(--density-12);
+}
+
+.cn-code-editor-gutter {
+  @apply bg-(--code-editor-surface) ps-(--density-16) pe-(--density-16) text-syntax-comment tabular-nums;
+}
+
+/* The active line's number brightens. A changed line takes a bar at the
+     gutter's end in its status's colour; removed ones leave a short wedge
+     where they were. */
+.cn-code-editor-line-number {
+  @apply after:absolute after:inset-y-0 after:-end-(--density-10) after:w-[3px] data-[change=added]:after:bg-success-mark data-[change=changed]:after:bg-info-mark data-[change=removed]:after:inset-y-auto data-[change=removed]:after:top-0 data-[change=removed]:after:h-1 data-[change=removed]:after:rounded-full data-[change=removed]:after:bg-destructive-mark data-active:text-foreground;
+}
+
+.cn-code-editor-lines {
+  @apply font-[inherit] leading-[inherit];
+}
+
+/* The text itself is clear: the coloured lines under it are what you read.
+     The caret and the selection are the browser's. */
+.cn-code-editor-input {
+  @apply bg-transparent p-0 font-[inherit] text-[length:inherit] leading-[inherit] text-transparent caret-foreground selection:bg-primary-text/20 selection:text-transparent placeholder:text-muted-foreground disabled:cursor-not-allowed forced-colors:text-[CanvasText];
+}
+
+.cn-code-editor-active-line {
+  @apply bg-foreground/4;
+}
+
+.cn-code-editor-match {
+  @apply rounded-(--radius-mark) bg-warning/25 data-active:bg-warning/60;
+}
+
+/* Over the code's corner, two surfaces up, as the Editor's bars. */
+.cn-code-editor-find {
+  @apply end-(--density-12) top-(--density-8) w-[min(20rem,calc(100%-2*var(--density-12)))] animate-in gap-0.5 rounded-(--radius-control) bg-surface-5 p-(--density-4) text-foreground shadow-surface-5 motion-popup fade-in-0;
+}
+
+.cn-code-editor-find-input {
+  @apply h-(--density-28) bg-transparent px-(--density-8) text-base text-foreground placeholder:text-muted-foreground md:text-(length:--type-base-size) md:leading-(--type-base-leading);
+}
+
+.cn-code-editor-find-count {
+  @apply px-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-code-editor-minimap {
+  @apply w-20 cursor-pointer;
+}
+
+.cn-code-editor-minimap-slider {
+  @apply rounded-(--radius-mark) bg-foreground/6 transition-colors duration-feedback ease-feedback [[data-slot=code-editor-minimap]:hover>&]:bg-foreground/10;
+}
+
+.cn-code-editor-status {
+  @apply gap-(--density-16) px-(--density-16) py-(--density-6) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-code-editor-status-item {
+  @apply whitespace-nowrap;
+}

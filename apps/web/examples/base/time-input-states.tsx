@@ -9,7 +9,7 @@ import { TimeInput } from "@/styles/base-fabricator/ui/time-input"
 
 export function TimeInputStates() {
   return (
-    <FieldGroup className="grid max-w-md gap-4 sm:grid-cols-2">
+    <FieldGroup className="grid max-w-md gap-(--density-gap-16) sm:grid-cols-2">
       <Field>
         <FieldLabel htmlFor="time-input-states-venue">Venue</FieldLabel>
         <Input id="time-input-states-venue" placeholder="Hall B" />

@@ -35,11 +35,11 @@ export function SweepPlayground() {
     })
 
   return (
-    <div className="flex w-full flex-col items-center gap-8 py-8">
+    <div className="flex w-full flex-col items-center gap-(--density-gap-32) py-8">
       <Button size="lg" onClick={(event) => void play(event.currentTarget)}>
         Turn the page
       </Button>
-      <div className="flex flex-col items-center gap-4">
+      <div className="flex flex-col items-center gap-(--density-gap-16)">
         <ToggleGroup
           aria-label="Where the light comes from"
           size="sm"

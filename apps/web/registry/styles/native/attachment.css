@@ -4,7 +4,7 @@
      transparent). Idle drafts keep a dashed hairline instead; errors a destructive
      one. */
 .cn-attachment {
-  @apply corner-curve rounded-(--radius-control) border-transparent bg-surface-2 shadow-surface-2 data-[state=error]:border-destructive/30 data-[state=error]:shadow-none data-[state=idle]:border-dashed data-[state=idle]:border-border data-[state=idle]:shadow-none dark:shadow-surface-3;
+  @apply corner-curve rounded-(--radius-control) border-transparent bg-surface-2 shadow-surface-2 data-[state=error]:border-destructive-mark/30 data-[state=error]:shadow-none data-[state=idle]:border-dashed data-[state=idle]:border-border data-[state=idle]:shadow-none dark:shadow-surface-3;
 }
 
 .cn-attachment-text {
@@ -58,7 +58,7 @@
 }
 
 .cn-attachment-media-text-state-error {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-attachment-media-variant-icon {
@@ -80,7 +80,7 @@
 }
 
 .cn-attachment-description {
-  @apply mt-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums data-[state=error]:text-destructive/80;
+  @apply mt-0.5 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums data-[state=error]:text-destructive-text;
 }
 
 /* A drawn file chip's name and description, a step smaller than a
@@ -257,7 +257,7 @@
 }
 
 .cn-attachment-preview-thumbnail {
-  @apply corner-curve size-(--density-40) rounded-(--radius-control) border border-border bg-surface-3 opacity-60 data-[current=true]:border-2 data-[current=true]:border-primary data-[current=true]:opacity-100;
+  @apply corner-curve size-(--density-40) rounded-(--radius-control) border border-border bg-surface-3 opacity-60 data-[current=true]:border-2 data-[current=true]:border-primary-mark data-[current=true]:opacity-100;
 }
 
 .cn-attachment-preview-thumbnail-text {

@@ -10,7 +10,7 @@ import {
 
 export default function InputGroupCustom() {
   return (
-    <div className="grid w-full max-w-sm gap-6">
+    <div className="grid w-full max-w-sm gap-(--density-gap-24)">
       <InputGroup>
         <TextareaAutosize
           data-slot="input-group-control"

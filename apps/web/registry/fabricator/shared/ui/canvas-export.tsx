@@ -77,10 +77,10 @@ const COLOR_TOKENS: Record<keyof CanvasSvgTheme["colors"], string> = {
   primary: "var(--primary)",
   onPrimary: "var(--primary-foreground)",
   secondary: "var(--secondary)",
-  info: "var(--info)",
-  success: "var(--success)",
-  warning: "var(--warning)",
-  destructive: "var(--destructive)",
+  info: "var(--info-mark)",
+  success: "var(--success-mark)",
+  warning: "var(--warning-mark)",
+  destructive: "var(--destructive-mark)",
 }
 
 const TEXT_SIZES: readonly CanvasSvgTextSize[] = [

@@ -1,6 +1,8 @@
 import { devNull } from "node:os"
 import { Command } from "commander"
 
+import { type BlockPage, writeBlockRoutes } from "../blocks/block-routes"
+import { writeBlock } from "../blocks/install-blocks"
 import {
   getComponentPackage,
   getPackageOnlyDirectory,
@@ -13,6 +15,7 @@ import {
   readComponentsJson,
   withTemporaryRegistry,
 } from "../utils/config"
+import { detectFramework } from "../utils/frameworks"
 import { highlight, logger } from "../utils/logger"
 import { NAMESPACE, rewriteNames, usesFabricator } from "../utils/names"
 import {
@@ -192,6 +195,57 @@ export async function findBlocks(names: string[], baseUrl = getBaseUrl()) {
   return found.filter((name): name is string => Boolean(name))
 }
 
+/** Blocks are source in every app: their files, their packages and a route. */
+async function addBlocksToPackageApp(
+  appDir: string,
+  names: string[],
+  options: AddOptions
+) {
+  const framework = detectFramework(appDir)
+  const pages: BlockPage[] = []
+  const dependencies: Record<string, string> = {}
+  for (const name of names) {
+    const block = await writeBlock(appDir, name, {
+      baseUrl: getBaseUrl(),
+      framework,
+      force: options.overwrite,
+      dryRun: options.dryRun,
+    })
+    Object.assign(dependencies, block.dependencies)
+    if (block.page) pages.push(block.page)
+    if (!options.silent) {
+      logger.log(
+        `${options.dryRun ? "Would write" : "Wrote"} ${highlight.info(name)} to ${block.folder} (${block.files.length} files).`
+      )
+    }
+  }
+  const specs = Object.entries(dependencies).map(
+    ([name, version]) => `${name}@${version}`
+  )
+  if (options.dryRun) {
+    if (specs.length) logger.log(`Would add ${specs.join(", ")}.`)
+    for (const { route } of pages) logger.log(`Would open it at ${route}.`)
+    return
+  }
+  if (specs.length > 0) {
+    const packageManager = detectPackageManager(
+      findWorkspaceRoot(appDir) ?? appDir
+    )
+    if (!options.silent)
+      logger.info(`Adding what they import: ${specs.join(", ")}.`)
+    await runLogged(
+      packageManager,
+      buildAddArgs(packageManager, specs, { isExact: false }),
+      { cwd: appDir, logFile: devNull }
+    )
+  }
+  for (const note of writeBlockRoutes(appDir, framework, pages))
+    logger.log(note)
+  if (options.silent) return
+  for (const { route } of pages)
+    logger.log(`Open it at ${highlight.info(route)}`)
+}
+
 export async function add(
   components: string[],
   rawOptions: AddOptions
@@ -209,15 +263,12 @@ export async function add(
         : installed.components
     const unknown = names.filter((name) => !installed.subpaths.has(`./${name}`))
     const blocks = unknown.length ? await findBlocks(unknown) : []
-    if (blocks.length)
-      throw new Error(
-        blocks
-          .map(
-            (name) =>
-              `${name} is a block, and blocks install as source, so ${packageName} doesn't include it. Open ${getBaseUrl()}/blocks/${name} to copy its code into your app.`
-          )
-          .join("\n")
-      )
+    if (blocks.length) {
+      await addBlocksToPackageApp(packageApp, blocks, rawOptions)
+      const others = names.filter((name) => !blocks.includes(name))
+      if (others.length === 0) return
+      return add(others, rawOptions)
+    }
     if (unknown.length)
       throw new Error(
         `${packageName}@${installed.version} has no ${unknown.join(", ")}. Check the names, or update the package.`

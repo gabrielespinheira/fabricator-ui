@@ -127,8 +127,8 @@ function PosterCard(props: ChatComponentPropsOf<typeof poster>) {
       <div
         className={
           display === "inline"
-            ? "grid grid-cols-2 gap-2 sm:grid-cols-4"
-            : "grid grid-cols-2 gap-3"
+            ? "grid grid-cols-2 gap-(--density-gap-8) sm:grid-cols-4"
+            : "grid grid-cols-2 gap-(--density-gap-12)"
         }
       >
         {Array.from({ length: count }, (_, index) => {
@@ -251,7 +251,7 @@ function FilmCard(props: ChatComponentPropsOf<typeof film>) {
             >
               {input.title ?? "Fabricator"}
             </span>
-            <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 type-xs text-white">
+            <div className="absolute inset-x-3 bottom-3 flex items-center gap-(--density-gap-8) type-xs text-white">
               <Button
                 size="icon-xs"
                 variant="secondary"
@@ -311,7 +311,7 @@ function FilmCard(props: ChatComponentPropsOf<typeof film>) {
 function PaletteTable({ output }: ChatComponentPropsOf<typeof palette>) {
   if (!output) return null
   return (
-    <ul className="flex flex-wrap gap-2 py-1 type-sm">
+    <ul className="flex flex-wrap gap-(--density-gap-8) py-1 type-sm">
       {output.colors.map((color) => (
         <li key={color.name} className="flex items-center gap-1.5">
           <span

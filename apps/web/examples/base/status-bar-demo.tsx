@@ -44,9 +44,9 @@ const SERVICES = [
 ]
 
 const STATUS = {
-  operational: { label: "Operational", dot: "bg-success" },
-  degraded: { label: "Degraded", dot: "bg-warning" },
-  outage: { label: "Outage", dot: "bg-destructive" },
+  operational: { label: "Operational", dot: "bg-success-mark" },
+  degraded: { label: "Degraded", dot: "bg-warning-mark" },
+  outage: { label: "Outage", dot: "bg-destructive-mark" },
 }
 
 export function StatusBarDemo() {
@@ -56,12 +56,15 @@ export function StatusBarDemo() {
         <CardTitle>System status</CardTitle>
         <CardDescription>Acme Inc, the last 60 days</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-6">
+      <CardContent className="flex flex-col gap-(--density-gap-24)">
         {SERVICES.map((service, position) => {
           const current = STATUS[service.data[service.data.length - 1].status]
           return (
-            <div key={service.name} className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-3 type-sm">
+            <div
+              key={service.name}
+              className="flex flex-col gap-(--density-gap-8)"
+            >
+              <div className="flex items-center justify-between gap-(--density-gap-12) type-sm">
                 <span className="font-medium">{service.name}</span>
                 <span className="flex items-center gap-1.5 text-muted-foreground">
                   <span className={`size-2 rounded-full ${current.dot}`} />

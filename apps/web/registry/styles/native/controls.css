@@ -47,7 +47,7 @@
 }
 
 .cn-controls-empty {
-  @apply px-(--density-16) py-(--density-24) text-center text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+  @apply px-(--density-16) py-(--density-gap-24) text-center text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
 }
 
 .cn-controls-footer {
@@ -119,7 +119,7 @@
 }
 
 .cn-control-label-state {
-  @apply data-[invalid=true]:text-destructive-text data-[modified=true]:text-foreground data-[scrubbing=true]:text-primary;
+  @apply data-[invalid=true]:text-destructive-text data-[modified=true]:text-foreground data-[scrubbing=true]:text-primary-text;
 }
 
 /* Puts a changed value back. There is no hover to turn a dot into an arrow, so
@@ -129,7 +129,7 @@
 }
 
 .cn-control-reset-text {
-  @apply text-primary;
+  @apply text-primary-text;
 }
 
 .cn-control-content {
@@ -167,7 +167,7 @@
      of them reads as values and not as a form. Its border is there at rest,
      without a color, so focus moves nothing. */
 .cn-control-field {
-  @apply corner-curve h-(--density-36) rounded-(--radius-control) border data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive/50;
+  @apply corner-curve h-(--density-36) rounded-(--radius-control) border data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive-mark;
 }
 
 .cn-control-field-rest-filled {
@@ -175,11 +175,11 @@
 }
 
 .cn-control-field-rest-outline {
-  @apply border-border bg-card/0;
+  @apply border-input bg-card/0;
 }
 
 .cn-control-field-focus {
-  @apply border-foreground/25 bg-card;
+  @apply border-foreground/50 bg-card;
 }
 
 .cn-control-field-text {
@@ -209,7 +209,7 @@
 }
 
 .cn-control-prefix-text-scrubbing {
-  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-primary;
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) text-primary-text;
 }
 
 .cn-control-unit {
@@ -262,7 +262,7 @@
 /* MARK: Control Segmented */
 
 .cn-control-segmented {
-  @apply corner-curve h-(--density-36) rounded-(--radius-control) border border-foreground/0 bg-hover p-0.5 data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive/50 data-[variant=outline]:border-border data-[variant=outline]:bg-transparent;
+  @apply corner-curve h-(--density-36) rounded-(--radius-control) border border-foreground/0 bg-hover p-0.5 data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive-mark data-[variant=outline]:border-input data-[variant=outline]:bg-transparent;
 }
 
 /* The raised pill of Tabs, on the same spring as every other selection. */
@@ -295,7 +295,7 @@
 
 /* Select's trigger in the panel's frame. */
 .cn-control-select {
-  @apply h-(--density-36) border-foreground/0 bg-hover px-(--density-8) active:bg-active data-[variant=outline]:border-border data-[variant=outline]:bg-transparent;
+  @apply h-(--density-36) border-foreground/0 bg-hover px-(--density-8) active:bg-active data-[variant=outline]:border-input data-[variant=outline]:bg-transparent;
 }
 
 .cn-control-size-mode {
@@ -314,7 +314,7 @@
 /* A control that opens something: the field's frame as a button. Its × sits
      over its end, so it keeps that much clear. */
 .cn-control-trigger {
-  @apply corner-curve h-(--density-36) gap-(--density-8) rounded-(--radius-control) border border-foreground/0 bg-hover px-(--density-8) data-[clear=true]:pe-(--density-32) data-[invalid=true]:border-destructive/50 data-[variant=outline]:border-border data-[variant=outline]:bg-transparent;
+  @apply corner-curve h-(--density-36) gap-(--density-8) rounded-(--radius-control) border border-foreground/0 bg-hover px-(--density-8) data-[clear=true]:pe-(--density-32) data-[invalid=true]:border-destructive-mark data-[variant=outline]:border-input data-[variant=outline]:bg-transparent;
 }
 
 .cn-control-wash {

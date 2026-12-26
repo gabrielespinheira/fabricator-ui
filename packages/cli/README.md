@@ -106,7 +106,7 @@ Bare names resolve to the Fabricator registry (`button` becomes `@fabricator/but
 - `--upstream` installs bare names from the upstream registry instead.
 - `-y`, `-o/--overwrite`, `-p/--path`, `-s`, `-c`, `--dry-run`, `--diff [path]` and `--view [path]` work as you'd expect. Read-only runs (`--dry-run`, `--diff`, `--view`) leave `components.json` unchanged.
 
-In a package app, `add` prints the import to use and installs any native modules a React Native component needs. Blocks aren't in the package; `add <block>` points to the block's page to copy its code.
+In a package app, `add` prints the import to use and installs any native modules a React Native component needs. Blocks aren't in the package; `add <block>` copies one into `blocks/<name>` and gives it a page.
 
 ### `eject <components…>`
 

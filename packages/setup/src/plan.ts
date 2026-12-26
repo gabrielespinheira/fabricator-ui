@@ -1,7 +1,8 @@
 // What a setup does, step by step: the page lists these and the CLI runs them.
 
 import { getSkillSets } from "./agent-skills"
-import { getBackendDashboardUrl } from "./backend"
+import { getBackendDashboardUrl, getBackendPorts } from "./backend"
+import { AUTH_ROUTE, getAuthLabel, getBlock } from "./blocks"
 import { forPackageManager } from "./cli-args"
 import {
   REACT_NATIVE_PACKAGE,
@@ -51,6 +52,8 @@ export type StepId =
   | "setup-mobile"
   | "mount"
   | "wire-backend"
+  | "add-blocks"
+  | "connect-blocks"
   | "agents"
   | "write-project-docs"
   | "format-code"
@@ -150,6 +153,55 @@ function wireBackendSteps(setup: ProjectSetup): PlanStep[] {
       title: "Connect the apps to the backend",
       detail:
         "A client in each app, and a status on its home page that shows the backend answers.",
+    },
+  ]
+}
+
+function hasBlocks(setup: ProjectSetup) {
+  return setup.blocks.length > 0 || setup.auth !== "none"
+}
+
+/** Writes the blocks' own files, before the project's one install. */
+function addBlocksSteps(setup: ProjectSetup): PlanStep[] {
+  if (!hasBlocks(setup)) return []
+  const labels = setup.blocks.map((name) => getBlock(name).label)
+  return [
+    {
+      id: "add-blocks",
+      title:
+        labels.length === 0
+          ? "Add the sign-in pages"
+          : `Add ${setup.auth === "none" ? "" : "the sign-in pages and "}${labels.length === 1 ? "a block" : `${labels.length} blocks`}`,
+      detail:
+        labels.length === 0
+          ? "Sign in, sign up, confirm an address and reset a password, as code in your app."
+          : `${listLabels([...(setup.auth === "none" ? [] : ["Sign-in"]), ...labels])}, as code in your app.`,
+    },
+  ]
+}
+
+const AUTH_DETAILS = {
+  convex: `Convex Auth with email and password. Signed out opens ${AUTH_ROUTE}, and emails print in the terminal until you add a Resend key.`,
+  supabase: `Supabase Auth with email and password. Signed out opens ${AUTH_ROUTE}, and codes confirm each address.`,
+} as const
+
+/** Routes, sessions and the root layout, once the apps have theirs. */
+function connectBlocksSteps(setup: ProjectSetup): PlanStep[] {
+  if (!hasBlocks(setup)) return []
+  if (setup.auth === "none") {
+    return [
+      {
+        id: "connect-blocks",
+        title: "Open each block at its route",
+        detail: `${listLabels(setup.blocks.map((name) => getBlock(name).route))}.`,
+      },
+    ]
+  }
+  return [
+    {
+      id: "connect-blocks",
+      title: `Set up ${getAuthLabel(setup.auth)}`,
+      detail: AUTH_DETAILS[setup.auth],
     },
   ]
 }
@@ -295,6 +347,7 @@ function mobileMonorepoSteps(setup: ProjectSetup): PlanStep[] {
     },
     SCAFFOLD_MOBILE,
     ...backendSteps(setup),
+    ...addBlocksSteps(setup),
     {
       id: "configure-workspace",
       title: "Configure the workspace",
@@ -309,6 +362,7 @@ function mobileMonorepoSteps(setup: ProjectSetup): PlanStep[] {
     setupMobileStep(setup),
     ...mountStep(setup),
     ...wireBackendSteps(setup),
+    ...connectBlocksSteps(setup),
     ...agentSteps(setup),
     projectDocsStep(setup),
     ...formatSteps(setup),
@@ -348,6 +402,7 @@ function monorepoSteps(setup: ProjectSetup): PlanStep[] {
           },
         ]),
     ...backendSteps(setup),
+    ...addBlocksSteps(setup),
     {
       id: "configure-workspace",
       title: "Configure the workspace",
@@ -362,6 +417,7 @@ function monorepoSteps(setup: ProjectSetup): PlanStep[] {
     ...(hasExpoApp(setup) ? [setupMobileStep(setup)] : []),
     ...mountStep(setup),
     ...wireBackendSteps(setup),
+    ...connectBlocksSteps(setup),
     ...agentSteps(setup),
     projectDocsStep(setup),
     ...formatSteps(setup),
@@ -399,6 +455,8 @@ function existingSteps(setup: ProjectSetup): PlanStep[] {
           : "Adds the registry, and installs what you chose. Your theme stays as it is.",
     },
     ...(setup.appShell || setup.sound ? mountStep(setup) : []),
+    ...addBlocksSteps(setup),
+    ...connectBlocksSteps(setup),
     ...agentSteps(setup),
   ]
 }
@@ -412,6 +470,8 @@ function webSteps(setup: ProjectSetup): PlanStep[] {
       detail: `With ${getBaseLabel(setup.base)}, ${describeWebItems(setup)}.`,
     },
     ...mountStep(setup),
+    ...addBlocksSteps(setup),
+    ...connectBlocksSteps(setup),
     ...agentSteps(setup),
     projectDocsStep(setup),
     FIRST_COMMIT,
@@ -436,6 +496,8 @@ export function planSetup(rawSetup: ProjectSetup): PlanStep[] {
           title: "Install the component package",
           detail: `Adds the package to the selected React or Expo app.${wired}`,
         },
+        ...addBlocksSteps(setup),
+        ...connectBlocksSteps(setup),
         ...agentSteps(setup),
       ]
     }
@@ -463,6 +525,7 @@ export function planSetup(rawSetup: ProjectSetup): PlanStep[] {
             },
           ]),
       ...backendSteps(setup),
+      ...addBlocksSteps(setup),
       {
         id: "configure-workspace",
         title: "Configure the workspace",
@@ -484,6 +547,7 @@ export function planSetup(rawSetup: ProjectSetup): PlanStep[] {
         detail: "Once, at the root.",
       },
       ...wireBackendSteps(setup),
+      ...connectBlocksSteps(setup),
       ...agentSteps(setup),
       projectDocsStep(setup),
       ...formatSteps(setup),
@@ -575,6 +639,14 @@ export function getNextSteps(
             {
               label: `Open ${setup.backend === "supabase" ? "Studio" : "the dashboard"}`,
               code: dashboard,
+            },
+          ]
+        : []),
+      ...(setup.auth === "supabase"
+        ? [
+            {
+              label: "Read the sign-up codes while you develop",
+              code: `http://127.0.0.1:${getBackendPorts(projectName(setup)).supabaseMail}`,
             },
           ]
         : []),

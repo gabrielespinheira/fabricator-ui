@@ -13,7 +13,7 @@ import {
 
 export function ToolbarLabels() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-4">
+    <div className="flex flex-wrap items-center justify-center gap-(--density-gap-16)">
       <Toolbar aria-label="Writing assistant">
         <ToolbarButton>
           <WandSparklesIcon data-icon="inline-start" />

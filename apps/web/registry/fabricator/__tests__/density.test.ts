@@ -2,19 +2,24 @@ import { getAutoStrokeWidth } from "@fabricator-ui/icons"
 import { describe, expect, it } from "vitest"
 
 import {
+  CONTROL_SIZES,
   DEFAULT_DENSITY,
   DENSITIES,
   DENSITY_CSS,
+  DENSITY_GAP_STEPS,
   DENSITY_ICON_MIN,
   DENSITY_ICON_STEPS,
   DENSITY_NAMES,
   DENSITY_ROOT_VARS,
   DENSITY_SPACE_STEPS,
   DENSITY_TEXT_STEPS,
+  getDensityGap,
   isDensityName,
   toDensityVars,
+  TOUCH_DENSITY,
 } from "@/registry/fabricator/density"
 import { RADIUS_ROLE_VARS } from "@/registry/fabricator/radius"
+import { TYPE_SCALE } from "@/registry/fabricator/type-scale"
 
 // Fabricator Icons' drawn stroke, at 24px.
 const UI_STROKE_WIDTH = 1.75
@@ -93,6 +98,42 @@ describe("densities", () => {
     }
   })
 
+  it("moves controls by 2px and layout space by more, in whole pixels", () => {
+    expect(DENSITY_NAMES.map((name) => DENSITIES[name].space[36])).toEqual([
+      34, 36, 38,
+    ])
+    expect(
+      DENSITY_NAMES.map((name) => getDensityGap(DENSITIES[name], 24))
+    ).toEqual([20, 24, 28])
+    for (const step of DENSITY_GAP_STEPS) {
+      const [compact, base, spacious] = DENSITY_NAMES.map((name) =>
+        getDensityGap(DENSITIES[name], step)
+      )
+      expect(base).toBe(step)
+      expect(compact).toBeLessThan(base)
+      expect(spacious).toBeGreaterThan(base)
+    }
+  })
+
+  // Text that shrinks reads as too small and text that grows as too big.
+  it("changes room, never the size of text or icons", () => {
+    for (const { typeRung, text, icon } of Object.values(DENSITIES)) {
+      expect(typeRung).toBe(DENSITIES.default.typeRung)
+      expect(text).toEqual(DENSITIES.default.text)
+      expect(icon).toEqual(DENSITIES.default.icon)
+    }
+  })
+
+  it("keeps a sized control apart from every density", () => {
+    const { sm, lg } = CONTROL_SIZES
+    expect([sm.space[36], lg.space[36]]).toEqual([32, 40])
+    for (const { space } of [sm, lg]) {
+      expect(space[28] + 2 * space[4]).toBe(space[36])
+    }
+    expect(TYPE_SCALE.base[sm.typeRung][0]).toBe(14)
+    expect(TYPE_SCALE.base[lg.typeRung][0]).toBe(16)
+  })
+
   // Tab lists, menubars and segmented groups hold 28px items in a 36px track
   // with 4px of padding; the corners only nest if that adds up everywhere.
   it("keeps segmented tracks concentric", () => {
@@ -103,35 +144,10 @@ describe("densities", () => {
   })
 
   it("keeps controls within WCAG target sizes", () => {
-    // 2.5.8 (AA): at least 24px. Spacious, for websites and touch, meets
+    // 2.5.8 (AA): at least 24px. The touch scale, React Native's, meets
     // 2.5.5 (AAA): at least 44px.
     expect(DENSITIES.compact.space[36]).toBeGreaterThanOrEqual(24)
-    expect(DENSITIES.spacious.space[36]).toBeGreaterThanOrEqual(44)
-  })
-})
-
-describe("list icons", () => {
-  it("sizes the icons of a card's list a step above interface icons", () => {
-    expect(DENSITY_NAMES.map((name) => DENSITIES[name].icon[18])).toEqual([
-      16, 18, 20,
-    ])
-  })
-
-  it("leads sidebar rows a step above a card's list", () => {
-    expect(DENSITY_NAMES.map((name) => DENSITIES[name].icon[20])).toEqual([
-      18, 20, 22,
-    ])
-  })
-})
-
-describe("display text", () => {
-  it("sizes card values on two display steps that follow the density", () => {
-    expect(DENSITY_NAMES.map((name) => DENSITIES[name].text[24])).toEqual([
-      20, 24, 28,
-    ])
-    expect(DENSITY_NAMES.map((name) => DENSITIES[name].text[32])).toEqual([
-      28, 32, 36,
-    ])
+    expect(TOUCH_DENSITY.space[36]).toBeGreaterThanOrEqual(44)
   })
 })
 
@@ -144,8 +160,9 @@ describe("density tokens", () => {
       "density-text-13": "13px",
     })
     expect(toDensityVars(DENSITIES.spacious)).toMatchObject({
-      "density-36": "2.75rem",
-      "density-text-13": "15px",
+      "density-36": "2.375rem",
+      "density-gap-24": "1.75rem",
+      "density-text-13": "13px",
     })
   })
 
@@ -156,6 +173,7 @@ describe("density tokens", () => {
       )
     ).toHaveLength(
       DENSITY_SPACE_STEPS.length +
+        DENSITY_GAP_STEPS.length +
         DENSITY_TEXT_STEPS.length +
         DENSITY_ICON_STEPS.length * 2
     )
@@ -193,8 +211,25 @@ describe("density tokens", () => {
       )
       expect(
         DENSITY_CSS[`:root[data-density="${name}"], [data-density="${name}"]`]
-      ).toEqual(vars)
-      expect(DENSITY_CSS[`@utility density-${name}`]).toEqual(vars)
+      ).toMatchObject(vars)
+      expect(DENSITY_CSS[`@utility density-${name}`]).toMatchObject(vars)
+    }
+  })
+
+  it("gives spacious a finger's 44px on a touch screen, with concentric tracks", () => {
+    const scope = DENSITY_CSS["@utility density-spacious"]
+    if (typeof scope === "string") throw new Error("expected a rule")
+    const touch = scope["@media (pointer: coarse)"]
+    if (typeof touch === "string") throw new Error("expected a rule")
+    expect(touch["--density-36"]).toBe("2.75rem")
+    const rem = (value: unknown) => Number.parseFloat(String(value)) * 16
+    expect(rem(touch["--density-28"]) + 2 * rem(scope["--density-4"])).toBe(
+      rem(touch["--density-36"])
+    )
+    for (const name of ["compact", "default"]) {
+      expect(DENSITY_CSS[`@utility density-${name}`]).not.toHaveProperty([
+        "@media (pointer: coarse)",
+      ])
     }
   })
 

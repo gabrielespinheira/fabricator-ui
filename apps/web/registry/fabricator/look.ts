@@ -4,9 +4,10 @@
 // and /init turns them into the payload's cssVars. A colour is a preset name
 // (`primary=violet`, `surface=slate`; each role has its own, LOOK_COLOR_NAMES),
 // a hex (`#7c3aed`, or `7c3aed` in a URL), `oklch(55% 0.2 300)`, or the exact
-// `<hue>_<chroma>`. The look keeps a colour's hue and strength and sets the
-// lightness itself, so text on it stays readable; a preset is written as its
-// name and any other colour as a hex. The rest: `shape=rounded|pill`,
+// `<hue>_<chroma>_<lightness>`. A role's fill is the colour itself and a preset
+// is written as its name, any other colour as a hex. A surface keeps a colour's
+// hue and strength; its exact form is `<hue>_<chroma>_<light>_<dark>`, with the
+// lightness of the two pages. The rest: `radius=small|large|xlarge`,
 // `motion=<speed>`, `density=<compact|spacious>`, `loader=blueprint`,
 // `font=<geist|sf-pro|noto-sans>` and, for headings in another face,
 // `fontHeading=<typeface>`. Only values that differ from the defaults are
@@ -20,6 +21,8 @@ import {
   ROLE_DEFAULTS,
   ROLE_PALETTE_LINKS,
   type RoleColor,
+  roleSeeds,
+  roleToHex,
   sameRoleColor,
 } from "@/registry/fabricator/color-roles"
 import {
@@ -37,6 +40,7 @@ import {
   LOADERS,
 } from "@/registry/fabricator/loader"
 import {
+  LEGACY_ROLE_PRESETS,
   ROLE_PRESETS,
   SURFACE_PRESETS,
 } from "@/registry/fabricator/look-presets"
@@ -47,20 +51,22 @@ import {
   toMotionVars,
 } from "@/registry/fabricator/motion"
 import {
-  DEFAULT_RADIUS_SHAPE,
-  RADIUS_SHAPES,
-  type RadiusShape,
-  SHAPE_ROOT_RADIUS,
-  toChangedShapeVars,
+  DEFAULT_RADIUS_SIZE,
+  RADIUS_SIZES,
+  type RadiusSize,
+  ROOT_RADIUS,
+  toChangedRadiusVars,
+  toRadiusSize,
 } from "@/registry/fabricator/radius"
 import {
   hexToOklch,
   isNeutralTint,
   NEUTRAL_TINT,
   normalizeTint,
-  oklchToHex,
   sameTint,
+  SURFACE_LIGHTNESS,
   type SurfaceTint,
+  surfaceVariables,
 } from "@/registry/fabricator/surface-tint"
 import {
   DEFAULT_TYPEFACE,
@@ -69,8 +75,7 @@ import {
   typefaceCssVars,
 } from "@/registry/fabricator/typeface"
 
-export const LOOK_SHAPES = RADIUS_SHAPES
-export type LookShape = RadiusShape
+export type LookRadius = RadiusSize
 
 export const LOOK_MOTIONS = [...MOTION_SPEED_NAMES, "off"] as const
 export type LookMotion = (typeof LOOK_MOTIONS)[number]
@@ -78,7 +83,7 @@ export type LookMotion = (typeof LOOK_MOTIONS)[number]
 export type FabricatorLook = {
   surface: SurfaceTint
   colors: Record<ColorRole, RoleColor>
-  radius: LookShape
+  radius: LookRadius
   motion: LookMotion
   density: DensityName
   loader: LoaderName
@@ -87,15 +92,11 @@ export type FabricatorLook = {
   fontHeading?: string
 }
 
-/**
- * What a new project starts with. Squircle is the default shape, while the
- * compiled styles stay Rounded (DEFAULT_RADIUS_SHAPE), so a look writes
- * Squircle's vars unless it asks for `shape=rounded`.
- */
+/** What a new project starts with, and what the compiled styles draw. */
 export const DEFAULT_LOOK: FabricatorLook = {
   surface: NEUTRAL_TINT,
   colors: ROLE_DEFAULTS,
-  radius: "squircle",
+  radius: DEFAULT_RADIUS_SIZE,
   motion: DEFAULT_MOTION_SPEED,
   density: DEFAULT_DENSITY,
   loader: DEFAULT_LOADER,
@@ -106,7 +107,7 @@ export const DEFAULT_LOOK: FabricatorLook = {
 export const LOOK_PARAM_NAMES = [
   "surface",
   ...COLOR_ROLES,
-  "shape",
+  "radius",
   "motion",
   "density",
   "loader",
@@ -119,11 +120,12 @@ export const LOOK_PARAM_NAMES = [
 const PALETTE_ROLES: ColorRole[] = ["primary", "secondary", "destructive"]
 
 type ColorKey = ColorRole | "surface"
+type LookColor = RoleColor & SurfaceTint
 
 /** The names each colour takes, as the settings and the Colors page show them. */
 export const LOOK_COLOR_NAMES: Record<
   ColorKey,
-  { name: string; color: RoleColor }[]
+  { name: string; color: LookColor }[]
 > = {
   surface: SURFACE_PRESETS.map(({ value, tint }) => ({
     name: value,
@@ -134,54 +136,72 @@ export const LOOK_COLOR_NAMES: Record<
       role,
       ROLE_PRESETS[role].map(({ value, color }) => ({ name: value, color })),
     ])
-  ) as Record<ColorRole, { name: string; color: RoleColor }[]>),
+  ) as Record<ColorRole, { name: string; color: LookColor }[]>),
 }
 
-/**
- * The lightness a colour is written at: a role's light fill once it has
- * colour, so `primary=#…` is the colour of the primary button.
- */
-const HEX_LIGHTNESS = 0.48
-
-const EXACT_PATTERN = /^(\d+(?:\.\d+)?)_(\d*\.?\d+)$/
+const EXACT_PATTERN =
+  /^(\d+(?:\.\d+)?)_(\d*\.?\d+)(?:_(\d*\.?\d+))?(?:_(\d*\.?\d+))?$/
 const OKLCH_PATTERN =
-  /^oklch\(\s*[\d.]+%?\s+([\d.]+)(%?)\s+([\d.]+)(?:deg)?\s*(?:\/\s*[\d.]+%?\s*)?\)$/i
+  /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)(%?)\s+([\d.]+)(?:deg)?\s*(?:\/\s*[\d.]+%?\s*)?\)$/i
 
-function normalizeColor(key: ColorKey, color: RoleColor) {
+function normalizeColor(key: ColorKey, color: LookColor): LookColor {
   const normalized =
     key === "surface" ? normalizeTint(color) : normalizeRoleColor(key, color)
   // A grey has no hue to keep.
-  return normalized.chroma === 0 ? { hue: 0, chroma: 0 } : normalized
+  return normalized.chroma === 0 ? { ...normalized, hue: 0 } : normalized
 }
 
-function sameColor(key: ColorKey, a: RoleColor, b: RoleColor) {
+function sameColor(key: ColorKey, a: LookColor, b: LookColor) {
   return key === "surface" ? sameTint(a, b) : sameRoleColor(a, b)
 }
 
-function writeColor(key: ColorKey, color: RoleColor) {
+function writeColor(key: ColorKey, color: LookColor) {
   const named = LOOK_COLOR_NAMES[key].find((option) =>
     sameColor(key, option.color, color)
   )
-  return named?.name ?? oklchToHex(HEX_LIGHTNESS, color.chroma, color.hue)
+  if (named) return named.name
+  if (key !== "surface") return roleToHex(color)
+  // A page is never the colour of a hex, so a surface writes its numbers.
+  const { hue, chroma, light, dark } = color
+  return light === undefined && dark === undefined
+    ? `${hue}_${chroma}`
+    : [
+        hue,
+        chroma,
+        light ?? SURFACE_LIGHTNESS.light,
+        dark ?? SURFACE_LIGHTNESS.dark,
+      ].join("_")
 }
 
-function readColor(key: ColorKey, rawValue: string): RoleColor | undefined {
+function readColor(key: ColorKey, rawValue: string): LookColor | undefined {
   const value = rawValue.trim().toLowerCase()
   const named = LOOK_COLOR_NAMES[key].find((option) => option.name === value)
   if (named) return named.color
+  if (key !== "surface" && value in LEGACY_ROLE_PRESETS) {
+    return normalizeColor(
+      key,
+      LEGACY_ROLE_PRESETS[value as keyof typeof LEGACY_ROLE_PRESETS]
+    )
+  }
   const exact = EXACT_PATTERN.exec(value)
   if (exact)
     return normalizeColor(key, {
       hue: Number(exact[1]),
       chroma: Number(exact[2]),
+      ...(key === "surface"
+        ? exact[4] && { light: Number(exact[3]), dark: Number(exact[4]) }
+        : exact[3] && { lightness: Number(exact[3]) }),
     })
   const oklch = OKLCH_PATTERN.exec(value)
   if (oklch) {
-    const chroma = Number(oklch[1]) * (oklch[2] ? 0.004 : 1)
-    return normalizeColor(key, { hue: Number(oklch[3]), chroma })
+    const lightness = Number(oklch[1]) * (oklch[2] ? 0.01 : 1)
+    const chroma = Number(oklch[3]) * (oklch[4] ? 0.004 : 1)
+    return normalizeColor(key, { hue: Number(oklch[5]), chroma, lightness })
   }
   const hex = hexToOklch(value)
-  if (hex) return normalizeColor(key, { hue: hex.h, chroma: hex.c })
+  if (hex) {
+    return normalizeColor(key, { hue: hex.h, chroma: hex.c, lightness: hex.l })
+  }
   return undefined
 }
 
@@ -207,7 +227,7 @@ export function lookToSearchParams(look: FabricatorLook) {
       params.set(role, writeColor(role, look.colors[role]))
     }
   }
-  if (look.radius !== DEFAULT_LOOK.radius) params.set("shape", look.radius)
+  if (look.radius !== DEFAULT_LOOK.radius) params.set("radius", look.radius)
   if (look.motion !== DEFAULT_LOOK.motion) params.set("motion", look.motion)
   if (look.density !== DEFAULT_LOOK.density) {
     params.set("density", look.density)
@@ -258,11 +278,18 @@ export function parseLook(
     colors[role] = color
   }
 
-  const shape = searchParams.get("shape") ?? base.radius
-  if (!isOneOf(LOOK_SHAPES, shape)) {
+  // shadcn has a `radius` param too: /init fills in its "default", which asks
+  // for nothing. `shape` is the param's name before 0.14.
+  const ownRadius = searchParams.get("radius")
+  const radiusParam =
+    (ownRadius === "default" ? null : ownRadius) ??
+    searchParams.get("shape") ??
+    base.radius
+  const radius = toRadiusSize(radiusParam)
+  if (!radius) {
     return {
       success: false,
-      error: `Invalid "shape": ${shape}. Use one of: ${LOOK_SHAPES.join(", ")}.`,
+      error: `Invalid "radius": ${radiusParam}. Use one of: ${RADIUS_SIZES.join(", ")}.`,
     }
   }
 
@@ -311,7 +338,7 @@ export function parseLook(
     look: {
       surface,
       colors,
-      radius: shape,
+      radius,
       motion,
       density,
       loader,
@@ -334,8 +361,7 @@ export function lookCssVars(look: FabricatorLook) {
 
   if (!isNeutralTint(look.surface)) {
     Object.assign(light, {
-      "surface-hue": String(look.surface.hue),
-      "surface-chroma": String(look.surface.chroma),
+      ...surfaceVariables(look.surface),
       ...SURFACE_PALETTE_LINKS.light,
     })
     Object.assign(dark, SURFACE_PALETTE_LINKS.dark)
@@ -344,18 +370,15 @@ export function lookCssVars(look: FabricatorLook) {
   const changedRoles = COLOR_ROLES.filter(
     (role) => !sameRoleColor(look.colors[role], ROLE_DEFAULTS[role])
   )
-  for (const role of changedRoles) {
-    light[`${role}-hue`] = String(look.colors[role].hue)
-    light[`${role}-chroma`] = String(look.colors[role].chroma)
-  }
+  Object.assign(light, roleSeeds(look.colors))
   if (changedRoles.some((role) => PALETTE_ROLES.includes(role))) {
     Object.assign(light, ROLE_PALETTE_LINKS.light)
     Object.assign(dark, ROLE_PALETTE_LINKS.dark)
   }
 
-  if (look.radius !== DEFAULT_RADIUS_SHAPE) {
-    Object.assign(light, toChangedShapeVars(look.radius), {
-      radius: SHAPE_ROOT_RADIUS[look.radius],
+  if (look.radius !== DEFAULT_RADIUS_SIZE) {
+    Object.assign(light, toChangedRadiusVars(look.radius), {
+      radius: ROOT_RADIUS[look.radius],
     })
   }
 

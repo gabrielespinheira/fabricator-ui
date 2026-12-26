@@ -124,7 +124,7 @@ function Customers() {
         <AppShellPanelContent>
           {customer && (
             <AppShellPanelSection label="Account">
-              <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5">
+              <dl className="grid grid-cols-[auto_1fr] gap-x-(--density-gap-24) gap-y-1.5">
                 <dt className="text-muted-foreground">Plan</dt>
                 <dd>{customer.plan}</dd>
                 <dt className="text-muted-foreground">Seats</dt>

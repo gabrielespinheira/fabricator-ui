@@ -22,7 +22,7 @@ export function SweepSlideToConfirm() {
   }
 
   return (
-    <div className="flex min-h-44 w-full max-w-sm flex-col items-center justify-center gap-4 text-center">
+    <div className="flex min-h-44 w-full max-w-sm flex-col items-center justify-center gap-(--density-gap-16) text-center">
       <p className="type-2xl tabular-nums">$240.00</p>
       <p className="type-sm text-muted-foreground">
         {isSent ? "Maya has it now" : "To Maya Collins, today"}

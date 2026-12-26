@@ -7,7 +7,7 @@ export type PageSettings = {
   frames?: number[]
   /** Set inside one of those frames: the width it renders at. */
   frame?: number
-  /** The theme, from `?look=primary=260_0.15,shape=pill`: wins over `data-look`. */
+  /** The theme, from `?look=primary=260_0.15,radius=large`: wins over `data-look`. */
   look?: string
 }
 

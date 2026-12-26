@@ -50,7 +50,7 @@
 }
 
 .cn-audio-player-equalizer-bar {
-  @apply w-[3px] rounded-full bg-primary data-[variant=cover]:bg-white;
+  @apply w-[3px] rounded-full bg-primary-mark data-[variant=cover]:bg-white;
 }
 
 /* An audio that can't play says so over its seek bar and times, which keep
@@ -72,7 +72,7 @@
 }
 
 .cn-audio-player-waveform-bar {
-  @apply min-h-0.5 rounded-full bg-foreground/15 data-[layer=played]:bg-primary;
+  @apply min-h-0.5 rounded-full bg-foreground/15 data-[layer=played]:bg-primary-mark;
 }
 
 .cn-audio-player-seek-track {
@@ -80,11 +80,11 @@
 }
 
 .cn-audio-player-seek-played {
-  @apply bg-primary;
+  @apply bg-primary-mark;
 }
 
 .cn-audio-player-seek-thumb {
-  @apply size-(--density-12) rounded-full bg-primary shadow-surface-2 data-[dragging=true]:size-(--density-16);
+  @apply size-(--density-12) rounded-full bg-primary-mark shadow-surface-2 data-[dragging=true]:size-(--density-16);
 }
 
 /* The time under the finger while it drags, inverted like a tooltip. */
@@ -117,7 +117,7 @@
      trade places by fading and scaling through each other (in the source).
      Play is nudged right to look centred. */
 .cn-audio-player-play {
-  @apply size-(--density-48) rounded-full bg-primary active:bg-primary/80 disabled:opacity-50 data-[variant=compact]:size-(--density-32) data-[variant=cover]:size-[calc(var(--density-48)+var(--density-8))];
+  @apply size-(--density-48) rounded-full bg-primary active:bg-primary-press disabled:opacity-50 data-[variant=compact]:size-(--density-32) data-[variant=cover]:size-[calc(var(--density-48)+var(--density-8))];
 }
 
 .cn-audio-player-play-text {
@@ -160,7 +160,7 @@
 }
 
 .cn-audio-player-error-icon {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-audio-player-error-text {

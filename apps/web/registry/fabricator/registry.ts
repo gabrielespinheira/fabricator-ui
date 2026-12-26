@@ -17,9 +17,15 @@ import { type Registry } from "shadcn/schema"
 import { fabricatorBlocks } from "@/registry/fabricator/blocks"
 import { FABRICATOR_FOUNDATIONS } from "@/registry/fabricator/foundations"
 import {
-  SHAPE_ROOT_RADIUS,
-  toChangedShapeVars,
+  type RadiusSize,
+  ROOT_RADIUS,
+  toRadiusVars,
 } from "@/registry/fabricator/radius"
+
+/** A radius size for a copy-in project, whole so it also replaces another. */
+function radiusCssVars(size: RadiusSize) {
+  return { light: { ...toRadiusVars(size), radius: ROOT_RADIUS[size] } }
+}
 
 export const fabricatorItems = [
   {
@@ -2562,8 +2568,10 @@ export const fabricatorItems = [
     ],
     files: [
       { path: "ui/editor.tsx", type: "registry:ui" },
+      { path: "hooks/use-editor-block-drag.ts", type: "registry:hook" },
       { path: "hooks/use-editor-floating.ts", type: "registry:hook" },
       { path: "hooks/use-editor-toolbar.ts", type: "registry:hook" },
+      { path: "lib/editor-blocks.ts", type: "registry:lib" },
       { path: "lib/editor-commands.ts", type: "registry:lib" },
       { path: "lib/editor-dom.ts", type: "registry:lib" },
       { path: "lib/editor-input.ts", type: "registry:lib" },
@@ -2580,6 +2588,26 @@ export const fabricatorItems = [
         docs: "https://fabricator.sharphaw.com/docs/components/editor",
         examples:
           "https://fabricator.sharphaw.com/docs/components/editor#examples",
+      },
+    },
+  },
+  {
+    name: "code-editor",
+    type: "registry:ui",
+    title: "Code Editor",
+    description:
+      "An editor for code on the browser's own text area: Syntax Highlight's colours, line numbers, marks on added and changed lines, find, a minimap and a status bar. Tab indents, Enter keeps the indent, and undo, input methods and screen readers are the browser's. No dependencies.",
+    registryDependencies: ["button", "keyboard", "syntax-highlight", "toggle"],
+    files: [
+      { path: "ui/code-editor.tsx", type: "registry:ui" },
+      { path: "lib/code-editor-model.ts", type: "registry:lib" },
+    ],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/code-editor",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/code-editor#examples",
       },
     },
   },
@@ -2729,11 +2757,13 @@ export const fabricatorItems = [
     type: "registry:lib",
     title: "Tooltip travel",
     description:
-      "Moving between triggers, a tooltip opens at the last one's place and size and springs to its own, so one tooltip seems to travel along a toolbar.",
+      "Moving between triggers, a tooltip starts where the last one is drawn and springs to its own place, so one tooltip follows the pointer along a toolbar. It closes when a scroll carries its trigger away.",
+    dependencies: ["@base-ui/react"],
     registryDependencies: ["fluid-hover", "spring-model", "motion-policy"],
     files: [
       { path: "lib/tooltip-travel-model.ts", type: "registry:lib" },
       { path: "hooks/use-tooltip-travel.ts", type: "registry:hook" },
+      { path: "hooks/use-tooltip-scroll.ts", type: "registry:hook" },
     ],
     meta: { fabricator: true },
   },
@@ -3090,30 +3120,34 @@ export const fabricatorItems = [
   })),
   ...fabricatorBlocks,
   {
-    name: "radius-pill",
+    name: "radius-small",
     type: "registry:theme",
-    title: "Pill radius",
-    description:
-      "The Pill shape: capsule controls and menu rows, with containers that stay moderate and concentric.",
-    cssVars: {
-      light: {
-        ...toChangedShapeVars("pill"),
-        radius: SHAPE_ROOT_RADIUS.pill,
-      },
-    },
+    title: "Small radius",
+    description: "Almost square corners: 3px controls, 6px containers.",
+    cssVars: radiusCssVars("small"),
   },
   {
-    name: "radius-squircle",
+    name: "radius-medium",
     type: "registry:theme",
-    title: "Squircle radius",
+    title: "Medium radius",
+    description: "The default corners: 9px controls, 14px containers.",
+    cssVars: radiusCssVars("medium"),
+  },
+  {
+    name: "radius-large",
+    type: "registry:theme",
+    title: "Large radius",
     description:
-      "The Squircle shape: Apple-style continuous corners where the browser draws CSS corner-shape, softer round corners elsewhere.",
-    cssVars: {
-      light: {
-        ...toChangedShapeVars("squircle"),
-        radius: SHAPE_ROOT_RADIUS.squircle,
-      },
-    },
+      "Softer corners: 11px controls, 17px containers and 26px cards.",
+    cssVars: radiusCssVars("large"),
+  },
+  {
+    name: "radius-xlarge",
+    type: "registry:theme",
+    title: "Extra large radius",
+    description:
+      "As round as a control gets before it turns into a pill: 13px controls, 20px containers and 32px cards.",
+    cssVars: radiusCssVars("xlarge"),
   },
 ] satisfies Registry["items"]
 

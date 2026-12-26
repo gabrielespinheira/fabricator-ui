@@ -1,23 +1,28 @@
 import { LOOK_KEYS } from "@fabricator-ui/setup"
 import { describe, expect, it } from "vitest"
 
+import { fabricatorBlocks } from "@/registry/fabricator/blocks"
 import { ROLE_DEFAULTS } from "@/registry/fabricator/color-roles"
 import { DEFAULT_LOOK, LOOK_PARAM_NAMES } from "@/registry/fabricator/look"
 import { ROLE_PRESETS } from "@/registry/fabricator/look-presets"
 import { DEFAULT_PLAYGROUND_OPTIONS } from "@/app/(view)/app-shell/_lib/options"
 
 import {
+  BLOCKS,
   buildSetupCommand,
   DEFAULT_SETUP,
   getCommandLines,
   getCommandParts,
   getSetupPlan,
   getShellProject,
+  getSignIns,
   isPackageSetup,
   parseSetupParams,
   type Setup,
   setupToParams,
   toProjectSetup,
+  withOfferedSignIn,
+  withSignIn,
 } from "./setup"
 
 const setup = (changes: Partial<Setup> = {}): Setup => ({
@@ -74,10 +79,10 @@ describe("buildSetupCommand", () => {
     )
   })
 
-  it("gives the look one flag per value: presets by name, others as hex", () => {
+  it("gives the look one flag per value: presets by name, other colours as hex", () => {
     const look = {
       ...DEFAULT_LOOK,
-      surface: { hue: 260, chroma: 0.02 },
+      surface: { hue: 258, chroma: 0.017, light: 0.975, dark: 0.203 },
       colors: {
         ...ROLE_DEFAULTS,
         primary: ROLE_PRESETS.primary.find(({ value }) => value === "violet")!
@@ -369,6 +374,68 @@ describe("the backend", () => {
   })
 })
 
+describe("sign-in and pages", () => {
+  const choose = (choices: Partial<Setup>, patch: Partial<Setup>) =>
+    withSignIn({ ...DEFAULT_SETUP, ...choices }, patch)
+
+  const offered = (choices: Partial<Setup>) =>
+    getSignIns({ ...DEFAULT_SETUP, ...choices }).map(({ value }) => value)
+
+  it("offers the chosen backend's sign-in, and none without one", () => {
+    expect(offered({ backend: "convex" })).toEqual(["convex"])
+    expect(offered({ backend: "supabase" })).toEqual(["supabase"])
+    expect(offered({ backend: "hono" })).toEqual([])
+    expect(offered({ backend: "none" })).toEqual([])
+    expect(offered({ project: "existing" })).toEqual(["convex", "supabase"])
+  })
+
+  it("drops a sign-in from a link whose backend has none", () => {
+    const read = (choices: Partial<Setup>) =>
+      withOfferedSignIn({ ...DEFAULT_SETUP, ...choices }).auth
+    expect(read({ auth: "convex" })).toBe("none")
+    expect(read({ auth: "convex", backend: "supabase" })).toBe("none")
+    expect(read({ auth: "convex", backend: "convex" })).toBe("convex")
+    expect(read({ auth: "convex", project: "existing" })).toBe("convex")
+  })
+
+  it("follows the backend, and goes with it", () => {
+    const signedIn = { auth: "convex", backend: "convex" } as const
+    expect(choose(signedIn, { backend: "supabase" }).auth).toBe("supabase")
+    expect(choose(signedIn, { backend: "none" }).auth).toBe("none")
+    expect(choose(signedIn, { name: "acme" })).toEqual({ name: "acme" })
+    expect(choose({}, { backend: "convex" }).auth).toBeUndefined()
+  })
+
+  it("leaves an existing project's behind when it has no backend here", () => {
+    const existing = { project: "existing", auth: "convex" } as const
+    expect(choose(existing, { name: "acme" })).toEqual({ name: "acme" })
+    expect(choose(existing, { project: "monorepo" }).auth).toBe("none")
+  })
+
+  it("goes into the command", () => {
+    const command = buildSetupCommand(
+      {
+        ...DEFAULT_SETUP,
+        auth: "convex",
+        backend: "convex",
+        blocks: ["finance-01", "mail-01"],
+      },
+      "npm"
+    )
+    expect(command).toContain("--backend convex")
+    expect(command).toContain('--auth --blocks "finance-01,mail-01"')
+  })
+
+  it("offers pages that exist, at the routes they install to", () => {
+    for (const { value, route } of BLOCKS) {
+      const block = fabricatorBlocks.find(({ name }) => name === value)
+      expect(
+        block?.files.flatMap((file) => ("target" in file ? file.target : []))
+      ).toContain(`app${route}/page.tsx`)
+    }
+  })
+})
+
 describe("setup params", () => {
   it("writes nothing for the default setup", () => {
     expect(setupToParams(DEFAULT_SETUP).toString()).toBe("")
@@ -385,6 +452,8 @@ describe("setup params", () => {
       mobileRuntime: "expo",
       desktop: "tauri",
       backend: "supabase",
+      auth: "supabase",
+      blocks: ["finance-01", "mail-01"],
       tooling: "biome",
       runner: "vite-plus",
       base: "base",

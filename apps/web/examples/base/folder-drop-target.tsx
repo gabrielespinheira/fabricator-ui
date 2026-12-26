@@ -16,7 +16,7 @@ export function FolderDropTarget() {
   const [count, setCount] = React.useState(2)
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-(--density-gap-16)">
       <div
         draggable
         onDragStart={(event) =>

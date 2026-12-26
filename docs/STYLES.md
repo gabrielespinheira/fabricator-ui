@@ -11,7 +11,7 @@ How the Fabricator foundations are made: the token modules, the colour, motion a
 | Colour roles               | `registry/fabricator/color-roles.ts`                                                        |
 | Motion                     | `registry/fabricator/motion.ts`                                                             |
 | Density                    | `registry/fabricator/density.ts`                                                            |
-| Radius and shapes          | `registry/fabricator/radius.ts`                                                             |
+| Radius                     | `registry/fabricator/radius.ts`                                                             |
 | Loader                     | `registry/fabricator/loader.ts`                                                             |
 | Scroll fades               | `registry/fabricator/scroll-fade.ts`                                                        |
 | Code colours               | `registry/fabricator/syntax-colors.ts`                                                      |
@@ -22,15 +22,17 @@ Paths are under `apps/web/`. `style-fabricator.css` and `app/fabricator.css` are
 
 ## Surfaces
 
-- `foundations.ts` defines an eight-level ladder plus `surface-0` (a screen that stands alone, no shadow). Light: level 1 #FAFAFA, level 2 #FCFCFC, white from 3 up. Dark: each level a step lighter, `oklch(0.205)` to `oklch(0.402)`; `surface-0` is `oklch(0.175)`.
+- `foundations.ts` defines an eight-level ladder plus `surface-0` (a screen that stands alone, no shadow). Light: level 1 #F3F3F3, level 2 #F7F7F7, white from 3 up. Dark: each level a step lighter, `oklch(0.205)` to `oklch(0.33)`; `surface-0` is `oklch(0.175)`.
 - `--shadow-N` is a 1px ring in `--shadow-color` (6% black) plus N−1 drops of 1, 3, 6, 12, 24, 48 and 96px, each with a negative spread of half its blur. Dark adds an inset top highlight and an outer black ring. The ring is why surfaces carry no border.
-- `surface-tint.ts` computes every level from `--surface-hue` and `--surface-chroma` (0 by default). Light tints from 44% of the chroma at the page to 21.5% at level 8 and lowers lightness as chroma grows; `--muted-foreground` darkens with it to stay AA. Dark keeps its lightness and tapers the tint from 90% to 55%. Every level stays in sRGB up to the maximum chroma (0.04), which `__tests__/surface-tint.test.ts` checks.
+- `surface-tint.ts` computes every level from four seeds: `--surface-hue`, `--surface-chroma` (0 by default), `--surface-light` (the light page, 0.92 to 1) and `--surface-dark` (the dark page, 0 to 0.29). The other levels sit a fixed step above the page. Light stops just below white, lower as the tint grows; dark caps the chroma, sooner for warm hues, and starts from a floor on true black. The most chroma is 0.045, or 0.08 from yellow to green (`surfaceMaxChroma`).
+- `--muted-foreground`, `--input`, `--role-text` and `--role-mark` follow the page's lightness, so muted and coloured text keep 7:1, marks 3:1 and field edges the same soft step from the page up to dialogs, whatever the page. `__tests__/surface-tint.test.ts` checks gamut and contrast.
 - The `fabricator` preset writes `background`, `card`, `popover`, `sidebar`, `muted` and `muted-foreground` as literals; the site and a tinted look link them to the surfaces (`SURFACE_PALETTE_LINKS`). Interaction tokens (`hover`, `active`, `--overlay`, `--focus-ring`) live beside them.
 
 ## Colour
 
-- OKLCH, defined for `:root` and `.dark`. Every foreground/background pair meets WCAG 2.2 AA (4.5:1 text, 3:1 UI and large text); the contrast check enforces it.
-- Six roles (`primary`, `secondary`, `info`, `success`, `warning`, `destructive`), each from `--<role>-hue` and `--<role>-chroma` through one recipe. Primary and secondary take any hue; statuses stay in their family (`ROLE_HUE_RANGES`), clamped in CSS too.
+- OKLCH, defined for `:root` and `.dark`. Text on a surface keeps 7:1 up to dialogs, a label on its fill 4.5:1 and a mark 3:1; the contrast tests enforce it.
+- Six roles (`primary`, `secondary`, `info`, `success`, `warning`, `destructive`), each from a seed: `--<role>-hue`, `--<role>-chroma` and `--<role>-lightness`. The fill is the seed itself in both modes, so a brand colour stays exact, and everything else is solved around it in CSS (`color-roles.ts`): a white or black label, opaque `-hover` and `-press`, `-text`, `-mark`, `-border` and the tinted ladder. Primary and secondary take any hue; statuses stay in their family (`ROLE_HUE_RANGES`), clamped in CSS too.
+- **A fill only goes behind its label.** Any lightness may be a fill, so yellow or navy can vanish against the page: icons, dots, bars and edges take `-mark`, words take `-text`.
 - Chart series take `--chart-series-1` to `--chart-series-8` (`registry/fabricator/chart-colors.ts`), literal per mode and independent of the roles, so retinting a role never repaints a series. `__tests__/chart-colors.test.ts` holds them to the data-viz checks: a lightness band and chroma floor per mode, ΔE ≥ 8 between neighbours under simulated protanopia and deuteranopia and ≥ 15 in normal vision, and 3:1 on the page and the card. Change a slot only with that test green.
 
 ## Motion
@@ -51,9 +53,9 @@ By role, never milliseconds; the roles and how a component uses them are in [COM
 
 Sizes come from the density, never fixed pixels; the token table and how a component uses it are in [COMPONENTS.md](../COMPONENTS.md#density).
 
-- `density.ts` defines the three scales, each token named after its default value. They are CSS variables rather than theme keys because class merging only knows arbitrary values.
-- React Native resolves its own rungs per device (`registry/native/lib/density-scale.ts`): a phone's default is the spacious scale, a tablet's 40pt controls with phone text.
-- `__tests__/density-usage.test.ts` fails on fixed control heights, text sizes and icon sizes.
+- `density.ts` defines the three scales, each token named after its default value. A density keeps text and icons, moves controls by 2px and space by about 15% (`unit`), which `density.test.ts` holds: text that changes makes one density look too small and the other too big. Layout space has its own ladder, `--density-gap-<px>`, a rounded multiple of the unit. A component's `size` has a separate scale, `CONTROL_SIZES` (`control-sm`, `control-lg`), which does change text. They are CSS variables rather than theme keys because class merging only knows arbitrary values.
+- React Native resolves its own rungs per device (`registry/native/lib/density-scale.ts`): a phone's default is `TOUCH_DENSITY` (44pt controls, 17pt text), which is also what `spacious` means in a native app, and a tablet's 40pt controls with phone text. `compact` there is `CONTROL_SIZES.sm`. The website's spacious only takes the 44px control under a coarse pointer.
+- `__tests__/density-usage.test.ts` fails on fixed control heights, text sizes and icon sizes, on fixed gaps in blocks and examples, and on a step the scale doesn't define.
 - Icons that identify an action or object are never under 16px (`DENSITY_ICON_MIN`): `--density-icon-16` and up are floored there at every density, and `density.test.ts` holds it. The one exception is the extra-small Button, a fixed 24px floor at every density, which pins its icons to 14px (12px trailing) beside 12px text on web and native. Icons that only mark something (breadcrumb separators, small chevrons, badges, metadata, a Kbd keycap, an indicator's check) may use `--density-icon-14` or a smaller fixed size.
 - Icon strokes follow the icon's size. `density.ts` writes `--density-icon-stroke-<step>` (the stroke Fabricator Icons picks for that step's size, `getIconStroke`; `density.test.ts` holds them equal), and the style maps set `[stroke-width:var(--density-icon-stroke-<step>)]` on the icons they size, plus `0.25` for hover, lit and selected states. Media and artwork icons (players, Empty, File Upload) keep 1.75. React Native leaves the stroke to the icon and adds the quarter unit with `useIconStroke` (`lib/icon-stroke.ts`).
 - Disclosure chevrons (Select, Combobox, Multi-select and Native Select triggers, submenu arrows, Accordion, Navigation Menu, a sidebar row's trailing chevron) are marks: `--density-icon-14` at `--density-icon-stroke-14`, steady while their row is hovered or lit. On React Native, `useChevronIcon` gives the same size and stroke.
@@ -92,13 +94,14 @@ How content leaves view: it dissolves at a scroller's edge, and past a sticky pa
 
 How components use the roles is in [COMPONENTS.md](../COMPONENTS.md#shape).
 
-- `radius.ts` gives each shape a ratio and a base per role (control, surface, panel, mark, card): a corner is `--density-36 × ratio + base`. Rounded: 8px controls, 12px surfaces, 16px panels, 4px marks, half the control height minus 2px for cards (12 / 16 / 20px). Squircle: a quarter of the control height, 14px, 20px, 5px, half plus 2px for cards. Pill: half the control height (a capsule), half plus 4px for surfaces (so a `p-1` popup's capsule rows are concentric), half plus 8px for panels and cards, 6px marks. A card equals the panel at the default density.
+- `radius.ts` gives each size a ratio and a base per role (control, surface, panel, mark, card): a corner is `--density-36 × ratio + base`. At the default density, as control / surface / card / mark: Small 3 / 6 / 8 / 2px, Medium 9 / 14 / 20 / 5px, Large 11 / 17 / 26 / 5.5px, Extra large 13 / 20 / 32 / 6px. A card equals the panel at the default density. Small's surface stays at 6px so a `p-1` popup still holds 2px rows concentrically. Extra large is the ceiling: a control's scaled corner is half its height, and anything rounder is a capsule.
 - `--radius-card-sm` (a `size="sm"` card: the card corner minus `--density-4`, never below a surface) and `--radius-card-inner` (a tray card's panel: minus its `--density-4` shell) are layered roles like `--radius-nested`.
 - The App Shell's inset cards (`--app-shell-card-radius`, also the Sidebar's inset and the rail tracing it) take the surface role, not the panel role: they frame the page, so they stay tighter than the cards inside it. In a macOS window they follow the window's corner instead: the window's continuous corner (about 22px at `superellipse(1.5)` on macOS 27, so 16px times `--radius-corner-scale`) minus the 8px gap. Fullscreen keeps `--radius-surface`.
 - The roles (`--radius-control`, `--radius-nested`, `--radius-inner`, `--radius-wrap`, …) are formulas declared on `:root` and again in every density switch and `density-*` utility, because a variable resolves where it is declared; a scope's corners follow its control height.
-- Squircle sets `--corner-shape` to a superellipse, which a base-layer rule hands to every element except `rounded-full` ones. Where `corner-shape` is supported (Chromium 139+, Electron) an `@supports` rule draws `superellipse(1.5)` and scales the roles by `SQUIRCLE_CORNER_SCALE` (1.35), because a superellipse reads tighter than a circle of the same radius; elsewhere the base radii draw round, a slightly softer Rounded. Insets are never scaled.
-- shadcn's `--radius` and its `--radius-sm` … `--radius-4xl` keep their names and meaning (contract 4) for a project's own classes: 0.5rem, 0.625rem and 0.75rem per shape.
-- `SHAPE_CSS` is the runtime switch: `[data-shape="rounded|squircle|pill"]` on `<html>` or any element sets that shape's vars, in the foundations, package and HTML stylesheets alike. The site writes `data-shape` from its settings (it was `data-radius`).
+- Every corner is a squircle: a base-layer rule draws `superellipse(1.5)` on every element except `rounded-full` ones (`--corner-shape` changes the curve in one place). Where `corner-shape` is supported (Chromium 139+, Electron) an `@supports` rule scales the roles by `SQUIRCLE_CORNER_SCALE` (1.35), because a superellipse reads tighter than a circle of the same radius; elsewhere the base radii draw round. Insets are never scaled.
+- shadcn's `--radius` and its `--radius-sm` … `--radius-4xl` keep their names and meaning (contract 4) for a project's own classes: 0.25rem, 0.625rem, 0.75rem and 0.875rem per size.
+- `RADIUS_SWITCH_CSS` is the runtime switch: `[data-radius="small|medium|large|xlarge"]` on `<html>` or any element sets that size's vars, in the foundations, package and HTML stylesheets alike.
+- `toRadiusSize` reads every name a radius answers to. The shapes the sizes replaced still parse (`rounded` and `squircle` as Medium, `pill` as Extra large, under the old `shape` key too), and so does shadcn's `none`, as Small. `/init` shares the param with shadcn, whose filled-in `default` counts as no radius.
 - `__tests__/radius.test.ts` pins the values and the concentric rows; `__tests__/radius-usage.test.ts` fails on Tailwind's rungs and literal radii in the style maps.
 
 ## Typography
@@ -115,15 +118,15 @@ A look's `font` (`typeface.ts`) is Inter, Geist, SF Pro or Noto Sans. Inter, Gei
 
 A project installs with a look (`look.ts`): the settings on `/create`, carried in the init URL and turned into cssVars by `/init` on top of the palette. A package app holds the same look as a theme in `fabricator.theme.ts` and applies it as attributes and seeds instead; that contract is in [THEME.md](THEME.md). Only values that differ from the defaults are written, and `config.style` stays an id the shadcn CLI engine accepts (contract 2).
 
-| Param                     | Values                                       | Writes                                                                       |
-| ------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
-| `surface`                 | `<hue>_<chroma>` (chroma 0–0.04)             | `--surface-hue`, `--surface-chroma`, and links the palette to the surfaces   |
-| `primary` … `destructive` | `<hue>_<chroma>`, statuses clamped to family | `--<role>-hue`, `--<role>-chroma`; links changed shadcn tokens to the recipe |
-| `shape`                   | `squircle`, `pill`                           | That shape's radius ratios and bases, `--corner-shape`, shadcn's `--radius`  |
-| `motion`                  | `smooth`, `snappy`, `instant`, `off`         | That speed's tokens in `:root` (`off`: `--motion-scale: 0`)                  |
-| `density`                 | `compact`, `spacious`                        | That density's tokens in `:root`                                             |
-| `font`                    | `geist`, `sf-pro`, `noto-sans`               | The shadcn font (SF Pro: Inter) and, for SF Pro, `--font-ui` and tracking    |
-| `fontHeading`             | `inter`, `geist`, `sf-pro`, `noto-sans`      | The shadcn heading font, or `--font-heading: var(--font-ui)` for SF Pro      |
+| Param                     | Values                                      | Writes                                                                             |
+| ------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `surface`                 | a name or `<hue>_<chroma>[_<light>_<dark>]` | the `--surface-*` seeds that differ, and links the palette to the surfaces         |
+| `primary` … `destructive` | a name or a hex, statuses clamped to family | `--<role>-hue`, `-chroma`, `-lightness`; links changed shadcn tokens to the recipe |
+| `radius`                  | `small`, `large`, `xlarge`                  | That size's radius ratios and bases, shadcn's `--radius`                           |
+| `motion`                  | `smooth`, `snappy`, `instant`, `off`        | That speed's tokens in `:root` (`off`: `--motion-scale: 0`)                        |
+| `density`                 | `compact`, `spacious`                       | That density's tokens in `:root`                                                   |
+| `font`                    | `geist`, `sf-pro`, `noto-sans`              | The shadcn font (SF Pro: Inter) and, for SF Pro, `--font-ui` and tracking          |
+| `fontHeading`             | `inter`, `geist`, `sf-pro`, `noto-sans`     | The shadcn heading font, or `--font-heading: var(--font-ui)` for SF Pro            |
 
 ## Excluded items
 
@@ -136,6 +139,6 @@ The preview loops (live CSS, compiled styles, native) are in [COMPONENTS.md](../
 ## Done when
 
 - [ ] The contrast check and the motion, density and radius usage tests pass.
-- [ ] The change was seen in the site in light and dark, at each density, motion speed and shape it affects.
+- [ ] The change was seen in the site in light and dark, at each density, motion speed and radius it affects.
 - [ ] `native-theme.ts` follows a token or radius change ([PLATFORMS.md](PLATFORMS.md#theme)).
 - [ ] Visible changes are recaptured: `bun run registry:capture --force && bun run pages:capture` in `apps/web`, dev server running.

@@ -26,8 +26,8 @@ const states = ["Editable", "Read only", "Disabled", "Loading"]
 export default function ControlsStates() {
   const [state, setState] = React.useState("Editable")
   return (
-    <div className="flex w-full max-w-80 flex-col gap-4">
-      <div className="flex density-compact">
+    <div className="flex w-full max-w-80 flex-col gap-(--density-gap-16)">
+      <div className="flex control-sm">
         <ControlSegmented
           aria-label="State"
           options={states}

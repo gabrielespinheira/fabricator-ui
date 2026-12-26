@@ -11,6 +11,7 @@ import { isPresetCode } from "shadcn/preset"
 import {
   DEFAULT_CONFIG,
   type DesignSystemConfig,
+  RADII,
   type RegistryBasePart,
 } from "@/registry/config"
 import {
@@ -109,7 +110,7 @@ export function resolveFabricatorSearchParams(searchParams: URLSearchParams) {
  * The params shadcn reads, with a look's typefaces as the fonts it installs:
  * SF Pro installs Inter, which other systems fall back to, and a heading in
  * SF Pro or in the body's face installs nothing more. Any other shadcn font
- * passes through.
+ * passes through. So does a radius shadcn has; the look draws the corners.
  */
 export function withInstallFont(searchParams: URLSearchParams) {
   const params = new URLSearchParams(searchParams)
@@ -119,6 +120,11 @@ export function withInstallFont(searchParams: URLSearchParams) {
   if (heading) {
     const installed = params.get("font") ?? TYPEFACE_INSTALL_FONT.inter
     params.set("fontHeading", getInstallHeadingFont(installed, heading))
+  }
+  // The look sets the corners. shadcn refuses a size it doesn't know.
+  const radius = params.get("radius")
+  if (radius && !RADII.some(({ name }) => name === radius)) {
+    params.set("radius", DEFAULT_CONFIG.radius)
   }
   return params
 }

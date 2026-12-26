@@ -38,9 +38,9 @@ export function AgentChatRuntime() {
     defaultAgent: "grok-build",
   })
   return (
-    <div className="flex w-full max-w-2xl flex-col items-center gap-4">
+    <div className="flex w-full max-w-2xl flex-col items-center gap-(--density-gap-16)">
       <label
-        className="flex items-center gap-2 type-sm"
+        className="flex items-center gap-(--density-gap-8) type-sm"
         htmlFor={`${id}-running`}
       >
         <Switch

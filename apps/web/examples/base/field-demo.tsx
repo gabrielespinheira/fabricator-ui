@@ -80,7 +80,7 @@ export default function FieldDemo() {
                   Enter your 16-digit card number
                 </FieldDescription>
               </Field>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-3 gap-(--density-gap-16)">
                 <Field>
                   <FieldLabel htmlFor="checkout-exp-month-ts6">
                     Month

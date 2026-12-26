@@ -17,7 +17,7 @@ const SIZES = ["sm", "default", "lg"] as const
 
 export function ToolbarSizes() {
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-(--density-gap-16)">
       {SIZES.map((size) => (
         <Toolbar key={size} size={size} aria-label={`Formatting, ${size}`}>
           <ToolbarToggleGroup multiple aria-label="Text style">

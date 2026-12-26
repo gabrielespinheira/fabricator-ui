@@ -16,7 +16,7 @@
 /* A donut's ring and list stack on a phone and sit side by side where
      the chart is wide enough. */
 .cn-chart-pie-body {
-  @apply gap-(--density-16) data-[layout=row]:flex-row data-[layout=row]:gap-(--density-24);
+  @apply gap-(--density-16) data-[layout=row]:flex-row data-[layout=row]:gap-(--density-gap-24);
 }
 
 /* The opacity the other slices take while one is inspected. Read by the

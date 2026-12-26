@@ -1,12 +1,12 @@
 /* MARK: Multi Select */
 
-/* Field: the input recipe (1px ring-border frame, light fill on hover,
+/* Field: the input recipe (1px ring-input frame, light fill on hover,
      card fill and a stronger ring while focused). It grows a row for each
      line of chips. Its start padding holds chips snug, and the search adds
      its own so the text starts 10px in either way: the placeholder never
      moves as the last chip leaves. */
 .cn-multi-select-trigger {
-  @apply min-h-(--density-36) cursor-text gap-(--density-6) rounded-(--radius-control) bg-transparent py-(--density-4) ps-(--density-4) pe-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-border transition-[color,background-color,box-shadow] duration-feedback ease-feedback ring-inset focus-within:bg-card focus-within:ring-foreground/25 hover:not-focus-within:bg-muted/50 has-disabled:cursor-not-allowed has-disabled:opacity-50 has-[[aria-invalid=true]]:ring-destructive/50 has-[[aria-invalid=true]]:hover:not-focus-within:bg-destructive/5 data-disabled:cursor-not-allowed data-disabled:opacity-50;
+  @apply min-h-(--density-36) cursor-text gap-(--density-6) rounded-(--radius-control) bg-transparent py-(--density-4) ps-(--density-4) pe-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) ring-1 ring-input transition-[color,background-color,box-shadow] duration-feedback ease-feedback ring-inset focus-within:bg-card focus-within:ring-foreground/50 hover:not-focus-within:bg-muted/50 has-disabled:cursor-not-allowed has-disabled:opacity-50 has-[[aria-invalid=true]]:ring-destructive-mark has-[[aria-invalid=true]]:hover:not-focus-within:bg-destructive/5 data-disabled:cursor-not-allowed data-disabled:opacity-50;
 }
 
 .cn-multi-select-chips {

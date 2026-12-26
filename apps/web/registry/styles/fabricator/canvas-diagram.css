@@ -35,11 +35,11 @@
 
 /* Its row is selected with a wash and a hairline inside the table's ring. */
 .cn-canvas-diagram-row {
-  @apply min-h-(--density-28) gap-(--density-8) rounded-(--radius-nested) px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) transition-[background-color,box-shadow] duration-feedback ease-feedback hover:bg-hover data-selected:bg-primary/8 data-selected:ring-[1.5px] data-selected:ring-primary data-selected:ring-inset;
+  @apply min-h-(--density-28) gap-(--density-8) rounded-(--radius-nested) px-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) transition-[background-color,box-shadow] duration-feedback ease-feedback hover:bg-hover data-selected:bg-primary/8 data-selected:ring-[1.5px] data-selected:ring-primary-mark data-selected:ring-inset;
 }
 
 .cn-canvas-diagram-row-key {
-  @apply w-(--density-14) text-muted-foreground data-[kind=primary]:text-warning [&_svg]:size-(--density-icon-12) [&_svg]:[stroke-width:var(--density-icon-stroke-12)];
+  @apply w-(--density-14) text-muted-foreground data-[kind=primary]:text-warning-text [&_svg]:size-(--density-icon-12) [&_svg]:[stroke-width:var(--density-icon-stroke-12)];
 }
 
 .cn-canvas-diagram-row-name {
@@ -60,7 +60,7 @@
 /* A topic is a soft tint of its branch's colour with no line of its own; the
      middle one is filled and a step larger. */
 .cn-canvas-diagram-topic {
-  @apply data-[variant=shape]:min-h-(--density-36)! data-[variant=shape]:min-w-(--density-48)! [&_[data-slot=canvas-shape-path]]:fill-hover [&_[data-slot=canvas-shape-path]]:stroke-transparent data-colored:[&_[data-slot=canvas-shape-path]]:fill-[color-mix(in_oklab,var(--palette-light)_14%,var(--background))] data-root:[&_[data-slot=canvas-shape-path]]:fill-primary dark:data-colored:[&_[data-slot=canvas-shape-path]]:fill-[color-mix(in_oklab,var(--palette-dark)_22%,var(--background))] data-selected:[&_[data-slot=canvas-shape-path]]:stroke-primary;
+  @apply data-[variant=shape]:min-h-(--density-36)! data-[variant=shape]:min-w-(--density-48)! [&_[data-slot=canvas-shape-path]]:fill-hover [&_[data-slot=canvas-shape-path]]:stroke-transparent data-colored:[&_[data-slot=canvas-shape-path]]:fill-[color-mix(in_oklab,var(--palette-light)_14%,var(--background))] data-root:[&_[data-slot=canvas-shape-path]]:fill-primary-mark dark:data-colored:[&_[data-slot=canvas-shape-path]]:fill-[color-mix(in_oklab,var(--palette-dark)_22%,var(--background))] data-selected:[&_[data-slot=canvas-shape-path]]:stroke-primary-mark;
 }
 
 .cn-canvas-diagram-topic-text {
@@ -74,7 +74,7 @@
 }
 
 .cn-canvas-diagram-icon-tile {
-  @apply size-14 rounded-(--radius-surface) bg-surface-3 text-foreground shadow-surface-3 transition-shadow duration-feedback ease-feedback group-data-[mark=added]/canvas-node:ring-[1.5px] group-data-[mark=added]/canvas-node:ring-success group-data-[mark=changed]/canvas-node:ring-[1.5px] group-data-[mark=changed]/canvas-node:ring-info group-data-[mark=removed]/canvas-node:ring-[1.5px] group-data-[mark=removed]/canvas-node:ring-destructive group-data-selected/canvas-node:ring-[1.5px] group-data-selected/canvas-node:ring-primary in-data-colored:bg-[color-mix(in_oklab,var(--palette-light)_14%,var(--surface-3))] in-data-colored:text-(--palette-light) dark:in-data-colored:bg-[color-mix(in_oklab,var(--palette-dark)_20%,var(--surface-3))] dark:in-data-colored:text-(--palette-dark) [&_svg]:size-6 [&_svg]:[stroke-width:1.5];
+  @apply size-14 rounded-(--radius-surface) bg-surface-3 text-foreground shadow-surface-3 transition-shadow duration-feedback ease-feedback group-data-[mark=added]/canvas-node:ring-[1.5px] group-data-[mark=added]/canvas-node:ring-success-mark group-data-[mark=changed]/canvas-node:ring-[1.5px] group-data-[mark=changed]/canvas-node:ring-info-mark group-data-[mark=removed]/canvas-node:ring-[1.5px] group-data-[mark=removed]/canvas-node:ring-destructive-mark group-data-selected/canvas-node:ring-[1.5px] group-data-selected/canvas-node:ring-primary-mark in-data-colored:bg-[color-mix(in_oklab,var(--palette-light)_14%,var(--surface-3))] in-data-colored:text-(--palette-light) dark:in-data-colored:bg-[color-mix(in_oklab,var(--palette-dark)_20%,var(--surface-3))] dark:in-data-colored:text-(--palette-dark) [&_svg]:size-6 [&_svg]:[stroke-width:1.5];
 }
 
 .cn-canvas-diagram-icon-name {

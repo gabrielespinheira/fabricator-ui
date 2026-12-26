@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { DENSITIES } from "@/registry/fabricator/density"
+import {
+  CONTROL_SIZES,
+  DENSITIES,
+  TOUCH_DENSITY,
+} from "@/registry/fabricator/density"
+import type { RadiusSize } from "@/registry/fabricator/radius"
 import { SHELL_BREAKPOINTS } from "@/registry/fabricator/shared/lib/app-shell-model"
 import {
   getDensityName,
@@ -37,7 +42,7 @@ describe("getDeviceDensity", () => {
     expect(getDeviceDensity("default", 767)).toBe("spacious")
     expect(getDeviceDensity("default", 768)).toBe("tablet")
     expect(getDeviceDensity("default", TABLET)).toBe("tablet")
-    expect(DENSITIES.spacious.space[36]).toBe(44)
+    expect(TOUCH_DENSITY.space[36]).toBe(44)
     expect(TABLET_DENSITY.space[36]).toBe(40)
   })
 
@@ -71,12 +76,12 @@ describe("the tablet rungs", () => {
     expect(TABLET_DENSITY.space[36]).toBeGreaterThan(
       DENSITIES.default.space[36]
     )
-    expect(TABLET_DENSITY.space[36]).toBeLessThan(DENSITIES.spacious.space[36])
+    expect(TABLET_DENSITY.space[36]).toBeLessThan(TOUCH_DENSITY.space[36])
   })
 
   it("keeps the phone's text and icons: only the chrome gets lighter", () => {
-    expect(TABLET_DENSITY.text).toEqual(DENSITIES.spacious.text)
-    expect(TABLET_DENSITY.icon).toEqual(DENSITIES.spacious.icon)
+    expect(TABLET_DENSITY.text).toEqual(TOUCH_DENSITY.text)
+    expect(TABLET_DENSITY.icon).toEqual(TOUCH_DENSITY.icon)
   })
 
   it("makes a tablet's sidebar rows as tall as its controls", () => {
@@ -224,7 +229,7 @@ describe("getSizeDensity", () => {
 
 describe("getDensityName", () => {
   it("reads a density from its control height", () => {
-    expect(getDensityName(28)).toBe("compact")
+    expect(getDensityName(32)).toBe("compact")
     expect(getDensityName(36)).toBe("default")
     expect(getDensityName(44)).toBe("spacious")
     expect(getDensityName(52)).toBe("large")
@@ -237,7 +242,7 @@ describe("getDensityName", () => {
 
 describe("LARGE_DENSITY", () => {
   it("is a step above spacious on every token", () => {
-    const { space, text, icon } = DENSITIES.spacious
+    const { space, text, icon } = TOUCH_DENSITY
     for (const step of Object.keys(space).map(Number)) {
       const key = step as keyof typeof space
       expect(LARGE_DENSITY.space[key]).toBeGreaterThanOrEqual(space[key])
@@ -259,8 +264,9 @@ describe("LARGE_DENSITY", () => {
 })
 
 describe("getDensityTokens", () => {
-  it("finds the library's densities and the large one", () => {
-    expect(getDensityTokens("spacious")).toBe(DENSITIES.spacious)
+  it("reads spacious as the touch scale, not the website's", () => {
+    expect(getDensityTokens("compact")).toBe(CONTROL_SIZES.sm)
+    expect(getDensityTokens("spacious")).toBe(TOUCH_DENSITY)
     expect(getDensityTokens("large")).toBe(LARGE_DENSITY)
   })
 })
@@ -283,22 +289,20 @@ describe("getTouchSlop", () => {
 })
 
 describe("getDeviceVariables", () => {
-  it("draws Pill controls as capsules at a phone's 44pt", () => {
-    const variables = getDeviceVariables("default", "pill", 390)
-    expect(variables?.["--density-36"]).toBe(44)
-    expect(variables?.["--radius-control"]).toBe(22)
-  })
-
-  it("keeps each shape's corners in step with the device's controls", () => {
-    expect(
-      getDeviceVariables("default", "rounded", 390)?.["--radius-control"]
-    ).toBeCloseTo((44 * 2) / 9)
-    expect(
-      getDeviceVariables("default", "squircle", 390)?.["--radius-control"]
-    ).toBe(11)
+  it("keeps each radius in step with the device's 44pt controls", () => {
+    const control = (radius: RadiusSize) =>
+      getDeviceVariables("default", radius, 390)?.["--radius-control"]
+    expect(getDeviceVariables("default", "medium", 390)?.["--density-36"]).toBe(
+      44
+    )
+    expect(control("small")).toBeCloseTo(44 / 12)
+    expect(control("medium")).toBe(11)
+    expect(control("xlarge")).toBeCloseTo(44 * 0.37)
   })
 
   it("scopes nothing where the device keeps the look's density", () => {
-    expect(getDeviceVariables("phone-unknown" as never, "pill", 390)).toBeNull()
+    expect(
+      getDeviceVariables("phone-unknown" as never, "xlarge", 390)
+    ).toBeNull()
   })
 })

@@ -3,7 +3,7 @@ import { Textarea } from "@/styles/base-fabricator/ui/textarea"
 
 export function TextareaButton() {
   return (
-    <div className="grid w-full gap-2">
+    <div className="grid w-full gap-(--density-gap-8)">
       <Textarea placeholder="Type your message here." />
       <Button>Send message</Button>
     </div>

@@ -526,7 +526,7 @@ export function ChatInputDemo() {
                 ) : view === "context" ? (
                   <ModelPicker>
                     {header("Context")}
-                    <div className="grid gap-3 px-2 pb-2 type-sm">
+                    <div className="grid gap-(--density-gap-12) px-2 pb-2 type-sm">
                       <p className="text-muted-foreground">
                         {formatTokenCount(CONTEXT.used)} of{" "}
                         {formatTokenCount(CONTEXT.window)} tokens used. Older
@@ -540,11 +540,11 @@ export function ChatInputDemo() {
                               width: `${(part.tokens / CONTEXT.window) * 100}%`,
                               opacity: 1 - index * 0.25,
                             }}
-                            className="h-full bg-info"
+                            className="h-full bg-info-mark"
                           />
                         ))}
                       </div>
-                      <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
+                      <dl className="grid grid-cols-[1fr_auto] gap-x-(--density-gap-16) gap-y-(--density-gap-4) tabular-nums">
                         {CONTEXT_PARTS.map((part) => (
                           <React.Fragment key={part.label}>
                             <dt className="text-muted-foreground">

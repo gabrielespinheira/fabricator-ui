@@ -14,7 +14,7 @@
     "sheet": "bun ./scripts/sheet.ts",
     "typecheck": "bun check",
     "test": "bun test --parallel --timeout=30000 ./src ./scripts",
-    "files": "bun ./scripts/sync-files.ts",
+    "files": "bun ./scripts/files.ts",
     "validate": "bun ./scripts/check.ts",
     "animated": "bun ./scripts/sync-animated.ts",
     "motion:parts": "bun ./scripts/motion-parts.ts",
@@ -31,6 +31,7 @@
     "@iconify-json/logos": "1.2.21",
     "@resvg/resvg-js": "2.6.2",
     "@types/node": "22.20.7",
+    "pathkit-wasm": "1.0.0",
     "simple-icons": "16.40.0",
     "typescript": "7.0.2"
   }

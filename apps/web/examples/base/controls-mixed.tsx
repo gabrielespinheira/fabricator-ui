@@ -40,8 +40,8 @@ export default function ControlsMixed() {
   ])
   const selected = shapes.filter(({ id }) => selectedIds.includes(id))
   return (
-    <div className="flex w-full max-w-xl flex-col items-center gap-6 sm:flex-row">
-      <div className="flex flex-1 items-center justify-center gap-4">
+    <div className="flex w-full max-w-xl flex-col items-center gap-(--density-gap-24) sm:flex-row">
+      <div className="flex flex-1 items-center justify-center gap-(--density-gap-16)">
         {shapes.map((shape) => (
           <button
             key={shape.id}
@@ -50,7 +50,7 @@ export default function ControlsMixed() {
             aria-pressed={selectedIds.includes(shape.id)}
             className={cn(
               "outline-2 outline-offset-4 outline-transparent transition-[outline-color] focus-visible:outline-ring",
-              selectedIds.includes(shape.id) && "outline-primary",
+              selectedIds.includes(shape.id) && "outline-primary-mark",
               shape.hasShadow && "shadow-lg"
             )}
             style={{

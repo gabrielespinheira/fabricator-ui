@@ -32,9 +32,9 @@ Open-code components for web, mobile and desktop, with built-in motion and one s
 
 ## Why Fabricator UI
 
-- **One dependency, one theme.** Install the components as a package and set colours, shape, density, motion and fonts in one `fabricator.theme.ts`. Need to change a component? `eject` copies its source into your app. Prefer every component as source? Copy-in installs them all into your project.
+- **One dependency, one theme.** Install the components as a package and set colours, radius, density, motion and fonts in one `fabricator.theme.ts`. Need to change a component? `eject` copies its source into your app. Prefer every component as source? Copy-in installs them all into your project.
 - **One design, every platform.** The same components, names, variants and look on the web, in Electron and Tauri desktop apps, and on iOS, iPadOS and Android with React Native.
-- **A design language of its own.** Fluid hover, sliding selection, layered surfaces, optional sounds and haptics. Colour, motion speed, density and corner shape are tokens you switch at runtime. See the [design guide](DESIGN.md).
+- **A design language of its own.** Fluid hover, sliding selection, layered surfaces, optional sounds and haptics. Colour, motion speed, density and corner radius are tokens you switch at runtime. See the [design guide](DESIGN.md).
 - **Built for real apps.** 100+ components and 46 blocks: forms, overlays, navigation, data tables, charts, an event calendar, a kanban board, a node canvas, chat and AI, a Markdown editor, video, code, file trees and an App Shell that handles phones, panels, shortcuts and desktop windows.
 - **Whole screens to start from.** Sign-in, sign-up, password reset, finance dashboard, AI assistant, messenger, mail and calendar screens install as working blocks. Preview them at desktop, tablet and phone widths in the [Blocks gallery](https://fabricator.sharphaw.com/blocks).
 - **Built on Base UI.** Every web component is built on [Base UI](https://base-ui.com) primitives.
@@ -73,7 +73,7 @@ export function Example() {
 // fabricator.theme.ts, written by the CLI
 import { defineTheme } from "@fab-js/theme"
 
-export const theme = defineTheme({ primary: "260_0.15", shape: "pill" })
+export const theme = defineTheme({ primary: "260_0.15", radius: "large" })
 ```
 
 `fabcli` and `@fab-js/*` are the short npm names; the same releases are also published as `fabricator-ui` and `@fabricator-ui/*`.

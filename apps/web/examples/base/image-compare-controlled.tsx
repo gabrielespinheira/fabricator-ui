@@ -14,7 +14,7 @@ const STOPS = [
 export function ImageCompareControlled() {
   const [value, setValue] = React.useState(50)
   return (
-    <div className="flex w-full max-w-xl flex-col items-center gap-4">
+    <div className="flex w-full max-w-xl flex-col items-center gap-(--density-gap-16)">
       <ImageCompare
         beforeSrc="/media/image-compare-before.webp"
         afterSrc="/media/image-compare-after.webp"
@@ -27,7 +27,7 @@ export function ImageCompareControlled() {
         onValueChange={setValue}
         className="w-full"
       />
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-(--density-gap-8)">
         {STOPS.map((stop) => (
           <Button
             key={stop.label}

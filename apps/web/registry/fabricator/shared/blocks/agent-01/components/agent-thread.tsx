@@ -94,7 +94,7 @@ export function AgentThread({
       scrollPosition="end"
       className="[--thread-surface:var(--color-background)]"
     >
-      <ThreadViewport className="max-w-(--agent-column) gap-(--density-24) px-(--agent-gutter) pt-(--density-24)">
+      <ThreadViewport className="max-w-(--agent-column) gap-(--density-gap-24) px-(--agent-gutter) pt-(--density-gap-24)">
         {isOpening ? null : (
           <ThreadEmpty>
             <h2 className="text-center font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) weight-semibold">

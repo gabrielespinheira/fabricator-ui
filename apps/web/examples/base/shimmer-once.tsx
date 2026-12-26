@@ -8,7 +8,7 @@ export function ShimmerOnce() {
   const [key, setKey] = React.useState(0)
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-(--density-gap-16)">
       <p
         key={key}
         className="shimmer type-sm text-muted-foreground shimmer-duration-1100 shimmer-once"

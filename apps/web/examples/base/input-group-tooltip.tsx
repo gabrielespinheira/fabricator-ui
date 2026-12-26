@@ -14,7 +14,7 @@ import {
 
 export default function InputGroupTooltip() {
   return (
-    <div className="grid w-full max-w-sm gap-4">
+    <div className="grid w-full max-w-sm gap-(--density-gap-16)">
       <InputGroup>
         <InputGroupInput placeholder="Enter password" type="password" />
         <InputGroupAddon align="inline-end">

@@ -4,7 +4,7 @@
      ring while waiting, a spinner while running, then a check, triangle, cross
      or ban. Only finished work takes a role colour; skipped work fades. */
 .cn-agent-status-icon {
-  @apply size-(--density-icon-16) text-muted-foreground data-[status=error]:text-destructive data-[status=skipped]:opacity-50 data-[status=success]:text-success data-[status=warning]:text-warning [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
+  @apply size-(--density-icon-16) text-muted-foreground data-[status=error]:text-destructive-mark data-[status=skipped]:opacity-50 data-[status=success]:text-success-mark data-[status=warning]:text-warning-mark [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 /* Waiting work is an empty ring, inset like the icons' own circles. */

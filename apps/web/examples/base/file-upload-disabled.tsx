@@ -6,7 +6,7 @@ import {
 
 export function FileUploadDisabled() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-6">
+    <div className="flex w-full max-w-md flex-col gap-(--density-gap-24)">
       <FileUpload disabled>
         <FileUploadArea
           title="Uploads are paused"

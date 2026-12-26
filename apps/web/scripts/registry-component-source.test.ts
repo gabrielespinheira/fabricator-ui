@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import { prepareRegistryFileForPublish } from "./registry-component-source"
+import {
+  prepareRegistryFileForPublish,
+  resolveMediaUrls,
+} from "./registry-component-source"
 
 describe("published registry component files", () => {
   it("removes line, block, JSDoc and JSX comments from copy-in source", () => {
@@ -71,5 +74,18 @@ describe("published registry component files", () => {
     }
 
     expect(prepareRegistryFileForPublish(file)).toEqual(file)
+  })
+})
+
+describe("published block pictures", () => {
+  it("points the website's media at the website, and nothing else", () => {
+    const file = {
+      path: "blocks/landing-03/lib/detour-data.ts",
+      type: "registry:lib" as const,
+      content: 'const a = "/media/landing/cafe.webp"\nconst b = "/r/media/x"',
+    }
+    expect(resolveMediaUrls(file, "https://example.com").content).toBe(
+      'const a = "https://example.com/media/landing/cafe.webp"\nconst b = "/r/media/x"'
+    )
   })
 })

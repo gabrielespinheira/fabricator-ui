@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
-import { roleLiterals, roleMaxChroma } from "@/registry/fabricator/color-roles"
+import { roleMaxChroma } from "@/registry/fabricator/color-roles"
+import { contrast } from "@/registry/fabricator/contrast"
 import {
   applyEventChange,
   type CalendarEvent,
@@ -625,23 +626,25 @@ describe("colours", () => {
     }
   })
 
-  it("draws a hue with the same literals as a role of that hue", () => {
-    const color = EVENT_CALENDAR_COLORS.blue
-    const variables = getEventColorVariables(color)
-    const light = roleLiterals("primary", "light", color)
-    const dark = roleLiterals("primary", "dark", color)
-    expect(variables["--event-calendar-fill-light"]).toBe(light.primary)
-    expect(variables["--event-calendar-fill-dark"]).toBe(dark.primary)
-    expect(variables["--event-calendar-text-light"]).toBe(light["primary-text"])
-    expect(variables["--event-calendar-text-dark"]).toBe(dark["primary-text"])
-    expect(variables["--event-calendar-foreground-light"]).toBe(
-      light["primary-foreground"]
-    )
+  it("keeps a solid chip's text at 4.5:1 on every palette colour", () => {
+    for (const [name, color] of Object.entries(EVENT_CALENDAR_COLORS)) {
+      const variables = getEventColorVariables(color)
+      for (const mode of ["light", "dark"] as const) {
+        expect(
+          contrast(
+            variables[`--event-calendar-foreground-${mode}`],
+            variables[`--event-calendar-fill-${mode}`]
+          ),
+          `${name} ${mode}`
+        ).toBeGreaterThan(4.5)
+      }
+    }
   })
 
   it("points a role at the role's own tokens", () => {
     expect(getEventColorVariables("success")).toMatchObject({
       "--event-calendar-fill-light": "var(--success)",
+      "--event-calendar-mark-light": "var(--success-mark)",
       "--event-calendar-text-dark": "var(--success-text)",
     })
   })

@@ -25,7 +25,7 @@ describe("toCliArgs", () => {
           distribution: "source",
           framework: "vite",
           iconLibrary: "lucide",
-          look: { shape: "pill", primary: "#2559b0" },
+          look: { radius: "xlarge", primary: "#2559b0" },
           shell: { switcher: "command" },
           sound: false,
           components: "all",
@@ -43,8 +43,8 @@ describe("toCliArgs", () => {
       "lucide",
       "--primary",
       "#2559b0",
-      "--shape",
-      "pill",
+      "--radius",
+      "xlarge",
       "--shell",
       "switcher=command",
       "--no-sounds",
@@ -56,11 +56,11 @@ describe("toCliArgs", () => {
   })
 
   it("installs the package by default, and names copy-in where it's a choice", () => {
-    expect(toCliArgs(setup({ look: { shape: "pill" } }))).toEqual([
+    expect(toCliArgs(setup({ look: { radius: "xlarge" } }))).toEqual([
       "create",
       "fabricator-ui",
-      "--shape",
-      "pill",
+      "--radius",
+      "xlarge",
       "--yes",
     ])
     expect(toCliArgs(setup({ distribution: "source" }))).toContain("source")
@@ -128,11 +128,11 @@ describe("toCliArgs", () => {
           project: "existing",
           appShell: false,
           sound: false,
-          look: { shape: "pill" },
+          look: { radius: "xlarge" },
           shell: { switcher: "command" },
         })
       )
-    ).toEqual(["init", "--shape", "pill", "--yes"])
+    ).toEqual(["init", "--radius", "xlarge", "--yes"])
     expect(
       toCliArgs(setup({ project: "existing", shell: { switcher: "command" } }))
     ).toEqual(["init", "--shell", "switcher=command", "--sounds", "--yes"])
@@ -170,9 +170,9 @@ describe("lookArgs", () => {
   })
 
   it("keeps a param it doesn't know in --look", () => {
-    expect(lookArgs({ shape: "pill", accent: "red" })).toEqual([
-      "--shape",
-      "pill",
+    expect(lookArgs({ radius: "xlarge", accent: "red" })).toEqual([
+      "--radius",
+      "xlarge",
       "--look",
       "accent=red",
     ])
@@ -180,11 +180,18 @@ describe("lookArgs", () => {
 })
 
 describe("formatCommand", () => {
-  const args = ["create", "my-app", "--primary", "#7c3aed", "--shape", "pill"]
+  const args = [
+    "create",
+    "my-app",
+    "--primary",
+    "#7c3aed",
+    "--radius",
+    "xlarge",
+  ]
 
   it("writes it for each package manager, quoting what needs it", () => {
     expect(formatCommand(args, "npm")).toBe(
-      'npx fabcli@latest create my-app --primary "#7c3aed" --shape pill'
+      'npx fabcli@latest create my-app --primary "#7c3aed" --radius xlarge'
     )
     expect(formatCommand(args, "pnpm")).toContain("pnpm dlx fabcli@latest")
     expect(formatCommand(args, "yarn")).toContain("yarn dlx fabcli@latest")

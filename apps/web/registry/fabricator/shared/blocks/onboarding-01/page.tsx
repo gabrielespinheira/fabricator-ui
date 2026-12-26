@@ -242,7 +242,7 @@ export default function OnboardingPage() {
             <div
               key={step}
               className={cn(
-                "flex flex-col gap-(--density-32) px-(--density-16) pt-(--density-24) pb-(--density-24) md:px-(--density-40) md:pt-[clamp(1.5rem,10svh,6rem)]",
+                "flex flex-col gap-(--density-gap-32) px-(--density-16) pt-(--density-gap-24) pb-(--density-gap-24) md:px-(--density-gap-40) md:pt-[clamp(1.5rem,10svh,6rem)]",
                 shownStepClass(isBackward)
               )}
             >
@@ -286,7 +286,7 @@ export default function OnboardingPage() {
               />
             )}
             {!isReady && (
-              <div className="sticky bottom-0 mt-auto flex items-center gap-(--density-8) bg-surface-0 px-(--density-16) pt-(--density-12) pb-[max(var(--density-16),env(safe-area-inset-bottom))] md:mt-0 md:px-(--density-40) md:pb-(--density-40)">
+              <div className="sticky bottom-0 mt-auto flex items-center gap-(--density-8) bg-surface-0 px-(--density-16) pt-(--density-12) pb-[max(var(--density-16),env(safe-area-inset-bottom))] md:mt-0 md:px-(--density-gap-40) md:pb-(--density-gap-40)">
                 {!isFirst && (
                   <Button variant="ghost" className="-ms-4" onClick={goBack}>
                     Back

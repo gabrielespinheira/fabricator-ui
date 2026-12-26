@@ -528,30 +528,20 @@ export const Components: Record<string, any> = {
       ) || "app-shell-05"
     return { default: mod.default || mod[exportName] }
   }),
-  "sign-in-01": React.lazy(async () => {
-    const mod = await import("@/styles/base-fabricator/blocks/sign-in-01/page")
+  "auth-01": React.lazy(async () => {
+    const mod = await import("@/styles/base-fabricator/blocks/auth-01/page")
     const exportName =
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "sign-in-01"
+      ) || "auth-01"
     return { default: mod.default || mod[exportName] }
   }),
-  "sign-up-01": React.lazy(async () => {
-    const mod = await import("@/styles/base-fabricator/blocks/sign-up-01/page")
+  "saas-01": React.lazy(async () => {
+    const mod = await import("@/styles/base-fabricator/blocks/saas-01/page")
     const exportName =
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "sign-up-01"
-    return { default: mod.default || mod[exportName] }
-  }),
-  "forgot-password-01": React.lazy(async () => {
-    const mod = await import(
-      "@/styles/base-fabricator/blocks/forgot-password-01/page"
-    )
-    const exportName =
-      Object.keys(mod).find(
-        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
-      ) || "forgot-password-01"
+      ) || "saas-01"
     return { default: mod.default || mod[exportName] }
   }),
   "finance-01": React.lazy(async () => {
@@ -712,6 +702,30 @@ export const Components: Record<string, any> = {
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
       ) || "onboarding-01"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "landing-01": React.lazy(async () => {
+    const mod = await import("@/styles/base-fabricator/blocks/landing-01/page")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "landing-01"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "landing-02": React.lazy(async () => {
+    const mod = await import("@/styles/base-fabricator/blocks/landing-02/page")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "landing-02"
+    return { default: mod.default || mod[exportName] }
+  }),
+  "landing-03": React.lazy(async () => {
+    const mod = await import("@/styles/base-fabricator/blocks/landing-03/page")
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "landing-03"
     return { default: mod.default || mod[exportName] }
   }),
 }

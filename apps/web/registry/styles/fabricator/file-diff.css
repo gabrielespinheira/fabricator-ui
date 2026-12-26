@@ -81,7 +81,7 @@
 }
 
 .cn-file-diff-square {
-  @apply size-2 rounded-[2px] bg-foreground/10 data-[square=added]:bg-success data-[square=removed]:bg-destructive;
+  @apply size-2 rounded-[2px] bg-foreground/10 data-[square=added]:bg-success-mark data-[square=removed]:bg-destructive-mark;
 }
 
 /* Open sits in the caption-size header beside the chevron, at its step. */

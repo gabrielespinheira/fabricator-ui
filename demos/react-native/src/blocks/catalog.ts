@@ -2,7 +2,8 @@
 // sections (lib/block-gallery), each run as its own app by the block viewer.
 // Pure, so the routing tests can read it.
 import {
-  BLOCK_CATEGORIES,
+  BLOCK_TOPICS,
+  getBlockCategory,
   getBlockSummary,
   orderBlocks,
 } from "@/lib/block-gallery"
@@ -10,7 +11,9 @@ import { fabricatorBlocks } from "@/registry/fabricator/blocks"
 
 export const BLOCKS_HREF = "/blocks"
 
-export type BlockCategoryId = (typeof BLOCK_CATEGORIES)[number]["id"]
+const TOPICS = BLOCK_TOPICS.filter((topic) => topic.id !== "marketing")
+
+export type BlockCategoryId = (typeof TOPICS)[number]["id"]
 
 export type DemoBlock = {
   name: string
@@ -20,14 +23,15 @@ export type DemoBlock = {
   category: string
 }
 
-export const DEMO_BLOCKS: readonly DemoBlock[] = orderBlocks(
-  fabricatorBlocks
-).map(({ name, title, description, categories }) => ({
-  name,
-  title,
-  summary: getBlockSummary(name, description),
-  category: categories[0] ?? "",
-}))
+// Landing pages are for the web, so the menu leaves them out.
+export const DEMO_BLOCKS: readonly DemoBlock[] = orderBlocks(fabricatorBlocks)
+  .filter((block) => getBlockCategory(block)?.id !== "marketing")
+  .map(({ name, title, description, categories }) => ({
+    name,
+    title,
+    summary: getBlockSummary(name, description),
+    category: categories[0] ?? "",
+  }))
 
 export type BlockSection = {
   id: BlockCategoryId
@@ -39,7 +43,7 @@ export type BlockSection = {
 export function getBlockSections(
   blocks: readonly DemoBlock[] = DEMO_BLOCKS
 ): BlockSection[] {
-  return BLOCK_CATEGORIES.map(({ id, title }) => ({
+  return TOPICS.map(({ id, title }) => ({
     id,
     title,
     data: blocks.filter((block) => block.category === id),

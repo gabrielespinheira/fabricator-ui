@@ -33,7 +33,7 @@
 }
 
 .cn-alert-icon-variant-destructive {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-alert-description-variant-destructive {
@@ -49,7 +49,7 @@
 }
 
 .cn-alert-icon-variant-info {
-  @apply text-info;
+  @apply text-info-mark;
 }
 
 .cn-alert-description-variant-info {
@@ -61,7 +61,7 @@
 }
 
 .cn-alert-icon-variant-success {
-  @apply text-success;
+  @apply text-success-mark;
 }
 
 .cn-alert-description-variant-success {
@@ -73,7 +73,7 @@
 }
 
 .cn-alert-icon-variant-warning {
-  @apply text-warning;
+  @apply text-warning-mark;
 }
 
 .cn-alert-description-variant-warning {
@@ -85,7 +85,7 @@
 }
 
 .cn-alert-icon-variant-error {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-alert-description-variant-error {

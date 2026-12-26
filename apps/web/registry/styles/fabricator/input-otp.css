@@ -12,13 +12,13 @@
   @apply gap-(--density-6) rounded-(--radius-control) [[data-slot]+&]:ms-(--density-8);
 }
 
-/* 36px slots framed by an inset ring-border; the active slot lifts to the
-     card surface with a firmer neutral ring (no blue halo), and filled slots
+/* 36px slots framed by an inset ring-input; the active slot lifts to the
+     card surface with a ring in the text colour (no blue halo), and filled slots
      keep a slightly firmer ring than empty ones, so progress reads at a
      glance. Invalid slots turn the ring red. Ring and fill ease on the
      feedback timing as the caret moves. */
 .cn-input-otp-slot {
-  @apply size-(--density-36) cursor-text rounded-(--radius-control) bg-transparent text-(length:--type-base-size) leading-(--type-base-leading) text-foreground tabular-nums ring-1 ring-border transition-[background-color,box-shadow] duration-feedback ease-feedback outline-none ring-inset aria-invalid:ring-destructive/50 data-[active=true]:bg-card data-[active=true]:ring-foreground/30 data-[active=true]:aria-invalid:ring-destructive data-[filled=true]:not-data-[active=true]:not-aria-invalid:ring-foreground/15;
+  @apply size-(--density-36) cursor-text rounded-(--radius-control) bg-transparent text-(length:--type-base-size) leading-(--type-base-leading) text-foreground tabular-nums ring-1 ring-input transition-[background-color,box-shadow] duration-feedback ease-feedback outline-none ring-inset aria-invalid:ring-destructive-mark data-[active=true]:bg-card data-[active=true]:ring-foreground/50 data-[active=true]:aria-invalid:ring-destructive-mark data-[filled=true]:not-data-[active=true]:not-aria-invalid:ring-foreground/30;
 }
 
 /* A typed character drops into its slot and lands with a small bounce on

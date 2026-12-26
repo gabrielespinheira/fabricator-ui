@@ -151,6 +151,7 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "canvas-live": "Advanced",
   "canvas-whiteboard": "Advanced",
   "canvas-wireframe": "Advanced",
+  "code-editor": "Advanced",
   controls: "Advanced",
   "data-table": "Advanced",
   device: "Advanced",

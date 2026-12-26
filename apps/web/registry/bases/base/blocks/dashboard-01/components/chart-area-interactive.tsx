@@ -132,11 +132,11 @@ const chartConfig = {
   },
   desktop: {
     label: "Desktop",
-    color: "var(--primary)",
+    color: "var(--primary-mark)",
   },
   mobile: {
     label: "Mobile",
-    color: "var(--primary)",
+    color: "var(--primary-mark)",
   },
 } satisfies ChartConfig
 

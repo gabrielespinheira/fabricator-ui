@@ -122,7 +122,7 @@ const monthLabel = new Intl.DateTimeFormat("en-US", {
 function RequestStatus({ request }: { request: MonthRequest }) {
   if (request.status === "loading") {
     return (
-      <span className="flex items-center gap-2 text-muted-foreground">
+      <span className="flex items-center gap-(--density-gap-8) text-muted-foreground">
         <Spinner className="size-3.5" />
         Loading
       </span>
@@ -184,7 +184,7 @@ export function EventCalendarLoader() {
   )
 
   return (
-    <div className="flex w-full flex-col gap-4">
+    <div className="flex w-full flex-col gap-(--density-gap-16)">
       <EventCalendar
         load={loadEvents}
         calendars={calendars}
@@ -199,11 +199,11 @@ export function EventCalendarLoader() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-2">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-(--density-gap-8)">
             {requests.map((request) => (
               <li
                 key={request.id}
-                className="flex min-h-9 items-center justify-between gap-3 rounded-lg bg-surface-2 px-3 py-1.5"
+                className="flex min-h-9 items-center justify-between gap-(--density-gap-12) rounded-lg bg-surface-2 px-3 py-1.5"
               >
                 <span className="font-medium whitespace-nowrap">
                   {request.month}

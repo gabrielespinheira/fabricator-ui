@@ -32,3 +32,7 @@ Components size icons with the density tokens: 16 px for an icon that names an a
 ## Neighbours
 
 `square`, `circle`, `file`, `mail` and `bell-dot`, plus the set icons each custom icon appears beside.
+
+## Files icons
+
+Files icons are the one set in colour, and the one drawn as solid shapes in two layers. The part that faces you is solid. What sits behind it (a page fold, a chip's pins, a whole folder behind its mark) is the same hue at 45%. Details are cut out of the shape, and cuts and gaps are at least 1.5 units, 1 px at 16 px. Letters appear only when the logo or the format's name is letters. Every named folder shares the plain folder's frame, with its mark in front at the lower right. Config, lock and definition files share one gray badge in the same corner. An icon uses one of ten hues, each at 3:1 or more on the light and dark page. Generic files and folders are gray.

@@ -19,7 +19,8 @@ services:
     healthcheck:
       test: curl -f http://localhost:3210/version
       interval: 2s
-      start_period: 5s
+      # A first start migrates an empty database, which a busy machine does slowly.
+      start_period: 60s
 
   dashboard:
     image: ghcr.io/convex/convex-dashboard:__CONVEX_IMAGE_TAG__

@@ -101,7 +101,7 @@ function BoardTicketForm({
   return (
     <form
       noValidate
-      className="flex min-h-0 flex-1 flex-col gap-(--density-20) max-md:px-(--density-16) max-md:pt-(--density-12) max-md:pb-[max(var(--density-16),env(safe-area-inset-bottom))]"
+      className="flex min-h-0 flex-1 flex-col gap-(--density-gap-20) max-md:px-(--density-16) max-md:pt-(--density-12) max-md:pb-[max(var(--density-16),env(safe-area-inset-bottom))]"
       onSubmit={(event) => {
         event.preventDefault()
         submit()

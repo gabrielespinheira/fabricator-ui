@@ -9,7 +9,7 @@
 }
 
 .cn-field-group {
-  @apply gap-(--density-20);
+  @apply gap-(--density-gap-20);
 }
 
 /* Label, control and caption sit close. Inside a choice card the Field holds

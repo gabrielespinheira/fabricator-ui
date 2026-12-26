@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.13.1: 836 elements from 137 components, and 53 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.13.1: 844 elements from 138 components, and 45 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -18,10 +18,10 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-avatar-image>` `keep-mounted` boolean, `render` slot.
 
 ```html
-<div class="flex flex-row flex-wrap items-center gap-6 md:gap-12">
+<div class="flex flex-row flex-wrap items-center gap-(--density-gap-24) md:gap-(--density-gap-48)">
   <fab-avatar src="https://github.com/gabrielespinheira.png" alt="Gabriel Espinheira" tooltip></fab-avatar>
   <fab-avatar src="https://github.com/evilrabbit.png" alt="Evil Rabbit">
-    <fab-avatar-badge class="bg-success"></fab-avatar-badge>
+    <fab-avatar-badge class="bg-success-mark"></fab-avatar-badge>
   </fab-avatar>
   <fab-avatar-group>
     <fab-avatar src="https://github.com/gabrielespinheira.png" alt="Gabriel Espinheira" tooltip></fab-avatar>
@@ -38,7 +38,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-badge>` `render` slot, `variant` "default" | "destructive" | "error" | "ghost" | "info" | "link" | "outline" | "secondary" | "success" | "warning".
 
 ```html
-<div class="flex w-full flex-wrap justify-center gap-2">
+<div class="flex w-full flex-wrap justify-center gap-(--density-gap-8)">
   <fab-badge>Badge</fab-badge>
   <fab-badge variant="secondary">Secondary</fab-badge>
   <fab-badge variant="destructive">Destructive</fab-badge>
@@ -51,7 +51,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-button>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `loading` boolean.
 
 ```html
-<div class="flex flex-wrap items-center gap-2 md:flex-row">
+<div class="flex flex-wrap items-center gap-(--density-gap-8) md:flex-row">
   <fab-button variant="outline">Button</fab-button>
   <fab-button variant="outline" size="icon" aria-label="Submit">
     <fab-icon name="arrow-up"></fab-icon>
@@ -203,7 +203,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-kbd-group>`
 
 ```html
-<div class="flex flex-col items-center gap-4">
+<div class="flex flex-col items-center gap-(--density-gap-16)">
   <fab-kbd-group>
     <fab-kbd>⌘</fab-kbd>
     <fab-kbd>⇧</fab-kbd>
@@ -260,7 +260,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ```html
 <fab-scroll horizontal fade="blur" aria-label="Ink palettes" class="w-full max-w-96 rounded-xl bg-surface-3 shadow-surface-3">
-  <div class="flex w-max gap-4 p-4">
+  <div class="flex w-max gap-(--density-gap-16) p-4">
     <figure>
       <div class="flex h-40 w-32 flex-col overflow-hidden rounded-md">
         <div class="flex-1" style="background-color: #FFE4BA"></div>
@@ -320,7 +320,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-separator>` `orientation` "horizontal" | "vertical", `render` slot. No children.
 
 ```html
-<div class="flex max-w-sm flex-col gap-4 type-sm">
+<div class="flex max-w-sm flex-col gap-(--density-gap-16) type-sm">
   <div class="flex flex-col gap-1.5">
     <div class="leading-none font-medium">Fabricator UI</div>
     <div class="text-muted-foreground">The Foundation for your Design System</div>
@@ -335,7 +335,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-spinner>` `speed` number, `variant` "bloom" | "bounce" | "braid" | "cascade" | "checker" | "comet" | "diagonal" | "equalizer" | "flip" | "hex" | "orbit" | "pulse" | "quad-fold" | "quad-swap" | "ring" | "rings" | "ripple" | "scan" | "square" | "tic-tac" | "triangle" | "wave", `animated` boolean. No children.
 
 ```html
-<div class="flex items-center gap-4 [--radius:1.2rem]">
+<div class="flex items-center gap-(--density-gap-16) [--radius:1.2rem]">
   <fab-badge>
     <fab-spinner data-icon="inline-start"></fab-spinner>
     Syncing
@@ -485,7 +485,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-text>` `render` slot, `variant` "base" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "lg" | "sm" | "xs", `tone` "default" | "destructive" | "info" | "inherit" | "muted" | "success" | "warning", `weight` "bold" | "medium" | "regular" | "semibold", `tabular` boolean, `lines` number.
 
 ```html
-<div class="flex max-w-md flex-col gap-1">
+<div class="flex max-w-md flex-col gap-(--density-gap-4)">
   <fab-text variant="h2">Workspace</fab-text>
   <fab-text tone="muted">How members and customers recognize you.</fab-text>
   <fab-text variant="sm" tone="muted" class="mt-3">Last changed by Maya Chen yesterday at 4:12 PM.</fab-text>
@@ -674,7 +674,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-alert-title>`
 
 ```html
-<div class="grid w-full max-w-md items-start gap-4">
+<div class="grid w-full max-w-md items-start gap-(--density-gap-16)">
   <fab-alert>
     <fab-icon name="check-circle-2"></fab-icon>
     <fab-alert-title>Payment successful</fab-alert-title>
@@ -802,13 +802,13 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
   </fab-card-header>
   <fab-card-content>
     <form>
-      <div class="flex flex-col gap-6">
-        <div class="grid gap-2">
+      <div class="flex flex-col gap-(--density-gap-24)">
+        <div class="grid gap-(--density-gap-8)">
           <fab-label for="email">Email</fab-label>
           <fab-input id="email" type="email" placeholder="m@example.com" required></fab-input>
         </div>
-        <div class="grid gap-2">
-          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <div class="grid gap-(--density-gap-8)">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-(--density-gap-12) gap-y-(--density-gap-4)">
             <fab-label for="password">Password</fab-label>
             <a href="#" class="text-(length:--type-sm-size) leading-(--type-sm-leading) underline-offset-4 hover:underline">Forgot password?</a>
           </div>
@@ -817,7 +817,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
       </div>
     </form>
   </fab-card-content>
-  <fab-card-footer class="flex-col gap-2">
+  <fab-card-footer class="flex-col gap-(--density-gap-8)">
     <fab-button type="submit" class="w-full">Sign in</fab-button>
     <fab-button variant="outline" class="w-full">Sign in with Google</fab-button>
   </fab-card-footer>
@@ -1087,7 +1087,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-drawer-trigger>` `handle` json, `payload` json, `id` string, `native-button` boolean, `render` slot.
 
 ```html
-<div class="flex flex-wrap justify-center gap-2">
+<div class="flex flex-wrap justify-center gap-(--density-gap-8)">
   <fab-drawer show-swipe-handle>
     <fab-drawer-trigger>
       <fab-button slot="render" variant="outline"></fab-button>
@@ -1145,7 +1145,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
     <fab-empty-title>No Projects Yet</fab-empty-title>
     <fab-empty-description>You haven't created any projects yet. Get started by creating your first project.</fab-empty-description>
   </fab-empty-header>
-  <fab-empty-content class="flex-row justify-center gap-2">
+  <fab-empty-content class="flex-row justify-center gap-(--density-gap-8)">
     <fab-button>Create Project</fab-button>
     <fab-button variant="outline">Import Project</fab-button>
   </fab-empty-content>
@@ -1191,7 +1191,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-item-title>`
 
 ```html
-<div class="flex w-full max-w-md flex-col gap-6">
+<div class="flex w-full max-w-md flex-col gap-(--density-gap-24)">
   <fab-item variant="outline">
     <fab-item-content>
       <fab-item-title>Basic Item</fab-item-title>
@@ -1278,25 +1278,25 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
     Open popover
   </fab-popover-trigger>
   <fab-popover-content class="w-80">
-    <div class="grid gap-4">
-      <div class="space-y-2">
+    <div class="grid gap-(--density-gap-16)">
+      <div class="space-y-(--density-gap-8)">
         <h4 class="leading-none font-medium">Dimensions</h4>
         <p class="type-sm text-muted-foreground">Set the dimensions for the layer.</p>
       </div>
-      <div class="grid gap-2">
-        <div class="grid grid-cols-3 items-center gap-4">
+      <div class="grid gap-(--density-gap-8)">
+        <div class="grid grid-cols-3 items-center gap-(--density-gap-16)">
           <fab-label for="width">Width</fab-label>
           <fab-input id="width" default-value="100%" class="col-span-2 h-8"></fab-input>
         </div>
-        <div class="grid grid-cols-3 items-center gap-4">
+        <div class="grid grid-cols-3 items-center gap-(--density-gap-16)">
           <fab-label for="maxWidth">Max. width</fab-label>
           <fab-input id="maxWidth" default-value="300px" class="col-span-2 h-8"></fab-input>
         </div>
-        <div class="grid grid-cols-3 items-center gap-4">
+        <div class="grid grid-cols-3 items-center gap-(--density-gap-16)">
           <fab-label for="height">Height</fab-label>
           <fab-input id="height" default-value="25px" class="col-span-2 h-8"></fab-input>
         </div>
-        <div class="grid grid-cols-3 items-center gap-4">
+        <div class="grid grid-cols-3 items-center gap-(--density-gap-16)">
           <fab-label for="maxHeight">Max. height</fab-label>
           <fab-input id="maxHeight" default-value="none" class="col-span-2 h-8"></fab-input>
         </div>
@@ -1338,12 +1338,12 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
       <fab-sheet-title>Edit profile</fab-sheet-title>
       <fab-sheet-description>Make changes to your profile here. Click save when you're done.</fab-sheet-description>
     </fab-sheet-header>
-    <div class="grid flex-1 auto-rows-min gap-6 px-4">
-      <div class="grid gap-3">
+    <div class="grid flex-1 auto-rows-min gap-(--density-gap-24) px-4">
+      <div class="grid gap-(--density-gap-12)">
         <fab-label for="sheet-demo-name">Name</fab-label>
         <fab-input id="sheet-demo-name" default-value="Pedro Duarte"></fab-input>
       </div>
-      <div class="grid gap-3">
+      <div class="grid gap-(--density-gap-12)">
         <fab-label for="sheet-demo-username">Username</fab-label>
         <fab-input id="sheet-demo-username" default-value="@peduarte"></fab-input>
       </div>
@@ -1364,9 +1364,9 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-skeleton>` No children.
 
 ```html
-<div class="flex items-center gap-4">
+<div class="flex items-center gap-(--density-gap-16)">
   <fab-skeleton class="h-12 w-12 rounded-full"></fab-skeleton>
-  <div class="space-y-2">
+  <div class="space-y-(--density-gap-8)">
     <fab-skeleton class="h-4 w-[250px]"></fab-skeleton>
     <fab-skeleton class="h-4 w-[200px]"></fab-skeleton>
   </div>
@@ -1665,7 +1665,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
             <fab-input id="checkout-7j9-card-number-uw1" placeholder="1234 5678 9012 3456" required></fab-input>
             <fab-field-description>Enter your 16-digit card number</fab-field-description>
           </fab-field>
-          <div class="grid grid-cols-3 gap-4">
+          <div class="grid grid-cols-3 gap-(--density-gap-16)">
             <fab-field>
               <fab-field-label for="checkout-exp-month-ts6">Month</fab-field-label>
               <fab-select items='[{"label":"MM","value":null},{"label":"01","value":"01"},{"label":"02","value":"02"},{"label":"03","value":"03"},{"label":"04","value":"04"},{"label":"05","value":"05"},{"label":"06","value":"06"},{"label":"07","value":"07"},{"label":"08","value":"08"},{"label":"09","value":"09"},{"label":"10","value":"10"},{"label":"11","value":"11"},{"label":"12","value":"12"}]'>
@@ -1761,7 +1761,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-file-upload-trigger>` `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary".
 
 ```html
-<div class="flex w-full max-w-md flex-col gap-6">
+<div class="flex w-full max-w-md flex-col gap-(--density-gap-24)">
   <fab-file-upload disabled>
     <fab-file-upload-area title="Uploads are paused" description="Your storage is full. Free some space to add files."></fab-file-upload-area>
   </fab-file-upload>
@@ -1776,7 +1776,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-hold-button>` `size` "default" | "lg" | "sm", `variant` "default" | "destructive", `duration` number.
 
 ```html
-<div class="flex flex-wrap items-center gap-3">
+<div class="flex flex-wrap items-center gap-(--density-gap-12)">
   <fab-hold-button>
     <fab-icon name="send"></fab-icon>
     Publish release
@@ -1865,7 +1865,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-label>`
 
 ```html
-<div class="flex gap-2">
+<div class="flex gap-(--density-gap-8)">
   <fab-checkbox id="terms"></fab-checkbox>
   <fab-label for="terms">Accept terms and conditions</fab-label>
 </div>
@@ -1925,15 +1925,15 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ```html
 <fab-radio-group default-value="comfortable" class="w-fit">
-  <div class="flex items-center gap-3">
+  <div class="flex items-center gap-(--density-gap-12)">
     <fab-radio-group-item value="default" id="r1"></fab-radio-group-item>
     <fab-label for="r1">Default</fab-label>
   </div>
-  <div class="flex items-center gap-3">
+  <div class="flex items-center gap-(--density-gap-12)">
     <fab-radio-group-item value="comfortable" id="r2"></fab-radio-group-item>
     <fab-label for="r2">Comfortable</fab-label>
   </div>
-  <div class="flex items-center gap-3">
+  <div class="flex items-center gap-(--density-gap-12)">
     <fab-radio-group-item value="compact" id="r3"></fab-radio-group-item>
     <fab-label for="r3">Compact</fab-label>
   </div>
@@ -2228,7 +2228,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-artifact-versions>`
 
 ```html
-<div class="grid w-full max-w-3xl grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+<div class="grid w-full max-w-3xl grid-cols-1 items-start gap-(--density-gap-16) sm:grid-cols-2 lg:grid-cols-3">
   <fab-artifact status="pending" aspect-ratio="4 / 3" progress='{"position":2}' title="Poster">
     <fab-artifact-header>
       <fab-artifact-icon>
@@ -2296,7 +2296,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ```html
 <fab-attachment-preview>
-  <div class="flex w-full max-w-md flex-col gap-6 py-10">
+  <div class="flex w-full max-w-md flex-col gap-(--density-gap-24) py-10">
     <fab-message align="end">
       <fab-message-content>
         <fab-attachment-group aria-label="Shared images" class="self-end">
@@ -2326,7 +2326,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-bot-face>` `shape` "blob" | "burst" | "circle" | "clover" | "droplet" | "flower" | "heart" | "hexagon" | "pentagon" | "pill" | "square" | "squircle" | "star" | "triangle", `color` json, `eyes` "dots" | "pill" | "round" | "slant" | "square", `size` "default" | "lg" | "sm" | "xl", `state` "angry" | "awaiting-permission" | "bored" | "celebrating" | "confused" | "error" | "happy" | "idle" | "laughing" | "listening" | "love" | "proud" | "questioning" | "reading" | "sad" | "scared" | "searching" | "shy" | "skeptical" | "sleeping" | "speaking" | "surprised" | "thinking" | "waiting" | "working" | "writing", `animated` boolean, `energy` "calm" | "default" | "playful", `blink` boolean, `follow-pointer` boolean, `gaze` json, `actions-ref` json. No children.
 
 ```html
-<div class="flex flex-wrap items-center justify-center gap-6">
+<div class="flex flex-wrap items-center justify-center gap-(--density-gap-24)">
   <fab-bot-face eyes="slant" color="violet" aria-label="Slanted eyes"></fab-bot-face>
   <fab-bot-face eyes="dots" shape="pill" color="teal" aria-label="Dot eyes"></fab-bot-face>
   <fab-bot-face eyes="square" shape="hexagon" color="orange" aria-label="Square eyes"></fab-bot-face>
@@ -2456,7 +2456,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-marker-icon>`
 
 ```html
-<div class="flex w-full max-w-sm flex-col gap-8 py-12">
+<div class="flex w-full max-w-sm flex-col gap-(--density-gap-32) py-12">
   <fab-marker>
     <fab-marker-icon>
       <fab-icon name="git-branch"></fab-icon>
@@ -2502,7 +2502,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ```html
 <fab-attachment-preview>
-  <div class="flex w-full max-w-sm flex-col gap-8 py-12">
+  <div class="flex w-full max-w-sm flex-col gap-(--density-gap-32) py-12">
     <fab-message align="end">
       <fab-message-content>
         <fab-attachment orientation="vertical" class="self-end" file='{"name":"workspace.png","type":"image/png","size":820000,"src":"https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1600&amp;auto=format&amp;fit=crop&amp;q=80","thumbnail":"https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=600&amp;auto=format&amp;fit=crop&amp;q=80"}'></fab-attachment>
@@ -2690,7 +2690,7 @@ const total = round(applyTax(sum(cart.items), cart.region))
 - `<fab-todo-list-progress>` `completed` number (required), `total` number (required), `variant` "bar" | "ring".
 
 ```html
-<div class="grid w-full max-w-3xl items-start gap-4 sm:grid-cols-2">
+<div class="grid w-full max-w-3xl items-start gap-(--density-gap-16) sm:grid-cols-2">
   <fab-todo-list items="[]" planning></fab-todo-list>
   <fab-todo-list items='[{"content":"Find where streaming text is split","status":"pending"},{"content":"Fade in words as they arrive","status":"pending"},{"content":"Check reduced motion","status":"pending"}]'></fab-todo-list>
   <fab-todo-list items='[{"content":"Generate the migration","status":"completed"},{"content":"Apply it to staging","status":"failed","detail":"Lock timeout after 30s on the users table"},{"content":"Backfill the new column","status":"pending"}]'></fab-todo-list>
@@ -2736,7 +2736,7 @@ const total = round(applyTax(sum(cart.items), cart.region))
 - `<fab-tool-call-tool>`
 
 ```html
-<div class="flex w-full max-w-xl flex-col gap-1">
+<div class="flex w-full max-w-xl flex-col gap-(--density-gap-4)">
   <fab-tool-call kind="read" status="success">
     <fab-tool-call-phrase slot="title" verb="Read" suffix="lines 1–120">
       <fab-tool-call-target slot="target" kind="file" value="apps/web/lib/session.ts"></fab-tool-call-target>
@@ -2881,6 +2881,22 @@ const total = round(applyTax(sum(cart.items), cart.region))
 </fab-canvas>
 ```
 
+### code-editor
+
+- `<fab-code-editor>` `value` string, `default-value` string, `language` string, `filename` string, `original` string, `tab-size` number, `read-only` boolean, `disabled` boolean. No children.
+- `<fab-code-editor-content>` `show-line-numbers` boolean, `placeholder` string.
+- `<fab-code-editor-find>`
+- `<fab-code-editor-minimap>`
+- `<fab-code-editor-status>`
+
+```html
+<fab-code-editor read-only language="sql" default-value="select account, sum(total) as billed
+from invoices
+where paid_at is null
+group by account
+order by billed desc" class="w-full max-w-xl"></fab-code-editor>
+```
+
 ### data-table
 
 - `<fab-data-table>` `variant` "card" | "flat", `view` json, `default-view` json.
@@ -3003,12 +3019,14 @@ const total = round(applyTax(sum(cart.items), cart.region))
 ### editor
 
 - `<fab-editor>` `value` string, `default-value` string, `kits` json, `syntax` json, `read-only` boolean, `placeholder` string.
+- `<fab-editor-block-handle>` No children.
 - `<fab-editor-block-type-menu>`
 - `<fab-editor-bubble-menu>` No children.
 - `<fab-editor-content>` `size` "default" | "lg" | "sm". No children.
 - `<fab-editor-footer>`
 - `<fab-editor-keyboard-bar>` No children.
 - `<fab-editor-link-popover>` No children.
+- `<fab-editor-slash-menu>` No children.
 - `<fab-editor-toolbar>` No children.
 - `<fab-editor-toolbar-button>` `command` string (required).
 - `<fab-editor-toolbar-group>`
@@ -3115,7 +3133,7 @@ export function Notes() {
 - `<fab-folder-title>`
 
 ```html
-<div class="grid w-full max-w-lg grid-cols-2 gap-2">
+<div class="grid w-full max-w-lg grid-cols-2 gap-(--density-gap-8)">
   <fab-folder variant="glass" class="w-full">
     <fab-folder-preview>
       <fab-folder-files>
@@ -3141,8 +3159,8 @@ export function Notes() {
     <fab-folder-preview>
       <fab-folder-files>
         <fab-folder-file class="p-[4cqw] text-[11cqw] leading-none font-semibold text-(--folder-paper-ink)">Aa</fab-folder-file>
-        <fab-folder-file class="bg-warning"></fab-folder-file>
-        <fab-folder-file class="bg-destructive"></fab-folder-file>
+        <fab-folder-file class="bg-warning-mark"></fab-folder-file>
+        <fab-folder-file class="bg-destructive-mark"></fab-folder-file>
       </fab-folder-files>
       <fab-folder-cover class="justify-end">
         <fab-badge variant="secondary">v2.1</fab-badge>
@@ -3186,6 +3204,7 @@ export function Notes() {
 
 - `<fab-markdown>` `size` "default" | "lg" | "sm", `components` json, `mentions` json, `syntax` json, `streaming` boolean.
 - `<fab-markdown-block>` `block` json (required), `components` json, `is-streaming-end` boolean.
+- `<fab-markdown-callout>` `block` json (required).
 - `<fab-markdown-image>`
 - `<fab-markdown-inline>` `runs` json (required), `components` json, `is-streaming-end` boolean.
 - `<fab-markdown-task-check>`
@@ -3292,7 +3311,7 @@ export function Badge({
 - `<fab-text-motion-rotate>` `from` "center" | "edges" | "end" | "random" | "start", `by` "character" | "line" | "text" | "word", `effect` json, `texts` json (required), `interval` number, `trigger` "mount" | "view". No children.
 
 ```html
-<div class="flex flex-col items-center gap-6">
+<div class="flex flex-col items-center gap-(--density-gap-24)">
   <p role="status" class="type-sm text-muted-foreground">
     <fab-text-motion by="character" effect="fade" loop="shimmer">Reading 12 files…</fab-text-motion>
   </p>
@@ -3314,7 +3333,7 @@ export function Badge({
 
 ### density
 
-- `<fab-density-provider>` `density` "compact" | "default" | "spacious" (required).
+- `<fab-density-provider>` `density` "compact" | "default" | "spacious".
 
 ## Blocks
 
@@ -3327,6 +3346,7 @@ Whole screens with their own content: `<fab-block name="…"></fab-block>`.
 - `app-shell-04`: App Shell 04
 - `app-shell-05`: App Shell 05
 - `assistant-01`: AI assistant
+- `auth-01`: Authentication
 - `automation-01`: Automation builder
 - `billing-01`: Billing
 - `board-01`: Project board
@@ -3334,18 +3354,16 @@ Whole screens with their own content: `<fab-block name="…"></fab-block>`.
 - `copilot-01`: Copilot
 - `diagram-01`: Diagram editor
 - `finance-01`: Finance dashboard
-- `forgot-password-01`: Forgot password
-- `login-01`: Login 01
-- `login-02`: Login 02
-- `login-03`: Login 03
-- `login-04`: Login 04
-- `login-05`: Login 05
+- `landing-01`: CRM landing page
+- `landing-02`: Bank landing page
+- `landing-03`: Trip planner landing page
 - `mail-01`: Mail
 - `members-01`: Members
 - `messenger-01`: Messenger
 - `onboarding-01`: Onboarding
 - `preview-03`: Preview 03
 - `resource-timeline-01`: Room booking
+- `saas-01`: SaaS workspace
 - `settings-01`: Settings
 - `sidebar-01`: Sidebar 01
 - `sidebar-02`: Sidebar 02
@@ -3363,13 +3381,6 @@ Whole screens with their own content: `<fab-block name="…"></fab-block>`.
 - `sidebar-14`: Sidebar 14
 - `sidebar-15`: Sidebar 15
 - `sidebar-16`: Sidebar 16
-- `sign-in-01`: Sign in
-- `sign-up-01`: Sign up
-- `signup-01`: Signup 01
-- `signup-02`: Signup 02
-- `signup-03`: Signup 03
-- `signup-04`: Signup 04
-- `signup-05`: Signup 05
 - `studio-01`: Creative studio
 - `whiteboard-01`: Whiteboard
 - `wireframe-01`: Wireframe editor

@@ -1098,9 +1098,9 @@ const EVENT_CHIP_WASH = {
 type EventColorVariables = Record<`--event-calendar-${string}`, string>
 
 /**
- * The CSS variables an event's chip sets: fill, text and foreground for light
- * and dark. The style map picks the mode's pair, so a chip stays one element
- * with two inline variables per mode.
+ * The CSS variables an event's chip sets: fill, mark (its bar and dot), text
+ * and foreground for light and dark. The style map picks the mode's set, so a
+ * chip stays one element with inline variables.
  */
 function getEventColorVariables(
   color: EventCalendarColor
@@ -1109,6 +1109,8 @@ function getEventColorVariables(
     return {
       "--event-calendar-fill-light": `var(--${color})`,
       "--event-calendar-fill-dark": `var(--${color})`,
+      "--event-calendar-mark-light": `var(--${color}-mark)`,
+      "--event-calendar-mark-dark": `var(--${color}-mark)`,
       "--event-calendar-text-light": `var(--${color}-text)`,
       "--event-calendar-text-dark": `var(--${color}-text)`,
       "--event-calendar-foreground-light": `var(--${color}-foreground)`,
@@ -1119,6 +1121,8 @@ function getEventColorVariables(
   return {
     "--event-calendar-fill-light": getPaletteLiteral("fill", "light", hue),
     "--event-calendar-fill-dark": getPaletteLiteral("fill", "dark", hue),
+    "--event-calendar-mark-light": getPaletteLiteral("fill", "light", hue),
+    "--event-calendar-mark-dark": getPaletteLiteral("fill", "dark", hue),
     "--event-calendar-text-light": getPaletteLiteral("text", "light", hue),
     "--event-calendar-text-dark": getPaletteLiteral("text", "dark", hue),
     "--event-calendar-foreground-light": getPaletteLiteral(

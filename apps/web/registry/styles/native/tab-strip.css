@@ -75,7 +75,7 @@
 }
 
 .cn-tab-strip-waiting {
-  @apply size-1.5 shrink-0 rounded-full bg-primary;
+  @apply size-1.5 shrink-0 rounded-full bg-primary-mark;
 }
 
 .cn-tab-strip-error {
@@ -83,7 +83,7 @@
 }
 
 .cn-tab-strip-error-text {
-  @apply text-destructive;
+  @apply text-destructive-mark;
 }
 
 .cn-tab-strip-rename {
@@ -141,7 +141,7 @@
 
 /* A card one step above the sheet. The active tab's is ringed in primary. */
 .cn-tab-strip-card {
-  @apply corner-curve min-h-24 gap-(--density-12) rounded-(--radius-surface) border-2 border-transparent bg-surface-4 p-(--density-12) shadow-surface-2 data-[active=true]:border-primary;
+  @apply corner-curve min-h-24 gap-(--density-12) rounded-(--radius-surface) border-2 border-transparent bg-surface-4 p-(--density-12) shadow-surface-2 data-[active=true]:border-primary-mark;
 }
 
 .cn-tab-strip-card-text {

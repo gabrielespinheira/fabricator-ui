@@ -51,7 +51,7 @@ export function CalendarAppDot({
     <span
       aria-hidden
       style={getChipColorStyle(color)}
-      className="size-2.5 shrink-0 rounded-full bg-(--event-calendar-fill-light) dark:bg-(--event-calendar-fill-dark)"
+      className="size-2.5 shrink-0 rounded-full bg-(--event-calendar-mark-light) dark:bg-(--event-calendar-mark-dark)"
     />
   )
 }

@@ -32,10 +32,14 @@ describe("parseNativeLook", () => {
   })
 
   it("takes the same look params as the website", () => {
-    const parsed = look("shape=pill&primary=260_0.1&motion=snappy")
-    expect(parsed.radius).toBe("pill")
+    const parsed = look("radius=xlarge&primary=260_0.1&motion=snappy")
+    expect(parsed.radius).toBe("xlarge")
     expect(parsed.motion).toBe("snappy")
-    expect(parsed.colors.primary).toEqual({ hue: 260, chroma: 0.1 })
+    expect(parsed.colors.primary).toEqual({
+      hue: 260,
+      chroma: 0.1,
+      lightness: 0.48,
+    })
   })
 
   it("reports a bad look", () => {
@@ -63,9 +67,9 @@ describe("buildNativeInit", () => {
   })
 
   it("writes the look into the theme", () => {
-    const pill = buildNativeInit({ ...DEFAULT_NATIVE_LOOK, radius: "pill" })
-    expect(pill.files?.[0]?.content).toContain("--radius: 12px;")
-    expect(pill.files?.[0]?.content).toContain("--radius-control: 18px;")
+    const round = buildNativeInit({ ...DEFAULT_NATIVE_LOOK, radius: "xlarge" })
+    expect(round.files?.[0]?.content).toContain("--radius: 14px;")
+    expect(round.files?.[0]?.content).toContain("--radius-surface: 20px;")
     expect(item.files?.[0]?.content).toContain("--radius: 10px;")
   })
 })

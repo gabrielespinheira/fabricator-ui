@@ -3,17 +3,24 @@
 
 import {
   ASSISTANT_VALUES,
+  type Auth,
+  AUTH_PROVIDERS,
   BACKEND_VALUES,
+  BLOCK_VALUES,
+  canHaveBlocks,
   DEFAULT_PROJECT_SETUP,
+  getAuthSetupError,
   getBackendSetupError,
   getPackageSetupError,
   getTauriMobileSetupError,
+  isAuthBackend,
   LOOK_KEYS,
   lookFlag,
   type LookKey,
   parseKeyValues,
   type ProjectSetup,
   projectSetupSchema,
+  resolveApps,
   SPINNER_VALUES,
   TEMPLATE_RUNNER,
   TEMPLATE_TOOLING,
@@ -22,7 +29,11 @@ import { type Command, Option } from "commander"
 
 import { logger } from "../utils/logger"
 
-type LookFlags = Partial<Record<LookKey, string>> & { look?: string }
+type LookFlags = Partial<Record<LookKey, string>> & {
+  look?: string
+  /** The radius under its name before 0.14. */
+  shape?: string
+}
 
 export type SetupFlags = LookFlags & {
   distribution?: string
@@ -36,6 +47,9 @@ export type SetupFlags = LookFlags & {
   tooling?: string
   runner?: string
   backend?: string
+  /** A provider, or true for the chosen backend's own. */
+  auth?: string | boolean
+  blocks?: string
   shell?: string | boolean
   spinner?: string
   icons?: string
@@ -61,7 +75,7 @@ const LOOK_HELP: Record<LookKey, [string, string]> = {
   success: ["<colour>", "a green: lime, green, emerald, or a hex"],
   warning: ["<colour>", "an orange to yellow: orange, amber, yellow, or a hex"],
   destructive: ["<colour>", "a red: rose, red, orange, or a hex"],
-  shape: ["<shape>", "rounded, squircle (default) or pill"],
+  radius: ["<size>", "small, medium (default), large or xlarge"],
   motion: ["<speed>", "smooth, default, snappy, instant or off"],
   density: ["<density>", "compact, default or spacious"],
   loader: ["<loader>", "skeleton (default) or blueprint"],
@@ -79,17 +93,20 @@ export function addLookOptions(command: Command, scope = "") {
       )
     )
   }
+  command.addOption(new Option("--shape <shape>").hideHelp())
   return command.addOption(
     new Option(
       "--look <values>",
-      `the whole theme in one value, as key=value pairs: primary=violet,shape=pill${scope}`
+      `the whole theme in one value, as key=value pairs: primary=violet,radius=large${scope}`
     ).helpGroup("Theme:")
   )
 }
 
 /** The look the flags ask for: `--look`, then each param's flag on top. */
 export function lookFromFlags(flags: LookFlags): Record<string, string> {
-  const look = flags.look ? parseKeyValues(flags.look) : {}
+  const { shape, ...look } = flags.look ? parseKeyValues(flags.look) : {}
+  const radius = flags.shape ?? look.radius ?? shape
+  if (radius !== undefined) look.radius = radius
   for (const key of LOOK_KEYS) {
     const value = flags[key]
     if (value !== undefined) look[key] = value
@@ -99,7 +116,9 @@ export function lookFromFlags(flags: LookFlags): Record<string, string> {
 
 export function hasLookFlags(flags: LookFlags) {
   return (
-    Boolean(flags.look) || LOOK_KEYS.some((key) => flags[key] !== undefined)
+    Boolean(flags.look) ||
+    flags.shape !== undefined ||
+    LOOK_KEYS.some((key) => flags[key] !== undefined)
   )
 }
 
@@ -119,6 +138,14 @@ export function addSetupOptions(command: Command) {
     .option("--icons <library>", "an icon library other than Fabricator's")
     .option("--sounds", "add the interface sounds")
     .option("--no-sounds", "skip the interface sounds")
+    .option(
+      "--auth [provider]",
+      "sign-in pages that work: convex (Convex Auth) or supabase (default: the backend's own)"
+    )
+    .option(
+      "--blocks <names>",
+      `pages to start from, comma-separated: ${BLOCK_VALUES.slice(0, 3).join(", ")}, … (fabcli add lists them all)`
+    )
     .option("--all", "add every component")
     .option(
       "--agents <assistants>",
@@ -155,6 +182,7 @@ function commonFields(flags: SetupFlags) {
     designMd: flags.designMd ?? true,
     agentsMd: flags.agentsMd ?? true,
     components: flags.all ? "all" : "starter",
+    blocks: parseBlocks(flags.blocks),
     spinner: flags.spinner ?? DEFAULT_PROJECT_SETUP.spinner,
     iconLibrary: flags.icons ?? DEFAULT_PROJECT_SETUP.iconLibrary,
     base: flags.base ?? DEFAULT_PROJECT_SETUP.base,
@@ -213,6 +241,36 @@ function parseBackend(value: string | undefined) {
   return backend
 }
 
+function parseBlocks(value: string | undefined) {
+  const names = (value ?? "")
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean)
+  return names.map((name) => {
+    const block = BLOCK_VALUES.find((choice) => choice === name)
+    if (block) return block
+    throw new Error(
+      `No block named "${name}" to start from. Use ${BLOCK_VALUES.join(", ")}. For sign-in use --auth.`
+    )
+  })
+}
+
+/** `--auth` alone takes the backend's; what the project uses, for `init`. */
+function parseAuth(
+  value: SetupFlags["auth"],
+  backend: string | undefined
+): Auth {
+  if (!value) return "none"
+  const name = value === true ? backend : value
+  const provider = AUTH_PROVIDERS.find((choice) => choice.value === name)
+  if (provider) return provider.value
+  throw new Error(
+    value === true
+      ? "--auth needs a backend. Use --auth convex or --auth supabase."
+      : `Unknown sign-in "${value}". Choose convex or supabase.`
+  )
+}
+
 /** Everything is on unless a flag says otherwise. */
 export function setupFromCreateFlags(
   name: string | undefined,
@@ -235,16 +293,29 @@ export function setupFromCreateFlags(
     tooling: flags.tooling ?? DEFAULT_PROJECT_SETUP.tooling,
     runner: flags.runner ?? DEFAULT_PROJECT_SETUP.runner,
     backend: parseBackend(flags.backend),
+    auth: parseAuth(flags.auth, flags.backend),
     appShell: flags.shell !== false,
     sound: flags.sounds ?? true,
   })
-  const issue = getTauriMobileSetupError(setup) ?? getBackendSetupError(setup)
+  const issue =
+    getTauriMobileSetupError(setup) ??
+    getBackendSetupError(setup) ??
+    getAuthSetupError(setup)
   if (issue) throw new Error(issue)
+  if (setup.blocks.length > 0 && !canHaveBlocks(resolveApps(setup))) {
+    throw new Error(
+      "--blocks are web pages, for Next.js, Vite, TanStack Start, React Router and Astro. Add a web app in one of them, or leave --blocks out."
+    )
+  }
   return validatePackageFlags(setup, flags)
 }
 
 /** An existing project changes only what its flags name. */
-export function setupFromInitFlags(flags: SetupFlags): ProjectSetup {
+export function setupFromInitFlags(
+  flags: SetupFlags,
+  /** The sign-in the project's backend has, for `--auth` without a provider. */
+  detectAuth?: () => string
+): ProjectSetup {
   const setup = projectSetupSchema.parse({
     ...DEFAULT_PROJECT_SETUP,
     ...commonFields(flags),
@@ -254,6 +325,10 @@ export function setupFromInitFlags(flags: SetupFlags): ProjectSetup {
     runner: TEMPLATE_RUNNER,
     appShell: flags.shell !== undefined && flags.shell !== false,
     sound: flags.sounds === true,
+    auth: parseAuth(
+      flags.auth,
+      flags.auth === true ? detectAuth?.() : undefined
+    ),
   })
   return validatePackageFlags(setup, flags)
 }
@@ -266,6 +341,8 @@ export function hasSetupFlags(flags: SetupFlags) {
     flags.shell ||
     flags.sounds ||
     flags.all ||
+    flags.auth ||
+    flags.blocks ||
     flags.agents ||
     flags.icons ||
     flags.spinner

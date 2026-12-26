@@ -26,8 +26,8 @@ const CURVES = ["smooth", "linear", "step"] as const
 export function AreaChartCurves() {
   const [curve, setCurve] = React.useState<(typeof CURVES)[number]>("smooth")
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-3">
-      <div className="flex gap-1">
+    <div className="flex w-full max-w-2xl flex-col gap-(--density-gap-12)">
+      <div className="flex gap-(--density-gap-4)">
         {CURVES.map((item) => (
           <Button
             key={item}

@@ -60,7 +60,7 @@
 }
 
 .cn-artifact-progress-bar {
-  @apply bg-primary;
+  @apply bg-primary-mark;
 }
 
 .cn-artifact-footer {

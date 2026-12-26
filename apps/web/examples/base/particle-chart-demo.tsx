@@ -45,8 +45,8 @@ export function ParticleChartDemo() {
         <CardTitle>{total.toFixed(1)}K visits</CardTitle>
         <CardDescription>Acme Inc, by channel</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <div className="flex flex-wrap gap-1">
+      <CardContent className="flex flex-col gap-(--density-gap-12)">
+        <div className="flex flex-wrap gap-(--density-gap-4)">
           {(Object.keys(weeks) as Week[]).map((name) => (
             <Button
               key={name}

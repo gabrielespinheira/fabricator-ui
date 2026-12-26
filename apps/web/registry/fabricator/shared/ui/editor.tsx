@@ -5,12 +5,30 @@ import { cva } from "class-variance-authority"
 import { cn } from "cn"
 
 import {
+  getBlockFrame,
+  getBlockNode,
+  getLocalRect,
+  useEditorBlockDrag,
+} from "@/registry/bases/__base__/hooks/use-editor-block-drag"
+import {
   getClipRect,
   getVisibleRect,
   openInTopLayer,
   useEditorFloating,
 } from "@/registry/bases/__base__/hooks/use-editor-floating"
 import { useEditorToolbar } from "@/registry/bases/__base__/hooks/use-editor-toolbar"
+import {
+  canMoveBlock,
+  duplicateBlock,
+  type EditorSlashQuery,
+  getSlashCommands,
+  getSlashQuery,
+  insertBlockBelow,
+  moveBlock,
+  moveBlockBy,
+  removeBlock,
+  runSlashCommand,
+} from "@/registry/bases/__base__/lib/editor-blocks"
 import {
   type EditorCommand,
   type EditorCommandArgs,
@@ -34,6 +52,7 @@ import {
   createBlock,
   type EditorBlock,
   type EditorDocument,
+  getBlockIndex,
   getBlockText,
   getFlatText,
   isVoidBlock,
@@ -92,6 +111,7 @@ import {
 } from "@/registry/bases/__base__/lib/syntax-highlight-model"
 import {
   MarkdownBlock,
+  MarkdownCallout,
   MarkdownInline,
   type MarkdownSize,
   MarkdownTaskCheck,
@@ -121,6 +141,8 @@ type EditorContextValue = {
   editingTableId: string | null
   setEditingTableId: (id: string | null) => void
   closeLink: () => void
+  /** Whether a `/` menu is there to answer a typed slash. */
+  hasSlashMenuRef: React.RefObject<boolean>
   /** Focuses the surface and puts the model's selection back in the DOM. */
   focusContent: () => void
 }
@@ -257,6 +279,7 @@ function Editor({
 
   const contentRef = React.useRef<HTMLDivElement | null>(null)
   const isComposingRef = React.useRef(false)
+  const hasSlashMenuRef = React.useRef(false)
   const [isFocused, setFocused] = React.useState(false)
   const [isLinkOpen, setLinkOpen] = React.useState(false)
   const [editingTableId, setEditingTableId] = React.useState<string | null>(
@@ -289,6 +312,7 @@ function Editor({
       isFocused,
       setFocused,
       isComposingRef,
+      hasSlashMenuRef,
       isLinkOpen,
       openLink,
       closeLink,
@@ -314,7 +338,7 @@ function Editor({
       <div
         data-slot="editor"
         data-readonly={readOnly || undefined}
-        className={cn("cn-editor flex min-w-0 flex-col", className)}
+        className={cn("cn-editor relative flex min-w-0 flex-col", className)}
         {...props}
       >
         {children ?? <EditorContent />}
@@ -395,6 +419,14 @@ const EditorBlockElement = React.memo(function EditorBlockElement({
           </p>
         </blockquote>
       )
+    case "callout":
+      return (
+        <MarkdownCallout block={block}>
+          <p {...shared} className="cn-editor-text">
+            {text}
+          </p>
+        </MarkdownCallout>
+      )
     case "code":
       return <EditorCodeBlock block={block} placeholder={placeholder} />
     case "raw":
@@ -436,6 +468,8 @@ type EditorMenuItem = {
   isDisabled?: boolean
   /** Starts a new group, under a hairline. */
   hasSeparator?: boolean
+  /** Names the items from this one on. */
+  heading?: string
   onPick: () => void
 }
 
@@ -537,6 +571,15 @@ function EditorMenuPopup({
               className="cn-editor-menu-separator shrink-0"
             />
           ) : null}
+          {item.heading ? (
+            <div
+              role="presentation"
+              data-slot="editor-menu-heading"
+              className="cn-editor-menu-heading shrink-0"
+            >
+              {item.heading}
+            </div>
+          ) : null}
           <button
             type="button"
             role={item.role ?? "menuitem"}
@@ -586,6 +629,7 @@ function EditorMenu({
   items,
   align = "start",
   onEscape,
+  onOpenChange,
   ...props
 }: React.ComponentProps<"button"> & {
   menuLabel: string
@@ -593,8 +637,14 @@ function EditorMenu({
   align?: "start" | "end"
   /** Where focus goes on Escape; the button, by default. */
   onEscape?: () => void
+  onOpenChange?: (isOpen: boolean) => void
 }) {
-  const [isOpen, setOpen] = React.useState(false)
+  const [isOpen, setIsOpen] = React.useState(false)
+  const setOpen = (next: boolean) => {
+    if (next === isOpen) return
+    setIsOpen(next)
+    onOpenChange?.(next)
+  }
   const triggerRef = React.useRef<HTMLButtonElement>(null)
   const menuId = React.useId()
   return (
@@ -613,7 +663,7 @@ function EditorMenu({
         aria-expanded={isOpen}
         aria-controls={isOpen ? menuId : undefined}
         onPointerDown={keepSelection}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => setOpen(!isOpen)}
         onKeyDown={(event) => {
           if (event.key !== "ArrowDown") return
           event.preventDefault()
@@ -1824,6 +1874,15 @@ const COMMAND_ICONS: Record<string, React.ReactNode> = {
       remixicon="RiDoubleQuotesL"
     />
   ),
+  callout: (
+    <IconPlaceholder
+      lucide="InfoIcon"
+      tabler="IconInfoCircle"
+      hugeicons="InformationCircleIcon"
+      phosphor="InfoIcon"
+      remixicon="RiInformationLine"
+    />
+  ),
   "code-block": (
     <IconPlaceholder
       lucide="SquareCodeIcon"
@@ -2700,6 +2759,603 @@ function EditorKeyboardBar({
   )
 }
 
+// MARK: The slash menu
+
+function isSameSlashQuery(
+  a: EditorSlashQuery | null,
+  b: EditorSlashQuery | null
+) {
+  return a?.blockId === b?.blockId && a?.from === b?.from && a?.to === b?.to
+}
+
+/**
+ * The "/" being typed, once typing it (not moving the caret onto it) opened
+ * the menu, until it's taken out or the menu is dismissed.
+ */
+function useSlashQuery() {
+  const { store, hasSlashMenuRef } = useEditorContext()
+  const query = useEditorSelector(store, getSlashQuery, isSameSlashQuery)
+  const [opened, setOpened] = React.useState<string | null>(null)
+  const key = query ? `${query.blockId}:${query.from}` : null
+
+  React.useEffect(() => {
+    hasSlashMenuRef.current = true
+    let { document } = store.getState()
+    let lastKey: string | null = null
+    const unsubscribe = store.subscribe(() => {
+      const state = store.getState()
+      const hasEdited = state.document !== document
+      document = state.document
+      const next = getSlashQuery(state)
+      const nextKey = next ? `${next.blockId}:${next.from}` : null
+      if (nextKey === lastKey) return
+      lastKey = nextKey
+      setOpened(hasEdited ? nextKey : null)
+    })
+    return () => {
+      hasSlashMenuRef.current = false
+      unsubscribe()
+    }
+  }, [store, hasSlashMenuRef])
+
+  return {
+    query: key !== null && key === opened ? query : null,
+    dismiss: () => setOpened(null),
+  }
+}
+
+function EditorSlashList({
+  query,
+  commands,
+  onDismiss,
+  className,
+  ...props
+}: React.ComponentProps<"div"> & {
+  query: EditorSlashQuery
+  commands: readonly EditorCommand[]
+  onDismiss: () => void
+}) {
+  const { store, contentRef, isComposingRef, focusContent } = useEditorContext()
+  const listRef = React.useRef<HTMLDivElement>(null)
+  const listId = React.useId()
+  // Typing filters the list, so what's lit starts again from the best match.
+  const [lit, setLit] = React.useState({ query: query.query, index: 0 })
+  const active = lit.query === query.query ? lit.index : 0
+  const setActive = (index: number) => setLit({ query: query.query, index })
+
+  useEditorFloating(listRef, {
+    getAnchor: () => {
+      const content = contentRef.current
+      if (!content) return null
+      const { document } = store.getState()
+      const { blockId, from, to } = query
+      if (getBlockIndex(document, blockId) === -1) return null
+      const start = toFlatOffset(document, { blockId, offset: from })
+      const text = getDomTextRect(content, document, start, start + to - from)
+      const visible = getVisibleRect(content)
+      return text && visible && intersectRects(text, visible)
+    },
+    side: "bottom",
+    align: "start",
+    gap: 6,
+    canShrink: true,
+  })
+
+  const pick = (command: EditorCommand | undefined) => {
+    if (!command) return
+    onDismiss()
+    store.apply((state, now) =>
+      runSlashCommand(state, query, command.id, { kit: store.kit, now })
+    )
+    focusContent()
+  }
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.target !== contentRef.current) return
+    if (isImeComposing(event) || isComposingRef.current) return
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    const last = commands.length - 1
+    const actions: Record<string, () => void> = {
+      ArrowDown: () => setActive(active >= last ? 0 : active + 1),
+      ArrowUp: () => setActive(active <= 0 ? last : active - 1),
+      Enter: () => pick(commands[active]),
+      Tab: () => pick(commands[active]),
+      Escape: onDismiss,
+    }
+    const action = actions[event.key]
+    if (!action) return
+    // Ahead of the editor's own keys and of a dialog around it.
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    action()
+  }
+  const onKeyDownRef = React.useRef(onKeyDown)
+  React.useEffect(() => {
+    onKeyDownRef.current = onKeyDown
+  })
+  React.useEffect(() => {
+    const view = contentRef.current?.ownerDocument.defaultView ?? window
+    const listen = (event: KeyboardEvent) => onKeyDownRef.current(event)
+    view.addEventListener("keydown", listen, { capture: true })
+    return () => view.removeEventListener("keydown", listen, { capture: true })
+  }, [contentRef])
+
+  // Focus stays in the text, which says what is lit in the list.
+  const activeId = `${listId}-${active}`
+  React.useEffect(() => {
+    const content = contentRef.current
+    content?.setAttribute("aria-controls", listId)
+    return () => content?.removeAttribute("aria-controls")
+  }, [contentRef, listId])
+  React.useEffect(() => {
+    const content = contentRef.current
+    content?.setAttribute("aria-activedescendant", activeId)
+    listRef.current
+      ?.querySelector("[aria-selected=true]")
+      ?.scrollIntoView({ block: "nearest" })
+    return () => content?.removeAttribute("aria-activedescendant")
+  }, [contentRef, activeId, query.query])
+
+  return (
+    <div
+      ref={listRef}
+      id={listId}
+      popover="manual"
+      role="listbox"
+      aria-label="Blocks"
+      data-slot="editor-slash-menu"
+      className={cn(
+        "cn-editor-block-type-menu fixed inset-auto z-50 m-0 flex flex-col data-anchor-hidden:invisible",
+        className
+      )}
+      {...props}
+    >
+      {commands.map((command, index) => (
+        <div
+          key={command.id}
+          id={`${listId}-${index}`}
+          role="option"
+          aria-selected={index === active}
+          data-slot="editor-slash-item"
+          className="cn-editor-block-type-item flex shrink-0 cursor-default items-center text-start"
+          onPointerDown={keepSelection}
+          onPointerMove={() => {
+            if (index !== active) setActive(index)
+          }}
+          onClick={() => pick(command)}
+        >
+          <span aria-hidden className="cn-editor-block-type-icon flex">
+            {COMMAND_ICONS[command.id] ?? COMMAND_ICONS.paragraph}
+          </span>
+          <span className="flex-1">{command.label}</span>
+          {command.markdownShortcut ? (
+            <span
+              aria-hidden
+              className="cn-editor-block-type-shortcut font-mono"
+            >
+              {command.markdownShortcut.trim()}
+            </span>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * The menu a typed `/` opens at the start of a block or after a space: every
+ * block type and what kits add to the `insert` surface, filtered by the
+ * words after it. Arrow keys move, Enter picks, Escape keeps the text.
+ */
+function EditorSlashMenu(props: React.ComponentProps<"div">) {
+  const { store, readOnly, isFocused } = useEditorContext()
+  const { query, dismiss } = useSlashQuery()
+  const commands = React.useMemo(
+    () => (query ? getSlashCommands(store.kit, query.query) : []),
+    [store, query]
+  )
+  if (!query || !isFocused || readOnly || commands.length === 0) return null
+  return (
+    <EditorSlashList
+      query={query}
+      commands={commands}
+      onDismiss={dismiss}
+      {...props}
+    />
+  )
+}
+
+// MARK: Block handles
+
+/** Room between the handle and the text beside it. */
+const HANDLE_GAP = 4
+
+/** The block on the line at `y`, wherever along it the pointer is. */
+function getBlockIdAt(content: HTMLElement, y: number) {
+  const box = content.getBoundingClientRect()
+  const { direction, paddingInlineEnd } = getComputedStyle(content)
+  const inset = Number.parseFloat(paddingInlineEnd) + 4
+  const x = direction === "rtl" ? box.left + inset : box.right - inset
+  const hit = content.ownerDocument.elementFromPoint(x, y)
+  if (!hit || hit === content || !content.contains(hit)) return null
+  const direct = hit.closest("[data-block-id]")
+  const block =
+    direct && content.contains(direct)
+      ? direct
+      : hit.querySelector("[data-block-id]")
+  return block?.getAttribute("data-block-id") ?? null
+}
+
+/** Puts the handle in the gutter, centred on the block's first line. */
+function placeHandle(handle: HTMLElement, content: HTMLElement, id: string) {
+  const parent = handle.offsetParent
+  const node = getBlockNode(content, id)
+  const frame = getBlockFrame(content, id)
+  if (!(parent instanceof HTMLElement) || !node || !frame) return
+  const box = getLocalRect(parent, content.getBoundingClientRect())
+  const text = getLocalRect(parent, node.getBoundingClientRect())
+  const block = getLocalRect(parent, frame.getBoundingClientRect())
+  const style = getComputedStyle(content)
+  const line = Number.parseFloat(getComputedStyle(node).lineHeight)
+  // A code block's first line is its header's, a void block's is its middle.
+  const isBoxed = frame !== node && !frame.matches("[data-slot^=markdown]")
+  const top = isBoxed ? block.top : text.top
+  const height = Math.min(isBoxed ? 36 : line || text.height, text.height)
+  const start = Number.parseFloat(style.paddingInlineStart)
+  const left =
+    style.direction === "rtl"
+      ? box.left + box.width - start + HANDLE_GAP
+      : box.left + start - HANDLE_GAP - handle.offsetWidth
+  handle.style.translate = `${left}px ${top + (height - handle.offsetHeight) / 2}px`
+}
+
+/** The block a handle serves: under the pointer, or else the caret's. */
+function useHandleTarget(isHeld: boolean) {
+  const { store, contentRef, isFocused } = useEditorContext()
+  const caretId = useEditorSelector(
+    store,
+    (state) => state.selection?.focus.blockId ?? null
+  )
+  const [hoveredId, setHoveredId] = React.useState<string | null>(null)
+  React.useEffect(() => {
+    const content = contentRef.current
+    const editor = content?.closest<HTMLElement>("[data-slot=editor]")
+    if (!content || !editor || isHeld) return
+    const move = (event: PointerEvent) => {
+      if (event.pointerType === "touch" || event.buttons !== 0) return
+      // Between two blocks, the last one keeps it.
+      const id = getBlockIdAt(content, event.clientY)
+      if (id) setHoveredId(id)
+    }
+    // Typing takes the handle back to the caret.
+    const leave = () => setHoveredId(null)
+    editor.addEventListener("pointermove", move)
+    editor.addEventListener("pointerleave", leave)
+    content.addEventListener("keydown", leave)
+    return () => {
+      editor.removeEventListener("pointermove", move)
+      editor.removeEventListener("pointerleave", leave)
+      content.removeEventListener("keydown", leave)
+    }
+  }, [contentRef, isHeld])
+  const id = hoveredId ?? caretId
+  const exists = useEditorSelector(
+    store,
+    (state) => id !== null && getBlockIndex(state.document, id) !== -1
+  )
+  return {
+    target: exists ? id : null,
+    isShown: exists && (hoveredId !== null || isFocused || isHeld),
+  }
+}
+
+/**
+ * Beside the block under the pointer: a button that adds a block below, and
+ * a grip that drags the block with what is nested under it, or opens its
+ * menu (Turn into, Duplicate, Move, Delete). ⌥⇧↑ and ⌥⇧↓ move the caret's
+ * block from the keyboard. Leave a gutter for it with the content's inline
+ * padding, at least 3.5rem.
+ */
+function EditorBlockHandle({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  const { store, readOnly, contentRef, hasSlashMenuRef, focusContent } =
+    useEditorContext()
+  const document = useEditorSelector(store, (state) => state.document)
+  const isFine = useFinePointer()
+  const [isMenuOpen, setMenuOpen] = React.useState(false)
+  const [isWithin, setWithin] = React.useState(false)
+  const [message, setMessage] = React.useState("")
+  const handleRef = React.useRef<HTMLDivElement>(null)
+  const ghostRef = React.useRef<HTMLDivElement>(null)
+  const lineRef = React.useRef<HTMLDivElement>(null)
+
+  /** Applies a change and says where the block went. */
+  const move = (update: Parameters<EditorStore["apply"]>[0], id: string) => {
+    if (!store.apply(update)) return false
+    const { blocks } = store.getState().document
+    const index = getBlockIndex(store.getState().document, id)
+    setMessage(`Moved to block ${index + 1} of ${blocks.length}`)
+    return true
+  }
+
+  const { draggedId, start } = useEditorBlockDrag({
+    contentRef,
+    ghostRef,
+    lineRef,
+    getDocument: () => store.getState().document,
+    onDrop: (id, index) =>
+      move((state, now) => moveBlock(state, id, index, { now }), id),
+  })
+
+  const { target, isShown } = useHandleTarget(
+    isMenuOpen || isWithin || draggedId !== null
+  )
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (readOnly || event.target !== contentRef.current) return
+    if (!event.altKey || !event.shiftKey || event.metaKey || event.ctrlKey) {
+      return
+    }
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return
+    if (isImeComposing(event)) return
+    const id = store.getState().selection?.focus.blockId
+    if (!id) return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    const step = event.key === "ArrowUp" ? -1 : 1
+    const hasMoved = move(
+      (state, now) => moveBlockBy(state, id, step, { now }),
+      id
+    )
+    if (!hasMoved) {
+      setMessage(step === -1 ? "Already first" : "Already last")
+    }
+  }
+  const onKeyDownRef = React.useRef(onKeyDown)
+  React.useEffect(() => {
+    onKeyDownRef.current = onKeyDown
+  })
+  React.useEffect(() => {
+    const content = contentRef.current
+    if (!content) return
+    const listen = (event: KeyboardEvent) => onKeyDownRef.current(event)
+    content.addEventListener("keydown", listen, { capture: true })
+    return () =>
+      content.removeEventListener("keydown", listen, { capture: true })
+  }, [contentRef])
+
+  // Beside its block after every change to the document, and as it scrolls
+  // or resizes.
+  React.useLayoutEffect(() => {
+    const handle = handleRef.current
+    const content = contentRef.current
+    if (!handle || !content || !target) return
+    const place = () => placeHandle(handle, content, target)
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(content)
+    window.addEventListener("scroll", place, { capture: true, passive: true })
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("scroll", place, { capture: true })
+    }
+  }, [contentRef, target, document])
+
+  if (readOnly) return null
+
+  const id = target
+  const block = id ? document.blocks[getBlockIndex(document, id)] : undefined
+
+  const add = () => {
+    if (!block) return
+    const text = hasSlashMenuRef.current ? "/" : ""
+    const isEmpty = block.type === "paragraph" && getBlockText(block) === ""
+    if (isEmpty) {
+      const at = toFlatOffset(document, { blockId: block.id, offset: 0 })
+      store.dispatch({ kind: "select", anchor: at, focus: at })
+      focusContent()
+      if (text) store.dispatch({ kind: "replace", from: at, to: at, text })
+      return
+    }
+    focusContent()
+    store.apply((state, now) =>
+      insertBlockBelow(state, block.id, { now, text })
+    )
+  }
+
+  const getItems = (): EditorMenuItem[] => {
+    if (!block) return []
+    const step = (delta: 1 | -1) => () => {
+      move(
+        (state, now) => moveBlockBy(state, block.id, delta, { now }),
+        block.id
+      )
+      focusContent()
+    }
+    const turnInto = isVoidBlock(block)
+      ? []
+      : BLOCK_TYPE_COMMANDS.flatMap((commandId) => {
+          const command = store.kit.getCommand(commandId)
+          return command ? [command] : []
+        })
+    return [
+      {
+        id: "duplicate",
+        label: "Duplicate",
+        icon: BLOCK_ACTION_ICONS.duplicate,
+        onPick: () => {
+          store.apply((state, now) => duplicateBlock(state, block.id, { now }))
+          focusContent()
+        },
+      },
+      {
+        id: "move-up",
+        label: "Move up",
+        icon: BLOCK_ACTION_ICONS.up,
+        hint: formatShortcut("alt+shift+↑", store.platform),
+        isDisabled: !canMoveBlock(document, block.id, -1),
+        onPick: step(-1),
+      },
+      {
+        id: "move-down",
+        label: "Move down",
+        icon: BLOCK_ACTION_ICONS.down,
+        hint: formatShortcut("alt+shift+↓", store.platform),
+        isDisabled: !canMoveBlock(document, block.id, 1),
+        onPick: step(1),
+      },
+      {
+        id: "delete",
+        label: "Delete",
+        icon: BLOCK_ACTION_ICONS.delete,
+        onPick: () => {
+          store.apply((state, now) => removeBlock(state, block.id, { now }))
+          setMessage("Block deleted")
+          focusContent()
+        },
+      },
+      ...turnInto.map((command, index) => ({
+        id: command.id,
+        label: command.label,
+        icon: COMMAND_ICONS[command.id],
+        hasSeparator: index === 0,
+        heading: index === 0 ? "Turn into" : undefined,
+        onPick: () => {
+          const at = toFlatOffset(document, { blockId: block.id, offset: 0 })
+          store.dispatch({ kind: "select", anchor: at, focus: at })
+          store.runCommand(command.id)
+          focusContent()
+        },
+      })),
+    ]
+  }
+
+  return (
+    <>
+      {isFine ? (
+        <div
+          ref={handleRef}
+          data-slot="editor-block-handle"
+          data-visible={isShown || undefined}
+          data-dragging={draggedId !== null || undefined}
+          className={cn(
+            "cn-editor-block-handle absolute top-0 left-0 z-10 flex items-center",
+            className
+          )}
+          onFocus={() => setWithin(true)}
+          onBlur={(event) => {
+            const next = event.relatedTarget
+            if (next instanceof Node && event.currentTarget.contains(next)) {
+              return
+            }
+            setWithin(false)
+          }}
+          {...props}
+        >
+          <button
+            type="button"
+            aria-label="Add a block below"
+            disabled={!block}
+            data-slot="editor-block-add"
+            className="cn-editor-block-handle-button flex items-center justify-center"
+            onPointerDown={keepSelection}
+            onClick={add}
+          >
+            <IconPlaceholder
+              lucide="PlusIcon"
+              tabler="IconPlus"
+              hugeicons="PlusSignIcon"
+              phosphor="PlusIcon"
+              remixicon="RiAddLine"
+            />
+          </button>
+          <EditorMenu
+            menuLabel="Block"
+            items={isMenuOpen ? getItems() : []}
+            onOpenChange={setMenuOpen}
+            aria-label="Block actions, drag to move"
+            disabled={!block}
+            data-slot="editor-block-grip"
+            className="cn-editor-block-handle-button flex cursor-grab touch-none items-center justify-center"
+            onPointerDown={(event) => {
+              if (id && !isMenuOpen) start(event, id)
+              else event.preventDefault()
+            }}
+          >
+            <IconPlaceholder
+              lucide="GripVerticalIcon"
+              tabler="IconGripVertical"
+              hugeicons="DragDropVerticalIcon"
+              phosphor="DotsSixVerticalIcon"
+              remixicon="RiDraggable"
+            />
+          </EditorMenu>
+        </div>
+      ) : null}
+      <div
+        ref={lineRef}
+        aria-hidden
+        data-slot="editor-drop-line"
+        className="cn-editor-drop-line pointer-events-none absolute top-0 left-0 z-10"
+      />
+      <div
+        ref={ghostRef}
+        aria-hidden
+        inert
+        data-slot="editor-drag-ghost"
+        className={cn(
+          markdownVariants({ size: "default" }),
+          "cn-editor-drag-ghost pointer-events-none absolute top-0 left-0 z-20 empty:hidden"
+        )}
+      />
+      <span role="status" className="sr-only">
+        {message}
+      </span>
+    </>
+  )
+}
+
+const BLOCK_ACTION_ICONS = {
+  duplicate: (
+    <IconPlaceholder
+      lucide="CopyIcon"
+      tabler="IconCopy"
+      hugeicons="Copy01Icon"
+      phosphor="CopyIcon"
+      remixicon="RiFileCopyLine"
+    />
+  ),
+  up: (
+    <IconPlaceholder
+      lucide="ArrowUpIcon"
+      tabler="IconArrowUp"
+      hugeicons="ArrowUp02Icon"
+      phosphor="ArrowUpIcon"
+      remixicon="RiArrowUpLine"
+    />
+  ),
+  down: (
+    <IconPlaceholder
+      lucide="ArrowDownIcon"
+      tabler="IconArrowDown"
+      hugeicons="ArrowDown02Icon"
+      phosphor="ArrowDownIcon"
+      remixicon="RiArrowDownLine"
+    />
+  ),
+  delete: (
+    <IconPlaceholder
+      lucide="Trash2Icon"
+      tabler="IconTrash"
+      hugeicons="Delete02Icon"
+      phosphor="TrashIcon"
+      remixicon="RiDeleteBinLine"
+    />
+  ),
+}
+
 // MARK: Footer
 
 function EditorFooter({ className, ...props }: React.ComponentProps<"div">) {
@@ -2732,12 +3388,14 @@ function EditorWordCount({
 
 export {
   Editor,
+  EditorBlockHandle,
   EditorBlockTypeMenu,
   EditorBubbleMenu,
   EditorContent,
   EditorFooter,
   EditorKeyboardBar,
   EditorLinkPopover,
+  EditorSlashMenu,
   EditorToolbar,
   EditorToolbarButton,
   EditorToolbarGroup,

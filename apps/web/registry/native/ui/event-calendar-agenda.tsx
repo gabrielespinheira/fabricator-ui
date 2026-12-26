@@ -56,7 +56,7 @@ function AgendaEvent<TData>({
   const press = usePressScale()
   const feedback = useFeedback()
   const resolve = React.use(ChipPaletteContext)
-  const fill = resolve?.(resolveEventColor(event, calendars)).fill
+  const fill = resolve?.(resolveEventColor(event, calendars)).mark
   const format = { locale, timeZone, hourCycle: settings.hourCycle }
   const isPending = calendar.pendingIds.has(event.id)
   return (

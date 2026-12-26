@@ -20,7 +20,7 @@ export function ModelPickerEffortDemo() {
   const [effort, setEffort] = React.useState<string | null>("high")
 
   return (
-    <div className="mx-auto grid w-full max-w-xs gap-3">
+    <div className="mx-auto grid w-full max-w-xs gap-(--density-gap-12)">
       <div
         className={modelPickerContentVariants({
           className: "bg-popover shadow-surface-3",
@@ -34,7 +34,7 @@ export function ModelPickerEffortDemo() {
           <span className="type-sm text-foreground">Reasoning</span>
         </ModelPickerEffort>
       </div>
-      <p className="flex items-center justify-center gap-2 type-sm text-muted-foreground">
+      <p className="flex items-center justify-center gap-(--density-gap-8) type-sm text-muted-foreground">
         In the trigger
         <ModelPickerEffortMeter levels={LEVELS} value={effort} showLabel />
       </p>

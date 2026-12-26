@@ -78,7 +78,7 @@ export function AccountAccess() {
               hugeicons="AlertCircleIcon"
               phosphor="WarningCircleIcon"
               remixicon="RiErrorWarningLine"
-              className="text-destructive"
+              className="text-destructive-mark"
             />
           </ItemMedia>
           <ItemContent>

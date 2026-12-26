@@ -118,7 +118,7 @@ export { DialogContent }
 
 - **Inline in source:** what every style shares: display, flex and grid mechanics, positioning, `z-50` on popups, `outline-none`, `select-none`, disabled mechanics, `[&_svg]:pointer-events-none`, group names, `@container` names.
 - **Placeholder** (`cn-<component>[-<part>][-variant-<v>|-size-<s>]`): anything a style could change: radius, colour, border, shadow, spacing, height, gap, type, focus ring, invalid state, timing, cursor.
-- **Placeholders compile only as string literals** in a `className` attribute (directly or as a `cn(...)` argument there) or a `cva(...)` call. One in a ternary, an `&&`, a variable or a `cn(...)` outside a `className` ships unreplaced; a part handed over as a prop or a map (DayPicker's `classNames`) takes a `cva` constant, as Calendar's do. Put variant styles in the rule behind a `data-*` attribute (`data-[size=sm]:density-compact`) and check the compiled file: `grep -no '"[^"]*cn-[a-z][^"]*"' styles/<style>/ui/<name>.tsx`.
+- **Placeholders compile only as string literals** in a `className` attribute (directly or as a `cn(...)` argument there) or a `cva(...)` call. One in a ternary, an `&&`, a variable or a `cn(...)` outside a `className` ships unreplaced; a part handed over as a prop or a map (DayPicker's `classNames`) takes a `cva` constant, as Calendar's do. Put variant styles in the rule behind a `data-*` attribute (`data-[size=sm]:control-sm`) and check the compiled file: `grep -no '"[^"]*cn-[a-z][^"]*"' styles/<style>/ui/<name>.tsx`.
 - Every placeholder needs a rule in the style map. Nothing lints it, so check the compiled class list.
 - State variants come from `shadcn/tailwind.css` (`data-open:`, `data-checked:`, `data-disabled:`, …), which match Base UI's attributes.
 - Install-time markers stay literal for the CLI: `cn-menu-target`, `cn-menu-translucent`, `cn-font-heading`, `cn-rtl-flip`, `cn-logical-sides`.
@@ -170,7 +170,7 @@ Use these through their tokens and utilities. How they are calculated is in [STY
 
 ### Surfaces and elevation
 
-An eight-level ladder of backgrounds, each paired with a shadow that starts with a 1px ring. **Surfaces have no borders: the ring is the edge.** Light: level 1 is the page (#FAFAFA), level 2 is #FCFCFC, then flat white separated only by shadow. Dark: each level is a step lighter. `surface-0` grounds a screen that stands alone (the auth blocks), with no shadow. A project's surface tint (`--surface-hue`, `--surface-chroma`) flows through every level, so never write a surface colour.
+An eight-level ladder of backgrounds, each paired with a shadow that starts with a 1px ring. **Surfaces have no borders: the ring is the edge.** Light: level 1 is the page (#F3F3F3), level 2 is #F7F7F7, then flat white separated only by shadow. Dark: each level is a step lighter. `surface-0` grounds a screen that stands alone (the auth blocks), with no shadow. A project's surface tint and page lightness (`--surface-hue`, `--surface-chroma`, `--surface-light`, `--surface-dark`) flow through every level, so never write a surface colour.
 
 | Level    | Classes                                                    | Holds                                                                |
 | -------- | ---------------------------------------------------------- | -------------------------------------------------------------------- |
@@ -188,7 +188,7 @@ An eight-level ladder of backgrounds, each paired with a shadow that starts with
 
 ### Colour
 
-Six roles, each one hue and chroma (`--<role>-hue`, `--<role>-chroma`) turned into the same tokens by one recipe, AA-tested in both themes at any setting:
+Six roles, each one colour (`--<role>-hue`, `--<role>-chroma`, `--<role>-lightness`) turned into the same tokens by one recipe, contrast-tested in both themes at any setting:
 
 - **Primary:** the main action and "on": the default button, links, checked controls, a switch that is on, a slider's range, progress, a selected date. Neutral (the foreground colour) until a project picks a hue.
 - **Secondary:** a soft second action.
@@ -196,29 +196,33 @@ Six roles, each one hue and chroma (`--<role>-hue`, `--<role>-chroma`) turned in
 
 | Token                                        | Use                                                               |
 | -------------------------------------------- | ----------------------------------------------------------------- |
-| `bg-<role>`, `text-<role>-foreground`        | A fill and the text on it: buttons, checked controls, dots        |
-| `text-<role>`                                | An icon or dot in the role's colour                               |
+| `bg-<role>`, `text-<role>-foreground`        | A fill and the label on it: buttons, checked controls             |
+| `bg-<role>-hover`, `bg-<role>-press`         | The fill's hover and pressed steps                                |
+| `bg-<role>-mark`, `text-<role>-mark`         | An icon, dot, bar, edge or ring on a surface                      |
 | `text-<role>-text`                           | Coloured text on any neutral or tinted surface; all coloured text |
 | `border-<role>-border`, `ring-<role>-border` | The role's hairline                                               |
 | `bg-<role>-surface-1…8`                      | A tinted ladder level; light uses 1–2, dark starts at 3           |
 | `text-foreground`, `text-muted-foreground`   | The two text steps; a third comes from size or weight             |
 
-**States are opacity steps of the fill,** so they work with any palette:
+**A fill never stands without its label.** The fill is the project's exact colour, so a yellow or navy one can vanish against the page. The mark is the same colour held to 3:1 on every surface up to dialogs, and the text to 7:1.
 
-- **Solid:** `bg-<role> text-<role>-foreground hover:bg-<role>/90 active:bg-<role>/80`. Secondary: `hover:bg-secondary/80`.
+**States** work with any palette:
+
+- **Solid:** `bg-<role> text-<role>-foreground hover:bg-<role>-hover active:bg-<role>-press`, opaque steps away from the label, so it only gains contrast. Secondary: `hover:bg-secondary/80`.
 - **Soft** (destructive button, invalid washes): `bg-<role>/12 text-<role>-text hover:bg-<role>/16 active:bg-<role>/20`.
 - **Neutral:** `bg-hover` (4% black, 6% white) for hover and lit rows, `bg-active` (7%, 10%) for pressed, selected and toggled on. Ghost controls rest `text-muted-foreground` and turn `text-foreground` with the wash.
 - The pressed step also applies while a trigger's popup is open (`aria-expanded:`).
-- **Status contrast:** low (default) is the neutral panel with only the icon in `text-<s>`; high is `bg-<s>-surface-1 dark:bg-<s>-surface-3 ring-1 ring-inset ring-<s>-border` with the description in `text-<s>-text`.
+- **Status contrast:** low (default) is the neutral panel with only the icon in `text-<s>-mark`; high is `bg-<s>-surface-1 dark:bg-<s>-surface-3 ring-1 ring-inset ring-<s>-border` with the description in `text-<s>-text`.
 
-**Focus** is one 1px blue ring with no offset: `focus-visible:ring-1 focus-visible:ring-ring`, the same blue in both themes and every palette. The exceptions, each for a reason: checkbox, radio and switch add `ring-offset-2 ring-offset-background` to clear the filled control; text fields focus with a neutral `ring-foreground/25` because the caret already marks focus; the slider draws a ring 4px outside its thumb.
+**Focus** is one 1px blue ring with no offset: `focus-visible:ring-1 focus-visible:ring-ring`, one blue in every palette, darker in light mode so it keeps 3:1 on every page. The exceptions, each for a reason: checkbox, radio and switch add `ring-offset-2 ring-offset-background` to clear the filled control; text fields focus with a neutral `ring-foreground/50` because the caret already marks focus; the slider draws a ring 4px outside its thumb.
 
 A focusable region (App Shell content, a code block's scroll area, a player, a file tree, a device panel) rings only for Tab and F6 navigation: `focus-visible:not-data-pointer-focus:ring-1`, and the component calls `usePointerFocus()` (item `pointer-focus`). Browsers turn on `:focus-visible` for a clicked element at the next key press, which would draw a ring round the whole region under a pointer. Controls keep plain `focus-visible:`.
 
 Forced colours (Windows contrast themes) drop every `box-shadow`, so the rings vanish there. The foundations draw a 2px `Highlight` outline on `:focus-visible` and keep surfaces, fields and buttons edged in system colours, selected by `data-slot`. A new surface or a fill that carries state (selected, checked, a range) adds its slot to that block in `foundations.ts`; a part whose colour is the content (a swatch, a chart series, code) takes `forced-color-adjust: none` there.
 
-**Invalid:** `aria-invalid:ring-1 aria-invalid:ring-destructive/50`; fields add a `bg-destructive/5` hover wash; messages and invalid labels are `text-destructive-text`. **Disabled:** `opacity-50 pointer-events-none`; a button that stays focusable (`aria-disabled`) keeps pointer events and shows `cursor-not-allowed`.
+**Invalid:** `aria-invalid:ring-1 aria-invalid:ring-destructive-mark`; fields add a `bg-destructive/5` hover wash; messages and invalid labels are `text-destructive-text`. **Disabled:** `opacity-50 pointer-events-none`; a button that stays focusable (`aria-disabled`) keeps pointer events and shows `cursor-not-allowed`.
 
+- **A field's edge is `input`, not `border`:** a soft grey, a step firmer than a divider, for fields, select triggers, an off switch and a slider's track. The foundations raise it to 3:1 for `prefers-contrast: more`. Checkboxes and radios have nothing else to show them, so their box is `border-foreground/50`. A labelled button's outline stays on `border`.
 - `border` is 12% of the foreground; dividers inside menus and tables are `border/60`. Lines exist only where a component must be read (a field's frame, a table's footer rule and a lined table's row rules, menu group separators).
 - Chart series take `--chart-series-1…8` in config order; never a role. Code takes `text-syntax-<name>`.
 - **Code goes through Syntax Highlight**, never a hand-made `<pre>` or mono well. Code people read (a reply's code block, a key to copy) is the default panel; code a component reports (a tool's output or arguments, a command, a stack trace, a crash) is `variant="well"`, with `SyntaxHighlightCopy` straight inside it for the corner Copy and `streaming` on the content while it arrives; on a surface that already has a fill (a value among details) it is `variant="plain"`. A component styles only its layout on top (a maximum height, a margin); the fill, type, padding, caret and Copy come from the well. A part that lays out its own rows (File Diff) paints them with `SyntaxHighlightTokens`. Short identifiers inline in text (a tool name, a path, an argument value) stay caption `font-mono`.
@@ -232,35 +236,38 @@ Tokens are named after their default value. Write `h-(--density-36)`, `px-(--den
 
 | Token                          | Compact                   | Default | Spacious | Sizes                                                             |
 | ------------------------------ | ------------------------- | ------- | -------- | ----------------------------------------------------------------- |
-| `--density-48`                 | 40                        | 48      | 56       | Command input row, App Shell and panel headers                    |
-| `--density-40`                 | 32                        | 40      | 48       | Tab strip, large avatars, media tiles                             |
-| `--density-36`                 | 28                        | 36      | 44       | Controls and lg switch tracks, menu rows, table head, tab tracks  |
-| `--density-32`                 | 28                        | 32      | 40       | Sidebar rows, avatars, calendar cells                             |
-| `--density-28`                 | 24                        | 28      | 36       | Tabs and segmented items, sub-rows, chips                         |
-| `--density-24`                 | 20                        | 24      | 28       | Badges, row actions, dialog padding                               |
-| `--density-20`                 | 16                        | 20      | 24       | Kbd; sm switch (midway to 16) and default switch (midway to 24)   |
-| `--density-16`                 | 12                        | 16      | 20       | Button padding, card spacing, dialog and sheet gaps               |
+| `--density-48`                 | 46                        | 48      | 50       | Command input row, App Shell and panel headers                    |
+| `--density-40`                 | 38                        | 40      | 42       | Tab strip, large avatars, media tiles                             |
+| `--density-36`                 | 34                        | 36      | 38       | Controls and lg switch tracks, menu rows, table head, tab tracks  |
+| `--density-32`                 | 30                        | 32      | 34       | Sidebar rows, avatars, calendar cells                             |
+| `--density-28`                 | 26                        | 28      | 30       | Tabs and segmented items, sub-rows, chips                         |
+| `--density-24`                 | 22                        | 24      | 26       | Badges, row actions                                               |
+| `--density-20`                 | 18                        | 20      | 22       | Kbd; sm switch (midway to 16) and default switch (midway to 24)   |
+| `--density-16`                 | 14                        | 16      | 18       | Button padding, card spacing, dialog and sheet gaps               |
 | `--density-12`                 | 10                        | 12      | 14       | Tab, accordion, table and popover padding                         |
-| `--density-10`                 | 8                         | 10      | 12       | Input, select, toggle and badge padding                           |
-| `--density-8`, `-6`, `-4`      | 6, 4, 2                   | 8, 6, 4 | 10, 8, 4 | Row padding and gaps, button gaps, track padding                  |
-| `--density-text-32` / `-24`    | 28 / 20                   | 32 / 24 | 36 / 28  | Card values / small card values                                   |
-| `--density-text-16` / `-14`    | 15 / 13                   | 16 / 14 | 18 / 16  | Dialog and card titles / small card titles                        |
-| `--density-text-13`            | 12                        | 13      | 15       | Body and control text                                             |
-| `--density-text-12` / `-11`    | 12 / 11                   | 12 / 11 | 13 / 12  | Captions, labels, errors / shortcuts, Kbd                         |
-| `--density-icon-20`            | 18                        | 20      | 22       | Leading icons of sidebar rows                                     |
-| `--density-icon-18`            | 16                        | 18      | 20       | Icons in a card's item list, pinned tabs                          |
-| `--density-icon-16` / `-14`    | 16 / 12                   | 16 / 14 | 18 / 16  | Icons / auxiliary icons beside a label, small separators          |
-| `--density-icon-12`            | 12                        | 12      | 14       | Auxiliary icons in caption-size headers and rows                  |
+| `--density-10`                 | 9                         | 10      | 11       | Input, select, toggle and badge padding                           |
+| `--density-8`, `-6`, `-4`      | 7, 5, 4                   | 8, 6, 4 | 9, 7, 4  | Row padding and gaps, button gaps, track padding                  |
+| `--density-gap-<4 to 64>`      | ×0.85                     | ×1      | ×1.15    | Layout: dialog and page insets, gaps between fields, cards, bands |
+| `--density-text-32` / `-24`    | 32 / 24                   | 32 / 24 | 32 / 24  | Card values / small card values                                   |
+| `--density-text-16` / `-14`    | 16 / 14                   | 16 / 14 | 16 / 14  | Dialog and card titles / small card titles                        |
+| `--density-text-13`            | 13                        | 13      | 13       | Body and control text                                             |
+| `--density-text-12` / `-11`    | 12 / 11                   | 12 / 11 | 12 / 11  | Captions, labels, errors / shortcuts, Kbd                         |
+| `--density-icon-20`            | 20                        | 20      | 20       | Leading icons of sidebar rows                                     |
+| `--density-icon-18`            | 18                        | 18      | 18       | Icons in a card's item list, pinned tabs                          |
+| `--density-icon-16` / `-14`    | 16 / 14                   | 16 / 14 | 16 / 14  | Icons / auxiliary icons beside a label, small separators          |
+| `--density-icon-12`            | 12                        | 12      | 12       | Auxiliary icons in caption-size headers and rows                  |
 | `--density-icon-stroke-<step>` | Stroke for that icon size |         |          | `[stroke-width:var(--density-icon-stroke-16)]`; `+ 0.25` on hover |
 
+- **A size or a gap.** `--density-<px>` sizes a part: its height, its padding, the gap between its icon and label. `--density-gap-<px>` spaces a layout: a dialog's inset, the gap between fields, cards or a page's bands. From 20px up they differ, because a 40px control moves by 2 and a 40px gap by 6. Blocks and examples never use `gap-4`; `density-usage.test.ts` fails on it.
+- **Spacious on a touch screen** draws 44px controls (`@media (pointer: coarse)` in `density.ts`). React Native has its own scale, `TOUCH_DENSITY`, which is what `spacious` means there.
 - **Never write a fixed control size.** Derived geometry is a `calc()` of tokens (an inline addon sits `(group height − content height) / 2` from the edge; a menu inset is two row paddings plus an icon).
-- **`size` pins a density:** `sm` adds `density-compact`, `lg` adds `density-spacious`; the default follows the region. Button `xs` is a fixed 24px floor, and so are its icons: 14px, 12px trailing, with their strokes.
+- **`size` is not a density:** `sm` adds `control-sm` (32px, 14px text) and `lg` adds `control-lg` (40px, 16px), from `CONTROL_SIZES`; the default follows the region. Button `xs` is a fixed 24px floor, and so are its icons: 14px, 12px trailing, with their strokes.
 - **Containers** (card, item, avatar, sidebar rows) take their sizes as steps of the scale, so they grow and shrink with it.
 - **Portalled parts** (menus, select, combobox, popover, hover card, tooltip, dialog, sheet, drawer) read `useDensity()` from `DensityProvider` before the portal and set `data-density`, so a popup matches the region it opened from. A new overlay does the same. A bar or menu anchored to something other than a trigger (the editor's selection bar) opens in the top layer instead, through `popover="manual"`, where no parent crops it and it keeps its region. Toasts follow `<html>`.
 
 ### Shape
 
-Every corner comes from a radius role (`registry/fabricator/radius.ts`), never `rounded-lg` or a literal: the look's shape (Rounded, Squircle, Pill) sets each role, and the control corner follows the density's control height, so `size="sm"` and `size="lg"` stay proportional.
+Every corner comes from a radius role (`registry/fabricator/radius.ts`), never `rounded-lg` or a literal: the look's radius (Small, Medium, Large, Extra large) sets each role, every corner is a squircle, and the control corner follows the density's control height, so `size="sm"` and `size="lg"` stay proportional.
 
 | Role    | Class                        | For                                                                                              |
 | ------- | ---------------------------- | ------------------------------------------------------------------------------------------------ |

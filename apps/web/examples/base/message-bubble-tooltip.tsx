@@ -14,7 +14,7 @@ import {
 
 export function MessageBubbleTooltipDemo() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-16) py-12">
       <MessageBubble variant="secondary">
         <MessageBubbleContent>
           Did you remove the stale route?

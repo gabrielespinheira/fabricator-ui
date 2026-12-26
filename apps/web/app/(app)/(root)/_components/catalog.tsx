@@ -279,6 +279,13 @@ const SOURCES: CatalogSource[] = [
     load: () => import("@/examples/__styles__/base-fabricator/citation-demo"),
   },
   {
+    slug: "code-editor",
+    title: "Code Editor",
+    height: "lg",
+    load: () =>
+      import("@/examples/__styles__/base-fabricator/code-editor-save"),
+  },
+  {
     slug: "collapsible",
     title: "Collapsible",
     height: "sm",

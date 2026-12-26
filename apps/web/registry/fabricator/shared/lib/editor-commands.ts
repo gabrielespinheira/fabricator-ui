@@ -747,16 +747,18 @@ function createBlockCommand(command: {
   attrs?: EditorAttrs
   matchAttrs?: EditorAttrs
   level?: number
-  shortcut: string
+  shortcut?: string
   markdownShortcut?: string
   surfaces: readonly EditorCommandSurface[]
   group?: string
+  keywords?: readonly string[]
 }): EditorCommand {
   return {
     id: command.id,
     label: command.label,
     group: command.group ?? "blocks",
-    shortcut: command.shortcut,
+    ...(command.shortcut ? { shortcut: command.shortcut } : {}),
+    ...(command.keywords ? { keywords: command.keywords } : {}),
     ...(command.markdownShortcut
       ? { markdownShortcut: command.markdownShortcut }
       : {}),
@@ -791,6 +793,7 @@ const starterCommands: readonly EditorCommand[] = [
   },
   createBlockCommand({
     id: "paragraph",
+    keywords: ["paragraph", "plain"],
     label: "Text",
     type: "paragraph",
     shortcut: "mod+alt+0",
@@ -799,6 +802,7 @@ const starterCommands: readonly EditorCommand[] = [
   ...[1, 2, 3, 4, 5, 6].map((level) =>
     createBlockCommand({
       id: `heading-${level}`,
+      keywords: [`h${level}`, "title"],
       label: `Heading ${level}`,
       type: "heading",
       attrs: { level },
@@ -810,6 +814,7 @@ const starterCommands: readonly EditorCommand[] = [
   ),
   createBlockCommand({
     id: "bulleted",
+    keywords: ["unordered", "ul"],
     label: "Bulleted list",
     type: "bulleted",
     shortcut: "mod+shift+8",
@@ -819,6 +824,7 @@ const starterCommands: readonly EditorCommand[] = [
   }),
   createBlockCommand({
     id: "numbered",
+    keywords: ["ordered", "ol"],
     label: "Numbered list",
     type: "numbered",
     shortcut: "mod+shift+7",
@@ -828,6 +834,7 @@ const starterCommands: readonly EditorCommand[] = [
   }),
   createBlockCommand({
     id: "task",
+    keywords: ["todo", "to-do", "checkbox"],
     label: "Task list",
     type: "task",
     attrs: { checked: false },
@@ -847,14 +854,27 @@ const starterCommands: readonly EditorCommand[] = [
   },
   createBlockCommand({
     id: "quote",
+    keywords: ["blockquote"],
     label: "Quote",
     type: "quote",
     shortcut: "mod+shift+period",
     markdownShortcut: "> ",
     surfaces: ["block-type"],
   }),
+  // Only in menus that list what can be inserted, so toolbars stay as they are.
+  createBlockCommand({
+    id: "callout",
+    keywords: ["note", "alert", "warning", "tip"],
+    label: "Callout",
+    type: "callout",
+    attrs: { kind: "note" },
+    matchAttrs: {},
+    markdownShortcut: "> [!NOTE]",
+    surfaces: ["insert"],
+  }),
   createBlockCommand({
     id: "code-block",
+    keywords: ["snippet"],
     label: "Code block",
     type: "code",
     matchAttrs: {},
@@ -864,6 +884,7 @@ const starterCommands: readonly EditorCommand[] = [
   }),
   {
     id: "divider",
+    keywords: ["line", "rule", "separator"],
     label: "Divider",
     group: "insert",
     markdownShortcut: "---",
@@ -873,6 +894,7 @@ const starterCommands: readonly EditorCommand[] = [
   },
   {
     id: "table",
+    keywords: ["grid"],
     label: "Table",
     group: "insert",
     surfaces: ["toolbar", "insert", "keyboard-bar"],

@@ -47,9 +47,9 @@ export default function ControlsMotion() {
   }
 
   return (
-    <div className="flex w-full max-w-80 flex-col gap-6">
+    <div className="flex w-full max-w-80 flex-col gap-(--density-gap-24)">
       <div ref={track} className="rounded-full bg-muted/60">
-        <div ref={ball} className="size-10 rounded-full bg-primary" />
+        <div ref={ball} className="size-10 rounded-full bg-primary-mark" />
       </div>
       <Controls store={store} className="rounded-lg border bg-card">
         <ControlEasing name="easing" label="Easing" />

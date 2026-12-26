@@ -10,8 +10,9 @@ import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import cliPackage from "../../package.json" with { type: "json" }
+import { importedPackages } from "../utils/imports"
 import { logger } from "../utils/logger"
-import { eject, importedPackages } from "./eject"
+import { eject } from "./eject"
 
 const BUTTON = {
   type: "registry:ui",

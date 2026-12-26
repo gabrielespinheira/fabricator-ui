@@ -8,6 +8,7 @@
 // a raw block or a raw run, verbatim: nothing is dropped.
 
 import {
+  CALLOUT_KINDS,
   createBlockId,
   type EditorBlock,
   type EditorDocument,
@@ -288,6 +289,7 @@ const TABLE_DELIMITER_ROW =
 const TASK_PREFIX = /^\[([ xX])\](?:[ \t]+|$)/
 const FOOTNOTE_START = /^\[\^[^\]\s]+\]:/
 const ALERT_START = /^\[![A-Za-z]+\]/
+const ALERT_LINE = /^\[!([A-Za-z]+)\][ \t]*$/
 
 const HTML_BLOCK_OPEN: readonly RegExp[] = [
   /^<(?:script|pre|textarea|style)(?:\s|>|$)/i,
@@ -2227,13 +2229,22 @@ function draftQuote(context: DraftContext, node: BlockNode): BlockDraft {
   const endLine = getNodeEnd(node)
   const isPlain = node.children.every((child) => child.kind === "paragraph")
   const first = node.children[0]
-  const isAlert = first !== undefined && ALERT_START.test(first.lines[0] ?? "")
-  if (!isPlain || isAlert)
+  const firstLine = first?.lines[0] ?? ""
+  const alert = ALERT_LINE.exec(firstLine)?.[1]?.toLowerCase()
+  const kind = CALLOUT_KINDS.find((item) => item === alert)
+  // Another alert's name, or text on its line, is nothing GitHub draws.
+  if (!isPlain || (ALERT_START.test(firstLine) && !kind))
     return createRawDraft(context, node.startLine, endLine)
   const style = createInlineStyle()
-  const runs = node.children.flatMap((child, index) => {
+  const paragraphs = node.children.map((child) => child.lines)
+  if (kind) {
+    // The kind's line isn't text: the paragraph goes on without it.
+    const rest = first?.lines.slice(1) ?? []
+    paragraphs.splice(0, 1, ...(rest.length > 0 ? [rest] : []))
+  }
+  const runs = paragraphs.flatMap((lines, index) => {
     const nodes = parseInlineNodes(
-      getInlineSource(child.lines),
+      getInlineSource(lines),
       context.definitions,
       style
     )
@@ -2242,10 +2253,10 @@ function draftQuote(context: DraftContext, node: BlockNode): BlockDraft {
   })
   return {
     block: {
-      type: "quote",
+      type: kind ? "callout" : "quote",
       indent: 0,
       content: normalizeRuns(runs),
-      attrs: getStyleAttrs(style),
+      attrs: { ...(kind ? { kind } : {}), ...getStyleAttrs(style) },
     },
     startLine: node.startLine,
     endLine,

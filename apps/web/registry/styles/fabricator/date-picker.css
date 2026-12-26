@@ -9,7 +9,7 @@
 /* The default field is a button framed like every other field, as the
      Select trigger is: muted while it asks for a date, lit while open. */
 .cn-date-picker-field {
-  @apply h-(--density-36) cursor-pointer gap-(--density-8) rounded-(--radius-control) bg-transparent px-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) text-foreground tabular-nums ring-1 ring-border transition-[color,background-color,box-shadow] duration-feedback ease-feedback select-none ring-inset hover:bg-muted/50 focus-visible:ring-ring aria-expanded:bg-card aria-invalid:ring-destructive/50 aria-invalid:hover:bg-destructive/5 data-invalid:ring-destructive/50 data-invalid:hover:bg-destructive/5 data-placeholder:text-muted-foreground;
+  @apply h-(--density-36) cursor-pointer gap-(--density-8) rounded-(--radius-control) bg-transparent px-(--density-10) text-(length:--type-base-size) leading-(--type-base-leading) text-foreground tabular-nums ring-1 ring-input transition-[color,background-color,box-shadow] duration-feedback ease-feedback select-none ring-inset hover:bg-muted/50 focus-visible:ring-ring aria-expanded:bg-card aria-invalid:ring-destructive-mark aria-invalid:hover:bg-destructive/5 data-invalid:ring-destructive-mark data-invalid:hover:bg-destructive/5 data-placeholder:text-muted-foreground;
 }
 
 /* With a time, the time follows the date a step quieter. */

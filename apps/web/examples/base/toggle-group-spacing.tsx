@@ -5,7 +5,7 @@ import {
 
 export function ToggleGroupSpacing() {
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-(--density-gap-16)">
       <ToggleGroup defaultValue={["top"]} variant="outline" spacing={0}>
         <ToggleGroupItem value="top" aria-label="Toggle top">
           Top

@@ -3,10 +3,10 @@
 import * as React from "react"
 import { CopyIcon } from "@fabricator-ui/icons"
 
-import { getShapeStyle } from "@/components/foundations/radius-demos"
+import { getRadiusStyle } from "@/components/foundations/radius-demos"
 import {
-  RADIUS_SHAPES,
-  type RadiusShape,
+  RADIUS_SIZES,
+  type RadiusSize,
   SQUIRCLE_CORNER_SCALE,
 } from "@/registry/fabricator/radius"
 import { Badge } from "@/styles/base-fabricator/ui/badge"
@@ -35,14 +35,15 @@ const SQUIRCLE_PATH = getCornerPath({
   exponent: SQUIRCLE_EXPONENT,
 })
 
-const SHAPE_LABELS: Record<RadiusShape, string> = {
-  rounded: "Rounded",
-  squircle: "Squircle",
-  pill: "Pill",
+const SIZE_LABELS: Record<RadiusSize, string> = {
+  small: "Small",
+  medium: "Medium",
+  large: "Large",
+  xlarge: "Extra large",
 }
 
-function isRadiusShape(value: unknown): value is RadiusShape {
-  return RADIUS_SHAPES.some((shape) => shape === value)
+function isRadiusSize(value: unknown): value is RadiusSize {
+  return RADIUS_SIZES.some((size) => size === value)
 }
 
 // The top-left corner, magnified: where each curve leaves the straight edge.
@@ -115,7 +116,7 @@ function CornerDiagram() {
 }
 
 export function SquirclePreview() {
-  const [shape, setShape] = React.useState<RadiusShape>("squircle")
+  const [size, setSize] = React.useState<RadiusSize>("medium")
 
   return (
     <PreviewStage
@@ -123,15 +124,15 @@ export function SquirclePreview() {
       caption="Continuous corners in Chrome, Edge and Electron. Other browsers draw the same corners round."
       controls={
         <Tabs
-          value={shape}
+          value={size}
           onValueChange={(value) => {
-            if (isRadiusShape(value)) setShape(value)
+            if (isRadiusSize(value)) setSize(value)
           }}
         >
-          <TabsList aria-label="Corner shape">
-            {RADIUS_SHAPES.map((option) => (
+          <TabsList aria-label="Corner radius">
+            {RADIUS_SIZES.map((option) => (
               <TabsTrigger key={option} value={option}>
-                {SHAPE_LABELS[option]}
+                {SIZE_LABELS[option]}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -140,15 +141,15 @@ export function SquirclePreview() {
     >
       <CornerDiagram />
       <div
-        style={getShapeStyle(shape)}
-        className="flex w-full max-w-64 flex-col gap-(--density-12) supports-[corner-shape:squircle]:[--radius-corner-scale:var(--radius-squircle-scale,1)]"
+        style={getRadiusStyle(size)}
+        className="flex w-full max-w-64 flex-col gap-(--density-12)"
       >
         <div className="flex flex-col gap-(--density-12) rounded-(--radius-card) bg-surface-3 p-(--density-16) shadow-surface-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[14px] font-medium text-foreground">
               Share project
             </span>
-            <Badge variant="secondary">{SHAPE_LABELS[shape]}</Badge>
+            <Badge variant="secondary">{SIZE_LABELS[size]}</Badge>
           </div>
           <InputGroup>
             <InputGroupInput

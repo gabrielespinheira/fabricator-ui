@@ -8,7 +8,7 @@ import { getPreviewDevice } from "../_lib/look"
 import { DevicePreview } from "./device-preview"
 
 // A screen built on the App Shell, so each device shows its own layout.
-const SCREEN = { name: "finance-01", label: "Dashboard" }
+const SCREEN = { name: "saas-01", label: "Workspace" }
 
 const MAC = getPreviewDevice("mac")
 const IPHONE = getPreviewDevice("iphone")

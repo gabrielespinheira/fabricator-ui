@@ -12,6 +12,9 @@
 | `sources/brands/allowlist.json` | Which brand marks ship, where each comes from, held marks and why | you                                             |
 | `sources/brands/*.svg, *.json`  | Imported marks                                                    | `bun run --cwd packages/icons-core brands` only |
 | `sources/rounded/`              | Canonical drawing overrides: `<name>-<weight>.svg`                | you                                             |
+| `src/files/`                    | Files drawings: shapes, hues, folder frames and badges            | you                                             |
+| `sources/files/icons/`          | The Files SVGs the packages build from                            | `bun run --cwd packages/icons-core files` only  |
+| `sources/files/metadata.json`   | Which icon each filename, extension and folder name gets          | you                                             |
 | `src/emoji/`                    | Fabricator Emoji drawings, see its [README](src/emoji/README.md)  | you                                             |
 | `sources/emoji/`                | Unicode 17 emoji names and groups, with the Unicode licence       | a new Unicode version                           |
 | `fixtures/sharpos-brands.json`  | SharpOS's brand set, for the parity test                          | exported once                                   |
@@ -48,7 +51,17 @@ For a frozen import, add its canonical name to the category's `importedIcons` li
 3. Run `bun run --cwd packages/icons-core brands --measure --only <name>` to import the mark and record its compatibility scale. Repeat `--only` for several marks. A full import updates the source versions in `icons.lock.json`, and targeted imports record their provenance on each mark. The package generator measures the published viewport for the one-colour and full-colour artwork.
 4. Run `bun run --cwd packages/icons-core validate` and `bun run test`.
 
-Marks are never redrawn: the only change allowed is the uniform scale.
+Marks are never redrawn: the only change allowed is the uniform scale. Files icons are the one exception, because they stand for a kind of file rather than the brand.
+
+## Drawing a Files icon
+
+Files icons are colour drawings for File Tree and other lists of files. They are written in TypeScript with the shape kit in `src/files/shape.ts`, which joins and cuts real outlines, so an icon needs no masks.
+
+1. Add the drawing to `src/files/drawings.ts` or `src/files/folders.ts`. A folder is a frame plus a mark (`namedFolder`), and its open twin is generated. Config, lock and definition files add a gray badge to their base icon (`withBadge`).
+2. Follow the layers in [`ICONS.md`](../../ICONS.md#files-icons): `front` is solid, and `back` is what sits behind it, at 45%. Pick one of the ten hues in `src/files/palette.ts`.
+3. For a product's files, redraw its current logo from the owner's own artwork, in the Files style. Never copy another icon set.
+4. Map its filenames in `sources/files/metadata.json`.
+5. Run `bun run --cwd packages/icons-core files --sheet <names>`. It writes the SVGs and a sheet at 14, 16, 20, 24 and 48px in both themes. A test fails when the SVGs and the drawings differ.
 
 ## UI drawing weights
 

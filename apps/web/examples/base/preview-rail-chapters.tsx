@@ -22,7 +22,7 @@ const TIME_BY_VALUE = new Map(
 
 function renderChapter(item: PreviewRailItem) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-(--density-gap-4)">
       <span className="type-xs text-muted-foreground tabular-nums">
         {TIME_BY_VALUE.get(item.value)}
       </span>

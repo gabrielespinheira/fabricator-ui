@@ -247,6 +247,8 @@ type ColorScheme = "light" | "dark"
 /** The chip's three colours, as React Native draws them. */
 type ChipPalette = {
   fill: string
+  /** The bar and the dot. */
+  mark: string
   text: string
   foreground: string
   /** How much fill the chip shows behind its text, as on the website. */
@@ -272,7 +274,7 @@ function resolveColorLiteral(
 }
 
 /**
- * The fill, text and foreground of an event's colour in the scheme: the
+ * The fill, mark, text and foreground of an event's colour in the scheme: the
  * shared model's literals for a hue, the theme's colours for a role.
  */
 function getChipPalette(
@@ -281,13 +283,14 @@ function getChipPalette(
   readVariable: (name: string) => string | undefined
 ): ChipPalette {
   const variables = getEventColorVariables(color)
-  const read = (slot: "fill" | "text" | "foreground") =>
+  const read = (slot: "fill" | "mark" | "text" | "foreground") =>
     resolveColorLiteral(
       variables[`--event-calendar-${slot}-${scheme}`] ?? "",
       readVariable
     )
   return {
     fill: read("fill"),
+    mark: read("mark"),
     text: read("text"),
     foreground: read("foreground"),
     wash: EVENT_CHIP_WASH[scheme],

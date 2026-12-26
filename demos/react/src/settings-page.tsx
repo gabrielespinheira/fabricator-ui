@@ -96,18 +96,19 @@ function SettingsPage({
             </FieldDescription>
           </Field>
           <Field>
-            <FieldLabel>Shape</FieldLabel>
+            <FieldLabel>Radius</FieldLabel>
             <ToggleGroup
-              aria-label="Shape"
+              aria-label="Radius"
               value={[settings.radius]}
               onValueChange={(values) => {
                 const next = settingsSchema.shape.radius.safeParse(values[0])
                 if (next.success) onChange({ ...settings, radius: next.data })
               }}
             >
-              <ToggleGroupItem value="rounded">Rounded</ToggleGroupItem>
-              <ToggleGroupItem value="squircle">Squircle</ToggleGroupItem>
-              <ToggleGroupItem value="pill">Pill</ToggleGroupItem>
+              <ToggleGroupItem value="small">Small</ToggleGroupItem>
+              <ToggleGroupItem value="medium">Medium</ToggleGroupItem>
+              <ToggleGroupItem value="large">Large</ToggleGroupItem>
+              <ToggleGroupItem value="xlarge">Extra large</ToggleGroupItem>
             </ToggleGroup>
           </Field>
           <Field>

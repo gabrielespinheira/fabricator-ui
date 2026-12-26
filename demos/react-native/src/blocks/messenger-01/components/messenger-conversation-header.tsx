@@ -140,7 +140,7 @@ function Subtitle({
         {contact.presence.kind === "online" ? (
           <View
             aria-hidden
-            className="size-(--density-6) shrink-0 rounded-full bg-success"
+            className="size-(--density-6) shrink-0 rounded-full bg-success-mark"
           />
         ) : null}
         <Text variant="sm" tone="muted" numberOfLines={1} className="shrink">

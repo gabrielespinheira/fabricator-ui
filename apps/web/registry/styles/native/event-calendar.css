@@ -81,7 +81,7 @@
 
 /* Loading: the Data Table's primary line along the top edge. */
 .cn-event-calendar-loading {
-  @apply h-0.5 bg-primary/40;
+  @apply h-0.5 bg-primary-mark/40;
 }
 
 .cn-event-calendar-error {
@@ -162,7 +162,7 @@
 }
 
 .cn-event-calendar-now-line {
-  @apply bg-destructive;
+  @apply bg-destructive-mark;
 }
 
 .cn-event-calendar-highlight {
@@ -239,7 +239,7 @@
 }
 
 .cn-event-calendar-event-details-swatch {
-  @apply corner-curve mt-(--density-6) size-3.5 rounded-(--radius-mark) bg-primary;
+  @apply corner-curve mt-(--density-6) size-3.5 rounded-(--radius-mark) bg-primary-mark;
 }
 
 .cn-event-calendar-event-details-title {
@@ -334,7 +334,7 @@
 }
 
 .cn-event-calendar-agenda-event-dot {
-  @apply size-2.5 rounded-full bg-primary;
+  @apply size-2.5 rounded-full bg-primary-mark;
 }
 
 .cn-event-calendar-agenda-event-time {
@@ -383,5 +383,5 @@
 
 /* The calendar's colour beside its name, as Google's list shows it. */
 .cn-event-calendar-source-swatch {
-  @apply size-2.5 rounded-full bg-primary;
+  @apply size-2.5 rounded-full bg-primary-mark;
 }

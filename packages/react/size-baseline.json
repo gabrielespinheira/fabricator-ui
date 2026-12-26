@@ -421,6 +421,13 @@
       "cssGzipBytes": 29448,
       "lazyGzipBytes": 0
     },
+    "./code-editor": {
+      "minifiedBytes": 205395,
+      "gzipBytes": 71667,
+      "cssBytes": 217444,
+      "cssGzipBytes": 32826,
+      "lazyGzipBytes": 0
+    },
     "./collapsible": {
       "minifiedBytes": 46003,
       "gzipBytes": 18125,
@@ -625,10 +632,10 @@
       "lazyGzipBytes": 0
     },
     "./editor": {
-      "minifiedBytes": 325175,
-      "gzipBytes": 106712,
-      "cssBytes": 228624,
-      "cssGzipBytes": 34398,
+      "minifiedBytes": 350708,
+      "gzipBytes": 114631,
+      "cssBytes": 237403,
+      "cssGzipBytes": 35285,
       "lazyGzipBytes": 0
     },
     "./empty": {
@@ -802,6 +809,13 @@
     "./hooks/use-desktop-window": {
       "minifiedBytes": 3035,
       "gzipBytes": 1247,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./hooks/use-editor-block-drag": {
+      "minifiedBytes": 4667,
+      "gzipBytes": 2098,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
@@ -1863,6 +1877,13 @@
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0
     },
+    "./lib/code-editor-model": {
+      "minifiedBytes": 119259,
+      "gzipBytes": 40986,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
     "./lib/color-model": {
       "minifiedBytes": 8251,
       "gzipBytes": 3537,
@@ -1943,6 +1964,13 @@
     "./lib/device-model": {
       "minifiedBytes": 7336,
       "gzipBytes": 2768,
+      "cssBytes": 0,
+      "cssGzipBytes": 20,
+      "lazyGzipBytes": 0
+    },
+    "./lib/editor-blocks": {
+      "minifiedBytes": 15225,
+      "gzipBytes": 5444,
       "cssBytes": 0,
       "cssGzipBytes": 20,
       "lazyGzipBytes": 0

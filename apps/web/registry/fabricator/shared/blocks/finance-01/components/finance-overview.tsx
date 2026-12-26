@@ -140,7 +140,7 @@ export function FinanceOverview({ isComparing }: { isComparing: boolean }) {
     <div
       ref={bodyRef}
       tabIndex={-1}
-      className="@container flex flex-col gap-(--density-24) outline-none"
+      className="@container flex flex-col gap-(--density-gap-24) outline-none"
     >
       <div className="flex flex-col gap-(--density-4)">
         <AppShellPageTitle>Overview</AppShellPageTitle>

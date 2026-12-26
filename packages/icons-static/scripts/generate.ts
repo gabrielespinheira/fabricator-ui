@@ -253,7 +253,7 @@ writeGeneratedFile(
       renderFileSvg(icon, filePack.palette)
         .replace(
           /^<svg[^>]*>/,
-          `<symbol id="${icon.name}" viewBox="${getArtworkViewBox(16, 16, icon.opticalScale)}" fill="none">`
+          `<symbol id="${icon.name}" viewBox="${getArtworkViewBox(24, 24, icon.opticalScale)}" fill="none">`
         )
         .replace(/<\/svg>$/, "</symbol>")
     )

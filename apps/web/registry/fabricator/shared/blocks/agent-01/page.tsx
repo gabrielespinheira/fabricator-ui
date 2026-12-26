@@ -284,7 +284,7 @@ function AgentSessionView({
       />
       <AppShellContent className="flex flex-col overflow-hidden">
         <div className="@container flex min-h-0 flex-1 flex-col">
-          <div className="flex min-h-0 flex-1 flex-col [--agent-column:calc(48rem+2*var(--agent-gutter))] [--agent-gutter:var(--density-16)] @2xl:[--agent-gutter:var(--density-24)]">
+          <div className="flex min-h-0 flex-1 flex-col [--agent-column:calc(48rem+2*var(--agent-gutter))] [--agent-gutter:var(--density-16)] @2xl:[--agent-gutter:var(--density-gap-24)]">
             <AgentThread
               controller={thread}
               repository={session.repository}

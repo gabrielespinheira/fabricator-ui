@@ -119,7 +119,7 @@ function getChipColorStyle(
   }: ChipState
 ): { container: ViewStyle; text: TextStyle; dot: ViewStyle } {
   const isSolid = isSelected || isDragging || isDraft
-  const dot = { backgroundColor: palette.fill }
+  const dot = { backgroundColor: palette.mark }
   if (isSolid) {
     return {
       container: { backgroundColor: palette.fill, borderColor: palette.fill },
@@ -130,13 +130,13 @@ function getChipColorStyle(
   if (variant === "dot") return { container: {}, text: {}, dot }
   const container: ViewStyle =
     status === "tentative"
-      ? { borderColor: withAlpha(palette.fill, 0.5) }
+      ? { borderColor: withAlpha(palette.mark, 0.5) }
       : {
           backgroundColor: withAlpha(
             palette.fill,
             isPast ? palette.wash.past : palette.wash.rest
           ),
-          borderColor: palette.fill,
+          borderColor: palette.mark,
         }
   return { container, text: { color: palette.text }, dot }
 }

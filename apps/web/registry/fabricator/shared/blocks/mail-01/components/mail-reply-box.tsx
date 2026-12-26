@@ -173,7 +173,7 @@ export function MailReplyBox({
               }
             }}
             data-open={isOpen ? "" : undefined}
-            className="max-h-[40svh] min-h-(--density-44) overflow-y-auto py-(--density-12) data-open:min-h-24 data-open:pt-(--density-4)"
+            className="max-h-[40svh] min-h-[calc(var(--density-40)+var(--density-4))] overflow-y-auto py-(--density-12) data-open:min-h-24 data-open:pt-(--density-4)"
           />
           {isOpen && files.length > 0 && (
             <InputGroupAddon align="block-end">

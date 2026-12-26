@@ -9,7 +9,7 @@ import { Badge } from "@/styles/base-fabricator/ui/badge"
 
 export default function BadgeStatus() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
+    <div className="flex flex-wrap items-center justify-center gap-(--density-gap-8)">
       <Badge variant="info">
         <InfoIcon data-icon="inline-start" />
         Info

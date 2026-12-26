@@ -26,20 +26,19 @@ import {
 
 import { LookChoices, LookField } from "./look-choices"
 
-const PREVIEW_CONTROL_HEIGHT = 28
+const PREVIEW_CONTROL_HEIGHT = 36
 
-// The shape's control corner on a small button, drawn at its own radius:
-// the page's radius variables follow the current shape, not this one.
-function RadiusPreview({ shape }: { shape: SiteRadius }) {
-  const radius = getRoleRadius(shape, "control", PREVIEW_CONTROL_HEIGHT)
-  const isSquircle = shape === "squircle"
+// A card's corner at half its size, where the sizes differ most. It's drawn at
+// its own radius: the page's radius variables follow the current size.
+function RadiusPreview({ size }: { size: SiteRadius }) {
+  const radius = getRoleRadius(size, "card", PREVIEW_CONTROL_HEIGHT) / 2
 
   return (
     <span
-      className="block h-7 w-14 border-[1.5px] border-current bg-current/10"
+      className="block h-6 w-10 border-s-[1.5px] border-t-[1.5px] border-current bg-current/10"
       style={{
-        borderRadius: isSquircle ? radius * SQUIRCLE_CORNER_SCALE : radius,
-        cornerShape: isSquircle ? SQUIRCLE_CORNER_SHAPE : undefined,
+        borderStartStartRadius: radius * SQUIRCLE_CORNER_SCALE,
+        cornerShape: SQUIRCLE_CORNER_SHAPE,
       }}
     />
   )
@@ -68,7 +67,7 @@ function DensityPreview({ density }: { density: DensityName }) {
 const RADIUS_CHOICES = RADIUS_OPTIONS.map(({ value, label }) => ({
   value,
   label,
-  preview: <RadiusPreview shape={value} />,
+  preview: <RadiusPreview size={value} />,
 }))
 
 const DENSITY_CHOICES = DENSITY_OPTIONS.map(({ value, label }) => ({
@@ -77,7 +76,7 @@ const DENSITY_CHOICES = DENSITY_OPTIONS.map(({ value, label }) => ({
   preview: <DensityPreview density={value} />,
 }))
 
-/** The corner shape of every control and surface. */
+/** How round every control and surface is. */
 export function RadiusField() {
   const [radius, setRadius] = useSiteSetting("radius")
 
@@ -85,7 +84,7 @@ export function RadiusField() {
     <LookField label="Radius">
       <LookChoices
         label="Radius"
-        className="grid-cols-3"
+        className="grid-cols-2"
         value={radius}
         onValueChange={setRadius}
         options={RADIUS_CHOICES}
@@ -136,21 +135,5 @@ export function IconsField() {
         options={ICON_LIBRARIES}
       />
     </LookField>
-  )
-}
-
-/** Radius, density and the icon library. */
-export function LookShapeFields({
-  isIconsHidden = false,
-}: {
-  /** Leaves out the icon library, which a package install doesn't set. */
-  isIconsHidden?: boolean
-}) {
-  return (
-    <>
-      <RadiusField />
-      <DensityField />
-      {isIconsHidden ? null : <IconsField />}
-    </>
   )
 }

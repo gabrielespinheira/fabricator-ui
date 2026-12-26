@@ -19,7 +19,7 @@ type Person = { name: string; role: string }
 function PersonNode({ data }: CanvasNodeProps) {
   const { name, role } = data as Person
   return (
-    <CanvasNode className="w-52 flex-row items-center gap-3">
+    <CanvasNode className="w-52 flex-row items-center gap-(--density-gap-12)">
       <Avatar>
         <AvatarFallback>
           {name

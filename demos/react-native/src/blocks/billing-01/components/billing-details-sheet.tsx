@@ -189,7 +189,7 @@ export function BillingDetailsSheet({
               />
               {isVatIdValid(draft.country, draft.vatId) ? (
                 <InputGroupAddon align="inline-end">
-                  <TextStyle className="text-success">
+                  <TextStyle className="text-success-mark">
                     <CircleCheckIcon accessibilityLabel="Valid" />
                   </TextStyle>
                 </InputGroupAddon>

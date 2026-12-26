@@ -8,7 +8,7 @@ import {
 
 export function MarkerIconDemo() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-12 py-12">
+    <div className="flex w-full max-w-sm flex-col gap-(--density-gap-48) py-12">
       <Marker>
         <MarkerIcon>
           <GitBranchIcon />

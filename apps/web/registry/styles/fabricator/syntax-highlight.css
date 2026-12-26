@@ -81,7 +81,7 @@
      its corner, the first line ends before the button. Plain code drops the
      edge and the inset. */
 .cn-syntax-highlight-line {
-  @apply gap-(--density-16) border-s-2 border-transparent ps-(--density-14) pe-(--density-16) in-data-[variant=plain]:border-s-0 in-data-[variant=plain]:ps-0 in-data-[variant=plain]:pe-0 data-highlighted:border-foreground/40 data-highlighted:bg-active data-[diff=deleted]:border-destructive data-[diff=deleted]:bg-destructive/12 data-[diff=inserted]:border-success data-[diff=inserted]:bg-success/12 [[data-variant=well]:has(>[data-slot=syntax-highlight-copy])_&:first-child]:pe-(--density-40);
+  @apply gap-(--density-16) border-s-2 border-transparent ps-(--density-14) pe-(--density-16) in-data-[variant=plain]:border-s-0 in-data-[variant=plain]:ps-0 in-data-[variant=plain]:pe-0 data-highlighted:border-foreground/40 data-highlighted:bg-active data-[diff=deleted]:border-destructive-mark data-[diff=deleted]:bg-destructive/12 data-[diff=inserted]:border-success-mark data-[diff=inserted]:bg-success/12 [[data-variant=well]:has(>[data-slot=syntax-highlight-copy])_&:first-child]:pe-(--density-40);
 }
 
 /* Numbers sit in a column as wide as the last one, in the comment colour,
