@@ -49,6 +49,7 @@ export function AuthNewPasswordForm({
       <AuthPasswordField
         inputRef={inputRef}
         label="New password"
+        kind="new"
         value={password}
         error={error}
         minLength={minPasswordLength}

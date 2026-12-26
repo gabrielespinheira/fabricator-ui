@@ -60,7 +60,7 @@ export function AuthResetForm({
   }
 
   return (
-    <FieldGroup className="gap-(--density-8)">
+    <FieldGroup>
       <AuthEmailField
         inputRef={inputRef}
         returnKeyType="send"
@@ -71,14 +71,14 @@ export function AuthResetForm({
         failure={failure}
         onChange={(value) => {
           onEmailChange(value)
+          setError(undefined)
           if (failure?.place === "email") setFailure(undefined)
         }}
-        onError={setError}
         onOpen={onOpen}
         onSubmit={() => void submit()}
       />
       {failure && failure.place !== "email" ? (
-        <AuthAlert className="mb-(--density-12)">{failure.message}</AuthAlert>
+        <AuthAlert>{failure.message}</AuthAlert>
       ) : null}
       <Button
         className="w-full"

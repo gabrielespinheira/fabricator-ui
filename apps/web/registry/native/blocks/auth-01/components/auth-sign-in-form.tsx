@@ -65,7 +65,7 @@ export function AuthSignInForm({
   }
 
   return (
-    <FieldGroup className="gap-(--density-8)">
+    <FieldGroup>
       <AuthEmailField
         inputRef={emailRef}
         editable={!isPending}
@@ -74,13 +74,14 @@ export function AuthSignInForm({
         failure={failure}
         onChange={(value) => {
           onEmailChange(value)
+          setEmailError(undefined)
           if (failure?.place === "email") setFailure(undefined)
         }}
-        onError={setEmailError}
         onOpen={onOpen}
         onSubmit={() => passwordRef.current?.focus()}
       />
       <AuthPasswordField
+        kind="current"
         inputRef={passwordRef}
         value={password}
         error={passwordError}
@@ -93,7 +94,7 @@ export function AuthSignInForm({
         onSubmit={() => void submit()}
       />
       {failure && failure.place !== "email" ? (
-        <AuthAlert className="mb-(--density-12)">{failure.message}</AuthAlert>
+        <AuthAlert>{failure.message}</AuthAlert>
       ) : null}
       <Button
         className="w-full"

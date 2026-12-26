@@ -65,7 +65,7 @@ export function AuthSignInForm({
     <form noValidate aria-labelledby={AUTH_TITLE_ID} onSubmit={handleSubmit}>
       {/* A disabled fieldset disables every control while signing in. */}
       <fieldset disabled={pending !== undefined} className="contents">
-        <FieldGroup className="gap-(--density-8)">
+        <FieldGroup>
           <AuthEmailField
             inputRef={emailRef}
             isArrival={!hadEmail}
@@ -74,9 +74,9 @@ export function AuthSignInForm({
             failure={failure}
             onChange={(value) => {
               onEmailChange(value)
+              setEmailError(undefined)
               if (failure?.place === "email") setFailure(undefined)
             }}
-            onError={setEmailError}
           />
           <AuthPasswordField
             inputRef={passwordRef}
@@ -90,9 +90,7 @@ export function AuthSignInForm({
             }}
           />
           {failure && failure.place !== "email" && (
-            <AuthAlert className="mb-(--density-12)">
-              {failure.message}
-            </AuthAlert>
+            <AuthAlert>{failure.message}</AuthAlert>
           )}
           <Button
             type="submit"

@@ -1,57 +1,63 @@
 import * as React from "react"
-import {
-  CircleAlertIcon,
-  CircleCheckIcon,
-  CircleIcon,
-  EyeIcon,
-  EyeOffIcon,
-} from "@fabricator-ui/icons-react-native"
 import { View } from "react-native"
-import { useCSSVariable } from "uniwind"
 
-import { getPasswordChecks } from "@/registry/bases/__base__/blocks/auth-01/lib/auth-model"
+import { getPasswordHint } from "@/registry/bases/__base__/blocks/auth-01/lib/auth-model"
 import { TextLink } from "@/registry/native/blocks/auth-01/components/auth-frame"
-import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { Field, FieldError, FieldLabel } from "@/registry/native/ui/field"
 import {
   InputGroup,
   InputGroupAddon,
-  InputGroupButton,
   InputGroupInput,
 } from "@/registry/native/ui/input-group"
-import { Text, TextStyle } from "@/registry/native/ui/text"
+import {
+  PasswordStrength,
+  PasswordToggle,
+} from "@/registry/native/ui/password-strength"
+import { Text } from "@/registry/native/ui/text"
 
 // A touch keyboard has no Caps Lock state to read, so the website's "Caps Lock
 // is on" hint is left out.
 export function AuthPasswordField({
   inputRef,
   label = "Password",
+  kind,
   value,
   error,
   editable,
   minLength,
+  isMatch,
+  returnKeyType = "go",
   onForgotPassword,
   onChange,
+  onBlur,
   onSubmit,
 }: {
   inputRef?: React.Ref<React.ComponentRef<typeof InputGroupInput>>
   label?: string
+  /**
+   * "current" links to the reset, "new" shows how strong it is, and "confirm"
+   * takes the new one again.
+   */
+  kind: "current" | "new" | "confirm"
   value: string
   error?: string
   editable: boolean
-  /** The shortest new password, for the rules. */
+  /** The shortest new password, for the hint. */
   minLength?: number
-  /** Links to the reset. Without it, this is a new password with its rules. */
+  /** Says that a "confirm" is the same as the new password. */
+  isMatch?: boolean
+  returnKeyType?: "go" | "next"
+  /** Opens the reset, for a "current" password. */
   onForgotPassword?: () => void
   onChange: (value: string) => void
+  onBlur?: () => void
   onSubmit: () => void
 }) {
   const [isVisible, setVisible] = React.useState(false)
-  const isNew = onForgotPassword === undefined
 
   return (
     <Field data-invalid={error ? true : undefined}>
-      {onForgotPassword ? (
+      {kind === "current" && onForgotPassword ? (
         <View className="flex-row items-center justify-between gap-(--density-8)">
           <FieldLabel>{label}</FieldLabel>
           <TextLink
@@ -74,91 +80,53 @@ export function AuthPasswordField({
           secureTextEntry={!isVisible}
           autoCapitalize="none"
           autoCorrect={false}
-          autoComplete={isNew ? "new-password" : "current-password"}
-          textContentType={isNew ? "newPassword" : "password"}
-          returnKeyType="go"
+          autoComplete={
+            kind === "current" ? "current-password" : "new-password"
+          }
+          textContentType={kind === "current" ? "password" : "newPassword"}
+          returnKeyType={returnKeyType}
           submitBehavior="submit"
           aria-invalid={error ? true : undefined}
           onChangeText={onChange}
+          onBlur={onBlur}
           onSubmitEditing={onSubmit}
         />
         <InputGroupAddon align="inline-end">
-          <InputGroupButton
-            size="icon-xs"
+          <PasswordToggle
+            visible={isVisible}
+            onVisibleChange={setVisible}
             disabled={!editable}
-            accessibilityLabel={isVisible ? "Hide password" : "Show password"}
-            onPress={() => setVisible((visible) => !visible)}
-          >
-            {isVisible ? <EyeOffIcon /> : <EyeIcon />}
-          </InputGroupButton>
+            accessibilityLabel={`${isVisible ? "Hide" : "Show"} ${kind === "confirm" ? "confirmed password" : "password"}`}
+          />
         </InputGroupAddon>
       </InputGroup>
-      {isNew ? (
-        <>
-          <AuthPasswordRules
-            value={value}
-            minLength={minLength}
-            isRefused={Boolean(error)}
-          />
-          {/* Seen as the rules above turning red; read as the field's hint. */}
-          <FieldError className="hidden">{error}</FieldError>
-        </>
-      ) : (
-        <View className="-mt-(--density-4) min-h-(--type-sm-leading)">
-          {error ? <FieldError>{error}</FieldError> : null}
-        </View>
-      )}
-    </Field>
-  )
-}
-
-// Always here, so nothing moves when a rule is met or missed.
-function AuthPasswordRules({
-  value,
-  minLength,
-  isRefused,
-}: {
-  value: string
-  minLength?: number
-  isRefused: boolean
-}) {
-  const iconSize = parseNumber(useCSSVariable("--density-icon-14"), 14)
-
-  return (
-    <View
-      role="list"
-      accessibilityLabel="Password rules"
-      className="-mt-(--density-4) min-h-(--type-sm-leading) flex-row flex-wrap gap-x-(--density-16) gap-y-(--density-4)"
-    >
-      {getPasswordChecks(value, minLength).map((check) => (
+      {kind === "confirm" ? (
+        // Its line is always here, in the gap above the button, so nothing
+        // moves when it has words.
         <View
-          key={check.id}
-          accessible
-          accessibilityLabel={`${check.label}, ${check.isMet ? "done" : "not yet"}`}
-          className="flex-row items-center gap-(--density-6)"
+          accessibilityLiveRegion="polite"
+          className="-mt-(--density-4) -mb-(--density-8) min-h-(--type-sm-leading)"
         >
-          <TextStyle
-            className={
-              check.isMet
-                ? "text-success-text"
-                : isRefused
-                  ? "text-destructive-text"
-                  : "text-muted-foreground"
-            }
-          >
-            {check.isMet ? (
-              <CircleCheckIcon size={iconSize} />
-            ) : isRefused ? (
-              <CircleAlertIcon size={iconSize} />
-            ) : (
-              <CircleIcon size={iconSize} />
-            )}
-            <Text variant="sm" tone="inherit">
-              {check.label}
+          {error ? (
+            <FieldError>{error}</FieldError>
+          ) : isMatch ? (
+            <Text variant="sm" className="text-success-text">
+              Passwords match.
             </Text>
-          </TextStyle>
+          ) : null}
         </View>
-      ))}
-    </View>
+      ) : error ? (
+        <FieldError>{error}</FieldError>
+      ) : null}
+      {kind === "new" ? (
+        <View>
+          <PasswordStrength value={value} />
+          {/* On the line of the strength's word, at its other end. */}
+          <Text variant="sm" tone="muted" className="absolute right-0 bottom-0">
+            {getPasswordHint(minLength)}
+          </Text>
+        </View>
+      ) : null}
+    </Field>
   )
 }

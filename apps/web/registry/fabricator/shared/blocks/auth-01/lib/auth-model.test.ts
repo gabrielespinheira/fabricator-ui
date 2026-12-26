@@ -9,10 +9,11 @@ import {
   getAuthLinkInfo,
   getAuthViewInfo,
   getCodeError,
+  getConfirmPasswordError,
   getEmailError,
   getInbox,
   getNewPasswordError,
-  getPasswordChecks,
+  getPasswordHint,
   getProviderMessage,
   normalizeCode,
   parseAuthView,
@@ -88,16 +89,33 @@ describe("getNewPasswordError", () => {
   it("follows the password rules", () => {
     expect(getNewPasswordError("")).toBe("Choose a password.")
     expect(getNewPasswordError("longenough")).toBe(
-      "Use 8 characters or more, with a number or symbol."
+      "Use 8+ characters, with a number or symbol."
     )
     expect(getNewPasswordError("longenough!")).toBeUndefined()
   })
 
-  it("lists which rules are met", () => {
-    expect(getPasswordChecks("abc1").map(({ isMet }) => isMet)).toEqual([
-      false,
-      true,
-    ])
+  it("asks for the length the server wants", () => {
+    expect(getPasswordHint(10)).toBe("10+ characters, 1 number or symbol")
+    expect(getNewPasswordError("ninechar1", 10)).toBe(
+      "Use 10+ characters, with a number or symbol."
+    )
+  })
+})
+
+describe("getConfirmPasswordError", () => {
+  it("wants the same password, to the letter", () => {
+    expect(getConfirmPasswordError("longenough!", "")).toBe(
+      "Enter your password again."
+    )
+    expect(getConfirmPasswordError("longenough!", "Longenough!")).toBe(
+      "The passwords don't match."
+    )
+    expect(getConfirmPasswordError("longenough!", "longenough! ")).toBe(
+      "The passwords don't match."
+    )
+    expect(
+      getConfirmPasswordError("longenough!", "longenough!")
+    ).toBeUndefined()
   })
 })
 

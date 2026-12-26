@@ -267,22 +267,8 @@ export function getNameError(name: string) {
 /** The shortest password; match it to your server's. */
 export const MIN_PASSWORD_LENGTH = 8
 
-export function getPasswordChecks(
-  password: string,
-  minLength = MIN_PASSWORD_LENGTH
-) {
-  return [
-    {
-      id: "length",
-      label: `${minLength} characters or more`,
-      isMet: password.length >= minLength,
-    },
-    {
-      id: "number",
-      label: "A number or symbol",
-      isMet: /[\d\W_]/.test(password.replace(/\s/g, "")),
-    },
-  ]
+export function getPasswordHint(minLength = MIN_PASSWORD_LENGTH) {
+  return `${minLength}+ characters, 1 number or symbol`
 }
 
 export function getNewPasswordError(
@@ -290,10 +276,19 @@ export function getNewPasswordError(
   minLength = MIN_PASSWORD_LENGTH
 ) {
   if (!password) return "Choose a password."
-  if (getPasswordChecks(password, minLength).some(({ isMet }) => !isMet)) {
-    return `Use ${minLength} characters or more, with a number or symbol.`
+  const hasNumberOrSymbol = /[\d\W_]/.test(password.replace(/\s/g, ""))
+  if (password.length < minLength || !hasNumberOrSymbol) {
+    return `Use ${minLength}+ characters, with a number or symbol.`
   }
   return undefined
+}
+
+export function getConfirmPasswordError(
+  password: string,
+  confirmation: string
+) {
+  if (!confirmation) return "Enter your password again."
+  return confirmation === password ? undefined : "The passwords don't match."
 }
 
 /** The digits of a pasted code, however the email wrote it. */

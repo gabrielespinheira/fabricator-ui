@@ -3,10 +3,7 @@
 import * as React from "react"
 
 import { AuthLink } from "@/registry/bases/__base__/blocks/auth-01/components/auth-frame"
-import {
-  type AuthFailure,
-  getEmailError,
-} from "@/registry/bases/__base__/blocks/auth-01/lib/auth-model"
+import { type AuthFailure } from "@/registry/bases/__base__/blocks/auth-01/lib/auth-model"
 import {
   Field,
   FieldError,
@@ -24,7 +21,6 @@ export function AuthEmailField({
   error,
   failure,
   onChange,
-  onError,
 }: {
   inputRef: React.Ref<HTMLInputElement>
   label?: string
@@ -36,7 +32,6 @@ export function AuthEmailField({
   error?: string
   failure?: AuthFailure
   onChange: (value: string) => void
-  onError: (error: string | undefined) => void
 }) {
   const refusal = failure?.place === "email" ? failure : undefined
   const message = error ?? refusal?.message
@@ -58,35 +53,24 @@ export function AuthEmailField({
         data-auth-arrival={isArrival || undefined}
         aria-invalid={message ? true : undefined}
         aria-describedby={message ? "auth-email-error" : undefined}
-        onChange={(event) => {
-          onChange(event.target.value)
-          if (error) onError(undefined)
-        }}
-        onBlur={() => {
-          // Only a typed address is checked on leaving; an empty field waits
-          // for submit.
-          if (value) onError(getEmailError(value))
-        }}
+        onChange={(event) => onChange(event.target.value)}
       />
-      {/* Always a line high, so nothing moves when a message comes or goes. */}
-      <div className="-mt-(--density-4) min-h-lh text-(length:--type-sm-size) leading-(--type-sm-leading)">
-        {message && (
-          <FieldError id="auth-email-error">
-            {message}
-            {!error && refusal?.link && (
-              <>
-                {" "}
-                <AuthLink
-                  view={refusal.link.view}
-                  className="rounded-(--radius-mark) underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {refusal.link.label}
-                </AuthLink>
-              </>
-            )}
-          </FieldError>
-        )}
-      </div>
+      {message && (
+        <FieldError id="auth-email-error">
+          {message}
+          {!error && refusal?.link && (
+            <>
+              {" "}
+              <AuthLink
+                view={refusal.link.view}
+                className="rounded-(--radius-mark) underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {refusal.link.label}
+              </AuthLink>
+            </>
+          )}
+        </FieldError>
+      )}
     </Field>
   )
 }

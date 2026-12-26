@@ -11,6 +11,7 @@ import {
   type AuthMethod,
   type AuthResult,
   getAuthFailure,
+  getConfirmPasswordError,
   getEmailError,
   getNameError,
   getNewPasswordError,
@@ -24,7 +25,12 @@ import {
 } from "@/registry/bases/__base__/ui/field"
 import { Input } from "@/registry/bases/__base__/ui/input"
 
-type Errors = { name?: string; email?: string; password?: string }
+type Errors = {
+  name?: string
+  email?: string
+  password?: string
+  confirmation?: string
+}
 
 export function AuthSignUpForm({
   email,
@@ -45,12 +51,14 @@ export function AuthSignUpForm({
 }) {
   const [name, setName] = React.useState(draft?.name ?? "")
   const [password, setPassword] = React.useState(draft?.password ?? "")
+  const [confirmation, setConfirmation] = React.useState(draft?.password ?? "")
   const [errors, setErrors] = React.useState<Errors>({})
   const [failure, setFailure] = React.useState<AuthFailure>()
   const [isReturning] = React.useState(draft !== undefined)
   const nameRef = React.useRef<HTMLInputElement>(null)
   const emailRef = React.useRef<HTMLInputElement>(null)
   const passwordRef = React.useRef<HTMLInputElement>(null)
+  const confirmationRef = React.useRef<HTMLInputElement>(null)
 
   // Runs once the fields are enabled again, so they can take the focus.
   React.useEffect(() => {
@@ -63,19 +71,27 @@ export function AuthSignUpForm({
   const setError = (field: keyof Errors, error: string | undefined) =>
     setErrors((current) => ({ ...current, [field]: error }))
 
+  // Once both are typed and one is left, so nobody is corrected mid-word.
+  const checkMatch = () => {
+    if (!password || !confirmation) return
+    setError("confirmation", getConfirmPasswordError(password, confirmation))
+  }
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const nextErrors = {
       name: getNameError(name),
       email: getEmailError(email),
       password: getNewPasswordError(password, minPasswordLength),
+      confirmation: getConfirmPasswordError(password, confirmation),
     }
     setErrors(nextErrors)
     setFailure(undefined)
     const firstInvalid =
       (nextErrors.name && nameRef) ||
       (nextErrors.email && emailRef) ||
-      (nextErrors.password && passwordRef)
+      (nextErrors.password && passwordRef) ||
+      (nextErrors.confirmation && confirmationRef)
     if (firstInvalid) {
       firstInvalid.current?.focus()
       return
@@ -88,7 +104,7 @@ export function AuthSignUpForm({
     <form noValidate aria-labelledby={AUTH_TITLE_ID} onSubmit={handleSubmit}>
       {/* A disabled fieldset disables every control while signing up. */}
       <fieldset disabled={pending !== undefined} className="contents">
-        <FieldGroup className="gap-(--density-8)">
+        <FieldGroup>
           <Field data-invalid={errors.name ? true : undefined}>
             <FieldLabel htmlFor="auth-name">Full name</FieldLabel>
             <Input
@@ -106,13 +122,8 @@ export function AuthSignUpForm({
                 setName(event.target.value)
                 if (errors.name) setError("name", undefined)
               }}
-              onBlur={() => {
-                if (name) setError("name", getNameError(name))
-              }}
             />
-            <div className="-mt-(--density-4) min-h-lh text-(length:--type-sm-size) leading-(--type-sm-leading)">
-              <FieldError id="auth-name-error">{errors.name}</FieldError>
-            </div>
+            <FieldError id="auth-name-error">{errors.name}</FieldError>
           </Field>
           <AuthEmailField
             inputRef={emailRef}
@@ -124,9 +135,9 @@ export function AuthSignUpForm({
             failure={failure}
             onChange={(value) => {
               onEmailChange(value)
+              if (errors.email) setError("email", undefined)
               if (failure?.place === "email") setFailure(undefined)
             }}
-            onError={(error) => setError("email", error)}
           />
           <AuthPasswordField
             inputRef={passwordRef}
@@ -134,19 +145,36 @@ export function AuthSignUpForm({
             value={password}
             error={errors.password}
             minLength={minPasswordLength}
+            enterKeyHint="next"
             onChange={(value) => {
               setPassword(value)
-              if (errors.password) setError("password", undefined)
+              setErrors((current) => ({
+                ...current,
+                password: undefined,
+                confirmation: undefined,
+              }))
             }}
+            onBlur={checkMatch}
+          />
+          <AuthPasswordField
+            inputRef={confirmationRef}
+            label="Confirm password"
+            kind="confirm"
+            value={confirmation}
+            error={errors.confirmation}
+            isMatch={confirmation !== "" && confirmation === password}
+            onChange={(value) => {
+              setConfirmation(value)
+              if (errors.confirmation) setError("confirmation", undefined)
+            }}
+            onBlur={checkMatch}
           />
           {failure && failure.place !== "email" && (
-            <AuthAlert className="mt-(--density-12)">
-              {failure.message}
-            </AuthAlert>
+            <AuthAlert>{failure.message}</AuthAlert>
           )}
           <Button
             type="submit"
-            className="mt-(--density-16) w-full"
+            className="w-full"
             loading={pending === "email"}
           >
             Create account

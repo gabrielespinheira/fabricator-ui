@@ -50,7 +50,7 @@ export function AuthResetForm({
   return (
     <form noValidate aria-labelledby={AUTH_TITLE_ID} onSubmit={handleSubmit}>
       <fieldset disabled={isPending} className="contents">
-        <FieldGroup className="gap-(--density-8)">
+        <FieldGroup>
           <AuthEmailField
             inputRef={inputRef}
             enterKeyHint="send"
@@ -60,14 +60,12 @@ export function AuthResetForm({
             failure={failure}
             onChange={(value) => {
               onEmailChange(value)
+              setError(undefined)
               if (failure?.place === "email") setFailure(undefined)
             }}
-            onError={setError}
           />
           {failure && failure.place !== "email" && (
-            <AuthAlert className="mb-(--density-12)">
-              {failure.message}
-            </AuthAlert>
+            <AuthAlert>{failure.message}</AuthAlert>
           )}
           <Button type="submit" className="w-full" loading={isPending}>
             Send code

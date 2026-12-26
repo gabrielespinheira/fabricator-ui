@@ -7,6 +7,7 @@ import {
   type AuthResult,
   type AuthView,
   getAuthFailure,
+  getConfirmPasswordError,
   getEmailError,
   getNameError,
   getNewPasswordError,
@@ -30,7 +31,12 @@ import { Text } from "@/registry/native/ui/text"
 
 type InputRef = React.ComponentRef<typeof Input>
 
-type Errors = { name?: string; email?: string; password?: string }
+type Errors = {
+  name?: string
+  email?: string
+  password?: string
+  confirmation?: string
+}
 
 export function AuthSignUpForm({
   email,
@@ -53,12 +59,14 @@ export function AuthSignUpForm({
 }) {
   const [name, setName] = React.useState(draft?.name ?? "")
   const [password, setPassword] = React.useState(draft?.password ?? "")
+  const [confirmation, setConfirmation] = React.useState(draft?.password ?? "")
   const [errors, setErrors] = React.useState<Errors>({})
   const [failure, setFailure] = React.useState<AuthFailure>()
   const [isReturning] = React.useState(draft !== undefined)
   const nameRef = React.useRef<InputRef>(null)
   const emailRef = React.useRef<InputRef>(null)
   const passwordRef = React.useRef<InputRef>(null)
+  const confirmationRef = React.useRef<InputRef>(null)
   const isPending = pending !== undefined
 
   // A phone's keyboard would cover the page, so nothing takes the focus on
@@ -78,19 +86,27 @@ export function AuthSignUpForm({
   const setError = (field: keyof Errors, error: string | undefined) =>
     setErrors((current) => ({ ...current, [field]: error }))
 
+  // Once both are typed and one is left, so nobody is corrected mid-word.
+  const checkMatch = () => {
+    if (!password || !confirmation) return
+    setError("confirmation", getConfirmPasswordError(password, confirmation))
+  }
+
   const submit = async () => {
     if (isPending) return
     const nextErrors = {
       name: getNameError(name),
       email: getEmailError(email),
       password: getNewPasswordError(password, minPasswordLength),
+      confirmation: getConfirmPasswordError(password, confirmation),
     }
     setErrors(nextErrors)
     setFailure(undefined)
     const firstInvalid =
       (nextErrors.name && nameRef) ||
       (nextErrors.email && emailRef) ||
-      (nextErrors.password && passwordRef)
+      (nextErrors.password && passwordRef) ||
+      (nextErrors.confirmation && confirmationRef)
     if (firstInvalid) {
       firstInvalid.current?.focus()
       return
@@ -100,7 +116,7 @@ export function AuthSignUpForm({
   }
 
   return (
-    <FieldGroup className="gap-(--density-8)">
+    <FieldGroup>
       <Field data-invalid={errors.name ? true : undefined}>
         <FieldLabel>Full name</FieldLabel>
         <Input
@@ -120,13 +136,8 @@ export function AuthSignUpForm({
             if (errors.name) setError("name", undefined)
           }}
           onSubmitEditing={() => emailRef.current?.focus()}
-          onBlur={() => {
-            if (name) setError("name", getNameError(name))
-          }}
         />
-        <View className="-mt-(--density-4) min-h-(--type-sm-leading)">
-          {errors.name ? <FieldError>{errors.name}</FieldError> : null}
-        </View>
+        {errors.name ? <FieldError>{errors.name}</FieldError> : null}
       </Field>
       <AuthEmailField
         inputRef={emailRef}
@@ -139,29 +150,51 @@ export function AuthSignUpForm({
         failure={failure}
         onChange={(value) => {
           onEmailChange(value)
+          if (errors.email) setError("email", undefined)
           if (failure?.place === "email") setFailure(undefined)
         }}
-        onError={(error) => setError("email", error)}
         onOpen={onOpen}
         onSubmit={() => passwordRef.current?.focus()}
       />
       <AuthPasswordField
         inputRef={passwordRef}
+        kind="new"
         value={password}
         error={errors.password}
         minLength={minPasswordLength}
         editable={!isPending}
+        returnKeyType="next"
         onChange={(value) => {
           setPassword(value)
-          if (errors.password) setError("password", undefined)
+          setErrors((current) => ({
+            ...current,
+            password: undefined,
+            confirmation: undefined,
+          }))
         }}
+        onBlur={checkMatch}
+        onSubmit={() => confirmationRef.current?.focus()}
+      />
+      <AuthPasswordField
+        inputRef={confirmationRef}
+        label="Confirm password"
+        kind="confirm"
+        value={confirmation}
+        error={errors.confirmation}
+        isMatch={confirmation !== "" && confirmation === password}
+        editable={!isPending}
+        onChange={(value) => {
+          setConfirmation(value)
+          if (errors.confirmation) setError("confirmation", undefined)
+        }}
+        onBlur={checkMatch}
         onSubmit={() => void submit()}
       />
       {failure && failure.place !== "email" ? (
-        <AuthAlert className="mt-(--density-12)">{failure.message}</AuthAlert>
+        <AuthAlert>{failure.message}</AuthAlert>
       ) : null}
       <Button
-        className="mt-(--density-16) w-full"
+        className="w-full"
         loading={pending === "email"}
         disabled={isPending}
         onPress={() => void submit()}
