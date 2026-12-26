@@ -168,7 +168,9 @@ export function glide(
   const steps = getSteps(from, to, velocity ?? last?.velocity ?? ZERO, spring)
   const animation = element.animate(
     draw(steps.map(({ x, y }) => ({ x: x.value, y: y.value }))),
-    (steps.length - 1) * STEP
+    // Safari's clock may stand still for as long as a change takes. Until it
+    // gets to the start, this is where the first step holds the element.
+    { duration: (steps.length - 1) * STEP, fill: "backwards" }
   )
   // It sets off from the last frame. An animation waits for the next one, so
   // each change of course would hold the element still for a frame.
