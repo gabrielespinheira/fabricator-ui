@@ -30,7 +30,7 @@
      rest, foreground when lit or open. A leading icon rests in grey. Hover is
      bg-hover where there is no fluid container. Focus is a 1px blue ring. */
 .cn-accordion-trigger {
-  @apply cursor-pointer gap-(--density-8) rounded-[max(var(--radius-mark),calc(var(--radius-surface)-var(--density-4)))] px-(--density-12) py-(--density-8) text-start text-(length:--type-h4-size) leading-(--type-h4-leading) font-medium text-foreground/80 transition-[color,background-color] duration-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring in-data-[fluid-hover]:hover:bg-transparent aria-expanded:text-foreground data-fluid-hover-active:text-foreground **:data-[slot=accordion-trigger-icon]:ms-auto **:data-[slot=accordion-trigger-icon]:mt-[calc((var(--type-h4-size)*var(--type-h4-leading)-var(--density-icon-14))/2)] **:data-[slot=accordion-trigger-icon]:size-(--density-icon-14) [&>svg:not([data-slot=accordion-trigger-icon])]:mt-[calc((var(--type-h4-size)*var(--type-h4-leading)-var(--density-icon-16))/2)] [&>svg:not([data-slot=accordion-trigger-icon])]:shrink-0 [&>svg:not([data-slot=accordion-trigger-icon])]:text-muted-foreground [&>svg:not([data-slot=accordion-trigger-icon],[class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([data-slot=accordion-trigger-icon],[class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
+  @apply cursor-pointer gap-(--density-8) rounded-[max(var(--radius-mark),calc(var(--radius-surface)-var(--density-4)))] px-(--density-12) py-(--density-8) text-start text-(length:--type-h4-size) leading-(--type-h4-leading) font-medium tracking-(--type-h4-tracking) text-foreground/80 transition-[color,background-color] duration-feedback hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring in-data-[fluid-hover]:hover:bg-transparent aria-expanded:text-foreground data-fluid-hover-active:text-foreground **:data-[slot=accordion-trigger-icon]:ms-auto **:data-[slot=accordion-trigger-icon]:mt-[calc((var(--type-h4-size)*var(--type-h4-leading)-var(--density-icon-14))/2)] **:data-[slot=accordion-trigger-icon]:size-(--density-icon-14) [&>svg:not([data-slot=accordion-trigger-icon])]:mt-[calc((var(--type-h4-size)*var(--type-h4-leading)-var(--density-icon-16))/2)] [&>svg:not([data-slot=accordion-trigger-icon])]:shrink-0 [&>svg:not([data-slot=accordion-trigger-icon])]:text-muted-foreground [&>svg:not([data-slot=accordion-trigger-icon],[class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'])]:size-(--density-icon-16) [&>svg:not([data-slot=accordion-trigger-icon],[class^='size-'],[class*='_size-'],[class^='w-'],[class*='_w-'],[class^='h-'],[class*='_h-'],[class^='stroke-'],[class*='_stroke-'])]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
 /* One chevron that points to the end and turns a quarter to point down
@@ -2102,7 +2102,7 @@
 }
 
 .cn-canvas-diagram-row-type {
-  @apply font-mono text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground code-fit;
 }
 
 /* A line may leave a row on either side, so the dot of a joined row would
@@ -3753,7 +3753,7 @@
 /* After a command, the arguments still to type, as a mono hint in the
      overlay: <required> and [optional], the next one underlined. */
 .cn-chat-input-argument-hint {
-  @apply font-mono text-[0.9em] text-muted-foreground;
+  @apply font-mono text-[0.875em] text-muted-foreground code-fit;
 }
 
 .cn-chat-input-argument {
@@ -3957,7 +3957,7 @@
 
 /* Commands read bold; skills mono in the skill tint, as their mentions. */
 .cn-chat-input-command-name {
-  @apply font-medium text-foreground in-data-[kind=skill]:font-mono in-data-[kind=skill]:text-(length:--type-sm-size) in-data-[kind=skill]:leading-(--type-sm-leading) in-data-[kind=skill]:text-[oklch(from_var(--info-text)_l_c_calc(h_+_50))];
+  @apply font-medium text-foreground in-data-[kind=skill]:font-mono in-data-[kind=skill]:text-(length:--type-sm-size) in-data-[kind=skill]:leading-(--type-sm-leading) in-data-[kind=skill]:text-[oklch(from_var(--info-text)_l_c_calc(h_+_50))] in-data-[kind=skill]:code-fit;
 }
 
 /* The highlighted row's fill lowers the muted text's contrast below
@@ -4265,7 +4265,7 @@
      coloured lines stay on the same pixels in every browser. 16px on phones,
      where a smaller field makes the browser zoom in. */
 .cn-code-editor-scroller {
-  @apply scroll-fade-y font-mono text-base leading-[round(1.625em,1px)] tracking-normal md:text-(length:--density-text-14);
+  @apply scroll-fade-y font-mono text-base leading-[round(calc(var(--type-code-leading)*1em),1px)] tracking-normal code-fit md:text-(length:--type-code-size);
 }
 
 .cn-code-editor-page {
@@ -4435,7 +4435,7 @@
      below its fields' own widths (the component sets their characters and
      count), so it wraps whole instead. */
 .cn-color-picker-fields {
-  @apply shrink-0 grow basis-[calc(var(--color-picker-fields-chars)*1ch+var(--color-picker-fields-count)*(1ch+var(--density-6)+var(--density-4)*2+2px)+(var(--color-picker-fields-count)-1)*var(--density-4))] gap-(--density-4) font-mono text-base md:text-(length:--type-sm-size);
+  @apply shrink-0 grow basis-[calc(var(--color-picker-fields-chars)*1ch+var(--color-picker-fields-count)*(1ch+var(--density-6)+var(--density-4)*2+2px)+(var(--color-picker-fields-count)-1)*var(--density-4))] gap-(--density-4) font-mono text-base code-fit md:text-(length:--type-sm-size);
 }
 
 /* An Input Group 32px tall, so it frames, hovers and focuses like every
@@ -4444,7 +4444,7 @@
      shared out, so "0.40" never clips while "#" and six digits get their
      room. While its letter is dragged, it holds the hover tint. */
 .cn-color-picker-field {
-  @apply h-(--density-32) min-w-0 shrink grow basis-[calc((var(--color-picker-field-chars)+1)*1ch+var(--density-6)+var(--density-4)*2+2px)] font-mono text-base data-scrubbing:bg-muted/50 md:text-(length:--type-sm-size);
+  @apply h-(--density-32) min-w-0 shrink grow basis-[calc((var(--color-picker-field-chars)+1)*1ch+var(--density-6)+var(--density-4)*2+2px)] font-mono text-base code-fit data-scrubbing:bg-muted/50 md:text-(length:--type-sm-size);
 }
 
 /* The letter names the channel and scrubs it sideways; muted, in the sans
@@ -4457,7 +4457,7 @@
 /* Mono and tabular, so a value doesn't shift as it changes. At least 4px
      after the letter, so compact never sets the two side by side. */
 .cn-color-picker-field-input {
-  @apply h-full min-w-0 py-0! ps-[max(var(--density-4),--spacing(1))]! pe-(--density-4)! font-mono text-base leading-(--density-32) tabular-nums md:text-(length:--type-sm-size);
+  @apply h-full min-w-0 py-0! ps-[max(var(--density-4),--spacing(1))]! pe-(--density-4)! font-mono text-base leading-(--density-32) tabular-nums code-fit md:text-(length:--type-sm-size);
 }
 
 /* One row that never wraps: past the panel's width it scrolls sideways,
@@ -4494,7 +4494,7 @@
 }
 
 .cn-color-picker-trigger-value {
-  @apply font-mono;
+  @apply font-mono code-fit;
 }
 
 .cn-color-picker-trigger-label {
@@ -4857,7 +4857,7 @@
 
 /* The model id is a code, so it's mono and gives way first. */
 .cn-context-window-model {
-  @apply min-w-0 truncate font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply min-w-0 truncate font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground code-fit;
 }
 
 /* MARK: Summary */
@@ -4873,7 +4873,7 @@
 }
 
 .cn-context-window-used {
-  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold text-foreground in-data-[level=full]:text-destructive-text in-data-[level=high]:text-warning-text;
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground in-data-[level=full]:text-destructive-text in-data-[level=high]:text-warning-text;
 }
 
 .cn-context-window-limit {
@@ -4946,7 +4946,7 @@
 }
 
 .cn-context-window-item-label {
-  @apply min-w-0 flex-1 truncate font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply min-w-0 flex-1 truncate font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground code-fit;
 }
 
 .cn-context-window-item-value {
@@ -6639,7 +6639,7 @@
 }
 
 .cn-editor-code-pre {
-  @apply overflow-x-auto px-(--density-16) py-(--density-12) font-mono text-(length:--density-text-14) leading-relaxed whitespace-pre;
+  @apply overflow-x-auto px-(--density-16) py-(--density-12) font-mono text-(length:--type-code-size) leading-(--type-code-leading) whitespace-pre code-fit;
 }
 
 /* A table in the document. A click or tap edits it in place; on hover its
@@ -6900,7 +6900,7 @@
 }
 
 .cn-event-calendar-title-trigger {
-  @apply max-w-full min-w-44 justify-between gap-(--density-8) px-(--density-12) text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold text-foreground group-data-compact/event-calendar:min-w-0;
+  @apply max-w-full min-w-44 justify-between gap-(--density-8) px-(--density-12) text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground group-data-compact/event-calendar:min-w-0;
 }
 
 .cn-event-calendar-title-icon {
@@ -7030,7 +7030,7 @@
 }
 
 .cn-event-calendar-day-header-number {
-  @apply flex size-(--density-30) shrink-0 items-center justify-center rounded-full text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold text-foreground tabular-nums transition-colors duration-feedback ease-feedback hover:bg-hover data-today:bg-primary data-today:text-primary-foreground data-today:hover:bg-primary-hover;
+  @apply flex size-(--density-30) shrink-0 items-center justify-center rounded-full text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground tabular-nums transition-colors duration-feedback ease-feedback hover:bg-hover data-today:bg-primary data-today:text-primary-foreground data-today:hover:bg-primary-hover;
 }
 
 /* Month cells: a hairline grid, the date's number top-centre,
@@ -7308,7 +7308,7 @@
 }
 
 .cn-event-calendar-event-details-title {
-  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold text-balance;
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance;
 }
 
 .cn-event-calendar-event-details-time {
@@ -7382,7 +7382,7 @@
 }
 
 .cn-event-calendar-agenda-date-number {
-  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tabular-nums in-data-today:text-primary-text;
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) tabular-nums in-data-today:text-primary-text;
 }
 
 .cn-event-calendar-agenda-date-label {
@@ -7544,7 +7544,7 @@
      ellipsis: the folder in grey goes first, then the name in the text
      colour, so the extension stays. */
 .cn-file-diff-path {
-  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground code-fit;
 }
 
 .cn-file-diff-directory {
@@ -7610,7 +7610,7 @@
      first row meets, so a changed line's fill doesn't float under the header.
      Capped at 260px; it scrolls and fades at its edges beyond that. */
 .cn-file-diff-content {
-  @apply max-h-65 scroll-fade-y border-t border-border/60 pb-(--density-4) font-mono text-(length:--density-text-14) leading-relaxed outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset;
+  @apply max-h-65 scroll-fade-y border-t border-border/60 pb-(--density-4) font-mono text-(length:--type-code-size) leading-(--type-code-leading) outline-none code-fit focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset;
 }
 
 /* Unified rows scroll sideways; split halves wrap, so neither side hides
@@ -9506,7 +9506,7 @@
 }
 
 .cn-markdown-code {
-  @apply rounded-[0.3em] bg-hover px-[0.3em] py-[0.1em] font-mono text-[0.875em];
+  @apply rounded-[0.3em] bg-hover px-[0.3em] py-[0.1em] font-mono text-[0.875em] code-fit;
 }
 
 /* A quote is a muted block behind a 2px bar. */
@@ -9589,11 +9589,11 @@
 /* Markdown the model doesn't represent (HTML, footnotes, math) shows as
      its source, quiet and monospace, so nothing is hidden. */
 .cn-markdown-raw {
-  @apply font-mono text-[0.875em] text-muted-foreground;
+  @apply font-mono text-[0.875em] text-muted-foreground code-fit;
 }
 
 .cn-markdown-raw-block {
-  @apply rounded-(--radius-inner) bg-muted p-[0.75em] font-mono text-[0.8125em] whitespace-pre-wrap text-muted-foreground;
+  @apply rounded-(--radius-inner) bg-muted p-[0.75em] font-mono text-[0.875em] whitespace-pre-wrap text-muted-foreground code-fit;
 }
 
 /* MARK: Streaming */
@@ -12929,11 +12929,11 @@
 }
 
 /* The code scrolls both ways inside the panel and fades at the top and
-     bottom edges while there is more. 14px mono on a relaxed line height,
-     caption mono 10px in from a well's edges; wrapping breaks anywhere so a
+     bottom edges while there is more. Drawn in the code size, 10px
+     in from a well's edges; wrapping breaks anywhere so a
      long URL can't push the panel wider. */
 .cn-syntax-highlight-content {
-  @apply scroll-fade-y py-(--density-12) font-mono text-(length:--density-text-14) leading-relaxed focus-visible:ring-ring focus-visible:ring-inset focus-visible:not-data-pointer-focus:ring-1 in-data-[variant=plain]:py-0 in-data-[variant=plain]:text-(length:--type-sm-size) in-data-[variant=plain]:leading-(--type-sm-leading) in-data-[variant=well]:py-(--density-10) in-data-[variant=well]:text-(length:--type-sm-size) in-data-[variant=well]:leading-(--type-sm-leading) data-wrap:whitespace-pre-wrap;
+  @apply scroll-fade-y py-(--density-12) font-mono text-(length:--type-code-size) leading-(--type-code-leading) code-fit focus-visible:ring-ring focus-visible:ring-inset focus-visible:not-data-pointer-focus:ring-1 in-data-[variant=plain]:py-0 in-data-[variant=well]:py-(--density-10) data-wrap:whitespace-pre-wrap;
 }
 
 .cn-syntax-highlight-code {
@@ -14269,7 +14269,7 @@
 }
 
 .cn-tool-approval-tool {
-  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground code-fit;
 }
 
 .cn-tool-approval-badge {
@@ -14320,7 +14320,7 @@
 }
 
 .cn-tool-approval-parameter-value {
-  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) break-all text-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) break-all text-foreground code-fit;
 }
 
 /* One primary, the split Always allow, then Deny pushed to the end. In a
@@ -14408,7 +14408,7 @@
 /* An MCP server's monogram in the icon's place: neutral, so the work keeps
      the colour. */
 .cn-tool-call-monogram {
-  @apply size-(--density-icon-16) rounded-(--radius-mark) bg-muted font-mono text-(length:--type-xs-size) leading-none font-semibold text-muted-foreground;
+  @apply size-(--density-icon-16) rounded-(--radius-mark) bg-muted font-mono text-(length:--type-xs-size) leading-none font-semibold text-muted-foreground code-fit;
 }
 
 /* The work in words. Running, it is muted with the foreground sweeping
@@ -14435,13 +14435,13 @@
 /* What it touched reads first: a file's name, a command's program, a URL's
      host. Code is caption mono. */
 .cn-tool-call-target-primary {
-  @apply font-medium text-foreground in-[[data-slot=tool-call-target][data-kind=code]]:font-mono in-[[data-slot=tool-call-target][data-kind=code]]:text-(length:--type-sm-size) in-[[data-slot=tool-call-target][data-kind=code]]:leading-(--type-sm-leading);
+  @apply font-medium text-foreground in-[[data-slot=tool-call-target][data-kind=code]]:font-mono in-[[data-slot=tool-call-target][data-kind=code]]:text-(length:--type-sm-size) in-[[data-slot=tool-call-target][data-kind=code]]:leading-(--type-sm-leading) in-[[data-slot=tool-call-target][data-kind=code]]:code-fit;
 }
 
 /* Then the rest, quieter. It gives way first, and on a narrow line a
      folder, path or aside hides; a command keeps its arguments. */
 .cn-tool-call-target-secondary {
-  @apply shrink-[100] text-muted-foreground in-[[data-slot=tool-call-target][data-kind=code]]:font-mono in-[[data-slot=tool-call-target][data-kind=code]]:text-(length:--type-sm-size) in-[[data-slot=tool-call-target][data-kind=code]]:leading-(--type-sm-leading) not-in-[[data-slot=tool-call-target][data-kind=code]]:@max-md/tool-call:hidden;
+  @apply shrink-[100] text-muted-foreground in-[[data-slot=tool-call-target][data-kind=code]]:font-mono in-[[data-slot=tool-call-target][data-kind=code]]:text-(length:--type-sm-size) in-[[data-slot=tool-call-target][data-kind=code]]:leading-(--type-sm-leading) in-[[data-slot=tool-call-target][data-kind=code]]:code-fit not-in-[[data-slot=tool-call-target][data-kind=code]]:@max-md/tool-call:hidden;
 }
 
 .cn-tool-call-suffix {
@@ -14451,7 +14451,7 @@
 /* In a narrow container the tool name, server and meta give way to the
      title. */
 .cn-tool-call-tool {
-  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) @max-md/tool-call:hidden;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) code-fit @max-md/tool-call:hidden;
 }
 
 .cn-tool-call-server {
@@ -14474,11 +14474,11 @@
 
 /* The HTTP method as a small mono chip on the mark corner. */
 .cn-tool-call-method {
-  @apply rounded-(--radius-mark) bg-muted px-(--density-4) font-mono text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-foreground;
+  @apply rounded-(--radius-mark) bg-muted px-(--density-4) font-mono text-(length:--type-xs-size) leading-(--type-xs-leading) font-medium text-foreground code-fit;
 }
 
 .cn-tool-call-path {
-  @apply font-mono;
+  @apply font-mono code-fit;
 }
 
 /* Approval, counts, result and duration at the end, in caption size and
@@ -14529,7 +14529,7 @@
 
 /* Output, input and bodies sit in Syntax Highlight's well rather than its
      raised panel, so a running command reads as part of the reply; the well
-     brings the caption mono, the streaming caret and Copy in its corner.
+     brings the code size, the streaming caret and Copy in its corner.
      Capped at 168px; it scrolls and fades at its edges beyond that. As lines
      stream in, the well eases to its new height on the move timing. */
 .cn-tool-call-output-content {
@@ -14540,7 +14540,7 @@
      well's height for one line and its 16px inset, so the first line replaces
      it in place with its caret where the note's was. */
 .cn-tool-call-output-waiting {
-  @apply min-h-[calc(1lh+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground [--shimmer-color:var(--foreground)];
+  @apply min-h-[calc(1lh+var(--density-10)*2)] gap-(--density-8) rounded-(--radius-surface) bg-muted px-(--density-16) text-(length:--type-code-size) leading-(--type-code-leading) text-muted-foreground [--shimmer-color:var(--foreground)];
 }
 
 /* Syntax Highlight's streaming caret, before there is a line to hold it. */
@@ -14590,7 +14590,7 @@
 }
 
 .cn-tool-call-argument-value {
-  @apply line-clamp-4 font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) wrap-anywhere text-foreground;
+  @apply line-clamp-4 font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) wrap-anywhere text-foreground code-fit;
 }
 
 /* Prose in the body, a step quieter than the reply. While it streams only

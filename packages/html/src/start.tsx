@@ -45,7 +45,7 @@ export type RuntimeConfig = {
   loadAuthorStyles(): Promise<() => Promise<void>>
   stylesheetHref: string
   /** The default font, Inter. Pages offline fall back to the system font. */
-  fontHref: string
+  fontHrefs: readonly string[]
   /**
    * Reads a theme in its text form (`primary=260_0.15,radius=large`, the theme
    * contract): the attributes and colour seeds to set on <html>, and the
@@ -110,7 +110,7 @@ export function start(config: RuntimeConfig) {
           error: `The theme couldn't load: ${String(error)}`,
         }))
     : Promise.resolve(null)
-  addStyles(config.stylesheetHref, config.fontHref)
+  addStyles(config.stylesheetHref, ...config.fontHrefs)
   let resolveReady: () => void = () => {}
   const ready = new Promise<void>((resolve) => (resolveReady = resolve))
   window.fabricator = {

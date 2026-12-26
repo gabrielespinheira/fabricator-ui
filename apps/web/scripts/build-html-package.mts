@@ -37,6 +37,7 @@ import {
   type ResolvedImport,
 } from "./html-package/example-to-html"
 import {
+  CODE_FONT_STYLESHEET,
   FONT_STYLESHEET,
   getFidelityCss,
   getPageBase,
@@ -413,7 +414,7 @@ async function main() {
       `  loadToaster: () => items.toast().then((item) => ({ Toaster: item.Toaster, show: (title, type) => item.toast.add({ title, type: type === "default" ? undefined : type }) })),`,
       `  loadAuthorStyles: () => Promise.all([import(${JSON.stringify(path.join(runtime, "tailwind/author.ts"))}), import("./author-css.ts")]).then(([author, css]) => () => author.startAuthorStyles(css.default)),`,
       `  stylesheetHref: ${stylesheet},`,
-      `  fontHref: ${JSON.stringify(FONT_STYLESHEET)},`,
+      `  fontHrefs: ${JSON.stringify([FONT_STYLESHEET, CODE_FONT_STYLESHEET])},`,
       `  loadTheme: () => import(${JSON.stringify(path.join(web, "scripts/html-package/read-theme.ts"))}).then((module) => module.readTheme),`,
       `  defaultAttributes: ${JSON.stringify(getThemeAttributes(DEFAULT_THEME))},`,
       `})`,

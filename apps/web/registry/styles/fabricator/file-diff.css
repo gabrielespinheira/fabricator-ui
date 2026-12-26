@@ -32,7 +32,7 @@
      ellipsis: the folder in grey goes first, then the name in the text
      colour, so the extension stays. */
 .cn-file-diff-path {
-  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground code-fit;
 }
 
 .cn-file-diff-directory {
@@ -98,7 +98,7 @@
      first row meets, so a changed line's fill doesn't float under the header.
      Capped at 260px; it scrolls and fades at its edges beyond that. */
 .cn-file-diff-content {
-  @apply max-h-65 scroll-fade-y border-t border-border/60 pb-(--density-4) font-mono text-(length:--density-text-14) leading-relaxed outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset;
+  @apply max-h-65 scroll-fade-y border-t border-border/60 pb-(--density-4) font-mono text-(length:--type-code-size) leading-(--type-code-leading) outline-none code-fit focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset;
 }
 
 /* Unified rows scroll sideways; split halves wrap, so neither side hides

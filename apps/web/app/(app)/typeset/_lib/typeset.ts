@@ -1,6 +1,6 @@
 import { CLI_PACKAGE, formatCommand, lookArgs } from "@fabricator-ui/setup"
 
-import { TYPEFACE_FAMILIES } from "@/lib/site-typefaces"
+import { getTypefaceStyle } from "@/lib/site-typefaces"
 import {
   getInstallHeadingFont,
   isTypeface,
@@ -62,19 +62,9 @@ export function getTypefaceLabel(typeface: Typeface) {
   )
 }
 
-/**
- * The variables that draw a pairing on this site, on any element or a
- * frame's root. Each face keeps its own tracking: SF Pro is tracked by the
- * system (type-scale.ts). The type variables resolve these where they are
- * declared, so the element needs a `data-density` too.
- */
+/** The style that draws a pairing on this site (getTypefaceStyle). */
 export function getPairingStyle({ heading, body }: Pairing) {
-  return {
-    "--font-sans": TYPEFACE_FAMILIES[body],
-    "--font-heading": TYPEFACE_FAMILIES[heading],
-    "--font-tracking": body === "sf-pro" ? "0" : "1",
-    "--font-heading-tracking": heading === "sf-pro" ? "0" : "1",
-  }
+  return getTypefaceStyle(body, heading)
 }
 
 /** The look values a pairing installs, as the CLI's flags and `/init` read them. */

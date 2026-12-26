@@ -107,7 +107,7 @@ export function CodeBlockCommand({
           >
             <pre className="w-max min-w-full">
               <code
-                className="relative font-mono text-sm leading-none text-foreground"
+                className="relative font-mono text-(length:--type-code-size) leading-none text-foreground"
                 data-language="bash"
               >
                 {value}

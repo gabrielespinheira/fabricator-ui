@@ -16,7 +16,7 @@
 
 /* The model id is a code, so it's mono and gives way first. */
 .cn-context-window-model {
-  @apply min-w-0 truncate font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply min-w-0 truncate font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground code-fit;
 }
 
 /* MARK: Summary */
@@ -32,7 +32,7 @@
 }
 
 .cn-context-window-used {
-  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold text-foreground in-data-[level=full]:text-destructive-text in-data-[level=high]:text-warning-text;
+  @apply text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground in-data-[level=full]:text-destructive-text in-data-[level=high]:text-warning-text;
 }
 
 .cn-context-window-limit {
@@ -105,7 +105,7 @@
 }
 
 .cn-context-window-item-label {
-  @apply min-w-0 flex-1 truncate font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+  @apply min-w-0 flex-1 truncate font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground code-fit;
 }
 
 .cn-context-window-item-value {

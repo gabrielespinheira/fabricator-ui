@@ -142,7 +142,7 @@ Series take the chart palette (blue, orange, aqua, amber, magenta, green, violet
 
 ## Typography
 
-Inter is the default sans family; a project can pick Geist, SF Pro or Noto Sans instead, all drawn at the same scale. Use the configured heading family for hierarchy and the monospace family for code, keys and IDs. Reserve larger display type for editorial and marketing surfaces.
+Inter is the default sans family; a project can pick Geist, SF Pro or Noto Sans instead, each fitted to the same scale so its capitals and headings match Inter's. Use the configured heading family for hierarchy and the monospace family for code, keys and IDs. Reserve larger display type for editorial and marketing surfaces.
 
 Every text in the library takes one of ten styles. Pick by the job the text does; `Text` sets any of them outside a component.
 
@@ -158,6 +158,8 @@ Every text in the library takes one of ten styles. Pick by the job the text does
 | `base` | 15/22               | Body, labels, field values, buttons and table cells |
 | `sm`   | 13/18               | Descriptions, helper text, captions and timestamps  |
 | `xs`   | 12/16               | Badges, counters and fine print                     |
+
+Code has a size of its own, `type-code`: 13/20 in blocks, 0.875em inline. Its font follows the typeface.
 
 Text is the same at every density: 15px body text on the web, 17pt on a React Native phone. Only a control's `size` changes it (14px at `sm`, 16px at `lg`). Headings are semibold and tighten as they grow, from −0.02em at `h1` to none at `h6`; text keeps the font's own spacing. Use the same label metrics in a standalone label and a composed field. Validation needs enough leading for a second line.
 

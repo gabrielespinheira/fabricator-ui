@@ -58,9 +58,10 @@ struct EditorTheme {
   /// Each syntax token kind's colour; a kind without one draws in the foreground.
   let syntax: [String: UIColor]
 
-  // The website's Markdown rules, in em of the body size (markdown.css).
+  // The website's Markdown rules, in em of the body size (markdown.css). The
+  // app's Inter has no optical sizes, so headings take twice the web's tracking.
   private static let headingMetrics: [(leading: CGFloat, tracking: CGFloat)] = [
-    (1.267, -0.025), (1.25, -0.02), (1.25, -0.015), (1.28, -0.01), (1.3125, 0), (1.357, 0),
+    (1.267, -0.05), (1.25, -0.04), (1.25, -0.03), (1.28, -0.02), (1.3125, 0), (1.357, 0),
   ]
 
   static func headingMetrics(level: Int) -> (leading: CGFloat, tracking: CGFloat) {

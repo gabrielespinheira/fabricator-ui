@@ -54,7 +54,7 @@
 }
 
 .cn-markdown-code {
-  @apply rounded-[0.3em] bg-hover px-[0.3em] py-[0.1em] font-mono text-[0.875em];
+  @apply rounded-[0.3em] bg-hover px-[0.3em] py-[0.1em] font-mono text-[0.875em] code-fit;
 }
 
 /* A quote is a muted block behind a 2px bar. */
@@ -137,11 +137,11 @@
 /* Markdown the model doesn't represent (HTML, footnotes, math) shows as
      its source, quiet and monospace, so nothing is hidden. */
 .cn-markdown-raw {
-  @apply font-mono text-[0.875em] text-muted-foreground;
+  @apply font-mono text-[0.875em] text-muted-foreground code-fit;
 }
 
 .cn-markdown-raw-block {
-  @apply rounded-(--radius-inner) bg-muted p-[0.75em] font-mono text-[0.8125em] whitespace-pre-wrap text-muted-foreground;
+  @apply rounded-(--radius-inner) bg-muted p-[0.75em] font-mono text-[0.875em] whitespace-pre-wrap text-muted-foreground code-fit;
 }
 
 /* MARK: Streaming */

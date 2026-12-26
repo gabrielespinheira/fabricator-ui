@@ -48,6 +48,7 @@ updated:
   - /docs/foundations/motion
   - /docs/foundations/radius
   - /docs/foundations/theme
+  - /docs/foundations/typography
   - /docs/icons/animated
   - /docs/icons/files
   - /docs/icons/react
@@ -257,6 +258,18 @@ On the web, React Native and HTML wireframes. See [Colors](/docs/foundations/col
 ## Fabricator Emoji
 
 Original flat drawings for all 1,914 emoji in Unicode 17, without the skin-tone variants. They read from 14px up on light and dark, and look the same on every platform. See [Emoji](/docs/icons/emoji).
+
+## Typefaces, fitted
+
+Inter, Geist, SF Pro and Noto Sans now look the same size on the [type scale](/docs/foundations/typography#fonts).
+
+- **Matched size.** Capitals in every face stand as tall as Inter's. Line heights and layouts don't change.
+- **Matched headings.** Geist and Noto Sans headings tighten twice as much, and SF Pro headings now tighten too. In React Native, and in projects that install components as source, Inter headings are tighter to match the website.
+- **Code follows the typeface.** Geist Mono goes with Inter and Geist, Noto Sans Mono with Noto Sans, and the system's mono with SF Pro. New package apps install it.
+- **One code size.** Code blocks, diffs and code fields are 13px on a 20px line, down from 14px, and follow the browser's text size. In React Native they are 15pt, down from 17pt.
+- **Nested fonts.** `data-font` on an element inside the page now sets the spacing of its headings as well as their font.
+
+An existing package app gets the matched sizes with the update. To add its code font, install `@fontsource-variable/geist-mono` or `@fontsource-variable/noto-sans-mono` and import its `index.css`.
 
 ```tsx
 import { Emoji } from "@fabricator-ui/icons/emoji"

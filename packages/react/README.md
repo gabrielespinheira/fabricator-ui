@@ -34,6 +34,7 @@ export const theme = defineTheme({ primary: "260_0.15", radius: "large" })
 
 // app/layout.tsx
 import "@fontsource-variable/inter/opsz.css"
+import "@fontsource-variable/geist-mono/index.css"
 import { FabricatorRoot } from "@fabricator-ui/react/fabricator-root"
 import { getThemeAttributes } from "@fabricator-ui/theme"
 

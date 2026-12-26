@@ -21,6 +21,14 @@ describe("readTheme", () => {
     ])
   })
 
+  it("loads the code face that isn't Inter's", () => {
+    const theme = readTheme("font=noto-sans")
+    expect("fontHrefs" in theme && theme.fontHrefs).toEqual([
+      expect.stringContaining("/noto-sans@"),
+      expect.stringContaining("/noto-sans-mono@"),
+    ])
+  })
+
   it("loads no second Inter", () => {
     const theme = readTheme("font=sf-pro")
     expect("fontHrefs" in theme && theme.fontHrefs).toEqual([])

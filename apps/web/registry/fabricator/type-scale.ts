@@ -3,8 +3,6 @@
 // text styles. The rungs are compact, default and spacious, then React
 // Native's: touch (a phone's default, iOS's 17pt body on iOS and Android), a
 // tablet's large and a phone's large.
-import { STATIC_INTER_TRACKING } from "@/registry/fabricator/typeface"
-
 type Metrics = readonly [size: number, lineHeight: number]
 type Rungs = readonly [Metrics, Metrics, Metrics, Metrics, Metrics, Metrics]
 export type TypeRung = 0 | 1 | 2 | 3 | 4 | 5
@@ -150,6 +148,12 @@ export const TYPE_TRACKING = {
   sm: 0,
   xs: 0,
 } as const satisfies Record<TypeStyle, number>
+
+/**
+ * Tracking for Inter without its optical-size axis: React Native's static
+ * cuts, and copy-in projects, whose installer can't ask for the axis.
+ */
+export const STATIC_INTER_TRACKING = 2
 
 /** The styles `Text` draws in the heading face (`font-heading`). */
 export const HEADING_FACE_STYLES = [

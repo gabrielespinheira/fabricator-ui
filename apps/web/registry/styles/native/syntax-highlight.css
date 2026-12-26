@@ -76,9 +76,9 @@
   @apply py-0;
 }
 
-/* 14pt mono on a relaxed line height, the website's code text. */
+/* The code size (CODE_SCALE), as on the website. */
 .cn-syntax-highlight-content-text {
-  @apply font-mono text-(length:--type-base-size) leading-(--type-base-leading) text-foreground;
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
 }
 
 .cn-syntax-highlight-content-text-variant-well {

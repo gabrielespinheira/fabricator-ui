@@ -2611,6 +2611,11 @@ html.dark {
   line-height: var(--type-metric-leading);
   letter-spacing: var(--type-metric-tracking);
 }
+@utility type-code {
+  font-size: var(--type-code-size);
+  line-height: var(--type-code-leading);
+  letter-spacing: 0em;
+}
 @utility code-fit {
   font-size-adjust: cap-height 0.7275;
 }

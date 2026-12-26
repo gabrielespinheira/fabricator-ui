@@ -79,12 +79,15 @@ describe("getInstalledFonts", () => {
 })
 
 describe("getPairingStyle", () => {
-  it("turns off tracking only for the face the system tracks", () => {
-    expect(getPairingStyle({ heading: "sf-pro", body: "inter" })).toEqual({
+  it("fits each face, and tracks headings by their own face", () => {
+    expect(getPairingStyle({ heading: "geist", body: "inter" })).toEqual({
       "--font-sans": "var(--font-inter)",
-      "--font-heading": "-apple-system, BlinkMacSystemFont, var(--font-inter)",
+      "--font-heading": "var(--font-geist)",
+      "--font-mono": "var(--font-geist-mono)",
+      "--font-fit": "cap-height 0.7275",
       "--font-tracking": "1",
-      "--font-heading-tracking": "0",
+      "--font-heading-tracking": "2",
+      fontSizeAdjust: "cap-height 0.7275",
     })
   })
 })

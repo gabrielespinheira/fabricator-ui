@@ -47,7 +47,7 @@
 }
 
 .cn-canvas-diagram-row-type {
-  @apply font-mono text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground;
+  @apply font-mono text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground code-fit;
 }
 
 /* A line may leave a row on either side, so the dot of a joined row would

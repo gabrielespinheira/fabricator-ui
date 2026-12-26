@@ -42,12 +42,12 @@ type FontsourceFont = { package: string; version: string; stylesheet: string }
 export const CODE_FONTSOURCE: Record<CodeFace, FontsourceFont | null> = {
   "geist-mono": {
     package: "@fontsource-variable/geist-mono",
-    version: "GMV",
+    version: "5.3.1",
     stylesheet: "index.css",
   },
   "noto-sans-mono": {
     package: "@fontsource-variable/noto-sans-mono",
-    version: "NMV",
+    version: "5.3.1",
     stylesheet: "index.css",
   },
   "system-mono": null,
