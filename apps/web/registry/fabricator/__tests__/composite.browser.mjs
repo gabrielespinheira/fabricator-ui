@@ -182,21 +182,24 @@ try {
         }
       })
     )
-  const initialCorners = await radii()
-  assert.equal(initialCorners.length, 3)
-  for (const [outer, inner] of [
-    [0, 1],
-    [1, 2],
-  ]) {
-    assert.equal(
-      initialCorners[inner].radius,
-      initialCorners[outer].radius - initialCorners[outer].inset
-    )
+  /** Each layer shares a centre with the one around it. */
+  const checkNesting = (corners) => {
+    assert.equal(corners.length, 3)
+    for (const [outer, inner] of [
+      [0, 1],
+      [1, 2],
+    ]) {
+      const { radius, inset } = corners[outer]
+      assert.ok(Math.abs(corners[inner].radius - (radius - inset)) < 0.01)
+    }
   }
+  const roomy = await radii()
+  checkNesting(roomy)
   await choose("Padding", "1")
-  const tighter = await radii()
-  assert.equal(tighter[0].radius, initialCorners[0].radius)
-  assert.equal(tighter[2].radius, tighter[0].radius - 2 * tighter[0].inset)
+  const tight = await radii()
+  checkNesting(tight)
+  // A layer that holds things as close as a menu does hugs them.
+  assert.ok(tight[0].radius < roomy[0].radius)
   const scheme = () =>
     page.$eval(
       preview + " > div",
@@ -623,9 +626,17 @@ try {
   await scrollToExample()
   await startDrag(example + " button", -88, 0)
   await page.mouse.up()
-  await waitForText(example, "Archived")
-  await page.click(example + " button")
-  await waitForText(example, "In your inbox")
+  await waitForText(example, "2 in your inbox")
+  // The swipe took the message, and starting on its button didn't press it.
+  const messages = example + " [role=listitem]"
+  await page.waitForFunction(
+    (selector) => document.querySelectorAll(selector).length === 2,
+    {},
+    messages
+  )
+  await page.click(example + " button::-p-text(Undo)")
+  await waitForText(example, "3 in your inbox")
+  assert.equal((await page.$$(messages)).length, 3)
 
   await openLesson("traits/drop")
   const zone = preview + " [data-slot=composite-drop]:has(> input)"

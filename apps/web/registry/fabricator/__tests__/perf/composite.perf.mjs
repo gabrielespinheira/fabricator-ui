@@ -44,7 +44,8 @@ const ELEMENTS = {
   Button: 1,
   Icon: 2,
   Image: 1,
-  Input: 2,
+  // Its label, and a frame around the control.
+  Input: 4,
   Motion: 1,
   Float: 2,
   Fade: 1,
