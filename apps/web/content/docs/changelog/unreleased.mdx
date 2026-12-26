@@ -339,6 +339,10 @@ Measured in Chrome on a page of about 3,150 elements with the App Shell, against
 
 On React Native, Attachment's pinch and pan and Image Compare's divider run on the UI thread, Combobox and Multi Select rows stay as they are while you type, Data Table no longer renders while it scrolls through rows it has, and Signal Map redraws its signals without its map.
 
+### Tauri windows
+
+A desktop app the CLI creates with Tauri lets the page have drag and drop, so dropped files and drags inside the page work. Tauri kept them for itself. In an app you already have, set `dragDropEnabled` to `false` on its window in `tauri.conf.json`.
+
 ## Fabricator Icons
 
 **Animated icons act out what they mean.** Most of them used to erase their strokes and draw them again. Now each one moves its own parts: the trash lid lifts, the bell swings and rings, the download arrow drops into its tray. 152 common icons have a story written for each one. Icons built from a base and a mark move both: the folder takes its tick as it writes itself, and the camera flinches as its slash strikes. The rest move by kind: list rows slide, chart bars grow, clock hands go round and rain falls from its cloud. Every story is under a second, in Outline, Fill and Duotone, and starts and ends on the static drawing. See [Animated](/docs/icons/animated).

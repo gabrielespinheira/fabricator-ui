@@ -141,6 +141,9 @@ export function buildTauriConfig({
           hiddenTitle: true,
           trafficLightPosition: TAURI_LIGHTS,
           transparent: isGlass,
+          // Tauri keeps every drop for itself otherwise, and the page gets
+          // neither a dropped file nor a drag of its own.
+          dragDropEnabled: false,
           ...(isGlass && {
             windowEffects: {
               effects: ["sidebar"],

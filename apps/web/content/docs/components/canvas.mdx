@@ -535,7 +535,7 @@ With a tool in use, Enter places its usual size in free space. Every shortcut be
 
 ## In a Tauri window
 
-Tauri keeps every drag and drop for itself, so dragging from the library and dropping a file do nothing until the window hands them to the page. Set it in `tauri.conf.json`:
+Tauri keeps every drag and drop for itself, so dragging from the library and dropping a file do nothing until the window hands them to the page. An app the CLI creates from the next version on is set up for it. In any other, add it to its window in `tauri.conf.json`:
 
 ```json
 { "app": { "windows": [{ "dragDropEnabled": false }] } }
