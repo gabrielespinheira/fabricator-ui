@@ -1,6 +1,6 @@
-// The Canvas's keyboard: which key does what, which node an arrow key goes
-// to, and how far a nudge moves. Arrows move focus between nodes by where
-// they sit on screen; Alt (Option) with an arrow moves the selection. The
+// Moving about the canvas by keyboard: arrows go between nodes by where they
+// sit on screen, Alt (Option) with an arrow moves the selection, Space picks.
+// Keys that run a command are the command's own (canvas-command-model). The
 // same map drives a hardware keyboard on an iPad.
 
 import { type CanvasRect } from "./canvas-model"
@@ -10,29 +10,8 @@ type CanvasDirection = "left" | "right" | "up" | "down"
 type CanvasKeyAction =
   | { type: "focus"; direction: CanvasDirection }
   | { type: "move"; direction: CanvasDirection; isLarge: boolean }
-  | {
-      type:
-        | "open"
-        | "toggle-select"
-        | "connect"
-        | "delete"
-        | "select-all"
-        | "copy"
-        | "cut"
-        | "paste"
-        | "duplicate"
-        | "undo"
-        | "redo"
-        | "group"
-        | "ungroup"
-        | "zoom-in"
-        | "zoom-out"
-        | "zoom-reset"
-        | "fit-view"
-        | "search"
-        | "menu"
-        | "escape"
-    }
+  | { type: "toggle-select" }
+  | { type: "menu" }
 
 type CanvasKeyInput = {
   key: string
@@ -49,48 +28,22 @@ const ARROWS: Record<string, CanvasDirection> = {
   ArrowDown: "down",
 }
 
-/** The action a key press asks for; null when the Canvas leaves it alone. */
+/** Where a key press goes on the canvas; null when it isn't about moving. */
 function getCanvasKeyAction(
   input: CanvasKeyInput,
   { isMac }: { isMac: boolean }
 ): CanvasKeyAction | null {
-  const command = isMac ? input.metaKey : input.ctrlKey
-  const key = input.key.length === 1 ? input.key.toLowerCase() : input.key
+  const isCommand = isMac ? input.metaKey : input.ctrlKey
   const direction = ARROWS[input.key]
-
   if (direction) {
     if (input.altKey)
       return { type: "move", direction, isLarge: input.shiftKey }
-    if (command) return null
-    return { type: "focus", direction }
+    return isCommand ? null : { type: "focus", direction }
   }
-  if (command) {
-    if (key === "z") return { type: input.shiftKey ? "redo" : "undo" }
-    if (key === "y" && !isMac) return { type: "redo" }
-    if (key === "a") return { type: "select-all" }
-    if (key === "c") return { type: "copy" }
-    if (key === "x") return { type: "cut" }
-    if (key === "v") return { type: "paste" }
-    if (key === "d") return { type: "duplicate" }
-    if (key === "g") return { type: input.shiftKey ? "ungroup" : "group" }
-    if (key === "k") return { type: "search" }
-    if (key === "0") return { type: "zoom-reset" }
-    if (key === "=" || key === "+") return { type: "zoom-in" }
-    if (key === "-") return { type: "zoom-out" }
-    return null
-  }
-  if (input.altKey) return null
-  if (key === "ContextMenu" || (input.shiftKey && key === "F10"))
+  if (isCommand || input.altKey) return null
+  if (input.key === "ContextMenu" || (input.shiftKey && input.key === "F10"))
     return { type: "menu" }
-  if (input.shiftKey && key === "!") return { type: "fit-view" }
-  if (input.shiftKey && key === "1") return { type: "fit-view" }
-  if (input.shiftKey) return null
-  if (key === "Enter") return { type: "open" }
-  if (key === " ") return { type: "toggle-select" }
-  if (key === "c") return { type: "connect" }
-  if (key === "/") return { type: "search" }
-  if (key === "Delete" || key === "Backspace") return { type: "delete" }
-  if (key === "Escape") return { type: "escape" }
+  if (input.key === " " && !input.shiftKey) return { type: "toggle-select" }
   return null
 }
 

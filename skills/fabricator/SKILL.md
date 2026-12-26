@@ -1,6 +1,6 @@
 ---
 name: fabricator
-description: Design and build product interfaces with Fabricator UI. Use for any feature page, dashboard, list, detail, settings, setup or create flow, form, chat or sign-in screen; for choosing or composing its components, blocks and icons on web, phone, desktop and React Native; for drawing a product's own icons when the set lacks one; for wireframes and clickable prototypes in plain HTML; for reviewing, refining or improving how a screen looks; for layout shift (content that jumps); for a project DESIGN.md; for installing, theming or updating items; and whenever components.json lists @fabricator or the app imports @fabricator-ui.
+description: Design and build product interfaces with Fabricator UI. Use for any feature page, dashboard, list, detail, settings, setup or create flow, form, chat or sign-in screen; for AI chats and coding-agent chats (Claude Code, Codex) on the AI SDK; for choosing or composing its components, blocks and icons on web, phone, desktop and React Native; for drawing a product's own icons when the set lacks one; for wireframes and clickable prototypes in plain HTML; for reviewing, refining or improving how a screen looks; for layout shift (content that jumps); for a project DESIGN.md; for installing, theming or updating items; and whenever components.json lists @fabricator or the app imports @fabricator-ui.
 ---
 
 # Fabricator UI
@@ -140,7 +140,7 @@ API rules settle how code is written. Installed source and the docs page (`docs 
 | Classes, variants, cursors, hover, scroll fades | [rules/styling.md](rules/styling.md)           |
 | Icons                                           | [rules/icons.md](rules/icons.md)               |
 | Skeletons, refreshes, pending actions           | [rules/loading.md](rules/loading.md)           |
-| Conversations                                   | [rules/chat.md](rules/chat.md)                 |
+| Conversations, AI chats and coding agents       | [rules/chat.md](rules/chat.md)                 |
 | Expo and React Native                           | [rules/react-native.md](rules/react-native.md) |
 
 Setup is a separate concern, read only for that work:

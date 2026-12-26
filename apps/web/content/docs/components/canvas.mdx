@@ -1,6 +1,6 @@
 ---
 title: Canvas
-description: An infinite, zoomable surface of nodes and connections for workflow editors, diagrams and node-based tools, on React Flow.
+description: An infinite, zoomable surface of nodes and connections for workflow editors, diagrams, whiteboards and wireframes, on React Flow.
 component: true
 links:
   doc: https://reactflow.dev/api-reference
@@ -15,6 +15,18 @@ links:
 />
 
 Drag a step from the library onto the canvas, or click it to add it in the middle. Drag from a step's right edge to another step's left edge to connect them: a step only takes what the one before it gives, so the line turns red over a step that can't take it. Scroll to pan, pinch or hold ⌘ and scroll to zoom, and drag across empty space to select. Right-click a step, or focus it and press Shift F10, for its menu; press C to connect it from the keyboard and ⌘K to find a step. Every change can be undone with ⌘Z.
+
+On its own it's a canvas for nodes you design. Kits make it an app: pass one, or several together, and it knows their kinds of node, their tools, commands and rules.
+
+| Kit                                                     | For                                                                    |
+| ------------------------------------------------------- | ---------------------------------------------------------------------- |
+| [Canvas Automation](/docs/components/canvas-automation) | Workflow builders: steps, branches and runs                            |
+| [Canvas Diagram](/docs/components/canvas-diagram)       | Flowcharts, entity diagrams, mind maps, org charts and system maps     |
+| [Canvas Whiteboard](/docs/components/canvas-whiteboard) | Boards to think on: a pen, a highlighter, notes and pictures           |
+| [Canvas Wireframe](/docs/components/canvas-wireframe)   | Screens of real components, played as a prototype and exported as code |
+| [Your own](/docs/advanced/canvas/kits)                  | A seating plan, a network map, a level editor                          |
+
+Four more parts work with any of them: [Canvas Inspector](/docs/components/canvas-inspector) edits what's selected, [Canvas Export](/docs/components/canvas-export) reads and writes files, [Canvas Agent](/docs/components/canvas-agent) lets a model propose changes, and [Canvas Live](/docs/components/canvas-live) puts several people on one canvas. An app pays for the ones it imports.
 
 Canvas is part of the Fabricator style. It draws with [React Flow 13](https://reactflow.dev) and none of React Flow's look: nodes are raised cards, connections are quiet lines, and the controls, menus and dialogs are the library's own components. Canvas draws with HTML and SVG rather than a `<canvas>` element, so a node can hold any component, from a badge to a form. Undo, the clipboard, connection rules, keyboard navigation and the edge shapes come from a model with no React Flow or DOM in it, shared with React Native.
 
@@ -32,7 +44,13 @@ Canvas is part of the Fabricator style. It draws with [React Flow 13](https://re
 npx fabcli@latest add canvas
 ```
 
-For automatic layout, add Canvas Layout too:
+Add a kit or a part the same way, and Canvas comes with it:
+
+```bash
+npx fabcli@latest add canvas-diagram canvas-inspector canvas-export
+```
+
+For automatic layout on its own, add Canvas Layout:
 
 ```bash
 npx fabcli@latest add canvas-layout
@@ -61,8 +79,8 @@ npm install @xyflow/react
 ```
 
 <Step>
-  Add Alert, Button, Command, Empty, Kbd, Palette Model, Properties, Skeleton,
-  Spinner and Toast.
+  Add Alert, Button, Command, Empty, Kbd, Palette Model, Popover, Properties,
+  Sheet, Skeleton, Spinner, Toast, Toggle Group and Toolbar.
 </Step>
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -88,11 +106,24 @@ npm install @xyflow/react
 />
 
 <Step>
-  Copy the rest of the files the same way: `lib/canvas-validation.ts`,
-  `lib/canvas-history.ts`, `lib/canvas-viewport.ts`, `lib/canvas-guides.ts`,
-  `lib/canvas-keyboard.ts`, `lib/canvas-clipboard.ts`, `lib/canvas-layout.ts`,
-  `ui/canvas-context.tsx`, `ui/canvas-engine.tsx`, `ui/canvas-node.tsx`,
-  `ui/canvas-edge.tsx` and `ui/canvas-commands.tsx`.
+  Copy the rest of the files the same way: `lib/canvas-anchors.ts`,
+  `lib/canvas-arrange.ts`, `lib/canvas-base-kinds.ts`,
+  `lib/canvas-clipboard.ts`, `lib/canvas-command-model.ts`,
+  `lib/canvas-controller.ts`, `lib/canvas-document.ts`, `lib/canvas-drag.ts`,
+  `lib/canvas-edge-bends.ts`, `lib/canvas-edge-model.ts`,
+  `lib/canvas-format.ts`, `lib/canvas-glide.ts`, `lib/canvas-guides.ts`,
+  `lib/canvas-history.ts`, `lib/canvas-insert.ts`, `lib/canvas-keyboard.ts`,
+  `lib/canvas-kit-model.ts`, `lib/canvas-labels.ts`, `lib/canvas-layout.ts`,
+  `lib/canvas-marquee.ts`, `lib/canvas-node-meta.ts`, `lib/canvas-outline.ts`,
+  `lib/canvas-picker-model.ts`, `lib/canvas-route-index.ts`,
+  `lib/canvas-routing.ts`, `lib/canvas-rules.ts`, `lib/canvas-space.ts`,
+  `lib/canvas-stroke.ts`, `lib/canvas-structure.ts`, `lib/canvas-tool-model.ts`,
+  `lib/canvas-validation.ts`, `lib/canvas-viewport.ts`,
+  `ui/canvas-commands.tsx`, `ui/canvas-context.tsx`, `ui/canvas-edge.tsx`,
+  `ui/canvas-engine.tsx`, `ui/canvas-gestures.tsx`, `ui/canvas-icons.tsx`,
+  `ui/canvas-menus.tsx`, `ui/canvas-node-view.tsx`, `ui/canvas-node.tsx`,
+  `ui/canvas-panels.tsx`, `ui/canvas-popup-triggers.tsx`, `ui/canvas-popups.tsx`
+  and `ui/canvas-tools.tsx`.
 </Step>
 
 <Step>Update the import paths to match your project setup.</Step>
@@ -119,7 +150,48 @@ const edges = [{ id: "fetch-sum", source: "fetch", target: "sum" }]
 <Canvas defaultNodes={nodes} defaultEdges={edges} className="h-[480px]" />
 ```
 
-Give the canvas a height: it fills its box, and takes 384px when the box has none. Nodes and edges have React Flow's shape, so data written for React Flow drops in. A node without a `type` is the default node: its `title` (or `label`), an optional `description` and `icon`, a connection point on each side.
+Give the canvas a height: it fills its box, and takes 384px when the box has none. Mount [Toast](/docs/components/toast)'s `<Toaster />` once at the root of your app, on the web and on React Native: it's how the canvas says that something was refused, couldn't be saved or can be retried.
+
+Nodes and edges have React Flow's shape, so data written for React Flow drops in. A node without a `type` is the default node: its `title` (or `label`), an optional `description` and `icon`, a connection point on each side.
+
+## With a kit
+
+`kits` gives the canvas kinds of node, and most also bring tools, commands, rules and a layout. Define the list outside the component:
+
+```tsx
+import { Canvas } from "@/components/ui/canvas"
+import { diagramKit } from "@/components/ui/canvas-diagram"
+import { exportKit } from "@/components/ui/canvas-export"
+
+const kits = [diagramKit, exportKit]
+
+<Canvas kits={kits} defaultNodes={nodes} className="h-[560px]" />
+```
+
+The canvas then draws a toolbar when there are tools, a bar over what's selected, and an empty state that offers the kit's first kinds. Where two kits define the same thing, the later one wins.
+
+## Holding the canvas
+
+`useCanvasController` holds the graph, the selection and the history outside `<Canvas>`, so any part of your page can read and drive it. Pass it to the canvas, and to parts that sit elsewhere:
+
+```tsx
+const canvas = useCanvasController({ kits, defaultNodes, defaultEdges })
+
+<Button onClick={() => canvas.fitView()}>Fit</Button>
+<Canvas controller={canvas} className="flex-1" />
+<CanvasInspector controller={canvas} className="w-72" />
+```
+
+A component draws again only when something it has read changes, so a header that shows the name of the selected node stays still through a drag. For one answer worked out from the graph, use `useCanvasValue`:
+
+```tsx
+const failed = useCanvasValue(
+  canvas,
+  ({ nodes }) => nodes.filter(({ status }) => status === "error").length
+)
+```
+
+See [Controller](/docs/advanced/canvas/controller) for everything it has.
 
 ## Saving changes
 
@@ -142,11 +214,38 @@ const { nodes, edges, onNodesChange, onEdgesChange } = useCanvasState(
 />
 ```
 
+With a controller, `canvas.toJSON()` is the document to save and `canvas.load(document)` puts one back. Check one from outside with `parseCanvasDocument(value, { kits })`: it returns what it could read and an issue for each thing it couldn't. A node of a kind the canvas doesn't know stays as it came, shown as a placeholder, so opening a file in an older version of your app loses nothing.
+
 `onConnect` and `onDelete` may return a promise. The change shows at once and waits faded until it settles; a rejection puts it back and raises a toast with Retry, and the undo history only records changes that landed.
 
 ## Your own nodes
 
-A node component receives the node's `data`, `selected`, `status` and `invalid`, and draws itself from the node parts:
+Describe a kind of node once, and it's in the library, the menus, the search and the inspector, and checked wherever it lands:
+
+```tsx
+const approval = defineCanvasNode({
+  type: "approval",
+  label: "Approval",
+  description: "Waits for someone to say yes",
+  icon: <StampIcon />,
+  data: { title: "Ask for approval", approver: "" },
+  ports: [
+    { kind: "target", side: "left" },
+    { kind: "source", side: "right" },
+  ],
+  fields: [
+    { type: "text", name: "title", label: "Name" },
+    { type: "text", name: "approver", label: "Who" },
+  ],
+  validate: ({ approver }) => (approver ? true : "Say who decides."),
+})
+
+const kits = [defineCanvasKit({ name: "approvals", nodes: [approval] })]
+```
+
+That's a card with its icon, name and ports, and no component to write. [Build a kit](/docs/advanced/canvas/kits) goes on to shapes, tools, commands and rules.
+
+To draw a node yourself, give the kind a `component`, or pass components by type in `nodeTypes`. One receives the node's `data`, `selected`, `status` and `invalid`, and draws itself from the node parts:
 
 ```tsx
 function PromptNode({ data }: CanvasNodeProps<{ title: string }>) {
@@ -172,13 +271,13 @@ const nodeTypes = { prompt: PromptNode }
 <Canvas nodeTypes={nodeTypes} defaultNodes={nodes} />
 ```
 
-Define `nodeTypes` outside the component, so it keeps one identity. A handle's `produces` and `accepts` are value types: a connection lands only where they match, and the line turns red over a handle that can't take it. `max` caps how many connections a handle takes. Add `validateConnection` for a rule of your own; return a string and it's the reason shown.
+Define `kits` and `nodeTypes` outside the component, so they keep one identity. A handle's `produces` and `accepts` are value types: a connection lands only where they match, and the line turns red over a handle that can't take it. `max` caps how many connections a handle takes. Add `validateConnection` for a rule of your own; return a string and it's the reason shown.
 
 Set `status` on a node (`running`, `success`, `warning`, `error`, `skipped`) to show a run, and `idle` on one that hasn't started, which holds the mark's room so the node keeps its width when it does. Set `color` for its icon tile, and `invalid` for a problem the footer reads out. Notes (`type: "note"`), groups (`type: "group"`) and placeholders (`type: "placeholder"`) are built in.
 
 ## Modes
 
-`mode="edit"` (the default) changes the graph. `mode="view"` pans, zooms and selects, and the page scrolls past it until it's clicked. `mode="static"` is a picture: no controls, no edits, refitted whenever its box changes size. `panOn="drag"` pans by dragging empty space, for people used to maps; the default, `scroll`, pans like a design tool.
+`mode="edit"` (the default) changes the graph. `mode="view"` pans, zooms and selects, and the page scrolls past it until it's clicked; `viewReason` says why, such as "Only owners can edit". `mode="static"` is a picture: no controls, no edits, refitted whenever its box changes size. `panOn="drag"` pans by dragging empty space, for people used to maps; the default, `scroll`, pans like a design tool.
 
 ## Composition
 
@@ -190,21 +289,31 @@ Canvas                       data-slot="canvas"
 │   ├── CanvasOutline        data-slot="canvas-outline"
 │   └── CanvasIssues         data-slot="canvas-issues"
 ├── CanvasControls           data-slot="canvas-controls"
+├── CanvasToolbar            data-slot="toolbar"
+├── CanvasSelectionBar       data-slot="canvas-selection-bar"
 ├── CanvasMinimap            data-slot="canvas-minimap"
-└── (nodes, from nodeTypes)
+├── CanvasEmpty              data-slot="canvas-empty"
+├── CanvasOverlay            data-slot="canvas-overlay"
+├── CanvasLayer
+└── (nodes, from kits and nodeTypes)
     CanvasNode               data-slot="canvas-node"
     ├── CanvasNodeHeader     data-slot="canvas-node-header"
     │   ├── CanvasNodeIcon   data-slot="canvas-node-icon"
     │   ├── CanvasNodeTitle  data-slot="canvas-node-title"
     │   └── CanvasNodeStatus data-slot="canvas-node-status"
     ├── CanvasNodeContent    data-slot="canvas-node-content"
+    │   └── CanvasNodePart   data-slot="canvas-node-part"
+    ├── CanvasNodeText       data-slot="canvas-node-text"
     ├── CanvasNodeFooter     data-slot="canvas-node-footer"
     ├── CanvasNodeToolbar    data-slot="canvas-node-toolbar"
     ├── CanvasNodeResizer
+    ├── CanvasPorts
     └── CanvasHandle         data-slot="canvas-handle"
 ```
 
-Without children, a canvas in edit or view mode shows the controls and the minimap. Inside a canvas, `useCanvas()` returns its controller: the nodes, edges and selection, and `fitView`, `focusNode`, `addNodes`, `connect`, `deleteElements`, `undo`, `redo`, `copy`, `paste`, `group` and `layout`.
+Without children, a canvas shows the controls and the minimap, and with a kit its toolbar and the bar over the selection. Children take their place; `controls`, `minimap`, `toolbar` and `selectionBar` keep one beside them when true, or leave it out when false.
+
+Every part takes a `controller`, so it can sit outside the canvas: a toolbar in your header, an outline in the sidebar. Inside one, `useCanvas()` returns the controller of the canvas around it. `CanvasLayer` draws your own HTML or SVG at places on the canvas, moving with the view, and `CanvasOverlay` puts a message over the whole of it.
 
 ## Examples
 
@@ -248,7 +357,7 @@ An org chart in view mode: drag to pan, select to read, nothing changes.
 
 A static diagram, the way it sits in docs or on a website.
 
-<ComponentPreview name="canvas-static" />
+<ComponentPreview name="canvas-static" previewClassName="h-auto" />
 
 ### Controlled, with an outline
 
@@ -271,14 +380,13 @@ Canvas Layout arranges a graph in layers with [dagre](https://github.com/dagrejs
 ```tsx
 import { layoutWithDagre } from "@/lib/canvas-layout-dagre"
 
-;<Canvas layout={layoutWithDagre} />
+;<Canvas layout={layoutWithDagre} layoutOptions={{ direction: "down" }} />
 
-// or, inside the canvas
-const canvas = useCanvas()
+// or, from code
 canvas.layout(layoutWithDagre, { direction: "down" })
 ```
 
-Any engine with the same signature works, such as ELK on a server.
+An engine can answer later, so one in a worker or on a server fits the same place. See [Layout](/docs/advanced/canvas/layout) for a tree layout, ELK and an engine of your own.
 
 ## Coming from React Flow
 
@@ -288,53 +396,75 @@ Any engine with the same signature works, such as ELK on a server.
 
 ### Canvas
 
-| Prop                                                                     | Type                                                | Default               |                                                                                                                                                  |
-| ------------------------------------------------------------------------ | --------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `nodes`, `defaultNodes`                                                  | `CanvasNode[]`                                      | -                     |                                                                                                                                                  |
-| `edges`, `defaultEdges`                                                  | `CanvasEdge[]`                                      | -                     |                                                                                                                                                  |
-| `onNodesChange`, `onEdgesChange`                                         | `(changes) => void`                                 | -                     | Every change, as plain objects                                                                                                                   |
-| `onConnect`                                                              | `(connection, edge) => void \| Promise`             | -                     | A rejection removes the edge                                                                                                                     |
-| `onDelete`                                                               | `({ nodes, edges }) => void \| Promise`             | -                     | A rejection puts them back                                                                                                                       |
-| `onConnectToPane`                                                        | `({ position, source }) => void`                    | -                     | A connection dropped on empty canvas                                                                                                             |
-| `onEdgeInsert`                                                           | `(edgeId, position) => void`                        | -                     | Shows a + on edges                                                                                                                               |
-| `onNodeOpen`                                                             | `(node) => void`                                    | -                     | Double click, Enter, Open                                                                                                                        |
-| `onSelectionChange`                                                      | `({ nodes, edges }) => void`                        | -                     |                                                                                                                                                  |
-| `validateConnection`                                                     | `(connection, graph) => true \| string`             | -                     | A string is the reason shown                                                                                                                     |
-| `allowCycles`, `allowSelfLoops`                                          | `boolean`                                           | `true`, `false`       |                                                                                                                                                  |
-| `edgeDefaults`                                                           | `Partial<CanvasEdge>`                               | -                     | Fields every new edge starts with                                                                                                                |
-| `nodeTypes`                                                              | `Record<string, CanvasNodeComponent>`               | built-ins             | Merged with `default`, `note`, `group`, `placeholder`                                                                                            |
-| `edgeTypes`                                                              | `Record<string, ComponentType<EdgeProps>>`          | -                     | Web only                                                                                                                                         |
-| `mode`                                                                   | `"edit" \| "view" \| "static"`                      | `"edit"`              |                                                                                                                                                  |
-| `panOn`                                                                  | `"scroll" \| "drag"`                                | `"scroll"`            | In edit mode                                                                                                                                     |
-| `background`                                                             | `"dots" \| "lines" \| "cross" \| "none"`            | `"dots"`              |                                                                                                                                                  |
-| `gridSize`, `snapToGrid`, `guides`                                       | `number`, `boolean`, `boolean`                      | `20`, `false`, `true` |                                                                                                                                                  |
-| `fitView`                                                                | `boolean \| { padding, minZoom, maxZoom, nodeIds }` | `true`                | Never past 100% unless `maxZoom` says so; `nodeIds` frames part of a large graph, and the fit holds as the frame resizes until the view is moved |
-| `minZoom`, `maxZoom`                                                     | `number`                                            | `0.1`, `2`            |                                                                                                                                                  |
-| `viewport`, `defaultViewport`, `onViewportChange`, `onViewportChangeEnd` | `{ x, y, zoom }`                                    | -                     | `End` fires once a move settles                                                                                                                  |
-| `layout`                                                                 | `CanvasLayoutEngine`                                | -                     | Offers Tidy up                                                                                                                                   |
-| `library`                                                                | `CanvasLibraryItem[]`                               | -                     | What the pane menu and the empty state add                                                                                                       |
-| `history`                                                                | `boolean \| { limit }`                              | `true`, 100           |                                                                                                                                                  |
-| `createId`                                                               | `() => string`                                      | `crypto.randomUUID`   |                                                                                                                                                  |
-| `clipboard`                                                              | `CanvasClipboardPort`                               | -                     | `canvasClipboard` for the browser's                                                                                                              |
-| `loading`, `error`, `onRetry`, `disabled`                                |                                                     | -                     |                                                                                                                                                  |
-| `label`, `labels`                                                        | `string`, `Partial<CanvasLabels>`                   | -                     | The canvas's name and every word it shows                                                                                                        |
-| `size`                                                                   | `"sm" \| "default"`                                 | `"default"`           | Compact nodes and controls                                                                                                                       |
-| `reactFlow`                                                              | `Partial<ReactFlowProps>`                           | -                     | Web only; merged last                                                                                                                            |
+| Prop                                                                     | Type                                                | Default               | Description                                                                                                                                                                                     |
+| ------------------------------------------------------------------------ | --------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nodes`, `defaultNodes`                                                  | `CanvasNode[]`                                      | -                     |                                                                                                                                                                                                 |
+| `edges`, `defaultEdges`                                                  | `CanvasEdge[]`                                      | -                     |                                                                                                                                                                                                 |
+| `onNodesChange`, `onEdgesChange`                                         | `(changes) => void`                                 | -                     | Every change, as plain objects                                                                                                                                                                  |
+| `onConnect`                                                              | `(connection, edge) => void \| Promise`             | -                     | A rejection removes the edge                                                                                                                                                                    |
+| `onDelete`                                                               | `({ nodes, edges }) => void \| Promise`             | -                     | A rejection puts them back                                                                                                                                                                      |
+| `onConnectToPane`                                                        | `({ position, source }) => void`                    | -                     | A connection dropped on empty canvas                                                                                                                                                            |
+| `onEdgeInsert`                                                           | `(edgeId, position) => void`                        | -                     | Shows a + on edges                                                                                                                                                                              |
+| `onNodeOpen`                                                             | `(node) => void`                                    | -                     | Double click, Enter, Open                                                                                                                                                                       |
+| `onSelectionChange`                                                      | `({ nodes, edges }) => void`                        | -                     |                                                                                                                                                                                                 |
+| `validateConnection`                                                     | `(connection, graph) => true \| string`             | -                     | A string is the reason shown                                                                                                                                                                    |
+| `allowCycles`, `allowSelfLoops`                                          | `boolean`                                           | `true`, `false`       |                                                                                                                                                                                                 |
+| `edgeDefaults`                                                           | `Partial<CanvasEdge>`                               | -                     | Fields every new edge starts with                                                                                                                                                               |
+| `controller`                                                             | `CanvasController`                                  | -                     | Draws the graph `useCanvasController` holds                                                                                                                                                     |
+| `kits`                                                                   | `CanvasKit[]`                                       | -                     | Kinds of node and line, tools, commands and rules                                                                                                                                               |
+| `nodeTypes`                                                              | `Record<string, CanvasNodeComponent>`               | built-ins             | Merged with the kits' and with `default`, `note`, `group`, `placeholder`                                                                                                                        |
+| `commands`                                                               | `(defaults) => CanvasCommand[]`                     | -                     | Adds, reorders, replaces or removes what the menus, keys and search offer                                                                                                                       |
+| `controls`, `minimap`, `toolbar`, `selectionBar`                         | `boolean`                                           | without children      | The parts it comes with                                                                                                                                                                         |
+| `tool`, `defaultTool`, `onToolChange`                                    | `string`                                            | `"select"`            | The tool in use, by id                                                                                                                                                                          |
+| `empty`                                                                  | `ReactNode \| false`                                | the kits' own         | What it says with nothing on it                                                                                                                                                                 |
+| `edgeTypes`                                                              | `Record<string, ComponentType<EdgeProps>>`          | -                     | Web only                                                                                                                                                                                        |
+| `mode`                                                                   | `"edit" \| "view" \| "static"`                      | `"edit"`              |                                                                                                                                                                                                 |
+| `viewReason`                                                             | `string`                                            | -                     | Why it can only be viewed                                                                                                                                                                       |
+| `panOn`                                                                  | `"scroll" \| "drag"`                                | `"scroll"`            | In edit mode                                                                                                                                                                                    |
+| `background`                                                             | `"dots" \| "lines" \| "cross" \| "none"`            | `"dots"`              |                                                                                                                                                                                                 |
+| `gridSize`, `snapToGrid`, `guides`                                       | `number`, `boolean`, `boolean`                      | `20`, `false`, `true` |                                                                                                                                                                                                 |
+| `fitView`                                                                | `boolean \| { padding, minZoom, maxZoom, nodeIds }` | `true`                | On a phone it opens at a size people can read. Never past 100% unless `maxZoom` says so; `nodeIds` frames part of a large graph, and the fit holds as the frame resizes until the view is moved |
+| `minZoom`, `maxZoom`                                                     | `number`                                            | `0.1`, `2`            |                                                                                                                                                                                                 |
+| `viewport`, `defaultViewport`, `onViewportChange`, `onViewportChangeEnd` | `{ x, y, zoom }`                                    | -                     | `End` fires once a move settles                                                                                                                                                                 |
+| `layout`, `layoutOptions`                                                | `CanvasLayoutEngine`                                | the kits' own         | Offers Tidy up                                                                                                                                                                                  |
+| `library`                                                                | `CanvasLibraryItem[]`                               | -                     | More to add, besides the kits' kinds                                                                                                                                                            |
+| `history`                                                                | `boolean \| { limit }`                              | `true`, 100           |                                                                                                                                                                                                 |
+| `createId`                                                               | `() => string`                                      | `crypto.randomUUID`   |                                                                                                                                                                                                 |
+| `clipboard`                                                              | `CanvasClipboardPort`                               | -                     | `canvasClipboard` for the browser's                                                                                                                                                             |
+| `loading`, `error`, `onRetry`, `disabled`                                |                                                     | -                     |                                                                                                                                                                                                 |
+| `label`, `labels`                                                        | `string`, `Partial<CanvasLabels>`                   | -                     | The canvas's name and every word it shows                                                                                                                                                       |
+| `size`                                                                   | `"sm" \| "default"`                                 | `"default"`           | Compact nodes and controls                                                                                                                                                                      |
+| `reactFlow`                                                              | `Partial<ReactFlowProps>`                           | -                     | Web only; merged last                                                                                                                                                                           |
 
 ### CanvasNode (data)
 
-| Field                                                             | Type                                                                    |                                     |
+| Field                                                             | Type                                                                    | Description                         |
 | ----------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------- |
 | `id`, `type`, `position`, `data`                                  | as React Flow                                                           |                                     |
 | `width`, `height`, `parentId`, `extent`, `hidden`, `zIndex`       | as React Flow                                                           |                                     |
 | `selected`, `draggable`, `selectable`, `connectable`, `deletable` | `boolean`                                                               |                                     |
 | `status`                                                          | `"idle" \| "running" \| "success" \| "warning" \| "error" \| "skipped"` | The run state                       |
-| `color`                                                           | a palette colour or role                                                | The icon tile                       |
+| `color`                                                           | a palette colour or role                                                | The icon tile, or the whole shape   |
+| `locked`                                                          | `boolean`                                                               | Can't move or change                |
+| `collapsed`                                                       | `boolean`                                                               | A group drawn as one step           |
+| `result`                                                          | `{ output?, durationMs? }`                                              | What the last run got out of it     |
 | `invalid`                                                         | `string`                                                                | A problem, in the footer and Issues |
+
+### CanvasEdge (data)
+
+| Field                                                    | Type                                                               | Description                                            |
+| -------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------ |
+| `id`, `source`, `target`, `sourceHandle`, `targetHandle` | as React Flow                                                      |                                                        |
+| `type`                                                   | `"bezier" \| "smoothstep" \| "step" \| "straight" \| "orthogonal"` | `orthogonal` goes round what's in the way              |
+| `label`, `labels`                                        | `string`, `{ start?, middle?, end? }`                              | Words on the line, and at its ends                     |
+| `marker`, `markers`                                      | `"arrow" \| "none"`, `{ start?, end? }`                            | Arrows, dots, diamonds and crow's feet                 |
+| `line`                                                   | `{ dash?, width?, color? }`                                        | `solid`, `dashed`, `dotted`; `thin`, `medium`, `thick` |
+| `state`                                                  | `"idle" \| "flowing" \| "taken" \| "skipped"`                      | Where a run is on it                                   |
+| `waypoints`                                              | `{ x, y }[]`                                                       | Bends someone dragged it through                       |
 
 ### CanvasHandle
 
-| Prop       | Type                                     |                               |
+| Prop       | Type                                     | Description                   |
 | ---------- | ---------------------------------------- | ----------------------------- |
 | `kind`     | `"source" \| "target"`                   |                               |
 | `side`     | `"top" \| "right" \| "bottom" \| "left"` |                               |
@@ -344,47 +474,76 @@ Any engine with the same signature works, such as ELK on a server.
 | `max`      | `number`                                 | Most connections              |
 | `label`    | `string`                                 | Shown beside it and announced |
 
+### CanvasToolbar
+
+| Prop       | Type                  | Default           | Description                                                                  |
+| ---------- | --------------------- | ----------------- | ---------------------------------------------------------------------------- |
+| `items`    | `string[]`            | every tool        | Ids of tools, groups of tools and commands, in order, with `"\|"` for a line |
+| `position` | `CanvasPanelPosition` | `"bottom-center"` | Where on the canvas it sits, when it isn't in a panel                        |
+
+`CanvasControls`, `CanvasLibrary`, `CanvasSearch`, `CanvasOutline`, `CanvasIssues`, `CanvasSelectionBar` and `CanvasToolbar` all take `controller`.
+
 ### Data attributes
 
-| Attribute                                                                        | On              | Values                                                                   |
-| -------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------ |
-| `data-mode`, `data-lod`                                                          | `canvas`        | The mode; `full`, `compact`, `outline` by zoom                           |
-| `data-status`, `data-variant`                                                    | `canvas-node`   | The run state; the built-in kind                                         |
-| `data-selected`, `data-dragging`, `data-pending`, `data-invalid`, `data-colored` | `canvas-node`   | Present in that state                                                    |
-| `data-state`                                                                     | `canvas-handle` | `connecting`, `source`, `valid`, `invalid` while a connection is dragged |
+| Attribute                                                                                                                           | On                   | Values                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------ |
+| `data-mode`, `data-lod`                                                                                                             | `canvas`             | The mode; `full`, `compact`, `outline` by zoom                           |
+| `data-locked`, `data-loading`, `data-error`, `data-disabled`                                                                        | `canvas`             | Present in that state                                                    |
+| `data-status`, `data-variant`                                                                                                       | `canvas-node`        | The run state; the built-in kind                                         |
+| `data-selected`, `data-dragging`, `data-pending`, `data-invalid`, `data-colored`, `data-locked`, `data-collapsed`, `data-receiving` | `canvas-node`        | Present in that state                                                    |
+| `data-mark`                                                                                                                         | `canvas-node`, edges | `added`, `changed` or `removed`, in a proposal                           |
+| `data-state`                                                                                                                        | `canvas-handle`      | `connecting`, `source`, `valid`, `invalid` while a connection is dragged |
 
 ## Keyboard shortcuts
 
-The canvas takes these while focus is inside it, never while typing in a field.
+The canvas is one stop for the Tab key. It takes these while focus is inside it, never while typing in a field.
 
-| Keys                | Action                                              |
-| ------------------- | --------------------------------------------------- |
-| Arrows              | Focus the nearest node in that direction            |
-| Alt + arrows        | Move the selection a grid step; Shift for ten       |
-| Enter               | Open the focused node                               |
-| Space               | Select or deselect the focused node                 |
-| C                   | Connect the focused node: pick a target from a list |
-| Shift F10, Menu key | The focused node's menu                             |
-| Delete, Backspace   | Delete the selection                                |
-| ⌘A, ⌘C, ⌘X, ⌘V, ⌘D  | Select all, copy, cut, paste, duplicate             |
-| ⌘Z, ⇧⌘Z             | Undo, redo                                          |
-| ⌘G, ⇧⌘G             | Group, ungroup                                      |
-| ⌘0, ⌘+, ⌘−, ⇧1      | 100%, zoom in, zoom out, fit                        |
-| ⌘K, /               | Find a node                                         |
-| Escape              | Clear the selection                                 |
+| Keys                | Action                                                                           |
+| ------------------- | -------------------------------------------------------------------------------- |
+| Arrows              | Focus the nearest node in that direction                                         |
+| Alt + arrows        | Move the selection a grid step; Shift for ten                                    |
+| Enter               | Open the focused node: its words, its first part, or the inspector               |
+| F2                  | Rename it                                                                        |
+| Space               | Select or deselect the focused node, keeping the rest                            |
+| C                   | Connect the focused node: pick a target from a list                              |
+| Shift F10, Menu key | The focused node's menu                                                          |
+| Delete, Backspace   | Delete the selection                                                             |
+| ⌘A, ⌘C, ⌘X, ⌘V, ⌘D  | Select all, copy, cut, paste, duplicate                                          |
+| ⌘Z, ⇧⌘Z             | Undo, redo                                                                       |
+| ⌘G, ⇧⌘G             | Group, ungroup                                                                   |
+| ⌥A, ⌥H, ⌥D          | Align left edges, centres, right edges                                           |
+| ⌥W, ⌥V, ⌥S          | Align top edges, middles, bottom edges                                           |
+| ], [                | Bring to front, send to back; with ⌘, one step                                   |
+| ⇧⌘L                 | Lock or unlock the selection                                                     |
+| ⇧A                  | Tidy up, when there's a layout                                                   |
+| ⌘0, ⌘+, ⌘−, ⇧1      | 100%, zoom in, zoom out, fit                                                     |
+| ⌘K, /               | Find a node or a command                                                         |
+| V, H                | The Select and Hand tools, when a kit brings tools; a kit's tools have their own |
+| Escape              | Put down the tool, leave a part, or clear the selection                          |
+
+With a tool in use, Enter places its usual size in free space. Every shortcut belongs to a command, so the menus and the search show it, and removing the command with `commands` removes its key.
 
 ## Accessibility
 
 - The canvas is a labelled region with a summary screen readers read: its name, how many nodes and connections, how many are selected.
 - Each node is a group named by its title and described by its connections ("In from Classify. Out to Send email."), its run state and its problem.
-- Every pointer action has a keyboard path, including connecting, which picks from a list of the targets that can take the connection.
+- Every pointer action has a keyboard path, including connecting, which picks from a list of the targets. One that can't take the connection says why.
+- The canvas takes one stop in the Tab order, however many nodes are on it. Focus comes back to it after a menu, a dialog or the inspector.
 - Connections, deletions, undo and redo are announced in a polite live region.
 - `CanvasOutline` is the graph as a list, for screen readers and small screens.
 - Run states pair their colour with an icon; edges meet 3:1 against the page in light and dark.
 
+## In a Tauri window
+
+Tauri keeps every drag and drop for itself, so dragging from the library and dropping a file do nothing until the window hands them to the page. An app the CLI creates from the next version on is set up for it. In any other, add it to its window in `tauri.conf.json`:
+
+```json
+{ "app": { "windows": [{ "dragDropEnabled": false }] } }
+```
+
 ## Performance
 
-- Define `nodeTypes`, callbacks you pass and option objects once: a new identity remounts nodes.
-- A node reads only its own state, so a status change re-renders one node and a drag doesn't re-render the rest.
+- Define `kits`, `nodeTypes` and option objects once: a new identity builds the kinds again.
+- A node reads only its own state, so a status change renders one node of a thousand, and a drag renders nothing outside the canvas until the drop.
 - Past 300 nodes, offscreen nodes aren't drawn. Below half zoom nodes drop their content, and below a quarter the grid fades out.
 - Undo stores what each change touched, never a copy of the graph.

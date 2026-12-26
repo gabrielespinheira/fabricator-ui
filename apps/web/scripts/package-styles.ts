@@ -10,6 +10,7 @@ import {
   compile,
   optimize,
 } from "@tailwindcss/node"
+import postcss from "postcss"
 
 import type { CssObject } from "@/registry/fabricator/css-object"
 import {
@@ -25,6 +26,7 @@ import {
 } from "@/registry/fabricator/package-fonts"
 import { RADIUS_BASE_CSS } from "@/registry/fabricator/radius"
 
+import { fastChildSelectors } from "../lib/fast-child-selectors.mjs"
 import { PACKAGE_CLASS_PREFIX } from "./react-package-source"
 
 const web = path.resolve(import.meta.dirname, "..")
@@ -98,12 +100,18 @@ function utilityImports() {
   ]
 }
 
+/** Minified, with the child variants unwrapped (lib/fast-child-selectors). */
+function minify(css: string) {
+  const { code } = optimize(css, { minify: true })
+  return postcss([fastChildSelectors()]).process(code, { from: undefined }).css
+}
+
 async function compileStyles(input: string[], candidates: string[]) {
   const compiler = await compile(input.join("\n"), {
     base: web,
     onDependency() {},
   })
-  return optimize(compiler.build(candidates), { minify: true }).code
+  return minify(compiler.build(candidates))
 }
 
 /** The page base's rules on the package's own elements only. Naming one of our slots is as good as the scope. */
@@ -331,10 +339,13 @@ function layerName(prefix: string, index: number) {
 
 // A utility this many files use ships once, in the base. A copy in every file
 // would match every element that uses it once per loaded file: `flex` alone sat
-// in 133 of them, and mounting tabs in an app with every component loaded cost
-// four times the style work. Lower, and a small app downloads utilities it
-// never draws, for little: at twelve it pays 3 KB (gzip), a full app saves 9.
-const SHARED_BY = 12
+// in 133 of them. Measured on 2026-12-25 with every component's CSS loaded,
+// moving from twelve files to four cut the style work of mounting 100
+// Checkboxes by 17%, Sliders by 18% and Skeletons by 27%. Lower, and a small
+// app downloads utilities it never draws: at four a six-component app pays
+// 7 KB (gzip), one with 15 to 30 components breaks even and one with 120 saves
+// 33 KB. Three buys a few percent more style time for another 4 KB.
+const SHARED_BY = 4
 
 /**
  * The package's stylesheets. `base` holds the tokens, modes, resets, theme
@@ -426,9 +437,7 @@ export async function buildPackageStylesheets(
     }
     if (body.length) blocks.push(`@layer ${current}{${body.join("\n")}}`)
     if (blocks.length === 0) return ""
-    return optimize(`@layer components{${blocks.join("\n")}}`, {
-      minify: true,
-    }).code
+    return minify(`@layer components{${blocks.join("\n")}}`)
   }
 
   const stylesheets = new Map<string, string>()

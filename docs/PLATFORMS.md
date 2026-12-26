@@ -41,8 +41,10 @@ The device, check, and build commands are in the [demo README](../demos/README.m
 - The desktop demos wrap the site's `/desktop` route (`app/(view)/desktop/`) in Electron (`demos/electron`) or Tauri (`demos/tauri/desktop`). Run `bun run demo electron` or `bun run demo tauri:desktop` (needs Rust; the first build takes minutes).
 - The CLI scaffolds desktop apps from `packages/cli/templates/desktop-{electron,tauri}`. An App Shell with `desktop=<electron|tauri>` finds its window at runtime through the `desktop-window` item.
 - On macOS, Electron and Tauri overlay native window controls on the App Shell. Tauri uses `titleBarStyle: "Overlay"` and `hiddenTitle: true` for the main window. Its configured traffic-light inset is `{ x: 16, y: 32 }` to place the buttons at `{ x: 16, y: 23 }` on the tested macOS release. The `core:window:allow-set-theme` permission lets the window material follow the page theme. Tauri uses the same traffic-light position in both tab layouts, so the dedicated titlebar is 20px taller than Electron's.
+- Tauri keeps every drag and drop for itself unless the window sets `dragDropEnabled: false`, as `demos/tauri/desktop` and the desktop apps the CLI scaffolds do. Without it the page gets neither a dropped file nor a drag from the Canvas library.
 - CDP clicks skip the native hit test, so a window control is proven only by auditing its `app-region` rects.
 - The desktop demos and `demos/react-native` share the component explorer's sidebar (`apps/web/lib/component-explorer.ts`) and shell options.
+- The Electron demo's main process runs the agent runtime (the `agent-runtime` item, which `demos/electron/scripts/build-runtime.ts` compiles into the gitignored `dist/` before each launch, leaving its packages external because `@ai-sdk/harness-acp` reads files beside its own code) on a free loopback port, in a folder under the app's user data unless `FABRICATOR_AGENT_WORKSPACE` names one. The preload's `getAgentRuntime()` gives the `/desktop` Agents tab its address. Tauri and a browser use a runtime started with `bun apps/web/registry/fabricator/shared/lib/agent-runtime-serve.ts <folder>` on `127.0.0.1:4111`. The runtime needs Node 22 or later (Electron 45 runs Node 24) and pnpm on the `PATH`, which the harness installs the Claude Code and Codex adapters with.
 
 ## React Native
 
@@ -81,6 +83,7 @@ The iOS editor reads the heading family separately from the body family. Its bol
 - The Android command needs Android Studio's SDK, JDK 17 and an emulator from its Device Manager. It fills in an unset `ANDROID_HOME` or `JAVA_HOME`, starts the emulator, and Gradle downloads the missing SDK packages on the first build.
 - The screen check runs an iPhone and an iPad simulator, or with `--platform android` a connected device or running emulator (it boots the first one in the Device Manager otherwise). On Android it reaches Metro and its report server through `adb reverse` and reads React Native's errors and crashes from `adb logcat`.
 - Expo's Metro reads `tsconfig` paths at runtime; `demos/react-native` turns that off because its aliases differ between types (source) and bundling (compiled).
+- Agent Chat imports `ai` and `@ai-sdk/react`, which Metro resolves from the demo's own install only (`disableHierarchicalLookup`), so `demos/react-native/package.json` pins them to the versions `apps/web` uses. Expo 58's runtime already has what the AI SDK needs, `structuredClone`, `TextDecoderStream` and a global `fetch` from `expo/fetch` that streams, so the demo adds no polyfills. The iOS Simulator reaches the Mac's agent runtime at `127.0.0.1:4111`; the Android emulator needs `adb reverse tcp:4111 tcp:4111`.
 
 ### Commands
 
@@ -99,20 +102,28 @@ Fabricator maintains the UI icon catalog, including original additions and names
 
 | Package                             | For                               | Sets                                                                                        |
 | ----------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------- |
-| `@fabricator-ui/icons`              | React (web, desktop)              | outline, fill, duotone, animated (Motion), brands, files, dynamic, catalog                  |
-| `@fabricator-ui/icons-react-native` | React Native (`react-native-svg`) | outline, fill, duotone, brands, files, animated sidebar toggle                              |
+| `@fabricator-ui/icons`              | React (web, desktop)              | outline, fill, duotone, animated (Motion), brands, files, emoji, dynamic, catalog           |
+| `@fabricator-ui/icons-react-native` | React Native (`react-native-svg`) | outline, fill, duotone, brands, files, emoji, animated sidebar toggle                       |
 | `@fabricator-ui/icons-static`       | Anything                          | Outline, Fill and Duotone SVGs, sprites, JSON nodes, a PNG exporter for tray and menu icons |
 | `packages/icons-core` (private)     | Sources, checks, generators       | Fabricator catalog and drawings, attribution, file icons and brand allowlist                |
 
 - Adding or importing icons: [`packages/icons-core/CONTRIBUTING.md`](../packages/icons-core/CONTRIBUTING.md). Plans: [`plans/icon-pack.md`](plans/icon-pack.md), [`plans/icon-pack-expansion.md`](plans/icon-pack-expansion.md).
+- Fabricator Emoji: 1,914 flat drawings in `icons-core/src/emoji/`, drawn from a character by `Emoji` (`<Emoji emoji="🚀" />`) and exported as `RocketEmoji`-style components, both from the `/emoji` entry of `icons` and `icons-react-native`, and shipped by `icons-static` as `emoji/<name>.svg` and `emoji.json`. They are labelled by default, unlike icons. Style and notation: [`packages/icons-core/src/emoji/README.md`](../packages/icons-core/src/emoji/README.md). Review with `bun run --cwd packages/icons-core emoji`.
 - Edit UI artwork in `sources/outline/` and `sources/rounded/`. Category labels live in `sources/categories.json`. The frozen import in `sources/lucide/` provides the compatibility baseline and attribution. `src/generated/`, `dist/` and the static outputs are gitignored.
 - Registry source uses `IconPlaceholder` on web and real imports from `icons-react-native` in the native tree. How the site renders icons: [WEBSITE.md](WEBSITE.md#icons).
 - Sidebar and App Shell use the packaged `SidebarToggleIcon` on both platforms. The web subpath is `@fabricator-ui/icons/animated/sidebar-toggle`. React Native uses `@fabricator-ui/icons-react-native/animated` and the Reanimated UI thread.
 - `bun run --cwd packages/icons-core validate` validates sources; `bun run test` runs the same checks. Use `bun run --cwd packages/icons-core sheet <names…>` for a review PNG and `bun run --cwd packages/icons audit:animated` to check animations in Chrome after drawing or motion changes.
+- Animated icons play one rig each, compiled from `packages/icons-core/src/motion/`: a hero written for the icon, its family's, one found in its parts, or its kind's archetype ([CONTRIBUTING.md](../packages/icons-core/CONTRIBUTING.md#animated-icons)). `bun run --cwd packages/icons-core motion:check` checks every rig without a browser. An animated `BellIcon` is about 4.3 KB min+gzip without Motion; `size.ts` holds it under 4,300 B.
 
 ## editor-native
 
 `packages/editor-native` is the Expo module the native `editor` item draws its document with: one TextKit 2 `UITextView`, iOS 16.4 and later. Android isn't built yet. The editor's engine is the shared TypeScript in `registry/fabricator/shared/lib/editor-*.ts` and `markdown-*.ts`. It ships with the icon packages (`release:icons`). Plan: [`plans/editor.md`](plans/editor.md).
+
+## sweep-native
+
+`packages/sweep-native` is the Expo module the native `sweep` item plays with. It photographs the window, keeps the picture on top while React mounts the new screen, and opens it with the light. The sweep itself is worked out by the shared TypeScript in `registry/fabricator/shared/lib/sweep-model.ts` and `sweep-light.ts`, the same as on the web, and arrives as keyframes and pictures: change how a sweep looks there, never in Swift or Kotlin. iOS plays it with Core Animation in the render server; Android draws it in one view. It is published with the icon packages (`scripts/publish-icons.sh`).
+
+After a change to its Swift or Kotlin, run `bun install` in `demos/react-native` (its `file:` dependency is a copy) and rebuild the app.
 
 ## Done when
 

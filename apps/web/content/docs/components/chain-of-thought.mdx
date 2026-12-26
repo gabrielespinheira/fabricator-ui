@@ -144,7 +144,9 @@ Each adapter is its own item. Adapters read the provider's shapes structurally, 
 
 ### AI SDK
 
-`fromAiSdkMessage` reads a whole message, so call it on each render. Reasoning parts become Reasoning steps. Anthropic's redacted thinking and OpenAI's and xAI's encrypted reasoning become hidden reasoning, and OpenAI's summaries read as summaries. Tool parts become calls, with approvals and preliminary output. Consecutive source parts become one search, files become media, and `data-*` parts become data steps for `renderStep`. A call still waiting for its output when the stream ends is a client tool, so the run waits for it.
+`fromAiSdkMessage` reads a whole message, so call it on each render. Reasoning parts become Reasoning steps. Anthropic's redacted thinking and OpenAI's and xAI's encrypted reasoning become hidden reasoning, and OpenAI's summaries read as summaries. Tool parts become calls, with approvals and preliminary output; a denied call shows the person's reason under it. Consecutive source parts become one search, files become media, and `data-*` parts become data steps for `renderStep`. A call still waiting for its output when the stream ends is a client tool, so the run waits for it.
+
+The [agent runtime](/docs/ai/agents)'s parts are read too: `data-agent-plan` is the plan, `data-agent-notice` a notice (an agent that isn't signed in names the command that signs it in), a harness's `fileChange` call folds into the edit that made it, and the message's metadata gives the run its usage and stop reason. [The AI SDK guide](/docs/ai#how-a-message-shows) maps every part.
 
 <ComponentPreview name="chain-of-thought-ai-sdk" previewClassName="h-auto" />
 

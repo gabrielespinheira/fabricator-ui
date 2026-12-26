@@ -447,6 +447,61 @@ exports[`fromAiSdkMessage > replays a Claude turn with tools, sources and an app
 ]
 `;
 
+exports[`fromAiSdkMessage reads OpenAI summaries and follows the newest title 1`] = `
+[
+  {
+    "startedAt": 0,
+    "status": "running",
+    "steps": [
+      {
+        "id": "rs_1",
+        "startedAt": 0,
+        "status": "running",
+        "text": 
+"**Reading the composer**
+
+The textarea owns its chips.
+
+**Planning the fix**"
+,
+        "type": "reasoning",
+        "visibility": "summary",
+      },
+    ],
+  },
+  {
+    "endedAt": 1000,
+    "startedAt": 0,
+    "status": "success",
+    "steps": [
+      {
+        "endedAt": 1000,
+        "id": "rs_1",
+        "startedAt": 0,
+        "status": "success",
+        "text": 
+"**Reading the composer**
+
+The textarea owns its chips.
+
+**Planning the fix**
+
+Keep the chip in the draft."
+,
+        "type": "reasoning",
+        "visibility": "summary",
+      },
+      {
+        "id": "text-1",
+        "status": "success",
+        "text": "Keep the chip in the draft.",
+        "type": "message",
+      },
+    ],
+  },
+]
+`;
+
 exports[`fromAiSdkMessage replays a Claude turn with tools, sources and an approval 1`] = `
 [
   {
@@ -836,61 +891,6 @@ exports[`fromAiSdkMessage replays a Claude turn with tools, sources and an appro
         "startedAt": 5000,
         "status": "success",
         "text": "The composer now keeps the draft when an upload fails.",
-        "type": "message",
-      },
-    ],
-  },
-]
-`;
-
-exports[`fromAiSdkMessage reads OpenAI summaries and follows the newest title 1`] = `
-[
-  {
-    "startedAt": 0,
-    "status": "running",
-    "steps": [
-      {
-        "id": "rs_1",
-        "startedAt": 0,
-        "status": "running",
-        "text": 
-"**Reading the composer**
-
-The textarea owns its chips.
-
-**Planning the fix**"
-,
-        "type": "reasoning",
-        "visibility": "summary",
-      },
-    ],
-  },
-  {
-    "endedAt": 1000,
-    "startedAt": 0,
-    "status": "success",
-    "steps": [
-      {
-        "endedAt": 1000,
-        "id": "rs_1",
-        "startedAt": 0,
-        "status": "success",
-        "text": 
-"**Reading the composer**
-
-The textarea owns its chips.
-
-**Planning the fix**
-
-Keep the chip in the draft."
-,
-        "type": "reasoning",
-        "visibility": "summary",
-      },
-      {
-        "id": "text-1",
-        "status": "success",
-        "text": "Keep the chip in the draft.",
         "type": "message",
       },
     ],

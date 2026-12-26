@@ -3,9 +3,9 @@
 // Tool Approval: an agent asks before it runs a tool. A lifted card names
 // the tool and what it will do, with the details behind a disclosure, then
 // one primary action (Allow once), Always allow with a scope, and a quiet
-// Deny. A risky tool holds to allow instead. Once decided it folds into one
-// line in the transcript. In the composer's place it takes focus and answers
-// to ↵, ⌘↵ and Esc.
+// Deny, which can ask why. A risky tool holds to allow instead. Once decided
+// it folds into one line in the transcript, with the reason quoted under it.
+// In the composer's place it takes focus and answers to ↵, ⌘↵ and Esc.
 import * as React from "react"
 import { cn } from "cn"
 
@@ -35,6 +35,19 @@ type ToolApprovalStatus =
 // A command among the details sits on the details' well, so it drops its own.
 const ToolApprovalParameterContext = React.createContext(false)
 
+// Input brings the number field with it, so only an approval that asks for a
+// reason loads it, while it waits for an answer.
+const loadInput = () => import("@/registry/bases/__base__/ui/input")
+
+const LazyInput = React.lazy(async () => ({
+  default: (await loadInput()).Input,
+}))
+
+/** The field takes focus as it appears, which can be after Input loads. */
+function focusReason(node: HTMLInputElement | null) {
+  node?.focus()
+}
+
 const DEFAULT_SCOPES: readonly ToolApprovalScope[] = [
   { id: "chat", label: "In this chat" },
   { id: "project", label: "In this project" },
@@ -62,8 +75,15 @@ type ToolApprovalProps = Omit<React.ComponentProps<"div">, "title"> & {
   placement?: "inline" | "composer"
   /** Where Always allow can apply. Hidden when empty. */
   scopes?: readonly ToolApprovalScope[]
-  /** How it was decided, for the folded line once approved. */
+  /** How it was decided, for the folded line once answered. */
   decision?: ToolApprovalDecision
+  /**
+   * The reason given with the answer, quoted under the folded line: what a
+   * denial told the agent to do instead.
+   */
+  reason?: string
+  /** Deny opens a field for an optional reason, which `onDeny` receives. */
+  askReason?: boolean
   /** This request's place in a queue: "2 of 3". */
   index?: number
   total?: number
@@ -71,7 +91,8 @@ type ToolApprovalProps = Omit<React.ComponentProps<"div">, "title"> & {
   riskLabel?: string
   onApprove?: () => void
   onAlwaysAllow?: (scope: string) => void
-  onDeny?: () => void
+  /** With `askReason`, called with the reason typed, if any. */
+  onDeny?: (reason?: string) => void
   /** Shows "Allow all" on a queue. */
   onApproveAll?: () => void
   /** Shows "Ask again" once expired or failed. */
@@ -117,6 +138,8 @@ function ToolApproval({
   placement = "inline",
   scopes = DEFAULT_SCOPES,
   decision,
+  reason,
+  askReason = false,
   index,
   total,
   riskLabel = "Can't be undone",
@@ -132,6 +155,9 @@ function ToolApproval({
   ...props
 }: ToolApprovalProps) {
   const allowRef = React.useRef<HTMLButtonElement>(null)
+  const denyRef = React.useRef<HTMLButtonElement>(null)
+  const [isAskingReason, setIsAskingReason] = React.useState(false)
+  const [draft, setDraft] = React.useState("")
   const titleId = React.useId()
   const isComposer = placement === "composer"
   const isBusy = status === "approving"
@@ -146,6 +172,22 @@ function ToolApproval({
     allowRef.current?.focus()
   }, [isComposer, status])
 
+  const canAskReason = askReason && onDeny !== undefined && status === "pending"
+  React.useEffect(() => {
+    if (canAskReason) void loadInput()
+  }, [canAskReason])
+
+  // The field replaces the buttons and takes focus; closing it hands focus
+  // back to Deny.
+  const wasAskingReason = React.useRef(false)
+  React.useEffect(() => {
+    if (!isAskingReason && wasAskingReason.current) denyRef.current?.focus()
+    wasAskingReason.current = isAskingReason
+  }, [isAskingReason])
+  const openReason = () => setIsAskingReason(true)
+  const closeReason = () => setIsAskingReason(false)
+  const denyWithReason = () => onDeny?.(draft.trim() || undefined)
+
   if (status === "approved" || status === "denied") {
     return (
       <div
@@ -153,6 +195,7 @@ function ToolApproval({
         data-status={status}
         className={cn(
           "cn-tool-approval-decided flex min-w-0 items-center",
+          reason && "flex-wrap",
           className
         )}
         {...props}
@@ -180,7 +223,14 @@ function ToolApproval({
           {getToolApprovalDecidedLabel(status, decision, scopes)}
         </span>
         <span aria-hidden>·</span>
-        <span className="cn-tool-approval-tool min-w-0 truncate">{tool}</span>
+        <span
+          className={cn(
+            "cn-tool-approval-tool min-w-0 truncate",
+            reason && "flex-1"
+          )}
+        >
+          {tool}
+        </span>
         {onUndo && decision?.kind === "always" ? (
           <button
             type="button"
@@ -192,6 +242,14 @@ function ToolApproval({
           >
             Undo
           </button>
+        ) : null}
+        {reason ? (
+          <p
+            data-slot="tool-approval-reason"
+            className="cn-tool-approval-reason basis-full"
+          >
+            “{reason}”
+          </p>
         ) : null}
       </div>
     )
@@ -239,32 +297,36 @@ function ToolApproval({
         className="cn-tool-approval-header flex items-start"
       >
         <ToolApprovalIcon risk={risk} />
-        <div className="cn-tool-approval-heading flex min-w-0 flex-1 flex-col">
-          <span id={titleId} className="cn-tool-approval-title">
-            {title}
-          </span>
-          <span className="cn-tool-approval-tool truncate">{tool}</span>
+        {/* The status wraps under the title when the title would lose its
+            room for whole words. */}
+        <div className="cn-tool-approval-summary flex min-w-0 flex-1 flex-wrap items-start">
+          <div className="cn-tool-approval-heading flex min-w-0 flex-col">
+            <span id={titleId} className="cn-tool-approval-title">
+              {title}
+            </span>
+            <span className="cn-tool-approval-tool truncate">{tool}</span>
+          </div>
+          {total !== undefined && index !== undefined && total > 1 ? (
+            <span className="cn-tool-approval-queue shrink-0 tabular-nums">
+              {index} of {total}
+            </span>
+          ) : (
+            <span className="cn-tool-approval-badge grid shrink-0 justify-items-start">
+              {badges.map((each) => (
+                <Badge
+                  key={each.label}
+                  variant={each.variant}
+                  className={cn(
+                    "col-start-1 row-start-1",
+                    each !== badge && "invisible"
+                  )}
+                >
+                  {each.label}
+                </Badge>
+              ))}
+            </span>
+          )}
         </div>
-        {total !== undefined && index !== undefined && total > 1 ? (
-          <span className="cn-tool-approval-queue shrink-0 tabular-nums">
-            {index} of {total}
-          </span>
-        ) : (
-          <span className="cn-tool-approval-badge grid shrink-0 justify-items-end">
-            {badges.map((each) => (
-              <Badge
-                key={each.label}
-                variant={each.variant}
-                className={cn(
-                  "col-start-1 row-start-1",
-                  each !== badge && "invisible"
-                )}
-              >
-                {each.label}
-              </Badge>
-            ))}
-          </span>
-        )}
       </div>
       {children ? (
         <div
@@ -278,7 +340,58 @@ function ToolApproval({
         data-slot="tool-approval-actions"
         className="cn-tool-approval-actions flex flex-wrap items-center"
       >
-        {isClosed ? (
+        {isAskingReason && !isClosed && !isBusy ? (
+          <>
+            <React.Suspense
+              fallback={
+                <span
+                  aria-hidden
+                  className="cn-tool-approval-reason-input h-(--density-36) min-w-0 rounded-(--radius-control) ring-1 ring-border ring-inset"
+                />
+              }
+            >
+              <LazyInput
+                ref={focusReason}
+                data-slot="tool-approval-reason-input"
+                aria-label="Reason for denying"
+                placeholder="Tell the agent what to do instead"
+                value={draft}
+                className="cn-tool-approval-reason-input min-w-0"
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.nativeEvent.isComposing) return
+                  if (event.key === "Enter") {
+                    event.preventDefault()
+                    denyWithReason()
+                  } else if (event.key === "Escape") {
+                    event.preventDefault()
+                    closeReason()
+                  }
+                }}
+              />
+            </React.Suspense>
+            <button
+              type="button"
+              data-slot="tool-approval-deny"
+              className={cn(
+                buttonVariants({ variant: "secondary", size: "sm" })
+              )}
+              onClick={denyWithReason}
+            >
+              Deny
+            </button>
+            <button
+              type="button"
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "sm" }),
+                "cn-tool-approval-deny"
+              )}
+              onClick={closeReason}
+            >
+              Cancel
+            </button>
+          </>
+        ) : isClosed ? (
           onRetry ? (
             <button
               type="button"
@@ -370,6 +483,7 @@ function ToolApproval({
             ) : null}
             {onDeny ? (
               <button
+                ref={denyRef}
                 type="button"
                 disabled={isBusy}
                 data-slot="tool-approval-deny"
@@ -377,7 +491,7 @@ function ToolApproval({
                   buttonVariants({ variant: "ghost", size: "sm" }),
                   "cn-tool-approval-deny ms-auto"
                 )}
-                onClick={onDeny}
+                onClick={askReason ? openReason : () => onDeny()}
               >
                 Deny
                 {isComposer ? (

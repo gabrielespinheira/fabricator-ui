@@ -39,11 +39,13 @@ const RULES: [string, RegExp][] = [
 // the 24px floor in every density, and so are the two places that hold its
 // room while it isn't there (the citation preview's skeleton, an image's
 // status line). The drawer's swipe area and the resizable grip keep their
-// shape, and Native Select is left out of the Fabricator library.
+// shape, a diagram's icon is as big in its tile as in the drawing it exports,
+// and Native Select is left out of the Fabricator library.
 const ALLOWED = new Set([
   "cn-button-size-xs min-h-6",
   "cn-button-size-xs text-[12px]",
   "cn-button-size-icon-xs size-6",
+  "cn-canvas-diagram-icon-tile [&_svg]:size-6",
   "cn-citation-preview-skeleton-open h-6",
   "cn-image-generation-status-row data-cancelable:min-h-6",
   "cn-drawer-swipe-handle group-data-[swipe-axis=x]/drawer-popup:after:h-12",

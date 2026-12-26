@@ -54,6 +54,15 @@ export function filterGalleryItems<Item extends { slug: string }>(
 const EXAMPLE_NAMES: Record<string, string> = {
   "syntax-highlight": "syntax-highlight-line-numbers",
   alert: "alert-status",
+  // Their docs demos are whole editors; the card holds one thing they do.
+  "canvas-agent": "canvas-agent-proposal",
+  "canvas-automation": "canvas-automation-run",
+  "canvas-diagram": "canvas-diagram-static",
+  "canvas-export": "canvas-export-media",
+  "canvas-inspector": "canvas-inspector-rows",
+  "canvas-live": "canvas-live-comments",
+  "canvas-whiteboard": "canvas-whiteboard-static",
+  "canvas-wireframe": "canvas-wireframe-prototype",
 }
 
 /** The docs example a card's Code tab shows when it has no playground. */

@@ -254,9 +254,6 @@ export function CanvasDemo() {
       library={library}
       edgeDefaults={{ type: "smoothstep" }}
       label="Support triage workflow"
-      fitView={{
-        padding: { top: "64px", right: "48px", bottom: "72px", left: "300px" },
-      }}
       className="h-[560px] w-full rounded-xl"
     >
       <CanvasPanel position="top-start">

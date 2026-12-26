@@ -1,0 +1,105 @@
+/* MARK: Canvas diagram */
+
+/* Words on their own, at the body size or a heading's. Nobody has to size
+     them: they wrap at a comfortable measure until someone does. */
+.cn-canvas-diagram-text {
+  @apply min-w-(--density-24) text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[size=lg]:font-heading data-[size=lg]:text-(length:--type-h3-size) data-[size=lg]:leading-(--type-h3-leading) data-[size=lg]:font-semibold data-[size=lg]:tracking-(--type-h3-tracking) data-[size=sm]:text-(length:--type-sm-size) data-[size=sm]:leading-(--type-sm-leading) data-[size=sm]:text-muted-foreground data-[size=xl]:font-heading data-[size=xl]:text-(length:--type-h1-size) data-[size=xl]:leading-(--type-h1-leading) data-[size=xl]:font-semibold data-[size=xl]:tracking-(--type-h1-tracking) data-[sized=false]:max-w-[calc(var(--density-36)*10)];
+}
+
+/* A lane's name sits level in a band at its start, so nobody tilts their
+     head to read it. */
+.cn-canvas-diagram-lane {
+  @apply corner-curve w-[calc(var(--density-36)*3.5)] rounded-l-(--radius-surface) bg-hover px-(--density-12);
+}
+
+.cn-canvas-diagram-lane-text {
+  @apply text-center text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
+}
+
+/* A table is a card with no padding of its own: a title, a hairline, then
+     rows a control tall. */
+.cn-canvas-diagram-table {
+  @apply w-auto min-w-[calc(var(--density-36)*6)] gap-0 p-0;
+}
+
+.cn-canvas-diagram-table-header {
+  @apply min-h-(--density-40) px-(--density-12);
+}
+
+.cn-canvas-diagram-rows {
+  @apply border-t border-border/60 p-(--density-4);
+}
+
+.cn-canvas-diagram-row {
+  @apply corner-curve min-h-(--density-28) gap-(--density-8) rounded-(--radius-nested) px-(--density-8);
+}
+
+/* Its row is selected with a wash and a hairline inside the table's ring. */
+.cn-canvas-diagram-row-ring {
+  @apply corner-curve rounded-(--radius-nested) border-[1.5px] border-primary bg-primary/8;
+}
+
+.cn-canvas-diagram-row-key {
+  @apply w-(--density-14);
+}
+
+.cn-canvas-diagram-row-key-text {
+  @apply text-muted-foreground data-[kind=primary]:text-warning;
+}
+
+.cn-canvas-diagram-row-name {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground data-[empty=true]:font-normal data-[empty=true]:text-muted-foreground;
+}
+
+.cn-canvas-diagram-row-type {
+  @apply font-mono text-(length:--type-xs-size) leading-(--type-xs-leading) text-muted-foreground;
+}
+
+/* On the table's own edge, past the padding its rows sit in. */
+.cn-canvas-diagram-row-handle {
+  @apply data-[side=left]:-translate-x-(--density-4) data-[side=right]:translate-x-(--density-4);
+}
+
+/* A topic is a soft tint of its branch's colour with no line of its own; the
+     middle one is filled and a step larger. The SVG reads the colours. */
+.cn-canvas-diagram-topic {
+  @apply data-[variant=shape]:min-h-(--density-36) data-[variant=shape]:min-w-(--density-48);
+}
+
+.cn-canvas-diagram-topic-fill {
+  @apply text-hover;
+}
+
+.cn-canvas-diagram-topic-root-fill {
+  @apply text-primary;
+}
+
+.cn-canvas-diagram-topic-page {
+  @apply text-background;
+}
+
+.cn-canvas-diagram-topic-text {
+  @apply text-center text-(length:--type-base-size) leading-(--type-base-leading) text-foreground data-[root=true]:px-(--density-4) data-[root=true]:py-(--density-2) data-[root=true]:font-heading data-[root=true]:text-(length:--type-h4-size) data-[root=true]:leading-(--type-h4-leading) data-[root=true]:font-semibold data-[root=true]:text-primary-foreground;
+}
+
+/* A system's part is its picture on a raised tile, 56 units square so lines
+     meet it at any density, with its name under it. */
+.cn-canvas-diagram-icon {
+  @apply items-center gap-(--density-6) data-[variant=shape]:min-h-0 data-[variant=shape]:min-w-[calc(var(--density-36)*3)];
+}
+
+.cn-canvas-diagram-icon-tile {
+  @apply corner-curve size-14 rounded-(--radius-surface) bg-surface-3 shadow-surface-3;
+}
+
+.cn-canvas-diagram-icon-tint {
+  @apply corner-curve rounded-(--radius-surface) opacity-14 dark:opacity-20;
+}
+
+.cn-canvas-diagram-icon-ring {
+  @apply corner-curve rounded-(--radius-surface) data-[mark=added]:border-[1.5px] data-[mark=added]:border-success data-[mark=changed]:border-[1.5px] data-[mark=changed]:border-info data-[mark=removed]:border-[1.5px] data-[mark=removed]:border-destructive data-[selected=true]:border-[1.5px] data-[selected=true]:border-primary;
+}
+
+.cn-canvas-diagram-icon-name {
+  @apply max-w-[calc(var(--density-36)*4)] grow-0 text-center text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium tracking-normal;
+}

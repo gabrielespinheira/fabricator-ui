@@ -18,12 +18,14 @@
 }
 
 /* Chips pop in (fade, a 6px rise from 0.92) and glide to a new place on the
-     move timing. A leaving chip comes out of the row where it stood and fades
-     as it wipes out from its start on the exit timing, while the chips after
-     it glide over. A leaving chip can be a new element (Base UI's chips are
-     a different one), so it starts its exit from fully shown. */
+     move timing; the chips a field mounts with are already there
+     (data-instant on their row). A leaving chip comes out of the row where
+     it stood and fades as it wipes out from its start on the exit timing,
+     while the chips after it glide over. A leaving chip can be a new element
+     (Base UI's chips are a different one), so it starts its exit from fully
+     shown. */
 .cn-multi-select-chip {
-  @apply h-(--density-28) max-w-full gap-(--density-2) rounded-(--radius-inner) bg-active ps-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium whitespace-nowrap text-foreground transition-[opacity,scale,translate,clip-path,box-shadow] duration-move ease-enter [clip-path:inset(-4px)] focus-visible:ring-1 focus-visible:ring-ring data-exiting:opacity-0 data-exiting:duration-move-exit data-exiting:ease-exit data-exiting:[clip-path:inset(-4px_-4px_-4px_100%)] starting:not-data-exiting:translate-y-1.5 starting:not-data-exiting:scale-92 starting:not-data-exiting:opacity-0 starting:data-exiting:opacity-100 starting:data-exiting:[clip-path:inset(-4px)];
+  @apply h-(--density-28) max-w-full gap-(--density-2) rounded-(--radius-inner) bg-active ps-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium whitespace-nowrap text-foreground transition-[opacity,scale,translate,clip-path,box-shadow] duration-move ease-enter [clip-path:inset(-4px)] focus-visible:ring-1 focus-visible:ring-ring data-exiting:opacity-0 data-exiting:duration-move-exit data-exiting:ease-exit data-exiting:[clip-path:inset(-4px_-4px_-4px_100%)] starting:not-data-exiting:translate-y-1.5 starting:not-data-exiting:scale-92 starting:not-data-exiting:opacity-0 starting:data-exiting:opacity-100 starting:data-exiting:[clip-path:inset(-4px)] [[data-instant]>&]:transition-none;
 }
 
 .cn-multi-select-chip-label {

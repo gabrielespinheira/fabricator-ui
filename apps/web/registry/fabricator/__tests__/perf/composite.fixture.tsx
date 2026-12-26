@@ -142,6 +142,27 @@ function Column({ count }: { count: number }) {
   )
 }
 
+const rows = new Map(
+  HUNDRED.map((id) => [
+    id,
+    <Counted key={id}>
+      <Card />
+    </Counted>,
+  ])
+)
+/** A list the app drops from, with rows that have no reason to render. */
+function LiveList() {
+  const [ids, setIds] = React.useState(HUNDRED)
+  React.useEffect(() => {
+    window.__perf.setIds = setIds
+  })
+  return (
+    <Motion each enter="fade" exit="fade" className="gap-2">
+      {ids.map((id) => rows.get(id))}
+    </Motion>
+  )
+}
+
 function Card() {
   return (
     <Surface level={3} padding={4} gap={2}>
@@ -232,6 +253,7 @@ mountFixture({
   )),
   "board card": each((id) => <BoardCard id={id} />),
   Sort: () => <Column count={100} />,
+  "live list": () => <LiveList />,
   rerender: Rerender,
   "choices in a Group": () => (
     <Group selection="single" defaultValue="0">

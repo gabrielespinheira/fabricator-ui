@@ -29,7 +29,8 @@ const RULES: [string, RegExp][] = [
     "milliseconds or seconds inside brackets",
     /\[[^\]\s]*?\d(?:\.\d+)?m?s\b[^\]\s]*\]/,
   ],
-  ["a literal curve (use ease-<curve>)", /\bease-\[(?!var\()/],
+  // step-end only says when something that can't ease changes: at the end.
+  ["a literal curve (use ease-<curve>)", /\bease-\[(?!var\(|step-end\])/],
   [
     "a fixed zoom (use motion-<surface> or --motion-<surface>-scale)",
     /\bzoom-(?:in|out)-(?:\[[\d.]+\]|(?!100\b)\d+)\b/,

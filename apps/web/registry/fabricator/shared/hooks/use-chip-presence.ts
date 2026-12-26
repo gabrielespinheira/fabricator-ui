@@ -88,6 +88,25 @@ export function useChipPresence<TItem>(
   const points = React.useRef(new Map<string, ChipPoint>())
   const leaving = React.useRef(new Map<string, number>())
 
+  // The chips a field mounts with are already there: only chips added later
+  // play the entrance, so the container holds still (data-instant) for its
+  // first two frames. A container can render the attribute as well, which
+  // holds a server-rendered page still until it hydrates.
+  React.useLayoutEffect(() => {
+    if (!container) return
+    // No write when the container rendered it.
+    container.toggleAttribute("data-instant", true)
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() =>
+        container.removeAttribute("data-instant")
+      )
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      container.removeAttribute("data-instant")
+    }
+  }, [container])
+
   // Glide every chip that moved since the last layout from where it was.
   React.useLayoutEffect(() => {
     if (!container) return

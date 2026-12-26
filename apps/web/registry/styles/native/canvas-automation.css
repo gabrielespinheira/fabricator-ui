@@ -1,0 +1,45 @@
+/* MARK: Canvas automation */
+
+/* Every step is as wide as the next, so a flow reads as a column or a row. */
+.cn-canvas-step {
+  @apply w-[calc(var(--density-36)*6.75)];
+}
+
+/* Named ports, under a hairline that runs the width of the card. */
+.cn-canvas-node-branches {
+  @apply -mx-(--density-12) border-t border-border/60 data-[orientation=horizontal]:-mb-(--density-12) data-[orientation=vertical]:pt-(--density-4);
+}
+
+.cn-canvas-node-branch {
+  @apply px-(--density-12) py-(--density-4) data-[side=bottom]:py-(--density-6) data-[side=top]:py-(--density-6);
+}
+
+.cn-canvas-node-branch-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* What went wrong reads as an error, and the time beside it stays quiet. */
+.cn-canvas-node-output-text {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground data-[status=error]:text-destructive-text;
+}
+
+.cn-canvas-node-duration {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-canvas-node-app {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* Beside the flow, not in it: smaller and round. */
+.cn-canvas-resource {
+  @apply w-[calc(var(--density-36)*5)] min-w-0 gap-(--density-4) rounded-full py-(--density-8) ps-(--density-8) pe-(--density-12);
+}
+
+.cn-canvas-resource-icon {
+  @apply rounded-full;
+}
+
+.cn-canvas-resource-title {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading);
+}

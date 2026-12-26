@@ -23,15 +23,17 @@
      scroll fades' eased ramp and goes out of focus under a blur strip
      (scroll-area-blur) as it reaches the edge. Both follow Base UI's
      overflow attributes, so every browser shows a fade only where content
-     waits, and each edge eases in and out on the move timing. */
+     waits, and each edge eases in and out on the move timing; the edges an
+     area first finds land at once (data-instant on the root). */
 .cn-scroll-area-viewport {
-  @apply transition-[--scroll-fade-t-strength,--scroll-fade-b-strength,--scroll-fade-s-strength,--scroll-fade-e-strength]! duration-move ease-move outline-none data-fade:scroll-p-(--scroll-fade-size) data-fade:scroll-fade-edges data-fade:data-overflow-x-end:[--scroll-fade-e-strength:1] data-fade:data-overflow-x-start:[--scroll-fade-s-strength:1] data-fade:data-overflow-y-end:[--scroll-fade-b-strength:1] data-fade:data-overflow-y-start:[--scroll-fade-t-strength:1];
+  @apply transition-[--scroll-fade-t-strength,--scroll-fade-b-strength,--scroll-fade-s-strength,--scroll-fade-e-strength]! duration-move ease-move outline-none data-fade:scroll-p-(--scroll-fade-size) data-fade:scroll-fade-edges data-fade:data-overflow-x-end:[--scroll-fade-e-strength:1] data-fade:data-overflow-x-start:[--scroll-fade-s-strength:1] data-fade:data-overflow-y-end:[--scroll-fade-b-strength:1] data-fade:data-overflow-y-start:[--scroll-fade-t-strength:1] [[data-instant]>&]:transition-none!;
 }
 
 /* Keep the blur from sampling the page through the frame's corners.
    The mask finishes the fade alone at the rim. Each band is clipped
    independently, so its inset also shrinks when the strip is narrow.
-   A strip mounts with its edge already showing, so its bands start clear. */
+   A strip mounts with its edge already showing, so its bands start clear,
+   unless the area is just placing its first edges (data-instant). */
 .cn-scroll-area-blur {
-  @apply [--_blur-inset:min(40%,calc(var(--edge-blur-radius)*3))] [--edge-blur-radius:var(--_scroll-blur-radius)] [--edge-blur-size:var(--_scroll-blur-size)] data-[edge=bottom]:edge-blur-b data-[edge=end]:edge-blur-e data-[edge=start]:edge-blur-s data-[edge=top]:edge-blur-t data-[edge=bottom]:[&>span::before]:bottom-(--_blur-inset)! data-[edge=end]:[&>span::before]:[inset-inline-end:var(--_blur-inset)]! data-[edge=start]:[&>span::before]:[inset-inline-start:var(--_blur-inset)]! data-[edge=top]:[&>span::before]:top-(--_blur-inset)! [&>span::before]:starting:opacity-0;
+  @apply [--_blur-inset:min(40%,calc(var(--edge-blur-radius)*3))] [--edge-blur-radius:var(--_scroll-blur-radius)] [--edge-blur-size:var(--_scroll-blur-size)] data-[edge=bottom]:edge-blur-b data-[edge=end]:edge-blur-e data-[edge=start]:edge-blur-s data-[edge=top]:edge-blur-t data-[edge=bottom]:[&>span::before]:bottom-(--_blur-inset)! data-[edge=end]:[&>span::before]:[inset-inline-end:var(--_blur-inset)]! data-[edge=start]:[&>span::before]:[inset-inline-start:var(--_blur-inset)]! data-[edge=top]:[&>span::before]:top-(--_blur-inset)! [&>span::before]:starting:opacity-0 [[data-instant]>&]:[--motion-scale:0];
 }

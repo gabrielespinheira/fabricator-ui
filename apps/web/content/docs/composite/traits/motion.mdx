@@ -69,6 +69,8 @@ For a list, wrap its items in one Motion with `each` and render what your data h
 
 The items make a column. For a grid or a row of tags, lay them out with `className`, such as `"grid-cols-3 gap-3"` or `"flex flex-wrap gap-2"`. With `enter="expand"`, new rows unfold from above. The first items are just there. To reveal them one by one, set `stagger={40}` with an `enter`. The wait stops growing after the twelfth child, so a long list doesn't keep anyone waiting. A [Swipe](/composite/docs/traits/swipe) or a [Drag](/composite/docs/traits/drag) around an item works with it: what they send away leaves from where someone let go. `visible` shows and hides the list as a whole.
 
+Each child gets a plain `div` around it. For a list that a screen reader counts, pass `role="list"` to the Motion and `role="listitem"` to each child.
+
 For a carousel or a step change, keep one Motion and pass the current slide or step as `swapKey`. The old content stays in place while it exits and the new content enters on top of it. When the new content has another size, the wrapper grows or shrinks to it, so a dialog with steps or a button whose label changes never jumps. Remounting with a React `key` skips the exit. Inside a [Swipe](/composite/docs/traits/swipe), the old slide leaves from where someone let go of it.
 
 Every transition can turn back. Show a panel again while it is still closing, or return to the slide that is leaving, and it carries on from where it is.

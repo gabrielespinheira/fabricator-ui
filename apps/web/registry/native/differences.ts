@@ -74,6 +74,10 @@ export const NATIVE_DIFFERENCES: Record<
     tier: "engine",
     note: "The transcript is an inverted list that sticks to the bottom. An edit happens in the composer under an “Editing message” line. A component never docks above the composer, and the side panel always opens as a sheet.",
   },
+  "agent-chat": {
+    tier: "same",
+    note: "Built on Thread, so Thread's notes apply. The app reaches the agent runtime over the network: the iOS Simulator at `http://127.0.0.1:4111`, the Android emulator after `adb reverse tcp:4111 tcp:4111`. A real phone can't, because the runtime listens on its computer's loopback only. Expo's global `fetch` streams; an app that keeps React Native's own passes `fetch` from `expo/fetch` to `useAgentChat`.",
+  },
   trace: {
     tier: "same",
     note: "A live turn pulses instead of shimmering.",
@@ -131,6 +135,10 @@ export const NATIVE_DIFFERENCES: Record<
     note: "Button variants, sizes, labels and the sun and moon's quarter turn use native views. React Native can't snapshot the screen, so the reveal paints the next theme's background in the transition's shape from the button, switches the app's theme once it covers the screen, then fades away. `fade` fills the screen with that colour; `blur` blurs the screen under the sweep with a native blur view. Reduced motion and `none` switch at once.",
   },
 
+  sweep: {
+    tier: "engine",
+    note: "Our own native module (`@fabricator-ui/sweep-native`) photographs the screen and plays the light, so the app needs a development build: in Expo Go the screen changes at once. `from` takes an edge, a ref to a view or a press event's `currentTarget`. When the change is a navigation, set that screen's own animation to `none`, or it slides under the light. On Android the screen changes at once while React Native's own `Modal` is open, because that is a window of its own; Fabricator's dialogs and sheets aren't.",
+  },
   "color-picker": {
     tier: "touch",
     note: "The color area follows touch and the sliders expose hue and opacity. HEX, RGB, HSL, OKLCH, swatches and popover triggers share the web model. There is no screen eyedropper or hover cursor.",
@@ -153,7 +161,39 @@ export const NATIVE_DIFFERENCES: Record<
   },
   canvas: {
     tier: "engine",
-    note: "The `reactFlow` options are web-only. Native uses its own engine: one finger pans, two pinch, a node drags on touch and its edges follow, a long press opens the menu a right click does, and Connect to… and Find a node open in sheets. Library items are added with a press rather than dragged. A dragged node snaps to its neighbours and the grid when it lands, without live guide lines, and a running edge keeps its dashes still. VoiceOver and TalkBack reach open, the menu, connect, delete and a nudge each way as actions. `reactFlow` and `edgeTypes` are web only.",
+    note: "Its own engine, with the website's controller, commands, kits and document. One finger pans and two pinch; a node drags once it's selected or small in the view, with guides, and its lines follow on the UI thread. The app hears about a drag when it starts and when it ends, not on each frame. A long press opens the menu a right click does; menus and pickers are sheets on phones and the command dialog on tablets. A phone's toolbar holds one tool at a time; a tablet has them all, with marquee selection and a pen that draws while fingers pan. Library rows are added with a press or dragged after a short hold. A running line keeps its dashes still. VoiceOver and TalkBack reach open, the menu, connect, delete and a nudge each way as actions. Hardware keys work on Android; React Native doesn't send them on iPad yet. Refusals and undo messages are toasts, so mount Toast's `Toaster` once in the app. `reactFlow` and `edgeTypes` are web only: a kit's own line kinds work on both.",
+  },
+  "canvas-inspector": {
+    tier: "touch",
+    note: "A panel beside the canvas on a tablet and a sheet over it on phones, as on the website. Fields are Controls' native rows: drag a label sideways to change its number. Image and file fields call the `onPick` your app gives.",
+  },
+  "canvas-automation": {
+    tier: "engine",
+    note: "The same steps, ports, layout and run events. The lines of the path a run is taking turn the running colour with still dashes.",
+  },
+  "canvas-diagram": {
+    tier: "engine",
+    note: "The same shapes, tables, mind maps and lanes. A second tap on a shape edits its words. Its dots for a line show while it's selected, large enough for a finger.",
+  },
+  "canvas-whiteboard": {
+    tier: "touch",
+    note: "The pen, highlighter and eraser start at tablet width; on a phone the kit has notes, shapes, arrows, words, frames and pictures. A stylus draws with its pressure while fingers pan. Pasting a picture needs the app to read it from the clipboard and call `api.pasteInput`.",
+  },
+  "canvas-wireframe": {
+    tier: "engine",
+    note: "The elements are Fabricator's React Native components in the native `Device`. Its code export writes the website's React (`@fab-js/react`) or `fab-*` HTML, not React Native. Tap an element to pick it, then drag it to move it.",
+  },
+  "canvas-export": {
+    tier: "touch",
+    note: "Files open the system's share sheet, or go to `onExport`. PNG is drawn by react-native-svg and left out on Android, whose share sheet takes only text from React Native. Import shows in the menu when the app passes `onPickFiles`.",
+  },
+  "canvas-agent": {
+    tier: "touch",
+    note: "The same two tools and the same bar. On a phone the list of changes is a sheet, opened from the bar's title.",
+  },
+  "canvas-live": {
+    tier: "engine",
+    note: "The same room, port and merge rules, so phones and browsers share a canvas. Others see a node dragged on a phone move when it's let go. A phone shows others its pointer while a finger moves or draws something, and a comment's thread is a sheet.",
   },
   device: {
     tier: "touch",

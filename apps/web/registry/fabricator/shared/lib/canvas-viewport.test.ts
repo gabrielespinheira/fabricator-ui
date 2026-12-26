@@ -4,12 +4,17 @@ import { type CanvasNode } from "./canvas-model"
 import {
   canvasToScreen,
   getAutoPanVelocity,
+  getBarPosition,
   getLevelOfDetail,
   getMotionDuration,
   getNextZoom,
+  getOpeningViewport,
+  getPanelInsets,
+  getPanelLifts,
   getViewportForBounds,
   getViewportToReveal,
   getVisibleNodeIds,
+  isInPlainSight,
   pinchViewport,
   screenToCanvas,
   zoomAt,
@@ -224,5 +229,186 @@ describe("pinchViewport", () => {
     expect(screenToCanvas(moved, twice).y).toBeCloseTo(
       screenToCanvas(moved, once).y
     )
+  })
+})
+
+describe("isInPlainSight", () => {
+  const view = { x: 10, y: 20, zoom: 2 }
+  const library = {
+    position: "top-start",
+    rect: { x: 8, y: 8, width: 200, height: 300 },
+  } as const
+  const sees = (x: number, y: number) =>
+    isInPlainSight({ x, y, width: 50, height: 20 }, view, size, [library])
+
+  it("is a box beside a panel, however far that reaches in", () => {
+    expect(sees(120, 10)).toBe(true)
+    expect(sees(80, 10)).toBe(false)
+  })
+
+  it("isn't one that the frame cuts", () => {
+    expect(sees(380, 10)).toBe(false)
+    expect(sees(120, -20)).toBe(false)
+  })
+})
+
+describe("getPanelLifts", () => {
+  const bar = {
+    position: "bottom-center" as const,
+    rect: { x: 220, y: 540, width: 360, height: 48 },
+  }
+  const zoom = {
+    position: "bottom-start" as const,
+    rect: { x: 12, y: 548, width: 190, height: 40 },
+  }
+
+  it("leaves a corner panel down while there's room beside the bar", () => {
+    expect(getPanelLifts([bar, zoom])).toEqual({})
+    expect(getPanelLifts([zoom])).toEqual({})
+  })
+
+  it("raises the one that would touch the bar, and keeps it up", () => {
+    const wide = { ...zoom, rect: { ...zoom.rect, width: 240 } }
+    expect(getPanelLifts([bar, wide])).toEqual({ "bottom-start": 56 })
+    const raised = { ...wide, rect: { ...wide.rect, y: 492 } }
+    expect(getPanelLifts([bar, raised])).toEqual({ "bottom-start": 56 })
+  })
+
+  it("takes no notice of a panel that isn't drawn", () => {
+    const hidden = {
+      position: "bottom-end" as const,
+      rect: { x: 400, y: 500, width: 0, height: 0 },
+    }
+    expect(getPanelLifts([bar, hidden])).toEqual({})
+  })
+})
+
+describe("getPanelInsets", () => {
+  const box = (x: number, y: number, width: number, height: number) => ({
+    x,
+    y,
+    width,
+    height,
+  })
+
+  it("gives a tall corner panel its side and a flat one its top", () => {
+    expect(
+      getPanelInsets(size, [
+        { position: "top-start", rect: box(12, 12, 250, 480) },
+      ])
+    ).toEqual({ top: 0, right: 0, bottom: 0, left: 262 })
+    expect(
+      getPanelInsets(size, [
+        { position: "top-end", rect: box(588, 12, 200, 36) },
+      ])
+    ).toEqual({ top: 48, right: 0, bottom: 0, left: 0 })
+  })
+
+  it("adds nothing for a corner panel beside a bar that already took the top", () => {
+    expect(
+      getPanelInsets(size, [
+        { position: "top-start", rect: box(12, 12, 160, 36) },
+        { position: "top-center", rect: box(250, 12, 300, 44) },
+      ])
+    ).toEqual({ top: 56, right: 0, bottom: 0, left: 0 })
+  })
+
+  it("lets the content under panels that would leave it no room", () => {
+    const phone = { width: 390, height: 700 }
+    expect(
+      getPanelInsets(phone, [
+        { position: "center-start", rect: box(12, 100, 300, 400) },
+      ])
+    ).toEqual({ top: 0, right: 0, bottom: 0, left: 0 })
+  })
+
+  it("keeps every node clear of the panels after a fit", () => {
+    const panels = [
+      { position: "top-start" as const, rect: box(12, 12, 250, 480) },
+      { position: "top-center" as const, rect: box(280, 12, 300, 44) },
+      { position: "bottom-end" as const, rect: box(656, 500, 132, 88) },
+    ]
+    const bounds = { x: -40, y: 10, width: 1400, height: 900 }
+    const viewport = getViewportForBounds(
+      bounds,
+      size,
+      { maxZoom: 1 },
+      getPanelInsets(size, panels)
+    )
+    const drawn = {
+      ...canvasToScreen(bounds, viewport),
+      width: bounds.width * viewport.zoom,
+      height: bounds.height * viewport.zoom,
+    }
+    for (const { rect } of panels) {
+      const isClear =
+        drawn.x + drawn.width <= rect.x ||
+        drawn.x >= rect.x + rect.width ||
+        drawn.y + drawn.height <= rect.y ||
+        drawn.y >= rect.y + rect.height
+      expect(isClear).toBe(true)
+    }
+  })
+})
+
+describe("getOpeningViewport", () => {
+  const phone = { width: 390, height: 700 }
+  const wide = { x: -100, y: 40, width: 1400, height: 300 }
+
+  it("opens a phone at a readable size from the content's start", () => {
+    const viewport = getOpeningViewport(wide, phone, { maxZoom: 1 })
+    expect(viewport.zoom).toBe(0.6)
+    expect(canvasToScreen(wide, viewport).x).toBe(Math.round(390 * 0.08))
+    // It fits down the frame, so it's centred there.
+    expect(viewport.y).toBe(Math.round((700 - 300 * 0.6) / 2 - 40 * 0.6))
+  })
+
+  it("shows everything on a wide canvas, or with a floor of the app's own", () => {
+    const fitted = getViewportForBounds(wide, size, { maxZoom: 1 })
+    expect(getOpeningViewport(wide, size, { maxZoom: 1 })).toEqual(fitted)
+    expect(
+      getOpeningViewport(wide, phone, { maxZoom: 1, minZoom: 0.1 }).zoom
+    ).toBeLessThan(0.3)
+  })
+
+  it("starts from the content's start at any floor it can't fit above", () => {
+    const viewport = getOpeningViewport(wide, phone, {
+      maxZoom: 1,
+      minZoom: 0.5,
+    })
+    expect(viewport.zoom).toBe(0.5)
+    expect(canvasToScreen(wide, viewport).x).toBe(Math.round(390 * 0.08))
+  })
+
+  it("keeps a small graph at its own size", () => {
+    const small = { x: 0, y: 0, width: 200, height: 100 }
+    expect(getOpeningViewport(small, phone, { maxZoom: 1 }).zoom).toBe(1)
+  })
+})
+
+describe("getBarPosition", () => {
+  const bar = { width: 200, height: 40 }
+  const node = { x: 300, y: 200, width: 100, height: 60 }
+
+  it("sits over the selection, centred on it", () => {
+    expect(getBarPosition(node, bar, size)).toEqual({ x: 250, y: 146 })
+  })
+
+  it("goes under it when a panel is in the way above", () => {
+    const insets = { top: 150, right: 0, bottom: 0, left: 0 }
+    expect(getBarPosition(node, bar, size, insets)?.y).toBe(274)
+  })
+
+  it("stays in the frame beside its edges and clear of the bar below", () => {
+    expect(getBarPosition({ ...node, x: -80 }, bar, size)?.x).toBe(8)
+    expect(getBarPosition({ ...node, x: 760 }, bar, size)?.x).toBe(592)
+    const tall = { x: 300, y: -40, width: 100, height: 900 }
+    const insets = { top: 0, right: 0, bottom: 60, left: 0 }
+    expect(getBarPosition(tall, bar, size, insets)?.y).toBe(492)
+  })
+
+  it("goes away with a selection that's out of view", () => {
+    expect(getBarPosition({ ...node, y: 700 }, bar, size)).toBeNull()
+    expect(getBarPosition({ ...node, x: -200 }, bar, size)).toBeNull()
   })
 })

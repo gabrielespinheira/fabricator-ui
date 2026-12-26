@@ -2,6 +2,7 @@ import * as React from "react"
 import { NATIVE_NEW_ICONS } from "@/examples/native/__index__"
 import { Icon } from "@fabricator-ui/icons-react-native"
 import { BrandIcon } from "@fabricator-ui/icons-react-native/brands"
+import { Emoji } from "@fabricator-ui/icons-react-native/emoji"
 import { FileIcon } from "@fabricator-ui/icons-react-native/files"
 import {
   brandNodes,
@@ -12,18 +13,21 @@ import {
 import { duotoneNodes, fillNodes } from "@fabricator-ui/icons-static/variants"
 import {
   catalog,
-  type CatalogEntry,
+  emojiCatalog,
   outlineCategories,
+  searchEmojis,
   searchIcons,
 } from "@fabricator-ui/icons/catalog"
 import { FlatList, Pressable, View } from "react-native"
 
 import {
   filterByCategory,
+  type GalleryEntry,
   getCategoryOptions,
   getIconImport,
   getIconReleaseKey,
   ICON_TAB_LABELS,
+  searchGallery,
 } from "@/lib/icon-explorer"
 import { RELEASE_BADGE_LABELS } from "@/lib/release-badges"
 import {
@@ -58,6 +62,7 @@ const DEFAULT_FILTERS: IconFilters = {
   stroke: 1.75,
   isBrandColor: false,
 }
+const ENTRIES: GalleryEntry[] = [...catalog, ...emojiCatalog]
 const NEW_ICONS = new Set(NATIVE_NEW_ICONS)
 const NATIVE_INSTALL =
   "bun add @fabricator-ui/icons-react-native react-native-svg"
@@ -65,8 +70,8 @@ const ANIMATED_INSTALL = "bun add @fabricator-ui/icons motion"
 
 type GlyphOptions = { size: number; stroke: number; isBrandColor: boolean }
 
-function getEntryLabel(entry: CatalogEntry) {
-  return entry.set === "brands" ? entry.title : entry.name
+function getEntryLabel(entry: GalleryEntry) {
+  return "title" in entry ? entry.title : entry.name
 }
 
 function IconGlyph({
@@ -74,7 +79,7 @@ function IconGlyph({
   size,
   stroke,
   isBrandColor,
-}: GlyphOptions & { entry: CatalogEntry }) {
+}: GlyphOptions & { entry: GalleryEntry }) {
   switch (entry.set) {
     case "brands":
       return (
@@ -84,6 +89,8 @@ function IconGlyph({
           color={isBrandColor ? "brand" : undefined}
         />
       )
+    case "emoji":
+      return <Emoji emoji={entry.emoji} size={size} />
     case "files":
       return <FileIcon data={fileNodes[entry.name]} size={size} />
     case "fill":
@@ -120,12 +127,12 @@ const IconTile = React.memo(function IconTile({
   showSet,
   onSelect,
 }: {
-  entry: CatalogEntry
+  entry: GalleryEntry
   width: number
   options: GlyphOptions
   isNew: boolean
   showSet: boolean
-  onSelect: (entry: CatalogEntry) => void
+  onSelect: (entry: GalleryEntry) => void
 }) {
   const name = getEntryLabel(entry)
   const label = showSet ? `${name}, ${ICON_TAB_LABELS[entry.set]}` : name
@@ -156,7 +163,7 @@ function IconDetail({
   entry,
   options,
 }: {
-  entry: CatalogEntry
+  entry: GalleryEntry
   options: GlyphOptions
 }) {
   const isAnimated = entry.set === "animated"
@@ -183,16 +190,20 @@ function IconDetail({
 export function NativeIconsPage() {
   const [filters, setFilters] = React.useState(DEFAULT_FILTERS)
   const [width, setWidth] = React.useState(0)
-  const [selected, setSelected] = React.useState<CatalogEntry | null>(null)
+  const [selected, setSelected] = React.useState<GalleryEntry | null>(null)
   const { query, tab, category, size, stroke, isBrandColor } = filters
   const set = tab === "all" ? undefined : tab
 
   const results = React.useMemo(
-    () => filterByCategory(searchIcons(query, { set }), category),
+    () =>
+      filterByCategory(
+        searchGallery({ searchIcons, searchEmojis }, query, set),
+        category
+      ),
     [query, set, category]
   )
   const categories = React.useMemo(
-    () => getCategoryOptions(catalog, outlineCategories, set),
+    () => getCategoryOptions(ENTRIES, outlineCategories, set),
     [set]
   )
   const { columns, tile } = getGridColumns(width, size)
@@ -213,6 +224,8 @@ export function NativeIconsPage() {
     []
   )
 
+  const nouns = set === "emoji" ? "emoji" : "icons"
+
   const header = (
     <View
       className="gap-6 pb-4"
@@ -221,8 +234,9 @@ export function NativeIconsPage() {
       <View className="gap-2">
         <AppShellPageTitle>Fabricator UI Icons</AppShellPageTitle>
         <Text className="text-muted-foreground">
-          Outline, fill and duotone icons, brand marks, and file and folder
-          icons. Animated icons move on web and desktop; here they stand still.
+          Outline, fill and duotone icons, emoji, brand marks, and file and
+          folder icons. Animated icons move on web and desktop; here they stand
+          still.
         </Text>
       </View>
       <IconsToolbar
@@ -235,7 +249,7 @@ export function NativeIconsPage() {
         className="text-(length:--density-text-13) text-muted-foreground tabular-nums"
       >
         {results.length.toLocaleString("en")}{" "}
-        {results.length === 1 ? "icon" : "icons"}
+        {results.length === 1 && nouns === "icons" ? "icon" : nouns}
       </Text>
     </View>
   )
@@ -249,7 +263,9 @@ export function NativeIconsPage() {
           <AppShellContent {...props} size="lg" />
         )}
         ListHeaderComponent={header}
-        ListEmptyComponent={columns > 0 ? <NoIcons query={query} /> : undefined}
+        ListEmptyComponent={
+          columns > 0 ? <NoIcons query={query} nouns={nouns} /> : undefined
+        }
         ItemSeparatorComponent={RowGap}
         initialNumToRender={10}
         maxToRenderPerBatch={8}
@@ -286,16 +302,16 @@ export function NativeIconsPage() {
   )
 }
 
-function NoIcons({ query }: { query: string }) {
+function NoIcons({ query, nouns }: { query: string; nouns: string }) {
   const search = query.trim()
   return (
     <Empty>
       <EmptyHeader>
-        <EmptyTitle>No icons found</EmptyTitle>
+        <EmptyTitle>No {nouns} found</EmptyTitle>
         <EmptyDescription>
           {search
             ? `No results for “${search}”.`
-            : "No icons match the selected filter."}
+            : `No ${nouns} match the selected filter.`}
         </EmptyDescription>
       </EmptyHeader>
     </Empty>

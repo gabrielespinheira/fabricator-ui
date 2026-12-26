@@ -1,0 +1,84 @@
+{
+ "agent": "claude-code",
+ "prompt": "Reply with exactly five words about notes.",
+ "requests": [
+  {
+   "chunks": [
+    {
+     "t": 0,
+     "chunk": {
+      "type": "start"
+     }
+    },
+    {
+     "t": 11019,
+     "chunk": {
+      "type": "start-step"
+     }
+    },
+    {
+     "t": 11694,
+     "chunk": {
+      "type": "text-start",
+      "id": "msg_011CiMb1aafKveqtAUzsxWt7"
+     }
+    },
+    {
+     "t": 11695,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb1aafKveqtAUzsxWt7",
+      "delta": "Notes capture thoughts"
+     }
+    },
+    {
+     "t": 11769,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb1aafKveqtAUzsxWt7",
+      "delta": " wor"
+     }
+    },
+    {
+     "t": 11770,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb1aafKveqtAUzsxWt7",
+      "delta": "th ke"
+     }
+    },
+    {
+     "t": 11793,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_011CiMb1aafKveqtAUzsxWt7",
+      "delta": "eping."
+     }
+    },
+    {
+     "t": 14679,
+     "chunk": {
+      "type": "text-end",
+      "id": "msg_011CiMb1aafKveqtAUzsxWt7"
+     }
+    },
+    {
+     "t": 14681,
+     "chunk": {
+      "type": "finish-step"
+     }
+    },
+    {
+     "t": 14683,
+     "chunk": {
+      "type": "finish",
+      "finishReason": "stop",
+      "messageMetadata": {
+       "finishReason": "stop"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

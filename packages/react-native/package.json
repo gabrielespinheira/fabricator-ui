@@ -12,6 +12,7 @@
   ],
   "exports": {
     "./accordion": "./dist/ui/accordion.tsx",
+    "./agent-chat": "./dist/ui/agent-chat.tsx",
     "./agent-status": "./dist/ui/agent-status.tsx",
     "./alert": "./dist/ui/alert.tsx",
     "./alert-dialog": "./dist/ui/alert-dialog.tsx",
@@ -35,10 +36,28 @@
     "./calendar": "./dist/ui/calendar.tsx",
     "./candlestick-chart": "./dist/ui/candlestick-chart.tsx",
     "./canvas": "./dist/ui/canvas.tsx",
+    "./canvas-agent": "./dist/ui/canvas-agent.tsx",
+    "./canvas-automation": "./dist/ui/canvas-automation.tsx",
+    "./canvas-background": "./dist/ui/canvas-background.tsx",
+    "./canvas-commands": "./dist/ui/canvas-commands.tsx",
     "./canvas-context": "./dist/ui/canvas-context.tsx",
+    "./canvas-diagram": "./dist/ui/canvas-diagram.tsx",
     "./canvas-edge": "./dist/ui/canvas-edge.tsx",
     "./canvas-engine": "./dist/ui/canvas-engine.tsx",
+    "./canvas-export": "./dist/ui/canvas-export.tsx",
+    "./canvas-gestures": "./dist/ui/canvas-gestures.tsx",
+    "./canvas-icons": "./dist/ui/canvas-icons.tsx",
+    "./canvas-inspector": "./dist/ui/canvas-inspector.tsx",
+    "./canvas-live": "./dist/ui/canvas-live.tsx",
+    "./canvas-markup": "./dist/ui/canvas-markup.tsx",
+    "./canvas-menus": "./dist/ui/canvas-menus.tsx",
     "./canvas-node": "./dist/ui/canvas-node.tsx",
+    "./canvas-node-view": "./dist/ui/canvas-node-view.tsx",
+    "./canvas-panels": "./dist/ui/canvas-panels.tsx",
+    "./canvas-tools": "./dist/ui/canvas-tools.tsx",
+    "./canvas-whiteboard": "./dist/ui/canvas-whiteboard.tsx",
+    "./canvas-wireframe": "./dist/ui/canvas-wireframe.tsx",
+    "./canvas-wireframe-icons": "./dist/ui/canvas-wireframe-icons.tsx",
     "./card": "./dist/ui/card.tsx",
     "./carousel": "./dist/ui/carousel.tsx",
     "./chain-of-thought": "./dist/ui/chain-of-thought.tsx",
@@ -95,6 +114,7 @@
     "./funnel-chart": "./dist/ui/funnel-chart.tsx",
     "./heat-calendar": "./dist/ui/heat-calendar.tsx",
     "./hold-button": "./dist/ui/hold-button.tsx",
+    "./hooks/use-agent-chat": "./dist/hooks/use-agent-chat.ts",
     "./hooks/use-ai-sdk-thread": "./dist/hooks/use-ai-sdk-thread.ts",
     "./hooks/use-bot-face-state": "./dist/hooks/use-bot-face-state.ts",
     "./hooks/use-canvas": "./dist/hooks/use-canvas.ts",
@@ -121,7 +141,9 @@
     "./kbd": "./dist/ui/kbd.tsx",
     "./label": "./dist/ui/label.tsx",
     "./lib/accordion-model": "./dist/lib/accordion-model.ts",
+    "./lib/agent-client": "./dist/lib/agent-client.ts",
     "./lib/agent-status-model": "./dist/lib/agent-status-model.ts",
+    "./lib/agent-ui-message": "./dist/lib/agent-ui-message.ts",
     "./lib/app-nav-model": "./dist/lib/app-nav-model.ts",
     "./lib/app-shell-layout-model": "./dist/lib/app-shell-layout-model.ts",
     "./lib/app-shell-model": "./dist/lib/app-shell-model.ts",
@@ -143,17 +165,72 @@
     "./lib/bottom-bar": "./dist/lib/bottom-bar.tsx",
     "./lib/bottom-nav-model": "./dist/lib/bottom-nav-model.ts",
     "./lib/calendar-model": "./dist/lib/calendar-model.ts",
+    "./lib/canvas-agent-model": "./dist/lib/canvas-agent-model.ts",
+    "./lib/canvas-agent-schema": "./dist/lib/canvas-agent-schema.ts",
+    "./lib/canvas-anchors": "./dist/lib/canvas-anchors.ts",
+    "./lib/canvas-arrange": "./dist/lib/canvas-arrange.ts",
+    "./lib/canvas-automation-model": "./dist/lib/canvas-automation-model.ts",
+    "./lib/canvas-automation-svg": "./dist/lib/canvas-automation-svg.ts",
+    "./lib/canvas-base-kinds": "./dist/lib/canvas-base-kinds.ts",
     "./lib/canvas-clipboard": "./dist/lib/canvas-clipboard.ts",
+    "./lib/canvas-color": "./dist/lib/canvas-color.ts",
+    "./lib/canvas-command-model": "./dist/lib/canvas-command-model.ts",
+    "./lib/canvas-controller": "./dist/lib/canvas-controller.ts",
+    "./lib/canvas-diagram-model": "./dist/lib/canvas-diagram-model.ts",
+    "./lib/canvas-diagram-svg": "./dist/lib/canvas-diagram-svg.ts",
+    "./lib/canvas-diff": "./dist/lib/canvas-diff.ts",
+    "./lib/canvas-document": "./dist/lib/canvas-document.ts",
+    "./lib/canvas-drag": "./dist/lib/canvas-drag.ts",
+    "./lib/canvas-edge-bends": "./dist/lib/canvas-edge-bends.ts",
+    "./lib/canvas-edge-model": "./dist/lib/canvas-edge-model.ts",
+    "./lib/canvas-export-model": "./dist/lib/canvas-export-model.ts",
+    "./lib/canvas-format": "./dist/lib/canvas-format.ts",
     "./lib/canvas-geometry": "./dist/lib/canvas-geometry.ts",
+    "./lib/canvas-glide": "./dist/lib/canvas-glide.ts",
     "./lib/canvas-guides": "./dist/lib/canvas-guides.ts",
     "./lib/canvas-history": "./dist/lib/canvas-history.ts",
+    "./lib/canvas-insert": "./dist/lib/canvas-insert.ts",
+    "./lib/canvas-inspector-model": "./dist/lib/canvas-inspector-model.ts",
+    "./lib/canvas-json-canvas": "./dist/lib/canvas-json-canvas.ts",
     "./lib/canvas-keyboard": "./dist/lib/canvas-keyboard.ts",
+    "./lib/canvas-kit-model": "./dist/lib/canvas-kit-model.ts",
+    "./lib/canvas-labels": "./dist/lib/canvas-labels.ts",
     "./lib/canvas-layout": "./dist/lib/canvas-layout.ts",
     "./lib/canvas-layout-dagre": "./dist/lib/canvas-layout-dagre.ts",
+    "./lib/canvas-layout-flow": "./dist/lib/canvas-layout-flow.ts",
+    "./lib/canvas-layout-tree": "./dist/lib/canvas-layout-tree.ts",
+    "./lib/canvas-live-doc": "./dist/lib/canvas-live-doc.ts",
+    "./lib/canvas-live-kit": "./dist/lib/canvas-live-kit.ts",
+    "./lib/canvas-live-model": "./dist/lib/canvas-live-model.ts",
+    "./lib/canvas-markup-model": "./dist/lib/canvas-markup-model.ts",
+    "./lib/canvas-marquee": "./dist/lib/canvas-marquee.ts",
+    "./lib/canvas-mermaid": "./dist/lib/canvas-mermaid.ts",
     "./lib/canvas-model": "./dist/lib/canvas-model.ts",
+    "./lib/canvas-node-meta": "./dist/lib/canvas-node-meta.ts",
+    "./lib/canvas-outline": "./dist/lib/canvas-outline.ts",
+    "./lib/canvas-picker-model": "./dist/lib/canvas-picker-model.ts",
+    "./lib/canvas-picture": "./dist/lib/canvas-picture.tsx",
+    "./lib/canvas-placed-model": "./dist/lib/canvas-placed-model.ts",
+    "./lib/canvas-route-index": "./dist/lib/canvas-route-index.ts",
+    "./lib/canvas-routing": "./dist/lib/canvas-routing.ts",
+    "./lib/canvas-rules": "./dist/lib/canvas-rules.ts",
+    "./lib/canvas-safety": "./dist/lib/canvas-safety.ts",
+    "./lib/canvas-shades": "./dist/lib/canvas-shades.ts",
+    "./lib/canvas-space": "./dist/lib/canvas-space.ts",
+    "./lib/canvas-stroke": "./dist/lib/canvas-stroke.ts",
+    "./lib/canvas-structure": "./dist/lib/canvas-structure.ts",
     "./lib/canvas-surface": "./dist/lib/canvas-surface.tsx",
+    "./lib/canvas-svg": "./dist/lib/canvas-svg.ts",
+    "./lib/canvas-tool-model": "./dist/lib/canvas-tool-model.ts",
+    "./lib/canvas-touch-model": "./dist/lib/canvas-touch-model.ts",
     "./lib/canvas-validation": "./dist/lib/canvas-validation.ts",
     "./lib/canvas-viewport": "./dist/lib/canvas-viewport.ts",
+    "./lib/canvas-whiteboard-model": "./dist/lib/canvas-whiteboard-model.ts",
+    "./lib/canvas-wireframe-elements": "./dist/lib/canvas-wireframe-elements.ts",
+    "./lib/canvas-wireframe-layout": "./dist/lib/canvas-wireframe-layout.ts",
+    "./lib/canvas-wireframe-model": "./dist/lib/canvas-wireframe-model.ts",
+    "./lib/canvas-wireframe-svg": "./dist/lib/canvas-wireframe-svg.ts",
+    "./lib/canvas-wireframe-tree": "./dist/lib/canvas-wireframe-tree.ts",
     "./lib/carousel-model": "./dist/lib/carousel-model.ts",
     "./lib/carousel-nav-model": "./dist/lib/carousel-nav-model.ts",
     "./lib/chain-of-thought-acp": "./dist/lib/chain-of-thought-acp.ts",
@@ -313,6 +390,8 @@
     "./lib/spring-model": "./dist/lib/spring-model.ts",
     "./lib/stepper-model": "./dist/lib/stepper-model.ts",
     "./lib/surface-color": "./dist/lib/surface-color.tsx",
+    "./lib/sweep-light": "./dist/lib/sweep-light.ts",
+    "./lib/sweep-model": "./dist/lib/sweep-model.ts",
     "./lib/syntax-highlight-model": "./dist/lib/syntax-highlight-model.ts",
     "./lib/tab-strip-model": "./dist/lib/tab-strip-model.ts",
     "./lib/table-model": "./dist/lib/table-model.ts",
@@ -387,6 +466,7 @@
     "./spinner": "./dist/ui/spinner.tsx",
     "./status-bar": "./dist/ui/status-bar.tsx",
     "./stepper": "./dist/ui/stepper.tsx",
+    "./sweep": "./dist/ui/sweep.tsx",
     "./switch": "./dist/ui/switch.tsx",
     "./syntax-highlight": "./dist/ui/syntax-highlight.tsx",
     "./tab-strip": "./dist/ui/tab-strip.tsx",
@@ -460,7 +540,10 @@
     "react-native-worklets": "0.14.1",
     "tailwindcss": "4.3.5",
     "uniwind": "1.14.1",
+    "@ai-sdk/react": "4.0.214",
     "@fabricator-ui/editor-native": "workspace:*",
+    "@fabricator-ui/sweep-native": "workspace:*",
+    "ai": "7.1.18",
     "expo": "58.1.1",
     "expo-audio": "58.0.12",
     "expo-blur": "58.0.6",
@@ -484,7 +567,10 @@
     "react-native-worklets": ">=0.13.0",
     "tailwindcss": ">=4.0.0",
     "uniwind": ">=1.14.1",
+    "@ai-sdk/react": "^4.0.214",
     "@fabricator-ui/editor-native": "workspace:*",
+    "@fabricator-ui/sweep-native": "workspace:*",
+    "ai": "^7.1.18",
     "expo": ">=58.1.1",
     "expo-audio": ">=58.0.12",
     "expo-blur": ">=58.0.6",
@@ -496,7 +582,16 @@
     "react-native-webview": ">=14.0.1"
   },
   "peerDependenciesMeta": {
+    "@ai-sdk/react": {
+      "optional": true
+    },
     "@fabricator-ui/editor-native": {
+      "optional": true
+    },
+    "@fabricator-ui/sweep-native": {
+      "optional": true
+    },
+    "ai": {
       "optional": true
     },
     "expo": {
@@ -534,6 +629,13 @@
         "expo-file-system",
         "expo-haptics"
       ],
+      "./hooks/use-agent-chat": [
+        "@ai-sdk/react",
+        "ai"
+      ],
+      "./lib/agent-client": [
+        "ai"
+      ],
       "./lib/edge-fade": [
         "expo-linear-gradient"
       ],
@@ -547,6 +649,15 @@
         "expo-audio",
         "expo-file-system",
         "expo-haptics"
+      ],
+      "./agent-chat": [
+        "@ai-sdk/react",
+        "ai",
+        "expo",
+        "expo-audio",
+        "expo-clipboard",
+        "expo-linear-gradient",
+        "expo-video"
       ],
       "./app-nav": [
         "expo-linear-gradient"
@@ -563,8 +674,44 @@
       "./audio-player": [
         "expo-audio"
       ],
+      "./canvas-agent": [
+        "expo-clipboard",
+        "expo-linear-gradient"
+      ],
+      "./canvas-automation": [
+        "expo-clipboard",
+        "expo-linear-gradient"
+      ],
+      "./canvas-diagram": [
+        "expo-clipboard",
+        "expo-linear-gradient"
+      ],
+      "./canvas-export": [
+        "expo-clipboard",
+        "expo-linear-gradient"
+      ],
+      "./canvas-inspector": [
+        "expo-clipboard",
+        "expo-linear-gradient"
+      ],
+      "./canvas-live": [
+        "expo-clipboard",
+        "expo-linear-gradient"
+      ],
+      "./canvas-tools": [
+        "expo-linear-gradient"
+      ],
+      "./canvas-whiteboard": [
+        "expo-clipboard",
+        "expo-linear-gradient"
+      ],
+      "./canvas-wireframe": [
+        "expo-clipboard",
+        "expo-linear-gradient"
+      ],
       "./canvas": [
-        "expo-clipboard"
+        "expo-clipboard",
+        "expo-linear-gradient"
       ],
       "./carousel": [
         "expo-linear-gradient"
@@ -649,6 +796,9 @@
       ],
       "./sidebar": [
         "expo-linear-gradient"
+      ],
+      "./sweep": [
+        "@fabricator-ui/sweep-native"
       ],
       "./syntax-highlight": [
         "expo-clipboard"

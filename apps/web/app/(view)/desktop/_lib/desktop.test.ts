@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 
 import {
   getAppearanceSetter,
+  getDesktopAgentRuntime,
   getDesktopWindow,
   getPlatform,
   getTrafficLightsSetter,
@@ -46,6 +47,31 @@ describe("getAppearanceSetter", () => {
 
   it("leaves appearance to the browser when there is no native bridge", () => {
     expect(getAppearanceSetter({})).toBeNull()
+  })
+})
+
+describe("getDesktopAgentRuntime", () => {
+  it("asks the Electron preload where the agent runtime listens", async () => {
+    const runtime = { url: "http://127.0.0.1:53029", workspace: "/agents" }
+    expect(
+      await getDesktopAgentRuntime({
+        fabricatorDesktop: { getAgentRuntime: async () => runtime },
+      })
+    ).toEqual(runtime)
+  })
+
+  it("has none in a browser, in Tauri, or when it didn't start", async () => {
+    expect(await getDesktopAgentRuntime({})).toBeUndefined()
+    expect(
+      await getDesktopAgentRuntime({
+        fabricatorDesktop: { runtime: "electron" },
+      })
+    ).toBeUndefined()
+    expect(
+      await getDesktopAgentRuntime({
+        fabricatorDesktop: { getAgentRuntime: async () => undefined },
+      })
+    ).toBeUndefined()
   })
 })
 

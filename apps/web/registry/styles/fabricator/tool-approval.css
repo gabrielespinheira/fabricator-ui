@@ -17,8 +17,14 @@
   @apply size-(--density-32) rounded-(--radius-control) bg-muted text-muted-foreground data-[risk=high]:bg-destructive/12 data-[risk=high]:text-destructive-text [&_svg]:size-(--density-icon-16) [&_svg]:[stroke-width:var(--density-icon-stroke-16)];
 }
 
+/* The title and its status share a row while the title keeps 10rem, room
+     for whole words; in a narrower card the status wraps under the title. */
+.cn-tool-approval-summary {
+  @apply gap-x-(--density-12) gap-y-(--density-8);
+}
+
 .cn-tool-approval-heading {
-  @apply gap-(--density-2);
+  @apply grow basis-40 gap-(--density-2);
 }
 
 .cn-tool-approval-title {
@@ -121,4 +127,17 @@
 
 .cn-tool-approval-undo {
   @apply text-muted-foreground;
+}
+
+/* The reason given with the answer, quoted under the folded line and lined
+     up with its label. */
+.cn-tool-approval-reason {
+  @apply ps-[calc(var(--density-icon-16)+var(--density-8))] text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty wrap-anywhere text-muted-foreground;
+}
+
+/* Deny's reason field takes the buttons' row and as much of it as it can;
+     in a narrow card every action takes a full row, the field too, at its
+     own height: the column's main axis is height, so no basis there. */
+.cn-tool-approval-reason-input {
+  @apply grow basis-48 @max-sm/tool-approval:basis-auto;
 }

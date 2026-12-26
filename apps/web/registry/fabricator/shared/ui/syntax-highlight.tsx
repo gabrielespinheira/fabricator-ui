@@ -241,6 +241,9 @@ function SyntaxHighlightCopy({
 }: SyntaxHighlightCopyProps) {
   const { code } = useSyntaxHighlight()
   const [isCopied, setIsCopied] = React.useState(false)
+  // Set by the first copy: the icons turn in when they swap, not when the
+  // button first appears.
+  const [hasSwapped, setHasSwapped] = React.useState(false)
 
   React.useEffect(() => {
     if (!isCopied) return
@@ -258,6 +261,7 @@ function SyntaxHighlightCopy({
       return
     }
     setIsCopied(true)
+    setHasSwapped(true)
     onCopied?.(text)
   }
 
@@ -266,6 +270,7 @@ function SyntaxHighlightCopy({
       type="button"
       data-slot="syntax-highlight-copy"
       data-copied={isCopied ? "" : undefined}
+      data-swapped={hasSwapped ? "" : undefined}
       aria-label={isCopied ? "Copied" : "Copy code"}
       className={cn(
         buttonVariants({ variant: "ghost", size: "icon-sm" }),

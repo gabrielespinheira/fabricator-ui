@@ -1,0 +1,56 @@
+/* MARK: Canvas inspector */
+
+/* A column of rows that fills whatever holds it: a side of the screen, or a
+     panel over the canvas, which gives it the surface. */
+.cn-canvas-inspector {
+  @apply h-full w-full;
+}
+
+/* The rows alone, in a panel of the app's, which has the scrolling. */
+.cn-canvas-inspector-fields {
+  @apply gap-(--density-12);
+}
+
+.cn-canvas-inspector-header {
+  @apply h-(--density-48) gap-(--density-8) px-(--density-16);
+}
+
+.cn-canvas-inspector-icon {
+  @apply text-muted-foreground;
+}
+
+.cn-canvas-inspector-title {
+  @apply font-heading text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground;
+}
+
+.cn-canvas-inspector-kind {
+  @apply max-w-1/2 text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+/* The rows bring an inset of their own, so they start under the title. */
+.cn-canvas-inspector-body {
+  @apply gap-(--density-12) px-(--density-4) pb-(--density-16);
+}
+
+.cn-canvas-inspector-note {
+  @apply px-(--density-12) text-(length:--type-base-size) leading-(--type-base-leading) text-muted-foreground;
+}
+
+/* What's wrong with it, over the rows that put it right. */
+.cn-canvas-inspector-issue {
+  @apply corner-curve mx-(--density-12) overflow-hidden rounded-(--radius-control) bg-destructive/8 px-(--density-12) py-(--density-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-destructive-text;
+}
+
+/* Two short rows under one another. The ring says which is on. */
+.cn-canvas-inspector-colors {
+  @apply gap-(--density-4);
+}
+
+.cn-canvas-inspector-color {
+  @apply size-(--density-28) rounded-full border-[1.5px] border-transparent active:bg-hover data-[selected=true]:border-foreground;
+}
+
+/* Half the screen on a phone, with the canvas live above it. */
+.cn-canvas-inspector-sheet {
+  @apply gap-0;
+}

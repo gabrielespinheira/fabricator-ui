@@ -1,0 +1,89 @@
+/* MARK: Canvas agent */
+
+/* As wide as the canvas on a phone; on a tablet it stops where a title still
+     reads as one line. */
+.cn-canvas-proposal-panel {
+  @apply max-w-[calc(var(--density-36)*18)];
+}
+
+/* One raised bar like the canvas's own controls. It keeps one width while
+     someone steps through, so the buttons stay under the finger; a long title
+     takes a second line. */
+.cn-canvas-proposal-bar {
+  @apply corner-curve gap-(--density-4) rounded-(--radius-surface) bg-surface-3 p-(--density-4) shadow-surface-4;
+}
+
+/* What the change does, which opens the list of all of them. */
+.cn-canvas-proposal-what {
+  @apply corner-curve min-h-(--density-36) gap-(--density-8) rounded-(--radius-control) px-(--density-8) py-(--density-4) active:bg-hover;
+}
+
+.cn-canvas-proposal-bar-title {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
+}
+
+.cn-canvas-proposal-count {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-normal text-muted-foreground tabular-nums;
+}
+
+.cn-canvas-proposal-icon {
+  @apply text-muted-foreground;
+}
+
+.cn-canvas-proposal-icon-add {
+  @apply text-success-text;
+}
+
+.cn-canvas-proposal-icon-change {
+  @apply text-info-text;
+}
+
+.cn-canvas-proposal-icon-remove {
+  @apply text-destructive-text;
+}
+
+/* Two next to each other are one control, so they stand closer. */
+.cn-canvas-proposal-step {
+  @apply w-(--density-28);
+}
+
+.cn-canvas-proposal-popover {
+  @apply w-[calc(var(--density-36)*10)] gap-(--density-8) p-(--density-6);
+}
+
+.cn-canvas-proposal-sheet {
+  @apply gap-(--density-8);
+}
+
+.cn-canvas-proposal-sheet-list {
+  @apply px-(--density-8);
+}
+
+.cn-canvas-proposal-sheet-actions {
+  @apply px-(--density-16) pb-(--density-16);
+}
+
+.cn-canvas-proposal-list {
+  @apply gap-px;
+}
+
+.cn-canvas-proposal-change {
+  @apply corner-curve gap-(--density-8) rounded-(--radius-inner) px-(--density-8) py-(--density-10) active:bg-hover data-[current=true]:bg-active;
+}
+
+/* The icon stands on the title's first line. */
+.cn-canvas-proposal-mark {
+  @apply h-(--type-base-leading);
+}
+
+.cn-canvas-proposal-title {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground data-[state=refused]:text-muted-foreground data-[state=rejected]:text-muted-foreground;
+}
+
+.cn-canvas-proposal-note {
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground;
+}
+
+.cn-canvas-proposal-actions {
+  @apply gap-(--density-8) p-(--density-2);
+}

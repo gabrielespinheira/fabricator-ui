@@ -76,6 +76,14 @@ const LIMITS = {
   // Three for each of the ten rows that make room.
   "sort across 10 rows for 60 frames": { commits: 0, layouts: 40 },
   "drop a row of 100": { commits: 1, renders: 100 },
+  // Once as they start to leave and once as they are gone. The rows that stay
+  // glide without rendering.
+  "take one from a list of 100": { commits: 2, renders: 0, layouts: 8 },
+  "take every second from a list of 100": {
+    commits: 2,
+    renders: 0,
+    layouts: 8,
+  },
 }
 
 async function center(page, selector) {
@@ -213,6 +221,20 @@ async function interactions({ page, measure, settle, results }) {
     (from) => ({ x: from.x, y: from.y + 420 })
   )
   await measure("drop a row of 100", () => page.mouse.up())
+
+  const takeFrom = (keep) =>
+    page.evaluate(
+      (rest) => window.__perf.setIds(rest),
+      Array.from({ length: 100 }, (_, index) => String(index)).filter(keep)
+    )
+  await open("live list")
+  await measure("take one from a list of 100", () =>
+    takeFrom((id) => id !== "3")
+  )
+  await open("live list")
+  await measure("take every second from a list of 100", () =>
+    takeFrom((id) => id % 2 === 0)
+  )
 
   await open("scroll")
   await measure("scroll 60 frames of 1,500 lines", async () => {

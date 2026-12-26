@@ -231,8 +231,17 @@ function Carousel({
       })
       viewport.style.setProperty("--carousel-fade-room", `${room}px`)
     }
+    // The first edges land at once: content waiting past an edge on load
+    // was always there, so its fade and blur don't ease in (data-instant,
+    // held two frames so the first frame's style pass sees it).
+    viewport.setAttribute("data-instant", "")
     updateEdges()
     fitGutter()
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() =>
+        viewport.removeAttribute("data-instant")
+      )
+    })
     api.on("scroll", updateEdges)
     api.on("select", updateEdges)
     api.on("reInit", updateEdges)
@@ -241,6 +250,8 @@ function Carousel({
     api.on("pointerUp", endDrag)
     window.addEventListener("resize", fitGutter)
     return () => {
+      cancelAnimationFrame(frame)
+      viewport.removeAttribute("data-instant")
       api.off("scroll", updateEdges)
       api.off("select", updateEdges)
       api.off("reInit", updateEdges)

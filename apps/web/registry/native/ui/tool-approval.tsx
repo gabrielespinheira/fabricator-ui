@@ -26,6 +26,7 @@ import {
   DropdownMenuTrigger,
 } from "@/registry/native/ui/dropdown-menu"
 import { HoldButton } from "@/registry/native/ui/hold-button"
+import { Input } from "@/registry/native/ui/input"
 import {
   SyntaxHighlight,
   SyntaxHighlightContent,
@@ -34,8 +35,9 @@ import { renderTextChildren, Text, TextStyle } from "@/registry/native/ui/text"
 
 // Tool Approval: an agent asks before it runs a tool. A lifted card names
 // the tool and what it will do, with the details behind a disclosure, then
-// Allow once, Always allow with a scope from a menu, and a quiet Deny. A
-// risky tool holds to allow instead. Once decided it folds into one line.
+// Allow once, Always allow with a scope from a menu, and a quiet Deny, which
+// can ask why. A risky tool holds to allow instead. Once decided it folds
+// into one line, with the reason quoted under it.
 
 type ToolApprovalStatus =
   "pending" | "approving" | "approved" | "denied" | "expired" | "error"
@@ -72,8 +74,15 @@ type ToolApprovalProps = Omit<React.ComponentProps<typeof View>, "children"> & {
   placement?: "inline" | "composer"
   /** Where Always allow can apply. Hidden when empty. */
   scopes?: readonly ToolApprovalScope[]
-  /** How it was decided, for the folded line once approved. */
+  /** How it was decided, for the folded line once answered. */
   decision?: ToolApprovalDecision
+  /**
+   * The reason given with the answer, quoted under the folded line: what a
+   * denial told the agent to do instead.
+   */
+  reason?: string
+  /** Deny opens a field for an optional reason, which `onDeny` receives. */
+  askReason?: boolean
   /** This request's place in a queue: "2 of 3". */
   index?: number
   total?: number
@@ -81,7 +90,8 @@ type ToolApprovalProps = Omit<React.ComponentProps<typeof View>, "children"> & {
   riskLabel?: string
   onApprove?: () => void
   onAlwaysAllow?: (scope: string) => void
-  onDeny?: () => void
+  /** With `askReason`, called with the reason typed, if any. */
+  onDeny?: (reason?: string) => void
   /** Shows "Allow all" on a queue. */
   onApproveAll?: () => void
   /** Shows "Ask again" once expired or failed. */
@@ -99,6 +109,8 @@ function ToolApproval({
   placement = "inline",
   scopes = DEFAULT_SCOPES,
   decision,
+  reason,
+  askReason = false,
   index,
   total,
   riskLabel = "Can't be undone",
@@ -113,6 +125,9 @@ function ToolApproval({
   ...props
 }: ToolApprovalProps) {
   const iconSize = useIconSize()
+  const [isAskingReason, setIsAskingReason] = React.useState(false)
+  const [draft, setDraft] = React.useState("")
+  const denyWithReason = () => onDeny?.(draft.trim() || undefined)
   const isBusy = status === "approving"
   const isHighRisk = risk === "high"
   const canAlwaysAllow =
@@ -131,6 +146,7 @@ function ToolApproval({
         data-status={status}
         className={cn(
           "cn-tool-approval-decided min-w-0 flex-row items-center",
+          reason && "flex-wrap",
           className
         )}
         {...props}
@@ -147,7 +163,10 @@ function ToolApproval({
         </Text>
         <Text
           numberOfLines={1}
-          className="cn-tool-approval-decided-tool shrink"
+          className={cn(
+            "cn-tool-approval-decided-tool shrink",
+            reason && "flex-1"
+          )}
         >
           · {tool}
         </Text>
@@ -160,6 +179,14 @@ function ToolApproval({
           >
             Undo
           </Button>
+        ) : null}
+        {reason ? (
+          <Text
+            data-slot="tool-approval-reason"
+            className="cn-tool-approval-reason w-full"
+          >
+            “{reason}”
+          </Text>
         ) : null}
       </View>
     )
@@ -203,31 +230,36 @@ function ToolApproval({
             )}
           </TextStyle>
         </View>
-        <View className="cn-tool-approval-heading min-w-0 flex-1">
-          <Text className="cn-tool-approval-title">{title}</Text>
-          <Text numberOfLines={1} className="cn-tool-approval-tool">
-            {tool}
-          </Text>
-        </View>
-        {total !== undefined && index !== undefined && total > 1 ? (
-          <Text className="cn-tool-approval-queue shrink-0">
-            {index} of {total}
-          </Text>
-        ) : (
-          <View className="cn-tool-approval-badge shrink-0 items-end">
-            {badges.map((each) => (
-              <View
-                key={each.label}
-                aria-hidden={each !== badge}
-                className={cn(
-                  each !== badge && "h-0 overflow-hidden opacity-0"
-                )}
-              >
-                <Badge variant={each.variant}>{each.label}</Badge>
-              </View>
-            ))}
+        {/* The status wraps under the title when the title would lose its
+            room for whole words. The title caps at the row instead of
+            shrinking: Yoga keeps a growing, shrinking item's line whole. */}
+        <View className="cn-tool-approval-summary min-w-0 flex-1 flex-row flex-wrap items-start">
+          <View className="cn-tool-approval-heading max-w-full min-w-0">
+            <Text className="cn-tool-approval-title">{title}</Text>
+            <Text numberOfLines={1} className="cn-tool-approval-tool">
+              {tool}
+            </Text>
           </View>
-        )}
+          {total !== undefined && index !== undefined && total > 1 ? (
+            <Text className="cn-tool-approval-queue shrink-0">
+              {index} of {total}
+            </Text>
+          ) : (
+            <View className="cn-tool-approval-badge shrink-0 items-start">
+              {badges.map((each) => (
+                <View
+                  key={each.label}
+                  aria-hidden={each !== badge}
+                  className={cn(
+                    each !== badge && "h-0 overflow-hidden opacity-0"
+                  )}
+                >
+                  <Badge variant={each.variant}>{each.label}</Badge>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
       </View>
       {children ? (
         <View data-slot="tool-approval-body" className="cn-tool-approval-body">
@@ -238,7 +270,37 @@ function ToolApproval({
         data-slot="tool-approval-actions"
         className="cn-tool-approval-actions flex-row flex-wrap items-center"
       >
-        {isClosed ? (
+        {isAskingReason && !isClosed && !isBusy ? (
+          <>
+            <Input
+              autoFocus
+              data-slot="tool-approval-reason-input"
+              accessibilityLabel="Reason for denying"
+              placeholder="Tell the agent what to do instead"
+              returnKeyType="send"
+              value={draft}
+              className="cn-tool-approval-reason-input"
+              onChangeText={setDraft}
+              onSubmitEditing={denyWithReason}
+            />
+            <Button
+              data-slot="tool-approval-deny"
+              variant="secondary"
+              size="sm"
+              onPress={denyWithReason}
+            >
+              Deny
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="cn-tool-approval-deny"
+              onPress={() => setIsAskingReason(false)}
+            >
+              Cancel
+            </Button>
+          </>
+        ) : isClosed ? (
           onRetry ? (
             <Button variant="outline" size="sm" onPress={onRetry}>
               Ask again
@@ -328,7 +390,9 @@ function ToolApproval({
                 size="sm"
                 disabled={isBusy}
                 className="cn-tool-approval-deny ms-auto"
-                onPress={onDeny}
+                onPress={
+                  askReason ? () => setIsAskingReason(true) : () => onDeny()
+                }
               >
                 Deny
               </Button>

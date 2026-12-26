@@ -12,6 +12,7 @@ export function AnimatedPanelArtwork({
   open,
   loop,
   ref,
+  trigger: _trigger,
   onMouseEnter,
   onMouseLeave,
   ...props

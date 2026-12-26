@@ -1,0 +1,181 @@
+---
+title: Canvas Inspector
+description: "What's selected on a canvas, as rows to change it: a node's fields, a part's own or a line's look."
+component: true
+---
+
+<ComponentPreview name="canvas-inspector-demo" type="frame" fit={560} wide />
+
+Select a task and change it. Select two and the values they don't share say Mixed; set one and both take it, in one undo step. Press Enter on a task to go into its rows, and Escape to go back to it.
+
+Canvas Inspector is the panel beside a [Canvas](/docs/components/canvas). It reads the `fields` a kind of node declares and draws each with its control from [Controls](/docs/components/controls), so a new kind has a panel as soon as it has fields. On a phone the same rows open in a sheet.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabcli@latest add canvas-inspector
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Add Canvas, Controls, Sheet and Toggle Group.</Step>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/canvas-inspector.tsx"
+  title="components/ui/canvas-inspector.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-inspector-model.ts"
+  title="lib/canvas-inspector-model.ts"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Canvas,
+  defineCanvasKit,
+  defineCanvasNode,
+  useCanvasController,
+} from "@/components/ui/canvas"
+import { CanvasInspector } from "@/components/ui/canvas-inspector"
+```
+
+```tsx
+const task = defineCanvasNode({
+  type: "task",
+  label: "Task",
+  data: { title: "New task", owner: "", days: 1 },
+  fields: [
+    { type: "text", name: "title", label: "Name" },
+    { type: "select", name: "owner", label: "Owner", options: people },
+    { type: "number", name: "days", label: "Days", min: 1 },
+  ],
+  validate: ({ owner }) => (owner ? true : "Choose who does it."),
+})
+
+const kits = [defineCanvasKit({ name: "tasks", nodes: [task] })]
+
+export function LaunchPlan() {
+  const canvas = useCanvasController({ kits, defaultNodes, defaultEdges })
+  return (
+    <div className="flex h-[560px]">
+      <Canvas controller={canvas} className="min-w-0 flex-1" />
+      <CanvasInspector controller={canvas} className="w-72 shrink-0" />
+    </div>
+  )
+}
+```
+
+Hold the canvas with `useCanvasController` and give the same `controller` to both, so the inspector can sit anywhere in your layout. It has no width of its own as a panel: give it one, or let its column do it.
+
+`lineStyles` adds a line's shape, dash, weight and ends when one is selected. It's on by itself when a kit brings a line to draw, as the diagram and wireframe kits do.
+
+## Fields
+
+A field names a value in `data` and the control that edits it. Every one takes a `label` and an optional `description`; a dot reaches a nested value, such as `shadow.blur`.
+
+| `type`                            | Edits             | Also takes                                         |
+| --------------------------------- | ----------------- | -------------------------------------------------- |
+| `text`, `textarea`                | words             | `placeholder`, `maxLength`                         |
+| `number`, `slider`, `angle`       | a number          | `min`, `max`, `step`, `unit`                       |
+| `select`, `segmented`, `combobox` | one of a few      | `options`, `placeholder`                           |
+| `switch`, `checkbox`, `boolean`   | true or false     |                                                    |
+| `color`                           | a colour          | `clearable`                                        |
+| `image`, `file`                   | an address        |                                                    |
+| `list`                            | several items     | `fields`, `itemName`, `getItemLabel`, `createItem` |
+| `object`                          | a nested value    | `fields`                                           |
+| `custom`                          | anything you draw | `render`                                           |
+| `group`, `separator`              | nothing           | `title` and `fields`, to set some rows apart       |
+
+`fields` can be a function of the node's data, for a row that only some of them have. After the kind's own rows come its colour (`isColorable`) and its width and height (`resize`). Several nodes of different kinds share the rows they all have.
+
+## Composition
+
+```text
+CanvasInspector            data-slot="canvas-inspector"
+└── CanvasInspectorFields  data-slot="canvas-inspector-fields"
+```
+
+`CanvasInspectorFields` is the rows with nothing round them, for a panel, a card or a dialog of your own. `children` adds rows under the kind's, given the selected node when it's a function:
+
+```tsx
+<CanvasInspector controller={canvas}>
+  {(node) => <LastRun nodeId={node.id} />}
+</CanvasInspector>
+```
+
+For a panel that isn't always open, tell the canvas how to open it. Enter on a node, a double click and Change in the bar over the selection all call it:
+
+```tsx
+const [isOpen, setOpen] = React.useState(false)
+useCanvasInspector(canvas, () => setOpen(true))
+```
+
+## Examples
+
+### In a card
+
+The rows on their own, with no canvas on the page.
+
+<ComponentPreview name="canvas-inspector-rows" previewClassName="h-auto" />
+
+## API Reference
+
+### CanvasInspector
+
+| Prop         | Type                               | Default                | Description                                    |
+| ------------ | ---------------------------------- | ---------------------- | ---------------------------------------------- |
+| `controller` | `CanvasController`                 | the canvas around      | From `useCanvasController`                     |
+| `variant`    | `"auto" \| "panel" \| "sheet"`     | `"auto"`               | A panel, and a sheet over the canvas on phones |
+| `lineStyles` | `boolean`                          | when a kit draws lines | How a line looks, as well as its label         |
+| `empty`      | `ReactNode`                        | a hint and the issues  | Shown with nothing selected                    |
+| `labels`     | `Partial<CanvasInspectorLabels>`   | -                      | Every word it shows                            |
+| `children`   | `ReactNode \| (node) => ReactNode` | -                      | Rows under the kind's, for one selected node   |
+
+With nothing selected the panel lists what the canvas's nodes report as wrong, each a link to its node.
+
+### CanvasInspectorFields
+
+Takes `controller`, `lineStyles`, `labels` and `children`, and draws nothing while nothing is selected.
+
+### useCanvasInspector
+
+`useCanvasInspector(controller, open)` says a panel of your own shows the selection, and calls `open` when someone asks for it.
+
+### Data attributes
+
+| Attribute   | On                                            | Values                                                    |
+| ----------- | --------------------------------------------- | --------------------------------------------------------- |
+| `data-kind` | `canvas-inspector`, `canvas-inspector-fields` | What's selected: `node`, `nodes`, `part`, `edge`, `edges` |
+
+## Accessibility
+
+- The panel is a region named Details. Every row has a label, and a value several nodes don't share is read as Mixed.
+- Enter on a node goes to its first row. Escape goes back to the node, on the canvas.
+- A finished change is one undo step: a whole drag along a number, or the words typed before leaving a field.
+- What `validate` returns shows at the top of the rows, under the node, and in `CanvasIssues`, in the same words.
+- A locked node, or a canvas in view mode, shows its values and takes no changes.

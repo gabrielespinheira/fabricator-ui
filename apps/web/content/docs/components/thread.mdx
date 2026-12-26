@@ -221,17 +221,17 @@ A controller is plain data and functions, so any backend can be one.
 
 ### useAiSdkThread
 
-| Thread         | AI SDK `useChat`                                                        |
-| -------------- | ----------------------------------------------------------------------- |
-| `messages`     | `messages`, through `fromAiSdkMessage`, with each step's times kept     |
-| `status`       | `status`, plus `awaiting` while a tool waits for approval or its output |
-| `send`         | `sendMessage({ text, files })`; queued while a reply runs               |
-| `stop`         | `stop()`                                                                |
-| `retry`        | `regenerate({ messageId })`, after saving the old reply as a version    |
-| `edit`         | A new message after the same start, after saving the old branch         |
-| `selectBranch` | `setMessages()` with the saved version                                  |
-| `respond`      | `addToolApprovalResponse` for approvals, `addToolOutput` for answers    |
-| `resume`       | `resumeStream()`                                                        |
+| Thread         | AI SDK `useChat`                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| `messages`     | `messages`, through `fromAiSdkMessage`, with each step's times kept                        |
+| `status`       | `status`, plus `awaiting` while a tool waits for approval or its output                    |
+| `send`         | `sendMessage({ text, files })`; queued while a reply runs                                  |
+| `stop`         | `stop()`                                                                                   |
+| `retry`        | `regenerate({ messageId })`, after saving the old reply as a version                       |
+| `edit`         | A new message after the same start, after saving the old branch                            |
+| `selectBranch` | `setMessages()` with the saved version                                                     |
+| `respond`      | `addToolApprovalResponse` for approvals, with the deny reason; `addToolOutput` for answers |
+| `resume`       | `resumeStream()`                                                                           |
 
 `useChat` keeps one list, so the binding keeps the versions. They last the session; pass `versions` and `onVersionsChange` to store them.
 
@@ -269,7 +269,7 @@ Each reply names its author. A function as `author` routes each message, so `@Sc
 
 ### AI SDK
 
-`useAiSdkThread` over `useChat`: reasoning, a tool call that asks for approval, then the answer. The example streams the SDK's message parts from a stand-in, so it runs without a model.
+`useAiSdkThread` over `useChat`: reasoning, a tool call that asks for approval, then the answer. The example streams the SDK's message parts from a stand-in, so it runs without a model. Deny asks for an optional reason, which goes back to the model with the denial. For a coding agent such as Claude Code or Codex, [Agent Chat](/docs/components/agent-chat) puts Thread together with the agent runtime.
 
 <ComponentPreview name="thread-ai-sdk" previewClassName="h-auto" />
 

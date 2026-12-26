@@ -4,6 +4,7 @@
 // pointer to hover, so the website's toolbar beside a bubble isn't here.
 import * as React from "react"
 import { CircleAlertIcon } from "@fabricator-ui/icons-react-native"
+import { Emoji } from "@fabricator-ui/icons-react-native/emoji"
 import { Image, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
@@ -222,9 +223,7 @@ export function MessengerMessageMenu({
                   onPress={() => onReact(emoji)}
                   className="size-(--density-36) justify-center px-0"
                 >
-                  <Text variant="h3" className="text-foreground">
-                    {emoji}
-                  </Text>
+                  <Emoji emoji={emoji} size={24} aria-hidden />
                 </ContextMenuItem>
               ))}
             </View>

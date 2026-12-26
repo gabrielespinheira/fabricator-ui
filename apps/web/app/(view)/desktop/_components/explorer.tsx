@@ -17,6 +17,7 @@ import {
 } from "@/lib/component-explorer"
 import { EXPLORER_ICONS } from "@/lib/explorer-icons"
 import {
+  BotIcon,
   ExternalLinkIcon,
   MoonIcon,
   SparklesIcon,
@@ -62,6 +63,7 @@ import {
   getHiddenExplorerOptions,
 } from "../_lib/explorer-options"
 import { getDesktopHref } from "../_lib/navigation"
+import { AgentsPage } from "./agents-page"
 import { useDesktopTabs } from "./use-desktop-tabs"
 
 const NEW_TAB_TITLE = "New tab"
@@ -71,6 +73,7 @@ const NEW_TAB_PATH = "/new"
 function getTabTitle(id: string | null, items: Map<string, ExplorerComponent>) {
   if (isNewTab(id)) return NEW_TAB_TITLE
   if (id === "icons") return "Icons"
+  if (id === "agents") return "Agents"
   const item = id ? items.get(id) : undefined
   return item?.title ?? "Overview"
 }
@@ -166,9 +169,13 @@ function Overview({
   )
 }
 
-function InstallCommand({ slug }: { slug: string }) {
+function InstallCommand({
+  names,
+}: {
+  /** The items to add: a component's, or a page's. */
+  names: string[]
+}) {
   const { packageManager } = usePackageManager()
-  const names = getExplorerInstallNames(slug)
   if (!names.length)
     return (
       <p className="text-muted-foreground">
@@ -237,8 +244,8 @@ export function DesktopExplorer({
     ? `${COMPONENT_PATH}${activeItem.slug}`
     : isBlankTab
       ? NEW_TAB_PATH
-      : tabs.activeId === "icons"
-        ? "/icons"
+      : tabs.activeId === "icons" || tabs.activeId === "agents"
+        ? `/${tabs.activeId}`
         : "/"
   const groups = React.useMemo(
     () =>
@@ -249,6 +256,13 @@ export function DesktopExplorer({
             label: "Icons",
             href: "/icons",
             icon: SparklesIcon,
+            mobile: "tab",
+          },
+          {
+            id: "agents",
+            label: "Agents",
+            href: "/agents",
+            icon: BotIcon,
             mobile: "tab",
           },
         ],
@@ -314,7 +328,13 @@ export function DesktopExplorer({
                 key={id}
                 value={id}
                 pinned={tabs.state.pinned.includes(id)}
-                icon={id === "icons" ? SparklesIcon : undefined}
+                icon={
+                  id === "icons"
+                    ? SparklesIcon
+                    : id === "agents"
+                      ? BotIcon
+                      : undefined
+                }
                 preview={tabs.state.preview === id}
               >
                 {getTabTitle(id, items)}
@@ -342,7 +362,9 @@ export function DesktopExplorer({
                 </div>
                 <div className="flex flex-col gap-2">
                   <p className="text-muted-foreground">Install</p>
-                  <InstallCommand slug={activeItem.slug} />
+                  <InstallCommand
+                    names={getExplorerInstallNames(activeItem.slug)}
+                  />
                 </div>
                 {activeItem.toc.length > 0 && (
                   <nav
@@ -375,6 +397,28 @@ export function DesktopExplorer({
                   <ExternalLinkIcon className="size-3.5" />
                 </a>
               </>
+            ) : tabs.activeId === "agents" ? (
+              <>
+                <div className="flex flex-col gap-1">
+                  <p className="font-medium">Agent Chat</p>
+                  <p className="text-muted-foreground">
+                    The chat, and the runtime that runs the agents
+                  </p>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <p className="text-muted-foreground">Install</p>
+                  <InstallCommand names={["agent-chat", "agent-runtime"]} />
+                </div>
+                <a
+                  href="/docs/ai/agents"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline"
+                >
+                  Open website docs
+                  <ExternalLinkIcon className="size-3.5" />
+                </a>
+              </>
             ) : (
               <p className="text-muted-foreground">
                 Open a component to see how to install it.
@@ -396,8 +440,11 @@ export function DesktopExplorer({
       <AppShellContent key={tabs.activeId} size="md">
         {tabs.activeId !== "overview" &&
         tabs.activeId !== "icons" &&
+        tabs.activeId !== "agents" &&
         !isBlankTab ? (
           children
+        ) : tabs.activeId === "agents" ? (
+          <AgentsPage />
         ) : tabs.activeId === "icons" ? (
           <div className="flex flex-col gap-6">
             <AppShellPageTitle>Fabricator UI Icons</AppShellPageTitle>

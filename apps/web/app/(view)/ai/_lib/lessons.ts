@@ -468,8 +468,12 @@ export const COMPONENT_LAYERS: readonly {
 }[] = [
   {
     name: "The chat",
-    description: "Start here. It composes everything below.",
-    parts: [{ name: "Thread", href: docs("thread") }],
+    description:
+      "Start here. Thread composes everything below; Agent Chat is Thread on a coding agent.",
+    parts: [
+      { name: "Thread", href: docs("thread") },
+      { name: "Agent Chat", href: docs("agent-chat") },
+    ],
   },
   {
     name: "Its parts",

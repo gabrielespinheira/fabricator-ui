@@ -8,6 +8,7 @@ import {
 export function getDesktopTabId(pathname: string) {
   if (pathname === "/desktop") return "overview"
   if (pathname === "/desktop/icons") return "icons"
+  if (pathname === "/desktop/agents") return "agents"
   const component = /^\/desktop\/components\/([^/]+)$/.exec(pathname)
   if (component) return component[1] ?? null
   const blank = /^\/desktop\/new\/(new-\d+)$/.exec(pathname)
@@ -18,8 +19,8 @@ export function getDesktopHref(id: string | null, search = "") {
   const pathname =
     !id || id === "overview"
       ? "/desktop"
-      : id === "icons"
-        ? "/desktop/icons"
+      : id === "icons" || id === "agents"
+        ? `/desktop/${id}`
         : isNewTab(id)
           ? `/desktop/new/${id}`
           : `/desktop/components/${id}`

@@ -511,6 +511,32 @@ export const fabricatorItems = [
     },
   },
   {
+    name: "agent-chat",
+    type: "registry:ui",
+    title: "Agent Chat",
+    description:
+      "A coding agent's chat on the agent runtime: Claude Code, Codex, Antigravity, Grok Build or Cursor, each on the login made in its own CLI. Thread shows the agent's work, asks for approvals in the composer's place and queues what's sent meanwhile; Chat Input holds the agent's commands, the context meter, and the agent and its permissions, chosen before the first message. Stop cancels the turn on the runtime.",
+    dependencies: ["@fabricator-ui/icons"],
+    registryDependencies: [
+      "agent-client",
+      "button",
+      "chat-input",
+      "context-window",
+      "model-picker",
+      "popover",
+      "thread",
+    ],
+    files: [{ path: "ui/agent-chat.tsx", type: "registry:ui" }],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/agent-chat",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/agent-chat#examples",
+      },
+    },
+  },
+  {
     name: "thread-ai-sdk",
     type: "registry:lib",
     title: "Thread from the AI SDK",
@@ -530,6 +556,58 @@ export const fabricatorItems = [
       "fromAiSdkMessage: an AI SDK UIMessage as a chain run, for Claude, GPT, Gemini and Grok through useChat.",
     registryDependencies: ["chain-of-thought"],
     files: [{ path: "lib/chain-of-thought-ai-sdk.ts", type: "registry:lib" }],
+  },
+  {
+    name: "agent-ui-message",
+    type: "registry:lib",
+    title: "Agent UI Message",
+    description:
+      "AgentUIMessage's metadata and data parts, shared by the agent runtime and its clients: usage and the context window, the plan, notices such as an agent that isn't signed in, and the session's state, modes, models and commands. Types and one merge function, no dependencies.",
+    files: [{ path: "lib/agent-ui-message.ts", type: "registry:lib" }],
+  },
+  {
+    name: "agent-client",
+    type: "registry:lib",
+    title: "Agent Client",
+    description:
+      "useAgentChat: a coding agent on the agent runtime as a Thread controller, with the agent's session for the Model Picker and Chat Input, approvals that continue the turn, and Stop that cancels it on the runtime. createReplayTransport plays recorded turns through the real useChat, for previews and tests.",
+    dependencies: ["ai@^7.1.18", "@ai-sdk/react@^4.0.214"],
+    registryDependencies: ["thread-ai-sdk", "agent-ui-message"],
+    files: [
+      { path: "lib/agent-client.ts", type: "registry:lib" },
+      { path: "hooks/use-agent-chat.ts", type: "registry:hook" },
+    ],
+  },
+  {
+    name: "agent-stream",
+    type: "registry:lib",
+    title: "Agent Stream",
+    description:
+      "toAgentUIMessageStream: an AI SDK harness turn as an AgentUIMessage stream, with the agent, model, mode and usage as metadata, ACP plan and session updates as data parts, and a notice naming the sign-in command when the agent isn't signed in. Server code.",
+    dependencies: ["ai@7.1.18"],
+    registryDependencies: ["agent-ui-message"],
+    files: [{ path: "lib/agent-stream.ts", type: "registry:lib" }],
+  },
+  {
+    name: "agent-runtime",
+    type: "registry:lib",
+    title: "Agent Runtime",
+    description:
+      "createAgentRuntime and startAgentRuntime: Claude Code, Codex, Antigravity, Grok Build and Cursor through the AI SDK's ACP harness, each on the login made in its own CLI, served on loopback to a page, a desktop window or a phone. Chats, stop, resume and the installed agents, on web Request and Response. Server code.",
+    dependencies: [
+      "ai@7.1.18",
+      "@ai-sdk/harness@2.0.12",
+      "@ai-sdk/harness-acp@1.0.164",
+      "ai-sdk-sandbox-local@0.1.2",
+      "zod@^4.1.8",
+    ],
+    registryDependencies: ["agent-stream"],
+    files: [
+      { path: "lib/agent-runtime.ts", type: "registry:lib" },
+      { path: "lib/agent-presets.ts", type: "registry:lib" },
+      { path: "lib/agent-sources.ts", type: "registry:lib" },
+      { path: "lib/agent-runtime-serve.ts", type: "registry:lib" },
+    ],
   },
   {
     name: "chain-of-thought-acp",
@@ -717,13 +795,14 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Tool Approval",
     description:
-      "An agent asks before it runs a tool: a lifted card with the tool, what it will do and its details, then Allow once, Always allow with a scope, and Deny. Risky tools hold to allow. Once answered it folds into one line; in the composer's place it answers to ↵, ⌘↵ and Esc.",
+      "An agent asks before it runs a tool: a lifted card with the tool, what it will do and its details, then Allow once, Always allow with a scope, and Deny, with a reason when asked. Risky tools hold to allow. Once answered it folds into one line; in the composer's place it answers to ↵, ⌘↵ and Esc.",
     registryDependencies: [
       "agent-status",
       "badge",
       "button",
       "dropdown-menu",
       "hold-button",
+      "input",
       "kbd",
       "syntax-highlight",
     ],
@@ -1074,6 +1153,29 @@ export const fabricatorItems = [
         docs: "https://fabricator.sharphaw.com/docs/components/text-motion",
         examples:
           "https://fabricator.sharphaw.com/docs/components/text-motion#examples",
+      },
+    },
+  },
+  {
+    name: "sweep",
+    type: "registry:ui",
+    title: "Sweep",
+    description:
+      "Changes the whole page behind a light that crosses the screen, from an edge or from the control that was pressed. For the one step that changes everything: signing in, paying, opening the product.",
+    registryDependencies: ["motion-policy", "palette-model"],
+    files: [
+      { path: "ui/sweep.tsx", type: "registry:ui" },
+      { path: "lib/sweep-layers.ts", type: "registry:lib" },
+      { path: "lib/sweep-light.ts", type: "registry:lib" },
+      { path: "lib/sweep-model.ts", type: "registry:lib" },
+    ],
+    categories: ["overlay"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/sweep",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/sweep#examples",
       },
     },
   },
@@ -1579,7 +1681,7 @@ export const fabricatorItems = [
     type: "registry:ui",
     title: "Canvas",
     description:
-      "An infinite, zoomable surface of nodes and connections for workflow editors, diagrams and node-based tools, on React Flow: typed handles with connection rules, undo, copy and paste, alignment guides, groups, run status, a node library, search, keyboard navigation and connect, and every state from empty to failed.",
+      "An infinite, zoomable surface of nodes and connections for workflow editors, diagrams, wireframes and whiteboards, on React Flow. Kits add kinds of node, line, tool and command; the canvas brings undo, copy and paste, alignment guides, lines that route around nodes, groups, search, keyboard control and every state from empty to failed.",
     // React Flow 13 draws the web canvas. Its structural stylesheet goes in
     // Tailwind's base layer, under the utilities, so the style map's classes
     // and the --xy-* variables it sets win without a layer order to set up.
@@ -1592,26 +1694,69 @@ export const fabricatorItems = [
       "button",
       "command",
       "empty",
+      "fluid-hover",
+      "frame-scheduler",
       "kbd",
+      "keyboard",
+      "motion-policy",
+      "network",
+      "popover",
+      "sheet",
       "skeleton",
       "spinner",
-      "motion-policy",
+      "toggle-group",
+      "toolbar",
+      "tracked-store",
+      "use-mobile",
     ],
     css: { '@import "@xyflow/react/dist/base.css" layer(base)': {} },
     files: [
       { path: "ui/canvas.tsx", type: "registry:ui" },
       { path: "ui/canvas-context.tsx", type: "registry:ui" },
       { path: "ui/canvas-engine.tsx", type: "registry:ui" },
+      { path: "ui/canvas-gestures.tsx", type: "registry:ui" },
       { path: "ui/canvas-node.tsx", type: "registry:ui" },
+      { path: "ui/canvas-node-view.tsx", type: "registry:ui" },
       { path: "ui/canvas-edge.tsx", type: "registry:ui" },
+      { path: "ui/canvas-panels.tsx", type: "registry:ui" },
+      { path: "ui/canvas-popup-triggers.tsx", type: "registry:ui" },
+      { path: "ui/canvas-popups.tsx", type: "registry:ui" },
+      { path: "ui/canvas-tools.tsx", type: "registry:ui" },
+      { path: "ui/canvas-menus.tsx", type: "registry:ui" },
       { path: "ui/canvas-commands.tsx", type: "registry:ui" },
+      { path: "ui/canvas-icons.tsx", type: "registry:ui" },
       { path: "hooks/use-canvas.ts", type: "registry:hook" },
+      { path: "lib/canvas-controller.ts", type: "registry:lib" },
       { path: "lib/canvas-model.ts", type: "registry:lib" },
-      { path: "lib/canvas-geometry.ts", type: "registry:lib" },
+      { path: "lib/canvas-kit-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-format.ts", type: "registry:lib" },
+      { path: "lib/canvas-command-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-picker-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-tool-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-base-kinds.ts", type: "registry:lib" },
+      { path: "lib/canvas-labels.ts", type: "registry:lib" },
+      { path: "lib/canvas-document.ts", type: "registry:lib" },
+      { path: "lib/canvas-structure.ts", type: "registry:lib" },
+      { path: "lib/canvas-node-meta.ts", type: "registry:lib" },
+      { path: "lib/canvas-rules.ts", type: "registry:lib" },
       { path: "lib/canvas-validation.ts", type: "registry:lib" },
+      { path: "lib/canvas-insert.ts", type: "registry:lib" },
+      { path: "lib/canvas-space.ts", type: "registry:lib" },
+      { path: "lib/canvas-arrange.ts", type: "registry:lib" },
+      { path: "lib/canvas-geometry.ts", type: "registry:lib" },
+      { path: "lib/canvas-outline.ts", type: "registry:lib" },
+      { path: "lib/canvas-anchors.ts", type: "registry:lib" },
+      { path: "lib/canvas-edge-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-edge-bends.ts", type: "registry:lib" },
+      { path: "lib/canvas-routing.ts", type: "registry:lib" },
+      { path: "lib/canvas-route-index.ts", type: "registry:lib" },
+      { path: "lib/canvas-drag.ts", type: "registry:lib" },
+      { path: "lib/canvas-marquee.ts", type: "registry:lib" },
+      { path: "lib/canvas-stroke.ts", type: "registry:lib" },
+      { path: "lib/canvas-glide.ts", type: "registry:lib" },
+      { path: "lib/canvas-guides.ts", type: "registry:lib" },
       { path: "lib/canvas-history.ts", type: "registry:lib" },
       { path: "lib/canvas-viewport.ts", type: "registry:lib" },
-      { path: "lib/canvas-guides.ts", type: "registry:lib" },
       { path: "lib/canvas-keyboard.ts", type: "registry:lib" },
       { path: "lib/canvas-clipboard.ts", type: "registry:lib" },
       { path: "lib/canvas-layout.ts", type: "registry:lib" },
@@ -1631,12 +1776,258 @@ export const fabricatorItems = [
     type: "registry:lib",
     title: "Canvas Layout",
     description:
-      "Automatic layered layout for the Canvas on dagre: flows, trees and org charts arranged down or across, through the Canvas's layout port.",
+      "Automatic layout for the Canvas, through its layout port: flows arranged down or across on dagre, mind maps and org charts as trees.",
     dependencies: ["@dagrejs/dagre@^3.1.4"],
     registryDependencies: ["canvas"],
-    files: [{ path: "lib/canvas-layout-dagre.ts", type: "registry:lib" }],
+    files: [
+      { path: "lib/canvas-layout-dagre.ts", type: "registry:lib" },
+      { path: "lib/canvas-layout-tree.ts", type: "registry:lib" },
+    ],
     categories: ["diagram"],
     meta: { fabricator: true },
+  },
+  {
+    name: "canvas-inspector",
+    type: "registry:ui",
+    title: "Canvas Inspector",
+    description:
+      "What's selected on a Canvas, as rows to change it: a node's fields from its kind, the ones several share, a part's own or a line's look. A panel beside the canvas, and a sheet over it on phones.",
+    registryDependencies: [
+      "canvas",
+      "controls",
+      "sheet",
+      "toggle-group",
+      "use-mobile",
+    ],
+    files: [
+      { path: "ui/canvas-inspector.tsx", type: "registry:ui" },
+      { path: "lib/canvas-inspector-model.ts", type: "registry:lib" },
+    ],
+    categories: ["diagram"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/canvas-inspector",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/canvas-inspector#examples",
+      },
+    },
+  },
+  {
+    name: "canvas-automation",
+    type: "registry:ui",
+    title: "Canvas Automation",
+    description:
+      "The automation kit for the Canvas: steps with typed ports, branches with a line each, the models and tools an agent takes, eight ready steps and a way to define your own, a layout that follows the flow, and a run that lights up the path taken with what each step returned.",
+    registryDependencies: ["canvas", "canvas-layout"],
+    files: [
+      { path: "ui/canvas-automation.tsx", type: "registry:ui" },
+      { path: "lib/canvas-automation-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-automation-svg.ts", type: "registry:lib" },
+      { path: "lib/canvas-layout-flow.ts", type: "registry:lib" },
+    ],
+    categories: ["workflow"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/canvas-automation",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/canvas-automation#examples",
+      },
+    },
+  },
+  {
+    name: "canvas-diagram",
+    type: "registry:ui",
+    title: "Canvas Diagram",
+    description:
+      "The diagram kit for the Canvas: 14 shapes, text, notes, frames and swimlanes, tables with a line per field, mind maps that arrange themselves and system icons, with the tools and commands that draw them. Flowcharts, entity diagrams, state machines, mind maps, org charts and system maps.",
+    registryDependencies: ["canvas"],
+    files: [
+      { path: "ui/canvas-diagram.tsx", type: "registry:ui" },
+      { path: "lib/canvas-diagram-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-diagram-svg.ts", type: "registry:lib" },
+      { path: "lib/canvas-layout-tree.ts", type: "registry:lib" },
+    ],
+    categories: ["diagram"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/canvas-diagram",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/canvas-diagram#examples",
+      },
+    },
+  },
+  {
+    name: "canvas-export",
+    type: "registry:ui",
+    title: "Canvas Export",
+    description:
+      "Files for the Canvas: export to its own JSON, JSON Canvas, Mermaid, SVG and PNG, import the first three, and paste diagrams, pictures, links and text. What comes in is checked, and whatever a format can't hold is listed.",
+    registryDependencies: ["canvas", "canvas-layout", "button", "progress"],
+    files: [
+      { path: "ui/canvas-export.tsx", type: "registry:ui" },
+      { path: "lib/canvas-export-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-json-canvas.ts", type: "registry:lib" },
+      { path: "lib/canvas-mermaid.ts", type: "registry:lib" },
+      { path: "lib/canvas-svg.ts", type: "registry:lib" },
+      { path: "lib/canvas-shades.ts", type: "registry:lib" },
+      { path: "lib/canvas-safety.ts", type: "registry:lib" },
+      { path: "lib/color-model.ts", type: "registry:lib" },
+      { path: "lib/file-upload-model.ts", type: "registry:lib" },
+    ],
+    categories: ["diagram"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/canvas-export",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/canvas-export#examples",
+      },
+    },
+  },
+  {
+    name: "canvas-whiteboard",
+    type: "registry:ui",
+    title: "Canvas Whiteboard",
+    description:
+      "The whiteboard kit for the Canvas: a pen that follows pressure, a highlighter, an eraser and loose arrows, with notes, shapes, words, frames, pictures and links.",
+    registryDependencies: [
+      "canvas",
+      "canvas-diagram",
+      "canvas-export",
+      "toggle-group",
+    ],
+    files: [
+      { path: "ui/canvas-whiteboard.tsx", type: "registry:ui" },
+      { path: "lib/canvas-whiteboard-model.ts", type: "registry:lib" },
+    ],
+    categories: ["diagram"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/canvas-whiteboard",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/canvas-whiteboard#examples",
+      },
+    },
+  },
+  {
+    name: "canvas-wireframe",
+    type: "registry:ui",
+    title: "Canvas Wireframe",
+    description:
+      "The wireframe kit for the Canvas: phones, tablets and browser windows holding real components, joined by lines from the button that opens the next one, played as a prototype and exported as React or HTML.",
+    registryDependencies: [
+      "canvas",
+      "canvas-diagram",
+      "canvas-export",
+      "alert",
+      "avatar",
+      "badge",
+      "bottom-nav",
+      "button",
+      "card",
+      "checkbox",
+      "controls",
+      "device",
+      "field",
+      "input",
+      "item",
+      "progress",
+      "select",
+      "separator",
+      "switch",
+      "table",
+      "tabs",
+      "text",
+      "textarea",
+    ],
+    files: [
+      { path: "ui/canvas-wireframe.tsx", type: "registry:ui" },
+      { path: "ui/canvas-wireframe-icons.tsx", type: "registry:ui" },
+      { path: "ui/canvas-markup.tsx", type: "registry:ui" },
+      { path: "lib/canvas-wireframe-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-wireframe-elements.ts", type: "registry:lib" },
+      { path: "lib/canvas-wireframe-tree.ts", type: "registry:lib" },
+      { path: "lib/canvas-wireframe-layout.ts", type: "registry:lib" },
+      { path: "lib/canvas-wireframe-svg.ts", type: "registry:lib" },
+      { path: "lib/canvas-markup-model.ts", type: "registry:lib" },
+    ],
+    categories: ["diagram"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/canvas-wireframe",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/canvas-wireframe#examples",
+      },
+    },
+  },
+  {
+    name: "canvas-agent",
+    type: "registry:ui",
+    title: "Canvas Agent",
+    description:
+      "An agent's hands on a Canvas: two tools it reads and changes the graph with, checked by the same rules as a person's edits, and a bar to step through what it proposes, drawn over the canvas until you accept it.",
+    registryDependencies: [
+      "canvas",
+      "button",
+      "popover",
+      "sheet",
+      "use-mobile",
+    ],
+    files: [
+      { path: "ui/canvas-agent.tsx", type: "registry:ui" },
+      { path: "lib/canvas-agent-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-agent-schema.ts", type: "registry:lib" },
+      { path: "lib/canvas-diff.ts", type: "registry:lib" },
+    ],
+    categories: ["workflow"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/canvas-agent",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/canvas-agent#examples",
+      },
+    },
+  },
+  {
+    name: "canvas-live",
+    type: "registry:ui",
+    title: "Canvas Live",
+    description:
+      "Several people on one Canvas: edits that merge field by field, pointers and selections as they move, who's here, and comments pinned to nodes. Your app brings the port the messages travel through, so it works over any backend.",
+    registryDependencies: [
+      "canvas",
+      "avatar",
+      "button",
+      "dropdown-menu",
+      "input-group",
+      "popover",
+      "sheet",
+      "toast",
+      "tooltip",
+      "use-mobile",
+    ],
+    files: [
+      { path: "ui/canvas-live.tsx", type: "registry:ui" },
+      { path: "lib/canvas-live-model.ts", type: "registry:lib" },
+      { path: "lib/canvas-live-doc.ts", type: "registry:lib" },
+      { path: "lib/canvas-live-kit.ts", type: "registry:lib" },
+      { path: "lib/canvas-safety.ts", type: "registry:lib" },
+    ],
+    categories: ["workflow"],
+    meta: {
+      fabricator: true,
+      links: {
+        docs: "https://fabricator.sharphaw.com/docs/components/canvas-live",
+        examples:
+          "https://fabricator.sharphaw.com/docs/components/canvas-live#examples",
+      },
+    },
   },
   {
     name: "chart-kit",

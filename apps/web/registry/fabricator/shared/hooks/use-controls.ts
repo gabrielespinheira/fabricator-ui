@@ -17,6 +17,7 @@ import {
   getConditionPaths,
   getScrubPoints,
   getStepSize,
+  getValueAt,
   isMixed,
   joinPath,
   matchesCondition,
@@ -60,6 +61,8 @@ type ControlsContextValue = {
   isDisabled: boolean
   isReadOnly: boolean
   isLoading: boolean
+  /** Where a mixed value starts from once someone drags or steps it. */
+  getMixedStart: (path: string) => unknown
 }
 
 const ControlsContext = React.createContext<ControlsContextValue | null>(null)
@@ -115,6 +118,11 @@ type ControlsStateProps<T extends object> = {
   values?: T
   /** The first values, and what Reset goes back to. */
   defaultValues?: T
+  /**
+   * Where a `MIXED` number starts once someone drags or steps it, usually the
+   * first selected item's own values. 0 when left out.
+   */
+  mixedValues?: Partial<T>
   /** Every change, each frame of a drag included. */
   onValuesChange?: (
     values: T,
@@ -142,6 +150,7 @@ function useControlsRoot<T extends object>({
   store: storeProp,
   values,
   defaultValues,
+  mixedValues,
   onValuesChange,
   onValuesCommitted,
   disabled = false,
@@ -186,6 +195,11 @@ function useControlsRoot<T extends object>({
     if (defaultValues) store.setDefaults(defaultValues as ControlValues)
   }, [store, defaultValues])
 
+  const latestMixed = React.useRef(mixedValues)
+  React.useLayoutEffect(() => {
+    latestMixed.current = mixedValues
+  })
+
   return React.useMemo(
     () => ({
       store,
@@ -195,6 +209,7 @@ function useControlsRoot<T extends object>({
       isDisabled: disabled,
       isReadOnly: readOnly,
       isLoading: loading,
+      getMixedStart: (path) => getValueAt(latestMixed.current, path),
     }),
     [store, search, variant, size, disabled, readOnly, loading]
   )
@@ -555,6 +570,9 @@ function useControl<T>({
   return {
     value,
     isMixed: isValueMixed,
+    /** Where a mixed value starts from, for an edit that adds to it. */
+    getMixedStart: () =>
+      path === undefined ? undefined : panel?.getMixedStart(path),
     setValue,
     /** Ends the edit, for undo and saving. */
     commit,
@@ -613,16 +631,24 @@ function useControlNumber({
   smallStep,
   precision,
   claimsLabel = true,
+  getMixedStart,
   ...props
 }: ControlNumberProps & {
   /** Whether dragging the row's label changes this number. */
   claimsLabel?: boolean
+  /** Where a mixed value starts from; the panel's when left out. */
+  getMixedStart?: () => unknown
 }) {
   const control = useControl<number>(props)
   const { value = null, isMixed: isValueMixed, setValue, commit } = control
   const [draft, setDraft] = React.useState<string | null>(null)
   const range = { min, max, step, largeStep, smallStep }
   const canEdit = !control.isDisabled && !control.isReadOnly
+  const getStart = () => {
+    if (!isValueMixed) return value
+    const start = (getMixedStart ?? control.getMixedStart)()
+    return typeof start === "number" ? start : null
+  }
 
   // Where the edit began, for Escape; and where the drag's current stretch did.
   const editStart = React.useRef<number | null>(null)
@@ -642,7 +668,7 @@ function useControlNumber({
       if (!canEdit) return
       setDraft(null)
       editStart.current = value
-      drag.current = { start: value ?? 0, travel: 0, size: step }
+      drag.current = { start: getStart() ?? 0, travel: 0, size: step }
     },
     move: (travel, keys = {}) => {
       if (!canEdit) return
@@ -704,7 +730,7 @@ function useControlNumber({
       if (!canEdit) return
       const typed = draft === null ? null : resolveNumberText(draft, range)
       setDraft(null)
-      const next = stepNumber(typed ?? value, direction, range, keys)
+      const next = stepNumber(typed ?? getStart(), direction, range, keys)
       if (next !== value) setValue(next)
     },
   }

@@ -44,6 +44,8 @@ Facts about React Flow were checked against reactflow.dev, xyflow.com, npm and t
 
 ### Later (the architecture leaves room)
 
+Collaboration, SVG and PNG export and the whiteboard are built in [Canvas 2](canvas-2.md). It also settles ELK: a recipe in the layout guide, not a shipped item.
+
 - Real-time collaboration (Yjs or Liveblocks) through a sync port on the controller, with presence cursors.
 - Export to PNG and SVG through an export adapter; printing.
 - A Skia renderer on native for read-only graphs past 2,000 nodes.

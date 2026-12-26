@@ -13,5 +13,7 @@ export function createIcon(data: IconData): IconComponent {
         return renderIcon(data, props, useIconDefaults())
       }
   Component.displayName = `${toPascalCase(data.name)}Icon`
+  // What it draws, for code that needs the paths instead of a view: an export.
+  Component.data = data
   return Component
 }

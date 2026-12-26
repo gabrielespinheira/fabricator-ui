@@ -1,0 +1,39 @@
+{
+  "name": "@fabricator-ui/sweep-native",
+  "version": "0.13.1",
+  "description": "The native half of Fabricator UI's Sweep: a photograph of the screen, and the light that opens it over the new one.",
+  "keywords": [
+    "expo",
+    "fabricator-ui",
+    "react-native",
+    "screen-transition"
+  ],
+  "homepage": "https://fabricator.sharphaw.com",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gabrielespinheira/fabricator-ui",
+    "directory": "packages/sweep-native"
+  },
+  "files": [
+    "src",
+    "ios",
+    "android/build.gradle",
+    "android/src",
+    "expo-module.config.json"
+  ],
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "peerDependencies": {
+    "expo": "*",
+    "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "expo": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    }
+  }
+}

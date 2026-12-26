@@ -12,7 +12,7 @@ import { InstallIconsPopover } from "./_components/install-command"
 
 const title = "Icons"
 const description =
-  "Fabricator UI Icons for web, mobile and desktop: outline, fill and duotone icons, plus animated icons for web and desktop, brand marks and file icons."
+  "Fabricator UI Icons for web, mobile and desktop: outline, fill and duotone icons, plus emoji, animated icons for web and desktop, brand marks and file icons."
 
 const ogImage = `/og?title=${encodeURIComponent(title)}&description=${encodeURIComponent(description)}`
 

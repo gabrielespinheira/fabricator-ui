@@ -1,3 +1,4 @@
+import { Emoji } from "@fabricator-ui/icons/emoji"
 import { FileTypeIcon } from "@fabricator-ui/icons/files"
 import { cn } from "cn"
 
@@ -64,7 +65,7 @@ function Reactions({
           className="rounded-full text-foreground"
         >
           <span className="sr-only">{describeReaction(reaction, people)}</span>
-          <span aria-hidden>{reaction.emoji}</span>
+          <Emoji aria-hidden emoji={reaction.emoji} className="size-4" />
           {reaction.personIds.length > 1 && (
             <span aria-hidden className="tabular-nums">
               {reaction.personIds.length}

@@ -1,0 +1,41 @@
+/* MARK: Agent Chat */
+
+/* The chat fills what holds it; Thread inside paints the surface and lays
+     out the transcript and the composer. */
+.cn-agent-chat {
+  @apply min-w-0;
+}
+
+/* The greeting names the agent, in the size Thread's own greeting takes. */
+.cn-agent-chat-greeting {
+  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance;
+}
+
+/* The runtime's line over the composer, cut to one line like Thread's. */
+.cn-agent-chat-banner-text {
+  @apply min-w-0 truncate;
+}
+
+/* The agent's name beside its mark, as the model's name sits beside send;
+     the mode's shield after it a step quieter. */
+.cn-agent-chat-settings {
+  @apply gap-(--density-6);
+}
+
+.cn-agent-chat-settings-name {
+  @apply text-foreground;
+}
+
+.cn-agent-chat-settings-mode {
+  @apply text-muted-foreground;
+}
+
+/* The model the agent reports: a fact, not a choice, so plain text. */
+.cn-agent-chat-settings-value {
+  @apply min-w-0 text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
+}
+
+/* Why the agent and permissions can't change once the chat has started. */
+.cn-agent-chat-settings-note {
+  @apply px-(--density-8) pt-(--density-8) pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-pretty text-muted-foreground;
+}

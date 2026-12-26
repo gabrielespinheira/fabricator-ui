@@ -29,6 +29,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "accordion-multiple",
       filePath: "examples/base/accordion-multiple.tsx",
     },
+    "agent-chat-demo": {
+      name: "agent-chat-demo",
+      filePath: "examples/base/agent-chat-demo.tsx",
+    },
+    "agent-chat-runtime": {
+      name: "agent-chat-runtime",
+      filePath: "examples/base/agent-chat-runtime.tsx",
+    },
+    "agent-chat-session": {
+      name: "agent-chat-session",
+      filePath: "examples/base/agent-chat-session.tsx",
+    },
+    "agent-chat-sign-in": {
+      name: "agent-chat-sign-in",
+      filePath: "examples/base/agent-chat-sign-in.tsx",
+    },
     "ai-sdk-helper-demo": {
       name: "ai-sdk-helper-demo",
       filePath: "examples/base/ai-sdk-helper-demo.tsx",
@@ -601,6 +617,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "candlestick-chart-plain",
       filePath: "examples/base/candlestick-chart-plain.tsx",
     },
+    "canvas-agent-proposal": {
+      name: "canvas-agent-proposal",
+      filePath: "examples/base/canvas-agent-proposal.tsx",
+    },
+    "canvas-agent-workflow": {
+      name: "canvas-agent-workflow",
+      filePath: "examples/base/canvas-agent-workflow.tsx",
+    },
+    "canvas-automation-demo": {
+      name: "canvas-automation-demo",
+      filePath: "examples/base/canvas-automation-demo.tsx",
+    },
+    "canvas-automation-run": {
+      name: "canvas-automation-run",
+      filePath: "examples/base/canvas-automation-run.tsx",
+    },
     "canvas-controlled": {
       name: "canvas-controlled",
       filePath: "examples/base/canvas-controlled.tsx",
@@ -609,13 +641,65 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "canvas-demo",
       filePath: "examples/base/canvas-demo.tsx",
     },
+    "canvas-diagram-entities": {
+      name: "canvas-diagram-entities",
+      filePath: "examples/base/canvas-diagram-entities.tsx",
+    },
+    "canvas-diagram-flowchart": {
+      name: "canvas-diagram-flowchart",
+      filePath: "examples/base/canvas-diagram-flowchart.tsx",
+    },
+    "canvas-diagram-mind-map": {
+      name: "canvas-diagram-mind-map",
+      filePath: "examples/base/canvas-diagram-mind-map.tsx",
+    },
+    "canvas-diagram-org-chart": {
+      name: "canvas-diagram-org-chart",
+      filePath: "examples/base/canvas-diagram-org-chart.tsx",
+    },
+    "canvas-diagram-states": {
+      name: "canvas-diagram-states",
+      filePath: "examples/base/canvas-diagram-states.tsx",
+    },
+    "canvas-diagram-static": {
+      name: "canvas-diagram-static",
+      filePath: "examples/base/canvas-diagram-static.tsx",
+    },
+    "canvas-diagram-system": {
+      name: "canvas-diagram-system",
+      filePath: "examples/base/canvas-diagram-system.tsx",
+    },
+    "canvas-export-demo": {
+      name: "canvas-export-demo",
+      filePath: "examples/base/canvas-export-demo.tsx",
+    },
+    "canvas-export-media": {
+      name: "canvas-export-media",
+      filePath: "examples/base/canvas-export-media.tsx",
+    },
     "canvas-flowchart": {
       name: "canvas-flowchart",
       filePath: "examples/base/canvas-flowchart.tsx",
     },
+    "canvas-inspector-demo": {
+      name: "canvas-inspector-demo",
+      filePath: "examples/base/canvas-inspector-demo.tsx",
+    },
+    "canvas-inspector-rows": {
+      name: "canvas-inspector-rows",
+      filePath: "examples/base/canvas-inspector-rows.tsx",
+    },
     "canvas-large": {
       name: "canvas-large",
       filePath: "examples/base/canvas-large.tsx",
+    },
+    "canvas-live-comments": {
+      name: "canvas-live-comments",
+      filePath: "examples/base/canvas-live-comments.tsx",
+    },
+    "canvas-live-room": {
+      name: "canvas-live-room",
+      filePath: "examples/base/canvas-live-room.tsx",
     },
     "canvas-pipeline-status": {
       name: "canvas-pipeline-status",
@@ -628,6 +712,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "canvas-schema": {
       name: "canvas-schema",
       filePath: "examples/base/canvas-schema.tsx",
+    },
+    "canvas-seating-plan": {
+      name: "canvas-seating-plan",
+      filePath: "examples/base/canvas-seating-plan.tsx",
     },
     "canvas-states": {
       name: "canvas-states",
@@ -644,6 +732,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "canvas-validation": {
       name: "canvas-validation",
       filePath: "examples/base/canvas-validation.tsx",
+    },
+    "canvas-whiteboard-demo": {
+      name: "canvas-whiteboard-demo",
+      filePath: "examples/base/canvas-whiteboard-demo.tsx",
+    },
+    "canvas-whiteboard-static": {
+      name: "canvas-whiteboard-static",
+      filePath: "examples/base/canvas-whiteboard-static.tsx",
+    },
+    "canvas-wireframe-demo": {
+      name: "canvas-wireframe-demo",
+      filePath: "examples/base/canvas-wireframe-demo.tsx",
+    },
+    "canvas-wireframe-prototype": {
+      name: "canvas-wireframe-prototype",
+      filePath: "examples/base/canvas-wireframe-prototype.tsx",
     },
     "card-connection": {
       name: "card-connection",
@@ -3121,6 +3225,18 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "stepper-vertical",
       filePath: "examples/base/stepper-vertical.tsx",
     },
+    "sweep-demo": {
+      name: "sweep-demo",
+      filePath: "examples/base/sweep-demo.tsx",
+    },
+    "sweep-playground": {
+      name: "sweep-playground",
+      filePath: "examples/base/sweep-playground.tsx",
+    },
+    "sweep-slide-to-confirm": {
+      name: "sweep-slide-to-confirm",
+      filePath: "examples/base/sweep-slide-to-confirm.tsx",
+    },
     "switch-choice-card": {
       name: "switch-choice-card",
       filePath: "examples/base/switch-choice-card.tsx",
@@ -3529,6 +3645,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "tool-approval-demo",
       filePath: "examples/base/tool-approval-demo.tsx",
     },
+    "tool-approval-deny-reason": {
+      name: "tool-approval-deny-reason",
+      filePath: "examples/base/tool-approval-deny-reason.tsx",
+    },
     "tool-approval-states": {
       name: "tool-approval-states",
       filePath: "examples/base/tool-approval-states.tsx",
@@ -3710,6 +3830,22 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "accordion-multiple": {
       name: "accordion-multiple",
       filePath: "examples/__styles__/base-fabricator/accordion-multiple.tsx",
+    },
+    "agent-chat-demo": {
+      name: "agent-chat-demo",
+      filePath: "examples/__styles__/base-fabricator/agent-chat-demo.tsx",
+    },
+    "agent-chat-runtime": {
+      name: "agent-chat-runtime",
+      filePath: "examples/__styles__/base-fabricator/agent-chat-runtime.tsx",
+    },
+    "agent-chat-session": {
+      name: "agent-chat-session",
+      filePath: "examples/__styles__/base-fabricator/agent-chat-session.tsx",
+    },
+    "agent-chat-sign-in": {
+      name: "agent-chat-sign-in",
+      filePath: "examples/__styles__/base-fabricator/agent-chat-sign-in.tsx",
     },
     "ai-sdk-helper-demo": {
       name: "ai-sdk-helper-demo",
@@ -4307,6 +4443,23 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       filePath:
         "examples/__styles__/base-fabricator/candlestick-chart-plain.tsx",
     },
+    "canvas-agent-proposal": {
+      name: "canvas-agent-proposal",
+      filePath: "examples/__styles__/base-fabricator/canvas-agent-proposal.tsx",
+    },
+    "canvas-agent-workflow": {
+      name: "canvas-agent-workflow",
+      filePath: "examples/__styles__/base-fabricator/canvas-agent-workflow.tsx",
+    },
+    "canvas-automation-demo": {
+      name: "canvas-automation-demo",
+      filePath:
+        "examples/__styles__/base-fabricator/canvas-automation-demo.tsx",
+    },
+    "canvas-automation-run": {
+      name: "canvas-automation-run",
+      filePath: "examples/__styles__/base-fabricator/canvas-automation-run.tsx",
+    },
     "canvas-controlled": {
       name: "canvas-controlled",
       filePath: "examples/__styles__/base-fabricator/canvas-controlled.tsx",
@@ -4315,13 +4468,69 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "canvas-demo",
       filePath: "examples/__styles__/base-fabricator/canvas-demo.tsx",
     },
+    "canvas-diagram-entities": {
+      name: "canvas-diagram-entities",
+      filePath:
+        "examples/__styles__/base-fabricator/canvas-diagram-entities.tsx",
+    },
+    "canvas-diagram-flowchart": {
+      name: "canvas-diagram-flowchart",
+      filePath:
+        "examples/__styles__/base-fabricator/canvas-diagram-flowchart.tsx",
+    },
+    "canvas-diagram-mind-map": {
+      name: "canvas-diagram-mind-map",
+      filePath:
+        "examples/__styles__/base-fabricator/canvas-diagram-mind-map.tsx",
+    },
+    "canvas-diagram-org-chart": {
+      name: "canvas-diagram-org-chart",
+      filePath:
+        "examples/__styles__/base-fabricator/canvas-diagram-org-chart.tsx",
+    },
+    "canvas-diagram-states": {
+      name: "canvas-diagram-states",
+      filePath: "examples/__styles__/base-fabricator/canvas-diagram-states.tsx",
+    },
+    "canvas-diagram-static": {
+      name: "canvas-diagram-static",
+      filePath: "examples/__styles__/base-fabricator/canvas-diagram-static.tsx",
+    },
+    "canvas-diagram-system": {
+      name: "canvas-diagram-system",
+      filePath: "examples/__styles__/base-fabricator/canvas-diagram-system.tsx",
+    },
+    "canvas-export-demo": {
+      name: "canvas-export-demo",
+      filePath: "examples/__styles__/base-fabricator/canvas-export-demo.tsx",
+    },
+    "canvas-export-media": {
+      name: "canvas-export-media",
+      filePath: "examples/__styles__/base-fabricator/canvas-export-media.tsx",
+    },
     "canvas-flowchart": {
       name: "canvas-flowchart",
       filePath: "examples/__styles__/base-fabricator/canvas-flowchart.tsx",
     },
+    "canvas-inspector-demo": {
+      name: "canvas-inspector-demo",
+      filePath: "examples/__styles__/base-fabricator/canvas-inspector-demo.tsx",
+    },
+    "canvas-inspector-rows": {
+      name: "canvas-inspector-rows",
+      filePath: "examples/__styles__/base-fabricator/canvas-inspector-rows.tsx",
+    },
     "canvas-large": {
       name: "canvas-large",
       filePath: "examples/__styles__/base-fabricator/canvas-large.tsx",
+    },
+    "canvas-live-comments": {
+      name: "canvas-live-comments",
+      filePath: "examples/__styles__/base-fabricator/canvas-live-comments.tsx",
+    },
+    "canvas-live-room": {
+      name: "canvas-live-room",
+      filePath: "examples/__styles__/base-fabricator/canvas-live-room.tsx",
     },
     "canvas-pipeline-status": {
       name: "canvas-pipeline-status",
@@ -4335,6 +4544,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "canvas-schema": {
       name: "canvas-schema",
       filePath: "examples/__styles__/base-fabricator/canvas-schema.tsx",
+    },
+    "canvas-seating-plan": {
+      name: "canvas-seating-plan",
+      filePath: "examples/__styles__/base-fabricator/canvas-seating-plan.tsx",
     },
     "canvas-states": {
       name: "canvas-states",
@@ -4351,6 +4564,25 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "canvas-validation": {
       name: "canvas-validation",
       filePath: "examples/__styles__/base-fabricator/canvas-validation.tsx",
+    },
+    "canvas-whiteboard-demo": {
+      name: "canvas-whiteboard-demo",
+      filePath:
+        "examples/__styles__/base-fabricator/canvas-whiteboard-demo.tsx",
+    },
+    "canvas-whiteboard-static": {
+      name: "canvas-whiteboard-static",
+      filePath:
+        "examples/__styles__/base-fabricator/canvas-whiteboard-static.tsx",
+    },
+    "canvas-wireframe-demo": {
+      name: "canvas-wireframe-demo",
+      filePath: "examples/__styles__/base-fabricator/canvas-wireframe-demo.tsx",
+    },
+    "canvas-wireframe-prototype": {
+      name: "canvas-wireframe-prototype",
+      filePath:
+        "examples/__styles__/base-fabricator/canvas-wireframe-prototype.tsx",
     },
     "card-connection": {
       name: "card-connection",
@@ -6949,6 +7181,19 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "stepper-vertical",
       filePath: "examples/__styles__/base-fabricator/stepper-vertical.tsx",
     },
+    "sweep-demo": {
+      name: "sweep-demo",
+      filePath: "examples/__styles__/base-fabricator/sweep-demo.tsx",
+    },
+    "sweep-playground": {
+      name: "sweep-playground",
+      filePath: "examples/__styles__/base-fabricator/sweep-playground.tsx",
+    },
+    "sweep-slide-to-confirm": {
+      name: "sweep-slide-to-confirm",
+      filePath:
+        "examples/__styles__/base-fabricator/sweep-slide-to-confirm.tsx",
+    },
     "switch-choice-card": {
       name: "switch-choice-card",
       filePath: "examples/__styles__/base-fabricator/switch-choice-card.tsx",
@@ -7368,6 +7613,11 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "tool-approval-demo": {
       name: "tool-approval-demo",
       filePath: "examples/__styles__/base-fabricator/tool-approval-demo.tsx",
+    },
+    "tool-approval-deny-reason": {
+      name: "tool-approval-deny-reason",
+      filePath:
+        "examples/__styles__/base-fabricator/tool-approval-deny-reason.tsx",
     },
     "tool-approval-states": {
       name: "tool-approval-states",

@@ -1,6 +1,6 @@
 ---
 title: "Canvas interaction"
-description: "Edit, view and static modes, panning like a design tool or a map, touch, and the keyboard."
+description: "Edit, view and static modes, panning like a design tool or a map, touch, a stylus, and the keyboard."
 ---
 
 <ComponentPreview name="canvas-readonly" type="frame" fit={480} wide />
@@ -11,10 +11,36 @@ description: "Edit, view and static modes, panning like a design tool or a map, 
 | `view`   | Drag                                | Pinch, ⌘ or Ctrl and scroll | No    | Passes through until clicked |
 | `static` | None                                | None, refits to its box     | No    | Always passes through        |
 
-In edit mode, dragging across empty space selects. `panOn="drag"` makes a drag pan instead, the way a map does, and Shift and drag selects. Lock in the controls stops moving and connecting until it's unlocked; selecting and opening still work.
+In edit mode, dragging across empty space selects; a group is picked when it's wholly inside. `panOn="drag"` makes a drag pan instead, the way a map does, and Shift and drag selects. Lock in the controls stops moving and connecting until it's unlocked; selecting and opening still work. Lock on one node holds just that one.
 
-On touch, one finger pans, two pinch to zoom, handles grow to 44 points and stay visible, and a long press opens the menu a right click does.
+`viewReason` says why a canvas can only be viewed, on the controls and wherever someone tries to change it:
 
-The keyboard works the whole graph: arrows move focus to the nearest node in that direction, Alt (Option) and an arrow moves the selection, C connects, Shift F10 opens the menu, ⌘K finds a node. The full list is on the [Canvas page](/docs/components/canvas#keyboard-shortcuts).
+```tsx
+<Canvas mode={canEdit ? "edit" : "view"} viewReason="Only owners can edit" />
+```
 
-Snapping: `guides` (on by default) snaps a dragged node to the edges and centres of the nodes around it and draws the line it snapped to; `snapToGrid` snaps to `gridSize` when no guide is near.
+## Touch and stylus
+
+One finger pans, two pinch to zoom, handles grow to 44 points and stay visible, and a long press opens the menu a right click does. A finger on a node drags it, except on one that fills much of the view and isn't selected, which pans.
+
+At phone width a canvas opens at a size people can read, from where the graph starts, instead of fitting all of it in; pass `fitView={{ minZoom: 0.1 }}` to fit it anyway. The library folds to a button, the inspector becomes a sheet, and the toolbar's Select button makes each tap add to the selection. The toolbar has Fit; without one, the − and + buttons go, as two fingers zoom, and the percentage has both in its menu. Tools that draw strokes and dragging a box round nodes start at tablet width.
+
+A pen, a highlighter and an eraser come with [Canvas Whiteboard](/docs/components/canvas-whiteboard). Once a stylus has drawn, fingers pan.
+
+## The keyboard
+
+The canvas is one Tab stop. Inside it, arrows move focus to the nearest node in that direction, Alt (Option) and an arrow moves the selection, Space adds a node to it, C connects, Enter opens, Shift F10 opens the menu and ⌘K finds a node or a command. With a tool in use, Enter places its usual size in free space. The full list is on the [Canvas page](/docs/components/canvas#keyboard-shortcuts), and [Commands and tools](/docs/advanced/canvas/commands) says how to change it.
+
+## Snapping
+
+`guides` (on by default) snaps what's dragged to the edges and centres of the nodes around it, several nodes as one box, and draws the line it snapped to. `snapToGrid` snaps to `gridSize` when no guide is near.
+
+## Panels
+
+A `CanvasPanel` sits at a corner or the middle of a side, over the canvas. The view keeps clear of them: a fit, a search result and a node added from the library all land where nothing covers them.
+
+```tsx
+<CanvasPanel position="top-end">
+  <CanvasSearch />
+</CanvasPanel>
+```

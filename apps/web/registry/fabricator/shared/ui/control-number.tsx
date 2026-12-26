@@ -73,6 +73,8 @@ function NumberField({
   hasField?: boolean
   /** Whether dragging the row's label changes this number. */
   claimsLabel?: boolean
+  /** Where a mixed value starts from; the panel's when left out. */
+  getMixedStart?: () => unknown
   /** Four digits wide, beside something that needs the room. */
   isNarrow?: boolean
   /** The prefix in full, for screen readers: Horizontal for H. */

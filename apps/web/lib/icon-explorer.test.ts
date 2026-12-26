@@ -1,6 +1,7 @@
 import type {
   AnimatedCatalogEntry,
   BrandCatalogEntry,
+  EmojiCatalogEntry,
   FileCatalogEntry,
   OutlineCatalogEntry,
 } from "@fabricator-ui/icons/catalog"
@@ -13,6 +14,7 @@ import {
   getIconReleaseKey,
   ICON_SETS,
   ICON_TABS,
+  searchGallery,
 } from "./icon-explorer"
 
 const house: OutlineCatalogEntry = {
@@ -47,6 +49,14 @@ const animatedBell: AnimatedCatalogEntry = {
   categories: ["notifications"],
   tags: [],
 }
+const rocket: EmojiCatalogEntry = {
+  name: "rocket",
+  set: "emoji",
+  emoji: "🚀",
+  title: "rocket",
+  group: "Travel & Places",
+  tags: ["launch"],
+}
 
 describe("the icon sets", () => {
   it("offers every set after All, on every platform", () => {
@@ -56,9 +66,35 @@ describe("the icon sets", () => {
       "fill",
       "duotone",
       "animated",
+      "emoji",
       "brands",
       "files",
     ])
+  })
+})
+
+describe("searchGallery", () => {
+  // As the package does, a query without letters or digits returns every icon.
+  const catalog = {
+    searchIcons: (query: string, { set }: { set?: string } = {}) =>
+      [house, bell].filter(
+        (entry) =>
+          (!set || entry.set === set) &&
+          entry.name.includes(query.replace(/[^a-z]/g, ""))
+      ),
+    searchEmojis: (query: string) =>
+      ["", "rocket", "🚀"].includes(query) ? [rocket] : [],
+  }
+
+  it("keeps to the set, and searches icons and emoji together in All", () => {
+    expect(searchGallery(catalog, "", "emoji")).toEqual([rocket])
+    expect(searchGallery(catalog, "", "outline")).toEqual([house, bell])
+    expect(searchGallery(catalog, "")).toEqual([house, bell, rocket])
+    expect(searchGallery(catalog, "bell")).toEqual([bell])
+  })
+
+  it("finds only the emoji when the query is its character", () => {
+    expect(searchGallery(catalog, "🚀")).toEqual([rocket])
   })
 })
 
@@ -74,6 +110,12 @@ describe("getIconImport", () => {
     )
     expect(getIconImport({ name: "bell", set: "duotone" }, "native")).toBe(
       'import { BellIcon } from "@fabricator-ui/icons-react-native/duotone"'
+    )
+  })
+
+  it("imports every emoji through the component that takes a character", () => {
+    expect(getIconImport(rocket, "native")).toBe(
+      'import { Emoji } from "@fabricator-ui/icons-react-native/emoji"'
     )
   })
 
@@ -93,6 +135,7 @@ describe("getIconReleaseKey", () => {
       "brands:bell"
     )
     expect(getIconReleaseKey({ name: "bell", set: "files" })).toBe("files:bell")
+    expect(getIconReleaseKey({ name: "bell", set: "emoji" })).toBe("emoji:bell")
   })
 })
 
@@ -115,6 +158,14 @@ describe("categories", () => {
     expect(getCategoryOptions([github], titles, "brands")).toEqual([
       { value: "Product & dev", label: "Product & dev", count: 1 },
     ])
+  })
+
+  it("uses the keyboard's groups as the emoji's categories", () => {
+    const group = "Travel & Places"
+    expect(getCategoryOptions([rocket], titles, "emoji")).toEqual([
+      { value: group, label: group, count: 1 },
+    ])
+    expect(filterByCategory([bell, rocket], group)).toEqual([rocket])
   })
 
   it("includes UI categories, brand groups, and file types in All", () => {

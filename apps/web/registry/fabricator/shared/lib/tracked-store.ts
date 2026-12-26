@@ -17,6 +17,9 @@ type TrackedStore<T> = {
   subscribe: (listener: () => void) => () => void
 }
 
+/** What reading takes, so a store can keep `set` to itself. */
+type ReadableStore<T> = Pick<TrackedStore<T>, "get" | "subscribe">
+
 function createTrackedStore<T>(initial: T): TrackedStore<T> {
   let value = initial
   const listeners = new Set<() => void>()
@@ -61,7 +64,7 @@ function isFieldOf<T extends object>(
  * value as it is then.
  */
 function trackReads<T extends object>(
-  store: TrackedStore<T>,
+  store: ReadableStore<T>,
   onRead: (key: Extract<keyof T, string>) => void
 ): T {
   return new Proxy(store.get(), {
@@ -81,9 +84,9 @@ const subscribeToNothing = () => () => {}
  * changes, and gets a new object then, as it would from a context. Without a
  * store (a part used outside its provider) it returns null.
  */
-function useTracked<T extends object>(store: TrackedStore<T>): T
-function useTracked<T extends object>(store: TrackedStore<T> | null): T | null
-function useTracked<T extends object>(store: TrackedStore<T> | null) {
+function useTracked<T extends object>(store: ReadableStore<T>): T
+function useTracked<T extends object>(store: ReadableStore<T> | null): T | null
+function useTracked<T extends object>(store: ReadableStore<T> | null) {
   const [read] = React.useState(() => new Set<keyof T>())
   const seen = React.useRef<T | null>(null)
   const subscribe = React.useMemo(
@@ -119,7 +122,7 @@ function useTracked<T extends object>(store: TrackedStore<T> | null) {
  * answer flips. The result is compared by identity, so return a primitive.
  */
 function useTrackedSelector<T, S>(
-  store: TrackedStore<T>,
+  store: ReadableStore<T>,
   select: (value: T) => S
 ) {
   const getSnapshot = () => select(store.get())
@@ -132,5 +135,6 @@ export {
   trackReads,
   useTracked,
   useTrackedSelector,
+  type ReadableStore,
   type TrackedStore,
 }

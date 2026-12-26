@@ -3,11 +3,6 @@
   "git": {
     "development": "next"
   },
-  "apps": {
-    "dev": {
-      "dev": "dev"
-    }
-  },
   "sandbox": {
     "default": true
   },

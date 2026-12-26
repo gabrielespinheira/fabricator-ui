@@ -1,10 +1,11 @@
 {
   "name": "@fabricator-ui/icons-react-native",
   "version": "0.13.1",
-  "description": "Fabricator UI's rounded Outline, Fill and Duotone icons, brand marks and file icons for React Native and Expo.",
+  "description": "Fabricator UI's rounded Outline, Fill and Duotone icons, brand marks, file icons and emoji for React Native and Expo.",
   "keywords": [
     "brand-icons",
     "duotone",
+    "emoji",
     "expo",
     "fabricator-ui",
     "icons",
@@ -131,6 +132,26 @@
       "require": {
         "types": "./dist/cjs/generated/duotone/*.d.ts",
         "default": "./dist/cjs/generated/duotone/*.js"
+      }
+    },
+    "./emoji": {
+      "import": {
+        "types": "./dist/esm/emoji.d.ts",
+        "default": "./dist/esm/emoji.js"
+      },
+      "require": {
+        "types": "./dist/cjs/emoji.d.ts",
+        "default": "./dist/cjs/emoji.js"
+      }
+    },
+    "./emoji/*": {
+      "import": {
+        "types": "./dist/esm/generated/emoji/*.d.ts",
+        "default": "./dist/esm/generated/emoji/*.js"
+      },
+      "require": {
+        "types": "./dist/cjs/generated/emoji/*.d.ts",
+        "default": "./dist/cjs/generated/emoji/*.js"
       }
     }
   },

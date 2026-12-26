@@ -95,6 +95,10 @@ type ChainToolStep = ChainStepBase & {
    * tool, or a chat component that asks.
    */
   awaiting?: boolean
+  /** Why the person or a policy answered the approval as they did. */
+  approvalReason?: string
+  /** The approval was answered by a policy, without asking. */
+  autoApproved?: boolean
 }
 
 type ChainSourcesStep = ChainStepBase & {

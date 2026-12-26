@@ -149,6 +149,7 @@ This monorepo holds the component registry, the CLI, Fabricator Icons, the websi
 | [`packages/setup`](packages/setup)                 | Project setup shared by the CLI and the website: commands, plans, agent prompts             |
 | [`packages/icons`](packages/icons)                 | Fabricator Icons for React; `icons-core`, `icons-react-native` and `icons-static` beside it |
 | [`packages/editor-native`](packages/editor-native) | The native text view behind the React Native editor                                         |
+| [`packages/sweep-native`](packages/sweep-native)   | The native module behind the React Native Sweep                                             |
 | [`packages/tests`](packages/tests)                 | End-to-end install tests against real framework templates                                   |
 | [`skills/fabricator`](skills/fabricator)           | Agent skill for projects that use Fabricator UI                                             |
 | [`docs`](docs)                                     | How the repository works: components, styles, platforms, registry, releases                 |

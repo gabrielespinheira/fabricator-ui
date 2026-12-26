@@ -1,0 +1,237 @@
+---
+title: Canvas Automation
+description: Steps, branches and runs for a workflow builder on the Canvas, with typed ports and a path that lights up as it runs.
+component: true
+---
+
+<ComponentPreview name="canvas-automation-demo" type="frame" fit={560} wide />
+
+Press Run and watch the ticket go through: the step at work turns, the line it came along lights up, and the branch it didn't take steps back. Press the + on a line to put a step there, or drag from a step's end into empty space and pick what comes next.
+
+Canvas Automation is a kit for the [Canvas](/docs/components/canvas): eight steps most workflows need, a way to write your own, and a run drawn from the events your backend sends. It draws workflows and runs nothing itself.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabcli@latest add canvas-automation
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Add Canvas and Canvas Layout.</Step>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/canvas-automation.tsx"
+  title="components/ui/canvas-automation.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-automation-model.ts"
+  title="lib/canvas-automation-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-automation-svg.ts"
+  title="lib/canvas-automation-svg.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-layout-flow.ts"
+  title="lib/canvas-layout-flow.ts"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Canvas } from "@/components/ui/canvas"
+import { automationKit } from "@/components/ui/canvas-automation"
+```
+
+```tsx
+const kits = [automationKit]
+
+const nodes = [
+  {
+    id: "form",
+    type: "webhook",
+    position: { x: 0, y: 0 },
+    data: { title: "Form sent" },
+  },
+  {
+    id: "reply",
+    type: "email",
+    position: { x: 300, y: 0 },
+    data: { title: "Send a reply", to: "Whoever asked" },
+  },
+]
+const edges = [{ id: "form-reply", source: "form", target: "reply" }]
+
+<Canvas
+  kits={kits}
+  defaultNodes={nodes}
+  defaultEdges={edges}
+  className="h-[560px]"
+/>
+```
+
+Define `kits` outside the component, so the list keeps one identity. The steps go in the library and in the picker a new line opens, and Tidy up arranges the flow so its main path runs straight. Add [Canvas Inspector](/docs/components/canvas-inspector) for a panel that edits the step someone selects.
+
+The kit brings `webhook`, `schedule`, `agent`, `branch`, `wait`, `approval`, `request` and `email`. Each holds a `title`, the fields its work needs, and an optional `app` shown beside its description.
+
+## Your own steps
+
+`defineCanvasStep` describes a step in one place. It appears in the library, the pickers, the search and the inspector, and it's checked wherever it goes:
+
+```tsx
+const refund = defineCanvasStep({
+  type: "refund",
+  label: "Send refund",
+  description: "Pays the customer back",
+  group: "Payments",
+  icon: <CreditCardIcon />,
+  color: "green",
+  data: { title: "Send refund", amount: "" },
+  fields: [
+    { type: "text", name: "title", label: "Name" },
+    { type: "text", name: "amount", label: "Amount" },
+  ],
+  validate: ({ amount }) => (amount ? true : "Say how much to pay back."),
+})
+
+const kits = [createAutomationKit({ steps: [refund], exclude: ["webhook"] })]
+```
+
+A step has one way in and one way out. `isStart` leaves out the way in, `isEnd` the way out, and `branches` gives it several ways out by name:
+
+```tsx
+branches: ({ rules }) => rules.map(({ id, name }) => ({ id, label: name })),
+```
+
+`uses` puts ports under a step for what it takes from beside the flow, such as an agent's model and tools. A step that `provides` one of those names plugs into that port and stays out of the flow, as in the example above. Remove a branch that has a line, and its line goes with it in the same undo step.
+
+## Runs
+
+A run is a list of events. `commitRunEvents` puts them on a live canvas as they arrive, and only the steps they name draw again. It isn't an edit, so it leaves the undo history alone.
+
+```tsx
+const canvas = useCanvasController({ kits, defaultNodes, defaultEdges })
+
+useEffect(() => {
+  const source = new EventSource(`/runs/${runId}`)
+  source.onmessage = ({ data }) =>
+    commitRunEvents(canvas, [JSON.parse(data) as CanvasRunEvent])
+  return () => source.close()
+}, [canvas, runId])
+```
+
+| Event                                                                       | Description                                          |
+| --------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `{ type: "run-start" }`                                                     | Clears what the last run left                        |
+| `{ type: "step-start", stepId }`                                            | The step works, and the line into it flows           |
+| `{ type: "step-finish", stepId, status?, output?, durationMs?, branches? }` | `status` is `success` when unset; `branches` it took |
+| `{ type: "run-finish" }`                                                    | Steps the run never reached end skipped              |
+| `{ type: "run-clear" }`                                                     | Puts the graph back as it was before any run         |
+
+`applyRunEvents(graph, events)` does the same to a graph that isn't on a canvas, to show a run from your log.
+
+## Composition
+
+```text
+Canvas
+└── (a step)
+    CanvasStepNode              data-slot="canvas-node"
+    ├── CanvasNodeOutput        data-slot="canvas-node-footer"
+    └── CanvasNodeBranches      data-slot="canvas-node-branches"
+        └── CanvasNodeBranch    data-slot="canvas-node-branch"
+    CanvasResourceNode          data-slot="canvas-node"
+```
+
+A step draws itself from its definition. Give one a `component` to draw it yourself. `CanvasStepNode` takes `children`, which go under its words; or start from the node parts, with `CanvasNodeOutput` for what the last run got out of it and `CanvasNodeBranches` for ways out by name:
+
+```tsx
+function ScoreNode(props: CanvasNodeProps<ScoreData>) {
+  return (
+    <CanvasStepNode {...props}>
+      <Progress value={props.data.score} aria-label="Score" />
+    </CanvasStepNode>
+  )
+}
+```
+
+## Examples
+
+### A run from the log
+
+A finished run on a canvas nobody can change, top to bottom.
+
+<ComponentPreview name="canvas-automation-run" previewClassName="h-auto" />
+
+### Automation builder
+
+The [`automation-01`](/blocks/automation-01) block is a whole screen: a list of steps, a run panel, and an inspector that becomes a sheet on phones.
+
+```bash
+npx fabcli@latest add automation-01
+```
+
+## API Reference
+
+### createAutomationKit
+
+| Option      | Type                        | Default   | Description                                    |
+| ----------- | --------------------------- | --------- | ---------------------------------------------- |
+| `steps`     | `CanvasStep[]`              | -         | Steps of your own, listed first                |
+| `exclude`   | `AutomationStep[] \| true`  | -         | The kit's steps to leave out, or all of them   |
+| `direction` | `"right" \| "down"`         | `"right"` | The way flows run; ports and Tidy up follow it |
+| `labels`    | `Partial<AutomationLabels>` | -         | Every word it shows                            |
+
+`automationKit` is `createAutomationKit()`.
+
+### defineCanvasStep
+
+Takes everything [`defineCanvasNode`](/docs/advanced/canvas/kits#a-kind-of-node) does, except its ports, plus:
+
+| Field      | Type                             | Description                                               |
+| ---------- | -------------------------------- | --------------------------------------------------------- |
+| `isStart`  | `boolean`                        | Starts a run: nothing goes into it                        |
+| `isEnd`    | `boolean`                        | Ends one: nothing comes out of it                         |
+| `branches` | `{ id, label }[] \| (data) => …` | Its ways out, in place of the one a step has              |
+| `uses`     | `{ id, label, max? }[]`          | What it takes from beside the flow, each on its own port  |
+| `provides` | `string`                         | It plugs into the port of this name and isn't in the flow |
+
+### Functions
+
+| Function                          | Description                                       |
+| --------------------------------- | ------------------------------------------------- |
+| `commitRunEvents(canvas, events)` | Shows a run's events on a live canvas             |
+| `applyRunEvents(graph, events)`   | Returns the graph as those events leave it        |
+| `formatRunDuration(milliseconds)` | `40 ms`, `2.3 s` or `3 min`, as the steps show it |
+
+## Accessibility
+
+- A step is a group named by its title and described by its kind, its connections and how its run went. The state pairs a colour with an icon.
+- A branch's port is named by the branch, so Connect to… says "Yes" and "No" rather than a side.
+- C connects the focused step from a list of the steps that can take it, and Enter opens it in the inspector.
+- With reduced motion, the line into the step at work is drawn without moving dashes.

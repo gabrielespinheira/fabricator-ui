@@ -98,8 +98,10 @@ export function IconsToolbar({
   const { query, tab, category, size, stroke, isBrandColor } = filters
   const hasStroke = tab === ALL || hasStrokeWidth(tab)
   const hasBrandColor = tab === ALL || tab === "brands"
+  const searchLabel = tab === "emoji" ? "Search emoji" : "Search icons"
+  const hasGroups = tab === "brands" || tab === "emoji"
   const categoryItems = [
-    { value: ALL, label: tab === "brands" ? "All groups" : "All categories" },
+    { value: ALL, label: hasGroups ? "All groups" : "All categories" },
     ...categories,
   ]
   return (
@@ -127,8 +129,8 @@ export function IconsToolbar({
         ))}
       </View>
       <Input
-        accessibilityLabel="Search icons"
-        placeholder="Search icons"
+        accessibilityLabel={searchLabel}
+        placeholder={searchLabel}
         value={query}
         onChangeText={(next) => onChange({ query: next })}
         autoCapitalize="none"
@@ -137,7 +139,7 @@ export function IconsToolbar({
       />
       <View className="flex-row flex-wrap gap-2">
         <FilterSelect
-          label={tab === "brands" ? "Filter by group" : "Filter by category"}
+          label={hasGroups ? "Filter by group" : "Filter by category"}
           items={categoryItems}
           value={category ?? ALL}
           onChange={(value) =>

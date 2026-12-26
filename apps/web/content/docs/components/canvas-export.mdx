@@ -1,0 +1,207 @@
+---
+title: Canvas Export
+description: Export a canvas to JSON, JSON Canvas, Mermaid, SVG and PNG, import the first three, and paste diagrams, pictures and links.
+component: true
+---
+
+<ComponentPreview name="canvas-export-demo" type="frame" fit={560} wide />
+
+Move a shape and the file below follows it. Copy the Mermaid text, clear the canvas and paste it back: it lands as shapes and lines again. Right-click the canvas for the Export menu.
+
+Canvas Export writes what's on a [Canvas](/docs/components/canvas) to a file and reads files back. As a kit it also adds an Export menu, an Import command, and what happens when someone pastes or drops a picture, a link, some text or a diagram.
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx fabcli@latest add canvas-export
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>Add Canvas, Canvas Layout, Button and Progress.</Step>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="styles/base-fabricator/ui/canvas-export.tsx"
+  title="components/ui/canvas-export.tsx"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-export-model.ts"
+  title="lib/canvas-export-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-json-canvas.ts"
+  title="lib/canvas-json-canvas.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-mermaid.ts"
+  title="lib/canvas-mermaid.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-svg.ts"
+  title="lib/canvas-svg.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-shades.ts"
+  title="lib/canvas-shades.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/canvas-safety.ts"
+  title="lib/canvas-safety.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/color-model.ts"
+  title="lib/color-model.ts"
+/>
+
+<ComponentSource
+  src="styles/base-fabricator/lib/file-upload-model.ts"
+  title="lib/file-upload-model.ts"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Canvas } from "@/components/ui/canvas"
+import { diagramKit } from "@/components/ui/canvas-diagram"
+import { exportKit } from "@/components/ui/canvas-export"
+```
+
+```tsx
+const kits = [diagramKit, exportKit]
+
+<Canvas kits={kits} defaultNodes={nodes} defaultEdges={edges} />
+```
+
+Or write a file from code, from a canvas or from a graph that isn't on one:
+
+```tsx
+const file = await exportCanvas(canvas, { format: "svg", title: "Orders" })
+saveCanvasFile(file)
+
+const text = await exportCanvas({ nodes, edges }, { format: "mermaid", kits })
+```
+
+A file says what it couldn't hold in `notes`, such as a colour Mermaid has no place for. Show the first one, or none.
+
+## Formats
+
+| `format`      | File      | Writes                                                      | Reads                   |
+| ------------- | --------- | ----------------------------------------------------------- | ----------------------- |
+| `json`        | `.json`   | Everything, to open here again                              | Yes                     |
+| `json-canvas` | `.canvas` | [JSON Canvas](https://jsoncanvas.org), which Obsidian opens | Yes                     |
+| `mermaid`     | `.mmd`    | A flowchart, or an entity diagram when it's all tables      | Flowcharts and entities |
+| `svg`         | `.svg`    | A drawing, in the theme's own colours                       |                         |
+| `png`         | `.png`    | The same drawing as a picture                               |                         |
+
+A kit can add its own: [Canvas Wireframe](/docs/components/canvas-wireframe) adds React and HTML. SVG and PNG draw from each kind's `outline` or `toSvg` rather than from a screenshot, so they're sharp at any size and need nothing on the screen.
+
+## Reading a file
+
+```tsx
+const result = importCanvas(text, { canvas })
+if (result.success) canvas.load(result)
+else toast.error(result.error)
+```
+
+The format is worked out from the text unless you name one. A line it doesn't know is listed in `notes` with its number, and the rest is read.
+
+A file from someone else is treated as a stranger's. Links open only `http`, `https`, `mailto` and `tel` addresses, pictures load only from `https`, a blob or inside the file, up to 1 MB, and words are written as words. What's left out is named in `notes`. Data for a kind the canvas doesn't have is kept as it came and shown as a placeholder, so saving again loses nothing.
+
+## Pasting and dropping
+
+| Pasted or dropped                    | Lands as                           |
+| ------------------------------------ | ---------------------------------- |
+| Nodes from another canvas            | The same nodes, with new ids       |
+| A Mermaid flowchart or a JSON Canvas | Shapes and lines, arranged         |
+| A picture                            | An `image`, at its own proportions |
+| A web address                        | A `link` with its name and place   |
+| Words                                | A note                             |
+
+Pictures up to 1 MB stay in the document. `onUpload` stores them with you instead, with a progress bar on the picture and Retry when it fails:
+
+```tsx
+const kits = [createExportKit({ onUpload: uploadToStorage })]
+```
+
+It takes the same handler as [File Upload](/docs/components/file-upload): it gets the file and `{ onProgress, signal }`, and resolves with an address or `{ url }`.
+
+## Examples
+
+### Pictures and links
+
+Paste or drop one of your own.
+
+<ComponentPreview name="canvas-export-media" previewClassName="h-auto" />
+
+## API Reference
+
+### exportCanvas
+
+`exportCanvas(source, options)` resolves with `{ format, fileName, mimeType, content, notes }`. `content` is the file's text, or a `data:` URL for a PNG. `source` is a controller or `{ nodes, edges }`.
+
+| Option          | Type                | Default      | Description                                          |
+| --------------- | ------------------- | ------------ | ---------------------------------------------------- |
+| `format`        | `CanvasFormatId`    | `"json"`     |                                                      |
+| `title`         | `string`            | -            | Names the drawing and its file                       |
+| `nodeIds`       | `string[]`          | everything   | Only these, what's inside them and the lines between |
+| `kits`          | `CanvasKit[]`       | the canvas's | For a graph that isn't on a canvas                   |
+| `scheme`        | `"light" \| "dark"` | the app's    | SVG and PNG                                          |
+| `isTransparent` | `boolean`           | `false`      | SVG and PNG: leaves the page's colour out            |
+| `padding`       | `number`            | `32`         | SVG and PNG: room round the drawing                  |
+| `scale`         | `number`            | `2`          | PNG: pixels to a canvas unit                         |
+
+### importCanvas
+
+`importCanvas(text, { canvas, kits, format, createId })` returns `{ success: true, format, nodes, edges, viewport?, notes }` or `{ success: false, error }`.
+
+### createExportKit
+
+| Option     | Type                          | Description                                                 |
+| ---------- | ----------------------------- | ----------------------------------------------------------- |
+| `onUpload` | `(file, helpers) => …`        | Stores a picture and resolves with its address              |
+| `onExport` | `(file) => void`              | What to do with a finished file, in place of saving it      |
+| `formats`  | `CanvasFormatId[]`            | The formats the menu offers; every one that fits when unset |
+| `title`    | `string`                      | Names the file                                              |
+| `labels`   | `Partial<CanvasExportLabels>` | Every word it shows                                         |
+
+`exportKit` is `createExportKit()`. `saveCanvasFile(file)` saves one: a download on the web, the share sheet on a phone.
+
+### Kinds
+
+`image` holds `{ src, alt }` and `link` holds `{ url, title }`. Both are in the library, and both edit in the inspector.
+
+## Accessibility
+
+- Export and Import are commands: in the canvas's menu, in the search with ⌘K, and where you put them in a toolbar.
+- An SVG carries its title, and its words are text rather than shapes.
+- A picture asks for a description in the inspector, and is named by it on the canvas.
+- A paste that didn't fit says why in the live region and in a toast.

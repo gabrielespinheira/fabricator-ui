@@ -1325,7 +1325,10 @@ function ThreadRequest({
           onAlwaysAllow={() =>
             answer({ type: "approval", approved: true, always: true })
           }
-          onDeny={() => answer({ type: "approval", approved: false })}
+          askReason
+          onDeny={(reason) =>
+            answer({ type: "approval", approved: false, reason })
+          }
         >
           {command ? <ToolApprovalCode code={command} /> : null}
         </ToolApproval>

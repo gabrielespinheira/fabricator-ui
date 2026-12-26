@@ -473,12 +473,39 @@ function CommandList({
   const meta = page ? state?.getPageMeta(page) : undefined
 
   // cmdk measures the rows a frame late; measuring now lets the height
-  // transition start from the first frame (the dialog's reveal).
+  // transition start from the first frame (the dialog's reveal). Outside a
+  // revealing dialog the heights the list settles on as it mounts land at
+  // once (data-instant), or it would ease from its natural height to the
+  // same one, or from the empty row's to the rows'. cmdk writes each in the
+  // frame after it measures, so the hold lasts until three frames pass with
+  // no write.
   React.useLayoutEffect(() => {
     const list = listRef.current
     const sizer = list?.querySelector<HTMLElement>("[cmdk-list-sizer]")
     if (!list || !sizer) return
     list.style.setProperty("--cmdk-list-height", `${sizer.offsetHeight}px`)
+    if (list.closest("[data-starting-style]")) return
+    let frame = 0
+    const release = (frames: number) => {
+      frame = requestAnimationFrame(() => {
+        if (frames > 1) return release(frames - 1)
+        observer.disconnect()
+        list.removeAttribute("data-instant")
+      })
+    }
+    const hold = () => {
+      list.setAttribute("data-instant", "")
+      cancelAnimationFrame(frame)
+      release(3)
+    }
+    const observer = new MutationObserver(hold)
+    observer.observe(list, { attributeFilter: ["style"] })
+    hold()
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      list.removeAttribute("data-instant")
+    }
   }, [])
 
   // A page slides in from the side it lies on: forward from the end, back

@@ -1,0 +1,273 @@
+{
+ "agent": "codex",
+ "prompt": "Run 'node --version' in the shell and tell me the result in one short sentence.",
+ "requests": [
+  {
+   "chunks": [
+    {
+     "t": 0,
+     "chunk": {
+      "type": "start"
+     }
+    },
+    {
+     "t": 5090,
+     "chunk": {
+      "type": "start-step"
+     }
+    },
+    {
+     "t": 5090,
+     "chunk": {
+      "type": "text-start",
+      "id": "msg_09082b0ebe4c040c016b2dcaa150a087d2813a1ffb552af711"
+     }
+    },
+    {
+     "t": 5090,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa150a087d2813a1ffb552af711",
+      "delta": "I"
+     }
+    },
+    {
+     "t": 5091,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa150a087d2813a1ffb552af711",
+      "delta": "’ll"
+     }
+    },
+    {
+     "t": 5092,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa150a087d2813a1ffb552af711",
+      "delta": " check"
+     }
+    },
+    {
+     "t": 5093,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa150a087d2813a1ffb552af711",
+      "delta": " the"
+     }
+    },
+    {
+     "t": 5093,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa150a087d2813a1ffb552af711",
+      "delta": " Node"
+     }
+    },
+    {
+     "t": 5093,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa150a087d2813a1ffb552af711",
+      "delta": ".js"
+     }
+    },
+    {
+     "t": 5094,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa150a087d2813a1ffb552af711",
+      "delta": " version"
+     }
+    },
+    {
+     "t": 5094,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa150a087d2813a1ffb552af711",
+      "delta": "."
+     }
+    },
+    {
+     "t": 6357,
+     "chunk": {
+      "type": "text-end",
+      "id": "msg_09082b0ebe4c040c016b2dcaa150a087d2813a1ffb552af711"
+     }
+    },
+    {
+     "t": 6358,
+     "chunk": {
+      "type": "tool-input-available",
+      "toolCallId": "exec-57a8a09f-68dd-4b19-b3c6-f573c12bc1e2",
+      "toolName": "exec_command",
+      "input": {
+       "command": "/bin/zsh -lc 'node --version'",
+       "cwd": "."
+      },
+      "providerExecuted": true
+     }
+    },
+    {
+     "t": 6359,
+     "chunk": {
+      "type": "tool-output-available",
+      "toolCallId": "exec-57a8a09f-68dd-4b19-b3c6-f573c12bc1e2",
+      "output": [
+       {
+        "terminalId": "exec-57a8a09f-68dd-4b19-b3c6-f573c12bc1e2",
+        "type": "terminal"
+       }
+      ],
+      "providerExecuted": true
+     }
+    },
+    {
+     "t": 6360,
+     "chunk": {
+      "type": "finish-step"
+     }
+    },
+    {
+     "t": 7674,
+     "chunk": {
+      "type": "start-step"
+     }
+    },
+    {
+     "t": 7674,
+     "chunk": {
+      "type": "text-start",
+      "id": "msg_09082b0ebe4c040c016b2dcaa4583487d2825fb2375b1f2572"
+     }
+    },
+    {
+     "t": 7674,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa4583487d2825fb2375b1f2572",
+      "delta": "Node"
+     }
+    },
+    {
+     "t": 7809,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa4583487d2825fb2375b1f2572",
+      "delta": ".js"
+     }
+    },
+    {
+     "t": 7810,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa4583487d2825fb2375b1f2572",
+      "delta": " is"
+     }
+    },
+    {
+     "t": 7810,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa4583487d2825fb2375b1f2572",
+      "delta": " running"
+     }
+    },
+    {
+     "t": 7810,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa4583487d2825fb2375b1f2572",
+      "delta": " version"
+     }
+    },
+    {
+     "t": 7811,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa4583487d2825fb2375b1f2572",
+      "delta": " "
+     }
+    },
+    {
+     "t": 7966,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa4583487d2825fb2375b1f2572",
+      "delta": "`v"
+     }
+    },
+    {
+     "t": 7966,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa4583487d2825fb2375b1f2572",
+      "delta": "26"
+     }
+    },
+    {
+     "t": 7967,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa4583487d2825fb2375b1f2572",
+      "delta": "."
+     }
+    },
+    {
+     "t": 7967,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa4583487d2825fb2375b1f2572",
+      "delta": "15"
+     }
+    },
+    {
+     "t": 7968,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa4583487d2825fb2375b1f2572",
+      "delta": "."
+     }
+    },
+    {
+     "t": 7969,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa4583487d2825fb2375b1f2572",
+      "delta": "1"
+     }
+    },
+    {
+     "t": 7970,
+     "chunk": {
+      "type": "text-delta",
+      "id": "msg_09082b0ebe4c040c016b2dcaa4583487d2825fb2375b1f2572",
+      "delta": "`."
+     }
+    },
+    {
+     "t": 8066,
+     "chunk": {
+      "type": "text-end",
+      "id": "msg_09082b0ebe4c040c016b2dcaa4583487d2825fb2375b1f2572"
+     }
+    },
+    {
+     "t": 8067,
+     "chunk": {
+      "type": "finish-step"
+     }
+    },
+    {
+     "t": 8068,
+     "chunk": {
+      "type": "finish",
+      "finishReason": "stop",
+      "messageMetadata": {
+       "finishReason": "stop"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

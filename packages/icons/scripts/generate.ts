@@ -36,6 +36,6 @@ const packageRoot = path.resolve(
 )
 writeGeneratedFile(
   path.join(packageRoot, "LICENSE.md"),
-  licenseText({ animated: true })
+  licenseText({ animated: true, emoji: true })
 )
 writeGeneratedFile(path.join(packageRoot, "BRANDS.md"), brandsText())

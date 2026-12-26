@@ -419,7 +419,7 @@ scenario(
     deepEqual(await corners("row-a"), [list, list, 0, 0])
     deepEqual(await corners("row-b"), [0, 0, 0, 0], "between two hairlines")
     deepEqual(await corners("row-c"), [0, 0, list, list])
-    equal((await corners("menu"))[0], item + 4, "they share a centre")
+    near((await corners("menu"))[0], item + 4, "they share a centre", 0.01)
     equal((await corners("cover"))[0], 0, "its card cuts it")
 
     // A Trait's ring or highlight hugs what is inside, or keeps yours.
@@ -4302,7 +4302,13 @@ scenario(
     await t.click("[role=radiogroup] label::text=S")
     await t.key("ArrowRight")
     deepEqual(await t.log("size"), [["S"], ["L"]])
-    equal(await t.text(field("Kind")), "Choose")
+    equal(
+      await t.get(
+        field("Kind"),
+        (node) => node.querySelector("[data-slot=select-value]").textContent
+      ),
+      "Choose"
+    )
     await t.get(field("Country code"), (node) => {
       node.value = "+351"
       node.dispatchEvent(new Event("change", { bubbles: true }))

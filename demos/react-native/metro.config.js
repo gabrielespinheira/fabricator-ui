@@ -109,6 +109,8 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
       "packages/icons-static/dist/esm/variants.js",
     "@fabricator-ui/icons-react-native/files":
       "packages/icons-react-native/dist/esm/files.js",
+    "@fabricator-ui/icons-react-native/emoji":
+      "packages/icons-react-native/dist/esm/emoji.js",
     "@fabricator-ui/icons-react-native/animated":
       "packages/icons-react-native/dist/esm/animated.js",
   }

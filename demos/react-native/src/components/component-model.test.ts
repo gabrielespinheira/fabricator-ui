@@ -11,7 +11,8 @@ import {
 
 describe("the Components directory", () => {
   it("lists BotFace by its component name in AI", () => {
-    expect(getExplorerComponents(["bot-face"])).toEqual([
+    // Its badge comes and goes with the changelog.
+    expect(getExplorerComponents(["bot-face"])).toMatchObject([
       { slug: "bot-face", title: "BotFace", group: "AI" },
     ])
   })

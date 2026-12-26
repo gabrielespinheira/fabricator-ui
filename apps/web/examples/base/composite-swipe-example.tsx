@@ -21,10 +21,18 @@ export function Inbox() {
   const inbox = messages.filter(({ id }) => !archived.includes(id))
   return (
     <Surface gap={4} className="w-full max-w-sm">
-      <Motion each enter="fade" exit="fade" className="gap-2">
+      <Motion
+        each
+        enter="fade"
+        exit="fade"
+        className="gap-2"
+        role="list"
+        aria-label="Inbox"
+      >
         {inbox.map(({ id, title, from }) => (
           <Swipe
             key={id}
+            role="listitem"
             canSwipe={(direction) => direction === "left"}
             onSwipe={() => setArchived([...archived, id])}
           >

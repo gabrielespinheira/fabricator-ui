@@ -1,0 +1,31 @@
+/* MARK: Canvas whiteboard */
+
+/* Ink has no box: presses go through to what's under it, except on its line,
+     and what the eraser is over only fades. */
+.cn-canvas-ink {
+  @apply pointer-events-none size-full data-[mark=removed]:outline-hidden! data-[variant=shape]:min-h-0! data-[variant=shape]:min-w-0!;
+}
+
+/* The page's own ink until it's given a colour. A highlighter's is bright,
+     and .cn-canvas-highlight blends it with what it's drawn over. */
+.cn-canvas-ink-drawing {
+  @apply text-foreground in-data-colored:text-(--palette-light) data-marker:opacity-60 in-data-colored:data-marker:text-[oklch(from_var(--palette-light)_0.86_min(c*1.5,0.14)_h)] dark:in-data-colored:text-(--palette-dark) dark:in-data-colored:data-marker:text-[oklch(from_var(--palette-dark)_0.6_min(c*1.5,0.12)_h)];
+}
+
+.cn-canvas-ink-line {
+  @apply fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] data-filled:fill-current data-filled:stroke-none;
+}
+
+/* At least a finger's worth of line to take hold of, however thin it is. */
+.cn-canvas-ink-hit {
+  @apply [pointer-events:stroke] fill-none stroke-transparent [stroke-linecap:round] group-data-gesture/canvas-engine:[pointer-events:none];
+}
+
+.cn-canvas-pen-option {
+  @apply size-(--density-28) min-w-0 p-0 pointer-coarse:size-(--density-36);
+}
+
+/* The dot is as heavy as the line it stands for. */
+.cn-canvas-pen-width {
+  @apply rounded-full bg-current data-[width=medium]:size-(--density-8) data-[width=thick]:size-(--density-12) data-[width=thin]:size-(--density-4);
+}

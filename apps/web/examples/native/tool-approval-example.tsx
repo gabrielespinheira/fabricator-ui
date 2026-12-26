@@ -123,11 +123,66 @@ function ToolApprovalExample() {
             decision={{ kind: "always", scope: "project" }}
             onUndo={() => {}}
           />
-          <ToolApproval status="denied" tool="git.push" />
+          <ToolApproval
+            status="approved"
+            tool="file.read"
+            decision={{ kind: "automatic" }}
+          />
+          <ToolApproval
+            status="denied"
+            tool="git.push"
+            reason="Push after the tests pass."
+          />
         </View>
+      </Example>
+      <Example title="Deny with a reason">
+        <DenyWithReason />
       </Example>
     </ExampleWrapper>
   )
 }
+
+function DenyWithReason() {
+  const [answer, setAnswer] = React.useState<{
+    approved: boolean
+    reason?: string
+  }>()
+  return (
+    <View className="gap-3 self-stretch">
+      {answer ? (
+        <>
+          <ToolApproval
+            status={answer.approved ? "approved" : "denied"}
+            tool="Edit"
+            reason={answer.reason}
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            className="self-start"
+            onPress={() => setAnswer(undefined)}
+          >
+            Ask again
+          </Button>
+        </>
+      ) : (
+        <ToolApproval
+          status="pending"
+          title="Edit src/notes.js?"
+          tool="Edit"
+          askReason
+          onApprove={() => setAnswer({ approved: true })}
+          onDeny={(reason) => setAnswer({ approved: false, reason })}
+        >
+          <ToolApprovalCode language="diff" code={DIFF} />
+        </ToolApproval>
+      )}
+    </View>
+  )
+}
+
+const DIFF = `+export function removeNote(notes, id) {
++  return notes.filter((note) => note.id !== id);
++}`
 
 export { ToolApprovalExample }

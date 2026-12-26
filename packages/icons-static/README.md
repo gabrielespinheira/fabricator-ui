@@ -1,6 +1,6 @@
 # @fabricator-ui/icons-static
 
-The [Fabricator UI](https://fabricator.sharphaw.com) icon library as standalone SVGs, sprites, JSON data and SVG strings, with a PNG exporter for desktop trays and menus. Browse the [Fabricator catalog](https://fabricator.sharphaw.com/icons).
+The [Fabricator UI](https://fabricator.sharphaw.com) icon library and emoji set as standalone SVGs, sprites, JSON data and SVG strings, with a PNG exporter for desktop trays and menus. Browse the [Fabricator catalog](https://fabricator.sharphaw.com/icons).
 
 ```sh
 npm install @fabricator-ui/icons-static
@@ -20,6 +20,8 @@ npm install @fabricator-ui/icons-static
 | `icon-scales.json`                         | Outline artwork scale around the grid centre, defaults to 1          |
 | `brand-nodes.json`                         | Brand shapes, art, colours and scale                                 |
 | `tags.json`                                | Search tags per outline icon                                         |
+| `emoji/<name>.svg`                         | Fabricator Emoji, one flat SVG each                                  |
+| `emoji.json`                               | Every emoji with its character, file name and Unicode group          |
 
 SVG strings, for server templates and other frameworks:
 
@@ -44,6 +46,17 @@ Brand marks are trademarks of their owners. Read [BRANDS.md](./BRANDS.md) before
 ## File icons
 
 The `/files` entry exports 249 Charmed SVG strings, such as `FileTypescript`. The package includes `files/<name>.svg`, `files-sprite.svg`, and explicit `files/light/<name>.svg` and `files/dark/<name>.svg` variants for renderers without CSS support. Charmed Icons is MIT-licensed; see LICENSE.md.
+
+## Emoji
+
+Fabricator Emoji covers all 1,914 emoji in Unicode 17, without the skin-tone variants. Each file is flat, 24 × 24 and free of ids, gradients and fonts, so it can be inlined any number of times and scales from about 14 px up.
+
+```ts
+import emojis from "@fabricator-ui/icons-static/emoji.json"
+import rocket from "@fabricator-ui/icons-static/emoji/rocket.svg"
+```
+
+`emoji.json` maps a character to its file (`🚀` to `rocket`). Compare characters without the variation selector `U+FE0F`, which some keyboards leave out. The drawings are original Fabricator artwork.
 
 ## Licence
 

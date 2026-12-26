@@ -170,11 +170,15 @@ Each item lists its API, what it reuses, and anything not already drawn on its w
 
 ### 4.14 Example `canvas-agent-workflow` ([wireframe](chat-expansion/workflow-canvas.html))
 
+Built in [Canvas 2](canvas-2.md) as part of `canvas-automation`, whose names and data replace the ones below.
+
 - Uses `WorkflowStepNode`, `canvas-layout` (Tidy), a bottom Toolbar (Add step, zoom, Tidy, Undo), the minimap, and a Sheet inspector for the selected step.
 - New in the canvas model: `applyRunEvents(graph, events)` and `edge.data.state` (`idle | taken | skipped | flowing`) styled in the canvas map. One node commit per event, as the canvas plan requires.
 - The screen-reader summary of the graph already exists in the canvas plan; this example fills it with branch names.
 
 ### 4.15 `canvas-node` additions ([wireframe](chat-expansion/workflow-step.html))
+
+Built in [Canvas 2](canvas-2.md) as part of `canvas-automation`, whose names and data replace the ones below.
 
 - `CanvasNodeBranches` / `CanvasNodeBranch` (`id`, `label`, `taken`): each branch owns a source handle on the right edge, at its row's centre.
 - `CanvasNodeOutput`: the last run's result and an optional trailing value.
@@ -242,7 +246,7 @@ Each step is shippable on its own and listed in `unreleased.mdx` as it lands.
 5. `context-window` and the meter's popover; slash command upgrades.
 6. Mention spike, then mention upgrades.
 7. `image-generation` with the grid; `selection-actions`.
-8. Canvas: `CanvasNodeBranches`, `CanvasNodeOutput`, `WorkflowStepNode`, `applyRunEvents`, the `canvas-agent-workflow` example.
+8. Canvas: `CanvasNodeBranches`, `CanvasNodeOutput`, the step node, `applyRunEvents`, the `canvas-agent-workflow` example. Built in [Canvas 2](canvas-2.md).
 9. `trace-waterfall`.
 10. Block `agent-publish-review`; a full "agent chat" block that puts steps 2 to 5 in one transcript.
 

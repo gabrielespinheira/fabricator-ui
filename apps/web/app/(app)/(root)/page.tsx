@@ -122,6 +122,8 @@ const RAIL_BLOCKS = getBlockCards([
   "calendar-app-01",
   "board-01",
   "automation-01",
+  "diagram-01",
+  "wireframe-01",
   "onboarding-01",
 ])
 

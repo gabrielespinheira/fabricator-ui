@@ -53,6 +53,13 @@ function getFieldProps<T>(
   }
 }
 
+/** One number of a value made of several. */
+function getPart(value: unknown, key: string) {
+  return typeof value === "object" && value !== null && key in value
+    ? (value as Record<string, unknown>)[key]
+    : undefined
+}
+
 function ControlIconToggle({
   label,
   pressed,
@@ -146,6 +153,7 @@ function VectorField({
           prefix={label}
           prefixName={name}
           value={control.isMixed ? MIXED : (values[key] ?? null)}
+          getMixedStart={() => getPart(control.getMixedStart(), key)}
           onValueChange={(next) =>
             control.setValue(
               isLinked
@@ -353,6 +361,7 @@ function SizeField({
         value={
           control.isMixed ? MIXED : typeof value === "number" ? value : null
         }
+        getMixedStart={control.getMixedStart}
         onValueChange={control.setValue}
       />
       <Select

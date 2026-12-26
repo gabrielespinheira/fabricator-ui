@@ -114,6 +114,7 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "status-bar": "Charts",
   treemap: "Charts",
   // AI
+  "agent-chat": "AI",
   attachment: "AI",
   "bot-face": "AI",
   "chat-input": "AI",
@@ -142,6 +143,14 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   "audio-player": "Advanced",
   "bottom-nav": "Advanced",
   canvas: "Advanced",
+  "canvas-agent": "Advanced",
+  "canvas-automation": "Advanced",
+  "canvas-diagram": "Advanced",
+  "canvas-export": "Advanced",
+  "canvas-inspector": "Advanced",
+  "canvas-live": "Advanced",
+  "canvas-whiteboard": "Advanced",
+  "canvas-wireframe": "Advanced",
   controls: "Advanced",
   "data-table": "Advanced",
   device: "Advanced",
@@ -154,6 +163,7 @@ const GROUP_BY_SLUG: Record<string, ComponentGroup> = {
   markdown: "Advanced",
   "morph-island": "Advanced",
   "record-view": "Advanced",
+  sweep: "Advanced",
   "syntax-highlight": "Advanced",
   "text-motion": "Advanced",
   "resource-timeline": "Advanced",
@@ -210,19 +220,39 @@ export function orderAppShellPages<T>(pages: T[], slug: (page: T) => string) {
   return pages.toSorted((a, b) => rank(a) - rank(b))
 }
 
+/** Pages that sit under the component they only work with, in this order. */
+const COMPANIONS: Record<string, readonly string[]> = {
+  kanban: ["record-view"],
+  // What a product builds first, then what works with any of them.
+  canvas: [
+    "canvas-automation",
+    "canvas-diagram",
+    "canvas-whiteboard",
+    "canvas-wireframe",
+    "canvas-inspector",
+    "canvas-export",
+    "canvas-agent",
+    "canvas-live",
+  ],
+}
+
 /** A filtered directory can include a companion without its parent. */
 export function getComponentHierarchy<T>(
   pages: T[],
   slug: (page: T) => string
 ) {
-  const overview = pages.find((page) => slug(page) === "app-shell")
-  const kanban = pages.find((page) => slug(page) === "kanban")
-  const record = kanban && pages.find((page) => slug(page) === "record-view")
+  const bySlug = new Map(pages.map((page) => [slug(page), page]))
+  const overview = bySlug.get("app-shell")
+  const childrenOf = (page: T) =>
+    (COMPANIONS[slug(page)] ?? []).flatMap((child): T[] => {
+      const found = bySlug.get(child)
+      return found === undefined ? [] : [found]
+    })
+  const nested = new Set(pages.flatMap(childrenOf))
   const peers = orderAppShellPages(
-    pages.filter((page) => page !== overview && page !== record),
+    pages.filter((page) => page !== overview && !nested.has(page)),
     slug
   )
-  const childrenOf = (page: T) => (page === kanban && record ? [record] : [])
   return { overview, peers, childrenOf }
 }
 

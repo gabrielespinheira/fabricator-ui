@@ -98,6 +98,10 @@ type ControlMenuProps = {
   isRaised?: boolean
   /** Opens at a point of the window instead of from the trigger, which stays hidden. */
   point?: { x: number; y: number }
+  /** The trigger itself, such as a toolbar's own button, in place of a Button. */
+  render?: React.ReactElement
+  /** Said on hover and focus, for a trigger that shows no words. */
+  tooltip?: string
 }
 
 type ControlPopoverProps = {
@@ -278,11 +282,13 @@ function ControlMenu({
   onOpenChange,
   isRaised,
   point,
+  render,
+  tooltip,
 }: ControlMenuProps) {
-  return (
-    <DropdownMenu open={open} onOpenChange={onOpenChange}>
-      <DropdownMenuTrigger
-        render={
+  const trigger = (
+    <DropdownMenuTrigger
+      render={
+        render ?? (
           <Button
             aria-label={label}
             aria-hidden={point ? true : undefined}
@@ -293,10 +299,19 @@ function ControlMenu({
             style={point ? { left: point.x, top: point.y } : undefined}
             data-sortable-ignore=""
           />
-        }
-      >
-        {children}
-      </DropdownMenuTrigger>
+        )
+      }
+    >
+      {children}
+    </DropdownMenuTrigger>
+  )
+  return (
+    <DropdownMenu open={open} onOpenChange={onOpenChange}>
+      {tooltip ? (
+        <ControlTooltip label={tooltip}>{trigger}</ControlTooltip>
+      ) : (
+        trigger
+      )}
       <DropdownMenuContent
         align={align}
         data-raised={isRaised || undefined}

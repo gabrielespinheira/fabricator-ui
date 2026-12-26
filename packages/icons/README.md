@@ -1,6 +1,6 @@
 # @fabricator-ui/icons
 
-The [Fabricator UI](https://fabricator.sharphaw.com) icon library for React, with rounded Outline, Fill, Duotone and Animated icons, plus brand marks and file icons. Browse the [Fabricator catalog](https://fabricator.sharphaw.com/icons).
+The [Fabricator UI](https://fabricator.sharphaw.com) icon library for React, with rounded Outline, Fill, Duotone and Animated icons, plus brand marks, file icons and emoji. Browse the [Fabricator catalog](https://fabricator.sharphaw.com/icons).
 
 ```sh
 npm install @fabricator-ui/icons
@@ -19,6 +19,21 @@ import { BookmarkIcon } from "@fabricator-ui/icons/fill"
 ```
 
 Each variant uses the same canonical names and aliases. All UI strokes are 1.75 units at 24px, including open paths and cutouts in Fill. With a numeric `size` and no `strokeWidth`, an icon picks a heavier stroke as it shrinks, so the line stays readable: 2.125 at 16px, 2.5 at 12px (`getAutoStrokeWidth`). Set `strokeWidth` to fix it.
+
+## Animated icons
+
+```tsx
+import { BellIcon, UploadIcon } from "@fabricator-ui/icons/animated"
+
+<BellIcon />
+<button>
+  <UploadIcon /> Upload
+</button>
+```
+
+Each animated icon acts out what it means with its own parts, in Outline, Fill and Duotone, and comes back to its static drawing. It plays on hover or keyboard focus of the button, link, menu item or tab around it, or of the icon when nothing around it is a control (`trigger="auto"`). `trigger` also takes `hover`, `click` and `manual`. With a `ref`, `startAnimation()` and `stopAnimation()` play it yourself, and `loop` replays it while hovered. Reduced motion and `data-motion="off"` keep every icon still.
+
+`motion` (13 or later) is an optional peer dependency that only `/animated` uses. An animated `BellIcon` adds about 4.3 KB, minified and gzipped, plus Motion.
 
 ## Outline icons
 
@@ -89,6 +104,17 @@ import { FileTypeIcon, FileTypescriptIcon } from "@fabricator-ui/icons/files"
 ```
 
 249 file and folder drawings from Charmed Icons (MIT), default size 16px. `getFileIconName` and `getFolderIconName` expose the case-insensitive filename associations. Colours follow CSS `color-scheme`; override `--file-icon-*` tokens to retint them. Direct imports tree-shake (about 1.4 KB min+gzip for TypeScript); `FileTypeIcon` includes all drawings and associations (about 138 KB min+gzip, React excluded).
+
+## Emoji
+
+```tsx
+import { Emoji, ThumbsUpEmoji } from "@fabricator-ui/icons/emoji"
+
+<Emoji emoji="🚀" size={16} />
+<ThumbsUpEmoji aria-hidden />
+```
+
+Fabricator Emoji covers all 1,914 emoji in Unicode 17, without the skin-tone variants. `Emoji` draws a character and loads its drawing on demand; a character without one, such as a skin tone, shows as the system draws it. Each emoji is also a component named after its Unicode name (😂 face with tears of joy is `FaceWithTearsOfJoyEmoji`), about 800 B min+gzip, React excluded. An emoji reads as its Unicode name to assistive technology until you pass `aria-label` or `aria-hidden`. `searchEmojis` in `@fabricator-ui/icons/catalog` finds them by name, keyword or character.
 
 ## Licence
 

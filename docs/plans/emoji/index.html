@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Emoji studies · Fabricator UI</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light;
+        --bg: #fff;
+        --fg: #19191b;
+        --muted: #656569;
+        --well: #f6f6f7;
+        --rule: #e6e6e8;
+        --chip: #fff;
+        --accent: #17683f;
+      }
+      :root.dark {
+        color-scheme: dark;
+        --bg: #141415;
+        --fg: #fafafa;
+        --muted: #aaaab1;
+        --well: #242426;
+        --rule: #333335;
+        --chip: #313132;
+        --accent: #73dda4;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          14px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        max-width: 1072px;
+        margin: auto;
+        padding: clamp(20px, 4vw, 48px) 28px;
+      }
+      header,
+      footer,
+      .tools,
+      .strip,
+      .sample {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(24px, 3vw, 34px);
+        font-weight: 650;
+        letter-spacing: -0.043em;
+      }
+      h2 {
+        font-size: 15px;
+        font-weight: 610;
+        letter-spacing: -0.02em;
+      }
+      p,
+      small,
+      footer,
+      select,
+      button {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .tools {
+        gap: 8px;
+      }
+      button,
+      select {
+        background: var(--bg);
+        color: inherit;
+        border: 1px solid var(--rule);
+        border-radius: 9px;
+        padding: 0 10px;
+        height: 34px;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        background: var(--well);
+      }
+      button[aria-pressed="true"] {
+        background: var(--fg);
+        color: var(--bg);
+      }
+      :focus-visible {
+        outline: 3px solid #4285fe;
+        outline-offset: 3px;
+      }
+      #studies {
+        margin: 28px 0 16px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 16% repeat(4, 1fr) 22%;
+        align-items: center;
+        border-top: 1px solid var(--rule);
+        padding: 22px 0;
+      }
+      .row:last-child {
+        border-bottom: 1px solid var(--rule);
+      }
+      .row:first-child {
+        padding: 12px 0;
+      }
+      .row small {
+        display: block;
+        margin-top: 3px;
+      }
+      .pick {
+        color: var(--accent);
+        font-weight: 540;
+      }
+      .art {
+        justify-self: center;
+        display: grid;
+        place-items: center;
+        width: min(8.7vw, 96px);
+        aspect-ratio: 1;
+      }
+      .art svg {
+        width: 100%;
+        height: auto;
+      }
+      .grid .art {
+        background-image:
+          linear-gradient(to right, #6599d738 1px, transparent 1px),
+          linear-gradient(to bottom, #6599d738 1px, transparent 1px);
+        background-size: calc(100% / 12) calc(100% / 12);
+        outline: 1px solid #6599d755;
+      }
+      .source .art {
+        width: 36px;
+      }
+      .sample {
+        justify-self: end;
+        flex-direction: column;
+        align-items: flex-start;
+        margin: 0 0 18px;
+      }
+      .bubble {
+        background: var(--well);
+        border-radius: 15px;
+        padding: 9px 14px;
+        letter-spacing: -0.012em;
+      }
+      .strip {
+        position: relative;
+        height: 24px;
+        padding: 0 6px;
+        gap: 2px;
+        margin: -6px 12px -18px;
+        border-radius: 99px;
+        background: var(--chip);
+        box-shadow:
+          0 0 0 1px #0000000a,
+          0 1px 3px #00000012,
+          0 3px 8px #0000000b;
+      }
+      .strip svg {
+        width: 18px;
+      }
+      .system {
+        font-size: 16px;
+        line-height: 1;
+      }
+      .axis {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: center;
+        padding-top: 18px;
+      }
+      .axis div {
+        display: grid;
+        grid-template-columns: 45px repeat(4, 1fr);
+        justify-items: center;
+        align-items: center;
+        width: 100%;
+        max-width: 600px;
+      }
+      .axis span {
+        width: 45px;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      footer {
+        margin-bottom: 20px;
+      }
+      @media (max-width: 790px) {
+        main {
+          padding: 22px 18px;
+        }
+        .row {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 16px 0;
+          padding: 16px 0;
+        }
+        .row > div:first-child {
+          grid-column: 1/3;
+          grid-row: 1;
+        }
+        .row .sample {
+          grid-column: 3/5;
+          grid-row: 1;
+        }
+        .art {
+          width: min(19vw, 84px);
+        }
+        .bubble {
+          font-size: 12px;
+          padding: 8px 10px;
+        }
+        .source .art {
+          width: 28px;
+        }
+        #studies {
+          margin-top: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Fabricator UI Emojis</h1>
+          <p>Four Fabricator Icons, three colour studies.</p>
+        </div>
+        <div class="tools">
+          <button id="grid" aria-pressed="false">Grid</button>
+          <button id="dark" aria-pressed="false">Dark</button>
+        </div>
+      </header>
+      <div id="studies"></div>
+      <footer>
+        <label
+          >Size check &nbsp;
+          <select id="style" aria-label="Style for size check">
+            <option>Enamel</option>
+            <option>Ink</option>
+            <option>Flat</option>
+          </select>
+        </label>
+        <span
+          >The first message uses your system emoji. All colour studies are
+          SVG.</span
+        >
+      </footer>
+      <div class="axis" id="sizes"></div>
+    </main>
+    <script>
+      // Outline paths from icons-core loadUiIcons(), before viewport fitting.
+      // See ../../../packages/icons/LICENSE.md for the Fabricator, Lucide and Feather notices.
+      const face =
+        "M12 1.75C18.047 1.75 22.25 5.953 22.25 12 22.25 18.047 18.047 22.25 12 22.25 5.953 22.25 1.75 18.047 1.75 12 1.75 5.953 5.953 1.75 12 1.75Z"
+      const heart =
+        "M12 20.293c-.498 0-.975-.201-1.378-.572l-5.733-5.246C3.204 12.927 2.25 11.2 2.25 9.197c0-3.137 2.416-5.49 5.405-5.49 1.738 0 3.254.795 4.345 2.162 1.092-1.367 2.607-2.162 4.345-2.162 2.989 0 5.405 2.353 5.405 5.49 0 2.003-.954 3.73-2.639 5.278l-5.733 5.246c-.403.371-.88.572-1.378.572Z"
+      const head =
+        "M6.629 7.9H17.371C19.181 7.9 20.2 8.919 20.2 10.729V17.371C20.2 19.181 19.181 20.2 17.371 20.2H6.629C4.819 20.2 3.8 19.181 3.8 17.371V10.729C3.8 8.919 4.819 7.9 6.629 7.9Z"
+      const antenna = "M12 7.9V5.194Q12 3.8 10.606 3.8H7.9"
+      const flame =
+        "M12.157 1.966c.864-.539 1.448-.011 1.336.954-.269 2.38.808 4.019 2.728 5.758 2.537 2.301 3.963 4.625 3.962 7.207 0 4.21-3.457 6.365-8.149 6.365-4.816 0-8.217-2.526-8.217-6.601 0-2.088.909-4.086 2.828-5.713.584-.505 1.134-.168 1.213.595.067.629.314 1.347.752 1.841.337-1.022.348-2.043.157-3.02-.55-2.784.617-5.5 3.39-7.386Z"
+      const core =
+        "M11.877 12.562c.55 1.482 3.57 2.728 3.569 5.22 0 1.875-1.493 3.02-3.446 3.02s-3.457-1.179-3.457-2.975c0-1.673 1.111-3.312 3.334-5.265Z"
+      const outlines = [
+        face +
+          "M8.925 9.95V8.925M15.075 9.95V8.925M6.961 14.36a5.248 5.248 0 0 0 10.079 0 .246.246 0 0 0-.241-.31h-9.596a.246.246 0 0 0-.241.31",
+        heart,
+        head +
+          antenna +
+          "M1.75 14.05H3.8M20.2 14.05H22.25M8.925 13.025v2.05M15.075 13.025v2.05",
+        flame + core,
+      ]
+      const subjects = ["Grinning face", "Red heart", "Robot", "Fire"]
+      const path = (d, fill, stroke = "none", width = 1.75) =>
+        `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`
+      const line = (d, color, width) => path(d, "none", color, width)
+      let serial = 0
+      function draw(style, i, size) {
+        const small = size <= 18
+        const ink = style === "Ink"
+        const gloss = style === "Enamel"
+        const dark = "#30202a"
+        let defs = ""
+        function paint(flat, colors, radial = false) {
+          if (!gloss) return flat
+          const id = "g" + serial++
+          const tag = radial ? "radialGradient" : "linearGradient"
+          const coords = radial
+            ? 'cx=".38" cy=".29" r=".75"'
+            : 'x1="0" x2="0" y1="0" y2="1"'
+          defs +=
+            `<${tag} id="${id}" ${coords}>` +
+            colors
+              .map(
+                ([offset, color]) =>
+                  `<stop offset="${offset}" stop-color="${color}"/>`
+              )
+              .join("") +
+            `</${tag}>`
+          return "url(#" + id + ")"
+        }
+        function body(shape, color, edge) {
+          return path(
+            shape,
+            color,
+            ink ? dark : gloss ? edge : color,
+            ink ? 1.75 : gloss ? 0.65 : 1.1
+          )
+        }
+        function glint(d) {
+          return gloss && !small ? line(d, "#fff9de", 1.14) : ""
+        }
+        function art() {
+          if (style === "Outline")
+            return line(outlines[i], "currentColor", 1.75)
+          switch (i) {
+            case 0:
+              return (
+                body(
+                  face,
+                  paint(
+                    "#ffcc33",
+                    [
+                      [0, "#fff594"],
+                      [0.52, "#ffdc38"],
+                      [0.84, "#ffac14"],
+                      [1, "#f47714"],
+                    ],
+                    true
+                  ),
+                  "#ec8e0b"
+                ) +
+                glint("M5.2 7.1Q6.3 5.1 8.7 4.6") +
+                line("M8.6 8.6v1.35m6.8-1.35v1.35", dark, small ? 2.45 : 2.05) +
+                (small
+                  ? ""
+                  : line("M5.15 11.75h.9m11.9 0h.9", "#ff893c", 1.4)) +
+                path(
+                  "M6 13.35Q5.9 12.6 6.75 12.6H17.25Q18.1 12.6 18 13.35C17.52 16.65 15.18 19.1 12 19.1S6.48 16.65 6 13.35Z",
+                  dark
+                ) +
+                path(
+                  "M8.6 17.1Q12 14.6 15.4 17.1C13.55 19.05 10.45 19.05 8.6 17.1",
+                  "#ff6077"
+                ) +
+                (small
+                  ? ""
+                  : path(
+                      "M7.5 12.6h9q-.05 1.75-1.6 1.75H9.1q-1.55 0-1.6-1.75",
+                      "#fffdf1"
+                    ))
+              )
+            case 1:
+              return (
+                body(
+                  heart,
+                  paint(
+                    "#ff405d",
+                    [
+                      [0, "#ff9b94"],
+                      [0.34, "#ff505c"],
+                      [0.76, "#f51943"],
+                      [1, "#be003b"],
+                    ],
+                    true
+                  ),
+                  "#ce1639"
+                ) +
+                line(
+                  "M5.5 9.1Q5.7 7.1 7.7 6.9",
+                  gloss ? "#fff1e0" : "#ffbdba",
+                  small ? 1.9 : 1.5
+                ) +
+                (gloss && !small
+                  ? line("M16.4 6.6q1.05.1 1.7.95", "#ffaba6", 1.1)
+                  : "")
+              )
+            case 2:
+              return (
+                line(antenna, ink ? dark : "#525a9e", 1.85) +
+                line("M7.1 3.8h.55", "#ff4c63", 3.3) +
+                line("M2.4 12.55v3m19.2-3v3", ink ? dark : "#6753dd", 3.05) +
+                body(
+                  head,
+                  paint("#8b85ff", [
+                    [0, "#e1e9ff"],
+                    [0.18, "#b4baff"],
+                    [0.73, "#8384fc"],
+                    [1, "#6352d5"],
+                  ]),
+                  "#5751b9"
+                ) +
+                path(
+                  "M8.1 10.4h7.8q2 0 2 2v3.15q0 2-2 2H8.1q-2 0-2-2V12.4q0-2 2-2Z",
+                  ink ? dark : "#1c2147"
+                ) +
+                line(
+                  "M9.3 13v1.95M14.7 13v1.95",
+                  "#68fff1",
+                  small ? 2.25 : 1.84
+                ) +
+                glint("M5.9 9.55h3.2")
+              )
+            case 3:
+              return (
+                body(
+                  flame,
+                  paint("#ff5524", [
+                    [0, "#ffab0c"],
+                    [0.45, "#ff6a0a"],
+                    [0.85, "#ff3622"],
+                    [1, "#e91a38"],
+                  ]),
+                  "#f44817"
+                ) +
+                path(
+                  core,
+                  paint("#ffde46", [
+                    [0, "#fff8a9"],
+                    [0.6, "#ffdd2c"],
+                    [1, "#ff9900"],
+                  ]),
+                  "#ffda28",
+                  ink ? 0.4 : 1.15
+                ) +
+                glint("M10.9 8.35Q10.6 6.65 11.8 5.25")
+              )
+          }
+        }
+        const shapes = art()
+        return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${subjects[i]}" viewBox="0 0 24 24" width="${size}" height="${size}" stroke-linecap="round" stroke-linejoin="round"><defs>${defs}</defs>${shapes}</svg>`
+      }
+      const styles = [
+        ["Outline", "Fabricator Icons"],
+        ["Enamel", "Recommended"],
+        ["Ink", "Dark contour"],
+        ["Flat", "Solid fills"],
+      ]
+      document.querySelector("#studies").innerHTML = styles
+        .map(
+          ([style, note], index) =>
+            `<section class="row ${index === 0 ? "source" : ""}">
+    <div><h2>${style}</h2><small class="${index === 1 ? "pick" : ""}">${note}</small></div>
+    ${subjects.map((_, i) => `<div class="art">${draw(style, i, 96)}</div>`).join("")}
+    <div class="sample"><div class="bubble">Movie night at eight?</div><div class="strip">
+    ${index === 0 ? '<span class="system">😀 ❤️ 🤖 🔥</span>' : subjects.map((_, i) => draw(style, i, 18)).join("")}
+    </div></div>
+  </section>`
+        )
+        .join("")
+      const choice = document.querySelector("#style")
+      function showSizes() {
+        document.querySelector("#sizes").innerHTML = [14, 16, 18, 24, 48]
+          .map(
+            (size) =>
+              `<div><span>${size} px</span>${subjects.map((_, i) => draw(choice.value, i, size)).join("")}</div>`
+          )
+          .join("")
+      }
+      choice.onchange = showSizes
+      showSizes()
+      for (const button of document.querySelectorAll("button")) {
+        button.onclick = () =>
+          button.setAttribute(
+            "aria-pressed",
+            document.documentElement.classList.toggle(button.id)
+          )
+      }
+    </script>
+  </body>
+</html>
