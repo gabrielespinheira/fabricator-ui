@@ -35,7 +35,7 @@ export function Direction() {
 
 ## Share the same action with a button
 
-Swipe left to archive or right to restore. A tap on the button also works. A completed swipe suppresses the follow-up click, so starting a swipe on the button cannot toggle the action twice. Escape and pointer cancellation discard the gesture.
+Swipe a message left to archive it, or press its button. It leaves from where you let go, and the [Motion](/composite/docs/traits/motion) around the list closes the space. Undo brings back the last one. A completed swipe suppresses the follow-up click, so starting a swipe on the button cannot archive twice. Escape and pointer cancellation discard the gesture.
 
 <CompositeLesson id="swipe" example />
 

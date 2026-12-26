@@ -7,6 +7,7 @@ import { flushSync } from "react-dom"
 import { createAutoScroll } from "@/registry/bases/__base__/lib/composite-auto-scroll"
 import {
   announce,
+  released,
   useMessages,
   warnOnce,
 } from "@/registry/bases/__base__/lib/composite-context"
@@ -563,6 +564,48 @@ function TransferDrag({ id, type, ...piece }: TransferDragProps) {
     return offset
   }
 
+  /**
+   * Has the app answer a drop, and lands the piece where that puts it. A Motion
+   * may still show it leave its old place.
+   */
+  function putAt(
+    element: HTMLElement,
+    from: Point,
+    velocity: Point | undefined,
+    answer: () => void
+  ) {
+    let isLeaving = false
+    let bringBack: (() => void) | undefined
+    released.leave = (part) => {
+      if (!part.contains(element)) return
+      isLeaving = true
+      return () => bringBack?.()
+    }
+    try {
+      // It renders now, so nothing is seen in between.
+      flushSync(answer)
+    } finally {
+      released.leave = undefined
+    }
+    const isThere = element.isConnected && !isLeaving
+    const landed = isThere ? element : pieces.get(id)
+    if (landed !== element) {
+      element.style.visibility = "hidden"
+      bringBack = () => (element.style.visibility = "")
+    } else if (isLeaving) {
+      // It is nowhere else, so it leaves from here.
+      const lifted = lift(element)
+      lifted.center(from)
+      element.dataset.leaving = ""
+      bringBack = () => {
+        delete element.dataset.leaving
+        lifted.settle(from)
+      }
+      return
+    }
+    land(landed, from, velocity)
+  }
+
   const onPointerDown = usePointer({
     axis,
     disabled,
@@ -607,12 +650,10 @@ function TransferDrag({ id, type, ...piece }: TransferDragProps) {
       const { center, getSpeed } = current
       const velocity = getSpeed(center)
       current.lifted.lower()
-      // The app's change renders now, so the piece lands where it put it.
-      flushSync(() => {
+      putAt(element, center, velocity, () => {
         stop()
         tracking.drop(current.item)
       })
-      land(element.isConnected ? element : pieces.get(id), center, velocity)
     },
     onCancel() {
       const current = held.current
@@ -704,12 +745,11 @@ function TransferDrag({ id, type, ...piece }: TransferDragProps) {
     const from = getCenter(element)
     let isAccepted = false
     awaitFocus(id, element.ownerDocument)
-    flushSync(() => {
+    putAt(element, from, undefined, () => {
       stop()
       isAccepted = slot.receive()
     })
     if (isAccepted) announce(messages.dropped(item.label))
-    land(element.isConnected ? element : pieces.get(id), from)
   }
 
   return usePiece(piece, {
@@ -719,6 +759,7 @@ function TransferDrag({ id, type, ...piece }: TransferDragProps) {
     instructions: messages.dragInstructions,
     look: cn(
       liftable,
+      "data-leaving:opacity-0 data-leaving:duration-popup-exit data-leaving:ease-exit",
       // A finger that holds still picks the piece up, not its text or image.
       !disabled && !handle && "touch-manipulation [-webkit-touch-callout:none]"
     ),

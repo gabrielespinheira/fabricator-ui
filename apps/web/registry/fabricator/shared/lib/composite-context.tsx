@@ -179,11 +179,11 @@ export const FloatPlacement = React.createContext<{
 } | null>(null)
 
 /**
- * There while the app answers a swipe. A Motion says what leaves, which then
- * goes on from where the pointer let go of it, and gets what brings it back.
- * It also says what it stands for: a slide is all that its Motion shows.
+ * There while the app answers a swipe or a drop. A Motion says what leaves,
+ * which then goes on from where the pointer let go of it, and gets what brings
+ * it back. It also says what it stands for: a slide is all that its Motion shows.
  */
-export const swiped: {
+export const released: {
   leave?: (part: HTMLElement, whole: Element | null) => (() => void) | undefined
   replace?: (whole: Element | null) => void
 } = {}

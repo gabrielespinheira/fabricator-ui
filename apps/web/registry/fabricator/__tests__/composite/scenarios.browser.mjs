@@ -1258,6 +1258,73 @@ scenario(
   }
 )
 
+scenario(
+  "live lanes",
+  "a card that moves is never in two places",
+  async (t) => {
+    const A = "[aria-label=a]"
+    /** Where the page shows card a, and how much of it. */
+    const seen = () =>
+      t.page.evaluate(
+        (selector) =>
+          [...document.querySelectorAll(selector)]
+            .filter((node) => getComputedStyle(node).visibility === "visible")
+            .map((node) => node.closest("[id^=lane-]").id),
+        A
+      )
+    await slowDown(t)
+    await t.press(A)
+    await t.moveTo((await t.place("#lane-right")).point)
+    await t.release()
+    equal(await t.count(A), 2, "the old one still leaves")
+    deepEqual(await seen(), ["lane-right"])
+    ok(
+      await t.get("#lane-right " + A, (node) => node.matches(":popover-open")),
+      "the new one lands"
+    )
+    // The app takes it back meanwhile.
+    await t.act("setLanes", { left: ["a", "b"], right: ["c"] })
+    ok((await seen()).includes("lane-left"))
+    await speedUp(t)
+    await t.until(
+      () =>
+        !document.querySelector(":popover-open") &&
+        document.querySelectorAll("[aria-label=a]").length === 1
+    )
+    deepEqual(await seen(), ["lane-left"])
+  }
+)
+
+scenario(
+  "live lanes",
+  "a card that goes away does so where it was let go",
+  async (t) => {
+    const A = "[aria-label=a]"
+    const lift = async () => {
+      await t.press(A)
+      await t.moveTo((await t.place("#lane-bin")).point)
+      await t.release()
+    }
+    await slowDown(t)
+    await lift()
+    const { point } = await t.place(A)
+    near(point.x, t.pointer.x, "x")
+    near(point.y, t.pointer.y, "y")
+    equal(await t.count(":popover-open"), 1, "nothing clips it")
+    // An undo finds it there.
+    await speedUp(t)
+    await t.act("setLanes", { left: ["a", "b"], right: ["c"] })
+    await t.until(() => !document.querySelector(":popover-open"))
+    deepEqual(await lane(t, "left"), ["Card a", "Card b"])
+    equal(await t.style(A, "opacity"), "1")
+
+    await lift()
+    await t.until(() => !document.querySelector("[aria-label=a]"))
+    equal(await t.count(":popover-open, [popover]"), 0)
+    deepEqual(await lane(t, "left"), ["Card b"])
+  }
+)
+
 scenario("lanes", "a keyboard move keeps the focus on the card", async (t) => {
   await t.focus("[aria-label=a]")
   await t.key(" ", " ")
@@ -1913,6 +1980,47 @@ scenario("sort", "the keyboard's moves glide too", async (t) => {
     const early = await middleOf(t, row("a"))
     ok(early.y < (start.y + end.y) / 2, JSON.stringify({ start, early, end }))
     equal(await order(t), "bacd")
+  })
+})
+
+scenario("sort", "what the app moves, adds or drops glides", async (t) => {
+  /** Where the rows are drawn at a share of their way. */
+  const placesAt = (share) =>
+    t.page.evaluate((share) => {
+      const rows = [
+        ...document.querySelectorAll("[data-slot=composite-sort-item]"),
+      ]
+      for (const animation of rows.flatMap((node) => node.getAnimations())) {
+        animation.pause()
+        animation.currentTime =
+          animation.effect.getComputedTiming().endTime * share
+      }
+      return Object.fromEntries(
+        rows.map((node) => [
+          node.textContent.at(-1),
+          Math.round(node.getBoundingClientRect().top),
+        ])
+      )
+    }, share)
+  const start = await placesAt(0)
+  await slowDown(t)
+  await t.act("setItems", ["a", "c", "d"])
+  const { b: _, ...others } = start
+  deepEqual(await placesAt(0), others, "they start from where they were")
+  const { d } = await placesAt(0.2)
+  ok(d < start.d && d > start.c, `it is on its way: ${d}`)
+  // A change halfway turns them around from there.
+  await t.act("setItems", ["d", "a", "b", "c"])
+  const now = await placesAt(0)
+  equal(now.d, d)
+  equal(now.a, start.a)
+  equal(now.b, start.c, "a new one is just there")
+  await speedUp(t)
+  deepEqual(await placesAt(1), {
+    d: start.a,
+    a: start.b,
+    b: start.c,
+    c: start.d,
   })
 })
 
@@ -2999,6 +3107,397 @@ scenario(
     ok(await t.isMarked('[data-probe="row 5"]'))
     await finish(t, MOTION)
     await gone(t, MOTION)
+    await speedUp(t)
+  }
+)
+
+const LIST = "[data-list]"
+/** Where the items of a list are drawn, from its own corner. */
+const itemsOf = (t) =>
+  t.page.evaluate(() => {
+    const list = document.querySelector("[data-list]").getBoundingClientRect()
+    return Object.fromEntries(
+      [...document.querySelectorAll("[data-id]")].map((node) => {
+        const { x, y } = node.getBoundingClientRect()
+        return [
+          node.dataset.id,
+          [Math.round(x - list.x), Math.round(y - list.y)],
+        ]
+      })
+    )
+  })
+/** What is below the list, from its top. */
+const belowList = (t) =>
+  t.get("[data-below]", (node) => {
+    const list = document.querySelector("[data-list]").getBoundingClientRect()
+    return Math.round(node.getBoundingClientRect().top - list.top)
+  })
+/** Stops a list and all in it at a share of the way. */
+const holdList = (t, share) =>
+  t.page.evaluate((share) => {
+    const list = document.querySelector("[data-list]")
+    for (const node of [list, ...list.children])
+      for (const animation of node.getAnimations()) {
+        animation.pause()
+        animation.currentTime =
+          animation.effect.getComputedTiming().endTime * share
+      }
+  }, share)
+/** Has a list and all in it at its end, and waits for what that takes away. */
+const settleList = async (t) => {
+  await t.until(() => {
+    const list = document.querySelector("[data-list]")
+    const moving = [list, ...list.children].flatMap((node) =>
+      node.getAnimations()
+    )
+    for (const animation of moving) animation.finish()
+    return moving.length === 0 && !list.querySelector(":scope > [inert]")
+  })
+  await t.settle()
+}
+const wrapperOf = (id) => `${LIST} > :has([data-id="${id}"])`
+
+scenario("live list", "it makes room for a new item", async (t) => {
+  deepEqual(await itemsOf(t), { a: [0, 0], b: [0, 48], c: [0, 96] })
+  equal(
+    await t.get(LIST, (node) => node.getAnimations({ subtree: true }).length),
+    0,
+    "the first ones are just there"
+  )
+  await t.mark('[data-id="b"]')
+  await slowDown(t)
+  await t.act("setIds", ["a", "new", "b", "c"])
+  await holdList(t, 0)
+  deepEqual(
+    await itemsOf(t),
+    { a: [0, 0], new: [0, 48], b: [0, 48], c: [0, 96] },
+    "the others start from where they were"
+  )
+  equal(await belowList(t), 136, "and so does what is below")
+  equal(await t.style(wrapperOf("new"), "opacity"), "0")
+  await holdList(t, 0.3)
+  const { b } = await itemsOf(t)
+  ok(b[1] > 48 && b[1] < 96, `it is on its way: ${b[1]}`)
+  // What is below keeps its distance to the last one.
+  near((await belowList(t)) - (await itemsOf(t)).c[1], 40)
+  await speedUp(t)
+  await settleList(t)
+  deepEqual(await itemsOf(t), {
+    a: [0, 0],
+    new: [0, 48],
+    b: [0, 96],
+    c: [0, 144],
+  })
+  equal(await belowList(t), 184)
+  ok(await t.isMarked('[data-id="b"]'), "the same elements")
+})
+
+scenario(
+  "live list",
+  "what the app drops leaves from its place, and can come back",
+  async (t) => {
+    await t.mark('[data-id="b"]')
+    await slowDown(t)
+    await t.act("setIds", ["a", "c"])
+    ok(await t.isMarked('[data-id="b"]'), "it is still there")
+    equal(await t.get(wrapperOf("b"), (node) => node.inert), true)
+    await holdList(t, 0)
+    deepEqual(await itemsOf(t), { a: [0, 0], b: [0, 48], c: [0, 96] })
+    equal(await belowList(t), 136)
+    await holdList(t, 0.3)
+    const { b, c } = await itemsOf(t)
+    equal(b[1], 48, "it stays where it was")
+    ok(c[1] < 96 && c[1] > 48, `the next one takes its place: ${c[1]}`)
+    const below = await belowList(t)
+
+    await t.act("setIds", ["a", "b", "c"])
+    await holdList(t, 0)
+    deepEqual(await itemsOf(t), { a: [0, 0], b: [0, 48], c }, "from there")
+    equal(await belowList(t), below)
+    ok(await t.isMarked('[data-id="b"]'), "the same one comes back")
+    equal(await t.get(wrapperOf("b"), (node) => node.inert), false)
+    equal(
+      await t.get(wrapperOf("b"), (node) => node.style.cssText),
+      "",
+      "with its place in the layout"
+    )
+
+    await speedUp(t)
+    await t.act("setIds", ["a"])
+    await settleList(t)
+    equal(await t.count("[data-id]"), 1)
+    equal(await belowList(t), 40)
+  }
+)
+
+scenario("live list", "items glide to a new order", async (t) => {
+  await t.mark('[data-id="c"]')
+  await t.act("setIds", ["a", "x", "b", "c"])
+  await settleList(t)
+  await slowDown(t)
+  await t.act("setIds", ["c", "x", "a", "b"])
+  await holdList(t, 0)
+  const { a, b, c } = await itemsOf(t)
+  deepEqual([a[1], c[1]], [0, 144], "from where they were")
+  equal(await belowList(t), 184)
+  // One that React moved in the page doesn't enter again.
+  for (const id of ["a", "b", "c", "x"])
+    equal(await t.style(wrapperOf(id), "opacity"), "1", id)
+  await holdList(t, 0.4)
+  const now = await itemsOf(t)
+  ok(now.a[1] > a[1] && now.c[1] < c[1] && now.b[1] > b[1])
+  ok(await t.isMarked('[data-id="c"]'))
+  await speedUp(t)
+})
+
+scenario("live grid", "the others close up around a card", async (t) => {
+  const places = await itemsOf(t)
+  const [right] = places.b
+  deepEqual(places, {
+    a: [0, 0],
+    b: [right, 0],
+    c: [0, 48],
+    d: [right, 48],
+    e: [0, 96],
+  })
+  await slowDown(t)
+  await t.act("setIds", ["a", "c", "d", "e"])
+  await holdList(t, 0)
+  deepEqual(await itemsOf(t), places)
+  equal(await belowList(t), 136, "it keeps the row that goes")
+  await holdList(t, 0.3)
+  const { c, d } = await itemsOf(t)
+  ok(c[0] > 0 && c[1] < 48, `up and to the right: ${c}`)
+  ok(d[0] < right && d[1] === 48, `to the left: ${d}`)
+  await speedUp(t)
+  await settleList(t)
+  deepEqual(await itemsOf(t), {
+    a: [0, 0],
+    c: [right, 0],
+    d: [0, 48],
+    e: [right, 48],
+  })
+  equal(await belowList(t), 88)
+})
+
+scenario(
+  "live list that opens",
+  "new items unfold from where the list opens",
+  async (t) => {
+    await slowDown(t)
+    await t.act("setIds", ["a", "x", "y", "b", "c"])
+    await holdList(t, 0)
+    const { x, y, b } = await itemsOf(t)
+    deepEqual([x[1], y[1], b[1]], [48, 48, 48])
+    match(await t.style(wrapperOf("y"), "clipPath"), /^inset\(.+ 100%\)/)
+    // One that grows meanwhile takes the list along.
+    const before = await belowList(t)
+    await t.get('[data-id="c"]', (node) => (node.style.height = "60px"))
+    equal((await belowList(t)) - before, 20)
+    await speedUp(t)
+    await t.act("setIds", ["a", "x", "b", "c"])
+    await settleList(t)
+    deepEqual(await itemsOf(t), {
+      a: [0, 0],
+      x: [0, 48],
+      b: [0, 96],
+      c: [0, 144],
+    })
+    equal(await belowList(t), 204)
+    equal(await t.style(wrapperOf("x"), "clipPath"), "none")
+  }
+)
+
+scenario("live list, no exit", "the others still close up", async (t) => {
+  await slowDown(t)
+  await t.act("setIds", ["b", "c"])
+  equal(await t.count("[data-id]"), 2)
+  await holdList(t, 0)
+  deepEqual(await itemsOf(t), { b: [0, 48], c: [0, 96] })
+  equal(await belowList(t), 136)
+  await speedUp(t)
+})
+
+scenario(
+  "live list, revealed",
+  "the first ones come one after another, and later ones too",
+  async (t) => {
+    const delays = () =>
+      t.page.$$eval("[data-list] > *", (nodes) =>
+        nodes.map(
+          (node) => node.style.transitionDelay.match(/\d+/)?.[0] ?? null
+        )
+      )
+    await settleList(t)
+    await slowDown(t)
+    await t.act("setIds", ["x", "a", "b", "c", "y"])
+    deepEqual(await delays(), [null, null, null, null, "40"])
+    await speedUp(t)
+  }
+)
+
+scenario(
+  "list measured first",
+  "a render before the first frame keeps the waits",
+  async (t) => {
+    await slowDown(t)
+    await t.show("list measured first")
+    deepEqual(
+      await t.page.$$eval("[data-id]", (nodes) =>
+        nodes.map(
+          (node) => getComputedStyle(node.parentElement).transitionDelay
+        )
+      ),
+      ["0s", "2s", "4s"]
+    )
+    await speedUp(t)
+  }
+)
+
+scenario(
+  "live list, swiped",
+  "an item leaves from where someone let go of it",
+  async (t) => {
+    await t.mark('[data-id="b"]')
+    await slowDown(t)
+    const { point } = await t.place('[data-id="b"]')
+    await t.press('[data-id="b"]')
+    await t.moveTo({ x: point.x - 90, y: point.y })
+    await t.release()
+    ok(await t.isMarked('[data-id="b"]'))
+    const { b, c } = await itemsOf(t)
+    ok(b[0] <= -80, `it goes on to the left: ${b[0]}`)
+    equal(b[1], 48)
+    ok(c[1] > 48, "the next one is on its way")
+    await speedUp(t)
+    await t.act("setIds", ["a", "c"])
+    await t.until(() => document.querySelectorAll("[data-id]").length === 2)
+  }
+)
+
+/** Scrolls the list's own window, and says where an item is on the page. */
+const VIEWPORT = "[data-scroller]"
+const scrollListTo = (t, top) =>
+  t.page.evaluate((top) => {
+    const list = document.querySelector("[data-list]")
+    let scroller = list
+    while (scroller.scrollHeight <= scroller.clientHeight + 1)
+      scroller = scroller.parentElement
+    scroller.scrollTop = top
+    window.__scroller = scroller
+    return scroller.scrollTop
+  }, top)
+const topOf = (t, id) =>
+  t.get(`[data-id="${id}"]`, (node) =>
+    Math.round(node.getBoundingClientRect().top)
+  )
+
+scenario(
+  "live list, scrolled",
+  "it closes up at its end without a jump",
+  async (t) => {
+    ok(await t.count(VIEWPORT))
+    const end = await scrollListTo(t, 10_000)
+    await t.settle()
+    const [h, j] = [await topOf(t, "h"), await topOf(t, "j")]
+    await slowDown(t)
+    await t.act("setIds", ["a", "b", "c", "d", "e", "f", "g", "h", "j"])
+    await holdList(t, 0)
+    deepEqual([await topOf(t, "h"), await topOf(t, "j")], [h, j])
+    equal(await t.page.evaluate(() => window.__scroller.scrollTop), end)
+    await holdList(t, 0.5)
+    await t.settle()
+    near(await topOf(t, "j"), j, "its end stays at the end")
+    ok((await topOf(t, "h")) > h, "and what is above comes down")
+    await speedUp(t)
+  }
+)
+
+scenario(
+  "live list, scrolled",
+  "a change out of sight moves nothing",
+  async (t) => {
+    await scrollListTo(t, 200)
+    await t.settle()
+    const f = await topOf(t, "f")
+    await slowDown(t)
+    const all = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"]
+    await t.act("setIds", ["new", ...all])
+    equal(await t.get(wrapperOf("f"), (node) => node.getAnimations().length), 0)
+    await t.settle()
+    equal(await topOf(t, "f"), f)
+    await speedUp(t)
+  }
+)
+
+scenario(
+  "live list, scrolled",
+  "items out of sight go at once, and may come right back",
+  async (t) => {
+    await slowDown(t)
+    const isShown = (id) =>
+      t.page.evaluate((id) => {
+        const item = document.querySelector(`[data-id="${id}"]`)
+        return item ? item.checkVisibility() : null
+      }, id)
+    const all = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"]
+    await t.page.evaluate((all) => {
+      window.__act.setIds(["a"])
+      return Promise.resolve().then(() => window.__act.setIds(all))
+    }, all)
+    equal(await isShown("j"), true)
+    equal(await isShown("b"), true)
+    await t.act("setIds", ["a"])
+    await t.until(() => !document.querySelector('[data-id="j"]'))
+    equal(await isShown("b"), true, "one in sight takes its time")
+    await speedUp(t)
+  }
+)
+
+scenario("live list", "it hides as one, with its items in place", async (t) => {
+  await t.mark('[data-id="c"]')
+  await slowDown(t)
+  await t.act("setVisible", false)
+  await holdAt(t, LIST, 0.2)
+  deepEqual(await itemsOf(t), { a: [0, 0], b: [0, 48], c: [0, 96] })
+  equal(await t.style(wrapperOf("c"), "opacity"), "1")
+  // The last one goes with it, as after items.length > 0.
+  await t.act("setIds", [])
+  ok(await t.isMarked('[data-id="c"]'))
+  await finish(t, LIST)
+  await gone(t, LIST)
+  await t.act("setIds", ["a", "b"])
+  await t.act("setVisible", true)
+  equal((await holdAt(t, LIST, 0))[0], 0, "and comes back as one")
+  equal(await t.style(wrapperOf("b"), "opacity"), "1")
+  await speedUp(t)
+})
+
+scenario("live list", "Reduce Motion changes it at once", async (t) => {
+  await t.setMedia({ "prefers-reduced-motion": "reduce" })
+  await t.act("setIds", ["c", "x", "a"])
+  await t.settle()
+  deepEqual(await itemsOf(t), { c: [0, 0], x: [0, 48], a: [0, 96] })
+  equal(await belowList(t), 136)
+})
+
+scenario(
+  "cleared as it hides",
+  "content the app drops with it leaves as it was",
+  async (t) => {
+    await t.act("setName", "Ada")
+    equal(await t.text(".cleared"), "Ada")
+    equal(await t.text(".reset"), "step 1")
+    await t.mark("[data-probe]")
+    await slowDown(t)
+    await t.act("setName", undefined)
+    ok(await t.isMarked("[data-probe]"))
+    equal(await t.text(".cleared"), "Ada")
+    equal(await t.text(".reset"), "step 1", "no step changes on the way out")
+    await finish(t, ".cleared")
+    await finish(t, ".reset")
+    await gone(t, ".cleared")
+    await gone(t, ".reset")
     await speedUp(t)
   }
 )

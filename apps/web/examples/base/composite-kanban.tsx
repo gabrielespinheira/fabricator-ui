@@ -5,6 +5,7 @@ import * as React from "react"
 import {
   Drag,
   Drop,
+  Motion,
   Surface,
   Text,
 } from "@/styles/base-fabricator/lib/composite"
@@ -48,18 +49,25 @@ export function CompositeKanban({ locked = false }: { locked?: boolean } = {}) {
                     {lane.length}
                   </Text>
                 </Surface>
-                {lane.map((card) => (
-                  <Drag key={card.id} id={card.id} type="card" label={card.id}>
-                    <Surface level={4} padding={3}>
-                      <Text truncate>{card.id}</Text>
-                    </Surface>
-                  </Drag>
-                ))}
-                {lane.length === 0 && (
-                  <Text variant="sm" tone="muted" align="center">
-                    Drop cards here
-                  </Text>
-                )}
+                <Motion each enter="fade" exit="fade" className="gap-2">
+                  {lane.map((card) => (
+                    <Drag
+                      key={card.id}
+                      id={card.id}
+                      type="card"
+                      label={card.id}
+                    >
+                      <Surface level={4} padding={3}>
+                        <Text truncate>{card.id}</Text>
+                      </Surface>
+                    </Drag>
+                  ))}
+                  {lane.length === 0 && (
+                    <Text key="hint" variant="sm" tone="muted" align="center">
+                      Drop cards here
+                    </Text>
+                  )}
+                </Motion>
               </Surface>
             </Drop>
           )

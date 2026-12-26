@@ -763,12 +763,23 @@ function Files({
   )
 }
 
-/** Cards that move between two lanes, inside boxes that clip and transform. */
-function Lanes() {
+/**
+ * Cards that move between two lanes, inside boxes that clip and transform. In
+ * live lanes they come and go, and there is a bin.
+ */
+function Lanes({ live }: { live?: boolean }) {
   const [lanes, setLanes] = React.useState<Record<string, string[]>>({
     left: ["a", "b"],
     right: ["c"],
   })
+  useAct("setLanes", (next) => setLanes(next as typeof lanes))
+  const renderCard = (id: string) => (
+    <Drag key={id} id={id} label={id}>
+      <Surface level={3} padding={3}>
+        Card {id}
+      </Surface>
+    </Drag>
+  )
   return (
     <div
       style={{
@@ -805,16 +816,35 @@ function Lanes() {
             clip
             style={{ width: 160, height: 260 }}
           >
-            {ids.map((id) => (
-              <Drag key={id} id={id} label={id}>
-                <Surface level={3} padding={3}>
-                  Card {id}
-                </Surface>
-              </Drag>
-            ))}
+            {live ? (
+              <Motion each enter="fade" exit="fade" className="gap-2">
+                {ids.map(renderCard)}
+              </Motion>
+            ) : (
+              ids.map(renderCard)
+            )}
           </Surface>
         </Drop>
       ))}
+      {live && (
+        <Drop
+          label="Bin"
+          onDrop={(id) =>
+            setLanes((current) =>
+              Object.fromEntries(
+                Object.entries(current).map(([name, own]) => [
+                  name,
+                  own.filter((other) => other !== id),
+                ])
+              )
+            )
+          }
+        >
+          <Surface id="lane-bin" level={2} style={{ width: 160, height: 100 }}>
+            Bin
+          </Surface>
+        </Drop>
+      )}
     </div>
   )
 }
@@ -1347,6 +1377,98 @@ function StaggeredList() {
     <Motion enter="slide" exit="fade" stagger={40} visible={visible}>
       {Array.from({ length: 20 }, (_, index) => (
         <Probe key={index} name={"row " + index} />
+      ))}
+    </Motion>
+  )
+}
+
+/** A list the app adds to, drops from and moves, with something below it. */
+function LiveList({
+  start = ["a", "b", "c"],
+  isSwiped = false,
+  above,
+  ...motion
+}: Partial<React.ComponentProps<typeof Motion>> & {
+  start?: readonly string[]
+  isSwiped?: boolean
+  above?: React.ReactNode
+}) {
+  const [ids, setIds] = React.useState(start)
+  const [visible, setVisible] = React.useState(true)
+  useAct("setIds", (next) => setIds(next as readonly string[]))
+  useAct("setVisible", (next) => setVisible(Boolean(next)))
+  return (
+    <Surface style={{ width: 300 }}>
+      {above}
+      <Motion
+        each
+        enter="fade"
+        exit="fade"
+        className="gap-2"
+        visible={visible}
+        data-list
+        {...motion}
+      >
+        {ids.map((id) => {
+          const row = (
+            <div key={id} data-id={id} style={{ height: 40 }}>
+              <Probe name={id} />
+            </div>
+          )
+          return isSwiped ? (
+            <Swipe
+              key={id}
+              onSwipe={() =>
+                setIds((now) => now.filter((other) => other !== id))
+              }
+            >
+              {row}
+            </Swipe>
+          ) : (
+            row
+          )
+        })}
+      </Motion>
+      <div data-below>below</div>
+    </Surface>
+  )
+}
+
+/** Hides a panel and drops what it shows in the same change. */
+function ClearedPanel() {
+  const [name, setName] = React.useState<string>()
+  const [step, setStep] = React.useState(0)
+  useAct("setName", (next) => {
+    setName(next as string | undefined)
+    setStep(next === undefined ? 0 : 1)
+  })
+  return (
+    <>
+      <Motion visible={Boolean(name)} exit="fade" className="cleared">
+        {name && <Probe name={name} />}
+      </Motion>
+      <Motion
+        visible={Boolean(name)}
+        exit="fade"
+        swapKey={step}
+        className="reset"
+      >
+        {"step " + step}
+      </Motion>
+    </>
+  )
+}
+
+/** Renders again before the first frame, as an app that measures does. */
+function MeasuredList() {
+  const [width, setWidth] = React.useState(0)
+  React.useLayoutEffect(() => setWidth(300), [])
+  return (
+    <Motion enter="fade" stagger={40} style={{ width }}>
+      {["a", "b", "c"].map((id) => (
+        <div key={id} data-id={id}>
+          {id}
+        </div>
       ))}
     </Motion>
   )
@@ -2881,6 +3003,7 @@ export const scenes: Record<string, () => React.ReactNode> = {
   "transfer to a tree": () => <Transfer indicator="line" nest />,
   "transfer sideways": () => <TransferSideways />,
   lanes: () => <Lanes />,
+  "live lanes": () => <Lanes live />,
   "far target": () => <FarTarget />,
   files: () => (
     // Tab stops at the list around it too.
@@ -3067,6 +3190,21 @@ export const scenes: Record<string, () => React.ReactNode> = {
   ),
   swap: () => <Presence enter="left" exit="left" swapKey={0} />,
   stagger: () => <StaggeredList />,
+  "live list": () => <LiveList />,
+  "live list that opens": () => <LiveList enter="expand" exit="collapse" />,
+  "live list, revealed": () => <LiveList stagger={40} />,
+  "live list, no exit": () => <LiveList exit={undefined} />,
+  "live list, swiped": () => <LiveList isSwiped exit="collapse" />,
+  "live grid": () => (
+    <LiveList start={["a", "b", "c", "d", "e"]} className="grid-cols-2 gap-2" />
+  ),
+  "live list, scrolled": () => (
+    <Scroll data-scroller style={{ height: 200 }}>
+      <LiveList start={["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"]} />
+    </Scroll>
+  ),
+  "cleared as it hides": () => <ClearedPanel />,
+  "list measured first": () => <MeasuredList />,
   "slow entry": () => (
     <Motion enter="fade" speed="smooth" delay={200} className="entry">
       Late

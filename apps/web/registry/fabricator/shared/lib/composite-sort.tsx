@@ -31,7 +31,6 @@ import {
   type Lifted,
   lower,
   pieces,
-  rearrange,
 } from "@/registry/bases/__base__/lib/composite-lift"
 import {
   type Axis,
@@ -46,6 +45,7 @@ import {
   restoreOrder,
   type SortAxis,
 } from "@/registry/bases/__base__/lib/composite-model"
+import { Changes } from "@/registry/bases/__base__/lib/composite-motion-change"
 import {
   FIELDS,
   ownTouch,
@@ -53,6 +53,10 @@ import {
   usePointer,
   useStillPage,
 } from "@/registry/bases/__base__/lib/composite-pointer"
+import {
+  followList,
+  rearrange,
+} from "@/registry/bases/__base__/lib/composite-rearrange"
 import { createSpeedometer } from "@/registry/bases/__base__/lib/composite-spring"
 import { useMergedRef } from "@/registry/bases/__base__/lib/fluid-hover"
 import {
@@ -176,10 +180,18 @@ function List({
     announce(messages.moved(getLabel(id), to + 1, next.length))
   }
 
-  /** Has the app's change on the page at once, and glides the rows there. */
+  // While it makes a change itself, it takes the rows along itself too.
+  const isMoving = React.useRef(false)
+  /** Has the app's change on the page at once. */
+  function render(change: () => void) {
+    isMoving.current = true
+    flushSync(change)
+    isMoving.current = false
+  }
+  /** Glides the rows to where the app's change puts them. */
   function glide(change: () => void) {
     if (list.current)
-      rearrange(list.current, getRows(list.current), () => flushSync(change))
+      rearrange(list.current, getRows(list.current), () => render(change))
   }
 
   /** Moves for an arrow key along the list. */
@@ -260,6 +272,7 @@ function List({
     isBound: bounds === "parent" && !transfer,
     lock: axis === "grid" || !lockAxis || transfer ? undefined : axis,
     getItem: transfer ? (id) => ({ id, type, label: getLabel(id) }) : undefined,
+    render,
     onMove: move,
   })
 
@@ -286,26 +299,38 @@ function List({
         className
       )}
     >
-      {items.map((id, index) => (
-        <SortItem
-          key={id}
-          handle={handle}
-          trigger={trigger}
-          renderHandle={renderHandle}
-          handleClassName={handleClassName}
-          id={id}
-          label={getLabel(id)}
-          index={index}
-          axis={axis}
-          isPinned={pinned.has(id)}
-          isLocked={disabled || pinned.has(id)}
-          isPiece={transfer}
-          held={held}
-          onLeave={() => release(id, true)}
-        >
-          {children}
-        </SortItem>
-      ))}
+      <Changes
+        of={items.join("\n")}
+        // Someone else added, removed or sorted them, or another list did.
+        follow={() => {
+          const root = list.current
+          if (!root || isMoving.current) return
+          return followList(root, () =>
+            getRows(root).filter((row) => !isRaised(row))
+          )
+        }}
+      >
+        {items.map((id, index) => (
+          <SortItem
+            key={id}
+            handle={handle}
+            trigger={trigger}
+            renderHandle={renderHandle}
+            handleClassName={handleClassName}
+            id={id}
+            label={getLabel(id)}
+            index={index}
+            axis={axis}
+            isPinned={pinned.has(id)}
+            isLocked={disabled || pinned.has(id)}
+            isPiece={transfer}
+            held={held}
+            onLeave={() => release(id, true)}
+          >
+            {children}
+          </SortItem>
+        ))}
+      </Changes>
     </div>
   )
 }
@@ -344,6 +369,7 @@ function useSortDrag({
   isBound,
   lock,
   getItem,
+  render,
   onMove,
 }: {
   list: React.RefObject<HTMLElement | null>
@@ -360,6 +386,7 @@ function useSortDrag({
   lock?: Axis
   /** What Drop targets are offered, for a list whose rows can leave. */
   getItem?: (id: string) => DragItem
+  render: (change: () => void) => void
   onMove: (id: string, to: number) => void
 }) {
   const [tracking] = React.useState(createTracking)
@@ -535,7 +562,7 @@ function useSortDrag({
         () => {
           lifted.lower()
           // The app's change renders now, so the row lands where it put it.
-          flushSync(() => {
+          render(() => {
             stop(root)
             if (item) tracking.drop(item)
             else onMove(id, to)

@@ -75,7 +75,7 @@ Set `handle` when only part of the piece should start a drag. Spread `handleProp
 
 A press on a control inside the piece, such as a Button, a link or a field, keeps its own action. A Surface with `onPress` or `href` does both. A tap presses it and travel moves it. To refuse a drag for a reason of your own, call `event.preventDefault()` in `onPointerDown`, or in `onKeyDown` for the keys.
 
-Setting `id` switches to a transfer. In that case the Drop target handles the action and `onValueChange` never fires. During a pointer drag, the piece lifts out of clipping containers and leaves a placeholder of the same size. It lands at the speed you let it go, in its new place or back in the old one. A scroll container under the pointer scrolls when the pointer nears its edge.
+Setting `id` switches to a transfer. In that case the Drop target handles the action and `onValueChange` never fires. During a pointer drag, the piece lifts out of clipping containers and leaves a placeholder of the same size. It lands at the speed you let it go, in its new place or back in the old one. Inside a [Motion](/composite/docs/traits/motion) with `each`, the lists on both sides make room, and a piece that is gone fades where it was dropped. A scroll container under the pointer scrolls when the pointer nears its edge.
 
 On touch, a transfer starts after a short hold, so a swipe over a list of pieces still scrolls the page. Free movement starts at once. To start a transfer at once too, set `className="touch-none"` on the piece or give it a handle.
 

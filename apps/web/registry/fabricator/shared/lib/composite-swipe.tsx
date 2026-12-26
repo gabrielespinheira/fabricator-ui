@@ -4,7 +4,7 @@ import * as React from "react"
 import { cn } from "cn"
 import { flushSync } from "react-dom"
 
-import { swiped } from "@/registry/bases/__base__/lib/composite-context"
+import { released } from "@/registry/bases/__base__/lib/composite-context"
 import { isRtl, toTranslate } from "@/registry/bases/__base__/lib/composite-dom"
 import {
   type ElementProps,
@@ -117,21 +117,21 @@ function letGo(
   function isAll(part: Element | null) {
     return part?.parentElement === region && region.childElementCount === 1
   }
-  swiped.leave = (part, whole) => {
+  released.leave = (part, whole) => {
     if (isTaken) return
     // The Motion is around the region, or it is what the region shows.
     if (part.contains(region)) return carry(region)
     if (isAll(whole)) return carry(part)
   }
-  swiped.replace = (whole) => {
+  released.replace = (whole) => {
     isNew ||= isAll(whole)
   }
   try {
     // It renders now, so nothing is seen in between.
     flushSync(answer)
   } finally {
-    swiped.leave = undefined
-    swiped.replace = undefined
+    released.leave = undefined
+    released.replace = undefined
   }
   if (isTaken) return
   isNew ||= content !== region.firstElementChild

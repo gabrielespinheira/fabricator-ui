@@ -50,6 +50,29 @@ export function getParentBox(element: HTMLElement) {
   return parent
 }
 
+/** What the element scrolls in, itself included. Nothing where that is the page. */
+function getScroller(element: HTMLElement) {
+  const { body, documentElement } = element.ownerDocument
+  let parent: HTMLElement | null = element
+  while (parent && parent !== body && parent !== documentElement) {
+    if (/auto|scroll/.test(getComputedStyle(parent).overflow)) return parent
+    parent = parent.parentElement
+  }
+}
+
+/** The part of the window where the element can be seen. */
+export function getView(element: HTMLElement) {
+  const { innerWidth, innerHeight } =
+    element.ownerDocument.defaultView ?? window
+  const box = getScroller(element)?.getBoundingClientRect()
+  return {
+    left: Math.max(0, box?.left ?? 0),
+    top: Math.max(0, box?.top ?? 0),
+    right: Math.min(innerWidth, box?.right ?? Infinity),
+    bottom: Math.min(innerHeight, box?.bottom ?? Infinity),
+  }
+}
+
 /** The middle of the element in the viewport, which turning and growing keep. */
 export function getCenter(element: Element): Point {
   const { left, top, width, height } = element.getBoundingClientRect()
