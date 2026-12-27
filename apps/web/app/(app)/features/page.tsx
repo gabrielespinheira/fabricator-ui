@@ -54,7 +54,7 @@ export default function FeaturesPage() {
     <div className="flex flex-1 flex-col">
       <section className="flex flex-col items-center px-4 pt-14 pb-12 text-center sm:pt-16">
         <p className="text-[15px] font-medium text-muted-foreground">{title}</p>
-        <h1 className="mt-4 max-w-3xl text-5xl leading-[1.06] font-medium tracking-[-0.022em] text-balance sm:text-6xl">
+        <h1 className="mt-4 max-w-3xl text-5xl leading-[1.06] font-medium tracking-[calc(var(--font-tracking,1)*-0.022em)] text-balance sm:text-6xl">
           {headline}
         </h1>
         <p className="mt-5 max-w-[40rem] text-[17px]/relaxed text-balance text-muted-foreground sm:text-lg/relaxed">
@@ -91,7 +91,7 @@ export default function FeaturesPage() {
         ))}
       </div>
       <section className="flex flex-col items-center px-4 pt-8 pb-28 text-center">
-        <h2 className="max-w-xl text-[28px] leading-tight font-semibold tracking-[-0.01em] text-balance">
+        <h2 className="max-w-xl text-[28px] leading-tight font-semibold tracking-[calc(var(--font-tracking,1)*-0.01em)] text-balance">
           Every one of them ships with the components
         </h2>
         <p className="mt-3 max-w-[34rem] text-[15px] leading-relaxed text-balance text-muted-foreground">

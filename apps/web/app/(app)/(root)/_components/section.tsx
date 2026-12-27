@@ -57,7 +57,7 @@ export function SectionHeading({
       >
         <h2
           id={`${id}-title`}
-          className="text-[28px] leading-[1.15] font-semibold tracking-[-0.015em] text-balance sm:text-[34px]"
+          className="text-[28px] leading-[1.15] font-semibold tracking-[calc(var(--font-tracking,1)*-0.015em)] text-balance sm:text-[34px]"
         >
           <TextMotion trigger="view" effect={["fade", "rise"]}>
             {title}

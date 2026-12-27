@@ -153,7 +153,7 @@ export function DocsOverview({
                   <ArrowRightIcon />
                 </Badge>
               )}
-              <AppShellPageTitle className="text-[34px] leading-[1.1] tracking-[-0.022em] text-balance @lg:text-[44px]">
+              <AppShellPageTitle className="text-[34px] leading-[1.1] tracking-[calc(var(--font-tracking,1)*-0.022em)] text-balance @lg:text-[44px]">
                 Build with Fabricator UI
               </AppShellPageTitle>
               <p className="max-w-[34rem] text-base/relaxed text-pretty text-muted-foreground">

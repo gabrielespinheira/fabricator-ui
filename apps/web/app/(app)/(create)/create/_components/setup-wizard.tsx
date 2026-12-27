@@ -180,7 +180,7 @@ export function SetupWizard({
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-4 pt-10 pb-16 sm:px-5">
-      <h1 className="text-[28px] leading-tight font-medium tracking-[-0.02em]">
+      <h1 className="text-[28px] leading-tight font-medium tracking-[calc(var(--font-tracking,1)*-0.02em)]">
         Get started
       </h1>
       <Stepper

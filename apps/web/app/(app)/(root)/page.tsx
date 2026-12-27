@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import { type Metadata } from "next"
 import Link from "next/link"
 
@@ -30,7 +31,8 @@ import { formatCount, HOMEPAGE_FACTS } from "./_lib/homepage-facts"
 export const dynamic = "force-static"
 export const revalidate = false
 
-const headline = "Make it yours. Ship it everywhere."
+const HEADLINE_SENTENCES = ["Make it yours.", "Ship it everywhere."]
+const headline = HEADLINE_SENTENCES.join(" ")
 const metadataTitle = `${siteConfig.name} - Design system for cross-platform apps`
 const description =
   "Open-source components with customizable colors, typography, icons, and built-in motion."
@@ -166,8 +168,16 @@ export default function IndexPage() {
       <section className="flex flex-col items-center px-4 pt-14 pb-10 text-center sm:pt-20 sm:pb-14">
         <Announcement />
         <TextMotionGroup className="mt-5 flex flex-col items-center gap-5">
-          <h1 className="max-w-4xl text-[42px] leading-[1.05] font-medium tracking-[-0.025em] text-balance sm:text-6xl">
-            <TextMotion effect={["fade", "rise"]}>{headline}</TextMotion>
+          {/* One sentence per line until every typeface fits both on one, so
+              the headline breaks the same way in all of them. */}
+          <h1 className="text-[clamp(2rem,10.7vw,42px)] leading-[1.05] font-medium tracking-[calc(var(--font-tracking,1)*-0.025em)] sm:text-6xl">
+            {HEADLINE_SENTENCES.map((sentence) => (
+              <Fragment key={sentence}>
+                <span className="block lg:inline-block">
+                  <TextMotion effect={["fade", "rise"]}>{sentence}</TextMotion>
+                </span>{" "}
+              </Fragment>
+            ))}
           </h1>
           <p className="max-w-[40rem] text-[17px]/relaxed text-balance text-muted-foreground sm:text-lg/relaxed">
             <TextMotion effect={["fade"]}>
