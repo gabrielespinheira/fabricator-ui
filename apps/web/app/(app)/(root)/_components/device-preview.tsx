@@ -12,6 +12,7 @@ import { Button } from "@/styles/base-fabricator/ui/button"
 import { Device } from "@/styles/base-fabricator/ui/device"
 
 import { type PreviewDevice } from "../_lib/look"
+import { getSafeArea, getSafeAreaCss } from "../_lib/safe-area"
 import { DeviceSnapshot } from "./device-snapshot"
 
 // How wide each frame is drawn: the desktop window as wide as the page
@@ -52,9 +53,20 @@ export function DevicePreview({
 }) {
   const declaration = getDeclaration(blockName)
   const src = `/view/${SITE_STYLE_NAME}/${blockName}`
-  const isHandheld = device.variant === "iphone"
+  // The status bar and home indicator sit over the screen: the page runs under
+  // them to the screen's edges, and keeps its content clear of them.
+  const safeArea =
+    device.variant === "iphone"
+      ? getSafeArea(device.variant, device.viewport)
+      : undefined
+  const css = safeArea && getSafeAreaCss(safeArea)
   const skeleton = (
-    <BlockSkeleton layout={getBlockLayout(declaration.categories ?? [])} />
+    <div
+      className="size-full bg-background"
+      style={{ paddingTop: safeArea?.top, paddingBottom: safeArea?.bottom }}
+    >
+      <BlockSkeleton layout={getBlockLayout(declaration.categories ?? [])} />
+    </div>
   )
 
   const [isAsked, setIsAsked] = React.useState(false)
@@ -76,6 +88,7 @@ export function DevicePreview({
         title={`${blockLabel} on ${device.label}`}
         minWidth={device.viewport}
         scaleFrom={0}
+        css={css}
         isPaused={!isAsked}
         waitForContent
         onReady={(page) => {
@@ -83,7 +96,9 @@ export function DevicePreview({
           setIsReady(true)
         }}
         placeholder={
-          <DeviceSnapshot device={device.id}>{skeleton}</DeviceSnapshot>
+          <DeviceSnapshot device={device.id} css={css}>
+            {skeleton}
+          </DeviceSnapshot>
         }
       />
       {!isReady && (
@@ -107,12 +122,8 @@ export function DevicePreview({
       title="Acme"
       className={cn("mx-auto", FRAME_WIDTH[device.variant], className)}
     >
-      {isHandheld ? (
-        // The status bar and home indicator sit over the screen: the page
-        // keeps clear of them, as an app does of the safe area.
-        <div className="absolute inset-x-0 top-(--device-inset-top) bottom-(--device-inset-bottom)">
-          {frame}
-        </div>
+      {safeArea ? (
+        <div className="absolute inset-0">{frame}</div>
       ) : (
         <div className="aspect-[16/10]">{frame}</div>
       )}

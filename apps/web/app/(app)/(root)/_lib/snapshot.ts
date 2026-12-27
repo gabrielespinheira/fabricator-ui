@@ -43,15 +43,18 @@ export function copyLook(from: Element, to: Element) {
 const STILL_CSS = `*,*::before,*::after{transition:none!important;animation-duration:0s!important}
 .recharts-wrapper,.recharts-surface{width:100%!important;height:100%!important}`
 
-/** A script-free document of the captured markup, in a page's own styles. */
-export function getSnapshotDocument(page: Document, markup: string) {
+/**
+ * A script-free document of the captured markup, in a page's own styles and
+ * the device's `css`.
+ */
+export function getSnapshotDocument(page: Document, markup: string, css = "") {
   const styles = [
     ...page.querySelectorAll("link[rel='stylesheet'], style"),
   ].map((element) => element.outerHTML)
   const html = page.documentElement.cloneNode(false) as Element
   const body = page.body.cloneNode(false) as Element
   body.innerHTML = markup
-  html.innerHTML = `<head>${styles.join("")}<style>${STILL_CSS}</style></head>`
+  html.innerHTML = `<head>${styles.join("")}<style>${STILL_CSS}\n${css}</style></head>`
   html.append(body)
   return `<!doctype html>${html.outerHTML}`
 }

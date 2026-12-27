@@ -20,9 +20,12 @@ import {
 // `children` holds its place until it has loaded in the current look.
 export function DeviceSnapshot({
   device,
+  css,
   children,
 }: {
   device: SnapshotDevice
+  /** The device's own rules for the page, as the running app gets them. */
+  css?: string
   children: React.ReactNode
 }) {
   const ref = React.useRef<HTMLIFrameElement>(null)
@@ -46,14 +49,14 @@ export function DeviceSnapshot({
         // without a reload.
         const page = ref.current?.contentDocument
         if (page) page.body.innerHTML = markup
-        else setHtml(getSnapshotDocument(document, markup))
+        else setHtml(getSnapshotDocument(document, markup, css))
       })
       .catch((error: unknown) => {
         // The placeholder stays, and pointing at it still loads the app.
         if (!controller.signal.aborted) console.error(error)
       })
     return () => controller.abort()
-  }, [device, iconLibrary])
+  }, [device, iconLibrary, css])
 
   const sync = React.useCallback(() => {
     const page = ref.current?.contentDocument

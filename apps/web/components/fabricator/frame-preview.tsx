@@ -31,6 +31,19 @@ const READY_FALLBACK_MS = 3000
 const CONTENT_CHECK_MS = 100
 const CONTENT_LIMIT_MS = 5000
 
+// A page can say it's ready more than once: it keeps one copy.
+function addFrameCss(frame: HTMLIFrameElement, css: string) {
+  const head = frame.contentDocument?.head
+  if (!head) return
+  let style = head.querySelector("style[data-frame-css]")
+  if (!style) {
+    style = head.ownerDocument.createElement("style")
+    style.setAttribute("data-frame-css", "")
+    head.append(style)
+  }
+  style.textContent = css
+}
+
 // A full-page demo in an iframe. Previews break out of the docs prose (see
 // app/fabricator-site.css), so on a desktop the page renders at full size.
 // Between `scaleFrom` and `minWidth` it renders at `minWidth` and is scaled
@@ -50,6 +63,9 @@ const CONTENT_LIMIT_MS = 5000
 // `isPaused` keeps the page unloaded, with the placeholder in its place, until
 // it is asked for. `waitForContent` keeps a finished placeholder up until the
 // page's own skeletons are gone. `onReady` gets the frame once its page shows.
+//
+// `css` joins the page's own styles before a `placeholder` lets it show, for
+// what a frame can't tell its page, such as a device's safe area.
 export function FramePreview({
   src,
   title,
@@ -59,6 +75,7 @@ export function FramePreview({
   placeholder,
   isPaused = false,
   waitForContent = false,
+  css,
   onReady,
 }: {
   src: string
@@ -69,6 +86,7 @@ export function FramePreview({
   placeholder?: React.ReactNode
   isPaused?: boolean
   waitForContent?: boolean
+  css?: string
   onReady?: (frame: HTMLIFrameElement) => void
 }) {
   const ref = React.useRef<HTMLDivElement>(null)
@@ -108,6 +126,7 @@ export function FramePreview({
     let timer: number | undefined
     let contentTimer: number | undefined
     const showPage = () => {
+      if (css) addFrameCss(frame, css)
       const deadline = performance.now() + CONTENT_LIMIT_MS
       const check = () => {
         const isWaiting =
@@ -156,7 +175,7 @@ export function FramePreview({
       window.clearTimeout(timer)
       window.clearTimeout(contentTimer)
     }
-  }, [hasPlaceholder, isPaused, waitForContent])
+  }, [hasPlaceholder, isPaused, waitForContent, css])
 
   React.useEffect(() => {
     if (isReady) handleReady()
