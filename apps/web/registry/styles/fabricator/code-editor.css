@@ -8,11 +8,10 @@
   @apply rounded-(--radius-surface) bg-surface-2 text-foreground ring-1 ring-border/60 transition-shadow duration-feedback ease-feedback [--code-editor-surface:var(--surface-2)] data-focused:ring-foreground/50 data-disabled:opacity-50;
 }
 
-/* One font and a whole-pixel line for both layers, so the text area and the
-     coloured lines stay on the same pixels in every browser. 16px on phones,
-     where a smaller field makes the browser zoom in. */
+/* Syntax Highlight's type, for both layers, so the text area and the coloured
+     lines stay on the same pixels in every browser. */
 .cn-code-editor-scroller {
-  @apply scroll-fade-y font-mono text-base leading-[round(calc(var(--type-code-leading)*1em),1px)] tracking-normal code-fit md:text-(length:--type-code-size);
+  @apply scroll-fade-y font-mono type-code;
 }
 
 .cn-code-editor-page {
@@ -35,9 +34,11 @@
 }
 
 /* The text itself is clear: the coloured lines under it are what you read.
-     The caret and the selection are the browser's. */
+     The caret and the selection are the browser's. An iPhone zooms the page
+     into a field whose font is under 16px, so on touch the text area is laid
+     out at twice the size and drawn at half: the same pixels, with no zoom. */
 .cn-code-editor-input {
-  @apply bg-transparent p-0 font-[inherit] text-[length:inherit] leading-[inherit] text-transparent caret-foreground selection:bg-primary-text/20 selection:text-transparent placeholder:text-muted-foreground disabled:cursor-not-allowed forced-colors:text-[CanvasText];
+  @apply bg-transparent p-0 font-[inherit] text-[length:inherit] leading-[inherit] text-transparent caret-foreground selection:bg-primary-text/20 selection:text-transparent placeholder:text-muted-foreground disabled:cursor-not-allowed forced-colors:text-[CanvasText] pointer-coarse:h-[200%] pointer-coarse:w-[200%] pointer-coarse:origin-top-left pointer-coarse:scale-50 pointer-coarse:text-[length:2em] pointer-coarse:leading-[2lh] pointer-coarse:rtl:origin-top-right;
 }
 
 .cn-code-editor-active-line {

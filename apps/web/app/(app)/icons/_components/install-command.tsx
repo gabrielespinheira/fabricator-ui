@@ -23,7 +23,7 @@ export function InstallCommand({ packages }: { packages: string[] }) {
   return (
     <PackageManagerTabs className="rounded-xl bg-surface-2 p-1.5 shadow-surface-2">
       <div className="flex min-w-0 items-center gap-2 ps-2.5">
-        <code className="min-w-0 flex-1 font-mono text-[13px] [overflow-wrap:anywhere]">
+        <code className="min-w-0 flex-1 font-mono type-code [overflow-wrap:anywhere]">
           {command}
         </code>
         <Button

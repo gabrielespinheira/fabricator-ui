@@ -26,6 +26,7 @@ describe("shuffleLook", () => {
       expect(settings.motion).not.toBe(CURRENT.motion)
       expect(settings.motion).not.toBe("off")
       expect(settings.iconLibrary).not.toBe(CURRENT.iconLibrary)
+      expect(settings.iconStyle).not.toBe(CURRENT.iconStyle)
       expect(settings.spinner).not.toBe(CURRENT.spinner)
     }
   })
@@ -37,11 +38,5 @@ describe("shuffleLook", () => {
       ...CURRENT.colors,
       primary: settings.colors?.primary,
     })
-  })
-
-  it("keeps what a package install doesn't set", () => {
-    const { settings } = shuffleLook(CURRENT, "dark", { isPackage: true })
-    expect(settings).not.toHaveProperty("iconLibrary")
-    expect(settings).not.toHaveProperty("spinner")
   })
 })

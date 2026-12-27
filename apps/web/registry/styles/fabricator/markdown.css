@@ -141,7 +141,7 @@
 }
 
 .cn-markdown-raw-block {
-  @apply rounded-(--radius-inner) bg-muted p-[0.75em] font-mono text-[0.875em] whitespace-pre-wrap text-muted-foreground code-fit;
+  @apply rounded-(--radius-inner) bg-muted p-[0.75em] font-mono type-code whitespace-pre-wrap text-muted-foreground;
 }
 
 /* MARK: Streaming */

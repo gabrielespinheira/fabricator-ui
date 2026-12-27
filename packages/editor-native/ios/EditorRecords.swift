@@ -98,6 +98,9 @@ struct EditorThemeRecord: Record {
   @Field var fontFamilyMono: String = ""
   @Field var fontSize: Double = 16
   @Field var lineHeight: Double = 1.65
+  /// A code block's size in points, and its line as a multiple of it.
+  @Field var codeFontSize: Double?
+  @Field var codeLineHeight: Double?
   @Field var headingSizes: [Double] = []
   @Field var paragraphSpacing: Double = 12
   @Field var indentWidth: Double = 24

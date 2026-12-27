@@ -7230,6 +7230,16 @@ export const Components: Record<string, any> = {
       ) || "sidebar-status"
     return { default: mod.default || mod[exportName] }
   }),
+  "sidebar-sub-sidebar": React.lazy(async () => {
+    const mod = await import(
+      "@/examples/__styles__/base-fabricator/sidebar-sub-sidebar"
+    )
+    const exportName =
+      Object.keys(mod).find(
+        (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
+      ) || "sidebar-sub-sidebar"
+    return { default: mod.default || mod[exportName] }
+  }),
   "sidebar-threads": React.lazy(async () => {
     const mod = await import(
       "@/examples/__styles__/base-fabricator/sidebar-threads"

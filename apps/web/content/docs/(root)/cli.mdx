@@ -25,7 +25,7 @@ On a terminal it asks for what your flags leave open. With `--yes`, or in CI, it
 
 It starts a **monorepo** unless you say otherwise, with a web app in `apps/web`. `--mobile` adds a React Native app with Expo, and `--desktop` adds an Electron or Tauri window around the web app. `--no-monorepo` makes one app in one folder instead.
 
-**Package or copied in.** Components install as a package: each app depends on `@fab-js/react` or `@fab-js/react-native`, imports from it, and reads your look from one `fabricator.theme.ts`. `--distribution source` copies their code into the project instead, with the web components in `packages/ui`. The package serves a monorepo whose web app is Next.js or Vite. Any other setup, and `--icons` or `--spinner`, copies the components in and says why; with `--distribution package` it stops instead. See [Install methods](/docs/installation/install-methods).
+**Package or copied in.** Components install as a package: each app depends on `@fab-js/react` or `@fab-js/react-native`, imports from it, and reads your look from one `fabricator.theme.ts`. `--distribution source` copies their code into the project instead, with the web components in `packages/ui`. The package serves a monorepo whose web app is Next.js or Vite. Any other setup, and `--icons`, copies the components in and says why; with `--distribution package` it stops instead. See [Install methods](/docs/installation/install-methods).
 
 ```bash
 npx fabcli@latest create my-app --mobile --desktop tauri --agents claude,codex --yes
@@ -106,7 +106,6 @@ Options:
   --shell [options]           the App Shell, with key=value options
   --no-shell                  skip the App Shell
   --icons <library>           an icon library other than Fabricator's
-  --spinner <variant>         default loading animation (see Spinner for all twenty-two variants)
   --no-sounds                 skip the interface sounds
   --all                       add every component
   --agents <assistants>       claude, cursor, vscode, codex, opencode
@@ -130,6 +129,8 @@ Theme:
   --motion <speed>            smooth, default, snappy, instant or off
   --density <density>         compact, default or spacious
   --loader <loader>           skeleton (default) or blueprint
+  --spinner <pattern>         the pattern every Spinner draws: orbit (default), ripple, … (twenty-two, on the Spinner page)
+  --icon-style <style>        Fabricator's icons: outline (default), fill or duotone
   --font <typeface>           inter (default), geist, sf-pro or noto-sans
   --font-heading <typeface>   headings in another typeface
   --look <values>             the whole theme in one value, as key=value pairs: primary=violet,radius=large
@@ -155,12 +156,11 @@ Use the `init` command to set up Fabricator UI in an existing project. It change
 npx fabcli@latest init --shell --sounds --agents claude,codex --yes
 ```
 
-In a React or Expo app, it installs the package: `@fab-js/react` or `@fab-js/react-native`, a `fabricator.theme.ts` and the `FabricatorRoot` around your app. It copies the components in instead when the project already has a `components.json`, when you name components, when you pass `--distribution source`, or when an option needs their code, such as `--spinner`, `--icons` or `--rtl`. It says which one applied.
+In a React or Expo app, it installs the package: `@fab-js/react` or `@fab-js/react-native`, a `fabricator.theme.ts` and the `FabricatorRoot` around your app. It copies the components in instead when the project already has a `components.json`, when you name components, when you pass `--distribution source`, or when an option needs their code, such as `--icons` or `--rtl`. It says which one applied.
 
 - `--shell` writes the App Shell and adds it to your root layout, when it recognises the file. When it doesn't, it leaves the file alone and tells you what to add.
-- `--spinner <variant>` installs [Spinner](/docs/components/spinner) and saves the default pattern for your project. `orbit` is the default. All twenty-two patterns on the Spinner page work with this flag.
 - `--auth <provider>` adds sign-in, as [`auth add`](#auth) does, and `--blocks <names>` adds pages, each at its own address.
-- The theme flags (`--primary violet`, `--radius large`, …) apply a look. In a package app they write `fabricator.theme.ts`; in a copy-in project they reinstall your components, and stop on uncommitted work unless you pass `--force`.
+- The theme flags (`--primary violet`, `--radius large`, `--spinner ripple`, …) apply a look. In a package app they write `fabricator.theme.ts`; in a copy-in project they reinstall your components, and stop on uncommitted work unless you pass `--force`.
 - In a monorepo, run it at the root: it sets up each app, with the React Native components in an Expo app.
 
 In a project that already has a `components.json`, `init` with no flags asks what you want to do:

@@ -18,6 +18,7 @@ import { Command } from "commander"
 import { z } from "zod"
 
 import cliPackage from "../../package.json" with { type: "json" }
+import { getBlockUrl } from "../blocks/block-files"
 import {
   findPackageStylesheet,
   getComponentPackage,
@@ -29,11 +30,12 @@ import { packageComponentsDir } from "../setup/package-shell"
 import { detectFramework } from "../utils/frameworks"
 import { importedPackages } from "../utils/imports"
 import { highlight, logger } from "../utils/logger"
+import { THEMED_ICONS } from "../utils/names"
 import { readPackageJson } from "../utils/native"
 import { buildAddArgs, detectPackageManager } from "../utils/package-manager"
 import { getAppPackages } from "../utils/package-scope"
 import { runLogged } from "../utils/process"
-import { DEFAULT_STYLE, fabricatorItemUrl, getBaseUrl } from "../utils/urls"
+import { getBaseUrl } from "../utils/urls"
 import { findWorkspaceRoot } from "../utils/workspace"
 import { fail, resolveCwd } from "./shared"
 
@@ -65,9 +67,8 @@ const registryItem = z.object({
 
 /** Where the registry serves an item for this app's platform. */
 export function getEjectUrl(baseUrl: string, name: string, isNative: boolean) {
-  return isNative
-    ? `${baseUrl}/r/fabricator/native/${name}.json`
-    : fabricatorItemUrl(baseUrl, DEFAULT_STYLE, name)
+  // The copy the package is built from: its icons follow the app's theme.
+  return getBlockUrl(baseUrl, name, { isNative, iconLibrary: THEMED_ICONS })
 }
 
 /** An npm dependency's name, without its version: `cn@1.0.0` → `cn`. */

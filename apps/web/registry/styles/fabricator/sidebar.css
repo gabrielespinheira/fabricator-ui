@@ -95,7 +95,57 @@
 /* The rows fade out under the header and footer while there is more to
      scroll. */
 .cn-sidebar-content {
-  @apply no-scrollbar scroll-fade gap-0;
+  @apply no-scrollbar scroll-fade gap-0 data-[placement=page]:pb-(--app-shell-bottom-clearance);
+}
+
+/* The sidebar's two levels trade places like a push: the app's navigation
+     steps back towards its edge while the page's sub sidebar comes in from the
+     other side, both on the move timing. Each fades, so neither reads through
+     the other. The one coming in is visible at once, so it can take focus.
+     Reduced motion keeps the fade. */
+.cn-sidebar-level-main {
+  @apply transition-[opacity,translate] duration-move ease-move group-data-[level=sub]/sidebar-levels:invisible group-data-[level=sub]/sidebar-levels:-translate-x-(--density-24) group-data-[level=sub]/sidebar-levels:opacity-0 group-data-[level=sub]/sidebar-levels:transition-[opacity,translate,visibility] motion-reduce:translate-x-0! rtl:group-data-[level=sub]/sidebar-levels:translate-x-(--density-24);
+}
+
+.cn-sub-sidebar-host {
+  @apply transition-[opacity,translate] duration-move ease-move group-data-[level=main]/sidebar-levels:invisible group-data-[level=main]/sidebar-levels:translate-x-(--density-24) group-data-[level=main]/sidebar-levels:opacity-0 group-data-[level=main]/sidebar-levels:transition-[opacity,translate,visibility] motion-reduce:translate-x-0! rtl:group-data-[level=main]/sidebar-levels:-translate-x-(--density-24);
+}
+
+/* As a phone's page it sits on the page's own surface. */
+.cn-sub-sidebar {
+  @apply data-[placement=page]:bg-background;
+}
+
+/* In the sidebar, a row on the header's grid: the back button's box and the
+     actions keep 8px from its edges, like the rows. As a phone's page it is
+     that page's header, at the app header's height and inset. */
+.cn-sub-sidebar-header {
+  @apply h-(--density-40) gap-(--density-4) px-(--density-8) data-[placement=page]:h-(--density-48) data-[placement=page]:gap-(--density-8) data-[placement=page]:px-[var(--app-shell-control-inset,var(--density-12))];
+}
+
+.cn-sub-sidebar-title {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) weight-medium text-foreground;
+}
+
+/* Placeholder rows with a picture and a line, the shape of most lists. */
+.cn-sub-sidebar-waiting {
+  @apply gap-(--density-4) px-(--density-8);
+}
+
+.cn-sub-sidebar-waiting-title {
+  @apply mx-(--density-8) my-(--density-12) h-4 w-24;
+}
+
+.cn-sub-sidebar-waiting-row {
+  @apply h-(--density-48) gap-(--density-8) px-(--density-8);
+}
+
+.cn-sub-sidebar-waiting-media {
+  @apply size-(--density-32);
+}
+
+.cn-sub-sidebar-waiting-text {
+  @apply h-4;
 }
 
 .cn-sidebar-footer {

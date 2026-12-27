@@ -93,7 +93,7 @@
   @apply max-h-65 border-t border-border/60 pb-(--density-4);
 }
 
-/* Syntax Highlight's 14pt mono for every row; the syntax tokens read it
+/* Syntax Highlight's type for every row; the syntax tokens read it
      from the content. */
 .cn-file-diff-content-text {
   @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;

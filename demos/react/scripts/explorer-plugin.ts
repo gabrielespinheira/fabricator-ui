@@ -166,7 +166,7 @@ function readExplorerData(webDirectory: string) {
 // What the explorer renders, built by the registry: what the watcher started
 // below keeps current.
 const STYLE = "base-fabricator"
-const BLOCKS_DIRECTORY = "public/r/styles/icons-fabricator/base"
+const BLOCKS_DIRECTORY = "public/r/styles/icons-themed/base"
 const GENERATED = [
   "generated/explorer/catalog.json",
   `examples/__styles__/${STYLE}`,

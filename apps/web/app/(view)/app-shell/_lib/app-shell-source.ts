@@ -10,7 +10,10 @@ import {
 } from "@fabricator-ui/setup"
 import { createLoader, createSerializer } from "nuqs/server"
 
-import { FABRICATOR_ICONS_PACKAGE } from "@/registry/fabricator"
+import {
+  FABRICATOR_ICONS_PACKAGE,
+  FABRICATOR_THEMED_ICONS_PACKAGE,
+} from "@/registry/fabricator"
 
 import { buildAppShellRoot } from "./app-shell-root-source"
 import {
@@ -636,7 +639,7 @@ export function buildAppShellSource(
 const ICON_PLACEHOLDER_ELEMENT = /<IconPlaceholder\s+lucide="(\w+)"[^>]*?\/>/g
 
 /** Resolve placeholders using the catalog's retained compatibility names. */
-function withFabricatorIcons(source: string) {
+function withFabricatorIcons(source: string, iconsPackage: string) {
   const names = [
     ...new Set(
       Array.from(source.matchAll(ICON_PLACEHOLDER_ELEMENT), ([, name]) => name)
@@ -646,17 +649,22 @@ function withFabricatorIcons(source: string) {
     .replace(ICON_PLACEHOLDER_ELEMENT, "<$1 />")
     .replace(
       importLines(["IconPlaceholder"], ICON_PLACEHOLDER).join("\n"),
-      importLines(names.sort(), FABRICATOR_ICONS_PACKAGE).join("\n")
+      importLines(names.sort(), iconsPackage).join("\n")
     )
 }
 
 /**
  * The registry item the CLI installs. It imports Fabricator's icons, the
  * default; with `icons: false`, placeholders resolve to the project's library.
+ * `themedIcons` draw the style the project's theme picks.
  */
 export function buildAppShellItem(
   rawOptions: PlaygroundOptions,
-  { icons = true, ...target }: { icons?: boolean } & AppShellTarget = {}
+  {
+    icons = true,
+    themedIcons = false,
+    ...target
+  }: { icons?: boolean; themedIcons?: boolean } & AppShellTarget = {}
 ) {
   const options = normalizeInstallOptions(rawOptions, target)
   const source = buildAppShellSource(options, target)
@@ -673,7 +681,14 @@ export function buildAppShellItem(
       {
         path: "registry/base-fabricator/blocks/app-shell-layout/app-shell-layout.tsx",
         type: "registry:component" as const,
-        content: icons ? withFabricatorIcons(source) : source,
+        content: icons
+          ? withFabricatorIcons(
+              source,
+              themedIcons
+                ? FABRICATOR_THEMED_ICONS_PACKAGE
+                : FABRICATOR_ICONS_PACKAGE
+            )
+          : source,
       },
       ...(root
         ? [

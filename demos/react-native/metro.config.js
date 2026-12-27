@@ -85,10 +85,12 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
       filePath: path.join(registry, "shared/lib/app-shell-model.ts"),
     }
   }
+  // The root's exports, drawn in the theme's icon style, so the demo's picker
+  // reaches the components and the examples alike.
   if (moduleName === "@fabricator-ui/icons-react-native") {
     return {
       type: "sourceFile",
-      filePath: path.join(icons, "dist/esm/index.js"),
+      filePath: path.join(icons, "dist/esm/themed.js"),
     }
   }
   if (

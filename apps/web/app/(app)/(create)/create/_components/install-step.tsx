@@ -185,7 +185,7 @@ export function InstallStep({
           // It scrolls, with nothing in it to focus, so keys reach it here.
           tabIndex={0}
           aria-label="The prompt for your AI agent"
-          className="absolute inset-0 no-scrollbar scroll-fade-y overflow-y-auto py-4 ps-4 pe-12 font-mono text-[13px] leading-relaxed wrap-anywhere whitespace-pre-wrap text-foreground/80 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="absolute inset-0 no-scrollbar scroll-fade-y overflow-y-auto py-4 ps-4 pe-12 font-mono type-code wrap-anywhere whitespace-pre-wrap text-foreground/80 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           {prompt}
         </section>

@@ -29,16 +29,17 @@
   @apply shrink-0 gap-(--density-2);
 }
 
-/* The title leads the header as a field that opens the date picker, framed
-     like Today and the view select beside it. It keeps a width that fits
-     most titles, so Today and the arrows stay put while the months change
-     length; a narrow calendar lets it shrink. */
+/* The title leads the header as a field that opens the date picker. It is a
+     control in a row of controls, so its text is a button's (the base size,
+     medium): place says it leads, not a larger size. It keeps a width that
+     fits most titles, so Today and the arrows stay put while the months
+     change length; a narrow calendar lets it shrink. */
 .cn-event-calendar-title {
-  @apply font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-balance wrap-anywhere;
+  @apply font-sans text-(length:--type-base-size) leading-(--type-base-leading) font-medium;
 }
 
 .cn-event-calendar-title-trigger {
-  @apply max-w-full min-w-44 justify-between gap-(--density-8) px-(--density-12) text-(length:--type-h4-size) leading-(--type-h4-leading) font-semibold tracking-(--type-h4-tracking) text-foreground group-data-compact/event-calendar:min-w-0;
+  @apply max-w-full min-w-44 justify-between gap-(--density-8) px-(--density-12) text-foreground tabular-nums group-data-compact/event-calendar:min-w-0;
 }
 
 .cn-event-calendar-title-icon {
@@ -138,15 +139,16 @@
   @apply border-b border-border/60;
 }
 
-/* Day headers: the weekday small and grey beside the date on one line,
-     centred in the column, whose hairline runs up through the header so each
-     day lines up with its time below. A header under 4.5rem (a week on a
-     phone) stacks the date under the weekday, and under 3rem the weekday
-     is a letter. FullCalendar's structure
-     zeroes the cell's padding (!important), so the spacing lives on the
-     content: 8 above and below. The date is semibold in a 30 circle, 6
-     from the weekday; today's weekday takes the primary text colour and its
-     date the filled circle, as in Google and Apple Calendar. */
+/* Day headers: "Mon 28" on one line at the month cells' size, the weekday
+     grey and the date in the text colour, centred in the column, whose
+     hairline runs up through the header so each day lines up with its time
+     below. A header under 4.5rem (a week on a phone) stacks the date under
+     the weekday, and under 3rem the weekday is a letter. FullCalendar's
+     structure zeroes the cell's padding (!important), so the spacing lives
+     on the content: 8 above and below. The date sits in the month cells' 24
+     circle, 4 from the weekday; today's weekday takes the primary text
+     colour and its date the filled circle, so today reads the same in every
+     view. */
 .cn-event-calendar-day-header {
   @apply @container justify-center border border-border/60 font-medium text-muted-foreground;
 }
@@ -160,15 +162,15 @@
 }
 
 .cn-event-calendar-day-header-content {
-  @apply flex-row items-center justify-center gap-(--density-6) py-(--density-8) @max-[4.5rem]:flex-col @max-[4.5rem]:gap-(--density-2);
+  @apply flex-row items-center justify-center gap-(--density-4) py-(--density-8) @max-[4.5rem]:flex-col @max-[4.5rem]:gap-(--density-2);
 }
 
 .cn-event-calendar-day-header-weekday {
-  @apply text-(length:--type-xs-size) leading-(--type-xs-leading) tracking-wide uppercase;
+  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-event-calendar-day-header-number {
-  @apply flex size-(--density-30) shrink-0 items-center justify-center rounded-full text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking) text-foreground tabular-nums transition-colors duration-feedback ease-feedback hover:bg-hover data-today:bg-primary data-today:text-primary-foreground data-today:hover:bg-primary-hover;
+  @apply flex size-(--density-24) shrink-0 items-center justify-center rounded-full text-(length:--type-sm-size) leading-(--type-sm-leading) font-medium text-foreground tabular-nums transition-colors duration-feedback ease-feedback hover:bg-hover data-today:bg-primary data-today:text-primary-foreground data-today:hover:bg-primary-hover;
 }
 
 /* Month cells: a hairline grid, the date's number top-centre,

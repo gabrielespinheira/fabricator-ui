@@ -418,7 +418,7 @@ export const NATIVE_DIFFERENCES: Record<
   },
   sidebar: {
     tier: "touch",
-    note: "On phones it reveals behind the page, following the finger, or slides over it from an edge swipe. `SidebarRail` toggles on a tap instead of resizing. Row actions always show on phones; on tablets they wait for the current row or a trackpad's hover, and a long press reaches the rest. `persist`, `shortcut`, `peek` and `onWidthChange` are accepted and do nothing.",
+    note: "On phones it reveals behind the page, following the finger, or slides over it from an edge swipe. `SidebarRail` toggles on a tap instead of resizing. Row actions always show on phones; on tablets they wait for the current row or a trackpad's hover, and a long press reaches the rest. `persist`, `shortcut`, `peek` and `onWidthChange` are accepted and do nothing. A `SubSidebar` in the sidebar keeps the page's state and props, but not a context the page itself provides: put that provider above the App Shell.",
   },
   skeleton: {
     tier: "same",

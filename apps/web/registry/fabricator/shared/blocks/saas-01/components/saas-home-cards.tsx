@@ -383,7 +383,7 @@ export function SaasHomeRecent({ isLoading }: { isLoading: boolean }) {
       title: "export.ts",
       detail: state.isMerged ? "merged" : `${added} lines added`,
       preview: (
-        <span className="flex size-full flex-col bg-surface-3 pt-(--density-12) font-mono text-(length:--type-xs-size) leading-(--type-base-leading) whitespace-pre">
+        <span className="flex size-full flex-col bg-surface-3 pt-(--density-12) font-mono type-code whitespace-pre">
           {lines.map(({ kind, content }, index) => (
             <span
               key={index}

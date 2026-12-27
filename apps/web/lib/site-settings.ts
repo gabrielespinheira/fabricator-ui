@@ -14,6 +14,12 @@ import {
   isDensityName,
 } from "@/registry/fabricator/density"
 import {
+  DEFAULT_ICON_STYLE,
+  ICON_STYLES,
+  type IconStyle,
+  isIconStyle,
+} from "@/registry/fabricator/icon-style"
+import {
   DEFAULT_LOADER,
   isLoaderName,
   type LoaderName,
@@ -36,6 +42,7 @@ import {
   isSpinnerVariant,
   type SpinnerVariant,
 } from "@/registry/fabricator/shared/lib/spinner-model"
+import { DEFAULT_SPINNER, SPINNER_NAMES } from "@/registry/fabricator/spinner"
 import {
   NEUTRAL_TINT,
   normalizeTint,
@@ -62,12 +69,15 @@ import {
  *
  * - sound: whether components play interface sounds (on by default).
  * - iconLibrary: the icon pack the site's previews render (Fabricator by default).
+ * - iconStyle: outline, fill or duotone, which Fabricator's pack alone has;
+ *   data-icon-style on <html>. Kept, unused, while another pack is chosen.
  * - radius: how round corners are, data-radius on <html> (medium by default;
  *   small, large or xlarge; registry/fabricator/radius.ts).
  * - motion: the motion speed, data-motion on <html> (smooth to instant, or off).
  * - density: compact, default or spacious, data-density on <html>.
  * - loader: skeleton or blueprint, how placeholders look while content
  *   loads; data-loader on <html>.
+ * - spinner: the pattern every Spinner draws; data-spinner on <html>.
  * - surface: the surfaces' tint and page lightness, --surface-hue, -chroma,
  *   -light and -dark on <html>.
  * - colors: each colour role's seed, --<role>-hue, -chroma and -lightness on
@@ -84,6 +94,15 @@ export const ICON_LIBRARIES = [
   { value: "remixicon", label: "Remix Icon" },
 ] as const
 
+export const ICON_STYLE_OPTIONS: readonly {
+  value: IconStyle
+  label: string
+}[] = [
+  { value: "outline", label: "Outline" },
+  { value: "fill", label: "Fill" },
+  { value: "duotone", label: "Duotone" },
+]
+
 export type SiteIconLibrary = (typeof ICON_LIBRARIES)[number]["value"]
 export type SiteRadius = RadiusSize
 
@@ -96,6 +115,7 @@ export type SiteMotion = (typeof MOTION_OPTIONS)[number]["value"]
 export type SiteSettings = {
   sound: boolean
   iconLibrary: SiteIconLibrary
+  iconStyle: IconStyle
   spinner: SpinnerVariant
   radius: SiteRadius
   motion: SiteMotion
@@ -111,7 +131,8 @@ export const SITE_SETTINGS_STORAGE_KEY = "fabricator-settings"
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   sound: true,
   iconLibrary: "fabricator",
-  spinner: "orbit",
+  iconStyle: DEFAULT_ICON_STYLE,
+  spinner: DEFAULT_SPINNER,
   radius: DEFAULT_RADIUS_SIZE,
   motion: "default",
   density: DEFAULT_DENSITY,
@@ -169,6 +190,9 @@ function read(): SiteSettings {
         ? stored.sound
         : DEFAULT_SITE_SETTINGS.sound,
     iconLibrary: resolveStoredIconLibrary(stored),
+    iconStyle: isIconStyle(stored.iconStyle)
+      ? stored.iconStyle
+      : DEFAULT_SITE_SETTINGS.iconStyle,
     spinner: isSpinnerVariant(stored.spinner)
       ? stored.spinner
       : DEFAULT_SITE_SETTINGS.spinner,
@@ -294,6 +318,11 @@ export function siteSettingsToTheme(settings: SiteSettings): Theme {
     motion: settings.motion,
     density: settings.density,
     loader: settings.loader,
+    spinner: settings.spinner,
+    iconStyle:
+      settings.iconLibrary === "fabricator"
+        ? settings.iconStyle
+        : DEFAULT_ICON_STYLE,
     font: settings.font,
   }
 }
@@ -317,7 +346,7 @@ export function applyTheme(theme: Theme) {
 
 /**
  * Runs before paint (inlined in <head>) so the radius (resolveStoredRadius), motion
- * speed, density, loader, font, surface tint or colour role doesn't flash the defaults
+ * speed, density, loader, spinner, icon style, font, surface tint or colour role doesn't flash the defaults
  * first. It can't import, so it repeats what applyTheme writes for the stored
  * settings; a test holds the two to the same attributes and seeds.
  */
@@ -325,7 +354,11 @@ export const SITE_SETTINGS_SCRIPT = `try{var s=JSON.parse(localStorage.getItem($
   SITE_SETTINGS_STORAGE_KEY
 )})||"{}"),r=document.documentElement,d=r.dataset,t=s.surface,h=s.radius;if(h==="pill")h="xlarge";if(${JSON.stringify(
   RADIUS_SIZES.filter((size) => size !== DEFAULT_RADIUS_SIZE)
-)}.indexOf(h)>-1)d.radius=h;if(s.motion&&s.motion!=="default")d.motion=s.motion;if(s.density==="compact"||s.density==="spacious")d.density=s.density;if(s.loader==="blueprint")d.loader=s.loader;if(s.font==="geist"||s.font==="sf-pro"||s.font==="noto-sans")d.font=s.font;function p(n,v){r.style.setProperty("--"+n,v)}if(t&&isFinite(t.hue)&&isFinite(t.chroma)){if(t.chroma>0&&t.chroma<=0.08){p("surface-hue",t.hue);p("surface-chroma",t.chroma)}var L=${JSON.stringify(
+)}.indexOf(h)>-1)d.radius=h;if(s.motion&&s.motion!=="default")d.motion=s.motion;if(s.density==="compact"||s.density==="spacious")d.density=s.density;if(s.loader==="blueprint")d.loader=s.loader;if(${JSON.stringify(
+  SPINNER_NAMES.filter((name) => name !== DEFAULT_SPINNER)
+)}.indexOf(s.spinner)>-1)d.spinner=s.spinner;if((s.iconLibrary||"fabricator")==="fabricator"&&${JSON.stringify(
+  ICON_STYLES.filter((style) => style !== DEFAULT_ICON_STYLE)
+)}.indexOf(s.iconStyle)>-1)d.iconStyle=s.iconStyle;if(s.font==="geist"||s.font==="sf-pro"||s.font==="noto-sans")d.font=s.font;function p(n,v){r.style.setProperty("--"+n,v)}if(t&&isFinite(t.hue)&&isFinite(t.chroma)){if(t.chroma>0&&t.chroma<=0.08){p("surface-hue",t.hue);p("surface-chroma",t.chroma)}var L=${JSON.stringify(
   SURFACE_LIGHTNESS
 )};for(var m in L)if(typeof t[m]==="number"&&t[m]>=0&&t[m]<=1&&t[m]!==L[m])p("surface-"+m,t[m])}var c=s.colors||{},k=${JSON.stringify(
   COLOR_ROLES

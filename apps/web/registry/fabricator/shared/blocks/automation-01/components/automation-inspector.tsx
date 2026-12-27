@@ -207,7 +207,7 @@ function StepDetails({ canvas, node }: StepProps) {
       {output !== undefined && (
         <Section title="Last test run">
           <div className="flex flex-col gap-(--density-4) rounded-(--radius-control) bg-muted px-(--density-12) py-(--density-8)">
-            <span className="font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) wrap-break-word">
+            <span className="font-mono type-code wrap-break-word">
               {output}
             </span>
             <span className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground tabular-nums">

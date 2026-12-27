@@ -65,6 +65,8 @@ describe("parseTheme", () => {
       motion: "snappy",
       density: "spacious",
       loader: "blueprint",
+      spinner: "quad-fold",
+      iconStyle: "fill",
       font: "geist",
     })
     const parsed = parseTheme(themeToString(theme))
@@ -97,6 +99,8 @@ describe("getThemeAttributes", () => {
           density: "compact",
           motion: "off",
           loader: "blueprint",
+          spinner: "quad-fold",
+          iconStyle: "fill",
           font: "geist",
           fontHeading: "noto-sans",
         })
@@ -106,6 +110,8 @@ describe("getThemeAttributes", () => {
       "data-density": "compact",
       "data-motion": "off",
       "data-loader": "blueprint",
+      "data-spinner": "quad-fold",
+      "data-icon-style": "fill",
       "data-font": "geist",
       "data-font-heading": "noto-sans",
     })

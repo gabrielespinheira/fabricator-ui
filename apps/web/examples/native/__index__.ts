@@ -323,15 +323,20 @@ export const NATIVE_RELEASES: Record<string, "new" | "updated"> = {
   "chain-of-thought": "updated",
   "code-editor": "new",
   "controls": "new",
+  "data-table": "updated",
   "editor": "updated",
+  "file-diff": "updated",
   "folder": "updated",
   "markdown": "updated",
   "mcp-app": "updated",
   "message": "updated",
   "resource-timeline": "new",
+  "spinner": "updated",
   "sweep": "new",
+  "syntax-highlight": "updated",
   "thread": "updated",
   "tool-approval": "updated",
+  "tool-call": "updated",
 }
 
 /** Icons new in a recent release, as `ui:`, `brands:` or `files:` keys. */

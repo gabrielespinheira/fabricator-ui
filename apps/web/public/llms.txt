@@ -147,7 +147,6 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
 - [Label](https://fabricator.sharphaw.com/docs/components/label.md): Renders an accessible label associated with controls.
 - [Multi Select](https://fabricator.sharphaw.com/docs/components/multi-select.md): Pick several options from a searchable list, shown as chips in the field.
 - [Password Strength](https://fabricator.sharphaw.com/docs/components/password-strength.md): Four bars under a password field that fill as the password gets stronger.
-- [Properties](https://fabricator.sharphaw.com/docs/components/properties.md): Typed values read and edited as rows, with files, settings behind each label, validation, and types of your own.
 - [Radio Group](https://fabricator.sharphaw.com/docs/components/radio-group.md): A set of checkable buttons—known as radio buttons—where no more than one of the buttons can be checked at a time.
 - [Rating](https://fabricator.sharphaw.com/docs/components/rating.md): A row of stars that holds a score, in whole or half stars, yellow by default or in your primary and status colours.
 - [Select](https://fabricator.sharphaw.com/docs/components/select.md): Displays a list of options for the user to pick from—triggered by a button.
@@ -235,6 +234,7 @@ Browse every component as a live demo at https://fabricator.sharphaw.com/compone
   - [Record View](https://fabricator.sharphaw.com/docs/components/record-view.md): One record beside, over or instead of the screen it was opened from.
 - [Markdown](https://fabricator.sharphaw.com/docs/components/markdown.md): Markdown drawn with the document typography the Editor uses.
 - [Morph Island](https://fabricator.sharphaw.com/docs/components/morph-island.md): One pill that morphs between live activities, such as a timer, an upload or a call.
+- [Properties](https://fabricator.sharphaw.com/docs/components/properties.md): Typed values read and edited as rows, with files, settings behind each label, validation, and types of your own.
 - [Resource Timeline](https://fabricator.sharphaw.com/docs/components/resource-timeline.md): A scheduler with rooms, people or machines down the side and time across, with drag between rows, overlap rules, nested rows and events shared with the Event Calendar.
 - [Sweep](https://fabricator.sharphaw.com/docs/components/sweep.md): A screen that changes behind a light, opened from the button that was pressed, for the one step that changes everything, such as paying or signing in.
 - [Syntax Highlight](https://fabricator.sharphaw.com/docs/components/syntax-highlight.md): Code coloured by the foundations' syntax tokens, in over 30 languages.

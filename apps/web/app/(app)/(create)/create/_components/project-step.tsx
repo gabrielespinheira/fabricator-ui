@@ -71,7 +71,13 @@ import {
 type StepProps = {
   choices: SetupChoices
   enableTauriMobile: boolean
+  /** Whether this setup installs the package. */
+  isPackage: boolean
+  /** Why these apps can't have the package. */
   packageError: string | null
+  /** Why the look copies components in instead. */
+  sourceNote: React.ReactNode
+  onUsePackage: () => void
   onChange: (patch: Partial<SetupChoices>) => void
   /** Leaving Desktop clears what only a window can use. */
   onDesktopRemoved: () => void
@@ -460,7 +466,10 @@ function ProjectApps({
 export function ProjectControls({
   choices,
   enableTauriMobile,
+  isPackage,
   packageError,
+  sourceNote,
+  onUsePackage,
   onChange,
   onDesktopRemoved,
   onNext,
@@ -470,14 +479,10 @@ export function ProjectControls({
   const distribution = (
     <StepSection title="Install components">
       <RadioGroup
-        value={
-          choices.distribution === "package" && !packageError
-            ? "package"
-            : "source"
-        }
+        value={isPackage ? "package" : "source"}
         onValueChange={(value) => {
-          if (value === "source" || (value === "package" && !packageError))
-            onChange({ distribution: value })
+          if (value === "source") onChange({ distribution: value })
+          if (value === "package" && !packageError) onUsePackage()
         }}
         className="grid gap-3 sm:grid-cols-2"
       >
@@ -493,10 +498,12 @@ export function ProjectControls({
           description="Every component's code, yours to edit."
         />
       </RadioGroup>
-      {/* An error takes the link's line, so it moves nothing below. */}
-      {packageError ? (
+      {/* An error or a note takes the link's line, so it moves nothing below. */}
+      {packageError || sourceNote ? (
         <FieldDescription role="status">
-          {packageError} Components are copied in.
+          {packageError
+            ? `${packageError} Components are copied in.`
+            : sourceNote}
         </FieldDescription>
       ) : (
         <Link
@@ -551,7 +558,7 @@ export function ProjectControls({
       {isExisting ? (
         <div className="flex flex-col gap-2 text-[13px] leading-relaxed text-muted-foreground">
           <p>
-            {choices.distribution === "package"
+            {isPackage
               ? "Works with Next.js App Router, Vite React and Expo."
               : "Works with Next.js, Vite, TanStack Start, React Router, Astro and Laravel on React 19 and Tailwind CSS v4, and with Expo."}
           </p>

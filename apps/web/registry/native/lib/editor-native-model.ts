@@ -161,6 +161,8 @@ type EditorTheme = {
   fontFamilyMono: string
   fontSize: number
   lineHeight: number
+  codeFontSize: number
+  codeLineHeight: number
   headingSizes: number[]
   paragraphSpacing: number
   indentWidth: number
@@ -211,6 +213,8 @@ function getEditorTheme(
   fonts: EditorThemeFonts,
   syntax: Record<string, string>,
   colors: EditorThemeColors,
+  /** Syntax Highlight's size and line in points, `--type-code-*`. */
+  code: { size: number; leading: number },
   fontScale = 1
 ): EditorTheme {
   const type = DOCUMENT_TYPE[size]
@@ -223,6 +227,8 @@ function getEditorTheme(
     fontScale,
     fontSize: type.body * fontScale,
     lineHeight: type.lineHeight,
+    codeFontSize: code.size * fontScale,
+    codeLineHeight: code.leading / code.size,
     headingSizes: type.headings.map((value) => value * fontScale),
     paragraphSpacing: type.blockGap * fontScale,
     indentWidth: type.indent * fontScale,

@@ -131,7 +131,7 @@ describe("the items a setup installs", () => {
     ).not.toContain("@fabricator/spinner")
     expect(
       getWebItems(
-        setup({ project: "existing", spinner: "cascade" }),
+        setup({ project: "existing", look: { spinner: "cascade" } }),
         SITE,
         "vite",
         []
@@ -155,7 +155,7 @@ describe("the items a setup installs", () => {
 })
 
 it("carries the spinner into web and native init", () => {
-  const selected = setup({ spinner: "cascade" })
+  const selected = setup({ look: { spinner: "cascade" } })
   expect(
     new URL(buildSetupInitUrl(selected, SITE)).searchParams.get("spinner")
   ).toBe("cascade")
@@ -170,4 +170,15 @@ it("installs the spinner even without an App Shell", () => {
     "@fabricator/spinner"
   )
   expect(getNativeItems(selected, SITE, [])).toContain("@fabricator/spinner")
+})
+
+it("asks for themed icons where the theme can change them", () => {
+  const icons = (patch: Parameters<typeof setup>[0]) =>
+    new URL(buildShellUrl(setup(patch), SITE, "next")).searchParams.get("icons")
+  expect(icons({ distribution: "package" })).toBe("fabricator-themed")
+  expect(icons({ distribution: "source" })).toBeNull()
+  expect(icons({ distribution: "source", look: { iconStyle: "fill" } })).toBe(
+    "fabricator-themed"
+  )
+  expect(icons({ distribution: "source", iconLibrary: "tabler" })).toBeNull()
 })

@@ -27,7 +27,11 @@ import {
   getFabricatorSiteUrl,
 } from "@/registry/fabricator"
 import { collectExplorerItems } from "@/registry/fabricator/explorer-catalog"
-import { toFabricatorIconsDocument } from "@/registry/fabricator/fabricator-icons"
+import {
+  mapDocumentSources,
+  toFabricatorIconsDocument,
+  toThemedIconsImports,
+} from "@/registry/fabricator/fabricator-icons"
 import { toFabricatorStylesheet } from "@/registry/fabricator/foundations"
 import {
   FABRICATOR_EXCLUDED_ITEMS,
@@ -1667,18 +1671,20 @@ async function buildRegistryJsonFile(styleName: string) {
   await fs.writeFile(tempRegistryPath, fixedRegistryJson)
 }
 
-// A second copy of a Fabricator style's registry, for projects on Fabricator's
-// icons (registry/fabricator/fabricator-icons.ts). Every item is copied, icons or
-// not, so serving it never depends on a rewrite falling through to the first.
+// Two more copies of a Fabricator style's registry, for projects on Fabricator's
+// icons (registry/fabricator/fabricator-icons.ts): one with outline icons, one
+// whose icons follow the theme. Every item is copied, icons or not, so serving it
+// never depends on a rewrite falling through to the first.
 async function buildFabricatorIconsCopy(styleName: string) {
   const from = path.join(process.cwd(), getRegistryOutputPath(styleName))
-  const to = path.join(
-    process.cwd(),
-    "public/r/styles/icons-fabricator",
-    styleName.replace(/-fabricator$/, "")
-  )
-  await rimraf(to)
-  await fs.mkdir(to, { recursive: true })
+  const base = styleName.replace(/-fabricator$/, "")
+  const styles = path.join(process.cwd(), "public/r/styles")
+  const outline = path.join(styles, "icons-fabricator", base)
+  const themed = path.join(styles, "icons-themed", base)
+  for (const folder of [outline, themed]) {
+    await rimraf(folder)
+    await fs.mkdir(folder, { recursive: true })
+  }
   const files = (await fs.readdir(from)).filter((file) =>
     file.endsWith(".json")
   )
@@ -1690,8 +1696,12 @@ async function buildFabricatorIconsCopy(styleName: string) {
       applyIconTransform(code, `${styleName}/${file}/${source}`)
     )
     await fs.writeFile(
-      path.join(to, file),
+      path.join(outline, file),
       `${JSON.stringify(copy, null, 2)}\n`
+    )
+    await fs.writeFile(
+      path.join(themed, file),
+      `${JSON.stringify(mapDocumentSources(copy, toThemedIconsImports), null, 2)}\n`
     )
   })
 }

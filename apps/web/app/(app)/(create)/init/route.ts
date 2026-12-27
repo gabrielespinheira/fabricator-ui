@@ -17,7 +17,6 @@ import {
   withInstallFont,
 } from "@/registry/fabricator-init"
 import { lookCssVars, parseLook } from "@/registry/fabricator/look"
-import { isSpinnerVariant } from "@/registry/fabricator/shared/lib/spinner-model"
 import {
   buildNativeInit,
   isNativeInit,
@@ -44,19 +43,12 @@ export async function GET(request: NextRequest) {
     }
     const base = request.nextUrl.searchParams.get("base")
     if (base && isRemovedBase(base)) return createRemovedBaseResponse(base)
-    const spinner = request.nextUrl.searchParams.get("spinner") ?? "orbit"
-    if (!isSpinnerVariant(spinner)) {
-      return NextResponse.json(
-        { error: `Unknown spinner "${spinner}".` },
-        { status: 400 }
-      )
-    }
     if (isNativeInit(request.nextUrl.searchParams)) {
       const look = parseNativeLook(request.nextUrl.searchParams)
       if (!look.success) {
         return NextResponse.json({ error: look.error }, { status: 400 })
       }
-      return NextResponse.json(buildNativeInit(look.look, spinner))
+      return NextResponse.json(buildNativeInit(look.look))
     }
 
     const resolved = resolveFabricatorSearchParams(request.nextUrl.searchParams)
@@ -95,7 +87,6 @@ export async function GET(request: NextRequest) {
         config: result.data,
         palette: usesFabricatorPalette(request.nextUrl.searchParams),
         look: lookResult.look,
-        spinner,
         icons: usesFabricatorIcons(request.nextUrl.searchParams),
         isPartial: onlyResult.parts !== undefined,
         parts: onlyResult.parts,

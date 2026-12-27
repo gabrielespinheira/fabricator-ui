@@ -131,6 +131,10 @@ type EditorNativeTheme = {
   fontSize: number
   /** A multiple of each paragraph's font size, as CSS's unitless line-height. */
   lineHeight: number
+  /** A code block's size, in points; 14 at the default text size when left out. */
+  codeFontSize?: number
+  /** A multiple of `codeFontSize`; 1.625 when left out. */
+  codeLineHeight?: number
   /** [h1, h2, h3, h4, h5, h6], in points. */
   headingSizes: number[]
   /** Points between paragraphs. */

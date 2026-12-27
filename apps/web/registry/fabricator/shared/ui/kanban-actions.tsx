@@ -148,9 +148,9 @@ function getKanbanCardGroups<Item>(
                   <IconPlaceholder
                     lucide="MaximizeIcon"
                     tabler="IconMaximize"
-                    hugeicons="PlusSignIcon"
-                    phosphor="PlusIcon"
-                    remixicon="RiAddLine"
+                    hugeicons="ArrowExpandIcon"
+                    phosphor="CornersOutIcon"
+                    remixicon="RiFullscreenLine"
                   />
                 ),
                 shortcut: "↵",

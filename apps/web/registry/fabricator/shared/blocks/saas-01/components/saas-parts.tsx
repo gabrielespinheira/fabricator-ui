@@ -36,6 +36,12 @@ import {
   ItemTitle,
 } from "@/registry/bases/__base__/ui/item"
 import {
+  SidebarContent,
+  SubSidebar,
+  SubSidebarHeader,
+  useSidebar,
+} from "@/registry/bases/__base__/ui/sidebar"
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -196,43 +202,55 @@ export function SaasHeader({
 }
 
 /**
- * A list beside the record it opens. A phone has room for one of them, so it
- * starts on the list and opens a record over it.
+ * An app's records, in the sidebar in place of the other apps, so the open one
+ * has the whole main column. On a phone they are the page until one opens, and
+ * its header leads back to them. Write it before SaasHeader.
  */
-export function SaasPanes({
-  listLabel,
-  listWidth = "w-72",
-  list,
+export function SaasSubSidebar({
+  label,
+  action,
+  filters,
   children,
 }: {
-  listLabel: string
-  listWidth?: string
-  list: React.ReactNode
+  label: string
+  /** The app's main action, for the phone, where the list is the page. */
+  action?: React.ReactNode
+  /** A search field, tabs: what stays while the rows scroll. */
+  filters?: React.ReactNode
+  /** The rows. */
   children: React.ReactNode
 }) {
   const { state } = useSaas()
   const { size } = useAppShell()
-  const isPhone = size === "phone"
-
-  const listPane = (!isPhone || !state.isDetail) && (
-    <section
-      aria-label={listLabel}
-      className={cn(
-        "flex min-h-0 shrink-0 flex-col",
-        isPhone ? "w-full" : listWidth
-      )}
-    >
-      {list}
-    </section>
-  )
+  const { setOpenMobile } = useSidebar()
 
   return (
-    <div data-slot="saas-panes" className="flex min-h-0 min-w-0 flex-1">
-      {listPane}
-      {(!isPhone || state.isDetail) && (
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
-      )}
-    </div>
+    <SubSidebar label={label} mobile={state.isDetail ? "sidebar" : "page"}>
+      <SubSidebarHeader>
+        {size === "phone" && !state.isDetail && (
+          <>
+            {action}
+            <AppShellPanelTrigger panel="linked" view="linked">
+              {saasIcons.link}
+            </AppShellPanelTrigger>
+          </>
+        )}
+      </SubSidebarHeader>
+      <div className="flex flex-col gap-(--density-gap-8) px-(--density-8) pb-(--density-8)">
+        {filters}
+      </div>
+      <SidebarContent
+        // Picking a record in a phone's sidebar uncovers it.
+        onClick={(event) => {
+          const { target } = event
+          if (target instanceof Element && target.closest("[data-saas-row]")) {
+            setOpenMobile(false)
+          }
+        }}
+      >
+        <div className="px-(--density-8) pb-(--density-8)">{children}</div>
+      </SidebarContent>
+    </SubSidebar>
   )
 }
 

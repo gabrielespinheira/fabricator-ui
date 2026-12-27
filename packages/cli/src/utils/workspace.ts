@@ -16,7 +16,7 @@ import { parsePackageName } from "@fabricator-ui/setup"
 import { z } from "zod"
 
 import { type ComponentsJson, readComponentsJson, serialize } from "./config"
-import { NAMESPACE } from "./names"
+import { NAMESPACE, THEMED_ICONS } from "./names"
 import { isReactNativeProject, readPackageJson } from "./native"
 
 /** Copy-in components import the registry's name; package apps import their scope's. */
@@ -25,7 +25,7 @@ const LUCIDE_PACKAGE = "lucide-react"
 const FABRICATOR_ICON_IMPORT = /["'`]@fabricator-ui\/icons(?:["'`]|\/)/
 const LUCIDE_ICON_IMPORT = /["'`]lucide-react(?:["'`]|\/)/
 const FABRICATOR_ICON_REGISTRY = z.object({
-  params: z.object({ icons: z.literal("fabricator") }),
+  params: z.object({ icons: z.enum(["fabricator", THEMED_ICONS]) }),
 })
 
 // `exports` and `workspaces` take many shapes, and this reads any package.json

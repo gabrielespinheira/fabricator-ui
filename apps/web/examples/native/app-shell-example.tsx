@@ -2,6 +2,7 @@ import * as React from "react"
 import { Example, ExampleWrapper } from "@/examples/native/example"
 import {
   ActivityIcon,
+  ArrowLeftIcon,
   BellIcon,
   BoxIcon,
   CalendarIcon,
@@ -51,6 +52,7 @@ import {
   AppShellPanelView,
   AppShellStatusBar,
   AppShellTitlebar,
+  useAppShell,
   useShellPanel,
 } from "@/registry/native/ui/app-shell"
 import { Button } from "@/registry/native/ui/button"
@@ -60,6 +62,8 @@ import {
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
+  SubSidebar,
+  SubSidebarHeader,
 } from "@/registry/native/ui/sidebar"
 import { Text } from "@/registry/native/ui/text"
 import { UserMenu } from "@/registry/native/ui/user-menu"
@@ -358,6 +362,131 @@ function Shell({
   )
 }
 
+const PAGES: AppNavGroup[] = [
+  {
+    id: "main",
+    items: [
+      { id: "home", label: "Home", href: "/home", icon: HomeIcon },
+      {
+        id: "support",
+        label: "Support",
+        href: "/support",
+        icon: LifeBuoyIcon,
+        badge: 3,
+      },
+      {
+        id: "calendar",
+        label: "Calendar",
+        href: "/calendar",
+        icon: CalendarIcon,
+      },
+    ],
+  },
+]
+
+const CASES = [
+  ["Harbor Hotels", "The invoice shows the wrong VAT number", "4m"],
+  ["Northwind", "Two people can't sign in since this morning", "1h"],
+  ["Linden Studio", "Can we export the report as a spreadsheet?", "3h"],
+  ["Pine Street Clinic", "Please move us to yearly billing", "5h"],
+  ["Orbit Freight", "The import stopped at row 4,200", "1d"],
+  ["Kestrel Foods", "How do we add a second workspace?", "1d"],
+  ["Maple Academy", "Thanks, the new charts are great", "2d"],
+  ["Tidewater Bank", "We need the security report again", "2d"],
+  ["Juniper Homes", "A guest can see the budget page", "3d"],
+  ["Atlas Museum", "Is there a discount for non-profits?", "4d"],
+  ["Copper Kettle", "Our logo looks blurry in emails", "5d"],
+].map(([label = "", description, badge]) => ({
+  id: label,
+  label,
+  description,
+  badge,
+}))
+
+/** Its Support page brings its own list, in the sidebar or as a phone's page. */
+function SupportApp() {
+  const [page, setPage] = React.useState("support")
+  return (
+    <AppShell storage={null} hasSubSidebar={page === "support"}>
+      <Sidebar collapsible="icon">
+        <SidebarHeader>
+          <WorkspaceSwitcher
+            workspaces={WORKSPACES}
+            activeId="acme"
+            onSelect={() => {}}
+          />
+        </SidebarHeader>
+        <SidebarContent>
+          <AppNav
+            groups={PAGES}
+            activeId={page}
+            onNavigate={({ id }) => setPage(id)}
+          />
+        </SidebarContent>
+        <SidebarFooter>
+          <UserMenu user={USER} />
+        </SidebarFooter>
+        <SidebarRail />
+      </Sidebar>
+      <AppShellMain>
+        {page === "support" ? (
+          <SupportPage />
+        ) : (
+          <AppShellHeader>
+            <Text className="flex-1 font-medium capitalize">{page}</Text>
+          </AppShellHeader>
+        )}
+        <AppNavBottomBar
+          groups={PAGES}
+          activeId={page}
+          onNavigate={({ id }) => setPage(id)}
+        />
+      </AppShellMain>
+    </AppShell>
+  )
+}
+
+function SupportPage() {
+  const [openId, setOpenId] = React.useState<string | null>(null)
+  const openCase = CASES.find(({ id }) => id === openId)
+  const hasBack = useAppShell().size === "phone" && openCase !== undefined
+  return (
+    <>
+      <SubSidebar label="Support" mobile={openCase ? "sidebar" : "page"}>
+        <SubSidebarHeader />
+        <SidebarContent>
+          <AppNav
+            accessibilityLabel="Cases"
+            groups={[{ id: "cases", items: CASES }]}
+            activeId={openId}
+            onNavigate={({ id }) => setOpenId(id)}
+          />
+        </SidebarContent>
+      </SubSidebar>
+      <AppShellHeader trigger={hasBack ? "never" : "auto"}>
+        {hasBack ? (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            accessibilityLabel="Back to Support"
+            onPress={() => setOpenId(null)}
+          >
+            <ArrowLeftIcon />
+          </Button>
+        ) : null}
+        <Text className="flex-1 font-medium" numberOfLines={1}>
+          {openCase?.label ?? "Support"}
+        </Text>
+      </AppShellHeader>
+      <AppShellContent size="md">
+        <Text className="text-muted-foreground">
+          {openCase?.description ?? "Choose a case to read it."}
+        </Text>
+      </AppShellContent>
+    </>
+  )
+}
+
 function AppShellExample() {
   return (
     <ExampleWrapper>
@@ -367,6 +496,14 @@ function AppShellExample() {
       >
         <Frame>
           <Shell />
+        </Frame>
+      </Example>
+      <Example
+        title="A page that brings its own list to the sidebar"
+        className="p-0"
+      >
+        <Frame>
+          <SupportApp />
         </Frame>
       </Example>
       <Example

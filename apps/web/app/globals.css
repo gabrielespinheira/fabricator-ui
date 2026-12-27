@@ -300,11 +300,10 @@
     border-color: var(--border);
     margin-top: calc(var(--spacing) * 6);
     overflow: hidden;
-    font-size: var(--type-code-size);
-    line-height: var(--type-code-leading);
     outline: none;
     position: relative;
-    @apply -mx-1 md:-mx-1;
+    /* Syntax Highlight's type, as in the previews beside it. */
+    @apply -mx-1 type-code md:-mx-1;
 
     /* The title comes before the code, so its siblings say what `:has()` on
        the figure would: that form restyled every element with a data-slot on
@@ -435,8 +434,6 @@
     border-radius: var(--radius-sm);
     padding-inline: 0.3rem;
     padding-block: 0.1rem;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
   }
 }
 

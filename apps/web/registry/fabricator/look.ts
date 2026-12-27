@@ -9,8 +9,8 @@
 // hue and strength; its exact form is `<hue>_<chroma>_<light>_<dark>`, with the
 // lightness of the two pages. The rest: `radius=small|large|xlarge`,
 // `motion=<speed>`, `density=<compact|spacious>`, `loader=blueprint`,
-// `font=<geist|sf-pro|noto-sans>` and, for headings in another face,
-// `fontHeading=<typeface>`. Only values that differ from the defaults are
+// `spinner=<pattern>`, `iconStyle=<fill|duotone>` for Fabricator Icons,
+// `font=<geist|sf-pro|noto-sans>` and, for headings in another face, `fontHeading=<typeface>`. Only values that differ from the defaults are
 // written. `font` and `fontHeading` are also the shadcn params that install
 // the fonts (withInstallFont).
 
@@ -33,6 +33,12 @@ import {
   toDensityVars,
 } from "@/registry/fabricator/density"
 import { SURFACE_PALETTE_LINKS } from "@/registry/fabricator/foundation-tokens"
+import {
+  DEFAULT_ICON_STYLE,
+  getIconStyleVars,
+  ICON_STYLES,
+  type IconStyle,
+} from "@/registry/fabricator/icon-style"
 import {
   DEFAULT_LOADER,
   LOADER_NAMES,
@@ -58,6 +64,11 @@ import {
   toChangedRadiusVars,
   toRadiusSize,
 } from "@/registry/fabricator/radius"
+import {
+  DEFAULT_SPINNER,
+  SPINNER_NAMES,
+  type SpinnerName,
+} from "@/registry/fabricator/spinner"
 import {
   hexToOklch,
   isNeutralTint,
@@ -87,6 +98,10 @@ export type FabricatorLook = {
   motion: LookMotion
   density: DensityName
   loader: LoaderName
+  /** The pattern of every Spinner without a `variant`. */
+  spinner: SpinnerName
+  /** The style of Fabricator's icons: outline, fill or duotone. */
+  iconStyle: IconStyle
   font: Typeface
   /** The headings' face, when it isn't `font`'s: a typeface or a shadcn font. */
   fontHeading?: string
@@ -100,6 +115,8 @@ export const DEFAULT_LOOK: FabricatorLook = {
   motion: DEFAULT_MOTION_SPEED,
   density: DEFAULT_DENSITY,
   loader: DEFAULT_LOADER,
+  spinner: DEFAULT_SPINNER,
+  iconStyle: DEFAULT_ICON_STYLE,
   font: DEFAULT_TYPEFACE,
 }
 
@@ -111,6 +128,8 @@ export const LOOK_PARAM_NAMES = [
   "motion",
   "density",
   "loader",
+  "spinner",
+  "iconStyle",
   "font",
   "fontHeading",
 ] as const
@@ -233,6 +252,12 @@ export function lookToSearchParams(look: FabricatorLook) {
     params.set("density", look.density)
   }
   if (look.loader !== DEFAULT_LOOK.loader) params.set("loader", look.loader)
+  if (look.spinner !== DEFAULT_LOOK.spinner) {
+    params.set("spinner", look.spinner)
+  }
+  if (look.iconStyle !== DEFAULT_LOOK.iconStyle) {
+    params.set("iconStyle", look.iconStyle)
+  }
   if (look.font !== DEFAULT_LOOK.font) params.set("font", look.font)
   if (look.fontHeading && look.fontHeading !== look.font) {
     params.set("fontHeading", look.fontHeading)
@@ -317,6 +342,22 @@ export function parseLook(
     }
   }
 
+  const spinner = searchParams.get("spinner") ?? base.spinner
+  if (!isOneOf(SPINNER_NAMES, spinner)) {
+    return {
+      success: false,
+      error: `Invalid "spinner": ${spinner}. Use one of: ${SPINNER_NAMES.join(", ")}.`,
+    }
+  }
+
+  const iconStyle = searchParams.get("iconStyle") ?? base.iconStyle
+  if (!isOneOf(ICON_STYLES, iconStyle)) {
+    return {
+      success: false,
+      error: `Invalid "iconStyle": ${iconStyle}. Use one of: ${ICON_STYLES.join(", ")}.`,
+    }
+  }
+
   // Any other shadcn font (`font=figtree`) is shadcn's to install, and the
   // look keeps its default typeface.
   const fontParam = searchParams.get("font")
@@ -342,6 +383,8 @@ export function parseLook(
       motion,
       density,
       loader,
+      spinner,
+      iconStyle,
       font,
       ...(fontHeading && { fontHeading }),
     },
@@ -352,7 +395,8 @@ export function parseLook(
  * The cssVars a look adds on top of the Fabricator palette. A tinted surface
  * or a changed role also points the theme tokens at the live recipes, so they
  * follow `--surface-*` and `--<role>-*` (what the Colors page tells a
- * project to paste).
+ * project to paste). The spinner's variables come from its own model, which
+ * /init adds (fabricator-init.ts).
  */
 export function lookCssVars(look: FabricatorLook) {
   const light: Record<string, string> = {}
@@ -396,6 +440,11 @@ export function lookCssVars(look: FabricatorLook) {
 
   // Likewise the loader: data-loader still switches any part of the page.
   if (look.loader !== DEFAULT_LOADER) Object.assign(light, LOADERS[look.loader])
+
+  // The icons' layers: data-icon-style still switches any part of the page.
+  if (look.iconStyle !== DEFAULT_ICON_STYLE) {
+    Object.assign(light, getIconStyleVars(look.iconStyle))
+  }
 
   // The fonts install through the shadcn `font` and `fontHeading` params;
   // SF Pro adds the system font in front of them.

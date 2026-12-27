@@ -16,6 +16,7 @@ import {
   SaasProvider,
   useSaas,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
+import { SUB_SIDEBAR_APPS } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-apps"
 import {
   AppShell,
   AppShellMain,
@@ -35,10 +36,21 @@ import {
 
 export default function SaasPage() {
   return (
-    <AppShell storageKey="saas-01">
-      <SaasProvider>
-        <Workspace />
-      </SaasProvider>
+    <SaasProvider>
+      <Shell />
+    </SaasProvider>
+  )
+}
+
+function Shell() {
+  const { state, answers } = useSaas()
+  // One that didn't load has no records to list.
+  const hasSubSidebar = SUB_SIDEBAR_APPS.some(
+    (app) => app === state.app && answers[app] !== "failed"
+  )
+  return (
+    <AppShell storageKey="saas-01" hasSubSidebar={hasSubSidebar}>
+      <Workspace />
     </AppShell>
   )
 }

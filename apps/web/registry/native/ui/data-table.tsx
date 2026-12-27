@@ -46,6 +46,7 @@ import {
   formatDataTableAggregate,
   getAggregateOptions,
   getAggregateValue,
+  getColumnShares,
   getDefaultOperator,
   getEditText,
   getFilterKind,
@@ -983,7 +984,7 @@ function DataTableContent<TData extends RowData>({
     [requestMore, requestRows]
   )
 
-  // Widths: each column its size, the slack shared by the flexible ones.
+  // Widths: each column its size and its share of the room left over.
   const [viewportWidth, setViewportWidth] = React.useState(0)
   const columnsWidth = headers.reduce(
     (total, header) => total + header.column.getSize(),
@@ -993,11 +994,22 @@ function DataTableContent<TData extends RowData>({
   // Without an actions column, room at the end for the view button.
   const trailing = hasEndColumn ? 0 : 44
   const width = Math.max(viewportWidth, columnsWidth + trailing)
-  const flexible = headers.filter(({ column }) => !column.columnDef.meta?.kind)
+  const shares = getColumnShares(
+    headers.map(({ column }) => ({
+      size: column.getSize(),
+      type: column.columnDef.meta?.type,
+      fixed:
+        column.columnDef.meta?.kind !== undefined ||
+        table.state.columnSizing[column.id] !== undefined,
+    }))
+  )
+  const room = width - columnsWidth - trailing
   function getColumnWidth(column: ColumnOf<TData>) {
-    if (column.columnDef.meta?.kind || !flexible.length) return column.getSize()
-    return (
-      column.getSize() + (width - columnsWidth - trailing) / flexible.length
+    const share =
+      shares[headers.findIndex((header) => header.column.id === column.id)] ?? 0
+    return Math.min(
+      column.getSize() + room * share,
+      column.columnDef.maxSize ?? Number.MAX_SAFE_INTEGER
     )
   }
   const maxScroll = Math.max(0, width - viewportWidth)

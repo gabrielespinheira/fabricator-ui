@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import cliPackage from "../../package.json" with { type: "json" }
 import { importedPackages } from "../utils/imports"
 import { logger } from "../utils/logger"
-import { eject } from "./eject"
+import { eject, getEjectUrl } from "./eject"
 
 const BUTTON = {
   type: "registry:ui",
@@ -99,7 +99,7 @@ beforeEach(() => {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string | URL) =>
-      String(url).endsWith("/button.json")
+      new URL(url).pathname.endsWith("/button.json")
         ? Response.json(BUTTON)
         : Response.json({ type: "registry:block", files: [] })
     )
@@ -131,6 +131,19 @@ describe("eject", () => {
       JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"))
         .fabricator.ejected
     ).toEqual({ button: cliPackage.version })
+  })
+
+  // Without the copy, an item's icons are placeholders only shadcn's CLI fills in.
+  it("takes the copy whose icons follow the app's theme", async () => {
+    app()
+    await eject(["button"], { cwd: root, dryRun: true })
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining("/button.json?icons=fabricator-themed"),
+      expect.anything()
+    )
+    expect(getEjectUrl("https://x.dev", "select", true)).toBe(
+      "https://x.dev/r/fabricator/native/select.json?icons=fabricator-themed"
+    )
   })
 
   it("adds what the source imports and the app lacks, at the package's versions", async () => {

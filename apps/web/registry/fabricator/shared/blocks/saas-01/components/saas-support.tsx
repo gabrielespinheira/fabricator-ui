@@ -17,9 +17,9 @@ import {
   SaasHeader,
   SaasLinkButton,
   SaasList,
-  SaasPanes,
   SaasRow,
   SaasStatusLabel,
+  SaasSubSidebar,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
 import {
   notifySaas,
@@ -98,86 +98,80 @@ export default function SaasSupport() {
 
   return (
     <>
+      <SaasSubSidebar
+        label="Support"
+        filters={
+          <ToggleGroup
+            aria-label="Show"
+            size="sm"
+            value={[tab]}
+            onValueChange={([next]) => {
+              const option = TABS.find(({ value }) => value === next)
+              if (option) setTab(option.value)
+            }}
+          >
+            {TABS.map(({ value, label }) => (
+              <ToggleGroupItem key={value} value={value}>
+                {label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        }
+      >
+        {isLoading ? (
+          <SaasWaitingRows count={5} />
+        ) : cases.length === 0 ? (
+          <p className="px-(--density-8) py-(--density-gap-24) text-center text-muted-foreground">
+            {tab === "solved" ? "No solved cases yet" : "No cases here"}
+          </p>
+        ) : (
+          <SaasList>
+            {cases.map((other) => (
+              <SaasRow
+                key={other.id}
+                media={<NameAvatar name={other.customer} size="lg" />}
+                title={other.customer}
+                meta={other.messages.at(-1)?.time}
+                description={other.subject}
+                end={
+                  other.isPriority &&
+                  !other.isSolved && (
+                    <SaasStatusLabel
+                      status={{ tone: "waiting", label: "VIP" }}
+                    />
+                  )
+                }
+                isCurrent={
+                  (size !== "phone" || state.isDetail) && other.id === entry?.id
+                }
+                onClick={() => {
+                  setTab(tab)
+                  open("support", other.id)
+                }}
+              />
+            ))}
+          </SaasList>
+        )}
+      </SaasSubSidebar>
       <SaasHeader title="Support" detail={entry?.subject} />
       <AppShellContent className="flex flex-col overflow-hidden">
-        <SaasPanes
-          listLabel="Cases"
-          list={
-            <>
-              <div className="px-(--density-8) pb-(--density-8)">
-                <ToggleGroup
-                  aria-label="Show"
-                  size="sm"
-                  value={[tab]}
-                  onValueChange={([next]) => {
-                    const option = TABS.find(({ value }) => value === next)
-                    if (option) setTab(option.value)
-                  }}
-                >
-                  {TABS.map(({ value, label }) => (
-                    <ToggleGroupItem key={value} value={value}>
-                      {label}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-              </div>
-              <div className="min-h-0 flex-1 overflow-y-auto px-(--density-8) pb-(--density-8)">
-                {isLoading ? (
-                  <SaasWaitingRows count={5} />
-                ) : cases.length === 0 ? (
-                  <p className="px-(--density-8) py-(--density-gap-24) text-center text-muted-foreground">
-                    {tab === "solved" ? "No solved cases yet" : "No cases here"}
-                  </p>
-                ) : (
-                  <SaasList>
-                    {cases.map((other) => (
-                      <SaasRow
-                        key={other.id}
-                        media={<NameAvatar name={other.customer} size="lg" />}
-                        title={other.customer}
-                        meta={other.messages.at(-1)?.time}
-                        description={other.subject}
-                        end={
-                          other.isPriority &&
-                          !other.isSolved && (
-                            <SaasStatusLabel
-                              status={{ tone: "waiting", label: "VIP" }}
-                            />
-                          )
-                        }
-                        isCurrent={size !== "phone" && other.id === entry?.id}
-                        onClick={() => {
-                          setTab(tab)
-                          open("support", other.id)
-                        }}
-                      />
-                    ))}
-                  </SaasList>
-                )}
-              </div>
-            </>
-          }
-        >
-          {isLoading ? (
-            <SaasWaitingRecord />
-          ) : entry ? (
-            <OpenCase
-              key={entry.id}
-              entry={entry}
-              onMove={() => setTab(undefined)}
-            />
-          ) : (
-            <Empty className="flex-1">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">{APP_ICONS.support}</EmptyMedia>
-                <EmptyTitle>Choose a case</EmptyTitle>
-                <EmptyDescription>
-                  The conversation opens here.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          )}
-        </SaasPanes>
+        {isLoading ? (
+          <SaasWaitingRecord />
+        ) : entry ? (
+          <OpenCase
+            key={entry.id}
+            entry={entry}
+            onMove={() => setTab(undefined)}
+          />
+        ) : (
+          <Empty className="flex-1">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">{APP_ICONS.support}</EmptyMedia>
+              <EmptyTitle>Choose a case</EmptyTitle>
+              <EmptyDescription>The conversation opens here.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        )}
       </AppShellContent>
     </>
   )

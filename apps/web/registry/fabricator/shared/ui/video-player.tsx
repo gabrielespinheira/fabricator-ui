@@ -947,7 +947,7 @@ function VideoPlayer({
               <IconPlaceholder
                 lucide="MinimizeIcon"
                 tabler="IconMinimize"
-                hugeicons="MinimizeScreenIcon"
+                hugeicons="ArrowShrinkIcon"
                 phosphor="CornersInIcon"
                 remixicon="RiFullscreenExitLine"
               />
@@ -955,7 +955,7 @@ function VideoPlayer({
               <IconPlaceholder
                 lucide="MaximizeIcon"
                 tabler="IconMaximize"
-                hugeicons="MaximizeScreenIcon"
+                hugeicons="ArrowExpandIcon"
                 phosphor="CornersOutIcon"
                 remixicon="RiFullscreenLine"
               />

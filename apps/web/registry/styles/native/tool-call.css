@@ -213,7 +213,7 @@
 }
 
 .cn-tool-call-argument-value {
-  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
 }
 
 /* Prose in the body. While it streams only the last three lines show, the

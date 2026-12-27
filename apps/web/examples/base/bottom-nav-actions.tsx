@@ -26,7 +26,12 @@ export function BottomNavActionsExample() {
         <BottomNavSpacer />
         <BottomNavGroup>
           <BottomNavAction
-            icon={<StarIcon className={isLiked ? "fill-current" : undefined} />}
+            icon={
+              <StarIcon
+                data-icon-style="outline"
+                className={isLiked ? "fill-current" : undefined}
+              />
+            }
             label="Favourite"
             aria-pressed={isLiked}
             onClick={() => setIsLiked((value) => !value)}

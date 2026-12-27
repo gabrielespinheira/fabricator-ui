@@ -102,6 +102,52 @@
   @apply min-h-0;
 }
 
+/* As a phone's page it sits on the page's own surface. */
+.cn-sub-sidebar {
+  @apply data-[placement=page]:bg-app-shell-main;
+}
+
+.cn-sub-sidebar-page-fade {
+  @apply text-app-shell-main;
+}
+
+/* In the sidebar, a row on the header's grid: the back button's box and the
+     actions keep 8pt from its edges, like the rows. As a phone's page it is
+     that page's header, at the app header's height and inset. */
+.cn-sub-sidebar-header {
+  @apply h-(--density-40) gap-(--density-4) px-(--density-8) data-[placement=page]:h-(--density-48) data-[placement=page]:gap-(--density-8) data-[placement=page]:px-(--density-12);
+}
+
+/* Its glyph, not its box, starts at the page's edge, as in the app header. */
+.cn-sub-sidebar-trigger {
+  @apply -ml-(--density-4);
+}
+
+.cn-sub-sidebar-title {
+  @apply text-(length:--type-base-size) leading-(--type-base-leading) font-medium text-foreground;
+}
+
+/* Placeholder rows with a picture and a line, the shape of most lists. */
+.cn-sub-sidebar-waiting {
+  @apply gap-(--density-4) px-(--density-8);
+}
+
+.cn-sub-sidebar-waiting-title {
+  @apply mx-(--density-8) my-(--density-12) h-4 w-24;
+}
+
+.cn-sub-sidebar-waiting-row {
+  @apply h-(--density-48) gap-(--density-8) px-(--density-8);
+}
+
+.cn-sub-sidebar-waiting-media {
+  @apply size-(--density-32);
+}
+
+.cn-sub-sidebar-waiting-text {
+  @apply h-4;
+}
+
 .cn-sidebar-footer {
   @apply gap-(--density-8) p-(--density-8);
 }

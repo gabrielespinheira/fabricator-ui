@@ -3,6 +3,7 @@ import { SPINNER_VALUES as SETUP_SPINNERS } from "@fabricator-ui/setup"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
+import { FABRICATOR_FOUNDATIONS } from "@/registry/fabricator/foundations"
 import {
   getSpinnerDots,
   getSpinnerDuration,
@@ -15,13 +16,30 @@ import {
   SPINNERS,
 } from "@/registry/fabricator/shared/lib/spinner-model"
 import { Spinner } from "@/registry/fabricator/shared/ui/spinner"
+import { DEFAULT_SPINNER, SPINNER_NAMES } from "@/registry/fabricator/spinner"
 
 const render = (element: React.ReactElement) => renderToStaticMarkup(element)
 
 describe("matrix spinners", () => {
-  it("offers the same variants to consumers and setup", () => {
+  it("offers the same variants to consumers, setup and the theme", () => {
     expect(SPINNER_VALUES).toEqual(SETUP_SPINNERS)
+    expect(SPINNER_VALUES).toEqual(SPINNER_NAMES)
+    // The CLI writes no spinner for the first one.
+    expect(SETUP_SPINNERS[0]).toBe(DEFAULT_SPINNER)
   })
+
+  it.each(SPINNER_VALUES)(
+    "data-spinner=%s sets every variable, on the page and in a region",
+    (variant) => {
+      const css = FABRICATOR_FOUNDATIONS.css
+      expect({
+        ...(css[":root[data-spinner], [data-spinner]"] as object),
+        ...(css[
+          `:root[data-spinner="${variant}"], [data-spinner="${variant}"]`
+        ] as object | undefined),
+      }).toEqual(getSpinnerVariables(variant))
+    }
+  )
 
   it.each(SPINNER_VALUES.filter((variant) => variant !== "ring"))(
     "%s has unique dots inside its viewBox and a seamless cycle",

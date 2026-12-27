@@ -349,7 +349,7 @@ import {
   ZapIcon as FabricatorZapIcon,
   ZoomInIcon as FabricatorZoomInIcon,
   ZoomOutIcon as FabricatorZoomOutIcon,
-} from "@fabricator-ui/icons"
+} from "@fabricator-ui/icons/themed"
 
 import { createSiteIcon } from "@/lib/site-icons-runtime"
 
@@ -757,10 +757,10 @@ export const CalendarPlusIcon = createSiteIcon(FabricatorCalendarPlusIcon, {
 })
 export const CaptionsIcon = createSiteIcon(FabricatorCaptionsIcon, {
   lucide: "CaptionsIcon",
-  tabler: "IconTextCaption",
-  hugeicons: "TextCheckIcon",
-  phosphor: "TextTIcon",
-  remixicon: "RiTextWrap",
+  tabler: "IconBadgeCc",
+  hugeicons: "ClosedCaptionIcon",
+  phosphor: "ClosedCaptioningIcon",
+  remixicon: "RiClosedCaptioningLine",
 })
 export const CarIcon = createSiteIcon(FabricatorCarIcon, {
   lucide: "CarIcon",
@@ -948,10 +948,6 @@ export const CircleHelpIcon = createSiteIcon(FabricatorCircleHelpIcon, {
 })
 export const CircleIcon = createSiteIcon(FabricatorCircleIcon, {
   lucide: "CircleIcon",
-  tabler: "IconCircle",
-  hugeicons: "CircleIcon",
-  phosphor: "CircleIcon",
-  remixicon: "RiCheckboxBlankCircleLine",
 })
 export const CircleStopIcon = createSiteIcon(FabricatorCircleStopIcon, {
   lucide: "CircleStopIcon",
@@ -1741,9 +1737,9 @@ export const MapPinIcon = createSiteIcon(FabricatorMapPinIcon, {
 export const MaximizeIcon = createSiteIcon(FabricatorMaximizeIcon, {
   lucide: "MaximizeIcon",
   tabler: "IconMaximize",
-  hugeicons: "PlusSignIcon",
-  phosphor: "PlusIcon",
-  remixicon: "RiAddLine",
+  hugeicons: "ArrowExpandIcon",
+  phosphor: "CornersOutIcon",
+  remixicon: "RiFullscreenLine",
 })
 export const MegaphoneIcon = createSiteIcon(FabricatorMegaphoneIcon, {
   lucide: "MegaphoneIcon",
@@ -1810,9 +1806,9 @@ export const MicOffIcon = createSiteIcon(FabricatorMicOffIcon, {
 export const MinimizeIcon = createSiteIcon(FabricatorMinimizeIcon, {
   lucide: "MinimizeIcon",
   tabler: "IconMinimize",
-  hugeicons: "MinusSignIcon",
-  phosphor: "MinusIcon",
-  remixicon: "RiSubtractLine",
+  hugeicons: "ArrowShrinkIcon",
+  phosphor: "CornersInIcon",
+  remixicon: "RiFullscreenExitLine",
 })
 export const MinusIcon = createSiteIcon(FabricatorMinusIcon, {
   lucide: "MinusIcon",

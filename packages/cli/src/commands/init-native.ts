@@ -86,7 +86,11 @@ export async function initNative(
     return
   }
 
-  const setup = writeNativeSetup(options.cwd, options.baseUrl)
+  const setup = writeNativeSetup(options.cwd, options.baseUrl, {
+    themedIcons:
+      (new URL(options.initUrl).searchParams.get("iconStyle") ?? "outline") !==
+      "outline",
+  })
   if (!options.silent) {
     for (const change of setup.changes) {
       logger.info(

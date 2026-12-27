@@ -25,6 +25,7 @@ updated:
   - bot-face
   - button
   - canvas
+  - data-table
   - editor
   - folder
   - markdown
@@ -36,6 +37,7 @@ updated:
   - /docs/components/dropdown-menu
   - /docs/components/select
   - /docs/components/slider
+  - spinner
   - /docs/components/tooltip
   - /docs/components/event-calendar
   - mcp-app
@@ -52,7 +54,11 @@ updated:
   - /docs/icons/animated
   - /docs/icons/files
   - /docs/icons/react
+  - /docs/icons/react-native
   - /docs/icons/static
+  - syntax-highlight
+  - file-diff
+  - tool-call
 ---
 
 ## New components
@@ -162,6 +168,7 @@ npx fabcli@latest add saas-01
 - **The apps share their records.** Merge the fix in Files and the ticket moves to Done, the customer gets an answer, the team hears about it and the renewal is no longer at risk.
 - **Home is the day.** Revenue so far runs against a usual day, with the meetings on the same clock. People who wait for you get their answer from there, and each answer updates the app it belongs to.
 - **Each app loads when it opens.** The first screen stays light, and an app that fails to load leaves the others working.
+- **Lists sit in the sidebar.** Mail, Messages and Support bring theirs, so what you read has the whole page.
 - **Docs nest in the sidebar.** Docs opens to list its pages, and pages hold other pages to any depth. A breadcrumb leads back up.
 - **Files works like an editor.** The explorer and the fix waiting to merge sit in a panel you can resize or close, and a terminal under the code answers commands and runs the tests on every save. Send its commands to your own shell from `lib/saas-commands.ts`.
 - **Loading is built in.** Every screen shows its own frame at once and holds the place of its records until they arrive, and a request that fails offers Try again. Put your requests in `lib/saas-api.ts`.
@@ -261,6 +268,25 @@ export const theme = defineTheme({ surface: "sepia", primary: "#ffd400" })
 
 On the web, React Native and HTML wireframes. See [Colors](/docs/foundations/colors).
 
+## The spinner joins the theme
+
+**Pick a spinner and keep the package.** `spinner` is a theme key now, like the colours and the radius: `defineTheme({ spinner: "quad-fold" })` sets the pattern of every Spinner without a `variant`, on the web, React Native and in HTML wireframes. `--spinner` used to copy the components into your project; now it writes that line in `fabricator.theme.ts`. An app already on the package adds the key itself. `setTheme({ spinner: "wave" })` changes it at runtime, and `data-spinner` on an element sets it for one part of a page. With copied components, run `npx fabcli@latest add foundations spinner` first to use the last two. See [Spinner](/docs/components/spinner#project-default).
+
+## Icon styles
+
+**Draw every icon in Outline, Fill or Duotone.** `iconStyle` is a theme key for Fabricator Icons: every component follows it, on the web, React Native and in HTML wireframes. Outline stays the default.
+
+```ts title="fabricator.theme.ts"
+export const theme = defineTheme({ iconStyle: "duotone" })
+```
+
+- **Pick it live.** The Icons menu of the look bar and [Get started](/create) show the three styles while Fabricator is the icon pack. `create` and `init` take `--icon-style duotone`.
+- **Your own icons follow too.** Import them from `@fabricator-ui/icons/themed` or `@fabricator-ui/icons-react-native/themed/<name>`. The names are the same, and `variant="fill"` keeps one icon in one style.
+- **For part of a page.** `data-icon-style="fill"` on an element changes the icons inside it, and `setTheme({ iconStyle: "fill" })` changes the app at runtime.
+- **Toggles stay readable.** Message Actions' thumbs and Rating's stars are outlines when they are off, in every style.
+
+The other entries of the icon packages don't change. With copied components installed before this version, set the registry's `icons` parameter to `fabricator-themed` in `components.json`, then run `npx fabcli@latest add foundations` and your components again with `--overwrite`. See [React](/docs/icons/react#icons-that-follow-the-theme).
+
 ## Typefaces, fitted
 
 Inter, Geist, SF Pro and Noto Sans now look the same size on the [type scale](/docs/foundations/typography#fonts).
@@ -268,7 +294,7 @@ Inter, Geist, SF Pro and Noto Sans now look the same size on the [type scale](/d
 - **Matched size.** Capitals in every face stand as tall as Inter's. Line heights and layouts don't change.
 - **Matched headings.** Geist and Noto Sans headings tighten twice as much, and SF Pro headings now tighten too. In React Native, and in projects that install components as source, Inter headings are tighter to match the website.
 - **Code follows the typeface.** Geist Mono goes with Inter and Geist, Noto Sans Mono with Noto Sans, and the system's mono with SF Pro. New package apps install it.
-- **One code size.** Code blocks, diffs and code fields are 13px on a 20px line, down from 14px, and follow the browser's text size. In React Native they are 15pt, down from 17pt.
+- **One code type.** Code is 13px on a 20px line, down from 14px, and follows the browser's text size. Syntax Highlight, Code Editor, File Diff, the Rich Text Editor's code blocks, tool arguments and raw Markdown all share the `type-code` utility: the same size, line, weight, spacing and 2-column tabs. Code Editor keeps that size on phones too, and iOS still doesn't zoom into it. In React Native code is 15pt on a 22pt line, down from 17pt, in every variant of Syntax Highlight.
 - **Nested fonts.** `data-font` on an element inside the page now sets the spacing of its headings as well as their font.
 
 An existing package app gets the matched sizes with the update. To add its code font, install `@fontsource-variable/geist-mono` or `@fontsource-variable/noto-sans-mono` and import its `index.css`.
@@ -360,6 +386,13 @@ A canvas written for the last version works as it did, with the changes under **
 - On React Native, cards take the website's widths, ports sit on their edge, and `onViewportChange` runs on each frame. Dragging a node writes to React twice, when it starts and when it lands.
 - Messages use [Toast](/docs/components/toast), so mount its `<Toaster />` once in your app.
 
+### Data Table
+
+- **Columns fill the table.** They kept their own size and left the rest of a wide table blank. They now share that room, and text takes more of it than numbers, dates and statuses. Set `maxSize` to keep a column narrow.
+- **Double-click an edge to fit the contents.** It used to reset the width. Enter does the same from the keyboard, and **Reset columns** in the settings still brings the automatic widths back.
+
+React Native shares the room the same way; it has no column resizing. See [Widths](/docs/components/data-table#widths).
+
 ### Toolbar
 
 The mark behind the chosen button slides to the next one. It used to stay hidden on the web. Buttons with `aria-pressed` show they're on, and on React Native a toolbar is as wide as its items.
@@ -402,6 +435,8 @@ On a page rendered by a server, what arrives first now matches what the page dra
 
 Event Calendar takes a `store` from `useEventStore`, to share its events with a [Resource Timeline](/docs/components/resource-timeline). Events take `resourceIds`. In day view, a narrow calendar shortens its title to "Dec 24, 2026".
 
+The header is quieter, on the web and React Native. Day headers read "Mon 28" at one size, with the date as large as a month cell's, and the title takes the text size of the buttons beside it. Resource Timeline shares the title.
+
 ### App Shell
 
 **A right panel can now hold a whole workflow.** New parts, on the web and React Native:
@@ -416,6 +451,16 @@ A view takes a `badge`. `AppShellPanel` takes `onOpenChange` and `onViewChange`,
 `useShellShortcut` takes `when`, which decides at the key press whether a shortcut answers.
 
 On React Native, the view tabs of a side sheet narrower than 360pt show their icons alone, as they do on the web. An expanded panel shows the names again.
+
+### Sidebar
+
+**A page can bring its own list to the sidebar.** `SubSidebar`, written in the page, takes the place of the app's rows while the page is open: its mail, its cases, its sections. The sidebar's header and footer stay, a button leads back, and the open record keeps the whole main column.
+
+- **On phones,** `mobile="page"` makes the list the page itself until something opens. With a record open, it waits in the sidebar, where a React Native app also reaches it with a swipe from the edge.
+- **It mounts at any time.** The layout doesn't need to know the list. `hasSubSidebar` on `AppShell` or `SidebarProvider` holds its place while the page loads.
+- **`useSubSidebar`** reads and switches the level from anywhere in the app.
+
+It works the same on the web and React Native. Mail, Messages and Support in `saas-01` use it. See [Sub sidebar](/docs/components/sidebar#sub-sidebar).
 
 ### App Nav
 
@@ -484,6 +529,10 @@ With `prefers-reduced-transparency: reduce`, menus, bars and media players draw 
 ### Message Actions
 
 The copy icon pops when it turns into a check and when it turns back, as Syntax Highlight's does. It used to pop only when the actions first appeared.
+
+### Full screen in other icon packs
+
+Full screen and expand buttons draw a full screen icon in every icon pack. Artifact, Record View and Kanban drew a plus in HugeIcons, Phosphor and Remix Icon, and so did Video Player on this site. HugeIcons now uses four arrows, which stay clear at small sizes.
 
 ### Performance
 
@@ -567,7 +616,11 @@ A desktop app the CLI creates with Tauri lets the page have drag and drop, so dr
 
 **Get started in four steps.** [Get started](/create) now sets the look and the App Shell in one step, with the homepage's look bar over a working app, and says less along the way. The app is the [SaaS block](/blocks/saas-01): open its apps, merge the fix and search while you try a look. Links to the old Shell step still work.
 
+**A new docs home.** The [overview](/docs) starts from your framework, shows each component group as live components, and has the homepage's look bar over a stage that changes with it. It replaces the settings card.
+
 **Shuffle a look.** The look bar on the homepage and Get started has a Shuffle button that changes every setting but density.
+
+**Icons and spinners in Get started.** The Look step has the homepage's whole look bar, with the icon library and the spinner. The package comes with Fabricator Icons, so another library copies the components into your project, and the step says so. Any spinner works with the package.
 
 Canvas has a page for each kit and part, two new guides, [Build a canvas kit](/docs/advanced/canvas/kits) and [Commands and tools](/docs/advanced/canvas/commands), and its other six guides are rewritten.
 

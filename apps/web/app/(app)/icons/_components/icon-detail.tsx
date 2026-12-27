@@ -316,7 +316,7 @@ export function IconDetail({
           </div>
 
           <div className="flex min-w-0 flex-col gap-3">
-            <pre className="rounded-(--radius-surface) bg-surface-2 p-3 font-mono text-[12px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap shadow-surface-2">
+            <pre className="rounded-(--radius-surface) bg-surface-2 p-3 font-mono type-code [overflow-wrap:anywhere] whitespace-pre-wrap shadow-surface-2">
               <code>{snippet}</code>
             </pre>
             <div className="grid grid-cols-2 gap-2">

@@ -91,11 +91,11 @@ function SoundIcon() {
   return sound ? <Volume2Icon /> : <VolumeXIcon />
 }
 
-function MotionFields({ isPackage = false }: { isPackage?: boolean }) {
+function MotionFields() {
   return (
     <>
       <SpeedField />
-      {isPackage ? null : <SpinnerField />}
+      <SpinnerField />
       <LoaderField />
     </>
   )
@@ -213,12 +213,9 @@ function useDismiss(
  * Internal to the website and docs; not a registry item.
  */
 export function LookBar({
-  isPackage = false,
   hasLink = true,
   className,
 }: {
-  /** Leaves out the icons and spinner, which a package install doesn't set. */
-  isPackage?: boolean
   /** Ends the row with a link to Get started. */
   hasLink?: boolean
   className?: string
@@ -234,10 +231,7 @@ export function LookBar({
   const barRef = React.useRef<HTMLDivElement>(null)
   const panelId = React.useId()
   const isOpen = openValue !== undefined
-  const settings = isPackage
-    ? SETTINGS.filter(({ value }) => value !== "icons")
-    : SETTINGS
-  const shown = settings.find(({ value }) => value === shownValue)
+  const shown = SETTINGS.find(({ value }) => value === shownValue)
 
   const close = React.useCallback(
     (shouldFocus: boolean) => {
@@ -254,7 +248,7 @@ export function LookBar({
 
   function shuffle() {
     const mode = resolvedTheme === "light" ? "light" : "dark"
-    const next = shuffleLook(getSiteSettings(), mode, { isPackage })
+    const next = shuffleLook(getSiteSettings(), mode)
     setSiteSettings(next.settings)
     // The same theme again would replace System with it.
     if (next.mode !== mode) setTheme(next.mode)
@@ -275,7 +269,7 @@ export function LookBar({
         ref={barRef}
         // Shuffle is as wide as a setting, so the icons sit evenly.
         style={{
-          gridTemplateColumns: `minmax(0, ${settings.length}fr) minmax(0, 1fr) auto`,
+          gridTemplateColumns: `minmax(0, ${SETTINGS.length}fr) minmax(0, 1fr) auto`,
         }}
         className="absolute inset-x-0 top-0 grid rounded-[calc(var(--radius-control)+var(--density-4))] bg-surface-3 p-1 shadow-surface-3"
       >
@@ -290,7 +284,7 @@ export function LookBar({
             if (chosen) setShownValue(chosen.value)
           }}
         >
-          {settings.map(({ value, label, Icon, Placeholder }) => (
+          {SETTINGS.map(({ value, label, Icon, Placeholder }) => (
             <Tooltip key={value}>
               {/* The item renders the trigger, so its data-slot stays the
                   group's and the selection finds the pressed item. */}
@@ -320,11 +314,7 @@ export function LookBar({
         >
           <div className="min-h-0 overflow-hidden">
             <div className="flex flex-col gap-4 px-2 pt-3 pb-2">
-              {shown?.value === "motion" ? (
-                <MotionFields key={shuffleCount} isPackage={isPackage} />
-              ) : shown ? (
-                <shown.Fields key={shuffleCount} />
-              ) : null}
+              {shown ? <shown.Fields key={shuffleCount} /> : null}
             </div>
           </div>
         </div>

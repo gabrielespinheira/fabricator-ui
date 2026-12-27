@@ -86,7 +86,7 @@
 }
 
 .cn-tool-approval-parameter-value {
-  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) text-foreground;
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
 }
 
 .cn-tool-approval-actions {

@@ -131,6 +131,7 @@ export const navigationItems: Registry["items"] = [
     files: [
       { path: "ui/sidebar.tsx", type: "registry:ui" },
       { path: "lib/sidebar-layout-model.ts", type: "registry:lib" },
+      { path: "lib/tracked-store.ts", type: "registry:lib" },
     ],
     meta: docs("sidebar"),
   },

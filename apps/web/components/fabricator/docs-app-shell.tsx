@@ -69,10 +69,10 @@ export function DocsAppShell({
   const componentPageCount = countComponentPages(
     groups.find((group) => group.id === "components")?.items ?? []
   )
-  const title =
-    pathname === "/docs"
-      ? "Overview"
-      : (pages.find((page) => page.url === pathname)?.title ?? "Documentation")
+  const isOverview = pathname === "/docs"
+  const title = isOverview
+    ? "Overview"
+    : (pages.find((page) => page.url === pathname)?.title ?? "Documentation")
   return (
     <div data-slot="docs-shell" className="w-full">
       <React.Suspense fallback={null}>
@@ -134,7 +134,9 @@ export function DocsAppShell({
           </>
         }
       >
-        <AppShellContent size={isWideDocsPage(pathname) ? "lg" : "md"}>
+        <AppShellContent
+          size={isOverview || isWideDocsPage(pathname) ? "lg" : "md"}
+        >
           {children}
         </AppShellContent>
       </OptionShell>

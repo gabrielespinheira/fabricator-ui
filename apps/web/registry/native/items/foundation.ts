@@ -89,6 +89,7 @@ export const foundationItems: Registry["items"] = [
     description:
       "Wraps the app once: the theme, gestures, the keyboard, safe-area classes, the sizes for this device and the place overlays render.",
     dependencies: [
+      "@fabricator-ui/icons-react-native",
       "@rn-primitives/portal",
       "react-native-gesture-handler",
       "react-native-keyboard-controller",

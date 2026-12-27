@@ -36,9 +36,9 @@ export function buildThemeFile(
     : ""
   return `import { defineTheme } from "${getPackageNames(scope).theme}"
 
-// The app's look: shape, density, motion, loader, typeface and colours, as
-// fabricator.sharphaw.com/create sets them. A colour is a name ("violet") or a
-// hex ("#7c3aed"). Change a value and every component follows;
+// The app's look: shape, density, motion, loader, spinner, typeface and
+// colours, as fabricator.sharphaw.com/create sets them. A colour is a name
+// ("violet") or a hex ("#7c3aed"). Change a value and every component follows;
 // useTheme().setTheme changes it at runtime.
 export const theme = defineTheme(${input})
 `

@@ -153,13 +153,10 @@
       --syntax-type: var(--code-symbol);
       --syntax-string: var(--code-string);
       --syntax-punctuation: var(--syntax-comment);
-      font-weight: 450;
     }
 
     & [data-line-numbers] [data-line]::before {
       color: var(--syntax-comment);
-      font-size: 0.75rem;
-      font-weight: 400;
       user-select: none;
     }
 

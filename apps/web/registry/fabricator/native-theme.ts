@@ -12,6 +12,7 @@ import {
   FABRICATOR_PALETTE,
   FABRICATOR_TOKENS,
 } from "@/registry/fabricator/foundation-tokens"
+import { ICON_STYLES } from "@/registry/fabricator/icon-style"
 import {
   DEFAULT_LOOK,
   type FabricatorLook,
@@ -28,6 +29,7 @@ import {
   getNativeRadiusVariables,
   ROOT_RADIUS,
 } from "@/registry/fabricator/radius"
+import { SPINNER_NAMES } from "@/registry/fabricator/spinner"
 import {
   inputEdgeLiteral,
   MUTED_STEPS,
@@ -419,6 +421,10 @@ export function getNativeCssVariables(
     "--drawer-inset": 8,
     ...getDensityVariables(getNativeDensity(look.density)),
     ...getMotionVariables(look.motion),
+    // Spinner reads its pattern by index.
+    "--spinner-variant": SPINNER_NAMES.indexOf(look.spinner),
+    // FabricatorRoot reads the icons' style the same way.
+    "--icon-style": ICON_STYLES.indexOf(look.iconStyle),
   }
 }
 
@@ -486,12 +492,9 @@ export function getNativeRuntimeVariables(
   )
 }
 
-export function toNativeStylesheet(
-  look: FabricatorLook = DEFAULT_NATIVE_LOOK,
-  spinnerIndex = 0
-) {
+export function toNativeStylesheet(look: FabricatorLook = DEFAULT_NATIVE_LOOK) {
   const mode = (name: NativeMode) =>
-    `    @variant ${name} {\n${toCssBlock({ ...getNativeCssVariables(name, look), "--spinner-variant": spinnerIndex }, "      ")}\n    }`
+    `    @variant ${name} {\n${toCssBlock(getNativeCssVariables(name, look), "      ")}\n    }`
   return [
     "/* Fabricator UI's tokens for React Native. Generated; change the look with `fabcli init` or at runtime with applyLook. */",
     `@layer theme {\n  :root {\n${mode("light")}\n${mode("dark")}\n    --fabricator-font-mono: Menlo;\n    @media android { --fabricator-font-mono: monospace; }\n  }\n}`,

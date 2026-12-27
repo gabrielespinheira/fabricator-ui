@@ -3,13 +3,19 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 
 import {
+  getCurrentSubSidebar,
   getRevealDragProgress,
   getRevealWidth,
+  getSubSidebarPlacement,
   getToggleGlyphPanel,
+  isSubSidebarShown,
+  putSubSidebar,
+  removeSubSidebar,
   REVEAL_PAGE,
   REVEAL_RADIUS,
   REVEAL_SCALE,
   shouldRevealStayOpen,
+  type SubSidebarLevels,
   TOGGLE_GLYPH,
 } from "@/registry/fabricator/shared/lib/sidebar-model"
 
@@ -97,5 +103,56 @@ describe("the Sidebar's style", () => {
     expect(styleMap).toContain(
       `group-data-[reveal=open]/sidebar-wrapper:rounded-[${REVEAL_RADIUS}px]`
     )
+  })
+})
+
+describe("sub sidebar", () => {
+  const none: SubSidebarLevels = { entries: [], isOpen: true }
+  const mail = { id: "mail", label: "Mail", placement: "sidebar" } as const
+  const support = { ...mail, id: "support", label: "Support" }
+  const page = { ...mail, placement: "page" } as const
+  const isShown = (
+    levels: SubSidebarLevels,
+    other: { isExpected?: boolean; isRail?: boolean } = {}
+  ) => isSubSidebarShown({ levels, isExpected: false, isRail: false, ...other })
+
+  it("is a page on phones only", () => {
+    expect(getSubSidebarPlacement({ isMobile: true, mobile: "page" })).toBe(
+      "page"
+    )
+    expect(getSubSidebarPlacement({ isMobile: false, mobile: "page" })).toBe(
+      "sidebar"
+    )
+  })
+
+  it("shows the latest and returns to the one before", () => {
+    const both = putSubSidebar(putSubSidebar(none, mail), support)
+    expect(getCurrentSubSidebar(both.entries)).toBe(support)
+    expect(
+      getCurrentSubSidebar(removeSubSidebar(both, "support").entries)
+    ).toBe(mail)
+  })
+
+  it("updates in place without coming back into view", () => {
+    const closed = { ...putSubSidebar(none, mail), isOpen: false }
+    const renamed = putSubSidebar(closed, { ...mail, label: "Inbox" })
+    expect(renamed.entries).toHaveLength(1)
+    expect(isShown(renamed)).toBe(false)
+  })
+
+  it("starts in view after someone went back on another page", () => {
+    const closed = { ...putSubSidebar(none, mail), isOpen: false }
+    const next = putSubSidebar(removeSubSidebar(closed, "mail"), support)
+    expect(isShown(next)).toBe(true)
+  })
+
+  it("leaves the navigation in the sidebar while it is the page", () => {
+    expect(isShown(putSubSidebar(none, page), { isExpected: true })).toBe(false)
+  })
+
+  it("holds its place before it mounts, and gives way to the rail", () => {
+    expect(isShown(none)).toBe(false)
+    expect(isShown(none, { isExpected: true })).toBe(true)
+    expect(isShown(putSubSidebar(none, mail), { isRail: true })).toBe(false)
   })
 })

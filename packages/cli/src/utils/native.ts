@@ -3,7 +3,12 @@ import path from "node:path"
 import { z } from "zod"
 
 import { NATIVE_FONT_FILES, registerNativeFonts } from "../setup/expo-config"
-import { type ComponentsJson, getRegistryUrl } from "./config"
+import {
+  type ComponentsJson,
+  getRegistryUrl,
+  readComponentsJson,
+} from "./config"
+import { NAMESPACE, THEMED_ICONS } from "./names"
 import { fabricatorRegistryTemplate, NATIVE_ENGINE_STYLE } from "./urls"
 
 /** The registry template for React Native projects. */
@@ -87,9 +92,16 @@ module.exports = withUniwindConfig(config, {
 `
 }
 
+/** Icons that follow the theme come from the registry's themed copy. */
+function getNativeRegistry(baseUrl: string, themedIcons: boolean) {
+  const url = nativeRegistryTemplate(baseUrl)
+  return themedIcons ? { url, params: { icons: THEMED_ICONS } } : url
+}
+
 export function buildNativeComponentsJson(
   cssEntry: string,
-  baseUrl: string
+  baseUrl: string,
+  { themedIcons = false } = {}
 ): ComponentsJson {
   return {
     $schema: "https://fabricator.sharphaw.com/schema.json",
@@ -105,7 +117,7 @@ export function buildNativeComponentsJson(
       lib: "@/lib",
       hooks: "@/hooks",
     },
-    registries: { "@fabricator": nativeRegistryTemplate(baseUrl) },
+    registries: { [NAMESPACE]: getNativeRegistry(baseUrl, themedIcons) },
   }
 }
 
@@ -181,15 +193,43 @@ export function writeNativeEnvironment(cwd: string): {
   }
 }
 
-export function writeNativeSetup(cwd: string, baseUrl: string) {
+export function writeNativeSetup(
+  cwd: string,
+  baseUrl: string,
+  { themedIcons = false } = {}
+) {
   const result = writeNativeEnvironment(cwd)
   const componentsPath = path.join(cwd, "components.json")
   if (!existsSync(componentsPath)) {
     writeFileSync(
       componentsPath,
-      `${JSON.stringify(buildNativeComponentsJson(result.cssEntry, baseUrl), null, 2)}\n`
+      `${JSON.stringify(buildNativeComponentsJson(result.cssEntry, baseUrl, { themedIcons }), null, 2)}\n`
     )
     result.changes.push({ file: "components.json", action: "created" })
+    return result
+  }
+  // Another icon style in a project already set up: its next installs need the
+  // icons that can draw it.
+  const read = readComponentsJson(cwd)
+  if (
+    themedIcons &&
+    "config" in read &&
+    typeof read.config.registries?.[NAMESPACE] === "string" &&
+    usesNativeRegistry(read.config)
+  ) {
+    const { registries } = read.config
+    const config: ComponentsJson = {
+      ...read.config,
+      registries: {
+        ...registries,
+        [NAMESPACE]: {
+          url: registries[NAMESPACE],
+          params: { icons: THEMED_ICONS },
+        },
+      },
+    }
+    writeFileSync(componentsPath, `${JSON.stringify(config, null, 2)}\n`)
+    result.changes.push({ file: "components.json", action: "updated" })
   }
   return result
 }

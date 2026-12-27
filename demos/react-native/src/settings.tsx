@@ -6,6 +6,7 @@ import {
 import { View } from "react-native"
 
 import { roleToHex, sameRoleColor } from "@/registry/fabricator/color-roles"
+import type { IconStyle } from "@/registry/fabricator/icon-style"
 import type { FabricatorLook } from "@/registry/fabricator/look"
 import {
   DENSITY_OPTIONS,
@@ -38,6 +39,12 @@ import { useThemeSettings } from "./theme"
 const SOUND_OPTIONS = [
   { value: "on", label: "On" },
   { value: "off", label: "Off" },
+]
+
+const ICON_STYLE_OPTIONS: { value: IconStyle; label: string }[] = [
+  { value: "outline", label: "Outline" },
+  { value: "fill", label: "Fill" },
+  { value: "duotone", label: "Duotone" },
 ]
 
 const THEME_OPTIONS = [
@@ -144,7 +151,7 @@ function SettingSelect({
 
 /**
  * The website's settings menu, for this app: the same choices in the same order.
- * Icons stay on the web: the app ships one icon library. A link
+ * The icon library stays on the web: the app ships one. A link
  * (fabricator-ui://look?surface=220_0.035&radius=large) sets the look at once.
  */
 export function SettingsCard({ className }: { className?: string }) {
@@ -175,6 +182,17 @@ export function SettingsCard({ className }: { className?: string }) {
           options={SOUND_OPTIONS}
           value={isSoundOn ? "on" : "off"}
           onChange={(next) => setIsSoundOn(next === "on")}
+        />
+        <SettingSelect
+          label="Icon style"
+          options={ICON_STYLE_OPTIONS}
+          value={look.iconStyle}
+          onChange={(next) => {
+            const picked = ICON_STYLE_OPTIONS.find(
+              (option) => option.value === next
+            )
+            if (picked) change({ iconStyle: picked.value })
+          }}
         />
         <SettingSelect
           label="Radius"

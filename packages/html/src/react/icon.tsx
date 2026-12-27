@@ -1,13 +1,14 @@
 import { type ComponentType, createElement } from "react"
-import { createIcon } from "@fabricator-ui/icons"
+import { createThemedIcon } from "@fabricator-ui/icons/themed"
 
 type IconComponent = ComponentType<Record<string, unknown>>
-type IconData = Parameters<typeof createIcon>[0]
+/** The duotone drawing, whose lines are the outline, and the fill. */
+type IconData = Parameters<typeof createThemedIcon>
 
 /**
  * `<fab-icon name="house">`: each icon is a JSON file beside the runtime,
- * fetched once and drawn by Fabricator Icons' own `createIcon`, so a page
- * loads only the icons it shows.
+ * fetched once and drawn by Fabricator Icons' own `createThemedIcon`, so a page
+ * loads only the icons it shows and they follow its theme's icon style.
  */
 export function createIconLoader(base: string) {
   const loaded = new Map<string, IconComponent | null>()
@@ -23,7 +24,7 @@ export function createIconLoader(base: string) {
             response.ok ? (response.json() as Promise<IconData>) : null
           )
           .then((data) => {
-            loaded.set(name, data ? createIcon(data) : null)
+            loaded.set(name, data ? createThemedIcon(...data) : null)
           })
           .catch(() => {
             loaded.set(name, null)

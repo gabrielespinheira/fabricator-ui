@@ -145,6 +145,7 @@ export default function SaasDocs() {
                 doc.isFavorite ? "Remove from favorites" : "Add to favorites"
               }
               aria-pressed={doc.isFavorite}
+              data-icon-style="outline"
               className="aria-pressed:text-warning-text aria-pressed:[&_svg]:fill-current"
               onClick={() =>
                 dispatch({

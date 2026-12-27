@@ -556,7 +556,7 @@ Every animation has a role and comes with the components (see [Built into Fabric
 
 ## Iconography
 
-- **One icon library per product, one icon per meaning.** The default is Fabricator Icons, a line set at the text's weight whose strokes thicken on hover with their row or button. Never emoji, never two libraries on one screen.
+- **One icon library per product, one icon per meaning.** The default is Fabricator Icons, a line set at the text's weight whose strokes thicken on hover with their row or button. A theme's `iconStyle` draws the whole set in Fill or Duotone instead; an icon that fills when it is on (a star, a thumb) stays in Outline when it is off. Never emoji, never two libraries on one screen.
 - **A meaning the set lacks gets an icon of the product's own,** drawn to the set's grid, weight and corners and built with its `createIcon`, so it takes the same props and sizes. Its rules live in `ICONS.md` at the project's root.
 - **Components size their icons** and colour them with their label; beside a label an icon rests in grey.
 - **An icon supports a label.** Icon-only buttons are for actions everyone knows (close, search, more, add, refresh) and toolbars.
@@ -676,7 +676,7 @@ A board groups work by status or another field. Put the board’s title and view
 
 ### List and detail
 
-The list fills the main column and the open record sits in a side panel (the whole screen on phones); ↑ ↓ move through the queue, and an `Empty` waits until something is open (`app-shell-05`). When the record is what people read or answer (mail, support, messages), turn it around: the list is a resizable start panel and the record the main column, capped at a reading width (`mail-01`, `messenger-01`).
+The list fills the main column and the open record sits in a side panel (the whole screen on phones); ↑ ↓ move through the queue, and an `Empty` waits until something is open (`app-shell-05`). When the record is what people read or answer (mail, support, messages), turn it around: the list is a resizable start panel and the record the main column, capped at a reading width (`mail-01`, `messenger-01`). In an app with many places, where a second column would squeeze the record, the page puts its list in the sidebar with `SubSidebar`; on phones the list is the page until a record opens (`saas-01`).
 
 ### Create and edit
 

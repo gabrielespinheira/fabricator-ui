@@ -307,3 +307,43 @@ describe("spinner defaults", () => {
     expect(response.status).toBe(400)
   })
 })
+
+describe("the icon style", () => {
+  it("installs icons that can draw it, set to it", async () => {
+    const response = await GET(createCliRequest("&iconStyle=fill"))
+    const item = await response.json()
+    expect(item.cssVars.light).toMatchObject({
+      "icon-line": "none",
+      "icon-tone": "none",
+      "icon-solid": "inline",
+    })
+    expect(item.config.registries["@fabricator"].params).toEqual({
+      icons: "fabricator-themed",
+    })
+    expect(item.registryDependencies.join()).toContain(
+      "?icons=fabricator-themed"
+    )
+  })
+
+  it("leaves an outline project on the plain icons", async () => {
+    const item = await (await GET(createCliRequest(""))).json()
+    expect(item.cssVars.light).not.toHaveProperty("icon-solid")
+    expect(item.config.registries["@fabricator"].params).toEqual({
+      icons: "fabricator",
+    })
+  })
+
+  it("is an index on native", async () => {
+    const response = await GET(
+      createCliRequest("&platform=native&iconStyle=duotone")
+    )
+    const item = await response.json()
+    expect(item.cssVars.light["icon-style"]).toBe("2")
+    expect(item.files[0].content).toContain("--icon-style: 2;")
+  })
+
+  it("has to be one Fabricator draws", async () => {
+    const response = await GET(createCliRequest("&iconStyle=animated"))
+    expect(response.status).toBe(400)
+  })
+})

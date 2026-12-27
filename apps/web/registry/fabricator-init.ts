@@ -20,6 +20,7 @@ import {
   FABRICATOR_ICONS_PARAMS,
   FABRICATOR_NAMESPACE,
   FABRICATOR_REGISTRY,
+  FABRICATOR_THEMED_ICONS_PARAMS,
   getFabricatorRegistryUrl,
   getFabricatorSiteUrl,
   LUCIDE_ICONS_PACKAGE,
@@ -31,10 +32,7 @@ import {
   lookCssVars,
 } from "@/registry/fabricator/look"
 import { FABRICATOR_REQUIRED_ITEMS } from "@/registry/fabricator/registry"
-import {
-  getSpinnerVariables,
-  type SpinnerVariant,
-} from "@/registry/fabricator/shared/lib/spinner-model"
+import { getSpinnerVariables } from "@/registry/fabricator/shared/lib/spinner-model"
 import { STATIC_INTER_TRACKING } from "@/registry/fabricator/type-scale"
 import {
   getInstallHeadingFont,
@@ -202,7 +200,6 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
     palette = false,
     look = DEFAULT_LOOK,
     icons = false,
-    spinner = "orbit",
     isPartial = false,
     parts,
     siteUrl = getFabricatorSiteUrl(),
@@ -214,7 +211,6 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
     look?: FabricatorLook
     /** Install Fabricator's icons: see usesFabricatorIcons. */
     icons?: boolean
-    spinner?: SpinnerVariant
     /** A partial payload (`only=theme`) leaves the project's registry entry alone. */
     isPartial?: boolean
     /** The parts a partial payload carries: colours come with `theme`, the
@@ -233,9 +229,12 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
   const dependencyNames = registryBase.registryDependencies
     ? [...registryBase.registryDependencies, ...FABRICATOR_REQUIRED_ITEMS]
     : undefined
-  const iconsQuery = icons
-    ? `?${new URLSearchParams(FABRICATOR_ICONS_PARAMS)}`
-    : ""
+  // Another icon style needs the icons that can draw it.
+  const iconsParams =
+    look.iconStyle === DEFAULT_LOOK.iconStyle
+      ? FABRICATOR_ICONS_PARAMS
+      : FABRICATOR_THEMED_ICONS_PARAMS
+  const iconsQuery = icons ? `?${new URLSearchParams(iconsParams)}` : ""
   const registryDependencies = dependencyNames?.map((dependency) =>
     dependency.startsWith("@") || dependency.includes("://")
       ? dependency
@@ -278,7 +277,7 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
             ...lookLight,
             ...typeface.light,
             ...Object.fromEntries(
-              Object.entries(getSpinnerVariables(spinner)).map(
+              Object.entries(getSpinnerVariables(look.spinner)).map(
                 ([key, value]) => [key.slice(2), value]
               )
             ),
@@ -310,7 +309,7 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
       ...(!isPartial && {
         registries: {
           [FABRICATOR_NAMESPACE]: icons
-            ? { url: registryUrl, params: FABRICATOR_ICONS_PARAMS }
+            ? { url: registryUrl, params: iconsParams }
             : registryUrl,
         },
       }),

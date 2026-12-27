@@ -2,7 +2,7 @@
 
 # Fabricator UI HTML elements
 
-Every element in `@fabricator-ui/html` 0.13.1: 844 elements from 138 components, and 45 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
+Every element in `@fabricator-ui/html` 0.13.1: 846 elements from 138 components, and 45 blocks. How to write them: [wireframes.md](../wireframes.md). Search this file for the tag you need.
 
 Attributes are listed as `name` with their values. `boolean` takes no value. `json` takes JSON or a `<script type="application/json" slot="…">` child. `slot` takes a child element with `slot="…"`. Props that take functions aren't listed: HTML can't pass them. DOM attributes (`id`, `placeholder`, `type`, `href`, `aria-*`, …) work on every element.
 
@@ -498,7 +498,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ```html
 <fab-toggle aria-label="Toggle bookmark" size="sm" variant="outline">
-  <fab-icon name="bookmark" class="group-aria-pressed/toggle:fill-foreground"></fab-icon>
+  <fab-icon name="bookmark" data-icon-style="outline" class="group-aria-pressed/toggle:fill-foreground"></fab-icon>
   Bookmark
 </fab-toggle>
 ```
@@ -513,7 +513,7 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 ### app-shell
 
-- `<fab-app-shell>` `open` boolean, `default-open` boolean, `persist` boolean, `shortcut` string, `peek` "click" | "hover" | "none", `width-mobile` string, `mobile-nav` "bottom" | "sidebar", `mobile-sidebar` "reveal" | "sheet", `storage-key` string, `storage` json, `default-layout` json, `sidebar-width` string, `window` json, `titlebar` slot, `breakpoints` json, `min-main-width` number, `shortcut-scope` "focus" | "window".
+- `<fab-app-shell>` `open` boolean, `default-open` boolean, `persist` boolean, `shortcut` string, `peek` "click" | "hover" | "none", `width-mobile` string, `has-sub-sidebar` boolean, `mobile-nav` "bottom" | "sidebar", `mobile-sidebar` "reveal" | "sheet", `storage-key` string, `storage` json, `default-layout` json, `sidebar-width` string, `window` json, `titlebar` slot, `breakpoints` json, `min-main-width` number, `shortcut-scope` "focus" | "window".
 - `<fab-app-shell-bottom-bar>` `labels` "active" | "always" | "never".
 - `<fab-app-shell-bottom-nav>` `labels` "active" | "always" | "never", `minimize` "never" | "scroll".
 - `<fab-app-shell-bottom-nav-item>` `render` slot, `badge` string, `icon` slot, `label` string (required), `is-active` boolean.
@@ -575,11 +575,13 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 - `<fab-sidebar-menu-sub>` `open` boolean.
 - `<fab-sidebar-menu-sub-button>` `render` slot, `size` "md" | "sm", `is-active` boolean, `icon` json.
 - `<fab-sidebar-menu-sub-item>`
-- `<fab-sidebar-provider>` `default-open` boolean, `open` boolean, `persist` boolean, `shortcut` string, `peek` "click" | "hover" | "none", `width` string, `width-mobile` string, `mobile-sidebar` "reveal" | "sheet", `variant` "floating" | "inset" | "sidebar".
+- `<fab-sidebar-provider>` `default-open` boolean, `open` boolean, `persist` boolean, `shortcut` string, `peek` "click" | "hover" | "none", `width` string, `width-mobile` string, `mobile-sidebar` "reveal" | "sheet", `variant` "floating" | "inset" | "sidebar", `has-sub-sidebar` boolean.
 - `<fab-sidebar-rail>`
 - `<fab-sidebar-separator>` `orientation` "horizontal" | "vertical", `render` slot.
 - `<fab-sidebar-toggle-icon>` `open` boolean (required), `side` "left" | "right" (required).
 - `<fab-sidebar-trigger>` `focusable-when-disabled` boolean, `native-button` boolean, `render` slot, `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `loading` boolean. No children.
+- `<fab-sub-sidebar>` `label` string (required), `mobile` "page" | "sidebar".
+- `<fab-sub-sidebar-header>`
 
 ```html
 <fab-sidebar-provider>
@@ -1890,33 +1892,6 @@ Attributes are listed as `name` with their values. `boolean` takes no value. `js
 
 - `<fab-password-strength>` `value` string (required), `labels` json.
 - `<fab-password-toggle>` `visible` boolean (required).
-
-### properties
-
-- `<fab-control-calendar>` `label` string (required), `value` json (required).
-- `<fab-control-checkbox>` `label` string (required), `checked` boolean (required).
-- `<fab-control-menu>` `label` string (required), `groups` json (required), `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `align` "end" | "start", `open` boolean, `is-raised` boolean, `point` json, `render` slot, `tooltip` string.
-- `<fab-control-number>` `label` string (required), `value` number (required), `min` number, `max` number, `step` number, `format` json, `suffix` string, `is-invalid` boolean, `described-by` string.
-- `<fab-control-options>` `label` string (required), `options` json (required), `selected` json (required), `placeholder` string, `empty-text` string, `has-focus` boolean, `action` json.
-- `<fab-control-popover>` `label` string (required), `trigger-label` string, `trigger` slot (required), `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `align` "end" | "start", `layout` "calendar" | "color" | "file" | "filter" | "form" | "media" | "picker" | "settings" | "view", `is-raised` boolean, `is-draggable` boolean, `tooltip` string, `open` boolean.
-- `<fab-control-range-calendar>` `label` string (required), `start` json (required), `end` json (required).
-- `<fab-control-switch>` `label` string (required), `checked` boolean (required), `size` "default" | "sm".
-- `<fab-control-tooltip>` `label` string (required).
-- `<fab-property-add>` `label` string.
-- `<fab-property-avatar>` `person` json (required).
-- `<fab-property-editor>` `property` json (required), `value` json (required).
-- `<fab-property-files-editor>` `property` json (required), `value` json (required).
-- `<fab-property-icon>` `property` json (required).
-- `<fab-property-icon-provider>` `icons` json (required).
-- `<fab-property-image>` `file` json (required).
-- `<fab-property-list>` `properties` json (required), `conversion` json, `label-width` number, `default-label-width` number, `is-label-resizable` boolean.
-- `<fab-property-manager>` `properties` json (required), `conversion` json, `visible-ids` json.
-- `<fab-property-mark>` `mark` json (required).
-- `<fab-property-meter>` `display` string (required), `ratio` number (required).
-- `<fab-property-row>` `property` json (required).
-- `<fab-property-settings>` `property` json (required), `initial-panel` "options", `conversion` json, `is-on-card` boolean.
-- `<fab-property-thumbnails>` `property` json (required), `value` json (required), `variant` "card" | "row" (required).
-- `<fab-property-value>` `property` json (required), `value` json (required), `variant` "card" | "row".
 
 ### radio-group
 
@@ -3233,6 +3208,33 @@ import { Markdown } from "@/components/ui/markdown"
 
 - `<fab-morph-island>` `value` string (required).
 - `<fab-morph-island-content>` `value` string (required).
+
+### properties
+
+- `<fab-control-calendar>` `label` string (required), `value` json (required).
+- `<fab-control-checkbox>` `label` string (required), `checked` boolean (required).
+- `<fab-control-menu>` `label` string (required), `groups` json (required), `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `align` "end" | "start", `open` boolean, `is-raised` boolean, `point` json, `render` slot, `tooltip` string.
+- `<fab-control-number>` `label` string (required), `value` number (required), `min` number, `max` number, `step` number, `format` json, `suffix` string, `is-invalid` boolean, `described-by` string.
+- `<fab-control-options>` `label` string (required), `options` json (required), `selected` json (required), `placeholder` string, `empty-text` string, `has-focus` boolean, `action` json.
+- `<fab-control-popover>` `label` string (required), `trigger-label` string, `trigger` slot (required), `variant` "default" | "destructive" | "ghost" | "link" | "outline" | "secondary", `size` "default" | "icon" | "icon-lg" | "icon-sm" | "icon-xs" | "lg" | "sm" | "xs", `align` "end" | "start", `layout` "calendar" | "color" | "file" | "filter" | "form" | "media" | "picker" | "settings" | "view", `is-raised` boolean, `is-draggable` boolean, `tooltip` string, `open` boolean.
+- `<fab-control-range-calendar>` `label` string (required), `start` json (required), `end` json (required).
+- `<fab-control-switch>` `label` string (required), `checked` boolean (required), `size` "default" | "sm".
+- `<fab-control-tooltip>` `label` string (required).
+- `<fab-property-add>` `label` string.
+- `<fab-property-avatar>` `person` json (required).
+- `<fab-property-editor>` `property` json (required), `value` json (required).
+- `<fab-property-files-editor>` `property` json (required), `value` json (required).
+- `<fab-property-icon>` `property` json (required).
+- `<fab-property-icon-provider>` `icons` json (required).
+- `<fab-property-image>` `file` json (required).
+- `<fab-property-list>` `properties` json (required), `conversion` json, `label-width` number, `default-label-width` number, `is-label-resizable` boolean.
+- `<fab-property-manager>` `properties` json (required), `conversion` json, `visible-ids` json.
+- `<fab-property-mark>` `mark` json (required).
+- `<fab-property-meter>` `display` string (required), `ratio` number (required).
+- `<fab-property-row>` `property` json (required).
+- `<fab-property-settings>` `property` json (required), `initial-panel` "options", `conversion` json, `is-on-card` boolean.
+- `<fab-property-thumbnails>` `property` json (required), `value` json (required), `variant` "card" | "row" (required).
+- `<fab-property-value>` `property` json (required), `value` json (required), `variant` "card" | "row".
 
 ### record-view
 

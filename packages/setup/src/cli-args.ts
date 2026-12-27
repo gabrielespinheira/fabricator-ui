@@ -29,9 +29,6 @@ function sharedFlags(setup: ProjectSetup) {
     ...(getPackageSetupError(setup) === null
       ? ["--distribution", "source"]
       : []),
-    ...(setup.spinner === DEFAULT_PROJECT_SETUP.spinner
-      ? []
-      : ["--spinner", setup.spinner]),
     ...(setup.iconLibrary === DEFAULT_PROJECT_SETUP.iconLibrary
       ? []
       : ["--icons", setup.iconLibrary]),

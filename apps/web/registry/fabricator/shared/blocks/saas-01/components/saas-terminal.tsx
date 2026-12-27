@@ -142,7 +142,7 @@ export function SaasTerminal({
       ) : (
         <div
           ref={scrollRef}
-          className="min-h-0 flex-1 cursor-text overflow-y-auto overscroll-contain px-(--density-16) pb-(--density-12) font-mono text-(length:--type-sm-size) leading-(--type-base-leading)"
+          className="min-h-0 flex-1 cursor-text overflow-y-auto overscroll-contain px-(--density-16) pb-(--density-12) font-mono type-code"
           // Anywhere in a terminal types into it, unless text was selected.
           onClick={() => {
             if (window.getSelection()?.isCollapsed) inputRef.current?.focus()

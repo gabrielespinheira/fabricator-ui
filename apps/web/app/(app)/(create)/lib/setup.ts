@@ -50,10 +50,6 @@ import {
   lookToSearchParams,
   parseLook,
 } from "@/registry/fabricator/look"
-import {
-  isSpinnerVariant,
-  type SpinnerVariant,
-} from "@/registry/fabricator/shared/lib/spinner-model"
 import { normalizeInstallOptions } from "@/app/(view)/app-shell/_lib/app-shell-source"
 import {
   type PlaygroundOptions,
@@ -161,7 +157,6 @@ export type SetupChoices = inferParserType<typeof setupParsers>
 
 export type Setup = SetupChoices & {
   iconLibrary: IconLibraryName
-  spinner: SpinnerVariant
   look: FabricatorLook
   /** Install the interface sounds. */
   sound: boolean
@@ -172,7 +167,6 @@ export type Setup = SetupChoices & {
 export const DEFAULT_SETUP: Setup = {
   ...createLoader(setupParsers)(new URLSearchParams()),
   iconLibrary: "fabricator",
-  spinner: "orbit",
   look: DEFAULT_LOOK,
   sound: true,
   shell: createLoader(playgroundParsers)(new URLSearchParams()),
@@ -214,11 +208,29 @@ export function getPackageAppsError(choices: AppChoices) {
   return getPackageSetupError({ ...choices, name: "" })
 }
 
-/** Whether the setup installs the package: chosen, and the apps allow it. */
+/**
+ * Whether the icons need the components' source: the package is built with
+ * Fabricator Icons. The CLI's `--icons` follows the same rule
+ * (validatePackageFlags).
+ */
+export function needsSourceForIcons({
+  iconLibrary,
+}: Pick<Setup, "iconLibrary">) {
+  return iconLibrary !== DEFAULT_SETUP.iconLibrary
+}
+
+/**
+ * Whether the setup installs the package: chosen, and the apps and the
+ * icons allow it.
+ */
 export function isPackageSetup(
-  choices: AppChoices & Pick<Setup, "distribution">
+  setup: AppChoices & Pick<Setup, "distribution" | "iconLibrary">
 ) {
-  return choices.distribution === "package" && !getPackageAppsError(choices)
+  return (
+    setup.distribution === "package" &&
+    !getPackageAppsError(setup) &&
+    !needsSourceForIcons(setup)
+  )
 }
 
 /** Whether these apps can have sign-in, whichever backend they use now. */
@@ -290,11 +302,15 @@ export function toProjectSetup(setup: Setup): ProjectSetup {
     stackSkills: setup.stackSkills,
     designMd: setup.designMd,
     agentsMd: setup.agentsMd,
-    iconLibrary: isPackage
-      ? DEFAULT_PROJECT_SETUP.iconLibrary
-      : setup.iconLibrary,
-    spinner: isPackage ? DEFAULT_PROJECT_SETUP.spinner : setup.spinner,
-    look: paramsToRecord(lookToSearchParams(setup.look)),
+    iconLibrary: setup.iconLibrary,
+    look: paramsToRecord(
+      lookToSearchParams(
+        // Only Fabricator's icons have styles.
+        needsSourceForIcons(setup)
+          ? { ...setup.look, iconStyle: DEFAULT_LOOK.iconStyle }
+          : setup.look
+      )
+    ),
     shell: paramsToRecord(
       new URLSearchParams(
         serializeShell(normalizeInstallOptions(setup.shell, target))
@@ -356,8 +372,6 @@ export function setupToParams(setup: Setup) {
   if (setup.iconLibrary !== DEFAULT_SETUP.iconLibrary) {
     params.set("iconLibrary", setup.iconLibrary)
   }
-  if (setup.spinner !== DEFAULT_SETUP.spinner)
-    params.set("spinner", setup.spinner)
   if (setup.sound !== DEFAULT_SETUP.sound) {
     params.set("sound", String(setup.sound))
   }
@@ -384,12 +398,10 @@ function migrateOldParams(params: URLSearchParams) {
 export function parseSetupParams(rawParams: URLSearchParams): Setup {
   const params = migrateOldParams(rawParams)
   const iconLibrary = params.get("iconLibrary")
-  const spinner = params.get("spinner")
   const look = parseLook(params)
   return {
     ...loadChoices(params),
     shell: loadShell(params),
-    spinner: isSpinnerVariant(spinner) ? spinner : DEFAULT_SETUP.spinner,
     iconLibrary: isIconLibraryName(iconLibrary)
       ? iconLibrary
       : DEFAULT_SETUP.iconLibrary,

@@ -10,13 +10,19 @@ import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import { PLACEHOLDER_PAGE_NOTE } from "../mount/pages"
-import { type BlockImports, type BlockItem, toBlockFiles } from "./block-files"
+import {
+  type BlockImports,
+  type BlockItem,
+  getBlockUrl,
+  getSourceImports,
+  toBlockFiles,
+} from "./block-files"
 import {
   mountVitePages,
   withFramelessRoutes,
   writeBlockRoutes,
 } from "./block-routes"
-import { getMissingDependencies } from "./install-blocks"
+import { getMissingDependencies, getPackageIcons } from "./install-blocks"
 
 let dir: string
 beforeEach(() => {
@@ -187,5 +193,59 @@ describe("getMissingDependencies", () => {
     ])
     expect(Object.keys(missing)).toEqual(["input-otp"])
     expect(missing["input-otp"]).not.toBe("latest")
+  })
+})
+
+describe("a block's icons", () => {
+  const url = (iconLibrary: string, isNative = false) =>
+    getBlockUrl("https://x.dev", "mail-01", { iconLibrary, isNative }).split(
+      "/mail-01.json"
+    )[1]
+
+  it("come from the copy the project reads", () => {
+    expect(url("fabricator")).toBe("?icons=fabricator")
+    expect(url("fabricator-themed")).toBe("?icons=fabricator-themed")
+    expect(url("tabler")).toBe("")
+    expect(url("fabricator", true)).toBe("")
+    expect(url("fabricator-themed", true)).toBe("?icons=fabricator-themed")
+  })
+
+  it("are the ones its components.json asks for", () => {
+    const imports = (icons: string) =>
+      getSourceImports({
+        registries: {
+          "@fabricator": {
+            url: "https://x.dev/{name}.json",
+            params: { icons },
+          },
+        },
+      })
+    expect(imports("fabricator")).toMatchObject({ iconLibrary: "fabricator" })
+    expect(imports("fabricator-themed")).toMatchObject({
+      iconLibrary: "fabricator-themed",
+    })
+  })
+
+  it("follow the theme in a package app, unless its icons are too old to", () => {
+    const appDir = mkdtempSync(path.join(tmpdir(), "fabricator-icons-"))
+    const install = (exports: Record<string, string>) => {
+      const directory = path.join(appDir, "node_modules/@fab-js/icons")
+      mkdirSync(directory, { recursive: true })
+      writeFileSync(
+        path.join(directory, "package.json"),
+        JSON.stringify({ name: "@fab-js/icons", exports })
+      )
+    }
+    writeFileSync(
+      path.join(appDir, "package.json"),
+      JSON.stringify({ dependencies: { "@fab-js/react": "0.13.1" } })
+    )
+    expect(getPackageIcons(appDir)).toBe("fabricator-themed")
+    const manifest = { "./package.json": "./package.json" }
+    install(manifest)
+    expect(getPackageIcons(appDir)).toBe("fabricator")
+    install({ ...manifest, "./themed": "./themed.js" })
+    expect(getPackageIcons(appDir)).toBe("fabricator-themed")
+    rmSync(appDir, { recursive: true, force: true })
   })
 })

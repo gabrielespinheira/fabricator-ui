@@ -34,7 +34,7 @@ import { transformPackageSource } from "./react-package-source"
 
 const webRoot = path.resolve(import.meta.dirname, "..")
 const repo = path.resolve(webRoot, "../..")
-const registry = path.join(webRoot, "public/r/styles/icons-fabricator/base")
+const registry = path.join(webRoot, "public/r/styles/icons-themed/base")
 const packageRoot = path.join(repo, "packages/react")
 const staged = path.join(packageRoot, ".dist-react-package")
 const source = path.join(staged, "src")

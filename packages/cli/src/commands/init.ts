@@ -297,7 +297,6 @@ export function getInitDistribution(
       [options.reinstall, "--reinstall"],
       [options.monorepo, "--monorepo"],
       [options.icons, "--icons"],
-      [options.spinner, "--spinner"],
     ] as const
   ).find(([isSet]) => isSet)
   if (sourceOnly)

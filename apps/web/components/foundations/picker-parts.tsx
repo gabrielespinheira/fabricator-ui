@@ -161,7 +161,7 @@ export function CssFigure({ caption, css }: { caption: string; css: string }) {
       <CopyButton value={css} className="top-1.5" />
       <pre
         tabIndex={0}
-        className="no-scrollbar overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-code-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+        className="no-scrollbar overflow-x-auto p-4 font-mono type-code text-code-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
       >
         <code>{css}</code>
       </pre>

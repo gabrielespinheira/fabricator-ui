@@ -50,7 +50,6 @@ import {
   canHaveBlocks,
   canHaveSignIn,
   getSignIns,
-  isPackageSetup,
   type SetupChoices,
 } from "@/app/(app)/(create)/lib/setup"
 
@@ -65,6 +64,7 @@ import {
 
 type StepProps = {
   choices: SetupChoices
+  isPackage: boolean
   onChange: (patch: Partial<SetupChoices>) => void
   onBack: () => void
   onNext: () => void
@@ -232,12 +232,12 @@ function SwitchRow({
 
 export function ExtrasControls({
   choices,
+  isPackage,
   onChange,
   onBack,
   onNext,
 }: StepProps) {
   const hasAssistants = choices.assistants.length > 0
-  const isPackage = isPackageSetup(choices)
   const isExisting = choices.project === "existing"
   const stackLabels = getSkillSets({
     ...DEFAULT_PROJECT_SETUP,

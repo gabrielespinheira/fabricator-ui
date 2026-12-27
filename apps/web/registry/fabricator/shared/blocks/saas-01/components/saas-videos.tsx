@@ -219,6 +219,7 @@ function Watching({ video }: { video: SaasVideo }) {
             variant="outline"
             size="sm"
             aria-pressed={isLiked}
+            data-icon-style="outline"
             className="aria-pressed:bg-active aria-pressed:[&_svg]:fill-current"
             onClick={() => setLiked((liked) => !liked)}
           >

@@ -38,9 +38,9 @@ const modeIcons: Record<RecordViewMode, React.ReactNode> = {
     <IconPlaceholder
       lucide="MaximizeIcon"
       tabler="IconMaximize"
-      hugeicons="PlusSignIcon"
-      phosphor="PlusIcon"
-      remixicon="RiAddLine"
+      hugeicons="ArrowExpandIcon"
+      phosphor="CornersOutIcon"
+      remixicon="RiFullscreenLine"
     />
   ),
 }

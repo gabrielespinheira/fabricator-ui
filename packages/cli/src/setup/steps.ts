@@ -84,6 +84,7 @@ import {
   buildSetupInitUrl,
   getNativeItems,
   getWebItems,
+  usesThemedIcons,
 } from "./items"
 import { setUpReactPackage } from "./package-install"
 import { configureNativePackage } from "./package-native"
@@ -929,8 +930,10 @@ function pinNativePeers(context: SetupContext) {
 }
 
 async function setUpNativeApp(context: SetupContext, appDir: string) {
-  if (writeNativeSetup(appDir, context.baseUrl).needsFontConfig)
-    context.notes.push(NATIVE_FONT_NOTE)
+  const environment = writeNativeSetup(appDir, context.baseUrl, {
+    themedIcons: usesThemedIcons(context.setup),
+  })
+  if (environment.needsFontConfig) context.notes.push(NATIVE_FONT_NOTE)
   const peerPins = pinNativePeers(context)
   await shadcn(context, [
     "add",

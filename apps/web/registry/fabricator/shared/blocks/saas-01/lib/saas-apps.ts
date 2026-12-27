@@ -42,3 +42,10 @@ export const SAAS_GROUPS: {
 export const APP_LABELS = Object.fromEntries(
   SAAS_GROUPS.flatMap(({ apps }) => apps.map(({ id, label }) => [id, label]))
 ) as Record<SaasApp, string>
+
+/** The apps whose records take the sidebar while they are open. */
+export const SUB_SIDEBAR_APPS = [
+  "messages",
+  "mail",
+  "support",
+] as const satisfies SaasApp[]

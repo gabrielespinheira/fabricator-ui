@@ -152,7 +152,7 @@ AppShell                      SidebarProvider and the shell: layout, panels, sho
 └── AppShellStatusBar         optional: a row under the main column and the panels
 ```
 
-`AppShell` takes the Sidebar's provider props (`defaultOpen`, `open`, `onOpenChange`, `persist`, `shortcut`, `peek`, `widthMobile`, `mobileSidebar`) and passes them on. The shell lays out around an inset sidebar, so it draws its Sidebar inset whatever `variant` it's given. The Sidebar keeps its own API and still works without a shell.
+`AppShell` takes the Sidebar's provider props (`defaultOpen`, `open`, `onOpenChange`, `persist`, `shortcut`, `peek`, `widthMobile`, `mobileSidebar`, `hasSubSidebar`) and passes them on. The shell lays out around an inset sidebar, so it draws its Sidebar inset whatever `variant` it's given. The Sidebar keeps its own API and still works without a shell.
 
 Anything that isn't one of these parts is yours: a sibling of `AppShellContent` stays in place while the page scrolls, and a child of it scrolls.
 

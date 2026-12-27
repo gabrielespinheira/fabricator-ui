@@ -32,6 +32,8 @@ const CUSTOM_LOOK: FabricatorLook = {
   motion: "snappy",
   density: "spacious",
   loader: "blueprint",
+  spinner: "quad-fold",
+  iconStyle: "duotone",
   font: "geist",
   fontHeading: "noto-sans",
 }
@@ -81,6 +83,8 @@ describe("lookToSearchParams", () => {
       motion: "snappy",
       density: "spacious",
       loader: "blueprint",
+      spinner: "quad-fold",
+      iconStyle: "duotone",
       font: "geist",
       fontHeading: "noto-sans",
     })
@@ -218,6 +222,8 @@ describe("parseLook", () => {
     ["motion=fast", "motion"],
     ["density=comfortable", "density"],
     ["loader=spinner", "loader"],
+    ["spinner=disc", "spinner"],
+    ["iconStyle=animated", "iconStyle"],
   ])("rejects %s", (query, param) => {
     const result = parseLook(new URLSearchParams(query))
     expect(result.success).toBe(false)

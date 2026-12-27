@@ -415,10 +415,10 @@ type SyntaxHighlightContentProps = React.ComponentProps<typeof ScrollView> & {
   /** The code is still arriving: a caret marks the end of the last line. */
   streaming?: boolean
   /**
-   * The code's text size and leading. React Native text doesn't inherit from
-   * a view, so a caption-size block (`text-(length:--density-text-12)`) says
-   * so here rather than on `className`. A well or plain code sets caption
-   * mono itself.
+   * Overrides the code's text size and leading. React Native text doesn't
+   * inherit from a view, so a caption-size block
+   * (`text-(length:--density-text-12)`) says so here rather than on
+   * `className`.
    */
   textClassName?: string
 }
@@ -432,15 +432,7 @@ const contentClassName = cva("cn-syntax-highlight-content min-h-0 grow-0", {
     },
   },
 })
-const contentTextClassName = cva("cn-syntax-highlight-content-text", {
-  variants: {
-    variant: {
-      default: "",
-      well: "cn-syntax-highlight-content-text-variant-well",
-      plain: "cn-syntax-highlight-content-text-variant-plain",
-    },
-  },
-})
+const contentTextClassName = cva("cn-syntax-highlight-content-text")
 // A line, or the first line of a well, ending before Copy in its corner.
 const lineClassName = cva("cn-syntax-highlight-line flex-row")
 const lineBeforeCopyClassName = cva(
@@ -618,7 +610,7 @@ function SyntaxHighlightContent({
   ])
 
   return (
-    <TextStyle className={cn(contentTextClassName({ variant }), textClassName)}>
+    <TextStyle className={cn(contentTextClassName(), textClassName)}>
       <ScrollView
         data-slot="syntax-highlight-content"
         data-wrap={wrap}

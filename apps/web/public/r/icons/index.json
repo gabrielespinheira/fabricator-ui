@@ -109,11 +109,7 @@
   },
   "Circle": {
     "lucide": "Circle",
-    "radix": "DotFilledIcon",
-    "tabler": "IconCircle",
-    "hugeicons": "CircleIcon",
-    "phosphor": "CircleIcon",
-    "remixicon": "RiCheckboxBlankCircleLine"
+    "radix": "DotFilledIcon"
   },
   "Copy": {
     "lucide": "Copy",
@@ -622,10 +618,10 @@
   },
   "CaptionsIcon": {
     "lucide": "CaptionsIcon",
-    "tabler": "IconTextCaption",
-    "hugeicons": "TextCheckIcon",
-    "phosphor": "TextTIcon",
-    "remixicon": "RiTextWrap"
+    "tabler": "IconBadgeCc",
+    "hugeicons": "ClosedCaptionIcon",
+    "phosphor": "ClosedCaptioningIcon",
+    "remixicon": "RiClosedCaptioningLine"
   },
   "CarIcon": {
     "lucide": "CarIcon",
@@ -1512,9 +1508,9 @@
   "MaximizeIcon": {
     "lucide": "MaximizeIcon",
     "tabler": "IconMaximize",
-    "hugeicons": "PlusSignIcon",
-    "phosphor": "PlusIcon",
-    "remixicon": "RiAddLine"
+    "hugeicons": "ArrowExpandIcon",
+    "phosphor": "CornersOutIcon",
+    "remixicon": "RiFullscreenLine"
   },
   "MegaphoneIcon": {
     "lucide": "MegaphoneIcon",
@@ -1575,9 +1571,9 @@
   "MinimizeIcon": {
     "lucide": "MinimizeIcon",
     "tabler": "IconMinimize",
-    "hugeicons": "MinusSignIcon",
-    "phosphor": "MinusIcon",
-    "remixicon": "RiSubtractLine"
+    "hugeicons": "ArrowShrinkIcon",
+    "phosphor": "CornersInIcon",
+    "remixicon": "RiFullscreenExitLine"
   },
   "MonitorIcon": {
     "lucide": "MonitorIcon",

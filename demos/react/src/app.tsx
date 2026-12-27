@@ -309,7 +309,7 @@ function ComponentPage({
           <pre
             tabIndex={0}
             aria-label="Installation command"
-            className="overflow-x-auto rounded-lg bg-muted p-4 font-mono text-xs"
+            className="overflow-x-auto rounded-lg bg-muted p-4 font-mono type-code"
           >
             <code>
               {installNames.length > 0

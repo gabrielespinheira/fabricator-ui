@@ -129,6 +129,17 @@ describe("buildNativeComponentsJson", () => {
     expect(usesNativeRegistry(config)).toBe(true)
   })
 
+  it("reads the themed icons for another icon style", () => {
+    const themed = buildNativeComponentsJson("global.css", "https://x.dev", {
+      themedIcons: true,
+    })
+    expect(themed.registries?.["@fabricator"]).toEqual({
+      url: "https://x.dev/r/fabricator/native/{name}.json",
+      params: { icons: "fabricator-themed" },
+    })
+    expect(usesNativeRegistry(themed)).toBe(true)
+  })
+
   it("has no Server Components", () => {
     expect(config.rsc).toBe(false)
   })
@@ -146,6 +157,21 @@ describe("files", () => {
   })
 
   const file = (relative: string) => path.join(cwd, relative)
+
+  it("moves a project already set up to the themed icons, once", () => {
+    const read = () =>
+      JSON.parse(readFileSync(file("components.json"), "utf8")).registries[
+        "@fabricator"
+      ]
+    writeNativeSetup(cwd, "https://x.dev")
+    expect(typeof read()).toBe("string")
+    const styled = { themedIcons: true }
+    expect(writeNativeSetup(cwd, "https://x.dev", styled).changes).toEqual([
+      { file: "components.json", action: "updated" },
+    ])
+    expect(read().params).toEqual({ icons: "fabricator-themed" })
+    expect(writeNativeSetup(cwd, "https://x.dev", styled).changes).toEqual([])
+  })
 
   it("sets up a fresh Expo project", () => {
     mkdirSync(file("src"))

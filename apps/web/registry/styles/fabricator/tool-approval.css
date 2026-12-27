@@ -83,7 +83,7 @@
 }
 
 .cn-tool-approval-parameter-value {
-  @apply font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) break-all text-foreground code-fit;
+  @apply font-mono type-code break-all text-foreground;
 }
 
 /* One primary, the split Always allow, then Deny pushed to the end. In a

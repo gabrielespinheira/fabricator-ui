@@ -80,6 +80,7 @@ export default function InputGroupButtonExample() {
           >
             <StarIcon
               data-favorite={isFavorite}
+              data-icon-style="outline"
               className="data-[favorite=true]:fill-primary-mark data-[favorite=true]:stroke-primary-mark"
             />
           </InputGroupButton>

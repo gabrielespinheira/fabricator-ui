@@ -3,7 +3,7 @@ title: Theme
 description: Define your look once in fabricator.theme.ts. Every component, on the web, React Native and HTML wireframes, follows it.
 ---
 
-A theme is your look: colours, shape, density, motion, loader and fonts. You write it once, and `FabricatorRoot` applies it to the whole app. The keys are the ones [Get started](/create) and the CLI's theme flags use, so a look you pick there drops straight into the file.
+A theme is your look: colours, shape, density, motion, loader, spinner, icon style and fonts. You write it once, and `FabricatorRoot` applies it to the whole app. The keys are the ones [Get started](/create) and the CLI's theme flags use, so a look you pick there drops straight into the file.
 
 ```ts title="fabricator.theme.ts"
 import { defineTheme } from "@fab-js/theme"
@@ -17,21 +17,23 @@ export const theme = defineTheme({
 })
 ```
 
-`npx fabcli@latest create` and `init` write this file for you, from the look you chose. Anything you leave out keeps the default: Medium corners, the default density and motion, the skeleton loader and Inter.
+`npx fabcli@latest create` and `init` write this file for you, from the look you chose. Anything you leave out keeps the default: Medium corners, the default density and motion, the skeleton loader, the Orbit spinner, Outline icons and Inter.
 
-| Key                    | Values                                                                             |
-| ---------------------- | ---------------------------------------------------------------------------------- |
-| `surface`              | The page and its cards: `neutral`, `contrast`, `dim`, `slate`, `sepia`, … or a hex |
-| `primary`, `secondary` | `neutral`, `violet`, `blue`, `lime`, `yellow`, `navy`, … or a hex                  |
-| `info`                 | `sky`, `blue`, `indigo` or a hex                                                   |
-| `success`              | `lime`, `green`, `emerald` or a hex                                                |
-| `warning`              | `orange`, `amber`, `yellow` or a hex                                               |
-| `destructive`          | `rose`, `red`, `orange` or a hex                                                   |
-| `radius`               | `small`, `medium`, `large`, `xlarge`                                               |
-| `density`              | `compact`, `default`, `spacious`                                                   |
-| `motion`               | `smooth`, `default`, `snappy`, `instant`, `off`                                    |
-| `loader`               | `skeleton`, `blueprint`                                                            |
-| `font`, `fontHeading`  | `inter`, `geist`, `sf-pro`, `noto-sans`                                            |
+| Key                    | Values                                                                                              |
+| ---------------------- | --------------------------------------------------------------------------------------------------- |
+| `surface`              | The page and its cards: `neutral`, `contrast`, `dim`, `slate`, `sepia`, … or a hex                  |
+| `primary`, `secondary` | `neutral`, `violet`, `blue`, `lime`, `yellow`, `navy`, … or a hex                                   |
+| `info`                 | `sky`, `blue`, `indigo` or a hex                                                                    |
+| `success`              | `lime`, `green`, `emerald` or a hex                                                                 |
+| `warning`              | `orange`, `amber`, `yellow` or a hex                                                                |
+| `destructive`          | `rose`, `red`, `orange` or a hex                                                                    |
+| `radius`               | `small`, `medium`, `large`, `xlarge`                                                                |
+| `density`              | `compact`, `default`, `spacious`                                                                    |
+| `motion`               | `smooth`, `default`, `snappy`, `instant`, `off`                                                     |
+| `loader`               | `skeleton`, `blueprint`                                                                             |
+| `spinner`              | `orbit`, `ripple`, `quad-fold`, … every [Spinner](/docs/components/spinner) pattern                 |
+| `iconStyle`            | `outline`, `fill`, `duotone`. For [Fabricator Icons](/docs/icons/react#icons-that-follow-the-theme) |
+| `font`, `fontHeading`  | `inter`, `geist`, `sf-pro`, `noto-sans`                                                             |
 
 A colour is one of the names [Get started](/create) offers or any hex, and buttons use exactly that colour in light and dark. The theme picks a white or black label for it and works out the hover, text and icon colours, so all of it stays readable. On `surface` a hex gives its hue and strength, up to the strongest tint the surfaces take. `oklch(55% 0.2 300)` works too, and so does the `<hue>_<chroma>` (`260_0.15`) of earlier versions. A surface may add how light the page is in each theme: `258_0.022_0.94_0.281`.
 
@@ -127,6 +129,8 @@ The theme never copies tokens into your app. The package's stylesheet holds ever
 | `density`               | `data-density`                                             |
 | `motion`                | `data-motion`                                              |
 | `loader`                | `data-loader`                                              |
+| `spinner`               | `data-spinner`                                             |
+| `iconStyle`             | `data-icon-style`                                          |
 | `font`, `fontHeading`   | `data-font`, `data-font-heading`                           |
 | `surface`, colour roles | `--surface-hue`, `--primary-hue`, `--primary-lightness`, … |
 
@@ -142,4 +146,4 @@ Because every token comes from the package, an update reaches your app's look to
 
 ## Copy-in projects
 
-With [copy-in](/docs/installation/install-methods), the look is written into your stylesheet as CSS variables when you install, and the [shape](/docs/foundations/radius), [density](/docs/foundations/density), [motion](/docs/foundations/motion) and [loader](/docs/foundations/loader) attributes switch them at runtime. Install `fabricator-root` to use `FabricatorRoot` and `useTheme` there too.
+With [copy-in](/docs/installation/install-methods), the look is written into your stylesheet as CSS variables when you install, and the [shape](/docs/foundations/radius), [density](/docs/foundations/density), [motion](/docs/foundations/motion), [loader](/docs/foundations/loader) and [spinner](/docs/components/spinner#project-default) attributes switch them at runtime. The icon style does too, when you install with `--icon-style fill` or `duotone`; a project installed with Outline imports plain outline icons, which don't change. Install `fabricator-root` to use `FabricatorRoot` and `useTheme` there too.

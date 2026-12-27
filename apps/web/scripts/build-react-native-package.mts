@@ -24,7 +24,7 @@ import { transformPackageSource } from "./react-package-source"
 
 const web = path.resolve(import.meta.dirname, "..")
 const repo = path.resolve(web, "../..")
-const registry = path.join(web, "public/r/native")
+const registry = path.join(web, "public/r/native-themed")
 const packageRoot = path.join(repo, "packages/react-native")
 /** A source of newly used dependencies that the package does not install yet. */
 const testedApp = path.join(repo, "demos/react-native")

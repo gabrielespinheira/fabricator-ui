@@ -12,6 +12,10 @@ import {
   DEFAULT_DENSITY,
   type DensityName,
 } from "@/registry/fabricator/density"
+import {
+  DEFAULT_ICON_STYLE,
+  type IconStyle,
+} from "@/registry/fabricator/icon-style"
 import { DEFAULT_LOADER, type LoaderName } from "@/registry/fabricator/loader"
 import {
   DEFAULT_LOOK,
@@ -23,6 +27,10 @@ import {
 } from "@/registry/fabricator/look"
 import { DEFAULT_MOTION_SPEED } from "@/registry/fabricator/motion"
 import { DEFAULT_RADIUS_SIZE } from "@/registry/fabricator/radius"
+import {
+  DEFAULT_SPINNER,
+  type SpinnerName,
+} from "@/registry/fabricator/spinner"
 import { surfaceVariables } from "@/registry/fabricator/surface-tint"
 import { DEFAULT_TYPEFACE, type Typeface } from "@/registry/fabricator/typeface"
 
@@ -41,6 +49,10 @@ export type ThemeInput = Partial<Record<ColorRole | "surface", string>> & {
   motion?: LookMotion
   density?: DensityName
   loader?: LoaderName
+  /** The pattern of every Spinner without a `variant`. */
+  spinner?: SpinnerName
+  /** The style of icons from `@fab-js/icons/themed`: outline, fill or duotone. */
+  iconStyle?: IconStyle
   font?: Typeface
   /** The headings' face, when it isn't `font`'s. */
   fontHeading?: string
@@ -57,6 +69,8 @@ export const THEME_ATTRIBUTES = [
   "data-density",
   "data-motion",
   "data-loader",
+  "data-spinner",
+  "data-icon-style",
   "data-font",
   "data-font-heading",
 ] as const
@@ -137,7 +151,8 @@ export function mergeTheme(theme: Theme, patch: ThemeInput): Theme {
 /**
  * The attributes for `<html>` (or any element), only where the theme differs
  * from what the stylesheet draws with none: Medium corners, default density and speed,
- * the skeleton loader and Inter. Server-render them to avoid a flash.
+ * the skeleton loader, the Orbit spinner, outline icons and Inter. Server-render them
+ * to avoid a flash.
  */
 export function getThemeAttributes(
   theme: Theme
@@ -150,6 +165,10 @@ export function getThemeAttributes(
   if (theme.motion !== DEFAULT_MOTION_SPEED)
     attributes["data-motion"] = theme.motion
   if (theme.loader !== DEFAULT_LOADER) attributes["data-loader"] = theme.loader
+  if (theme.spinner !== DEFAULT_SPINNER)
+    attributes["data-spinner"] = theme.spinner
+  if (theme.iconStyle !== DEFAULT_ICON_STYLE)
+    attributes["data-icon-style"] = theme.iconStyle
   if (theme.font !== DEFAULT_TYPEFACE) attributes["data-font"] = theme.font
   if (theme.fontHeading && theme.fontHeading !== theme.font)
     attributes["data-font-heading"] = theme.fontHeading

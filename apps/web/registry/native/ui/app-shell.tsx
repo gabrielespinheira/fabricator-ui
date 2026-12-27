@@ -157,6 +157,8 @@ import {
   SidebarProvider,
   SidebarToggleIcon,
   SidebarTrigger,
+  SubSidebarPageInsetContext,
+  useIsSubSidebarPage,
   useShellInsets,
   useSidebar,
   useSidebarLayout,
@@ -498,6 +500,7 @@ type AppShellProps = React.ComponentProps<typeof View> &
     | "shortcut"
     | "peek"
     | "widthMobile"
+    | "hasSubSidebar"
   > & {
     /**
      * What phones navigate with. `bottom`: the bottom bar (AppShellBottomNav)
@@ -549,6 +552,7 @@ function AppShell({
   shortcut,
   peek,
   widthMobile,
+  hasSubSidebar,
   mobileNav = "bottom",
   mobileSidebar = "reveal",
   className,
@@ -787,6 +791,7 @@ function AppShell({
                   peek={peek}
                   width={layout.sidebarWidth ?? sidebarWidthProp}
                   widthMobile={widthMobile}
+                  hasSubSidebar={hasSubSidebar}
                   mobileSidebar={mobileSidebar}
                   // The shell lays out around an inset sidebar, whatever its variant.
                   variant="inset"
@@ -1034,7 +1039,7 @@ function AppShellMain({
 }: React.ComponentProps<typeof SidebarInset>) {
   const shell = useAppShell()
   const insets = useShellInsets()
-  const { phoneHeaderHeight } = useAppShellScroll()
+  const { phoneHeaderHeight, bottomBarClearance } = useAppShellScroll()
   const [gutter, statusRow] = useCSSVariable(["--density-8", "--density-32"])
   const rowOffset = useShellRowOffset()
   // An expanded panel has the column's room. Its page stays mounted, with its
@@ -1062,7 +1067,9 @@ function AppShellMain({
       ]}
       {...props}
     >
-      {children}
+      <SubSidebarPageInsetContext value={bottomBarClearance || insets.bottom}>
+        {children}
+      </SubSidebarPageInsetContext>
       <AppShellBottomBarHost />
     </SidebarInset>
   )
@@ -1090,13 +1097,16 @@ function AppShellHeader({
   const { isScrolled, setPhoneHeaderHeight } = useAppShellScroll()
   const insets = useShellInsets()
   const isPhone = size === "phone"
+  // A sub sidebar that is the page brings its own header.
+  const isAway = useIsSubSidebarPage()
   const row = parseNumber(useCSSVariable("--density-48"), 48)
   const { color } = useResolveClassNames(headerFadeVariants())
-  const reach = isPhone ? insets.top + row : 0
+  const reach = isPhone && !isAway ? insets.top + row : 0
   React.useLayoutEffect(() => {
     setPhoneHeaderHeight(reach)
     return () => setPhoneHeaderHeight(0)
   }, [reach, setPhoneHeaderHeight])
+  if (isAway) return null
   return (
     <View
       data-slot="app-shell-header"
@@ -1666,6 +1676,7 @@ function AppShellContent({
   }, [onContentScroll])
   const [phoneGutter, gutter] = useCSSVariable(["--density-16", "--density-24"])
   const isPhone = shell.size === "phone"
+  const isAway = useIsSubSidebarPage()
   // What covers the page's end: the shell's bottom bar.
   const bottomCover = isPhone ? scroll.bottomBarClearance : 0
   const column = getContentColumn({
@@ -1694,7 +1705,11 @@ function AppShellContent({
       // iOS makes room for the keyboard and scrolls a focused field into view.
       automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
-      style={[{ marginTop: viewport.marginTop }, style]}
+      style={[
+        { marginTop: viewport.marginTop },
+        style,
+        isAway ? { display: "none" } : undefined,
+      ]}
       scrollIndicatorInsets={{
         top: scroll.phoneHeaderHeight,
         bottom: bottomCover,

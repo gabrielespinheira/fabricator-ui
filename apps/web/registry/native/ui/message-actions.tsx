@@ -82,8 +82,22 @@ function useActionIconSize() {
   return parseNumber(useCSSVariable("--density-icon-16"), 16)
 }
 
-function ActionIcon({ children }: { children: React.ReactNode }) {
-  return <IconProvider size={useActionIconSize()}>{children}</IconProvider>
+/** A toggle's icon starts as an outline in any theme: filled says it's on. */
+function ActionIcon({
+  isToggle = false,
+  children,
+}: {
+  isToggle?: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <IconProvider
+      size={useActionIconSize()}
+      {...(isToggle && { variant: "outline" })}
+    >
+      {children}
+    </IconProvider>
+  )
 }
 
 /** A pressed rating's thumb, filled with the button's text colour. */
@@ -139,7 +153,7 @@ function MessageAction({
           isPressed ? pressedActionIconClassName() : actionIconClassName()
         }
       >
-        <ActionIcon>{children}</ActionIcon>
+        <ActionIcon isToggle={isToggle}>{children}</ActionIcon>
       </TextStyle>
     </Button>
   )

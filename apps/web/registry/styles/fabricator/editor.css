@@ -47,7 +47,7 @@
 }
 
 .cn-editor-code-pre {
-  @apply overflow-x-auto px-(--density-16) py-(--density-12) font-mono text-(length:--type-code-size) leading-(--type-code-leading) whitespace-pre code-fit;
+  @apply overflow-x-auto px-(--density-16) py-(--density-12) font-mono type-code whitespace-pre;
 }
 
 /* A table in the document. A click or tap edits it in place; on hover its

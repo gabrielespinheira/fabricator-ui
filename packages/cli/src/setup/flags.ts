@@ -13,6 +13,7 @@ import {
   getBackendSetupError,
   getPackageSetupError,
   getTauriMobileSetupError,
+  ICON_STYLE_VALUES,
   isAuthBackend,
   LOOK_KEYS,
   lookFlag,
@@ -51,7 +52,6 @@ export type SetupFlags = LookFlags & {
   auth?: string | boolean
   blocks?: string
   shell?: string | boolean
-  spinner?: string
   icons?: string
   sounds?: boolean
   all?: boolean
@@ -79,6 +79,14 @@ const LOOK_HELP: Record<LookKey, [string, string]> = {
   motion: ["<speed>", "smooth, default, snappy, instant or off"],
   density: ["<density>", "compact, default or spacious"],
   loader: ["<loader>", "skeleton (default) or blueprint"],
+  spinner: [
+    "<pattern>",
+    `the pattern every Spinner draws: ${SPINNER_VALUES.join(", ").replace("orbit", "orbit (default)")}`,
+  ],
+  iconStyle: [
+    "<style>",
+    "Fabricator's icons: outline (default), fill or duotone",
+  ],
   font: ["<typeface>", "inter (default), geist, sf-pro or noto-sans"],
   fontHeading: ["<typeface>", "headings in another typeface"],
 }
@@ -111,6 +119,23 @@ export function lookFromFlags(flags: LookFlags): Record<string, string> {
     const value = flags[key]
     if (value !== undefined) look[key] = value
   }
+  const { spinner, iconStyle } = look
+  if (
+    spinner !== undefined &&
+    !SPINNER_VALUES.some((value) => value === spinner)
+  ) {
+    throw new Error(
+      `Unknown spinner "${spinner}". Choose one of: ${SPINNER_VALUES.join(", ")}.`
+    )
+  }
+  if (
+    iconStyle !== undefined &&
+    !ICON_STYLE_VALUES.some((value) => value === iconStyle)
+  ) {
+    throw new Error(
+      `Unknown icon style "${iconStyle}". Choose one of: ${ICON_STYLE_VALUES.join(", ")}.`
+    )
+  }
   return look
 }
 
@@ -131,10 +156,6 @@ export function addSetupOptions(command: Command) {
     )
     .option("--shell [options]", "the App Shell, with key=value options")
     .option("--no-shell", "skip the App Shell")
-    .option(
-      "--spinner <variant>",
-      `default spinner: ${SPINNER_VALUES.join(", ")}`
-    )
     .option("--icons <library>", "an icon library other than Fabricator's")
     .option("--sounds", "add the interface sounds")
     .option("--no-sounds", "skip the interface sounds")
@@ -172,9 +193,14 @@ function shellOptions(shell: SetupFlags["shell"]) {
 }
 
 function commonFields(flags: SetupFlags) {
+  const look = lookFromFlags(flags)
+  if (look.iconStyle && flags.icons && flags.icons !== "fabricator")
+    throw new Error(
+      `--icon-style draws Fabricator's icons, so it can't go with --icons ${flags.icons}. Leave one of them out.`
+    )
   return {
     distribution: flags.distribution ?? DEFAULT_PROJECT_SETUP.distribution,
-    look: lookFromFlags(flags),
+    look,
     shell: shellOptions(flags.shell),
     assistants: parseAssistants(flags.agents),
     skill: flags.skill ?? true,
@@ -183,7 +209,6 @@ function commonFields(flags: SetupFlags) {
     agentsMd: flags.agentsMd ?? true,
     components: flags.all ? "all" : "starter",
     blocks: parseBlocks(flags.blocks),
-    spinner: flags.spinner ?? DEFAULT_PROJECT_SETUP.spinner,
     iconLibrary: flags.icons ?? DEFAULT_PROJECT_SETUP.iconLibrary,
     base: flags.base ?? DEFAULT_PROJECT_SETUP.base,
   }
@@ -191,26 +216,22 @@ function commonFields(flags: SetupFlags) {
 
 /**
  * The package unless asked for copy-in. Without --distribution, a project the
- * package can't serve (a framework, a lone app, --icons or --spinner) falls back
- * to copy-in and says why; with `--distribution package` that's an error.
+ * package can't serve (a framework, a lone app, --icons) falls back to copy-in
+ * and says why; with `--distribution package` that's an error.
  */
 function validatePackageFlags(setup: ProjectSetup, flags: SetupFlags) {
   if (setup.distribution === "source") return setup
   const issue = getPackageSetupError(setup)
   // --all is a no-op here: the package already has every component.
-  const unsupported = [
-    [setup.iconLibrary !== "fabricator", "--icons"],
-    [setup.spinner !== DEFAULT_PROJECT_SETUP.spinner, "--spinner"],
-  ].find(([isSet]) => isSet)
-  if (flags.distribution === undefined && (issue || unsupported)) {
+  const hasOtherIcons = setup.iconLibrary !== "fabricator"
+  if (flags.distribution === undefined && (issue || hasOtherIcons)) {
     logger.info(
-      `Copying components into the project: ${issue ?? `${unsupported?.[1]} needs it`}`
+      `Copying components into the project: ${issue ?? "--icons needs it"}`
     )
     return { ...setup, distribution: "source" as const }
   }
   if (issue) throw new Error(issue)
-  if (unsupported)
-    throw new Error(`${unsupported[1]} requires --distribution source.`)
+  if (hasOtherIcons) throw new Error("--icons requires --distribution source.")
   return setup
 }
 
@@ -344,7 +365,6 @@ export function hasSetupFlags(flags: SetupFlags) {
     flags.auth ||
     flags.blocks ||
     flags.agents ||
-    flags.icons ||
-    flags.spinner
+    flags.icons
   )
 }

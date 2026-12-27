@@ -2921,6 +2921,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
       name: "sidebar-status",
       filePath: "examples/base/sidebar-status.tsx",
     },
+    "sidebar-sub-sidebar": {
+      name: "sidebar-sub-sidebar",
+      filePath: "examples/base/sidebar-sub-sidebar.tsx",
+    },
     "sidebar-threads": {
       name: "sidebar-threads",
       filePath: "examples/base/sidebar-threads.tsx",
@@ -6702,6 +6706,10 @@ export const ExamplesIndex: Record<string, Record<string, any>> = {
     "sidebar-status": {
       name: "sidebar-status",
       filePath: "examples/__styles__/base-fabricator/sidebar-status.tsx",
+    },
+    "sidebar-sub-sidebar": {
+      name: "sidebar-sub-sidebar",
+      filePath: "examples/__styles__/base-fabricator/sidebar-sub-sidebar.tsx",
     },
     "sidebar-threads": {
       name: "sidebar-threads",

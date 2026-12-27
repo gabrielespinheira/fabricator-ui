@@ -308,6 +308,7 @@ function OptionsCard({
   const { packageManager } = usePackageManager()
   const [iconLibrary] = useSiteSetting("iconLibrary")
   const [spinner] = useSiteSetting("spinner")
+  const [iconStyle] = useSiteSetting("iconStyle")
   const { size } = useAppShell()
   const changed = countChangedOptions(options, defaults)
 
@@ -349,6 +350,7 @@ function OptionsCard({
             packageManager,
             iconLibrary,
             spinner,
+            iconStyle,
           }),
         ]}
       >
@@ -360,7 +362,7 @@ function OptionsCard({
 }
 
 /** The website's settings, and what sets a project up with them. */
-export function SettingsCard() {
+function SettingsCard() {
   const settings = useSiteSettings()
   const { packageManager } = usePackageManager()
   return (

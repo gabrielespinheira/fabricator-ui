@@ -246,7 +246,7 @@
 }
 
 .cn-markdown-raw-block-text {
-  @apply font-mono text-muted-foreground;
+  @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-muted-foreground;
 }
 
 /* MARK: Streaming */

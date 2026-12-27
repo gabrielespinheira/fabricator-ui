@@ -209,7 +209,7 @@
 }
 
 .cn-tool-call-argument-value {
-  @apply line-clamp-4 font-mono text-(length:--type-sm-size) leading-(--type-sm-leading) wrap-anywhere text-foreground code-fit;
+  @apply line-clamp-4 font-mono type-code wrap-anywhere text-foreground;
 }
 
 /* Prose in the body, a step quieter than the reply. While it streams only

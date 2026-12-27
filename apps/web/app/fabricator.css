@@ -2613,8 +2613,11 @@ html.dark {
 }
 @utility type-code {
   font-size: var(--type-code-size);
-  line-height: var(--type-code-leading);
+  font-size-adjust: cap-height 0.7275;
+  font-weight: 400;
   letter-spacing: 0em;
+  line-height: round(calc(var(--type-code-leading) * 1em), 1px);
+  tab-size: 2;
 }
 @utility code-fit {
   font-size-adjust: cap-height 0.7275;
@@ -2694,6 +2697,215 @@ html.dark {
     --loader-head: 180deg;
     --loader-tail: 180deg;
   }
+}
+:root[data-spinner], [data-spinner] {
+  --spinner-variant: 0;
+  --spinner-orbit: inline;
+  --spinner-ripple: none;
+  --spinner-cascade: none;
+  --spinner-wave: none;
+  --spinner-pulse: none;
+  --spinner-braid: none;
+  --spinner-ring: none;
+  --spinner-comet: none;
+  --spinner-bounce: none;
+  --spinner-equalizer: none;
+  --spinner-flip: none;
+  --spinner-scan: none;
+  --spinner-quad-swap: none;
+  --spinner-quad-fold: none;
+  --spinner-tic-tac: none;
+  --spinner-bloom: none;
+  --spinner-checker: none;
+  --spinner-diagonal: none;
+  --spinner-triangle: none;
+  --spinner-square: none;
+  --spinner-rings: none;
+  --spinner-hex: none;
+  --spinner-orbit-animation: fabricator-spinner-orbit;
+  --spinner-ripple-animation: none;
+  --spinner-cascade-animation: none;
+  --spinner-wave-animation: none;
+  --spinner-pulse-animation: none;
+  --spinner-braid-animation: none;
+  --spinner-ring-animation: none;
+  --spinner-comet-animation: none;
+  --spinner-bounce-animation: none;
+  --spinner-equalizer-animation: none;
+  --spinner-flip-animation: none;
+  --spinner-scan-animation: none;
+  --spinner-quad-swap-animation: none;
+  --spinner-quad-fold-animation: none;
+  --spinner-tic-tac-animation: none;
+  --spinner-bloom-animation: none;
+  --spinner-checker-animation: none;
+  --spinner-diagonal-animation: none;
+  --spinner-triangle-animation: none;
+  --spinner-square-animation: none;
+  --spinner-rings-animation: none;
+  --spinner-hex-animation: none;
+}
+:root[data-spinner="ripple"], [data-spinner="ripple"] {
+  --spinner-variant: 1;
+  --spinner-orbit: none;
+  --spinner-ripple: inline;
+  --spinner-orbit-animation: none;
+  --spinner-ripple-animation: fabricator-spinner-ripple;
+}
+:root[data-spinner="cascade"], [data-spinner="cascade"] {
+  --spinner-variant: 2;
+  --spinner-orbit: none;
+  --spinner-cascade: inline;
+  --spinner-orbit-animation: none;
+  --spinner-cascade-animation: fabricator-spinner-cascade;
+}
+:root[data-spinner="wave"], [data-spinner="wave"] {
+  --spinner-variant: 3;
+  --spinner-orbit: none;
+  --spinner-wave: inline;
+  --spinner-orbit-animation: none;
+  --spinner-wave-animation: fabricator-spinner-wave;
+}
+:root[data-spinner="pulse"], [data-spinner="pulse"] {
+  --spinner-variant: 4;
+  --spinner-orbit: none;
+  --spinner-pulse: inline;
+  --spinner-orbit-animation: none;
+  --spinner-pulse-animation: fabricator-spinner-pulse;
+}
+:root[data-spinner="braid"], [data-spinner="braid"] {
+  --spinner-variant: 5;
+  --spinner-orbit: none;
+  --spinner-braid: inline;
+  --spinner-orbit-animation: none;
+  --spinner-braid-animation: fabricator-spinner-braid;
+}
+:root[data-spinner="ring"], [data-spinner="ring"] {
+  --spinner-variant: 6;
+  --spinner-orbit: none;
+  --spinner-ring: inline;
+  --spinner-orbit-animation: none;
+  --spinner-ring-animation: fabricator-spinner-ring;
+}
+:root[data-spinner="comet"], [data-spinner="comet"] {
+  --spinner-variant: 7;
+  --spinner-orbit: none;
+  --spinner-comet: inline;
+  --spinner-orbit-animation: none;
+  --spinner-comet-animation: fabricator-spinner-comet;
+}
+:root[data-spinner="bounce"], [data-spinner="bounce"] {
+  --spinner-variant: 8;
+  --spinner-orbit: none;
+  --spinner-bounce: inline;
+  --spinner-orbit-animation: none;
+  --spinner-bounce-animation: fabricator-spinner-bounce;
+}
+:root[data-spinner="equalizer"], [data-spinner="equalizer"] {
+  --spinner-variant: 9;
+  --spinner-orbit: none;
+  --spinner-equalizer: inline;
+  --spinner-orbit-animation: none;
+  --spinner-equalizer-animation: fabricator-spinner-equalizer;
+}
+:root[data-spinner="flip"], [data-spinner="flip"] {
+  --spinner-variant: 10;
+  --spinner-orbit: none;
+  --spinner-flip: inline;
+  --spinner-orbit-animation: none;
+  --spinner-flip-animation: fabricator-spinner-flip;
+}
+:root[data-spinner="scan"], [data-spinner="scan"] {
+  --spinner-variant: 11;
+  --spinner-orbit: none;
+  --spinner-scan: inline;
+  --spinner-orbit-animation: none;
+  --spinner-scan-animation: fabricator-spinner-scan;
+}
+:root[data-spinner="quad-swap"], [data-spinner="quad-swap"] {
+  --spinner-variant: 12;
+  --spinner-orbit: none;
+  --spinner-quad-swap: inline;
+  --spinner-orbit-animation: none;
+  --spinner-quad-swap-animation: fabricator-spinner-quad-swap;
+}
+:root[data-spinner="quad-fold"], [data-spinner="quad-fold"] {
+  --spinner-variant: 13;
+  --spinner-orbit: none;
+  --spinner-quad-fold: inline;
+  --spinner-orbit-animation: none;
+  --spinner-quad-fold-animation: fabricator-spinner-quad-fold;
+}
+:root[data-spinner="tic-tac"], [data-spinner="tic-tac"] {
+  --spinner-variant: 14;
+  --spinner-orbit: none;
+  --spinner-tic-tac: inline;
+  --spinner-orbit-animation: none;
+  --spinner-tic-tac-animation: fabricator-spinner-tic-tac;
+}
+:root[data-spinner="bloom"], [data-spinner="bloom"] {
+  --spinner-variant: 15;
+  --spinner-orbit: none;
+  --spinner-bloom: inline;
+  --spinner-orbit-animation: none;
+  --spinner-bloom-animation: fabricator-spinner-bloom;
+}
+:root[data-spinner="checker"], [data-spinner="checker"] {
+  --spinner-variant: 16;
+  --spinner-orbit: none;
+  --spinner-checker: inline;
+  --spinner-orbit-animation: none;
+  --spinner-checker-animation: fabricator-spinner-checker;
+}
+:root[data-spinner="diagonal"], [data-spinner="diagonal"] {
+  --spinner-variant: 17;
+  --spinner-orbit: none;
+  --spinner-diagonal: inline;
+  --spinner-orbit-animation: none;
+  --spinner-diagonal-animation: fabricator-spinner-diagonal;
+}
+:root[data-spinner="triangle"], [data-spinner="triangle"] {
+  --spinner-variant: 18;
+  --spinner-orbit: none;
+  --spinner-triangle: inline;
+  --spinner-orbit-animation: none;
+  --spinner-triangle-animation: fabricator-spinner-triangle;
+}
+:root[data-spinner="square"], [data-spinner="square"] {
+  --spinner-variant: 19;
+  --spinner-orbit: none;
+  --spinner-square: inline;
+  --spinner-orbit-animation: none;
+  --spinner-square-animation: fabricator-spinner-square;
+}
+:root[data-spinner="rings"], [data-spinner="rings"] {
+  --spinner-variant: 20;
+  --spinner-orbit: none;
+  --spinner-rings: inline;
+  --spinner-orbit-animation: none;
+  --spinner-rings-animation: fabricator-spinner-rings;
+}
+:root[data-spinner="hex"], [data-spinner="hex"] {
+  --spinner-variant: 21;
+  --spinner-orbit: none;
+  --spinner-hex: inline;
+  --spinner-orbit-animation: none;
+  --spinner-hex-animation: fabricator-spinner-hex;
+}
+:root[data-icon-style="outline"], [data-icon-style="outline"] {
+  --icon-line: inline;
+  --icon-tone: none;
+  --icon-solid: none;
+}
+:root[data-icon-style="fill"], [data-icon-style="fill"] {
+  --icon-line: none;
+  --icon-tone: none;
+  --icon-solid: inline;
+}
+:root[data-icon-style="duotone"], [data-icon-style="duotone"] {
+  --icon-line: inline;
+  --icon-tone: inline;
+  --icon-solid: none;
 }
 @property --scroll-fade-t-strength {
   syntax: "<number>";

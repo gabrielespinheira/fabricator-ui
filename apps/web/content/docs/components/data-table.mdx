@@ -12,7 +12,7 @@ links:
   previewClassName="items-start h-auto px-4 md:px-8"
 />
 
-The demo reads 10,000 accounts from a stand-in server, 100 at a time as they come into view: the scroll covers all of them, so drag it anywhere and that window arrives, with skeleton rows meanwhile. Click a header to sort it (Shift adds a second sort), open its options to filter, pin or hide it, drag its edge to resize, and pick rows with their checkboxes (Shift picks a range). Click a cell to edit it. The settings at the end of the header set the density, the calculations, row numbers, stripes, column lines and which columns show. The footer's calculations cover every matching account; click one to change it.
+The demo reads 10,000 accounts from a stand-in server, 100 at a time as they come into view: the scroll covers all of them, so drag it anywhere and that window arrives, with skeleton rows meanwhile. Click a header to sort it (Shift adds a second sort), open its options to filter, pin or hide it, drag its edge to resize it or double-click the edge to fit its contents, and pick rows with their checkboxes (Shift picks a range). Click a cell to edit it. The settings at the end of the header set the density, the calculations, row numbers, stripes, column lines and which columns show. The footer's calculations cover every matching account; click one to change it.
 
 Data Table is part of the Fabricator style. It draws a [TanStack Table](https://tanstack.com/table) v9 instance as one real `<table>` in a scrolling frame: the header and footer stick, pinned columns stay at either edge, and only the rows in view are in the DOM, through [TanStack Virtual](https://tanstack.com/virtual). Each column's `meta.type` picks its cell, its filter, its editor, its sort, its alignment and its calculations, so a page describes its columns and the table does the rest. Popovers, menus, switches, checkboxes, badges and avatars are the library's own components.
 
@@ -269,6 +269,12 @@ Statuses sort in the order of their `options`, like a pipeline. Numbers and date
 
 `tone` is `neutral`, `info`, `success`, `warning` or `destructive`, the Badge's status colours.
 
+### Widths
+
+A column's `size` is the least room it takes, 130 to 240px by type. When the table is wider than its columns, they grow to fill it, and text, links, emails and tags take more of the room than numbers, dates and statuses. When it's narrower, every column keeps its size and the table scrolls. Set `maxSize` to stop a column growing.
+
+Drag a head's edge to set a width, or double-click it to fit the longest value among the rows drawn, up to three quarters of the table. A width someone sets stays, the columns before it hold still and the ones after it take up the difference. **Reset columns** in the settings brings the automatic widths back, and `initialState.columnSizing` sets widths to start from.
+
 ### Filters
 
 Each column's options hold a filter as Notion has them: a condition, and the value it calls for.
@@ -506,7 +512,7 @@ It returns the TanStack table. The sort, filters, search and page live in the ho
 - Each head's sort button is named by its label, and its options button "Label options". The settings button is "Table settings", and each switch is named by its label.
 - An editable cell is a button named by its value; its editor is labelled by the column. Focus returns to the cell when the editor closes.
 - Columns move without a pointer: **Move left** and **Move right** in a column's options, and Alt+Shift+Up and Alt+Shift+Down on a column in the settings, which keeps its focus as it moves.
-- The resize edge is a focusable `separator` with its width as its value: Left and Right resize by 16px, with Shift by 48px. Double-click resets it.
+- The resize edge is a focusable `separator` with its width as its value: Left and Right resize by 16px, with Shift by 48px. Enter or a double-click fits the column to its contents.
 - Checkboxes are named "Select row N" and "Select all rows"; Shift with a click or Space picks a range. Rows excluded by `enableRowSelection` have disabled checkboxes and are skipped in ranges. The selection bar announces the count.
 - With `onRowClick`, rows are focusable and Enter activates them; clicks on buttons, links and checkboxes inside a row don't.
 
@@ -516,7 +522,7 @@ The table is built to stay smooth with tens of thousands of rows and a page that
 
 - **Rows.** Only the rows in view, and `overscan` rows around them, are in the DOM. Rows have a fixed height, so the virtualizer never measures them.
 - **Redraws.** Each row, each cell, the header and the footer redraw only when what they show changes. Picking a row redraws its checkbox, not its badges and avatars. The select-all checkbox and the resize handles follow their own slice of state through `Subscribe`, so a selection or a drag doesn't redraw the header. Footer figures are worked out again only when the rows or the calculations change.
-- **Resizing.** Widths go on the `<col>`s and pinned offsets in a rule that matches the pinned cells only, so a drag lays the table out again without restyling its cells. The viewport is layout- and paint-contained.
+- **Column widths.** The shares of a wide table are CSS lengths, so filling it takes no measuring and no redraw when the window changes. Widths go on the `<col>`s and pinned offsets in a rule that matches the pinned cells only, so a drag lays the table out again without restyling its cells. The viewport is layout- and paint-contained.
 - **Light parts per row.** The checkboxes in rows are drawn on plain buttons with the Checkbox's look. Avatar pictures are plain images over the initials. Editors, pickers and menus mount their popover the first time they open.
 - **Data.** With `load`, the browser holds only the windows it has scrolled through. With `data`, sorting, filtering and the search run in TanStack's memoized row models. The search keeps each cell's text, lowercased, until its row changes, and updates in a transition, so typing stays responsive on 10,000 rows.
 - **Scrolling.** A fast scroll draws cheap skeleton rows far ahead of itself and the real rows once it slows, so a fling never shows an empty table; the space beyond the rows drawn carries their hairlines. The viewport doesn't bounce or hand its scroll to the page in either direction, and no cell scrolls on its own: tags that don't fit are clipped behind a fade, so a wheel or a trackpad over any cell moves the table. With a mouse or trackpad its scrollbars run from under the header to above the footer, and between the pinned columns; touch keeps the system's.

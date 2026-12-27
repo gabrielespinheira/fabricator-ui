@@ -1,6 +1,7 @@
 import {
   DEFAULT_SITE_SETTINGS,
   ICON_LIBRARIES,
+  ICON_STYLE_OPTIONS,
   MOTION_SPEEDS,
   RADIUS_OPTIONS,
   ROLE_PRESETS,
@@ -30,11 +31,8 @@ export function shuffleLook(
   settings: SiteSettings,
   mode: Mode,
   {
-    isPackage = false,
     random = Math.random,
   }: {
-    /** Keeps the icons and spinner, which a package install doesn't set. */
-    isPackage?: boolean
     random?: () => number
   } = {}
 ): { settings: Partial<SiteSettings>; mode: Mode } {
@@ -68,12 +66,9 @@ export function shuffleLook(
       motion: pickOther(SPEEDS, settings.motion),
       loader: random() < 0.5 ? "skeleton" : "blueprint",
       sound: random() < 0.5,
-      ...(isPackage
-        ? {}
-        : {
-            iconLibrary: pickOther(ICON_LIBRARIES, settings.iconLibrary),
-            spinner: pickOther(SPINNERS, settings.spinner),
-          }),
+      iconLibrary: pickOther(ICON_LIBRARIES, settings.iconLibrary),
+      iconStyle: pickOther(ICON_STYLE_OPTIONS, settings.iconStyle),
+      spinner: pickOther(SPINNERS, settings.spinner),
     },
     mode: random() < 0.5 ? "light" : "dark",
   }

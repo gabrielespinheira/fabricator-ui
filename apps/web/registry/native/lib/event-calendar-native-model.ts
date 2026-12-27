@@ -393,7 +393,11 @@ type EngineThemeColor =
   | "textMuted"
   | "textDisabled"
 
-type EngineTextStyle = { fontFamily?: string; fontWeight?: "500" | "600" }
+type EngineTextStyle = {
+  fontFamily?: string
+  fontSize?: number
+  fontWeight?: "500" | "600"
+}
 
 /** A partial theme for the engine, shaped as its `theme` prop takes it. */
 type EngineTheme = {
@@ -403,6 +407,7 @@ type EngineTheme = {
     dateCell?: EngineTextStyle
     monthTitle?: EngineTextStyle
   }
+  containers?: { columnHeaderBadge?: { width: number; height: number } }
 }
 
 const ENGINE_COLORS: Record<
@@ -427,7 +432,9 @@ const ENGINE_COLORS: Record<
 /**
  * What the engine paints itself (the today disc, the now line, grid lines),
  * from the theme's tokens: `values` is `ENGINE_THEME_VARIABLES` read in order.
- * The date numbers take the body font; the parts with a slot take classes.
+ * A day header's date matches a month cell's, 13px in a 24 disc, as on the
+ * web. The engine replaces a text style whole, so each names its size. The
+ * parts with a slot take classes.
  */
 function getEngineTheme(values: readonly (string | undefined)[]): EngineTheme {
   const read = (name: (typeof ENGINE_THEME_VARIABLES)[number]) => {
@@ -443,10 +450,11 @@ function getEngineTheme(values: readonly (string | undefined)[]): EngineTheme {
   return {
     colors,
     text: {
-      dayNumber: { fontFamily, fontWeight: "600" },
-      dateCell: { fontFamily, fontWeight: "500" },
+      dayNumber: { fontFamily, fontSize: 13, fontWeight: "500" },
+      dateCell: { fontFamily, fontSize: 13, fontWeight: "500" },
       monthTitle: { fontFamily, fontWeight: "600" },
     },
+    containers: { columnHeaderBadge: { width: 24, height: 24 } },
   }
 }
 

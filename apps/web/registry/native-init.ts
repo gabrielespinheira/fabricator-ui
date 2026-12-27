@@ -4,15 +4,13 @@
 
 import { type RegistryItem } from "shadcn/schema"
 
+import { ICON_STYLES } from "@/registry/fabricator/icon-style"
 import { type FabricatorLook, parseLook } from "@/registry/fabricator/look"
 import {
   DEFAULT_NATIVE_LOOK,
   toNativeStylesheet,
 } from "@/registry/fabricator/native-theme"
-import {
-  SPINNER_VALUES,
-  type SpinnerVariant,
-} from "@/registry/fabricator/shared/lib/spinner-model"
+import { SPINNER_NAMES } from "@/registry/fabricator/spinner"
 
 export function isNativeInit(searchParams: URLSearchParams) {
   return searchParams.get("platform") === "native"
@@ -35,10 +33,7 @@ export function parseNativeLook(
   }
 }
 
-export function buildNativeInit(
-  look: FabricatorLook,
-  spinner: SpinnerVariant = "orbit"
-): RegistryItem {
+export function buildNativeInit(look: FabricatorLook): RegistryItem {
   return {
     name: "fabricator-native",
     type: "registry:item",
@@ -47,14 +42,17 @@ export function buildNativeInit(
       "Everything native components need, with this project's look as its theme.",
     registryDependencies: ["@fabricator/index"],
     cssVars: {
-      light: { "spinner-variant": String(SPINNER_VALUES.indexOf(spinner)) },
+      light: {
+        "spinner-variant": String(SPINNER_NAMES.indexOf(look.spinner)),
+        "icon-style": String(ICON_STYLES.indexOf(look.iconStyle)),
+      },
     },
     files: [
       {
         path: "registry/native/fabricator.css",
         type: "registry:file",
         target: "fabricator.css",
-        content: toNativeStylesheet(look, SPINNER_VALUES.indexOf(spinner)),
+        content: toNativeStylesheet(look),
       },
     ],
     css: { '@import "./fabricator.css"': {} },

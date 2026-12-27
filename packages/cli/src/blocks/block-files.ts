@@ -12,7 +12,7 @@ import {
 import { z } from "zod"
 
 import type { ComponentsJson } from "../utils/config"
-import { NAMESPACE } from "../utils/names"
+import { NAMESPACE, THEMED_ICONS } from "../utils/names"
 import { DEFAULT_STYLE, fabricatorItemUrl } from "../utils/urls"
 
 const blockItem = z.object({
@@ -30,15 +30,22 @@ const blockItem = z.object({
 })
 export type BlockItem = z.infer<typeof blockItem>
 
-/** `iconLibrary` other than Fabricator's leaves placeholders to fill in. */
+/**
+ * `iconLibrary` is `fabricator`, the themed copy of it, or a library the
+ * placeholders are filled in with here. Native items always draw Fabricator's.
+ */
 export function getBlockUrl(
   baseUrl: string,
   name: string,
   { isNative = false, iconLibrary = "fabricator" } = {}
 ) {
-  if (isNative) return `${baseUrl}/r/fabricator/native/${name}.json`
-  const url = fabricatorItemUrl(baseUrl, DEFAULT_STYLE, name)
-  return iconLibrary === "fabricator" ? `${url}?icons=fabricator` : url
+  const url = isNative
+    ? `${baseUrl}/r/fabricator/native/${name}.json`
+    : fabricatorItemUrl(baseUrl, DEFAULT_STYLE, name)
+  if (iconLibrary === THEMED_ICONS) return `${url}?icons=${THEMED_ICONS}`
+  return iconLibrary === "fabricator" && !isNative
+    ? `${url}?icons=fabricator`
+    : url
 }
 
 export async function fetchBlock(
@@ -166,7 +173,7 @@ export function fillIcons(source: string, iconLibrary: string) {
 
 // components.json has no name for Fabricator Icons: the registry's params ask.
 const fabricatorIcons = z.object({
-  params: z.object({ icons: z.literal("fabricator") }),
+  params: z.object({ icons: z.enum(["fabricator", THEMED_ICONS]) }),
 })
 
 const aliasesSchema = z.object({
@@ -190,7 +197,7 @@ export function getSourceImports(config: ComponentsJson): BlockImports {
       lib: aliases.lib ?? "@/lib",
     },
     iconLibrary: registry.success
-      ? "fabricator"
+      ? registry.data.params.icons
       : typeof config.iconLibrary === "string"
         ? config.iconLibrary
         : "lucide",

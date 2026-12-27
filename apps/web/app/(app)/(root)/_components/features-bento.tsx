@@ -324,7 +324,10 @@ function AimPicture() {
           className="stroke-foreground/60"
         />
       </svg>
-      <MousePointer2Icon className="absolute top-[84px] left-[110px] size-5 fill-foreground text-background" />
+      <MousePointer2Icon
+        data-icon-style="outline"
+        className="absolute top-[84px] left-[110px] size-5 fill-foreground text-background"
+      />
     </div>
   )
 }

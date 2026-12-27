@@ -64,7 +64,7 @@ const isCheck = process.argv.includes("--check")
 const SITE_URL = "https://fabricator.sharphaw.com"
 const web = path.resolve(import.meta.dirname, "..")
 const repo = path.resolve(web, "../..")
-const registry = path.join(web, "public/r/styles/icons-fabricator/base")
+const registry = path.join(web, "public/r/styles/icons-themed/base")
 const examplesDirectory = path.join(web, "examples/base")
 const packageRoot = path.join(repo, "packages/html")
 const staged = path.join(packageRoot, ".dist-html")
@@ -94,6 +94,9 @@ async function readRegistry() {
 
 const iconsDirectory = path.join(repo, "packages/icons/dist/esm/generated")
 
+const getThemedModule = (file: string) =>
+  path.join(iconsDirectory, "themed", path.basename(file))
+
 /** Outline icon names and aliases → their module, from the icons package's own loader map. */
 async function readIconModules() {
   const generated = await readFile(
@@ -113,20 +116,31 @@ async function readIconModules() {
   )
 }
 
-/** Each icon as JSON beside the runtime: `<fab-icon>` fetches only what a page shows. */
+type IconData = Record<string, unknown>
+
+async function readIconData(file: string): Promise<IconData> {
+  const loaded: unknown = await import(file)
+  if (typeof loaded !== "object" || loaded === null || !("iconData" in loaded))
+    throw new Error(`${file} has no iconData export`)
+  return loaded.iconData as IconData
+}
+
+/**
+ * Each icon as JSON beside the runtime: `<fab-icon>` fetches only what a page
+ * shows. `[duotone, fill]`, what `createThemedIcon` takes; an icon that looks
+ * the same in every style has its outline alone.
+ */
 async function writeIconData(modules: Map<string, string>, directory: string) {
   await mkdir(directory, { recursive: true })
   for (const [name, file] of modules) {
-    const loaded: unknown = await import(file)
-    if (
-      typeof loaded !== "object" ||
-      loaded === null ||
-      !("iconData" in loaded)
+    const styled = ["duotone", "fill"].map((style) =>
+      path.join(iconsDirectory, style, path.basename(file))
     )
-      throw new Error(`${file} has no iconData export`)
+    const themed = await readFile(getThemedModule(file), "utf8")
+    const sources = themed.includes("/duotone/") ? styled : [file]
     await writeFile(
       path.join(directory, `${name}.json`),
-      JSON.stringify(loaded.iconData)
+      JSON.stringify(await Promise.all(sources.map(readIconData)))
     )
   }
 }
@@ -429,10 +443,22 @@ async function main() {
     )
   )
   await writeFile(
+    path.join(source, "themed-icons.ts"),
+    [
+      "export default {",
+      ...[...iconModules].map(
+        ([name, file]) =>
+          `  ${JSON.stringify(name)}: () => import(${JSON.stringify(getThemedModule(file))}),`
+      ),
+      "}",
+      "",
+    ].join("\n")
+  )
+  await writeFile(
     path.join(source, "fabricator.standalone.ts"),
     entry(
       `new URL("fabricator.css", (document.currentScript && document.currentScript.src) || location.href).href`,
-      `() => import(${JSON.stringify(path.join(runtime, "react/icon-bundled.tsx"))}).then((module) => module.createBundledIconLoader())`
+      `() => Promise.all([import(${JSON.stringify(path.join(runtime, "react/icon-bundled.tsx"))}), import("./themed-icons.ts")]).then(([module, icons]) => module.createBundledIconLoader(icons.default))`
     )
   )
 

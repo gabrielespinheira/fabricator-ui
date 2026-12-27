@@ -16,8 +16,8 @@ import {
   SaasIconButton,
   SaasLinkButton,
   SaasList,
-  SaasPanes,
   SaasRow,
+  SaasSubSidebar,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
 import {
   notifySaas,
@@ -98,6 +98,14 @@ export default function SaasMailApp() {
 
   return (
     <>
+      <MailList
+        isLoading={isLoading}
+        mails={mails}
+        box={box}
+        onBoxChange={setBox}
+        openId={isShown ? mail?.id : undefined}
+        onCompose={() => setComposing(true)}
+      />
       <SaasHeader title="Mail" detail={mail?.subject}>
         {mail && size === "phone" && state.isDetail && (
           <SaasIconButton
@@ -113,52 +121,34 @@ export default function SaasMailApp() {
         </Button>
       </SaasHeader>
       <AppShellContent className="flex flex-col overflow-hidden">
-        <SaasPanes
-          listLabel="Mail"
-          listWidth="w-80"
-          list={
-            <MailList
-              isLoading={isLoading}
-              mails={mails}
-              box={box}
-              onBoxChange={setBox}
-              openId={size === "phone" ? undefined : mail?.id}
-            />
-          }
-        >
-          {isLoading ? (
-            <SaasWaitingRecord />
-          ) : mail ? (
-            <OpenMail
-              key={mail.id}
-              mail={mail}
-              onArchive={() => archive(mail)}
-            />
-          ) : (
-            <Empty className="flex-1">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  {box === "inbox" ? saasIcons.done : saasIcons.archive}
-                </EmptyMedia>
-                <EmptyTitle>
-                  {box === "inbox" ? "Inbox zero" : "Nothing archived"}
-                </EmptyTitle>
-                <EmptyDescription>
-                  {box === "inbox"
-                    ? "You have answered or archived everything."
-                    : "Mail you archive waits here."}
-                </EmptyDescription>
-              </EmptyHeader>
-              {box === "inbox" && (
-                <EmptyContent>
-                  <Button variant="outline" onClick={() => setBox("archive")}>
-                    Open the archive
-                  </Button>
-                </EmptyContent>
-              )}
-            </Empty>
-          )}
-        </SaasPanes>
+        {isLoading ? (
+          <SaasWaitingRecord />
+        ) : mail ? (
+          <OpenMail key={mail.id} mail={mail} onArchive={() => archive(mail)} />
+        ) : (
+          <Empty className="flex-1">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                {box === "inbox" ? saasIcons.done : saasIcons.archive}
+              </EmptyMedia>
+              <EmptyTitle>
+                {box === "inbox" ? "Inbox zero" : "Nothing archived"}
+              </EmptyTitle>
+              <EmptyDescription>
+                {box === "inbox"
+                  ? "You have answered or archived everything."
+                  : "Mail you archive waits here."}
+              </EmptyDescription>
+            </EmptyHeader>
+            {box === "inbox" && (
+              <EmptyContent>
+                <Button variant="outline" onClick={() => setBox("archive")}>
+                  Open the archive
+                </Button>
+              </EmptyContent>
+            )}
+          </Empty>
+        )}
       </AppShellContent>
       <SaasMailCompose isOpen={isComposing} onOpenChange={setComposing} />
     </>
@@ -171,12 +161,14 @@ function MailList({
   box,
   onBoxChange,
   openId,
+  onCompose,
 }: {
   isLoading: boolean
   mails: SaasMail[]
   box: Box
   onBoxChange: (box: Box) => void
   openId: string | undefined
+  onCompose: () => void
 }) {
   const { open } = useSaas()
   const [search, setSearch] = React.useState("")
@@ -188,61 +180,69 @@ function MailList({
   )
 
   return (
-    <>
-      <div className="flex flex-col gap-(--density-gap-8) px-(--density-8) pb-(--density-8)">
-        <InputGroup>
-          <InputGroupAddon>{saasIcons.search}</InputGroupAddon>
-          <InputGroupInput
-            type="search"
-            aria-label="Search mail"
-            placeholder="Search mail"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </InputGroup>
-        <ToggleGroup
-          aria-label="Show"
-          size="sm"
-          value={[box]}
-          onValueChange={([next]) => {
-            if (next) onBoxChange(next as Box)
-          }}
-        >
-          <ToggleGroupItem value="inbox">Inbox</ToggleGroupItem>
-          <ToggleGroupItem value="archive">Archive</ToggleGroupItem>
-        </ToggleGroup>
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-(--density-8) pb-(--density-8)">
-        {isLoading ? (
-          <SaasWaitingRows />
-        ) : found.length === 0 ? (
-          <p className="px-(--density-8) py-(--density-gap-24) text-center text-muted-foreground">
-            {query ? `Nothing about “${search.trim()}”` : "Nothing here"}
-          </p>
-        ) : (
-          <SaasList>
-            {found.map((mail) => (
-              <SaasRow
-                key={mail.id}
-                media={<MailAvatar mail={mail} />}
-                title={mail.from}
-                meta={mail.time}
-                description={mail.subject}
-                end={
-                  mail.isUnread && (
-                    <span className="size-2 shrink-0 rounded-full bg-info-mark">
-                      <span className="sr-only">Unread</span>
-                    </span>
-                  )
-                }
-                isCurrent={mail.id === openId}
-                onClick={() => open("mail", mail.id)}
-              />
-            ))}
-          </SaasList>
-        )}
-      </div>
-    </>
+    <SaasSubSidebar
+      label="Mail"
+      action={
+        <Button size="sm" onClick={onCompose}>
+          {saasIcons.compose}
+          Compose
+        </Button>
+      }
+      filters={
+        <>
+          <InputGroup>
+            <InputGroupAddon>{saasIcons.search}</InputGroupAddon>
+            <InputGroupInput
+              type="search"
+              aria-label="Search mail"
+              placeholder="Search mail"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </InputGroup>
+          <ToggleGroup
+            aria-label="Show"
+            size="sm"
+            value={[box]}
+            onValueChange={([next]) => {
+              if (next) onBoxChange(next as Box)
+            }}
+          >
+            <ToggleGroupItem value="inbox">Inbox</ToggleGroupItem>
+            <ToggleGroupItem value="archive">Archive</ToggleGroupItem>
+          </ToggleGroup>
+        </>
+      }
+    >
+      {isLoading ? (
+        <SaasWaitingRows />
+      ) : found.length === 0 ? (
+        <p className="px-(--density-8) py-(--density-gap-24) text-center text-muted-foreground">
+          {query ? `Nothing about “${search.trim()}”` : "Nothing here"}
+        </p>
+      ) : (
+        <SaasList>
+          {found.map((mail) => (
+            <SaasRow
+              key={mail.id}
+              media={<MailAvatar mail={mail} />}
+              title={mail.from}
+              meta={mail.time}
+              description={mail.subject}
+              end={
+                mail.isUnread && (
+                  <span className="size-2 shrink-0 rounded-full bg-info-mark">
+                    <span className="sr-only">Unread</span>
+                  </span>
+                )
+              }
+              isCurrent={mail.id === openId}
+              onClick={() => open("mail", mail.id)}
+            />
+          ))}
+        </SaasList>
+      )}
+    </SaasSubSidebar>
   )
 }
 

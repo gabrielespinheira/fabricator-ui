@@ -76,17 +76,9 @@
   @apply py-0;
 }
 
-/* The code size (CODE_SCALE), as on the website. */
+/* The code size (CODE_SCALE) in every variant, as on the website. */
 .cn-syntax-highlight-content-text {
   @apply font-mono text-(length:--type-code-size) leading-(--type-code-leading) text-foreground;
-}
-
-.cn-syntax-highlight-content-text-variant-well {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
-}
-
-.cn-syntax-highlight-content-text-variant-plain {
-  @apply text-(length:--type-sm-size) leading-(--type-sm-leading);
 }
 
 .cn-syntax-highlight-code {

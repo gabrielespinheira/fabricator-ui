@@ -67,6 +67,7 @@ __screenshots__
 # catalogs under public/r are committed; styles/ keeps its README.
 /apps/web/public/r/styles/
 /apps/web/public/r/native/
+/apps/web/public/r/native-themed/
 /apps/web/public/r/colors/
 /apps/web/registry/base-*/
 /apps/web/registry-*.json

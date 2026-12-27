@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { HouseIcon as ThemedHouseIcon } from "@fabricator-ui/icons/themed"
 import { cn } from "cn"
 
 import {
@@ -13,6 +14,7 @@ import {
 import {
   DENSITY_OPTIONS,
   ICON_LIBRARIES,
+  ICON_STYLE_OPTIONS,
   RADIUS_OPTIONS,
   type SiteRadius,
   useSiteSetting,
@@ -110,9 +112,19 @@ export function DensityField() {
   )
 }
 
-/** The icon library, with a few of the site's icons drawn from it. */
+const ICON_STYLE_CHOICES = ICON_STYLE_OPTIONS.map(({ value, label }) => ({
+  value,
+  label,
+  preview: <ThemedHouseIcon variant={value} />,
+}))
+
+/**
+ * The icon library, with a few of the site's icons drawn from it. Fabricator's
+ * comes in three styles, so choosing it offers those too.
+ */
 export function IconsField() {
   const [iconLibrary, setIconLibrary] = useSiteSetting("iconLibrary")
+  const [iconStyle, setIconStyle] = useSiteSetting("iconStyle")
 
   return (
     <LookField label="Icons">
@@ -134,6 +146,16 @@ export function IconsField() {
         onValueChange={setIconLibrary}
         options={ICON_LIBRARIES}
       />
+      {iconLibrary === "fabricator" && (
+        <LookChoices
+          label="Icon style"
+          layout="inline"
+          className="grid-cols-3"
+          value={iconStyle}
+          onValueChange={setIconStyle}
+          options={ICON_STYLE_CHOICES}
+        />
+      )}
     </LookField>
   )
 }

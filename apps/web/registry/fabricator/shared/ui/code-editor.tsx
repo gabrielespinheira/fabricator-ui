@@ -217,7 +217,7 @@ function CodeEditor({
     input.setSelectionRange(start, end)
     syncCaret()
     const line = input.value.slice(0, start).split("\n").length - 1
-    const lineHeight = Number.parseFloat(getComputedStyle(input).lineHeight)
+    const lineHeight = getLineHeight(scroller)
     const top = line * lineHeight
     const isVisible =
       top > scroller.scrollTop &&
@@ -289,6 +289,14 @@ const CodeEditorLine = React.memo(function CodeEditorLine({
   )
 })
 
+/**
+ * A line's height as drawn, in pixels. The scroller's, not the text area's,
+ * which touch screens lay out at twice the size.
+ */
+function getLineHeight(scroller: HTMLElement) {
+  return Number.parseFloat(getComputedStyle(scroller).lineHeight)
+}
+
 /** The lines on screen, and a few around them. */
 function useLineWindow(
   scrollerRef: React.RefObject<HTMLDivElement | null>,
@@ -306,7 +314,7 @@ function useLineWindow(
     const input = inputRef.current
     if (!scroller || !input) return
     const read = () => {
-      const lineHeight = Number.parseFloat(getComputedStyle(input).lineHeight)
+      const lineHeight = getLineHeight(scroller)
       const topLine = Math.floor(scroller.scrollTop / lineHeight)
       const height = scroller.clientHeight
       const last = viewRef.current
@@ -959,7 +967,7 @@ function CodeEditorMinimap({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const { lines, scrollerRef, inputRef, tabSize } = useCodeEditor()
+  const { lines, scrollerRef, tabSize } = useCodeEditor()
   const mapRef = React.useRef<HTMLDivElement>(null)
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const sliderRef = React.useRef<HTMLDivElement>(null)
@@ -969,8 +977,7 @@ function CodeEditorMinimap({
     const map = mapRef.current
     const canvas = canvasRef.current
     const scroller = scrollerRef.current
-    const input = inputRef.current
-    if (!map || !canvas || !scroller || !input) return
+    if (!map || !canvas || !scroller) return
     let frame = 0
     // The theme's own colours, read from tokens drawn off screen.
     let colors: Map<string, string> | null = null
@@ -994,7 +1001,7 @@ function CodeEditorMinimap({
         canvas.height = height * ratio
       }
       colors ??= readColors()
-      const lineHeight = Number.parseFloat(getComputedStyle(input).lineHeight)
+      const lineHeight = getLineHeight(scroller)
       const layout = getMinimapLayout(
         scroller,
         height,
@@ -1059,18 +1066,17 @@ function CodeEditorMinimap({
       theme.disconnect()
       scroller.removeEventListener("scroll", schedule)
     }
-  }, [lines, scrollerRef, inputRef, tabSize])
+  }, [lines, scrollerRef, tabSize])
 
   const scrollTo = (event: React.PointerEvent<HTMLDivElement>) => {
     const scroller = scrollerRef.current
-    const input = inputRef.current
-    if (!scroller || !input) return
+    if (!scroller) return
     const box = event.currentTarget.getBoundingClientRect()
     const layout = getMinimapLayout(
       scroller,
       box.height,
       lines.length,
-      Number.parseFloat(getComputedStyle(input).lineHeight)
+      getLineHeight(scroller)
     )
     const at = event.clientY - box.top - MAP_INSET + layout.offset
     scroller.scrollTo({

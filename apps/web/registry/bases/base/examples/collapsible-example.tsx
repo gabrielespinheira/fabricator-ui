@@ -219,17 +219,17 @@ function CollapsibleSettings() {
                 <IconPlaceholder
                   lucide="MinimizeIcon"
                   tabler="IconMinimize"
-                  hugeicons="MinusSignIcon"
-                  phosphor="MinusIcon"
-                  remixicon="RiSubtractLine"
+                  hugeicons="ArrowShrinkIcon"
+                  phosphor="CornersInIcon"
+                  remixicon="RiFullscreenExitLine"
                 />
               ) : (
                 <IconPlaceholder
                   lucide="MaximizeIcon"
                   tabler="IconMaximize"
-                  hugeicons="PlusSignIcon"
-                  phosphor="PlusIcon"
-                  remixicon="RiAddLine"
+                  hugeicons="ArrowExpandIcon"
+                  phosphor="CornersOutIcon"
+                  remixicon="RiFullscreenLine"
                 />
               )}
             </CollapsibleTrigger>

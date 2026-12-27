@@ -117,7 +117,7 @@ export async function askForDistribution(
     }
     return "source"
   }
-  if (flags.distribution === "package" || flags.icons || flags.spinner) {
+  if (flags.distribution === "package" || flags.icons) {
     return next.distribution
   }
   return promptSelect(
@@ -257,15 +257,16 @@ export async function askForSetup(
 
   next.distribution = await askForDistribution(next, flags)
 
-  // The package draws the default spinner; another one is copy-in only.
-  if (!flags.spinner && next.distribution === "source") {
-    next.spinner = await promptSelect(
+  if (!next.look.spinner) {
+    const spinner = await promptSelect(
       "Default spinner",
       SPINNER_VALUES.map((value) => ({
         value,
         title: value.charAt(0).toUpperCase() + value.slice(1),
       }))
     )
+    // The look holds only what differs from the default.
+    if (spinner !== SPINNER_VALUES[0]) next.look = { ...next.look, spinner }
   }
 
   if (flags.sounds === undefined) {

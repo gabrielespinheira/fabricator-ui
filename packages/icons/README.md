@@ -25,6 +25,7 @@ You need React 19. Static icons are plain components that render on the server, 
 | `@fabricator-ui/icons`          | Outline icons, `Icon` and `createIcon`                                   |
 | `@fabricator-ui/icons/fill`     | The same names, filled                                                   |
 | `@fabricator-ui/icons/duotone`  | The same names, with a translucent second layer                          |
+| `@fabricator-ui/icons/themed`   | The same names, in the style the Fabricator theme picks                  |
 | `@fabricator-ui/icons/animated` | The same names, animated, with a `variant` for each drawing              |
 | `@fabricator-ui/icons/brands`   | Brand marks, in one colour or their own                                  |
 | `@fabricator-ui/icons/files`    | File and folder icons, picked by filename                                |

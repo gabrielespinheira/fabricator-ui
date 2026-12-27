@@ -14,6 +14,7 @@ import { useTheme } from "next-themes"
 import {
   DENSITY_OPTIONS,
   ICON_LIBRARIES,
+  ICON_STYLE_OPTIONS,
   MOTION_SPEEDS,
   ROLE_PRESETS,
   type SiteIconLibrary,
@@ -422,6 +423,7 @@ export function SiteSettingsFields({ className }: { className?: string }) {
   const [sound, setSound] = useSiteSetting("sound")
   const [spinner, setSpinner] = useSiteSetting("spinner")
   const [iconLibrary, setIconLibrary] = useSiteSetting("iconLibrary")
+  const [iconStyle, setIconStyle] = useSiteSetting("iconStyle")
   const [radius, setRadius] = useSiteSetting("radius")
   const [motion, setMotion] = useSiteSetting("motion")
   const [density, setDensity] = useSiteSetting("density")
@@ -459,6 +461,15 @@ export function SiteSettingsFields({ className }: { className?: string }) {
           value={iconLibrary}
           onValueChange={setIconLibrary}
           options={ICON_LIBRARIES.map((library) => ({ ...library }))}
+        />
+      </SettingRow>
+      <SettingRow label="Icon style" isDisabled={iconLibrary !== "fabricator"}>
+        <Segmented
+          label="Icon style"
+          disabled={iconLibrary !== "fabricator"}
+          value={iconStyle}
+          onValueChange={setIconStyle}
+          options={ICON_STYLE_OPTIONS}
         />
       </SettingRow>
       <SettingRow label="Spinner">

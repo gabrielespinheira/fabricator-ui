@@ -43,6 +43,8 @@ Every key is optional.
 | `density`              | `compact`, `default`, `spacious`                                | `default`   |
 | `motion`               | `smooth`, `default`, `snappy`, `instant`, `off`                 | `default`   |
 | `loader`               | `skeleton`, `blueprint`                                         | `skeleton`  |
+| `spinner`              | `orbit`, `ripple`, `quad-fold`, … (every Spinner pattern)       | `orbit`     |
+| `iconStyle`            | `outline`, `fill`, `duotone` (Fabricator Icons only)            | `outline`   |
 | `font`                 | `inter`, `geist`, `sf-pro`, `noto-sans` (web only)              | `inter`     |
 | `fontHeading`          | The same, for headings                                          | Your `font` |
 

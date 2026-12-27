@@ -759,6 +759,7 @@ type AppShellProps = React.ComponentProps<"div"> &
     | "shortcut"
     | "peek"
     | "widthMobile"
+    | "hasSubSidebar"
   > & {
     /**
      * What phones navigate with. `bottom`: the bottom bar (AppShellBottomNav)
@@ -817,6 +818,7 @@ function AppShell({
   shortcut,
   peek,
   widthMobile,
+  hasSubSidebar,
   mobileNav = "bottom",
   mobileSidebar = "reveal",
   className,
@@ -1188,6 +1190,7 @@ function AppShell({
               peek={peek}
               width={layout.sidebarWidth ?? sidebarWidthProp}
               widthMobile={widthMobile}
+              hasSubSidebar={hasSubSidebar}
               mobileSidebar={mobileSidebar}
               // The shell lays out around an inset sidebar, whatever its variant.
               variant="inset"
@@ -1451,12 +1454,14 @@ function AppShellWindowToggle() {
 
 function AppShellMain({
   className,
+  style,
   ...props
 }: React.ComponentProps<typeof SidebarInset>) {
   const { isMainCovered, expandedPanel, floating, hasPinnedTrigger } =
     useAppShell()
   // One that floats is as large as it gets over the column.
   const isAside = expandedPanel !== null && !floating[expandedPanel]
+  const { bottomClearance } = useAppShellScroll()
   return (
     <SidebarInset
       data-app-shell-main=""
@@ -1469,6 +1474,13 @@ function AppShellMain({
         "cn-app-shell-main min-h-0 min-w-0 overflow-hidden data-aside:grow-0",
         className
       )}
+      // A sub sidebar that is a phone's page scrolls clear of the bar too.
+      style={
+        {
+          "--app-shell-bottom-clearance": `${bottomClearance}px`,
+          ...style,
+        } as React.CSSProperties
+      }
       {...props}
     />
   )
@@ -2143,7 +2155,9 @@ function BottomBarSurface({
   const navRef = React.useRef<HTMLElement>(null)
   const [scrolledAway, setScrolledAway] = useBottomNavScroll(
     scroll?.scrollRoot ?? null,
-    { enabled: scene?.minimize === "scroll" }
+    {
+      enabled: scene?.minimize === "scroll",
+    }
   )
   const content = scene?.content ?? null
   const tabCount = countTabs(content)
@@ -3271,7 +3285,7 @@ function AppShellPanelExpand({
           <IconPlaceholder
             lucide="MinimizeIcon"
             tabler="IconMinimize"
-            hugeicons="MinimizeScreenIcon"
+            hugeicons="ArrowShrinkIcon"
             phosphor="CornersInIcon"
             remixicon="RiFullscreenExitLine"
           />
@@ -3279,7 +3293,7 @@ function AppShellPanelExpand({
           <IconPlaceholder
             lucide="MaximizeIcon"
             tabler="IconMaximize"
-            hugeicons="MaximizeScreenIcon"
+            hugeicons="ArrowExpandIcon"
             phosphor="CornersOutIcon"
             remixicon="RiFullscreenLine"
           />

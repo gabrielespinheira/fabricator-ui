@@ -147,7 +147,7 @@ export function CanvasExportDemo() {
             className="m-auto max-h-full"
           />
         ) : (
-          <pre className="font-mono type-sm whitespace-pre-wrap">
+          <pre className="font-mono type-code whitespace-pre-wrap">
             {file?.content}
           </pre>
         )}

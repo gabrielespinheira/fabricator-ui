@@ -332,12 +332,19 @@ describe("getNativeRuntimeVariables", () => {
   })
 })
 
-it("declares a static spinner default without overwriting it when the look changes", () => {
+it("carries the look's spinner in the stylesheet and at runtime", () => {
+  const look = { ...DEFAULT_NATIVE_LOOK, spinner: "bounce" as const }
   expect(toNativeStylesheet()).toContain("--spinner-variant: 0;")
-  expect(toNativeStylesheet(DEFAULT_NATIVE_LOOK, 8)).toContain(
-    "--spinner-variant: 8;"
-  )
-  expect(getNativeRuntimeVariables("light", DEFAULT_LOOK)).not.toHaveProperty(
-    "--spinner-variant"
-  )
+  expect(toNativeStylesheet(look)).toContain("--spinner-variant: 8;")
+  for (const mode of ["light", "dark"] as const) {
+    expect(getNativeRuntimeVariables(mode, look)["--spinner-variant"]).toBe(8)
+  }
+})
+
+it("carries the look's icon style by index, in the stylesheet and at runtime", () => {
+  const look = { ...DEFAULT_NATIVE_LOOK, iconStyle: "duotone" as const }
+  expect(toNativeStylesheet()).toContain("--icon-style: 0;")
+  expect(toNativeStylesheet(look)).toContain("--icon-style: 2;")
+  for (const mode of ["light", "dark"] as const)
+    expect(getNativeRuntimeVariables(mode, look)["--icon-style"]).toBe(2)
 })

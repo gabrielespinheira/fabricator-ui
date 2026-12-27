@@ -1,4 +1,5 @@
 import * as React from "react"
+import { IconProvider } from "@fabricator-ui/icons-react-native"
 import { PortalHost } from "@rn-primitives/portal"
 import { useWindowDimensions } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
@@ -6,6 +7,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller"
 import { SafeAreaListener } from "react-native-safe-area-context"
 import { ScopedVariables, Uniwind, useCSSVariable } from "uniwind"
 
+import { ICON_STYLES } from "@/registry/fabricator/icon-style"
 import {
   type Theme,
   type ThemeInput,
@@ -53,6 +55,12 @@ function DeviceDensity({ children }: { children?: React.ReactNode }) {
     [base, theme.radius, width]
   )
   return <ScopedVariables variables={variables}>{children}</ScopedVariables>
+}
+
+/** Draws every icon below in the theme's style; a component's own `variant` wins. */
+function ThemeIcons({ children }: { children?: React.ReactNode }) {
+  const index = parseNumber(useCSSVariable("--icon-style"), 0)
+  return <IconProvider variant={ICON_STYLES[index]}>{children}</IconProvider>
 }
 
 /**
@@ -119,8 +127,10 @@ function FabricatorRoot({
           style={{ flex: 1 }}
         >
           <DeviceDensity>
-            {children}
-            <PortalHost />
+            <ThemeIcons>
+              {children}
+              <PortalHost />
+            </ThemeIcons>
           </DeviceDensity>
         </SafeAreaListener>
       </KeyboardProvider>

@@ -25,22 +25,22 @@ Identify Expo from local project files or the native `/r/fabricator/native/{name
 
 ## What changes
 
-| Web                               | React Native                                                            |
-| --------------------------------- | ----------------------------------------------------------------------- |
-| `onClick`                         | `onPress`                                                               |
-| `onChange` on an input            | `onChangeText`                                                          |
-| `<div>`, `<span>`                 | `View`, and `Text` from `@/components/ui/text`                          |
-| A string inside any element       | Library containers wrap strings; in a plain `View`, use `Text`          |
-| `hover:`                          | `active:`                                                               |
-| `focus-visible:`                  | `focus:` on inputs                                                      |
-| `group-*`, `has-*`, `peer-*`      | Pass state through props or context                                     |
-| `grid`                            | `flex-row flex-wrap`                                                    |
-| `truncate`                        | `numberOfLines={1}` on `Text`                                           |
-| `motion-*` utilities              | `useMotion`, `useSurfaceAnimation`, `usePressScale` from `@/lib/motion` |
-| Icons from `@fabricator-ui/icons` | `@fabricator-ui/icons-react-native`, same names                         |
-| `<SoundEffects />`                | Mounts once, and gives the same sounds plus a haptic for each           |
-| Right click, hover                | A long press opens `ContextMenu`, `Tooltip` and `HoverCard`             |
-| `<a href>`                        | `<Link asChild>` from Expo Router around a pressable                    |
+| Web                               | React Native                                                                            |
+| --------------------------------- | --------------------------------------------------------------------------------------- |
+| `onClick`                         | `onPress`                                                                               |
+| `onChange` on an input            | `onChangeText`                                                                          |
+| `<div>`, `<span>`                 | `View`, and `Text` from `@/components/ui/text`                                          |
+| A string inside any element       | Library containers wrap strings; in a plain `View`, use `Text`                          |
+| `hover:`                          | `active:`                                                                               |
+| `focus-visible:`                  | `focus:` on inputs                                                                      |
+| `group-*`, `has-*`, `peer-*`      | Pass state through props or context                                                     |
+| `grid`                            | `flex-row flex-wrap`                                                                    |
+| `truncate`                        | `numberOfLines={1}` on `Text`                                                           |
+| `motion-*` utilities              | `useMotion`, `useSurfaceAnimation`, `usePressScale` from `@/lib/motion`                 |
+| Icons from `@fabricator-ui/icons` | `@fabricator-ui/icons-react-native`, same names; `/themed/<name>` for the theme's style |
+| `<SoundEffects />`                | Mounts once, and gives the same sounds plus a haptic for each                           |
+| Right click, hover                | A long press opens `ContextMenu`, `Tooltip` and `HoverCard`                             |
+| `<a href>`                        | `<Link asChild>` from Expo Router around a pressable                                    |
 
 The complete list per component is at `/docs/installation/react-native-differences`.
 

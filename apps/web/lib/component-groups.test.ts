@@ -64,6 +64,7 @@ describe("getComponentGroup", () => {
       "Advanced",
       [
         "kanban",
+        "properties",
         "record-view",
         "device",
         "folder",

@@ -11,6 +11,8 @@ typealias EditorFontResolver = @Sendable (EditorFontRequest) -> UIFont
 
 struct EditorCodeStyle {
   var fontSize: CGFloat
+  /// A multiple of the font size.
+  var lineHeight: CGFloat = EditorTheme.codeBlockLineHeight
   var labelSize: CGFloat
   var headerHeight: CGFloat
   var paddingX: CGFloat
@@ -119,7 +121,9 @@ struct EditorTheme {
       ?? foreground.editorScalingAlpha(0.25)
     let scale = CGFloat(record.fontScale)
     self.codeStyle = codeStyle ?? EditorCodeStyle(
-      fontSize: 14 * scale, labelSize: 12 * scale, headerHeight: max(36, 16 * scale + 12), paddingX: 16, paddingY: 12,
+      fontSize: record.codeFontSize.map { CGFloat($0) } ?? 14 * scale,
+      lineHeight: record.codeLineHeight.map { CGFloat($0) } ?? EditorTheme.codeBlockLineHeight,
+      labelSize: 12 * scale, headerHeight: max(36, 16 * scale + 12), paddingX: 16, paddingY: 12,
       headerInset: 12, iconSize: 14, chevronGap: 4, radius: 12)
   }
 

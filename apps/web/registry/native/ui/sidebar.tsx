@@ -7,18 +7,26 @@
 // - Tablets: docked, collapsing off-canvas or to a rail of icons on the move timing.
 // - SidebarGroup `collapsible`, SidebarMenuSub `open`, row actions, badges, status
 //   dots and nested rows work as on the website, always visible: touch has no hover.
+// - SubSidebar, written in a page, takes the navigation's place in SidebarContent,
+//   or is the page itself on phones. In the sidebar its children are drawn by the
+//   sidebar, so they keep the page's state and props but not a context the page
+//   itself provides; providers above the SidebarProvider reach them as usual.
 //
 // `peek`, `persist`, `shortcut`, `showOnHover` and `onWidthChange` are accepted and
 // do nothing: they need a pointer, a cookie or a keyboard. Drag resizing is gone from
 // SidebarRail for the same reason, and a tap still collapses.
 import * as React from "react"
 import {
+  ChevronLeftIcon,
   ChevronRightIcon,
   type IconProps,
   IconProvider,
 } from "@fabricator-ui/icons-react-native"
 import { SidebarToggleIcon as AnimatedSidebarToggleIcon } from "@fabricator-ui/icons-react-native/animated"
-import { useEffectEvent as useLatestCallback } from "@rn-primitives/hooks"
+import {
+  useComposedRefs,
+  useEffectEvent as useLatestCallback,
+} from "@rn-primitives/hooks"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import {
@@ -44,12 +52,25 @@ import { scheduleOnRN } from "react-native-worklets"
 import { ScopedVariables, useCSSVariable, useResolveClassNames } from "uniwind"
 
 import {
+  getCurrentSubSidebar,
   getRevealDragProgress,
   getRevealWidth,
+  getSubSidebarPlacement,
+  isSubSidebarShown,
+  putSubSidebar,
+  removeSubSidebar,
   REVEAL_RADIUS,
   shouldRevealStayOpen,
+  type SubSidebarEntry,
+  type SubSidebarLevels,
+  type SubSidebarPlacement,
   TOGGLE_GLYPH_SCALE,
 } from "@/registry/fabricator/shared/lib/sidebar-model"
+import {
+  createTrackedStore,
+  type TrackedStore,
+  useTrackedSelector,
+} from "@/registry/fabricator/shared/lib/tracked-store"
 import { useIsMobile } from "@/registry/native/hooks/use-mobile"
 import { getTouchSlop } from "@/registry/native/lib/density-scale"
 import { useFeedback } from "@/registry/native/lib/feedback"
@@ -175,6 +196,47 @@ const SidebarFrameContext = React.createContext<Record<
   string | number
 > | null>(null)
 
+/** A mounted sub sidebar and what it holds, for the sidebar to draw. */
+type SubSidebarScene = SubSidebarEntry & { content: React.ReactNode }
+
+type SubSidebarContextProps = {
+  store: TrackedStore<SubSidebarLevels<SubSidebarScene>>
+  /** The page brings one, so its place is held until it mounts. */
+  isExpected: boolean
+  /** Shows it, opening the sidebar if needed, or the app's navigation. */
+  setOpen: (open: boolean) => void
+  /** Someone picked a row: on the rail, one that brings a list opens for it. */
+  onRowPress: (isActive: boolean) => void
+}
+
+const SubSidebarContext = React.createContext<SubSidebarContextProps | null>(
+  null
+)
+
+/** What a sub sidebar's own parts read. Null outside one. */
+const SubSidebarPartContext = React.createContext<{
+  label: string
+  placement: SubSidebarPlacement
+  /** How far its rows are scrolled, kept as it moves between its places. */
+  scrollTop: React.RefObject<number>
+} | null>(null)
+
+/** The room a phone's page keeps clear at its end. App Shell's bar sets it. */
+const SubSidebarPageInsetContext = React.createContext<number | null>(null)
+
+const NO_SUB_SIDEBARS = createTrackedStore<SubSidebarLevels<SubSidebarScene>>({
+  entries: [],
+  isOpen: true,
+})
+
+/** Whether a sub sidebar is the page, so the page's own header and content wait. */
+function useIsSubSidebarPage() {
+  const sub = React.use(SubSidebarContext)
+  return useTrackedSelector(sub?.store ?? NO_SUB_SIDEBARS, ({ entries }) =>
+    entries.some(({ placement }) => placement === "page")
+  )
+}
+
 function useSidebar() {
   const context = React.use(SidebarContext)
   if (!context) {
@@ -202,9 +264,11 @@ function useShellInsets() {
 
 /** "icon" while the docked sidebar is its rail of icons: parts hide what won't fit. */
 function useSidebarCollapse() {
+  const isInSub = React.use(SubSidebarPartContext) !== null
   const sidebar = React.use(SidebarContext)
   const internal = React.use(SidebarInternalContext)
-  if (!sidebar || sidebar.isMobile || sidebar.state === "expanded") {
+  // A sub sidebar's rows are never the rail's.
+  if (isInSub || !sidebar || sidebar.isMobile || sidebar.state === "expanded") {
     return undefined
   }
   return internal?.collapsible === "icon" ? ("icon" as const) : undefined
@@ -215,15 +279,18 @@ function useSidebarPortal() {
   const sidebar = React.use(SidebarContext)
   const internal = React.use(SidebarInternalContext)
   const frame = React.use(SidebarFrameContext)
+  const sub = React.use(SubSidebarContext)
   return React.useCallback(
     (children: React.ReactNode) => (
       <SidebarContext value={sidebar}>
         <SidebarInternalContext value={internal}>
-          <SidebarFrameContext value={frame}>{children}</SidebarFrameContext>
+          <SubSidebarContext value={sub}>
+            <SidebarFrameContext value={frame}>{children}</SidebarFrameContext>
+          </SubSidebarContext>
         </SidebarInternalContext>
       </SidebarContext>
     ),
-    [frame, internal, sidebar]
+    [frame, internal, sidebar, sub]
   )
 }
 
@@ -244,6 +311,7 @@ function SidebarProvider({
   widthMobile = SIDEBAR_WIDTH_MOBILE,
   mobileSidebar: mobileSidebarProp = "sheet",
   variant: forcedVariant,
+  hasSubSidebar = false,
   onWidthChange: _onWidthChange,
   isMobile: isMobileProp,
   onGapWidthChange,
@@ -276,6 +344,11 @@ function SidebarProvider({
    * App Shell sets `inset`, the only look it lays out around.
    */
   variant?: SidebarVariant
+  /**
+   * The current page brings a SubSidebar. Its place in the sidebar is held,
+   * with placeholder rows, until it mounts. Work it out from the route.
+   */
+  hasSubSidebar?: boolean
   /** Kept so code from the website compiles: nothing drags to resize here. */
   onWidthChange?: (width: string) => void
   /** Overrides the window's width, so an App Shell's own width decides. */
@@ -480,25 +553,92 @@ function SidebarProvider({
     ]
   )
 
+  const [subStore] = React.useState(() =>
+    createTrackedStore<SubSidebarLevels<SubSidebarScene>>({
+      entries: [],
+      isOpen: true,
+    })
+  )
+  const isRail = !isMobile && !open && collapsible === "icon"
+  const currentSubId = useTrackedSelector(
+    subStore,
+    ({ entries }) => getCurrentSubSidebar(entries)?.id ?? null
+  )
+  const isSubEmpty = useTrackedSelector(
+    subStore,
+    ({ entries }) => entries.length === 0
+  )
+  const hasSub = currentSubId !== null || (isSubEmpty && hasSubSidebar)
+  // A rail has no room for a list. Picking a page there that brings one opens
+  // the sidebar for it, and leaving that page gives the rail back.
+  const isWanted = React.useRef(false)
+  const isBorrowed = React.useRef(false)
+  const borrow = React.useCallback(() => {
+    isWanted.current = false
+    isBorrowed.current = true
+    setOpen(true)
+  }, [setOpen])
+  const syncRail = useLatestCallback(() => {
+    if (hasSub && isWanted.current && isRail) borrow()
+    if (!hasSub && isBorrowed.current) setOpen(false)
+  })
+  React.useEffect(() => syncRail(), [hasSub, currentSubId])
+  React.useEffect(() => {
+    if (!open) isBorrowed.current = false
+  }, [open])
+  // Going back lasts while the phone's sidebar is open. The next swipe finds
+  // the page's list again.
+  React.useLayoutEffect(() => {
+    if (openMobile) subStore.set({ ...subStore.get(), isOpen: true })
+  }, [openMobile, subStore])
+  const subValue = React.useMemo<SubSidebarContextProps>(() => {
+    const isMounted = () =>
+      getCurrentSubSidebar(subStore.get().entries) !== null
+    return {
+      store: subStore,
+      isExpected: hasSubSidebar,
+      setOpen: (next) => {
+        if (next && isMounted()) {
+          if (isMobile) setOpenMobile(true)
+          else setOpen(true)
+        }
+        subStore.set({ ...subStore.get(), isOpen: next })
+      },
+      onRowPress: (isActive) => {
+        if (isMobile) return
+        if (isActive && isMounted()) {
+          subStore.set({ ...subStore.get(), isOpen: true })
+          if (isRail) borrow()
+        } else {
+          isWanted.current = isRail
+        }
+      },
+    }
+  }, [borrow, hasSubSidebar, isMobile, isRail, setOpen, subStore])
+
   return (
     <SidebarContext value={contextValue}>
       <SidebarInternalContext value={internalValue}>
-        <View
-          data-slot="sidebar-wrapper"
-          data-reveal={isReveal ? (openMobile ? "open" : "closed") : undefined}
-          data-reveal-side={isReveal ? side : undefined}
-          data-variant={variant}
-          className={cn("cn-sidebar-wrapper flex-1 flex-row", className)}
-          style={[
-            isMobile
-              ? undefined
-              : { paddingLeft: insets.left, paddingRight: insets.right },
-            style,
-          ]}
-          {...props}
-        >
-          {renderTextChildren(children)}
-        </View>
+        <SubSidebarContext value={subValue}>
+          <View
+            data-slot="sidebar-wrapper"
+            data-reveal={
+              isReveal ? (openMobile ? "open" : "closed") : undefined
+            }
+            data-reveal-side={isReveal ? side : undefined}
+            data-variant={variant}
+            className={cn("cn-sidebar-wrapper flex-1 flex-row", className)}
+            style={[
+              isMobile
+                ? undefined
+                : { paddingLeft: insets.left, paddingRight: insets.right },
+              style,
+            ]}
+            {...props}
+          >
+            {renderTextChildren(children)}
+          </View>
+        </SubSidebarContext>
       </SidebarInternalContext>
     </SidebarContext>
   )
@@ -1325,24 +1465,365 @@ function SidebarSeparator({
 }
 
 const sidebarFadeVariants = cva("cn-sidebar-fade")
+const subSidebarPageFadeVariants = cva("cn-sub-sidebar-page-fade")
 
 function SidebarContent({
   className,
   children,
   ...props
 }: React.ComponentProps<typeof ScrollArea>) {
-  const { color } = useResolveClassNames(sidebarFadeVariants())
+  const sub = React.use(SubSidebarContext)
+  const part = React.use(SubSidebarPartContext)
+  if (sub && !part) {
+    return (
+      <SidebarLevels sub={sub}>
+        <SidebarScroller className={className} {...props}>
+          {children}
+        </SidebarScroller>
+      </SidebarLevels>
+    )
+  }
+  return (
+    <SidebarScroller className={className} {...props}>
+      {children}
+    </SidebarScroller>
+  )
+}
+
+function SidebarScroller({
+  ref,
+  className,
+  children,
+  onScroll,
+  onScrollBeginDrag,
+  onLayout,
+  onContentSizeChange,
+  contentContainerStyle,
+  ...props
+}: React.ComponentProps<typeof ScrollArea>) {
+  const part = React.use(SubSidebarPartContext)
+  const isPage = part?.placement === "page"
+  const insets = useShellInsets()
+  const pageInset = React.use(SubSidebarPageInsetContext) ?? insets.bottom
+  const sidebarFade = useResolveClassNames(sidebarFadeVariants()).color
+  const pageFade = useResolveClassNames(subSidebarPageFadeVariants()).color
+  const color = isPage ? pageFade : sidebarFade
+  const scrollTop = part?.scrollTop
+  // Back where it was when it changes places. Its room settles over a few
+  // layouts, so it is put back on each until it gets there or someone drags.
+  const scrollRef = React.useRef<React.ComponentRef<typeof ScrollArea>>(null)
+  const composedRef = useComposedRefs(scrollRef, ref)
+  const [startOffset] = React.useState(() => ({
+    x: 0,
+    y: scrollTop?.current ?? 0,
+  }))
+  const isRestoring = React.useRef(startOffset.y > 0)
+  const room = React.useRef({ viewport: 0, content: 0 })
+  const restore = (next: Partial<typeof room.current>) => {
+    room.current = { ...room.current, ...next }
+    const { viewport, content } = room.current
+    if (!isRestoring.current || !viewport || !content) return
+    scrollRef.current?.scrollTo({ y: startOffset.y, animated: false })
+    if (content - viewport >= startOffset.y) isRestoring.current = false
+  }
   return (
     <ScrollArea
+      ref={composedRef}
       data-slot="sidebar-content"
       data-sidebar="content"
       showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
       fadeColor={typeof color === "string" ? color : undefined}
       className={cn("cn-sidebar-content flex-1", className)}
+      contentOffset={part ? startOffset : undefined}
+      contentContainerStyle={[
+        isPage ? { paddingBottom: pageInset } : undefined,
+        contentContainerStyle,
+      ]}
+      onScroll={(event) => {
+        onScroll?.(event)
+        if (scrollTop && !isRestoring.current) {
+          scrollTop.current = event.nativeEvent.contentOffset.y
+        }
+      }}
+      onScrollBeginDrag={(event) => {
+        onScrollBeginDrag?.(event)
+        isRestoring.current = false
+      }}
+      onLayout={(event) => {
+        onLayout?.(event)
+        restore({ viewport: event.nativeEvent.layout.height })
+      }}
+      onContentSizeChange={(width, height) => {
+        onContentSizeChange?.(width, height)
+        restore({ content: height })
+      }}
       {...props}
     >
       {renderTextChildren(children)}
     </ScrollArea>
+  )
+}
+
+/** How far a level slides as the two trade places, on the website's step. */
+const LEVEL_SHIFT = 24
+
+/**
+ * The sidebar's scrolling area with its two levels: the app's navigation, and
+ * over it the page's sub sidebar while one is mounted. The navigation stays
+ * mounted behind it, with its scroll and its open sections.
+ */
+function SidebarLevels({
+  sub: { store, isExpected },
+  children,
+}: {
+  sub: SubSidebarContextProps
+  children: React.ReactNode
+}) {
+  const isRail = useSidebarCollapse() === "icon"
+  const entries = useTrackedSelector(store, (value) => value.entries)
+  const isShown = useTrackedSelector(store, (levels) =>
+    isSubSidebarShown({ levels, isExpected, isRail })
+  )
+  const current = getCurrentSubSidebar(entries)
+  const motion = useMotion("move")
+  const progress = useSharedValue(isShown ? 1 : 0)
+  React.useEffect(() => {
+    progress.set(
+      withTiming(isShown ? 1 : 0, {
+        duration: motion.isReduced ? 0 : motion.enterMs,
+        easing: motion.moveEasing,
+      })
+    )
+  }, [isShown, motion, progress])
+  const mainStyle = useAnimatedStyle(() => ({
+    opacity: 1 - progress.get(),
+    transform: [{ translateX: -LEVEL_SHIFT * progress.get() }],
+  }))
+  const subStyle = useAnimatedStyle(() => ({
+    opacity: progress.get(),
+    transform: [{ translateX: LEVEL_SHIFT * (1 - progress.get()) }],
+  }))
+  return (
+    <View
+      data-slot="sidebar-levels"
+      data-level={isShown ? "sub" : "main"}
+      className="relative min-h-0 flex-1 overflow-hidden"
+    >
+      <Animated.View
+        className="flex-1"
+        style={mainStyle}
+        pointerEvents={isShown ? "none" : "auto"}
+        accessibilityElementsHidden={isShown}
+        importantForAccessibility={isShown ? "no-hide-descendants" : "auto"}
+      >
+        {children}
+      </Animated.View>
+      <Animated.View
+        data-slot="sub-sidebar-host"
+        className="absolute inset-0"
+        style={subStyle}
+        pointerEvents={isShown ? "auto" : "none"}
+        accessibilityElementsHidden={!isShown}
+        importantForAccessibility={isShown ? "auto" : "no-hide-descendants"}
+      >
+        {entries.map(
+          (entry) =>
+            entry.placement === "sidebar" && (
+              <View
+                key={entry.id}
+                className="flex-1"
+                style={
+                  entry.id === current?.id ? undefined : { display: "none" }
+                }
+              >
+                {entry.content}
+              </View>
+            )
+        )}
+        {entries.length === 0 && isExpected && <SubSidebarWaiting />}
+      </Animated.View>
+    </View>
+  )
+}
+
+const WAITING_ROWS = ["a", "b", "c", "d", "e"]
+
+/** Holds a sub sidebar's place until the page that brings it has mounted. */
+function SubSidebarWaiting() {
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      data-slot="sub-sidebar-waiting"
+      className="cn-sub-sidebar-waiting flex-col"
+    >
+      <Skeleton className="cn-sub-sidebar-waiting-title" />
+      {WAITING_ROWS.map((row) => (
+        <View
+          key={row}
+          className="cn-sub-sidebar-waiting-row flex-row items-center"
+        >
+          <Skeleton className="cn-sub-sidebar-waiting-media shrink-0 rounded-full" />
+          <Skeleton className="cn-sub-sidebar-waiting-text flex-1" />
+        </View>
+      ))}
+    </View>
+  )
+}
+
+/**
+ * A page's own level of the sidebar: its mail, its cases, its sections. Write
+ * it in the page, first in the main column. While it is mounted it takes the
+ * place of the app's navigation in SidebarContent; the sidebar's header and
+ * footer stay.
+ */
+function SubSidebar({
+  label,
+  mobile = "sidebar",
+  className,
+  children,
+  ...props
+}: Omit<React.ComponentProps<typeof View>, "accessibilityLabel"> & {
+  /** Names it for assistive tech, and is SubSidebarHeader's title. */
+  label: string
+  /**
+   * On phones: in the sidebar, or `page`, where it is the page and the header
+   * and content after it step aside. Pass `page` while nothing is picked and
+   * `sidebar` once a record is open: a swipe then brings the list back.
+   */
+  mobile?: SubSidebarPlacement
+}) {
+  const sub = React.use(SubSidebarContext)
+  if (!sub) {
+    throw new Error("SubSidebar must be used within a SidebarProvider.")
+  }
+  const { store } = sub
+  const { isMobile } = useSidebar()
+  const placement = getSubSidebarPlacement({ isMobile, mobile })
+  const id = React.useId()
+  const scrollTop = React.useRef(0)
+  const part = React.useMemo(
+    () => ({ label, placement, scrollTop }),
+    [label, placement]
+  )
+  const content = (
+    <SubSidebarPartContext value={part}>
+      <View
+        role="region"
+        accessibilityLabel={label}
+        data-slot="sub-sidebar"
+        data-placement={placement}
+        className={cn("cn-sub-sidebar min-h-0 flex-1 flex-col", className)}
+        {...props}
+      >
+        {renderTextChildren(children)}
+      </View>
+    </SubSidebarPartContext>
+  )
+  // Every render, as its children are new each time. Only the sidebar listens.
+  React.useLayoutEffect(() => {
+    store.set(
+      putSubSidebar(store.get(), {
+        id,
+        label,
+        placement,
+        content: placement === "sidebar" ? content : null,
+      })
+    )
+  })
+  React.useLayoutEffect(
+    () => () => store.set(removeSubSidebar(store.get(), id)),
+    [store, id]
+  )
+  return placement === "page" ? content : null
+}
+
+/**
+ * The first row of a sub sidebar: the way back to the app's navigation, the
+ * label and, as children, one or two small actions. Where the sub sidebar is a
+ * phone's page, it is that page's header, with the sidebar's toggle.
+ */
+function SubSidebarHeader({
+  onBack,
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof View> & {
+  /** Goes back somewhere else, such as out of a filter to the page's list. */
+  onBack?: () => void
+}) {
+  const part = React.use(SubSidebarPartContext)
+  const sub = React.use(SubSidebarContext)
+  if (!part || !sub) {
+    throw new Error("SubSidebarHeader must be used within a SubSidebar.")
+  }
+  const { label, placement } = part
+  const isPage = placement === "page"
+  return (
+    <View
+      data-slot="sub-sidebar-header"
+      data-placement={placement}
+      className={cn(
+        "cn-sub-sidebar-header shrink-0 flex-row items-center",
+        className
+      )}
+      {...props}
+    >
+      {isPage && !onBack ? (
+        <SidebarTrigger size="icon" className="cn-sub-sidebar-trigger" />
+      ) : (
+        <Button
+          data-slot="sub-sidebar-back"
+          data-sound="none"
+          variant="ghost"
+          size="icon-sm"
+          hitSlop={8}
+          accessibilityLabel={onBack ? "Back" : "Back to the main menu"}
+          onPress={() => (onBack ? onBack() : sub.setOpen(false))}
+        >
+          <ChevronLeftIcon />
+        </Button>
+      )}
+      <Text
+        role="heading"
+        aria-level={isPage ? 1 : 2}
+        numberOfLines={1}
+        data-slot="sub-sidebar-title"
+        className="cn-sub-sidebar-title min-w-0 flex-1"
+      >
+        {label}
+      </Text>
+      {renderTextChildren(children)}
+    </View>
+  )
+}
+
+/** The sidebar's two levels, from anywhere inside the provider. */
+function useSubSidebar() {
+  const sub = React.use(SubSidebarContext)
+  if (!sub) {
+    throw new Error("useSubSidebar must be used within a SidebarProvider.")
+  }
+  const { store, isExpected, setOpen } = sub
+  const isRail = useSidebarCollapse() === "icon"
+  const label = useTrackedSelector(
+    store,
+    ({ entries }) => getCurrentSubSidebar(entries)?.label ?? null
+  )
+  const isOpen = useTrackedSelector(store, (levels) =>
+    isSubSidebarShown({ levels, isExpected, isRail })
+  )
+  return React.useMemo(
+    () => ({
+      /** The sub sidebar's label. Null while the page has none in the sidebar. */
+      label,
+      /** The sidebar shows it, and not the app's navigation. */
+      isOpen,
+      /** Shows it, opening the sidebar if needed, or the app's navigation. */
+      setOpen,
+    }),
+    [label, isOpen, setOpen]
   )
 }
 
@@ -2197,6 +2678,8 @@ function SidebarMenuButton({
   } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const row = React.use(SidebarMenuItemContext)
   const collapse = useSidebarCollapse()
+  const sub = React.use(SubSidebarContext)
+  const isInSub = React.use(SubSidebarPartContext) !== null
   const feedback = useFeedback()
   const active = isActive || status === "active"
   const resolvedSize = size ?? "default"
@@ -2295,6 +2778,7 @@ function SidebarMenuButton({
               : "expand"
         )
       }
+      if (!isInSub) sub?.onRowPress(active)
       onPress?.(event)
     },
     ...fluid.rowProps,
@@ -2766,11 +3250,16 @@ export {
   SidebarSeparator,
   SidebarToggleIcon,
   SidebarTrigger,
+  SubSidebar,
+  SubSidebarHeader,
+  SubSidebarPageInsetContext,
+  useIsSubSidebarPage,
   useShellInsets,
   useSidebar,
   useSidebarCollapse,
   useSidebarLayout,
   useSidebarMenuRow,
   useSidebarPortal,
+  useSubSidebar,
   type SidebarIcon,
 }

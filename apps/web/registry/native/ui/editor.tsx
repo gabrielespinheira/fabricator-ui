@@ -63,7 +63,7 @@ import {
 } from "react-native-keyboard-controller"
 import Animated, { useAnimatedStyle } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { useResolveClassNames } from "uniwind"
+import { useCSSVariable, useResolveClassNames } from "uniwind"
 
 import {
   type EditorCommand,
@@ -143,6 +143,7 @@ import {
 import { useFeedback } from "@/registry/native/lib/feedback"
 import { getEmphasisStroke } from "@/registry/native/lib/icon-stroke"
 import { usePressScale } from "@/registry/native/lib/motion"
+import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { StateFill } from "@/registry/native/lib/press-wash"
 import { SheetSurfaceScrollView } from "@/registry/native/lib/sheet-surface"
 import { Button } from "@/registry/native/ui/button"
@@ -600,6 +601,13 @@ function useEditorTheme(size: MarkdownSize) {
       "borderColor"
     ) ?? withAlphaShare(foreground, 0.25)
   const syntax = useSyntaxColors()
+  // Syntax Highlight's own size, so a code block keeps it while it's edited.
+  const [codeSizeToken, codeLeadingToken] = useCSSVariable([
+    "--type-code-size",
+    "--type-code-leading",
+  ])
+  const codeSize = parseNumber(codeSizeToken, 13)
+  const codeLeading = parseNumber(codeLeadingToken, 20)
   // One object while nothing changes, so the view doesn't restyle.
   return React.useMemo(
     () =>
@@ -623,6 +631,7 @@ function useEditorTheme(size: MarkdownSize) {
           checkboxForeground,
           checkboxBorder,
         },
+        { size: codeSize, leading: codeLeading },
         fontScale
       ),
     [
@@ -646,6 +655,8 @@ function useEditorTheme(size: MarkdownSize) {
       checkboxForeground,
       checkboxBorder,
       syntax,
+      codeSize,
+      codeLeading,
     ]
   )
 }

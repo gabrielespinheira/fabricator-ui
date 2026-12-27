@@ -153,6 +153,26 @@
         "types": "./dist/cjs/generated/emoji/*.d.ts",
         "default": "./dist/cjs/generated/emoji/*.js"
       }
+    },
+    "./themed": {
+      "import": {
+        "types": "./dist/esm/themed.d.ts",
+        "default": "./dist/esm/themed.js"
+      },
+      "require": {
+        "types": "./dist/cjs/themed.d.ts",
+        "default": "./dist/cjs/themed.js"
+      }
+    },
+    "./themed/*": {
+      "import": {
+        "types": "./dist/esm/generated/themed/*.d.ts",
+        "default": "./dist/esm/generated/themed/*.js"
+      },
+      "require": {
+        "types": "./dist/cjs/generated/themed/*.d.ts",
+        "default": "./dist/cjs/generated/themed/*.js"
+      }
     }
   },
   "publishConfig": {

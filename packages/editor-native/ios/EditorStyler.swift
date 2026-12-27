@@ -70,14 +70,14 @@ struct EditorStyler {
         lineHeight: headingSize * EditorTheme.headingMetrics(level: paragraph.level).leading,
         nestedIndent: nested)
     case .code, .raw:
-      let codeSize = paragraph.kind == .code ? theme.codeStyle.fontSize : size * 0.8125
+      let codeSize = theme.codeStyle.fontSize
       // A code block is Syntax Highlight's panel, padded in the body's em
       // under a strip with its language and Copy; raw Markdown is a quieter
       // box padded in its own.
       let isCode = paragraph.kind == .code
       return makeMetrics(
         font: theme.monoFont(size: codeSize, isBold: false),
-        lineHeight: codeSize * EditorTheme.codeBlockLineHeight,
+        lineHeight: codeSize * theme.codeStyle.lineHeight,
         leadingIndent: isCode ? theme.codeStyle.paddingX : codeSize * EditorTheme.codeBlockPaddingX,
         blockPaddingY: isCode ? theme.codeStyle.paddingY : codeSize * EditorTheme.codeBlockPaddingY,
         headerHeight: isCode ? theme.codeStyle.headerHeight : 0,

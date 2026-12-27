@@ -462,6 +462,8 @@ describe("getEngineTheme", () => {
       textMuted: "#737373",
     })
     expect(theme.text?.dayNumber?.fontFamily).toBe("Inter")
+    expect(theme.text?.dayNumber?.fontSize).toBe(13)
+    expect(theme.text?.dayNumber).toEqual(theme.text?.dateCell)
   })
 
   it("keeps the engine's defaults for tokens it can't read", () => {

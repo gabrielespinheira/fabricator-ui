@@ -44,15 +44,13 @@ describe("the defaults", () => {
 })
 
 describe("buildSetupCommand", () => {
-  it("shares package mode, keeps the App Shell and sounds, and omits settings that require copied source", () => {
+  it("shares package mode, keeps the App Shell and sounds, and leaves out every component", () => {
     // In an existing project `init` picks the package itself, and keeps a
     // project that already copies components in as it is.
     const selected = setup({
       distribution: "package",
       project: "existing",
       components: "all",
-      iconLibrary: "lucide",
-      spinner: "ripple",
     })
     expect(parseSetupParams(setupToParams(selected)).distribution).toBe(
       "package"
@@ -295,6 +293,43 @@ describe("toProjectSetup", () => {
     expect(isPackageSetup(setup({ framework: "astro" }))).toBe(false)
   })
 
+  it("copies components in for icons the package doesn't have", () => {
+    const selected = setup({ distribution: "package", iconLibrary: "tabler" })
+    expect(isPackageSetup(selected)).toBe(false)
+    expect(toProjectSetup(selected)).toMatchObject({
+      distribution: "source",
+      iconLibrary: "tabler",
+    })
+    expect(buildSetupCommand(selected, "npm")).toContain(
+      "--distribution source --icons tabler"
+    )
+  })
+
+  it("keeps the package for any spinner, which the theme holds", () => {
+    const selected = setup({
+      distribution: "package",
+      look: { ...DEFAULT_LOOK, spinner: "quad-fold" },
+    })
+    expect(isPackageSetup(selected)).toBe(true)
+    expect(toProjectSetup(selected).look).toEqual({ spinner: "quad-fold" })
+    const command = buildSetupCommand(selected, "npm")
+    expect(command).toContain("--spinner quad-fold")
+    expect(command).not.toContain("--distribution")
+  })
+
+  it("writes the icon style, which only Fabricator's icons have", () => {
+    const look = { ...DEFAULT_LOOK, iconStyle: "duotone" as const }
+    const selected = setup({ distribution: "package", look })
+    expect(isPackageSetup(selected)).toBe(true)
+    expect(buildSetupCommand(selected, "npm")).toContain("--icon-style duotone")
+    expect(parseSetupParams(setupToParams(selected)).look.iconStyle).toBe(
+      "duotone"
+    )
+    expect(
+      buildSetupCommand(setup({ iconLibrary: "tabler", look }), "npm")
+    ).not.toContain("--icon-style")
+  })
+
   it("writes only what differs from the defaults", () => {
     expect(toProjectSetup(DEFAULT_SETUP)).toMatchObject({
       look: {},
@@ -458,8 +493,11 @@ describe("setup params", () => {
       runner: "vite-plus",
       base: "base",
       iconLibrary: "phosphor",
-      spinner: "ripple",
-      look: { ...DEFAULT_LOOK, surface: { hue: 145, chroma: 0.022 } },
+      look: {
+        ...DEFAULT_LOOK,
+        surface: { hue: 145, chroma: 0.022 },
+        spinner: "ripple",
+      },
       sound: false,
       components: "all",
       assistants: ["claude", "codex"],
@@ -545,7 +583,10 @@ describe("the default icon pack", () => {
 })
 
 it("shares a spinner and installs the same selection", () => {
-  const selected = setup({ distribution: "source", spinner: "braid" })
-  expect(parseSetupParams(setupToParams(selected)).spinner).toBe("braid")
+  const selected = setup({
+    distribution: "source",
+    look: { ...DEFAULT_LOOK, spinner: "braid" },
+  })
+  expect(parseSetupParams(setupToParams(selected)).look.spinner).toBe("braid")
   expect(buildSetupCommand(selected, "bun")).toContain("--spinner braid")
 })

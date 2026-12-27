@@ -512,7 +512,7 @@ function ImageGenerationExpand({
       <IconPlaceholder
         lucide="MaximizeIcon"
         tabler="IconMaximize"
-        hugeicons="MaximizeScreenIcon"
+        hugeicons="ArrowExpandIcon"
         phosphor="CornersOutIcon"
         remixicon="RiFullscreenLine"
         aria-hidden

@@ -1,4 +1,4 @@
-import { createElement } from "react"
+import { createElement, type ReactElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -24,7 +24,11 @@ vi.mock("react-native-svg", () => ({
 
 const { FOREGROUND, IconProvider, resolveIconDefaults } =
   await import("./context")
-const { HouseIcon } = await import("./index")
+const root = await import("./index")
+const { HouseIcon } = root
+const themed = await import("./themed")
+const { HouseIcon: FillHouseIcon } = await import("./fill")
+const { HouseIcon: DuotoneHouseIcon } = await import("./duotone")
 
 const render = renderToStaticMarkup
 
@@ -121,5 +125,44 @@ describe("nested providers", () => {
       createElement(IconProvider, { size: 16 }, createElement(HouseIcon))
     )
     expect(markup).toContain(`stroke="${FOREGROUND.dark}"`)
+  })
+})
+
+describe("themed icons", () => {
+  const under = (variant: "fill" | "duotone" | undefined, icon: ReactElement) =>
+    render(createElement(IconProvider, { variant }, icon))
+
+  it("have every export the root entry has", () => {
+    expect(Object.keys(root).filter((name) => !(name in themed))).toEqual([])
+  })
+
+  it("draw the provider's style, an outline without one", () => {
+    const icon = createElement(themed.HouseIcon)
+    expect(render(icon)).toBe(render(createElement(HouseIcon)))
+    expect(under("fill", icon)).toBe(render(createElement(FillHouseIcon)))
+    expect(under("duotone", icon)).toBe(render(createElement(DuotoneHouseIcon)))
+  })
+
+  it("keep the style a prop or an inner provider picks", () => {
+    expect(
+      under("fill", createElement(themed.HouseIcon, { variant: "outline" }))
+    ).toBe(render(createElement(HouseIcon)))
+    // A control that sizes its icons leaves the theme's style alone.
+    expect(
+      under(
+        "fill",
+        createElement(
+          IconProvider,
+          { size: 24 },
+          createElement(themed.HouseIcon)
+        )
+      )
+    ).toBe(under("fill", createElement(themed.HouseIcon, { size: 24 })))
+  })
+
+  it("leave an icon imported in one style alone", () => {
+    expect(under("fill", createElement(HouseIcon))).toBe(
+      render(createElement(HouseIcon))
+    )
   })
 })

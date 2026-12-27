@@ -1,7 +1,15 @@
 // The CLI commands the setup cards show: what installs the selected settings
 // and what installs the shell with its selected options.
 
-import type { SiteIconLibrary, SiteSettings } from "@/lib/site-settings"
+import {
+  type SiteIconLibrary,
+  type SiteSettings,
+  siteSettingsToTheme,
+} from "@/lib/site-settings"
+import {
+  DEFAULT_ICON_STYLE,
+  type IconStyle,
+} from "@/registry/fabricator/icon-style"
 import type { SpinnerVariant } from "@/registry/fabricator/shared/lib/spinner-model"
 import type { AppShellWindow } from "@/styles/base-fabricator/ui/app-shell"
 import {
@@ -21,6 +29,7 @@ type CommandContext = {
   /** The site's Icons setting. */
   iconLibrary?: SiteIconLibrary
   spinner?: SpinnerVariant
+  iconStyle?: IconStyle
 }
 
 /**
@@ -29,44 +38,39 @@ type CommandContext = {
  */
 export function buildAppShellCommand(
   options: PlaygroundOptions,
-  { siteUrl, packageManager, iconLibrary, spinner = "orbit" }: CommandContext
+  {
+    siteUrl,
+    packageManager,
+    iconLibrary = "fabricator",
+    spinner = "orbit",
+    iconStyle = DEFAULT_ICON_STYLE,
+  }: CommandContext
 ) {
   const url = new URL(buildAppShellInstallUrl(options, siteUrl, iconLibrary))
   if (spinner !== "orbit") url.searchParams.set("spinner", spinner)
+  if (iconStyle !== DEFAULT_ICON_STYLE && iconLibrary === "fabricator")
+    url.searchParams.set("iconStyle", iconStyle)
   return forPackageManager(`${CLI} add app-shell "${url}"`, packageManager)
 }
 
 /**
  * Sets a project up with these settings: the look, the icons and the sounds.
- * The package draws Fabricator's icons and spinner, so another of either
- * copies components in.
+ * The package draws Fabricator's icons, so others copy components in.
  */
 export function buildSettingsCommands(
   settings: SiteSettings,
   packageManager: PackageManager
 ) {
-  const isSourceOnly =
-    settings.iconLibrary !== DEFAULT_SETUP.iconLibrary ||
-    settings.spinner !== DEFAULT_SETUP.spinner
   return [
     buildSetupCommand(
       {
         ...DEFAULT_SETUP,
-        distribution: isSourceOnly ? "source" : "package",
+        distribution: "package",
         appShell: false,
         project: "existing",
         sound: settings.sound,
         iconLibrary: settings.iconLibrary,
-        spinner: settings.spinner,
-        look: {
-          surface: settings.surface,
-          colors: settings.colors,
-          radius: settings.radius,
-          motion: settings.motion,
-          density: settings.density,
-          loader: settings.loader,
-          font: settings.font,
-        },
+        look: siteSettingsToTheme(settings),
       },
       packageManager
     ),

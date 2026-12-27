@@ -17,7 +17,7 @@ export function CliCommand({
 }) {
   return (
     <figure className={cn("relative rounded-lg bg-code", className)}>
-      <pre className="py-2.5 ps-3 pe-10 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap">
+      <pre className="py-2.5 ps-3 pe-10 font-mono type-code break-all whitespace-pre-wrap">
         <code>{code}</code>
       </pre>
       <CopyButton value={code} event="copy_npm_command" className="top-1" />

@@ -1278,7 +1278,10 @@ export const PLAYGROUNDS: Record<string, Playground> = {
         defaultPressed={props.defaultPressed}
         disabled={props.disabled}
       >
-        <BookmarkIcon className="group-aria-pressed/toggle:fill-foreground" />
+        <BookmarkIcon
+          data-icon-style="outline"
+          className="group-aria-pressed/toggle:fill-foreground"
+        />
         Bookmark
       </Toggle>
     ),

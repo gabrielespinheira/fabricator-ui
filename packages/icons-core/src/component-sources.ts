@@ -310,6 +310,56 @@ export default createIcon(iconData)
 `)
 }
 
+/** A line and nothing else: no face to fill, no detail cut out of one. */
+function isLineWork(node: UiIcon["node"]) {
+  return node.every(([, { stroke, fill }]) => stroke && fill === "none")
+}
+
+/** The shape alone, without the paint each set writes on it. */
+function toGeometry(node: UiIcon["node"]) {
+  return JSON.stringify(
+    node.map(([tag, { stroke: _stroke, fill: _fill, ...shape }]) => [
+      tag,
+      shape,
+    ])
+  )
+}
+
+/**
+ * Whether Outline, Fill and Duotone draw the same thing, as they do for a
+ * chevron, a check or a cross: line work with no face to fill.
+ */
+export function isSameInEveryStyle(icon: UiIcon) {
+  const { fill, duotone, opticalScales } = icon
+  return (
+    fill.cutout.length === 0 &&
+    isLineWork(fill.node) &&
+    isLineWork(duotone.secondary) &&
+    opticalScales.fill === opticalScales.outline &&
+    toGeometry(fill.node) === toGeometry(icon.node)
+  )
+}
+
+/**
+ * The icon that draws the theme's style. Duotone's lines are the outline's, so
+ * its data holds both; the fill is the only other drawing it needs.
+ */
+function themedModule(icon: UiIcon) {
+  if (isSameInEveryStyle(icon)) {
+    return withGeneratedHeader(`import { createThemedIcon } from "../../create-themed-icon.js"
+import { iconData } from "../icons/${icon.name}.js"
+
+export default createThemedIcon(iconData)
+`)
+  }
+  return withGeneratedHeader(`import { createThemedIcon } from "../../create-themed-icon.js"
+import { iconData as duotone } from "../duotone/${icon.name}.js"
+import { iconData as fill } from "../fill/${icon.name}.js"
+
+export default createThemedIcon(duotone, fill)
+`)
+}
+
 /** `stroke-width` → `strokeWidth`, keeping the part each shape belongs to. */
 function toAnimatedElements(node: AnimatedElement[]): AnimatedElement[] {
   return node.map(([tag, attributes, part]) => {
@@ -449,8 +499,8 @@ export type ComponentSourceOptions = {
 /**
  * The generated sources a component package compiles: one module per icon
  * and brand, the barrels, and the shared runtime. Each package supplies its
- * own create-icon.ts, brand-icon.ts, file-icon.ts and create-emoji.ts, which
- * the modules import.
+ * own create-icon.ts, create-themed-icon.ts, brand-icon.ts, file-icon.ts and
+ * create-emoji.ts, which the modules import.
  */
 export function buildComponentSources({
   dynamic,
@@ -478,6 +528,9 @@ export function buildComponentSources({
       files.set(`${weight}/${icon.name}.ts`, weightModule(icon, weight))
     files.set(`${weight}.ts`, weightBarrel(icons, weight))
   }
+  for (const icon of icons)
+    files.set(`themed/${icon.name}.ts`, themedModule(icon))
+  files.set("themed.ts", weightBarrel(icons, "themed"))
   files.set("brands.ts", brandBarrel(brands))
   if (animated) {
     const byName = new Map(icons.map((icon) => [icon.name, icon]))

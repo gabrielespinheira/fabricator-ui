@@ -17,8 +17,8 @@ import {
   SaasHeader,
   SaasIconButton,
   SaasList,
-  SaasPanes,
   SaasRow,
+  SaasSubSidebar,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
 import {
   useSaas,
@@ -103,19 +103,14 @@ export default function SaasMessages() {
 
   return (
     <>
+      <ChatList isLoading={isLoading} />
       <SaasHeader title="Messages" detail={chat?.name} />
       <AppShellContent className="flex flex-col overflow-hidden">
-        <SaasPanes
-          listLabel="Chats"
-          listWidth="w-80"
-          list={<ChatList isLoading={isLoading} />}
-        >
-          {isLoading ? (
-            <WaitingChat />
-          ) : (
-            chat && <OpenChat key={chat.id} chat={chat} />
-          )}
-        </SaasPanes>
+        {isLoading ? (
+          <WaitingChat />
+        ) : (
+          chat && <OpenChat key={chat.id} chat={chat} />
+        )}
       </AppShellContent>
     </>
   )
@@ -137,91 +132,92 @@ function ChatList({ isLoading }: { isLoading: boolean }) {
   )
 
   return (
-    <>
-      <div className="flex flex-col gap-(--density-gap-8) px-(--density-8) pb-(--density-8)">
-        <InputGroup>
-          <InputGroupAddon>{saasIcons.search}</InputGroupAddon>
-          <InputGroupInput
-            type="search"
-            aria-label="Search chats"
-            placeholder="Search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </InputGroup>
-        <ToggleGroup
-          aria-label="Show"
-          size="sm"
-          value={[filter]}
-          onValueChange={([next]) => {
-            const option = FILTERS.find(({ value }) => value === next)
-            if (option) setFilter(option.value)
-          }}
-        >
-          {FILTERS.map(({ value, label }) => (
-            <ToggleGroupItem key={value} value={value}>
-              {label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-(--density-8) pb-(--density-8)">
-        {isLoading ? (
-          <SaasWaitingRows />
-        ) : chats.length === 0 ? (
-          <p className="px-(--density-8) py-(--density-gap-24) text-center text-muted-foreground">
-            {filter === "unread" && !query
-              ? "You’re all caught up"
-              : "No chats"}
-          </p>
-        ) : (
-          <SaasList>
-            {chats.map((chat) => {
-              const last = chat.messages.at(-1)
-              return (
-                <SaasRow
-                  key={chat.id}
-                  media={<ChatAvatar chat={chat} />}
-                  title={chat.name}
-                  meta={chat.time}
-                  description={
-                    <span className="flex min-w-0 items-center gap-(--density-4) [&_svg]:size-(--density-icon-14) [&_svg]:shrink-0">
-                      {last?.receipt &&
-                        (last.receipt === "read"
-                          ? saasIcons.read
-                          : saasIcons.check)}
-                      <span className="truncate">{getPreview(chat)}</span>
-                    </span>
-                  }
-                  end={
-                    chat.unread > 0 ? (
-                      <Badge className="tabular-nums">
-                        {chat.unread}
-                        <span className="sr-only"> unread</span>
-                      </Badge>
-                    ) : (
-                      chat.isPinned && (
-                        <span
-                          aria-hidden
-                          className="text-muted-foreground [&_svg]:size-(--density-icon-14)"
-                        >
-                          {saasIcons.pin}
-                        </span>
-                      )
+    <SaasSubSidebar
+      label="Messages"
+      filters={
+        <>
+          <InputGroup>
+            <InputGroupAddon>{saasIcons.search}</InputGroupAddon>
+            <InputGroupInput
+              type="search"
+              aria-label="Search chats"
+              placeholder="Search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </InputGroup>
+          <ToggleGroup
+            aria-label="Show"
+            size="sm"
+            value={[filter]}
+            onValueChange={([next]) => {
+              const option = FILTERS.find(({ value }) => value === next)
+              if (option) setFilter(option.value)
+            }}
+          >
+            {FILTERS.map(({ value, label }) => (
+              <ToggleGroupItem key={value} value={value}>
+                {label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </>
+      }
+    >
+      {isLoading ? (
+        <SaasWaitingRows />
+      ) : chats.length === 0 ? (
+        <p className="px-(--density-8) py-(--density-gap-24) text-center text-muted-foreground">
+          {filter === "unread" && !query ? "You’re all caught up" : "No chats"}
+        </p>
+      ) : (
+        <SaasList>
+          {chats.map((chat) => {
+            const last = chat.messages.at(-1)
+            return (
+              <SaasRow
+                key={chat.id}
+                media={<ChatAvatar chat={chat} />}
+                title={chat.name}
+                meta={chat.time}
+                description={
+                  <span className="flex min-w-0 items-center gap-(--density-4) [&_svg]:size-(--density-icon-14) [&_svg]:shrink-0">
+                    {last?.receipt &&
+                      (last.receipt === "read"
+                        ? saasIcons.read
+                        : saasIcons.check)}
+                    <span className="truncate">{getPreview(chat)}</span>
+                  </span>
+                }
+                end={
+                  chat.unread > 0 ? (
+                    <Badge className="tabular-nums">
+                      {chat.unread}
+                      <span className="sr-only"> unread</span>
+                    </Badge>
+                  ) : (
+                    chat.isPinned && (
+                      <span
+                        aria-hidden
+                        className="text-muted-foreground [&_svg]:size-(--density-icon-14)"
+                      >
+                        {saasIcons.pin}
+                      </span>
                     )
-                  }
-                  // A phone shows the list alone, so nothing is open in it.
-                  isCurrent={
-                    size !== "phone" && chat.id === state.open.messages
-                  }
-                  onClick={() => open("messages", chat.id)}
-                />
-              )
-            })}
-          </SaasList>
-        )}
-      </div>
-    </>
+                  )
+                }
+                // While the list is a phone's page, nothing is open in it.
+                isCurrent={
+                  (size !== "phone" || state.isDetail) &&
+                  chat.id === state.open.messages
+                }
+                onClick={() => open("messages", chat.id)}
+              />
+            )
+          })}
+        </SaasList>
+      )}
+    </SaasSubSidebar>
   )
 }
 

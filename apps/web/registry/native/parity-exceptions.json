@@ -114,6 +114,20 @@
   {
     "item": "sidebar",
     "kind": "placeholder",
+    "name": "cn-sidebar-level-main",
+    "reason": "The website's transition of the app's rows as a sub sidebar takes their place. Native moves them with a Reanimated style on the same timing.",
+    "date": "2026-12-27"
+  },
+  {
+    "item": "sidebar",
+    "kind": "placeholder",
+    "name": "cn-sub-sidebar-host",
+    "reason": "The website's transition of the sub sidebar coming in. Native moves it with a Reanimated style on the same timing.",
+    "date": "2026-12-27"
+  },
+  {
+    "item": "sidebar",
+    "kind": "placeholder",
     "name": "cn-sidebar-shortcut",
     "reason": "A keycap for the toggle's shortcut in a tooltip. React Native has no global key events, so the shortcut can't fire and the tooltip doesn't promise one.",
     "date": "2026-11-04"

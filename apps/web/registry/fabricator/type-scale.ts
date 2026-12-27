@@ -118,7 +118,8 @@ export const TYPE_SCALE = {
 /**
  * Code blocks: every highlighted block, diff and code field. A mono character
  * is about a quarter wider than the sans's average, so code sits two pixels
- * under the text around it, the 0.875em inline code takes.
+ * under the text around it, the 0.875em inline code takes. The web sets it
+ * with the `type-code` utility (foundations.ts).
  */
 export const CODE_SCALE = [
   [12, 18],

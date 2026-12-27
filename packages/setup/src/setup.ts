@@ -92,6 +92,7 @@ export const ICON_LIBRARY_VALUES = [
 ] as const
 export type IconLibrary = (typeof ICON_LIBRARY_VALUES)[number]
 
+/** The look's `spinner`, the default first. A website test keeps it equal. */
 export const SPINNER_VALUES = [
   "orbit",
   "ripple",
@@ -117,6 +118,10 @@ export const SPINNER_VALUES = [
   "hex",
 ] as const
 export type SpinnerVariant = (typeof SPINNER_VALUES)[number]
+
+/** The look's `iconStyle`, the default first. A website test keeps it equal. */
+export const ICON_STYLE_VALUES = ["outline", "fill", "duotone"] as const
+export type IconStyle = (typeof ICON_STYLE_VALUES)[number]
 
 export const ASSISTANT_VALUES = [
   "claude",
@@ -321,7 +326,6 @@ export const projectSetupSchema = z.object({
   /** Fabricator UI's section in a new project's AGENTS.md. */
   agentsMd: z.boolean().default(true),
   iconLibrary: z.enum(ICON_LIBRARY_VALUES),
-  spinner: z.enum(SPINNER_VALUES).default("orbit"),
   /** A new monorepo's linter and formatter. */
   tooling: z.enum(TOOLING_VALUES).default("bun"),
   /** What runs a monorepo's tasks, when it has a web app's to run. */
@@ -359,7 +363,6 @@ export const DEFAULT_PROJECT_SETUP: ProjectSetup = {
   designMd: true,
   agentsMd: true,
   iconLibrary: "fabricator",
-  spinner: "orbit",
   tooling: "bun",
   runner: "bun",
   look: {},
@@ -586,6 +589,8 @@ export const LOOK_KEYS = [
   "motion",
   "density",
   "loader",
+  "spinner",
+  "iconStyle",
   "font",
   "fontHeading",
 ] as const

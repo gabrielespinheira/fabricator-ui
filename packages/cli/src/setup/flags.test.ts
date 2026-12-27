@@ -64,7 +64,8 @@ const CREATE_SETUPS: Partial<ProjectSetup>[] = [
   { web: false, desktop: "tauri" },
   { web: false, mobile: true, desktop: "electron" },
   { distribution: "source", iconLibrary: "lucide" },
-  { distribution: "source", spinner: "ripple" },
+  { look: { spinner: "ripple" } },
+  { distribution: "source", look: { spinner: "ripple" } },
   { look: { primary: "260_0.2", radius: "xlarge" } },
   {
     look: {
@@ -160,7 +161,8 @@ describe("the command the site writes", () => {
     { components: "all" },
     { auth: "supabase", blocks: ["settings-01"] },
     { distribution: "source", iconLibrary: "lucide" },
-    { distribution: "source", spinner: "ripple" },
+    { distribution: "source", look: { spinner: "ripple" } },
+    { distribution: "package", look: { spinner: "quad-fold" } },
   ]
 
   it.each(INIT_SETUPS)("parses back for an existing project: %j", (changes) => {
@@ -360,7 +362,38 @@ describe("create's starting point", () => {
 it.each(SPINNER_VALUES)(
   "accepts the %s spinner in create and init",
   (spinner) => {
-    expect(setupFromCreateFlags("matrix", { spinner }).spinner).toBe(spinner)
-    expect(setupFromInitFlags({ spinner }).spinner).toBe(spinner)
+    for (const chosen of [
+      setupFromCreateFlags("matrix", { spinner }),
+      setupFromInitFlags({ spinner }),
+    ]) {
+      expect(chosen.look.spinner).toBe(spinner)
+      // The theme holds it, so the package draws it.
+      expect(chosen.distribution).toBe("package")
+    }
   }
 )
+
+it("refuses a spinner it doesn't know", () => {
+  expect(() => setupFromCreateFlags("matrix", { spinner: "disc" })).toThrow(
+    'Unknown spinner "disc". Choose one of: orbit, ripple'
+  )
+})
+
+it("takes the icon style as part of the theme", () => {
+  for (const chosen of [
+    setupFromCreateFlags("matrix", { iconStyle: "duotone" }),
+    setupFromInitFlags({ iconStyle: "duotone" }),
+  ]) {
+    expect(chosen.look.iconStyle).toBe("duotone")
+    expect(chosen.distribution).toBe("package")
+  }
+})
+
+it("refuses an icon style it can't draw", () => {
+  expect(() =>
+    setupFromCreateFlags("matrix", { iconStyle: "animated" })
+  ).toThrow('Unknown icon style "animated". Choose one of: outline, fill')
+  expect(() =>
+    setupFromCreateFlags("matrix", { iconStyle: "fill", icons: "tabler" })
+  ).toThrow("--icon-style draws Fabricator's icons")
+})

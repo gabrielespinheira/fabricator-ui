@@ -79,11 +79,11 @@ If a step fails, run the same command again. It picks up where it stopped.
 
 ### Package or source
 
-By default each app depends on `@fab-js/react` or `@fab-js/react-native` and reads its theme from `fabricator.theme.ts`. That covers Next.js and Vite monorepos, and Expo. Other setups, and the `--icons` and `--spinner` options, copy the components' source into your project instead, and the CLI says why. `--distribution source` always copies. See [Package or copy-in](https://fabricator.sharphaw.com/docs/installation/install-methods).
+By default each app depends on `@fab-js/react` or `@fab-js/react-native` and reads its theme from `fabricator.theme.ts`. That covers Next.js and Vite monorepos, and Expo. Other setups, and the `--icons` option, copy the components' source into your project instead, and the CLI says why. `--distribution source` always copies. See [Package or copy-in](https://fabricator.sharphaw.com/docs/installation/install-methods).
 
 ### Theme flags
 
-`create` and `init` take one flag per theme key: `--surface`, `--primary`, `--secondary`, `--info`, `--success`, `--warning`, `--destructive`, `--radius`, `--density`, `--motion`, `--loader`, `--font` and `--font-heading`. `--look` takes them all in one value.
+`create` and `init` take one flag per theme key: `--surface`, `--primary`, `--secondary`, `--info`, `--success`, `--warning`, `--destructive`, `--radius`, `--density`, `--motion`, `--loader`, `--spinner`, `--icon-style`, `--font` and `--font-heading`. `--look` takes them all in one value.
 
 ```bash
 npx fabcli@latest create my-app --surface slate --primary "#7c3aed" --radius large
@@ -102,7 +102,7 @@ npx fabcli@latest init --shell --sounds --agents claude --yes
 ```
 
 - **In a Next.js App Router, Vite React or Expo app,** it installs the package, writes `fabricator.theme.ts` and wraps the app in `FabricatorRoot`.
-- **It copies source instead** when the project has a `components.json`, when you name components, or when an option needs their code, such as `--rtl`, `--icons` or `--spinner`.
+- **It copies source instead** when the project has a `components.json`, when you name components, or when an option needs their code, such as `--rtl` or `--icons`.
 - **With a `components.json` already there,** it asks whether to add the `@fabricator` registry only, which leaves your theme alone and is what `--yes` picks, or to apply the Fabricator theme and reinstall your components.
 - **When it doesn't recognise a root layout,** it leaves the file alone and prints what to add.
 

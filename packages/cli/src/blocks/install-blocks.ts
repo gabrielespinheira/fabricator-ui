@@ -9,9 +9,11 @@ import type { Framework } from "@fabricator-ui/setup"
 import nativePackage from "../../../react-native/package.json" with { type: "json" }
 import reactPackage from "../../../react/package.json" with { type: "json" }
 import cliPackage from "../../package.json" with { type: "json" }
+import { hasPackageExport } from "../setup/package-install"
 import { nativePackageDependencies } from "../setup/package-native"
 import { readComponentsJson } from "../utils/config"
 import { importedPackages } from "../utils/imports"
+import { THEMED_ICONS } from "../utils/names"
 import { isReactNativeProject, readPackageJson } from "../utils/native"
 import { getAppPackages } from "../utils/package-scope"
 import { getUiPackageDir } from "../utils/workspace"
@@ -43,6 +45,20 @@ export function getBlockImports(appDir: string): BlockImports {
       ? names.reactNative
       : names.react,
   }
+}
+
+/**
+ * A package app's blocks draw the theme's icon style, unless the icons it has
+ * are from before 0.14 and can't. Icons not installed yet come at this version.
+ */
+export function getPackageIcons(appDir: string) {
+  const { icons, iconsReactNative } = getAppPackages(appDir)
+  const name = isReactNativeProject(readPackageJson(appDir))
+    ? iconsReactNative
+    : icons
+  return hasPackageExport(appDir, name, "./themed") === false
+    ? "fabricator"
+    : THEMED_ICONS
 }
 
 /** The registry items a copy-in app needs before its blocks can import them. */
@@ -159,9 +175,8 @@ export async function writeBlock(
   const imports = getBlockImports(appDir)
   const item: BlockItem = await fetchBlock(baseUrl, name, {
     isNative,
-    ...(imports.kind === "source" && !isNative
-      ? { iconLibrary: imports.iconLibrary }
-      : {}),
+    iconLibrary:
+      imports.kind === "source" ? imports.iconLibrary : getPackageIcons(appDir),
   })
   const folder = path.posix.join(
     getSourceRoot(appDir, framework),

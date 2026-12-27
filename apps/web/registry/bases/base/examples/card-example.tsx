@@ -231,10 +231,10 @@ function CardMeetingNotes() {
             <Button variant="outline" size="sm">
               <IconPlaceholder
                 lucide="CaptionsIcon"
-                tabler="IconTextCaption"
-                hugeicons="TextCheckIcon"
-                phosphor="TextTIcon"
-                remixicon="RiTextWrap"
+                tabler="IconBadgeCc"
+                hugeicons="ClosedCaptionIcon"
+                phosphor="ClosedCaptioningIcon"
+                remixicon="RiClosedCaptioningLine"
                 data-icon="inline-start"
               />
               Transcribe

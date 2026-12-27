@@ -214,7 +214,7 @@ function StepDetails({ canvas, node }: StepProps) {
       {output !== undefined && (
         <Section title="Last test run">
           <View className="gap-(--density-4) rounded-(--radius-control) bg-muted px-(--density-12) py-(--density-8)">
-            <Text variant="sm" className="font-mono">
+            <Text className="font-mono text-(length:--type-code-size) leading-(--type-code-leading)">
               {output}
             </Text>
             <Text variant="sm" tone="muted" tabular>

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { StarIcon } from "@fabricator-ui/icons-react-native"
+import { IconProvider, StarIcon } from "@fabricator-ui/icons-react-native"
 import { useControllableState } from "@rn-primitives/hooks"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -181,14 +181,19 @@ function RatingStar({
       }}
     >
       <View data-slot="rating-star-empty" className="absolute inset-0">
-        <StarIcon size={iconSize} color={colors.empty} fill={colors.empty} />
+        <IconProvider variant="outline">
+          <StarIcon size={iconSize} color={colors.empty} fill={colors.empty} />
+        </IconProvider>
       </View>
       <Animated.View
         data-slot="rating-star-fill"
         className="cn-rating-star-fill absolute inset-y-0 start-0"
         style={[{ width: `${fill * 100}%` }, fillStyle]}
       >
-        <StarIcon size={iconSize} color={colors.edge} fill={colors.fill} />
+        {/* The edge keeps its contrast, and only an outline has one to colour. */}
+        <IconProvider variant="outline">
+          <StarIcon size={iconSize} color={colors.edge} fill={colors.fill} />
+        </IconProvider>
       </Animated.View>
     </Animated.View>
   )

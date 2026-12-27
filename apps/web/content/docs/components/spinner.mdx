@@ -82,14 +82,26 @@ Compare all 22 patterns at the size you plan to use. Below 20px, dense patterns 
 
 ## Project default
 
-Choose **Spinner** under Motion in the Look step on [Get started](/create?step=look&distribution=source), where you copy components into your project, or in the settings on [App Shell](/app-shell). The previews follow your choice, and the install command saves it for every `<Spinner />` without a `variant`.
+The spinner is part of your [theme](/docs/foundations/theme). Set it once, and every `<Spinner />` without a `variant` draws it, including the ones inside other components:
+
+```ts title="fabricator.theme.ts"
+import { defineTheme } from "@fab-js/theme"
+
+export const theme = defineTheme({ spinner: "quad-fold" })
+```
+
+Choose **Spinner** under Motion in the Look step on [Get started](/create?step=look) to preview it, or pass it to the CLI, which writes it into the theme file, or into your stylesheet with copied components:
 
 ```bash
 npx fabcli@latest create my-app --spinner ripple
 npx fabcli@latest init --spinner braid --yes
 ```
 
-The CLI also asks for a default spinner during interactive setup. Choosing a project spinner with `--spinner` selects copy-in installation. An explicit `variant` always overrides the project default.
+`useTheme().setTheme({ spinner: "wave" })` changes it at runtime. On the web, `data-spinner` sets it for one part of a page; a spinner reads it when it mounts. An explicit `variant` always wins.
+
+```tsx
+<section data-spinner="ring">{/* every Spinner here is a ring */}</section>
+```
 
 ## Speed and motion
 
@@ -117,11 +129,11 @@ The SVG has `role="status"` and `aria-label="Loading"`. Give it a label that des
 
 `Spinner` accepts SVG props, including `className`, `ref` and `aria-label`. It inherits the text colour.
 
-| Prop       | Default                    | Description                                              |
-| ---------- | -------------------------- | -------------------------------------------------------- |
-| `variant`  | Project default or `orbit` | Select a pattern by name, such as `ring` or `quad-swap`. |
-| `speed`    | `1`                        | Multiply the animation speed by a positive number.       |
-| `animated` | `true`                     | Set to `false` for a still indicator.                    |
+| Prop       | Default                 | Description                                              |
+| ---------- | ----------------------- | -------------------------------------------------------- |
+| `variant`  | The theme's, or `orbit` | Select a pattern by name, such as `ring` or `quad-swap`. |
+| `speed`    | `1`                     | Multiply the animation speed by a positive number.       |
+| `animated` | `true`                  | Set to `false` for a still indicator.                    |
 
 ## Examples
 

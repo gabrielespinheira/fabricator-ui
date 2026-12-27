@@ -8,7 +8,11 @@ import {
 } from "@fabricator-ui/setup"
 import { createParser, useQueryState, useQueryStates } from "nuqs"
 
-import { setSiteSettings, useSiteSettings } from "@/lib/site-settings"
+import {
+  setSiteSettings,
+  siteSettingsToTheme,
+  useSiteSettings,
+} from "@/lib/site-settings"
 import { LOOK_PARAM_NAMES } from "@/registry/fabricator/look"
 import {
   Stepper,
@@ -19,8 +23,10 @@ import {
   StepperTrigger,
 } from "@/styles/base-fabricator/ui/stepper"
 import {
+  DEFAULT_SETUP,
   getPackageAppsError,
   isPackageSetup,
+  needsSourceForIcons,
   parseSetupParams,
   type Setup,
   type SetupChoices,
@@ -37,6 +43,7 @@ import { ExtrasControls } from "./extras-step"
 import { InstallStep } from "./install-step"
 import { LookControls } from "./look-step"
 import { ProjectControls } from "./project-step"
+import { SourceNote } from "./source-note"
 
 const STEPS = [
   { value: "project", label: "Project" },
@@ -59,7 +66,7 @@ const parseAsStep = createParser<StepName>({
 })
 
 /** The params a share link carries that live in the site settings. */
-const SETTINGS_PARAMS = [...LOOK_PARAM_NAMES, "iconLibrary", "spinner", "sound"]
+const SETTINGS_PARAMS = [...LOOK_PARAM_NAMES, "iconLibrary", "sound"]
 
 /**
  * Opening a share link applies its look, sound and icons to the site
@@ -70,12 +77,9 @@ function useSettingsFromShareLink() {
     const url = new URL(window.location.href)
     if (!SETTINGS_PARAMS.some((name) => url.searchParams.has(name))) return
 
-    const { look, iconLibrary, spinner, sound } = parseSetupParams(
-      url.searchParams
-    )
+    const { look, iconLibrary, sound } = parseSetupParams(url.searchParams)
     setSiteSettings({
       iconLibrary,
-      spinner,
       sound,
       surface: look.surface,
       colors: look.colors,
@@ -83,6 +87,8 @@ function useSettingsFromShareLink() {
       motion: look.motion,
       density: look.density,
       loader: look.loader,
+      spinner: look.spinner,
+      iconStyle: look.iconStyle,
       font: look.font,
     })
     for (const name of SETTINGS_PARAMS) url.searchParams.delete(name)
@@ -136,17 +142,8 @@ export function SetupWizard({
     ...choices,
     shell,
     iconLibrary: settings.iconLibrary,
-    spinner: settings.spinner,
     sound: settings.sound,
-    look: {
-      surface: settings.surface,
-      colors: settings.colors,
-      radius: settings.radius,
-      motion: settings.motion,
-      density: settings.density,
-      loader: settings.loader,
-      font: settings.font,
-    },
+    look: siteSettingsToTheme(settings),
   }
 
   const isTauriMobile =
@@ -161,8 +158,18 @@ export function SetupWizard({
     })
   }
 
-  const isPackage = isPackageSetup(choices)
+  const isPackage = isPackageSetup(setup)
   const packageError = getPackageAppsError(choices)
+  // The package has its own icons, so choosing it brings them back.
+  const onUsePackage = () => {
+    setSiteSettings({ iconLibrary: DEFAULT_SETUP.iconLibrary })
+    void setChoices({ distribution: "package" })
+  }
+  const wantsPackage = choices.distribution === "package" && !packageError
+  const sourceNote =
+    wantsPackage && needsSourceForIcons(setup) ? (
+      <SourceNote iconLibrary={setup.iconLibrary} onUsePackage={onUsePackage} />
+    ) : null
   const mobileError =
     isTauriMobile && !enableTauriMobile
       ? "Tauri mobile setup is currently unavailable."
@@ -204,7 +211,10 @@ export function SetupWizard({
           <ProjectControls
             choices={choices}
             enableTauriMobile={enableTauriMobile}
+            isPackage={isPackage}
             packageError={packageError}
+            sourceNote={sourceNote}
+            onUsePackage={onUsePackage}
             onChange={setChoices}
             onDesktopRemoved={onDesktopRemoved}
             onNext={() => setStep("look")}
@@ -212,7 +222,8 @@ export function SetupWizard({
         ) : null}
         {step === "look" ? (
           <LookControls
-            isPackage={isPackage}
+            hasSourceNote={wantsPackage}
+            sourceNote={sourceNote}
             shell={shell}
             hasShell={choices.appShell}
             onHasShellChange={(appShell) => setChoices({ appShell })}
@@ -223,6 +234,7 @@ export function SetupWizard({
         {step === "extras" ? (
           <ExtrasControls
             choices={choices}
+            isPackage={isPackage}
             onChange={setChoices}
             onBack={() => setStep("look")}
             onNext={() => setStep("install")}

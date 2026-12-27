@@ -90,3 +90,89 @@ export function shouldRevealStayOpen({
   if (isFlick) return velocity > 0
   return progress >= STAY_OPEN_PROGRESS
 }
+
+// MARK: Sub sidebar
+
+/**
+ * Where a page's sub sidebar shows. `sidebar`: in the sidebar, in place of the
+ * app's navigation. `page`: it is the page, on phones, until a record opens.
+ */
+export type SubSidebarPlacement = "sidebar" | "page"
+
+export type SubSidebarEntry = {
+  id: string
+  label: string
+  placement: SubSidebarPlacement
+}
+
+/** The mounted sub sidebars, oldest first, and whether they are in view. */
+export type SubSidebarLevels<Entry extends SubSidebarEntry = SubSidebarEntry> =
+  {
+    entries: readonly Entry[]
+    /** False once someone goes back to the app's navigation. */
+    isOpen: boolean
+  }
+
+/** Only a phone has a page for it to be; elsewhere it stays in the sidebar. */
+export function getSubSidebarPlacement({
+  isMobile,
+  mobile,
+}: {
+  isMobile: boolean
+  mobile: SubSidebarPlacement
+}): SubSidebarPlacement {
+  return isMobile ? mobile : "sidebar"
+}
+
+/** Adds a sub sidebar, or updates it in place. A new one comes into view. */
+export function putSubSidebar<Entry extends SubSidebarEntry>(
+  levels: SubSidebarLevels<Entry>,
+  entry: Entry
+): SubSidebarLevels<Entry> {
+  if (!levels.entries.some(({ id }) => id === entry.id)) {
+    return { entries: [...levels.entries, entry], isOpen: true }
+  }
+  return {
+    ...levels,
+    entries: levels.entries.map((other) =>
+      other.id === entry.id ? entry : other
+    ),
+  }
+}
+
+/** Takes one out. Going back applied to it, so the next one starts in view. */
+export function removeSubSidebar<Entry extends SubSidebarEntry>(
+  levels: SubSidebarLevels<Entry>,
+  id: string
+): SubSidebarLevels<Entry> {
+  const entries = levels.entries.filter((entry) => entry.id !== id)
+  return { entries, isOpen: entries.length === 0 || levels.isOpen }
+}
+
+/** The one the sidebar draws: the latest that isn't a page. */
+export function getCurrentSubSidebar<Entry extends SubSidebarEntry>(
+  entries: readonly Entry[]
+): Entry | null {
+  return (
+    entries.filter(({ placement }) => placement === "sidebar").at(-1) ?? null
+  )
+}
+
+/**
+ * Whether the sidebar shows its sub level. A page that said it brings a sub
+ * sidebar holds the level before it mounts. The rail has room for the app's
+ * icons only.
+ */
+export function isSubSidebarShown({
+  levels,
+  isExpected,
+  isRail,
+}: {
+  levels: SubSidebarLevels
+  isExpected: boolean
+  isRail: boolean
+}) {
+  if (!levels.isOpen || isRail) return false
+  if (levels.entries.length === 0) return isExpected
+  return getCurrentSubSidebar(levels.entries) !== null
+}

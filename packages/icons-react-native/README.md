@@ -26,23 +26,24 @@ You need React 19 and `react-native-svg` 15. Names and props match [`@fabricator
 
 ## Entry points
 
-| Import                                       | What                                            |
-| -------------------------------------------- | ----------------------------------------------- |
-| `@fabricator-ui/icons-react-native`          | Outline icons, `IconProvider` and `createIcon`  |
-| `@fabricator-ui/icons-react-native/fill`     | The same names, filled                          |
-| `@fabricator-ui/icons-react-native/duotone`  | The same names, with a translucent second layer |
-| `@fabricator-ui/icons-react-native/brands`   | Brand marks, in one colour or their own         |
-| `@fabricator-ui/icons-react-native/files`    | File and folder icons, picked by filename       |
-| `@fabricator-ui/icons-react-native/emoji`    | Emoji that look the same on iOS and Android     |
-| `@fabricator-ui/icons-react-native/animated` | `SidebarToggleIcon`, which needs Reanimated 4.7 |
+| Import                                       | What                                                                      |
+| -------------------------------------------- | ------------------------------------------------------------------------- |
+| `@fabricator-ui/icons-react-native`          | Outline icons, `IconProvider` and `createIcon`                            |
+| `@fabricator-ui/icons-react-native/fill`     | The same names, filled                                                    |
+| `@fabricator-ui/icons-react-native/duotone`  | The same names, with a translucent second layer                           |
+| `@fabricator-ui/icons-react-native/themed`   | The same names, in the style `IconProvider` or the Fabricator theme picks |
+| `@fabricator-ui/icons-react-native/brands`   | Brand marks, in one colour or their own                                   |
+| `@fabricator-ui/icons-react-native/files`    | File and folder icons, picked by filename                                 |
+| `@fabricator-ui/icons-react-native/emoji`    | Emoji that look the same on iOS and Android                               |
+| `@fabricator-ui/icons-react-native/animated` | `SidebarToggleIcon`, which needs Reanimated 4.7                           |
 
-To keep a Metro bundle small, import single modules: `@fabricator-ui/icons-react-native/icons/house` or `@fabricator-ui/icons-react-native/emoji/rocket`.
+To keep a Metro bundle small, import single modules: `@fabricator-ui/icons-react-native/icons/house`, `@fabricator-ui/icons-react-native/themed/house` or `@fabricator-ui/icons-react-native/emoji/rocket`.
 
 ## Colour and size
 
 React Native doesn't inherit colour. An icon takes its `color` prop, then the nearest `IconProvider`'s, then Fabricator's foreground for the device's light or dark mode, so it works with no setup.
 
-`IconProvider` also takes `size`, `strokeWidth`, `absoluteStrokeWidth` and `colorScheme`, for apps that choose their own light or dark mode. Providers nest, and an inner one changes only what it sets. Without a `strokeWidth`, smaller icons get a heavier stroke and stay readable.
+`IconProvider` also takes `size`, `strokeWidth`, `absoluteStrokeWidth`, `variant` for icons from `/themed`, and `colorScheme`, for apps that choose their own light or dark mode. Providers nest, and an inner one changes only what it sets. Without a `strokeWidth`, smaller icons get a heavier stroke and stay readable.
 
 On a pressable icon, put `accessibilityLabel` on the `Pressable`.
 

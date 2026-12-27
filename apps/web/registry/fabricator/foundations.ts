@@ -21,6 +21,7 @@ import {
   PALETTE_LINKS,
   SURFACE_PALETTE_LINKS,
 } from "@/registry/fabricator/foundation-tokens"
+import { ICON_STYLE_SWITCH_CSS } from "@/registry/fabricator/icon-style"
 import { LOADER_CSS } from "@/registry/fabricator/loader"
 import { MOTION_CSS } from "@/registry/fabricator/motion"
 import {
@@ -29,6 +30,10 @@ import {
   RADIUS_SWITCH_CSS,
 } from "@/registry/fabricator/radius"
 import { SCROLL_FADE_CSS } from "@/registry/fabricator/scroll-fade"
+import {
+  getSpinnerVariables,
+  SPINNER_VALUES,
+} from "@/registry/fabricator/shared/lib/spinner-model"
 import { strongInputEdgeCss } from "@/registry/fabricator/surface-tint"
 import {
   LEGACY_TYPE_ROLES,
@@ -49,6 +54,27 @@ export const TEXT_RENDERING = {
   "text-rendering": "optimizeLegibility",
   "font-kerning": "normal",
   "font-optical-sizing": "auto",
+}
+
+/**
+ * `data-spinner="<pattern>"` on <html> or any element sets the pattern every
+ * Spinner inside it draws. The first rule sets every variable to the default
+ * pattern, so regions nest and an unknown name still draws a spinner; the
+ * others change only what their pattern does.
+ */
+function getSpinnerSwitchCss(): CssObject {
+  const orbit = getSpinnerVariables("orbit")
+  return Object.fromEntries([
+    [":root[data-spinner], [data-spinner]", orbit],
+    ...SPINNER_VALUES.filter((name) => name !== "orbit").map((name) => [
+      `:root[data-spinner="${name}"], [data-spinner="${name}"]`,
+      Object.fromEntries(
+        Object.entries(getSpinnerVariables(name)).filter(
+          ([variable, value]) => orbit[variable] !== value
+        )
+      ),
+    ]),
+  ])
 }
 
 export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
@@ -205,16 +231,27 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
         },
       ])
     ),
-    // Code blocks and fields (CODE_SCALE), beside `font-mono code-fit`.
+    // Everything code people read or write is set in (CODE_SCALE), beside
+    // `font-mono`: Syntax Highlight, Code Editor, File Diff and any other
+    // block look the same because they share this one rule. It takes nothing
+    // from the text around it, and its line is a whole number of pixels, so
+    // Code Editor's two layers stay on each other.
     "@utility type-code": {
       "font-size": "var(--type-code-size)",
-      "line-height": "var(--type-code-leading)",
+      "font-size-adjust": CAP_HEIGHT_FIT,
+      "font-weight": "400",
       "letter-spacing": "0em",
+      "line-height": "round(calc(var(--type-code-leading) * 1em), 1px)",
+      "tab-size": "2",
     },
     // The same fit for code outside a code element, beside `font-mono`.
     "@utility code-fit": { "font-size-adjust": CAP_HEIGHT_FIT },
     // Loaders (data-loader), the loader-* utilities and the blueprint sweep.
     ...LOADER_CSS,
+    // The spinner's pattern (data-spinner).
+    ...getSpinnerSwitchCss(),
+    // The icons' style (data-icon-style).
+    ...ICON_STYLE_SWITCH_CSS,
     // Eased scroll fades (scroll-fade-*, scroll-fade-inset-*, sticky-fade-*).
     ...SCROLL_FADE_CSS,
     // An indeterminate Progress: a segment sweeps from before the track's
