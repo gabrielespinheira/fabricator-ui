@@ -222,7 +222,7 @@ The Blocks page now has two categories: Application, for the screens of a produc
 
 ## Density, redrawn
 
-**Density changes the room, not the size.** Compact used to shrink the text and Spacious to enlarge it, so changing density looked like zooming the browser. Now text and icons stay the same, controls move 2px, and space about 15%. Default doesn't change.
+**Web density changes the room around controls.** Compact used to shrink the text and Spacious to enlarge it, so changing density looked like zooming the browser. Now text and icons stay the same, controls move 2px, and space about 15%. Default doesn't change.
 
 |                        | Compact         | Default | Spacious        |
 | ---------------------- | --------------- | ------- | --------------- |
@@ -238,6 +238,12 @@ The Blocks page now has two categories: Application, for the screens of a produc
 - **React Native** keeps its sizes on phones and tablets.
 
 See [Density](/docs/foundations/density).
+
+## React Native density
+
+Default on phones keeps the previous Compact control height of 40pt. Body text drops from 17 to 16pt, action icons from 18 to 16pt and page insets from 20 to 16pt. On tablets, Default now uses 38pt controls and 15pt text. The App Shell, cards, forms and menus follow the same [density settings](/docs/foundations/density#react-native).
+
+Choose Spacious on a phone for the previous 44pt controls and 17pt text. Compact now uses 36pt controls and 15pt text. Small and large buttons stay distinct at every setting.
 
 ## Radius in four sizes
 
@@ -294,7 +300,7 @@ Inter, Geist, SF Pro and Noto Sans now look the same size on the [type scale](/d
 - **Matched size.** Capitals in every face stand as tall as Inter's. Line heights and layouts don't change.
 - **Matched headings.** Geist and Noto Sans headings tighten twice as much, and SF Pro headings now tighten too. In React Native, and in projects that install components as source, Inter headings are tighter to match the website.
 - **Code follows the typeface.** Geist Mono goes with Inter and Geist, Noto Sans Mono with Noto Sans, and the system's mono with SF Pro. New package apps install it.
-- **One code type.** Code is 13px on a 20px line, down from 14px, and follows the browser's text size. Syntax Highlight, Code Editor, File Diff, the Rich Text Editor's code blocks, tool arguments and raw Markdown all share the `type-code` utility: the same size, line, weight, spacing and 2-column tabs. Code Editor keeps that size on phones too, and iOS still doesn't zoom into it. In React Native code is 15pt on a 22pt line, down from 17pt, in every variant of Syntax Highlight.
+- **One code type.** Code is 13px on a 20px line, down from 14px, and follows the browser's text size. Syntax Highlight, Code Editor, File Diff, the Rich Text Editor's code blocks, tool arguments and raw Markdown all share the `type-code` utility: the same size, line, weight, spacing and 2-column tabs. Code Editor keeps that size on phones too, and iOS still doesn't zoom into it. React Native defaults to 14pt code on phones and 13pt on tablets in every variant of Syntax Highlight.
 - **Nested fonts.** `data-font` on an element inside the page now sets the spacing of its headings as well as their font.
 
 An existing package app gets the matched sizes with the update. To add its code font, install `@fontsource-variable/geist-mono` or `@fontsource-variable/noto-sans-mono` and import its `index.css`.
@@ -555,6 +561,12 @@ Measured in Chrome on a page of about 3,150 elements with the App Shell, against
 `@fab-js/react` puts a utility that four or more components use in `styles.css` once, where it took twelve: each copy was matched again on every element that used it. With every component's CSS loaded, 100 Checkboxes mount with 17% less style work and 100 Skeletons with 27% less. An app with a handful of components downloads up to 9 KB (gzip) more CSS, one with 15 to 30 about the same, and one with 120 about 33 KB less.
 
 On React Native, Attachment's pinch and pan and Image Compare's divider run on the UI thread, Combobox and Multi Select rows stay as they are while you type, Data Table no longer renders while it scrolls through rows it has, and Signal Map redraws its signals without its map.
+
+### Package compatibility
+
+Projects that use the AI SDK with `@fab-js/react` or `@fab-js/react-native` need `ai` 7.1.20 and `@ai-sdk/react` 4.0.216 or later in those majors. For the optional Expo integrations, the minimum versions are `expo` 58.1.5, `expo-blur` 58.0.7 and `expo-file-system` 58.0.18.
+
+On React Native, `QuestionnaireProgress` now typechecks with Expo's web types enabled. Its progress row accepts the two `tabIndex` values a native View supports, `0` and `-1`.
 
 ### Tauri windows
 

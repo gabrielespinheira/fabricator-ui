@@ -192,7 +192,7 @@ export const fabricatorItems = [
     title: "Combobox Window",
     description:
       "Renders only the options in view when a Combobox or Multi Select is given more than 100 options as data, through Base UI's virtualized mode.",
-    dependencies: ["@tanstack/react-virtual@^3.14.32"],
+    dependencies: ["@tanstack/react-virtual@^3.15.4"],
     files: [{ path: "lib/combobox-window.tsx", type: "registry:lib" }],
     meta: { fabricator: true },
   },
@@ -243,7 +243,7 @@ export const fabricatorItems = [
     title: "File Tree",
     description:
       "A desktop file explorer with folder guides, file-type icons, keyboard navigation, single and range selection, and open and delete callbacks.",
-    dependencies: ["@fabricator-ui/icons", "@tanstack/react-virtual@3.14.32"],
+    dependencies: ["@fabricator-ui/icons", "@tanstack/react-virtual@3.15.4"],
     registryDependencies: ["fluid-hover", "pointer-focus", "keyboard"],
     files: [
       { path: "ui/file-tree.tsx", type: "registry:ui" },
@@ -576,7 +576,7 @@ export const fabricatorItems = [
     title: "Agent Client",
     description:
       "useAgentChat: a coding agent on the agent runtime as a Thread controller, with the agent's session for the Model Picker and Chat Input, approvals that continue the turn, and Stop that cancels it on the runtime. createReplayTransport plays recorded turns through the real useChat, for previews and tests.",
-    dependencies: ["ai@^7.1.18", "@ai-sdk/react@^4.0.214"],
+    dependencies: ["ai@^7.1.20", "@ai-sdk/react@^4.0.216"],
     registryDependencies: ["thread-ai-sdk", "agent-ui-message"],
     files: [
       { path: "lib/agent-client.ts", type: "registry:lib" },
@@ -589,7 +589,7 @@ export const fabricatorItems = [
     title: "Agent Stream",
     description:
       "toAgentUIMessageStream: an AI SDK harness turn as an AgentUIMessage stream, with the agent, model, mode and usage as metadata, ACP plan and session updates as data parts, and a notice naming the sign-in command when the agent isn't signed in. Server code.",
-    dependencies: ["ai@7.1.18"],
+    dependencies: ["ai@7.1.20"],
     registryDependencies: ["agent-ui-message"],
     files: [{ path: "lib/agent-stream.ts", type: "registry:lib" }],
   },
@@ -600,9 +600,9 @@ export const fabricatorItems = [
     description:
       "createAgentRuntime and startAgentRuntime: Claude Code, Codex, Antigravity, Grok Build and Cursor through the AI SDK's ACP harness, each on the login made in its own CLI, served on loopback to a page, a desktop window or a phone. Chats, stop, resume and the installed agents, on web Request and Response. Server code.",
     dependencies: [
-      "ai@7.1.18",
-      "@ai-sdk/harness@2.0.12",
-      "@ai-sdk/harness-acp@1.0.164",
+      "ai@7.1.20",
+      "@ai-sdk/harness@2.0.14",
+      "@ai-sdk/harness-acp@1.0.166",
       "ai-sdk-sandbox-local@0.1.2",
       "zod@^4.1.8",
     ],
@@ -1329,8 +1329,8 @@ export const fabricatorItems = [
     // @internationalized/date is for the React Aria date filter's
     // RangeCalendar, as with Date Picker.
     dependencies: [
-      "@tanstack/react-table@^9.3.1",
-      "@tanstack/react-virtual@^3.14.32",
+      "@tanstack/react-table@^9.3.8",
+      "@tanstack/react-virtual@^3.15.4",
       "@internationalized/date",
     ],
     registryDependencies: [
@@ -1523,7 +1523,7 @@ export const fabricatorItems = [
     title: "Kanban",
     description:
       "A board of columns and cards: drag and drop, keyboard moves, swimlanes, typed properties, filters, grouping, selection, quick create, limits and cursor pagination.",
-    dependencies: ["@tanstack/react-virtual@^3.14.32"],
+    dependencies: ["@tanstack/react-virtual@^3.15.4"],
     registryDependencies: [
       "palette-model",
       "record-properties-model",
@@ -1612,9 +1612,9 @@ export const fabricatorItems = [
     // FullCalendar 7 needs temporal-polyfill beside it, and
     // @tanstack/react-virtual draws the agenda's days in view.
     dependencies: [
-      "@fullcalendar/react@^7.1.5",
+      "@fullcalendar/react@^7.2.0",
       "temporal-polyfill@^1.0.9",
-      "@tanstack/react-virtual@^3.14.32",
+      "@tanstack/react-virtual@^3.15.4",
     ],
     registryDependencies: [
       "event-calendar-model",
@@ -1690,7 +1690,7 @@ export const fabricatorItems = [
     // React Flow 13 draws the web canvas. Its structural stylesheet goes in
     // Tailwind's base layer, under the utilities, so the style map's classes
     // and the --xy-* variables it sets win without a layer order to set up.
-    dependencies: ["@xyflow/react@^13.0.3"],
+    dependencies: ["@xyflow/react@^13.1.0"],
     registryDependencies: [
       "palette-model",
       "toast",
@@ -1782,7 +1782,7 @@ export const fabricatorItems = [
     title: "Canvas Layout",
     description:
       "Automatic layout for the Canvas, through its layout port: flows arranged down or across on dagre, mind maps and org charts as trees.",
-    dependencies: ["@dagrejs/dagre@^3.1.4"],
+    dependencies: ["@dagrejs/dagre@^3.1.5"],
     registryDependencies: ["canvas"],
     files: [
       { path: "lib/canvas-layout-dagre.ts", type: "registry:lib" },
@@ -2910,9 +2910,9 @@ export const fabricatorItems = [
     // Pinned exactly: @dnd-kit/react is pre-1.0 and changes its API between
     // minors. This file is the only one that imports it.
     dependencies: [
-      "@dnd-kit/react@^0.5.3",
-      "@dnd-kit/dom@^0.5.3",
-      "@dnd-kit/abstract@^0.5.3",
+      "@dnd-kit/react@^0.5.4",
+      "@dnd-kit/dom@^0.5.4",
+      "@dnd-kit/abstract@^0.5.4",
     ],
     files: [{ path: "lib/sortable.tsx", type: "registry:lib" }],
   },

@@ -3,6 +3,7 @@
 
 import {
   CONTROL_SIZES,
+  DENSITIES,
   type Density as DensityTokens,
   DENSITY_ICON_MIN,
   type DensityName,
@@ -22,80 +23,65 @@ const TOUCH_TARGET = 44
 /** Where a window stops being a phone: the App Shell changes layout here too. */
 export const TABLET_MIN_WIDTH = 768
 
-/**
- * A tablet's base: 40pt controls with the phone's 17pt text and 18pt icons. The
- * desktop is 36pt and the phone 44pt. There's room for lighter chrome, and a tablet
- * is read from further away, so the text stays while the controls come down;
- * `hitSlop` keeps them at 44pt for a finger. Rows are as tall as controls (`30`).
- */
-export const TABLET_DENSITY: DensityTokens = {
-  typeRung: 3,
-  unit: 5,
+// Keep the old phone Compact height, but bring the type, glyphs and page
+// insets down too. The 28 step fits inside a control with 4pt on each side.
+export const PHONE_DENSITY: DensityTokens = {
+  ...CONTROL_SIZES.lg,
+  unit: 4.25,
   space: {
-    2: 2,
-    4: 4,
-    6: 8,
-    8: 10,
-    10: 12,
-    12: 14,
-    14: 16,
-    16: 18,
-    20: 24,
-    24: 28,
+    ...DENSITIES.default.space,
+    20: 22,
+    24: 26,
     28: 32,
-    30: 40,
+    30: 36,
     32: 36,
     36: 40,
     40: 44,
     48: 52,
   },
-  text: TOUCH_DENSITY.text,
-  icon: TOUCH_DENSITY.icon,
+  icon: DENSITIES.default.icon,
 }
 
-/** A tablet's `size="sm"`: 34pt and 15pt text, for toolbars and dense rows. */
+// Tablet rows match the controls. Keep the compact and spacious steps
+// distinct from the phone's so a control can recover its scale by height.
+export const TABLET_DENSITY: DensityTokens = {
+  ...DENSITIES.default,
+  space: { ...DENSITIES.default.space, 28: 30, 30: 38, 32: 34, 36: 38 },
+  text: { 11: 12, 12: 12, 13: 14, 14: 15, 16: 16, 24: 24, 32: 32 },
+}
+
 export const TABLET_SMALL_DENSITY: DensityTokens = {
-  typeRung: 1,
-  unit: 4,
-  space: {
-    2: 2,
-    4: 4,
-    6: 6,
-    8: 8,
-    10: 10,
-    12: 12,
-    14: 14,
-    16: 14,
-    20: 20,
-    24: 24,
-    28: 28,
-    30: 30,
-    32: 32,
-    36: 34,
-    40: 38,
-    48: 46,
-  },
-  text: { 11: 12, 12: 12, 13: 14, 14: 15, 16: 16, 24: 24, 32: 30 },
-  icon: { 12: 12, 14: 14, 16: 16, 18: 18, 20: 20 },
+  ...CONTROL_SIZES.sm,
+  unit: 3.6,
+  space: { ...DENSITIES.compact.space, 30: 34 },
+  text: { ...CONTROL_SIZES.sm.text, 11: 12 },
 }
 
-/** A tablet's `size="lg"`: 48pt and 18pt text, for a screen's main action. */
 export const TABLET_LARGE_DENSITY: DensityTokens = {
-  typeRung: 4,
-  unit: 5,
+  ...CONTROL_SIZES.lg,
+  unit: 4.5,
   space: {
-    2: 2,
-    4: 4,
-    6: 8,
-    8: 10,
-    10: 12,
-    12: 14,
-    14: 16,
+    ...DENSITIES.spacious.space,
+    28: 34,
+    30: 42,
+    32: 38,
+    36: 42,
+    40: 46,
+    48: 52,
+  },
+}
+
+/** One more step for a large control in a spacious region. */
+export const LARGE_DENSITY: DensityTokens = {
+  typeRung: 4,
+  unit: 5.5,
+  space: {
+    ...TOUCH_DENSITY.space,
     16: 22,
     20: 26,
     24: 30,
     28: 40,
-    30: 48,
+    30: 42,
     32: 44,
     36: 48,
     40: 52,
@@ -105,36 +91,8 @@ export const TABLET_LARGE_DENSITY: DensityTokens = {
   icon: { 12: 16, 14: 18, 16: 20, 18: 22, 20: 24 },
 }
 
-/**
- * A step above spacious, for a `size="lg"` control on a phone: 52pt and 19pt text,
- * the size of a screen's main action. Native only: a website's largest is spacious.
- */
-export const LARGE_DENSITY: DensityTokens = {
-  typeRung: 5,
-  unit: 6,
-  space: {
-    2: 2,
-    4: 4,
-    6: 10,
-    8: 12,
-    10: 14,
-    12: 16,
-    14: 18,
-    16: 24,
-    20: 28,
-    24: 32,
-    28: 44,
-    30: 46,
-    32: 48,
-    36: 52,
-    40: 56,
-    48: 64,
-  },
-  text: { 11: 13, 12: 14, 13: 17, 14: 18, 16: 20, 24: 30, 32: 40 },
-  icon: { 12: 16, 14: 18, 16: 20, 18: 22, 20: 24 },
-}
-
 const NATIVE_DENSITIES = {
+  phone: PHONE_DENSITY,
   large: LARGE_DENSITY,
   tablet: TABLET_DENSITY,
   "tablet-sm": TABLET_SMALL_DENSITY,
@@ -153,6 +111,7 @@ const CONTROL_HEIGHTS = new Map<number, SizeDensity>([
   [CONTROL_SIZES.sm.space[36], "compact"],
   [TABLET_SMALL_DENSITY.space[36], "tablet-sm"],
   [TABLET_DENSITY.space[36], "tablet"],
+  [PHONE_DENSITY.space[36], "phone"],
   [TOUCH_DENSITY.space[36], "spacious"],
   [TABLET_LARGE_DENSITY.space[36], "tablet-lg"],
   [LARGE_DENSITY.space[36], "large"],
@@ -166,19 +125,12 @@ export function getDensityName(controlHeight: number): SizeDensity {
 const isTabletRung = (density: SizeDensity) =>
   density === "tablet" || density === "tablet-sm" || density === "tablet-lg"
 
-/**
- * The rung each density takes on a device, where it differs from the
- * website's. The website's densities are sized for a pointer; on a touch
- * screen Default is the platform's own size (a phone's 44pt controls, a
- * tablet's 40pt) and Compact and Spacious a step either side of it. In a
- * native app `spacious` is the touch scale (TOUCH_DENSITY), not the website's.
- */
 const DEVICE_RUNGS: Record<
   "phone" | "tablet",
-  Partial<Record<DensityName, SizeDensity>>
+  Record<DensityName, SizeDensity>
 > = {
-  phone: { compact: "tablet", default: "spacious", spacious: "large" },
-  tablet: { compact: "tablet-sm", default: "tablet" },
+  phone: { compact: "default", default: "phone", spacious: "spacious" },
+  tablet: { compact: "tablet-sm", default: "tablet", spacious: "tablet-lg" },
 }
 
 /**
@@ -194,21 +146,26 @@ export function getDeviceDensity(
   return DEVICE_RUNGS[device][density]
 }
 
-/**
- * The density a `size` pins a control to: `compact` is the small control size here
- * and `spacious` the touch scale. At spacious, a phone's base, that would drop `sm` to 32pt and 14pt text
- * and leave `lg` the same as the default, so there they're a step either side, and
- * a tablet's base has its own steps.
- */
+// Step relative to the region, including at Compact and Spacious. Only
+// nested size overrides at the outer limits can land on the same step.
+const CONTROL_STEPS: Record<SizeDensity, Record<"sm" | "lg", SizeDensity>> = {
+  compact: { sm: "compact", lg: "default" },
+  default: { sm: "compact", lg: "phone" },
+  phone: { sm: "default", lg: "spacious" },
+  spacious: { sm: "phone", lg: "large" },
+  large: { sm: "spacious", lg: "large" },
+  "tablet-sm": { sm: "compact", lg: "tablet" },
+  tablet: { sm: "tablet-sm", lg: "tablet-lg" },
+  "tablet-lg": { sm: "tablet", lg: "large" },
+}
+
 export function getSizeDensity(
   size: string | null | undefined,
   around: SizeDensity
 ): SizeDensity | undefined {
-  if (size !== "sm" && size !== "lg") return undefined
-  if (isTabletRung(around)) return size === "sm" ? "tablet-sm" : "tablet-lg"
-  const isPhoneBase = around === "spacious" || around === "large"
-  if (size === "sm") return isPhoneBase ? "default" : "compact"
-  return isPhoneBase ? "large" : "spacious"
+  return size === "sm" || size === "lg"
+    ? CONTROL_STEPS[around][size]
+    : undefined
 }
 
 /**
@@ -234,7 +191,7 @@ export function getTouchSlop(height: number) {
 /**
  * What FabricatorRoot scopes for this window, or null where the device keeps the
  * look's density: the device's sizes, and the look's corners at those sizes, so a
- * control keeps its proportions at a phone's 44pt.
+ * control keeps its proportions at every height.
  */
 export function getDeviceVariables(
   base: SizeDensity,

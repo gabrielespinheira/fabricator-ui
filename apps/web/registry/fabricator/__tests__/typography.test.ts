@@ -17,7 +17,7 @@ import {
   CAP_HEIGHT_FIT,
   getTypefaceFitVars,
 } from "@/registry/fabricator/typeface"
-import { getDensityTokens } from "@/registry/native/lib/density-scale"
+import { getDeviceVariables } from "@/registry/native/lib/density-scale"
 
 describe("text styles", () => {
   it("keeps each heading distinct from the text and the heading below it", () => {
@@ -151,18 +151,23 @@ describe("text styles", () => {
     )
   })
 
-  it("gives phones iOS's text styles on iOS and Android, and tablets the same text", () => {
-    const phone = getDensityVariables(getDensityTokens("spacious"))
-    const tablet = getDensityVariables(getDensityTokens("tablet"))
-    expect(phone["--density-36"]).toBe(44)
-    expect(tablet["--density-36"]).toBe(40)
-    expect(phone["--type-base-size"]).toBe(17)
-    expect(phone["--type-sm-size"]).toBe(15)
-    expect(phone["--type-h5-size"]).toBe(17)
-    expect(phone["--type-h3-size"]).toBe(22)
-    expect(phone["--type-h2-size"]).toBe(28)
-    expect(phone["--type-h1-size"]).toBe(34)
-    expect(tablet["--type-base-size"]).toBe(17)
-    expect(tablet["--type-base-leading"]).toBe(phone["--type-base-leading"])
+  it("sizes default text and headings for the native window", () => {
+    expect(getDeviceVariables("default", "medium", 390)).toMatchObject({
+      "--density-36": 40,
+      "--type-base-size": 16,
+      "--type-base-leading": 24,
+      "--type-sm-size": 14,
+      "--type-h5-size": 16,
+      "--type-h3-size": 22,
+      "--type-h2-size": 26,
+      "--type-h1-size": 32,
+    })
+    expect(getDeviceVariables("default", "medium", 1032)).toMatchObject({
+      "--density-36": 38,
+      "--type-base-size": 15,
+      "--type-base-leading": 22,
+      "--type-sm-size": 13,
+      "--type-h1-size": 30,
+    })
   })
 })

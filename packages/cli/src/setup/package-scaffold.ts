@@ -34,13 +34,13 @@ import {
   REACT_TYPES_VERSION,
 } from "./workspace-config"
 
-const FRAMEWORK_DEPENDENCIES = { next: "16.4.6", vite: "8.4.0" }
+const FRAMEWORK_DEPENDENCIES = { next: "16.5.3", vite: "8.4.6" }
 const TAILWIND_VERSION = "4.3.5"
 const REACT_VERSION = "19.3.1"
 const TYPE_DEPENDENCIES = {
   "@types/react": REACT_TYPES_VERSION,
   "@types/react-dom": "19.3.0",
-  "@types/node": "22.20.7",
+  "@types/node": "22.20.8",
   typescript: "6.0.3",
 }
 const STARTER = `import { Button } from "${REACT_PACKAGE}/button"
@@ -223,7 +223,7 @@ export async function scaffoldPackageWeb(context: SetupContext) {
         format: 'prettier --write "apps/**/*.{ts,tsx,css}"',
       },
       devDependencies: {
-        turbo: "2.11.13",
+        turbo: "2.11.17",
         prettier: TOOLING_VERSIONS.prettier,
       },
     })

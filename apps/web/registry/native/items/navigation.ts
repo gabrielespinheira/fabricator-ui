@@ -38,7 +38,7 @@ export const navigationItems: Registry["items"] = [
     type: "registry:ui",
     title: "File Tree",
     dependencies: [
-      "@legendapp/list@^3.9.3",
+      "@legendapp/list@^3.10.0",
       "@fabricator-ui/icons-react-native",
       "cn",
       "class-variance-authority",

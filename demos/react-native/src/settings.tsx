@@ -61,7 +61,7 @@ function SettingRow({
   children: React.ReactNode
 }) {
   return (
-    <View className="min-h-10 flex-row items-center justify-between gap-3">
+    <View className="min-h-(--density-36) flex-row items-center justify-between gap-(--density-12)">
       <Text className="text-(length:--density-text-13) text-muted-foreground">
         {label}
       </Text>
@@ -125,11 +125,11 @@ function SettingSelect({
       >
         <SelectTrigger
           accessibilityLabel={label}
-          className="w-auto gap-2 border-0 bg-transparent px-0"
+          className="w-auto gap-(--density-8) border-0 bg-transparent px-0"
         >
           {swatch === undefined ? null : (
             <View
-              className="size-3 rounded-full"
+              className="size-(--density-12) rounded-full"
               style={{ backgroundColor: swatch }}
             />
           )}

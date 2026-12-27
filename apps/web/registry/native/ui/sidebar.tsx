@@ -653,9 +653,7 @@ function SidebarInner({
   const frame = React.use(SidebarFrameContext)
   const { isMobile } = useSidebar()
   const fingerRow = parseNumber(useCSSVariable("--density-32"), 32)
-  // A finger's rows on a phone: 40pt at its density, between a pointer's 38pt
-  // row and a 44pt control, so a list stays compact and each row a clear target.
-  // Everything lined up on a row reads this token.
+  // The phone sidebar uses the avatar step for rows and their aligned actions.
   const variables = React.useMemo(
     () => (isMobile ? { ...frame, "--density-30": fingerRow } : frame),
     [fingerRow, frame, isMobile]

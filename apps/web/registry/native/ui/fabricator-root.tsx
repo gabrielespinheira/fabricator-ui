@@ -40,9 +40,8 @@ function useTheme() {
 }
 
 /**
- * The sizes for this window: a tablet's rung where the look has a phone's base,
- * and on a phone whose look is Default, which is sized for a pointer. The
- * corners follow, so a Pill control stays a capsule at 44pt. The scope stays
+ * Resolve the theme for this window, including corners proportional to
+ * the control height. The scope stays
  * mounted with nothing in it: a wrapper that came and went with a density
  * change or a resized window would remount the whole app, and lose its state.
  */

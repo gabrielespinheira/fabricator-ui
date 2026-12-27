@@ -1,10 +1,12 @@
 import * as React from "react"
+import { useWindowDimensions } from "react-native"
 import { ScopedVariables, useCSSVariable } from "uniwind"
 
 import { getDensityVariables } from "@/registry/fabricator/density-variables"
 import {
   getDensityName,
   getDensityTokens,
+  getDeviceDensity,
   getSizeDensity,
   getXsSize,
   type SizeDensity,
@@ -45,14 +47,18 @@ function DensityProvider({
   children?: React.ReactNode
 }) {
   const inherited = useDensity()
+  const { width } = useWindowDimensions()
+  // Resolve a named region once. Portals and explicit control sizes use
+  // DensityScope directly and must not apply the device adjustment again.
+  const resolved = density && (getDeviceDensity(density, width) ?? density)
   return (
-    <DensityContext value={density ?? inherited}>
-      <DensityScope density={density}>{children}</DensityScope>
+    <DensityContext value={resolved ?? inherited}>
+      <DensityScope density={resolved}>{children}</DensityScope>
     </DensityContext>
   )
 }
 
-/** The nearest DensityProvider's density; undefined outside one. */
+/** The nearest DensityProvider's resolved density; undefined outside one. */
 function useDensity() {
   return React.use(DensityContext)
 }

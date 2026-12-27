@@ -237,7 +237,7 @@ export const ui: Registry["items"] = [
       },
     ],
     registryDependencies: ["card"],
-    dependencies: ["recharts@3.8.0"],
+    dependencies: ["recharts@3.11.3"],
     meta: {
       links: {
         docs: "https://fabricator.sharphaw.com/docs/components/chart",

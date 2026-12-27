@@ -258,7 +258,7 @@ export type NativeTheme = ReturnType<typeof getNativeTheme>
 /**
  * A native app's default look: the website's, Default density included.
  * FabricatorRoot sizes each density for the device (lib/density-scale), so
- * Default draws a phone's 44pt controls and a tablet's 40pt.
+ * Default draws 40pt controls on phones and 38pt on tablets.
  */
 export const DEFAULT_NATIVE_LOOK: FabricatorLook = { ...DEFAULT_LOOK }
 

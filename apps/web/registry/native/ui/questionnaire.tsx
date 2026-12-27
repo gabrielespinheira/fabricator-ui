@@ -476,8 +476,14 @@ function QuestionnaireProgress({
   if (children !== undefined) return <Text {...shared}>{children}</Text>
   // One short bar per step before the caption, as on the website.
   const { className: rowClassName, ...rest } = shared
+  // Expo adds a numeric tabIndex to Text. A native View only accepts 0 or -1.
+  const tabIndex = "tabIndex" in rest ? rest.tabIndex : undefined
   return (
-    <View {...rest} className={cn("flex-row items-center", rowClassName)}>
+    <View
+      {...rest}
+      tabIndex={tabIndex === 0 || tabIndex === -1 ? tabIndex : undefined}
+      className={cn("flex-row items-center", rowClassName)}
+    >
       {progress.total > 1 && (
         <View
           aria-hidden

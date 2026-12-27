@@ -1,8 +1,7 @@
 // The text styles every component and `Text` share: four sizes and six
 // headings. Size, line height and tracking travel together, as in Apple's
-// text styles. The rungs are compact, default and spacious, then React
-// Native's: touch (a phone's default, iOS's 17pt body on iOS and Android), a
-// tablet's large and a phone's large.
+// text styles. Native phones use rungs 1–3 and tablets 0–2. A large
+// control can step above its region's type size.
 type Metrics = readonly [size: number, lineHeight: number]
 type Rungs = readonly [Metrics, Metrics, Metrics, Metrics, Metrics, Metrics]
 export type TypeRung = 0 | 1 | 2 | 3 | 4 | 5

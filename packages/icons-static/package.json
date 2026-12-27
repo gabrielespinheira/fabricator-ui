@@ -175,8 +175,8 @@
   "devDependencies": {
     "@fabricator-ui/icons-core": "workspace:*",
     "@resvg/resvg-js": "2.6.2",
-    "@types/node": "22.20.7",
-    "typescript": "7.0.2"
+    "@types/node": "22.20.8",
+    "typescript": "7.1.2"
   },
   "peerDependencies": {
     "@resvg/resvg-js": "^2.6.2"

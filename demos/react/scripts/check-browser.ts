@@ -333,23 +333,32 @@ try {
       })
     }
   }
-  await page.goto(`${baseUrl}/#/components/form`, { waitUntil: "networkidle0" })
-  await page.focus("#profile-name")
+  await page.goto(`${baseUrl}/#/components/rating?scenario=rating-field`)
+  const rating = '[aria-labelledby="rating-field-label"]'
+  await page.waitForSelector(rating)
+  await page.focus(rating)
   await page.keyboard.press("Tab")
   await page.keyboard.press("Enter")
-  const invalid = await page.$eval("#profile-name", (element) =>
-    element.getAttribute("aria-invalid")
+  await page.waitForSelector(`${rating}[aria-invalid="true"]`, {
+    timeout: 3000,
+  })
+  await page.focus(rating)
+  await page.keyboard.press("ArrowRight")
+  await page.waitForSelector("#rating-field-description", { timeout: 3000 })
+  await page.goto(
+    `${baseUrl}/#/components/file-upload?scenario=file-upload-form`
   )
-  if (invalid !== "true")
-    failures.push({
-      route: "#/components/form",
-      message: "Keyboard submission did not expose form validation.",
-    })
-  await page.focus("#profile-name")
+  await page.waitForSelector("#applicant-name")
+  await page.focus("#applicant-name")
   await page.keyboard.type("Fabricator")
-  await page.keyboard.press("Tab")
   await page.keyboard.press("Enter")
-  await page.waitForSelector('[role="status"]', { timeout: 3000 })
+  await page.waitForFunction(
+    () =>
+      Array.from(document.querySelectorAll('.demo-stage [role="status"]')).some(
+        (status) => status.textContent?.includes("Fabricator sent")
+      ),
+    { timeout: 3000 }
+  )
   const restoredRoute = "#/components/button?scenario=button-disabled"
   await checkRoute(page, restoredRoute, ".demo-stage")
   await checkRoute(page, "#/components/slider", ".demo-stage")

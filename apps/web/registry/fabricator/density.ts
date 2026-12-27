@@ -228,7 +228,7 @@ export const CONTROL_SIZES: Record<ControlSize, Density> = {
 
 /**
  * A finger's size: 44pt controls (Apple's touch target) and iOS's 17pt body.
- * It is a phone's Default and what `spacious` means in a React Native app
+ * It is the Spacious setting on a React Native phone
  * (registry/native/lib/density-scale.ts). The website never uses it.
  */
 export const TOUCH_DENSITY: Density = {

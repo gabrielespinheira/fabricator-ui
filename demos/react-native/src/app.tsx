@@ -163,7 +163,7 @@ function SetupCards({
   isPhone: boolean
 }) {
   return (
-    <View className="flex-row flex-wrap items-start gap-6">
+    <View className="flex-row flex-wrap items-start gap-(--density-gap-20)">
       <SettingsCard className={isPhone ? "w-full" : "min-w-64 flex-1"} />
       <ShellOptionsCard
         options={options}
@@ -182,9 +182,9 @@ function Brand({ onPress }: { onPress: () => void }) {
       role="link"
       accessibilityLabel="Fabricator UI, overview"
       onPress={onPress}
-      className="h-8 flex-row items-center rounded-lg px-2"
+      className="h-(--density-36) flex-row items-center rounded-lg px-(--density-8)"
     >
-      <Text className="text-lg font-semibold tracking-tight text-foreground">
+      <Text variant="h4" className="text-foreground">
         Fabricator UI
       </Text>
     </Pressable>

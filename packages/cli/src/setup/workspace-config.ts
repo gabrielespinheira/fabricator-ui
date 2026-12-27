@@ -13,7 +13,7 @@ import { buildDevScripts } from "./tooling"
 const BABEL_RANGE = "^7.29.0"
 export const BUN_HOISTED_CONFIG = '[install]\nlinker = "hoisted"\n'
 
-export const REACT_TYPES_VERSION = "19.3.3"
+export const REACT_TYPES_VERSION = "19.3.4"
 
 type RootPackage = Record<string, unknown> & {
   scripts?: Record<string, string>

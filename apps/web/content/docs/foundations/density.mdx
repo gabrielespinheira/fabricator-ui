@@ -121,7 +121,17 @@ Density pairs well with [motion](/docs/foundations/motion): spacious with `smoot
 
 ## React Native
 
-[Fabricator Root](/docs/installation/react-native#wrap-your-app) adapts the theme to the device. Default controls are 44pt on phones and 40pt on tablets. Compact uses 40pt and 34pt respectively. Spacious uses 52pt and 44pt. These are sizes for a finger, so they are larger than the website's.
+[Fabricator Root](/docs/installation/react-native#wrap-your-app) adapts the theme to the device. The same settings apply to iOS and Android. A window narrower than 768pt uses the phone sizes, including a tablet in Split View.
+
+| Device and role  | Compact | Default | Spacious |
+| ---------------- | ------- | ------- | -------- |
+| Phone controls   | 36pt    | 40pt    | 44pt     |
+| Phone body text  | 15pt    | 16pt    | 17pt     |
+| Tablet controls  | 34pt    | 38pt    | 42pt     |
+| Tablet body text | 14pt    | 15pt    | 16pt     |
+| Action icons     | 16pt    | 16pt    | 18pt     |
+
+Small and large buttons step down and up from the current density. For example, on a phone at Default, the three heights are 36, 40 and 44pt. Buttons use `hitSlop` to extend the touch area to 44pt where the parent leaves room.
 
 To [change the theme at runtime](/docs/installation/react-native#change-the-look-at-runtime), pass the density to `applyLook`. For a single region, `DensityProvider` scopes the setting to its children and their overlays without adding a wrapper view.
 

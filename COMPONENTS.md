@@ -403,7 +403,7 @@ Read [`registry/native/README.md`][native-readme] before writing native source. 
 - **Text only inside `Text`** from `ui/text`; parts holding children call `renderTextChildren`; text colour that follows state uses `<TextStyle eases>`.
 - **Motion through hooks:** `useMotion(role)`, `useSurfaceAnimation`, `usePressScale`; eased fills with `PressWash` and `StateFill`, because `active:` snaps.
 - **Fluid hover on touch:** a press lights the row, a drag moves the highlight where `track` is set, and lists that scroll wait 90ms before lighting (`FluidHoverList`, `FluidHoverScrollList`, `useFluidRow`).
-- **Sizes for the device:** a phone's default is 44pt controls and 15pt text, a tablet's 40pt; `size` goes through `useControlSize`, and small controls reach 44pt through `getTouchSlop`. `md:` (768pt) is the tablet layout.
+- **Sizes for the device:** phones default to 40pt controls and 16pt text, tablets to 38pt and 15pt; `size` goes through `useControlSize`, and small controls reach 44pt through `getTouchSlop`. `md:` (768pt) is the tablet layout.
 - **Overlays** read `useDensity()` before the portal, wrap content in `DensityScope`, and handle Android back and outside press.
 - Icons import from `@fabricator-ui/icons-react-native` by value. Native source never imports from `demos/react-native`.
 

@@ -268,7 +268,7 @@
       }
     ],
     "registryDependencies": ["card"],
-    "dependencies": ["recharts@3.8.0"],
+    "dependencies": ["recharts@3.11.3"],
     "meta": {
       "links": {
         "base": {

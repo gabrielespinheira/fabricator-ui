@@ -223,9 +223,8 @@ export const Components: Record<string, any> = {
     return { default: mod.default || mod[exportName] }
   }),
   "app-shell-bottom-nav-more-example": React.lazy(async () => {
-    const mod = await import(
-      "@/examples/base/app-shell-bottom-nav-more-example"
-    )
+    const mod =
+      await import("@/examples/base/app-shell-bottom-nav-more-example")
     const exportName =
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
@@ -4665,9 +4664,8 @@ export const Components: Record<string, any> = {
     return { default: mod.default || mod[exportName] }
   }),
   "message-scroller-opening-position": React.lazy(async () => {
-    const mod = await import(
-      "@/examples/base/message-scroller-opening-position"
-    )
+    const mod =
+      await import("@/examples/base/message-scroller-opening-position")
     const exportName =
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"
@@ -6915,9 +6913,8 @@ export const Components: Record<string, any> = {
     return { default: mod.default || mod[exportName] }
   }),
   "toggle-group-font-weight-selector": React.lazy(async () => {
-    const mod = await import(
-      "@/examples/base/toggle-group-font-weight-selector"
-    )
+    const mod =
+      await import("@/examples/base/toggle-group-font-weight-selector")
     const exportName =
       Object.keys(mod).find(
         (key) => typeof mod[key] === "function" || typeof mod[key] === "object"

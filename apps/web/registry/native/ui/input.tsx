@@ -765,6 +765,7 @@ function InputText({
     onFocus,
     onBlur,
   })
+  const height = parseNumber(useCSSVariable("--density-36"), 36)
   const traits = getTextInputTraits(type)
   const hasAddon =
     hasContent(startAddon) ||
@@ -783,6 +784,7 @@ function InputText({
       aria-invalid={isFieldInvalid}
       aria-disabled={isFrameDisabled}
       editable={isEditable}
+      hitSlop={getTouchSlop(height)}
       inputMode={traits.inputMode}
       secureTextEntry={traits.isSecret}
       autoCapitalize={traits.autoCapitalize}

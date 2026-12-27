@@ -29,7 +29,7 @@ Fabricator interfaces are calm and exact, and they feel alive under the hand. Ne
 
 - **Neutral first.** A product starts black, white and grey. The main action is the darkest thing on the screen; the only hues are statuses, charts, avatars and logos, until the brand adds one of its own.
 - **Lifted surfaces.** Cards, menus and dialogs sit above the page on a soft shadow with a hairline edge. That shadow is the edge, so surfaces carry no border.
-- **Comfortable and precise.** Default interface text is 15px and controls start at 36px tall; phones read at iOS's 17pt. Nothing is oversized to look friendly.
+- **Comfortable and precise.** Default interface text is 15px and controls start at 36px tall; native phones use 16pt text and 40pt controls. Nothing is oversized to look friendly.
 - **Aligned to the pixel.** A page has one start edge and one grid; a card has one inset. The title, the toolbar, the cards and the first word in every card sit on those lines.
 - **Soft geometry.** Controls have 9px squircle corners, menus and popovers slightly rounder ones so a row sits evenly inside them, and cards the roundest of all.
 - **Quiet chrome.** Navigation, labels and metadata rest in grey and come forward only when pointed at or selected.
@@ -161,7 +161,7 @@ Every text in the library takes one of ten styles. Pick by the job the text does
 
 Code has a size of its own, `type-code`: 13/20 in blocks, 0.875em inline. Its font follows the typeface.
 
-Text is the same at every density: 15px body text on the web, 17pt on a React Native phone. Only a control's `size` changes it (14px at `sm`, 16px at `lg`). Headings are semibold and tighten as they grow, from −0.02em at `h1` to none at `h6`; text keeps the font's own spacing. Use the same label metrics in a standalone label and a composed field. Validation needs enough leading for a second line.
+Web body text stays at 15px across densities. A control's `size` changes it (14px at `sm`, 16px at `lg`). React Native defaults to 16pt on phones and 15pt on tablets. Compact takes a point off and Spacious adds one. Headings are semibold and tighten as they grow, from −0.02em at `h1` to none at `h6`; text keeps the font's own spacing. Use the same label metrics in a standalone label and a composed field. Validation needs enough leading for a second line.
 
 - **Weight follows the task.** Use 400 for reading, 500 for controls and 600 for hierarchy. Reserve 700 for occasional display emphasis.
 - **Weight is state.** Hover changes colour; weight changes only for state that lasts (checked, selected, open).
@@ -175,7 +175,7 @@ Text is the same at every density: 15px body text on the web, 17pt on a React Na
 
 ### Density
 
-Density sizes every component and the space around it at once. It is the main way a Fabricator product changes character. Text and icons stay the same, controls move 2px and space about 15%, so a compact screen is tighter, not smaller.
+Density sizes every component and the space around it at once. It is the main way a Fabricator product changes character. On the web, text and icons stay the same, controls move 2px and space about 15%, so a compact screen is tighter, not smaller.
 
 |                                  | Compact                  | Default | Spacious                      |
 | -------------------------------- | ------------------------ | ------- | ----------------------------- |

@@ -16,7 +16,7 @@ export const dataItems: Registry["items"] = [
     dependencies: [
       "@rn-primitives/hooks",
       "@fabricator-ui/icons-react-native",
-      "@tanstack/react-table@9.3.1",
+      "@tanstack/react-table@9.3.8",
       "cn",
     ],
     registryDependencies: [
@@ -451,7 +451,7 @@ export const dataItems: Registry["items"] = [
     dependencies: [
       "cn",
       "@fabricator-ui/icons-react-native",
-      "@legendapp/list@^3.9.3",
+      "@legendapp/list@^3.10.0",
       "react-native-gesture-handler",
       "react-native-reanimated",
       "uniwind",
@@ -544,7 +544,7 @@ export const dataItems: Registry["items"] = [
     // The engine is pinned: the adapter is written against one version's
     // props. It needs Legend List, Gesture Handler and Reanimated beside it.
     dependencies: [
-      "@legendapp/list@^3.9.3",
+      "@legendapp/list@^3.10.0",
       "@super-calendar/native@^2.23.1",
       "cn",
       "date-fns",
@@ -779,7 +779,7 @@ export const dataItems: Registry["items"] = [
     title: "Canvas Layout",
     description:
       "Automatic layout for the Canvas, through its layout port: flows arranged down or across on dagre, mind maps and org charts as trees.",
-    dependencies: ["@dagrejs/dagre@^3.1.4"],
+    dependencies: ["@dagrejs/dagre@^3.1.5"],
     registryDependencies: ["@fabricator/canvas"],
     files: [
       { path: "lib/canvas-layout-dagre.ts", type: "registry:lib" },

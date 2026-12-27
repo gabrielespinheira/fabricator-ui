@@ -61,7 +61,7 @@ function OptionRowLayout({
   children: React.ReactNode
 }) {
   return (
-    <View className="min-h-10 flex-row items-center justify-between gap-x-3 py-1">
+    <View className="min-h-(--density-36) flex-row items-center justify-between gap-x-(--density-12) py-(--density-4)">
       {/* Takes what the control leaves, so a long note wraps instead of the row. */}
       <View className="flex-1 gap-0.5">
         <Text
@@ -154,13 +154,16 @@ function OptionSection({
   change: ChangeOptions
 }) {
   const Icon = SECTION_ICONS[section.id]
-  const color = useCSSVariable("--muted-foreground")
+  const [color, iconSize] = useCSSVariable([
+    "--muted-foreground",
+    "--density-icon-16",
+  ])
   return (
-    <View className="gap-4">
-      <View className="flex-row items-start gap-2.5">
+    <View className="gap-(--density-gap-16)">
+      <View className="flex-row items-start gap-(--density-10)">
         <View className="pt-0.5">
           <IconProvider
-            size={16}
+            size={typeof iconSize === "number" ? iconSize : undefined}
             color={typeof color === "string" ? color : undefined}
           >
             <Icon />

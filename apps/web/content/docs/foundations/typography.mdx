@@ -56,9 +56,9 @@ React Native reads the same variables, in points.
 
 ## Density and platforms
 
-Text is the same at every [density](/docs/foundations/density): compact and spacious change the room around it. A control's `size="sm"` takes 14px text and `size="lg"` 16px.
+On the web, text is the same at every [density](/docs/foundations/density): compact and spacious change the room around it. A control's `size="sm"` takes 14px text and `size="lg"` 16px.
 
-React Native has its own steps. Phones start at iOS's sizes on both iOS and Android, so body text is 17pt and `h1` is 34pt. Tablets also start at 17pt. A phone set to Spacious goes up to 19pt, and a tablet to 18pt. React Native also follows the device's text size setting.
+React Native defaults to 16pt body text and 32pt `h1` on phones, and 15pt body text and 30pt `h1` on tablets. Compact reduces body text by one point and Spacious increases it by one point. React Native also follows the device's text size setting.
 
 ## Fonts
 

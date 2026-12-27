@@ -860,7 +860,7 @@ export const contentItems: Registry["items"] = [
     name: "agent-client",
     type: "registry:lib",
     title: "Agent Client",
-    dependencies: ["ai@^7.1.18", "@ai-sdk/react@^4.0.214"],
+    dependencies: ["ai@^7.1.20", "@ai-sdk/react@^4.0.216"],
     registryDependencies: [
       "@fabricator/thread-ai-sdk",
       "@fabricator/agent-ui-message",

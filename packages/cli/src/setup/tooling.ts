@@ -6,18 +6,18 @@ import path from "node:path"
 import type { Backend, Runner, Tooling } from "@fabricator-ui/setup"
 
 export const TOOLING_VERSIONS = {
-  biome: "2.6.9",
-  vitePlus: "1.8.0",
-  prettier: "3.10.1",
-  eslint: "10.15.0",
+  biome: "2.6.12",
+  vitePlus: "1.12.0",
+  prettier: "3.10.3",
+  eslint: "10.17.0",
   /** eslint-config-expo's React plugin doesn't load in ESLint 10 yet. */
   expoEslint: "9.39.5",
   eslintJs: "10.0.1",
   eslintConfigExpo: "58.0.4",
   eslintPluginReactHooks: "7.1.1",
   eslintPluginReactRefresh: "0.5.8",
-  globals: "17.14.0",
-  typescriptEslint: "8.74.0",
+  globals: "17.15.1",
+  typescriptEslint: "8.77.0",
 } as const
 
 export type PackageJson = Record<string, unknown> & {
