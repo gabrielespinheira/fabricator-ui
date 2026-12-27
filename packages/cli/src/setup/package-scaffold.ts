@@ -40,7 +40,7 @@ const REACT_VERSION = "19.3.1"
 const TYPE_DEPENDENCIES = {
   "@types/react": REACT_TYPES_VERSION,
   "@types/react-dom": "19.3.0",
-  "@types/node": "22.20.8",
+  "@types/node": "26.6.12",
   typescript: "6.0.3",
 }
 const STARTER = `import { Button } from "${REACT_PACKAGE}/button"

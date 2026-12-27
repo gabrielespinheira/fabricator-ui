@@ -1931,8 +1931,8 @@
   "peerDependencies": {
     "react": ">=19.0.0",
     "react-dom": ">=19.0.0",
-    "@ai-sdk/react": "^4.0.216",
-    "ai": "^7.1.20"
+    "@ai-sdk/react": "^4.0.217",
+    "ai": "^7.1.21"
   },
   "peerDependenciesMeta": {
     "@ai-sdk/react": {

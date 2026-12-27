@@ -186,7 +186,7 @@
   },
   "devDependencies": {
     "@fabricator-ui/icons-core": "workspace:*",
-    "@types/node": "22.20.8",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "react": "19.3.1",
