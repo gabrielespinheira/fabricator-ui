@@ -25,10 +25,29 @@ describe("shuffleLook", () => {
       expect(settings.font).not.toBe(CURRENT.font)
       expect(settings.motion).not.toBe(CURRENT.motion)
       expect(settings.motion).not.toBe("off")
-      expect(settings.iconLibrary).not.toBe(CURRENT.iconLibrary)
-      expect(settings.iconStyle).not.toBe(CURRENT.iconStyle)
       expect(settings.spinner).not.toBe(CURRENT.spinner)
     }
+  })
+
+  it("keeps Fabricator Icons and changes their style", () => {
+    const styles = ROLLS.map((roll) => {
+      const { settings } = shuffleLook(CURRENT, "dark", { random: () => roll })
+      expect(settings).not.toHaveProperty("iconLibrary")
+      return settings.iconStyle
+    })
+    expect(new Set(styles)).toEqual(new Set(["fill", "duotone"]))
+  })
+
+  it("deals another pack once someone has left Fabricator Icons", () => {
+    const current: SiteSettings = { ...CURRENT, iconLibrary: "lucide" }
+    const packs = ROLLS.map((roll) => {
+      const { settings } = shuffleLook(current, "dark", { random: () => roll })
+      expect(settings).not.toHaveProperty("iconStyle")
+      return settings.iconLibrary
+    })
+    expect(new Set(packs)).toEqual(
+      new Set(["tabler", "hugeicons", "phosphor", "remixicon"])
+    )
   })
 
   it("leaves density and the other colour roles alone", () => {

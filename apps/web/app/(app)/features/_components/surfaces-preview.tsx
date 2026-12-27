@@ -57,8 +57,9 @@ function Layer({
       <span
         className={cn(
           "absolute -right-2 rounded-full bg-foreground px-2 py-0.5 text-[12px] font-medium whitespace-nowrap text-background tabular-nums transition-opacity duration-(--motion-move) motion-reduce:transition-none",
-          // The page's corner is under the card, so its label goes below.
-          level === 1 ? "-bottom-2.5" : "-top-2.5",
+          // Clear of the layer's own text. The page's corner is under the
+          // card, so its label goes below.
+          level === 1 ? "-bottom-2.5" : "bottom-full mb-0.5",
           isLayered ? "opacity-100" : "opacity-0"
         )}
       >

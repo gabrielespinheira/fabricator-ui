@@ -21,11 +21,17 @@ type Mode = "light" | "dark"
 // Off is for people who want no movement, so a shuffle never deals it.
 const SPEEDS = MOTION_SPEEDS.filter(({ value }) => value !== "off")
 
+const OTHER_PACKS = ICON_LIBRARIES.filter(({ value }) => value !== "fabricator")
+
 /**
  * A new look from the options the look bar offers. A setting with three or
  * more options always changes; one with two (theme, loader, sound) flips a
  * coin, or every shuffle would swing between the same two. Density stays, and
  * so do the colour roles the bar doesn't show.
+ *
+ * Fabricator Icons stay too, in another style. Only someone who picked another
+ * pack gets a new one, dealt from the others: landing on Fabricator would end
+ * the shuffling.
  */
 export function shuffleLook(
   settings: SiteSettings,
@@ -57,6 +63,11 @@ export function shuffleLook(
     DEFAULT_SITE_SETTINGS.surface
   )
 
+  const icons: Partial<SiteSettings> =
+    settings.iconLibrary === "fabricator"
+      ? { iconStyle: pickOther(ICON_STYLE_OPTIONS, settings.iconStyle) }
+      : { iconLibrary: pickOther(OTHER_PACKS, settings.iconLibrary) }
+
   return {
     settings: {
       colors: { ...settings.colors, primary },
@@ -66,9 +77,8 @@ export function shuffleLook(
       motion: pickOther(SPEEDS, settings.motion),
       loader: random() < 0.5 ? "skeleton" : "blueprint",
       sound: random() < 0.5,
-      iconLibrary: pickOther(ICON_LIBRARIES, settings.iconLibrary),
-      iconStyle: pickOther(ICON_STYLE_OPTIONS, settings.iconStyle),
       spinner: pickOther(SPINNERS, settings.spinner),
+      ...icons,
     },
     mode: random() < 0.5 ? "light" : "dark",
   }

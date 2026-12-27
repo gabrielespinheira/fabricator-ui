@@ -437,6 +437,8 @@ Event Calendar takes a `store` from `useEventStore`, to share its events with a 
 
 The header is quieter, on the web and React Native. Day headers read "Mon 28" at one size, with the date as large as a month cell's, and the title takes the text size of the buttons beside it. Resource Timeline shares the title.
 
+On a phone, the buttons in an event's details no longer run past the drawer's top edge: they sit the same distance from the top and the side. The location and calendar icons line up with their text.
+
 ### App Shell
 
 **A right panel can now hold a whole workflow.** New parts, on the web and React Native:
@@ -618,7 +620,7 @@ A desktop app the CLI creates with Tauri lets the page have drag and drop, so dr
 
 **A new docs home.** The [overview](/docs) starts from your framework, shows each component group as live components, and has the homepage's look bar over a stage that changes with it. It replaces the settings card.
 
-**Shuffle a look.** The look bar on the homepage and Get started has a Shuffle button that changes every setting but density.
+**Shuffle a look.** The look bar on the homepage and Get started has a Shuffle button that changes every setting but density. It keeps Fabricator Icons and changes their style, and tries other packs once you pick one. The [Features](/features) page has the bar too.
 
 **Icons and spinners in Get started.** The Look step has the homepage's whole look bar, with the icon library and the spinner. The package comes with Fabricator Icons, so another library copies the components into your project, and the step says so. Any spinner works with the package.
 

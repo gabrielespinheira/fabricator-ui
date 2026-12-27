@@ -91,7 +91,7 @@ export function TextMotionPreview() {
       </div>
       <div className="flex min-h-56 flex-col justify-center gap-6 rounded-2xl bg-surface-3 p-6 shadow-surface-3 sm:p-8">
         <TextMotionGroup key={playKey} className="flex flex-col gap-3">
-          <p className="text-[32px] leading-[1.1] font-semibold tracking-[-0.02em] text-balance sm:text-[40px]">
+          <p className="text-[32px] leading-[1.1] font-semibold tracking-[calc(var(--font-tracking,1)*-0.02em)] text-balance sm:text-[40px]">
             <TextMotion effect={effects} by={by}>
               {"Make the first line\nland on cue"}
             </TextMotion>

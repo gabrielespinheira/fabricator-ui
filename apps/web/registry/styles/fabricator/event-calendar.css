@@ -428,7 +428,7 @@
 }
 
 .cn-event-calendar-drawer-body {
-  @apply px-(--density-16) pb-(--density-16);
+  @apply p-(--density-16);
 }
 
 .cn-event-calendar-event-details {
@@ -460,7 +460,7 @@
 }
 
 .cn-event-calendar-event-details-icon {
-  @apply size-3.5 text-muted-foreground [&_svg:not([class*='size-'])]:size-(--density-icon-16);
+  @apply h-lh w-3.5 text-muted-foreground [&_svg:not([class*='size-'])]:size-(--density-icon-16);
 }
 
 .cn-event-calendar-event-form {
