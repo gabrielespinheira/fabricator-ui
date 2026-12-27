@@ -576,7 +576,7 @@ export const fabricatorItems = [
     title: "Agent Client",
     description:
       "useAgentChat: a coding agent on the agent runtime as a Thread controller, with the agent's session for the Model Picker and Chat Input, approvals that continue the turn, and Stop that cancels it on the runtime. createReplayTransport plays recorded turns through the real useChat, for previews and tests.",
-    dependencies: ["ai@^7.1.20", "@ai-sdk/react@^4.0.216"],
+    dependencies: ["ai@^7.1.21", "@ai-sdk/react@^4.0.217"],
     registryDependencies: ["thread-ai-sdk", "agent-ui-message"],
     files: [
       { path: "lib/agent-client.ts", type: "registry:lib" },
@@ -589,7 +589,7 @@ export const fabricatorItems = [
     title: "Agent Stream",
     description:
       "toAgentUIMessageStream: an AI SDK harness turn as an AgentUIMessage stream, with the agent, model, mode and usage as metadata, ACP plan and session updates as data parts, and a notice naming the sign-in command when the agent isn't signed in. Server code.",
-    dependencies: ["ai@7.1.20"],
+    dependencies: ["ai@7.1.21"],
     registryDependencies: ["agent-ui-message"],
     files: [{ path: "lib/agent-stream.ts", type: "registry:lib" }],
   },
@@ -600,9 +600,9 @@ export const fabricatorItems = [
     description:
       "createAgentRuntime and startAgentRuntime: Claude Code, Codex, Antigravity, Grok Build and Cursor through the AI SDK's ACP harness, each on the login made in its own CLI, served on loopback to a page, a desktop window or a phone. Chats, stop, resume and the installed agents, on web Request and Response. Server code.",
     dependencies: [
-      "ai@7.1.20",
-      "@ai-sdk/harness@2.0.14",
-      "@ai-sdk/harness-acp@1.0.166",
+      "ai@7.1.21",
+      "@ai-sdk/harness@2.0.15",
+      "@ai-sdk/harness-acp@1.0.167",
       "ai-sdk-sandbox-local@0.1.2",
       "zod@^4.1.8",
     ],

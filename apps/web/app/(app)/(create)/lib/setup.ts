@@ -398,6 +398,11 @@ function migrateOldParams(params: URLSearchParams) {
 export function parseSetupParams(rawParams: URLSearchParams): Setup {
   const params = migrateOldParams(rawParams)
   const iconLibrary = params.get("iconLibrary")
+  // The mobile demo pairs a tint older sites can read with the full surface.
+  const surface = params.get("surfaceExact")
+  if (surface && parseLook(new URLSearchParams({ surface })).success) {
+    params.set("surface", surface)
+  }
   const look = parseLook(params)
   return {
     ...loadChoices(params),

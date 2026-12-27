@@ -66,7 +66,12 @@ const parseAsStep = createParser<StepName>({
 })
 
 /** The params a share link carries that live in the site settings. */
-const SETTINGS_PARAMS = [...LOOK_PARAM_NAMES, "iconLibrary", "sound"]
+const SETTINGS_PARAMS = [
+  ...LOOK_PARAM_NAMES,
+  "surfaceExact",
+  "iconLibrary",
+  "sound",
+]
 
 /**
  * Opening a share link applies its look, sound and icons to the site

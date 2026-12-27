@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useFonts } from "expo-font"
 import {
   AccessibilityInfo,
   Appearance,
@@ -14,7 +15,15 @@ import {
   getNativeTheme,
   type NativeTheme,
 } from "@/registry/fabricator/native-theme"
+import { isTypeface } from "@/registry/fabricator/typeface"
 import { applyLook } from "@/registry/native/lib/apply-look"
+
+import {
+  BUILT_IN_FONTS,
+  DEMO_FONTS,
+  FONT_FAMILIES,
+  FONT_OPTIONS,
+} from "./look-fonts"
 
 export type Theme = NativeTheme
 export type ThemeChoice = "system" | "light" | "dark"
@@ -36,6 +45,7 @@ const MOTION_SCALE_LINK = /^fabricator-ui:\/\/motion\?scale=(\d+(?:\.\d+)?)$/
 type ThemeContextValue = {
   theme: Theme
   look: FabricatorLook
+  fonts: typeof FONT_OPTIONS
   setLook: (look: FabricatorLook) => void
   themeChoice: ThemeChoice
   setThemeChoice: (choice: ThemeChoice) => void
@@ -50,6 +60,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [themeChoice, setThemeChoice] = React.useState<ThemeChoice>("system")
   const [isSoundOn, setIsSoundOn] = React.useState(true)
   const [motionScale, setMotionScale] = React.useState(1)
+  const [fontsLoaded] = useFonts(DEMO_FONTS)
+  const fonts = fontsLoaded ? FONT_OPTIONS : BUILT_IN_FONTS
   const scheme = useColorScheme()
   const mode = scheme === "dark" ? "dark" : "light"
 
@@ -70,6 +82,18 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     Uniwind.updateCSSVariables("dark", scale)
   }, [look, motionScale])
 
+  React.useEffect(() => {
+    const heading = isTypeface(look.fontHeading) ? look.fontHeading : look.font
+    const family = (font: FabricatorLook["font"]) =>
+      fonts.some(({ value }) => value === font) ? FONT_FAMILIES[font] : "Inter"
+    const variables = {
+      "--demo-font": family(look.font),
+      "--demo-heading": family(heading),
+    }
+    Uniwind.updateCSSVariables("light", variables)
+    Uniwind.updateCSSVariables("dark", variables)
+  }, [look.font, look.fontHeading, fonts])
+
   // A browser's settings can't reach the app; a link carries them.
   React.useEffect(() => {
     const applyLink = (url: string | null | undefined) => {
@@ -88,6 +112,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const value = React.useMemo(
     () => ({
       theme: getNativeTheme(mode, look),
+      fonts,
       look,
       setLook,
       themeChoice,
@@ -95,7 +120,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       isSoundOn,
       setIsSoundOn,
     }),
-    [mode, look, themeChoice, isSoundOn]
+    [mode, look, themeChoice, isSoundOn, fonts]
   )
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }

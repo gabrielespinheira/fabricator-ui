@@ -72,6 +72,7 @@ import { getReference } from "./components/reference-model"
 import { ReferenceScreen } from "./components/reference-screen"
 import { DetailsPanel } from "./details-panel"
 import { NewTabPage, OverviewPage } from "./explorer-pages"
+import { LoaderPreview } from "./look-loader"
 import { EXPLORER_COMPONENTS, getNavGroups, USER, WORKSPACES } from "./nav"
 import { getMobileActiveId } from "./nav-model"
 import {
@@ -83,7 +84,7 @@ import {
 } from "./page-tabs"
 import { ScreenBoundary } from "./screen-boundary"
 import { useScreenCheck } from "./screen-check/use-screen-check"
-import { SettingsCard } from "./settings"
+import { LookBar } from "./settings"
 import {
   DEFAULT_SHELL_OPTIONS,
   type ShellOptions,
@@ -149,29 +150,6 @@ function AccountMenuItems() {
         </DropdownMenuItem>
       </DropdownMenuGroup>
     </>
-  )
-}
-
-/** The two setup cards: side by side where they fit, stacked on a phone. */
-function SetupCards({
-  options,
-  onOptionsChange,
-  isPhone,
-}: {
-  options: ShellOptions
-  onOptionsChange: (options: ShellOptions) => void
-  isPhone: boolean
-}) {
-  return (
-    <View className="flex-row flex-wrap items-start gap-(--density-gap-20)">
-      <SettingsCard className={isPhone ? "w-full" : "min-w-64 flex-1"} />
-      <ShellOptionsCard
-        options={options}
-        onChange={onOptionsChange}
-        isPhone={isPhone}
-        className={isPhone ? "w-full" : "min-w-88 flex-[1.4]"}
-      />
-    </View>
   )
 }
 
@@ -247,6 +225,7 @@ function Page({
       <React.Suspense
         fallback={
           <View className="flex-1 items-center justify-center">
+            <LoaderPreview />
             <Text>Loading icons…</Text>
           </View>
         }
@@ -283,11 +262,14 @@ function Page({
         overviewScroll.current = y
       }}
       setup={
-        <SetupCards
-          options={options}
-          onOptionsChange={onOptionsChange}
-          isPhone={isPhone}
-        />
+        <>
+          <LookBar />
+          <ShellOptionsCard
+            options={options}
+            onChange={onOptionsChange}
+            isPhone={isPhone}
+          />
+        </>
       }
     />
   )

@@ -77,7 +77,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/registry/native/ui/sheet"
-import { Skeleton } from "@/registry/native/ui/skeleton"
 import { toast } from "@/registry/native/ui/sonner"
 import { Text } from "@/registry/native/ui/text"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/native/ui/toggle-group"
@@ -86,6 +85,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/registry/native/ui/tooltip"
+
+import { DemoPlaceholder } from "../../../look-loader"
 
 /** A button that can be off, or busy with what it started. */
 export function BillingButton({
@@ -560,7 +561,7 @@ export function BillingLoadable({
           accessibilityLabel={`Loading ${label}`}
           className="absolute inset-0"
         >
-          <Skeleton className="flex-1" />
+          <DemoPlaceholder className="flex-1" />
         </View>
       ) : null}
     </View>

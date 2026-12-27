@@ -27,9 +27,9 @@ import { FluidHoverList, useFluidRow } from "@/registry/native/lib/fluid-hover"
 import { parseNumber } from "@/registry/native/lib/motion-tokens"
 import { useAppShell } from "@/registry/native/ui/app-shell"
 import { Checkbox } from "@/registry/native/ui/checkbox"
-import { Skeleton } from "@/registry/native/ui/skeleton"
 import { Text, TextStyle } from "@/registry/native/ui/text"
 
+import { DemoPlaceholder } from "../../../look-loader"
 import { MailAvatar } from "./mail-avatar"
 import { MailFilledStar } from "./mail-controls"
 import { mailIcons } from "./mail-icons"
@@ -318,7 +318,7 @@ export function MailThreadListSkeleton() {
         <View key={index} className="gap-(--density-2) py-(--density-8)">
           <Text> </Text>
           <Text>{size === "phone" ? " \n " : " "}</Text>
-          <Skeleton className="absolute inset-x-(--density-10) inset-y-(--density-4) rounded-(--radius-control)" />
+          <DemoPlaceholder className="absolute inset-x-(--density-10) inset-y-(--density-4) rounded-(--radius-control)" />
         </View>
       ))}
     </View>

@@ -4,3 +4,15 @@
 
 @source "../../../apps/web/styles/native";
 @source "../../../apps/web/examples/native";
+
+/* The demo can switch fonts at runtime, including in portalled surfaces. */
+@layer theme {
+  :root {
+    --demo-font: Inter;
+    --demo-heading: Inter;
+  }
+}
+@theme {
+  --font-sans: var(--demo-font);
+  --font-heading: var(--demo-heading);
+}

@@ -1,8 +1,8 @@
 import * as React from "react"
 import { Pressable, View } from "react-native"
 
-// The explorer's own pages, as the desktop example has them: the overview with
-// the setup cards, and a blank tab. Both end on a card per component group.
+// Overview opens with the look bar and App Shell options. Both Overview and
+// a blank tab end with a card per component group.
 import type { AppShellContentSize } from "@/registry/fabricator/shared/lib/app-shell-model"
 import {
   AppShellContent,

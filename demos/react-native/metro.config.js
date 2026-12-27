@@ -42,6 +42,7 @@ const SHARED_LIB = new Set([
   "@/lib/icon-explorer",
   "@/lib/release-badges",
   "@/lib/block-gallery",
+  "@/lib/shuffle-theme",
 ])
 
 // The screen blocks' logic, shared with the website: the Blocks menu runs each
