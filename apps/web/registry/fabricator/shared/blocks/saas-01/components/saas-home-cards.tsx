@@ -343,7 +343,7 @@ export function SaasHomeRecent({ isLoading }: { isLoading: boolean }) {
   const { state, open } = useSaas()
   const doc = state.docs.find(({ id }) => id === NORTHWIND.doc)
   const file = state.files.find(({ path }) => path === NORTHWIND.file)
-  const image = state.assets.find(({ id }) => id === "hero")
+  const picture = state.assets.find(({ id }) => id === "hero")
   const video = VIDEOS[0]
 
   // Once the fix is merged nothing differs, so the file itself shows.
@@ -411,12 +411,12 @@ export function SaasHomeRecent({ isLoading }: { isLoading: boolean }) {
         />
       ),
     },
-    image?.image && {
+    picture && {
       app: "assets" as const,
-      recordId: image.id,
-      title: image.name,
-      detail: `${PEOPLE[image.owner].name.split(" ")[0]}, ${image.changed}`,
-      preview: <SaasPicture src={image.image} className="size-full" />,
+      recordId: picture.id,
+      title: picture.name,
+      detail: `${PEOPLE[picture.owner].name.split(" ")[0]}, ${picture.changed}`,
+      preview: <SaasPicture src={picture.image} className="size-full" />,
     },
   ].filter((tile) => tile !== undefined)
 

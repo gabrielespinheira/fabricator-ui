@@ -10,19 +10,21 @@ export function SaasPicture({
   className,
   children,
   ...props
-}: React.ComponentProps<"span"> & { src: string }) {
+}: React.ComponentProps<"span"> & { src?: string }) {
   return (
     <span
       className={cn("relative block overflow-hidden bg-muted", className)}
       {...props}
     >
-      <img
-        src={src}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        className="absolute inset-0 size-full object-cover"
-      />
+      {src && (
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 size-full object-cover"
+        />
+      )}
       {children}
     </span>
   )

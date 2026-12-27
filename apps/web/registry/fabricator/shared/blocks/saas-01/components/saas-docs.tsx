@@ -321,7 +321,7 @@ function DocPage({ doc }: { doc: SaasDoc }) {
     <div className="@container/doc">
       <div className="group/cover relative">
         <SaasPicture
-          src={COVERS[doc.cover] ?? COVERS[0]}
+          src={COVERS[doc.cover]}
           className="h-32 w-full @2xl/doc:h-44"
         />
         <Button
