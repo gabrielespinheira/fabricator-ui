@@ -76,12 +76,6 @@ export const TYPEFACE_FIT: Record<Typeface, TypefaceFit> = {
 }
 
 /**
- * Tracking for Inter without its optical-size axis: React Native's static
- * cuts, and copy-in projects, whose installer can't ask for the axis.
- */
-export const STATIC_INTER_TRACKING = 2
-
-/**
  * The fit variables of a pairing. The size fit covers both faces, since it
  * changes nothing in Inter.
  */
@@ -100,8 +94,8 @@ export function getTypefaceFitVars(font: Typeface, heading: Typeface = font) {
 export const APPLE_SYSTEM_FONTS = "-apple-system, BlinkMacSystemFont"
 
 /** A copy-in face's tracking. Another shadcn font keeps the scale's own. */
-function getInstalledTracking(font: string) {
-  if (font === "inter") return STATIC_INTER_TRACKING
+function getInstalledTracking(font: string, interTracking: number) {
+  if (font === "inter") return interTracking
   return isTypeface(font) ? TYPEFACE_FIT[font].tracking : 1
 }
 
@@ -109,9 +103,14 @@ function getInstalledTracking(font: string) {
  * What a typeface adds to a copy-in project, with the heading's face when it
  * differs (`heading`, a typeface or any shadcn heading font): its fit, and
  * for SF Pro the system font. Text and headings in SF Pro read `--font-ui`;
- * elsewhere the installed font follows.
+ * elsewhere the installed font follows. `interTracking` is for a payload that
+ * installs Inter (STATIC_INTER_TRACKING).
  */
-export function typefaceCssVars(font: Typeface, heading: string = font) {
+export function typefaceCssVars(
+  font: Typeface,
+  heading: string = font,
+  interTracking = TYPEFACE_FIT.inter.tracking
+) {
   const isBodySystem = font === "sf-pro"
   const isHeadingSystem = heading === "sf-pro"
   const light: Record<string, string> = {}
@@ -121,8 +120,8 @@ export function typefaceCssVars(font: Typeface, heading: string = font) {
   if (font !== "inter" || heading !== "inter") {
     light["font-fit"] = CAP_HEIGHT_FIT
   }
-  const tracking = getInstalledTracking(font)
-  const headingTracking = getInstalledTracking(heading)
+  const tracking = getInstalledTracking(font, interTracking)
+  const headingTracking = getInstalledTracking(heading, interTracking)
   if (tracking !== 1) light["font-tracking"] = String(tracking)
   // Headings follow --font-tracking unless their face differs.
   if (headingTracking !== tracking) {

@@ -9,6 +9,10 @@ import {
   saasIcons,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-icons"
 import {
+  SaasWaiting,
+  SaasWaitingRows,
+} from "@/registry/bases/__base__/blocks/saas-01/components/saas-loading"
+import {
   PersonAvatar,
   SaasHeader,
   SaasIconButton,
@@ -16,7 +20,10 @@ import {
   SaasPanes,
   SaasRow,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
-import { useSaas } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
+import {
+  useSaas,
+  useSaasQuery,
+} from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import { useSaasChat } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas-chat"
 import { PEOPLE } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
 import {
@@ -54,6 +61,7 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@/registry/bases/__base__/ui/message-scroller"
+import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -90,21 +98,30 @@ function ChatAvatar({ chat }: { chat: SaasChat }) {
 
 export default function SaasMessages() {
   const { state } = useSaas()
+  const { isLoading } = useSaasQuery("messages")
   const chat = state.chats.find(({ id }) => id === state.open.messages)
 
   return (
     <>
       <SaasHeader title="Messages" detail={chat?.name} />
       <AppShellContent className="flex flex-col overflow-hidden">
-        <SaasPanes listLabel="Chats" listWidth="w-80" list={<ChatList />}>
-          {chat && <OpenChat key={chat.id} chat={chat} />}
+        <SaasPanes
+          listLabel="Chats"
+          listWidth="w-80"
+          list={<ChatList isLoading={isLoading} />}
+        >
+          {isLoading ? (
+            <WaitingChat />
+          ) : (
+            chat && <OpenChat key={chat.id} chat={chat} />
+          )}
         </SaasPanes>
       </AppShellContent>
     </>
   )
 }
 
-function ChatList() {
+function ChatList({ isLoading }: { isLoading: boolean }) {
   const { state, open } = useSaas()
   const { size } = useAppShell()
   const [filter, setFilter] = React.useState<Filter>("all")
@@ -149,7 +166,9 @@ function ChatList() {
         </ToggleGroup>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-(--density-8) pb-(--density-8)">
-        {chats.length === 0 ? (
+        {isLoading ? (
+          <SaasWaitingRows />
+        ) : chats.length === 0 ? (
           <p className="px-(--density-8) py-(--density-gap-24) text-center text-muted-foreground">
             {filter === "unread" && !query
               ? "You’re all caught up"
@@ -206,11 +225,23 @@ function ChatList() {
   )
 }
 
-/** A quiet pattern behind the bubbles, drawn in the text's own colour. */
-const WALLPAPER = {
-  maskImage: `url("data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="26" r="8"/><path d="M74 18h20v14H84l-6 5v-5h-4zM140 20l5 10 11 1-8 7 2 11-10-5-10 5 2-11-8-7 11-1zM20 82l12 12m0-12L20 94M76 80h22v15H76zm0 0 11 9 11-9M146 80c10-6 16 6 6 11l-6 5M22 144c4-8 14-8 14 0s-10 8-14 14M86 138l12 6-12 7zM140 140h18v14h-18zm5 0v-4m8 4v-4"/></svg>`
-  )}")`,
+/** The chat's own room, before anyone is in it. */
+function WaitingChat() {
+  return (
+    <>
+      <SaasWaiting className="flex min-h-(--density-48) items-start px-(--density-16) pb-(--density-8)">
+        <Skeleton className="h-(--density-40) w-56" />
+      </SaasWaiting>
+      <div className="flex min-h-0 flex-1 flex-col justify-end overflow-hidden">
+        <SaasWaiting className="mx-auto flex w-full max-w-4xl flex-col gap-(--density-gap-12) p-(--density-16)">
+          <Skeleton className="h-16 w-3/5 rounded-(--radius-surface)" />
+          <Skeleton className="h-10 w-2/5 self-end rounded-(--radius-surface)" />
+          <Skeleton className="h-24 w-1/2 rounded-(--radius-surface)" />
+          <Skeleton className="mt-(--density-gap-12) h-(--density-48) w-full rounded-(--radius-surface)" />
+        </SaasWaiting>
+      </div>
+    </>
+  )
 }
 
 function OpenChat({ chat }: { chat: SaasChat }) {
@@ -249,12 +280,7 @@ function OpenChat({ chat }: { chat: SaasChat }) {
           </p>
         </div>
       </div>
-      <div className="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-1 md:rounded-ss-(--radius-surface)">
-        <div
-          aria-hidden
-          style={WALLPAPER}
-          className="pointer-events-none absolute inset-0 -z-10 bg-foreground/[0.06]"
-        />
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <MessageScrollerProvider autoScroll defaultScrollPosition="end">
           <MessageScroller className="min-h-0 flex-1">
             <MessageScrollerViewport aria-label={`Messages in ${chat.name}`}>

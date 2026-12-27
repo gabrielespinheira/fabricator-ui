@@ -58,7 +58,7 @@ The native tree (`apps/web/registry/native/`) holds the React Native version of 
 
 ### Typography
 
-A native density maps to a shared type rung independently of the control height. Phones and tablets start at rung 3, iOS's 17pt body, on iOS and Android alike; a phone at Spacious goes to rung 5 (19pt). Set size, leading and tracking on the Text or TextInput from one style's variables, or use Text's `variant`; Text gives `h1`–`h6` the heading role and level. Tracking is in points (`em × size`). Native Text handles system font scaling. SVG chart geometry and the iOS editor receive scaled sizes explicitly because they draw their own text. Use the resolved sans family for SVG labels. The mono default is Menlo on Apple devices and monospace on Android.
+A native density maps to a shared type rung independently of the control height. Phones and tablets start at rung 3, iOS's 17pt body, on iOS and Android alike; a phone at Spacious goes to rung 5 (19pt). Set size, leading and tracking on the Text or TextInput from one style's variables, or use Text's `variant`; Text gives `h1`–`h6` the heading role and level. Tracking is in points (`em × size`), twice the web's, because the app's static Inter cuts have no optical sizes. Code blocks take `--type-code-size` (15pt beside 17pt text). Native Text handles system font scaling. SVG chart geometry and the iOS editor receive scaled sizes explicitly because they draw their own text. Use the resolved sans family for SVG labels. The mono default is Menlo on Apple devices and monospace on Android.
 
 The iOS editor reads the heading family separately from the body family. Its bold paragraphs keep the body face when headings use a custom font.
 

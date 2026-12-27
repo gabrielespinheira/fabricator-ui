@@ -58,8 +58,8 @@ iOS/iPadOS use iOS 16.4 or later, matching
 [Tailwind 4’s Safari baseline](https://tailwindcss.com/docs/compatibility).
 Android requires API 24 or later and a WebView meeting the Chrome 111 CSS
 baseline. Native Apple and Android projects are generated under `src-tauri/gen`
-after their prerequisites are installed. The current implementation has not been
-compiled or launched for iOS or Android in this session; see [verification.md](verification.md).
+after their prerequisites are installed. What has
+been checked on each platform, and what hasn't, is in [verification.md](verification.md).
 
 The Rust library has the mobile entry point and real app-private storage
 commands. The native-services page reads its host information and saves a note

@@ -26,6 +26,11 @@ const FIT_FALLBACK_HEIGHT = 900
 // once it has loaded this long.
 const READY_FALLBACK_MS = 3000
 
+// With `waitForContent`, how often to look for placeholders in the page, and
+// how long to wait for the last one to go.
+const CONTENT_CHECK_MS = 100
+const CONTENT_LIMIT_MS = 5000
+
 // A full-page demo in an iframe. Previews break out of the docs prose (see
 // app/fabricator-site.css), so on a desktop the page renders at full size.
 // Between `scaleFrom` and `minWidth` it renders at `minWidth` and is scaled
@@ -41,6 +46,10 @@ const READY_FALLBACK_MS = 3000
 // `placeholder` covers the frame, in the same scaled box, until the page
 // inside says it has hydrated (FrameReady), then fades out, so the preview
 // never shows an empty frame or a layout that shifts as it settles.
+//
+// `isPaused` keeps the page unloaded, with the placeholder in its place, until
+// it is asked for. `waitForContent` keeps a finished placeholder up until the
+// page's own skeletons are gone. `onReady` gets the frame once its page shows.
 export function FramePreview({
   src,
   title,
@@ -48,6 +57,9 @@ export function FramePreview({
   scaleFrom = 560,
   fit = false,
   placeholder,
+  isPaused = false,
+  waitForContent = false,
+  onReady,
 }: {
   src: string
   title: string
@@ -55,6 +67,9 @@ export function FramePreview({
   scaleFrom?: number
   fit?: boolean | number
   placeholder?: React.ReactNode
+  isPaused?: boolean
+  waitForContent?: boolean
+  onReady?: (frame: HTMLIFrameElement) => void
 }) {
   const ref = React.useRef<HTMLDivElement>(null)
   const frameRef = React.useRef<HTMLIFrameElement>(null)
@@ -70,6 +85,10 @@ export function FramePreview({
   const [isShown, setShown] = React.useState(false)
   // A new element each render; the effects only care whether there is one.
   const hasPlaceholder = placeholder != null
+  const page = isShown && !isPaused ? src : undefined
+  const handleReady = React.useEffectEvent(() => {
+    if (frameRef.current) onReady?.(frameRef.current)
+  })
 
   React.useEffect(() => {
     const frame = frameRef.current
@@ -85,32 +104,49 @@ export function FramePreview({
 
   React.useEffect(() => {
     const frame = frameRef.current
-    if (!hasPlaceholder || !frame) return
+    if (!hasPlaceholder || isPaused || !frame) return
     let timer: number | undefined
+    let contentTimer: number | undefined
+    const showPage = () => {
+      const deadline = performance.now() + CONTENT_LIMIT_MS
+      const check = () => {
+        const isWaiting =
+          waitForContent &&
+          performance.now() < deadline &&
+          frame.contentDocument?.querySelector("[data-slot='skeleton']") != null
+        if (isWaiting) {
+          contentTimer = window.setTimeout(check, CONTENT_CHECK_MS)
+        } else {
+          setReady(true)
+        }
+      }
+      window.clearTimeout(contentTimer)
+      check()
+    }
     const handleMessage = (message: MessageEvent) => {
       if (message.origin !== window.location.origin) return
       if (message.source !== frame.contentWindow) return
-      if (isFrameReadyMessage(message.data)) setReady(true)
+      if (isFrameReadyMessage(message.data)) showPage()
     }
     const handleLoad = () => {
       window.clearTimeout(timer)
-      timer = window.setTimeout(() => setReady(true), READY_FALLBACK_MS)
+      timer = window.setTimeout(showPage, READY_FALLBACK_MS)
     }
     window.addEventListener("message", handleMessage)
     frame.addEventListener("load", handleLoad)
 
     // A server-rendered frame may have loaded, and said it's ready, before
     // these listeners existed (FrameReady also marks its root for this).
-    const page = frame.contentDocument
-    if (page) {
+    const loaded = frame.contentDocument
+    if (loaded) {
       const state = getFrameLoadState({
-        href: page.location.href,
-        readyState: page.readyState,
+        href: loaded.location.href,
+        readyState: loaded.readyState,
         // A document still being replaced has no root element yet.
         isPreviewReady:
-          page.querySelector(":root[data-preview-ready]") !== null,
+          loaded.querySelector(":root[data-preview-ready]") !== null,
       })
-      if (state === "ready") setReady(true)
+      if (state === "ready") showPage()
       if (state === "loaded") handleLoad()
     }
 
@@ -118,8 +154,13 @@ export function FramePreview({
       window.removeEventListener("message", handleMessage)
       frame.removeEventListener("load", handleLoad)
       window.clearTimeout(timer)
+      window.clearTimeout(contentTimer)
     }
-  }, [hasPlaceholder])
+  }, [hasPlaceholder, isPaused, waitForContent])
+
+  React.useEffect(() => {
+    if (isReady) handleReady()
+  }, [isReady])
 
   React.useEffect(() => {
     if (!fit) return
@@ -149,7 +190,7 @@ export function FramePreview({
     return (
       <iframe
         ref={frameRef}
-        src={isShown ? src : undefined}
+        src={page}
         title={title}
         loading="lazy"
         className="block w-full bg-background"
@@ -173,9 +214,11 @@ export function FramePreview({
       >
         <iframe
           ref={frameRef}
-          src={isShown ? src : undefined}
+          src={page}
           title={title}
           loading="lazy"
+          tabIndex={isPaused ? -1 : undefined}
+          aria-hidden={isPaused || undefined}
           className="block size-full bg-background"
         />
         {placeholder && (
@@ -183,7 +226,7 @@ export function FramePreview({
             aria-hidden
             data-ready={isReady ? "" : undefined}
             style={isMeasured ? undefined : { visibility: "hidden" }}
-            className="absolute inset-0 transition-opacity duration-move ease-move data-ready:pointer-events-none data-ready:opacity-0"
+            className="absolute inset-0 transition-[opacity,visibility] duration-move ease-move data-ready:pointer-events-none data-ready:invisible data-ready:opacity-0"
           >
             {placeholder}
           </div>

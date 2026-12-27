@@ -50,10 +50,12 @@ describe("fabricator.theme.ts", () => {
   it("installs the typefaces the theme names", () => {
     expect(getThemeDependencies({ font: "geist" }).fontImports).toEqual([
       "@fontsource-variable/geist/index.css",
+      "@fontsource-variable/geist-mono/index.css",
     ])
     expect(getThemeDependencies({}).specs).toEqual([
       expect.stringMatching(/^@fab-js\/theme@\d/),
       "@fontsource-variable/inter@5.3.2",
+      "@fontsource-variable/geist-mono@5.3.1",
     ])
     expect(
       getThemeDependencies({ font: "inter", fontHeading: "noto-sans" })
@@ -62,10 +64,12 @@ describe("fabricator.theme.ts", () => {
         expect.stringMatching(/^@fab-js\/theme@\d/),
         "@fontsource-variable/inter@5.3.2",
         "@fontsource-variable/noto-sans@5.3.1",
+        "@fontsource-variable/geist-mono@5.3.1",
       ],
       fontImports: [
         "@fontsource-variable/inter/opsz.css",
         "@fontsource-variable/noto-sans/index.css",
+        "@fontsource-variable/geist-mono/index.css",
       ],
     })
     // SF Pro and Inter share the Inter Fontsource package, so install once.
@@ -76,7 +80,10 @@ describe("fabricator.theme.ts", () => {
     expect(
       getThemeDependencies({ font: "geist", fontHeading: "inherit" })
         .fontImports
-    ).toEqual(["@fontsource-variable/geist/index.css"])
+    ).toEqual([
+      "@fontsource-variable/geist/index.css",
+      "@fontsource-variable/geist-mono/index.css",
+    ])
   })
 })
 

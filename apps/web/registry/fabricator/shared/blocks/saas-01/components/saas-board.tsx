@@ -8,7 +8,10 @@ import {
   SaasHeader,
   SaasLinkButton,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
-import { useSaas } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
+import {
+  useSaas,
+  useSaasQuery,
+} from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import {
   PEOPLE,
   TEAM,
@@ -119,6 +122,13 @@ const BUG_LINKS: SaasLink[] = [
   },
 ]
 
+/** Never answers, so each column shows the cards it waits for. */
+const waitForTickets = () => new Promise<never>(() => {})
+
+const VIEW = {
+  visibleProperties: ["id", "priority", "assignee", "labels", "due"],
+}
+
 const getValue = (ticket: SaasTicket, id: string) =>
   ticket[id as keyof SaasTicket]
 
@@ -127,6 +137,7 @@ const setValue = (ticket: SaasTicket, id: string, value: unknown) =>
 
 export default function SaasBoard() {
   const { state, dispatch, open } = useSaas()
+  const { isLoading } = useSaasQuery("board")
   const [mode, setMode] = React.useState<RecordViewMode>("side")
   const [isCreating, setCreating] = React.useState(false)
   const openId = state.isDetail ? (state.open.board ?? null) : null
@@ -149,16 +160,15 @@ export default function SaasBoard() {
       </SaasHeader>
       <AppShellContent className="flex flex-col overflow-hidden">
         <Kanban
+          key={isLoading ? "loading" : "ready"}
           label="Product board"
           fit="fill"
           className="min-h-0 flex-1 gap-0"
-          items={state.tickets}
+          {...(isLoading ? { load: waitForTickets } : { items: state.tickets })}
           columns={COLUMNS}
           properties={PROPERTIES}
           groupBy="status"
-          defaultView={{
-            visibleProperties: ["id", "priority", "assignee", "labels", "due"],
-          }}
+          defaultView={VIEW}
           getTitle={({ title }) => title}
           getValue={getValue}
           setValue={setValue}
@@ -187,7 +197,7 @@ export default function SaasBoard() {
         </Kanban>
       </AppShellContent>
       <RecordView
-        open={openId !== null}
+        open={openId !== null && !isLoading}
         onOpenChange={(isOpen) => {
           if (!isOpen) dispatch({ type: "back" })
         }}

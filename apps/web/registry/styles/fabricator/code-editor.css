@@ -12,7 +12,7 @@
      coloured lines stay on the same pixels in every browser. 16px on phones,
      where a smaller field makes the browser zoom in. */
 .cn-code-editor-scroller {
-  @apply scroll-fade-y font-mono text-base leading-[round(1.625em,1px)] tracking-normal md:text-(length:--density-text-14);
+  @apply scroll-fade-y font-mono text-base leading-[round(calc(var(--type-code-leading)*1em),1px)] tracking-normal code-fit md:text-(length:--type-code-size);
 }
 
 .cn-code-editor-page {

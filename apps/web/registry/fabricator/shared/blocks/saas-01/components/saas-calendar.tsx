@@ -7,6 +7,7 @@ import { SaasHeader } from "@/registry/bases/__base__/blocks/saas-01/components/
 import {
   notifySaas,
   useSaas,
+  useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import { getRoomConflict } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
 import { type CalendarSource } from "@/registry/bases/__base__/lib/event-calendar-model"
@@ -38,11 +39,15 @@ const GRID = { scrollTime: "07:45:00" }
 
 export default function SaasCalendar() {
   const { state, dispatch, open } = useSaas()
+  const { isLoading } = useSaasQuery("calendar")
   const { size } = useAppShell()
   const isPhone = size === "phone"
   const events = React.useMemo(
-    () => state.events.filter(({ calendarId }) => calendarId !== "others"),
-    [state.events]
+    () =>
+      isLoading
+        ? []
+        : state.events.filter(({ calendarId }) => calendarId !== "others"),
+    [isLoading, state.events]
   )
   const calendar = useEventCalendar({
     events,
@@ -73,8 +78,8 @@ export default function SaasCalendar() {
     dispatch({ type: "back" })
   })
   React.useEffect(() => {
-    if (linkedId) openLinked(linkedId)
-  }, [linkedId])
+    if (linkedId && !isLoading) openLinked(linkedId)
+  }, [isLoading, linkedId])
 
   return (
     <>
@@ -114,7 +119,8 @@ export default function SaasCalendar() {
             />
           </div>
           <EventCalendar
-            calendar={calendar}
+            calendar={isLoading ? { ...calendar, isLoading } : calendar}
+            aria-busy={isLoading || undefined}
             variant="flat"
             fullCalendar={GRID}
             className="min-h-0 flex-1"

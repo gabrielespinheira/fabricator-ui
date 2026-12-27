@@ -60,7 +60,7 @@
      keeps headings close to the body, since it sits in comments and panels.
      Level 5 takes the body's size and level 6 a step under it. */
 .cn-markdown-heading {
-  @apply font-heading font-semibold tracking-normal data-[level=1]:leading-[1.267] data-[level=1]:tracking-[-0.025em] data-[level=2]:leading-[1.25] data-[level=2]:tracking-[-0.02em] data-[level=3]:leading-[1.25] data-[level=3]:tracking-[-0.015em] data-[level=4]:leading-[1.28] data-[level=4]:tracking-[-0.01em] data-[level=5]:leading-[1.3125] data-[level=6]:leading-[1.357];
+  @apply font-heading font-semibold tracking-normal data-[level=1]:leading-[1.267] data-[level=1]:tracking-[-0.05em] data-[level=2]:leading-[1.25] data-[level=2]:tracking-[-0.04em] data-[level=3]:leading-[1.25] data-[level=3]:tracking-[-0.03em] data-[level=4]:leading-[1.28] data-[level=4]:tracking-[-0.02em] data-[level=5]:leading-[1.3125] data-[level=6]:leading-[1.357];
 }
 
 .cn-markdown-heading-size-sm {

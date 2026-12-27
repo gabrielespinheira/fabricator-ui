@@ -585,6 +585,25 @@ function useShellWidths(
   }, [root, onMeasure])
 }
 
+/**
+ * State whose value goes to the store. An update is worked out as it's made,
+ * so it is one object however often it renders. React repeats a function
+ * update that waits behind a more urgent render: each repeat would be a new
+ * object, published to the store, which renders again without end.
+ */
+function usePublishedState<T>(initial: T | (() => T)) {
+  const [value, setValue] = React.useState(initial)
+  const latest = React.useRef(value)
+  const update = React.useCallback((getNext: (current: T) => T) => {
+    const next = getNext(latest.current)
+    if (Object.is(next, latest.current)) return
+    latest.current = next
+    // A function here would be taken for an update.
+    setValue(() => next)
+  }, [])
+  return [value, update] as const
+}
+
 function getWindowStyle(window: AppShellWindow | undefined) {
   const isMacos = window?.controls === "macos" && !window.isFullscreen
   const isOverlay = window?.controls === "overlay" && !window.isFullscreen
@@ -829,14 +848,17 @@ function AppShell({
   const [floatingOpen, setFloatingOpen] = React.useState<
     Record<string, boolean>
   >({})
-  const [floating, setFloatingState] = React.useState<Record<string, boolean>>(
-    {}
+  const [floating, setFloatingState] = usePublishedState<
+    Record<string, boolean>
+  >({})
+  const setFloating = React.useCallback(
+    (id: string, isFloating: boolean) => {
+      setFloatingState((current) =>
+        current[id] === isFloating ? current : { ...current, [id]: isFloating }
+      )
+    },
+    [setFloatingState]
   )
-  const setFloating = React.useCallback((id: string, isFloating: boolean) => {
-    setFloatingState((current) =>
-      current[id] === isFloating ? current : { ...current, [id]: isFloating }
-    )
-  }, [])
   const [covering, setCoveringState] = React.useState<Record<string, boolean>>(
     {}
   )
@@ -855,7 +877,7 @@ function AppShell({
   }, [])
   const isMainCovered = Object.values(covering).some(Boolean)
   const [expandedPanel, setExpandedPanel] = React.useState<string | null>(null)
-  const [configs, setConfigs] = React.useState(() =>
+  const [configs, setConfigs] = usePublishedState(() =>
     getInitialPanelConfigs(children)
   )
 
@@ -889,29 +911,32 @@ function AppShell({
     [storage, layoutKey]
   )
 
-  const registerPanel = React.useCallback((id: string, config: PanelConfig) => {
-    setConfigs((current) => {
-      const existing = current[id]
-      const isSame =
-        existing &&
-        existing.label === config.label &&
-        existing.shortcut === config.shortcut &&
-        existing.side === config.side &&
-        existing.minWidth === config.minWidth &&
-        existing.maxWidth === config.maxWidth &&
-        existing.parents === config.parents &&
-        existing.defaults.open === config.defaults.open &&
-        existing.defaults.view === config.defaults.view &&
-        existing.defaults.width === config.defaults.width
-      return isSame ? current : { ...current, [id]: config }
-    })
-    return () =>
+  const registerPanel = React.useCallback(
+    (id: string, config: PanelConfig) => {
       setConfigs((current) => {
-        const next = { ...current }
-        delete next[id]
-        return next
+        const existing = current[id]
+        const isSame =
+          existing &&
+          existing.label === config.label &&
+          existing.shortcut === config.shortcut &&
+          existing.side === config.side &&
+          existing.minWidth === config.minWidth &&
+          existing.maxWidth === config.maxWidth &&
+          existing.parents === config.parents &&
+          existing.defaults.open === config.defaults.open &&
+          existing.defaults.view === config.defaults.view &&
+          existing.defaults.width === config.defaults.width
+        return isSame ? current : { ...current, [id]: config }
       })
-  }, [])
+      return () =>
+        setConfigs((current) => {
+          const next = { ...current }
+          delete next[id]
+          return next
+        })
+    },
+    [setConfigs]
+  )
 
   const updatePanel = React.useCallback(
     (id: string, update: (panel: PanelState) => PanelState) => {

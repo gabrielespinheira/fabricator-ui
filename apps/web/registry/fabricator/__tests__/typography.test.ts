@@ -6,11 +6,17 @@ import {
   FABRICATOR_FOUNDATIONS,
   FABRICATOR_PALETTE,
 } from "@/registry/fabricator/foundations"
+import { TYPEFACE_CSS } from "@/registry/fabricator/package-fonts"
 import {
+  CODE_SCALE,
   LEGACY_TYPE_ROLES,
   TYPE_SCALE,
   TYPE_STYLES,
 } from "@/registry/fabricator/type-scale"
+import {
+  CAP_HEIGHT_FIT,
+  getTypefaceFitVars,
+} from "@/registry/fabricator/typeface"
 import { getDensityTokens } from "@/registry/native/lib/density-scale"
 
 describe("text styles", () => {
@@ -100,9 +106,48 @@ describe("text styles", () => {
     expect(vars["type-lg-tracking"]).toBe(
       "calc(var(--font-tracking, 1) * -0.01em)"
     )
-    // Points at the style's own size on React Native.
+    // Points at the style's own size on React Native, twice the web's: its
+    // Inter has no optical sizes.
     expect(getDensityVariables(DENSITIES.default)["--type-h1-tracking"]).toBe(
-      -0.6
+      -1.2
+    )
+  })
+
+  it("draws code under the body text at every rung, on whole pixels", () => {
+    CODE_SCALE.forEach(([size, line], rung) => {
+      expect(size).toBeLessThan(TYPE_SCALE.base[rung]![0])
+      expect(size / TYPE_SCALE.base[rung]![0]).toBeGreaterThan(0.85)
+      expect(Number.isInteger(line)).toBe(true)
+    })
+    expect(toDensityVars(DENSITIES.default)).toMatchObject({
+      "type-code-size": "0.8125rem",
+      "type-code-leading": String(20 / 13),
+    })
+  })
+
+  it("resolves tracking again wherever a face is switched", () => {
+    const scope = TYPEFACE_CSS["[data-font], [data-font-heading]"]
+    expect(scope).toMatchObject({
+      "--type-h1-tracking": expect.stringContaining("--font-heading-tracking"),
+      "--type-lg-tracking": expect.stringContaining("--font-tracking"),
+    })
+    // A nested face replaces an outer pairing's heading factor too.
+    expect(
+      TYPEFACE_CSS[':root[data-font="geist"], [data-font="geist"]']
+    ).toMatchObject({
+      "--font-tracking": "2",
+      "--font-heading-tracking": "2",
+      "font-size-adjust": "var(--font-fit)",
+    })
+  })
+
+  it("fits both faces of a pairing when either needs it", () => {
+    expect(getTypefaceFitVars("inter")["--font-fit"]).toBe("none")
+    expect(getTypefaceFitVars("inter", "geist")["--font-fit"]).toBe(
+      CAP_HEIGHT_FIT
+    )
+    expect(getTypefaceFitVars("geist", "inter")["--font-fit"]).toBe(
+      CAP_HEIGHT_FIT
     )
   })
 

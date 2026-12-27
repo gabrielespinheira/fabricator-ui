@@ -304,19 +304,20 @@ describe("lookCssVars", () => {
     )
   })
 
-  it("installs Geist and Noto Sans as the font, with nothing extra", () => {
+  it("fits Geist and Noto Sans to the scale, over the installed font", () => {
     for (const font of ["geist", "noto-sans"] as const) {
-      expect(lookCssVars({ ...DEFAULT_LOOK, font })).toEqual(
-        lookCssVars(DEFAULT_LOOK)
-      )
+      expect(lookCssVars({ ...DEFAULT_LOOK, font }).light).toEqual({
+        "font-fit": "cap-height 0.7275",
+        "font-tracking": "2",
+      })
     }
   })
 
-  it("puts the Apple system font in front for SF Pro, untracked", () => {
+  it("puts the Apple system font in front for SF Pro, tracked once", () => {
     const vars = lookCssVars({ ...DEFAULT_LOOK, font: "sf-pro" })
     expect(vars.light).toEqual({
       "font-ui": "-apple-system, BlinkMacSystemFont, var(--font-sans)",
-      "font-tracking": "0",
+      "font-fit": "cap-height 0.7275",
     })
     expect(vars.theme).toEqual({ "--font-heading": "var(--font-ui)" })
     expect(vars.css).toEqual({
@@ -345,33 +346,32 @@ describe("lookCssVars", () => {
   })
 
   it("tracks each face of a pairing on its own", () => {
-    // SF Pro headings over Inter text: only the headings drop their tracking.
+    // SF Pro headings over Inter text: both take the
+    // scale's tracking once.
     const headings = lookCssVars({ ...DEFAULT_LOOK, fontHeading: "sf-pro" })
     expect(headings.theme).toEqual({ "--font-heading": "var(--font-ui)" })
     expect(headings.light).toEqual({
       "font-ui": "-apple-system, BlinkMacSystemFont, var(--font-sans)",
-      "font-heading-tracking": "0",
+      "font-fit": "cap-height 0.7275",
     })
     expect(headings.css).toEqual({})
-    // SF Pro text under Noto Sans headings: the headings keep theirs.
+    // SF Pro text under Noto Sans headings: the headings take theirs.
     const text = lookCssVars({
       ...DEFAULT_LOOK,
       font: "sf-pro",
       fontHeading: "noto-sans",
     })
     expect(text.theme).toEqual({})
-    expect(text.light).toMatchObject({
-      "font-tracking": "0",
-      "font-heading-tracking": "1",
-    })
-    // Two faces that need nothing add nothing.
+    expect(text.light).toMatchObject({ "font-heading-tracking": "2" })
+    expect(text.light["font-tracking"]).toBeUndefined()
+    // Two faces with the same factor share one variable.
     expect(
       lookCssVars({
         ...DEFAULT_LOOK,
         font: "geist",
         fontHeading: "noto-sans",
       })
-    ).toEqual(lookCssVars(DEFAULT_LOOK))
+    ).toEqual(lookCssVars({ ...DEFAULT_LOOK, font: "geist" }))
   })
 
   it("stops motion", () => {

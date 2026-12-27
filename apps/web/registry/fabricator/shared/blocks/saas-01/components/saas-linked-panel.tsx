@@ -17,13 +17,21 @@ import {
   useShellPanel,
 } from "@/registry/bases/__base__/ui/app-shell"
 
+// One view, so its toggle stays in the header beside another panel's.
+const VIEWS = [{ value: "linked", label: "Northwind" }]
+
 /** Everything linked to Northwind, beside whichever app is open. */
 export function SaasLinkedPanel() {
   const { state, open } = useSaas()
   const panel = useShellPanel("linked")
 
   return (
-    <AppShellPanel id="linked" label="Northwind" defaultWidth={300}>
+    <AppShellPanel
+      id="linked"
+      label="Northwind"
+      views={VIEWS}
+      defaultWidth={300}
+    >
       <AppShellPanelHeader>
         <AppShellPanelTitle>Northwind</AppShellPanelTitle>
         <AppShellPanelClose />

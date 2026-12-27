@@ -24,6 +24,7 @@ export const blockItems: Registry["items"] = [
       "@fabricator/input-group",
       "@fabricator/input-otp",
       "@fabricator/motion",
+      "@fabricator/password-strength",
       "@fabricator/spinner",
       "@fabricator/text",
     ],

@@ -3,9 +3,13 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import { SaasArt } from "@/registry/bases/__base__/blocks/saas-01/components/saas-art"
+import {
+  SaasPicture,
+  SaasPlayBadge,
+} from "@/registry/bases/__base__/blocks/saas-01/components/saas-art"
 import { SaasNameDialog } from "@/registry/bases/__base__/blocks/saas-01/components/saas-dialogs"
 import { saasIcons } from "@/registry/bases/__base__/blocks/saas-01/components/saas-icons"
+import { SaasWaiting } from "@/registry/bases/__base__/blocks/saas-01/components/saas-loading"
 import {
   PersonAvatar,
   SaasHeader,
@@ -16,6 +20,7 @@ import {
 import {
   notifySaas,
   useSaas,
+  useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import { PEOPLE } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
 import {
@@ -45,11 +50,25 @@ import {
 import { InputSearch } from "@/registry/bases/__base__/ui/input-group"
 import { SegmentedMeter } from "@/registry/bases/__base__/ui/segmented-meter"
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/registry/bases/__base__/ui/select"
+import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
 } from "@/registry/bases/__base__/ui/sheet"
+import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/registry/bases/__base__/ui/tabs"
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -65,7 +84,7 @@ const PLACES: { id: Place; label: string; icon: React.ReactNode }[] = [
 ]
 
 const KINDS: { id: SaasAssetKind | "all"; label: string; name: string }[] = [
-  { id: "all", label: "All", name: "File" },
+  { id: "all", label: "All files", name: "File" },
   { id: "doc", label: "Documents", name: "Document" },
   { id: "sheet", label: "Sheets", name: "Spreadsheet" },
   { id: "image", label: "Images", name: "Image" },
@@ -91,6 +110,7 @@ const STORAGE = [
 /** The team's drive: folders, files, and what is in the trash. */
 export default function SaasAssets() {
   const { state, dispatch } = useSaas()
+  const { isLoading } = useSaasQuery("assets")
   const picked = state.assets.find(({ id }) => id === state.open.assets)
   const [place, setPlace] = React.useState<Place>("drive")
   const [folderId, setFolderId] = React.useState<string | null>(
@@ -142,8 +162,6 @@ export default function SaasAssets() {
     })
   }
 
-  const title = folder?.name ?? PLACES.find(({ id }) => id === place)?.label
-
   return (
     <>
       <SaasHeader title="Assets">
@@ -163,162 +181,183 @@ export default function SaasAssets() {
           New folder
         </Button>
       </SaasHeader>
-      <AppShellContent className="flex overflow-hidden">
-        <nav
-          aria-label="Drive"
-          className="hidden w-60 shrink-0 flex-col justify-between gap-(--density-gap-24) overflow-y-auto px-(--density-8) pb-(--density-16) @4xl/app-shell:flex"
+      <AppShellContent className="flex flex-col overflow-hidden">
+        <Tabs
+          value={place}
+          onValueChange={(next: Place) => show(next)}
+          className="@container flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto px-(--density-16) pb-(--density-gap-32)"
         >
-          <SaasList>
-            {PLACES.map(({ id, label, icon }) => (
-              <SaasRow
-                key={id}
-                media={
-                  <span className="text-muted-foreground [&_svg]:size-(--density-icon-18)">
-                    {icon}
-                  </span>
-                }
-                title={label}
-                isCurrent={place === id}
-                onClick={() => show(id)}
-              />
-            ))}
-          </SaasList>
-          <SegmentedMeter
-            label="Storage"
-            max={100}
-            segments={STORAGE}
-            formatValue={(value) => `${value}\u00a0GB`}
-            className="px-(--density-8)"
-          />
-        </nav>
-        <div className="@container min-w-0 flex-1 overflow-y-auto px-(--density-16) pb-(--density-gap-32)">
-          <div className="flex min-h-(--density-40) items-center gap-(--density-gap-8)">
-            {folder && (
-              <SaasIconButton
-                label="Up a folder"
-                className="-ms-(--density-8)"
-                onClick={() => show("drive", folder.parentId)}
-              >
-                {saasIcons.back}
-              </SaasIconButton>
-            )}
-            <h2 className="min-w-0 flex-1 truncate font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking)">
-              {title}
-            </h2>
-            <ToggleGroup
-              aria-label="Layout"
-              size="sm"
-              value={[layout]}
-              onValueChange={([next]) => {
-                if (next === "grid" || next === "list") setLayout(next)
-              }}
+          <div className="flex shrink-0 flex-wrap items-center gap-(--density-gap-8)">
+            <TabsList
+              aria-label="Drive"
+              className="max-w-full scrollbar-none overflow-x-auto"
             >
-              <ToggleGroupItem value="list" aria-label="List">
-                {saasIcons.list}
-              </ToggleGroupItem>
-              <ToggleGroupItem value="grid" aria-label="Grid">
-                {saasIcons.grid}
-              </ToggleGroupItem>
-            </ToggleGroup>
-          </div>
-          <ToggleGroup
-            aria-label="Kind"
-            size="sm"
-            value={[kind]}
-            onValueChange={([next]) =>
-              setKind((next as SaasAssetKind | undefined) ?? "all")
-            }
-            className="-mx-(--density-16) mt-(--density-gap-8) flex max-w-none scrollbar-none justify-start overflow-x-auto px-(--density-16)"
-          >
-            {KINDS.map(({ id, label }) => (
-              <ToggleGroupItem key={id} value={id}>
-                {label}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-          {folders.length > 0 && (
-            <section
-              aria-label="Folders"
-              className="mt-(--density-gap-16) grid grid-cols-2 gap-(--density-gap-16) @lg:grid-cols-3 @3xl:grid-cols-4"
-            >
-              {folders.map((entry) => (
-                <DriveFolder
-                  key={entry.id}
-                  folder={entry}
-                  onOpen={() => show("drive", entry.id)}
-                />
+              {PLACES.map(({ id, label, icon }) => (
+                <TabsTrigger
+                  key={id}
+                  value={id}
+                  // The tab of the open place leads back out of its folders.
+                  onClick={() => id === place && folderId && show(id)}
+                >
+                  {icon}
+                  {label}
+                </TabsTrigger>
               ))}
-            </section>
-          )}
-          {assets.length > 0 ? (
-            <section aria-label="Files" className="mt-(--density-gap-24)">
-              <h3 className="pb-(--density-gap-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground">
-                Files
-              </h3>
-              {layout === "grid" ? (
-                <div className="grid grid-cols-2 gap-(--density-gap-12) @lg:grid-cols-3 @3xl:grid-cols-4">
-                  {assets.map((asset) => (
-                    <AssetTile
-                      key={asset.id}
-                      asset={asset}
-                      isSelected={asset.id === selectedId}
-                      onSelect={() => setSelectedId(asset.id)}
-                    />
+            </TabsList>
+            <div className="flex w-full items-center justify-between gap-(--density-gap-8) @2xl:ms-auto @2xl:w-auto">
+              <Select
+                items={KINDS.map(({ id, label }) => ({ value: id, label }))}
+                value={kind}
+                onValueChange={(next) => setKind(next ?? "all")}
+              >
+                <SelectTrigger size="sm" aria-label="Kind" className="w-36">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {KINDS.map(({ id, label }) => (
+                    <SelectItem key={id} value={id}>
+                      {label}
+                    </SelectItem>
                   ))}
-                </div>
-              ) : (
-                <SaasList className="-mx-(--density-8)">
-                  {assets.map((asset) => (
-                    <SaasRow
-                      key={asset.id}
-                      media={<KindIcon kind={asset.kind} />}
-                      title={asset.name}
-                      meta={asset.size}
-                      description={describeChange(asset)}
-                      isCurrent={asset.id === selectedId}
-                      onClick={() => setSelectedId(asset.id)}
-                    />
-                  ))}
-                </SaasList>
-              )}
-            </section>
-          ) : (
-            folders.length === 0 && (
-              <Empty className="py-(--density-gap-48)">
-                <EmptyHeader>
-                  <EmptyTitle>
-                    {needle || kind !== "all"
-                      ? "Nothing matches"
-                      : place === "trash"
-                        ? "The trash is empty"
-                        : "Nothing here yet"}
-                  </EmptyTitle>
-                  <EmptyDescription>
-                    {needle || kind !== "all"
-                      ? "Try another name or kind."
-                      : place === "trash"
-                        ? "Files you delete wait here, so you can restore them."
-                        : "Files you add show up here."}
-                  </EmptyDescription>
-                </EmptyHeader>
-                {(needle || kind !== "all") && (
-                  <EmptyContent>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setQuery("")
-                        setKind("all")
-                      }}
-                    >
-                      Clear filters
-                    </Button>
-                  </EmptyContent>
+                </SelectContent>
+              </Select>
+              <ToggleGroup
+                aria-label="Layout"
+                size="sm"
+                value={[layout]}
+                onValueChange={([next]) => {
+                  if (next === "grid" || next === "list") setLayout(next)
+                }}
+              >
+                <ToggleGroupItem value="list" aria-label="List">
+                  {saasIcons.list}
+                </ToggleGroupItem>
+                <ToggleGroupItem value="grid" aria-label="Grid">
+                  {saasIcons.grid}
+                </ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+          </div>
+          <TabsContent value={place} className="flex flex-col">
+            {folder && (
+              <div className="mt-(--density-gap-16) flex items-center gap-(--density-gap-8)">
+                <SaasIconButton
+                  label="Up a folder"
+                  className="-ms-(--density-8)"
+                  onClick={() => show("drive", folder.parentId)}
+                >
+                  {saasIcons.back}
+                </SaasIconButton>
+                <h2 className="min-w-0 truncate font-heading text-(length:--type-h3-size) leading-(--type-h3-leading) font-semibold tracking-(--type-h3-tracking)">
+                  {folder.name}
+                </h2>
+              </div>
+            )}
+            {isLoading && (
+              <SaasWaiting className="mt-(--density-gap-16) grid grid-cols-2 gap-(--density-gap-16) @lg:grid-cols-3 @3xl:grid-cols-4">
+                {Array.from({ length: 8 }, (_, index) => (
+                  <Skeleton
+                    key={index}
+                    className="h-52 rounded-(--radius-surface) @3xl:h-60"
+                  />
+                ))}
+              </SaasWaiting>
+            )}
+            {!isLoading && folders.length > 0 && (
+              <section
+                aria-label="Folders"
+                className="mt-(--density-gap-16) grid grid-cols-2 gap-(--density-gap-16) @lg:grid-cols-3 @3xl:grid-cols-4"
+              >
+                {folders.map((entry) => (
+                  <DriveFolder
+                    key={entry.id}
+                    folder={entry}
+                    onOpen={() => show("drive", entry.id)}
+                  />
+                ))}
+              </section>
+            )}
+            {isLoading ? null : assets.length > 0 ? (
+              <section aria-label="Files" className="mt-(--density-gap-24)">
+                <h2 className="pb-(--density-gap-8) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground">
+                  Files
+                </h2>
+                {layout === "grid" ? (
+                  <div className="grid grid-cols-2 gap-(--density-gap-12) @lg:grid-cols-3 @3xl:grid-cols-4">
+                    {assets.map((asset) => (
+                      <AssetTile
+                        key={asset.id}
+                        asset={asset}
+                        isSelected={asset.id === selectedId}
+                        onSelect={() => setSelectedId(asset.id)}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <SaasList className="-mx-(--density-8)">
+                    {assets.map((asset) => (
+                      <SaasRow
+                        key={asset.id}
+                        media={<KindIcon kind={asset.kind} />}
+                        title={asset.name}
+                        meta={asset.size}
+                        description={describeChange(asset)}
+                        isCurrent={asset.id === selectedId}
+                        onClick={() => setSelectedId(asset.id)}
+                      />
+                    ))}
+                  </SaasList>
                 )}
-              </Empty>
-            )
-          )}
-        </div>
+              </section>
+            ) : (
+              folders.length === 0 && (
+                <Empty className="py-(--density-gap-48)">
+                  <EmptyHeader>
+                    <EmptyTitle>
+                      {needle || kind !== "all"
+                        ? "Nothing matches"
+                        : place === "trash"
+                          ? "The trash is empty"
+                          : "Nothing here yet"}
+                    </EmptyTitle>
+                    <EmptyDescription>
+                      {needle || kind !== "all"
+                        ? "Try another name or kind."
+                        : place === "trash"
+                          ? "Files you delete wait here, so you can restore them."
+                          : "Files you add show up here."}
+                    </EmptyDescription>
+                  </EmptyHeader>
+                  {(needle || kind !== "all") && (
+                    <EmptyContent>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setQuery("")
+                          setKind("all")
+                        }}
+                      >
+                        Clear filters
+                      </Button>
+                    </EmptyContent>
+                  )}
+                </Empty>
+              )
+            )}
+            {!isLoading && isBrowsing && !folder && needle === "" && (
+              <div className="mt-auto pt-(--density-gap-48)">
+                <SegmentedMeter
+                  label="Storage"
+                  max={100}
+                  segments={STORAGE}
+                  formatValue={(value) => `${value}\u00a0GB`}
+                  className="max-w-md"
+                />
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
       </AppShellContent>
       <AssetSheet
         asset={selected}
@@ -420,16 +459,13 @@ function DriveFolder({
   )
 }
 
-/** A file's first page, drawn from its kind. Swap in your thumbnails. */
+/** What a file looks like: its picture, or a page drawn from its kind. */
 function AssetPaper({ asset }: { asset: SaasAsset }) {
-  if (asset.art)
+  if (asset.image)
     return (
-      <SaasArt
-        name={asset.art}
-        className="grid size-full place-items-center text-white [&_svg]:size-(--density-icon-20)"
-      >
-        {asset.kind === "video" && saasIcons.play}
-      </SaasArt>
+      <SaasPicture src={asset.image} className="size-full">
+        {asset.kind === "video" && <SaasPlayBadge />}
+      </SaasPicture>
     )
   if (asset.kind === "zip")
     return (

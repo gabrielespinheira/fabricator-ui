@@ -6,6 +6,10 @@ import { SaasComposer } from "@/registry/bases/__base__/blocks/saas-01/component
 import { SaasMailCompose } from "@/registry/bases/__base__/blocks/saas-01/components/saas-dialogs"
 import { saasIcons } from "@/registry/bases/__base__/blocks/saas-01/components/saas-icons"
 import {
+  SaasWaitingRecord,
+  SaasWaitingRows,
+} from "@/registry/bases/__base__/blocks/saas-01/components/saas-loading"
+import {
   NameAvatar,
   PersonAvatar,
   SaasHeader,
@@ -18,6 +22,7 @@ import {
 import {
   notifySaas,
   useSaas,
+  useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import { PEOPLE } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
 import {
@@ -65,6 +70,7 @@ function MailAvatar({
 
 export default function SaasMailApp() {
   const { state, dispatch } = useSaas()
+  const { isLoading } = useSaasQuery("mail")
   const { size } = useAppShell()
   const [box, setBox] = React.useState<Box>("inbox")
   const [isComposing, setComposing] = React.useState(false)
@@ -73,7 +79,7 @@ export default function SaasMailApp() {
   )
   // The open one can leave the box, by being archived; the next takes over.
   const mail = mails.find(({ id }) => id === state.open.mail) ?? mails[0]
-  const isShown = size !== "phone" || state.isDetail
+  const isShown = !isLoading && (size !== "phone" || state.isDetail)
 
   const id = mail?.id
   const isUnread = mail?.isUnread ?? false
@@ -112,6 +118,7 @@ export default function SaasMailApp() {
           listWidth="w-80"
           list={
             <MailList
+              isLoading={isLoading}
               mails={mails}
               box={box}
               onBoxChange={setBox}
@@ -119,7 +126,9 @@ export default function SaasMailApp() {
             />
           }
         >
-          {mail ? (
+          {isLoading ? (
+            <SaasWaitingRecord />
+          ) : mail ? (
             <OpenMail
               key={mail.id}
               mail={mail}
@@ -157,11 +166,13 @@ export default function SaasMailApp() {
 }
 
 function MailList({
+  isLoading,
   mails,
   box,
   onBoxChange,
   openId,
 }: {
+  isLoading: boolean
   mails: SaasMail[]
   box: Box
   onBoxChange: (box: Box) => void
@@ -202,7 +213,9 @@ function MailList({
         </ToggleGroup>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-(--density-8) pb-(--density-8)">
-        {found.length === 0 ? (
+        {isLoading ? (
+          <SaasWaitingRows />
+        ) : found.length === 0 ? (
           <p className="px-(--density-8) py-(--density-gap-24) text-center text-muted-foreground">
             {query ? `Nothing about “${search.trim()}”` : "Nothing here"}
           </p>

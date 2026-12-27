@@ -7,7 +7,10 @@ import {
   APP_ICONS,
   saasIcons,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-icons"
-import { useSaas } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
+import {
+  useIsAppLoading,
+  useSaas,
+} from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import { PEOPLE } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
 import {
   type PersonId,
@@ -150,15 +153,19 @@ export function SaasIconButton({
 export function SaasHeader({
   title,
   detail,
+  path,
   children,
 }: {
   title: string
   /** The open record, in an app that lists its records first on a phone. */
   detail?: string
+  /** Where the open record is, after the app's name. */
+  path?: React.ReactNode
   children?: React.ReactNode
 }) {
   const { state, dispatch } = useSaas()
   const { size } = useAppShell()
+  const isLoading = useIsAppLoading()
   const isDetail = size === "phone" && state.isDetail && detail !== undefined
 
   return (
@@ -174,9 +181,13 @@ export function SaasHeader({
       <h1 className="min-w-0 truncate text-(length:--type-base-size) leading-(--type-base-leading) font-medium">
         {isDetail ? detail : title}
       </h1>
+      {!isDetail && path}
       <div className="ms-auto flex shrink-0 items-center gap-(--density-gap-8)">
-        {children}
-        <AppShellPanelTrigger panel="linked">
+        {/* What acts on an app's records waits for them; Home has none. */}
+        <div className="contents" inert={isLoading && state.app !== "home"}>
+          {children}
+        </div>
+        <AppShellPanelTrigger panel="linked" view="linked">
           {saasIcons.link}
         </AppShellPanelTrigger>
       </div>
@@ -191,14 +202,11 @@ export function SaasHeader({
 export function SaasPanes({
   listLabel,
   listWidth = "w-72",
-  side = "start",
   list,
   children,
 }: {
   listLabel: string
   listWidth?: string
-  /** Which side of the record the list is on. */
-  side?: "start" | "end"
   list: React.ReactNode
   children: React.ReactNode
 }) {
@@ -220,11 +228,10 @@ export function SaasPanes({
 
   return (
     <div data-slot="saas-panes" className="flex min-h-0 min-w-0 flex-1">
-      {side === "start" && listPane}
+      {listPane}
       {(!isPhone || state.isDetail) && (
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
       )}
-      {side === "end" && listPane}
     </div>
   )
 }

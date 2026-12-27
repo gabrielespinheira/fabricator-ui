@@ -26,9 +26,14 @@ const FIELD_ITEMS = GALLERY_ITEMS.filter((item) => !LEFT_OUT.has(item.slug))
 const CARD_COUNT = FIELD_ITEMS.length
 const COLUMNS = dealColumns(FIELD_ITEMS, COLUMN_COUNT)
 
+// Far enough to be ready before the field scrolls in, and no further: its
+// hundreds of cards would weigh on the whole page above it.
+const NEAR_MARGIN = "600px 0px"
+
 // One column scrolls for ever: it holds its cards twice and slides by one
 // set, so the loop has no seam and no end. Neighbours run in opposite
-// directions. Cards mount their live demo only as they come near the view.
+// directions. Cards have fixed heights, so the loop keeps its place as their
+// live demos mount near the view.
 function FieldColumn({
   items,
   index,
@@ -103,7 +108,8 @@ function FieldColumn({
 // Every component on a tilted plane, its columns drifting past: the field
 // is a picture of the library, so it stays out of the tab order and the
 // accessibility tree, and "All components" is the way in. It rests off
-// screen, under the pointer, and when motion is off.
+// screen, under the pointer, and when motion is off. The cards mount as the
+// field comes near, and the browser skips them all while it is off screen.
 export function ComponentField() {
   const fieldRef = React.useRef<HTMLDivElement>(null)
   const { motion } = useSiteSettings()
@@ -111,6 +117,23 @@ export function ComponentField() {
   const canMove = prefersMotion && motion !== "off"
   const [isInView, setIsInView] = React.useState(false)
   const [isHovered, setIsHovered] = React.useState(false)
+  const [isMounted, setIsMounted] = React.useState(false)
+
+  React.useEffect(() => {
+    const field = fieldRef.current
+    if (!field) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        observer.disconnect()
+        // A transition renders the cards in slices, so scrolling stays smooth.
+        React.startTransition(() => setIsMounted(true))
+      },
+      { rootMargin: NEAR_MARGIN }
+    )
+    observer.observe(field)
+    return () => observer.disconnect()
+  }, [])
 
   React.useEffect(() => {
     const field = fieldRef.current
@@ -135,17 +158,18 @@ export function ComponentField() {
         inert
         onPointerEnter={() => setIsHovered(true)}
         onPointerLeave={() => setIsHovered(false)}
-        className="relative h-[34rem] w-full overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_82%,transparent),linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] [mask-composite:intersect] [perspective:2200px] sm:h-[42rem]"
+        className="relative h-[34rem] w-full overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_82%,transparent),linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] [mask-composite:intersect] [content-visibility:auto] [perspective:2200px] sm:h-[42rem]"
       >
         <div className="absolute top-1/2 left-1/2 flex h-[260%] origin-center -translate-1/2 [transform:rotateX(44deg)_rotateZ(-14deg)_scale(0.95)] items-start gap-3 overflow-visible">
-          {COLUMNS.map((items, index) => (
-            <FieldColumn
-              key={index}
-              items={items}
-              index={index}
-              isRunning={isRunning}
-            />
-          ))}
+          {isMounted &&
+            COLUMNS.map((items, index) => (
+              <FieldColumn
+                key={index}
+                items={items}
+                index={index}
+                isRunning={isRunning}
+              />
+            ))}
         </div>
       </div>
     </div>

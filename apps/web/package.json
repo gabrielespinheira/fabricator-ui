@@ -25,6 +25,7 @@
     "native:parity": "bun ./scripts/check-native-parity.mts",
     "native:differences": "bun ./scripts/build-native-differences.mts",
     "blocks:capture": "bun ./scripts/capture-blocks.mts",
+    "hero:capture": "bun ./scripts/capture-hero.mts",
     "registry:capture": "bun --conditions=react-server ./scripts/capture-registry.mts",
     "test": "bun test --parallel",
     "perf": "bun ./registry/fabricator/__tests__/perf/run.mjs",

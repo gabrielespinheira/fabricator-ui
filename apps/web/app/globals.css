@@ -300,7 +300,8 @@
     border-color: var(--border);
     margin-top: calc(var(--spacing) * 6);
     overflow: hidden;
-    font-size: var(--text-sm);
+    font-size: var(--type-code-size);
+    line-height: var(--type-code-leading);
     outline: none;
     position: relative;
     @apply -mx-1 md:-mx-1;
@@ -345,7 +346,7 @@
   }
 
   [data-line-numbers] [data-line]::before {
-    font-size: var(--text-sm);
+    font-size: var(--type-code-size);
     counter-increment: line;
     content: counter(line);
     display: inline-block;
@@ -363,8 +364,6 @@
   }
 
   [data-line] {
-    padding-top: calc(var(--spacing) * 0.25);
-    padding-bottom: calc(var(--spacing) * 0.25);
     min-height: calc(var(--spacing) * 0.875);
     width: 100%;
     display: inline-block;

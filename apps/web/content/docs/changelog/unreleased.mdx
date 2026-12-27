@@ -48,6 +48,7 @@ updated:
   - /docs/foundations/motion
   - /docs/foundations/radius
   - /docs/foundations/theme
+  - /docs/foundations/typography
   - /docs/icons/animated
   - /docs/icons/files
   - /docs/icons/react
@@ -159,8 +160,12 @@ npx fabcli@latest add saas-01
 ```
 
 - **The apps share their records.** Merge the fix in Files and the ticket moves to Done, the customer gets an answer, the team hears about it and the renewal is no longer at risk.
+- **Home is the day.** Revenue so far runs against a usual day, with the meetings on the same clock. People who wait for you get their answer from there, and each answer updates the app it belongs to.
 - **Each app loads when it opens.** The first screen stays light, and an app that fails to load leaves the others working.
-- **Keep what you need.** Each app is one file in `components/`. Delete the rest, then replace `lib/saas-data.ts` with your own records.
+- **Docs nest in the sidebar.** Docs opens to list its pages, and pages hold other pages to any depth. A breadcrumb leads back up.
+- **Files works like an editor.** The explorer and the fix waiting to merge sit in a panel you can resize or close, and a terminal under the code answers commands and runs the tests on every save. Send its commands to your own shell from `lib/saas-commands.ts`.
+- **Loading is built in.** Every screen shows its own frame at once and holds the place of its records until they arrive, and a request that fails offers Try again. Put your requests in `lib/saas-api.ts`.
+- **Keep what you need.** Each app is one file in `components/`, and Files adds its panel and terminal. Delete the rest, then replace `lib/saas-data.ts` with your own records.
 
 ### Authentication block
 
@@ -173,6 +178,7 @@ npx fabcli@latest add auth-01
 - **One place to connect.** Replace `lib/auth-sample.ts` with your auth library's calls: `signIn`, `signUp`, `continueWith`, `sendCode`, `verifyCode` and `resetPassword`.
 - **A code when it's needed.** Return `needsCode: true` from `signIn` or `signUp` and the code screen opens. Without it, the person goes straight in.
 - **Codes or links.** `confirmWith="link"` is for services that email a link, and `link` draws the page it opens.
+- **A password typed right.** Sign up shows how strong the password is with [Password Strength](/docs/components/password-strength), asks for it again and says whether the two match.
 - **The email comes along.** Someone who types it to sign in finds it filled in on the reset, the sign up and back.
 - **Links and Back work.** Link to `/auth#sign-up` or `/auth#forgot-password`; the browser's Back button, or Android's, returns to the screen before.
 
@@ -253,6 +259,18 @@ export const theme = defineTheme({ surface: "sepia", primary: "#ffd400" })
 - **Clearer statuses.** Info, success, warning and destructive have new defaults that differ in lightness as well as hue.
 
 On the web, React Native and HTML wireframes. See [Colors](/docs/foundations/colors).
+
+## Typefaces, fitted
+
+Inter, Geist, SF Pro and Noto Sans now look the same size on the [type scale](/docs/foundations/typography#fonts).
+
+- **Matched size.** Capitals in every face stand as tall as Inter's. Line heights and layouts don't change.
+- **Matched headings.** Geist and Noto Sans headings tighten twice as much, and SF Pro headings now tighten too. In React Native, and in projects that install components as source, Inter headings are tighter to match the website.
+- **Code follows the typeface.** Geist Mono goes with Inter and Geist, Noto Sans Mono with Noto Sans, and the system's mono with SF Pro. New package apps install it.
+- **One code size.** Code blocks, diffs and code fields are 13px on a 20px line, down from 14px, and follow the browser's text size. In React Native they are 15pt, down from 17pt.
+- **Nested fonts.** `data-font` on an element inside the page now sets the spacing of its headings as well as their font.
+
+An existing package app gets the matched sizes with the update. To add its code font, install `@fontsource-variable/geist-mono` or `@fontsource-variable/noto-sans-mono` and import its `index.css`.
 
 ## Fabricator Emoji
 
@@ -360,6 +378,7 @@ A wait no longer changes the size of any component, on the web and React Native.
 - **Images** in Markdown hold a 16:9 place until they load. Chain of Thought crops its pictures to 16:9; pressing one opens all of it.
 - **Command** takes `loading={false}` as well as `true`: a field that may load keeps the spinner's room from the start.
 - **Audio Player** says a file can't be played in the seek bar's place, at the height it had.
+- **App Shell** no longer crashes when a panel starts to float while another update waits. A page loaded at a phone's width could do it in development, with React's Strict Mode.
 - **App Shell** no longer sends a section that is still streaming in back to its fallback. It did so once on every load, to the page and to panels.
 
 On a page rendered by a server, what arrives first now matches what the page draws once it runs:
@@ -545,7 +564,7 @@ A desktop app the CLI creates with Tauri lets the page have drag and drop, so dr
 
 ## Docs
 
-**Get started in four steps.** [Get started](/create) now sets the look and the App Shell in one step, with the homepage's look bar over a live preview, and says less along the way. Links to the old Shell step still work.
+**Get started in four steps.** [Get started](/create) now sets the look and the App Shell in one step, with the homepage's look bar over a working app, and says less along the way. The app is the [SaaS block](/blocks/saas-01): open its apps, merge the fix and search while you try a look. Links to the old Shell step still work.
 
 **Shuffle a look.** The look bar on the homepage and Get started has a Shuffle button that changes every setting but density.
 

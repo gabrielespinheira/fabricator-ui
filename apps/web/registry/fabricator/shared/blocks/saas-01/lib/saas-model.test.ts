@@ -6,9 +6,12 @@ import {
 } from "@/registry/fabricator/shared/blocks/saas-01/lib/saas-data"
 import {
   completeTask,
+  createDoc,
   findFreeRoom,
   getBadges,
   getDiffLines,
+  getDocPath,
+  getDocTree,
   getLinkedRecords,
   getNorthwind,
   getRenewalSteps,
@@ -17,6 +20,7 @@ import {
   getWaitingCases,
   NORTHWIND,
   type SaasAction,
+  type SaasDocNode,
   saasReducer,
   type SaasState,
 } from "@/registry/fabricator/shared/blocks/saas-01/lib/saas-model"
@@ -79,6 +83,35 @@ describe("the merge", () => {
     expect(readme?.draft).toBe("# Draft")
     expect(readme?.main).toBe(readme?.saved)
     expect(readme?.main).not.toBe("# Draft")
+  })
+})
+
+describe("pages inside pages", () => {
+  it("nests every page once, under the page it names", () => {
+    const { docs } = start()
+    const count = (nodes: SaasDocNode[]): number =>
+      nodes.reduce((sum, { children }) => sum + 1 + count(children), 0)
+    expect(count(getDocTree(docs))).toBe(docs.length)
+    const checklist = find(docs, "release-checklist")
+    expect(getDocPath(docs, checklist).map(({ id }) => id)).toEqual([
+      "handbook",
+      "releases",
+    ])
+  })
+
+  it("opens a page added from another app, in its parent's section", () => {
+    const before = run(start(), { type: "open", app: "board" })
+    const parent = find(before.docs, "handbook")
+    const after = run(before, {
+      type: "doc-add",
+      doc: createDoc("new", parent),
+    })
+    expect(after.app).toBe("docs")
+    expect(after.open.docs).toBe("new")
+    expect(find(after.docs, "new")).toMatchObject({
+      parentId: "handbook",
+      section: "Company",
+    })
   })
 })
 

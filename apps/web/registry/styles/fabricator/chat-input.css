@@ -88,7 +88,7 @@
 /* After a command, the arguments still to type, as a mono hint in the
      overlay: <required> and [optional], the next one underlined. */
 .cn-chat-input-argument-hint {
-  @apply font-mono text-[0.9em] text-muted-foreground;
+  @apply font-mono text-[0.875em] text-muted-foreground code-fit;
 }
 
 .cn-chat-input-argument {
@@ -292,7 +292,7 @@
 
 /* Commands read bold; skills mono in the skill tint, as their mentions. */
 .cn-chat-input-command-name {
-  @apply font-medium text-foreground in-data-[kind=skill]:font-mono in-data-[kind=skill]:text-(length:--type-sm-size) in-data-[kind=skill]:leading-(--type-sm-leading) in-data-[kind=skill]:text-[oklch(from_var(--info-text)_l_c_calc(h_+_50))];
+  @apply font-medium text-foreground in-data-[kind=skill]:font-mono in-data-[kind=skill]:text-(length:--type-sm-size) in-data-[kind=skill]:leading-(--type-sm-leading) in-data-[kind=skill]:text-[oklch(from_var(--info-text)_l_c_calc(h_+_50))] in-data-[kind=skill]:code-fit;
 }
 
 /* The highlighted row's fill lowers the muted text's contrast below

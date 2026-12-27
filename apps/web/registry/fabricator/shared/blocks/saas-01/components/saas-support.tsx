@@ -8,6 +8,10 @@ import {
   saasIcons,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-icons"
 import {
+  SaasWaitingRecord,
+  SaasWaitingRows,
+} from "@/registry/bases/__base__/blocks/saas-01/components/saas-loading"
+import {
   NameAvatar,
   PersonAvatar,
   SaasHeader,
@@ -20,6 +24,7 @@ import {
 import {
   notifySaas,
   useSaas,
+  useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import {
   PEOPLE,
@@ -83,6 +88,7 @@ const getTab = (entry: SaasCase): Tab =>
 
 export default function SaasSupport() {
   const { state, open } = useSaas()
+  const { isLoading } = useSaasQuery("support")
   const { size } = useAppShell()
   const entry = state.cases.find(({ id }) => id === state.open.support)
   const [chosenTab, setTab] = React.useState<Tab>()
@@ -116,7 +122,9 @@ export default function SaasSupport() {
                 </ToggleGroup>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto px-(--density-8) pb-(--density-8)">
-                {cases.length === 0 ? (
+                {isLoading ? (
+                  <SaasWaitingRows count={5} />
+                ) : cases.length === 0 ? (
                   <p className="px-(--density-8) py-(--density-gap-24) text-center text-muted-foreground">
                     {tab === "solved" ? "No solved cases yet" : "No cases here"}
                   </p>
@@ -150,7 +158,9 @@ export default function SaasSupport() {
             </>
           }
         >
-          {entry ? (
+          {isLoading ? (
+            <SaasWaitingRecord />
+          ) : entry ? (
             <OpenCase
               key={entry.id}
               entry={entry}

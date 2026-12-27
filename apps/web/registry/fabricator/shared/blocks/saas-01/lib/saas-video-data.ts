@@ -8,14 +8,13 @@ export type SaasVideo = {
   views: string
   age: string
   description: string
-  /** Which picture stands in for its poster in lists. */
-  art: string
+  /** Its picture in lists, and its poster before it plays. */
+  image: string
   chapters: { start: number; title: string }[]
 }
 
 export const VIDEO_SOURCE = {
   src: "https://fabricator.sharphaw.com/media/sintel-trailer.mp4",
-  poster: "https://fabricator.sharphaw.com/media/sintel-trailer.jpg",
 }
 
 export const VIDEOS: SaasVideo[] = [
@@ -27,7 +26,7 @@ export const VIDEOS: SaasVideo[] = [
     age: "Yesterday",
     description:
       "Export tables of any size, and send them to your team every week.",
-    art: "forest",
+    image: "/media/saas/exporting.webp",
     chapters: [
       { start: 0, title: "The problem" },
       { start: 12, title: "Pick a table" },
@@ -41,7 +40,7 @@ export const VIDEOS: SaasVideo[] = [
     views: "3.4K views",
     age: "3 days ago",
     description: "Saved filters, faster search and a calmer inbox.",
-    art: "plum",
+    image: "/media/saas/release.webp",
     chapters: [
       { start: 0, title: "Saved filters" },
       { start: 16, title: "Search" },
@@ -55,7 +54,7 @@ export const VIDEOS: SaasVideo[] = [
     views: "9.1K views",
     age: "2 weeks ago",
     description: "From a trigger to a tested workflow, step by step.",
-    art: "amber",
+    image: "/media/saas/automation.webp",
     chapters: [
       { start: 0, title: "Choose a trigger" },
       { start: 20, title: "Add steps" },
@@ -69,7 +68,7 @@ export const VIDEOS: SaasVideo[] = [
     views: "5.7K views",
     age: "Last month",
     description: "Match columns once, and let the next import do itself.",
-    art: "sky",
+    image: "/media/saas/import.webp",
     chapters: [
       { start: 0, title: "Prepare the sheet" },
       { start: 22, title: "Match columns" },
@@ -82,7 +81,7 @@ export const VIDEOS: SaasVideo[] = [
     views: "2.2K views",
     age: "Last month",
     description: "Who can see, change and export what.",
-    art: "ink",
+    image: "/media/saas/roles.webp",
     chapters: [
       { start: 0, title: "The three roles" },
       { start: 25, title: "Guests" },

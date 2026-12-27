@@ -3,36 +3,51 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import { SaasArt } from "@/registry/bases/__base__/blocks/saas-01/components/saas-art"
+import { SaasPicture } from "@/registry/bases/__base__/blocks/saas-01/components/saas-art"
 import { saasIcons } from "@/registry/bases/__base__/blocks/saas-01/components/saas-icons"
+import {
+  SaasWaiting,
+  SaasWaitingRows,
+} from "@/registry/bases/__base__/blocks/saas-01/components/saas-loading"
 import {
   PersonAvatar,
   SaasHeader,
   SaasIconButton,
   SaasLinkButton,
   SaasList,
-  SaasPanes,
   SaasRow,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
 import {
   notifySaas,
   useSaas,
+  useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import {
   PEOPLE,
   TEAM,
 } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
 import {
-  ME,
+  createDoc,
+  getDocPath,
+  getDocTree,
   type PersonId,
   type SaasDoc,
   type SaasDocComment,
+  type SaasDocNode,
   type SaasStatus,
 } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
 import {
   AppShellContent,
   useAppShell,
 } from "@/registry/bases/__base__/ui/app-shell"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/registry/bases/__base__/ui/breadcrumb"
 import { Button } from "@/registry/bases/__base__/ui/button"
 import {
   Editor,
@@ -52,10 +67,16 @@ import {
   type PropertyDefinition,
   PropertyList,
 } from "@/registry/bases/__base__/ui/properties"
+import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 
 const SECTIONS = ["Private", "Company"] as const
 
-const COVERS = ["dawn", "sky", "rings", "forest"]
+const COVERS = [
+  "/media/saas/cover-dawn.webp",
+  "/media/saas/cover-sky.webp",
+  "/media/saas/cover-paper.webp",
+  "/media/saas/cover-forest.webp",
+]
 
 const STATUSES: Record<string, SaasStatus["tone"]> = {
   Draft: "active",
@@ -100,35 +121,21 @@ const PROPERTIES: PropertyDefinition[] = [
 
 /** Pages like a notebook's: a cover, properties, and blocks people move. */
 export default function SaasDocs() {
-  const { state, dispatch, open } = useSaas()
+  const { state, dispatch } = useSaas()
+  const { isLoading } = useSaasQuery("docs")
   const { size } = useAppShell()
   const doc = state.docs.find(({ id }) => id === state.open.docs)
-  // On a phone the list is the page: the skip link and the bar need it to be.
-  const PageList = size === "phone" ? AppShellContent : "div"
-
-  const addPage = () =>
-    dispatch({
-      type: "doc-add",
-      doc: {
-        id: crypto.randomUUID(),
-        icon: "📄",
-        title: "",
-        section: "Private",
-        owner: ME,
-        status: { tone: "active", label: "Draft" },
-        edited: "Now",
-        cover: 1,
-        markdown: "",
-        comments: [],
-        links: [],
-        isFavorite: false,
-      },
-    })
+  // The sidebar lists the pages. A phone keeps it closed, so Docs opens on them.
+  const isList = size === "phone" && !state.isDetail
 
   return (
     <>
-      <SaasHeader title="Docs" detail={doc?.title || "Untitled"}>
-        {doc && (size !== "phone" || state.isDetail) && (
+      <SaasHeader
+        title="Docs"
+        detail={doc?.title || "Untitled"}
+        path={!isLoading && doc && !isList && <DocBreadcrumb doc={doc} />}
+      >
+        {doc && !isLoading && !isList && (
           <>
             <span className="hidden text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground @3xl/app-shell:inline">
               Edited {doc.edited}
@@ -151,43 +158,157 @@ export default function SaasDocs() {
             </SaasIconButton>
           </>
         )}
-        <SaasIconButton label="New page" onClick={addPage}>
+        <SaasIconButton
+          label="New page"
+          onClick={() =>
+            dispatch({ type: "doc-add", doc: createDoc(crypto.randomUUID()) })
+          }
+        >
           {saasIcons.compose}
         </SaasIconButton>
       </SaasHeader>
-      <SaasPanes
-        listLabel="Pages"
-        listWidth="w-60"
-        list={
-          <PageList className="flex min-h-0 flex-1 flex-col gap-(--density-gap-16) overflow-y-auto px-(--density-8) pb-(--density-gap-16)">
-            {SECTIONS.map((section) => (
-              <div key={section}>
-                <h2 className="px-(--density-8) pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground">
-                  {section}
-                </h2>
-                <SaasList>
-                  {state.docs
-                    .filter((entry) => entry.section === section)
-                    .map((entry) => (
-                      <SaasRow
-                        key={entry.id}
-                        media={entry.icon}
-                        title={entry.title || "Untitled"}
-                        isCurrent={entry.id === doc?.id}
-                        onClick={() => open("docs", entry.id)}
-                      />
-                    ))}
-                </SaasList>
-              </div>
-            ))}
-          </PageList>
-        }
-      >
-        <AppShellContent>
-          {doc && <DocPage key={doc.id} doc={doc} />}
-        </AppShellContent>
-      </SaasPanes>
+      <AppShellContent>
+        {isList ? (
+          <DocList isLoading={isLoading} />
+        ) : isLoading ? (
+          <WaitingPage />
+        ) : (
+          doc && <DocPage key={doc.id} doc={doc} />
+        )}
+      </AppShellContent>
     </>
+  )
+}
+
+/** The pages the open one is inside, each a press away. */
+function DocBreadcrumb({ doc }: { doc: SaasDoc }) {
+  const { state, open } = useSaas()
+  return (
+    <Breadcrumb className="min-w-0">
+      <BreadcrumbList className="flex-nowrap">
+        <BreadcrumbSeparator />
+        {getDocPath(state.docs, doc).map((parent) => (
+          <React.Fragment key={parent.id}>
+            <BreadcrumbItem className="max-@2xl/app-shell:hidden min-w-0">
+              <BreadcrumbLink
+                className="truncate"
+                render={
+                  <button
+                    type="button"
+                    onClick={() => open("docs", parent.id)}
+                  />
+                }
+              >
+                {parent.title || "Untitled"}
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator className="max-@2xl/app-shell:hidden" />
+          </React.Fragment>
+        ))}
+        <BreadcrumbItem className="min-w-0">
+          <BreadcrumbPage className="truncate">
+            {doc.title || "Untitled"}
+          </BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  )
+}
+
+/** Every page, by section, with the ones inside another set in under it. */
+function DocList({ isLoading }: { isLoading: boolean }) {
+  const { state, open } = useSaas()
+  const rows = getDocRows(getDocTree(state.docs))
+  return (
+    <div className="flex flex-col gap-(--density-gap-16) px-(--density-8) pb-(--density-gap-16)">
+      {SECTIONS.map((section) => (
+        <section key={section} aria-labelledby={`saas-docs-${section}`}>
+          <h2
+            id={`saas-docs-${section}`}
+            className="px-(--density-8) pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground"
+          >
+            {section}
+          </h2>
+          {isLoading ? (
+            <SaasWaitingRows
+              count={section === "Private" ? 3 : 7}
+              rowClassName="h-10"
+            />
+          ) : (
+            <SaasList>
+              {rows
+                .filter(({ doc }) => doc.section === section)
+                .map(({ doc, depth }) => (
+                  <div
+                    key={doc.id}
+                    style={{ paddingInlineStart: `${depth * 1.5}rem` }}
+                  >
+                    <SaasRow
+                      media={doc.icon}
+                      title={doc.title || "Untitled"}
+                      onClick={() => open("docs", doc.id)}
+                    />
+                  </div>
+                ))}
+            </SaasList>
+          )}
+        </section>
+      ))}
+    </div>
+  )
+}
+
+function getDocRows(
+  nodes: SaasDocNode[],
+  depth = 0
+): { doc: SaasDoc; depth: number }[] {
+  return nodes.flatMap(({ doc, children }) => [
+    { doc, depth },
+    ...getDocRows(children, depth + 1),
+  ])
+}
+
+/** The pages inside this one, at its end. */
+function DocChildren({ doc }: { doc: SaasDoc }) {
+  const { state, open } = useSaas()
+  const children = state.docs.filter(({ parentId }) => parentId === doc.id)
+  if (children.length === 0) return null
+  return (
+    <section
+      aria-labelledby="saas-doc-children"
+      className="mt-(--density-gap-32)"
+    >
+      <h2
+        id="saas-doc-children"
+        className="pb-(--density-4) text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground"
+      >
+        Pages inside
+      </h2>
+      <SaasList className="-mx-(--density-8)">
+        {children.map((child) => (
+          <SaasRow
+            key={child.id}
+            media={child.icon}
+            title={child.title || "Untitled"}
+            meta={child.edited}
+            onClick={() => open("docs", child.id)}
+          />
+        ))}
+      </SaasList>
+    </section>
+  )
+}
+
+function WaitingPage() {
+  return (
+    <SaasWaiting className="@container/doc">
+      <Skeleton className="h-32 w-full rounded-none @2xl/doc:h-44" />
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-(--density-gap-24) px-(--density-16) pt-11 @2xl/doc:px-14">
+        <Skeleton className="h-10 w-3/4 @2xl/doc:h-12" />
+        <Skeleton className="h-16 w-full max-w-md" />
+        <Skeleton className="h-96 w-full" />
+      </div>
+    </SaasWaiting>
   )
 }
 
@@ -199,8 +320,8 @@ function DocPage({ doc }: { doc: SaasDoc }) {
   return (
     <div className="@container/doc">
       <div className="group/cover relative">
-        <SaasArt
-          name={COVERS[doc.cover]}
+        <SaasPicture
+          src={COVERS[doc.cover] ?? COVERS[0]}
           className="h-32 w-full @2xl/doc:h-44"
         />
         <Button
@@ -257,6 +378,7 @@ function DocPage({ doc }: { doc: SaasDoc }) {
           </ul>
         )}
         <DocBody doc={doc} onChange={(markdown) => update({ markdown })} />
+        <DocChildren doc={doc} />
       </article>
     </div>
   )

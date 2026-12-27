@@ -40,7 +40,7 @@ Build `saas-01`: one dashboard with 13 connected apps and a Home screen that sum
 
 | App         | What people can do                                                | Main components                                                 |
 | ----------- | ----------------------------------------------------------------- | --------------------------------------------------------------- |
-| Home        | See what needs them and open the next step                        | Card, Area Chart, Item, Delta                                   |
+| Home        | See what needs them and open the next step                        | Card, Area Chart, Bar Chart, Delta                              |
 | Board       | Drag, add and open tickets                                        | Kanban, Sheet                                                   |
 | Docs        | Write a page with a cover, emoji, properties, blocks and comments | Editor, Properties                                              |
 | Files       | Edit, save, review and merge code                                 | Code Editor, File Tree, Tab Strip, File Diff                    |
@@ -95,6 +95,7 @@ Build `saas-01`: one dashboard with 13 connected apps and a Home screen that sum
 
 - `lib/saas-model.ts` is a pure reducer that holds the records and the merge. Each app reads what it needs from it, so linked records can't disagree.
 - `lib/saas-data.ts` holds the sample data. Dates count from the day the page opens. Home shows only times, which read the same on the server and in the browser, and the other apps render after a click.
+- `lib/saas-api.ts` is the one place that asks for records, by screen, and takes as long as a busy database would. `useSaasQuery` in `hooks/use-saas.tsx` asks once per visit and says whether the answer is on its way, here or lost. Replace the body of `loadSaas` with requests; every loading and error screen follows it.
 - `page.tsx` loads the shell and Home. Each other app loads on first open with `React.lazy`, behind its own loading and error state. The homepage therefore never downloads Canvas, the calendars or the Editor.
 
 **Size.** Self-contained has a cost: the six existing blocks for Board, Mail, Messages, Calendar, Rooms and Automations total about 21,700 lines. `saas-01` keeps one clear job per app and aims for under 10,000 lines. Its size is reported at the end of each app step.
@@ -127,7 +128,12 @@ Build `saas-01`: one dashboard with 13 connected apps and a Home screen that sum
 Checked in a frozen copy of the working tree, because another change was in progress in the checkout.
 
 - **Hero load, production build.** Every page under `/view` loads the same shared files, 3,249 KB of script, so `finance-01` and `saas-01` cost the same. The three files that hold the workspace's first screen are 38 KB compressed together, about 1%. No app loads before it opens, and Board then adds 2 KB. Neither page shifts.
+- **Docs pages.** They live in the sidebar under Docs instead of a panel beside the page: nested to any depth, with Add a page inside in each row’s menu, a breadcrumb in the header and the pages inside listed at a page’s end. The tablet rail lists them in a menu, and a phone opens Docs on the full list.
+- **Sidebar.** All 13 rows open their app by pointer at 1360, 834 and 390 pixels, where the rest sit under More. Rows are links, so nested ones fill the width; `onNavigate` opens the app.
+- **Loading.** Each app keeps its frame while it waits, and nothing above the fold moves by more than 0.02 when records land at 1360 or 390 pixels. On a tablet the sidebar still collapses after the first paint, as in the other blocks. A lost request shows its error on Home or in the app, and Try again brings the records.
 - **A blocked download.** Automations shows its error with Try again, the sidebar stays usable and the retry opens the app.
+- **Home.** The day card draws today's revenue up to now over a usual day, with each meeting under its hour (`lib/saas-home-data.ts`). "Waiting for you" settles the merge, the discount and the price in place. Clicks, axe and headings pass at 1360 in both themes and at 390.
+- **Files panel and terminal.** The explorer is an `AppShellPanel` beside the main column: docked at 1360, a sheet at 834, a drawer at 390. The terminal answers from the same files as the editor (`lib/saas-commands.ts`) and is resizable. Real clicks and keys pass at the three widths, with axe clean on the editor, the panel and the terminal.
 - **Installs.** A new Next.js app and a new Vite app install the block with its lazy imports rewritten. Next.js typechecks and builds. On Vite the CLI leaves out a block's page, as it does for every block, so the page was placed by hand; the block's own files pass that template's stricter types, and older components (`kanban`, `canvas`, `area-chart`) don't yet.
 - **Browsers.** Code Editor passes in Chrome, Firefox and WebKit. The block was checked at 390, 834, 1024, 1280, 1360, 1440 and 1920 px, light and dark, with axe and by keyboard.
 - **Size.** 9,562 lines with tests. `@fabricator-ui/react/editor` grew from 106.7 to 114.6 KB compressed.

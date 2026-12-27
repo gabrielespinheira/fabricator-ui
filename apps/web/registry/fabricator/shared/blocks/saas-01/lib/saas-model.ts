@@ -155,6 +155,8 @@ export type SaasDoc = {
   icon: string
   title: string
   section: "Private" | "Company"
+  /** The page this one is inside. A page with none starts its section. */
+  parentId?: string
   owner: PersonId
   status: SaasStatus
   edited: string
@@ -186,8 +188,8 @@ export type SaasAsset = {
   owner: PersonId
   changed: string
   size?: string
-  /** Which picture it shows, for images and videos. */
-  art?: string
+  /** Its picture, for images and videos. */
+  image?: string
   isStarred?: boolean
   isTrashed?: boolean
   link?: SaasLink
@@ -381,9 +383,10 @@ export function saasReducer(state: SaasState, action: SaasAction): SaasState {
         ...state,
         app: action.app,
         isDetail: action.recordId !== undefined,
-        open: action.recordId
-          ? { ...state.open, [action.app]: action.recordId }
-          : state.open,
+        open:
+          action.recordId !== undefined
+            ? { ...state.open, [action.app]: action.recordId }
+            : state.open,
       }
       return next
     }
@@ -506,6 +509,8 @@ export function saasReducer(state: SaasState, action: SaasAction): SaasState {
     case "doc-add":
       return {
         ...state,
+        // The sidebar adds pages from any app, and a new page opens.
+        app: "docs",
         docs: [...state.docs, action.doc],
         open: { ...state.open, docs: action.doc.id },
         isDetail: true,
@@ -830,6 +835,40 @@ export function getBadges(state: SaasState): Partial<Record<SaasApp, number>> {
   return Object.fromEntries(
     Object.entries(counts).filter(([, count]) => count > 0)
   )
+}
+
+export type SaasDocNode = { doc: SaasDoc; children: SaasDocNode[] }
+
+/** The pages inside a page, each with its own, or the ones that start it all. */
+export function getDocTree(docs: SaasDoc[], parentId?: string): SaasDocNode[] {
+  return docs
+    .filter((doc) => doc.parentId === parentId)
+    .map((doc) => ({ doc, children: getDocTree(docs, doc.id) }))
+}
+
+/** The pages a page is inside, from the outermost. */
+export function getDocPath(docs: SaasDoc[], doc: SaasDoc): SaasDoc[] {
+  const parent = docs.find(({ id }) => id === doc.parentId)
+  return parent ? [...getDocPath(docs, parent), parent] : []
+}
+
+/** An empty page, inside another when there is one. */
+export function createDoc(id: string, parent?: SaasDoc): SaasDoc {
+  return {
+    id,
+    parentId: parent?.id,
+    icon: "📄",
+    title: "",
+    section: parent?.section ?? "Private",
+    owner: ME,
+    status: { tone: "active", label: "Draft" },
+    edited: "Now",
+    cover: 1,
+    markdown: "",
+    comments: [],
+    links: [],
+    isFavorite: false,
+  }
 }
 
 /** The records the command palette finds, beside the apps themselves. */

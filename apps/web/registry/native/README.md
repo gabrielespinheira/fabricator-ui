@@ -6,7 +6,7 @@ React Native versions of every published Fabricator item, under the same names. 
 
 ## Porting a component
 
-Read, in order: `registry/fabricator/base/ui/<name>.tsx` (or `registry/fabricator/shared/ui/<name>.tsx`, or `registry/bases/base/ui/<name>.tsx`: the first that exists is the web source), `registry/styles/fabricator/<name>.css`, and `examples/base/<name>-*.tsx`. Then read `ui/card.tsx` (plain views), `ui/input.tsx` (a form control), `ui/checkbox.tsx` (a stateful control), `ui/dialog.tsx` (an overlay) and `ui/button.tsx` (variants and sizes).
+Read, in order: `registry/fabricator/shared/ui/<name>.tsx` (or, when it doesn't exist, `registry/bases/base/ui/<name>.tsx`), `registry/styles/fabricator/<name>.css`, and `examples/base/<name>-*.tsx`. Then read `ui/card.tsx` (plain views), `ui/input.tsx` (a form control), `ui/checkbox.tsx` (a stateful control), `ui/dialog.tsx` (an overlay) and `ui/button.tsx` (variants and sizes).
 
 **The web component's API is the contract.** Same named exports, same `variant` and `size` values, same props it declares, same `data-slot`, same placeholder names. Base UI's API is the one to match (`value`, `onValueChange`, `multiple`, `render`). `onClick` becomes `onPress`. Native may add; it never renames. `bun run native:parity` compares them. A real exception goes in `parity-exceptions.json` with a reason and date, and is rare. An entire deferred component uses `kind: "component"` and its item name as `name`; strict parity reports it as deferred, never clean. Unlisted missing components still fail, and component exceptions do not waive API or import gaps once an implementation exists. `native:differences` publishes these deferrals in the React Native differences guide.
 
@@ -23,7 +23,7 @@ Read, in order: `registry/fabricator/base/ui/<name>.tsx` (or `registry/fabricato
 - **Parent state:** `group-*`, `has-*`, `in-data-*` and `peer-*` don't exist. Pass state through React context (see `CardContext`) and set a `data-*` prop on each part.
 - **Composition:** `render` and `asChild` both work: `renderSlot` for a plain part (see `Button`), `resolveRender` for a primitive with `asChild` (see `DialogTrigger`).
 - **Primitives:** `@rn-primitives/*` for overlays and anything with real behaviour (dialog, alert-dialog, dropdown-menu, context-menu, popover, hover-card, tooltip, select, navigation-menu, accordion, collapsible, tabs). Plain views for the rest. Hold state with `useControllableState` from `@rn-primitives/hooks`.
-- **Pure logic** (filtering, positions, date grids) goes in `lib/*.ts` with no React Native imports and a colocated `*.test.ts`, written first. `apps/web`'s Vitest runs them.
+- **Pure logic** (filtering, positions, date grids) goes in `lib/*.ts` with no React Native imports and a colocated `*.test.ts`, written first. `bun run --cwd apps/web test` runs them.
 
 ## Placeholders and style maps
 
@@ -35,7 +35,7 @@ Rules go in `registry/styles/native/<name>.css`, under `/* MARK: <Component> */`
 - **What works:** Tailwind utilities, `active:`, `focus:` (inputs), `disabled:`, `dark:`, `ios:`, `android:`, `sm:` and up, `data-[prop=value]:` on the component's own prop, equality only.
 - **What doesn't:** `hover:`, `group-*`, `has-*`, `in-*`, `peer-*`, `before:`, `after:`, `backdrop-*`, `grid`, `[&_svg]:`, `data-open:` (write `data-[state=open]:`), `shadow-*` from Tailwind's defaults (use `shadow-surface-N`), and `truncate` (set `numberOfLines`).
 - Colours are the website's tokens: `bg-primary`, `bg-surface-3`, `bg-hover`, `bg-active`, `text-muted-foreground`, `text-destructive-text`, `bg-info-surface-2`. Hover states become `active:`.
-- Sizes come from the density: `h-(--density-36)`, `px-(--density-16)`, `text-(length:--density-text-13)`, never fixed pixels for controls. `FabricatorRoot` sizes each density for the device (`lib/density-scale`): Default, the native default, is a phone's 44pt controls and 15pt text, and a demo or a screen doesn't pin a control below it to fit; Compact and Spacious are a step either side. `size` goes through `useControlSize`, as `Button` does: at that base `sm` is a step down, 36pt and 13pt, and `lg` a step up, 52pt and 17pt; at a smaller density they pin compact and spacious, as on the website. A tablet's Default is its own base, set by `FabricatorRoot` from the window's width: 40pt controls with the phone's 15pt text and 18pt icons, `sm` 34pt and 14pt, `lg` 48pt and 16pt, `xs` 28pt and 13pt. Where a part's layout should differ on a tablet, write `md:` in its rule (768pt, where the App Shell changes layout too). A control's own `hitSlop` comes from `getTouchSlop(height)`, so it reaches 44pt whatever the density. `DensityScope` drops its wrapper when it has no density, which remounts what's inside: fine on a leaf, never around an app.
+- Sizes come from the density: `h-(--density-36)`, `px-(--density-16)`, and the type scale: `text-(length:--type-base-size)`, never fixed pixels for controls. `FabricatorRoot` sizes each density for the device (`lib/density-scale`): Default, the native default, is a phone's 44pt controls and 17pt text, and a demo or a screen doesn't pin a control below it to fit; Compact and Spacious are a step either side. `size` goes through `useControlSize`, as `Button` does: at that base `sm` is a step down, 36pt, and `lg` a step up, 52pt and 19pt; at a smaller density they pin compact and spacious, as on the website. A tablet's Default is its own base, set by `FabricatorRoot` from the window's width: 40pt controls with the phone's 17pt text and 18pt icons, `sm` 34pt and 15pt, and `lg` 48pt and 18pt. Where a part's layout should differ on a tablet, write `md:` in its rule (768pt, where the App Shell changes layout too). A control's own `hitSlop` comes from `getTouchSlop(height)`, so it reaches 44pt whatever the density. `DensityScope` drops its wrapper when it has no density, which remounts what's inside: fine on a leaf, never around an app.
 
 ## Motion
 
@@ -91,6 +91,6 @@ Run from `apps/web`:
 - `bun run registry:native --check <name>,<name>`: compiles the items, and fails on a placeholder with no rule. Writes nothing, so it's safe alongside other work.
 - `bun run native:parity`: the item should not appear as a gap.
 - `bunx tsc --noEmit -p ../../demos/react-native`: types, with React Native's.
-- `bunx --bun vitest run registry/native`: pure logic.
+- `bun test registry/native`: pure logic.
 
 The full `bun run registry:native` rewrites `styles/native`, waiting for any other registry build first. Metro's watcher runs it on every save while the demo app is open.

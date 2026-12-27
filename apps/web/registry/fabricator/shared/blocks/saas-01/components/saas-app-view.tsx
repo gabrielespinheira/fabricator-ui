@@ -2,17 +2,15 @@
 
 import * as React from "react"
 
+import {
+  SaasLoadError,
+  SaasWaiting,
+} from "@/registry/bases/__base__/blocks/saas-01/components/saas-loading"
 import { SaasHeader } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
+import { useSaasQuery } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import { APP_LABELS } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-apps"
 import { type SaasApp } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
-import {
-  Alert,
-  AlertAction,
-  AlertDescription,
-  AlertTitle,
-} from "@/registry/bases/__base__/ui/alert"
 import { AppShellContent } from "@/registry/bases/__base__/ui/app-shell"
-import { Button } from "@/registry/bases/__base__/ui/button"
 import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 
 // Home arrives with the page; every other app loads the first time someone
@@ -64,36 +62,26 @@ function getApp(app: LazyApp) {
   return next
 }
 
-/** Apps that list their records beside the open one. */
-const WITH_LIST: LazyApp[] = ["docs", "messages", "mail", "support"]
-
-function SaasAppSkeleton({ app }: { app: LazyApp }) {
+/** While an app's code is on its way; its records have their own places. */
+function SaasAppFallback({ app }: { app: LazyApp }) {
   return (
     <>
       <SaasHeader title={APP_LABELS[app]} />
-      <AppShellContent
-        aria-busy="true"
-        aria-label={`Loading ${APP_LABELS[app]}`}
-        className="flex overflow-hidden"
-      >
-        {WITH_LIST.includes(app) ? (
-          <>
-            <div className="flex w-full flex-col gap-(--density-gap-8) p-(--density-8) md:w-72">
-              {Array.from({ length: 7 }, (_, index) => (
-                <Skeleton key={index} className="h-(--density-48) w-full" />
-              ))}
-            </div>
-            <div className="hidden flex-1 flex-col gap-(--density-gap-16) p-(--density-gap-24) md:flex">
-              <Skeleton className="h-(--density-32) w-72" />
-              <Skeleton className="w-full flex-1" />
-            </div>
-          </>
-        ) : (
-          <div className="flex flex-1 flex-col gap-(--density-gap-16) p-(--density-gap-16)">
-            <Skeleton className="h-(--density-48) w-full" />
-            <Skeleton className="w-full flex-1" />
-          </div>
-        )}
+      <AppShellContent className="flex overflow-hidden">
+        <SaasWaiting className="flex flex-1 px-(--density-16) pb-(--density-16)">
+          <Skeleton className="w-full flex-1" />
+        </SaasWaiting>
+      </AppShellContent>
+    </>
+  )
+}
+
+function SaasAppError({ app, onRetry }: { app: LazyApp; onRetry: () => void }) {
+  return (
+    <>
+      <SaasHeader title={APP_LABELS[app]} />
+      <AppShellContent size="md">
+        <SaasLoadError label={APP_LABELS[app]} onRetry={onRetry} />
       </AppShellContent>
     </>
   )
@@ -116,35 +104,20 @@ class SaasAppBoundary extends React.Component<
 
   render() {
     if (!this.state.hasFailed) return this.props.children
-    const label = APP_LABELS[this.props.app]
-    return (
-      <>
-        <SaasHeader title={label} />
-        <AppShellContent size="md">
-          <Alert variant="error">
-            <AlertTitle>{label} didn’t load</AlertTitle>
-            <AlertDescription>
-              Check your connection. The other apps still work, and nothing you
-              wrote was lost.
-            </AlertDescription>
-            <AlertAction>
-              <Button variant="outline" size="sm" onClick={this.retry}>
-                Try again
-              </Button>
-            </AlertAction>
-          </Alert>
-        </AppShellContent>
-      </>
-    )
+    return <SaasAppError app={this.props.app} onRetry={this.retry} />
   }
 }
 
 /** One app at a time, with its own loading and error screens. */
 export function SaasAppView({ app }: { app: LazyApp }) {
+  // Asked for here, so the records travel while the app's code does.
+  const { hasFailed, retry } = useSaasQuery(app)
+  if (hasFailed) return <SaasAppError app={app} onRetry={retry} />
+
   // Keyed by app: one that failed says nothing about the next.
   return (
     <SaasAppBoundary key={app} app={app}>
-      <React.Suspense fallback={<SaasAppSkeleton app={app} />}>
+      <React.Suspense fallback={<SaasAppFallback app={app} />}>
         <LoadedApp app={app} />
       </React.Suspense>
     </SaasAppBoundary>

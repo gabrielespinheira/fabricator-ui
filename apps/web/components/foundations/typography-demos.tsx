@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { useSiteSetting } from "@/lib/site-settings"
-import { TYPEFACE_FAMILIES } from "@/lib/site-typefaces"
+import { getTypefaceStyle, TYPEFACE_FAMILIES } from "@/lib/site-typefaces"
 import { DemoColumn, DemoFrame } from "@/components/foundations/demo-frame"
 import { DENSITIES } from "@/registry/fabricator/density"
 import {
@@ -126,8 +126,8 @@ export function TypographyScaleTable() {
 
 const FONT_NOTES: Record<Typeface, string> = {
   inter: "The default. Neutral, with tall lowercase for small sizes.",
-  geist: "Geometric and narrow. Reads modern at display sizes.",
-  "sf-pro": "Apple's system font, tracked by the system. Inter elsewhere.",
+  geist: "Geometric and even. Reads modern at display sizes.",
+  "sf-pro": "Apple's system font. Inter on other systems.",
   "noto-sans": "Humanist and open, with the widest language coverage.",
 }
 
@@ -158,13 +158,10 @@ export function TypographyFonts() {
             <span
               data-density={density}
               className="flex flex-col gap-1.5"
-              style={
-                {
-                  fontFamily: TYPEFACE_FAMILIES[value],
-                  "--font-heading": TYPEFACE_FAMILIES[value],
-                  "--font-tracking": value === "sf-pro" ? "0" : "1",
-                } as React.CSSProperties
-              }
+              style={{
+                fontFamily: TYPEFACE_FAMILIES[value],
+                ...getTypefaceStyle(value),
+              }}
             >
               <Text variant="h3" render={<span />}>
                 Quarterly review

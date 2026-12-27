@@ -4,8 +4,10 @@ import * as React from "react"
 
 import { SaasAppView } from "@/registry/bases/__base__/blocks/saas-01/components/saas-app-view"
 import { SaasCommand } from "@/registry/bases/__base__/blocks/saas-01/components/saas-command"
+import { SaasFilesPanel } from "@/registry/bases/__base__/blocks/saas-01/components/saas-files-panel"
 import { SaasHome } from "@/registry/bases/__base__/blocks/saas-01/components/saas-home"
 import { SaasLinkedPanel } from "@/registry/bases/__base__/blocks/saas-01/components/saas-linked-panel"
+import { SaasLoadingStatus } from "@/registry/bases/__base__/blocks/saas-01/components/saas-loading"
 import {
   SaasBottomBar,
   SaasSidebar,
@@ -25,9 +27,10 @@ import {
 // the brief, the call and the contract each live in a different app. Merging
 // the fix in Files moves all of them at once (lib/saas-model).
 //
-// Each app is a file in components/ and loads the first time it opens. Keep
-// the ones you need, delete the rest from saas-apps, saas-app-view and the
-// model, and give each a route when you add your router. Mount your Toaster in
+// Each app is a file in components/ and loads the first time it opens. Files
+// also has a panel, which renders beside the main column here. Keep the apps
+// you need, delete the rest from saas-apps, saas-app-view and the model, and
+// give each a route when you add your router. Mount your Toaster in
 // the root layout: changes report themselves there, with Undo.
 
 export default function SaasPage() {
@@ -52,6 +55,7 @@ function Workspace() {
     <>
       <SaasSidebar onSearch={() => setSearching(true)} />
       <AppShellMain>
+        <SaasLoadingStatus />
         {state.app === "home" ? (
           <SaasHome onSearch={() => setSearching(true)} />
         ) : (
@@ -59,6 +63,7 @@ function Workspace() {
         )}
         <SaasBottomBar />
       </AppShellMain>
+      {state.app === "files" && <SaasFilesPanel />}
       <SaasLinkedPanel />
       <SaasCommand isOpen={isSearching} onOpenChange={setSearching} />
     </>

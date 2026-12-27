@@ -6,6 +6,7 @@ import {
   APP_ICONS,
   saasIcons,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-icons"
+import { SaasWaitingRows } from "@/registry/bases/__base__/blocks/saas-01/components/saas-loading"
 import {
   SaasHeader,
   SaasStatusLabel,
@@ -13,6 +14,7 @@ import {
 import {
   notifySaas,
   useSaas,
+  useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import {
   WORKFLOW_EDGES,
@@ -61,11 +63,18 @@ const FINISHED: CanvasRunEvent[] = [
 const STEP_TIME = 450
 
 export default function SaasAutomations() {
+  const { isLoading } = useSaasQuery("automations")
+  // A canvas keeps the graph it opened with, so the one that arrives opens it.
+  return <Workflow key={String(isLoading)} isLoading={isLoading} />
+}
+
+function Workflow({ isLoading }: { isLoading: boolean }) {
   const { state, dispatch } = useSaas()
   const { size } = useAppShell()
   const [isTesting, setTesting] = React.useState(false)
   const timer = React.useRef<number>(undefined)
   const [opening] = React.useState(() => {
+    if (isLoading) return { nodes: [], edges: [] }
     const graph = { nodes: WORKFLOW_NODES, edges: WORKFLOW_EDGES }
     return state.isMerged ? applyRunEvents(graph, FINISHED) : graph
   })
@@ -74,6 +83,7 @@ export default function SaasAutomations() {
     defaultEdges: opening.edges,
     kits: KITS,
     allowCycles: false,
+    loading: isLoading,
     mode: isTesting ? "view" : "edit",
     viewReason: "A test run is playing. You can edit when it ends.",
   })
@@ -134,7 +144,7 @@ export default function SaasAutomations() {
         <CanvasInspector
           controller={canvas}
           className="w-72 shrink-0"
-          empty={<RunHistory />}
+          empty={<RunHistory isLoading={isLoading} />}
         />
       </AppShellContent>
     </>
@@ -142,7 +152,7 @@ export default function SaasAutomations() {
 }
 
 /** The workflow, while none of its steps is picked. */
-function RunHistory() {
+function RunHistory({ isLoading }: { isLoading: boolean }) {
   const { state } = useSaas()
   return (
     <div className="flex flex-col gap-(--density-gap-24) px-(--density-10)">
@@ -157,7 +167,9 @@ function RunHistory() {
         <h3 className="text-(length:--type-sm-size) leading-(--type-sm-leading) text-muted-foreground">
           Runs
         </h3>
-        {state.runs.length === 0 ? (
+        {isLoading ? (
+          <SaasWaitingRows count={2} rowClassName="h-6" />
+        ) : state.runs.length === 0 ? (
           <p>No runs yet. Merge the fix in Files, or press Test run.</p>
         ) : (
           <ul className="flex flex-col gap-(--density-gap-8)">

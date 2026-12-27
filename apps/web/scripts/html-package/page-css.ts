@@ -1,9 +1,19 @@
 import type { CssObject } from "@/registry/fabricator/css-object"
+import {
+  CODE_FAMILIES,
+  getCodeFontsourceUrl,
+} from "@/registry/fabricator/package-fonts"
+import { TYPEFACE_FIT } from "@/registry/fabricator/typeface"
 
 import { renderCss } from "../package-styles"
 
 export const FONT_STYLESHEET =
   "https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.1/opsz.css"
+
+/** The code face beside Inter. The file downloads when a page draws code. */
+export const CODE_FONT_STYLESHEET = getCodeFontsourceUrl(
+  TYPEFACE_FIT.inter.code
+)!
 
 /** A wireframe page owns its document, so it gets an app's base: font, colours, borders. */
 export function getPageBase(): CssObject {
@@ -12,8 +22,7 @@ export function getPageBase(): CssObject {
       "--font-sans":
         "'Inter Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji'",
       "--font-heading": "var(--font-sans)",
-      "--font-mono":
-        "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+      "--font-mono": CODE_FAMILIES[TYPEFACE_FIT.inter.code],
     },
     "*, ::after, ::before, ::backdrop": {
       "border-color": "var(--border)",

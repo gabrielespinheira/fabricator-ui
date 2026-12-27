@@ -6,7 +6,7 @@ import { LookBar } from "@/components/fabricator/look/look-bar"
 import { Switch } from "@/styles/base-fabricator/ui/switch"
 import type { PlaygroundOptions } from "@/app/(view)/app-shell/_lib/options"
 
-import { ShellIllustration } from "./shell-illustration"
+import { LookPreview } from "./look-preview"
 import { StepFooter } from "./step-parts"
 
 /**
@@ -46,7 +46,7 @@ export function LookControls({
           />
         </div>
       </div>
-      <ShellIllustration options={shell} hasShell={hasShell} />
+      <LookPreview options={shell} hasShell={hasShell} />
       <StepFooter onBack={onBack} onNext={onNext} />
     </div>
   )

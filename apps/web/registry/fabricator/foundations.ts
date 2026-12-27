@@ -205,6 +205,12 @@ export const FABRICATOR_FOUNDATIONS: { cssVars: CssVars; css: CssObject } = {
         },
       ])
     ),
+    // Code blocks and fields (CODE_SCALE), beside `font-mono code-fit`.
+    "@utility type-code": {
+      "font-size": "var(--type-code-size)",
+      "line-height": "var(--type-code-leading)",
+      "letter-spacing": "0em",
+    },
     // The same fit for code outside a code element, beside `font-mono`.
     "@utility code-fit": { "font-size-adjust": CAP_HEIGHT_FIT },
     // Loaders (data-loader), the loader-* utilities and the blueprint sweep.

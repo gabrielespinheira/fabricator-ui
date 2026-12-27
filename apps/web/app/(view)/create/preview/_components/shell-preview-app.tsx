@@ -1,13 +1,9 @@
 "use client"
 
 import * as React from "react"
+import dynamic from "next/dynamic"
 import { useQueryStates } from "nuqs"
 
-import {
-  AppShell,
-  AppShellContent,
-  AppShellMain,
-} from "@/styles/base-fabricator/ui/app-shell"
 import {
   loadShellPreviewOptions,
   readShellOptionsMessage,
@@ -26,13 +22,19 @@ import {
 } from "./preview-data"
 import { PreviewPage } from "./preview-pages"
 
+// The Features page shows the shell's demo in this route, so it doesn't load
+// the block. FrameReady is inside: the skeleton stays until the block is there.
+const SaasPreview = dynamic(() =>
+  import("./saas-preview").then((module) => module.SaasPreview)
+)
+
 /**
  * The App Shell on /create, inside the page's iframe. It starts from its address
  * and follows the options the page sends, so a change never reloads it.
  */
 export function ShellPreviewApp() {
   const [
-    { desktop, panelOpen, panel, status, appShell, ...options },
+    { desktop, panelOpen, panel, status, saas, appShell, ...options },
     setOptions,
   ] = useQueryStates(shellPreviewParsers)
   const groups = React.useMemo(() => getPreviewNavGroups(), [])
@@ -53,22 +55,7 @@ export function ShellPreviewApp() {
     return () => window.removeEventListener("message", onMessage)
   }, [setOptions])
 
-  if (!appShell) {
-    return (
-      <>
-        <FrameReady />
-        {/* The page reads the shell it's in, so it keeps one with no sidebar,
-            header or bar, which draws nothing of its own. */}
-        <AppShell storage={null}>
-          <AppShellMain>
-            <AppShellContent size="md">
-              <PreviewPage pathname="/" title="Overview" />
-            </AppShellContent>
-          </AppShellMain>
-        </AppShell>
-      </>
-    )
-  }
+  if (saas) return <SaasPreview hasShell={appShell} />
 
   return (
     <>

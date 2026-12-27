@@ -121,6 +121,28 @@ const DOCS: SaasDoc[] = [
     ],
   }),
   doc({
+    id: "northwind-call",
+    parentId: "northwind-brief",
+    icon: "📞",
+    title: "Call notes",
+    section: "Private",
+    status: { tone: "active", label: "Draft" },
+    edited: "8:50",
+    cover: 0,
+    markdown: `For the renewal call today at 2:00 PM in Atlas.
+
+## Ask
+
+- Who runs the Monday export now?
+- When does the finance team want its workspace?
+
+## Decide
+
+- [ ] One year or two
+- [ ] Who signs
+`,
+  }),
+  doc({
     id: "hartwell",
     icon: "🌱",
     title: "Hartwell onboarding",
@@ -163,6 +185,51 @@ Maya for the plan, Daniel for the import.
 `,
   }),
   doc({
+    id: "releases",
+    parentId: "handbook",
+    icon: "🚢",
+    title: "How we ship",
+    owner: "daniel",
+    cover: 1,
+    markdown: `Small changes, every day, behind a flag when they are risky.
+
+## From branch to customers
+
+1. Open a pull request with a test
+2. Merge once one person has read it
+3. Watch the errors for ten minutes
+`,
+  }),
+  doc({
+    id: "release-checklist",
+    parentId: "releases",
+    icon: "✅",
+    title: "Release checklist",
+    owner: "daniel",
+    cover: 3,
+    markdown: `Copy this page for each release.
+
+- [ ] Tests pass on main
+- [ ] Notes say what changed for customers
+- [ ] Support has read them
+- [ ] Someone is watching the errors
+`,
+  }),
+  doc({
+    id: "time-off",
+    parentId: "handbook",
+    icon: "🌴",
+    title: "Time off",
+    owner: "nora",
+    cover: 0,
+    markdown: `Take 25 days a year, and your birthday.
+
+- Put it in the team calendar two weeks ahead
+- Name who answers for you in your status
+- Leave your laptop at home
+`,
+  }),
+  doc({
     id: "q1-plan",
     icon: "🎯",
     title: "Q1 plan",
@@ -182,6 +249,25 @@ Maya for the plan, Daniel for the import.
 
 - A desktop app
 - Custom roles
+`,
+  }),
+  doc({
+    id: "setup-research",
+    parentId: "q1-plan",
+    icon: "🔍",
+    title: "Setup research",
+    status: { tone: "active", label: "In progress" },
+    cover: 2,
+    markdown: `Eight new customers, watched through their first hour.
+
+## What stopped them
+
+- Six looked for the import before they had a workspace
+- Three left to find a teammate’s email
+
+## What to try
+
+Ask for the sheet first, and invite people from its columns.
 `,
   }),
   doc({
@@ -1014,7 +1100,7 @@ export function createSaasState(today: Date): SaasState {
         owner: "daniel",
         changed: "Nov 3",
         size: "310 MB",
-        art: "plum",
+        image: "/media/saas/kickoff.webp",
       },
       {
         id: "logo",
@@ -1024,7 +1110,7 @@ export function createSaasState(today: Date): SaasState {
         owner: "lucas",
         changed: "Oct 2",
         size: "4 KB",
-        art: "ink",
+        image: "/media/saas/logo.svg",
       },
       {
         id: "pattern",
@@ -1034,7 +1120,7 @@ export function createSaasState(today: Date): SaasState {
         owner: "lucas",
         changed: "Oct 12",
         size: "1.4 MB",
-        art: "rings",
+        image: "/media/saas/pattern.webp",
       },
       {
         id: "homepage",
@@ -1044,7 +1130,7 @@ export function createSaasState(today: Date): SaasState {
         owner: "lucas",
         changed: "Oct 16",
         size: "3.1 MB",
-        art: "sky",
+        image: "/media/saas/homepage.webp",
       },
       {
         id: "exporting-video",
@@ -1054,7 +1140,7 @@ export function createSaasState(today: Date): SaasState {
         owner: "nora",
         changed: "Yesterday",
         size: "84 MB",
-        art: "forest",
+        image: "/media/saas/exporting.webp",
         link: {
           app: "videos",
           recordId: "exporting",
@@ -1070,7 +1156,7 @@ export function createSaasState(today: Date): SaasState {
         owner: "nora",
         changed: "Friday",
         size: "120 MB",
-        art: "plum",
+        image: "/media/saas/release.webp",
       },
       {
         id: "terms",
@@ -1098,7 +1184,7 @@ export function createSaasState(today: Date): SaasState {
         owner: "lucas",
         changed: "Monday",
         size: "4.2 MB",
-        art: "sunset",
+        image: "/media/saas/hero.webp",
         isStarred: true,
       },
       {

@@ -239,7 +239,7 @@
     /* Keyboard keys. */
     &:where(kbd) {
       font-family: inherit;
-      font-size: 0.85em;
+      font-size: 0.875em;
       font-weight: 500;
       border: 1px solid var(--typeset-rule);
       border-block-end-width: 2px;

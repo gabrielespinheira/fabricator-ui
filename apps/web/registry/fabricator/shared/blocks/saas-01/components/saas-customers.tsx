@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { SaasNameDialog } from "@/registry/bases/__base__/blocks/saas-01/components/saas-dialogs"
 import { saasIcons } from "@/registry/bases/__base__/blocks/saas-01/components/saas-icons"
+import { SaasWaitingRows } from "@/registry/bases/__base__/blocks/saas-01/components/saas-loading"
 import {
   NameAvatar,
   SaasHeader,
@@ -15,6 +16,7 @@ import {
 import {
   notifySaas,
   useSaas,
+  useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import {
   PEOPLE,
@@ -159,13 +161,14 @@ const setValue = (customer: SaasCustomer, id: string, value: unknown) =>
 
 export default function SaasCustomers() {
   const { state, dispatch, open } = useSaas()
+  const { isLoading } = useSaasQuery("customers")
   const { size } = useAppShell()
   const [filter, setFilter] = React.useState("all")
   const [isAdding, setAdding] = React.useState(false)
   const matches = FILTERS.find(({ value }) => value === filter)?.matches
   const customers = React.useMemo(
-    () => (matches ? state.customers.filter(matches) : state.customers),
-    [matches, state.customers]
+    () => (isLoading || !matches ? [] : state.customers.filter(matches)),
+    [isLoading, matches, state.customers]
   )
   const table = useDataTable({
     columns: COLUMNS,
@@ -249,7 +252,9 @@ export default function SaasCustomers() {
         {size === "phone" ? (
           <div className="min-h-0 flex-1 overflow-y-auto px-(--density-8) pb-(--density-16)">
             <div className="px-(--density-8) pb-(--density-8)">{filters}</div>
-            {customers.length === 0 ? (
+            {isLoading ? (
+              <SaasWaitingRows count={9} />
+            ) : customers.length === 0 ? (
               empty
             ) : (
               <SaasList>
@@ -283,6 +288,7 @@ export default function SaasCustomers() {
             </DataTableToolbar>
             <DataTableContent
               table={table}
+              loading={isLoading}
               empty={empty}
               onRowClick={({ id }) => open("customers", id)}
             >
@@ -296,7 +302,7 @@ export default function SaasCustomers() {
           </DataTable>
         )}
       </AppShellContent>
-      <CustomerRecord />
+      {!isLoading && <CustomerRecord />}
       <SaasNameDialog
         isOpen={isAdding}
         onOpenChange={setAdding}

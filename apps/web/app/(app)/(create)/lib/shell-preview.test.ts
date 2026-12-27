@@ -4,6 +4,7 @@ import { DEFAULT_PLAYGROUND_OPTIONS } from "@/app/(view)/app-shell/_lib/options"
 
 import {
   createShellOptionsMessage,
+  getLookPreviewQuery,
   getPreviewLayout,
   getShellPreviewQuery,
   isShellPreviewReady,
@@ -19,6 +20,7 @@ function loadShellPreviewOptions(query: string) {
     panelOpen: _panelOpen,
     panel: _panel,
     status: _status,
+    saas: _saas,
     appShell: _appShell,
     ...options
   } = loadWithRuntime(query)
@@ -39,17 +41,23 @@ describe("the preview's address", () => {
     expect(loadWithRuntime("").panelOpen).toBe(false)
   })
 
-  it("says when the page has no shell around it", () => {
-    const query = getShellPreviewQuery(
-      DEFAULT_PLAYGROUND_OPTIONS,
-      null,
-      false,
-      undefined,
-      false
-    )
-    expect(query).toBe("?appShell=false")
-    expect(loadWithRuntime(query).appShell).toBe(false)
-    expect(loadWithRuntime("").appShell).toBe(true)
+  it("shows the SaaS block in the Look step, with or without its shell", () => {
+    expect(
+      loadWithRuntime(getLookPreviewQuery(DEFAULT_PLAYGROUND_OPTIONS, true))
+    ).toMatchObject({ saas: true, appShell: true })
+    expect(
+      loadWithRuntime(getLookPreviewQuery(DEFAULT_PLAYGROUND_OPTIONS, false))
+    ).toMatchObject({ saas: true, appShell: false })
+    expect(loadWithRuntime("").saas).toBe(false)
+  })
+
+  it("shows the shell a link carries options for, unless it's off", () => {
+    const options = { ...DEFAULT_PLAYGROUND_OPTIONS, tabs: "main" as const }
+    expect(getLookPreviewQuery(options, true)).toBe("?tabs=main")
+    expect(loadWithRuntime(getLookPreviewQuery(options, false))).toMatchObject({
+      saas: true,
+      appShell: false,
+    })
   })
 
   it("is empty for the default options", () => {

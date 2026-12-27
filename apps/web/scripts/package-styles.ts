@@ -20,10 +20,13 @@ import {
   TEXT_RENDERING,
 } from "@/registry/fabricator/foundations"
 import {
+  CODE_FAMILIES,
+  PACKAGE_CODE_FAMILY,
   PACKAGE_FONT_FAMILY,
   TYPEFACE_CSS,
   TYPEFACE_FAMILIES,
 } from "@/registry/fabricator/package-fonts"
+import { TYPEFACE_FIT } from "@/registry/fabricator/typeface"
 
 import { fastChildSelectors } from "../lib/fast-child-selectors.mjs"
 import { PACKAGE_CLASS_PREFIX } from "./react-package-source"
@@ -97,6 +100,8 @@ function utilityImports() {
     '@import "shadcn/tailwind.css";',
     "@custom-variant dark (&:where(.dark, .dark *));",
     getThemeCss(),
+    // `data-font` and the app's own theme set --font-mono.
+    renderCss({ "@theme inline": { "--font-mono": PACKAGE_CODE_FAMILY } }),
   ]
 }
 
@@ -464,7 +469,12 @@ export async function buildPackageTailwindTheme() {
     await readFile(animate, "utf8"),
     getThemeCss(),
     // The default face for the app's own `font-sans`; data-font switches it.
-    renderCss({ "@theme": { "--font-sans": TYPEFACE_FAMILIES.inter } }),
+    renderCss({
+      "@theme": {
+        "--font-sans": TYPEFACE_FAMILIES.inter,
+        "--font-mono": CODE_FAMILIES[TYPEFACE_FIT.inter.code],
+      },
+    }),
     getUtilitiesCss(),
   ].join("\n")
 }

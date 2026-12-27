@@ -1,6 +1,6 @@
 # Fabricator UI website
 
-The Next.js app behind [fabricator.sharphaw.com](https://fabricator.sharphaw.com). It holds the documentation, the block and chart galleries, the `/create` preset designer, and the `@fabricator` registry served under `/r`.
+The Next.js app behind [fabricator.sharphaw.com](https://fabricator.sharphaw.com). It holds the documentation, the block and icon galleries, the Get started page (`/create`), and the `@fabricator` registry served under `/r`.
 
 ## Development
 

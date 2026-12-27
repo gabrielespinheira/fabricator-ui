@@ -5,6 +5,7 @@ import {
   Noto_Sans as FontNotoSans,
   Noto_Sans_Arabic as FontNotoSansArabic,
   Noto_Sans_Hebrew as FontNotoSansHebrew,
+  Noto_Sans_Mono as FontNotoSansMono,
 } from "next/font/google"
 import { cn } from "cn"
 
@@ -47,8 +48,14 @@ const fontNotoSans = FontNotoSans({
 
 const fontMono = FontMono({
   subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["400"],
+  variable: "--font-geist-mono",
+})
+
+// Code beside Noto Sans (TYPEFACE_FIT in registry/fabricator/typeface.ts).
+const fontNotoSansMono = FontNotoSansMono({
+  subsets: ["latin"],
+  variable: "--font-noto-sans-mono",
+  preload: false,
 })
 
 const fontNotoSansArabic = FontNotoSansArabic({
@@ -68,6 +75,7 @@ export const fontVariables = cn(
   fontGeist.variable,
   fontNotoSans.variable,
   fontMono.variable,
+  fontNotoSansMono.variable,
   fontNotoSansArabic.variable,
   fontNotoSansHebrew.variable
 )

@@ -7,6 +7,7 @@ import { SaasHeader } from "@/registry/bases/__base__/blocks/saas-01/components/
 import {
   notifySaas,
   useSaas,
+  useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import { ROOMS } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
 import { findFreeRoom } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-model"
@@ -58,6 +59,7 @@ const HOURS = { start: 8, end: 18 }
 
 export default function SaasRooms() {
   const { state, dispatch } = useSaas()
+  const { isLoading } = useSaasQuery("rooms")
   const { size } = useAppShell()
   const isPhone = size === "phone"
   const bookings = React.useMemo(
@@ -65,7 +67,7 @@ export default function SaasRooms() {
     [state.events]
   )
   const timeline = useResourceTimeline<unknown, RoomData>({
-    resources: RESOURCES,
+    resources: isLoading ? undefined : RESOURCES,
     // A phone keeps its width for the day.
     columns: isPhone ? COLUMNS.slice(0, 1) : COLUMNS,
     groupBy: ({ data }) => data?.floor ?? "",
@@ -129,6 +131,7 @@ export default function SaasRooms() {
         <ResourceTimeline
           timeline={timeline}
           variant="flat"
+          aria-busy={isLoading || undefined}
           className="min-h-0 flex-1"
         >
           <ResourceTimelineContent />

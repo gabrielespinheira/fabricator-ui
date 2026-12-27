@@ -35,6 +35,7 @@ import {
   getSpinnerVariables,
   type SpinnerVariant,
 } from "@/registry/fabricator/shared/lib/spinner-model"
+import { STATIC_INTER_TRACKING } from "@/registry/fabricator/type-scale"
 import {
   getInstallHeadingFont,
   isTypeface,
@@ -244,7 +245,22 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
   // The look's variables override the foundations' defaults: shadcn merges
   // an item's cssVars after its registryDependencies'.
   const lookVars = lookCssVars(look)
-  const typeface = typefaceCssVars(look.font, look.fontHeading)
+  // The installer can't ask for Inter's optical sizes, so Inter takes the
+  // tracking of its static cuts.
+  const installsInter = registryBase.registryDependencies?.some(
+    (dependency) =>
+      dependency === "font-inter" || dependency === "font-heading-inter"
+  )
+  const typeface = typefaceCssVars(
+    look.font,
+    look.fontHeading,
+    installsInter ? STATIC_INTER_TRACKING : undefined
+  )
+  const {
+    "font-tracking": _tracking,
+    "font-heading-tracking": _headingTracking,
+    ...lookLight
+  } = lookVars.light
   const withTheme = !parts || parts.includes("theme")
   const withFont = !parts || parts.includes("font")
   const cssVars =
@@ -259,7 +275,8 @@ export function toFabricatorRegistryBase<T extends RegistryBase>(
           light: {
             ...registryBase.cssVars.light,
             ...FABRICATOR_PALETTE.light,
-            ...lookVars.light,
+            ...lookLight,
+            ...typeface.light,
             ...Object.fromEntries(
               Object.entries(getSpinnerVariables(spinner)).map(
                 ([key, value]) => [key.slice(2), value]

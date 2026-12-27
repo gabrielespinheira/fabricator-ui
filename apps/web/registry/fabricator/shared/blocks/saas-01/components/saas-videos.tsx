@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { cn } from "cn"
 
 import { SaasVideoThumbnail } from "@/registry/bases/__base__/blocks/saas-01/components/saas-art"
 import { SaasComposer } from "@/registry/bases/__base__/blocks/saas-01/components/saas-composer"
@@ -9,12 +10,17 @@ import {
   saasIcons,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-icons"
 import {
+  SaasWaiting,
+  SaasWaitingRows,
+} from "@/registry/bases/__base__/blocks/saas-01/components/saas-loading"
+import {
   PersonAvatar,
   SaasHeader,
 } from "@/registry/bases/__base__/blocks/saas-01/components/saas-parts"
 import {
   notifySaas,
   useSaas,
+  useSaasQuery,
 } from "@/registry/bases/__base__/blocks/saas-01/hooks/use-saas"
 import { PEOPLE } from "@/registry/bases/__base__/blocks/saas-01/lib/saas-data"
 import {
@@ -44,6 +50,7 @@ import {
 import { VideoPlayer } from "@/registry/bases/__base__/ui/video-player"
 
 type VideoComment = { id: string; author: PersonId; text: string }
+import { Skeleton } from "@/registry/bases/__base__/ui/skeleton"
 
 const COMMENTS: Record<string, VideoComment[]> = {
   exporting: [
@@ -63,6 +70,7 @@ const COMMENTS: Record<string, VideoComment[]> = {
 /** The customers' academy: one video playing, the rest beside it. */
 export default function SaasVideos() {
   const { state } = useSaas()
+  const { isLoading } = useSaasQuery("videos")
   const [search, setSearch] = React.useState("")
   const video = VIDEOS.find(({ id }) => id === state.open.videos) ?? VIDEOS[0]
   const query = search.trim().toLowerCase()
@@ -87,12 +95,26 @@ export default function SaasVideos() {
       </SaasHeader>
       <AppShellContent>
         <div className="mx-auto grid w-full max-w-screen-xl gap-(--density-gap-24) px-(--density-16) pb-(--density-gap-32) @4xl/app-shell:grid-cols-[minmax(0,1fr)_20rem]">
-          {video && <Watching key={video.id} video={video} />}
-          <section aria-label={query ? "Results" : "Up next"}>
+          {isLoading ? (
+            <WaitingVideo />
+          ) : (
+            video && <Watching key={video.id} video={video} />
+          )}
+          <section
+            aria-label={query ? "Results" : "Up next"}
+            // Under the video on a phone, whose height isn't known yet.
+            className={cn(isLoading && "@max-4xl/app-shell:hidden")}
+          >
             <h2 className="pb-(--density-gap-12) font-medium">
               {query ? "Results" : "Up next"}
             </h2>
-            {others.length === 0 ? (
+            {isLoading ? (
+              <SaasWaitingRows
+                count={4}
+                rowClassName="h-24.25"
+                className="gap-(--density-gap-4)"
+              />
+            ) : others.length === 0 ? (
               <Empty className="px-0">
                 <EmptyHeader>
                   <EmptyTitle>No video matches</EmptyTitle>
@@ -119,6 +141,16 @@ export default function SaasVideos() {
         </div>
       </AppShellContent>
     </>
+  )
+}
+
+function WaitingVideo() {
+  return (
+    <SaasWaiting className="flex min-w-0 flex-col gap-(--density-gap-16)">
+      <Skeleton className="aspect-video w-full rounded-(--radius-surface)" />
+      <Skeleton className="h-(--density-32) w-3/5" />
+      <Skeleton className="h-(--density-40) w-full" />
+    </SaasWaiting>
   )
 }
 
@@ -161,6 +193,7 @@ function Watching({ video }: { video: SaasVideo }) {
     <article className="flex min-w-0 flex-col gap-(--density-gap-16)">
       <VideoPlayer
         {...VIDEO_SOURCE}
+        poster={video.image}
         title={video.title}
         chapters={video.chapters}
         preload="none"

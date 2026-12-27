@@ -1,63 +1,88 @@
-# @fabricator-ui/icons-static
+# Fabricator Icons as files
 
-The [Fabricator UI](https://fabricator.sharphaw.com) icon library and emoji set as standalone SVGs, sprites, JSON data and SVG strings, with a PNG exporter for desktop trays and menus. Browse the [Fabricator catalog](https://fabricator.sharphaw.com/icons).
+[Fabricator Icons](https://fabricator.sharphaw.com/icons) and Emoji for any framework: SVG files, sprites, SVG strings and JSON, plus a command that writes PNGs for desktop trays and menus.
+
+[Browse icons](https://fabricator.sharphaw.com/icons) · [Docs](https://fabricator.sharphaw.com/docs/icons/static)
 
 ```sh
 npm install @fabricator-ui/icons-static
 ```
 
-## What's inside
+Building with React or React Native? Use [`@fab-js/icons`](https://www.npmjs.com/package/@fab-js/icons) or [`@fab-js/icons-react-native`](https://www.npmjs.com/package/@fab-js/icons-react-native) instead.
 
-| Path                                       | Content                                                              |
-| ------------------------------------------ | -------------------------------------------------------------------- |
-| `icons/<name>.svg`                         | Rounded outline SVGs                                                 |
-| `fill/<name>.svg` and `duotone/<name>.svg` | Filled and two-tone UI icons                                         |
-| `brands/<name>.svg`                        | Brand marks in one colour (`currentColor`)                           |
-| `brands/color/<name>.svg`                  | Brand marks in their own colours                                     |
-| `sprite.svg`                               | Every outline icon as a `<symbol>`: `<use href="sprite.svg#house"/>` |
-| `brands-sprite.svg`                        | Every brand mark as a `<symbol>`                                     |
-| `icon-nodes.json`                          | Outline shapes per icon                                              |
-| `icon-scales.json`                         | Outline artwork scale around the grid centre, defaults to 1          |
-| `brand-nodes.json`                         | Brand shapes, art, colours and scale                                 |
-| `tags.json`                                | Search tags per outline icon                                         |
-| `emoji/<name>.svg`                         | Fabricator Emoji, one flat SVG each                                  |
-| `emoji.json`                               | Every emoji with its character, file name and Unicode group          |
+## SVG strings
 
-SVG strings, for server templates and other frameworks:
+For server templates, Vue, Svelte, web components or plain HTML:
 
 ```ts
 import { House } from "@fabricator-ui/icons-static"
 import { Github, GithubColor } from "@fabricator-ui/icons-static/brands"
+
+element.innerHTML = House
+```
+
+`/fill`, `/duotone` and `/files` export strings the same way, and `/nodes` holds the outline shapes as typed data.
+
+## Sprite
+
+Serve `sprite.svg` and reference an icon by name:
+
+```html
+<svg width="24" height="24" aria-hidden="true">
+  <use href="/sprite.svg#house" />
+</svg>
 ```
 
 ## PNGs for desktop apps
 
-Electron and Tauri render the app UI with the web packages. Trays, menus and notifications need raster images:
+Electron and Tauri draw their interface with the React icons, but trays, menus and notifications need images:
 
 ```sh
 npm install --save-dev @resvg/resvg-js
-npx fabricator-icons png house bell --size 16 --scale 1,2 --template --out src-tauri/icons/tray
+npx fabricator-icons png house bell --template --out icons/tray
 ```
 
-`--template` writes black-on-transparent `<name>Template.png` and `<name>Template@2x.png`: Electron's `Tray` treats those as macOS template images, and Tauri takes them with `iconAsTemplate` (load PNGs with the `image-png` Cargo feature). Other options: `--set fill`, `--set duotone`, `--set brands`, `--color <css colour | brand>`, `--stroke <width>`.
+`--template` writes black `houseTemplate.png` and `houseTemplate@2x.png`, which follow the macOS menu bar's colour. Electron's `Tray` recognises them by name. In Tauri, set `iconAsTemplate` and turn on the `image-png` Cargo feature.
 
-Brand marks are trademarks of their owners. Read [BRANDS.md](./BRANDS.md) before using one.
+| Option       | Default   | Use                                          |
+| ------------ | --------- | -------------------------------------------- |
+| `--set`      | `outline` | `outline`, `fill`, `duotone` or `brands`     |
+| `--size`     | `16`      | Width and height at 1x                       |
+| `--scale`    | `1,2`     | Pixel densities                              |
+| `--color`    | `#000000` | Any CSS colour, or `brand` for a brand's own |
+| `--stroke`   | `1.75`    | Stroke width                                 |
+| `--template` |           | macOS template images                        |
+| `--out`      | `.`       | Where to write the files                     |
 
-## File icons
+## Files
 
-The `/files` entry exports 249 colour file and folder SVG strings, such as `FileTypescript`. The package includes `files/<name>.svg`, `files-sprite.svg`, and explicit `files/light/<name>.svg` and `files/dark/<name>.svg` variants for renderers without CSS support.
+| Path                                    | What                                                               |
+| --------------------------------------- | ------------------------------------------------------------------ |
+| `icons/<name>.svg`                      | Outline icons                                                      |
+| `fill/<name>.svg`, `duotone/<name>.svg` | Fill and Duotone icons                                             |
+| `brands/<name>.svg`                     | Brand marks in one colour, `currentColor`                          |
+| `brands/color/<name>.svg`               | Brand marks in their own colours                                   |
+| `files/<name>.svg`                      | File and folder icons that follow light and dark mode              |
+| `files/light/`, `files/dark/`           | The same with fixed colours, for renderers without CSS             |
+| `emoji/<name>.svg`                      | Emoji, flat and free of ids, gradients and fonts                   |
+| `sprite.svg`                            | Every outline icon as a `<symbol>`                                 |
+| `brands-sprite.svg`, `files-sprite.svg` | The same for brand marks and file icons                            |
+| `icon-nodes.json`, `icon-scales.json`   | Outline shapes, and the scale each is drawn at (1 when not listed) |
+| `brand-nodes.json`                      | Brand shapes, artwork, colours and scale                           |
+| `tags.json`                             | Search tags for each outline icon                                  |
+| `emoji.json`                            | Every emoji's character, file name and Unicode group               |
 
-## Emoji
-
-Fabricator Emoji covers all 1,914 emoji in Unicode 17, without the skin-tone variants. Each file is flat, 24 × 24 and free of ids, gradients and fonts, so it can be inlined any number of times and scales from about 14 px up.
+To find an emoji's file, compare characters without `U+FE0F`, a variation selector some keyboards leave out:
 
 ```ts
 import emojis from "@fabricator-ui/icons-static/emoji.json"
-import rocket from "@fabricator-ui/icons-static/emoji/rocket.svg"
+
+const key = (text: string) => text.replaceAll("\uFE0F", "")
+const files = new Map(emojis.map(({ emoji, name }) => [key(emoji), name]))
+
+files.get(key("🚀")) // "rocket", at emoji/rocket.svg
 ```
 
-`emoji.json` maps a character to its file (`🚀` to `rocket`). Compare characters without the variation selector `U+FE0F`, which some keyboards leave out. The drawings are original Fabricator artwork.
+## License
 
-## Licence
-
-Fabricator's code and original artwork are MIT-licensed. Drawings derived from Lucide and Feather carry their upstream notices. See [LICENSE.md](./LICENSE.md).
+[MIT](./LICENSE.md) for Fabricator's code and artwork. Drawings derived from Lucide and Feather carry their own notices, in the same file. Brand marks are trademarks of their owners: read [BRANDS.md](./BRANDS.md) before using one.
